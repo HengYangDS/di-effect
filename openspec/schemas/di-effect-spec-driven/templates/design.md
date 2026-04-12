@@ -38,6 +38,9 @@
 
 ## Decisions
 
+<!-- If proposal.md uses `reuse=extract` or introduces a new capability, record why the existing
+owner cannot absorb the invariant and which residue will be retired or consolidated. -->
+
 - DECISION: RATIONALE
 
 ---

@@ -26,6 +26,8 @@ cutover to Temporal as the single scheduler ownership path.
 - Runtime ownership: Docker compose services indexed in
   [`tools/autonomy/README.md`](../../../tools/autonomy/README.md) (`runtime`, gate services,
   Temporal stack).
+- Local persistence ownership: repo-owned PostgreSQL for the Temporal stack runs in Docker and
+  persists under `var/tools/autonomy/`; host-native local PostgreSQL is non-canonical residue.
 - Namespace ownership: canonical namespace is `di-effect` with explicit retention/owner metadata.
 - Worker ownership:
   [`scripts/maintenance/run_temporal_worker.py`](../../../scripts/maintenance/run_temporal_worker.py)
@@ -35,6 +37,12 @@ cutover to Temporal as the single scheduler ownership path.
   `di-effect.learning-memory-maintenance` (plus backward-compatible `di-effect.command`).
 - Host startup tasks, host schedulers, and local daemon loops are non-canonical and treated as
   residue only.
+
+Kernel note:
+
+- Temporal is the durable transition executor.
+- Git, OpenSpec, and GitLab remain outside the runtime substrate.
+- JSONL reports remain projections of runtime state, not the truth center.
 
 ---
 
@@ -56,6 +64,10 @@ Temporal stack:
 - `temporal`
 - `temporal-ui`
 - `temporal-worker`
+
+Persistence path:
+
+- `var/tools/autonomy/temporal-postgres/` for repo-owned local PostgreSQL state
 
 ---
 
@@ -123,10 +135,12 @@ python -m scripts.maintenance.cleanup_host_runtime_residue --apply
 - `var/artifacts/autonomy/autonomy_runtime_report.json`
 - `var/artifacts/autonomy/temporal_runtime_report.json`
 - `var/artifacts/autonomy/temporal_schedules_report.json`
-- `var/artifacts/autonomy/temporal_dispatch.jsonl`
+- `var/artifacts/autonomy/temporal_runtime_facts.jsonl`
 - `var/tools/autonomy/runtime/runtime_state.json`
 
 Use these artifacts as the primary source for runtime health, schedule status, and workflow state.
+
+They are operator projections. They do not replace canonical runtime state or Chronicle.
 
 ---
 
@@ -156,6 +170,8 @@ Preferred modernization path:
 
 - Any new unattended scheduling requirement must be implemented as Temporal schedule/workflow.
 - Host cron/Task Scheduler/systemd/launchd ownership must not be introduced.
+- Repo-owned local PostgreSQL required by canonical runtime stacks must run in Docker; host-native
+  local database setup is not an acceptable canonical path.
 - New control scripts must integrate with existing runtime control-plane
   ([`manage_autonomy_runtime.py`](../../../scripts/maintenance/manage_autonomy_runtime.py),
   [`manage_temporal_runtime.py`](../../../scripts/maintenance/manage_temporal_runtime.py),

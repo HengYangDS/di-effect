@@ -11,6 +11,7 @@ from types import SimpleNamespace
 import pytest
 
 from scripts.maintenance import manage_temporal_schedules as module
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Helpers
@@ -84,7 +85,7 @@ def test_build_payload_summary_counts():
             'report_present': True,
             'status': 'no_recent_signals',
             'inputs_status': 'degraded',
-            'degraded_inputs': ['events_log'],
+            'degraded_inputs': ['chronicle'],
         },
         skill_sync={
             'report_status': 'fresh',
@@ -114,7 +115,7 @@ def test_build_payload_summary_counts():
     assert summary['refactor_sync_status'] == 'fresh'
     assert summary['refactor_sync_age_minutes'] == '174'
     assert summary['refactor_sync_top_skip'] == 'destructive_create_limited:15'
-    assert payload['artifact_health']['skill_discovery']['degraded_inputs'] == ['events_log']
+    assert payload['artifact_health']['skill_discovery']['degraded_inputs'] == ['chronicle']
     assert payload['artifact_health']['skill_sync']['report_status'] == 'fresh'
     assert payload['artifact_health']['refactor_sync']['report_status'] == 'fresh'
 
@@ -234,7 +235,7 @@ def test_skill_discovery_doctor_issues_marks_degraded_inputs():
             'report_present': True,
             'status': 'no_recent_signals',
             'inputs_status': 'degraded',
-            'degraded_inputs': ['events_log'],
+            'degraded_inputs': ['chronicle'],
         }
     )
 
@@ -392,7 +393,7 @@ def test_build_payload_marks_overall_health_false_when_non_schedule_issues_exist
             'report_present': True,
             'status': 'no_recent_signals',
             'inputs_status': 'degraded',
-            'degraded_inputs': ['events_log'],
+            'degraded_inputs': ['chronicle'],
         },
         exit_code=1,
     )
@@ -497,11 +498,23 @@ def test_build_temporal_schedule_sets_workflow_id():
     assert schedule.policy.catchup_window == timedelta(seconds=1)
     assert schedule.action.run_timeout is not None
     assert schedule.action.task_timeout is not None
-    assert schedule.action.memo.get('job_name') == 'learning_tune'
+    assert schedule.action.memo.get('job_name') == 'learning-tune'
     assert schedule.action.static_summary.startswith('[general]')
     retry_policy = schedule.action.retry_policy
     assert retry_policy is not None
     assert int(retry_policy.maximum_attempts) >= 1
+
+
+def test_schedule_spec_normalizes_job_name():
+    args = _args()
+    spec = module._schedule_spec(  # noqa: SLF001
+        args=args,
+        job_name='learning_tune',
+        every_minutes=10,
+        command=['python', '-m', 'x'],
+        workflow_name='di-effect.learning-tune',
+    )
+    assert spec['job_name'] == 'learning-tune'
 
 
 def test_build_cycle_command_uses_stage_flag():
@@ -586,8 +599,8 @@ def test_resolve_schedule_specs_injects_skill_discovery_health_into_ui_metadata(
         skill_discovery={
             'status': 'no_recent_signals',
             'inputs_status': 'degraded',
-            'degraded_inputs': ['events_log', 'coverage_xml'],
-            'blocking_inputs': ['events_log'],
+            'degraded_inputs': ['chronicle', 'coverage_xml'],
+            'blocking_inputs': ['chronicle'],
             'warning_inputs': ['coverage_xml'],
             'advisory_inputs': ['assumptions_root'],
         },
@@ -623,7 +636,7 @@ def test_resolve_schedule_specs_injects_skill_discovery_health_into_ui_metadata(
         metadata = dict(spec_map[name].get('metadata') or {})
         assert metadata['skill_discovery_status'] == 'no_recent_signals'
         assert metadata['skill_discovery_inputs_status'] == 'degraded'
-        assert metadata['skill_discovery_degraded_inputs'] == 'events_log'
+        assert metadata['skill_discovery_degraded_inputs'] == 'chronicle'
         assert metadata['skill_discovery_warning_inputs'] == 'coverage_xml'
         assert metadata['skill_discovery_advisory_inputs'] == 'assumptions_root'
     learning_tune_metadata = dict(spec_map['learning-tune'].get('metadata') or {})
@@ -715,7 +728,8 @@ def test_schedule_spec_embeds_temporal_contract():
 
 def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
     profile_path = tmp_path / 'manage_temporal_schedules.toml'
-    profile_path.write_text(
+    write_toml_mapping_text_file(
+        profile_path,
         '\n'.join(
             [
                 '[defaults]',
@@ -745,7 +759,6 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     monkeypatch.setenv('AUTONOMY_TEMPORAL_TASK_QUEUE', 'di-effect-env')
     monkeypatch.setenv('AUTONOMY_TEMPORAL_EXECUTION_TIMEOUT_SECONDS', '9999')

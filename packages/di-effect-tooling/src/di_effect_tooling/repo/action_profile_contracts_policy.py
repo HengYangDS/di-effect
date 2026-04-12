@@ -9,15 +9,14 @@ Boundary: Parse policy file with strict validation and RepoOS cross-checks.
 # Imports
 # ============================================================================
 
-import os
 from pathlib import Path
 from typing import Dict
-from typing import Set
 from typing import Tuple
 from typing import cast
 
 from di_effect_compat.attrs import frozen
 from di_effect_tooling.repo._repo_contract_common import repo_contract_binding_indexes
+from di_effect_tooling.repo._repo_contract_common import resolve_asset_kind_prefix
 from di_effect_tooling.repo._repo_contract_common import validate_prefixed_id
 from di_effect_tooling.repo._repo_contract_common import validate_repo_contract_binding
 from di_effect_tooling.repo.policy_loader import _require_string
@@ -49,7 +48,6 @@ __all__ = [
 # ============================================================================
 
 ACTION_PROFILE_CONTRACTS_POLICY_ENV = 'DI_EFFECT_ACTION_PROFILE_CONTRACTS_PATH'
-_ACTION_PROFILE_LEGACY_ENV = 'DI_EFFECT_LAYERED_DEFAULTS_POLICY_PATH'
 ACTION_PROFILE_CONTRACTS_POLICY_DEFAULT_PATH = Path(
     '.config/tooling/repo/action_profile_contracts.toml'
 )
@@ -102,33 +100,6 @@ def _as_string_tuple(
     return _require_string_tuple(raw, field=field, normalize_paths=normalize_paths)
 
 
-def _repo_ontology_indexes() -> Tuple[Dict[str, str], Dict[str, Set[str]]]:
-    return repo_contract_binding_indexes()
-
-
-def _validate_repo_contract_binding(
-    *,
-    asset_kind: str,
-    surface_role: str,
-    asset_kind_prefixes: Dict[str, str],
-    role_asset_kinds: Dict[str, Set[str]],
-    asset_field: str,
-    role_field: str,
-) -> str:
-    return validate_repo_contract_binding(
-        asset_kind=asset_kind,
-        surface_role=surface_role,
-        asset_kind_prefixes=asset_kind_prefixes,
-        role_asset_kinds=role_asset_kinds,
-        asset_field=asset_field,
-        role_field=role_field,
-    )
-
-
-def _validate_prefixed_id(raw: str, *, prefix: str, field: str) -> str:
-    return validate_prefixed_id(_as_string(raw, field=field), prefix=prefix, field=field)
-
-
 def _parse_action_rows(raw: object, *, action_prefix: str) -> Tuple[ActionProfileContract, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected action list, got {type(raw).__name__}')
@@ -137,7 +108,7 @@ def _parse_action_rows(raw: object, *, action_prefix: str) -> Tuple[ActionProfil
         if not isinstance(item, dict):
             raise TypeError(f'Expected action list[dict], got {type(item).__name__}')
         item_dict = cast(Dict[str, object], item)
-        action_id = _validate_prefixed_id(
+        action_id = validate_prefixed_id(
             _as_string(item_dict['action_id'], field='action.action_id'),
             prefix=action_prefix,
             field='action.action_id',
@@ -186,14 +157,8 @@ def _validate_unique_rows(rows: Tuple[ActionProfileContract, ...]) -> None:
 
 
 def _load_policy_payload() -> Dict[str, object]:
-    env_key = ACTION_PROFILE_CONTRACTS_POLICY_ENV
-    if (
-        not os.environ.get(env_key, '').strip()
-        and os.environ.get(_ACTION_PROFILE_LEGACY_ENV, '').strip()
-    ):
-        env_key = _ACTION_PROFILE_LEGACY_ENV
     return load_toml_policy_strict(
-        env_key=env_key,
+        env_key=ACTION_PROFILE_CONTRACTS_POLICY_ENV,
         default_rel=ACTION_PROFILE_CONTRACTS_POLICY_DEFAULT_PATH,
     )
 
@@ -208,7 +173,7 @@ def _apply_payload(payload: Dict[str, object]) -> None:
     global ACTION_PROFILE_CONTRACTS_FORBIDDEN_CONSTANT_PREFIXES  # noqa: PLW0603
     global ACTION_PROFILE_CONTRACT_ROWS  # noqa: PLW0603
 
-    asset_kind_prefixes, role_asset_kinds = _repo_ontology_indexes()
+    asset_kind_prefixes, role_asset_kinds = repo_contract_binding_indexes()
 
     contracts = cast(Dict[str, object], payload['contracts'])
     action_asset_kind = _as_string(
@@ -224,7 +189,7 @@ def _apply_payload(payload: Dict[str, object]) -> None:
         field='contracts.profile_asset_kind',
     )
 
-    action_prefix = _validate_repo_contract_binding(
+    action_prefix = validate_repo_contract_binding(
         asset_kind=action_asset_kind,
         surface_role=action_surface_role,
         asset_kind_prefixes=asset_kind_prefixes,
@@ -232,10 +197,11 @@ def _apply_payload(payload: Dict[str, object]) -> None:
         asset_field='contracts.action_asset_kind',
         role_field='contracts.action_surface_role',
     )
-    if profile_asset_kind not in asset_kind_prefixes:
-        raise ValueError(
-            f'contracts.profile_asset_kind uses unknown RepoOS asset kind {profile_asset_kind!r}'
-        )
+    resolve_asset_kind_prefix(
+        profile_asset_kind,
+        asset_kind_prefixes=asset_kind_prefixes,
+        field='contracts.profile_asset_kind',
+    )
 
     loader = cast(Dict[str, object], payload['loader'])
     loader_module = _as_string(loader['module'], field='loader.module')

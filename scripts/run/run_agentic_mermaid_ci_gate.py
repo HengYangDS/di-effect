@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import os
 from pathlib import Path
 from types import SimpleNamespace
@@ -12,12 +11,15 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import load_json_document
+from di_effect_stdlib.config.loaders.files import load_optional_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -126,7 +128,12 @@ def run(
     paths: List[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Run fast Mermaid gate for CI workflows."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         compare_root=compare_root,
         compare_cache=compare_cache,
         max_warnings=max_warnings,
@@ -136,14 +143,6 @@ def run(
         base=base,
         head=head,
         paths=paths,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
     )
     return _run(args)
 
@@ -403,8 +402,8 @@ def _read_workflow_history(path: Path) -> List[float]:
     if not path.is_file():
         return []
     try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except (OSError, json.JSONDecodeError):
+        payload = load_json_document(path)
+    except (OSError, UnicodeDecodeError, ValueError):
         return []
     if isinstance(payload, list):
         return _coerce_history_samples(payload)
@@ -435,21 +434,21 @@ def _write_workflow_history(path: Path, samples: List[float]) -> None:
         'samples': samples,
         'count': len(samples),
     }
-    path.write_text(
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
+    write_json_document(
+        path,
+        payload,
+        indent=2,
+        sort_keys=True,
+        ensure_ascii=True,
         encoding='utf-8',
     )
 
 
 def _read_workflow_seconds(report_path: Path) -> Optional[float]:
     """Read workflow_seconds from agentic pipeline report."""
-    if not report_path.is_file():
-        return None
     try:
-        payload = json.loads(report_path.read_text(encoding='utf-8'))
-    except (OSError, json.JSONDecodeError):
-        return None
-    if not isinstance(payload, dict):
+        payload = load_optional_json_mapping(report_path)
+    except (OSError, TypeError, UnicodeDecodeError, ValueError):
         return None
     summary = payload.get('summary')
     if not isinstance(summary, dict):

@@ -15,8 +15,10 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_stdlib.config.loaders.files import load_json_file
+from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_stdlib.config.loaders.files import load_toml_file
+from di_effect_stdlib.config.loaders.files import write_json_document
+from di_effect_stdlib.io.text import open_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.resources.paths import DDB_RESOURCE_TYPE
 from di_effect_stdlib.resources.paths import DEFAULT_SQL_DIALECT
@@ -27,7 +29,7 @@ from di_effect_stdlib.resources.paths import build_sql_relpath
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -182,16 +184,13 @@ def lock(
     Returns:
         int: Exit code.
     """
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         packs_root=packs_root,
         registry=registry,
         lock=lock_path,
         release=release,
         check=False,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -226,16 +225,13 @@ def check(
     Returns:
         int: Exit code.
     """
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         packs_root=packs_root,
         registry=registry,
         lock=lock_path,
         release=release,
         check=True,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -292,7 +288,8 @@ def add(  # noqa: PLR0913 - CLI options surface
     Returns:
         int: Exit code.
     """
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         name=name,
         resource_type=resource_type,
         pack=pack,
@@ -308,10 +305,6 @@ def add(  # noqa: PLR0913 - CLI options surface
         registry=registry,
         lock=lock_path,
         release=release,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -362,7 +355,8 @@ def init_pack(  # noqa: PLR0913 - CLI options surface
     Returns:
         int: Exit code.
     """
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         name=name,
         org=org,
         version=version,
@@ -375,10 +369,6 @@ def init_pack(  # noqa: PLR0913 - CLI options surface
         packs_root=packs_root,
         with_metadata=with_metadata,
         overwrite=overwrite,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -421,7 +411,8 @@ def metadata(  # noqa: PLR0913 - CLI options surface
     Returns:
         int: Exit code.
     """
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         uri=uri,
         pack=pack,
         path=path,
@@ -430,10 +421,6 @@ def metadata(  # noqa: PLR0913 - CLI options surface
         add_tags=add_tags,
         deprecated=deprecated,
         packs_root=packs_root,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -462,10 +449,9 @@ def sources_list(
     Returns:
         int: Exit code.
     """
-    args = SimpleNamespace(path=path)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
+        path=path,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -506,7 +492,8 @@ def sources_add(  # noqa: PLR0913 - CLI options surface
     Returns:
         int: Exit code.
     """
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         root=root,
         name=name,
         mode=mode,
@@ -514,10 +501,6 @@ def sources_add(  # noqa: PLR0913 - CLI options surface
         readonly=readonly,
         notes=notes,
         path=path,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -550,10 +533,11 @@ def audit(
     Returns:
         int: Exit code.
     """
-    args = SimpleNamespace(path=path, group_by=group_by, top=top)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
+        path=path,
+        group_by=group_by,
+        top=top,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -580,10 +564,8 @@ def health(
     Returns:
         int: Exit code.
     """
-    args = SimpleNamespace()
-    apply_cli_options(
+    prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -614,7 +596,7 @@ def _load_manifest(pack_dir: Path) -> dict:
         return load_toml_file(str(toml_path))
     json_path = pack_dir / MANIFEST_JSON
     if json_path.exists():
-        return load_json_file(str(json_path))
+        return load_json_mapping(json_path)
     raise FileNotFoundError(f'manifest not found in {pack_dir}')
 
 
@@ -711,7 +693,7 @@ def _render_pack_sources_toml(payload: dict) -> str:
 
 def _load_payload(path: Path) -> Optional[dict]:
     """Load a TOML or JSON payload from disk."""
-    loader = load_toml_file if path.suffix == '.toml' else load_json_file
+    loader = load_toml_file if path.suffix == '.toml' else load_json_mapping
     try:
         payload = loader(str(path))
     except (OSError, TypeError, ValueError) as exc:
@@ -735,8 +717,17 @@ def _write_payload(path: Path, payload: dict, *, kind: str) -> None:
         ValueError: When kind is not a supported payload type.
     """
     if path.suffix == '.json':
-        text = json.dumps(payload, indent=2, sort_keys=True) + '\n'
-    elif kind == 'manifest':
+        write_json_document(
+            path,
+            payload,
+            indent=2,
+            sort_keys=True,
+            encoding='utf-8',
+            newline='\n',
+            ensure_parent=True,
+        )
+        return
+    if kind == 'manifest':
         text = _render_manifest_toml(payload)
     elif kind == 'metadata':
         text = _render_metadata_toml(payload)
@@ -1141,7 +1132,7 @@ def _run_audit(args: SimpleNamespace) -> int:
     counter: Counter = Counter()
     total = 0
     invalid = 0
-    with open(path, 'r', encoding='utf-8') as handle:
+    with open_text(path, encoding='utf-8') as handle:
         for raw_line in handle:
             line = raw_line.strip()
             if not line:

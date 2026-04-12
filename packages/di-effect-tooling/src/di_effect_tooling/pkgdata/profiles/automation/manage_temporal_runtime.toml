@@ -7,7 +7,7 @@ required_services = ""
 
 # Reports and namespace SSOT; blank values fall back to deeper authorities.
 report_path = ""
-dispatch_report_path = ""
+runtime_fact_path = ""
 temporal_namespace = ""
 
 # Action and Docker behavior
@@ -17,8 +17,8 @@ require_running = true
 require_healthy = true
 
 # Temporal runtime governance thresholds
-max_dispatch_rows = 50
-max_dispatch_age_hours = 24
+max_runtime_fact_rows = 50
+max_runtime_fact_age_hours = 24
 max_running_workflows = 5
 max_timed_out_workflows = 0
 max_submission_failure_rate = 0.20

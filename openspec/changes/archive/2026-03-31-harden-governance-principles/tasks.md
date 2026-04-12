@@ -25,9 +25,9 @@
 
 ## Implementation
 
-- [x] 1.1 Add tracked principle and vocabulary registries plus kernel/profile/schema support for
+- [x] 1.1 Add tracked principle and vocabulary registries plus kernel-registry/schema support for
   principle-aware governance planning.
-- [x] 1.2 Publish principle registry and coverage proof sets through the kernel profile and policy
+- [x] 1.2 Publish principle registry and coverage proof sets through the kernel registry snapshot and policy
   inventory surfaces.
 - [x] 1.3 Extend quality inventory, scorecard, and universal-gate reporting with principle backend
   coverage and central-exception semantics.

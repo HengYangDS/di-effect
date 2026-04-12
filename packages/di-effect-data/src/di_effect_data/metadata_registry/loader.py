@@ -12,10 +12,10 @@ Boundary: No registry defaults or validation logic.
 from typing import Optional
 
 from di_effect_compat.resources import files
-from di_effect_compat.toml import tomllib
 from di_effect_data.metadata_registry.constants import _REGISTRY_PACKAGE
 from di_effect_data.metadata_registry.constants import _REGISTRY_PATH
 from di_effect_data.metadata_registry.registry import MetadataRegistry
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
 
 # ============================================================================
 # Exports
@@ -40,12 +40,10 @@ def load_policy_registry(path: Optional[str] = None) -> MetadataRegistry:
         MetadataRegistry: Loaded metadata registry instance.
     """
     if path:
-        with open(path, 'rb') as handle:
-            data = tomllib.load(handle)
+        data = load_toml_mapping(path, encoding='utf-8')
     else:
         resource = files(_REGISTRY_PACKAGE)
         for part in _REGISTRY_PATH:
             resource = resource.joinpath(part)
-        with resource.open('rb') as handle:
-            data = tomllib.load(handle)
+        data = load_toml_mapping(resource, encoding='utf-8')
     return MetadataRegistry.from_mapping(data)

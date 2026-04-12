@@ -12,6 +12,7 @@ from types import SimpleNamespace
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_doc_anchors as module
+from tests._toml import write_toml_text_file
 
 # ============================================================================
 # Helpers
@@ -41,7 +42,7 @@ def test_run_emits_failure_report_for_broken_anchor_references(monkeypatch, tmp_
     doc_path = docs_root / 'guide.md'
     docs_root.mkdir(parents=True, exist_ok=True)
     redirects_path.parent.mkdir(parents=True, exist_ok=True)
-    redirects_path.write_text('', encoding='utf-8')
+    write_toml_text_file(redirects_path, '')
     doc_path.write_text('# Guide\n', encoding='utf-8')
     _install_fake_myst_slugify(monkeypatch)
 
@@ -95,7 +96,7 @@ def test_run_emits_success_when_all_anchor_references_resolve(monkeypatch, tmp_p
     doc_path = docs_root / 'guide.md'
     docs_root.mkdir(parents=True, exist_ok=True)
     redirects_path.parent.mkdir(parents=True, exist_ok=True)
-    redirects_path.write_text('', encoding='utf-8')
+    write_toml_text_file(redirects_path, '')
     doc_path.write_text('# Guide\n', encoding='utf-8')
     _install_fake_myst_slugify(monkeypatch)
 

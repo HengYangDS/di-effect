@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -187,10 +188,14 @@ def test_collect_issues_scans_explicit_markdown_targets(tmp_path: Path) -> None:
     assert 'README.md:2:' in issues[0]
 
 
+def _prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(paths=kwargs['paths'])
+
+
 def test_run_skips_when_no_markdown_files(monkeypatch, tmp_path: Path) -> None:
     messages = []
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'resolve_doc_paths', lambda *args, **kwargs: [])
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
@@ -216,7 +221,7 @@ def test_run_emits_failure_report_when_import_examples_are_stale(
     ]
 
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         module,
@@ -257,7 +262,7 @@ def test_run_emits_success_when_import_examples_are_valid(monkeypatch, tmp_path:
     messages = []
 
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(module, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(module, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         module,

@@ -5,7 +5,6 @@
 # ============================================================================
 
 import asyncio
-import json
 import os
 import sys
 from datetime import datetime
@@ -23,12 +22,12 @@ from typing import Tuple
 
 import di_effect_tooling.repo.opportunity_learning_runtime as learning_tune_bundle
 import di_effect_tooling.repo.opportunity_schedule_health as schedule_health
-from di_effect_compat.toml import tomllib
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -152,7 +151,7 @@ def _load_profile_override_defaults() -> Dict[str, object]:
     if path is None or not path.is_file():
         return {}
     try:
-        payload = tomllib.loads(read_text(path, encoding='utf-8-sig'))
+        payload = load_toml_mapping(path, encoding='utf-8')
     except Exception:
         return {}
     defaults = payload.get('defaults')
@@ -428,7 +427,8 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run Temporal schedule management action."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         action=action,
         address=address,
         namespace=namespace,
@@ -452,10 +452,6 @@ def run(  # noqa: PLR0913
         report_path=report_path,
         require_present=require_present,
         require_active=require_active,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -473,7 +469,7 @@ def _run(args: SimpleNamespace) -> int:
     """Execute action and write JSON report."""
     payload = _execute(args)
     report_path = resolve_repo_path(repo_root(), str(args.report_path))
-    _write_json(report_path, payload)
+    write_json_mapping(report_path, payload, ensure_parent=True)
     emit_line(
         schedule_health.build_schedule_run_summary(
             action=payload.get('action'),
@@ -750,26 +746,23 @@ def _build_temporal_schedule(*, args: SimpleNamespace, spec: Dict[str, object]):
             )
         ),
     )
-    payload = {
-        'job_name': job_name,
-        'schedule_id': schedule_id,
-        'workflow_name': workflow_name,
-        'workflow_id': workflow_id,
-        'namespace': str(args.namespace).strip(),
-        'task_queue': str(args.task_queue).strip(),
-        'interval_minutes': every_minutes,
-        'profile': str(args.profile).strip().lower(),
-        'cycle_stage': str(args.cycle_stage).strip().lower(),
-        'verify_mode': str(args.verify_mode).strip().lower(),
-        'cycle_executor_mode': str(getattr(args, 'cycle_executor_mode', '')).strip().lower(),
-        'job_metadata': job_metadata,
-        'command': list(spec.get('command') or []),
-        'source_command': list(spec.get('command') or []),
-        'source_status': 'scheduled_dispatch',
-        'submitted_at': _utc_now(),
-        'activity_timeout_seconds': execution_timeout_seconds,
-        'temporal_contract': temporal_contract,
-    }
+    payload = temporal_domain.build_schedule_payload(
+        job_name=job_name,
+        schedule_id=schedule_id,
+        workflow_name=workflow_name,
+        workflow_id=workflow_id,
+        namespace=str(args.namespace).strip(),
+        task_queue=str(args.task_queue).strip(),
+        every_minutes=every_minutes,
+        profile=str(args.profile).strip().lower(),
+        cycle_stage=str(args.cycle_stage).strip().lower(),
+        verify_mode=str(args.verify_mode).strip().lower(),
+        cycle_executor_mode=str(getattr(args, 'cycle_executor_mode', '')).strip().lower(),
+        metadata=job_metadata,
+        command=list(spec.get('command') or []),
+        execution_timeout_seconds=execution_timeout_seconds,
+        temporal_contract=temporal_contract,
+    )
     retry_policy = _build_retry_policy(temporal_contract)
     static_summary = _build_static_summary(
         job_name=job_name,
@@ -1095,6 +1088,7 @@ def _schedule_spec(
     execution_timeout_seconds: Optional[int] = None,
 ) -> Dict[str, object]:
     """Create one internal schedule spec."""
+    normalized_job_name = temporal_domain.normalize_job_name(job_name)
     resolved_timeout = (
         max(30, int(execution_timeout_seconds))
         if execution_timeout_seconds is not None
@@ -1102,12 +1096,12 @@ def _schedule_spec(
     )
     resolved_metadata = dict(metadata or {})
     temporal_contract = _resolve_job_temporal_contract(
-        job_name=job_name,
+        job_name=normalized_job_name,
         execution_timeout_seconds=resolved_timeout,
     )
     return {
-        'job_name': str(job_name),
-        'schedule_id': _schedule_id(args, job_name),
+        'job_name': normalized_job_name,
+        'schedule_id': _schedule_id(args, normalized_job_name),
         'workflow_name': str(workflow_name).strip(),
         'every_minutes': max(1, int(every_minutes)),
         'execution_timeout_seconds': resolved_timeout,
@@ -1331,12 +1325,6 @@ def _run_async(coro):  # type: ignore[no-untyped-def]
 def _dedupe_items(items: Sequence[str]) -> List[str]:
     """Return stable deduplicated list."""
     return normalize_and_dedupe_strings(items, strip=True, drop_empty=True)
-
-
-def _write_json(path: Path, payload: Dict[str, object]) -> None:
-    """Write JSON payload to path."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
 
 
 def _utc_now() -> str:

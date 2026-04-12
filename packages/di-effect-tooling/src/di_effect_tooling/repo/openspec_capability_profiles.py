@@ -19,7 +19,7 @@ from typing import Set
 from typing import Tuple
 
 from di_effect_compat.attrs import frozen
-from di_effect_compat.toml import tomllib
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
 from di_effect_tooling.repo.openspec_dynamic_facets import load_dynamic_facet_axes
 from di_effect_tooling.repo.root import repo_root
 
@@ -343,15 +343,13 @@ def _load_profile_payload(path: Path) -> Dict[str, object]:
         ValueError: If the TOML content is invalid.
     """
     try:
-        with path.open('rb') as handle:
-            payload = tomllib.load(handle)
-    except tomllib.TOMLDecodeError as exc:
+        return load_toml_mapping(path, encoding='utf-8')
+    except TypeError as exc:
+        msg = '{0}: capability profile must decode to a TOML table'.format(path.as_posix())
+        raise TypeError(msg) from exc
+    except Exception as exc:
         message = '{0}: invalid capability profile TOML: {1}'.format(path.as_posix(), exc)
         raise ValueError(message) from exc
-    if not isinstance(payload, dict):
-        msg = '{0}: capability profile must decode to a TOML table'.format(path.as_posix())
-        raise TypeError(msg)
-    return payload
 
 
 def _load_family_catalog_payload(path: Path) -> Dict[str, object]:
@@ -368,18 +366,16 @@ def _load_family_catalog_payload(path: Path) -> Dict[str, object]:
         ValueError: If the TOML content is invalid.
     """
     try:
-        with path.open('rb') as handle:
-            payload = tomllib.load(handle)
-    except tomllib.TOMLDecodeError as exc:
+        return load_toml_mapping(path, encoding='utf-8')
+    except TypeError as exc:
+        msg = '{0}: capability family catalog must decode to a TOML table'.format(path.as_posix())
+        raise TypeError(msg) from exc
+    except Exception as exc:
         message = '{0}: invalid capability family catalog TOML: {1}'.format(
             path.as_posix(),
             exc,
         )
         raise ValueError(message) from exc
-    if not isinstance(payload, dict):
-        msg = '{0}: capability family catalog must decode to a TOML table'.format(path.as_posix())
-        raise TypeError(msg)
-    return payload
 
 
 def _required_string(value: object, *, label: str) -> str:

@@ -12,6 +12,7 @@ from datetime import timezone
 import pytest
 
 import di_effect_tooling.repo.compat_capability_authority_policy as policy_module
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 
 # ============================================================================
 # Tests
@@ -63,40 +64,39 @@ def test_defaults_are_loaded():
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     policy_path = tmp_path / 'compat_capability_authority.toml'
     expires_on = (datetime.now(timezone.utc).date() + timedelta(days=365)).isoformat()
-    policy_path.write_text(
-        '\n'.join(
-            [
-                '[scan]',
-                'roots = ["alpha"]',
-                'suffixes = [".py"]',
-                'exclude_paths = ["alpha/generated.py"]',
-                '',
-                '[governance]',
-                'review_window_days = 30',
-                '',
-                '[rules]',
-                'fail_on_stale_allowlist = false',
-                '',
-                '[[authority]]',
-                'name = "compat.sample"',
-                'authority_kind = "compat"',
-                'canonical_module = "di_effect_compat.sample"',
-                'canonical_symbols = ["load"]',
-                'owner_paths = ["packages/di-effect-sample/src/di_effect_sample.py"]',
-                'raw_external_dependencies = ["demo-backport"]',
-                (
-                    'import_policy = { disallowed_runtime_modules = ["attrs"], '
-                    'disallowed_stdlib = ["dataclasses"] }'
-                ),
-                (
-                    'allowed_wrapper_functions = [{ wrapper = "scripts/demo.py:load", '
-                    'owner = "architecture-committee", reason = "Legacy shared helper during '
-                    'migration.", expires_on = "' + expires_on + '" }]'
-                ),
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        policy_path,
+        {
+            'scan': {
+                'roots': ['alpha'],
+                'suffixes': ['.py'],
+                'exclude_paths': ['alpha/generated.py'],
+            },
+            'governance': {'review_window_days': 30},
+            'rules': {'fail_on_stale_allowlist': False},
+            'authority': [
+                {
+                    'name': 'compat.sample',
+                    'authority_kind': 'compat',
+                    'canonical_module': 'di_effect_compat.sample',
+                    'canonical_symbols': ['load'],
+                    'owner_paths': ['packages/di-effect-sample/src/di_effect_sample.py'],
+                    'raw_external_dependencies': ['demo-backport'],
+                    'import_policy': {
+                        'disallowed_runtime_modules': ['attrs'],
+                        'disallowed_stdlib': ['dataclasses'],
+                    },
+                    'allowed_wrapper_functions': [
+                        {
+                            'wrapper': 'scripts/demo.py:load',
+                            'owner': 'architecture-committee',
+                            'reason': 'Legacy shared helper during migration.',
+                            'expires_on': expires_on,
+                        }
+                    ],
+                }
+            ],
+        },
     )
     monkeypatch.setenv('DI_EFFECT_COMPAT_CAPABILITY_AUTHORITY_POLICY_PATH', str(policy_path))
     module = importlib.reload(policy_module)
@@ -129,36 +129,35 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
 def test_policy_rejects_wrapper_exception_inside_review_window(monkeypatch, tmp_path):
     policy_path = tmp_path / 'compat_capability_authority.toml'
     expires_on = (datetime.now(timezone.utc).date() + timedelta(days=10)).isoformat()
-    policy_path.write_text(
-        '\n'.join(
-            [
-                '[scan]',
-                'roots = ["alpha"]',
-                'suffixes = [".py"]',
-                'exclude_paths = []',
-                '',
-                '[governance]',
-                'review_window_days = 30',
-                '',
-                '[rules]',
-                'fail_on_stale_allowlist = false',
-                '',
-                '[[authority]]',
-                'name = "compat.sample"',
-                'authority_kind = "compat"',
-                'canonical_module = "di_effect_compat.sample"',
-                'canonical_symbols = ["load"]',
-                'owner_paths = ["packages/di-effect-sample/src/di_effect_sample.py"]',
-                'raw_external_dependencies = []',
-                (
-                    'allowed_wrapper_functions = [{ wrapper = "scripts/demo.py:load", '
-                    'owner = "architecture-committee", reason = "Legacy shared helper during '
-                    'migration.", expires_on = "' + expires_on + '" }]'
-                ),
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        policy_path,
+        {
+            'scan': {
+                'roots': ['alpha'],
+                'suffixes': ['.py'],
+                'exclude_paths': [],
+            },
+            'governance': {'review_window_days': 30},
+            'rules': {'fail_on_stale_allowlist': False},
+            'authority': [
+                {
+                    'name': 'compat.sample',
+                    'authority_kind': 'compat',
+                    'canonical_module': 'di_effect_compat.sample',
+                    'canonical_symbols': ['load'],
+                    'owner_paths': ['packages/di-effect-sample/src/di_effect_sample.py'],
+                    'raw_external_dependencies': [],
+                    'allowed_wrapper_functions': [
+                        {
+                            'wrapper': 'scripts/demo.py:load',
+                            'owner': 'architecture-committee',
+                            'reason': 'Legacy shared helper during migration.',
+                            'expires_on': expires_on,
+                        }
+                    ],
+                }
+            ],
+        },
     )
     monkeypatch.setenv('DI_EFFECT_COMPAT_CAPABILITY_AUTHORITY_POLICY_PATH', str(policy_path))
     try:
@@ -171,41 +170,37 @@ def test_policy_rejects_wrapper_exception_inside_review_window(monkeypatch, tmp_
 
 def test_policy_rejects_duplicate_raw_external_dependency(monkeypatch, tmp_path):
     policy_path = tmp_path / 'compat_capability_authority.toml'
-    policy_path.write_text(
-        '\n'.join(
-            [
-                '[scan]',
-                'roots = ["alpha"]',
-                'suffixes = [".py"]',
-                'exclude_paths = []',
-                '',
-                '[governance]',
-                'review_window_days = 30',
-                '',
-                '[rules]',
-                'fail_on_stale_allowlist = false',
-                '',
-                '[[authority]]',
-                'name = "compat.first"',
-                'authority_kind = "compat"',
-                'canonical_module = "di_effect_compat.first"',
-                'canonical_symbols = ["load"]',
-                'owner_paths = ["packages/di-effect-compat/src/di_effect_compat/first.py"]',
-                'raw_external_dependencies = ["demo-backport"]',
-                'allowed_wrapper_functions = []',
-                '',
-                '[[authority]]',
-                'name = "compat.second"',
-                'authority_kind = "compat"',
-                'canonical_module = "di_effect_compat.second"',
-                'canonical_symbols = ["dump"]',
-                'owner_paths = ["packages/di-effect-compat/src/di_effect_compat/second.py"]',
-                'raw_external_dependencies = ["demo-backport"]',
-                'allowed_wrapper_functions = []',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        policy_path,
+        {
+            'scan': {
+                'roots': ['alpha'],
+                'suffixes': ['.py'],
+                'exclude_paths': [],
+            },
+            'governance': {'review_window_days': 30},
+            'rules': {'fail_on_stale_allowlist': False},
+            'authority': [
+                {
+                    'name': 'compat.first',
+                    'authority_kind': 'compat',
+                    'canonical_module': 'di_effect_compat.first',
+                    'canonical_symbols': ['load'],
+                    'owner_paths': ['packages/di-effect-compat/src/di_effect_compat/first.py'],
+                    'raw_external_dependencies': ['demo-backport'],
+                    'allowed_wrapper_functions': [],
+                },
+                {
+                    'name': 'compat.second',
+                    'authority_kind': 'compat',
+                    'canonical_module': 'di_effect_compat.second',
+                    'canonical_symbols': ['dump'],
+                    'owner_paths': ['packages/di-effect-compat/src/di_effect_compat/second.py'],
+                    'raw_external_dependencies': ['demo-backport'],
+                    'allowed_wrapper_functions': [],
+                },
+            ],
+        },
     )
     monkeypatch.setenv('DI_EFFECT_COMPAT_CAPABILITY_AUTHORITY_POLICY_PATH', str(policy_path))
     try:

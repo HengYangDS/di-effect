@@ -21,13 +21,13 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
-from di_effect_stdlib.config.loaders.files import load_toml_file
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report_payload
 from di_effect_tooling.cli.presentation import section_payload
@@ -89,14 +89,14 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the orphan markdown check."""
-    args = SimpleNamespace(registry=registry, zones=zones)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        registry=registry,
+        zones=zones,
     )
     return _run(args)
 
@@ -110,7 +110,7 @@ def _load_registry_paths(registry_path: Path) -> Set[str]:
     """Load registered document paths from the registry TOML."""
     if not registry_path.is_file():
         return set()
-    data = load_toml_file(str(registry_path))
+    data = load_toml_mapping(registry_path, encoding='utf-8')
     docs_root = _registry_docs_root(registry_path)
     paths: Set[str] = set()
     for entry in iter_registry_documents(data):

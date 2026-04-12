@@ -17,7 +17,6 @@ Usage:
 # Imports
 # ============================================================================
 
-import json
 import re
 import sys
 from collections import defaultdict
@@ -27,7 +26,9 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_stdlib.io.paths import format_path
+from di_effect_stdlib.io.text import open_text
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_success
@@ -122,7 +123,7 @@ class _DocMetricsCollector:
         sizes: List[int] = []
         for md_file in self._ssot_files:
             try:
-                with open(md_file, 'r', encoding='utf-8') as f:
+                with open_text(md_file, encoding='utf-8') as f:
                     line_count = sum(1 for _ in f)
                 sizes.append(line_count)
             except (UnicodeDecodeError, IOError):
@@ -162,7 +163,7 @@ class _DocMetricsCollector:
                 content = read_text(md_file, encoding='utf-8')
             except (UnicodeDecodeError, IOError):
                 try:
-                    content = read_text(md_file, encoding='utf-8-sig')
+                    content = read_text(md_file, encoding='utf-8')
                 except (UnicodeDecodeError, OSError):
                     continue
 
@@ -268,7 +269,7 @@ class _DocMetricsCollector:
         docs: List[tuple] = []
         for md_file in self._ssot_files:
             try:
-                with open(md_file, 'r', encoding='utf-8') as f:
+                with open_text(md_file, encoding='utf-8') as f:
                     line_count = sum(1 for _ in f)
                 rel_path = md_file.relative_to(self.project_root).as_posix()
                 docs.append((rel_path, line_count))
@@ -500,14 +501,6 @@ def _is_under(path: Path, root: Path) -> bool:
     return True
 
 
-def _write_metrics(path: Path, metrics: Dict[str, Any]) -> None:
-    """Persist metrics JSON using stable formatting."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open('w', encoding='utf-8', newline='\n') as handle:
-        json.dump(metrics, handle, indent=2, ensure_ascii=True, sort_keys=True)
-        handle.write('\n')
-
-
 # ============================================================================
 # Main
 # ============================================================================
@@ -529,7 +522,7 @@ def main() -> int:
     metrics_path = project_root / DOC_METRICS_METRICS_PATH
     metrics_path_label = format_path(metrics_path, project_root)
     try:
-        _write_metrics(metrics_path, metrics)
+        write_json_mapping(metrics_path, metrics, ensure_parent=True, sort_keys=True)
     except OSError as exc:
         emit_check_error(
             'Doc metrics',

@@ -6,21 +6,20 @@
 
 import shlex
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
@@ -78,14 +77,13 @@ def run(
     Returns:
         Process exit code, where 0 is success.
     """
-    args = SimpleNamespace(paths=paths)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        paths=paths,
     )
     root = repo_root()
     raw_paths = [Path(item) for item in (args.paths or [])]
@@ -167,8 +165,7 @@ def _check_modules(md_paths: Sequence[Path], root: Path) -> List[Tuple[str, Path
     """Validate module references across markdown files."""
     missing: List[Tuple[str, Path, int, str]] = []
     for md_path in md_paths:
-        text = read_text(md_path, errors='ignore')
-        for module, line_no, line in _extract_modules(text.splitlines()):
+        for module, line_no, line in _extract_modules(read_lines(md_path, errors='ignore')):
             if not _should_check(module):
                 continue
             if not _module_exists(root, module):

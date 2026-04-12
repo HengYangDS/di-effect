@@ -24,7 +24,10 @@ Migration note (2026-03-17):
 ## Environment + maintenance
 
 - [`scripts/env/bootstrap_env.py`](env/bootstrap_env.py) (ENV-00): print environment bootstrap commands
-  (uv/conda/poetry/pip); supports `--python`, `--venv-dir`, `--poetry-dir`.
+  (uv/conda/poetry/pip); supports `--python`, `--venv-dir`, `--poetry-dir`, and `--apply`
+  executes venv-bound installs plus ENV-19 for `pip` / `uv`.
+- [`scripts/checks/check_dev_toolchain_runtime.py`](checks/check_dev_toolchain_runtime.py) (ENV-19):
+  validate or repair the active interpreter against the canonical dev requirements surface.
 - [`scripts/maintenance/clean_artifacts.py`](maintenance/clean_artifacts.py) (RUN-51): clean non-canonical artifacts (root + optional
   `--include-tools` / `--include-var`).
 - [`scripts/maintenance/generate_guidelines_bundle.py`](maintenance/generate_guidelines_bundle.py): bundle
@@ -270,8 +273,6 @@ Migration note (2026-03-17):
 - [`scripts/checks/check_import_boundary_contracts.py`](checks/check_import_boundary_contracts.py): enforce typed import boundary contracts plus
   core-internal leakage and primitive-shadowing guardrails across
   `packages/tests/examples/scripts/tools`.
-- [`scripts/checks/check_internal_imports.py`](checks/check_internal_imports.py): compatibility aggregate over the canonical package
-  import, module dependency, and import boundary contract checks.
 - [`scripts/checks/check_doc_anchors.py`](checks/check_doc_anchors.py) (SSOT-01): validate doc anchors.
 - [`scripts/checks/check_doc_naming.py`](checks/check_doc_naming.py) (SSOT-02): enforce SSOT doc naming rules.
 - [`scripts/checks/check_doc_registry.py`](checks/check_doc_registry.py) (SSOT-03): validate REGISTRY coverage and consistency.

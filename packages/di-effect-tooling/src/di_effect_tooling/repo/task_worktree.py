@@ -157,7 +157,6 @@ def ensure_task_worktree(
         cwd=primary_root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode != 0:
         detail = str(result.stderr or result.stdout or '').strip()
@@ -328,7 +327,6 @@ def _resolve_branch_upstream(root: Path, *, branch_name: str) -> str:
         cwd=root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode != 0:
         detail = str(result.stderr or result.stdout or '').strip()

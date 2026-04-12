@@ -7,6 +7,7 @@
 import importlib
 
 import di_effect_tooling.repo.bom_policy as bom_policy
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 
 # ============================================================================
 # Tests
@@ -22,18 +23,16 @@ def test_defaults_are_loaded():
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     policy_path = tmp_path / 'bom.toml'
-    policy_path.write_text(
-        '\n'.join(
-            [
-                '[cache]',
-                'enable_env = "ENV_A"',
-                'path_env = "ENV_B"',
-                'default_path = "./cache/bom_custom.json"',
-                'version = 3',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        policy_path,
+        {
+            'cache': {
+                'enable_env': 'ENV_A',
+                'path_env': 'ENV_B',
+                'default_path': './cache/bom_custom.json',
+                'version': 3,
+            }
+        },
     )
     monkeypatch.setenv('DI_EFFECT_BOM_POLICY_PATH', str(policy_path))
     module = importlib.reload(bom_policy)

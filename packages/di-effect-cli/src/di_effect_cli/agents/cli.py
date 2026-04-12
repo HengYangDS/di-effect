@@ -23,7 +23,7 @@ from di_effect_cli.agents.cli_task_commands import register_task_commands
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.pythonpath import build_pythonpath
@@ -76,9 +76,8 @@ def build_app() -> Any:
         config_section: Optional[str] = CONFIG_SECTION_OPTION,
         log_json: bool = LOG_JSON_OPTION,
     ) -> None:
-        apply_cli_options(
+        prepare_cli_args(
             ctx,
-            SimpleNamespace(),
             config_path=config_path,
             config_section=config_section,
             log_json=log_json,

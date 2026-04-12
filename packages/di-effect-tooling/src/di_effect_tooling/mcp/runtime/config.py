@@ -9,19 +9,21 @@ Boundary: JSON read/write only; no process execution.
 # Imports
 # ============================================================================
 
-import json
 import os
 from copy import deepcopy
 from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import Dict
+from typing import Mapping
 from typing import Optional
 from typing import Tuple
 from typing import Union
 from typing import cast
 
+from di_effect_stdlib.config.loaders.files import parse_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_stdlib.io.text import read_text_optional
-from di_effect_stdlib.io.text import write_text
+from di_effect_stdlib.io.text import reject_utf8_bom
 from di_effect_tooling.mcp.runtime.targets import LOCAL_CLIENT_TARGET
 from di_effect_tooling.mcp.runtime.targets import apply_mcp_target_payload
 from di_effect_tooling.mcp.runtime.template_env import build_repo_template_env_values
@@ -73,13 +75,10 @@ def read_json(path: Union[str, Path]) -> Optional[Dict[str, object]]:
         TypeError: If the JSON payload is not an object.
     """
     file_path = Path(path)
-    raw = read_text_optional(file_path, encoding='utf-8-sig', default='')
+    raw = read_text_optional(file_path, encoding='utf-8', default='')
     if not raw.strip():
         return None
-    payload = json.loads(raw)
-    if not isinstance(payload, dict):
-        raise TypeError('MCP config must be a JSON object.')
-    return payload
+    return cast(Dict[str, object], parse_json_mapping(raw))
 
 
 def write_json(path: Union[str, Path], payload: object) -> None:
@@ -89,8 +88,16 @@ def write_json(path: Union[str, Path], payload: object) -> None:
         path (Union[str, Path]): JSON file path.
         payload (object): JSON-serializable payload.
     """
-    text = json.dumps(payload, indent=2)
-    write_text(Path(path), text, ensure_parent=True)
+    if not isinstance(payload, Mapping):
+        raise TypeError('MCP config must be a JSON object.')
+    write_json_mapping(
+        path,
+        cast(Mapping[str, object], payload),
+        indent=2,
+        ensure_ascii=True,
+        sort_keys=False,
+        ensure_parent=True,
+    )
 
 
 def render_template_text(template: str, repo_root: str, mcp_python: str) -> Dict[str, object]:
@@ -107,14 +114,11 @@ def render_template_text(template: str, repo_root: str, mcp_python: str) -> Dict
     Raises:
         TypeError: If the rendered payload is not a JSON object.
     """
-    template = template.lstrip('\ufeff')
+    template = reject_utf8_bom(template, source='MCP template text')
     mapping = _build_template_vars(repo_root, mcp_python)
     for key, value in mapping.items():
         template = template.replace('${%s}' % key, value)
-    payload = json.loads(template)
-    if not isinstance(payload, dict):
-        raise TypeError('Rendered MCP config must be a JSON object.')
-    return payload
+    return cast(Dict[str, object], parse_json_mapping(template))
 
 
 def render_template(path: Union[str, Path], repo_root: str, mcp_python: str) -> Dict[str, object]:
@@ -129,7 +133,7 @@ def render_template(path: Union[str, Path], repo_root: str, mcp_python: str) -> 
         Dict[str, object]: Rendered MCP config payload.
     """
     template_path = Path(path)
-    template = read_text_optional(template_path, encoding='utf-8-sig', default='')
+    template = read_text_optional(template_path, encoding='utf-8', default='')
     return render_template_text(template, repo_root, mcp_python)
 
 

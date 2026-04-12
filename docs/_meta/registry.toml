@@ -2,7 +2,13 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
+<<<<<<< HEAD
 updated = "2026-04-10"
+||||||| cdf0a5b61
+updated = "2026-04-07"
+=======
+updated = "2026-04-12"
+>>>>>>> dev
 source = "docos"
 
 [[domains]]
@@ -638,6 +644,22 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+<<<<<<< HEAD
+||||||| cdf0a5b61
+=======
+doc_id = "DOC-ADR-132"
+path = "adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md"
+title = "ADR-040: Package Topology and Canonical Host Convergence"
+type = "spec"
+domain = "ADR"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+>>>>>>> dev
 doc_id = "DOC-ADR-131"
 path = "adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md"
 title = "ADR-041: MECE Package Ontology and Extension Modes"
@@ -3388,7 +3410,13 @@ notes = ""
 [[documents]]
 doc_id = "DOC-OPS-038"
 path = "operations/blueprint/bp-026-tao-system-full-landing-plan.md"
+<<<<<<< HEAD
 title = "Tao System Full Landing Plan and Batch Fracture Program"
+||||||| cdf0a5b61
+title = "Full Mechanism Coverage and Convergence Map"
+=======
+title = "BP-026: Tao System Full Landing Plan and Batch Fracture Program"
+>>>>>>> dev
 type = "spec"
 domain = "OPS"
 status = "active"

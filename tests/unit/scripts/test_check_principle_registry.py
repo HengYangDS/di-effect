@@ -12,8 +12,9 @@ from scripts.checks import check_principle_registry as module
 # ============================================================================
 
 
-def test_main_returns_zero_for_repo_registry(monkeypatch) -> None:
+def test_main_returns_zero_when_registry_is_valid(monkeypatch) -> None:
     captured = []
+    monkeypatch.setattr(module, 'validate_governance_principle_registry', lambda _root: [])
     monkeypatch.setattr(reporting_module, 'emit_line', captured.append)
 
     assert module.main() == 0

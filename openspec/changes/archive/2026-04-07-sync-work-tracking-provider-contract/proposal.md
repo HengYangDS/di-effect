@@ -38,7 +38,7 @@ Out of scope:
 
 ### New Capabilities
 
-None.
+- None.
 
 ### Modified Capabilities
 

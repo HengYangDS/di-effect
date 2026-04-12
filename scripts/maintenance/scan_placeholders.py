@@ -16,11 +16,11 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -85,10 +85,11 @@ def run(
     Returns:
         Process exit code, where 0 is success.
     """
-    args = SimpleNamespace(root=root, paths=paths, allow_paths=allow_paths or [])
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
+        root=root,
+        paths=paths,
+        allow_paths=allow_paths or [],
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -167,9 +168,8 @@ def _is_allowed(path: Path, allow_roots: Sequence[Path]) -> bool:
 def _iter_hits(path: Path, pattern: re.Pattern) -> List[Tuple[int, str, str]]:
     """Collect placeholder hits in a file outside code fences."""
     hits: List[Tuple[int, str, str]] = []
-    text = read_text(path, encoding='utf-8')
     in_fence = False
-    for idx, line in enumerate(text.splitlines(), start=1):
+    for idx, line in enumerate(read_lines(path, encoding='utf-8'), start=1):
         if CODE_FENCE_RE.match(line):
             in_fence = not in_fence
             continue

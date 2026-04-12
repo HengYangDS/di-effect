@@ -12,7 +12,7 @@ from typing import Optional
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import EvidenceSession
@@ -108,7 +108,12 @@ def run(  # noqa: PLR0913 - CLI options surface
 ) -> int:
     """Run the command."""
     _validate_action(action)
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         action=action,
         env_file=env_file,
         compose_file=compose_file,
@@ -119,16 +124,12 @@ def run(  # noqa: PLR0913 - CLI options surface
         evidence_dir=evidence_dir,
         evidence_tag=evidence_tag,
     )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
+    return _run(args)
 
+
+def _run(args: SimpleNamespace) -> int:
+    """Execute integration stack action flow."""
     root = repo_root()
     compose_file = resolve_repo_path(root, str(args.compose_file))
     profiles = parse_profiles(args.profile)

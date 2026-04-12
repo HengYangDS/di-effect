@@ -9,7 +9,6 @@ Boundary: Repo-local JSON/report interpretation only; no subprocess execution.
 # Imports
 # ============================================================================
 
-import json
 import sys
 from datetime import datetime
 from datetime import timedelta
@@ -19,14 +18,15 @@ from typing import Dict
 from typing import List
 from typing import Tuple
 
+from di_effect_tooling.repo.artifact_io import load_artifact_mapping
 from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITY_TASKS_JSON
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_JSON
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_SYNC_POLICY_JSON
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITY_TASKS_JSON
 from di_effect_tooling.repo.opportunity_sync_skip_summary import summarize_open_skip_breakdown
 from di_effect_tooling.repo.skill_discovery.health import summarize_input_health
-from di_effect_tooling.workflow.telemetry import parse_int
-from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
+from di_effect_tooling.workflow.coercion import parse_int
+from di_effect_tooling.workflow.coercion import parse_utc_timestamp
 
 # ============================================================================
 # Exports
@@ -99,7 +99,7 @@ def load_skill_discovery_health(*, root: Path) -> Dict[str, object]:
             'opportunity_count': 0,
             'selected_domain_count': 0,
         }
-    payload = _load_json(report_path)
+    payload = load_artifact_mapping(report_path)
     diagnostics = payload.get('diagnostics')
     if not isinstance(diagnostics, dict):
         diagnostics = {}
@@ -251,7 +251,7 @@ def _load_opportunity_sync_summary(
     report_path = root / str(report_relative_path)
     if not report_path.exists():
         return _empty_opportunity_sync_summary(report_path=report_path)
-    payload = _load_json(report_path)
+    payload = load_artifact_mapping(report_path)
     inputs = payload.get('inputs')
     if not isinstance(inputs, dict):
         inputs = {}
@@ -339,26 +339,6 @@ def _empty_opportunity_sync_summary(*, report_path: Path) -> Dict[str, object]:
         'other_top_skip_count': 0,
         'other_top_skip_summary': 'none',
     }
-
-
-def _load_json(path: Path) -> Dict[str, object]:
-    """Load one JSON object with safe fallback.
-
-    Args:
-        path (Path): JSON file path.
-
-    Returns:
-        Dict[str, object]: Loaded JSON object, or an empty dict.
-    """
-    if not path.exists():
-        return {}
-    try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except ValueError:
-        return {}
-    if isinstance(payload, dict):
-        return payload
-    return {}
 
 
 def _count_action_statuses(rows: object, *, status: str) -> int:

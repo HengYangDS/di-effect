@@ -38,6 +38,10 @@ from scripts.checks import validate_policy_registry
 # ============================================================================
 
 
+def _passthrough_prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(**kwargs)
+
+
 def test_reporting_public_error_aliases_match_internal_behavior(monkeypatch):
     messages = []
 
@@ -145,7 +149,7 @@ def test_doc_freshness_emits_error_when_governance_config_missing(monkeypatch, t
 
     missing = tmp_path / 'policy.toml'
     monkeypatch.setattr(reporting_module, 'emit_line', _capture)
-    monkeypatch.setattr(check_doc_freshness, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_doc_freshness, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(check_doc_freshness, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(check_doc_freshness, 'normalize_path', lambda path, root: missing)
 
@@ -316,7 +320,7 @@ def test_markdown_lint_emits_error_when_config_missing(monkeypatch, tmp_path: Pa
 
     missing = tmp_path / '.config' / 'lint' / 'markdown' / '.markdownlint-cli2.yaml'
     monkeypatch.setattr(reporting_module, 'emit_line', _capture)
-    monkeypatch.setattr(check_markdown_lint, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_markdown_lint, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(check_markdown_lint, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(check_markdown_lint, '_find_legacy_configs', lambda root: [])
     monkeypatch.setattr(check_markdown_lint, 'normalize_path', lambda path, root: missing)
@@ -347,7 +351,7 @@ def test_markdown_lint_emits_error_when_legacy_configs_exist(monkeypatch, tmp_pa
     legacy.write_text('x: 1\n', encoding='utf-8')
 
     monkeypatch.setattr(reporting_module, 'emit_line', _capture)
-    monkeypatch.setattr(check_markdown_lint, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_markdown_lint, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(check_markdown_lint, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(check_markdown_lint, '_find_legacy_configs', lambda root: [legacy])
 
@@ -381,7 +385,7 @@ def test_markdown_lint_emits_error_when_config_path_is_noncanonical(monkeypatch,
     custom.write_text('globs:\n  - "**/*.md"\n', encoding='utf-8')
 
     monkeypatch.setattr(reporting_module, 'emit_line', _capture)
-    monkeypatch.setattr(check_markdown_lint, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(check_markdown_lint, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(check_markdown_lint, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(check_markdown_lint, '_find_legacy_configs', lambda root: [])
 

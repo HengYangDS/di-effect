@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import re
 import shlex
 from pathlib import Path
 from types import SimpleNamespace
@@ -14,22 +13,23 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.io.text import write_text
+from di_effect_stdlib.config.loaders.files import write_toml_text
+from di_effect_stdlib.io.text import read_text_lines
 from di_effect_stdlib.text.sections import require_section
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.package_metadata_runtime import collect_package_records_or_raise
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.packaging.pyproject_io import load_pyproject
+from di_effect_tooling.python.policy import load_python_config
+from di_effect_tooling.python.policy import parse_python_major_minor
+from di_effect_tooling.python.policy import require_python_config_value
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.layout import PACKAGES_DIRNAME
-from di_effect_tooling.repo.packages import iter_package_dirs
-from di_effect_tooling.repo.packages import package_module_name
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.test_runtime_policy import load_test_runtime_policy
 
 # ============================================================================
 # Config
@@ -76,14 +76,13 @@ def run(
     Returns:
         int: Exit code.
     """
-    args = SimpleNamespace(check=check)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        check=check,
     )
     return _run(args)
 
@@ -95,20 +94,12 @@ def run(
 
 def _iter_packages(root: Path) -> Iterable[Tuple[str, str, str]]:
     """Yield package names, module names, and source paths."""
-    for entry in iter_package_dirs(root):
-        pyproject = entry / 'pyproject.toml'
-        if not pyproject.exists():
-            continue
-        data = load_pyproject(pyproject)
-        project = data.get('project')
-        if not isinstance(project, dict):
-            continue
-        name = project.get('name')
-        if not isinstance(name, str) or not name:
-            continue
-        module = package_module_name(name)
-        src_path = (Path(PACKAGES_DIRNAME) / entry.name / 'src').as_posix()
-        yield name, module, src_path
+    for package in collect_package_records_or_raise(root=root):
+        yield (
+            package.name,
+            package.module_name,
+            package.src_path.relative_to(root).as_posix(),
+        )
 
 
 def _normalize_order(modules: List[str], preferred: Optional[List[str]]) -> List[str]:
@@ -285,19 +276,9 @@ def _replace_scalar(
     raise ValueError(f'Key {key!r} not found in section [{section}]')
 
 
-def _parse_python_major_minor(value: str) -> Tuple[int, int]:
-    """Parse major.minor components from a Python version string."""
-    parts = [int(item) for item in re.findall(r'\d+', value)[:2]]
-    if not parts:
-        raise ValueError(f'Invalid Python version: {value!r}')
-    if len(parts) == 1:
-        parts.append(0)
-    return parts[0], parts[1]
-
-
 def _to_ruff_target(value: str) -> str:
     """Render Ruff target-version from a Python version string."""
-    major, minor = _parse_python_major_minor(value)
+    major, minor = parse_python_major_minor(value, label='tool.di_effect.python.ruff')
     return f'py{major}{minor}'
 
 
@@ -315,43 +296,23 @@ def _run(args: SimpleNamespace) -> int:
     """
     root = repo_root()
     pyproject_path = root / 'pyproject.toml'
-
-    data = load_pyproject(pyproject_path)
-    tool = data.get('tool', {})
-    coverage_sources = (
-        tool.get('coverage', {}).get('run', {}).get('source', []) if isinstance(tool, dict) else []
-    )
-    if not isinstance(coverage_sources, list):
-        coverage_sources = []
-    coverage_sources = [item for item in coverage_sources if isinstance(item, str)]
+    test_runtime_policy = load_test_runtime_policy(root)
+    coverage_sources = list(test_runtime_policy.coverage_sources)
 
     packages = list(_iter_packages(root))
     modules = [module for _, module, _ in packages]
     ordered_modules = _normalize_order(modules, coverage_sources)
 
-    pytest_addopts = (
-        tool.get('pytest', {}).get('ini_options', {}).get('addopts')
-        if isinstance(tool, dict)
-        else None
-    )
+    pytest_addopts = test_runtime_policy.pytest_addopts
     if not isinstance(pytest_addopts, str):
         raise TypeError('tool.pytest.ini_options.addopts must be a string')
-    python_policy = tool.get('di_effect', {}).get('python') if isinstance(tool, dict) else None
-    if not isinstance(python_policy, dict):
-        raise TypeError('tool.di_effect.python section is missing or invalid')
-    mypy_python = python_policy.get('mypy')
-    ty_python = python_policy.get('ty')
-    ruff_python = python_policy.get('ruff')
-    if not isinstance(mypy_python, str) or not mypy_python:
-        raise TypeError('tool.di_effect.python.mypy must be a non-empty string')
-    if not isinstance(ty_python, str) or not ty_python:
-        raise TypeError('tool.di_effect.python.ty must be a non-empty string')
-    if not isinstance(ruff_python, str) or not ruff_python:
-        raise TypeError('tool.di_effect.python.ruff must be a non-empty string')
+    python_policy = load_python_config(root)
+    mypy_python = require_python_config_value(python_policy, key='mypy')
+    ty_python = require_python_config_value(python_policy, key='ty')
+    ruff_python = require_python_config_value(python_policy, key='ruff')
 
     new_addopts = _build_addopts(pytest_addopts, ordered_modules)
-    content = read_text(pyproject_path, encoding='utf-8')
-    lines = content.splitlines()
+    content, lines = read_text_lines(pyproject_path, encoding='utf-8')
 
     _replace_scalar(lines, SECTION_PYTEST, 'addopts', new_addopts)
     _replace_scalar(lines, SECTION_MYPY, 'python_version', mypy_python)
@@ -373,7 +334,7 @@ def _run(args: SimpleNamespace) -> int:
         emit_line('Tooling lists are out of date. Run scripts/sync/sync_tooling_lists.py')
         return 1
 
-    write_text(pyproject_path, updated, encoding='utf-8', newline='\n')
+    write_toml_text(pyproject_path, updated, encoding='utf-8', newline='\n')
     emit_line('Updated tooling lists in pyproject.toml.')
     return 0
 

@@ -28,6 +28,8 @@ __all__ = [
     'TOOLS_ENV_EXAMPLE_RELATIVE',
     'TOOLS_ENV_LOCAL_RELATIVE',
     'load_env_file',
+    'load_stdlib_text_module',
+    'load_tooling_commands_module',
     'resolve_tools_env_file',
 ]
 
@@ -47,6 +49,50 @@ _FALLBACKS = SimpleNamespace(
 # ============================================================================
 # Public API
 # ============================================================================
+
+
+def load_stdlib_text_module() -> ModuleType:
+    """Load canonical repo stdlib text helpers by path with conservative fallbacks."""
+    inserted = str(_STDLIB_SRC)
+    try:
+        if inserted not in sys.path:
+            sys.path.insert(0, inserted)
+        spec = importlib.util.spec_from_file_location(
+            '_repo_stdlib_text',
+            _STDLIB_SRC / 'di_effect_stdlib' / 'io' / 'text.py',
+        )
+        if spec is None or spec.loader is None:
+            raise ImportError('Could not resolve stdlib text helpers by path.')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+    except (AttributeError, FileNotFoundError, ImportError, OSError, ValueError) as exc:
+        raise ImportError(f'Failed to load stdlib text helpers from {_STDLIB_SRC}') from exc
+    finally:
+        while inserted in sys.path:
+            sys.path.remove(inserted)
+
+
+def load_tooling_commands_module() -> ModuleType:
+    """Load canonical repo tooling command helpers by path with conservative fallbacks."""
+    inserted = str(_TOOLING_SRC)
+    try:
+        if inserted not in sys.path:
+            sys.path.insert(0, inserted)
+        spec = importlib.util.spec_from_file_location(
+            '_repo_tooling_commands',
+            _TOOLING_SRC / 'di_effect_tooling' / 'process' / 'commands.py',
+        )
+        if spec is None or spec.loader is None:
+            raise ImportError('Could not resolve tooling command helpers by path.')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+    except (AttributeError, FileNotFoundError, ImportError, OSError, ValueError) as exc:
+        raise ImportError(f'Failed to load tooling command helpers from {_TOOLING_SRC}') from exc
+    finally:
+        while inserted in sys.path:
+            sys.path.remove(inserted)
 
 
 def load_env_file(path: Path) -> Dict[str, str]:
@@ -97,7 +143,12 @@ def _fallback_load_env_file(path: Path) -> Dict[str, str]:
     values: Dict[str, str] = {}
     if not path.exists():
         return values
-    for raw in path.read_text(encoding='utf-8').splitlines():
+    try:
+        with load_stdlib_text_module().open_text(path) as handle:
+            text = handle.read()
+    except (ImportError, OSError):
+        return values
+    for raw in text.splitlines():
         line = raw.strip()
         if not line or line.startswith('#') or '=' not in line:
             continue

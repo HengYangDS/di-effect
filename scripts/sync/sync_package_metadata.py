@@ -6,27 +6,25 @@
 # ============================================================================
 
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Dict
-from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
+from di_effect_stdlib.io.text import read_text_lines
 from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.text.sections import require_section
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
+from di_effect_tooling.cli.package_metadata_runtime import collect_package_records_or_raise
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.layout import CORE_PACKAGE
-from di_effect_tooling.repo.packages import iter_package_pyprojects
+from di_effect_tooling.repo.package_metadata_policy import PACKAGE_METADATA_CANONICAL_PACKAGE
 from di_effect_tooling.repo.paths.formatting import format_path
 from di_effect_tooling.repo.root import repo_root
 
@@ -37,7 +35,7 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 
-CANONICAL_PACKAGE = CORE_PACKAGE
+CANONICAL_PACKAGE = PACKAGE_METADATA_CANONICAL_PACKAGE
 SECTION_BUILD = 'build-system'
 SECTION_PROJECT = 'project'
 BUILD_KEYS = ('requires', 'build-backend')
@@ -62,14 +60,13 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(check=check)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        check=check,
     )
     return _run(args)
 
@@ -77,18 +74,6 @@ def run(
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _iter_package_pyprojects_with_names(root: Path) -> Iterable[Tuple[str, Path]]:
-    """Iterate package pyprojects with names."""
-    for pyproject in iter_package_pyprojects(root):
-        data = load_pyproject(pyproject)
-        project = data.get('project')
-        if not isinstance(project, dict):
-            continue
-        name = project.get('name')
-        if isinstance(name, str) and name:
-            yield name, pyproject
 
 
 def _find_block_range(lines: List[str], section: str, key: str) -> Tuple[int, int]:
@@ -132,7 +117,7 @@ def _apply_blocks(
 
 def _load_canonical_blocks(path: Path) -> Dict[str, List[str]]:
     """Load canonical blocks."""
-    canonical_lines = read_text(path, encoding='utf-8-sig').splitlines()
+    canonical_lines = read_lines(path, encoding='utf-8')
     return {
         SECTION_BUILD: _extract_blocks(canonical_lines, SECTION_BUILD, BUILD_KEYS),
         SECTION_PROJECT: _extract_blocks(canonical_lines, SECTION_PROJECT, PROJECT_KEYS),
@@ -146,8 +131,7 @@ def _sync_package(
     check: bool,
 ) -> bool:
     """Return sync package."""
-    content = read_text(path, encoding='utf-8-sig')
-    lines = content.splitlines()
+    content, lines = read_text_lines(path, encoding='utf-8')
     _apply_blocks(lines, SECTION_BUILD, canonical_blocks[SECTION_BUILD])
     _apply_blocks(lines, SECTION_PROJECT, canonical_blocks[SECTION_PROJECT])
     updated = '\n'.join(lines)
@@ -177,19 +161,20 @@ def _report_sync(touched: List[Path], root: Path, check: bool) -> int:
 
 def _sync_packages(root: Path, check: bool) -> int:
     """Sync packages."""
-    packages = dict(_iter_package_pyprojects_with_names(root))
-    canonical_path = packages.get(CANONICAL_PACKAGE)
-    if canonical_path is None:
+    package_records = collect_package_records_or_raise(root=root)
+    packages_by_name = {package.name: package for package in package_records}
+    canonical_package = packages_by_name.get(CANONICAL_PACKAGE)
+    if canonical_package is None:
         raise SystemExit(f'Canonical package {CANONICAL_PACKAGE!r} not found.')
 
-    canonical_blocks = _load_canonical_blocks(canonical_path)
+    canonical_blocks = _load_canonical_blocks(canonical_package.pyproject_path)
 
     touched: List[Path] = []
-    for name, path in sorted(packages.items()):
-        if name == CANONICAL_PACKAGE:
+    for package in sorted(package_records, key=lambda item: item.name):
+        if package.name == CANONICAL_PACKAGE:
             continue
-        if _sync_package(path, canonical_blocks=canonical_blocks, check=check):
-            touched.append(path)
+        if _sync_package(package.pyproject_path, canonical_blocks=canonical_blocks, check=check):
+            touched.append(package.pyproject_path)
 
     return _report_sync(touched, root, check)
 

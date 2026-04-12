@@ -197,7 +197,7 @@ def test_main_emits_failure_report_for_package_data_layout_issues(monkeypatch, t
     monkeypatch.setattr(
         check,
         '_collect_issues',
-        lambda _root, module_roots=None: [  # noqa: ARG005
+        lambda _root, packages=None: [  # noqa: ARG005
             'Static package payload must live under "pkgdata": packages/pkg-a/src/di_effect_pkg_a/resources/mcp.json'
         ],
     )  # noqa: SLF001
@@ -235,7 +235,7 @@ def test_main_emits_success_when_package_data_layout_is_clean(monkeypatch, tmp_p
     monkeypatch.setattr(
         check,
         '_collect_issues',
-        lambda _root, module_roots=None: [],  # noqa: ARG005
+        lambda _root, packages=None: [],  # noqa: ARG005
     )  # noqa: SLF001
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 
@@ -243,3 +243,33 @@ def test_main_emits_success_when_package_data_layout_is_clean(monkeypatch, tmp_p
 
     assert exit_code == 0
     assert messages == ['Package data layout passed.']
+
+
+def test_main_emits_error_when_package_metadata_is_invalid(monkeypatch, tmp_path: Path):
+    messages = []
+
+    def _capture(message, **kwargs):  # noqa: ARG001
+        messages.append(message)
+
+    monkeypatch.setattr(check, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(check, '_resolve_manifest_package_dirs', lambda _root: None)  # noqa: SLF001
+    monkeypatch.setattr(
+        check,
+        '_collect_issues',
+        lambda _root, packages=None: (_ for _ in ()).throw(  # noqa: ARG005
+            ValueError('packages/pkg-a/pyproject.toml: missing project.name')
+        ),
+    )  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', _capture)
+
+    exit_code = check.main()
+
+    assert exit_code == 2
+<<<<<<< HEAD
+    assert messages == ['Package data layout error: packages/pkg-a/pyproject.toml: missing project.name.']
+||||||| a4a8a6a8c
+=======
+    assert messages == [
+        'Package data layout error: packages/pkg-a/pyproject.toml: missing project.name.'
+    ]
+>>>>>>> dev

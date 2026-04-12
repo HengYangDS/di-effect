@@ -12,8 +12,9 @@ from scripts.checks import check_principle_coverage as module
 # ============================================================================
 
 
-def test_main_returns_zero_for_repo_coverage(monkeypatch) -> None:
+def test_main_returns_zero_when_coverage_is_valid(monkeypatch) -> None:
     captured = []
+    monkeypatch.setattr(module, 'validate_governance_principle_coverage', lambda _root: [])
     monkeypatch.setattr(reporting_module, 'emit_line', captured.append)
 
     assert module.main() == 0

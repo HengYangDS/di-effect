@@ -46,6 +46,9 @@ All Docs
    ../adr/accepted/adr-036-resource-limits-placement
    ../adr/accepted/adr-037-ir-foundation-and-audit-envelope
    ../adr/accepted/adr-038-repo-ontology-and-projection-control-plane
+   ../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence
+   ../adr/accepted/adr-040-package-topology-and-canonical-host-convergence
+   ../adr/accepted/adr-041-mece-package-ontology-and-extension-modes
    ../adr/adr-code-links
    ../adr/adr-dependency-map
    ../adr/adr-index
@@ -136,6 +139,7 @@ All Docs
    ../dec/accepted/dec-006-enterprise-agentic-control-plane
    ../dec/accepted/dec-007-provider-boundary-and-single-master-enforcement
    ../dec/accepted/dec-008-openspec-only-sdd-toolchain
+   ../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection
    ../dec/archives/dec-005-superseded-sdd-tooling-selection
    ../dec/templates/dec-template
    ../guides/README
@@ -206,6 +210,7 @@ All Docs
    ../guides/perf/resource-limits-tuning
    ../guides/perf/troubleshooting
    ../guides/reference/README
+   ../guides/reference/archives/control-plane-unified-operating-baseline
    ../guides/reference/autonomous-execution
    ../guides/reference/autonomy-foundation-rollout
    ../guides/reference/cli-config-precedence
@@ -218,7 +223,6 @@ All Docs
    ../guides/reference/format-selection-guide
    ../guides/reference/glossary
    ../guides/reference/ide-tooling
-   ../guides/reference/legacy-control-plane-unified-baseline
    ../guides/reference/package-metadata-policy
    ../guides/reference/quant-private-fund-agent-operating-model
    ../guides/reference/quick-reference
@@ -278,6 +282,9 @@ All Docs
    ../operations/blueprint/bp-022-repo-ontology-and-repoos-control-plane
    ../operations/blueprint/bp-023-claim-centric-living-system-blueprint
    ../operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map
+   ../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure
+   ../operations/blueprint/bp-026-tao-system-full-landing-plan
+   ../operations/blueprint/bp-027-kernel-convergence-batch-fracture-plan
    ../operations/ci-checklist
    ../operations/ci-contract
    ../operations/deployment-checklist
@@ -343,8 +350,8 @@ All Docs
    ../planning/next-steps-roadmap-appendix
    ../portal/README
    ../studies/README
+   ../studies/archives/control-plane-operating-model-v1
    ../studies/creative-mode-template
-   ../studies/legacy-control-plane-operating-model-v1
    ../studies/platform/governance/README
    ../studies/platform/governance/access-access-masking
    ../studies/platform/governance/access-audit-report
