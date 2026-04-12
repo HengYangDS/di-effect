@@ -4,10 +4,11 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from typing import Iterable
 
+from di_effect_stdlib.config.loaders.files import jsonl_document_line
+from di_effect_stdlib.io.text import write_text
 from examples.quant_scenarios._tick_snapshot.constants import SNAPSHOTS_FILENAME
 from examples.quant_scenarios._tick_snapshot.constants import TICKS_FILENAME
 from examples.quant_scenarios._tick_snapshot.types import Row
@@ -19,10 +20,10 @@ from examples.quant_scenarios._tick_snapshot.types import Row
 
 def _write_jsonl(path: Path, rows: Iterable[Row]) -> None:
     """Write jsonl."""
-    with path.open('w', encoding='utf-8') as handle:
-        for row in rows:
-            handle.write(json.dumps(row))
-            handle.write('\n')
+    content = '\n'.join(jsonl_document_line(row) for row in rows)
+    if content:
+        content += '\n'
+    write_text(path, content, ensure_parent=True)
 
 
 def _bootstrap_files(base_dir: Path) -> None:

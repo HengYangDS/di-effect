@@ -9,7 +9,6 @@ Boundary: Audit governed package dependency hygiene only; no dependency mutation
 # Imports
 # ============================================================================
 
-import json
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
@@ -19,7 +18,7 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_tooling.cli.check_reporting import emit_check_error
+from di_effect_stdlib.config.loaders.files import load_json_document
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_notice
 from di_effect_tooling.cli.check_reporting import emit_check_skip
@@ -27,11 +26,19 @@ from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
+from di_effect_tooling.cli.package_metadata_runtime import PACKAGE_METADATA_ERROR_EXIT_CODE
+from di_effect_tooling.cli.package_metadata_runtime import (
+    collect_package_records_or_emit_check_error,
+)
+from di_effect_tooling.cli.package_metadata_runtime import (
+    resolve_package_records_or_emit_check_error,
+)
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import resolve_diff_base
+from di_effect_tooling.process.commands import EXTERNAL_TEXT_ERRORS
 from di_effect_tooling.process.commands import require_executable
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -44,6 +51,7 @@ from di_effect_tooling.repo.deptry_policy import DEPTRY_PACKAGE_ROOT
 from di_effect_tooling.repo.deptry_policy import DEPTRY_PYPROJECT_FILENAME
 from di_effect_tooling.repo.deptry_policy import DEPTRY_SRC_DIR_NAME
 from di_effect_tooling.repo.deptry_policy import deptry_rule_ignores_for_package
+from di_effect_tooling.repo.package_catalog import PackageRecord
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -86,19 +94,16 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run deptry dependency audits."""
-    args = SimpleNamespace(
-        package=package,
-        changed_only=changed_only,
-        base=base,
-        head=head,
-    )
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        package=package,
+        changed_only=changed_only,
+        base=base,
+        head=head,
     )
     return _run(args)
 
@@ -111,7 +116,7 @@ def run(
 def _run(args: SimpleNamespace) -> int:
     """Run deptry against the resolved governed package set."""
     root = repo_root()
-    packages = _resolve_package_dirs(
+    packages = _resolve_package_records(
         root,
         requested_packages=list(args.package or []),
         changed_only=bool(args.changed_only),
@@ -119,7 +124,7 @@ def _run(args: SimpleNamespace) -> int:
         head=getattr(args, 'head', None),
     )
     if packages is None:
-        return 1
+        return PACKAGE_METADATA_ERROR_EXIT_CODE
     if not packages:
         emit_check_skip(CHECK_TITLE, reason='no governed package dependency changes in scope')
         return 0
@@ -135,11 +140,11 @@ def _run(args: SimpleNamespace) -> int:
     runtime_errors: List[str] = []
     with tempfile.TemporaryDirectory(prefix='di-effect-deptry-') as temp_dir:
         report_root = Path(temp_dir)
-        for package_dir in packages:
+        for package in packages:
             package_findings, runtime_error = _audit_package(
                 executable=executable,
                 root=root,
-                package_dir=package_dir,
+                package=package,
                 report_root=report_root,
             )
             findings.extend(package_findings)
@@ -176,58 +181,53 @@ def _run(args: SimpleNamespace) -> int:
     return 0
 
 
-def _resolve_package_dirs(
+def _resolve_package_records(
     root: Path,
     *,
     requested_packages: List[str],
     changed_only: bool,
     base: Optional[str],
     head: Optional[str],
-) -> Optional[List[Path]]:
-    """Resolve the governed package directories to audit."""
+) -> Optional[List[PackageRecord]]:
+    """Resolve the governed package records to audit."""
     if requested_packages:
-        return _resolve_requested_package_dirs(root, requested_packages)
+        return _resolve_requested_package_records(root, requested_packages)
     if changed_only:
-        return _resolve_changed_package_dirs(root, base=base, head=head)
-    return _governed_package_dirs(root)
+        return _resolve_changed_package_records(root, base=base, head=head)
+    return _governed_package_records(root)
 
 
-def _resolve_requested_package_dirs(
-    root: Path, requested_packages: List[str]
-) -> Optional[List[Path]]:
-    """Resolve explicit package selections into governed package directories."""
-    available = {path.name: path for path in _governed_package_dirs(root)}
-    resolved: List[Path] = []
-    seen = set()
+def _resolve_requested_package_records(
+    root: Path,
+    requested_packages: List[str],
+) -> Optional[List[PackageRecord]]:
+    """Resolve explicit package selections into governed package records."""
+    governed_packages = _governed_package_records(root)
+    if governed_packages is None:
+        return None
+    normalized_tokens: List[str] = []
     for raw in requested_packages:
         token = str(raw or '').strip()
         if not token:
             continue
-        candidate = Path(token)
-        if not candidate.is_absolute():
-            repo_relative = (root / candidate).resolve()
-            if _is_governed_package_dir(repo_relative):
-                candidate = repo_relative
-            else:
-                candidate = available.get(token, repo_relative)
-        if not _is_governed_package_dir(candidate):
-            emit_check_error(CHECK_TITLE, reason='unknown governed package: {0}'.format(token))
-            return None
-        rel = candidate.relative_to(root).as_posix()
-        if rel in seen:
-            continue
-        seen.add(rel)
-        resolved.append(candidate)
-    return resolved
+        normalized_tokens.append(_normalize_requested_package_token(root, governed_packages, token))
+    return resolve_package_records_or_emit_check_error(
+        CHECK_TITLE,
+        governed_packages,
+        normalized_tokens,
+    )
 
 
-def _resolve_changed_package_dirs(
+def _resolve_changed_package_records(
     root: Path,
     *,
     base: Optional[str],
     head: Optional[str],
-) -> List[Path]:
-    """Resolve changed governed package directories from git scope."""
+) -> Optional[List[PackageRecord]]:
+    """Resolve changed governed package records from git scope."""
+    governed_packages = _governed_package_records(root)
+    if governed_packages is None:
+        return None
     resolved_base = resolve_diff_base(root, base) if (base or head) else None
     changed = git_changed_files(
         root,
@@ -240,7 +240,7 @@ def _resolve_changed_package_dirs(
             CHECK_TITLE,
             notice='unable to resolve git changed files; falling back to full governed package scan',
         )
-        return _governed_package_dirs(root)
+        return governed_packages
 
     normalized: List[str] = []
     for path in changed:
@@ -248,9 +248,9 @@ def _resolve_changed_package_dirs(
         if token:
             normalized.append(token)
     if any(path in DEPTRY_GLOBAL_TRIGGER_PATHS for path in normalized):
-        return _governed_package_dirs(root)
+        return governed_packages
 
-    package_names = []
+    package_directory_names = []
     package_prefix = DEPTRY_PACKAGE_ROOT.rstrip('/') + '/'
     src_prefix = DEPTRY_SRC_DIR_NAME.rstrip('/') + '/'
     for rel_path in normalized:
@@ -259,44 +259,74 @@ def _resolve_changed_package_dirs(
         parts = rel_path.split('/', 2)
         if len(parts) < 3:
             continue
-        package_name = parts[1]
+        package_directory_name = parts[1]
         package_rel = parts[2]
         if package_rel == DEPTRY_PYPROJECT_FILENAME or package_rel.startswith(src_prefix):
-            package_names.append(package_name)
+            package_directory_names.append(package_directory_name)
 
-    available = {path.name: path for path in _governed_package_dirs(root)}
-    ordered: List[Path] = []
+    available = {package.directory_name: package for package in governed_packages}
+    ordered: List[PackageRecord] = []
     seen = set()
-    for package_name in package_names:
-        package_dir = available.get(package_name)
-        if package_dir is None:
+    for package_directory_name in package_directory_names:
+        package = available.get(package_directory_name)
+        if package is None:
             continue
-        rel = package_dir.relative_to(root).as_posix()
+        rel = package.directory.relative_to(root).as_posix()
         if rel in seen:
             continue
         seen.add(rel)
-        ordered.append(package_dir)
+        ordered.append(package)
     return ordered
 
 
-def _governed_package_dirs(root: Path) -> List[Path]:
-    """Return the governed package directories in stable order."""
-    packages_root = root / DEPTRY_PACKAGE_ROOT
-    if not packages_root.is_dir():
-        return []
-    return [
-        entry
-        for entry in sorted(packages_root.iterdir())
-        if entry.is_dir() and _is_governed_package_dir(entry)
-    ]
+def _governed_package_records(root: Path) -> Optional[List[PackageRecord]]:
+    """Return the governed package records in stable order."""
+    packages = collect_package_records_or_emit_check_error(CHECK_TITLE, root=root)
+    if packages is None:
+        return None
+    return [package for package in packages if _is_governed_package_dir(package)]
 
 
-def _is_governed_package_dir(path: Path) -> bool:
-    """Return whether one path is a governed deptry package directory."""
+def _normalize_requested_package_token(
+    root: Path,
+    packages: List[PackageRecord],
+    token: str,
+) -> str:
+    """Normalize one requested package token to a canonical package selection."""
+    candidate = Path(token)
+    if not candidate.is_absolute():
+        candidate = root / candidate
+    if not candidate.exists():
+        return token
+
+    matched = _match_package_record_for_path(candidate.resolve(), packages)
+    if matched is None:
+        return token
+    return matched.directory_name
+
+
+def _match_package_record_for_path(
+    path: Path,
+    packages: List[PackageRecord],
+) -> Optional[PackageRecord]:
+    """Return the package record that owns one path."""
+    for package in packages:
+        try:
+            path.relative_to(package.directory.resolve())
+            return package
+        except ValueError:
+            continue
+    return None
+
+
+def _is_governed_package_dir(package: PackageRecord) -> bool:
+    """Return whether one package record is in governed deptry scope."""
+    if package.directory.parent.name != DEPTRY_PACKAGE_ROOT:
+        return False
     return (
-        path.is_dir()
-        and (path / DEPTRY_PYPROJECT_FILENAME).is_file()
-        and (path / DEPTRY_SRC_DIR_NAME).is_dir()
+        package.directory.is_dir()
+        and package.pyproject_path.is_file()
+        and package.src_path.is_dir()
     )
 
 
@@ -304,12 +334,12 @@ def _audit_package(
     *,
     executable: str,
     root: Path,
-    package_dir: Path,
+    package: PackageRecord,
     report_root: Path,
 ) -> Tuple[List[str], Optional[str]]:
     """Run deptry for one package and return findings plus optional runtime error."""
-    package_name = package_dir.name
-    report_path = report_root / '{0}.json'.format(package_name)
+    package_name = package.name
+    report_path = report_root / '{0}.json'.format(package.directory_name)
     command = _build_deptry_command(
         executable=executable,
         package_name=package_name,
@@ -317,13 +347,13 @@ def _audit_package(
     )
     result = run_command(
         command,
-        cwd=package_dir,
+        cwd=package.directory,
         capture_output=True,
         check=False,
         encoding='utf-8',
-        errors='replace',
+        errors=EXTERNAL_TEXT_ERRORS,
     )
-    findings = _load_findings(report_path, root=root, package_dir=package_dir)
+    findings = _load_findings(report_path, root=root, package_dir=package.directory)
     if result.returncode in (0, 1):
         if result.returncode == 1 and not findings:
             return [], _runtime_error_message(package_name, result.stdout, result.stderr)
@@ -385,8 +415,8 @@ def _load_findings(report_path: Path, *, root: Path, package_dir: Path) -> List[
     if not report_path.is_file():
         return []
     try:
-        payload = json.loads(report_path.read_text(encoding='utf-8'))
-    except (OSError, ValueError):
+        payload = load_json_document(report_path)
+    except (OSError, UnicodeDecodeError, ValueError):
         return []
     if not isinstance(payload, list):
         return []

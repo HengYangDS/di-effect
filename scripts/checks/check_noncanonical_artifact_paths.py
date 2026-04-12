@@ -8,7 +8,7 @@ import hashlib
 from pathlib import Path
 from typing import Optional
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.check_reporting import emit_check_success
@@ -135,7 +135,7 @@ def main() -> int:  # noqa: C901
     offenders = []
     for path in resolve_doc_paths(docs_root, repo_root=root):
         try:
-            lines = read_text(path, encoding='utf-8-sig', errors='replace').splitlines()
+            lines = read_lines(path, encoding='utf-8')
         except OSError:
             continue
         for idx, line in enumerate(lines, 1):

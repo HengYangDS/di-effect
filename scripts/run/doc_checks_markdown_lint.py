@@ -15,7 +15,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.check_reporting import emit_check_usage
@@ -256,7 +256,7 @@ def _markdownlint_ignore_patterns() -> Tuple[str, ...]:
     """Return ignore glob patterns from the canonical markdownlint config."""
     patterns: List[str] = []
     in_ignores = False
-    for raw_line in read_text(MARKDOWNLINT_CONFIG, encoding='utf-8').splitlines():
+    for raw_line in read_lines(MARKDOWNLINT_CONFIG, encoding='utf-8'):
         stripped = raw_line.strip()
         if not in_ignores:
             in_ignores = stripped == 'ignores:'

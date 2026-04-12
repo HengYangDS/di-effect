@@ -48,8 +48,8 @@ LINK_RE = re.compile(r'\[[^\]]+\]\((?P<target>[^)#]+)(?:#[^)]+)?\)')
 
 
 def _read_repo_file(root: Path, rel_path: Path) -> str:
-    """Read one repo-relative text file using UTF-8 with BOM tolerance."""
-    return read_text(root / rel_path, encoding='utf-8-sig', errors='replace')
+    """Read one repo-relative text file as canonical UTF-8 text."""
+    return read_text(root / rel_path, encoding='utf-8')
 
 
 def _section_titles(text: str) -> List[str]:

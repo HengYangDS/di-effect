@@ -44,7 +44,15 @@ _PERSISTENT_SHADOW_ROOT_PREFIX = (
 
 def _shared_shadow_root() -> str:
     """Return one explicit shared shadow root path for one reusable hook batch."""
-    return '{0}-{1}-{2}'.format(_SHARED_SHADOW_ROOT_PREFIX, os.getpid(), time.time_ns())
+    return '{0}-{1}-{2}'.format(_SHARED_SHADOW_ROOT_PREFIX, os.getpid(), _time_ns())
+
+
+def _time_ns() -> int:
+    """Return a nanosecond timestamp across supported Python versions."""
+    time_ns = getattr(time, 'time_ns', None)
+    if time_ns is not None:
+        return int(time_ns())
+    return int(time.time() * 1000000000)
 
 
 def _persistent_shadow_root(repo_root: Path, *, hook_label: str, service: str) -> str:

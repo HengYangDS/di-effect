@@ -12,9 +12,10 @@ Governance helpers for di-effect.
 - `di_effect_governance.catalog`
 - `di_effect_governance.data_map`
 - `di_effect_governance.datahub`
-- `di_effect_governance.lineage`
 - `di_effect_governance.openlineage`
 - `di_effect_governance.redaction`
+
+Shared lineage graph primitives now live in `di_effect_core.graph.lineage`.
 
 ---
 

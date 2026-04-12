@@ -5,7 +5,7 @@
 ## Context
 
 The work-tracking policy now points the authoritative execution plane at `youtrack`, while the
-local `agents` CLI continues to derive and mutate runtime state from `var/tools/agents/events.log`
+local `agents` CLI continues to derive and mutate runtime state from the legacy local transition log
 and related lease files. That split is acceptable for local-first execution, but it becomes unsafe
 when the CLI does not say so explicitly.
 

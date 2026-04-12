@@ -34,6 +34,8 @@ def _entry(
         section=section,
         capability=capability,
         normalized_capability=normalized_capability,
+        subject='proof-runtime',
+        reuse='extend',
         primary_invariant='demo invariant',
         change='demo change',
         reason=None,

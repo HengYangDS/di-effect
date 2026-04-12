@@ -68,13 +68,13 @@ for the SSOT protocol.
 ## Creative-Destructive Mode (Opt-in)
 
 - Proceed only with explicit approval and a locked scope (paths/packages).
-- Create `var/evidence/<tag>/creative_charter.md` before implementation.
+- Create `var/evidence/<tag>/creative_brief.md` before implementation.
 - Capture 2-3 Option Cards in `var/evidence/<tag>/options/` before convergence.
 - Update SSOT/ADR before code when contracts change.
 - Run policy + test gates after convergence; summarize outcomes.
 - Apply default convergence gates from
   [`docs/guides/reference/autonomous-execution.md`](../../docs/guides/reference/autonomous-execution.md)
-  unless the charter overrides them.
+  unless the brief overrides them.
 
 ---
 

@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import pytest
+
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_script_private_access as module
@@ -105,6 +107,15 @@ def test_collect_issues_skips_ast_for_sources_without_script_import_hints(
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
 
     assert issues == []
+
+
+def test_collect_issues_rejects_utf8_bom(tmp_path: Path):
+    path = tmp_path / 'scripts' / 'alpha' / 'service.py'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b'\xef\xbb\xbffrom scripts.beta._internal import value\n')
+
+    with pytest.raises(UnicodeDecodeError, match='UTF-8 BOM'):
+        module._collect_issues(tmp_path)  # noqa: SLF001
 
 
 def test_main_emits_failure_report_for_private_access_violations(monkeypatch, tmp_path: Path):

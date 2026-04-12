@@ -7,23 +7,31 @@
       "SOLID"
     ],
     "seat_plan": {
-      "free_seats_total": 10,
+      "fixed": false,
       "human_seat_count": 1,
       "coordinator_seat_count": 1,
       "worker_seat_capacity": 8,
-      "core_worker_seats": 6,
-      "optional_expansion_seats": 2,
+      "preferred_role_labels": [
+        "spec",
+        "design",
+        "build",
+        "verify",
+        "ship",
+        "knowledge",
+        "guard",
+        "run"
+      ],
       "human_login": "human"
     }
   },
   "first_principles_design": {
-    "objective": "Maximize delivery speed and decision quality with 1 human + 1 coordinator + 6 core + 2 expansion seats, minimum role overlap.",
+    "objective": "Maximize delivery speed and decision quality with 1 human + 1 coordinator + N dynamic workers, minimum role overlap.",
     "constraints": [
-      "Human interacts with Agents through IDE surfaces; Human is not the default YouTrack front door.",
-      "OpenSpec change modeling happens before YouTrack execution modeling.",
-      "Coordinator is the only orchestration seat; there is no separate PM control loop.",
-      "Every worker seat owns one unique closure object and one unique closure verdict.",
-      "Scenario domains such as Tech, Data, Research, ML, and Trade do not replace closure seats."
+      "Human interacts with Agents through IDE surfaces; the repo-local control plane is the default local authority surface.",
+      "OpenSpec change modeling happens before provider projection.",
+      "Coordinator is the only orchestration role; there is no separate PM control loop.",
+      "Every active worker owns one unique closure object and one unique closure verdict for its transition slice.",
+      "Scenario domains such as Tech, Data, Research, ML, and Trade do not replace the collaboration kernel."
     ],
     "closure_objects": [
       "specification",
@@ -35,7 +43,7 @@
       "risk_governance",
       "runtime_evidence"
     ],
-    "non_overlap_rule": "If two seats can close the same closure object, the design is invalid and must be redesigned."
+    "non_overlap_rule": "If two active workers can close the same closure object without explicit ownership, the design is invalid and must be redesigned."
   },
   "control_plane": {
     "human_admin": {
@@ -57,7 +65,7 @@
       "persona": "Single orchestration owner",
       "responsibilities": [
         "Translate Human intent into OpenSpec-first executable work.",
-        "Project approved OpenSpec work into YouTrack role-scoped tasks.",
+        "Project approved OpenSpec work into the local control plane and optional remote projections.",
         "Own dependency order, dispatch, escalation, and final closeout."
       ],
       "required_mcp_servers": [
@@ -329,7 +337,7 @@
     }
   },
   "quant_private_fund_activation_matrix": {
-    "principle": "Scenario domains do not replace closure seats; they activate different subsets of the same seat model.",
+    "principle": "Scenario domains do not replace the collaboration kernel; they activate different routing labels and evidence requirements.",
     "tech": {
       "always_active": [
         "spec",

@@ -9,6 +9,7 @@ import importlib
 import pytest
 
 from scripts.maintenance import run_autonomy_full_rollout
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -167,7 +168,8 @@ def test_unknown_profile_raises_value_error():
 
 def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
     profile_path = tmp_path / 'run_autonomy_full_rollout.toml'
-    profile_path.write_text(
+    write_toml_mapping_text_file(
+        profile_path,
         '\n'.join(
             [
                 '[defaults]',
@@ -180,7 +182,6 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
             ]
         )
         + '\n',
-        encoding='utf-8',
     )
     monkeypatch.setenv('DI_EFFECT_RUN_AUTONOMY_FULL_ROLLOUT_PROFILE_PATH', str(profile_path))
     reloaded = importlib.reload(run_autonomy_full_rollout)

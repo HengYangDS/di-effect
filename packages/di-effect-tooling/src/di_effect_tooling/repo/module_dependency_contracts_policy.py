@@ -16,9 +16,14 @@ from typing import Tuple
 from typing import cast
 
 from di_effect_compat.attrs import frozen
+from di_effect_core.graph.kernel import GraphEdge
+from di_effect_core.graph.kernel import GraphKernel
+from di_effect_core.graph.kernel import GraphNode
+from di_effect_tooling.repo._repo_contract_common import repo_asset_kind_prefixes
+from di_effect_tooling.repo._repo_contract_common import resolve_asset_kind_prefix
+from di_effect_tooling.repo._repo_contract_common import validate_prefixed_id
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
-from di_effect_tooling.repo.repo_ontology.api import load_repo_ontology_strict
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -54,6 +59,10 @@ MODULE_DEPENDENCY_SCOPE_ROWS: object
 MODULE_DEPENDENCY_ALLOWED_TARGET_IDS_BY_SCOPE_ID: object
 MODULE_DEPENDENCY_OWNED_PATHS_BY_SCOPE_ID: object
 MODULE_DEPENDENCY_SCOPE_IDS_BY_ASSEMBLY: object
+_MODULE_ASSEMBLY_NODE_KIND = 'assembly_contract'
+_MODULE_SCOPE_CONTRACT_NODE_KIND = 'module_scope_contract'
+_MODULE_DEPENDENCY_RELATION = 'depends_on'
+_MODULE_OWNERSHIP_RELATION = 'owns'
 
 
 @frozen
@@ -104,31 +113,6 @@ def _as_string_tuple(raw: object, *, field: str) -> Tuple[str, ...]:
     return tuple(values)
 
 
-def _asset_kind_prefixes() -> Dict[str, str]:
-    ontology = load_repo_ontology_strict()
-    return {asset_kind.name: asset_kind.id_prefix for asset_kind in ontology.asset_kinds}
-
-
-def _validate_asset_kind(
-    asset_kind: str,
-    *,
-    field: str,
-    asset_kind_prefixes: Dict[str, str],
-) -> str:
-    prefix = asset_kind_prefixes.get(asset_kind)
-    if prefix is None:
-        raise ValueError(f'{field} uses unknown RepoOS asset kind {asset_kind!r}')
-    return prefix
-
-
-def _validate_prefixed_id(raw: str, *, prefix: str, field: str) -> str:
-    value = _as_string(raw, field=field)
-    expected_prefix = prefix + ':'
-    if not value.startswith(expected_prefix):
-        raise ValueError(f'{field} must start with {expected_prefix!r}')
-    return value
-
-
 def _owned_path_matches(rel_path: str, owned_path: str) -> bool:
     if owned_path.endswith('/'):
         return rel_path.startswith(owned_path)
@@ -175,7 +159,7 @@ def _parse_rows(
         if not isinstance(item, dict):
             raise TypeError(f'Expected module_scope list[dict], got {type(item).__name__}')
         item_dict = cast(Dict[str, object], item)
-        module_scope_id = _validate_prefixed_id(
+        module_scope_id = validate_prefixed_id(
             _as_string(item_dict['module_scope_id'], field='module_scope.module_scope_id'),
             prefix=module_prefix,
             field='module_scope.module_scope_id',
@@ -193,7 +177,7 @@ def _parse_rows(
                 f'{expected_scope_id!r} for scope {module_scope!r}'
             )
             raise ValueError(message)
-        assembly_id = _validate_prefixed_id(
+        assembly_id = validate_prefixed_id(
             _as_string(item_dict['assembly_id'], field='module_scope.assembly_id'),
             prefix=assembly_prefix,
             field='module_scope.assembly_id',
@@ -221,7 +205,7 @@ def _parse_rows(
             for path_value in owned_paths_raw
         )
         allowed_dependency_ids = tuple(
-            _validate_prefixed_id(
+            validate_prefixed_id(
                 target_id,
                 prefix=module_prefix,
                 field='module_scope.allowed_dependency_ids',
@@ -242,7 +226,6 @@ def _parse_rows(
             )
         )
     _validate_unique_rows(tuple(rows))
-    _validate_row_targets(tuple(rows))
     return tuple(rows)
 
 
@@ -268,26 +251,90 @@ def _validate_unique_rows(rows: Tuple[ModuleDependencyContract, ...]) -> None:
             seen_owned_paths.append(owned_path)
 
 
+def _relation_graph(rows: Tuple[ModuleDependencyContract, ...]) -> GraphKernel:
+    """Build one GraphKernel projection for module dependency and ownership relations."""
+    seen_assembly_ids = set()
+    assembly_nodes = []
+    for row in rows:
+        if row.assembly_id in seen_assembly_ids:
+            continue
+        seen_assembly_ids.add(row.assembly_id)
+        assembly_nodes.append(
+            GraphNode(
+                row.assembly_id,
+                kind=_MODULE_ASSEMBLY_NODE_KIND,
+                attributes={'assembly': row.assembly},
+            )
+        )
+    module_nodes = (
+        GraphNode(
+            row.module_scope_id,
+            kind=_MODULE_SCOPE_CONTRACT_NODE_KIND,
+            attributes={
+                'module_scope': row.module_scope,
+                'assembly_id': row.assembly_id,
+            },
+        )
+        for row in rows
+    )
+    ownership_edges = (
+        GraphEdge(
+            source=row.assembly_id,
+            relation_type=_MODULE_OWNERSHIP_RELATION,
+            target=row.module_scope_id,
+        )
+        for row in rows
+    )
+<<<<<<< HEAD
+    return GraphKernel().with_nodes(assembly_nodes).with_nodes(module_nodes).with_edges(
+        ownership_edges
+||||||| a4a8a6a8c
 def _validate_row_targets(rows: Tuple[ModuleDependencyContract, ...]) -> None:
     rows_by_id = {row.module_scope_id: row for row in rows}
+=======
+    return (
+        GraphKernel()
+        .with_nodes(assembly_nodes)
+        .with_nodes(module_nodes)
+        .with_edges(ownership_edges)
+>>>>>>> dev
+    )
+
+
+def _validated_dependency_graph(rows: Tuple[ModuleDependencyContract, ...]) -> GraphKernel:
+    """Return one validated dependency graph for module-scope contracts."""
+    kernel = _relation_graph(rows)
     for row in rows:
         for dependency_id in row.allowed_dependency_ids:
             if dependency_id == row.module_scope_id:
                 message = f'module scope {row.module_scope!r} must not list itself as a dependency'
                 raise ValueError(message)
-            target = rows_by_id.get(dependency_id)
-            if target is None:
-                message = (
-                    f'module scope {row.module_scope!r} references unknown '
-                    f'dependency id {dependency_id!r}'
+            try:
+                kernel = kernel.add_edge(
+                    row.module_scope_id,
+                    _MODULE_DEPENDENCY_RELATION,
+                    dependency_id,
                 )
-                raise ValueError(message)
-            if target.assembly_id != row.assembly_id:
+            except ValueError as exc:
+                if str(exc) == f'unknown target: {dependency_id}':
+                    message = (
+                        f'module scope {row.module_scope!r} references unknown '
+                        f'dependency id {dependency_id!r}'
+                    )
+                    raise ValueError(message) from exc
+                raise
+            owner_ids = kernel.neighbors(
+                dependency_id,
+                relation_types=(_MODULE_OWNERSHIP_RELATION,),
+                direction='incoming',
+            )
+            if owner_ids != (row.assembly_id,):
                 message = (
                     f'module scope {row.module_scope!r} must not target a '
                     f'different assembly via {dependency_id!r}'
                 )
                 raise ValueError(message)
+    return kernel
 
 
 def _load_policy_payload() -> Dict[str, object]:
@@ -305,7 +352,7 @@ def _apply_payload(payload: Dict[str, object]) -> None:
     global MODULE_DEPENDENCY_OWNED_PATHS_BY_SCOPE_ID  # noqa: PLW0603
     global MODULE_DEPENDENCY_SCOPE_IDS_BY_ASSEMBLY  # noqa: PLW0603
 
-    asset_kind_prefixes = _asset_kind_prefixes()
+    asset_kind_prefixes = repo_asset_kind_prefixes()
     contracts = cast(Dict[str, object], payload['contracts'])
     module_asset_kind = _as_string(
         contracts['module_asset_kind'],
@@ -315,12 +362,12 @@ def _apply_payload(payload: Dict[str, object]) -> None:
         contracts['assembly_asset_kind'],
         field='contracts.assembly_asset_kind',
     )
-    module_prefix = _validate_asset_kind(
+    module_prefix = resolve_asset_kind_prefix(
         module_asset_kind,
         field='contracts.module_asset_kind',
         asset_kind_prefixes=asset_kind_prefixes,
     )
-    assembly_prefix = _validate_asset_kind(
+    assembly_prefix = resolve_asset_kind_prefix(
         assembly_asset_kind,
         field='contracts.assembly_asset_kind',
         asset_kind_prefixes=asset_kind_prefixes,
@@ -331,22 +378,34 @@ def _apply_payload(payload: Dict[str, object]) -> None:
         assembly_prefix=assembly_prefix,
         root=repo_root(),
     )
-
-    scope_ids_by_assembly: Dict[str, List[str]] = {}
+    relation_kernel = _validated_dependency_graph(rows)
+    assembly_rows = []
+    seen_assembly_ids = set()
     for row in rows:
-        scope_ids_by_assembly.setdefault(row.assembly, []).append(row.module_scope_id)
+        if row.assembly_id in seen_assembly_ids:
+            continue
+        seen_assembly_ids.add(row.assembly_id)
+        assembly_rows.append(row)
 
     MODULE_DEPENDENCY_CONTRACTS_MODULE_ASSET_KIND = module_asset_kind
     MODULE_DEPENDENCY_CONTRACTS_ASSEMBLY_ASSET_KIND = assembly_asset_kind
     MODULE_DEPENDENCY_SCOPE_ROWS = rows
     MODULE_DEPENDENCY_ALLOWED_TARGET_IDS_BY_SCOPE_ID = {
-        row.module_scope_id: row.allowed_dependency_ids for row in rows
+        row.module_scope_id: relation_kernel.neighbors(
+            row.module_scope_id,
+            relation_types=(_MODULE_DEPENDENCY_RELATION,),
+        )
+        for row in rows
     }
     MODULE_DEPENDENCY_OWNED_PATHS_BY_SCOPE_ID = {
         row.module_scope_id: row.owned_paths for row in rows
     }
     MODULE_DEPENDENCY_SCOPE_IDS_BY_ASSEMBLY = {
-        assembly: tuple(scope_ids) for assembly, scope_ids in scope_ids_by_assembly.items()
+        row.assembly: relation_kernel.neighbors(
+            row.assembly_id,
+            relation_types=(_MODULE_OWNERSHIP_RELATION,),
+        )
+        for row in assembly_rows
     }
 
 

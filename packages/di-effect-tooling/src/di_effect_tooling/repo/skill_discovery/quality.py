@@ -9,7 +9,6 @@ Boundary: Repo-local report parsing only; no ranking, scheduling, or adapter sid
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from typing import Dict
 from typing import List
@@ -17,7 +16,9 @@ from typing import Optional
 from typing import Tuple
 from xml.etree import ElementTree as ET
 
-from di_effect_tooling.workflow.telemetry import parse_float
+from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.repo.artifact_io import load_artifact_mapping
+from di_effect_tooling.workflow.coercion import parse_float
 
 # ============================================================================
 # Exports
@@ -52,7 +53,7 @@ def collect_quality_signals(
     gate_failures = 0
     failed_tests = 0
     if tests_summary_path.exists():
-        summary = _load_json(tests_summary_path)
+        summary = load_artifact_mapping(tests_summary_path)
         status = str(summary.get('status') or 'unknown')
         exit_code_raw = summary.get('exit_code')
         exit_code = int(exit_code_raw) if isinstance(exit_code_raw, (int, float, str)) else 0
@@ -96,7 +97,7 @@ def extract_coverage_hotspots(path: Path) -> Tuple[Optional[float], List[Dict[st
         Tuple[Optional[float], List[Dict[str, object]]]: Coverage ratio and hotspots.
     """
     try:
-        root = ET.fromstring(path.read_text(encoding='utf-8'))  # noqa: S314
+        root = ET.fromstring(read_text(path, encoding='utf-8'))  # noqa: S314
     except ET.ParseError:
         return None, []
     ratio = parse_float(root.attrib.get('line-rate'))
@@ -119,26 +120,3 @@ def extract_coverage_hotspots(path: Path) -> Tuple[Optional[float], List[Dict[st
         )[:8]
     ]
     return ratio, hotspots
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _load_json(path: Path) -> Dict[str, object]:
-    """Load one JSON file, returning an empty mapping on parse errors.
-
-    Args:
-        path (Path): JSON file path.
-
-    Returns:
-        Dict[str, object]: Loaded payload.
-    """
-    try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except ValueError:
-        return {}
-    if isinstance(payload, dict):
-        return payload
-    return {}

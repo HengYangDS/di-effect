@@ -78,19 +78,21 @@ def format_markdown(path: Path, content: str, *, config_dir: Optional[Path]) -> 
     Raises:
         RuntimeError: If the mdformat config is invalid.
     """
-    mdformat_plugins = cast(Any, importlib.import_module('mdformat.plugins'))
-    mdformat_api = cast(Any, importlib.import_module('mdformat._api'))
-    mdformat_conf = cast(Any, importlib.import_module('mdformat._conf'))
-    mdformat_util = cast(Any, importlib.import_module('mdformat._util'))
-    default_opts = mdformat_conf.DEFAULT_OPTS
-    invalid_conf_error = mdformat_conf.InvalidConfError
-    read_toml_opts = mdformat_conf.read_toml_opts
-    detect_newline_type = mdformat_util.detect_newline_type
-
-    override_thematic_break_renderer()
-
     try:
+        mdformat_plugins = cast(Any, importlib.import_module('mdformat.plugins'))
+        mdformat_api = cast(Any, importlib.import_module('mdformat._api'))
+        mdformat_conf = cast(Any, importlib.import_module('mdformat._conf'))
+        mdformat_util = cast(Any, importlib.import_module('mdformat._util'))
+        default_opts = mdformat_conf.DEFAULT_OPTS
+        invalid_conf_error = mdformat_conf.InvalidConfError
+        read_toml_opts = mdformat_conf.read_toml_opts
+        detect_newline_type = mdformat_util.detect_newline_type
+
+        override_thematic_break_renderer()
+
         toml_opts, _ = read_toml_opts(config_dir or path.parent)
+    except ModuleNotFoundError as exc:
+        raise _build_mdformat_runtime_error(exc) from exc
     except invalid_conf_error as exc:
         raise RuntimeError(str(exc)) from exc
     opts = {**default_opts, **toml_opts}
@@ -106,16 +108,19 @@ def format_markdown(path: Path, content: str, *, config_dir: Optional[Path]) -> 
     )
     protected_content, protected_math_blocks = _protect_math_blocks(content)
 
-    formatted = cast(
-        str,
-        mdformat_api.text(
-            protected_content,
-            options=opts,
-            extensions=extensions,
-            codeformatters=codeformatters,
-            _filename=str(path),
-        ),
-    )
+    try:
+        formatted = cast(
+            str,
+            mdformat_api.text(
+                protected_content,
+                options=opts,
+                extensions=extensions,
+                codeformatters=codeformatters,
+                _filename=str(path),
+            ),
+        )
+    except ModuleNotFoundError as exc:
+        raise _build_mdformat_runtime_error(exc) from exc
     restored = _restore_math_blocks(formatted, protected_math_blocks)
     normalized = _collapse_extra_blank_lines(restored)
     stabilized = _restore_required_blank_lines(normalized)
@@ -126,6 +131,16 @@ def format_markdown(path: Path, content: str, *, config_dir: Optional[Path]) -> 
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _build_mdformat_runtime_error(exc: ModuleNotFoundError) -> RuntimeError:
+    """Return a governed runtime error for missing mdformat dependencies."""
+    missing = str(getattr(exc, 'name', '') or '').strip() or 'mdformat runtime dependency'
+    return RuntimeError(
+        'mdformat runtime is unavailable in the current interpreter '
+        '(missing module: {0}). Repair the active environment with '
+        '"python -m scripts.checks.check_dev_toolchain_runtime --repair".'.format(missing)
+    )
 
 
 def _protect_math_blocks(markdown: str) -> Tuple[str, List[str]]:

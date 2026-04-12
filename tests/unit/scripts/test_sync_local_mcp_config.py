@@ -4,13 +4,14 @@
 # Imports
 # ============================================================================
 
-import json
 import os
 from pathlib import Path
 from types import SimpleNamespace
 
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
 from scripts.sync import sync_local_mcp_config
+from tests._json import load_json_mapping_file
+from tests._json import write_json_mapping_file
 
 
 def _expected_npx_command() -> str:
@@ -22,11 +23,8 @@ def _expected_npx_command() -> str:
 # ============================================================================
 
 
-def test_resolve_target_path_uses_repo_root_for_relative_targets(tmp_path: Path):
-    resolved = sync_local_mcp_config._resolve_target_path(  # noqa: SLF001
-        tmp_path,
-        '.ai/mcp/mcp.json',
-    )
+def test_resolve_repo_path_uses_repo_root_for_relative_targets(tmp_path: Path):
+    resolved = sync_local_mcp_config.resolve_repo_path(tmp_path, '.ai/mcp/mcp.json')
     assert resolved == (tmp_path / '.ai' / 'mcp' / 'mcp.json').resolve()
 
 
@@ -55,7 +53,7 @@ def test_run_writes_repo_local_mcp_config(tmp_path: Path, monkeypatch):
     )
 
     assert code == 0
-    assert json.loads(target.read_text(encoding='utf-8')) == payload
+    assert load_json_mapping_file(target) == payload
 
 
 def test_sanitize_local_payload_replaces_semantic_memory_and_preserves_desktop_commander():
@@ -251,7 +249,7 @@ def test_run_check_passes_when_repo_local_mcp_config_matches(tmp_path: Path, mon
 def test_run_check_detects_repo_local_mcp_drift(tmp_path: Path, monkeypatch):
     target = tmp_path / '.ai' / 'mcp' / 'mcp.json'
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text('{}\n', encoding='utf-8')
+    write_json_mapping_file(target, {}, indent=None)
     payload = {'mcpServers': {'di-effect-ssot': {'command': 'python'}}}
 
     monkeypatch.setattr(sync_local_mcp_config, 'repo_root', lambda: tmp_path)

@@ -10,9 +10,7 @@ Exit codes:
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Mapping
@@ -20,12 +18,13 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_tooling.cli.check_reporting import emit_check_notice
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report
 from di_effect_tooling.cli.presentation import render_section
@@ -96,16 +95,13 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run control-plane lock checks."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         strict_readiness=strict_readiness,
         env_file=env_file,
         no_env_file=no_env_file,
         output_json=output_json,
         use_mcp_auth_token_fallback=use_mcp_auth_token_fallback,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -353,8 +349,12 @@ def _run(
         if not output_path.is_absolute():
             output_path = root / output_path
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(
-            json.dumps(report, indent=2, ensure_ascii=True) + '\n', encoding='utf-8'
+        write_json_document(
+            output_path,
+            report,
+            indent=2,
+            ensure_ascii=True,
+            encoding='utf-8',
         )
         emit_check_notice(
             'Work-tracking control-plane lock',

@@ -19,7 +19,8 @@ operators actually review.
 ## What Changes
 
 - publish compiled principle and vocabulary registries as tracked repo-meta governance inputs
-- add principle registry and principle coverage proof sets to the tracked kernel profile and policy
+- add principle registry and principle coverage proof sets to the tracked kernel registry snapshot
+  and policy
   inventory
 - classify principle-declared backends as `active`, `adapted`, `excepted`, or `missing` using
   canonical backend IDs and the central exception registry
@@ -80,7 +81,7 @@ None.
 - `scripts/run/run_universal_gate.py`
 - `system/exceptions.toml`
 - `system/kernel.schema.json`
-- `system/profile.toml`
+- `system/archive/kernel_registry_bootstrap_snapshot_2026_04_08.toml`
 - `tests/unit/di_effect_tooling/test_governance_kernel.py`
 - `tests/unit/scripts/test_check_principle_coverage.py`
 - `tests/unit/scripts/test_check_principle_registry.py`

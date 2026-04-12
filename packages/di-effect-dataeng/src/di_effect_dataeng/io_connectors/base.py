@@ -24,6 +24,8 @@ from di_effect_data.metadata_keys import DDB_TABLE_OPTIONS
 from di_effect_data.metadata_keys import DDB_TABLE_PARTITION
 from di_effect_data.metadata_keys import DDB_TABLE_TYPE
 from di_effect_data.metadata_keys import DDB_TARGET_TABLE
+from di_effect_stdlib.config.loaders.files import jsonl_mapping_line
+from di_effect_stdlib.io.text import open_text
 
 # ============================================================================
 # Exports
@@ -44,83 +46,10 @@ _DDB_PARAM_KEYS = (
     DDB_PLUGIN_NAME,
 )
 
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _coerce_bytes(value: object) -> bytes:
-    """Coerce a payload into bytes.
-
-    Args:
-        value (object): Payload value to coerce.
-
-    Returns:
-        bytes: Byte representation of the payload.
-
-    Raises:
-        TypeError: If `value` is not bytes-like or string-like.
-    """
-    if isinstance(value, bytes):
-        return value
-    if isinstance(value, bytearray):
-        return bytes(value)
-    if isinstance(value, memoryview):
-        return value.tobytes()
-    if isinstance(value, str):
-        return value.encode('utf-8')
-    raise TypeError('payload must be bytes or str')
-
-
-def _coerce_int(value: object, default: int) -> int:
-    """Coerce a value into an integer.
-
-    Args:
-        value (object): Value to coerce.
-        default (int): Fallback integer when coercion fails.
-
-    Returns:
-        int: Coerced integer value.
-    """
-    if value is None:
-        return default
-    if isinstance(value, bool):
-        return int(value)
-    if isinstance(value, int):
-        return value
-    if isinstance(value, float):
-        return int(value)
-    if isinstance(value, str):
-        try:
-            return int(value)
-        except ValueError:
-            return default
-    return default
-
-
-def _coerce_float(value: object) -> float:
-    """Coerce a value into a float.
-
-    Args:
-        value (object): Value to coerce.
-
-    Returns:
-        float: Coerced float value.
-    """
-    if value is None:
-        return 0.0
-    if isinstance(value, bool):
-        return float(int(value))
-    if isinstance(value, (int, float)):
-        return float(value)
-    if isinstance(value, str):
-        try:
-            return float(value)
-        except ValueError:
-            return 0.0
-    return float(str(value))
-
-
 def _resolve_params(metadata: Mapping[str, object], key: str) -> MutableMapping[str, object]:
     """Resolve connector parameters from metadata.
 
@@ -210,10 +139,9 @@ def _write_jsonl(path: Path, rows: Iterable[Mapping[str, object]], *, encoding: 
         rows (Iterable[Mapping[str, object]]): Row mappings to serialize.
         encoding (str): Text encoding used when writing the file.
     """
-    with path.open('w', encoding=encoding) as handle:
+    with open_text(path, mode='w', encoding=encoding, newline='\n') as handle:
         for row in rows:
-            handle.write(json.dumps(row))
-            handle.write('\n')
+            handle.write(jsonl_mapping_line(row))
 
 
 def _count_rows(data: object) -> Optional[int]:

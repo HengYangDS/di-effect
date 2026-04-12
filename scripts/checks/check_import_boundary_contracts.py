@@ -15,6 +15,7 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
+from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.check_reporting import emit_check_success
@@ -192,10 +193,9 @@ def _load_manifest_changed_files(
             return None
         return _normalize_rel_paths(changed)
     try:
-        content = manifest.read_text(encoding='utf-8', errors='replace')
+        return _normalize_rel_paths(read_lines(manifest, encoding='utf-8'))
     except OSError:
         return None
-    return _normalize_rel_paths(content.splitlines())
 
 
 def _matches_scan_root(rel_path: str) -> bool:

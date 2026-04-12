@@ -14,6 +14,9 @@ from typing import Optional
 
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
+from di_effect_stdlib.config.loaders.files import dump_json_document
+from di_effect_stdlib.io.text import write_text
+from tests._json import parse_json_document_text
 
 # ============================================================================
 # Helpers
@@ -105,13 +108,19 @@ def _write_snapshot(
     path: Path, payload: Any, *, serializer: Optional[Callable[[Any], str]] = None
 ) -> None:
     """Write snapshot."""
-    path.parent.mkdir(parents=True, exist_ok=True)
     if serializer:
-        path.write_text(serializer(payload), encoding='utf-8')
+        write_text(path, serializer(payload), encoding='utf-8', ensure_parent=True)
         return
-    path.write_text(
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True),
+    write_text(
+        path,
+        dump_json_document(
+            payload,
+            indent=2,
+            sort_keys=True,
+            ensure_ascii=True,
+        ),
         encoding='utf-8',
+        ensure_parent=True,
     )
 
 
@@ -120,7 +129,7 @@ def _read_snapshot(path: Path, *, parser: Optional[Callable[[str], Any]] = None)
     raw = path.read_text(encoding='utf-8')
     if parser:
         return parser(raw)
-    return json.loads(raw)
+    return parse_json_document_text(raw)
 
 
 class Snapshot:

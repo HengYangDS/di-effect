@@ -20,6 +20,8 @@ from di_effect_tooling.repo.policy_loader import normalize_rel_path
 # ============================================================================
 
 __all__ = [
+    'GOVERNANCE_REFLECTION_OUTPUT_JSON_PATH',
+    'GOVERNANCE_REFLECTION_OUTPUT_MD_PATH',
     'GOVERNANCE_MAPPING_DOCS_OUTPUT_PATH',
     'GOVERNANCE_MAPPING_OUTPUT_JSON_PATH',
     'GOVERNANCE_MAPPING_OUTPUT_MD_PATH',
@@ -62,6 +64,8 @@ SECTION_GOVERNANCE_HISTORY_PATH: object
 SECTION_GOVERNANCE_WEEKLY_JSON_PATH: object
 SECTION_GOVERNANCE_WEEKLY_MD_PATH: object
 SECTION_GOVERNANCE_HOTSPOT_LIMIT: object
+GOVERNANCE_REFLECTION_OUTPUT_JSON_PATH: object
+GOVERNANCE_REFLECTION_OUTPUT_MD_PATH: object
 GOVERNANCE_MAPPING_OUTPUT_JSON_PATH: object
 GOVERNANCE_MAPPING_OUTPUT_MD_PATH: object
 GOVERNANCE_MAPPING_DOCS_OUTPUT_PATH: object
@@ -131,6 +135,8 @@ def _apply_payload(payload: dict) -> None:
     global SECTION_GOVERNANCE_WEEKLY_JSON_PATH  # noqa: PLW0603
     global SECTION_GOVERNANCE_WEEKLY_MD_PATH  # noqa: PLW0603
     global SECTION_GOVERNANCE_HOTSPOT_LIMIT  # noqa: PLW0603
+    global GOVERNANCE_REFLECTION_OUTPUT_JSON_PATH  # noqa: PLW0603
+    global GOVERNANCE_REFLECTION_OUTPUT_MD_PATH  # noqa: PLW0603
     global GOVERNANCE_MAPPING_OUTPUT_JSON_PATH  # noqa: PLW0603
     global GOVERNANCE_MAPPING_OUTPUT_MD_PATH  # noqa: PLW0603
     global GOVERNANCE_MAPPING_DOCS_OUTPUT_PATH  # noqa: PLW0603
@@ -153,6 +159,10 @@ def _apply_payload(payload: dict) -> None:
     SECTION_GOVERNANCE_WEEKLY_JSON_PATH = _as_rel_path(section_governance['weekly_json_path'])
     SECTION_GOVERNANCE_WEEKLY_MD_PATH = _as_rel_path(section_governance['weekly_md_path'])
     SECTION_GOVERNANCE_HOTSPOT_LIMIT = _as_positive_int(section_governance['hotspot_limit'])
+
+    reflection = payload['reflection']
+    GOVERNANCE_REFLECTION_OUTPUT_JSON_PATH = _as_rel_path(reflection['output_json_path'])
+    GOVERNANCE_REFLECTION_OUTPUT_MD_PATH = _as_rel_path(reflection['output_md_path'])
 
     mapping = payload['mapping']
     GOVERNANCE_MAPPING_OUTPUT_JSON_PATH = _as_rel_path(mapping['output_json_path'])

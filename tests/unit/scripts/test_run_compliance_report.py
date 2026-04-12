@@ -6,15 +6,12 @@
 
 from scripts.run import run_compliance_report
 
-
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_build_report_uses_format_template_schema_report_from_check_module(
-    tmp_path, monkeypatch
-):
+def test_build_report_uses_format_template_schema_report_from_check_module(tmp_path, monkeypatch):
     expected_schema_report = {'templates': [{'path': 'sample.toml', 'status': 'ok'}]}
 
     monkeypatch.setattr(run_compliance_report, 'utc_now', lambda: '2026-04-08T00:00:00Z')

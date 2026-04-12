@@ -5,9 +5,6 @@
 # ============================================================================
 
 import hashlib
-import json
-from datetime import datetime
-from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Callable
@@ -17,11 +14,28 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_tooling.workflow.jsonio import load_json_object
+from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_snapshot
+
+from di_effect_tooling.repo.artifact_io import load_artifact_mapping
+from di_effect_tooling.repo.artifact_io import load_artifact_rows
+from di_effect_tooling.repo.artifact_io import write_history_snapshot
+from di_effect_tooling.workflow.coercion import parse_float
+from di_effect_tooling.workflow.coercion import parse_int
+from di_effect_tooling.workflow.jsonio import utc_now_timestamp
 from di_effect_tooling.workflow.opportunity_decision import build_filter_trace
 from di_effect_tooling.workflow.opportunity_decision import resolve_utility_payload
-from di_effect_tooling.workflow.telemetry import parse_float
-from di_effect_tooling.workflow.telemetry import parse_int
+
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'load_artifact_mapping',
+    'load_artifact_rows',
+    '_resolve_thresholds',
+    '_utc_now',
+    '_write_history',
+]
 
 # ============================================================================
 # Config
@@ -40,14 +54,6 @@ DESTRUCTIVE_CREATE_LIMIT_DEFAULT = 1
 # ============================================================================
 # Helpers
 # ============================================================================
-
-
-def _load_json(path: Path) -> Dict[str, object]:
-    """Load JSON payload with dict fallback."""
-    payload = load_json_object(path)
-    if isinstance(payload, dict):
-        return payload
-    return {}
 
 
 def _resolve_thresholds(
@@ -168,31 +174,9 @@ def _resolve_mode_threshold(
     return default, 'default'
 
 
-def _load_opportunities(path: Path) -> List[Dict[str, object]]:
-    """Load opportunities list from a report file."""
-    if not path.exists():
-        return []
-    try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except ValueError:
-        return []
-    rows = payload.get('opportunities')
-    if not isinstance(rows, list):
-        return []
-    return [item for item in rows if isinstance(item, dict)]
-
-
 def _write_history(report_path: Path, payload: Dict[str, object]) -> None:
     """Write timestamped history snapshot beside the latest report."""
-    history_dir = report_path.parent / 'history'
-    history_dir.mkdir(parents=True, exist_ok=True)
-    history_path = history_dir / 'opportunity_tasks_{0}.json'.format(
-        datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
-    )
-    history_path.write_text(
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
-        encoding='utf-8',
-    )
+    write_history_snapshot(report_path, payload, stem='opportunity_tasks')
 
 
 def _safe_float(raw: object) -> Optional[float]:
@@ -207,7 +191,7 @@ def _safe_int(raw: object) -> Optional[int]:
 
 def _utc_now() -> str:
     """Return current UTC timestamp."""
-    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    return utc_now_timestamp()
 
 
 def _action_record(item: Dict[str, object], status: str, code: int) -> Dict[str, object]:
@@ -229,6 +213,7 @@ def _action_record(item: Dict[str, object], status: str, code: int) -> Dict[str,
         'sync_destructive_candidate': bool(item.get('sync_destructive_candidate', False)),
         'utility_score': item.get('utility_score', item.get('score', 0)),
         'refresh_fields': list(item.get('refresh_fields') or []),
+        **normalize_task_kernel_metadata_snapshot(item),
         'selection_trace': item.get('selection_trace'),
         'stability_runs': item.get('stability_runs', 1),
         'promotion_ready': item.get('promotion_ready', True),
