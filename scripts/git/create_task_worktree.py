@@ -162,8 +162,25 @@ def _run(args: SimpleNamespace, *, current_root: Path) -> int:
         emit_line(str(exc), file=sys.stderr)
         return 1
     return 0
+<<<<<<< HEAD
+||||||| cdf0a5b61
 
 
+def _resolve_target_path(raw_path: Optional[str]) -> Optional[Path]:
+    """Resolve one explicit worktree path override."""
+    token = str(raw_path or '').strip()
+    if not token:
+        return None
+    candidate = Path(token).expanduser()
+    if not candidate.is_absolute():
+        candidate = (Path.cwd() / candidate).resolve()
+    return candidate.resolve()
+
+
+=======
+
+
+>>>>>>> dev
 def _run_post_create_actions(args: SimpleNamespace, *, worktree_root: Path) -> None:
     """Run optional post-create actions for the new worktree.
 

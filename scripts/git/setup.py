@@ -86,8 +86,24 @@ def run_cli(
 def _run_cmd(args: Sequence[str], check: bool = True) -> None:
     """Run cmd."""
     run_command(args, check=check)
+<<<<<<< HEAD
+||||||| cdf0a5b61
 
 
+def _get_repo_root() -> str:
+    """Get repo root."""
+    result = run_command(
+        ['git', 'rev-parse', '--show-toplevel'],
+        check=True,
+        capture_output=True,
+    )
+    return result.stdout.strip()
+
+
+=======
+
+
+>>>>>>> dev
 def _configure_local(root: str) -> None:
     """Configure local."""
     _run_cmd(['git', '-C', root, 'config', '--local', 'core.hooksPath', '.githooks'])
