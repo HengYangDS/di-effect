@@ -2,7 +2,7 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-04-07"
+updated = "2026-04-10"
 source = "docos"
 
 [[domains]]
@@ -106,8 +106,8 @@ domain = "ROOT"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Generated projection; canonical truth remains in source registries and SSOT."
 
 [[documents]]
 doc_id = "DOC-ROOT-328"
@@ -118,8 +118,8 @@ domain = "ROOT"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Generated projection; canonical truth remains in source registries and SSOT."
 
 [[documents]]
 doc_id = "DOC-ROOT-332"
@@ -130,8 +130,8 @@ domain = "ROOT"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Generated projection; canonical truth remains in source registries and SSOT."
 
 [[documents]]
 doc_id = "DOC-ROOT-330"
@@ -142,8 +142,8 @@ domain = "ROOT"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Generated health projection; not a canonical owner surface."
 
 [[documents]]
 doc_id = "DOC-ADR-042"
@@ -618,6 +618,30 @@ doc_id = "DOC-ADR-129"
 path = "adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md"
 title = "ADR-038: Repo Ontology and Projection Control Plane"
 type = "decision"
+domain = "ADR"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-130"
+path = "adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md"
+title = "ADR-039: Unified Subject-Transition Kernel and Docker-First Local Persistence"
+type = "spec"
+domain = "ADR"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-ADR-131"
+path = "adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md"
+title = "ADR-041: MECE Package Ontology and Extension Modes"
+type = "spec"
 domain = "ADR"
 status = "active"
 owner = "architecture-committee"
@@ -1634,6 +1658,18 @@ source_of_truth = true
 notes = "DEC-008 OpenSpec-only SDD toolchain"
 
 [[documents]]
+doc_id = "DOC-DEC-011"
+path = "dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md"
+title = "Worktree-First Local Collaboration and GitLab Projection"
+type = "spec"
+domain = "DEC"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-DEC-003"
 path = "dec/archives/dec-005-superseded-sdd-tooling-selection.md"
 title = "Historical SDD Tooling Selection (Superseded)"
@@ -2474,6 +2510,18 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-GUIDE-170"
+path = "guides/reference/archives/control-plane-unified-operating-baseline.md"
+title = "Archive: Control-Plane Unified Operating Baseline"
+type = "guide"
+domain = "GUIDE"
+status = "superseded"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = false
+notes = "Historical control-plane baseline retained for traceability only"
+
+[[documents]]
 doc_id = "DOC-GUIDE-022"
 path = "guides/reference/autonomous-execution.md"
 title = "Autonomous Execution"
@@ -2616,18 +2664,6 @@ owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
-
-[[documents]]
-doc_id = "DOC-GUIDE-170"
-path = "guides/reference/legacy-control-plane-unified-baseline.md"
-title = "Legacy Control-Plane Unified Operating Baseline"
-type = "guide"
-domain = "GUIDE"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Legacy control-plane unified operating baseline"
 
 [[documents]]
 doc_id = "DOC-GUIDE-020"
@@ -3316,7 +3352,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-OPS-004"
 path = "operations/blueprint/bp-023-claim-centric-living-system-blueprint.md"
-title = "Claim-Centric Living System Blueprint"
+title = "Subject-Transition Kernel Blueprint"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -3328,7 +3364,31 @@ notes = ""
 [[documents]]
 doc_id = "DOC-OPS-005"
 path = "operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md"
-title = "Full Mechanism Coverage and Convergence Map"
+title = "Kernel Coverage And Convergence Map"
+type = "spec"
+domain = "OPS"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-OPS-037"
+path = "operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md"
+title = "Kernel Convergence and Residue Erasure"
+type = "spec"
+domain = "OPS"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-OPS-038"
+path = "operations/blueprint/bp-026-tao-system-full-landing-plan.md"
+title = "Tao System Full Landing Plan and Batch Fracture Program"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -4118,21 +4178,21 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-RESEARCH-245"
+path = "studies/archives/control-plane-operating-model-v1.md"
+title = "Archive: Control-Plane Operating Model v1"
+type = "spec"
+domain = "RESEARCH"
+status = "superseded"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = false
+notes = "Historical research draft superseded by current blueprint and governance model"
+
+[[documents]]
 doc_id = "DOC-RESEARCH-244"
 path = "studies/creative-mode-template.md"
 title = "Creative Mode Template"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-RESEARCH-245"
-path = "studies/legacy-control-plane-operating-model-v1.md"
-title = "Legacy Control-Plane Operating Model v1 (Draft)"
 type = "spec"
 domain = "RESEARCH"
 status = "active"
