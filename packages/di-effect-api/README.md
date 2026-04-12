@@ -2,14 +2,17 @@
 
 API integration helpers for di-effect.
 
----
+______________________________________________________________________
 
 ## Modules
 
 - `di_effect_api.grpc`
 - `di_effect_api.mcp`
 
----
+`di_effect_api.grpc` now layers transport-specific gRPC helpers over the shared
+`di_effect_surface.invocation` contract.
+
+______________________________________________________________________
 
 ## Usage
 
@@ -19,7 +22,7 @@ import di_effect_api.grpc
 
 Import explicit submodules; the package root exports no public API.
 
----
+______________________________________________________________________
 
 ## Optional extras
 
@@ -29,7 +32,7 @@ Import explicit submodules; the package root exports no public API.
 
 See [`pyproject.toml`](pyproject.toml) for exact requirements.
 
----
+______________________________________________________________________
 
 ## Docs
 

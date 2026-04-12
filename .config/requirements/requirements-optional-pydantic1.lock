@@ -451,7 +451,7 @@ pytz==2024.2
     # via
     #   croniter
     #   great-expectations
-pywinpty==3.0.3 ; sys_platform == 'win32'
+pywinpty==3.0.3
     # via
     #   jupyter-server
     #   jupyter-server-terminals

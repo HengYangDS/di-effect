@@ -16,14 +16,14 @@ from typing import Iterator
 from typing import Mapping
 from typing import Optional
 
+from di_effect_adapters.pool import ResourcePool
+from di_effect_adapters.pool import normalize_keepalive
+from di_effect_adapters.pool import normalize_pool_size
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
 from di_effect_db.dolphindb.client import create_dolphindb_session
 from di_effect_db.dolphindb.client import run_dolphindb_script
-from di_effect_db.sessions.pool import ResourcePool
-from di_effect_db.sessions.pool import _normalize_keepalive
-from di_effect_db.sessions.pool import _normalize_pool_size
 
 # ============================================================================
 # Exports
@@ -67,8 +67,8 @@ class DolphinDbSessionPool:
         self._url = normalize_non_empty_str(url, field='url')
         self._user = normalize_optional_str(user, field='user')
         self._password = normalize_optional_str(password, field='password')
-        self._max_size = _normalize_pool_size(max_size, field='max_size')
-        self._keepalive_s = _normalize_keepalive(keepalive_s, field='keepalive_s')
+        self._max_size = normalize_pool_size(max_size, field='max_size')
+        self._keepalive_s = normalize_keepalive(keepalive_s, field='keepalive_s')
         self._session_factory = session_factory
         self._module = module
         self._pool = ResourcePool(

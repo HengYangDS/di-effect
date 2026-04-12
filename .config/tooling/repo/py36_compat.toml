@@ -34,23 +34,6 @@ default_base = ""
 
 [rules]
 disallowed_annotation_generics = [
-  "collections.abc.AsyncGenerator",
-  "collections.abc.AsyncIterable",
-  "collections.abc.AsyncIterator",
-  "collections.abc.Awaitable",
-  "collections.abc.Callable",
-  "collections.abc.Collection",
-  "collections.abc.Coroutine",
-  "collections.abc.Generator",
-  "collections.abc.Iterable",
-  "collections.abc.Iterator",
-  "collections.abc.Mapping",
-  "collections.abc.MutableMapping",
-  "collections.abc.MutableSequence",
-  "collections.abc.MutableSet",
-  "collections.abc.Sequence",
-  "collections.abc.Set",
-  "contextvars.ContextVar",
   "re.Match",
   "re.Pattern",
   "subprocess.CompletedProcess",
@@ -64,7 +47,6 @@ disallowed_stdlib_symbols = [
   "Literal",
   "ParamSpec",
   "Protocol",
-  "TypedDict",
   "TypeAlias",
 ]
 

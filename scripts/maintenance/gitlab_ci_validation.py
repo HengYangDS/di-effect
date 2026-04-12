@@ -1,5 +1,3 @@
-# ruff: noqa: E402, I001
-
 """Validate GitLab CI definitions with shared runtime helpers."""
 
 # ============================================================================
@@ -7,23 +5,16 @@
 # ============================================================================
 
 import os
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
 from typing import Sequence
 
-_SCRIPT_BOOTSTRAP_ROOT = Path(__file__).resolve().parents[2]
-_SCRIPT_BOOTSTRAP_ROOT_VALUE = str(_SCRIPT_BOOTSTRAP_ROOT)
-if _SCRIPT_BOOTSTRAP_ROOT_VALUE not in sys.path:
-    sys.path.insert(0, _SCRIPT_BOOTSTRAP_ROOT_VALUE)
-import scripts  # noqa: F401
-
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -85,17 +76,14 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Validate one or more GitLab CI pipeline files."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         pipeline_file=pipeline_file,
         validator=validator,
         dry_run=dry_run,
         include_jobs=include_jobs,
         ref=ref,
         extra_args=extra_args,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,

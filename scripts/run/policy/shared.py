@@ -17,19 +17,6 @@ from scripts.run.policy.constants import FAST_POLICY_MODES
 from scripts.run.policy.constants import FAST_STEP_ENV_OVERRIDES
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'POLICY_GROUP_ORDER',
-    'attach_step_groups',
-    'build_step_env',
-    'classify_step_group',
-    'make_step',
-    'should_run_step',
-]
-
-# ============================================================================
 # Helpers
 # ============================================================================
 
@@ -68,7 +55,7 @@ _GROUP_LABELS = {
 _GROUP_INDEX = {name: idx for idx, name in enumerate(POLICY_GROUP_ORDER)}
 
 
-def make_step(
+def _make_step(
     label: str,
     command: List[str],
     requires: Optional[List[str]] = None,
@@ -85,7 +72,7 @@ def make_step(
     )
 
 
-def classify_step_group(step: dict) -> str:
+def _classify_step_group(step: dict) -> str:
     """Classify one policy step into a stable logical group."""
     label = str(step.get('label', '') or '').lower()
     command = ' '.join(str(item) for item in (step.get('command') or ())).lower()
@@ -157,12 +144,12 @@ def classify_step_group(step: dict) -> str:
     return 'misc'
 
 
-def attach_step_groups(steps: List[dict]) -> List[dict]:
+def _attach_step_groups(steps: List[dict]) -> List[dict]:
     """Attach group metadata and return steps sorted by strict group order."""
     grouped: List[dict] = []
     for index, raw_step in enumerate(steps):
         step = dict(raw_step)
-        group_key = classify_step_group(step)
+        group_key = _classify_step_group(step)
         step['group'] = _GROUP_LABELS.get(group_key, _GROUP_LABELS['misc'])
         step['group_key'] = group_key
         step['group_order'] = _GROUP_INDEX.get(group_key, _GROUP_INDEX['misc'])
@@ -171,7 +158,7 @@ def attach_step_groups(steps: List[dict]) -> List[dict]:
     return sorted(grouped, key=lambda step: (int(step['group_order']), int(step['sequence'])))
 
 
-def should_run_step(
+def _should_run_step(
     step: dict,
     *,
     changed_only: bool,
@@ -189,7 +176,7 @@ def should_run_step(
     )
 
 
-def build_step_env(
+def _build_step_env(
     label: str,
     env: Dict[str, str],
     *,

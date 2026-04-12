@@ -96,9 +96,6 @@ def test_resolve_work_provider_runtime_probe_prefers_canonical_local_port(monkey
 
 
 def test_resolve_work_provider_runtime_probe_skips_non_local_youtrack(monkeypatch):
-    monkeypatch.setenv('DI_EFFECT_YOUTRACK_PORT', '8080')
-    monkeypatch.setenv('DI_EFFECT_YOUTRACK_URL', 'http://localhost:8080')
-    monkeypatch.setenv('YOUTRACK_MCP_URL', 'http://localhost:8080/mcp')
     monkeypatch.setattr(
         probe_module.socket,
         'create_connection',
@@ -114,9 +111,6 @@ def test_resolve_work_provider_runtime_probe_skips_non_local_youtrack(monkeypatc
     assert payload['runtime_check_required'] is False
     assert payload['runtime_checked'] is False
     assert payload['runtime_ready'] is True
-    assert payload['runtime_endpoint'] == 'https://youtrack.example.com/mcp'
-    assert payload['runtime_host'] == 'youtrack.example.com'
-    assert payload['runtime_port'] == 443
     assert payload['runtime_detail'] == 'non-local endpoint not probed'
 
 

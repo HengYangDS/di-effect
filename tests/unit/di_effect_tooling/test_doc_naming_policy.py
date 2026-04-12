@@ -10,6 +10,7 @@ from datetime import date
 import pytest
 
 import di_effect_tooling.repo.doc_naming_policy as doc_naming_policy
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 
 # ============================================================================
 # Tests
@@ -47,79 +48,81 @@ def test_defaults_are_loaded():
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     policy_path = tmp_path / 'doc_naming.toml'
-    policy_path.write_text(
-        '\n'.join(
-            [
-                '[meta]',
-                'version = 4',
-                'owner = "architecture-committee"',
-                'updated = "2026-03-27"',
-                '',
-                '[patterns]',
-                'general = "^[a-z][a-z0-9-]*\\\\.md$"',
-                'ordered = "^\\\\d{2}-[a-z][a-z0-9-]*\\\\.md$"',
-                'adr = "^adr-\\\\d{3}-[a-z0-9-]+\\\\.md$"',
-                'forbidden = "^\\\\d{2}_[A-Z]"',
-                '',
-                '[scope]',
-                'governed_root = "docs-custom"',
-                '',
-                '[governance]',
-                'review_window_days = 14',
-                '',
-                '[allow]',
-                '',
-                '[[allow.docs_convention_files]]',
-                'name = "README.md"',
-                'owner = "architecture-committee"',
-                'reason = "Directory index convention file."',
-                'expires_on = "2027-03-27"',
-                '',
-                '[[allow.docs_convention_files]]',
-                'name = "CHANGELOG.md"',
-                'owner = "architecture-committee"',
-                'reason = "Release-history convention file."',
-                'expires_on = "2027-03-27"',
-                '',
-                '[[allow.repo_convention_files]]',
-                'name = "README.md"',
-                'owner = "architecture-committee"',
-                'reason = "Repository index convention file."',
-                'expires_on = "2027-03-27"',
-                '',
-                '[[allow.repo_convention_files]]',
-                'name = "LICENSE"',
-                'owner = "architecture-committee"',
-                'reason = "Repository legal notice file."',
-                'expires_on = "2027-03-27"',
-                '',
-                '[[allow.repo_convention_files]]',
-                'name = "SKILL.md"',
-                'owner = "architecture-committee"',
-                'reason = "Skill entrypoint convention file."',
-                'expires_on = "2027-03-27"',
-                '',
-                '[[allow.root_allow_files]]',
-                'path = "AGENTS.md"',
-                'owner = "architecture-committee"',
-                'reason = "Root agent entrypoint."',
-                'expires_on = "2027-03-27"',
-                '',
-                '[[allow.ordered_dirs]]',
-                'name = "dec"',
-                'owner = "architecture-committee"',
-                'reason = "Decision series ordering."',
-                'expires_on = "2027-03-27"',
-                '',
-                '[[allow.ordered_dirs]]',
-                'name = "blueprint"',
-                'owner = "architecture-committee"',
-                'reason = "Blueprint series ordering."',
-                'expires_on = "2027-03-27"',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        policy_path,
+        {
+            'meta': {
+                'version': 4,
+                'owner': 'architecture-committee',
+                'updated': '2026-03-27',
+            },
+            'patterns': {
+                'general': r'^[a-z][a-z0-9-]*\.md$',
+                'ordered': r'^\d{2}-[a-z][a-z0-9-]*\.md$',
+                'adr': r'^adr-\d{3}-[a-z0-9-]+\.md$',
+                'forbidden': r'^\d{2}_[A-Z]',
+            },
+            'scope': {'governed_root': 'docs-custom'},
+            'governance': {'review_window_days': 14},
+            'allow': {
+                'docs_convention_files': [
+                    {
+                        'name': 'README.md',
+                        'owner': 'architecture-committee',
+                        'reason': 'Directory index convention file.',
+                        'expires_on': '2027-03-27',
+                    },
+                    {
+                        'name': 'CHANGELOG.md',
+                        'owner': 'architecture-committee',
+                        'reason': 'Release-history convention file.',
+                        'expires_on': '2027-03-27',
+                    },
+                ],
+                'repo_convention_files': [
+                    {
+                        'name': 'README.md',
+                        'owner': 'architecture-committee',
+                        'reason': 'Repository index convention file.',
+                        'expires_on': '2027-03-27',
+                    },
+                    {
+                        'name': 'LICENSE',
+                        'owner': 'architecture-committee',
+                        'reason': 'Repository legal notice file.',
+                        'expires_on': '2027-03-27',
+                    },
+                    {
+                        'name': 'SKILL.md',
+                        'owner': 'architecture-committee',
+                        'reason': 'Skill entrypoint convention file.',
+                        'expires_on': '2027-03-27',
+                    },
+                ],
+                'root_allow_files': [
+                    {
+                        'path': 'AGENTS.md',
+                        'owner': 'architecture-committee',
+                        'reason': 'Root agent entrypoint.',
+                        'expires_on': '2027-03-27',
+                    }
+                ],
+                'ordered_dirs': [
+                    {
+                        'name': 'dec',
+                        'owner': 'architecture-committee',
+                        'reason': 'Decision series ordering.',
+                        'expires_on': '2027-03-27',
+                    },
+                    {
+                        'name': 'blueprint',
+                        'owner': 'architecture-committee',
+                        'reason': 'Blueprint series ordering.',
+                        'expires_on': '2027-03-27',
+                    },
+                ],
+            },
+        },
     )
     monkeypatch.setenv('DI_EFFECT_DOC_NAMING_POLICY_PATH', str(policy_path))
     module = importlib.reload(doc_naming_policy)
@@ -141,34 +144,32 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
 
 def test_policy_rejects_expired_exception_entry(monkeypatch, tmp_path):
     policy_path = tmp_path / 'doc_naming.toml'
-    policy_path.write_text(
-        '\n'.join(
-            [
-                '[meta]',
-                'version = 4',
-                'owner = "architecture-committee"',
-                'updated = "2026-03-27"',
-                '',
-                '[patterns]',
-                'general = "^[a-z][a-z0-9-]*\\\\.md$"',
-                'ordered = "^\\\\d{2}-[a-z][a-z0-9-]*\\\\.md$"',
-                'adr = "^adr-\\\\d{3}-[a-z0-9-]+\\\\.md$"',
-                'forbidden = "^\\\\d{2}_[A-Z]"',
-                '',
-                '[scope]',
-                'governed_root = "docs"',
-                '',
-                '[allow]',
-                '',
-                '[[allow.docs_convention_files]]',
-                'name = "README.md"',
-                'owner = "architecture-committee"',
-                'reason = "Directory index convention file."',
-                'expires_on = "2020-01-01"',
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    write_toml_mapping(
+        policy_path,
+        {
+            'meta': {
+                'version': 4,
+                'owner': 'architecture-committee',
+                'updated': '2026-03-27',
+            },
+            'patterns': {
+                'general': r'^[a-z][a-z0-9-]*\.md$',
+                'ordered': r'^\d{2}-[a-z][a-z0-9-]*\.md$',
+                'adr': r'^adr-\d{3}-[a-z0-9-]+\.md$',
+                'forbidden': r'^\d{2}_[A-Z]',
+            },
+            'scope': {'governed_root': 'docs'},
+            'allow': {
+                'docs_convention_files': [
+                    {
+                        'name': 'README.md',
+                        'owner': 'architecture-committee',
+                        'reason': 'Directory index convention file.',
+                        'expires_on': '2020-01-01',
+                    }
+                ]
+            },
+        },
     )
     monkeypatch.setenv('DI_EFFECT_DOC_NAMING_POLICY_PATH', str(policy_path))
     try:
@@ -201,10 +202,6 @@ def test_exception_tuple_rejects_entry_inside_review_window(monkeypatch):
             value_kind='filename',
             review_window_days=30,
         )
-
-
-def test_as_iso_date_parses_valid_date() -> None:
-    assert doc_naming_policy._as_iso_date('2027-03-27', label='expires_on') == date(2027, 3, 27)
 
 
 def test_repo_filename_normalization_allows_non_markdown_basename() -> None:

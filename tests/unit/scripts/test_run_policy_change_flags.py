@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import importlib.util
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -14,27 +13,19 @@ from scripts.run.policy import changes as policy_changes
 from scripts.run.policy import execution as policy_execution
 from scripts.run.policy import modes as policy_modes
 from scripts.run.policy import shared as policy_shared
+from tests.unit.scripts._run_policy_support import _FakeEvidence
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def _load_run_policy_support():
-    support_path = Path(__file__).with_name('_run_policy_support.py')
-    spec = importlib.util.spec_from_file_location('_run_policy_support', support_path)
-    if spec is None or spec.loader is None:
-        raise ImportError('Unable to load _run_policy_support module')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-_FakeEvidence = _load_run_policy_support()._FakeEvidence
+def _passthrough_prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(**kwargs)
 
 
 def test_build_change_flags_includes_ci_templates_and_mcp_flags():
-    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
         [
             '.github/workflows/ci.yml',
             'tools/mcp/mcp.shared.json',
@@ -56,7 +47,7 @@ def test_build_change_flags_includes_ci_templates_and_mcp_flags():
 
 
 def test_build_change_flags_detects_hosted_ci_validator_scope():
-    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
         [
             'scripts/maintenance/hosted_ci_validation.py',
             'scripts/maintenance/gitlab_ci_validation.py',
@@ -67,7 +58,7 @@ def test_build_change_flags_detects_hosted_ci_validator_scope():
 
 
 def test_build_change_flags_keep_quality_and_governance_false_for_unrelated_markdown():
-    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
         [
             'docs/studies/guide.md',
         ]
@@ -77,7 +68,7 @@ def test_build_change_flags_keep_quality_and_governance_false_for_unrelated_mark
 
 
 def test_build_change_flags_treat_tool_stack_registry_as_quality_and_governance_input():
-    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
         [
             '.config/tooling/repo/tool_stack_registry.toml',
         ]
@@ -87,7 +78,7 @@ def test_build_change_flags_treat_tool_stack_registry_as_quality_and_governance_
 
 
 def test_build_change_flags_detects_governance_reporting_direct_policy_inputs():
-    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
         [
             '.config/tooling/repo/governance_reporting.toml',
             'packages/di-effect-tooling/src/di_effect_tooling/repo/governance_reporting_policy.py',
@@ -100,7 +91,7 @@ def test_build_change_flags_detects_governance_reporting_direct_policy_inputs():
 
 
 def test_build_change_flags_detects_section_governance_subpackage_scope():
-    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
         [
             'packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/policy.py',
         ]
@@ -110,7 +101,7 @@ def test_build_change_flags_detects_section_governance_subpackage_scope():
 
 
 def test_build_change_flags_detects_handoff_contract_scope():
-    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
         [
             'var/reports/agent_session_handoffs/2026-03-07/index.md',
         ]
@@ -119,7 +110,7 @@ def test_build_change_flags_detects_handoff_contract_scope():
 
 
 def test_build_change_flags_detects_doc_naming_policy_scope():
-    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
         [
             'docs/operations/release/CHANGELOG.md',
             '.config/tooling/repo/doc_naming.toml',
@@ -130,7 +121,7 @@ def test_build_change_flags_detects_doc_naming_policy_scope():
 
 
 def test_build_change_flags_detects_compat_import_scope_for_scripts_and_policy_inputs():
-    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
         [
             'scripts/run/demo.py',
             '.config/tooling/repo/compat_imports.toml',
@@ -141,7 +132,7 @@ def test_build_change_flags_detects_compat_import_scope_for_scripts_and_policy_i
 
 
 def test_build_change_flags_detects_resource_scopes_for_refs_and_policy_inputs():
-    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
         [
             'docs/guide.md',
             'scripts/checks/check_resource_script_locations.py',
@@ -153,7 +144,7 @@ def test_build_change_flags_detects_resource_scopes_for_refs_and_policy_inputs()
 
 
 def test_build_change_flags_detects_script_private_access_scope_for_scripts_and_policy_inputs():
-    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
         [
             'scripts/run/demo.py',
             '.config/tooling/repo/script_private_access.toml',
@@ -164,7 +155,7 @@ def test_build_change_flags_detects_script_private_access_scope_for_scripts_and_
 
 
 def test_build_change_flags_detects_openspec_taxonomy_scope():
-    flags = policy_change_flags.build_change_flags(  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(  # noqa: SLF001
         [
             'openspec/specs/README.md',
             'openspec/specs/change-lifecycle/capability.toml',
@@ -173,35 +164,6 @@ def test_build_change_flags_detects_openspec_taxonomy_scope():
     )
 
     assert flags['openspec_taxonomy'] is True
-
-
-def test_collect_cli_smoke_targets_scopes_cli_package_to_changed_files(tmp_path: Path):
-    package_file = (
-        tmp_path / 'packages' / 'di-effect-cli' / 'src' / 'di_effect_cli' / 'doctor' / 'plugins.py'
-    )
-    package_file.parent.mkdir(parents=True, exist_ok=True)
-    package_file.write_text('helper = 1\n', encoding='utf-8')
-
-    targets = policy_change_flags.collect_cli_smoke_targets(
-        tmp_path,
-        ['packages/di-effect-cli/src/di_effect_cli/doctor/plugins.py'],
-    )
-
-    assert targets == ['packages/di-effect-cli/src/di_effect_cli/doctor/plugins.py']
-
-
-def test_collect_cli_smoke_targets_falls_back_to_cli_package_when_only_deleted_file_changed(
-    tmp_path: Path,
-):
-    package_dir = tmp_path / 'packages' / 'di-effect-cli'
-    package_dir.mkdir(parents=True, exist_ok=True)
-
-    targets = policy_change_flags.collect_cli_smoke_targets(
-        tmp_path,
-        ['packages/di-effect-cli/src/di_effect_cli/doctor/plugins.py'],
-    )
-
-    assert targets == ['packages/di-effect-cli']
 
 
 def test_attach_step_groups_assigns_metadata_and_sorts_by_group_order():
@@ -217,7 +179,7 @@ def test_attach_step_groups_assigns_metadata_and_sorts_by_group_order():
         {'label': 'Check ruff lint', 'command': ['python', '-m', 'ruff', 'check']},
     ]
 
-    grouped = policy_shared.attach_step_groups(steps)  # noqa: SLF001
+    grouped = policy_shared._attach_step_groups(steps)  # noqa: SLF001
 
     assert [step['label'] for step in grouped] == [
         'Check dependency consistency',
@@ -231,9 +193,9 @@ def test_attach_step_groups_assigns_metadata_and_sorts_by_group_order():
 
 def test_policy_steps_group_order_is_monotonic(tmp_path):
     changed_files = ['scripts/run/run_policy.py']
-    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
-    steps = run_policy.policy_step_builder.build_policy_steps(  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         True,
         None,
         None,
@@ -249,16 +211,16 @@ def test_policy_steps_group_order_is_monotonic(tmp_path):
         None,
         None,
     )
-    grouped = policy_shared.attach_step_groups(steps)  # noqa: SLF001
+    grouped = policy_shared._attach_step_groups(steps)  # noqa: SLF001
     group_orders = [int(step['group_order']) for step in grouped]
     assert group_orders == sorted(group_orders)
 
 
 def test_policy_steps_enable_full_module_layout_env_in_full_mode(tmp_path):
     changed_files = ['scripts/run/run_policy.py']
-    flags = policy_change_flags.build_change_flags(changed_files)  # noqa: SLF001
-    flags.update(policy_change_flags.resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
-    steps = run_policy.policy_step_builder.build_policy_steps(  # noqa: SLF001
+    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
+    steps = run_policy.policy_step_builder._policy_steps(  # noqa: SLF001
         False,
         None,
         None,
@@ -281,7 +243,7 @@ def test_policy_steps_enable_full_module_layout_env_in_full_mode(tmp_path):
 
 
 def test_step_env_applies_step_specific_overrides():
-    step_env = policy_shared.build_step_env(  # noqa: SLF001
+    step_env = policy_shared._build_step_env(  # noqa: SLF001
         'Check module layout',
         {'PYTHONPATH': 'repo-root'},
         policy_mode='full',
@@ -293,7 +255,7 @@ def test_step_env_applies_step_specific_overrides():
 
 
 def test_step_env_applies_safe_cache_overrides_in_full_mode():
-    step_env = policy_shared.build_step_env(  # noqa: SLF001
+    step_env = policy_shared._build_step_env(  # noqa: SLF001
         'Check markdown lint',
         {},
         policy_mode='full',
@@ -308,21 +270,21 @@ def test_run_policy_materializes_changed_scope_manifest_for_steps(monkeypatch, t
     evidence_dir = tmp_path / 'var' / 'evidence' / 'policy-run'
     fake_evidence = _FakeEvidence(evidence_dir=evidence_dir)
 
-    monkeypatch.setattr(run_policy, 'apply_cli_options', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(run_policy, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(run_policy, 'validate_evidence_options', lambda *_args, **_kwargs: None)
     monkeypatch.setattr(run_policy, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         policy_changes,
-        'resolve_changed',
+        '_resolve_changed',
         lambda _root, _args: (
             ['.config/tooling/repo/config_layout_policy.toml', 'scripts/demo.py'],
             {'config': True, 'scripts': True},
         ),
     )
-    monkeypatch.setattr(policy_changes, 'resolve_docs_scoped_files', lambda *_args: [])
+    monkeypatch.setattr(policy_changes, '_resolve_docs_scoped_files', lambda *_args: [])
     monkeypatch.setattr(
         run_policy.policy_step_builder,
-        'build_policy_steps',
+        '_policy_steps',
         lambda *_args, **_kwargs: [
             {
                 'label': 'Check config layout',
@@ -332,7 +294,7 @@ def test_run_policy_materializes_changed_scope_manifest_for_steps(monkeypatch, t
     )
     monkeypatch.setattr(
         policy_changes,
-        'handle_changed_only',
+        '_handle_changed_only',
         lambda **kwargs: (
             kwargs['changed_files'],
             kwargs['change_flags'],
@@ -340,16 +302,16 @@ def test_run_policy_materializes_changed_scope_manifest_for_steps(monkeypatch, t
             kwargs['steps'],
         ),
     )
-    monkeypatch.setattr(policy_shared, 'attach_step_groups', lambda steps: steps)
+    monkeypatch.setattr(policy_shared, '_attach_step_groups', lambda steps: steps)
     monkeypatch.setattr(run_policy, 'apply_pythonpath', dict)
     monkeypatch.setattr(
         run_policy,
         'EvidenceSession',
         SimpleNamespace(from_args=lambda **_kwargs: fake_evidence),
     )
-    monkeypatch.setattr(policy_execution, 'emit_timing_summary', lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(policy_execution, 'record_timing_telemetry', lambda **_kwargs: 0)
-    monkeypatch.setattr(policy_modes, 'resolve_section_governance_stage', lambda _mode: 'changed')
+    monkeypatch.setattr(policy_execution, '_emit_timing_summary', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(policy_execution, '_record_timing_telemetry', lambda **_kwargs: 0)
+    monkeypatch.setattr(policy_modes, '_resolve_section_governance_stage', lambda _mode: 'changed')
     monkeypatch.setattr(
         run_policy,
         '_resolve_active_scope_legacy_terms_enabled',
@@ -366,7 +328,7 @@ def test_run_policy_materializes_changed_scope_manifest_for_steps(monkeypatch, t
         )
         return 0, True, []
 
-    monkeypatch.setattr(policy_execution, 'run_steps', _capture_run_steps)
+    monkeypatch.setattr(policy_execution, '_run_steps', _capture_run_steps)
 
     exit_code = run_policy.run(
         None,
@@ -402,14 +364,14 @@ def test_run_policy_clears_inherited_changed_scope_manifest_in_full_mode(monkeyp
     captured = {}
     fake_evidence = _FakeEvidence(evidence_dir=tmp_path / 'var' / 'evidence' / 'policy-run')
 
-    monkeypatch.setattr(run_policy, 'apply_cli_options', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(run_policy, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(run_policy, 'validate_evidence_options', lambda *_args, **_kwargs: None)
     monkeypatch.setattr(run_policy, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(policy_changes, 'resolve_changed', lambda _root, _args: (None, {}))
-    monkeypatch.setattr(policy_changes, 'resolve_docs_scoped_files', lambda *_args: None)
+    monkeypatch.setattr(policy_changes, '_resolve_changed', lambda _root, _args: (None, {}))
+    monkeypatch.setattr(policy_changes, '_resolve_docs_scoped_files', lambda *_args: None)
     monkeypatch.setattr(
         run_policy.policy_step_builder,
-        'build_policy_steps',
+        '_policy_steps',
         lambda *_args, **_kwargs: [
             {
                 'label': 'Check config layout',
@@ -419,7 +381,7 @@ def test_run_policy_clears_inherited_changed_scope_manifest_in_full_mode(monkeyp
     )
     monkeypatch.setattr(
         policy_changes,
-        'handle_changed_only',
+        '_handle_changed_only',
         lambda **kwargs: (
             kwargs['changed_files'],
             kwargs['change_flags'],
@@ -427,7 +389,7 @@ def test_run_policy_clears_inherited_changed_scope_manifest_in_full_mode(monkeyp
             kwargs['steps'],
         ),
     )
-    monkeypatch.setattr(policy_shared, 'attach_step_groups', lambda steps: steps)
+    monkeypatch.setattr(policy_shared, '_attach_step_groups', lambda steps: steps)
     monkeypatch.setattr(
         run_policy,
         'apply_pythonpath',
@@ -438,9 +400,9 @@ def test_run_policy_clears_inherited_changed_scope_manifest_in_full_mode(monkeyp
         'EvidenceSession',
         SimpleNamespace(from_args=lambda **_kwargs: fake_evidence),
     )
-    monkeypatch.setattr(policy_execution, 'emit_timing_summary', lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(policy_execution, 'record_timing_telemetry', lambda **_kwargs: 0)
-    monkeypatch.setattr(policy_modes, 'resolve_section_governance_stage', lambda _mode: 'full')
+    monkeypatch.setattr(policy_execution, '_emit_timing_summary', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(policy_execution, '_record_timing_telemetry', lambda **_kwargs: 0)
+    monkeypatch.setattr(policy_modes, '_resolve_section_governance_stage', lambda _mode: 'full')
     monkeypatch.setattr(
         run_policy,
         '_resolve_active_scope_legacy_terms_enabled',
@@ -453,7 +415,7 @@ def test_run_policy_clears_inherited_changed_scope_manifest_in_full_mode(monkeyp
         captured['env'] = dict(env)
         return 0, True, []
 
-    monkeypatch.setattr(policy_execution, 'run_steps', _capture_run_steps)
+    monkeypatch.setattr(policy_execution, '_run_steps', _capture_run_steps)
 
     exit_code = run_policy.run(
         None,
@@ -475,3 +437,5 @@ def test_run_policy_clears_inherited_changed_scope_manifest_in_full_mode(monkeyp
 
     assert exit_code == 0
     assert 'DI_EFFECT_CHANGED_FILES_MANIFEST' not in captured['env']
+
+

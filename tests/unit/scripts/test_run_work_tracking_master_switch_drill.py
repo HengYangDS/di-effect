@@ -4,11 +4,12 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.run import run_work_tracking_master_switch_drill as module
+from tests._json import load_json_mapping_file
+from tests._json import write_json_document_file
 
 # ============================================================================
 # Helpers
@@ -43,7 +44,7 @@ def _args(**overrides):
 def _write_json(root: Path, relpath: str, payload: dict) -> None:
     path = root / relpath
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, ensure_ascii=True), encoding='utf-8')
+    write_json_document_file(path, payload, indent=None, ensure_ascii=True)
 
 
 # ============================================================================
@@ -100,7 +101,7 @@ def test_run_master_switch_drill_passes_with_forward_and_rollback(tmp_path, monk
 
     args = _args()
     exit_code = module._run(args)  # noqa: SLF001
-    payload = json.loads((tmp_path / Path(args.output_json)).read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(tmp_path / Path(args.output_json))
 
     assert exit_code == 0
     assert payload['summary']['status'] == 'pass'
@@ -155,7 +156,7 @@ def test_run_master_switch_drill_fail_fast_stops_on_first_failure(tmp_path, monk
 
     args = _args(continue_on_failure=False)
     exit_code = module._run(args)  # noqa: SLF001
-    payload = json.loads((tmp_path / Path(args.output_json)).read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(tmp_path / Path(args.output_json))
 
     assert exit_code == 1
     assert payload['summary']['failed_count'] == 1
@@ -204,7 +205,7 @@ def test_run_master_switch_drill_continue_on_failure_collects_all_steps(tmp_path
 
     args = _args(continue_on_failure=True)
     exit_code = module._run(args)  # noqa: SLF001
-    payload = json.loads((tmp_path / Path(args.output_json)).read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(tmp_path / Path(args.output_json))
 
     assert exit_code == 1
     assert payload['summary']['step_count'] == 6
@@ -251,7 +252,7 @@ def test_run_master_switch_drill_allow_drift_records_pass_with_drift(tmp_path, m
 
     args = _args(allow_drift=True)
     exit_code = module._run(args)  # noqa: SLF001
-    payload = json.loads((tmp_path / Path(args.output_json)).read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(tmp_path / Path(args.output_json))
 
     assert exit_code == 0
     assert payload['summary']['status'] == 'pass_with_drift'

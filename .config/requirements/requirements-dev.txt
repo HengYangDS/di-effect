@@ -4,7 +4,6 @@
 # Internal di-effect packages are excluded by default.
 
 # Package dependencies (from packages/*/pyproject.toml)
-anyio>=4.5; python_version >= '3.9'
 async-generator>=1.10; python_version < '3.7'
 attrs==22.2.0; python_version < '3.7'
 attrs>=22.2.0; python_version >= '3.7'

@@ -86,19 +86,6 @@ def _bootstrap(
     )
 
 
-def _patch_execution_registry(monkeypatch) -> None:
-    monkeypatch.setattr(
-        module,
-        'execution_registry_path',
-        lambda root: Path(root).resolve() / 'var' / 'tools' / 'agents' / 'executions.json',
-    )
-    monkeypatch.setattr(
-        module,
-        'execution_registry_lock_path',
-        lambda root: Path(root).resolve() / 'var' / 'tools' / 'agents' / '.lock',
-    )
-
-
 # ============================================================================
 # Tests
 # ============================================================================
@@ -109,7 +96,6 @@ def test_retire_landed_task_worktree_preserves_dirty_local_state(
     tmp_path: Path,
 ) -> None:
     primary = tmp_path / 'repo'
-    _patch_execution_registry(monkeypatch)
     source = tmp_path / 'repo-task-demo'
     preserved = tmp_path / 'repo-task-demo-handoff'
     entry = _entry(
@@ -203,7 +189,6 @@ def test_retire_landed_task_worktree_preserves_dirty_local_state(
 
 def test_retire_landed_task_worktree_retires_clean_worktree(monkeypatch, tmp_path: Path) -> None:
     primary = tmp_path / 'repo'
-    _patch_execution_registry(monkeypatch)
     source = tmp_path / 'repo-task-demo'
     entry = _entry(
         'task/demo',

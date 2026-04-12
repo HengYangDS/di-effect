@@ -4,12 +4,13 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 from scripts.checks import check_mermaid_render
+from tests._json import load_json_mapping_file
+from tests._json import write_json_mapping_file
 
 # ============================================================================
 # Tests
@@ -57,10 +58,10 @@ def test_write_and_read_artifact_index_roundtrip(tmp_path):
         'a_01_aaaaaaaaaaaa.svg': 'docs/a.md',
         'b_01_bbbbbbbbbbbb.svg': 'examples/b.md',
     }
-    check_mermaid_render._write_artifact_index(index_path, expected)  # noqa: SLF001
+    write_json_mapping_file(index_path, expected)
     actual = check_mermaid_render._read_artifact_index(index_path)  # noqa: SLF001
     assert actual == expected
-    on_disk = json.loads(index_path.read_text(encoding='utf-8'))
+    on_disk = load_json_mapping_file(index_path)
     assert on_disk == expected
 
 
@@ -100,10 +101,67 @@ def test_prune_stale_scope_artifacts_only_prunes_current_scope(tmp_path):
     assert (output_dir / f'{other_stem}.svg').exists()
 
 
+def test_run_prepares_cli_args_before_dispatch(monkeypatch, tmp_path: Path):
+    calls = {}
+    ctx = SimpleNamespace()
+
+    def _fake_prepare_cli_args(ctx_value, **kwargs):
+        calls['ctx'] = ctx_value
+        calls['prepare_kwargs'] = dict(kwargs)
+        return SimpleNamespace(**kwargs)
+
+    def _fake_run(args, repo, root_path, config_path, output_dir):
+        calls['run_args'] = args
+        calls['repo'] = repo
+        calls['root_path'] = root_path
+        calls['config_path'] = config_path
+        calls['output_dir'] = output_dir
+        return 29
+
+    monkeypatch.setattr(check_mermaid_render, 'prepare_cli_args', _fake_prepare_cli_args)
+    monkeypatch.setattr(check_mermaid_render, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(check_mermaid_render, 'get_env', lambda _name, default=None: default)
+    monkeypatch.setattr(
+        check_mermaid_render, 'get_env_bool', lambda _name, default=False: default
+    )
+    monkeypatch.setattr(
+        check_mermaid_render,
+        'normalize_path',
+        lambda path, root: path if path.is_absolute() else root / path,
+    )
+    monkeypatch.setattr(check_mermaid_render, '_run', _fake_run)
+
+    exit_code = check_mermaid_render.run(
+        ctx=ctx,
+        root='docs',
+        mermaid_config='.config/mermaid.json',
+        output_dir='var/artifacts/mermaid',
+        jobs=0,
+        cache=True,
+        forbid_legacy_neutral_theme=True,
+        strip_default_renderer=True,
+        config_path='tooling.toml',
+        config_section='scripts.checks.check_mermaid_render',
+        log_json=True,
+        paths=[Path('docs/guide.md')],
+    )
+
+    assert exit_code == 29
+    assert calls['ctx'] is ctx
+    assert calls['prepare_kwargs']['script_path'] == Path(check_mermaid_render.__file__)
+    assert calls['repo'] == tmp_path
+    assert calls['root_path'] == tmp_path / 'docs'
+    assert calls['config_path'] == tmp_path / '.config/mermaid.json'
+    assert calls['output_dir'] == tmp_path / 'var/artifacts/mermaid'
+    assert calls['run_args'].forbid_legacy_neutral_theme is True
+    assert calls['run_args'].strip_default_renderer is True
+    assert calls['run_args'].paths == [Path('docs/guide.md')]
+
+
 def test_run_skips_when_no_markdown_files(monkeypatch, tmp_path: Path):
     messages = []
     config_path = tmp_path / 'mermaid.json'
-    config_path.write_text('{}\n', encoding='utf-8')
+    write_json_mapping_file(config_path, {}, indent=None)
     output_dir = tmp_path / 'artifacts'
 
     monkeypatch.setattr(check_mermaid_render, '_expand_paths', lambda paths, repo: [])
@@ -133,7 +191,7 @@ def test_run_emits_failure_report_for_legacy_theme_violations(monkeypatch, tmp_p
     docs_dir = tmp_path / 'docs'
     doc_path = docs_dir / 'guide.md'
     output_dir = tmp_path / 'artifacts'
-    config_path.write_text('{}\n', encoding='utf-8')
+    write_json_mapping_file(config_path, {}, indent=None)
     docs_dir.mkdir(parents=True, exist_ok=True)
     doc_path.write_text('# Guide\n', encoding='utf-8')
 
@@ -144,7 +202,6 @@ def test_run_emits_failure_report_for_legacy_theme_violations(monkeypatch, tmp_p
         lambda _path: [(6, '%%{init: {"theme": "neutral"}}%%\nflowchart LR\nA --> B')],
     )
     monkeypatch.setattr(check_mermaid_render, '_render_block', lambda *args, **kwargs: 0)
-    monkeypatch.setattr(check_mermaid_render, '_select_command', lambda _repo: ['mmdc'])
     monkeypatch.setattr(
         check_mermaid_render,
         'emit_report',
@@ -184,53 +241,3 @@ def test_run_emits_failure_report_for_legacy_theme_violations(monkeypatch, tmp_p
             {'level': 'error'},
         )
     ]
-
-
-def test_run_uses_root_safe_puppeteer_config(monkeypatch, tmp_path: Path):
-    captured = {}
-    config_path = tmp_path / 'mermaid.json'
-    docs_dir = tmp_path / 'docs'
-    doc_path = docs_dir / 'guide.md'
-    output_dir = tmp_path / 'artifacts'
-    config_path.write_text('{}\n', encoding='utf-8')
-    docs_dir.mkdir(parents=True, exist_ok=True)
-    doc_path.write_text('# Guide\n', encoding='utf-8')
-
-    monkeypatch.setattr(check_mermaid_render, '_expand_paths', lambda paths, repo: [doc_path])
-    monkeypatch.setattr(
-        check_mermaid_render,
-        '_extract_blocks',
-        lambda _path: [(6, 'flowchart LR\nA --> B')],
-    )
-    monkeypatch.setattr(check_mermaid_render.os, 'geteuid', lambda: 0, raising=False)
-
-    def _capture_render(*_args):
-        puppeteer_config = _args[2]
-        captured['path'] = puppeteer_config
-        captured['payload'] = json.loads(puppeteer_config.read_text(encoding='utf-8'))
-        output_path = _args[4]
-        output_path.write_text('<svg/>\n', encoding='utf-8')
-        return 0
-
-    monkeypatch.setattr(check_mermaid_render, '_render_block', _capture_render)
-    monkeypatch.setattr(check_mermaid_render, '_select_command', lambda _repo: ['mmdc'])
-
-    exit_code = check_mermaid_render._run(  # noqa: SLF001
-        SimpleNamespace(
-            paths=[Path('docs')],
-            strip_default_renderer=False,
-            forbid_legacy_neutral_theme=False,
-            cache=True,
-            jobs=0,
-        ),
-        tmp_path,
-        docs_dir,
-        config_path,
-        output_dir,
-    )
-
-    assert exit_code == 0
-    assert captured['path'] == output_dir / '.puppeteer-root.json'
-    assert captured['payload'] == {
-        'args': ['--no-sandbox', '--disable-setuid-sandbox'],
-    }

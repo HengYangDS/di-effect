@@ -20,10 +20,15 @@ from scripts.checks import check_ssot_metadata
 from scripts.checks import check_superseded_adr_refs
 from scripts.checks import check_var_layout
 from scripts.checks import check_version_history
+from tests._toml import write_toml_text_file
 
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def _passthrough_prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(**kwargs)
 
 
 def test_adr_metadata_emits_skip_when_no_adr_files(monkeypatch, tmp_path: Path):
@@ -85,7 +90,7 @@ def test_cli_completions_delegates_to_run_generation(monkeypatch, tmp_path: Path
 
     monkeypatch.setattr(
         check_cli_completions.generate_completions_module,
-        'run_generation',
+        '_run_generation',
         _fake_run_generation,
     )
 
@@ -111,7 +116,11 @@ def test_cli_completions_delegates_to_run_generation(monkeypatch, tmp_path: Path
 
 def test_doc_modules_emits_skip_when_no_markdown_files(monkeypatch, tmp_path: Path):
     messages = []
-    monkeypatch.setattr(check_doc_modules, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        check_doc_modules,
+        'prepare_cli_args',
+        lambda _ctx, **kwargs: SimpleNamespace(paths=kwargs['paths']),
+    )
     monkeypatch.setattr(check_doc_modules, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(check_doc_modules, 'resolve_doc_paths', lambda *args, **kwargs: [])
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
@@ -131,7 +140,9 @@ def test_doc_modules_emits_skip_when_no_markdown_files(monkeypatch, tmp_path: Pa
 def test_doc_native_markdown_emits_skip_when_no_markdown_files(monkeypatch, tmp_path: Path):
     messages = []
     monkeypatch.setattr(
-        check_doc_native_markdown, 'apply_cli_options', lambda *args, **kwargs: None
+        check_doc_native_markdown,
+        'prepare_cli_args',
+        lambda _ctx, **kwargs: SimpleNamespace(paths=kwargs['paths']),
     )
     monkeypatch.setattr(check_doc_native_markdown, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(check_doc_native_markdown, 'resolve_doc_paths', lambda *args, **kwargs: [])
@@ -193,8 +204,8 @@ def test_noncanonical_artifact_paths_emits_skip_when_docs_dir_missing(monkeypatc
 def test_doc_freshness_emits_skip_when_no_doc_classes_configured(monkeypatch, tmp_path: Path):
     messages = []
     config_path = tmp_path / 'policy.toml'
-    config_path.write_text('', encoding='utf-8')
-    monkeypatch.setattr(check_doc_freshness, 'apply_cli_options', lambda *args, **kwargs: None)
+    write_toml_text_file(config_path, '')
+    monkeypatch.setattr(check_doc_freshness, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(check_doc_freshness, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(check_doc_freshness, 'normalize_path', lambda path, root: config_path)
     monkeypatch.setattr(check_doc_freshness, '_load_policy', lambda path: {})
@@ -221,8 +232,8 @@ def test_doc_freshness_emits_skip_when_no_doc_classes_configured(monkeypatch, tm
 def test_doc_freshness_emits_skip_when_no_documents_selected(monkeypatch, tmp_path: Path):
     messages = []
     config_path = tmp_path / 'policy.toml'
-    config_path.write_text('', encoding='utf-8')
-    monkeypatch.setattr(check_doc_freshness, 'apply_cli_options', lambda *args, **kwargs: None)
+    write_toml_text_file(config_path, '')
+    monkeypatch.setattr(check_doc_freshness, 'prepare_cli_args', _passthrough_prepare_cli_args)
     monkeypatch.setattr(check_doc_freshness, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(check_doc_freshness, 'normalize_path', lambda path, root: config_path)
     monkeypatch.setattr(check_doc_freshness, '_load_policy', lambda path: {})

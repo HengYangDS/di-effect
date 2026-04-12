@@ -16,10 +16,12 @@ from typing import Mapping
 from typing import Optional
 from typing import Sequence
 
+from di_effect_adapters.object_store import coerce_object_payload_bytes
 from di_effect_cloud.oss import read_oss_object
 from di_effect_cloud.oss import write_oss_object
 from di_effect_cloud.s3 import read_s3_object
 from di_effect_cloud.s3 import write_s3_object
+from di_effect_core.normalize.numbers import normalize_int
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.io_runtime import SinkHandler
@@ -29,9 +31,9 @@ from di_effect_data.metadata_keys import RESOURCE_TYPE
 from di_effect_data.metadata_keys import RESOURCE_URI
 from di_effect_dataeng.csv_io import read_csv_payload
 from di_effect_dataeng.csv_io import write_csv_payload
-from di_effect_dataeng.io_connectors.base import _coerce_int
 from di_effect_db.dolphindb.client import DolphinDbClient
 from di_effect_db.redis import read_redis_snapshot
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 
 # ============================================================================
 # Exports
@@ -72,7 +74,6 @@ def register_object_store_io(  # noqa: C901, PLR0915
         boto3_module (Optional[object]): Optional boto3 module override.
         oss2_module (Optional[object]): Optional oss2 module override.
     """
-    from di_effect_dataeng.io_connectors.base import _coerce_bytes
     from di_effect_dataeng.io_connectors.base import _count_rows
     from di_effect_dataeng.io_connectors.base import _encode_jsonl
     from di_effect_dataeng.io_connectors.base import _resolve_params
@@ -140,7 +141,7 @@ def register_object_store_io(  # noqa: C901, PLR0915
                 payload = write_csv_payload(data, encoding=encoding, params=params)
             elif normalized_fmt == 'json':
                 if isinstance(data, (bytes, bytearray, memoryview, str)):
-                    payload = _coerce_bytes(data)
+                    payload = coerce_object_payload_bytes(data)
                 else:
                     payload = json.dumps(data, indent=2).encode(encoding)
             elif normalized_fmt == 'jsonl':
@@ -150,9 +151,9 @@ def register_object_store_io(  # noqa: C901, PLR0915
                     raise TypeError('jsonl sink expects a list of mappings')
                 payload = _encode_jsonl(data, encoding=encoding)
             else:
-                payload = _coerce_bytes(data)
+                payload = coerce_object_payload_bytes(data)
         else:
-            payload = _coerce_bytes(data)
+            payload = coerce_object_payload_bytes(data)
         if sink_type == 's3':
             written = write_s3_object(
                 str(uri), payload, client=s3_client, params=params, boto3_module=boto3_module
@@ -332,7 +333,7 @@ def register_dolphindb_io(
                 'rows': data,
                 'metadata': {key: meta.get(key) for key in _DDB_PARAM_KEYS if key in meta},
             }
-            Path(str(sink_path)).write_text(json.dumps(payload, indent=2), encoding='utf-8')
+            write_json_mapping(Path(str(sink_path)), payload, ensure_parent=True)
             return _count_rows(data) or 0
         raise ValueError('dolphindb sink requires client or sink.path fallback')
 
@@ -388,7 +389,7 @@ def register_redis_snapshot_io(
             port=_coerce_optional_int(params.get('port')),
             db=_coerce_optional_int(params.get('db')),
             match=match_value,
-            count=_coerce_int(params.get('count'), default=1000),
+            count=normalize_int(params.get('count'), default=1000),
             decode=bool(params.get('decode', True)),
             include_types=include_types,
             module=module,
@@ -413,7 +414,7 @@ def _coerce_optional_int(value: object) -> Optional[int]:
     """
     if value is None:
         return None
-    return _coerce_int(value, default=0)
+    return normalize_int(value, default=0)
 
 
 def _coerce_optional_str(value: object) -> Optional[str]:

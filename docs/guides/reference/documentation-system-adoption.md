@@ -108,7 +108,7 @@ DocOS:
 
 | Adjacent plane              | Canonical implementation here                                              | Why it stays separate                                                   |
 | --------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Work-tracking control plane | YouTrack single-master policy with GitLab collaboration/mirroring surfaces | owns execution state, review flow, ownership, and delivery coordination |
+| Work-tracking control plane | repo-local `control_plane` with GitLab projection and optional compatibility trackers | owns execution state, review flow, ownership, and delivery coordination |
 | Run plane                   | Docker-first runtime, workers, CI, and command execution                   | owns executable realization and runtime proof                           |
 
 DocOS links these planes through contracts and discoverability; it does not replace them.
@@ -117,38 +117,26 @@ DocOS links these planes through contracts and discoverability; it does not repl
 
 ## Quantitative Private Fund Domain Mapping
 
-This repository adopts the stable worker-seat model as:
+This repository no longer treats a fixed seat matrix as architecture truth.
 
-- `1 human + 1 coordinator + (6 core worker seats + 2 optional expansion seats)`.
+The reusable collaboration kernel is:
 
-The seat model is **cross-project reusable**, while the quantitative private fund domain changes which
-seats are activated for a given change.
+- `1` human for incentive, boundary conditions, and final exception authority,
+- `1` coordinator for subject resolution and transition slicing,
+- `N` dynamic workers for worktree-bounded execution.
 
-### Stable Seats
-
-- Core 6: `spec`, `design`, `build`, `verify`, `ship`, `knowledge`
-- Expansion 2: `guard`, `run`
+Role labels such as `spec`, `design`, `build`, `verify`, `ship`, `knowledge`, `guard`, and `run`
+remain useful, but they are routing labels rather than fixed seats or license counts.
 
 ### Domain Principle
 
-`Tech`, `Data`, `Research`, `ML`, and `Trade` are **scenario domains**, not replacement role sets.
-The repository must keep closure seats stable and vary only the activation matrix and artifact mix by
-domain.
-
-### Domain Activation Matrix
-
-| Domain     | Typical focus                                                         | Core activation                                  | Expansion activation                                 | Typical active seats |
-| ---------- | --------------------------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------- | -------------------- |
-| `Research` | alpha hypotheses, factor studies, simulation notes, reproducibility   | `spec`, `design`, `build`, `verify`, `knowledge` | optional `guard`, optional `run`, conditional `ship` | `5-6`                |
-| `Data`     | sources, PIT/CDC, data quality, schemas, lineage, freshness           | core 6                                           | common `guard`, conditional `run`                    | `6-8`                |
-| `Tech`     | OMS/EMS, services, adapters, infra-facing product engineering         | core 6                                           | common `guard`, common `run`                         | `7-8`                |
-| `ML`       | features, training, evaluation, deployment, drift, model serving      | core 6                                           | common `guard`, common `run`                         | `7-8`                |
-| `Trade`    | execution logic, routing, pre/post-trade controls, live/paper runtime | core 6                                           | required `guard`, required `run`                     | `8`                  |
+`Tech`, `Data`, `Research`, `ML`, and `Trade` are scenario domains. They change which labels are
+activated for a transition, not the collaboration kernel itself.
 
 ### Quant-Specific Interpretation
 
-Within this repository, the seat meanings must be interpreted as follows when the change belongs to a
-quantitative private fund domain:
+Within this repository, those labels map as follows when the change belongs to a quantitative
+private fund domain:
 
 - `spec`: strategy/data/risk intent, acceptance semantics, scope contract
 - `design`: studies/system/dataflow/execution design and boundary decisions
@@ -159,7 +147,7 @@ quantitative private fund domain:
 - `guard`: model risk, data governance, strategy risk, policy/compliance, trade-risk acceptance
 - `run`: runtime health, paper/live evidence, latency/slippage/runtime proof, operational evidence
 
-This mapping is intentionally domain-aware without turning domain names into role names.
+This mapping is intentionally domain-aware without turning domain names into a second org chart.
 
 ---
 

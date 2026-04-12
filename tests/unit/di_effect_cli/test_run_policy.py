@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import sys
 from types import SimpleNamespace
 
@@ -13,6 +12,7 @@ import pytest
 from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_POLICY_MODES
 from scripts.run import run_policy as run_policy_module
 from scripts.run.policy import changes as policy_changes
+from tests._json import parse_json_mapping_text
 
 # ============================================================================
 # Tests
@@ -24,7 +24,7 @@ def test_run_policy_list_json():
 
     result = CliRunner().invoke(run_policy_module.app, ['--list', '--json'])
     assert result.exit_code == 0
-    payload = json.loads(result.output)
+    payload = parse_json_mapping_text(result.output)
     assert payload['steps']
     labels = {step['label'] for step in payload['steps']}
     assert 'Check ADR code links' in labels

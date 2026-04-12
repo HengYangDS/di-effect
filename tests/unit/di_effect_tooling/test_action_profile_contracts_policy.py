@@ -7,6 +7,7 @@
 import importlib
 
 import di_effect_tooling.repo.action_profile_contracts_policy as module
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Helpers
@@ -78,7 +79,7 @@ def test_registry_includes_cutover_stage_rollout_profile():
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     policy_path = tmp_path / 'action_profile_contracts.toml'
-    policy_path.write_text(_policy_text(), encoding='utf-8')
+    write_toml_mapping_text_file(policy_path, _policy_text())
 
     monkeypatch.setenv('DI_EFFECT_ACTION_PROFILE_CONTRACTS_PATH', str(policy_path))
     reloaded = importlib.reload(module)
@@ -92,20 +93,5 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         )
         assert reloaded.ACTION_PROFILE_CONTRACT_ROWS[0].script == 'scripts/run/demo.py'
     finally:
-        monkeypatch.delenv('DI_EFFECT_ACTION_PROFILE_CONTRACTS_PATH', raising=False)
-        monkeypatch.delenv('DI_EFFECT_LAYERED_DEFAULTS_POLICY_PATH', raising=False)
-        importlib.reload(reloaded)
-
-
-def test_policy_accepts_legacy_env_override(monkeypatch, tmp_path):
-    policy_path = tmp_path / 'action_profile_contracts.toml'
-    policy_path.write_text(_policy_text(), encoding='utf-8')
-
-    monkeypatch.setenv('DI_EFFECT_LAYERED_DEFAULTS_POLICY_PATH', str(policy_path))
-    reloaded = importlib.reload(module)
-    try:
-        assert reloaded.ACTION_PROFILE_CONTRACT_ROWS[0].env_key == 'DEMO_PROFILE_PATH'
-    finally:
-        monkeypatch.delenv('DI_EFFECT_LAYERED_DEFAULTS_POLICY_PATH', raising=False)
         monkeypatch.delenv('DI_EFFECT_ACTION_PROFILE_CONTRACTS_PATH', raising=False)
         importlib.reload(reloaded)

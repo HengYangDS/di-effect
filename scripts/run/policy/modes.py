@@ -5,7 +5,6 @@
 # ============================================================================
 
 from types import SimpleNamespace
-from typing import TYPE_CHECKING
 from typing import Optional
 
 from di_effect_stdlib.config.env import get_env
@@ -19,27 +18,6 @@ from scripts.run.policy.constants import SECTION_GOVERNANCE_STAGE_CHANGED
 from scripts.run.policy.constants import SECTION_GOVERNANCE_STAGE_ENV
 from scripts.run.policy.constants import SECTION_GOVERNANCE_STAGE_FULL
 from scripts.run.policy.constants import SECTION_GOVERNANCE_STAGE_WARN
-
-# ============================================================================
-# Type Checking
-# ============================================================================
-
-if TYPE_CHECKING:
-    from typing import Any
-
-    apply_policy_mode: Any
-    resolve_section_governance_stage: Any
-    validate_list_mode: Any
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'apply_policy_mode',
-    'resolve_section_governance_stage',
-    'validate_list_mode',
-]
 
 # ============================================================================
 # Helpers
@@ -117,23 +95,3 @@ def _resolve_section_governance_stage(policy_mode: str) -> str:
     if policy_mode in {POLICY_MODE_FAST, POLICY_MODE_LOCAL}:
         return SECTION_GOVERNANCE_STAGE_CHANGED
     return SECTION_GOVERNANCE_STAGE_FULL
-
-
-def __getattr__(name: str):
-    """Expose stable mode helpers without public alias shims."""
-    if name in {
-        'apply_policy_mode',
-        'resolve_section_governance_stage',
-        'validate_list_mode',
-    }:
-        return globals()['_' + name]
-    raise AttributeError(name)
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-globals()['apply_policy_mode'] = _apply_policy_mode
-globals()['resolve_section_governance_stage'] = _resolve_section_governance_stage
-globals()['validate_list_mode'] = _validate_list_mode

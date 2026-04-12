@@ -1,6 +1,6 @@
 # Framework Overview
 
-- **Last Updated**: 2026-03-31
+- **Last Updated**: 2026-04-11
 - **Status**: Active
 - **Reference map**: [Core Documents Index](README.md)
 
@@ -10,7 +10,7 @@ Project status, quick start concepts, examples, FAQ, and glossary for the DI + E
 
 - **Back**: [DI + Effect Framework - Project Status Report](#di--effect-framework---project-status-report)
 
----
+______________________________________________________________________
 
 ## Scope
 
@@ -27,14 +27,14 @@ This report summarizes freshness compliance for governed documentation. Rules ar
 
 <!-- /DOC-AUTO -->
 
----
+______________________________________________________________________
 
 ## How to use
 
 - Run `python -m scripts.maintenance.update_doc_auto_blocks` to refresh this report.
 - Run `python -m scripts.checks.check_doc_freshness --all` for full enforcement.
 
----
+______________________________________________________________________
 
 ## DI + Effect Framework - Project Status Report
 
@@ -47,13 +47,13 @@ branch tip under review. For freshness signals and review obligations across doc
 
 <!-- DOC-AUTO: status_metrics -->
 
-- Tests (latest junit): unknown total, unknown failed, unknown errors, unknown skipped
+- Tests (latest junit): 7 total, 0 failed, 0 errors, 0 skipped
 - Test collection: collection summary unavailable
 - Coverage (line-rate): unknown vs fail-under 95.00% (threshold unknown)
-- ADRs: 37 total (37 Accepted, 0 Draft, 0 Superseded)
-- Packages: 31 under packages/
+- ADRs: 40 total (40 Accepted, 0 Draft, 0 Superseded)
+- Packages: 32 under packages/
 - Python support: 3.6 - 3.13 (default 3.12)
-- Test evidence: unknown, end unknown, report commit unknown, report dirty unknown
+- Test evidence: passed, end 2026-04-08T07:04:39Z, report commit cdf0a5b61, report dirty true
 
 <!-- /DOC-AUTO -->
 
@@ -61,12 +61,34 @@ branch tip under review. For freshness signals and review obligations across doc
 
 - Monorepo packages live under [`packages/`](../../packages/) (see inventory below); shared tooling
   lives in [`scripts/`](../../scripts/).
+- The repository carries two derived package tracks under one kernel: the self-hosting repository
+  system and the `di-effect` capability system. Shared substrate and boundary shells are defined in
+  [ADR-041](../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md).
 - Core runtime lives in [`packages/di-effect-core`](../../packages/di-effect-core/README.md);
   extension packages live alongside core.
 - SSOT governance is enforced via policy gates and pre-commit hooks (see
   [Runbook Registry](../guides/reference/runbook-registry.md)).
 - Roadmap and release status live under [planning](../planning/README.md) and
   [release](../operations/release/README.md).
+
+### Kernel Summary
+
+- The repository is governed by one kernel: `tao -> subject -> contract -> ir -> transition -> inscription -> chronicle -> evolve`.
+- The system rail and the `di-effect` capability rail share that kernel; they do not define separate truth centers.
+- [`system/tao.md`](../../system/tao.md) carries source judgment and constitution.
+- [`openspec/specs/README.md`](../../openspec/specs/README.md) and [`openspec/changes/README.md`](../../openspec/changes/README.md) carry live behavior and change intent.
+- [ADRs](../adr/README.md) compress durable architecture and ontology decisions; [DECs](../dec/README.md) compress durable operational, tooling, and collaboration decisions.
+- Chronicle and proof artifacts record what actually happened; reports and inventories remain projections.
+
+### Kernel Reading Order
+
+1. [Tao Source Text](../../system/tao.md)
+1. [BP-023: Subject-Transition Kernel Blueprint](../operations/blueprint/bp-023-claim-centric-living-system-blueprint.md)
+1. [ADR-039: Unified Subject-Transition Kernel and Docker-First Local Persistence](../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md)
+1. [ADR-041: MECE Package Ontology and Extension Modes](../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md)
+1. [DEC-009: Worktree-First Local Collaboration and GitLab Projection](../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md)
+1. [BP-024: Full Mechanism Coverage and Convergence Map](../operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md)
+1. [BP-025: Kernel Convergence and Residue Erasure](../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md)
 
 ### Package Inventory (auto-generated)
 
@@ -81,6 +103,7 @@ branch tip under review. For freshness signals and review obligations across doc
 | `di-effect-cloud`         | [`packages/di-effect-cloud`](../../packages/di-effect-cloud/README.md)                 |
 | `di-effect-collections`   | [`packages/di-effect-collections`](../../packages/di-effect-collections/README.md)     |
 | `di-effect-compat`        | [`packages/di-effect-compat`](../../packages/di-effect-compat/README.md)               |
+| `di-effect-contracts`     | [`packages/di-effect-contracts`](../../packages/di-effect-contracts/README.md)         |
 | `di-effect-core`          | [`packages/di-effect-core`](../../packages/di-effect-core/README.md)                   |
 | `di-effect-data`          | [`packages/di-effect-data`](../../packages/di-effect-data/README.md)                   |
 | `di-effect-dataeng`       | [`packages/di-effect-dataeng`](../../packages/di-effect-dataeng/README.md)             |
@@ -107,6 +130,11 @@ branch tip under review. For freshness signals and review obligations across doc
 | `di-effect-web`           | [`packages/di-effect-web`](../../packages/di-effect-web/README.md)                     |
 
 <!-- /DOC-AUTO -->
+
+The inventory above is the physical current state. Do not treat every current package directory as
+final ontology. Target-state package compaction, shared shells, and residue retirement are defined
+by [ADR-041](../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md) and
+[BP-025](../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md).
 
 ### Document List
 
@@ -221,7 +249,6 @@ tests/
   _allure.py
   _connector_test_support.py
   _factories.py
-  _reporting.py
   _snapshots.py
   allure_categories.json
   conftest.py
@@ -269,7 +296,7 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for details.
 
 Historical change logs and prior fix notes are maintained in release notes and ADR history.
 
----
+______________________________________________________________________
 
 ## Section Index
 
@@ -285,55 +312,55 @@ This entry point keeps stable anchors and links to focused section files.
 - [Examples and FAQ](framework-overview-quick-start-and-examples.md#examples-and-faq)
 - [Examples and FAQ Appendix](framework-overview-quick-start-and-examples.md#examples-and-faq-appendix)
 
----
+______________________________________________________________________
 
 ## Minimal Onboarding Path (Week 1)
 
 Complete section: [Minimal Onboarding Path (Week 1)](framework-overview-foundations-and-concepts.md#minimal-onboarding-path-week-1).
 
----
+______________________________________________________________________
 
 ## Why This Framework
 
 Complete section: [Why This Framework](framework-overview-foundations-and-concepts.md#why-this-framework).
 
----
+______________________________________________________________________
 
 ## Core Concepts
 
 Complete section: [Core Concepts](framework-overview-foundations-and-concepts.md#core-concepts).
 
----
+______________________________________________________________________
 
 ## Quick Start
 
 Complete section: [Quick Start](framework-overview-quick-start-and-api-reference.md#quick-start).
 
----
+______________________________________________________________________
 
 ## ADR Decision Summary
 
 Complete section: [ADR Decision Summary](framework-overview-quick-start-and-api-reference.md#adr-decision-summary).
 
----
+______________________________________________________________________
 
 ## API Reference
 
 Complete section: [API Reference](framework-overview-quick-start-and-api-reference.md#api-reference).
 
----
+______________________________________________________________________
 
 ## Quick Start Guide
 
 Complete section: [Quick Start Guide](framework-overview-quick-start-and-examples.md#quick-start-guide).
 
----
+______________________________________________________________________
 
 ## Examples and FAQ
 
 Complete section: [Examples and FAQ](framework-overview-quick-start-and-examples.md#examples-and-faq).
 
----
+______________________________________________________________________
 
 ## Examples and FAQ Appendix
 

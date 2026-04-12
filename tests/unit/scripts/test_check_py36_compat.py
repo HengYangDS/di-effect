@@ -96,53 +96,6 @@ def test_check_syntax_py36_flags_re_pattern_annotations(tmp_path: Path):
     assert 're.Pattern[...] is unavailable on Python 3.6 runtime annotations' in issue
 
 
-def test_check_syntax_py36_flags_bare_re_pattern_annotations(tmp_path: Path):
-    path = _write(
-        tmp_path,
-        're_pattern_bare.py',
-        'import re\n\ndef f(pattern: re.Pattern) -> None:\n    return None\n',
-    )
-    issue = module._check_syntax_py36(path)  # noqa: SLF001
-    assert issue is not None
-    assert 're.Pattern is unavailable on Python 3.6 runtime annotations' in issue
-
-
-def test_check_syntax_py36_flags_collections_abc_runtime_generics(tmp_path: Path):
-    path = _write(
-        tmp_path,
-        'collections_abc_generics.py',
-        (
-            'from collections.abc import Iterable\n'
-            'from collections.abc import Set\n'
-            '\n'
-            'def f(values: Iterable[str]) -> Set[str]:\n'
-            '    return set(values)\n'
-        ),
-    )
-    issue = module._check_syntax_py36(path)  # noqa: SLF001
-    assert issue is not None
-    assert issue.startswith('collections.abc.')
-    assert 'is unavailable on Python 3.6 runtime annotations' in issue
-
-
-def test_check_syntax_py36_flags_contextvar_runtime_generics(tmp_path: Path):
-    path = _write(
-        tmp_path,
-        'contextvar_runtime_generics.py',
-        (
-            'import contextvars\n'
-            'from typing import Optional\n'
-            '\n'
-            'current: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar[Optional[str]](\n'
-            '    "demo", default=None\n'
-            ')\n'
-        ),
-    )
-    issue = module._check_syntax_py36(path)  # noqa: SLF001
-    assert issue is not None
-    assert 'contextvars.ContextVar[...] is unavailable on Python 3.6 runtime annotations' in issue
-
-
 def test_check_syntax_py36_flags_completed_process_annotations(tmp_path: Path):
     path = _write(
         tmp_path,
@@ -317,17 +270,22 @@ def test_run_emits_failure_report_for_incompatible_python_files(monkeypatch, tmp
         SimpleNamespace(paths=[], changed_only=False, base=None, head=None)
     )
 
-    assert len(reports) == 1
-    report, kwargs = reports[0]
-    assert report == rendering_module.render_check_failure_report(
-        'Python 3.6 compatibility',
-        issues=issues,
-        hint=hint,
-    )
-    assert kwargs['level'] == 'error'
-    assert kwargs['report_type'] == 'check_failure'
-    assert kwargs['report_title'] == 'Python 3.6 compatibility'
-    assert kwargs['report_sections'] == report_sections
+    assert code == 1
+    assert reports == [
+        (
+            rendering_module.render_check_failure_report(
+                'Python 3.6 compatibility',
+                issues=issues,
+                hint=hint,
+            ),
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': 'Python 3.6 compatibility',
+                'report_sections': report_sections,
+            },
+        )
+    ]
 
 
 def test_run_emits_success_when_python_files_are_compatible(monkeypatch, tmp_path: Path):

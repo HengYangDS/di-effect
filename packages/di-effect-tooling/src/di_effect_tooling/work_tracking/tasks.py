@@ -29,6 +29,11 @@ from urllib.request import Request
 from urllib.request import urlopen
 
 from di_effect_core.exceptions.config import ConfigError
+from di_effect_tooling.process.commands import decode_external_text
+from di_effect_contracts.repo.task_kernel_metadata import TASK_KERNEL_METADATA_BOOL_FIELDS
+from di_effect_contracts.repo.task_kernel_metadata import TASK_KERNEL_METADATA_LIST_FIELDS
+from di_effect_contracts.repo.task_kernel_metadata import TASK_KERNEL_METADATA_TEXT_FIELDS
+from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_patch
 from di_effect_tooling.work_tracking.env_contract import GITLAB_PROJECT_ID_ENV
 from di_effect_tooling.work_tracking.env_contract import GITLAB_TIMEOUT_DEFAULT
 from di_effect_tooling.work_tracking.env_contract import GITLAB_TIMEOUT_ENV
@@ -753,9 +758,9 @@ class _GitLabTaskClient:
         request = Request(base, data=payload, headers=headers, method=method)  # noqa: S310
         try:
             with urlopen(request, timeout=self.timeout_seconds) as response:  # noqa: S310
-                text = response.read().decode('utf-8', errors='replace')
+                text = decode_external_text(response.read())
         except HTTPError as exc:
-            detail = exc.read().decode('utf-8', errors='replace')
+            detail = decode_external_text(exc.read())
             message = 'GitLab task adapter request failed: method={0} path={1} status={2} detail={3}'.format(
                 method,
                 path,
@@ -1131,9 +1136,9 @@ class _YouTrackTaskClient:
         request = Request(base, data=payload, headers=headers, method=method)  # noqa: S310
         try:
             with urlopen(request, timeout=self.timeout_seconds) as response:  # noqa: S310
-                text = response.read().decode('utf-8', errors='replace')
+                text = decode_external_text(response.read())
         except HTTPError as exc:
-            detail = exc.read().decode('utf-8', errors='replace')
+            detail = decode_external_text(exc.read())
             message = (
                 'YouTrack task adapter request failed: method={0} path={1} status={2} detail={3}'
             ).format(
@@ -1322,37 +1327,10 @@ def _status_from_youtrack_issue(*, issue: Mapping[str, object], tags: List[str])
     if resolved:
         return 'done'
     description = str(issue.get('description') or '')
-    status_from_metadata = _youtrack_metadata_value(description, 'status').lower()
+    status_from_metadata = str(parse_task_description(description).get('status') or '')
     if status_from_metadata:
         return status_from_metadata
     return 'next'
-
-
-def _youtrack_metadata_value(description: str, key: str) -> str:
-    """Resolve one YouTrack metadata value from canonical or legacy markdown.
-
-    Args:
-        description (str): Input issue description.
-        key (str): Metadata key to extract.
-
-    Returns:
-        str: Parsed metadata value, or an empty string.
-    """
-    target = str(key or '').strip().lower()
-    if not target:
-        return ''
-    description_fields = parse_task_description(description)
-    parsed_value = str(description_fields.get(target) or '').strip()
-    if parsed_value:
-        return parsed_value
-    match = re.search(
-        r'^\s*-\s*{0}\s*:\s*`?(.+?)`?\s*$'.format(re.escape(target)),
-        str(description or ''),
-        flags=re.IGNORECASE | re.MULTILINE,
-    )
-    if not match:
-        return ''
-    return str(match.group(1) or '').strip()
 
 
 def _build_youtrack_issue_query(*, project: str, include_managed_tag: bool, text: str) -> str:
@@ -1703,29 +1681,8 @@ def _build_work_item_description(
     else:
         lines.append('- No explicit acceptance criteria provided.')
     lines.extend(
-        [
-            '',
-            '## Metadata',
-            '- provider: {0}'.format(provider_token),
-            '- task_id: `{0}`'.format(task_id),
-            '- status: `{0}`'.format(status),
-        ]
+        ['', '## Metadata', *_work_item_metadata_lines(payload, provider_token, task_id, status)]
     )
-    scope = str(getattr(payload, 'scope', '') or '').strip()
-    if scope:
-        lines.append('- scope: `{0}`'.format(scope))
-    owner = str(getattr(payload, 'owner', '') or '').strip()
-    if owner:
-        lines.append('- owner: `{0}`'.format(owner))
-    risk_budget = str(getattr(payload, 'risk_budget', '') or '').strip()
-    if risk_budget:
-        lines.append('- risk_budget: `{0}`'.format(risk_budget))
-    commit_type = str(getattr(payload, 'commit_type', '') or '').strip()
-    if commit_type:
-        lines.append('- commit_type: `{0}`'.format(commit_type))
-    priority = str(getattr(payload, 'priority', '') or '').strip()
-    if priority:
-        lines.append('- priority: `{0}`'.format(priority))
     if files:
         lines.extend(['', '## Files', '- `{0}`'.format(files)])
     return '\n'.join(lines).rstrip() + '\n'
@@ -1751,6 +1708,50 @@ def _normalize_acceptance(raw: object) -> List[str]:
         if text:
             rows.append(text)
     return rows
+
+
+def _work_item_metadata_lines(
+    payload: SimpleNamespace,
+    provider_token: str,
+    task_id: str,
+    status: str,
+) -> List[str]:
+    """Build stable metadata lines for one rendered work item."""
+    lines = [
+        '- provider: {0}'.format(provider_token),
+        '- task_id: `{0}`'.format(task_id),
+        '- status: `{0}`'.format(status),
+    ]
+    for key in ('scope', 'owner', 'risk_budget', 'commit_type', 'priority'):
+        _append_metadata_line(lines, key, getattr(payload, key, ''))
+    metadata = normalize_task_kernel_metadata_patch(payload)
+    for key in TASK_KERNEL_METADATA_TEXT_FIELDS:
+        _append_metadata_line(lines, key, metadata.get(key, ''))
+    for key in TASK_KERNEL_METADATA_BOOL_FIELDS:
+        _append_metadata_bool(lines, key, metadata.get(key, False))
+    for key in TASK_KERNEL_METADATA_LIST_FIELDS:
+        _append_metadata_tokens(lines, key, metadata.get(key, []))
+    return lines
+
+
+def _append_metadata_line(lines: List[str], key: str, value: object) -> None:
+    """Append one scalar metadata line when populated."""
+    token = str(value or '').strip()
+    if token:
+        lines.append('- {0}: `{1}`'.format(key, token))
+
+
+def _append_metadata_bool(lines: List[str], key: str, value: object) -> None:
+    """Append one boolean metadata line when True."""
+    if bool(value):
+        lines.append('- {0}: `true`'.format(key))
+
+
+def _append_metadata_tokens(lines: List[str], key: str, raw: object) -> None:
+    """Append one token-list metadata line when populated."""
+    tokens = list(raw) if isinstance(raw, list) else []
+    if tokens:
+        lines.append('- {0}: `{1}`'.format(key, ', '.join(tokens)))
 
 
 def _extract_task_id(issue: Mapping[str, object]) -> str:

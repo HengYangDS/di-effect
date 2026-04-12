@@ -24,7 +24,7 @@ from typing import Tuple
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from scripts.env import manage_host_env
@@ -106,13 +106,13 @@ def apply_cli(
         dry_run=dry_run,
     )
     args.repo_root = repo_root
-    apply_cli_options(
+    prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        **vars(args),
     )
     return _apply(root=_cli_root(str(args.repo_root or '')), args=args)
 
@@ -147,13 +147,13 @@ def doctor_cli(
         dry_run=dry_run,
     )
     args.repo_root = repo_root
-    apply_cli_options(
+    prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        **vars(args),
     )
     return _doctor(root=_cli_root(str(args.repo_root or '')), args=args)
 

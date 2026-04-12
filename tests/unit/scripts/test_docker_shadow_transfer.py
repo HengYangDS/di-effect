@@ -58,7 +58,7 @@ def test_copy_snapshot_paths_local_uses_native_tar_fast_path(monkeypatch, tmp_pa
         lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError('unexpected fallback')),
     )
 
-    docker_shadow_transfer.copy_snapshot_paths_local(
+    docker_shadow_transfer._copy_snapshot_paths_local(
         source_root,
         shadow_root,
         ['tracked.py'],
@@ -107,7 +107,7 @@ def test_copy_snapshot_paths_local_falls_back_to_python_tar(monkeypatch, tmp_pat
         or _PipeProcess(stdin=io.BytesIO(), stderr=io.BytesIO(), returncode=0),
     )
 
-    docker_shadow_transfer.copy_snapshot_paths_local(
+    docker_shadow_transfer._copy_snapshot_paths_local(
         source_root,
         shadow_root,
         ['tracked.py'],
@@ -142,7 +142,7 @@ def test_copy_snapshot_paths_host_uses_native_tar_fast_path(monkeypatch, tmp_pat
         lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError('unexpected fallback')),
     )
 
-    docker_shadow_transfer.copy_snapshot_paths_host(
+    docker_shadow_transfer._copy_snapshot_paths_host(
         source_root,
         extract_command=['docker', 'exec', 'gate-dev', 'tar', '-xf', '-', '-C', '/tmp/shadow'],
         cwd=tmp_path,

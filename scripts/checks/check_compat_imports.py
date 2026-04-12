@@ -10,7 +10,6 @@ import re
 import sys
 from functools import lru_cache
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Dict
 from typing import Iterable
 from typing import List
@@ -27,12 +26,13 @@ from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_report
 from di_effect_tooling.cli.presentation import render_report
 from di_effect_tooling.cli.presentation import render_section
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.packaging.project_dependencies import extract_project_dependencies
 from di_effect_tooling.packaging.pyproject_io import load_project_table
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.compat_import_cache_state import (
@@ -228,10 +228,9 @@ def run(
     paths: Optional[List[Path]] = PATHS_ARGUMENT,
 ) -> int:
     """Run the compat import policy check."""
-    args = SimpleNamespace(paths=paths)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
+        paths=paths,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -477,11 +476,6 @@ class _CompatImportVisitor(ast.NodeVisitor):
         if node.value == '-c':
             self.has_inline_python_command = True
 
-    def visit_Str(self, node: ast.Str) -> None:  # noqa: N802
-        """Track whether the source tree contains a literal ``-c`` token on Python < 3.8."""
-        if node.s == '-c':
-            self.has_inline_python_command = True
-
     def visit_Import(self, node: ast.Import) -> None:  # noqa: N802
         """Scan one ``import ...`` statement for direct compat violations."""
         lineno = _node_lineno(node)
@@ -510,10 +504,7 @@ class _CompatImportVisitor(ast.NodeVisitor):
                 _record_hit(self.hits, self.seen, lineno=lineno, text=self.text)
 
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:  # noqa: N802
-        """Scan one ``from ...
-
-        import ...`` statement for direct violations.
-        """
+        """Scan one ``from ... import ...`` statement for direct violations."""
         lineno = _node_lineno(node)
         if node.level and node.level > 0:
             return
@@ -645,12 +636,13 @@ def _package_declares_dependency(package_dir: Path, requirement_name: str) -> bo
     pyproject_path = package_dir / 'pyproject.toml'
     try:
         project = load_project_table(pyproject_path)
-    except ValueError:
-        return False
-    if project is None:
-        return False
-    dependencies = project.get('dependencies')
-    if not isinstance(dependencies, list):
+        if project is None:
+            return False
+        dependencies = extract_project_dependencies(
+            project,
+            source_label=str(pyproject_path),
+        )
+    except (TypeError, ValueError):
         return False
     required = _normalize_requirement_name(requirement_name)
     if not required:
@@ -840,7 +832,7 @@ def _render_failure_report(
                     REQUIRED_TYPING_EXTENSIONS_DEPENDENCY,
                     TYPING_BACKPORT_CANONICAL_MODULE,
                 ),
-                'scripts must use di_effect_stdlib.config.loaders.files.load_toml_file for TOML parsing',
+                'fixed config readers must use di_effect_stdlib.config.loaders.files.load_toml_mapping, di_effect_stdlib.config.loaders.files.load_optional_toml_mapping, or di_effect_stdlib.config.loaders.files.load_json_mapping',
             ],
         )
     )

@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import sqlite3
 from datetime import datetime
 from datetime import timedelta
@@ -14,10 +13,11 @@ from types import SimpleNamespace
 from typing import Dict
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -102,17 +102,14 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run memory maintenance cycle."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         autonomy_db_path=autonomy_db_path,
         learning_db_path=learning_db_path,
         autonomy_retention_days=autonomy_retention_days,
         learning_retention_days=learning_retention_days,
         vacuum=vacuum,
         report_path=report_path,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -152,8 +149,12 @@ def _run(args: SimpleNamespace) -> int:
         'learning': learning_result,
     }
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(
-        json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8'
+    write_json_document(
+        report_path,
+        payload,
+        indent=2,
+        ensure_ascii=True,
+        encoding='utf-8',
     )
     emit_line(
         'Memory maintenance complete: autonomy_deleted={0} learning_deleted={1} report={2}'.format(

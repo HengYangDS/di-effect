@@ -4,53 +4,15 @@
 # Imports
 # ============================================================================
 
-import importlib.util
 import subprocess
 from pathlib import Path
 
 from di_effect_compat.contextlib import nullcontext
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def _load_pre_commit_hook():
-    support_path = Path(__file__).with_name('_pre_commit_hook_support.py')
-    spec = importlib.util.spec_from_file_location('_pre_commit_hook_support', support_path)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f'Unable to load pre-commit hook support at {support_path}')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.pre_commit_hook
-
-
-def _load_shadow_batch():
-    hooks_path = Path(__file__).resolve().parents[3] / '.githooks' / '_shadow_batch.py'
-    spec = importlib.util.spec_from_file_location('_shadow_batch_test_support', hooks_path)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f'Unable to load shadow batch helper at {hooks_path}')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-pre_commit_hook = _load_pre_commit_hook()
-shadow_batch = _load_shadow_batch()
+from tests.unit.scripts._pre_commit_hook_support import pre_commit_hook
 
 # ============================================================================
 # Tests
 # ============================================================================
-
-
-def test_shared_shadow_root_falls_back_when_time_ns_is_unavailable(monkeypatch):
-    monkeypatch.delattr(shadow_batch.time, 'time_ns', raising=False)  # noqa: SLF001
-    monkeypatch.setattr(shadow_batch.time, 'time', lambda: 12.3456789)  # noqa: SLF001
-    monkeypatch.setattr(shadow_batch.os, 'getpid', lambda: 321)  # noqa: SLF001
-
-    shadow_root = shadow_batch._shared_shadow_root()  # noqa: SLF001
-
-    assert shadow_root == '/tmp/di-effect-shadow/repo-hook-shared-321-12345678900'
 
 
 def test_run_pre_commit_result_uses_fast_config_for_docker_scope(monkeypatch, tmp_path: Path):

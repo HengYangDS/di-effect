@@ -15,7 +15,7 @@ from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.config import ParameterSource
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.evidence.session import EVIDENCE_DIR_OPTION
@@ -106,25 +106,31 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+        applied_attr='applied_sources',
         builder=builder,
         source_dir=source_dir,
         output_dir=output_dir,
         doctree_dir=doctree_dir,
         copy_source=copy_source,
+        copy_source_is_default=_param_is_default(ctx, 'copy_source'),
         no_ssot_counts=no_ssot_counts,
         verbose_output=verbose_output,
         evidence_dir=evidence_dir,
         evidence_tag=evidence_tag,
     )
-    applied = apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-    )
+    if 'copy_source' in args.applied_sources:
+        args.copy_source_is_default = False
+    return _run(args)
+
+
+def _run(args) -> int:  # noqa: ANN001
+    """Execute the documentation build command."""
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     root = repo_root()
     source_dir = normalize_path(Path(args.source_dir), root)
@@ -133,7 +139,7 @@ def run(  # noqa: PLR0913
     copy_source_override = False
     copy_source_max = None
     copy_source_estimate = None
-    if args.copy_source and 'copy_source' not in applied and _param_is_default(ctx, 'copy_source'):
+    if args.copy_source and args.copy_source_is_default:
         copy_source_max = _path_max(output_dir)
         if copy_source_max is not None:
             copy_source_estimate = _estimate_sources_path_len(

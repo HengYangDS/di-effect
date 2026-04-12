@@ -2,7 +2,10 @@
 
 Cloud environment helpers for di-effect.
 
----
+`di-effect-cloud` remains the staging host for cloud-specific residue while shared adapter
+substrate converges in [`di-effect-adapters`](../di-effect-adapters/README.md).
+
+______________________________________________________________________
 
 ## Modules
 
@@ -10,7 +13,7 @@ Cloud environment helpers for di-effect.
 - `di_effect_cloud.oss`
 - `di_effect_cloud.s3`
 
----
+______________________________________________________________________
 
 ## Usage
 
@@ -20,7 +23,7 @@ import di_effect_cloud.credentials
 
 Import explicit submodules; the package root exports no public API.
 
----
+______________________________________________________________________
 
 ## Optional extras
 
@@ -30,7 +33,7 @@ Import explicit submodules; the package root exports no public API.
 
 See [`pyproject.toml`](pyproject.toml) for exact requirements.
 
----
+______________________________________________________________________
 
 ## Docs
 

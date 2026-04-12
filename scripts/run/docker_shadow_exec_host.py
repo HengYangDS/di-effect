@@ -21,6 +21,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_tooling.process.commands import decode_external_text
 from di_effect_tooling.repo.docker_exec import build_host_exec_builder
 from di_effect_tooling.repo.docker_exec import build_host_exec_command
 from di_effect_tooling.repo.docker_exec import resolve_compose_service_container_id
@@ -159,7 +160,7 @@ def _materialize_shadow_host(
     container_id: str = '',
 ) -> str:
     """Materialize the selected repo snapshot into the running gate container."""
-    return docker_shadow_materialization.materialize_shadow_host(
+    return docker_shadow_materialization._materialize_shadow_host(
         root,
         service,
         shadow_root,
@@ -193,7 +194,7 @@ def _refresh_shadow_host(
     container_id: str = '',
 ) -> Optional[str]:
     """Refresh one existing docker shadow root when the source state allows it."""
-    return docker_shadow_materialization.refresh_shadow_host(
+    return docker_shadow_materialization._refresh_shadow_host(
         root,
         service,
         shadow_root,
@@ -302,7 +303,7 @@ def _run_shadow_git_capture_bytes(
     )
     if code != 0:
         message = 'Failed to inspect docker shadow delta: {0}'.format(
-            stderr.decode('utf-8', errors='replace').strip()
+            decode_external_text(stderr).strip()
         )
         raise RuntimeError(message)
     return stdout
@@ -323,7 +324,7 @@ def _collect_shadow_worktree_delta_host(
         args=['status', '--porcelain=v1', '-z', '--untracked-files=all'],
         **_container_call_kwargs(container_id),
     )
-    return docker_shadow_materialization.parse_shadow_worktree_delta_status(payload)
+    return docker_shadow_materialization._parse_shadow_worktree_delta_status(payload)
 
 
 def _sync_back_worktree_host(
@@ -342,8 +343,8 @@ def _sync_back_worktree_host(
     )
     deleted_set = set(deleted)
     copy_paths = [path for path in [*modified, *untracked] if path not in deleted_set]
-    normalized = docker_shadow_materialization.unique_rel_paths(copy_paths)
-    docker_shadow_transfer.copy_shadow_paths_back_host(
+    normalized = docker_shadow_materialization._unique_rel_paths(copy_paths)
+    docker_shadow_transfer._copy_shadow_paths_back_host(
         root,
         archive_command=_host_exec_command(
             root,
@@ -354,7 +355,7 @@ def _sync_back_worktree_host(
         cwd=root,
         paths=normalized,
     )
-    docker_shadow_transfer.delete_host_paths(root, deleted)
+    docker_shadow_transfer._delete_host_paths(root, deleted)
 
 
 def _ensure_shadow_host_ready(

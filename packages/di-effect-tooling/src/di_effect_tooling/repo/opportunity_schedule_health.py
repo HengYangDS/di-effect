@@ -19,7 +19,7 @@ from di_effect_tooling.repo.opportunity_learning_runtime import describe_opportu
 from di_effect_tooling.repo.opportunity_learning_runtime import load_refactor_sync_summary
 from di_effect_tooling.repo.opportunity_learning_runtime import load_skill_discovery_health
 from di_effect_tooling.repo.opportunity_learning_runtime import load_skill_sync_summary
-from di_effect_tooling.workflow.telemetry import parse_int
+from di_effect_tooling.workflow.coercion import parse_int
 
 # ============================================================================
 # Exports

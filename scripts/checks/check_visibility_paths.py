@@ -6,7 +6,6 @@
 
 import ast
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
@@ -20,14 +19,15 @@ from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
+from di_effect_tooling.cli.package_metadata_runtime import PACKAGE_METADATA_ERROR_EXIT_CODE
+from di_effect_tooling.cli.package_metadata_runtime import (
+    collect_package_records_or_emit_check_error,
+)
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
-from di_effect_tooling.repo.packages import iter_package_dirs
-from di_effect_tooling.repo.packages import package_module_name
-from di_effect_tooling.repo.packages import package_module_path
 from di_effect_tooling.repo.python_ast_scan import iter_import_targets
 from di_effect_tooling.repo.root import repo_root
 
@@ -37,6 +37,7 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 TARGET_DIRNAME = 'packages'
+CHECK_TITLE = 'Private import boundary'
 
 # ============================================================================
 # CLI
@@ -64,36 +65,35 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the private import boundary check."""
-    args = SimpleNamespace(
-        changed_only=changed_only,
-        base=base,
-        head=head,
-    )
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        changed_only=changed_only,
+        base=base,
+        head=head,
     )
     root = repo_root()
     package_roots = _resolve_package_roots(root)
+    if package_roots is None:
+        return PACKAGE_METADATA_ERROR_EXIT_CODE
     targets = None
     if args.changed_only:
         targets = _resolve_target_files(root, base=args.base, head=args.head)
         if targets == []:
             emit_check_skip(
-                'Private import boundary',
+                CHECK_TITLE,
                 reason='no changed Python files under packages/',
             )
             return 0
     violations = _collect_violations(package_roots, targets)
     if not violations:
-        emit_check_success('Private import boundary')
+        emit_check_success(CHECK_TITLE)
         return 0
     emit_check_failure_report(
-        'Private import boundary',
+        CHECK_TITLE,
         issues=[
             '{0}: {1}'.format(path.relative_to(root).as_posix(), message)
             for path, messages in violations
@@ -108,14 +108,15 @@ def run(
 # ============================================================================
 
 
-def _resolve_package_roots(root: Path) -> Dict[str, Path]:
+def _resolve_package_roots(root: Path) -> Optional[Dict[str, Path]]:
     """Return module root paths keyed by module name."""
+    packages = collect_package_records_or_emit_check_error(CHECK_TITLE, root=root)
+    if packages is None:
+        return None
     roots: Dict[str, Path] = {}
-    for package_dir in iter_package_dirs(root):
-        module_root = package_module_name(package_dir.name)
-        module_path = package_module_path(package_dir.name, root)
-        if module_path.exists():
-            roots[module_root] = module_path
+    for package in packages:
+        if package.module_path.exists():
+            roots[package.module_name] = package.module_path
     return roots
 
 
@@ -126,7 +127,7 @@ def _resolve_target_files(
     changed = git_changed_files(root, base, head)
     if changed is None:
         emit_check_notice(
-            'Private import boundary',
+            CHECK_TITLE,
             notice='unable to resolve git diff; falling back to full scan',
         )
         return None
@@ -187,9 +188,7 @@ def _collect_violations(
         importer_root = _resolve_importer_root(path, module_roots)
         if not importer_root:
             continue
-        text = read_text(path, encoding='utf-8', errors='ignore')
-        if text.startswith('\ufeff'):
-            text = text.lstrip('\ufeff')
+        text = read_text(path, encoding='utf-8')
         try:
             tree = ast.parse(text)
         except SyntaxError as exc:

@@ -4,11 +4,11 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.run import run_youtrack_channel_poc as module
+from tests._json import load_json_mapping_file
 
 # ============================================================================
 # Tests
@@ -120,7 +120,7 @@ def test_run_writes_report_with_schema_sections(tmp_path, monkeypatch):
     output = tmp_path / Path(args.output_json)
     assert exit_code == 0
     assert output.is_file()
-    payload = json.loads(output.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(output)
     assert payload['schema_version'] == module.REPORT_SCHEMA_VERSION
     assert isinstance(payload['env_overlay'], dict)
     assert isinstance(payload['env_status']['canonical_youtrack'], dict)

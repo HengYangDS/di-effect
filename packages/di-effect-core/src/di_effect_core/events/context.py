@@ -150,23 +150,23 @@ def _coerce_context_id(value: Optional[object]) -> Optional[str]:
 # Module State
 # ============================================================================
 
-_correlation_id = contextvars.ContextVar(
+_correlation_id: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar[Optional[str]](
     'di_effect_correlation_id',
     default=None,
 )
-_run_id = contextvars.ContextVar(
+_run_id: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar[Optional[str]](
     'di_effect_run_id',
     default=None,
 )
-_scope_id = contextvars.ContextVar(
+_scope_id: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar[Optional[str]](
     'di_effect_scope_id',
     default=None,
 )
-_trace_id = contextvars.ContextVar(
+_trace_id: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar[Optional[str]](
     'di_effect_trace_id',
     default=None,
 )
-_span_id = contextvars.ContextVar(
+_span_id: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar[Optional[str]](
     'di_effect_span_id',
     default=None,
 )

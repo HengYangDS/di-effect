@@ -4,10 +4,10 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 
 from scripts.run import run_agentic_mermaid_pipeline
+from tests._json import write_json_document_file
 
 # ============================================================================
 # Tests
@@ -256,10 +256,7 @@ def test_apply_file_overrides_applies_layout_boost(tmp_path):
 
 def test_read_global_renderer_reads_mermaid_config(tmp_path):
     cfg = tmp_path / 'mermaid.json'
-    cfg.write_text(
-        json.dumps({'flowchart': {'defaultRenderer': 'elk'}}) + '\n',
-        encoding='utf-8',
-    )
+    write_json_document_file(cfg, {'flowchart': {'defaultRenderer': 'elk'}}, indent=None)
     renderer = run_agentic_mermaid_pipeline._read_global_renderer(cfg)  # noqa: SLF001
     assert renderer == 'elk'
 

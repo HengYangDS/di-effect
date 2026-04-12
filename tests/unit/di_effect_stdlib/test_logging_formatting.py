@@ -5,7 +5,6 @@
 # ============================================================================
 
 import importlib
-import json
 from collections import OrderedDict
 from datetime import datetime
 from datetime import timezone
@@ -14,6 +13,7 @@ import pytest
 
 import di_effect_stdlib.logging.formatting as log_format
 from di_effect_core.serde.core import safe_encode
+from tests._json import parse_json_mapping_text
 
 # ============================================================================
 # Tests
@@ -53,7 +53,7 @@ def test_format_fields_quotes_ambiguous_values():
 
 def test_format_json_message_encodes_fields():
     when = datetime(2025, 1, 1, tzinfo=timezone.utc)
-    payload = json.loads(log_format.format_json_message('hi', 'info', {'when': when}))
+    payload = parse_json_mapping_text(log_format.format_json_message('hi', 'info', {'when': when}))
     assert payload['message'] == 'hi'
     assert payload['level'] == 'info'
     assert payload['when'] == safe_encode(when)

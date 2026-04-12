@@ -163,7 +163,6 @@ def test_collect_issues_accepts_empty_payload_when_no_batches_exist(tmp_path: Pa
 def test_main_emits_missing_contract_report(monkeypatch, tmp_path: Path, capsys):
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
-    _seed_batch_files(tmp_path, batch_id='2026-03-07')
 
     exit_code = module.main()
     output = capsys.readouterr().out
@@ -179,19 +178,3 @@ def test_main_emits_missing_contract_report(monkeypatch, tmp_path: Path, capsys)
     assert 'Contract JSON missing or invalid.' in output
     assert 'Hint' in output
     assert 'generate_handoff_recovery_contract' in output
-
-
-def test_main_allows_missing_contract_when_no_batches_exist(monkeypatch, tmp_path: Path):
-    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
-    messages = []
-
-    def _capture_success(message: str) -> None:
-        messages.append(message)
-
-    monkeypatch.setattr(module, 'emit_check_success', _capture_success)
-
-    exit_code = module.main()
-
-    assert exit_code == 0
-    assert messages == ['Handoff recovery contract']

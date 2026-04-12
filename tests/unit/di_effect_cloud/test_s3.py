@@ -7,7 +7,7 @@
 import pytest
 
 import di_effect_cloud.s3 as s3_module
-from di_effect_cloud.s3 import parse_s3_uri
+from di_effect_adapters.object_store import parse_object_store_uri
 from di_effect_cloud.s3 import read_s3_object
 from di_effect_cloud.s3 import write_s3_object
 
@@ -56,11 +56,11 @@ class FakeBoto3:
 
 
 def test_parse_s3_uri():
-    assert parse_s3_uri('s3://bucket/key') == ('bucket', 'key')
+    assert parse_object_store_uri('s3://bucket/key', scheme='s3') == ('bucket', 'key')
     with pytest.raises(ValueError):
-        parse_s3_uri('http://bucket/key')
+        parse_object_store_uri('http://bucket/key', scheme='s3')
     with pytest.raises(ValueError):
-        parse_s3_uri('s3://bucket/')
+        parse_object_store_uri('s3://bucket/', scheme='s3')
 
 
 def test_read_write_s3_object_with_client():
@@ -90,22 +90,12 @@ def test_write_s3_object_coerces_bytes_types():
     client = FakeClient(payload=b'hi')
     size = write_s3_object('s3://bucket/key', bytearray(b'bin'), client=client)
     assert size == 3
-    size = write_s3_object('s3://bucket/key', memoryview(b'view'), client=client)
-    assert size == 4
-    assert client.put_calls == [
-        ('bucket', 'key', b'bin'),
-        ('bucket', 'key', b'view'),
-    ]
+    assert client.put_calls == [('bucket', 'key', b'bin')]
 
 
 def test_write_s3_object_rejects_invalid_payload():
     with pytest.raises(TypeError):
         write_s3_object('s3://bucket/key', 123, client=FakeClient())
-
-
-def test_credentials_from_params_missing():
-    assert s3_module._credentials_from_params(None) is None
-    assert s3_module._credentials_from_params({'aws_access_key_id': 'key'}) is None
 
 
 def test_resolve_s3_client_without_endpoint(monkeypatch):

@@ -14,7 +14,7 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -27,7 +27,6 @@ from di_effect_tooling.repo.root import repo_root
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _REQ_NAME_RE = re.compile(r'^([A-Za-z0-9_.-]+)')
 _MARKER_TOKENS: Dict[str, Tuple[str, ...]] = {
-    'pywinpty': ('win32', 'windows'),
     'pywin32': ('win32', 'windows'),
 }
 
@@ -48,7 +47,7 @@ def _iter_lock_files(root: Path) -> List[Path]:
 
 def _iter_requirement_lines(path: Path) -> Iterable[Tuple[int, str]]:
     """Yield requirement-like lines with line numbers from a lock file."""
-    for line_no, raw_line in enumerate(read_text(path, encoding='utf-8-sig').splitlines(), 1):
+    for line_no, raw_line in enumerate(read_lines(path, encoding='utf-8'), 1):
         stripped = raw_line.strip()
         if not stripped or stripped.startswith('#'):
             continue

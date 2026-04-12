@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 from di_effect_tooling.repo.paths.formatting import format_path
 from scripts.run import run_docstr_coverage
@@ -16,6 +17,15 @@ from scripts.run import run_docstr_coverage
 
 def _as_path(path):
     return Path(path)
+
+
+def _prepare_cli_args(_ctx, **kwargs):
+    payload = {
+        key: value
+        for key, value in kwargs.items()
+        if key not in {'config_path', 'config_section', 'log_json', 'script_path'}
+    }
+    return SimpleNamespace(**payload)
 
 
 def test_strip_top_level_paths_block_preserves_other_settings():
@@ -65,7 +75,7 @@ def test_run_docstr_coverage_strips_config_paths_when_targets_supplied(monkeypat
     output_file = tmp_path / 'docstr-coverage.txt'
     captured = {}
 
-    monkeypatch.setattr(run_docstr_coverage, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(run_docstr_coverage, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(
         run_docstr_coverage, 'resolve_config_path', lambda config, root=None: Path(config)
     )
@@ -120,7 +130,7 @@ def test_run_docstr_coverage_emits_cache_hit(monkeypatch, tmp_path: Path):
     paths = [Path('packages/demo.py')]
     config_key = run_docstr_coverage._cache_key(config_file, paths)  # noqa: SLF001
 
-    monkeypatch.setattr(run_docstr_coverage, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(run_docstr_coverage, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(
         run_docstr_coverage, 'resolve_config_path', lambda config, root=None: Path(config)
     )
@@ -183,7 +193,7 @@ def test_run_docstr_coverage_only_caches_success(monkeypatch, tmp_path: Path):
     paths = [Path('packages/demo.py')]
     saved = []
 
-    monkeypatch.setattr(run_docstr_coverage, 'apply_cli_options', lambda *args, **kwargs: None)
+    monkeypatch.setattr(run_docstr_coverage, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(
         run_docstr_coverage, 'resolve_config_path', lambda config, root=None: Path(config)
     )

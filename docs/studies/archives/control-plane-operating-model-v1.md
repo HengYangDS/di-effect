@@ -1,16 +1,16 @@
-# Legacy Control-Plane Operating Model v1 (Draft)
+# Archive: Control-Plane Operating Model v1
 
-- **Status**: Draft
+- **Status**: Superseded Research Draft
 - **Last Updated**: 2026-03-28
 - **Scope**: Human + Agents operating system for this repo
 - **Non-Normative**: Research draft; SSOT updates required before enforcement
 - Related:
 
-  - [`rules/agents/coordination.md`](../../rules/agents/coordination.md)
-  - [`rules/agents/autonomy.md`](../../rules/agents/autonomy.md)
-  - [`docs/guides/reference/autonomous-execution.md`](../guides/reference/autonomous-execution.md)
-  - [`docs/guides/reference/runbook-registry.md`](../guides/reference/runbook-registry.md)
-  - [`docs/guides/reference/runbook-registry.md#runbook-index` (Policy + SSOT Gates)](../guides/reference/runbook-registry.md#runbook-index)
+  - [`rules/agents/coordination.md`](../../../rules/agents/coordination.md)
+  - [`rules/agents/autonomy.md`](../../../rules/agents/autonomy.md)
+  - [`docs/guides/reference/autonomous-execution.md`](../../guides/reference/autonomous-execution.md)
+  - [`docs/guides/reference/runbook-registry.md`](../../guides/reference/runbook-registry.md)
+  - [`docs/guides/reference/runbook-registry.md#runbook-index` (Policy + SSOT Gates)](../../guides/reference/runbook-registry.md#runbook-index)
 
 ---
 
@@ -64,9 +64,9 @@ Define per-mode policy files instead of a single global toggle.
 
 Proposed config layout:
 
-- [`.config/tooling/agents/profiles/interactive.toml`](../../.config/tooling/agents/profiles/interactive.toml)
-- [`.config/tooling/agents/profiles/supervised.toml`](../../.config/tooling/agents/profiles/supervised.toml)
-- [`.config/tooling/agents/profiles/unattended.toml`](../../.config/tooling/agents/profiles/unattended.toml)
+- [`.config/tooling/agents/profiles/interactive.toml`](../../../.config/tooling/agents/profiles/interactive.toml)
+- [`.config/tooling/agents/profiles/supervised.toml`](../../../.config/tooling/agents/profiles/supervised.toml)
+- [`.config/tooling/agents/profiles/unattended.toml`](../../../.config/tooling/agents/profiles/unattended.toml)
 
 Profile intent:
 
@@ -152,7 +152,7 @@ Historical mapping:
 
 ## Event Schema (Runtime SSOT)
 
-Keep `events.log` as append-only JSONL. Extend with stable envelope fields.
+Keep the historical transition log append-only JSONL. Extend it with stable envelope fields.
 
 ```json
 {
@@ -336,7 +336,7 @@ Phase 3 (Week 9-10):
 
 Phase 4 (Week 11-12):
 
-- Add learning loop dashboard from `events.log`.
+- Add learning loop dashboard from the historical transition log.
 - Tune score and policy thresholds from observed data.
 
 ---

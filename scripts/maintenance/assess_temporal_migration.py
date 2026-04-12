@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import math
 from datetime import datetime
 from datetime import timezone
@@ -14,15 +13,19 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import load_json_document
+from di_effect_stdlib.config.loaders.files import parse_jsonl_mappings
+from di_effect_stdlib.config.loaders.files import write_json_mapping
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_RUNTIME_DOCTOR_ALL_GATES_LIVE_JSON
-from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_SCHEDULER_RUNS_NDJSON
+from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_SCHEDULER_RUNS_JSONL
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_MIGRATION_ASSESSMENT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.paths.resolution import resolve_optional_repo_path
@@ -37,7 +40,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _DEFAULTS = SimpleNamespace(
     report_path=AUTONOMY_TEMPORAL_MIGRATION_ASSESSMENT_JSON,
     doctor_report_path=AUTONOMY_RUNTIME_DOCTOR_ALL_GATES_LIVE_JSON,
-    scheduler_runs_path=AUTONOMY_SCHEDULER_RUNS_NDJSON,
+    scheduler_runs_path=AUTONOMY_SCHEDULER_RUNS_JSONL,
     require_multi_worker=False,
     require_workflow_replay=False,
     require_distributed_compensation=False,
@@ -138,7 +141,8 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run Temporal migration suitability assessment."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         report_path=report_path,
         doctor_report_path=doctor_report_path,
         scheduler_runs_path=scheduler_runs_path,
@@ -154,10 +158,6 @@ def run(
         minimum_failure_events_for_compensation=minimum_failure_events_for_compensation,
         minimum_distinct_failing_jobs=minimum_distinct_failing_jobs,
         minimum_positive_signals=minimum_positive_signals,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -276,7 +276,7 @@ def _run(args: SimpleNamespace) -> int:
             'operate_temporal' if recommendation == 'temporal_ready' else 'temporal_hardening'
         ),
     }
-    _write_json(report_path, payload)
+    write_json_mapping(report_path, payload, ensure_parent=True)
     emit_line(
         'Temporal readiness assessment: recommendation={0} score={1}/{2} doctor_ready={3}'.format(
             recommendation,
@@ -337,7 +337,7 @@ def _load_scheduler_metrics(path: Optional[Path], *, max_samples: int) -> Dict[s
         return {'available': False, 'reason': 'scheduler_runs_missing', 'path': str(path)}
 
     try:
-        raw_lines = path.read_text(encoding='utf-8').splitlines()
+        raw_lines = read_lines(path, encoding='utf-8')
     except OSError:
         return {'available': False, 'reason': 'scheduler_runs_read_failed', 'path': str(path)}
 
@@ -358,14 +358,7 @@ def _load_scheduler_metrics(path: Optional[Path], *, max_samples: int) -> Dict[s
         }
 
     sample_lines = lines[-int(max_samples) :]
-    records: List[Dict[str, object]] = []
-    for line in sample_lines:
-        try:
-            payload = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(payload, dict):
-            records.append(payload)
+    records = parse_jsonl_mappings('\n'.join(sample_lines), skip_invalid=True)
 
     skipped = [
         row
@@ -499,15 +492,9 @@ def _signal_sources(*, manual: bool, auto: bool) -> List[str]:
 def _read_json(path: Path) -> object:
     """Read JSON file with defensive fallback."""
     try:
-        return json.loads(path.read_text(encoding='utf-8'))
-    except (OSError, ValueError):
+        return load_json_document(path)
+    except (OSError, UnicodeDecodeError, ValueError):
         return {}
-
-
-def _write_json(path: Path, payload: Dict[str, object]) -> None:
-    """Write JSON payload."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
 
 
 def _utc_now() -> str:

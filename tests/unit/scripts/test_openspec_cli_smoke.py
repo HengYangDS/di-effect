@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 import shutil
 import subprocess
 import sys
@@ -13,8 +12,10 @@ from typing import Dict
 
 import pytest
 
+from di_effect_tooling.process.commands import EXTERNAL_TEXT_ERRORS
 from di_effect_tooling.process.commands import resolve_local_openspec_command
 from di_effect_tooling.repo.openspec_archive_cleanup import apply_archive_cleanup
+from tests._json import parse_json_mapping_text
 
 # ============================================================================
 # Test Data
@@ -180,7 +181,7 @@ def _run_openspec(workspace: Path, *args: str) -> subprocess.CompletedProcess:
         stderr=subprocess.PIPE,
         universal_newlines=True,
         encoding='utf-8',
-        errors='replace',
+        errors=EXTERNAL_TEXT_ERRORS,
         check=False,
     )
     if result.returncode != 0:
@@ -193,7 +194,7 @@ def _run_openspec(workspace: Path, *args: str) -> subprocess.CompletedProcess:
 
 def _instruction_json(workspace: Path, artifact: str, *, change: str) -> Dict[str, object]:
     result = _run_openspec(workspace, 'instructions', artifact, '--change', change, '--json')
-    return json.loads(result.stdout)
+    return parse_json_mapping_text(result.stdout)
 
 
 def _scaffold_completed_change(workspace: Path, change: str) -> Path:

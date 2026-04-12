@@ -50,8 +50,8 @@ def _write_proposal(
     *,
     new=(),
     modified=('quality',),
-    new_metadata='primary invariant=demo top-level concern; reason=demo routing',
-    modified_metadata='primary invariant=demo proof behavior; change=demo requirement update',
+    new_metadata='subject=demo-topology; reuse=new; primary invariant=demo top-level concern; reason=demo routing',
+    modified_metadata='subject=demo-proof-runtime; reuse=extend; change=demo requirement update',
 ) -> None:
     lines = [
         '# Proposal: Demo Change',
@@ -218,6 +218,35 @@ def test_audit_openspec_change_folder_requires_design_for_new_capability(
     assert audit.proposal_findings[0].code == 'missing_design_for_new_capabilities'
     assert any(
         'design.md is required when introducing new capabilities' in error for error in audit.errors
+    )
+    assert audit.warnings == ()
+
+
+def test_audit_openspec_change_folder_requires_design_for_extract_transition(
+    tmp_path: Path,
+) -> None:
+    _write_live_spec(tmp_path, 'quality')
+    folder = _change_folder(tmp_path)
+    _write(folder / '.openspec.yaml', 'schema: spec-driven\ncreated: 2026-03-21\n')
+    _write_proposal(
+        folder / 'proposal.md',
+        new=(),
+        modified=('quality',),
+        modified_metadata='subject=demo-proof-runtime; reuse=extract; change=extract proof owner',
+    )
+    _write_active_tasks(folder / 'tasks.md')
+    _write_delta_spec(folder, 'quality')
+
+    audit = module.audit_openspec_change_folder(folder)
+
+    assert any(
+        finding.code == 'missing_design_for_extract_transition'
+        for finding in audit.proposal_findings
+    )
+    assert any(
+        'design.md is required when proposal declares `reuse=extract`' in error
+        and 'quality' in error
+        for error in audit.errors
     )
     assert audit.warnings == ()
 

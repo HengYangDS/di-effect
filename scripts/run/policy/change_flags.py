@@ -5,8 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import TYPE_CHECKING
-from typing import Callable
 from typing import Dict
 from typing import List
 from typing import Optional
@@ -36,29 +34,6 @@ from di_effect_tooling.repo.script_private_access_policy import SCRIPT_PRIVATE_A
 from di_effect_tooling.repo.script_private_access_policy import SCRIPT_PRIVATE_ACCESS_SCAN_ROOTS
 from scripts.run.policy.constants import CLI_TOOLING_PATHS
 from scripts.run.policy.constants import TEXT_SUFFIXES
-
-# ============================================================================
-# Type Checking
-# ============================================================================
-
-if TYPE_CHECKING:
-    normalize_changed: Callable[[List[str]], List[str]]
-    is_text_path: Callable[[str], bool]
-    build_change_flags: Callable[[List[str]], Dict[str, bool]]
-    collect_cli_smoke_targets: Callable[[Path, Optional[List[str]]], List[str]]
-    resolve_cli_change_flags: Callable[[Path, Optional[List[str]]], Dict[str, bool]]
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'build_change_flags',
-    'collect_cli_smoke_targets',
-    'is_text_path',
-    'normalize_changed',
-    'resolve_cli_change_flags',
-]
 
 # ============================================================================
 # Helpers
@@ -353,18 +328,11 @@ def _collect_cli_smoke_targets(root: Path, changed_files: Optional[List[str]]) -
     targets: List[str] = []
     seen = set()
     cli_prefix = f'{PACKAGES_DIRNAME}/{CLI_PACKAGE}/'
-    cli_package_target_added = False
+    if any(path.startswith(cli_prefix) for path in normalized):
+        package_target = f'{PACKAGES_DIRNAME}/{CLI_PACKAGE}'
+        seen.add(package_target)
+        targets.append(package_target)
     for path in normalized:
-        if path.startswith(cli_prefix):
-            full_path = (root / Path(path)).resolve()
-            if not full_path.exists():
-                continue
-            cli_package_target_added = True
-            if path in seen:
-                continue
-            seen.add(path)
-            targets.append(path)
-            continue
         if not _is_cli_script_path(path):
             continue
         full_path = (root / Path(path)).resolve()
@@ -376,11 +344,6 @@ def _collect_cli_smoke_targets(root: Path, changed_files: Optional[List[str]]) -
             continue
         seen.add(path)
         targets.append(path)
-    if any(path.startswith(cli_prefix) for path in normalized) and not cli_package_target_added:
-        package_target = f'{PACKAGES_DIRNAME}/{CLI_PACKAGE}'
-        if package_target not in seen and (root / package_target).exists():
-            seen.add(package_target)
-            targets.append(package_target)
     return targets
 
 
@@ -415,29 +378,3 @@ def _resolve_cli_change_flags(root: Path, changed_files: Optional[List[str]]) ->
     flags['cli_completions'] = cli_apps or cli_tooling_changed
     flags['cli_smoke'] = bool(cli_targets)
     return flags
-
-
-def __getattr__(name: str):
-    """Expose stable change-flag helper names without public script helper defs."""
-    if name == 'normalize_changed':
-        return _normalize_changed
-    if name == 'is_text_path':
-        return _is_text_path
-    if name == 'build_change_flags':
-        return _build_change_flags
-    if name == 'collect_cli_smoke_targets':
-        return _collect_cli_smoke_targets
-    if name == 'resolve_cli_change_flags':
-        return _resolve_cli_change_flags
-    raise AttributeError(name)
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-globals()['normalize_changed'] = _normalize_changed
-globals()['is_text_path'] = _is_text_path
-globals()['build_change_flags'] = _build_change_flags
-globals()['collect_cli_smoke_targets'] = _collect_cli_smoke_targets
-globals()['resolve_cli_change_flags'] = _resolve_cli_change_flags

@@ -6,19 +6,18 @@
 
 import re
 from pathlib import Path
-from types import SimpleNamespace
 from typing import List
 from typing import Optional
 from typing import Tuple
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.paths import resolve_doc_paths
@@ -60,14 +59,13 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the ADR metadata validation."""
-    args = SimpleNamespace(paths=paths)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        paths=paths,
     )
     return _run(args)
 
@@ -138,7 +136,7 @@ def _find_split_version_history(path: Path) -> Tuple[Optional[str], Optional[str
     """Find Version History data from split history files."""
     candidates = sorted(path.parent.glob('*_VERSION_HISTORY.md'))
     for candidate in candidates:
-        lines = read_text(candidate, encoding='utf-8-sig').splitlines()
+        lines = read_lines(candidate, encoding='utf-8')
         version, date = _find_version_history(lines)
         if version and date:
             return version, date
@@ -200,7 +198,7 @@ def _collect_adr_files(root: Path, adr_root: Path, raw_paths: List[Path]) -> Lis
 def _validate_adr_file(path: Path) -> List[str]:
     """Validate a single ADR file's metadata."""
     errors: List[str] = []
-    lines = read_text(path, encoding='utf-8-sig').splitlines()
+    lines = read_lines(path, encoding='utf-8')
     latest, updated = _find_metadata(lines)
     top_version, top_date = _find_version_history(lines)
     if top_version is None or top_date is None:

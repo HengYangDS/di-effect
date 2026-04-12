@@ -13,22 +13,20 @@ import contextlib
 import os
 import re
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Pattern
 from typing import Tuple
 
-from di_effect_core.exceptions.config import ConfigError
-from di_effect_stdlib.config.loaders.files import load_toml_file
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_command
@@ -76,14 +74,13 @@ def run(
     Returns:
         int: Exit code.
     """
-    args = SimpleNamespace(range_value=range_value)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        range_value=range_value,
     )
     return _run(args.range_value)
 
@@ -109,8 +106,8 @@ def _load_config(root: Path) -> Tuple[List[str], int]:
     if not config_path.is_file():
         return types, subject_max
     try:
-        data = load_toml_file(str(config_path))
-    except (OSError, ValueError, ConfigError):
+        data = load_toml_mapping(config_path, encoding='utf-8')
+    except (OSError, TypeError, ValueError):
         return types, subject_max
     raw_types = data.get('commit_types')
     if isinstance(raw_types, list):

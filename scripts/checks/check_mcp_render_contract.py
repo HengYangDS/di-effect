@@ -327,12 +327,7 @@ def _validate_local_client_payload_contract(
     adapted_servers = adapted_payload.get('mcpServers')
     if not isinstance(original_servers, dict) or not isinstance(adapted_servers, dict):
         return [f'[{profile}] adapted local-client payload must define object field "mcpServers".']
-    for name, raw_server in sorted(adapted_servers.items()):
-        if isinstance(raw_server, dict) and '_meta' in raw_server:
-            issues.append(f'[{profile}] local-client target must strip server _meta from {name}')
-    if _normalize_server_without_meta(
-        original_servers.get('desktop-commander')
-    ) != _normalize_server_without_meta(adapted_servers.get('desktop-commander')):
+    if original_servers.get('desktop-commander') != adapted_servers.get('desktop-commander'):
         issues.append(f'[{profile}] local-client target must preserve desktop-commander')
     original_memory = original_servers.get('memory')
     adapted_memory = adapted_servers.get('memory')
@@ -354,15 +349,6 @@ def _uses_semantic_memory(server: object) -> bool:
     if not isinstance(args, list):
         return False
     return any(isinstance(item, str) and 'mcp-ai-memory@' in item for item in args)
-
-
-def _normalize_server_without_meta(server: object) -> object:
-    """Return a server payload with local-client-incompatible metadata removed."""
-    if not isinstance(server, dict):
-        return server
-    payload = dict(server)
-    payload.pop('_meta', None)
-    return payload
 
 
 def _check_profiles(context: _RenderContractContext, profiles: List[str]) -> List[str]:

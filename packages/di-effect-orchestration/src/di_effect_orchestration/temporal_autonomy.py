@@ -9,6 +9,10 @@ Boundary: Pure contract logic only; no Temporal client calls or subprocess execu
 # Imports
 # ============================================================================
 
+import json
+from datetime import datetime
+from datetime import timezone
+from pathlib import Path
 from typing import Any
 from typing import Collection
 from typing import Dict
@@ -18,11 +22,18 @@ from typing import Mapping
 from typing import Optional
 from typing import cast
 
+from di_effect_compat.datetime import datetime_fromisoformat
+
 # ============================================================================
 # Exports
 # ============================================================================
 
 __all__ = [
+    'build_runtime_fact_record',
+    'build_execution_record',
+    'build_execution_report',
+    'build_schedule_payload',
+    'runtime_fact_row_timestamp',
     'DEFAULT_ENABLED_JOB_NAMES',
     'DEFAULT_RETRYABLE_REASONS',
     'DEFAULT_WORKFLOW_TEMPLATE',
@@ -37,8 +48,10 @@ __all__ = [
     'build_schedule_memo',
     'build_static_details',
     'build_static_summary',
+    'load_runtime_fact_rows',
     'normalize_job_name',
     'normalize_job_names',
+    'normalize_runtime_fact_row',
     'resolve_job_temporal_contract',
     'resolve_schedule_workflow_name',
 ]
@@ -181,6 +194,23 @@ DEFAULT_RETRYABLE_REASONS = frozenset(
         'temporal_submit_failed',
         'worker_unavailable',
     }
+)
+_EXECUTION_CONTEXT_FIELDS = (
+    'source',
+    'stage',
+    'label',
+    'profile',
+    'job_name',
+    'workflow_id',
+    'workflow_name',
+    'schedule_id',
+    'namespace',
+    'task_queue',
+    'run_id',
+    'cycle_stage',
+    'verify_mode',
+    'cycle_executor_mode',
+    'source_status',
 )
 
 # ============================================================================
@@ -509,6 +539,312 @@ def build_static_details(  # noqa: PLR0913
     return '; '.join(fields)
 
 
+def build_execution_record(
+    *,
+    command: object,
+    exit_code: int,
+    started_at: str,
+    finished_at: str,
+    stdout: object = '',
+    stderr: object = '',
+    timed_out: bool = False,
+    elapsed_seconds: Optional[float] = None,
+    timeout_seconds: Optional[int] = None,
+    context: Optional[Mapping[str, object]] = None,
+) -> Dict[str, object]:
+    """Build the canonical Temporal command execution record.
+
+    Args:
+        command (object): Raw command payload.
+        exit_code (int): Process exit code.
+        started_at (str): UTC start timestamp.
+        finished_at (str): UTC finish timestamp.
+        stdout (object): Captured stdout payload.
+        stderr (object): Captured stderr payload.
+        timed_out (bool): Whether execution timed out.
+        elapsed_seconds (Optional[float]): Optional elapsed duration.
+        timeout_seconds (Optional[int]): Optional configured timeout.
+        context (Optional[Mapping[str, object]]): Optional execution context.
+
+    Returns:
+        Dict[str, object]: Canonical execution record payload.
+    """
+    normalized_command = _normalize_command(command)
+    failed = bool(timed_out) or int(exit_code) != 0 or not normalized_command
+    record = {
+        'status': 'failed' if failed else 'success',
+        'judgment': 'failed' if failed else 'success',
+        'reason': _execution_reason(
+            command=normalized_command,
+            exit_code=exit_code,
+            timed_out=timed_out,
+        ),
+        'started_at': str(started_at or '').strip(),
+        'finished_at': str(finished_at or '').strip(),
+        'exit_code': int(exit_code),
+        'command': normalized_command,
+        'stdout': str(stdout or ''),
+        'stderr': str(stderr or ''),
+        'timed_out': bool(timed_out),
+    }
+    if elapsed_seconds is not None:
+        record['elapsed_seconds'] = round(max(0.0, float(elapsed_seconds)), 3)
+    if timeout_seconds is not None:
+        record['activity_timeout_seconds'] = max(1, int(timeout_seconds))
+    _merge_execution_context(record, context)
+    return record
+
+
+def build_execution_report(
+    *,
+    generated_at: str,
+    profile: str,
+    fail_fast: bool,
+    records: Iterable[Mapping[str, object]],
+    source: str = '',
+) -> Dict[str, object]:
+    """Build a canonical batch execution report from command records.
+
+    Args:
+        generated_at (str): UTC report timestamp.
+        profile (str): Execution profile token.
+        fail_fast (bool): Whether the run was fail-fast.
+        records (Iterable[Mapping[str, object]]): Execution records.
+        source (str): Optional report source token.
+
+    Returns:
+        Dict[str, object]: Canonical batch report payload.
+    """
+    normalized_records = [dict(row) for row in records if isinstance(row, Mapping)]
+    failed = [
+        row for row in normalized_records if str(row.get('status') or '').strip().lower() != 'success'
+    ]
+    payload = {
+        'generated_at': str(generated_at or '').strip(),
+        'profile': str(profile or '').strip().lower(),
+        'status': 'failed' if failed else 'success',
+        'judgment': 'failed' if failed else 'success',
+        'reason': 'stage_failed' if failed else '',
+        'ok': not failed,
+        'fail_fast': bool(fail_fast),
+        'records': normalized_records,
+        'failed': failed,
+    }
+    source_token = str(source or '').strip()
+    if source_token:
+        payload['source'] = source_token
+    return payload
+
+
+def build_schedule_payload(  # noqa: PLR0913
+    *,
+    job_name: str,
+    schedule_id: str,
+    workflow_name: str,
+    workflow_id: str,
+    namespace: str,
+    task_queue: str,
+    every_minutes: int,
+    profile: str,
+    cycle_stage: str,
+    verify_mode: str,
+    cycle_executor_mode: str,
+    metadata: Mapping[str, object],
+    command: object,
+    execution_timeout_seconds: int,
+    temporal_contract: Mapping[str, object],
+) -> Dict[str, object]:
+    """Build the canonical static schedule payload.
+
+    Static payloads must not embed dynamic runtime facts such as submission time.
+    Those belong to runtime-emitted runtime fact rows only.
+    """
+    normalized_job = normalize_job_name(job_name)
+    normalized_command = _normalize_command(command)
+    return {
+        'job_name': normalized_job,
+        'schedule_id': str(schedule_id).strip(),
+        'workflow_name': str(workflow_name).strip(),
+        'workflow_id': str(workflow_id).strip(),
+        'namespace': str(namespace).strip(),
+        'task_queue': str(task_queue).strip(),
+        'interval_minutes': max(1, int(every_minutes)),
+        'profile': str(profile).strip().lower(),
+        'cycle_stage': str(cycle_stage).strip().lower(),
+        'verify_mode': str(verify_mode).strip().lower(),
+        'cycle_executor_mode': str(cycle_executor_mode).strip().lower(),
+        'job_metadata': dict(metadata or {}),
+        'command': normalized_command,
+        'source_command': list(normalized_command),
+        'source_status': 'scheduled_execution',
+        'activity_timeout_seconds': max(1, int(execution_timeout_seconds)),
+        'temporal_contract': dict(temporal_contract or {}),
+    }
+
+
+def build_runtime_fact_record(
+    *,
+    payload: Mapping[str, object],
+    result: Optional[Mapping[str, object]] = None,
+    workflow_id: str = '',
+    run_id: str = '',
+    workflow_status: str = '',
+) -> Dict[str, object]:
+    """Build one runtime fact row from schedule payload and execution result."""
+    result_mapping = dict(result or {})
+    payload_mapping = dict(payload or {})
+    normalized_job = normalize_job_name(payload_mapping.get('job_name'))
+    resolved_workflow_id = str(
+        workflow_id or payload_mapping.get('workflow_id') or result_mapping.get('workflow_id') or ''
+    ).strip()
+    resolved_run_id = str(
+        run_id or payload_mapping.get('run_id') or result_mapping.get('run_id') or ''
+    ).strip()
+    runtime_fact_submitted_at = str(
+        result_mapping.get('started_at')
+        or result_mapping.get('finished_at')
+        or payload_mapping.get('runtime_fact_submitted_at')
+        or payload_mapping.get('submitted_at')
+        or ''
+    ).strip()
+    runtime_fact_submitted = bool(resolved_workflow_id and runtime_fact_submitted_at)
+    runtime_fact_reason = ''
+    if not runtime_fact_submitted:
+        runtime_fact_reason = 'workflow_id_missing'
+    resolved_workflow_status = str(
+        workflow_status or result_mapping.get('workflow_status') or ''
+    ).strip()
+    return {
+        'job_name': normalized_job,
+        'source_job_name': normalized_job,
+        'schedule_id': str(payload_mapping.get('schedule_id') or '').strip(),
+        'workflow_name': str(payload_mapping.get('workflow_name') or '').strip(),
+        'workflow_id': resolved_workflow_id,
+        'run_id': resolved_run_id,
+        'namespace': str(payload_mapping.get('namespace') or '').strip(),
+        'task_queue': str(payload_mapping.get('task_queue') or '').strip(),
+        'profile': str(payload_mapping.get('profile') or '').strip().lower(),
+        'cycle_stage': str(payload_mapping.get('cycle_stage') or '').strip().lower(),
+        'verify_mode': str(payload_mapping.get('verify_mode') or '').strip().lower(),
+        'cycle_executor_mode': str(payload_mapping.get('cycle_executor_mode') or '')
+        .strip()
+        .lower(),
+        'source_status': str(payload_mapping.get('source_status') or 'scheduled_execution').strip(),
+        'started_at': str(result_mapping.get('started_at') or '').strip(),
+        'finished_at': str(result_mapping.get('finished_at') or '').strip(),
+        'status': str(result_mapping.get('status') or '').strip(),
+        'reason': str(result_mapping.get('reason') or '').strip(),
+        'exit_code': int(result_mapping.get('exit_code', 0) or 0),
+        'runtime_fact_submitted': runtime_fact_submitted,
+        'runtime_fact_reason': runtime_fact_reason,
+        'runtime_fact_submitted_at': runtime_fact_submitted_at,
+        'workflow_status': resolved_workflow_status,
+    }
+
+
+def load_runtime_fact_rows(
+    *,
+    path: Path,
+    max_rows: int,
+    read_lines_fn: Any,
+) -> List[Dict[str, object]]:
+    """Load runtime fact JSONL rows with one shared contract parser.
+
+    Args:
+        path (Path): JSONL runtime fact path.
+        max_rows (int): Maximum retained tail rows.
+        read_lines_fn (Any): Text line reader compatible with ``read_lines``.
+
+    Returns:
+        List[Dict[str, object]]: Parsed mapping rows.
+    """
+    if not path.exists():
+        return []
+    rows: List[Dict[str, object]] = []
+    try:
+        for line in read_lines_fn(path, encoding='utf-8'):
+            payload = _parse_json_mapping(line)
+            if payload:
+                rows.append(payload)
+    except OSError:
+        return []
+    if len(rows) <= int(max_rows):
+        return rows
+    return rows[-int(max_rows) :]
+
+
+def normalize_runtime_fact_row(row: object) -> Dict[str, object]:
+    """Normalize one runtime fact row into canonical Temporal runtime fact fields."""
+    payload = dict(row) if isinstance(row, Mapping) else {}
+    if _is_temporal_chronicle_execution_row(payload):
+        return _normalize_temporal_chronicle_runtime_fact_row(payload)
+    runtime_fact = payload.get('runtime_fact')
+    runtime_fact_payload = dict(runtime_fact) if isinstance(runtime_fact, Mapping) else {}
+    workflow_id = str(
+        payload.get('workflow_id') or runtime_fact_payload.get('workflow_id') or ''
+    ).strip()
+    workflow_status = str(
+        payload.get('workflow_status') or runtime_fact_payload.get('workflow_status') or ''
+    ).strip()
+    submitted_at = str(
+        payload.get('runtime_fact_submitted_at')
+        or runtime_fact_payload.get('submitted_at')
+        or payload.get('submitted_at')
+        or ''
+    ).strip()
+    runtime_fact_value = payload.get('runtime_fact_submitted')
+    if runtime_fact_value in (None, ''):
+        runtime_fact_value = runtime_fact_payload.get('submitted')
+    submitted = _runtime_fact_submitted(
+        runtime_fact_value=runtime_fact_value,
+        workflow_id=workflow_id,
+        submitted_at=submitted_at,
+    )
+    reason = str(
+        payload.get('runtime_fact_reason')
+        or runtime_fact_payload.get('reason')
+        or payload.get('reason')
+        or ('unknown' if not submitted and payload else '')
+    ).strip()
+    job_name = normalize_job_name(
+        payload.get('source_job_name')
+        or payload.get('job_name')
+        or payload.get('source_job')
+        or payload.get('name')
+        or runtime_fact_payload.get('job_name')
+    )
+    return {
+        'submitted': submitted,
+        'reason': reason if not submitted else '',
+        'workflow_id': workflow_id,
+        'workflow_status': workflow_status,
+        'job_name': job_name,
+        'source_job_name': job_name,
+        'source_status': str(payload.get('source_status') or '').strip(),
+        'submitted_at': submitted_at,
+    }
+
+
+def runtime_fact_row_timestamp(row: object) -> Optional[datetime]:
+    """Return the best UTC timestamp available from one runtime fact row."""
+    payload = dict(row) if isinstance(row, Mapping) else {}
+    normalized = normalize_runtime_fact_row(payload)
+    candidates = (
+        payload.get('finished_at'),
+        payload.get('started_at'),
+        normalized.get('submitted_at'),
+        payload.get('recorded_at_utc'),
+        payload.get('generated_at_utc'),
+        payload.get('generated_at'),
+        payload.get('created_at'),
+    )
+    for raw in candidates:
+        parsed = _parse_utc_timestamp(raw)
+        if parsed is not None:
+            return parsed
+    return None
+
+
 def build_retryable_failure_exception(
     *,
     result: object,
@@ -543,3 +879,171 @@ def build_retryable_failure_exception(
         )
         return exc
     return RuntimeError(message)
+
+
+def _normalize_command(command: object) -> List[str]:
+    """Normalize one command payload to argv form."""
+    if isinstance(command, str):
+        token = command.strip()
+        return [token] if token else []
+    if not isinstance(command, (list, tuple)):
+        return []
+    rows: List[str] = []
+    for item in command:
+        token = str(item or '').strip()
+        if token:
+            rows.append(token)
+    return rows
+
+
+def _execution_reason(*, command: List[str], exit_code: int, timed_out: bool) -> str:
+    """Resolve the canonical execution failure reason."""
+    if not command:
+        return 'command_missing'
+    if timed_out:
+        return 'command_timed_out'
+    if int(exit_code) != 0:
+        return 'command_failed'
+    return ''
+
+
+def _merge_execution_context(
+    record: Dict[str, object],
+    context: Optional[Mapping[str, object]],
+) -> None:
+    """Copy whitelisted execution context fields into one record."""
+    if not isinstance(context, Mapping):
+        return
+    for key in _EXECUTION_CONTEXT_FIELDS:
+        raw = context.get(key)
+        if key == 'job_name':
+            job_name = normalize_job_name(raw)
+            if not job_name:
+                continue
+            record['job_name'] = job_name
+            record['source_job_name'] = job_name
+            continue
+        token = str(raw or '').strip()
+        if token:
+            record[key] = token
+
+
+def _parse_json_mapping(raw: object) -> Dict[str, object]:
+    """Parse one JSON text line into a mapping when possible."""
+    text = str(raw or '').strip()
+    if not text:
+        return {}
+    try:
+        payload = json.loads(text)
+    except ValueError:
+        return {}
+    return dict(payload) if isinstance(payload, Mapping) else {}
+
+
+def _runtime_fact_submitted(
+    *,
+    runtime_fact_value: object,
+    workflow_id: str,
+    submitted_at: str,
+) -> bool:
+    """Resolve whether one row represents a submitted runtime fact."""
+    if isinstance(runtime_fact_value, bool):
+        return runtime_fact_value
+    token = str(runtime_fact_value or '').strip().lower()
+    if token in {'1', 'true', 'yes', 'on'}:
+        return True
+    if token in {'0', 'false', 'no', 'off'}:
+        return False
+    return bool(workflow_id) and bool(str(submitted_at).strip())
+
+
+def _is_temporal_chronicle_execution_row(payload: Mapping[str, object]) -> bool:
+    """Return whether one row is a Temporal execution chronicle event."""
+    if str(payload.get('type') or '').strip() != 'kernel.chronicle':
+        return False
+    if str(payload.get('entry_kind') or '').strip() != 'run':
+        return False
+    runtime = str(payload.get('runtime') or '').strip()
+    if runtime:
+        return runtime == 'temporal'
+    nested_payload = payload.get('payload')
+    if not isinstance(nested_payload, Mapping):
+        return False
+    return str(nested_payload.get('runtime') or '').strip() == 'temporal'
+
+
+def _normalize_temporal_chronicle_runtime_fact_row(
+    payload: Mapping[str, object],
+) -> Dict[str, object]:
+    """Normalize one Temporal chronicle run event into runtime fact shape."""
+    nested_payload = payload.get('payload')
+    payload_mapping = dict(nested_payload) if isinstance(nested_payload, Mapping) else {}
+    runtime_fact = payload_mapping.get('runtime_fact')
+    runtime_fact_payload = dict(runtime_fact) if isinstance(runtime_fact, Mapping) else {}
+    workflow_id = str(
+        payload.get('workflow_id') or payload_mapping.get('workflow_id') or ''
+    ).strip()
+    workflow_status = str(
+        payload.get('workflow_status')
+        or payload_mapping.get('workflow_status')
+        or runtime_fact_payload.get('workflow_status')
+        or ''
+    ).strip()
+    submitted_at = str(
+        payload.get('runtime_fact_submitted_at')
+        or payload_mapping.get('runtime_fact_submitted_at')
+        or runtime_fact_payload.get('submitted_at')
+        or payload_mapping.get('submitted_at')
+        or ''
+    ).strip()
+    runtime_fact_value = payload.get('runtime_fact_submitted')
+    if runtime_fact_value in (None, ''):
+        runtime_fact_value = payload_mapping.get('runtime_fact_submitted')
+    if runtime_fact_value in (None, ''):
+        runtime_fact_value = runtime_fact_payload.get('submitted')
+    submitted = _runtime_fact_submitted(
+        runtime_fact_value=runtime_fact_value,
+        workflow_id=workflow_id,
+        submitted_at=submitted_at,
+    )
+    runtime_fact_reason = str(
+        payload.get('runtime_fact_reason')
+        or payload_mapping.get('runtime_fact_reason')
+        or runtime_fact_payload.get('reason')
+        or ''
+    ).strip()
+    job_name = normalize_job_name(
+        payload.get('job_name')
+        or payload_mapping.get('job_name')
+        or payload.get('source_job_name')
+        or payload_mapping.get('source_job_name')
+    )
+    source_status = str(
+        payload.get('source_status') or payload_mapping.get('source_status') or ''
+    ).strip()
+    return {
+        'submitted': submitted,
+        'reason': runtime_fact_reason if not submitted else '',
+        'workflow_id': workflow_id,
+        'workflow_status': workflow_status,
+        'job_name': job_name,
+        'source_job_name': job_name,
+        'source_status': source_status,
+        'submitted_at': submitted_at,
+    }
+
+
+def _parse_utc_timestamp(raw: object) -> Optional[datetime]:
+    """Parse an ISO8601 timestamp into aware UTC datetime."""
+    value = str(raw or '').strip()
+    if not value:
+        return None
+    try:
+        if value.endswith('Z'):
+            return datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+        parsed = datetime_fromisoformat(value)
+        if parsed.tzinfo is None:
+            return parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone(timezone.utc)
+    except ValueError:
+        return None

@@ -4,25 +4,37 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
+from di_effect_stdlib.config.loaders.files import write_toml_mapping
 from scripts.run import run_deptry
+from tests._json import write_json_document_file
 
 # ============================================================================
 # Helpers
 # ============================================================================
 
 
-def _make_governed_package(root: Path, package_name: str) -> Path:
+def _make_governed_package(
+    root: Path,
+    directory_name: str,
+    *,
+    package_name: str = '',
+) -> Path:
     """Create one minimal governed package tree for deptry tests."""
-    package_dir = root / 'packages' / package_name
-    (package_dir / 'src' / ('di_effect_' + package_name.replace('-', '_'))).mkdir(
+    canonical_name = package_name or directory_name
+    package_dir = root / 'packages' / directory_name
+    module_suffix = canonical_name.replace('di-effect-', '').replace('-', '_')
+    module_name = 'di_effect_{0}'.format(module_suffix) if module_suffix else 'di_effect'
+    (package_dir / 'src' / module_name).mkdir(
         parents=True,
         exist_ok=True,
     )
-    (package_dir / 'pyproject.toml').write_text('[project]\nname = "demo"\n', encoding='utf-8')
+    write_toml_mapping(
+        package_dir / 'pyproject.toml',
+        {'project': {'name': canonical_name, 'version': '0.1.0'}},
+    )
     return package_dir
 
 
@@ -31,7 +43,7 @@ def _make_governed_package(root: Path, package_name: str) -> Path:
 # ============================================================================
 
 
-def test_resolve_changed_package_dirs_selects_changed_governed_packages(monkeypatch, tmp_path):
+def test_resolve_changed_package_records_selects_changed_governed_packages(monkeypatch, tmp_path):
     demo_dir = _make_governed_package(tmp_path, 'demo')
     second_dir = _make_governed_package(tmp_path, 'second')
     _make_governed_package(tmp_path, 'ignored')
@@ -47,16 +59,16 @@ def test_resolve_changed_package_dirs_selects_changed_governed_packages(monkeypa
         ],
     )
 
-    package_dirs = run_deptry._resolve_changed_package_dirs(  # noqa: SLF001
+    package_records = run_deptry._resolve_changed_package_records(  # noqa: SLF001
         tmp_path,
         base=None,
         head=None,
     )
 
-    assert package_dirs == [demo_dir, second_dir]
+    assert [package.directory for package in package_records] == [demo_dir, second_dir]
 
 
-def test_resolve_changed_package_dirs_uses_full_scan_for_global_trigger(monkeypatch, tmp_path):
+def test_resolve_changed_package_records_uses_full_scan_for_global_trigger(monkeypatch, tmp_path):
     demo_dir = _make_governed_package(tmp_path, 'demo')
     second_dir = _make_governed_package(tmp_path, 'second')
 
@@ -66,13 +78,31 @@ def test_resolve_changed_package_dirs_uses_full_scan_for_global_trigger(monkeypa
         lambda _root, base, head, include_untracked: ['.config/tooling/repo/deptry.toml'],
     )
 
-    package_dirs = run_deptry._resolve_changed_package_dirs(  # noqa: SLF001
+    package_records = run_deptry._resolve_changed_package_records(  # noqa: SLF001
         tmp_path,
         base=None,
         head=None,
     )
 
-    assert package_dirs == [demo_dir, second_dir]
+    assert [package.directory for package in package_records] == [demo_dir, second_dir]
+
+
+def test_resolve_requested_package_records_accepts_canonical_name_for_directory_alias(
+    tmp_path: Path,
+):
+    package_dir = _make_governed_package(
+        tmp_path,
+        'compat-local',
+        package_name='di-effect-compat',
+    )
+
+    package_records = run_deptry._resolve_requested_package_records(  # noqa: SLF001
+        tmp_path,
+        ['di-effect-compat'],
+    )
+
+    assert package_records is not None
+    assert [package.directory for package in package_records] == [package_dir]
 
 
 def test_build_deptry_command_includes_shared_and_package_specific_args(tmp_path):
@@ -104,24 +134,22 @@ def test_load_findings_formats_repo_relative_messages(tmp_path):
     root = tmp_path
     package_dir = _make_governed_package(root, 'demo')
     report_path = tmp_path / 'deptry.json'
-    report_path.write_text(
-        json.dumps(
-            [
-                {
-                    'error': {
-                        'code': 'DEP003',
-                        'message': 'yaml is imported but not declared directly',
-                    },
-                    'location': {
-                        'file': 'src/di_effect_demo/api.py',
-                        'line': 4,
-                        'column': 2,
-                    },
-                }
-            ]
-        )
-        + '\n',
-        encoding='utf-8',
+    write_json_document_file(
+        report_path,
+        [
+            {
+                'error': {
+                    'code': 'DEP003',
+                    'message': 'yaml is imported but not declared directly',
+                },
+                'location': {
+                    'file': 'src/di_effect_demo/api.py',
+                    'line': 4,
+                    'column': 2,
+                },
+            }
+        ],
+        indent=None,
     )
 
     findings = run_deptry._load_findings(  # noqa: SLF001
@@ -136,7 +164,8 @@ def test_load_findings_formats_repo_relative_messages(tmp_path):
 
 
 def test_audit_package_reports_runtime_errors_without_findings(monkeypatch, tmp_path):
-    package_dir = _make_governed_package(tmp_path, 'demo')
+    _make_governed_package(tmp_path, 'demo')
+    package = run_deptry._governed_package_records(tmp_path)[0]  # noqa: SLF001
 
     def _fake_run(*_args, **_kwargs):  # noqa: ANN001
         return SimpleNamespace(returncode=1, stdout='', stderr='deptry crashed')
@@ -146,7 +175,7 @@ def test_audit_package_reports_runtime_errors_without_findings(monkeypatch, tmp_
     findings, runtime_error = run_deptry._audit_package(  # noqa: SLF001
         executable='deptry',
         root=tmp_path,
-        package_dir=package_dir,
+        package=package,
         report_root=tmp_path,
     )
 
@@ -154,13 +183,50 @@ def test_audit_package_reports_runtime_errors_without_findings(monkeypatch, tmp_
     assert runtime_error == 'demo: deptry crashed'
 
 
+def test_audit_package_uses_canonical_package_name_for_directory_alias(monkeypatch, tmp_path):
+    _make_governed_package(
+        tmp_path,
+        'compat-local',
+        package_name='di-effect-compat',
+    )
+    package = run_deptry._governed_package_records(tmp_path)[0]  # noqa: SLF001
+    commands = []
+
+    def _fake_rule_ignores(package_name: str):
+        if package_name == 'di-effect-compat':
+            return {'DEP001': ('duckdb',)}
+        return {}
+
+    def _fake_run(command, **kwargs):  # noqa: ANN001
+        commands.append((command, kwargs))
+        return SimpleNamespace(returncode=1, stdout='', stderr='deptry crashed')
+
+    monkeypatch.setattr(run_deptry, 'deptry_rule_ignores_for_package', _fake_rule_ignores)
+    monkeypatch.setattr(run_deptry, 'run_command', _fake_run)
+
+    findings, runtime_error = run_deptry._audit_package(  # noqa: SLF001
+        executable='deptry',
+        root=tmp_path,
+        package=package,
+        report_root=tmp_path,
+    )
+
+    assert findings == []
+    assert runtime_error == 'di-effect-compat: deptry crashed'
+    assert len(commands) == 1
+    assert '--per-rule-ignores' in commands[0][0]
+    assert 'DEP001=duckdb' in commands[0][0]
+    assert commands[0][1]['cwd'] == package.directory
+
+
 def test_run_returns_failure_when_findings_are_reported(monkeypatch, tmp_path):
     reports = []
-    package_dir = _make_governed_package(tmp_path, 'demo')
+    _make_governed_package(tmp_path, 'demo')
+    package = run_deptry._governed_package_records(tmp_path)[0]  # noqa: SLF001
 
     monkeypatch.setattr(run_deptry, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
-        run_deptry, '_resolve_package_dirs', lambda *_args, **_kwargs: [package_dir]
+        run_deptry, '_resolve_package_records', lambda *_args, **_kwargs: [package]
     )
     monkeypatch.setattr(run_deptry, 'require_executable', lambda *_args, **_kwargs: 'deptry')
     monkeypatch.setattr(
@@ -199,7 +265,7 @@ def test_run_skips_when_no_packages_are_in_scope(monkeypatch, tmp_path):
     events = []
 
     monkeypatch.setattr(run_deptry, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(run_deptry, '_resolve_package_dirs', lambda *_args, **_kwargs: [])
+    monkeypatch.setattr(run_deptry, '_resolve_package_records', lambda *_args, **_kwargs: [])
     monkeypatch.setattr(
         run_deptry,
         'emit_check_skip',
@@ -217,3 +283,21 @@ def test_run_skips_when_no_packages_are_in_scope(monkeypatch, tmp_path):
             {'reason': 'no governed package dependency changes in scope'},
         )
     ]
+
+
+def test_run_returns_metadata_error_exit_code_when_package_catalog_load_fails(
+    monkeypatch,
+    tmp_path,
+):
+    monkeypatch.setattr(run_deptry, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        run_deptry,
+        '_resolve_package_records',
+        lambda *_args, **_kwargs: None,
+    )
+
+    exit_code = run_deptry._run(  # noqa: SLF001
+        SimpleNamespace(package=None, changed_only=False, base=None, head=None)
+    )
+
+    assert exit_code == run_deptry.PACKAGE_METADATA_ERROR_EXIT_CODE

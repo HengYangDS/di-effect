@@ -195,13 +195,17 @@ def _cache_stats(
 # ============================================================================
 
 # Resolution stack tracks dependency resolution order (tuple for order preservation)
-_resolution_stack = contextvars.ContextVar(
+_resolution_stack: contextvars.ContextVar[Tuple[DepKey, ...]] = contextvars.ContextVar(
     '_resolution_stack',
     default=_EMPTY_RESOLUTION_STACK,
 )
 
 # Resolution set provides O(1) cycle detection (frozenset for fast membership testing)
-_resolution_set = contextvars.ContextVar('_resolution_set', default=frozenset())
+_resolution_set: contextvars.ContextVar[frozenset] = contextvars.ContextVar(
+    '_resolution_set', default=frozenset()
+)
 
 # Resolution max depth tracking for metrics (0 means unset)
-_resolution_max_depth = contextvars.ContextVar('_resolution_max_depth', default=0)
+_resolution_max_depth: contextvars.ContextVar[int] = contextvars.ContextVar(
+    '_resolution_max_depth', default=0
+)

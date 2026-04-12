@@ -6,7 +6,6 @@
 
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING
 from typing import List
 from typing import Optional
 
@@ -28,23 +27,6 @@ from scripts.run.policy import shared as policy_shared
 from scripts.run.policy import step_catalog as policy_step_catalog
 from scripts.run.policy import targets as policy_targets
 from scripts.run.policy import work_tracking_commands as policy_work_tracking_commands
-
-# ============================================================================
-# Type Checking
-# ============================================================================
-
-if TYPE_CHECKING:
-    from typing import Any
-
-    build_policy_steps: Any
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'build_policy_steps',
-]
 
 # ============================================================================
 # Helpers
@@ -81,54 +63,6 @@ def _append_changed_scope(command: List[str], *, base: Optional[str], head: Opti
     """Append changed-only scope flags with optional diff window."""
     command.append('--changed-only')
     _append_diff_window(command, base=base, head=head)
-
-
-def _resolve_hosted_ci_validation_command(
-    *,
-    changed_only: bool,
-    changed_files: Optional[List[str]],
-    policy_mode: str,
-) -> List[str]:
-    """Build hosted-CI validation command with provider scoping when the diff is known."""
-    command = [
-        sys.executable,
-        '-m',
-        'scripts.maintenance.hosted_ci_validation',
-        '--gitlab-dry-run',
-        '--gitlab-include-jobs',
-    ]
-    if (
-        not changed_only
-        or changed_files is None
-        or policy_mode
-        in (policy_constants.POLICY_MODE_FULL, policy_constants.POLICY_MODE_SCHEDULED)
-    ):
-        return command
-    normalized = [str(path or '').strip() for path in changed_files if str(path or '').strip()]
-    if any(
-        path
-        in {
-            'scripts/maintenance/hosted_ci_validation.py',
-            'scripts/maintenance/external_quality_tools.py',
-        }
-        for path in normalized
-    ):
-        return command
-    github_selected = any(path.startswith('.github/workflows/') for path in normalized)
-    gitlab_selected = any(
-        path.startswith('.gitlab/')
-        or path
-        in {
-            '.gitlab-ci.yml',
-            'scripts/maintenance/gitlab_ci_validation.py',
-        }
-        for path in normalized
-    )
-    if github_selected and not gitlab_selected:
-        return [*command, '--target', 'github']
-    if gitlab_selected and not github_selected:
-        return [*command, '--target', 'gitlab']
-    return command
 
 
 def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
@@ -193,12 +127,12 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     if mermaid_config is not None:
         mermaid_command.extend(['--mermaid-config', mermaid_config])
     target_files = docs_scoped_files if docs_scoped_files is not None else changed_files
-    markdown_targets = policy_targets.collect_markdown_targets(root, target_files)
-    markdown_targets_for_checks = policy_targets.filter_markdown_targets(
+    markdown_targets = policy_targets._collect_markdown_targets(root, target_files)
+    markdown_targets_for_checks = policy_targets._filter_markdown_targets(
         markdown_targets,
-        include_changes=policy_targets.include_changes_md(policy_mode),
+        include_changes=policy_targets._include_changes_md(policy_mode),
     )
-    if markdown_targets_for_checks and not policy_targets.should_inline_targets(
+    if markdown_targets_for_checks and not policy_targets._should_inline_targets(
         markdown_targets_for_checks
     ):
         emit_line('Markdown targets too long for inline args; scanning full tree.')
@@ -225,7 +159,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         for path in markdown_targets_for_checks
         if is_ssot_doc_path(path, docs_dirname=DOCS_DIRNAME)
     ]
-    if ssot_targets and not policy_targets.should_inline_targets(ssot_targets):
+    if ssot_targets and not policy_targets._should_inline_targets(ssot_targets):
         emit_line('SSOT targets too long for inline args; scanning full tree.')
         ssot_targets = []
     ssot_scan_targets = list(ssot_targets)
@@ -233,7 +167,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         ssot_roots = resolve_ssot_roots(repo_root=root, docs_root=docs_root_path)
         ssot_scan_targets = [path.relative_to(root).as_posix() for path in ssot_roots]
     adr_targets = [path for path in ssot_scan_targets if path.startswith(f'{DOCS_DIRNAME}/adr/')]
-    cli_targets = policy_change_flags.collect_cli_smoke_targets(root, target_files)
+    cli_targets = policy_change_flags._collect_cli_smoke_targets(root, target_files)
     cli_smoke_command = (
         [sys.executable, 'scripts/checks/check_cli_smoke.py', *cli_targets]
         if cli_targets
@@ -268,97 +202,97 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     audit_process_lifecycle_enabled = True
     guidelines_links_enabled = True
     if changed_only and changed_files is not None:
-        doc_registry_sync_targets = policy_targets.collect_doc_registry_sync_targets(changed_files)
-        if doc_registry_sync_targets and not policy_targets.requires_full_doc_registry_sync_scan(
+        doc_registry_sync_targets = policy_targets._collect_doc_registry_sync_targets(changed_files)
+        if doc_registry_sync_targets and not policy_targets._requires_full_doc_registry_sync_scan(
             changed_files
         ):
-            if policy_targets.should_inline_targets(doc_registry_sync_targets):
+            if policy_targets._should_inline_targets(doc_registry_sync_targets):
                 doc_registry_sync_command.extend(doc_registry_sync_targets)
             else:
                 emit_line('Doc registry sync targets too long for inline args; scanning full tree.')
-        compat_import_targets = policy_targets.collect_compat_import_targets(root, changed_files)
-        if compat_import_targets and not policy_targets.requires_full_compat_import_scan(
+        compat_import_targets = policy_targets._collect_compat_import_targets(root, changed_files)
+        if compat_import_targets and not policy_targets._requires_full_compat_import_scan(
             changed_files
         ):
-            if policy_targets.should_inline_targets(compat_import_targets):
+            if policy_targets._should_inline_targets(compat_import_targets):
                 compat_imports_command.extend(compat_import_targets)
             else:
                 emit_line('Compat import targets too long for inline args; scanning full tree.')
-        package_import_contract_targets = policy_targets.collect_package_import_contract_targets(
+        package_import_contract_targets = policy_targets._collect_package_import_contract_targets(
             root,
             changed_files,
         )
         package_import_contracts_full_scan = (
-            policy_targets.requires_full_package_import_contracts_scan(changed_files)
+            policy_targets._requires_full_package_import_contracts_scan(changed_files)
         )
         if package_import_contract_targets and not package_import_contracts_full_scan:
-            if policy_targets.should_inline_targets(package_import_contract_targets):
+            if policy_targets._should_inline_targets(package_import_contract_targets):
                 package_import_contracts_command.extend(package_import_contract_targets)
             else:
                 emit_line(
                     'Package import contract targets too long for inline args; scanning full tree.'
                 )
         module_dependency_contract_targets = (
-            policy_targets.collect_module_dependency_contract_targets(root, changed_files)
+            policy_targets._collect_module_dependency_contract_targets(root, changed_files)
         )
         if (
             module_dependency_contract_targets
-            and not policy_targets.requires_full_module_dependency_contracts_scan(changed_files)
+            and not policy_targets._requires_full_module_dependency_contracts_scan(changed_files)
         ):
-            if policy_targets.should_inline_targets(module_dependency_contract_targets):
+            if policy_targets._should_inline_targets(module_dependency_contract_targets):
                 module_dependency_contracts_command.extend(module_dependency_contract_targets)
             else:
                 emit_line(
                     'Module dependency contract targets too long for inline args; scanning full tree.'
                 )
-        script_private_access_targets = policy_targets.collect_script_private_access_targets(
+        script_private_access_targets = policy_targets._collect_script_private_access_targets(
             root,
             changed_files,
         )
         if (
             script_private_access_targets
-            and not policy_targets.requires_full_script_private_access_scan(changed_files)
+            and not policy_targets._requires_full_script_private_access_scan(changed_files)
         ):
-            if policy_targets.should_inline_targets(script_private_access_targets):
+            if policy_targets._should_inline_targets(script_private_access_targets):
                 script_private_access_command.extend(script_private_access_targets)
             else:
                 emit_line(
                     'Script private-access targets too long for inline args; scanning full tree.'
                 )
-        resource_uri_targets = policy_targets.collect_resource_uri_targets(root, changed_files)
-        if resource_uri_targets and not policy_targets.requires_full_resource_uri_scan(
+        resource_uri_targets = policy_targets._collect_resource_uri_targets(root, changed_files)
+        if resource_uri_targets and not policy_targets._requires_full_resource_uri_scan(
             changed_files
         ):
-            if policy_targets.should_inline_targets(resource_uri_targets):
+            if policy_targets._should_inline_targets(resource_uri_targets):
                 resource_uris_command.extend(resource_uri_targets)
             else:
                 emit_line('Resource URI targets too long for inline args; scanning full tree.')
-        bom_targets = policy_targets.collect_bom_targets(root, changed_files)
+        bom_targets = policy_targets._collect_bom_targets(root, changed_files)
         if bom_targets:
-            if policy_targets.should_inline_targets(bom_targets):
+            if policy_targets._should_inline_targets(bom_targets):
                 bom_command.extend(bom_targets)
             else:
                 emit_line('BOM targets too long for inline args; scanning full tree.')
-        process_lifecycle_targets = policy_targets.collect_process_lifecycle_targets(
+        process_lifecycle_targets = policy_targets._collect_process_lifecycle_targets(
             root,
             changed_files,
         )
         if process_lifecycle_targets:
-            if policy_targets.should_inline_targets(process_lifecycle_targets):
+            if policy_targets._should_inline_targets(process_lifecycle_targets):
                 audit_process_lifecycle_command.extend(process_lifecycle_targets)
             else:
                 emit_line('Process lifecycle targets too long for inline args; scanning full tree.')
-        guidelines_link_targets = policy_targets.collect_guidelines_link_targets(
+        guidelines_link_targets = policy_targets._collect_guidelines_link_targets(
             root,
             target_files,
         )
         guidelines_links_enabled = bool(guidelines_link_targets)
         if guidelines_link_targets:
-            if policy_targets.should_inline_targets(guidelines_link_targets):
+            if policy_targets._should_inline_targets(guidelines_link_targets):
                 guidelines_links_command.extend(guidelines_link_targets)
             else:
                 emit_line('Guidelines link targets too long for inline args; scanning full tree.')
-    section_governance_stage = policy_modes.resolve_section_governance_stage(policy_mode)
+    section_governance_stage = policy_modes._resolve_section_governance_stage(policy_mode)
     section_governance_command = [
         sys.executable,
         '-m',
@@ -367,7 +301,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         '--atlas-out',
         'var/reports/compliance/section-governance.json',
     ]
-    work_tracking_commands = policy_work_tracking_commands.build_work_tracking_commands(
+    work_tracking_commands = policy_work_tracking_commands._build_work_tracking_commands(
         work_tracking_lock_strict_readiness=work_tracking_lock_strict_readiness,
         env_get=env_get,
         env_get_bool_fn=env_get_bool_fn,
@@ -434,7 +368,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         _append_changed_scope(cross_platform_compat_command, base=base, head=head)
         if changed_files:
             inline_targets = list(dict.fromkeys(changed_files))
-            if policy_targets.should_inline_targets(inline_targets):
+            if policy_targets._should_inline_targets(inline_targets):
                 non_semantic_naming_command.extend(inline_targets)
                 semantic_identifier_review_command.extend(inline_targets)
                 doc_redirect_mapping_duplication_command.extend(inline_targets)
@@ -494,12 +428,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     hosted_ci_validation_enabled = not env_get_bool(
         policy_constants.POLICY_SKIP_HOSTED_CI_ENV, default=False
     )
-    hosted_ci_validation_command = _resolve_hosted_ci_validation_command(
-        changed_only=changed_only,
-        changed_files=changed_files,
-        policy_mode=policy_mode,
-    )
-    py36_step = policy_python_steps.build_py36_step(
+    py36_step = policy_python_steps._build_py36_step(
         root,
         changed_only=changed_only,
         changed_files=changed_files,
@@ -509,7 +438,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     doc_checks_enabled = not (
         docs_changed_only and docs_scoped_files is not None and not markdown_targets_for_checks
     )
-    steps = policy_step_catalog.build_base_steps(locals())
+    steps = policy_step_catalog._build_base_steps(locals())
     if not doc_checks_enabled:
         doc_labels = {
             'Check doc naming',
@@ -540,50 +469,50 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         for step in steps:
             if step['label'] in doc_labels:
                 step['disabled'] = True
-    ruff_targets = policy_targets.collect_ruff_targets(root, changed_files, flags)
+    ruff_targets = policy_targets._collect_ruff_targets(root, changed_files, flags)
     if sys.version_info >= (3, 7) and ruff_targets:
-        if not policy_targets.should_inline_targets(ruff_targets):
+        if not policy_targets._should_inline_targets(ruff_targets):
             emit_line('Ruff targets too long for inline args; using default Ruff scope.')
-            ruff_targets = policy_targets.ruff_default_paths()
+            ruff_targets = policy_targets._ruff_default_paths()
         steps.extend(
             [
-                policy_shared.make_step(
+                policy_shared._make_step(
                     'Check ruff format',
                     [sys.executable, '-m', 'ruff', 'format', '--check', *ruff_targets],
                     requires=['python', 'pyproject'],
                 ),
-                policy_shared.make_step(
+                policy_shared._make_step(
                     'Check ruff lint',
                     [sys.executable, '-m', 'ruff', 'check', *ruff_targets],
                     requires=['python', 'pyproject'],
                 ),
             ]
         )
-    policy_python_steps.append_pydoclint_step(
+    policy_python_steps._append_pydoclint_step(
         steps,
         root=root,
         changed_only=changed_only,
         changed_files=changed_files,
     )
-    policy_python_steps.append_public_import_contracts_step(
+    policy_python_steps._append_public_import_contracts_step(
         steps,
         root=root,
         changed_only=changed_only,
         changed_files=changed_files,
     )
-    policy_python_steps.append_docstr_coverage_step(
+    policy_python_steps._append_docstr_coverage_step(
         steps,
         root=root,
         changed_only=changed_only,
         changed_files=changed_files,
     )
-    policy_python_steps.append_mypy_step(
+    policy_python_steps._append_mypy_step(
         steps,
         root=root,
         changed_files=changed_files,
         mypy_changed_only=mypy_changed_only,
     )
-    policy_python_steps.append_ty_step(
+    policy_python_steps._append_ty_step(
         steps,
         root=root,
         changed_files=changed_files,
@@ -609,17 +538,3 @@ def _apply_local_overrides(steps: List[dict]) -> None:
         if not requires:
             continue
         step['requires'] = requires
-
-
-def __getattr__(name: str):
-    """Expose stable step-builder helpers without public alias shims."""
-    if name == 'build_policy_steps':
-        return _policy_steps
-    raise AttributeError(name)
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-globals()['build_policy_steps'] = _policy_steps

@@ -1,23 +1,23 @@
-# Legacy Control-Plane Unified Operating Baseline
+# Archive: Control-Plane Unified Operating Baseline
 
 - **Doc ID**: DOC-GUIDE-170
-- **Status**: Deprecated (Transitional Baseline)
+- **Status**: Superseded (Historical Baseline)
 - **Last Updated**: 2026-03-28
 - **Owner**: Architecture Committee
-- **Reference map**: [Guides - Reference](README.md)
-- **Back**: [Guides - Reference](README.md)
+- **Reference map**: [Guides - Reference](../README.md)
+- **Back**: [Guides - Reference](../README.md)
 
 ## Deprecation Notice (2026-03-17)
 
-This document is retained as a historical legacy control-plane operating baseline. It is no longer
-the authoritative target-state design.
+This document is retained as a historical control-plane operating baseline. It is no longer the
+authoritative target-state design.
 
 Authoritative replacement set:
 
-1. [Local-First Decoupling Blueprint README](../../operations/blueprint/README.md)
-1. [Local-First Pluggable Architecture](../../operations/blueprint/bp-002-local-first-pluggable-architecture.md)
-1. [Implementation Program And Legacy Erasure](../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
-1. [Tool Capability Contract](../../operations/blueprint/bp-006-tool-capability-contract-openspec.md)
+1. [Blueprint README](../../../operations/blueprint/README.md)
+1. [Local-First Pluggable Architecture](../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md)
+1. [Kernel Convergence and Residue Erasure](../../../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md)
+1. [Tool Capability Contract](../../../operations/blueprint/bp-006-tool-capability-contract-openspec.md)
 
 Interpretation rule:
 
@@ -33,8 +33,8 @@ repo.
 
 - Legacy control-plane baseline semantics define governance, contracts, gates, and learning loops.
 - `control-plane` was used as runtime coordination kernel and automation execution path.
-- [MCP](../../../tools/mcp/README.md) provides cross-agent and cross-IDE interoperability.
-- [SKILLS](../../../skills/README.md) provide reusable, tested operational knowledge.
+- [MCP](../../../../tools/mcp/README.md) provides cross-agent and cross-IDE interoperability.
+- [SKILLS](../../../../skills/README.md) provide reusable, tested operational knowledge.
 
 The design goal is autonomous-by-default execution with bounded risk and full traceability.
 
@@ -55,9 +55,9 @@ The design goal is autonomous-by-default execution with bounded risk and full tr
 
 Canonical profiles are stored in:
 
-- [`.config/tooling/agents/profiles/interactive.toml`](../../../.config/tooling/agents/profiles/interactive.toml)
-- [`.config/tooling/agents/profiles/supervised.toml`](../../../.config/tooling/agents/profiles/supervised.toml)
-- [`.config/tooling/agents/profiles/unattended.toml`](../../../.config/tooling/agents/profiles/unattended.toml)
+- [`.config/tooling/agents/profiles/interactive.toml`](../../../../.config/tooling/agents/profiles/interactive.toml)
+- [`.config/tooling/agents/profiles/supervised.toml`](../../../../.config/tooling/agents/profiles/supervised.toml)
+- [`.config/tooling/agents/profiles/unattended.toml`](../../../../.config/tooling/agents/profiles/unattended.toml)
 
 Usage examples:
 
@@ -113,7 +113,7 @@ All autonomous runs must carry an evidence tag and assumption log path.
 
 ## Event Envelope Standard
 
-`events.log` remains append-only JSONL and runtime SSOT.
+Historical control-plane transition log remained append-only JSONL and runtime SSOT.
 
 Target envelope fields:
 
@@ -174,7 +174,7 @@ All other stages execute autonomously under the selected policy profile.
 
 ### L1 Event Memory (default)
 
-- Source: `var/tools/agents/events.log` + `var/evidence/<tag>/`.
+- Source: legacy local transition log + `var/evidence/<tag>/`.
 - Output: compact memory cards with links to task, commit, evidence.
 
 ### L2 MCP Memory (lightweight)
@@ -190,7 +190,7 @@ All other stages execute autonomously under the selected policy profile.
 
 ### L3 Skills Memory
 
-- Promote repeated, high-value memory patterns into [tracked skills](../../../skills/README.md).
+- Promote repeated, high-value memory patterns into [tracked skills](../../../../skills/README.md).
 - Each skill must include trigger guidance, deterministic scripts when needed, and contract tests.
 
 Memory entry minimum metadata:
@@ -218,8 +218,8 @@ Memory entry minimum metadata:
 The model is IDE-agnostic by design:
 
 - Core control surface:
-  [CLI](../../../packages/di-effect-cli/src/di_effect_cli/agents/cli.py) +
-  [MCP](../../../tools/mcp/README.md) + control-plane state.
+  [CLI](../../../../packages/di-effect-cli/src/di_effect_cli/agents/cli.py) +
+  [MCP](../../../../tools/mcp/README.md) + control-plane state.
 - IDE clients are adapters only.
 - PyCharm, AI Assistant, Junie, and other MCP-capable clients share the same runtime semantics.
 

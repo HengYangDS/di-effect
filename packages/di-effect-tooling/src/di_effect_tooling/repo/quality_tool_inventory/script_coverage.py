@@ -20,6 +20,9 @@ from typing import List
 from typing import Optional
 from typing import Set
 
+from di_effect_core.graph.kernel import GraphEdge
+from di_effect_core.graph.kernel import GraphKernel
+from di_effect_core.graph.kernel import GraphNode
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.ci_template_consistency_policy import (
     CI_TEMPLATE_CONSISTENCY_GITHUB_TEMPLATE_PATH,
@@ -27,7 +30,7 @@ from di_effect_tooling.repo.ci_template_consistency_policy import (
 from di_effect_tooling.repo.ci_template_consistency_policy import (
     CI_TEMPLATE_CONSISTENCY_GITLAB_TEMPLATE_PATH,
 )
-from di_effect_tooling.repo.governance_kernel.support import load_governance_kernel_profile
+from di_effect_tooling.repo.governance_kernel.pivots import load_governance_kernel_profile
 from di_effect_tooling.repo.quality_tool_inventory.common import module_token_to_script_path
 from di_effect_tooling.repo.quality_tool_inventory.common import normalize_script_token
 from di_effect_tooling.repo.quality_tool_inventory.common import safe_string
@@ -89,7 +92,6 @@ def collect_script_inventory(
     script_graph = _build_script_reference_graph(root, all_script_paths)
     covered = _resolve_covered_scripts(
         root,
-        known_paths=known_paths,
         referenced=referenced,
         graph=script_graph,
         load_governance_kernel_profile_fn=load_governance_kernel_profile_fn,
@@ -307,7 +309,7 @@ def _parse_python_tree(path: Path, *, root: Path) -> Optional[ast.Module]:
         Optional[ast.Module]: Parsed AST or ``None`` when parsing fails.
     """
     rel = path.relative_to(root).as_posix()
-    source = read_text(path, encoding='utf-8', errors='replace')
+    source = read_text(path, encoding='utf-8')
     try:
         return ast.parse(source, filename=rel)
     except SyntaxError:
@@ -425,72 +427,59 @@ def _extract_script_refs_from_python(
     return sorted(refs)
 
 
-def _build_script_reference_graph(root: Path, script_paths: Iterable[str]) -> Dict[str, List[str]]:
-    """Build a static graph of script-to-script references across ``scripts/``.
+def _build_script_reference_graph(root: Path, script_paths: Iterable[str]) -> GraphKernel:
+    """Build one GraphKernel projection for script-to-script references.
 
     Args:
         root (Path): Repository root.
         script_paths (Iterable[str]): Repo-relative script paths to inspect.
 
     Returns:
-        Dict[str, List[str]]: Repo-relative script path to referenced script path list.
+        GraphKernel: Static script-reference kernel across tracked scripts.
     """
-    known_paths = set(script_paths)
-    graph: Dict[str, List[str]] = {}
-    for rel in sorted(known_paths):
+    known_paths = tuple(sorted(set(script_paths)))
+    known_path_set = set(known_paths)
+    nodes = (
+        GraphNode(rel, kind=_SCRIPT_REFERENCE_NODE_KIND)
+        for rel in known_paths
+    )
+    edges = []
+    for rel in known_paths:
         path = root / rel
         if not path.is_file():
-            graph[rel] = []
             continue
-        graph[rel] = _extract_script_refs_from_python(path, root=root, known_paths=known_paths)
-    return graph
+        for ref in _extract_script_refs_from_python(path, root=root, known_paths=known_path_set):
+            edges.append(
+                GraphEdge(
+                    source=rel,
+                    relation_type=_SCRIPT_REFERENCE_RELATION,
+                    target=ref,
+                )
+            )
+    return GraphKernel().with_nodes(nodes).with_edges(edges)
 
 
-def _expand_script_references(seeds: Set[str], graph: Dict[str, List[str]]) -> Set[str]:
-    """Expand direct script references through the static script graph.
+def _expand_script_references(seeds: Set[str], graph: GraphKernel) -> Set[str]:
+    """Expand direct script references through the static script-reference kernel.
 
     Args:
         seeds (Set[str]): Directly referenced repo-relative script paths.
-        graph (Dict[str, List[str]]): Static script-to-script reference graph.
+        graph (GraphKernel): Static script-reference kernel.
 
     Returns:
         Set[str]: Covered repo-relative script paths after transitive expansion.
     """
-    covered = {seed for seed in seeds if seed in graph}
-    queue = list(covered)
-    while queue:
-        current = queue.pop()
-        for ref in graph.get(current, []):
-            if ref in covered:
-                continue
-            covered.add(ref)
-            queue.append(ref)
-    return covered | {seed for seed in seeds if seed not in graph}
-
-
-def _expand_compatibility_aliases(covered: Set[str], known_paths: Set[str]) -> Set[str]:
-    """Mark compatibility wrappers as covered once canonical targets are covered.
-
-    Args:
-        covered (Set[str]): Covered repo-relative script paths.
-        known_paths (Set[str]): Known repo-relative script paths.
-
-    Returns:
-        Set[str]: Covered repo-relative script paths including compatibility aliases.
-    """
-    expanded = set(covered)
-    changed = True
-    while changed:
-        changed = False
-        for alias, targets in _COMPATIBILITY_SCRIPT_ALIASES.items():
-            if alias in expanded or alias not in known_paths:
-                continue
-            if any(target not in known_paths for target in targets):
-                continue
-            if all(target in expanded for target in targets):
-                expanded.add(alias)
-                changed = True
-    return expanded
+    graph_node_ids = set(graph.node_ids())
+    covered = {seed for seed in seeds if seed in graph_node_ids}
+    if covered:
+        covered.update(
+            graph.reachable(
+                tuple(sorted(covered)),
+                relation_types=(_SCRIPT_REFERENCE_RELATION,),
+            )
+        )
+    covered.update(seed for seed in seeds if seed not in graph_node_ids)
+    return covered
 
 
 def _collect_githook_entrypoint_script_refs(root: Path, known_paths: Set[str]) -> Set[str]:
@@ -534,7 +523,7 @@ def _collect_ci_template_script_refs(root: Path, known_paths: Set[str]) -> Set[s
         if not path.is_file():
             continue
         try:
-            text = read_text(path, encoding='utf-8-sig', errors='replace')
+            text = read_text(path, encoding='utf-8')
         except OSError:
             continue
         refs.update(_extract_script_string_refs(text, known_paths))
@@ -658,26 +647,23 @@ def _collect_direct_referenced_scripts(
 def _resolve_covered_scripts(
     root: Path,
     *,
-    known_paths: Set[str],
     referenced: Set[str],
-    graph: Dict[str, List[str]],
+    graph: GraphKernel,
     load_governance_kernel_profile_fn: GovernanceKernelProfileLoader,
 ) -> Set[str]:
     """Resolve covered scripts from direct references and transitive expansion.
 
     Args:
         root (Path): Repository root.
-        known_paths (Set[str]): Known repo-relative script paths.
         referenced (Set[str]): Directly referenced repo-relative script paths.
-        graph (Dict[str, List[str]]): Static script-to-script reference graph.
+        graph (GraphKernel): Static script-reference kernel.
         load_governance_kernel_profile_fn (GovernanceKernelProfileLoader):
             Governance-kernel loader override for tests.
 
     Returns:
-        Set[str]: Repo-relative covered script paths after expansion and compatibility mapping.
+        Set[str]: Repo-relative covered script paths after transitive expansion.
     """
     covered = _expand_script_references(referenced, graph)
-    covered = _expand_compatibility_aliases(covered, known_paths)
     if 'scripts/run/run_universal_gate.py' not in covered:
         return covered
     governance_paths = _collect_governance_kernel_profile_script_paths(
@@ -685,7 +671,7 @@ def _resolve_covered_scripts(
         load_governance_kernel_profile_fn=load_governance_kernel_profile_fn,
     )
     covered.update(_expand_script_references(governance_paths, graph))
-    return _expand_compatibility_aliases(covered, known_paths)
+    return covered
 
 
 _GITHOOK_ENTRYPOINTS = (
@@ -702,18 +688,7 @@ _CI_TEMPLATE_PATHS = (
     Path(str(CI_TEMPLATE_CONSISTENCY_GITHUB_TEMPLATE_PATH)),
     Path(str(CI_TEMPLATE_CONSISTENCY_GITLAB_TEMPLATE_PATH)),
 )
-_COMPATIBILITY_SCRIPT_ALIASES = {
-    'scripts/checks/check_internal_imports.py': (
-        'scripts/checks/check_package_import_contracts.py',
-        'scripts/checks/check_module_dependency_contracts.py',
-        'scripts/checks/check_import_boundary_contracts.py',
-    ),
-    'scripts/checks/check_layered_defaults.py': (
-        'scripts/checks/check_action_profile_contracts.py',
-    ),
-    'scripts/checks/check_tier_dependencies.py': (
-        'scripts/checks/check_assembly_dependency_contracts.py',
-    ),
-}
+_SCRIPT_REFERENCE_NODE_KIND = 'script'
+_SCRIPT_REFERENCE_RELATION = 'references'
 _SCRIPT_PREFIXES = ('scripts/checks/', 'scripts/run/')
 _GOVERNANCE_SECTIONS = ('proof_sets', 'projection_sets', 'construction_sets')

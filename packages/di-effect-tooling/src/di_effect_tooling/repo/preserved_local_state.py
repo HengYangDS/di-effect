@@ -99,9 +99,7 @@ def promote_preserved_task_worktree(
     )
     retirement_result = handoff_result.retirement_result
     if retirement_result is None:
-        message = (
-            'Preserved local-state promotion did not retire the preserved source branch: {0}'
-        )
+        message = 'Preserved local-state promotion did not retire the preserved source branch: {0}'
         raise RuntimeError(message.format(entry.branch_name))
     _record_promotion_transition(
         audit_entry=entry,
@@ -148,7 +146,9 @@ def _materialize_preserved_local_state_entry(
         None,
     )
     if blocked is not None:
-        message = 'Execution authority could not be materialized for {0}; current classification={1}'
+        message = (
+            'Execution authority could not be materialized for {0}; current classification={1}'
+        )
         raise RuntimeError(message.format(normalized_branch, blocked.classification))
     audit_result = audit_task_closeout(
         root,

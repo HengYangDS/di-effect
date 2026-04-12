@@ -4,25 +4,27 @@
 This script wraps `run_work_tracking_dual_track_reconcile` and adds:
 1) timestamped archive output for each run;
 2) stable latest report path for dashboards and automation;
-3) append-only NDJSON index for historical tracking.
+3) append-only JSONL index for historical tracking.
 """
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-import json
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
+from di_effect_stdlib.config.loaders.files import append_jsonl_mapping
+from di_effect_stdlib.config.loaders.files import parse_json_document
+from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -33,7 +35,7 @@ from di_effect_tooling.repo.work_tracking_defaults import (
     WORK_TRACKING_DUAL_TRACK_RECONCILE_DAILY_JSON,
 )
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_RECONCILE_DAILY_DIR
-from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_RECONCILE_DAILY_INDEX_JSONL
 from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
 from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
 from di_effect_tooling.work_tracking.runtime_env import WORK_TRACKING_MCP_FALLBACK_OPTION_HELP
@@ -51,7 +53,7 @@ DEFAULT_MAX_DIFFS = 200
 DEFAULT_ENV_FILE = TOOLS_ENV_LOCAL_REL
 DEFAULT_ARCHIVE_DIR = WORK_TRACKING_RECONCILE_DAILY_DIR
 DEFAULT_LATEST_OUTPUT_JSON = WORK_TRACKING_DUAL_TRACK_RECONCILE_DAILY_JSON
-DEFAULT_INDEX_FILE = WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON
+DEFAULT_INDEX_FILE = WORK_TRACKING_RECONCILE_DAILY_INDEX_JSONL
 
 # ============================================================================
 # CLI
@@ -120,7 +122,7 @@ def run(
     index_file: str = typer.Option(
         DEFAULT_INDEX_FILE,
         '--index-file',
-        help='Append-only NDJSON index file path.',
+        help='Append-only JSONL index file path.',
     ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
@@ -140,7 +142,7 @@ def run(
         run_id (Optional[str]): Optional run id override.
         archive_dir (str): Archive directory for run snapshots.
         latest_output_json (str): Stable latest report path.
-        index_file (str): NDJSON index path.
+        index_file (str): JSONL index path.
         config_path (Optional[str]): CLI config file path.
         config_section (Optional[str]): CLI config section name.
         log_json (bool): Enable JSON CLI logs.
@@ -148,7 +150,12 @@ def run(
     Returns:
         int: Process exit code from underlying reconcile execution.
     """
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         source_provider=source_provider,
         target_provider=target_provider,
         max_diffs=max_diffs,
@@ -160,14 +167,6 @@ def run(
         archive_dir=archive_dir,
         latest_output_json=latest_output_json,
         index_file=index_file,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
     )
     return _run(args)
 
@@ -211,10 +210,10 @@ def _run(args: SimpleNamespace) -> int:
 
     latest_path = root / str(args.latest_output_json)
     latest_path.parent.mkdir(parents=True, exist_ok=True)
-    report_text = archive_path.read_text(encoding='utf-8')
+    report_text = read_text(archive_path, encoding='utf-8')
     write_text(latest_path, report_text, encoding='utf-8', newline='\n')
 
-    payload = json.loads(report_text)
+    payload = parse_json_document(report_text)
     summary = payload.get('summary') if isinstance(payload, dict) else {}
     summary = summary if isinstance(summary, dict) else {}
     status = str(summary.get('status') or ('ok' if exit_code == 0 else 'error'))
@@ -232,9 +231,7 @@ def _run(args: SimpleNamespace) -> int:
         'latest_path': _to_repo_relative(root=root, path=latest_path),
     }
     index_path = root / str(args.index_file)
-    index_path.parent.mkdir(parents=True, exist_ok=True)
-    with index_path.open('a', encoding='utf-8', newline='\n') as handle:
-        handle.write(json.dumps(index_entry, ensure_ascii=True) + '\n')
+    append_jsonl_mapping(index_path, index_entry, ensure_parent=True)
 
     emit_line(
         'Work-tracking daily reconcile: status={0} drift_count={1} archive={2} latest={3}'.format(

@@ -11,7 +11,6 @@ and existing formatters/lints, then offers a safe auto-fix loop:
 # Imports
 # ============================================================================
 
-import json
 import re
 import shutil
 from datetime import datetime
@@ -21,15 +20,15 @@ from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
-from typing import Pattern
 from typing import Sequence
 from typing import Set
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -106,15 +105,12 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run style opportunity discovery and optional auto-fix."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         scope=scope or list(DEFAULT_SCOPE),
         apply_fixes=apply_fixes,
         strict=strict,
         report_json=report_json,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -148,7 +144,7 @@ def _run(args: SimpleNamespace) -> int:
         'final': final,
     }
     report_path = root / args.report_json
-    _write_json(report_path, payload)
+    write_json_mapping(report_path, payload, ensure_parent=True)
 
     initial_count = len(initial['opportunities']) + len(initial['blockers'])
     final_count = len(final['opportunities']) + len(final['blockers'])
@@ -478,7 +474,7 @@ def _parse_diagnostic_output(
     *,
     root: Path,
     scope_paths: Sequence[Path],
-    regex: Pattern[str],
+    regex: re.Pattern,
     kind: str,
     tool: str,
     auto_fix: Optional[str],
@@ -643,15 +639,6 @@ def _build_summary(
 
 
 # Additional helper group: report/serialization.
-
-
-def _write_json(path: Path, payload: Dict[str, object]) -> None:
-    """Write JSON payload to path."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
-        encoding='utf-8',
-    )
 
 
 def _utc_now() -> str:

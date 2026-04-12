@@ -26,7 +26,6 @@ __all__ = [
     'validate_task_id',
 ]
 
-
 # ============================================================================
 # Public API
 # ============================================================================
@@ -35,14 +34,7 @@ TASK_ID_RE = re.compile(r'^[a-z0-9][a-z0-9_-]*$')
 
 
 def validate_task_id(task_id: object) -> Optional[str]:
-    """Validate one stable task identifier string.
-
-    Args:
-        task_id (object): Candidate task identifier value.
-
-    Returns:
-        Optional[str]: Validation error message, or None when the task id is valid.
-    """
+    """Validate one stable task identifier string."""
     token = str(task_id or '').strip()
     if not TASK_ID_RE.match(token):
         return 'Invalid task id. Use lowercase letters, digits, dash, or underscore.'
@@ -54,16 +46,6 @@ def task_id_from_task_branch(value: object, *, strict: bool = True) -> str:
 
     Handoff-preservation suffixes are projection noise and do not change the stable task identity,
     so they are collapsed before validation.
-
-    Args:
-        value (object): Candidate task branch name.
-        strict (bool): Raise when the branch does not resolve to a valid task id.
-
-    Returns:
-        str: Stable task identifier resolved from the task branch name.
-
-    Raises:
-        ValueError: If `strict` is True and the task branch is empty or invalid.
     """
     branch_name = collapse_task_handoff_branch_name(value)
     if not branch_name:
@@ -71,9 +53,7 @@ def task_id_from_task_branch(value: object, *, strict: bool = True) -> str:
             raise ValueError('Task branch name must be non-empty.')
         return ''
     normalized_branch = normalize_task_branch_name(branch_name)
-    token = normalized_branch
-    if token.startswith(BRANCH_PROMOTION_TASK_BRANCH_PREFIX):
-        token = token[len(BRANCH_PROMOTION_TASK_BRANCH_PREFIX) :]
+    token = normalized_branch.removeprefix(BRANCH_PROMOTION_TASK_BRANCH_PREFIX)
     error = validate_task_id(token)
     if error is None:
         return token

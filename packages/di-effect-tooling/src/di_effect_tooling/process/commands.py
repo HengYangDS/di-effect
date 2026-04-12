@@ -32,7 +32,9 @@ from di_effect_tooling.repo.paths.formatting import format_path
 # ============================================================================
 
 __all__ = [
+    'EXTERNAL_TEXT_ERRORS',
     'build_module_command',
+    'decode_external_text',
     'find_executable',
     'resolve_openspec_command',
     'resolve_local_openspec_command',
@@ -48,6 +50,8 @@ __all__ = [
 # ============================================================================
 # Public API
 # ============================================================================
+
+EXTERNAL_TEXT_ERRORS = 'replace'
 
 
 def resolve_config_path(
@@ -175,12 +179,28 @@ def resolve_openspec_command(*, strict_powershell_host: bool = False) -> List[st
             PowerShell host is available on PATH.
 
     Returns:
-        List[str]: Resolved local command argv, or bare `openspec` fallback.
+        List[str]: Resolved local command argv, or an `npx @fission-ai/openspec` fallback.
+
+    Raises:
+        RuntimeError: When neither a local OpenSpec CLI nor npx fallback is available.
     """
     resolved = resolve_local_openspec_command(strict_powershell_host=strict_powershell_host)
     if resolved is not None:
         return resolved
-    return ['openspec']
+    npx_openspec = resolve_npx_command(
+        '@fission-ai/openspec',
+        install_hint=(
+            'Install OpenSpec CLI globally with `npm install -g @fission-ai/openspec` '
+            'or ensure Node.js/npm is available so `npx --yes @fission-ai/openspec` can run.'
+        ),
+        required=False,
+    )
+    if npx_openspec is not None:
+        return list(npx_openspec)
+    raise RuntimeError(
+        'OpenSpec CLI is not available. Install `@fission-ai/openspec` globally or ensure '
+        '`npx --yes @fission-ai/openspec` can run on PATH.'
+    )
 
 
 def resolve_npx_command(
@@ -235,6 +255,29 @@ def build_module_command(module: str, *args: str) -> list:
         list: Command argv for subprocess execution.
     """
     return [sys.executable, '-m', module, *args]
+
+
+def decode_external_text(
+    value: object,
+    *,
+    encoding: str = 'utf-8',
+) -> str:
+    """Decode one external boundary payload into text with best-effort UTF-8.
+
+    Args:
+        value (object): Payload to decode.
+        encoding (str): Text encoding to use for byte payloads.
+
+    Returns:
+        str: Decoded text payload.
+    """
+    if value is None:
+        return ''
+    if isinstance(value, bytes):
+        return value.decode(encoding, errors=EXTERNAL_TEXT_ERRORS)
+    if isinstance(value, str):
+        return value
+    return str(value)
 
 
 def run_command(  # noqa: PLR0913
@@ -344,7 +387,7 @@ def run_timed_command(
     env: Optional[Dict[str, str]] = None,
     timeout: Optional[float] = None,
     encoding: Optional[str] = None,
-    errors: str = 'replace',
+    errors: str = EXTERNAL_TEXT_ERRORS,
 ) -> TimedCommandResult:
     """Run a command and capture output with elapsed time.
 
@@ -422,33 +465,31 @@ def _emit_process_issue_report(
 
 
 def _coerce_text(value: object) -> str:
-    if value is None:
-        return ''
-    if isinstance(value, bytes):
-        return value.decode('utf-8', errors='replace')
-    if isinstance(value, str):
-        return value
-    return str(value)
+    return decode_external_text(value)
 
 
 def _find_interpreter_sibling_executable(name: str) -> Optional[str]:
     executable_name = str(name or '').strip()
     if not executable_name:
         return None
-    executable_dir = Path(sys.executable).resolve().parent
+    executable_dirs = []
+    raw_parent = Path(sys.executable).expanduser().parent
+    resolved_parent = Path(sys.executable).expanduser().resolve().parent
+    for candidate_dir in (raw_parent, resolved_parent):
+        if candidate_dir not in executable_dirs:
+            executable_dirs.append(candidate_dir)
     for candidate_name in _interpreter_sibling_candidate_names(executable_name):
-        candidate = executable_dir / candidate_name
-        if candidate.is_file():
-            return str(candidate)
+        for executable_dir in executable_dirs:
+            candidate = executable_dir / candidate_name
+            if candidate.is_file():
+                return str(candidate)
     return None
 
 
 def _interpreter_sibling_candidate_names(name: str) -> Tuple[str, ...]:
     candidates = [name]
     lowered = name.lower()
-    interpreter_suffix = Path(sys.executable).suffix.lower()
-    windows_like_host = os.name == 'nt' or interpreter_suffix in ('.bat', '.cmd', '.com', '.exe')
-    if windows_like_host and not lowered.endswith(('.exe', '.cmd', '.bat', '.com')):
+    if os.name == 'nt' and not lowered.endswith(('.exe', '.cmd', '.bat', '.com')):
         candidates.extend([name + '.exe', name + '.cmd'])
     ordered: List[str] = []
     for candidate in candidates:

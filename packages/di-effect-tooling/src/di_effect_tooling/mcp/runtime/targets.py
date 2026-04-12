@@ -225,8 +225,6 @@ class McpTargetRules(object):
         remove_servers = cast(Tuple[str, ...], rules['remove_servers'])
         for server_name in remove_servers:
             server_map.pop(server_name, None)
-        if canonical_target == LOCAL_CLIENT_TARGET:
-            _remove_server_keys(server_map, keys=('_meta',))
         return adapted
 
 
@@ -480,11 +478,10 @@ def _validate_aliases(
 def _replacement_matches(server: object, rule: Mapping[str, object]) -> bool:
     if not isinstance(server, dict):
         return False
-    server_payload = cast(Mapping[str, object], server)
     match_tokens = cast(Tuple[str, ...], rule['if_args_contain'])
     if not match_tokens:
         return True
-    args = server_payload.get('args')
+    args = server.get('args')
     if not isinstance(args, list):
         return False
     for token in match_tokens:
@@ -498,11 +495,10 @@ def _build_replacement_payload(
     rule: Mapping[str, object],
 ) -> Dict[str, object]:
     source_server_name = cast(Optional[str], rule['replace_with_server'])
-    replacement: Dict[str, object]
     if source_server_name is not None:
         source_server = servers.get(source_server_name)
         if isinstance(source_server, dict):
-            replacement = cast(Dict[str, object], deepcopy(source_server))
+            replacement = deepcopy(source_server)
         else:
             replacement = _build_fallback_payload(rule)
     else:
@@ -512,7 +508,7 @@ def _build_replacement_payload(
     set_meta = cast(Dict[str, str], rule['set_meta'])
     if set_meta:
         meta = replacement.get('_meta')
-        meta_payload = cast(Dict[str, object], dict(meta) if isinstance(meta, dict) else {})
+        meta_payload = dict(meta) if isinstance(meta, dict) else {}
         meta_payload.update(set_meta)
         replacement['_meta'] = meta_payload
     return replacement
@@ -534,27 +530,6 @@ def _build_fallback_payload(rule: Mapping[str, object]) -> Dict[str, object]:
     return payload
 
 
-def _remove_server_keys(
-    servers: Mapping[str, object],
-    *,
-    keys: Tuple[str, ...],
-) -> None:
-    """Drop unsupported keys from concrete MCP server payloads in place.
-
-    Args:
-        servers (Mapping[str, object]): Concrete MCP server payloads keyed by exported
-            server name.
-        keys (Tuple[str, ...]): Unsupported keys to remove from each concrete server
-            payload.
-    """
-    for raw_server in servers.values():
-        if not isinstance(raw_server, dict):
-            continue
-        server = cast(Dict[str, object], raw_server)
-        for key in keys:
-            server.pop(key, None)
-
-
 def _require_mapping_key(mapping: Mapping[str, object], key: str) -> object:
     if key not in mapping:
         raise ConfigError('Missing MCP targets config key', key=key)
@@ -564,7 +539,7 @@ def _require_mapping_key(mapping: Mapping[str, object], key: str) -> object:
 def _require_mapping(value: object, *, key: str) -> Mapping[str, object]:
     if not isinstance(value, Mapping):
         raise ConfigError('Expected mapping', key=key)
-    return cast(Mapping[str, object], value)
+    return value
 
 
 def _require_non_empty_str(value: object, *, key: str) -> str:

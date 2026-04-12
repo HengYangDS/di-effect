@@ -31,6 +31,7 @@ _BOTO3 = optional('boto3')
 
 __all__ = [
     'AwsCredentials',
+    'aws_credentials_from_mapping',
     'create_boto3_client',
     'create_boto3_resource',
     'create_boto3_session',
@@ -112,6 +113,33 @@ def load_aws_credentials(environ: Optional[Mapping[str, str]] = None) -> Optiona
         secret_access_key=secret_access_key,
         session_token=session_token,
         region=region,
+    )
+
+
+def aws_credentials_from_mapping(
+    params: Optional[Mapping[str, object]],
+) -> Optional[AwsCredentials]:
+    """Build AWS credentials from one generic parameter mapping.
+
+    Args:
+        params (Optional[Mapping[str, object]]): Input parameter mapping.
+
+    Returns:
+        Optional[AwsCredentials]: Parsed credentials when present.
+    """
+    if not params:
+        return None
+    access_key = params.get('aws_access_key_id')
+    secret_key = params.get('aws_secret_access_key')
+    if not access_key or not secret_key:
+        return None
+    return AwsCredentials(
+        access_key_id=str(access_key),
+        secret_access_key=str(secret_key),
+        session_token=(
+            str(params['aws_session_token']) if params.get('aws_session_token') else None
+        ),
+        region=(str(params['aws_region']) if params.get('aws_region') else None),
     )
 
 

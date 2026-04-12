@@ -4,13 +4,13 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
 from di_effect_tooling.repo.branch_promotion.remote_audit import ForbiddenRemoteBranchAuditEntry
 from di_effect_tooling.repo.branch_promotion.remote_audit import ForbiddenRemoteBranchAuditResult
 from scripts.git import audit_forbidden_remote_branches as module
+from tests._json import load_json_mapping_file
 
 # ============================================================================
 # Helpers
@@ -93,7 +93,7 @@ def test_run_writes_json_report_and_emits_summary(monkeypatch, tmp_path: Path) -
     )
 
     report_path = primary / 'var' / 'reports' / 'forbidden-remote.json'
-    payload = json.loads(report_path.read_text(encoding='utf-8'))
+    payload = load_json_mapping_file(report_path)
 
     assert code == 0
     assert payload['remote_name'] == 'origin'
@@ -152,16 +152,21 @@ def test_run_returns_non_zero_in_strict_mode_when_forbidden_refs_remain(
     assert code == 1
 
 
-def test_run_applies_cli_options_before_dispatch(monkeypatch, tmp_path: Path) -> None:
+
+def test_run_prepares_cli_args_before_dispatch(monkeypatch, tmp_path: Path) -> None:
     calls = {}
     ctx = object()
 
-    def _fake_apply_cli_options(ctx_value, args, **kwargs):
+    def _fake_prepare_cli_args(ctx_value, **kwargs):
         calls['ctx'] = ctx_value
-        calls['args'] = args
         calls['cli_kwargs'] = kwargs
+        return SimpleNamespace(
+            output_json_path=kwargs['output_json_path'],
+            remote_name=kwargs['remote_name'],
+            strict=kwargs['strict'],
+        )
 
-    monkeypatch.setattr(module, 'apply_cli_options', _fake_apply_cli_options)
+    monkeypatch.setattr(module, 'prepare_cli_args', _fake_prepare_cli_args)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
 
     def _fake_run(args, *, current_root):
@@ -182,14 +187,14 @@ def test_run_applies_cli_options_before_dispatch(monkeypatch, tmp_path: Path) ->
 
     assert code == 13
     assert calls['ctx'] is ctx
-    assert calls['args'].output_json_path == 'var/out.json'
-    assert calls['args'].remote_name == 'origin'
-    assert calls['args'].strict is True
+    assert calls['run'][0].output_json_path == 'var/out.json'
+    assert calls['run'][0].remote_name == 'origin'
+    assert calls['run'][0].strict is True
     assert calls['cli_kwargs']['config_path'] == 'config.toml'
     assert calls['cli_kwargs']['config_section'] == 'tools.audit'
     assert calls['cli_kwargs']['log_json'] is True
+    assert calls['cli_kwargs']['script_path'] == Path(module.__file__)
     assert calls['run'][1] == tmp_path
-
 
 def test_main_delegates_to_run_app(monkeypatch) -> None:
     monkeypatch.setattr(module, 'run_app', lambda app: 9)

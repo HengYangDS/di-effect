@@ -6,7 +6,6 @@
 
 import hashlib
 from pathlib import Path
-from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
@@ -16,10 +15,9 @@ from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.inventory import is_cli_script
 from di_effect_tooling.cli.inventory import iter_cli_scripts
-from di_effect_tooling.cli.inventory import resolve_doctor_entry_path
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -92,16 +90,13 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the CLI completion freshness check."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         output_dir=output_dir,
         shells=shells,
         paths=paths,
         cache=cache,
         cache_path=cache_path,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -132,7 +127,7 @@ def _run(args) -> int:
                 emit_check_skip('CLI completions', reason='cache hit')
                 return 0
 
-    result = generate_completions_module.run_generation(
+    result = generate_completions_module._run_generation(
         output_dir=args.output_dir,
         shells=args.shells,
         check=use_check,
@@ -198,8 +193,8 @@ def _collect_cli_files_from_inventory(root: Path) -> List[Path]:
             continue
         seen.add(resolved)
         files.append(path)
-    doctor_path = resolve_doctor_entry_path(root)
-    if doctor_path is not None:
+    doctor_path = cli_package_root / 'doctor.py'
+    if doctor_path.exists():
         _add_paths(files, seen, _iter_cli_package_files(cli_package_root))
     return files
 

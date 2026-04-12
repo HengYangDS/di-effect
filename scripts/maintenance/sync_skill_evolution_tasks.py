@@ -14,10 +14,11 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -47,9 +48,9 @@ from di_effect_tooling.work_tracking.tasks import load_work_item_state
 from di_effect_tooling.work_tracking.tasks import provider_capabilities
 from di_effect_tooling.work_tracking.tasks import transition_work_item
 from di_effect_tooling.work_tracking.tasks import update_work_item
+from di_effect_tooling.workflow.coercion import parse_utc_timestamp
 from di_effect_tooling.workflow.opportunity_decision import build_filter_trace
 from di_effect_tooling.workflow.opportunity_decision import build_selection_trace
-from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
 from scripts.maintenance import skill_opportunity_sync_support as sync_support
 
 # ============================================================================
@@ -198,7 +199,8 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run skill opportunity -> control-plane work-item sync."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         opportunities_json=opportunities_json,
         report_json=report_json,
         score_threshold=score_threshold,
@@ -218,10 +220,6 @@ def run(  # noqa: PLR0913
         work_provider=work_provider,
         commit_type=commit_type,
         apply=apply,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -260,8 +258,8 @@ def _run(args: SimpleNamespace) -> int:
     report_path = root / args.report_json
     policy_path = root / args.policy_json
 
-    opportunities = sync_support._load_opportunities(input_path)
-    policy_payload = sync_support._load_json(policy_path)
+    opportunities = sync_support.load_artifact_rows(input_path)
+    policy_payload = sync_support.load_artifact_mapping(policy_path)
     thresholds = sync_support._resolve_thresholds(args=args, policy_payload=policy_payload)
     provider_context = prepare_sync_run_context(
         args,
@@ -333,7 +331,7 @@ def _run(args: SimpleNamespace) -> int:
         'planning': planning,
         'actions': actions,
     }
-    sync_support._write_json(report_path, payload)
+    write_json_mapping(report_path, payload, ensure_parent=True)
     sync_support._write_history(report_path, payload)
     emit_line(
         'Skill opportunity task sync: planned={0}, refreshed={1}, skipped={2}, failed={3}, mode={4}/{5}, provider={6}, report={7}'.format(
@@ -348,6 +346,8 @@ def _run(args: SimpleNamespace) -> int:
         )
     )
     return 1 if failed else 0
+
+
 def _build_plan_with_diagnostics(  # noqa: PLR0913
     *,
     opportunities: Iterable[Dict[str, object]],

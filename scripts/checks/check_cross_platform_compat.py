@@ -5,7 +5,6 @@
 # ============================================================================
 
 import fnmatch
-import json
 import re
 import sys
 from datetime import datetime
@@ -17,12 +16,13 @@ from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Optional
-from typing import Pattern
 from typing import Sequence
 
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_text_lines
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
@@ -95,7 +95,7 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 DEFAULT_REPORT_PATH = Path(CROSS_PLATFORM_COMPAT_DEFAULT_REPORT_PATH)
 
 
-def _compile_regex(pattern: str, *, label: str) -> Pattern[str]:
+def _compile_regex(pattern: str, *, label: str) -> re.Pattern:
     """Compile one regex pattern with contextual errors."""
     try:
         return re.compile(pattern, re.IGNORECASE)
@@ -103,7 +103,7 @@ def _compile_regex(pattern: str, *, label: str) -> Pattern[str]:
         raise SystemExit(f'Invalid regex for {label}: {pattern!r} ({exc})') from exc
 
 
-def _compile_doc_regex(pattern: str, *, label: str) -> Pattern[str]:
+def _compile_doc_regex(pattern: str, *, label: str) -> re.Pattern:
     """Compile one doc-fix regex pattern with contextual errors."""
     try:
         return re.compile(pattern)
@@ -239,11 +239,10 @@ def _collect_file_issues(
     except ValueError:
         return []
     try:
-        content = read_text(path, encoding='utf-8-sig', errors='replace')
+        content, lines = read_text_lines(path, encoding='utf-8')
     except OSError:
         return []
 
-    lines = content.splitlines()
     issues: List[str] = []
 
     absolute_allow_paths = set(active['absolute_path_allow_exact_paths'])
@@ -367,7 +366,7 @@ def _apply_fixes(
         if _is_legacy_reference_allowed(rel_path, rules=active):
             continue
         try:
-            original = read_text(path, encoding='utf-8-sig', errors='replace')
+            original = read_text(path, encoding='utf-8')
         except OSError:
             continue
         updated, replacements = _apply_safe_fixes(original, rules=active)
@@ -417,9 +416,11 @@ def _build_report_payload(
 def _write_report(report_path: Path, payload: Dict[str, Any]) -> None:
     """Write JSON report payload to disk."""
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    write_text(
+    write_json_document(
         report_path,
-        json.dumps(payload, ensure_ascii=True, indent=2) + '\n',
+        payload,
+        ensure_ascii=True,
+        indent=2,
         encoding='utf-8',
         newline='\n',
     )

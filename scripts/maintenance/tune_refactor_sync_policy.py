@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
@@ -16,24 +15,32 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.repo.artifact_io import load_artifact_mapping
+from di_effect_tooling.repo.artifact_io import write_history_snapshot
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.chronicle_runtime import CHRONICLE_PATH_DEFAULT
+from di_effect_tooling.repo.chronicle_runtime import event_status
+from di_effect_tooling.repo.chronicle_runtime import event_task_id
+from di_effect_tooling.repo.chronicle_runtime import event_timestamp
+from di_effect_tooling.repo.chronicle_runtime import resolve_chronicle_rows
+from di_effect_tooling.repo.chronicle_runtime import serialize_chronicle_input_resolution
 from di_effect_tooling.repo.opportunity_defaults import REFACTOR_HISTORY_OPPORTUNITIES_GLOB
 from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITIES_JSON
 from di_effect_tooling.repo.opportunity_defaults import REFACTOR_OPPORTUNITY_SYNC_POLICY_JSON
 from di_effect_tooling.repo.root import repo_root
-from di_effect_tooling.workflow.jsonio import load_json_object
-from di_effect_tooling.workflow.jsonio import load_jsonl_objects
+from di_effect_tooling.workflow.coercion import parse_float
+from di_effect_tooling.workflow.coercion import parse_int
+from di_effect_tooling.workflow.coercion import parse_utc_timestamp
 from di_effect_tooling.workflow.jsonio import utc_now_timestamp
-from di_effect_tooling.workflow.telemetry import parse_float
-from di_effect_tooling.workflow.telemetry import parse_int
-from di_effect_tooling.workflow.telemetry import parse_utc_timestamp
+from scripts.maintenance import refactor_opportunity_scoring as opportunity_scoring
 
 # ============================================================================
 # Config
@@ -43,7 +50,6 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 WINDOW_DAYS_DEFAULT = 56
 PROFILE_DEFAULT = 'unattended'
-EVENTS_PATH_DEFAULT = 'var/tools/agents/events.log'
 OPPORTUNITIES_JSON_DEFAULT = REFACTOR_OPPORTUNITIES_JSON
 OPPORTUNITIES_HISTORY_GLOB_DEFAULT = REFACTOR_HISTORY_OPPORTUNITIES_GLOB
 OUTPUT_JSON_DEFAULT = REFACTOR_OPPORTUNITY_SYNC_POLICY_JSON
@@ -108,10 +114,10 @@ app = typer.Typer(
 @app.command()
 def run(  # noqa: PLR0913
     ctx: typer.Context,
-    events_path: str = typer.Option(
-        EVENTS_PATH_DEFAULT,
-        '--events-path',
-        help='Control-plane events log path (JSONL).',
+    chronicle_path: str = typer.Option(
+        CHRONICLE_PATH_DEFAULT,
+        '--chronicle-path',
+        help='Chronicle path (JSONL).',
     ),
     opportunities_json: str = typer.Option(
         OPPORTUNITIES_JSON_DEFAULT,
@@ -183,8 +189,9 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run threshold tuning and write policy output."""
-    args = SimpleNamespace(
-        events_path=events_path,
+    args = prepare_cli_args(
+        ctx,
+        chronicle_path=chronicle_path,
         opportunities_json=opportunities_json,
         opportunities_history_glob=opportunities_history_glob,
         output_json=output_json,
@@ -198,10 +205,6 @@ def run(  # noqa: PLR0913
         max_actions_delta=max_actions_delta,
         max_priority_delta=max_priority_delta,
         max_utility_delta=max_utility_delta,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -221,7 +224,13 @@ def run(  # noqa: PLR0913
 def _run(args: SimpleNamespace) -> int:
     """Execute tuning and write sync policy output."""
     root = repo_root()
-    events_path = root / args.events_path
+    configured_chronicle_path = root / args.chronicle_path
+    rows, chronicle_resolution = resolve_chronicle_rows(
+        root=root,
+        configured_path=configured_chronicle_path,
+        task_prefix=TASK_PREFIX,
+    )
+    chronicle_path = Path(str(chronicle_resolution.get('path') or configured_chronicle_path))
     opportunities_json_path = root / args.opportunities_json
     output_path = root / args.output_json
     metadata = _collect_task_metadata(
@@ -231,7 +240,7 @@ def _run(args: SimpleNamespace) -> int:
         window_days=args.window_days,
     )
     outcome_samples = _collect_outcome_samples(
-        rows=_load_jsonl(events_path),
+        rows=rows,
         metadata=metadata,
         window_days=args.window_days,
     )
@@ -273,7 +282,8 @@ def _run(args: SimpleNamespace) -> int:
         'max_priority_delta': args.max_priority_delta,
         'max_utility_delta': args.max_utility_delta,
         'inputs': {
-            'events_path': str(events_path),
+            'chronicle_path': str(chronicle_path),
+            'chronicle_resolution': serialize_chronicle_input_resolution(chronicle_resolution),
             'opportunities_json': str(opportunities_json_path),
             'opportunities_history_glob': args.opportunities_history_glob,
         },
@@ -288,8 +298,12 @@ def _run(args: SimpleNamespace) -> int:
         'tuning_metrics': tuning_metrics,
         'drift_guard_adjustments': drift_guard_adjustments,
     }
-    _write_json(output_path, payload)
-    _write_history(output_path, payload)
+    write_json_mapping(output_path, payload, ensure_parent=True)
+    write_history_snapshot(
+        output_path,
+        payload,
+        stem='opportunity_sync_policy',
+    )
     emit_line(
         'Refactor sync policy tuned: profile={0}, outcomes={1}, pool={2}, output={3}'.format(
             args.profile,
@@ -353,7 +367,7 @@ def _resolve_profile(args: SimpleNamespace) -> SimpleNamespace:
     if max_priority_delta < 0 or max_utility_delta < 0.0:
         raise typer.BadParameter('delta values must be >= 0')
     return SimpleNamespace(
-        events_path=args.events_path,
+        chronicle_path=args.chronicle_path,
         opportunities_json=args.opportunities_json,
         opportunities_history_glob=args.opportunities_history_glob,
         output_json=args.output_json,
@@ -392,7 +406,7 @@ def _collect_task_metadata(
     paths.extend(sorted(root.glob(history_glob)))
     metadata: Dict[str, Dict[str, object]] = {}
     for path in paths:
-        payload = _load_json(path)
+        payload = load_artifact_mapping(path)
         generated_at = _parse_ts(str(payload.get('generated_at') or ''))
         if generated_at is not None and generated_at < cutoff:
             continue
@@ -403,11 +417,17 @@ def _collect_task_metadata(
             if not isinstance(item, dict):
                 continue
             task_id = _task_id_for_opportunity(item)
+            metadata_snapshot = opportunity_scoring.opportunity_task_kernel_metadata_snapshot(item)
+            kernel_compaction = bool(metadata_snapshot.get('kernel_compaction_frontload', False))
             metadata[task_id] = {
                 'score': int(item.get('score') or 0),
-                'priority': int(item.get('priority') or 0),
+                'priority': _effective_priority(
+                    item,
+                    kernel_compaction=kernel_compaction,
+                ),
                 'utility_score': float(item.get('utility_score') or item.get('score') or 0.0),
                 'destructive_candidate': bool(item.get('destructive_candidate', False)),
+                'kernel_compaction_frontload': kernel_compaction,
                 'promotion_ready': bool(item.get('promotion_ready', True)),
             }
     return metadata
@@ -422,7 +442,7 @@ def _collect_outcome_samples(
     """Collect threshold features and outcomes from control-plane events."""
     ordered = sorted(
         [row for row in rows if isinstance(row, dict)],
-        key=lambda row: _parse_ts(str(row.get('ts') or '')) or _epoch(),
+        key=lambda row: event_timestamp(row) or _epoch(),
     )
     cutoff = datetime.now(timezone.utc) - timedelta(days=window_days)
     task_status: Dict[str, str] = {}
@@ -430,12 +450,12 @@ def _collect_outcome_samples(
     task_completed: Dict[str, bool] = {}
     task_reopened: Dict[str, int] = {}
     for row in ordered:
-        task_id = str(row.get('task_id') or '')
+        task_id = event_task_id(row)
         if not task_id.startswith(TASK_PREFIX):
             continue
         if task_id not in metadata:
             continue
-        when = _parse_ts(str(row.get('ts') or ''))
+        when = event_timestamp(row)
         if when is None or when < cutoff:
             continue
         task_touched[task_id] = True
@@ -460,6 +480,9 @@ def _collect_outcome_samples(
                 'priority': int(task_meta.get('priority') or 0),
                 'utility_score': float(task_meta.get('utility_score') or 0.0),
                 'destructive_candidate': bool(task_meta.get('destructive_candidate', False)),
+                'kernel_compaction_frontload': bool(
+                    task_meta.get('kernel_compaction_frontload', False)
+                ),
                 'promotion_ready': bool(task_meta.get('promotion_ready', True)),
                 'completed': completed,
                 'reopened': reopened,
@@ -484,7 +507,7 @@ def _collect_opportunity_pool(
     paths.extend(sorted(root.glob(history_glob)))
     pool: List[Dict[str, object]] = []
     for path in paths:
-        payload = _load_json(path)
+        payload = load_artifact_mapping(path)
         generated_at = _parse_ts(str(payload.get('generated_at') or ''))
         if generated_at is not None and generated_at < cutoff:
             continue
@@ -494,12 +517,18 @@ def _collect_opportunity_pool(
         for item in rows:
             if not isinstance(item, dict):
                 continue
+            metadata_snapshot = opportunity_scoring.opportunity_task_kernel_metadata_snapshot(item)
+            kernel_compaction = bool(metadata_snapshot.get('kernel_compaction_frontload', False))
             pool.append(
                 {
                     'score': int(item.get('score') or 0),
-                    'priority': int(item.get('priority') or 0),
+                    'priority': _effective_priority(
+                        item,
+                        kernel_compaction=kernel_compaction,
+                    ),
                     'utility_score': float(item.get('utility_score') or item.get('score') or 0.0),
                     'destructive_candidate': bool(item.get('destructive_candidate', False)),
+                    'kernel_compaction_frontload': kernel_compaction,
                     'promotion_ready': bool(item.get('promotion_ready', True)),
                 }
             )
@@ -520,6 +549,12 @@ def _tune_thresholds(
     tuning_metrics = {
         'outcome_samples': len(outcome_samples),
         'pool_samples': len(opportunity_pool),
+        'kernel_compaction_outcome_samples': sum(
+            1 for item in outcome_samples if bool(item.get('kernel_compaction_frontload', False))
+        ),
+        'kernel_compaction_pool_samples': sum(
+            1 for item in opportunity_pool if bool(item.get('kernel_compaction_frontload', False))
+        ),
         'mean_outcome_score': round(_mean_outcome_score(outcome_samples), 4),
         'baseline_selected_ratio': round(_selected_ratio(opportunity_pool, baseline), 4),
     }
@@ -568,7 +603,7 @@ def _tune_thresholds(
 
 def _load_previous_thresholds(path: Path) -> Tuple[Dict[str, object], bool]:
     """Load previous thresholds from output JSON when present."""
-    payload = _load_json(path)
+    payload = load_artifact_mapping(path)
     if not payload:
         return _normalize_thresholds(DEFAULT_THRESHOLDS), False
     candidate = (
@@ -681,11 +716,16 @@ def _selected_ratio(pool: List[Dict[str, object]], thresholds: Dict[str, object]
     min_priority = int(thresholds.get('min_priority') or 0)
     min_utility_score = float(thresholds.get('min_utility_score') or 0.0)
     for item in pool:
-        if int(item.get('score') or 0) < score_threshold:
+        kernel_compaction = bool(item.get('kernel_compaction_frontload', False))
+        effective_score_threshold = min(score_threshold, 16) if kernel_compaction else score_threshold
+        effective_min_utility_score = (
+            min(min_utility_score, 16.0) if kernel_compaction else min_utility_score
+        )
+        if int(item.get('score') or 0) < effective_score_threshold:
             continue
         if int(item.get('priority') or 0) < min_priority:
             continue
-        if float(item.get('utility_score') or 0.0) < min_utility_score:
+        if float(item.get('utility_score') or 0.0) < effective_min_utility_score:
             continue
         if not bool(item.get('promotion_ready', True)):
             continue
@@ -719,6 +759,21 @@ def _outcome_score(*, completed: bool, reopened: int) -> float:
     return 0.2
 
 
+def _effective_priority(item: Dict[str, object], *, kernel_compaction: bool) -> int:
+    """Resolve priority using the same compaction-aware rule as task sync."""
+    derived = opportunity_scoring._priority_from_score(
+        score=int(item.get('score') or 0),
+        destructive=bool(item.get('destructive_candidate', False)),
+        kernel_compaction=kernel_compaction,
+    )
+    explicit = int(item.get('priority') or 0)
+    if explicit <= 0:
+        return derived
+    if kernel_compaction:
+        return max(explicit, derived)
+    return explicit
+
+
 def _task_id_for_opportunity(opportunity: Dict[str, object]) -> str:
     """Build deterministic task id for a refactor opportunity."""
     explicit = str(opportunity.get('id') or '').strip()
@@ -730,50 +785,7 @@ def _task_id_for_opportunity(opportunity: Dict[str, object]) -> str:
 
 def _status_from_event(row: Dict[str, object]) -> str:
     """Extract normalized status transition from event row."""
-    event_type = str(row.get('type') or '')
-    if event_type == 'claim':
-        return 'now'
-    status = str(row.get('status') or '').strip()
-    if status:
-        return status
-    payload = row.get('payload')
-    if isinstance(payload, dict):
-        nested_status = str(payload.get('status') or '').strip()
-        if nested_status:
-            return nested_status
-    return ''
-
-
-def _write_json(path: Path, payload: Dict[str, object]) -> None:
-    """Write JSON payload to path."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
-        encoding='utf-8',
-    )
-
-
-def _write_history(path: Path, payload: Dict[str, object]) -> None:
-    """Write timestamped history snapshot beside the latest report."""
-    history_dir = path.parent / 'history'
-    history_dir.mkdir(parents=True, exist_ok=True)
-    history_path = history_dir / 'opportunity_sync_policy_{0}.json'.format(
-        datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
-    )
-    history_path.write_text(
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True) + '\n',
-        encoding='utf-8',
-    )
-
-
-def _load_json(path: Path) -> Dict[str, object]:
-    """Load JSON object from disk safely."""
-    return load_json_object(path)
-
-
-def _load_jsonl(path: Path) -> List[Dict[str, object]]:
-    """Load JSONL rows from disk."""
-    return load_jsonl_objects(path)
+    return event_status(row)
 
 
 def _safe_float(raw: object) -> Optional[float]:

@@ -126,7 +126,6 @@ def test_load_script_app_returns_app(tmp_path):
 
 
 def test_load_script_app_supports_dataclass_annotations(tmp_path):
-    pytest.importorskip('dataclasses')
     script_path = tmp_path / 'dataclass_app.py'
     _write_script(
         script_path,

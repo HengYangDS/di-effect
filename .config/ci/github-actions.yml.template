@@ -63,7 +63,8 @@ jobs:
     - &install-dev-deps-lock
       name: Install deps (lock)
       run: |
-        python -m scripts.env.install_requirements --group dev --require-lock
+        python -m pip install -r .config/requirements/requirements-dev.lock
+        python -m scripts.checks.check_dev_toolchain_runtime
         # python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock
         # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.lock
         # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.lock
@@ -71,24 +72,22 @@ jobs:
         # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.lock
         # python -m pip install -r .config/requirements/requirements-optional-pydantic1.lock
     - &install-dev-deps
-      name: Install deps (resolved)
+      name: Install deps (txt)
       run: |
-        python -m scripts.env.install_requirements --group dev
+        python -m pip install -r .config/requirements/requirements-dev.txt
+        python -m scripts.checks.check_dev_toolchain_runtime
         # python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt
         # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.txt
         # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.txt
         # python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.txt
         # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.txt
         # python -m pip install -r .config/requirements/requirements-optional-pydantic1.txt
-    - &install-pre-commit
-      name: Install pre-commit
-      run: python -m pip install pre-commit
     - name: IDE settings
       run: python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
     - name: LikeC4 mermaid
       if: ${{ env.DI_EFFECT_LIKEC4 == '1' }}
       run: python -m di_effect_tooling.tools.likec4 -- gen mermaid --cwd tools/likec4/models
-    - name: Required MCP smoke
+    - name: OpenSpec MCP smoke
       run: |
         base=""
         head="${GITHUB_SHA:-HEAD}"
@@ -100,11 +99,11 @@ jobs:
         if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
           base=""
         fi
-        python -m scripts.sync.sync_local_mcp_config --ensure-venv
-        if [ -n "${base}" ]; then
-          python -m scripts.run.run_mcp_smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --required-services-from-diff --base "${base}" --head "${head}"
+        if [ -n "${base}" ] && git diff --name-only --diff-filter=ACMRT "${base}" "${head}" | grep -E '^(openspec/|scripts/run/run_spec_toolchain_probe\.py|packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native\.py|docs/guides/reference/spec-workflow\.md)' >/dev/null 2>&1; then
+          python -m scripts.sync.sync_local_mcp_config --ensure-venv
+          python -m scripts.run.run_mcp_smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --servers openspec
         else
-          python -m scripts.run.run_mcp_smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --required-services-from-diff
+          echo "OpenSpec MCP smoke skipped."
         fi
     - name: Policy gates
       run: |
@@ -165,7 +164,6 @@ jobs:
     - *setup-python-312
     - *upgrade-pip
     - *install-dev-deps-lock
-    - *install-pre-commit
     - name: Install gitleaks (binary)
       run: |
         set -euo pipefail
@@ -173,7 +171,7 @@ jobs:
         mkdir -p .bin
         curl -sL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
           | tar -xz -C .bin gitleaks
-        echo "$(pwd)/.bin" >> "$GITHUB_PATH"
+        echo "$(pwd)/.bin" >> $GITHUB_PATH
     - name: Run gitleaks (all files)
       run: |
         mkdir -p var/reports/gitleaks
@@ -219,7 +217,6 @@ jobs:
     - *setup-python-312
     - *upgrade-pip
     - *install-dev-deps-lock
-    - *install-pre-commit
     - name: Setup Node
       uses: actions/setup-node@v4
       with:

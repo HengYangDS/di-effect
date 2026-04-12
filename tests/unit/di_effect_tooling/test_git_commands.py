@@ -91,7 +91,8 @@ def test_git_ls_files_with_suffix_filter():
 
 def test_resolve_upstream():
     result = mod.resolve_upstream(ROOT)
-    assert result is None or isinstance(result, str)
+    # Returns a string (branch ref or fallback)
+    assert isinstance(result, str)
 
 
 def test_resolve_remote_default_branch():

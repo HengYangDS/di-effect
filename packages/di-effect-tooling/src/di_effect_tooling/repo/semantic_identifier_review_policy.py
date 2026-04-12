@@ -9,6 +9,7 @@ Boundary: Parse policy only; enforcement belongs to calling checks.
 # Imports
 # ============================================================================
 
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from typing import Mapping
@@ -16,7 +17,6 @@ from typing import NamedTuple
 from typing import Tuple
 from typing import cast
 
-from di_effect_compat.datetime import date_fromisoformat
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
@@ -292,7 +292,7 @@ def _as_decision(raw: object, *, label: str) -> str:
 
 def _as_iso_date(raw: object, *, label: str) -> str:
     token = _as_string(raw, label=label)
-    date_fromisoformat(token)
+    date.fromisoformat(token)
     return token
 
 
@@ -300,7 +300,7 @@ def _as_optional_iso_date(raw: object, *, label: str) -> str:
     token = _as_optional_string(raw, label=label)
     if not token:
         return ''
-    date_fromisoformat(token)
+    date.fromisoformat(token)
     return token
 
 
@@ -557,40 +557,28 @@ def _apply_payload(payload: dict) -> SemanticIdentifierReviewPolicy:
     )
 
 
-_LOADED_POLICY = load_semantic_identifier_review_policy()
+loaded_policy = load_semantic_identifier_review_policy()
 
-(
-    SEMANTIC_IDENTIFIER_REVIEW_COMPATIBILITY_SURFACE_MAX_SUNSET_DAYS,
-    SEMANTIC_IDENTIFIER_REVIEW_SCAN_PYTHON_ROOTS,
-    SEMANTIC_IDENTIFIER_REVIEW_MODULE_SCAN_PYTHON_ROOTS,
-    SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_EXACT_SCAN_PYTHON_ROOTS,
-    SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_SCAN_PYTHON_ROOTS,
-    SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_SCAN_PYTHON_ROOTS,
-    SEMANTIC_IDENTIFIER_REVIEW_SKIP_PREFIXES,
-    SEMANTIC_IDENTIFIER_REVIEW_SKIP_SEGMENTS,
-    SEMANTIC_IDENTIFIER_REVIEW_MODULE_TOKENS,
-    SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_EXACT_KEYS,
-    SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_SUFFIXES,
-    SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_TOKENS,
-    SEMANTIC_IDENTIFIER_REVIEW_MODULE_ENTRIES,
-    SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_ENTRIES,
-    SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_ENTRIES,
-) = (
-    _LOADED_POLICY.compatibility_surface_max_sunset_days,
-    _LOADED_POLICY.scan_python_roots,
-    _LOADED_POLICY.module_scan_python_roots,
-    _LOADED_POLICY.structured_key_exact_scan_python_roots,
-    _LOADED_POLICY.structured_key_scan_python_roots,
-    _LOADED_POLICY.symbol_scan_python_roots,
-    _LOADED_POLICY.skip_prefixes,
-    _LOADED_POLICY.skip_segments,
-    _LOADED_POLICY.module_tokens,
-    _LOADED_POLICY.structured_key_exact_keys,
-    _LOADED_POLICY.structured_key_suffixes,
-    _LOADED_POLICY.symbol_tokens,
-    _LOADED_POLICY.module_entries,
-    _LOADED_POLICY.structured_key_entries,
-    _LOADED_POLICY.symbol_entries,
+SEMANTIC_IDENTIFIER_REVIEW_COMPATIBILITY_SURFACE_MAX_SUNSET_DAYS = (
+    loaded_policy.compatibility_surface_max_sunset_days
 )
+SEMANTIC_IDENTIFIER_REVIEW_SCAN_PYTHON_ROOTS = loaded_policy.scan_python_roots
+SEMANTIC_IDENTIFIER_REVIEW_MODULE_SCAN_PYTHON_ROOTS = loaded_policy.module_scan_python_roots
+SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_EXACT_SCAN_PYTHON_ROOTS = (
+    loaded_policy.structured_key_exact_scan_python_roots
+)
+SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_SCAN_PYTHON_ROOTS = (
+    loaded_policy.structured_key_scan_python_roots
+)
+SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_SCAN_PYTHON_ROOTS = loaded_policy.symbol_scan_python_roots
+SEMANTIC_IDENTIFIER_REVIEW_SKIP_PREFIXES = loaded_policy.skip_prefixes
+SEMANTIC_IDENTIFIER_REVIEW_SKIP_SEGMENTS = loaded_policy.skip_segments
+SEMANTIC_IDENTIFIER_REVIEW_MODULE_TOKENS = loaded_policy.module_tokens
+SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_EXACT_KEYS = loaded_policy.structured_key_exact_keys
+SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_SUFFIXES = loaded_policy.structured_key_suffixes
+SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_TOKENS = loaded_policy.symbol_tokens
+SEMANTIC_IDENTIFIER_REVIEW_MODULE_ENTRIES = loaded_policy.module_entries
+SEMANTIC_IDENTIFIER_REVIEW_STRUCTURED_KEY_ENTRIES = loaded_policy.structured_key_entries
+SEMANTIC_IDENTIFIER_REVIEW_SYMBOL_ENTRIES = loaded_policy.symbol_entries
 
-del _LOADED_POLICY
+del loaded_policy

@@ -81,19 +81,6 @@ def _bootstrap(
     )
 
 
-def _patch_execution_registry(monkeypatch) -> None:
-    monkeypatch.setattr(
-        module,
-        'execution_registry_path',
-        lambda root: Path(root).resolve() / 'var' / 'tools' / 'agents' / 'executions.json',
-    )
-    monkeypatch.setattr(
-        module,
-        'execution_registry_lock_path',
-        lambda root: Path(root).resolve() / 'var' / 'tools' / 'agents' / '.lock',
-    )
-
-
 # ============================================================================
 # Tests
 # ============================================================================
@@ -104,7 +91,6 @@ def test_promote_preserved_task_worktree_reconciles_and_records_active(
     tmp_path: Path,
 ) -> None:
     primary = tmp_path / 'repo'
-    _patch_execution_registry(monkeypatch)
     source = tmp_path / 'repo-task-demo-handoff'
     target = tmp_path / 'repo-task-demo'
     entry = _entry('task/demo-handoff-20260401-140000', worktree_path=source)

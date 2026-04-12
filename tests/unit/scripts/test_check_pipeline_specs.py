@@ -119,8 +119,8 @@ def test_module_loads_from_file_path_without_repo_pythonpath(tmp_path: Path) -> 
         env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        universal_newlines=True,
         timeout=20,
+        universal_newlines=True,
     )
 
     assert completed.returncode == 0, completed.stderr

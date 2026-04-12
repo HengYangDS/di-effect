@@ -4,10 +4,16 @@
 # Imports
 # ============================================================================
 
+from types import SimpleNamespace
+
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 import di_effect_tooling.cli.output as output_module
 from scripts.checks import check_markdown_math_formulas
+
+
+def _prepare_cli_args(_ctx, **kwargs):
+    return SimpleNamespace(**kwargs)
 
 # ============================================================================
 # Tests
@@ -85,9 +91,7 @@ def test_run_emits_failure_report_when_math_issues_are_found(monkeypatch, tmp_pa
     issues = ['docs/guide.md:12 contains \\_ in math block; use _ for subscripts.']
 
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(
-        check_markdown_math_formulas, 'apply_cli_options', lambda *args, **kwargs: None
-    )
+    monkeypatch.setattr(check_markdown_math_formulas, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(check_markdown_math_formulas, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         check_markdown_math_formulas,
@@ -136,9 +140,7 @@ def test_run_emits_success_when_math_issues_are_absent(monkeypatch, tmp_path):
     doc_path = tmp_path / 'docs' / 'guide.md'
 
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(
-        check_markdown_math_formulas, 'apply_cli_options', lambda *args, **kwargs: None
-    )
+    monkeypatch.setattr(check_markdown_math_formulas, 'prepare_cli_args', _prepare_cli_args)
     monkeypatch.setattr(check_markdown_math_formulas, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         check_markdown_math_formulas,

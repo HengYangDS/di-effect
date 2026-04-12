@@ -9,7 +9,6 @@ import os
 import sys
 import time
 from pathlib import Path
-from types import SimpleNamespace
 from typing import List
 from typing import Optional
 
@@ -19,14 +18,15 @@ from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
-from di_effect_tooling.cli.inventory import resolve_doctor_entry_path
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.mdformat import format_markdown
 from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.layout import CLI_PACKAGE
+from di_effect_tooling.repo.packages import package_module_path
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.runbook_registry_inventory import (
     RUNBOOK_CLI_INVENTORY_END_MARKER as END_MARKER,
@@ -86,14 +86,15 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Sync the CLI inventory block in the runbook registry."""
-    args = SimpleNamespace(check=check, cache=cache, cache_path=cache_path)
-    apply_cli_options(
+    args = prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        check=check,
+        cache=cache,
+        cache_path=cache_path,
     )
     return _run(args)
 
@@ -246,8 +247,8 @@ def _collect_cli_sources(root: Path) -> List[Path]:
             continue
         seen.add(resolved)
         entries.append(resolved)
-    doctor_path = resolve_doctor_entry_path(root)
-    if doctor_path is not None:
+    doctor_path = package_module_path(CLI_PACKAGE, root) / 'doctor.py'
+    if doctor_path.exists():
         resolved = doctor_path.resolve()
         if resolved not in seen:
             entries.append(resolved)
@@ -346,7 +347,7 @@ def _run(args) -> int:  # noqa: C901
                 emit_line('CLI inventory cache hit; skipping.')
                 return 0
 
-    content = read_text(runbook, encoding='utf-8-sig')
+    content = read_text(runbook, encoding='utf-8')
     started = time.monotonic()
     updated = _render_updated_runbook(content=content, runbook=runbook, config_dir=config_dir)
     _emit_timing(enabled=timing_enabled, label='render', started=started)

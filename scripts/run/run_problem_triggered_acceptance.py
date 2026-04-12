@@ -5,7 +5,6 @@
 # Imports
 # ============================================================================
 
-import json
 import sys
 from datetime import datetime
 from datetime import timezone
@@ -16,11 +15,12 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
-from di_effect_stdlib.io.text import write_text
+from di_effect_stdlib.config.loaders.files import append_jsonl_mapping
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -29,7 +29,7 @@ from di_effect_tooling.repo.autonomy_defaults import (
     AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_ARCHIVE_DIR,
 )
 from di_effect_tooling.repo.autonomy_defaults import (
-    AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_INDEX_NDJSON,
+    AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_INDEX_JSONL,
 )
 from di_effect_tooling.repo.autonomy_defaults import (
     AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_LATEST_JSON,
@@ -100,7 +100,7 @@ _DEFAULTS = SimpleNamespace(
         _PROFILE['defaults']['archive_dir'] or AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_ARCHIVE_DIR
     ),
     index_file=str(
-        _PROFILE['defaults']['index_file'] or AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_INDEX_NDJSON
+        _PROFILE['defaults']['index_file'] or AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_INDEX_JSONL
     ),
 )
 
@@ -170,14 +170,19 @@ def run(  # noqa: PLR0913
     index_file: str = typer.Option(
         _DEFAULTS.index_file,
         '--index-file',
-        help='Append-only NDJSON index path.',
+        help='Append-only JSONL index path.',
     ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run trigger-specific acceptance bundle and write report artifacts."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         trigger=trigger,
         source_provider=source_provider,
         target_provider=target_provider,
@@ -189,14 +194,6 @@ def run(  # noqa: PLR0913
         output_json=output_json,
         archive_dir=archive_dir,
         index_file=index_file,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
     )
     return _run(args)
 
@@ -273,10 +270,8 @@ def _run(args: SimpleNamespace) -> int:
         'next_actions': _next_actions(failed),
     }
 
-    report_text = json.dumps(payload, indent=2, ensure_ascii=True) + '\n'
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    write_text(output_path, report_text, encoding='utf-8', newline='\n')
-    write_text(archive_path, report_text, encoding='utf-8', newline='\n')
+    write_json_mapping(output_path, payload, ensure_parent=True)
+    write_json_mapping(archive_path, payload, ensure_parent=True)
 
     index_entry = {
         'generated_at': payload['generated_at'],
@@ -287,9 +282,7 @@ def _run(args: SimpleNamespace) -> int:
         'latest_output': output_path.relative_to(root).as_posix(),
         'archive_output': archive_path.relative_to(root).as_posix(),
     }
-    index_path.parent.mkdir(parents=True, exist_ok=True)
-    with index_path.open('a', encoding='utf-8', newline='\n') as handle:
-        handle.write(json.dumps(index_entry, ensure_ascii=True) + '\n')
+    append_jsonl_mapping(index_path, index_entry, ensure_parent=True)
 
     emit_line(
         'Problem-triggered acceptance: status={0} failed={1} output={2}'.format(
@@ -427,7 +420,7 @@ def _build_steps(
                 '--archive-dir',
                 (step_root / 'ops_cycle_archive').as_posix(),
                 '--index-file',
-                (step_root / 'ops_cycle.index.ndjson').as_posix(),
+                (step_root / 'ops_cycle.index.jsonl').as_posix(),
                 *env_args,
             ],
             'expected_exit_codes': [0],
@@ -456,7 +449,7 @@ def _build_steps(
                 '--archive-dir',
                 (step_root / 'stability_window_archive').as_posix(),
                 '--report-index-file',
-                (step_root / 'stability_window.index.ndjson').as_posix(),
+                (step_root / 'stability_window.index.jsonl').as_posix(),
                 *env_args,
             ],
             'expected_exit_codes': [0],

@@ -13,9 +13,7 @@ annotated-doc==0.0.4
 annotated-types==0.7.0
     # via pydantic
 anyio==4.12.1
-    # via
-    #   -r .config/requirements/requirements-dev.txt
-    #   starlette
+    # via starlette
 astroid==4.0.4
     # via pylint
 attrs==25.4.0
@@ -30,6 +28,8 @@ black==26.1.0
     # via mdformat-black
 boolean-py==5.0
     # via license-expression
+build==1.4.2
+    # via -r .config/requirements/requirements-dev.txt
 cachecontrol==0.14.4
     # via pip-audit
 cachetools==7.0.1
@@ -38,6 +38,8 @@ cachetools==7.0.1
     #   tox
 certifi==2026.1.4
     # via requests
+cfgv==3.5.0
+    # via pre-commit
 chardet==6.0.0.post1
     # via tox
 charset-normalizer==3.4.4
@@ -59,6 +61,7 @@ codespell==2.4.1
 colorama==0.4.6
     # via
     #   bandit
+    #   build
     #   click
     #   deptry
     #   pylint
@@ -109,6 +112,8 @@ h11==0.16.0
     # via uvicorn
 hypothesis==6.151.9
     # via -r .config/requirements/requirements-dev.txt
+identify==2.6.18
+    # via pre-commit
 idna==3.11
     # via
     #   anyio
@@ -174,12 +179,15 @@ mypy-extensions==0.4.4
     #   mypy
 myst-parser==2.0.0
     # via -r .config/requirements/requirements-dev.txt
+nodeenv==1.10.0
+    # via pre-commit
 packageurl-python==0.17.6
     # via cyclonedx-python-lib
 packaging==26.0
     # via
     #   -r .config/requirements/requirements-dev.txt
     #   black
+    #   build
     #   deptry
     #   pip-audit
     #   pip-requirements-parser
@@ -212,6 +220,8 @@ pluggy==1.6.0
     #   pytest
     #   pytest-cov
     #   tox
+pre-commit==4.5.1
+    # via -r .config/requirements/requirements-dev.txt
 py-cpuinfo==9.0.0
     # via pytest-benchmark
 py-serializable==2.1.0
@@ -237,6 +247,8 @@ pyparsing==3.3.2
     # via pip-requirements-parser
 pyproject-api==1.10.0
     # via tox
+pyproject-hooks==1.2.0
+    # via build
 pyrsistent==0.20.0
     # via -r .config/requirements/requirements-dev.txt
 pytest==9.0.2
@@ -273,6 +285,7 @@ pyyaml==6.0.3
     #   bandit
     #   docstr-coverage
     #   myst-parser
+    #   pre-commit
 requests==2.32.5
     # via
     #   cachecontrol
@@ -369,6 +382,8 @@ urllib3==2.6.3
 uvicorn==0.41.0
     # via import-linter
 virtualenv==20.38.0
-    # via tox
+    # via
+    #   pre-commit
+    #   tox
 wcwidth==0.6.0
     # via mdformat-tables

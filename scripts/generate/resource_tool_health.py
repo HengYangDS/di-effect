@@ -15,8 +15,8 @@ from di_effect_tooling.process.commands import run_command
 # ============================================================================
 
 
-def run_health_checks(*, python_executable: str, emit: Callable[[str], None]) -> int:
-    """Run the resource health check command chain.
+def _run_health_checks(*, python_executable: str, emit: Callable[[str], None]) -> int:
+    """Run resource health check command chain.
 
     Args:
         python_executable (str): Python interpreter path for subcommands.

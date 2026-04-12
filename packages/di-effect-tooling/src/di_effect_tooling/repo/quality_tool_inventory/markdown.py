@@ -14,6 +14,7 @@ from typing import List
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_core.normalize.numbers import normalize_int
 from di_effect_tooling.repo.quality_tool_inventory.common import safe_string
 from di_effect_tooling.repo.quality_tool_inventory.common import string_list
 from di_effect_tooling.repo.quality_tool_inventory.common import table_cell
@@ -72,22 +73,6 @@ def _object_dict(value: object) -> Dict[str, object]:
     if isinstance(value, dict):
         return value
     return {}
-
-
-def _coerce_int(value: object) -> int:
-    if isinstance(value, bool):
-        return int(value)
-    if isinstance(value, int):
-        return value
-    if isinstance(value, float):
-        return int(value)
-    if isinstance(value, str):
-        try:
-            return int(value)
-        except ValueError:
-            return 0
-    return 0
-
 
 def _object_list(value: object) -> List[object]:
     if isinstance(value, (list, tuple)):
@@ -227,7 +212,7 @@ def _external_quality_lines(external_quality: Dict[str, object]) -> List[str]:
                 table_cell(safe_string(tool.get('category'))),
                 table_cell(safe_string(tool.get('target_kind'))),
                 table_cell(safe_string(tool.get('target_selector'))),
-                _coerce_int(tool.get('target_count', 0)),
+                normalize_int(tool.get('target_count', 0)),
                 'yes' if bool(tool.get('runtime_probe')) else 'no',
                 'yes' if bool(tool.get('auto_fix')) else 'no',
                 table_cell(','.join(string_list(tool.get('entrypoints')))),
@@ -246,26 +231,30 @@ def _principle_backend_lines(principle_tool_backends: Dict[str, object]) -> List
         '',
         '| Metric | Value |',
         '| --- | ---: |',
-        '| Principles | {0} |'.format(_coerce_int(summary.get('principle_count', 0))),
-        '| Declared backends | {0} |'.format(_coerce_int(summary.get('declared_backend_count', 0))),
-        '| Active backends | {0} |'.format(_coerce_int(summary.get('active_backend_count', 0))),
-        '| Adapter-only backends | {0} |'.format(
-            _coerce_int(summary.get('adapted_backend_count', 0))
+        '| Principles | {0} |'.format(normalize_int(summary.get('principle_count', 0))),
+        '| Declared backends | {0} |'.format(
+            normalize_int(summary.get('declared_backend_count', 0))
         ),
-        '| Excepted backends | {0} |'.format(_coerce_int(summary.get('excepted_backend_count', 0))),
-        '| Missing backends | {0} |'.format(_coerce_int(summary.get('missing_backend_count', 0))),
+        '| Active backends | {0} |'.format(normalize_int(summary.get('active_backend_count', 0))),
+        '| Adapter-only backends | {0} |'.format(
+            normalize_int(summary.get('adapted_backend_count', 0))
+        ),
+        '| Excepted backends | {0} |'.format(
+            normalize_int(summary.get('excepted_backend_count', 0))
+        ),
+        '| Missing backends | {0} |'.format(normalize_int(summary.get('missing_backend_count', 0))),
         '| Coverage | {0}% |'.format(summary.get('backend_coverage_pct', 0.0)),
         '| Fully covered principles | {0} |'.format(
-            _coerce_int(summary.get('fully_covered_principle_count', 0))
+            normalize_int(summary.get('fully_covered_principle_count', 0))
         ),
         '| Excepted principles | {0} |'.format(
-            _coerce_int(summary.get('excepted_principle_count', 0))
+            normalize_int(summary.get('excepted_principle_count', 0))
         ),
         '| Partially covered principles | {0} |'.format(
-            _coerce_int(summary.get('partially_covered_principle_count', 0))
+            normalize_int(summary.get('partially_covered_principle_count', 0))
         ),
         '| Uncovered principles | {0} |'.format(
-            _coerce_int(summary.get('uncovered_principle_count', 0))
+            normalize_int(summary.get('uncovered_principle_count', 0))
         ),
         '',
         '### Backend Evidence',
@@ -324,7 +313,7 @@ def _count_table_lines(
         '| --- | ---: |',
     ]
     for key in keys:
-        lines.append('| `{0}` | {1} |'.format(key, _coerce_int(counts.get(key, 0))))
+        lines.append('| `{0}` | {1} |'.format(key, normalize_int(counts.get(key, 0))))
     return lines
 
 
@@ -345,7 +334,7 @@ def _tool_stack_rows(tool_stacks: Dict[str, object]) -> List[str]:
                 table_cell(safe_string(stack.get('area'))),
                 table_cell(safe_string(stack.get('launcher'))),
                 table_cell(','.join(string_list(stack.get('variant_names')))),
-                _coerce_int(stack.get('launcher_profile_count', 0)),
+                normalize_int(stack.get('launcher_profile_count', 0)),
                 table_cell(','.join(string_list(stack.get('compose')))),
                 table_cell(safe_string(stack.get('readme'))),
             )

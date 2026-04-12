@@ -35,6 +35,9 @@ from di_effect_core.graph._shared import _node_id
 from di_effect_core.graph._shared import _node_name
 from di_effect_core.graph._shared import _normalize_cycles
 from di_effect_core.graph._shared import _normalize_scope_name
+from di_effect_core.graph.kernel import GraphEdge
+from di_effect_core.graph.kernel import GraphKernel
+from di_effect_core.graph.kernel import GraphNode
 from di_effect_core.graph.models import DependencyEdge
 from di_effect_core.graph.models import GraphStatistics
 from di_effect_core.keys.core import DepKey
@@ -67,6 +70,8 @@ _NETWORKX_EXCEPTIONS = (
     TypeError,
     ValueError,
 )
+_DEPENDENCY_EDGE_KIND = 'depends_before'
+_DEPENDENCY_NODE_KIND = 'dependency'
 
 # ============================================================================
 # Public API
@@ -212,6 +217,10 @@ class DependencyGraph:
             deps[key] = sorted(values, key=_node_id)
         return deps
 
+    def _strong_kernel(self) -> Tuple[GraphKernel, Dict[str, DepKey]]:
+        """Return the strong-edge graph-kernel projection for this dependency graph."""
+        return _strong_kernel_for_graph(self)
+
     def topological_sort(self) -> List[DepKey]:
         """Return nodes in topological order.
 
@@ -221,14 +230,13 @@ class DependencyGraph:
         Raises:
             DependencyCycleError: When a cycle is detected.
         """
-        sorter = TopologicalSorter()
-        dependencies = self._strong_dependencies()
-        for node in sorted(dependencies.keys(), key=_node_id):
-            sorter.add(node, *dependencies[node])
+        kernel, node_index = self._strong_kernel()
         try:
-            return list(sorter.static_order())
+            order = kernel.topological_sort(sorter_factory=TopologicalSorter)
+            return [node_index[node_id] for node_id in order if node_id in node_index]
         except CycleError as exc:
-            cycle = _cycle_from_exception(exc)
+            cycle_ids = [str(item) for item in _cycle_from_exception(exc)]
+            cycle = _dependency_cycle_from_ids(node_index, cycle_ids)
             if not cycle:
                 cycles = self.detect_cycles()
                 cycle = cycles[0] if cycles else []
@@ -240,16 +248,12 @@ class DependencyGraph:
         Returns:
             List[List[DepKey]]: List containing one detected cycle, or empty list.
         """
-        sorter = TopologicalSorter()
-        dependencies = self._strong_dependencies()
-        for node in sorted(dependencies.keys(), key=_node_id):
-            sorter.add(node, *dependencies[node])
-        try:
-            list(sorter.static_order())
+        kernel, node_index = self._strong_kernel()
+        cycles = kernel.detect_cycles(sorter_factory=TopologicalSorter)
+        if not cycles:
             return []
-        except CycleError as exc:
-            cycle = _cycle_from_exception(exc)
-            return [cycle] if cycle else []
+        cycle = _dependency_cycle_from_ids(node_index, cycles[0])
+        return [cycle] if cycle else []
 
     def detect_cycles_full(self) -> List[List[DepKey]]:
         """Detect all cycles using optional networkx.
@@ -388,16 +392,8 @@ class DependencyGraph:
         if max_node is not None:
             max_complexity = (_node_id(max_node), _node_name(max_node), dep_counts[max_node])
 
-        # Inline DAG check to avoid building a second TopologicalSorter.
-        is_dag = True
-        dependencies = self._strong_dependencies()
-        sorter = TopologicalSorter()
-        for node in sorted(dependencies.keys(), key=_node_id):
-            sorter.add(node, *dependencies[node])
-        try:
-            list(sorter.static_order())
-        except CycleError:
-            is_dag = False
+        kernel, _node_index = self._strong_kernel()
+        is_dag = not kernel.detect_cycles(sorter_factory=TopologicalSorter)
 
         return GraphStatistics(
             node_count=len(nodes),
@@ -412,6 +408,48 @@ class DependencyGraph:
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _dependency_cycle_from_ids(
+    node_index: Dict[str, DepKey],
+    cycle_ids: Iterable[str],
+) -> List[DepKey]:
+    """Map one cycle from graph-kernel node ids back to dependency keys."""
+    return [node_index[node_id] for node_id in cycle_ids if node_id in node_index]
+
+
+def _strong_kernel_for_graph(graph: DependencyGraph) -> Tuple[GraphKernel, Dict[str, DepKey]]:
+    """Build the shared graph-kernel projection for strong dependency edges."""
+    node_index: Dict[str, DepKey] = {}
+    node_ids = set()
+    edge_rows = []
+
+    for node in sorted(graph._nodes, key=_node_id):
+        node_id = _node_id(node)
+        node_index[node_id] = node
+        node_ids.add(node_id)
+
+    for dependency, dependent, _lazy in graph._dependency_edges(include_lazy=False):
+        dependency_id = _node_id(dependency)
+        dependent_id = _node_id(dependent)
+        if dependency_id not in node_index:
+            node_index[dependency_id] = dependency
+            node_ids.add(dependency_id)
+        if dependent_id not in node_index:
+            node_index[dependent_id] = dependent
+            node_ids.add(dependent_id)
+        edge_rows.append(
+            GraphEdge(
+                source=dependency_id,
+                relation_type=_DEPENDENCY_EDGE_KIND,
+                target=dependent_id,
+            )
+        )
+    kernel = GraphKernel().with_nodes(
+        GraphNode(node_id=node_id, kind=_DEPENDENCY_NODE_KIND)
+        for node_id in sorted(node_ids)
+    ).with_edges(edge_rows)
+    return kernel, node_index
 
 
 def _dump_json(data: dict) -> str:

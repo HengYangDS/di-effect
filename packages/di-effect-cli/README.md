@@ -2,14 +2,17 @@
 
 CLI helpers for di-effect.
 
----
+______________________________________________________________________
 
 ## Modules
 
 - `di_effect_cli.cli`
 - `di_effect_cli.doctor`
 
----
+`di-effect-cli` is the local human and agent surface for the repository system.
+Shared invocation contracts now live under `di_effect_surface.invocation`.
+
+______________________________________________________________________
 
 ## Usage
 
@@ -19,7 +22,7 @@ import di_effect_cli.cli
 
 Import explicit submodules; the package root exports no public API.
 
----
+______________________________________________________________________
 
 ## CLI
 
@@ -27,7 +30,7 @@ Import explicit submodules; the package root exports no public API.
 
 Run the command with --help for usage and options.
 
----
+______________________________________________________________________
 
 ## Optional extras
 
@@ -37,7 +40,7 @@ Run the command with --help for usage and options.
 
 See [`pyproject.toml`](pyproject.toml) for exact requirements.
 
----
+______________________________________________________________________
 
 ## Docs
 

@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import importlib.util
 import os
 import subprocess
 import sys
@@ -13,23 +12,11 @@ from pathlib import Path
 from di_effect_compat.contextlib import nullcontext
 from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_REL
+from tests.unit.scripts._pre_commit_hook_support import pre_commit_hook
 
 # ============================================================================
 # Tests
 # ============================================================================
-
-
-def _load_pre_commit_hook_support():
-    support_path = Path(__file__).with_name('_pre_commit_hook_support.py')
-    spec = importlib.util.spec_from_file_location('_pre_commit_hook_support', support_path)
-    if spec is None or spec.loader is None:
-        raise ImportError('Unable to load _pre_commit_hook_support module')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.pre_commit_hook
-
-
-pre_commit_hook = _load_pre_commit_hook_support()
 
 
 def _write_namespace_module(root: Path, relative_path: str, content: str) -> None:
@@ -61,9 +48,8 @@ def test_pre_commit_bootstraps_current_worktree_python_paths_before_imports(
         cwd=str(root),
         env=env,
         check=False,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
+        capture_output=True,
+        text=True,
     )
 
     assert '[pre-commit] execution order:' in result.stdout

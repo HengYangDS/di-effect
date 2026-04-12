@@ -4,11 +4,11 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
 from scripts.run import run_diagram_design_workflow
+from tests._json import load_json_mapping_file
 
 # ============================================================================
 # Tests
@@ -119,7 +119,7 @@ def test_resolve_graphviz_bin_dir_uses_programfiles_env_anchor(monkeypatch, tmp_
     (graphviz_dir / 'dot.exe').write_text('dot\n', encoding='utf-8')
     (graphviz_dir / 'unflatten.exe').write_text('unflatten\n', encoding='utf-8')
     monkeypatch.delenv('DI_EFFECT_GRAPHVIZ_BIN', raising=False)
-    monkeypatch.setattr(run_diagram_design_workflow, '_is_windows_host', lambda: True)
+    monkeypatch.setattr(run_diagram_design_workflow.os, 'name', 'nt', raising=False)
     monkeypatch.setenv('PROGRAMFILES', str(program_files))
     monkeypatch.delenv('ProgramW6432', raising=False)
     monkeypatch.delenv('ProgramFiles(x86)', raising=False)
@@ -535,9 +535,7 @@ def test_run_selects_best_candidate_and_writes_report(monkeypatch, tmp_path):
     assert run_diagram_design_workflow._run(args) == 0  # noqa: SLF001
     assert len(calls) == 2
 
-    report = json.loads(
-        (repo / 'var/artifacts/docs/diagram-design/report.json').read_text(encoding='utf-8'),
-    )
+    report = load_json_mapping_file(repo / 'var/artifacts/docs/diagram-design/report.json')
     assert report['selected'] == 'likec4-dot'
     assert 'selection' in report
     showcase = repo / 'var/artifacts/docs/diagram-design/SHOWCASE.md'
@@ -589,9 +587,7 @@ def test_run_skips_dot_candidate_when_graphviz_missing(monkeypatch, tmp_path):
     assert run_diagram_design_workflow._run(args) == 0  # noqa: SLF001
     assert len(calls) == 1
 
-    report = json.loads(
-        (repo / 'var/artifacts/docs/diagram-design/report.json').read_text(encoding='utf-8'),
-    )
+    report = load_json_mapping_file(repo / 'var/artifacts/docs/diagram-design/report.json')
     assert report['selected'] == 'likec4-wasm'
     showcase = repo / 'var/artifacts/docs/diagram-design/SHOWCASE.md'
     assert showcase.exists()

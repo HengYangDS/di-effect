@@ -8,40 +8,17 @@ import os
 import time
 from pathlib import Path
 from types import SimpleNamespace
-from typing import TYPE_CHECKING
 from typing import Callable
 from typing import Dict
 from typing import List
 from typing import Optional
 
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.evidence.session import record_assumption
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.git.commands import resolve_diff_base
 from scripts.run.policy import change_flags as policy_change_flags
-
-# ============================================================================
-# Type Checking
-# ============================================================================
-
-if TYPE_CHECKING:
-    from typing import Any
-
-    configure_changed_scope_env: Any
-    handle_changed_only: Any
-    resolve_changed: Any
-    resolve_docs_scoped_files: Any
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'configure_changed_scope_env',
-    'handle_changed_only',
-    'resolve_changed',
-    'resolve_docs_scoped_files',
-]
 
 # ============================================================================
 # Helpers
@@ -89,8 +66,7 @@ def _write_changed_scope_manifest(
     payload = '\n'.join(items)
     if payload:
         payload += '\n'
-    with manifest_path.open('w', encoding='utf-8', newline='\n') as handle:
-        handle.write(payload)
+    write_text(manifest_path, payload, encoding='utf-8', newline='\n')
     return manifest_path
 
 
@@ -114,8 +90,8 @@ def _resolve_changed(root, args: SimpleNamespace) -> tuple:
     if args.changed_only or args.docs_changed_only or args.mypy_changed_only:
         changed_files = git_changed_files(root, args.base, args.head)
         if changed_files is not None:
-            change_flags = policy_change_flags.build_change_flags(changed_files)
-            change_flags.update(policy_change_flags.resolve_cli_change_flags(root, changed_files))
+            change_flags = policy_change_flags._build_change_flags(changed_files)
+            change_flags.update(policy_change_flags._resolve_cli_change_flags(root, changed_files))
     return changed_files, change_flags
 
 
@@ -174,25 +150,3 @@ def _handle_changed_only(
         return None, change_flags, docs_scoped_files, steps
     evidence.emit(f'changed_files={len(changed_files)}')
     return changed_files, change_flags, docs_scoped_files, steps
-
-
-def __getattr__(name: str):
-    """Expose stable change-scope helpers without public alias shims."""
-    if name in {
-        'configure_changed_scope_env',
-        'handle_changed_only',
-        'resolve_changed',
-        'resolve_docs_scoped_files',
-    }:
-        return globals()['_' + name]
-    raise AttributeError(name)
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-globals()['configure_changed_scope_env'] = _configure_changed_scope_env
-globals()['handle_changed_only'] = _handle_changed_only
-globals()['resolve_changed'] = _resolve_changed
-globals()['resolve_docs_scoped_files'] = _resolve_docs_scoped_files

@@ -12,7 +12,7 @@ from scripts.run import doc_checks_plan
 
 
 def test_build_doc_check_steps_batches_windows_scope_without_expanding(monkeypatch):
-    monkeypatch.setattr(doc_checks_plan, '_is_windows_command_host', lambda: True)
+    monkeypatch.setattr(doc_checks_plan.os, 'name', 'nt', raising=False)
     monkeypatch.setattr(doc_checks_plan, '_has_codespell', lambda: False)
     monkeypatch.setattr(doc_checks_plan, '_has_vale', lambda: False)
 

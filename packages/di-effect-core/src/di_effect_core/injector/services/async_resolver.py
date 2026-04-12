@@ -342,12 +342,12 @@ async def _gather(*tasks: Awaitable[Any]) -> Any:
 # Module State
 # ============================================================================
 
-_async_resolution_stack = contextvars.ContextVar(
+_async_resolution_stack: contextvars.ContextVar[Tuple[keys.DepKey, ...]] = contextvars.ContextVar(
     '_async_resolution_stack',
     default=_EMPTY_ASYNC_RESOLUTION_STACK,
 )
 
-_async_resolution_set = contextvars.ContextVar(
+_async_resolution_set: contextvars.ContextVar[frozenset] = contextvars.ContextVar(
     '_async_resolution_set',
     default=frozenset(),
 )

@@ -16,8 +16,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Tuple
-
-from typing_extensions import TypedDict
+from typing import TypedDict
 
 from di_effect_cli.agents.core.time import parse_ts
 from di_effect_cli.agents.core.worktree import same_worktree_root

@@ -39,6 +39,9 @@ SCAN_SUFFIX_SET = frozenset(suffix.lower() for suffix in SCAN_SUFFIXES)
 ALLOWED_PATHS = frozenset(JSON_RENDERING_ALLOWED_PATHS)
 FORBIDDEN_KEYWORD = JSON_RENDERING_FORBIDDEN_KEYWORD
 FORBIDDEN_BOOL = JSON_RENDERING_FORBIDDEN_BOOL
+RAW_RENDER_ISSUE = (
+    'raw newline-terminated json.dumps render bypasses canonical JSON serializer'
+)
 
 # ============================================================================
 # Helpers
@@ -154,9 +157,56 @@ def _is_allowed(path: Path, root: Path) -> bool:
 
 def _is_forbidden_bool_constant(node: ast.AST) -> bool:
     """Return whether AST node is the forbidden boolean literal."""
-    if isinstance(node, ast.Constant):
-        return node.value is FORBIDDEN_BOOL
-    return isinstance(node, ast.NameConstant) and node.value is FORBIDDEN_BOOL
+    return isinstance(node, ast.Constant) and node.value is FORBIDDEN_BOOL
+
+
+def _is_json_dumps_call(node: ast.AST) -> bool:
+    """Return whether one AST node resolves to json.dumps(...)."""
+    return (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and isinstance(node.func.value, ast.Name)
+        and str(node.func.value.id or '').strip() == 'json'
+        and str(node.func.attr or '').strip() == 'dumps'
+    )
+
+
+def _is_json_render_expr(node: ast.AST) -> bool:
+    """Return whether one expression directly renders JSON text via json.dumps."""
+    if _is_json_dumps_call(node):
+        return True
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        return _is_json_render_expr(node.left) or _is_json_render_expr(node.right)
+    if not isinstance(node, ast.JoinedStr):
+        return False
+    return any(
+        isinstance(value, ast.FormattedValue) and _is_json_render_expr(value.value)
+        for value in node.values
+    )
+
+
+def _is_newline_constant(node: ast.AST) -> bool:
+    """Return whether one node is the explicit newline string literal."""
+    return isinstance(node, ast.Constant) and node.value == '\n'
+
+
+def _is_raw_newline_json_render(node: ast.AST) -> bool:
+    """Return whether one expression hand-rolls newline-terminated JSON text."""
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        return (
+            _is_newline_constant(node.right) and _is_json_render_expr(node.left)
+        ) or (
+            _is_newline_constant(node.left) and _is_json_render_expr(node.right)
+        )
+    if not isinstance(node, ast.JoinedStr):
+        return False
+    has_newline = any(
+        isinstance(value, ast.Constant)
+        and isinstance(value.value, str)
+        and '\n' in value.value
+        for value in node.values
+    )
+    return has_newline and _is_json_render_expr(node)
 
 
 def _collect_path_issues(path: Path, root: Path) -> List[str]:
@@ -168,7 +218,7 @@ def _collect_path_issues(path: Path, root: Path) -> List[str]:
     if rel in ALLOWED_PATHS:
         return []
     try:
-        source = read_text(path, encoding='utf-8-sig', errors='replace')
+        source = read_text(path, encoding='utf-8')
     except OSError:
         return []
     try:
@@ -178,15 +228,16 @@ def _collect_path_issues(path: Path, root: Path) -> List[str]:
         return [f'{rel}:{lineno}: unable to parse while checking canonical JSON rendering']
     issues: List[str] = []
     for node in ast.walk(tree):
-        if not isinstance(node, ast.Call):
-            continue
-        for keyword in node.keywords:
-            if keyword.arg != FORBIDDEN_KEYWORD:
-                continue
-            if _is_forbidden_bool_constant(keyword.value):
-                issues.append(
-                    f'{rel}:{node.lineno}: explicit {FORBIDDEN_KEYWORD}=False disables canonical JSON escaping'
-                )
+        if isinstance(node, ast.Call):
+            for keyword in node.keywords:
+                if keyword.arg != FORBIDDEN_KEYWORD:
+                    continue
+                if _is_forbidden_bool_constant(keyword.value):
+                    issues.append(
+                        f'{rel}:{node.lineno}: explicit {FORBIDDEN_KEYWORD}=False disables canonical JSON escaping'
+                    )
+        if _is_raw_newline_json_render(node):
+            issues.append(f'{rel}:{node.lineno}: {RAW_RENDER_ISSUE}')
     return issues
 
 
@@ -209,7 +260,10 @@ def main(argv: Sequence[str] = ()) -> int:
         emit_check_failure_report(
             'JSON rendering',
             issues=offenders,
-            hint='use canonical JSON escaping for repo Python sources; do not pass ensure_ascii=False',
+            hint=(
+                'use canonical JSON escaping and canonical JSON serializers for repo Python '
+                'sources; do not pass ensure_ascii=False or hand-roll json.dumps(...)+ newline'
+            ),
         )
         return 1
 

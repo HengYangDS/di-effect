@@ -5,7 +5,6 @@
 # ============================================================================
 
 import ast
-import json
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -16,12 +15,16 @@ from typing import Optional
 from typing import Sequence
 from typing import Set
 
+from di_effect_core.graph.kernel import GraphEdge
+from di_effect_core.graph.kernel import GraphKernel
+from di_effect_core.graph.kernel import GraphNode
+from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -74,13 +77,10 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Build graph index and write JSON output."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         output_path=output_path,
         include_tests=include_tests,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -113,8 +113,12 @@ def _run(args: SimpleNamespace) -> int:
         'edges': edges,
     }
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(
-        json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8'
+    write_json_document(
+        output_path,
+        payload,
+        indent=2,
+        ensure_ascii=True,
+        encoding='utf-8',
     )
     emit_line(
         'Graph index built: nodes={0} edges={1} output={2}'.format(
@@ -140,7 +144,7 @@ def _collect_profiles(*, root: Path, include_tests: bool) -> List[Dict[str, obje
         if not include_tests and rel.startswith('tests/'):
             continue
         try:
-            text = read_text(path, encoding='utf-8', errors='replace')
+            text, text_lines = read_text_lines(path, encoding='utf-8')
         except OSError:
             continue
         module_name = _module_name_from_rel(rel)
@@ -149,7 +153,7 @@ def _collect_profiles(*, root: Path, include_tests: bool) -> List[Dict[str, obje
         functions = 0
         classes = 0
         public_defs = 0
-        lines = len(text.splitlines())
+        lines = len(text_lines)
         syntax_ok = True
         try:
             tree = ast.parse(text)
@@ -279,23 +283,60 @@ def _build_metrics(
     edges: Sequence[Dict[str, object]],
 ) -> Dict[str, object]:
     """Build aggregate metrics for graph index."""
-    in_degree: Dict[str, int] = {}
-    out_degree: Dict[str, int] = {}
-    for edge in edges:
-        source = str(edge.get('source') or '')
-        target = str(edge.get('target') or '')
-        if source:
-            out_degree[source] = out_degree.get(source, 0) + 1
-        if target:
-            in_degree[target] = in_degree.get(target, 0) + 1
-    top_out = sorted(out_degree.items(), key=lambda row: (-row[1], row[0]))[:20]
-    top_in = sorted(in_degree.items(), key=lambda row: (-row[1], row[0]))[:20]
+    kernel = _build_graph_kernel(nodes=nodes, edges=edges)
+    out_degree_rows = []
+    in_degree_rows = []
+    for path in kernel.node_ids(kind='module'):
+        out_degree = len(
+            kernel.neighbors(
+                path,
+                relation_types=('import',),
+                direction='outgoing',
+            )
+        )
+        in_degree = len(
+            kernel.neighbors(
+                path,
+                relation_types=('import',),
+                direction='incoming',
+            )
+        )
+        if out_degree > 0:
+            out_degree_rows.append((path, out_degree))
+        if in_degree > 0:
+            in_degree_rows.append((path, in_degree))
+    top_out = sorted(out_degree_rows, key=lambda row: (-row[1], row[0]))[:20]
+    top_in = sorted(in_degree_rows, key=lambda row: (-row[1], row[0]))[:20]
     return {
         'node_count': len(nodes),
         'edge_count': len(edges),
         'top_out_degree': [{'path': path, 'degree': degree} for path, degree in top_out],
         'top_in_degree': [{'path': path, 'degree': degree} for path, degree in top_in],
     }
+
+
+def _build_graph_kernel(
+    *,
+    nodes: Sequence[Dict[str, object]],
+    edges: Sequence[Dict[str, object]],
+) -> GraphKernel:
+    """Build one GraphKernel projection for the repo graph index."""
+    return GraphKernel().with_nodes(
+        GraphNode(node_id=str(node.get('id') or ''), kind='module')
+        for node in nodes
+        if str(node.get('id') or '').strip()
+    ).with_edges(
+        GraphEdge(
+            source=str(edge.get('source') or ''),
+            relation_type=str(edge.get('type') or ''),
+            target=str(edge.get('target') or ''),
+            attributes={'symbol': str(edge.get('symbol') or '')},
+        )
+        for edge in edges
+        if str(edge.get('source') or '').strip()
+        and str(edge.get('type') or '').strip()
+        and str(edge.get('target') or '').strip()
+    )
 
 
 def _extract_imports(node: ast.AST) -> List[str]:

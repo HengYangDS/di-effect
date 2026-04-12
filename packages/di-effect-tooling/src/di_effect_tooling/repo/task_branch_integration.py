@@ -20,6 +20,7 @@ import di_effect_tooling.repo.task_branch_integration_support as support
 from di_effect_tooling.git.commands import git_is_dirty
 from di_effect_tooling.git.commands import git_ref_exists
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo._branch_naming_common import resolve_branch_role_suffix
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_INTEGRATION_BRANCHES
 from di_effect_tooling.repo.branch_promotion.policy import (
     BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES,
@@ -116,28 +117,25 @@ def normalize_submit_branch_name(value: object, *, source_branch: object = None)
     Raises:
         ValueError: If the candidate branch token is empty or violates submit-branch rules.
     """
-    token = normalize_branch_name(value).strip()
     review_prefix = BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX
-    if not token:
-        if source_branch is None:
-            raise ValueError('Submit branch name must be non-empty.')
-        task_branch = normalize_task_branch_name(source_branch)
-        return '{0}{1}'.format(review_prefix, task_branch.split('/', 1)[1])
-    token = token.strip('/')
+    token = normalize_branch_name(value).strip().strip('/')
     if token in BRANCH_PROMOTION_INTEGRATION_BRANCHES or token in BRANCH_PROMOTION_RELEASE_BRANCHES:
         raise ValueError('Submit branch must not reuse protected integration or release branches.')
-    if token.startswith(review_prefix):
-        suffix = token[len(review_prefix) :].strip('/')
-        if not suffix:
-            message = f'Submit branch name must include a suffix after {review_prefix}.'
-            raise ValueError(message)
-        return '{0}{1}'.format(review_prefix, suffix)
     if any(token.startswith(prefix) for prefix in BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES):
         raise ValueError('Submit branch must not reuse task/* or integration/* naming.')
-    if '/' in token:
-        message = f'Submit branches must use {review_prefix}* naming.'
-        raise ValueError(message)
-    return '{0}{1}'.format(review_prefix, token)
+    default_suffix = None
+    if source_branch is not None:
+        task_branch = normalize_task_branch_name(source_branch)
+        default_suffix = task_branch.split('/', 1)[1]
+    suffix = resolve_branch_role_suffix(
+        value,
+        prefix=review_prefix,
+        default_value=default_suffix,
+        empty_message='Submit branch name must be non-empty.',
+        missing_suffix_message=f'Submit branch name must include a suffix after {review_prefix}.',
+        invalid_pattern_message=f'Submit branches must use {review_prefix}* naming.',
+    )
+    return '{0}{1}'.format(review_prefix, suffix)
 
 
 def integrate_task_branch(
@@ -388,7 +386,7 @@ def _assert_push_remote_exists(root: Path, *, remote_name: str) -> None:
         root (Path): Repository root.
         remote_name (str): Remote name that must exist before push.
     """
-    support.assert_push_remote_exists(root, remote_name=remote_name, run_git_fn=_run_git)
+    support._assert_push_remote_exists(root, remote_name=remote_name, run_git_fn=_run_git)
 
 
 def _assert_source_branch_exists(root: Path, branch_name: str) -> None:
@@ -398,7 +396,7 @@ def _assert_source_branch_exists(root: Path, branch_name: str) -> None:
         root (Path): Repository root.
         branch_name (str): Canonical local task branch name.
     """
-    support.assert_source_branch_exists(
+    support._assert_source_branch_exists(
         root,
         branch_name,
         git_ref_exists_fn=git_ref_exists,
@@ -412,7 +410,7 @@ def _assert_clean_checkout(root: Path, *, label: str) -> None:
         root (Path): Checkout root to inspect.
         label (str): Human-readable label used in diagnostics.
     """
-    support.assert_clean_checkout(root, label=label, git_is_dirty_fn=git_is_dirty)
+    support._assert_clean_checkout(root, label=label, git_is_dirty_fn=git_is_dirty)
 
 
 def _reset_integration_worktree(root: Path, *, authoritative_ref: str) -> None:
@@ -422,7 +420,7 @@ def _reset_integration_worktree(root: Path, *, authoritative_ref: str) -> None:
         root (Path): Integration worktree root.
         authoritative_ref (str): Authoritative integration ref used as the reset target.
     """
-    support.reset_integration_worktree(
+    support._reset_integration_worktree(
         root,
         authoritative_ref=authoritative_ref,
         run_git_fn=_run_git,
@@ -440,7 +438,7 @@ def _merge_base(root: Path, *, authoritative_ref: str, source_branch: str) -> st
     Returns:
         str: Merge-base SHA between the integration ref and source branch.
     """
-    return support.merge_base(
+    return support._merge_base(
         root,
         authoritative_ref=authoritative_ref,
         source_branch=source_branch,
@@ -466,7 +464,7 @@ def _source_replay_commits(
     Returns:
         Tuple[str, ...]: Linear commit SHAs that must be replayed in order.
     """
-    return support.source_replay_commits(
+    return support._source_replay_commits(
         root,
         base_ref=base_ref,
         primary_ref=primary_ref,
@@ -482,7 +480,7 @@ def _cherry_pick_commits(root: Path, commits: Sequence[str]) -> None:
         root (Path): Integration worktree root.
         commits (Sequence[str]): Linear commit SHAs to replay.
     """
-    support.cherry_pick_commits(root, commits, run_git_fn=_run_git)
+    support._cherry_pick_commits(root, commits, run_git_fn=_run_git)
 
 
 def _abort_cherry_pick(root: Path) -> None:
@@ -491,7 +489,7 @@ def _abort_cherry_pick(root: Path) -> None:
     Args:
         root (Path): Integration worktree root.
     """
-    support.abort_cherry_pick(root, run_git_fn=_run_git)
+    support._abort_cherry_pick(root, run_git_fn=_run_git)
 
 
 def _fast_forward_primary(root: Path, *, integration_worktree_branch: str) -> None:
@@ -501,7 +499,7 @@ def _fast_forward_primary(root: Path, *, integration_worktree_branch: str) -> No
         root (Path): Primary checkout root.
         integration_worktree_branch (str): Local-only proof ref to merge.
     """
-    support.fast_forward_primary(
+    support._fast_forward_primary(
         root,
         integration_worktree_branch=integration_worktree_branch,
         run_git_fn=_run_git,
@@ -518,7 +516,7 @@ def _promote_release_branch(root: Path, *, integration_branch: str) -> str:
     Returns:
         str: Promoted release branch name.
     """
-    return support.promote_release_branch(
+    return support._promote_release_branch(
         root,
         integration_branch=integration_branch,
         run_git_fn=_run_git,
@@ -539,7 +537,7 @@ def _materialize_branch_from_ref(root: Path, *, branch_name: str, start_ref: str
     Returns:
         str: Commit SHA resolved for the refreshed branch.
     """
-    return support.materialize_branch_from_ref(
+    return support._materialize_branch_from_ref(
         root,
         branch_name=branch_name,
         start_ref=start_ref,
@@ -580,7 +578,7 @@ def _push_branch_ref(
         local_branch (str): Local branch name to push.
         remote_branch (str): Remote branch name to update.
     """
-    support.push_branch_ref(
+    support._push_branch_ref(
         root,
         remote_name=remote_name,
         local_branch=local_branch,
@@ -597,7 +595,7 @@ def _push_updated_refs(root: Path, *, remote_name: str, refs: Sequence[str]) -> 
         remote_name (str): Remote name used for push.
         refs (Sequence[str]): Local refs that must be pushed.
     """
-    support.push_updated_refs(
+    support._push_updated_refs(
         root,
         remote_name=remote_name,
         refs=refs,
@@ -615,7 +613,7 @@ def _rev_parse(root: Path, ref: str) -> Optional[str]:
     Returns:
         Optional[str]: Resolved SHA when the ref exists; otherwise ``None``.
     """
-    return support.rev_parse(root, ref, run_git_fn=_run_git)
+    return support._rev_parse(root, ref, run_git_fn=_run_git)
 
 
 def _is_ancestor(root: Path, *, older: str, newer: str) -> bool:
@@ -629,7 +627,7 @@ def _is_ancestor(root: Path, *, older: str, newer: str) -> bool:
     Returns:
         bool: True when ``older`` is an ancestor of ``newer``.
     """
-    return support.is_ancestor(root, older=older, newer=newer, run_git_fn=_run_git)
+    return support._is_ancestor(root, older=older, newer=newer, run_git_fn=_run_git)
 
 
 def _resolve_git_dir(root: Path) -> Path:
@@ -641,7 +639,7 @@ def _resolve_git_dir(root: Path) -> Path:
     Returns:
         Path: Concrete git directory for the checkout or linked worktree.
     """
-    return support.resolve_git_dir(root)
+    return support._resolve_git_dir(root)
 
 
 def _disabled_hooks_path(root: Path) -> Path:
@@ -653,7 +651,7 @@ def _disabled_hooks_path(root: Path) -> Path:
     Returns:
         Path: Empty hooks directory used for integration plumbing commands.
     """
-    return support.disabled_hooks_path(root)
+    return support._disabled_hooks_path(root)
 
 
 def _run_git(
@@ -674,7 +672,7 @@ def _run_git(
     Returns:
         subprocess.CompletedProcess: Command result returned by ``run_command``.
     """
-    return support.run_git(
+    return support._run_git(
         root,
         args,
         capture_output=capture_output,

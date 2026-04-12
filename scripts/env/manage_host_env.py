@@ -26,7 +26,7 @@ from typing import Tuple
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from scripts.env import install_requirements
@@ -76,13 +76,13 @@ def _apply_cli_command(
 ) -> int:
     """Run the apply subcommand through the shared CLI option contract."""
     args = SimpleNamespace(repo_root=repo_root, manager=manager)
-    apply_cli_options(
+    prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        **vars(args),
     )
     status = _apply_host_env(
         _cli_root(str(args.repo_root or '')),
@@ -101,13 +101,13 @@ def _doctor_cli_command(
 ) -> int:
     """Run the doctor subcommand through the shared CLI option contract."""
     args = SimpleNamespace(repo_root=repo_root, manager=manager)
-    apply_cli_options(
+    prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        **vars(args),
     )
     status = _doctor_host_env(
         _cli_root(str(args.repo_root or '')),
@@ -127,15 +127,14 @@ def _python_cli_command(
 ) -> int:
     """Run the python subcommand through the shared CLI option contract."""
     args = SimpleNamespace(repo_root=repo_root, manager=manager, ensure=ensure)
-    apply_cli_options(
+    prepare_cli_args(
         ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
         script_path=Path(__file__),
+        **vars(args),
     )
-    root = _cli_root(str(args.repo_root or ''))
     if args.ensure:
         status = _apply_host_env(root, manager_override=str(args.manager or ''))
     else:

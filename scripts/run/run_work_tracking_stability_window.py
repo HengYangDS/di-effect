@@ -12,7 +12,6 @@ window-based acceptance gate:
 # Imports
 # ============================================================================
 
-import json
 from datetime import datetime
 from datetime import timezone
 from pathlib import Path
@@ -23,11 +22,13 @@ from typing import Mapping
 from typing import Optional
 from typing import Sequence
 
-from di_effect_stdlib.io.text import write_text
+from di_effect_stdlib.config.loaders.files import append_jsonl_mapping
+from di_effect_stdlib.config.loaders.files import load_optional_jsonl_mappings
+from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -38,11 +39,9 @@ from di_effect_tooling.repo.work_tracking_defaults import (
     WORK_TRACKING_DUAL_TRACK_RECONCILE_DAILY_JSON,
 )
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_RECONCILE_DAILY_DIR
-from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_RECONCILE_DAILY_INDEX_JSONL
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_STABILITY_WINDOW_ARCHIVE_DIR
-from di_effect_tooling.repo.work_tracking_defaults import (
-    WORK_TRACKING_STABILITY_WINDOW_INDEX_NDJSON,
-)
+from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_STABILITY_WINDOW_INDEX_JSONL
 from di_effect_tooling.repo.work_tracking_defaults import WORK_TRACKING_STABILITY_WINDOW_LATEST_JSON
 from di_effect_tooling.repo.work_tracking_defaults import default_adapter_provider
 from di_effect_tooling.repo.work_tracking_defaults import default_master_provider
@@ -62,13 +61,13 @@ DEFAULT_MAX_ALLOWED_DRIFT = 0
 DEFAULT_MAX_DIFFS = 200
 DEFAULT_ENV_FILE = TOOLS_ENV_LOCAL_REL
 
-DEFAULT_DAILY_INDEX_FILE = WORK_TRACKING_RECONCILE_DAILY_INDEX_NDJSON
+DEFAULT_DAILY_INDEX_FILE = WORK_TRACKING_RECONCILE_DAILY_INDEX_JSONL
 DEFAULT_DAILY_ARCHIVE_DIR = WORK_TRACKING_RECONCILE_DAILY_DIR
 DEFAULT_DAILY_LATEST_OUTPUT_JSON = WORK_TRACKING_DUAL_TRACK_RECONCILE_DAILY_JSON
 
 DEFAULT_OUTPUT_JSON = WORK_TRACKING_STABILITY_WINDOW_LATEST_JSON
 DEFAULT_ARCHIVE_DIR = WORK_TRACKING_STABILITY_WINDOW_ARCHIVE_DIR
-DEFAULT_REPORT_INDEX_FILE = WORK_TRACKING_STABILITY_WINDOW_INDEX_NDJSON
+DEFAULT_REPORT_INDEX_FILE = WORK_TRACKING_STABILITY_WINDOW_INDEX_JSONL
 
 # ============================================================================
 # CLI
@@ -149,7 +148,7 @@ def run(  # noqa: PLR0913
     daily_index_file: str = typer.Option(
         DEFAULT_DAILY_INDEX_FILE,
         '--daily-index-file',
-        help='NDJSON index produced by run_work_tracking_daily_reconcile.',
+        help='JSONL index produced by run_work_tracking_daily_reconcile.',
     ),
     daily_archive_dir: str = typer.Option(
         DEFAULT_DAILY_ARCHIVE_DIR,
@@ -174,7 +173,7 @@ def run(  # noqa: PLR0913
     report_index_file: str = typer.Option(
         DEFAULT_REPORT_INDEX_FILE,
         '--report-index-file',
-        help='Append-only NDJSON index for stability-window reports.',
+        help='Append-only JSONL index for stability-window reports.',
     ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
@@ -196,12 +195,12 @@ def run(  # noqa: PLR0913
         no_env_file (bool): Skip dotenv overlay.
         use_mcp_auth_token_fallback (bool): Enable MCP token/URL fallback.
         run_id (Optional[str]): Optional run-id.
-        daily_index_file (str): Reconcile NDJSON index path.
+        daily_index_file (str): Reconcile JSONL index path.
         daily_archive_dir (str): Reconcile archive directory.
         daily_latest_output_json (str): Reconcile latest output path.
         output_json (str): Stable latest stability-window report path.
         archive_dir (str): Archive dir for stability-window reports.
-        report_index_file (str): Stability-window NDJSON index path.
+        report_index_file (str): Stability-window JSONL index path.
         config_path (Optional[str]): CLI config file path.
         config_section (Optional[str]): CLI config section name.
         log_json (bool): Enable JSON CLI logs.
@@ -209,7 +208,12 @@ def run(  # noqa: PLR0913
     Returns:
         int: Process exit code.
     """
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
         source_provider=source_provider,
         target_provider=target_provider,
         required_runs=required_runs,
@@ -228,14 +232,6 @@ def run(  # noqa: PLR0913
         output_json=output_json,
         archive_dir=archive_dir,
         report_index_file=report_index_file,
-    )
-    apply_cli_options(
-        ctx,
-        args,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
     )
     return _run(args)
 
@@ -280,7 +276,7 @@ def _run(args: SimpleNamespace) -> int:
         daily_result['exit_code'] = int(reconcile_exit)
 
     reconcile_index_path = root / str(args.daily_index_file)
-    index_entries = _load_ndjson_rows(reconcile_index_path)
+    index_entries = _load_jsonl_rows(reconcile_index_path)
     evaluation = _evaluate_window(
         index_entries=index_entries,
         required_runs=int(args.required_runs),
@@ -335,9 +331,8 @@ def _run(args: SimpleNamespace) -> int:
     archive_path = archive_dir / 'stability_window.{0}.json'.format(run_id)
     latest_path.parent.mkdir(parents=True, exist_ok=True)
 
-    report_text = json.dumps(payload, indent=2, ensure_ascii=True) + '\n'
-    write_text(archive_path, report_text, encoding='utf-8', newline='\n')
-    write_text(latest_path, report_text, encoding='utf-8', newline='\n')
+    write_json_mapping(archive_path, payload, ensure_parent=True)
+    write_json_mapping(latest_path, payload, ensure_parent=True)
 
     index_entry = {
         'generated_at': _utc_now(),
@@ -352,9 +347,7 @@ def _run(args: SimpleNamespace) -> int:
         'latest_path': _to_repo_relative(root=root, path=latest_path),
     }
     report_index_path = root / str(args.report_index_file)
-    report_index_path.parent.mkdir(parents=True, exist_ok=True)
-    with report_index_path.open('a', encoding='utf-8', newline='\n') as handle:
-        handle.write(json.dumps(index_entry, ensure_ascii=True) + '\n')
+    append_jsonl_mapping(report_index_path, index_entry, ensure_parent=True)
 
     emit_line(
         'Work-tracking stability window: status={0} required_runs={1} '
@@ -410,29 +403,16 @@ def _evaluate_window(
     }
 
 
-def _load_ndjson_rows(path: Path) -> List[Dict[str, object]]:
-    """Load NDJSON file rows as dictionaries.
+def _load_jsonl_rows(path: Path) -> List[Dict[str, object]]:
+    """Load JSONL file rows as dictionaries.
 
     Args:
-        path (Path): NDJSON file path.
+        path (Path): JSONL file path.
 
     Returns:
         List[Dict[str, object]]: Parsed rows.
     """
-    if not path.is_file():
-        return []
-    rows: List[Dict[str, object]] = []
-    for raw in path.read_text(encoding='utf-8').splitlines():
-        line = str(raw or '').strip()
-        if not line:
-            continue
-        try:
-            parsed = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        if isinstance(parsed, dict):
-            rows.append(parsed)
-    return rows
+    return load_optional_jsonl_mappings(path, skip_invalid=True)
 
 
 def _tail_rows(rows: Sequence[Mapping[str, object]], count: int) -> List[Dict[str, object]]:

@@ -90,23 +90,25 @@ def format_markdown(path: Path, content: str, *, config_dir: Optional[Path]) -> 
 
         override_thematic_break_renderer()
 
-        try:
-            toml_opts, _ = read_toml_opts(config_dir or path.parent)
-        except invalid_conf_error as exc:
-            raise RuntimeError(str(exc)) from exc
-        opts = {**default_opts, **toml_opts}
-        extensions = (
-            list(mdformat_plugins.PARSER_EXTENSIONS)
-            if opts.get('extensions') is None
-            else list(opts['extensions'])
-        )
-        codeformatters = (
-            list(mdformat_plugins.CODEFORMATTERS)
-            if opts.get('codeformatters') is None
-            else list(opts['codeformatters'])
-        )
-        protected_content, protected_math_blocks = _protect_math_blocks(content)
+        toml_opts, _ = read_toml_opts(config_dir or path.parent)
+    except ModuleNotFoundError as exc:
+        raise _build_mdformat_runtime_error(exc) from exc
+    except invalid_conf_error as exc:
+        raise RuntimeError(str(exc)) from exc
+    opts = {**default_opts, **toml_opts}
+    extensions = (
+        list(mdformat_plugins.PARSER_EXTENSIONS)
+        if opts.get('extensions') is None
+        else list(opts['extensions'])
+    )
+    codeformatters = (
+        list(mdformat_plugins.CODEFORMATTERS)
+        if opts.get('codeformatters') is None
+        else list(opts['codeformatters'])
+    )
+    protected_content, protected_math_blocks = _protect_math_blocks(content)
 
+    try:
         formatted = cast(
             str,
             mdformat_api.text(
@@ -117,20 +119,28 @@ def format_markdown(path: Path, content: str, *, config_dir: Optional[Path]) -> 
                 _filename=str(path),
             ),
         )
-        restored = _restore_math_blocks(formatted, protected_math_blocks)
-        normalized = _collapse_extra_blank_lines(restored)
-        stabilized = _restore_required_blank_lines(normalized)
-        newline = detect_newline_type(content, opts['end_of_line'])
-        return stabilized.replace('\n', newline)
     except ModuleNotFoundError as exc:
-        if _is_mdformat_import_error(exc):
-            return content
-        raise
+        raise _build_mdformat_runtime_error(exc) from exc
+    restored = _restore_math_blocks(formatted, protected_math_blocks)
+    normalized = _collapse_extra_blank_lines(restored)
+    stabilized = _restore_required_blank_lines(normalized)
+    newline = detect_newline_type(content, opts['end_of_line'])
+    return stabilized.replace('\n', newline)
 
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _build_mdformat_runtime_error(exc: ModuleNotFoundError) -> RuntimeError:
+    """Return a governed runtime error for missing mdformat dependencies."""
+    missing = str(getattr(exc, 'name', '') or '').strip() or 'mdformat runtime dependency'
+    return RuntimeError(
+        'mdformat runtime is unavailable in the current interpreter '
+        '(missing module: {0}). Repair the active environment with '
+        '"python -m scripts.checks.check_dev_toolchain_runtime --repair".'.format(missing)
+    )
 
 
 def _protect_math_blocks(markdown: str) -> Tuple[str, List[str]]:
@@ -144,13 +154,6 @@ def _protect_math_blocks(markdown: str) -> Tuple[str, List[str]]:
 
     protected = re.sub(r'\$\$.*?\$\$', _replace, markdown, flags=re.DOTALL)
     return protected, blocks
-
-
-def _is_mdformat_import_error(exc: ModuleNotFoundError) -> bool:
-    """Return whether one import error came from mdformat or its plugins."""
-    name = getattr(exc, 'name', '') or ''
-    text = str(exc)
-    return 'mdformat' in name or 'mdformat' in text
 
 
 def _restore_math_blocks(markdown: str, blocks: List[str]) -> str:

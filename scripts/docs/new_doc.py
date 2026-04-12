@@ -11,13 +11,12 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
-from di_effect_compat.toml import tomllib
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import apply_cli_options
+from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
@@ -68,7 +67,8 @@ def run(  # noqa: PLR0913
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Create and register document."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         title=title,
         domain=domain,
         doc_type=doc_type,
@@ -80,10 +80,6 @@ def run(  # noqa: PLR0913
         registry=registry,
         dry_run=dry_run,
         force=force,
-    )
-    apply_cli_options(
-        ctx,
-        args,
         config_path=config_path,
         config_section=config_section,
         log_json=log_json,
@@ -107,7 +103,7 @@ def _run(args: SimpleNamespace) -> int:
         emit_line('taxonomy not found: {0}'.format(taxonomy_path), file=sys.stderr)
         return 2
 
-    taxonomy = tomllib.loads(read_text(taxonomy_path, encoding='utf-8'))
+    taxonomy = load_toml_mapping(taxonomy_path)
     domain_spec = _resolve_domain_spec(taxonomy, args.domain)
     if domain_spec is None:
         emit_line('Unknown domain: {0}'.format(args.domain), file=sys.stderr)
