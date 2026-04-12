@@ -7,7 +7,9 @@
 How proof lanes execute safely, batch work, and verify end-to-end operational flows.
 
 ---
+
 ## Requirements
+
 ### Requirement: Pre-commit Uses a Safe File-Scoped Fast Path
 
 The repository pre-commit hook MUST prefer explicit file-scoped execution only when staged

@@ -626,6 +626,18 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-ADR-130"
+path = "adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md"
+title = "ADR-039: Unified Subject-Transition Kernel and Docker-First Local Persistence"
+type = "spec"
+domain = "ADR"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-ADR-043"
 path = "adr/adr-code-links.md"
 title = "ADR Code Link Registry"
@@ -3329,6 +3341,18 @@ notes = ""
 doc_id = "DOC-OPS-005"
 path = "operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md"
 title = "Full Mechanism Coverage and Convergence Map"
+type = "spec"
+domain = "OPS"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-OPS-037"
+path = "operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md"
+title = "Kernel Convergence and Residue Erasure"
 type = "spec"
 domain = "OPS"
 status = "active"

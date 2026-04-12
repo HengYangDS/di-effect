@@ -21,6 +21,8 @@ stages:
 variables:
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
   PIP_NO_PYTHON_VERSION_WARNING: "1"
+  PIP_ROOT_USER_ACTION: "ignore"
+  PIP_CACHE_DIR: ".cache/pip"
   DI_EFFECT_CLI_SMOKE_JOBS: "8"
   DI_EFFECT_MERMAID_CACHE: "1"
   DI_EFFECT_MERMAID_JOBS: "8"
@@ -90,6 +92,20 @@ before_script:
     python -m pip install --upgrade "pip<24"
   else
     python -m pip install --upgrade pip
+  fi
+- |
+  mkdir -p "${PIP_CACHE_DIR}" var/cache
+  if [ ! -f var/cache/cli_smoke.json ]; then
+    printf '{\n  "version": 2,\n  "entries": {}\n}\n' > var/cache/cli_smoke.json
+  fi
+  if [ ! -f var/cache/cli_scripts.json ]; then
+    printf '{\n  "version": 1,\n  "entries": {}\n}\n' > var/cache/cli_scripts.json
+  fi
+  if [ ! -f var/cache/cli_docstrings.json ]; then
+    printf '{\n  "version": 1,\n  "entries": {}\n}\n' > var/cache/cli_docstrings.json
+  fi
+  if [ ! -f var/cache/cli_inventory.json ]; then
+    printf '{\n  "version": 1,\n  "entries": {}\n}\n' > var/cache/cli_inventory.json
   fi
 - |
   python -m scripts.env.install_requirements --group dev --require-lock

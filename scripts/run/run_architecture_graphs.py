@@ -38,6 +38,7 @@ DEFAULT_PACKAGE = 'di_effect_core'
 DEFAULT_SOURCE = SCRIPT_ROOT / 'packages' / 'di-effect-core' / 'src'
 DEFAULT_LIKEC4_DIR = SCRIPT_ROOT / 'tools' / 'likec4' / 'models'
 DEFAULT_LIKEC4_OUTDIR = SCRIPT_ROOT / 'var' / 'artifacts' / 'diagrams' / 'likec4'
+DEFAULT_SKIP_MARKER = SCRIPT_ROOT / 'var' / 'artifacts' / 'diagrams' / 'skip.txt'
 DEFAULT_SUMMARY = SCRIPT_ROOT / 'var' / 'reports' / 'architecture' / 'graph-summary.json'
 
 # ============================================================================
@@ -216,6 +217,13 @@ def _write_summary(summary: Dict[str, object], path: Path) -> None:
     emit_line(f'Summary: {format_path(output_path, SCRIPT_ROOT)}')
 
 
+def _write_skip_marker(path: Path, *, reason: str) -> None:
+    """Persist a marker file when graph generation is intentionally skipped."""
+    marker_path = ensure_output_file(path)
+    marker_path.write_text(reason + '\n', encoding='utf-8')
+    emit_line(f'Skip marker: {format_path(marker_path, SCRIPT_ROOT)}')
+
+
 def _is_under(path: Path, root: Path) -> bool:
     """Return True when a path is under the given root."""
     try:
@@ -248,9 +256,6 @@ def _should_skip_changed_only(args) -> bool:
 def _run(args) -> int:
     """Execute architecture graph generation."""
     env = apply_pythonpath()
-    if args.changed_only and _should_skip_changed_only(args):
-        emit_line('No relevant architecture changes detected; skipping graph generation.')
-        return 0
     summary: Dict[str, object] = {
         'generated_at': utc_now(),
         'package': args.package,
@@ -259,6 +264,15 @@ def _run(args) -> int:
         'likec4_outdir': str(Path(args.likec4_outdir).resolve()),
         'steps': [],
     }
+    if args.changed_only and _should_skip_changed_only(args):
+        reason = 'No relevant architecture changes detected; skipping graph generation.'
+        summary['status'] = 'skipped'
+        summary['reason'] = reason
+        _append_step(summary, name='change_detection', status='skipped')
+        emit_line(reason)
+        _write_skip_marker(DEFAULT_SKIP_MARKER, reason=reason)
+        _write_summary(summary, Path(args.summary))
+        return 0
 
     likec4_outdir = ensure_output_dir(args.likec4_outdir)
     grimp_dir = ensure_output_dir(SCRIPT_ROOT / 'var' / 'artifacts' / 'diagrams' / 'grimp')

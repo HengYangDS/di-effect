@@ -7,12 +7,21 @@
 import json
 from types import SimpleNamespace
 
+import pytest
+
 from scripts.maintenance import discover_skill_opportunities
 from scripts.maintenance import skill_opportunity_runtime as opportunity_runtime
 
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+@pytest.fixture(autouse=True)
+def _clear_runtime_report_env(monkeypatch):
+    monkeypatch.delenv('DI_EFFECT_TEST_REPORT_DIR', raising=False)
+    monkeypatch.delenv('DI_EFFECT_TEST_REPORT_NAME', raising=False)
+    monkeypatch.delenv('DI_EFFECT_COVERAGE_XML', raising=False)
 
 
 def test_classify_path_maps_known_domains():
