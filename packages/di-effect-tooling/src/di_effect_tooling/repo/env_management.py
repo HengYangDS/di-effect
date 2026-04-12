@@ -25,6 +25,7 @@ from di_effect_tooling.repo.env_contract import HostEnvContract
 from di_effect_tooling.repo.env_contract import load_conda_environment_baseline
 from di_effect_tooling.repo.env_contract import load_host_env_contract
 from di_effect_tooling.repo.env_contract import normalize_python_minor
+from di_effect_tooling.repo.requirements_management import resolve_requirements_path
 
 # ============================================================================
 # Types and Constants
@@ -326,12 +327,9 @@ def _host_env_lock(contract: HostEnvContract):
 
 def _resolve_requirements_path(contract: HostEnvContract) -> str:
     """Return the locked requirements path for the host environment, if available."""
-    # We use a late import to avoid circular dependencies if install_requirements moves
-    from scripts.env import install_requirements
-
     try:
         return str(
-            install_requirements._resolve_requirements_path(
+            resolve_requirements_path(
                 root=contract.root,
                 group=contract.requirements_group,
                 require_lock=True,
