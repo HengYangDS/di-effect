@@ -279,3 +279,14 @@ def __getattr__(name: str):
     if name == 'normalize_python_minor':
         return _normalize_python_minor
     raise AttributeError(name)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+globals()['resolve_repo_root'] = _resolve_repo_root
+globals()['load_host_env_contract'] = _load_host_env_contract
+globals()['default_ide_sdk_name'] = _default_ide_sdk_name
+globals()['load_conda_environment_baseline'] = _load_conda_environment_baseline
+globals()['normalize_python_minor'] = _normalize_python_minor

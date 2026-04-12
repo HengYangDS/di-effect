@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 10/12 completed
+- Progress: 11/13 completed
 - Last Updated: 2026-04-12
 
 ---
@@ -33,6 +33,8 @@
   Puppeteer flags in CI containers.
 - [x] 1.6 Route Python 3.6-sensitive policy date parsing through the shared compat ISO-date
   helpers so compat jobs do not fail on `date.fromisoformat`.
+- [x] 1.7 Publish explicit host-env contract helper names so Python 3.6 script imports do not rely
+  on module-level `__getattr__`.
 
 ---
 
