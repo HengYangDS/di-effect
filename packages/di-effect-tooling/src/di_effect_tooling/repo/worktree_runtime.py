@@ -19,6 +19,8 @@ from di_effect_tooling.git.commands import git_head_branch
 from di_effect_tooling.git.commands import git_head_sha
 from di_effect_tooling.git.commands import git_is_dirty
 from di_effect_tooling.process.commands import run_command
+from di_effect_tooling.repo._branch_naming_common import resolve_branch_role_suffix
+from di_effect_tooling.repo._worktree_common import build_default_worktree_path
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_INTEGRATION_BRANCHES
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_RELEASE_BRANCHES
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_TASK_BRANCH_PREFIX
@@ -130,23 +132,18 @@ def normalize_task_branch_name(value: object) -> str:
     Raises:
         ValueError: If the candidate branch token is empty or violates task-branch rules.
     """
-    token = normalize_branch_name(value).strip()
-    if not token:
-        raise ValueError('Task branch name must be non-empty.')
-    token = token.strip('/')
+    token = normalize_branch_name(value).strip().strip('/')
     if token in BRANCH_PROMOTION_INTEGRATION_BRANCHES or token in BRANCH_PROMOTION_RELEASE_BRANCHES:
         raise ValueError('Task branch must not reuse protected integration or release branches.')
     task_prefix = BRANCH_PROMOTION_TASK_BRANCH_PREFIX
-    if token.startswith(task_prefix):
-        suffix = token[len(task_prefix) :].strip('/')
-        if not suffix:
-            message = f'Task branch name must include a suffix after {task_prefix}.'
-            raise ValueError(message)
-        return '{0}{1}'.format(task_prefix, suffix)
-    if '/' in token:
-        message = f'Task worktree branches must use {task_prefix}* naming.'
-        raise ValueError(message)
-    return '{0}{1}'.format(task_prefix, token)
+    suffix = resolve_branch_role_suffix(
+        value,
+        prefix=task_prefix,
+        empty_message='Task branch name must be non-empty.',
+        missing_suffix_message=f'Task branch name must include a suffix after {task_prefix}.',
+        invalid_pattern_message=f'Task worktree branches must use {task_prefix}* naming.',
+    )
+    return '{0}{1}'.format(task_prefix, suffix)
 
 
 def build_default_task_worktree_path(primary_root: Path, branch_name: object) -> Path:
@@ -160,8 +157,7 @@ def build_default_task_worktree_path(primary_root: Path, branch_name: object) ->
         Path: Canonical sibling worktree path for the task branch.
     """
     normalized_branch = normalize_task_branch_name(branch_name)
-    suffix = normalized_branch.replace('/', '-')
-    return primary_root.parent / '{0}-{1}'.format(primary_root.name, suffix)
+    return build_default_worktree_path(primary_root, normalized_branch)
 
 
 def describe_task_worktree_binding(
@@ -221,7 +217,6 @@ def list_git_worktrees(root: Path) -> Tuple[WorktreeInfo, ...]:
         cwd=root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode != 0:
         detail = str(result.stderr or result.stdout or '').strip()
@@ -246,7 +241,6 @@ def prune_git_worktrees(root: Path) -> None:
         cwd=root,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode == 0:
         return
@@ -348,7 +342,6 @@ def repair_primary_worktree_branch(
         env=env,
         capture_output=True,
         encoding='utf-8',
-        errors='replace',
     )
     if result.returncode != 0:
         detail = str(result.stderr or result.stdout or '').strip()
