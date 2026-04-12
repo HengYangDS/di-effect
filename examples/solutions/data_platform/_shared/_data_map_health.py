@@ -10,7 +10,13 @@ from typing import Mapping
 from typing import MutableMapping
 from typing import Optional
 
+<<<<<<< HEAD
+from di_effect_stdlib.config.loaders.files import dump_json_document
+from di_effect_stdlib.io.text import write_text
+||||||| cdf0a5b61
+=======
 from di_effect_stdlib.config.loaders.files import write_json_mapping
+>>>>>>> dev
 
 # ============================================================================
 # Exports
@@ -90,7 +96,22 @@ def apply_health_template(
 def write_data_map_snapshot(path: Path, snapshot: Mapping[str, object]) -> Path:
     """Write a data map snapshot to disk."""
     target = Path(path).expanduser()
+<<<<<<< HEAD
+    write_text(
+        target,
+        dump_json_document(snapshot, indent=2, sort_keys=True),
+        encoding='utf-8',
+        ensure_parent=True,
+    )
+||||||| cdf0a5b61
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
+        json.dumps(snapshot, indent=2, sort_keys=True),
+        encoding='utf-8',
+    )
+=======
     write_json_mapping(target, snapshot, ensure_parent=True)
+>>>>>>> dev
     return target
 
 
