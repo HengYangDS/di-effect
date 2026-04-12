@@ -92,13 +92,23 @@ before_script:
     python -m pip install --upgrade pip
   fi
 - |
-  python -m scripts.env.install_requirements --group dev --require-lock
-  # python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock
-  # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.lock
-  # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.lock
-  # python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.lock
-  # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.lock
-  # python -m pip install -r .config/requirements/requirements-optional-pydantic1.lock
+  if [ "${PYTHON_VERSION:-3.12}" = "3.12" ] && [ -f .config/requirements/requirements-dev.lock ]; then
+    python -m pip install -r .config/requirements/requirements-dev.lock
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.lock
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.lock
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.lock
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.lock
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic1.lock
+  else
+    python -m pip install -r .config/requirements/requirements-dev.txt
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.txt
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.txt
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.txt
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.txt
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic1.txt
+  fi
 
 .install_node_24: &install_node_24 |
   set -e
@@ -150,12 +160,33 @@ before_script:
       exit 1
       ;;
   esac
-  mkdir -p .bin
+  ci_bin_dir="var/tmp/ci/bin"
+  mkdir -p "${ci_bin_dir}"
   curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_${actionlint_arch}.tar.gz" \
-    | tar -xz -C .bin actionlint
-  chmod +x .bin/actionlint
-  export PATH="$(pwd)/.bin:${PATH}"
+    | tar -xz -C "${ci_bin_dir}" actionlint
+  chmod +x "${ci_bin_dir}/actionlint"
+  export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
   actionlint -version
+
+.install_taplo: &install_taplo |
+  set -euo pipefail
+  TAPLO_VERSION="0.10.0"
+  case "$(uname -m)" in
+    x86_64|amd64) taplo_arch="x86_64" ;;
+    aarch64|arm64) taplo_arch="aarch64" ;;
+    *)
+      echo "Unsupported architecture for taplo: $(uname -m)" >&2
+      exit 1
+      ;;
+  esac
+  ci_bin_dir="var/tmp/ci/bin"
+  mkdir -p "${ci_bin_dir}"
+  curl -fsSL "https://github.com/tamasfe/taplo/releases/download/${TAPLO_VERSION}/taplo-linux-${taplo_arch}.gz" \
+    | gzip -dc > "${ci_bin_dir}/taplo"
+  chmod +x "${ci_bin_dir}/taplo"
+  export DI_EFFECT_TAPLO_BIN="$(pwd)/${ci_bin_dir}/taplo"
+  export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
+  taplo --version
 
 .install_pre_commit: &install_pre_commit |
   python -m pip install pre-commit
@@ -231,8 +262,14 @@ precommit:
   stage: policy
   script:
   - *install_node_24
+  - *install_taplo
   - python -m pip install --upgrade pip
-  - python -m scripts.env.install_requirements --group dev --require-lock
+  - |
+    if [ "${PYTHON_VERSION:-3.12}" = "3.12" ] && [ -f .config/requirements/requirements-dev.lock ]; then
+      python -m pip install -r .config/requirements/requirements-dev.lock
+    else
+      python -m pip install -r .config/requirements/requirements-dev.txt
+    fi
   - *install_pre_commit
   - |
     base=""
@@ -267,10 +304,12 @@ gitleaks:
       apt-get install -y --no-install-recommends curl
     fi
     GITLEAKS_VERSION="8.18.4"
-    mkdir -p .bin
+    ci_bin_dir="var/tmp/ci/bin"
+    mkdir -p "${ci_bin_dir}"
     curl -sL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
-      | tar -xz -C .bin gitleaks
-    export PATH="$(pwd)/.bin:${PATH}"
+      | tar -xz -C "${ci_bin_dir}" gitleaks
+    chmod +x "${ci_bin_dir}/gitleaks"
+    export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
   - mkdir -p var/reports/gitleaks
   - set -o pipefail
   - python -m pre_commit run gitleaks --all-files --hook-stage manual --color always | tee var/reports/gitleaks/gitleaks.log
@@ -287,9 +326,9 @@ gitleaks:
       base=""
     fi
     if [ -n "${base}" ]; then
-      .bin/gitleaks detect --source . --log-opts "${base}..${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
+      var/tmp/ci/bin/gitleaks detect --source . --log-opts "${base}..${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
     else
-      .bin/gitleaks detect --source . --log-opts "--max-count=1 ${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
+      var/tmp/ci/bin/gitleaks detect --source . --log-opts "--max-count=1 ${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
     fi
   artifacts:
     when: always
