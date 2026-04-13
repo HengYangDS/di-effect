@@ -84,16 +84,33 @@ def sync_board() -> None:
     execution_warnings = _execution_mode_warnings(execution_mode)
     if execution_warnings:
         lines.append('Execution warnings: {0}'.format('; '.join(execution_warnings)))
-    lines.append(
-        'State projection: {0}'.format(
-            ', '.join(
-                [
-                    '{0}={1}'.format(state, projection_counts[state])
-                    for state in STATE_PROJECTION_ORDER
-                ]
-            )
-        )
+    projection_summary = ', '.join(
+        [
+            '{0}={1}'.format(state, projection_counts[state])
+            for state in STATE_PROJECTION_ORDER
+        ]
     )
+    lines.append('State projection: {0}'.format(projection_summary))
+    
+    # Standardized Heartbeats & Agent Health
+    heartbeats = load_agent_heartbeats()
+    if heartbeats:
+        lines.append('')
+        lines.append('## Active Agents')
+        for hb in heartbeats:
+            age = hb.get('age_seconds', 0)
+            status = 'active'
+            if age > 120:  # Warning threshold
+                status = 'stale (age={0}s)'.format(age)
+            
+            lines.append('- **{0}** [pid={1}, {2}]: status={3}, kind={4}'.format(
+                hb.get('agent_id', 'unknown'),
+                hb.get('pid', '-'),
+                hb.get('stage', 'unknown'),
+                status,
+                hb.get('kind', 'legacy'),
+            ))
+
     for status in STATUS_ORDER:
         lines.append('')
         lines.append('## {0}'.format(STATUS_LABELS[status]))

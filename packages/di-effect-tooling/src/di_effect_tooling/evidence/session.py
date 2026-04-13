@@ -19,6 +19,7 @@ import time
 from pathlib import Path
 from typing import IO
 from typing import Any
+from typing import Callable
 from typing import Dict
 from typing import Iterable
 from typing import Mapping
@@ -43,6 +44,8 @@ from di_effect_tooling.process.commands import EXTERNAL_TEXT_ERRORS
 from di_effect_tooling.repo.paths.directories import (
     resolve_evidence_dir as resolve_repo_evidence_dir,
 )
+from di_effect_tooling.repo.agent_coordination import emit_agent_pulse
+from di_effect_tooling.repo.agent_telemetry import emit_telemetry_event
 
 # ============================================================================
 # Exports
@@ -254,6 +257,10 @@ class EvidenceSession:
         self._manifest: Dict[str, object] = {}
         self._started_at = _utc_now()
         self._evidence_tag = evidence_tag
+        self._agent_id = str((metadata or {}).get('responsible_agent_id') or os.environ.get('DI_EFFECT_AGENT_ID') or '').strip()
+        self._governance_stage = str((metadata or {}).get('governance_stage') or os.environ.get('DI_EFFECT_GOVERNANCE_STAGE') or 'operation').strip()
+        self._claim_ids = list((metadata or {}).get('claim_ids') or [])
+        
         if evidence_dir is None:
             return
         os.environ[EVIDENCE_DIR_ENV] = str(evidence_dir)
@@ -281,6 +288,7 @@ class EvidenceSession:
         self.write(f'started_at={self._started_at}')
         if evidence_tag:
             self.write(f'evidence_tag={evidence_tag}')
+        self._pulse()
         self._write_manifest(status='running')
 
     @property
@@ -312,6 +320,14 @@ class EvidenceSession:
         """
         emit_line(message, flush=True)
         self.write(message)
+        if self._agent_id:
+            emit_telemetry_event(
+                agent_id=self._agent_id,
+                level='INFO',
+                category='evidence',
+                message=message,
+                root=self._root,
+            )
 
     def run_command(
         self,
@@ -358,6 +374,7 @@ class EvidenceSession:
             preview=preview,
             heartbeat_seconds=heartbeat_seconds,
             timeout_seconds=timeout_seconds,
+            pulse_callback=self._pulse,
         )
 
     def record_latest(self, name: str, *, extra: Optional[Mapping[str, object]] = None) -> None:
@@ -384,6 +401,16 @@ class EvidenceSession:
             else:
                 entry['extra'] = normalized
         update_latest_index(self._root, name, entry)
+
+    def _pulse(self) -> None:
+        """Emit one standardized agent heartbeat pulse if agent identity is available."""
+        if self._agent_id:
+            emit_agent_pulse(
+                agent_id=self._agent_id,
+                stage=self._governance_stage,
+                claim_ids=self._claim_ids,
+                root=self._root,
+            )
 
     def close(self, *, status: str, exit_code: Optional[int] = None) -> None:
         """Close the evidence session and finalize the manifest.
@@ -606,6 +633,7 @@ def _handle_idle_process(
     last_heartbeat: float,
     heartbeat_seconds: float,
     timeout_seconds: float,
+    pulse_callback: Optional[Callable[[], None]] = None,
 ) -> Tuple[Optional[int], float]:
     """Handle one idle poll interval for a running subprocess.
 
@@ -619,6 +647,7 @@ def _handle_idle_process(
         last_heartbeat (float): Timestamp of the last emitted heartbeat.
         heartbeat_seconds (float): Idle interval before heartbeats are emitted.
         timeout_seconds (float): Maximum allowed runtime before forced termination.
+        pulse_callback (Optional[Callable[[], None]]): Optional pulse emission callback.
 
     Returns:
         Tuple[Optional[int], float]: Optional timeout exit code and updated heartbeat timestamp.
@@ -643,6 +672,8 @@ def _handle_idle_process(
             'Command still running after {0:.1f}s: {1}'.format(elapsed, preview),
             log_handle=log_handle,
         )
+        if pulse_callback:
+            pulse_callback()
         return None, now
     return None, last_heartbeat
 
@@ -656,6 +687,7 @@ def _drain_command_output(
     preview: str,
     heartbeat_seconds: float,
     timeout_seconds: float,
+    pulse_callback: Optional[Callable[[], None]] = None,
 ) -> int:
     """Drain subprocess output while enforcing liveness reporting.
 
@@ -667,6 +699,7 @@ def _drain_command_output(
         preview (str): Human-readable command preview.
         heartbeat_seconds (float): Idle interval before heartbeats are emitted.
         timeout_seconds (float): Maximum allowed runtime before forced termination.
+        pulse_callback (Optional[Callable[[], None]]): Optional pulse emission callback.
 
     Returns:
         int: Command exit code.
@@ -692,6 +725,7 @@ def _drain_command_output(
                 last_heartbeat=last_heartbeat,
                 heartbeat_seconds=heartbeat_seconds,
                 timeout_seconds=timeout_seconds,
+                pulse_callback=pulse_callback,
             )
             if timeout_code is not None:
                 return timeout_code

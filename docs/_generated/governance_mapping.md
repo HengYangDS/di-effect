@@ -6,7 +6,7 @@
 - Policies with policy modules: 46
 - Policies with enforcement surfaces: 41
 - Policies with explicit refs: 48
-- Policies with structural refs: 35
+- Policies with structural refs: 36
 - Module-only policies: 5
 
 ---
@@ -25,7 +25,7 @@
 | `action_profile_contracts.toml`      | action profile contracts           |    2 | yes   | yes    | ok     |
 | `commit_message.toml`                | commit message policy              |    1 | no    | yes    | review |
 | `ci_template_consistency.toml`       | ci template consistency policy     |    2 | yes   | yes    | ok     |
-| `doc_naming.toml`                    | doc naming policy                  |    4 | yes   | yes    | ok     |
+| `doc_naming.toml`                    | doc naming policy                  |    5 | yes   | yes    | ok     |
 | `agent_guide_contract.toml`          | agent guide contract policy        |    2 | yes   | yes    | ok     |
 | `root_artifacts.toml`                | root artifacts policy              |    2 | yes   | yes    | ok     |
 | `repo_root_layout.toml`              | repo root layout policy            |    2 | yes   | yes    | ok     |
@@ -155,12 +155,12 @@
 
 - Status: ok
 - Explicit refs:
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/doc_naming_policy.py`
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/doc_naming_types.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/change_flags.py`
 - `scripts/checks/check_doc_filename_casing.py`
 - `scripts/checks/check_doc_naming.py`
 - Structural refs:
-- none
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/doc_naming_policy.py`
 
 ### `agent_guide_contract.toml`
 
