@@ -8,11 +8,15 @@ Establish a package-first core where the `di-effect-core` and `di-effect-tooling
 provide the authoritative bootstrap and execution environment, replacing legacy top-level scripts.
 
 ---
+
 ## Requirements
+
 ### Requirement: Governance Package Core
+
 The core runtime MUST enforce mandatory IR emission and audit envelope wrapping for all subject-transition events.
 
 #### Scenario: Mandatory Audit Wrap
+
 - Given a core runtime transition
 - When the execution begins
 - Then the transition MUST emit a signed Audit Envelope containing the transition's IR CAS hash.
@@ -164,3 +168,12 @@ The repository MUST maintain exactly one canonical pivot-native routing and waiv
 - THEN the returned payload MUST include the dynamic projection of those waivers
 - AND it MUST remain compatible with existing exception-policy consumers
 
+### Requirement: Stale Agent Detection
+
+The control plane MUST identify and warn about agents whose heartbeats are older than 120 seconds.
+
+#### Scenario: Stale Warning on Board
+
+- Given a stale pulse file (>120s old)
+- When the board is synchronized
+- Then the agent status MUST be displayed as 'stale' with its age.

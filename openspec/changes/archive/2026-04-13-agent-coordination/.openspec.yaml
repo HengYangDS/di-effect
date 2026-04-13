@@ -1,0 +1,10 @@
+# OpenSpec Change Metadata
+# Standardized Agent Heartbeats and Telemetry
+
+slug: agent-coordination
+created-date: 2026-04-13
+status: active
+owner: coordinator
+capabilities:
+  - kernel
+  - agent-telemetry

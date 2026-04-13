@@ -84,21 +84,22 @@ block with `python -m scripts.maintenance.update_openspec_taxonomy_overview`.
 
 ### Family Catalog
 
-| Family            | Description                                                                                                    | Capabilities                                                                                          |
-| ----------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `agent-surfaces`  | Capabilities that govern neutral agent entrypoints, shared skills, and coordination surfaces.                  | `agent-surface-contracts`, `control-plane-coordination`                                               |
-| `architecture`    | Capabilities that govern static structure, package boundaries, and modeling surfaces.                          | `architecture-modeling`, `kernel`, `layer-direction`, `package-isolation`, `repo-ontology-governance` |
-| `interop`         | Capabilities that govern provider and bridge contracts between repository truth and external tooling.          | `mcp-bridge-contracts`, `mcp-configuration-governance`, `provider-boundaries`                         |
-| `proof`           | Capabilities that govern proof thresholds, proof lanes, and retained evidence.                                 | `evidence-thresholds`, `proof-baseline`, `proof-lane-execution`                                       |
-| `repo-governance` | Capabilities that govern repository defaults, document lifecycle, and other current-truth governance surfaces. | `defaults-governance`, `document-lifecycle`, `output-governance`                                      |
-| `runtime`         | Capabilities that govern runtime loading, readiness, and scheduled execution behavior.                         | `runtime-boundary-loading`, `runtime-readiness`, `schedule-maintenance`                               |
-| `spec-governance` | Capabilities that govern OpenSpec lifecycle authority, topology, and validation.                               | `change-lifecycle`, `official-surface-reuse`, `openspec-validation`, `taxonomy-governance`            |
+| Family            | Description                                                                                                    | Capabilities                                                                                                                            |
+| ----------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `agent-surfaces`  | Capabilities that govern neutral agent entrypoints, shared skills, and coordination surfaces.                  | `agent-surface-contracts`, `control-plane-coordination`                                                                                 |
+| `architecture`    | Capabilities that govern static structure, package boundaries, and modeling surfaces.                          | `agent-telemetry`, `architecture-modeling`, `kernel`, `layer-direction`, `package-isolation`, `pipeline-ir`, `repo-ontology-governance` |
+| `interop`         | Capabilities that govern provider and bridge contracts between repository truth and external tooling.          | `mcp-bridge-contracts`, `mcp-configuration-governance`, `provider-boundaries`                                                           |
+| `proof`           | Capabilities that govern proof thresholds, proof lanes, and retained evidence.                                 | `evidence-thresholds`, `proof-baseline`, `proof-lane-execution`                                                                         |
+| `repo-governance` | Capabilities that govern repository defaults, document lifecycle, and other current-truth governance surfaces. | `defaults-governance`, `document-lifecycle`, `output-governance`                                                                        |
+| `runtime`         | Capabilities that govern runtime loading, readiness, and scheduled execution behavior.                         | `runtime-boundary-loading`, `runtime-readiness`, `schedule-maintenance`                                                                 |
+| `spec-governance` | Capabilities that govern OpenSpec lifecycle authority, topology, and validation.                               | `change-lifecycle`, `official-surface-reuse`, `openspec-validation`, `taxonomy-governance`                                              |
 
 ### Capability Catalog
 
 | Capability                     | Family            | Owner Object                      | Primary Invariant                                          | Purpose                                                                                                                                                                                       |
 | ------------------------------ | ----------------- | --------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `agent-surface-contracts`      | `agent-surfaces`  | `repo-agent-entrypoints`          | backend-neutral repository agent surface contract          | Backend-neutral repository agent entrypoints, shared workflow skills, canonical skill interfaces, and neutral agent defaults.                                                                 |
+| `agent-telemetry`              | `architecture`    | `agent-coordination`              | standardized agent heartbeats and observability streams    | Standardize agent liveness and observability signals to ensure reliable coordination in multi-agent environments.                                                                             |
 | `architecture-modeling`        | `architecture`    | `architecture-model-sources`      | model ownership and modeling truth                         | Architecture model ownership and modeling-tool truth surfaces.                                                                                                                                |
 | `change-lifecycle`             | `spec-governance` | `openspec-change-folders`         | change state transition and active-to-archive semantics    | OpenSpec change lifecycle semantics: when a change is required, where active work lives, how tasks stay change-local, and when archive becomes authoritative.                                 |
 | `control-plane-coordination`   | `agent-surfaces`  | `multi-agent-control-plane-state` | coordination state and mastership                          | Multi-agent coordination state, claim isolation, and master-provider rules.                                                                                                                   |
@@ -113,6 +114,7 @@ block with `python -m scripts.maintenance.update_openspec_taxonomy_overview`.
 | `openspec-validation`          | `spec-governance` | `repo-openspec-validation-layer`  | repo-local validation over live OpenSpec truth             | Repo-local OpenSpec validation, delta parsing, taxonomy overview sync, and routing evidence rules.                                                                                            |
 | `output-governance`            | `repo-governance` | `governed-output-surfaces`        | canonical human-and-agent report structure                 | Canonical human-and-agent report structure for governed multi-line output surfaces.                                                                                                           |
 | `package-isolation`            | `architecture`    | `package-boundary-contracts`      | package isolation and allowed package shape                | Package shape, package boundaries, and isolated dependency contracts.                                                                                                                         |
+| `pipeline-ir`                  | `architecture`    | `data-ir`                         | engine-agnostic pipeline intermediate representation       | TBD - created by archiving change adapter-enablement. Update Purpose after archive.                                                                                                           |
 | `proof-baseline`               | `proof`           | `baseline-proof-gates`            | minimum proof thresholds                                   | Baseline proof requirements such as tests, lint, builds, and coverage.                                                                                                                        |
 | `proof-lane-execution`         | `proof`           | `proof-lane-composition`          | how proof lanes execute and compose                        | How proof lanes execute safely, batch work, and verify end-to-end operational flows.                                                                                                          |
 | `provider-boundaries`          | `interop`         | `provider-adapter-boundaries`     | provider isolation across neutral ports                    | Provider adapter boundary contracts across neutral ports.                                                                                                                                     |
@@ -125,6 +127,7 @@ block with `python -m scripts.maintenance.update_openspec_taxonomy_overview`.
 ### Routing Questions
 
 - `agent-surface-contracts`: Is the change about the root agent entrypoint, shared OpenSpec workflow skills, canonical skill interfaces, or backend-neutral agent defaults?
+- `agent-telemetry`: Does the change involve agent liveness, pulses, or telemetry?
 - `architecture-modeling`: Is the change about architecture model ownership, modeling artifacts, or the tool-specific truth used to render them?
 - `change-lifecycle`: Is the change about when a change is required, what belongs in an active change folder, how tasks advance, or when archive becomes authoritative?
 - `control-plane-coordination`: Is the change about how multiple agents coordinate, claim work, or enforce local-first worktree and remote projection rules?
@@ -139,6 +142,7 @@ block with `python -m scripts.maintenance.update_openspec_taxonomy_overview`.
 - `openspec-validation`: Is the change about repository validation of OpenSpec artifacts, taxonomy projections, routing metadata, or other additive policy checks?
 - `output-governance`: Is the change about shared multi-line report structure, rendering hierarchy, or additive report metadata for governed output surfaces?
 - `package-isolation`: Is the change about what belongs inside a package boundary or how packages may depend on one another?
+- `pipeline-ir`: Does the change involve the pipeline IR substrate or Substrait logical mapping?
 - `proof-baseline`: Is the change about baseline proof thresholds such as tests, lint, builds, or other minimum acceptance gates?
 - `proof-lane-execution`: Is the change about how proof lanes batch work, choose execution paths, or compose end-to-end verification flows?
 - `provider-boundaries`: Is the change about how provider-specific adapters stop at the neutral port boundary?
@@ -161,6 +165,7 @@ block with `python -m scripts.maintenance.update_openspec_taxonomy_overview`.
 ### Decision Axes
 
 - `agent-surface-contracts`: `lifecycle`, `surface`, `consumer`, `authority`
+- `agent-telemetry`: `lifecycle`, `surface`, `consumer`
 - `architecture-modeling`: `lifecycle`, `surface`, `consumer`, `authority`
 - `change-lifecycle`: `lifecycle`, `surface`, `consumer`, `authority`
 - `control-plane-coordination`: `lifecycle`, `surface`, `consumer`, `authority`
@@ -175,6 +180,7 @@ block with `python -m scripts.maintenance.update_openspec_taxonomy_overview`.
 - `openspec-validation`: `lifecycle`, `surface`, `consumer`, `authority`
 - `output-governance`: `lifecycle`, `surface`, `consumer`, `authority`
 - `package-isolation`: `lifecycle`, `surface`, `consumer`, `authority`
+- `pipeline-ir`: `lifecycle`, `surface`
 - `proof-baseline`: `lifecycle`, `surface`, `consumer`, `authority`
 - `proof-lane-execution`: `lifecycle`, `surface`, `execution`, `consumer`, `authority`
 - `provider-boundaries`: `lifecycle`, `surface`, `consumer`, `authority`
@@ -187,6 +193,7 @@ block with `python -m scripts.maintenance.update_openspec_taxonomy_overview`.
 ### Recommended Facets
 
 - `agent-surface-contracts`: `authority=repo-local`; `consumer=agent,hybrid`; `lifecycle=activation,authoring,runtime`; `surface=skills,docs,schema`
+- `agent-telemetry`: `consumer=agent,human`; `lifecycle=activation,implementation,validation,runtime`; `surface=cli,docs`
 - `architecture-modeling`: `authority=repo-local`; `consumer=human,hybrid`; `lifecycle=authoring,validation`; `surface=docs,schema`
 - `change-lifecycle`: `authority=official,repo-local`; `consumer=human,agent`; `lifecycle=authoring,implementation,archive`; `surface=cli,docs,schema`
 - `control-plane-coordination`: `authority=repo-local`; `consumer=agent,hybrid`; `lifecycle=implementation,runtime`; `surface=docs,schema`
@@ -201,6 +208,7 @@ block with `python -m scripts.maintenance.update_openspec_taxonomy_overview`.
 - `openspec-validation`: `authority=repo-local`; `consumer=human,agent`; `lifecycle=validation,authoring`; `surface=schema,docs,cli`
 - `output-governance`: `authority=repo-local`; `consumer=human,agent`; `lifecycle=runtime,validation`; `surface=cli,mcp,schema`
 - `package-isolation`: `authority=repo-local`; `consumer=human,hybrid`; `lifecycle=authoring,validation`; `surface=schema,docs`
+- `pipeline-ir`: `lifecycle=authoring,validation,runtime`; `surface=cli,docs`
 - `proof-baseline`: `authority=repo-local`; `consumer=human,agent`; `lifecycle=validation`; `surface=cli,docs,schema`
 - `proof-lane-execution`: `authority=official,repo-local`; `consumer=agent,hybrid`; `execution=host,container`; `lifecycle=validation,runtime`; `surface=cli,mcp,docs`
 - `provider-boundaries`: `authority=repo-local`; `consumer=agent,hybrid`; `lifecycle=implementation,validation`; `surface=docs,schema`
