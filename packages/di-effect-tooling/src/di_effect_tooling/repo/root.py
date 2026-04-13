@@ -13,6 +13,8 @@ from pathlib import Path
 from typing import Optional
 from typing import Union
 
+from di_effect_stdlib.io.text import read_lines
+
 # ============================================================================
 # Exports
 # ============================================================================
@@ -102,7 +104,7 @@ def _resolve_primary_checkout_root(checkout_root: Path) -> Path:
     if not git_marker.is_file():
         return checkout_root
     try:
-        first_line = git_marker.read_text(encoding='utf-8').splitlines()[0]
+        first_line = read_lines(git_marker)[0]
     except (FileNotFoundError, IndexError, OSError, UnicodeDecodeError):
         return checkout_root
     if not first_line.startswith('gitdir:'):

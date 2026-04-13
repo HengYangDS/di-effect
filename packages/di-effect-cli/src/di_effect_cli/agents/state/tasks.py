@@ -14,16 +14,6 @@ from typing import List
 from typing import Tuple
 from typing import cast
 
-from di_effect_contracts.repo.event_rows import event_has
-from di_effect_contracts.repo.event_rows import event_text
-from di_effect_contracts.repo.event_rows import event_value
-from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_patch
-from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_snapshot
-from di_effect_contracts.repo.transition_capsule import handoff_locator_fields_present
-from di_effect_contracts.repo.transition_capsule import resolve_handoff_json_ref_fields
-from di_effect_contracts.repo.transition_capsule import resolve_transition_capsule_snapshot
-from di_effect_contracts.repo.transition_capsule import transition_capsule_has_handoff
-
 from di_effect_cli.agents.core.constants import STATUS_ORDER
 from di_effect_cli.agents.core.identity import normalize_context_refs
 from di_effect_cli.agents.core.identity import normalize_task_ids

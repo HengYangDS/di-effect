@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 599,
+  "entry_count": 600,
   "collections": [
     {
       "id": "getting-started",
@@ -815,7 +815,7 @@
       "path": "architecture/framework-overview-quick-start-and-examples.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 22978,
+      "size_bytes": 23085,
       "type": "spec"
     },
     {
@@ -1669,7 +1669,7 @@
       "path": "guides/reference/repo-governance-operating-model-appendices-core-surfaces.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 33236,
+      "size_bytes": 33240,
       "type": "guide"
     },
     {
@@ -1690,7 +1690,7 @@
       "path": "guides/reference/repo-layout.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 31188,
+      "size_bytes": 31281,
       "type": "guide"
     },
     {
@@ -1718,7 +1718,7 @@
       "path": "guides/reference/runbook-registry.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 211833,
+      "size_bytes": 211034,
       "type": "guide"
     },
     {
@@ -1823,7 +1823,7 @@
       "path": "onboarding/contributing.md",
       "zone": "ONBOARD",
       "exists": true,
-      "size_bytes": 17243,
+      "size_bytes": 15841,
       "type": "spec"
     },
     {
@@ -1837,7 +1837,7 @@
       "path": "onboarding/getting-started.md",
       "zone": "ONBOARD",
       "exists": true,
-      "size_bytes": 4752,
+      "size_bytes": 4071,
       "type": "spec"
     },
     {
@@ -1928,7 +1928,7 @@
       "path": "operations/blueprint/bp-008-execution-wave-status-and-next-batch.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 7928,
+      "size_bytes": 7940,
       "type": "spec"
     },
     {
@@ -2082,21 +2082,21 @@
       "path": "operations/notice.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 2191,
+      "size_bytes": 2195,
       "type": "spec"
     },
     {
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 175137,
+      "size_bytes": 175236,
       "type": "spec"
     },
     {
       "path": "operations/release/CHANGELOG.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 12019,
+      "size_bytes": 14204,
       "type": "spec"
     },
     {
@@ -2124,8 +2124,99 @@
       "path": "planning/README.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 4881,
+      "size_bytes": 4533,
       "type": "index"
+    },
+    {
+      "path": "planning/archive/co-001-enterprise-agentic-platform-cutover-playbook.md",
+      "zone": "PLAN",
+      "exists": true,
+      "size_bytes": 3741,
+      "type": "spec"
+    },
+    {
+      "path": "planning/archive/co-004-toolchain-integration-and-replacement-matrix.md",
+      "zone": "PLAN",
+      "exists": true,
+      "size_bytes": 4775,
+      "type": "spec"
+    },
+    {
+      "path": "planning/archive/co-005-unattended-execution-full-roadmap.md",
+      "zone": "PLAN",
+      "exists": true,
+      "size_bytes": 6982,
+      "type": "spec"
+    },
+    {
+      "path": "planning/archive/co-006-agentic-toolchain-runtime-stack.md",
+      "zone": "PLAN",
+      "exists": true,
+      "size_bytes": 3727,
+      "type": "spec"
+    },
+    {
+      "path": "planning/archive/co-007-provider-readiness-boundary-productionization-plan.md",
+      "zone": "PLAN",
+      "exists": true,
+      "size_bytes": 5054,
+      "type": "spec"
+    },
+    {
+      "path": "planning/archive/co-008-provider-authority-acceptance-gate-catalog.md",
+      "zone": "PLAN",
+      "exists": true,
+      "size_bytes": 5297,
+      "type": "spec"
+    },
+    {
+      "path": "planning/archive/co-009-cutover-stage-orchestration-protocol.md",
+      "zone": "PLAN",
+      "exists": true,
+      "size_bytes": 4541,
+      "type": "spec"
+    },
+    {
+      "path": "planning/archive/co-010-openspec-inventory-and-cutover-matrix.md",
+      "zone": "PLAN",
+      "exists": true,
+      "size_bytes": 7379,
+      "type": "spec"
+    },
+    {
+      "path": "planning/archive/eco-001-ecosystem-plan.md",
+      "zone": "PLAN",
+      "exists": true,
+      "size_bytes": 2244,
+      "type": "spec"
+    },
+    {
+      "path": "planning/archive/eco-002-ssot-alignment-checklist.md",
+      "zone": "PLAN",
+      "exists": true,
+      "size_bytes": 21034,
+      "type": "spec"
+    },
+    {
+      "path": "planning/archive/eco-003-closed-loop-checklist.md",
+      "zone": "PLAN",
+      "exists": true,
+      "size_bytes": 12745,
+      "type": "spec"
+    },
+    {
+      "path": "planning/archive/eco-004-architecture-map-and-progress-ledger.md",
+      "zone": "PLAN",
+      "exists": true,
+      "size_bytes": 25068,
+      "type": "spec"
+    },
+    {
+      "path": "planning/archive/ir-001-execution-plan.md",
+      "zone": "PLAN",
+      "exists": true,
+      "size_bytes": 1497,
+      "type": "spec"
     },
     {
       "path": "planning/cutover/README.md",
@@ -2133,13 +2224,6 @@
       "exists": true,
       "size_bytes": 5322,
       "type": "index"
-    },
-    {
-      "path": "planning/cutover/co-001-enterprise-agentic-platform-cutover-playbook.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 3741,
-      "type": "plan"
     },
     {
       "path": "planning/cutover/co-002-cross-dialog-continuity-protocol.md",
@@ -2154,55 +2238,6 @@
       "exists": true,
       "size_bytes": 974,
       "type": "template"
-    },
-    {
-      "path": "planning/cutover/co-004-toolchain-integration-and-replacement-matrix.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 4775,
-      "type": "plan"
-    },
-    {
-      "path": "planning/cutover/co-005-unattended-execution-full-roadmap.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 6982,
-      "type": "plan"
-    },
-    {
-      "path": "planning/cutover/co-006-agentic-toolchain-runtime-stack.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 3727,
-      "type": "plan"
-    },
-    {
-      "path": "planning/cutover/co-007-provider-readiness-boundary-productionization-plan.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 5054,
-      "type": "plan"
-    },
-    {
-      "path": "planning/cutover/co-008-provider-authority-acceptance-gate-catalog.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 5297,
-      "type": "plan"
-    },
-    {
-      "path": "planning/cutover/co-009-cutover-stage-orchestration-protocol.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 4541,
-      "type": "spec"
-    },
-    {
-      "path": "planning/cutover/co-010-openspec-inventory-and-cutover-matrix.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 7379,
-      "type": "plan"
     },
     {
       "path": "planning/cutover/co-011-operational-closeout-pilot-checklist-and-dry-run.md",
@@ -2240,39 +2275,18 @@
       "type": "spec"
     },
     {
-      "path": "planning/ecosystem/eco-001-ecosystem-plan.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 2244,
-      "type": "plan"
-    },
-    {
-      "path": "planning/ecosystem/eco-002-ssot-alignment-checklist.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 21035,
-      "type": "plan"
-    },
-    {
-      "path": "planning/ecosystem/eco-003-closed-loop-checklist.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 12741,
-      "type": "plan"
-    },
-    {
-      "path": "planning/ecosystem/eco-004-architecture-map-and-progress-ledger.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 25068,
-      "type": "plan"
-    },
-    {
       "path": "planning/ecosystem/eco-005-ecosystem-plan-appendix.md",
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 4240,
       "type": "appendix"
+    },
+    {
+      "path": "planning/ecosystem/eco-006-modern-tooling-replacement-matrix.md",
+      "zone": "PLAN",
+      "exists": true,
+      "size_bytes": 10437,
+      "type": "spec"
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/core-architecture-overview.md",
@@ -2369,14 +2383,14 @@
       "path": "planning/ecosystem/ecosystem-plan/eco-019-open-decisions.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 255,
+      "size_bytes": 669,
       "type": "plan"
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/eco-020-next-actions.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 998,
+      "size_bytes": 1230,
       "type": "plan"
     },
     {
@@ -2420,13 +2434,6 @@
       "exists": true,
       "size_bytes": 1319,
       "type": "spec"
-    },
-    {
-      "path": "planning/ir/ir-001-execution-plan.md",
-      "zone": "PLAN",
-      "exists": true,
-      "size_bytes": 1497,
-      "type": "plan"
     },
     {
       "path": "planning/ir/ir-execution-plan/cross-agent-coordination.md",

@@ -5,11 +5,11 @@
 # ============================================================================
 
 import pytest
-from di_effect_adapters.object_store import coerce_object_payload_bytes
 
 import di_effect_dataeng.io_connectors.api as io_connectors_api
 import di_effect_dataeng.io_connectors.base as io_connectors_base
 import di_effect_dataeng.io_connectors.ftp as io_connectors_ftp
+from di_effect_adapters.object_store import coerce_object_payload_bytes
 from di_effect_data.metadata_keys import DDB_DATABASE
 from di_effect_data.metadata_keys import DDB_TABLE_TYPE
 

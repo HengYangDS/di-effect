@@ -74,7 +74,7 @@ def _build_work_tracking_commands(
     work_tracking_lock_strict_readiness: bool,
     env_get: Optional[Callable[[str, Optional[str]], Optional[str]]] = None,
     env_get_bool_fn: Optional[Callable[[str, bool], bool]] = None,
-) -> Dict[str, List[str]]:  # noqa: C901, PLR0912, PLR0915
+) -> Dict[str, List[str]]:
     """Build work-tracking policy commands from environment-backed defaults.
 
     Args:

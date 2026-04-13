@@ -27,7 +27,6 @@ from typing import Type
 from di_effect_contracts.repo.transition_capsule import normalize_transition_capsule_patch
 from di_effect_contracts.repo.transition_capsule import resolve_handoff_json_ref_fields
 from di_effect_contracts.repo.transition_capsule import resolve_transition_capsule_snapshot
-
 from di_effect_stdlib.config.loaders.files import dump_json_mapping
 from di_effect_stdlib.config.loaders.files import load_optional_json_mapping
 from di_effect_stdlib.config.loaders.files import write_json_mapping

@@ -13,7 +13,6 @@ from typing import Sequence
 from typing import Set
 
 from di_effect_contracts.repo.task_kernel_metadata import merge_task_kernel_metadata_snapshots
-
 from di_effect_stdlib.config.loaders.files import load_optional_jsonl_mappings
 from di_effect_tooling.repo.artifact_io import load_artifact_mapping
 from di_effect_tooling.workflow.coercion import parse_float_or_default

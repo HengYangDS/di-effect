@@ -19,7 +19,6 @@ from typing import Optional
 from di_effect_adapters.pool import ResourcePool
 from di_effect_adapters.pool import normalize_keepalive
 from di_effect_adapters.pool import normalize_pool_size
-
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str

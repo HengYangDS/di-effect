@@ -73,7 +73,7 @@ def _run_pre_commit_step_groups(  # noqa: C901, PLR0913
     build_universal_gate_env: Callable[..., dict],
     run_root_artifact_heal: Callable[..., int],
     run_root_artifact_policy: Callable[..., int],
-    run_universal_gate_mirror: Callable[..., int],
+    run_universal_gate: Callable[..., int],
     run_pre_commit_with_autofix: Callable[..., int],
     docker_gate_service: str,
     prepare_docker_shadow: Callable[..., int],
@@ -131,8 +131,8 @@ def _run_pre_commit_step_groups(  # noqa: C901, PLR0913
                     code = run_root_artifact_heal(repo_root, host_mode=step_host_mode)
                 elif label == 'root artifact policy':
                     code = run_root_artifact_policy(repo_root, host_mode=step_host_mode)
-                elif label == 'universal gate mirror':
-                    code = run_universal_gate_mirror(
+                elif label == 'universal gate':
+                    code = run_universal_gate(
                         repo_root,
                         host_mode=step_host_mode,
                         stage='commit',

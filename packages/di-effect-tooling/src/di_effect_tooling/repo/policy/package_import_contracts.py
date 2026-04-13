@@ -15,7 +15,6 @@ from typing import Optional
 from typing import Sequence
 from typing import Set
 
-import di_effect_tooling.repo.package_import_policy_state as policy_state
 from di_effect_tooling.repo.policy.fingerprint import compute_cache_key as fingerprint_cache_key
 from di_effect_tooling.repo.policy.fingerprint import (
     compute_path_fingerprint as fingerprint_path_fingerprint,

@@ -5,6 +5,7 @@
 # ============================================================================
 
 import pytest
+
 from di_effect_adapters.object_store import coerce_object_payload_bytes
 from di_effect_adapters.object_store import parse_object_store_uri
 from di_effect_adapters.object_store import read_object_payload_bytes

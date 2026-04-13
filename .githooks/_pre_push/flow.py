@@ -93,6 +93,37 @@ def _build_pre_push_steps(
     )
     return [
         build_hook_step(
+            step_id='universal_gate',
+            label='universal gate',
+            group='semantic',
+            enabled=True,
+            detail='authoritative semantic routing',
+            host_safe=_host_safe('universal_gate'),
+            stage_key='serial_steps',
+            command_host=[
+                python_executable,
+                '-m',
+                'scripts.run.run_universal_gate',
+                '--stage',
+                'push',
+                '--source',
+                'hook_pre_push',
+                '--execute',
+            ],
+            command_docker=[
+                docker_python,
+                '-m',
+                'scripts.run.run_universal_gate',
+                '--stage',
+                'push',
+                '--source',
+                'hook_pre_push',
+                '--execute',
+            ],
+            parallel_safe=False,
+            shared_shadow_safe=True,
+        ),
+        build_hook_step(
             step_id='collaboration_hardening_check',
             label='collaboration hardening check',
             group='structural',

@@ -2,7 +2,7 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-04-12"
+updated = "2026-04-13"
 source = "docos"
 
 [[domains]]
@@ -3530,6 +3530,162 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-PLAN-080"
+path = "planning/archive/co-001-enterprise-agentic-platform-cutover-playbook.md"
+title = "Enterprise Agentic Platform Cutover Playbook"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-PLAN-081"
+path = "planning/archive/co-004-toolchain-integration-and-replacement-matrix.md"
+title = "Toolchain Integration and Replacement Matrix"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-PLAN-082"
+path = "planning/archive/co-005-unattended-execution-full-roadmap.md"
+title = "Unattended Execution Full Roadmap"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-PLAN-083"
+path = "planning/archive/co-006-agentic-toolchain-runtime-stack.md"
+title = "Agentic Toolchain Runtime Stack"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-PLAN-084"
+path = "planning/archive/co-007-provider-readiness-boundary-productionization-plan.md"
+title = "Provider Readiness Boundary Productionization Plan"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-PLAN-085"
+path = "planning/archive/co-008-provider-authority-acceptance-gate-catalog.md"
+title = "Provider-Authority Acceptance Gate Catalog"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-PLAN-086"
+path = "planning/archive/co-009-cutover-stage-orchestration-protocol.md"
+title = "Cutover Stage Orchestration Protocol"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-PLAN-087"
+path = "planning/archive/co-010-openspec-inventory-and-cutover-matrix.md"
+title = "OpenSpec Inventory and Cutover Matrix"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-PLAN-088"
+path = "planning/archive/eco-001-ecosystem-plan.md"
+title = "Ecosystem Plan (Monorepo + Extensions)"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-PLAN-089"
+path = "planning/archive/eco-002-ssot-alignment-checklist.md"
+title = "SSOT Alignment Checklist"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-PLAN-090"
+path = "planning/archive/eco-003-closed-loop-checklist.md"
+title = "Closed-Loop Checklist (Ecosystem Completion)"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-PLAN-091"
+path = "planning/archive/eco-004-architecture-map-and-progress-ledger.md"
+title = "Architecture Map and Progress Ledger"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-PLAN-092"
+path = "planning/archive/ir-001-execution-plan.md"
+title = "IR Execution Plan (Pipeline + Query IR + Audit Envelope)"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-PLAN-037"
 path = "planning/cutover/README.md"
 title = "Enterprise Cutover Planning"
@@ -3540,18 +3696,6 @@ owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = "Enterprise cutover index"
-
-[[documents]]
-doc_id = "DOC-PLAN-038"
-path = "planning/cutover/co-001-enterprise-agentic-platform-cutover-playbook.md"
-title = "Enterprise Agentic Platform Cutover Playbook"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Docker-first cutover plan"
 
 [[documents]]
 doc_id = "DOC-PLAN-039"
@@ -3576,90 +3720,6 @@ owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = "Checkpoint log template"
-
-[[documents]]
-doc_id = "DOC-PLAN-042"
-path = "planning/cutover/co-004-toolchain-integration-and-replacement-matrix.md"
-title = "Toolchain Integration and Replacement Matrix"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Tool ownership and replacement matrix"
-
-[[documents]]
-doc_id = "DOC-PLAN-043"
-path = "planning/cutover/co-005-unattended-execution-full-roadmap.md"
-title = "Unattended Execution Full Roadmap"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Unattended end-to-end stage roadmap"
-
-[[documents]]
-doc_id = "DOC-PLAN-053"
-path = "planning/cutover/co-006-agentic-toolchain-runtime-stack.md"
-title = "Agentic Toolchain Runtime Stack"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Docker-first runtime surface for external agentic tools"
-
-[[documents]]
-doc_id = "DOC-PLAN-044"
-path = "planning/cutover/co-007-provider-readiness-boundary-productionization-plan.md"
-title = "Provider Readiness Boundary Productionization Plan"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Provider-readiness boundary productionization contract"
-
-[[documents]]
-doc_id = "DOC-PLAN-046"
-path = "planning/cutover/co-008-provider-authority-acceptance-gate-catalog.md"
-title = "Provider-Authority Acceptance Gate Catalog"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Unified provider-authority gate catalog and evidence rules"
-
-[[documents]]
-doc_id = "DOC-PLAN-047"
-path = "planning/cutover/co-009-cutover-stage-orchestration-protocol.md"
-title = "Cutover Stage Orchestration Protocol"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "Semantic unattended stage orchestration protocol"
-
-[[documents]]
-doc_id = "DOC-PLAN-055"
-path = "planning/cutover/co-010-openspec-inventory-and-cutover-matrix.md"
-title = "OpenSpec Inventory and Cutover Matrix"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "OpenSpec inventory baseline and deterministic cutover matrix"
 
 [[documents]]
 doc_id = "DOC-PLAN-056"
@@ -3722,54 +3782,6 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-PLAN-001"
-path = "planning/ecosystem/eco-001-ecosystem-plan.md"
-title = "Ecosystem Plan (Monorepo + Extensions)"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-PLAN-002"
-path = "planning/ecosystem/eco-002-ssot-alignment-checklist.md"
-title = "SSOT Alignment Checklist"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-PLAN-003"
-path = "planning/ecosystem/eco-003-closed-loop-checklist.md"
-title = "Closed-Loop Checklist (Ecosystem Completion)"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-PLAN-004"
-path = "planning/ecosystem/eco-004-architecture-map-and-progress-ledger.md"
-title = "Architecture Map and Progress Ledger"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
 doc_id = "DOC-PLAN-006"
 path = "planning/ecosystem/eco-005-ecosystem-plan-appendix.md"
 title = "Ecosystem Plan Appendix"
@@ -3780,6 +3792,18 @@ owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = "Ecosystem plan appendix"
+
+[[documents]]
+doc_id = "DOC-PLAN-093"
+path = "planning/ecosystem/eco-006-modern-tooling-replacement-matrix.md"
+title = "Modern Tooling Replacement Matrix"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-064"
@@ -4032,18 +4056,6 @@ owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
-
-[[documents]]
-doc_id = "DOC-PLAN-007"
-path = "planning/ir/ir-001-execution-plan.md"
-title = "IR Execution Plan (Pipeline + Query IR + Audit Envelope)"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = "IR execution plan"
 
 [[documents]]
 doc_id = "DOC-PLAN-072"

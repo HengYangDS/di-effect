@@ -197,8 +197,6 @@ def _build_pre_commit_steps(
     staged_paths: Sequence[str],
     config_exists: bool,
     root_artifact_required: bool,
-    universal_gate_enforced: bool,
-    universal_gate_enforce_env: str,
 ) -> List[dict]:
     """Build the pre-commit execution plan."""
 
@@ -212,18 +210,10 @@ def _build_pre_commit_steps(
         mirror_detail = 'no staged files'
     elif not config_exists:
         semantic_detail = 'missing .pre-commit-config.yaml'
-        mirror_detail = (
-            f'enforced via {universal_gate_enforce_env}=1'
-            if universal_gate_enforced
-            else 'observe-only semantic routing'
-        )
+        mirror_detail = 'authoritative semantic routing'
     else:
         semantic_detail = 'staged scope present'
-        mirror_detail = (
-            f'enforced via {universal_gate_enforce_env}=1'
-            if universal_gate_enforced
-            else 'observe-only semantic routing'
-        )
+        mirror_detail = 'authoritative semantic routing'
     return [
         build_hook_step(
             step_id='root_artifact_heal',
@@ -244,12 +234,12 @@ def _build_pre_commit_steps(
             stage_key='root_artifact',
         ),
         build_hook_step(
-            step_id='universal_gate_mirror',
-            label='universal gate mirror',
+            step_id='universal_gate',
+            label='universal gate',
             group='semantic',
             enabled=has_staged_paths,
             detail=mirror_detail,
-            host_safe=_host_safe('universal_gate_mirror'),
+            host_safe=_host_safe('universal_gate'),
             shared_shadow_safe=True,
             stage_key='hook_stage',
         ),

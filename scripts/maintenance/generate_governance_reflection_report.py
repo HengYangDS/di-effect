@@ -17,7 +17,6 @@ from typing import Tuple
 from di_effect_contracts.repo.chronicle_rows import chronicle_entry_kind
 from di_effect_contracts.repo.chronicle_rows import chronicle_row_timestamp
 from di_effect_contracts.repo.chronicle_rows import chronicle_row_tokens
-
 from di_effect_stdlib.config.loaders.files import dump_json_document
 from di_effect_stdlib.config.loaders.files import load_toml_mapping
 from di_effect_stdlib.config.loaders.files import write_json_document

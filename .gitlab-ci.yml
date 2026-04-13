@@ -43,6 +43,7 @@ variables:
   DI_EFFECT_COV_EPSILON: "0.01"
   DI_EFFECT_RUN_PIP_AUDIT_TIMEOUT: "600"
   DI_EFFECT_RUN_PIP_AUDIT_CACHE_DIR: "var/cache/pip-audit"
+  DI_EFFECT_UNIVERSAL_GATE_MIRROR_ENFORCE: "1"
 
 cache:
   key:
@@ -294,11 +295,14 @@ policy:
     fi
     if [ "${policy_mode}" = "fast" ]; then
       if [ -n "${base}" ]; then
+        python -m scripts.run.run_universal_gate --stage ci_fast --execute --base "${base}" --head "${head}"
         python -m scripts.run.run_policy --mode "${policy_mode}" --base "${base}" --head "${head}"
       else
+        python -m scripts.run.run_universal_gate --stage ci_fast --execute
         python -m scripts.run.run_policy --mode "${policy_mode}"
       fi
     else
+      python -m scripts.run.run_universal_gate --stage ci_full --execute
       python -m scripts.run.run_policy --mode "${policy_mode}"
     fi
   artifacts:

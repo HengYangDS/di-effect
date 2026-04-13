@@ -15,7 +15,6 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_snapshot
-
 from di_effect_tooling.repo.artifact_io import load_artifact_mapping
 from di_effect_tooling.repo.artifact_io import load_artifact_rows
 from di_effect_tooling.repo.artifact_io import write_history_snapshot

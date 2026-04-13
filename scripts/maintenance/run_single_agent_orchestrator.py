@@ -18,9 +18,8 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_snapshot
-
 import di_effect_tooling.repo.opportunity_learning_runtime as learning_tune_bundle
+from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_snapshot
 from di_effect_stdlib.config.loaders.files import append_jsonl_mapping
 from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_stdlib.io.text import write_text

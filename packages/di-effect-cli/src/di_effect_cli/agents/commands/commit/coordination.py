@@ -17,8 +17,6 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
-from di_effect_contracts.repo.event_rows import event_text
-
 from di_effect_cli.agents.core.constants import OVERLAP_PREVIEW_LIMIT
 from di_effect_cli.agents.core.time import parse_ts
 from di_effect_cli.agents.core.worktree import same_worktree_root

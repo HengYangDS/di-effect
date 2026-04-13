@@ -16,7 +16,6 @@ from typing import Optional
 
 from di_effect_contracts.repo.transition_capsule import build_transition_capsule
 from di_effect_contracts.repo.transition_capsule import resolve_transition_capsule_snapshot
-
 from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION

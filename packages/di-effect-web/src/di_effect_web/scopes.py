@@ -17,6 +17,8 @@ from typing import Mapping
 from typing import Optional
 from typing import cast
 
+from di_effect_stdlib.headers import header_mapping_from
+from di_effect_stdlib.headers import normalize_header_name
 from di_effect_surface.invocation import DEFAULT_INVOCATION_KEY
 from di_effect_surface.invocation import DEFAULT_REQUEST_ID_KEY
 from di_effect_surface.invocation import DEFAULT_TRACE_ID_KEY
@@ -25,9 +27,6 @@ from di_effect_surface.invocation import InvocationContext
 from di_effect_surface.invocation import get_invocation_context
 from di_effect_surface.invocation import invocation_context_from_mapping
 from di_effect_surface.invocation import invocation_context_scope
-
-from di_effect_stdlib.headers import header_mapping_from
-from di_effect_stdlib.headers import normalize_header_name
 
 # ============================================================================
 # Exports

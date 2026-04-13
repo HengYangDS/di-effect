@@ -17,7 +17,6 @@ from typing import cast
 from di_effect_adapters.object_store import coerce_object_payload_bytes
 from di_effect_adapters.object_store import parse_object_store_uri
 from di_effect_adapters.object_store import read_object_payload_bytes
-
 from di_effect_cloud.credentials import aws_credentials_from_mapping
 from di_effect_cloud.credentials import create_boto3_client
 from di_effect_cloud.credentials import load_aws_credentials

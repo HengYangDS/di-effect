@@ -14,8 +14,16 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import List
+from typing import Optional
 from typing import Sequence
 from typing import Tuple
+
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import prepare_cli_args
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
 
 # ============================================================================
 # Types and Constants
@@ -112,8 +120,117 @@ def resolve_requirements_path(
 
 
 # ============================================================================
-# Private Helpers
+# CLI
 # ============================================================================
+
+
+app = typer.Typer(help='Resolve and install repo requirements groups.', add_completion=False)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    group: str = typer.Option('dev', '--group', help='Requirements group to resolve/install.'),
+    repo_root: str = typer.Option(
+        '',
+        '--repo-root',
+        help='Repository root override. Defaults to the current script checkout root.',
+    ),
+    python_cmd: str = typer.Option(
+        sys.executable,
+        '--python',
+        help='Python executable used for pip installs or uv target selection.',
+    ),
+    installer: str = typer.Option(
+        'pip',
+        '--installer',
+        help='Installer backend to use.',
+    ),
+    require_lock: bool = typer.Option(
+        False, '--require-lock', help='Fail unless the matching .lock file exists.'
+    ),
+    prefer_txt: bool = typer.Option(
+        False, '--prefer-txt', help='Prefer the .txt manifest even when a lockfile exists.'
+    ),
+    upgrade_pip: bool = typer.Option(
+        False, '--upgrade-pip', help='Upgrade pip before installing requirements.'
+    ),
+    print_path: bool = typer.Option(
+        False,
+        '--print-path',
+        help='Print the resolved requirements path before any install commands run.',
+    ),
+    dry_run: bool = typer.Option(
+        False, '--dry-run', help='Print the commands that would run without executing them.'
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Resolve and install one requirements group."""
+    args = prepare_cli_args(
+        ctx,
+        group=group,
+        repo_root=repo_root,
+        python_cmd=python_cmd,
+        installer=installer,
+        require_lock=require_lock,
+        prefer_txt=prefer_txt,
+        upgrade_pip=upgrade_pip,
+        print_path=print_path,
+        dry_run=dry_run,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    root = _resolve_repo_root(str(args.repo_root or ''))
+    try:
+        requirements_path = resolve_requirements_path(
+            root=root,
+            group=str(args.group),
+            require_lock=bool(args.require_lock),
+            prefer_lock=not bool(args.prefer_txt),
+        )
+    except (FileNotFoundError, KeyError, ValueError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+
+    if bool(args.print_path):
+        print(str(requirements_path))
+
+    return install_requirements_group(
+        root=root,
+        group=str(args.group),
+        python_cmd=str(args.python_cmd),
+        installer=str(args.installer),
+        require_lock=bool(args.require_lock),
+        prefer_txt=bool(args.prefer_txt),
+        upgrade_pip=bool(args.upgrade_pip),
+        dry_run=bool(args.dry_run),
+    )
+
+
+def main() -> int:
+    """CLI entrypoint."""
+    return run_app(app)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _repo_root_from_script() -> Path:
+    """Return the repository root for this script location."""
+    return Path(__file__).resolve().parents[4]
+
+
+def _resolve_repo_root(raw_value: str) -> Path:
+    """Resolve the effective repository root."""
+    if raw_value:
+        return Path(raw_value).expanduser().resolve()
+    return _repo_root_from_script()
 
 
 def _build_install_command(

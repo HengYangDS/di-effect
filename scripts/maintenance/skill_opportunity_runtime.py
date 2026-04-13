@@ -16,7 +16,6 @@ from typing import Tuple
 
 from di_effect_contracts.repo.event_rows import event_status
 from di_effect_contracts.repo.event_rows import event_text
-
 from di_effect_tooling.repo.artifact_io import load_artifact_mapping
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_HISTORY_DIR
 from di_effect_tooling.repo.opportunity_defaults import SKILLS_OPPORTUNITIES_JSON

@@ -12,11 +12,10 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 from typing import Mapping
 from typing import Optional
 
+import di_effect_core.config.env as env_module
 from di_effect_adapters.object_store import coerce_object_payload_bytes
 from di_effect_adapters.object_store import parse_object_store_uri
 from di_effect_adapters.object_store import read_object_payload_bytes
-
-import di_effect_core.config.env as env_module
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import optional

@@ -32,25 +32,30 @@ planning entry as historical and resolve in favor of the blueprint.
 
 ## Documents
 
-- [Ecosystem Plan (Monorepo + Extensions)](ecosystem/eco-001-ecosystem-plan.md): Monorepo layout, core boundary, extension panorama.
-- [SSOT Alignment Checklist](ecosystem/eco-002-ssot-alignment-checklist.md): SSOT baseline and code alignment checklist.
-- [Closed-Loop Checklist (Ecosystem Completion)](ecosystem/eco-003-closed-loop-checklist.md): Closed-loop completion checklist and boundaries.
-- [Architecture Map and Progress Ledger](ecosystem/eco-004-architecture-map-and-progress-ledger.md): Full-picture architecture map and progress ledger.
-- [IR Execution Plan (Pipeline + Query IR + Audit Envelope)](ir/ir-001-execution-plan.md): IR foundation execution plan and migration stages.
-- [Enterprise Agentic Platform Cutover Playbook](cutover/co-001-enterprise-agentic-platform-cutover-playbook.md): End-to-end Docker-first and GitLab-first cutover plan.
 - [Cross-Dialog Continuity Protocol](cutover/co-002-cross-dialog-continuity-protocol.md): Session-boundary recovery contract for human plus multi-agent execution.
 - [Execution Checkpoint Log Template](cutover/co-003-execution-checkpoint-log-template.md): Standardized checkpoint payload template for recoverable execution.
-- [Archive: Enterprise Agentic Full Picture Blueprint](ecosystem/archive/enterprise-agentic-full-picture-blueprint.md): Historical full-picture blueprint retained only in archive.
-- [Toolchain Integration and Replacement Matrix](cutover/co-004-toolchain-integration-and-replacement-matrix.md): Primary tool ownership and replacement triggers to avoid wheel reinvention.
-- [Unattended Execution Full Roadmap](cutover/co-005-unattended-execution-full-roadmap.md): End-to-end stage ledger and command baseline for unattended full cutover.
-- [Archive: Enterprise Agentic Master Execution Plan](ecosystem/archive/enterprise-agentic-master-execution-plan.md): Historical stream-level execution contract retained only in archive.
-- [Agentic Toolchain Runtime Stack](cutover/co-006-agentic-toolchain-runtime-stack.md): Historical runtime substrate baseline that still includes legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter transitional components.
-- [Provider Readiness Boundary Productionization Plan](cutover/co-007-provider-readiness-boundary-productionization-plan.md): Execution contract for the `provider_readiness` stage.
-- [Archive: Authority Lock GitLab Single-Master Plan](ecosystem/archive/authority-lock-gitlab-single-master-plan.md): Historical `authority_lock` execution contract retained only in archive.
-- [Provider-Authority Acceptance Gate Catalog](cutover/co-008-provider-authority-acceptance-gate-catalog.md): Unified gate catalog for provider and authority stages.
-- [Cutover Stage Orchestration Protocol](cutover/co-009-cutover-stage-orchestration-protocol.md): Unattended semantic stage runner contract.
-- [Archive: Information Architecture Canonicalization Plan](ecosystem/archive/information-architecture-canonicalization-plan.md): Historical topology and destructive cutover plan retained only in archive.
-- [OpenSpec Inventory and Cutover Matrix](cutover/co-010-openspec-inventory-and-cutover-matrix.md): Historical inventory baseline; apply with `bp-006-tool-capability-contract-openspec.md` for current tool-boundary interpretation.
+
+---
+
+## Archive (Historical Planning Docs)
+
+- [Archive: Enterprise Agentic Full Picture Blueprint](ecosystem/archive/enterprise-agentic-full-picture-blueprint.md): Historical full-picture blueprint.
+- [Archive: Enterprise Agentic Master Execution Plan](ecosystem/archive/enterprise-agentic-master-execution-plan.md): Historical stream-level execution contract.
+- [Archive: Authority Lock GitLab Single-Master Plan](ecosystem/archive/authority-lock-gitlab-single-master-plan.md): Historical `authority_lock` execution contract.
+- [Archive: Information Architecture Canonicalization Plan](ecosystem/archive/information-architecture-canonicalization-plan.md): Historical topology and destructive cutover plan.
+- [Archive: Ecosystem Plan (Monorepo + Extensions)](archive/eco-001-ecosystem-plan.md): Historical monorepo layout and extension panorama.
+- [Archive: SSOT Alignment Checklist](archive/eco-002-ssot-alignment-checklist.md): Historical SSOT alignment baseline.
+- [Archive: Closed-Loop Checklist (Ecosystem Completion)](archive/eco-003-closed-loop-checklist.md): Historical closed-loop completion checklist.
+- [Archive: Architecture Map and Progress Ledger](archive/eco-004-architecture-map-and-progress-ledger.md): Historical architecture map and progress ledger.
+- [Archive: IR Execution Plan (Pipeline + Query IR + Audit Envelope)](archive/ir-001-execution-plan.md): Historical IR execution plan.
+- [Archive: Enterprise Agentic Platform Cutover Playbook](archive/co-001-enterprise-agentic-platform-cutover-playbook.md): Historical cutover playbook.
+- [Archive: Toolchain Integration and Replacement Matrix](archive/co-004-toolchain-integration-and-replacement-matrix.md): Historical tool replacement matrix.
+- [Archive: Unattended Execution Full Roadmap](archive/co-005-unattended-execution-full-roadmap.md): Historical unattended cutover roadmap.
+- [Archive: Agentic Toolchain Runtime Stack](archive/co-006-agentic-toolchain-runtime-stack.md): Historical runtime substrate baseline.
+- [Archive: Provider Readiness Boundary Productionization Plan](archive/co-007-provider-readiness-boundary-productionization-plan.md): Historical `provider_readiness` contract.
+- [Archive: Provider-Authority Acceptance Gate Catalog](archive/co-008-provider-authority-acceptance-gate-catalog.md): Historical gate catalog.
+- [Archive: Cutover Stage Orchestration Protocol](archive/co-009-cutover-stage-orchestration-protocol.md): Historical semantic stage runner contract.
+- [Archive: OpenSpec Inventory and Cutover Matrix](archive/co-010-openspec-inventory-and-cutover-matrix.md): Historical inventory baseline.
 
 ---
 

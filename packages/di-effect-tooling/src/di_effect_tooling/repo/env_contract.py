@@ -9,17 +9,14 @@ Boundary: file reads only; no subprocess or network access.
 # Imports
 # ============================================================================
 
-import ast
 import re
 from pathlib import Path
 from typing import NamedTuple
 from typing import Optional
 from typing import Tuple
 
-try:
-    import tomllib
-except ModuleNotFoundError:  # pragma: no cover - Python < 3.11 fallback
-    tomllib = None  # type: ignore[assignment]
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
+from di_effect_stdlib.io.text import read_lines
 
 # ============================================================================
 # Types and Constants
@@ -130,7 +127,7 @@ def load_conda_environment_baseline(contract: HostEnvContract) -> CondaEnvironme
         raise RuntimeError(message)
     name = ''
     python_version = ''
-    for raw_line in path.read_text(encoding='utf-8').splitlines():
+    for raw_line in read_lines(path):
         if not name:
             name_match = _CONDA_ENV_NAME_RE.match(raw_line)
             if name_match is not None:
@@ -176,64 +173,7 @@ def _resolve_contract_root(root: Optional[Path]) -> Path:
 
 def _load_host_env_mapping(policy_path: Path) -> dict:
     """Load the host env contract TOML into one Python mapping."""
-    payload = policy_path.read_text(encoding='utf-8')
-    if tomllib is not None:
-        parsed = tomllib.loads(payload)  # type: ignore[union-attr]
-        if isinstance(parsed, dict):
-            return parsed
-        raise TypeError('Host env contract must parse as a TOML table.')
-    return _parse_host_env_toml(payload, policy_path=policy_path)
-
-
-def _parse_host_env_toml(payload: str, *, policy_path: Path) -> dict:
-    """Parse the tracked host-env TOML contract with one minimal fallback parser."""
-    host_env = {}
-    current_section = ''
-    pending_key = ''
-    pending_lines = []
-    for raw_line in payload.splitlines():
-        line = raw_line.split('#', 1)[0].strip()
-        if not line:
-            continue
-        if pending_key:
-            pending_lines.append(line)
-            if line.endswith(']'):
-                host_env[pending_key] = _parse_toml_value('\n'.join(pending_lines))
-                pending_key = ''
-                pending_lines = []
-            continue
-        if line.startswith('[') and line.endswith(']'):
-            current_section = line[1:-1].strip()
-            continue
-        if current_section != 'host_env':
-            continue
-        key, separator, raw_value = line.partition('=')
-        if separator != '=':
-            continue
-        normalized_key = key.strip()
-        normalized_value = raw_value.strip()
-        if normalized_value.startswith('[') and not normalized_value.endswith(']'):
-            pending_key = normalized_key
-            pending_lines = [normalized_value]
-            continue
-        host_env[normalized_key] = _parse_toml_value(normalized_value)
-    if pending_key:
-        message = 'Host env contract has unterminated array for key {0}: {1}'.format(
-            pending_key,
-            policy_path,
-        )
-        raise RuntimeError(message)
-    return {'host_env': host_env}
-
-
-def _parse_toml_value(raw_value: str):
-    """Parse one minimal TOML scalar or string-list value."""
-    value = raw_value.strip().rstrip(',')
-    try:
-        return ast.literal_eval(value)
-    except (SyntaxError, ValueError) as exc:
-        message = 'Unsupported host env TOML value: {0}'.format(raw_value)
-        raise RuntimeError(message) from exc
+    return load_toml_mapping(policy_path)
 
 
 def _require_non_empty_string(value: object, *, key: str) -> str:

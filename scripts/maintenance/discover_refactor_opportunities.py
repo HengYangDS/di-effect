@@ -25,7 +25,6 @@ from di_effect_contracts.repo.chronicle_rows import chronicle_is_event
 from di_effect_contracts.repo.chronicle_rows import chronicle_row_tokens
 from di_effect_contracts.repo.chronicle_rows import chronicle_transition_reuse_decisions
 from di_effect_contracts.repo.event_rows import event_timestamp
-
 from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_lines

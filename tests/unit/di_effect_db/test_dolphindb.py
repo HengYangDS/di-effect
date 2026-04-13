@@ -8,9 +8,9 @@ from typing import Any
 from typing import Mapping
 from typing import Optional
 
-import di_effect_adapters.pool as pool_module
 import pytest
 
+import di_effect_adapters.pool as pool_module
 import di_effect_db.dolphindb.client as client_module
 from di_effect_db.dolphindb.client import DolphinDbSession
 from di_effect_db.dolphindb.client import create_dolphindb_session

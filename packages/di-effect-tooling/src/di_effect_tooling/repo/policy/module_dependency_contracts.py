@@ -10,18 +10,14 @@ Boundary: Repo scanning, AST analysis, and fingerprinting; no direct CLI interac
 # ============================================================================
 
 from pathlib import Path
-from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Sequence
 from typing import Set
 
-import di_effect_tooling.repo.module_dependency_policy_state as policy_state
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
-from di_effect_tooling.repo.module_dependency_contracts_policy import (
-    MODULE_DEPENDENCY_SCOPE_ROWS,
-    ModuleDependencyContract,
-)
+from di_effect_tooling.repo.module_dependency_contracts_policy import MODULE_DEPENDENCY_SCOPE_ROWS
+from di_effect_tooling.repo.module_dependency_contracts_policy import ModuleDependencyContract
 from di_effect_tooling.repo.module_scope_analysis import best_module_scope_for_relpath
 from di_effect_tooling.repo.module_scope_analysis import iter_scope_python_files
 from di_effect_tooling.repo.policy.fingerprint import compute_cache_key as fingerprint_cache_key

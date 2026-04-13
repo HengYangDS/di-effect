@@ -452,8 +452,6 @@ def _build_pre_commit_steps(
         staged_paths=staged_paths,
         config_exists=config_exists,
         root_artifact_required=root_artifact_required,
-        universal_gate_enforced=_env_enabled(UNIVERSAL_GATE_MIRROR_ENFORCE_ENV, default=True),
-        universal_gate_enforce_env=UNIVERSAL_GATE_MIRROR_ENFORCE_ENV,
     )
 
 
@@ -524,7 +522,7 @@ def _run_pre_commit_for_scope(
         )
 
 
-def _run_universal_gate_mirror(
+def _run_universal_gate(
     repo_root: Path,
     *,
     host_mode: bool,
@@ -533,7 +531,7 @@ def _run_universal_gate_mirror(
     shadow_root: Optional[str] = None,
     reuse_shadow_root: bool = False,
 ) -> int:
-    """Run universal gate mirror in observe-only mode by default."""
+    """Run the universal gate semantic routing stage."""
     env = _build_universal_gate_env(manifest_rel_path=manifest_rel_path)
     command = [
         sys.executable,
@@ -543,37 +541,31 @@ def _run_universal_gate_mirror(
         stage,
         '--source',
         'hook_pre_commit',
+        '--execute',
     ]
     if host_mode:
         result = _run(command, cwd=repo_root, env=env, capture=False)
-        code = int(result.returncode)
-    else:
-        code = int(
-            _run_docker_shadow_result(
-                repo_root,
-                command=[
-                    'python',
-                    '-m',
-                    'scripts.run.run_universal_gate',
-                    '--stage',
-                    stage,
-                    '--source',
-                    'hook_pre_commit',
-                ],
-                service=DOCKER_GATE_SERVICE,
-                env=env,
-                sync_back='none',
-                shadow_root=shadow_root,
-                reuse_shadow_root=reuse_shadow_root,
-            ).returncode
-        )
-    if code == 0 or _env_enabled(UNIVERSAL_GATE_MIRROR_ENFORCE_ENV, default=True):
-        return code
-    sys.stderr.write(
-        '[pre-commit] WARN: universal gate mirror failed '
-        f'(exit={code}); continuing because observe-only.\n'
+        return int(result.returncode)
+    return int(
+        _run_docker_shadow_result(
+            repo_root,
+            command=[
+                'python',
+                '-m',
+                'scripts.run.run_universal_gate',
+                '--stage',
+                stage,
+                '--source',
+                'hook_pre_commit',
+                '--execute',
+            ],
+            service=DOCKER_GATE_SERVICE,
+            env=env,
+            sync_back='none',
+            shadow_root=shadow_root,
+            reuse_shadow_root=reuse_shadow_root,
+        ).returncode
     )
-    return 0
 
 
 def _stage_paths(repo_root: Path, paths: Sequence[str]) -> int:
@@ -774,7 +766,7 @@ def main() -> int:  # noqa: C901
                 build_universal_gate_env=_build_universal_gate_env,
                 run_root_artifact_heal=_run_root_artifact_heal,
                 run_root_artifact_policy=_run_root_artifact_policy,
-                run_universal_gate_mirror=_run_universal_gate_mirror,
+                run_universal_gate=_run_universal_gate,
                 run_pre_commit_with_autofix=_run_pre_commit_with_autofix,
                 docker_gate_service=DOCKER_GATE_SERVICE,
                 prepare_docker_shadow=_prepare_docker_shadow,

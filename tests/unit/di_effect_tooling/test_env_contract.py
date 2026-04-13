@@ -9,6 +9,8 @@ import sys
 from pathlib import Path
 
 import di_effect_tooling.repo.env_contract as module
+from di_effect_stdlib.config.loaders.files import write_toml_text
+from di_effect_stdlib.io.text import write_text
 
 # ============================================================================
 # Tests
@@ -20,8 +22,9 @@ def test_load_host_env_contract_reads_tracked_policy(tmp_path: Path) -> None:
     policy_dir.mkdir(parents=True, exist_ok=True)
     environment_file = tmp_path / '.config' / 'tooling' / 'conda' / 'environment.yml'
     environment_file.parent.mkdir(parents=True, exist_ok=True)
-    environment_file.write_text('name: di-effect\n- python=3.12\n', encoding='utf-8')
-    (policy_dir / 'host_env.toml').write_text(
+    write_text(environment_file, 'name: di-effect\n- python=3.12\n')
+    write_toml_text(
+        policy_dir / 'host_env.toml',
         """
 [host_env]
 name = "di-effect"
@@ -32,7 +35,6 @@ manager_candidates = ["conda"]
 forbidden_local_env_paths = [".venv", "var/venvs/dev"]
 """.strip()
         + '\n',
-        encoding='utf-8',
     )
 
     contract = module.load_host_env_contract(tmp_path)
@@ -50,9 +52,9 @@ forbidden_local_env_paths = [".venv", "var/venvs/dev"]
 def test_load_conda_environment_baseline_reads_name_and_python(tmp_path: Path) -> None:
     env_file = tmp_path / '.config' / 'tooling' / 'conda' / 'environment.yml'
     env_file.parent.mkdir(parents=True, exist_ok=True)
-    env_file.write_text(
+    write_text(
+        env_file,
         'name: di-effect\nchannels:\n- conda-forge\ndependencies:\n- python=3.12\n',
-        encoding='utf-8',
     )
     contract = module.HostEnvContract(
         root=tmp_path,

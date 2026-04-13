@@ -10,7 +10,6 @@ Boundary: local subprocess and filesystem operations only.
 # ============================================================================
 
 import hashlib
-import json
 import os
 import shutil
 import subprocess
@@ -24,6 +23,14 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_stdlib.config.loaders.files import load_optional_json_mapping
+from di_effect_stdlib.config.loaders.files import write_json_mapping
+from di_effect_tooling.cli.config import CONFIG_OPTION
+from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.config import prepare_cli_args
+from di_effect_tooling.cli.runtime import run_app
+from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.env_contract import HostEnvContract
 from di_effect_tooling.repo.env_contract import load_conda_environment_baseline
 from di_effect_tooling.repo.env_contract import load_host_env_contract
@@ -99,7 +106,9 @@ def doctor_host_env(root: Optional[Path] = None, manager_override: str = '') -> 
         )
 
 
-def ensure_host_env_python(root: Optional[Path] = None, manager_override: str = '') -> HostEnvStatus:
+def ensure_host_env_python(
+    root: Optional[Path] = None, manager_override: str = ''
+) -> HostEnvStatus:
     """Ensure the canonical env interpreter exists without replaying requirements sync."""
     contract = load_host_env_contract(root)
     with _host_env_lock(contract):
@@ -126,8 +135,113 @@ def apply_host_env(root: Optional[Path] = None, manager_override: str = '') -> H
 
 
 # ============================================================================
-# Private Helpers
+# CLI
 # ============================================================================
+
+
+app = typer.Typer(help='Manage the canonical host development environment.', add_completion=False)
+
+
+@app.command()
+def apply(
+    ctx: typer.Context,
+    repo_root: str = typer.Option('', '--repo-root', help='Repository root override.'),
+    manager: str = typer.Option('', '--manager', help='Explicit host env manager override.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Create or reconcile the canonical host environment."""
+    args = prepare_cli_args(
+        ctx,
+        repo_root=repo_root,
+        manager=manager,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    status = apply_host_env(_cli_root(args.repo_root), manager_override=args.manager)
+    return emit_host_env_status(status)
+
+
+@app.command()
+def doctor(
+    ctx: typer.Context,
+    repo_root: str = typer.Option('', '--repo-root', help='Repository root override.'),
+    manager: str = typer.Option('', '--manager', help='Explicit host env manager override.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Check the canonical host environment without mutating it."""
+    args = prepare_cli_args(
+        ctx,
+        repo_root=repo_root,
+        manager=manager,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    status = doctor_host_env(_cli_root(args.repo_root), manager_override=args.manager)
+    return emit_host_env_status(status)
+
+
+@app.command()
+def python(
+    ctx: typer.Context,
+    repo_root: str = typer.Option('', '--repo-root', help='Repository root override.'),
+    manager: str = typer.Option('', '--manager', help='Explicit host env manager override.'),
+    ensure: bool = typer.Option(
+        False,
+        '--ensure',
+        help='Ensure the canonical env interpreter exists before printing the path.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Print the canonical host-environment Python path."""
+    args = prepare_cli_args(
+        ctx,
+        repo_root=repo_root,
+        manager=manager,
+        ensure=ensure,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+    )
+    root = _cli_root(args.repo_root)
+    status = (
+        ensure_host_env_python(root, manager_override=args.manager)
+        if args.ensure
+        else doctor_host_env(root, manager_override=args.manager)
+    )
+    if not status.ready:
+        return emit_host_env_status(status)
+    sys.stdout.write('{0}\n'.format(status.python_path))
+    return 0
+
+
+def main() -> int:
+    """CLI entrypoint."""
+    return run_app(app)
+
+
+# ============================================================================
+# Helpers
+# ============================================================================
+
+
+def _cli_root(repo_root: str) -> Path:
+    """Resolve the effective CLI repo root."""
+    from di_effect_tooling.repo.env_contract import resolve_repo_root as _resolve_repo_root
+
+    if repo_root:
+        return _resolve_repo_root(Path(repo_root).expanduser())
+    return _resolve_repo_root()
 
 
 def _resolve_host_env_status(
@@ -417,7 +531,6 @@ def _write_host_env_sync_proof(
 ) -> None:
     """Write one shared proof that locked requirements were synced into the host env."""
     proof_path = _host_env_sync_proof_path(contract)
-    proof_path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         'schema_version': _HOST_ENV_SYNC_PROOF_SCHEMA_VERSION,
         'env_name': contract.env_name,
@@ -428,10 +541,7 @@ def _write_host_env_sync_proof(
         'python_fingerprint': _python_fingerprint(python_path),
         'updated_at': int(time.time()),
     }
-    proof_path.write_text(
-        json.dumps(payload, indent=2, sort_keys=True) + '\n',
-        encoding='utf-8',
-    )
+    write_json_mapping(proof_path, payload, indent=2, sort_keys=True)
 
 
 def _host_env_sync_proof_matches(
@@ -461,13 +571,7 @@ def _host_env_sync_proof_matches(
 
 def _load_host_env_sync_proof(path: Path) -> dict:
     """Load one host-env requirements-sync proof payload."""
-    if not path.is_file():
-        return {}
-    try:
-        payload = json.loads(path.read_text(encoding='utf-8'))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
-        return {}
-    return payload if isinstance(payload, dict) else {}
+    return load_optional_json_mapping(path)
 
 
 def _resolve_host_env_manager(contract: HostEnvContract, override: str = '') -> str:

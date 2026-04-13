@@ -8,14 +8,14 @@ from pathlib import Path
 from typing import Dict
 from typing import List
 
+import di_effect_tooling.repo.compat_import_policy_state as compat_imports_state
+import di_effect_tooling.repo.module_dependency_policy_state as module_dependency_contracts_state
+import di_effect_tooling.repo.package_import_policy_state as package_import_contracts_state
+import di_effect_tooling.repo.policy.compat_imports as compat_imports_logic
+import di_effect_tooling.repo.policy.module_dependency_contracts as module_dependency_contracts_logic
+import di_effect_tooling.repo.policy.package_import_contracts as package_import_contracts_logic
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.repo.packages import package_src_paths
-import di_effect_tooling.repo.policy.compat_imports as compat_imports_logic
-import di_effect_tooling.repo.compat_import_policy_state as compat_imports_state
-import di_effect_tooling.repo.policy.module_dependency_contracts as module_dependency_contracts_logic
-import di_effect_tooling.repo.module_dependency_policy_state as module_dependency_contracts_state
-import di_effect_tooling.repo.policy.package_import_contracts as package_import_contracts_logic
-import di_effect_tooling.repo.package_import_policy_state as package_import_contracts_state
 from di_effect_tooling.workflow.cache import load_cache_entries
 
 # ============================================================================

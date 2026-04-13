@@ -5,9 +5,9 @@
 # ============================================================================
 
 import pytest
-from di_effect_adapters.object_store import parse_object_store_uri
 
 import di_effect_cloud.s3 as s3_module
+from di_effect_adapters.object_store import parse_object_store_uri
 from di_effect_cloud.s3 import read_s3_object
 from di_effect_cloud.s3 import write_s3_object
 

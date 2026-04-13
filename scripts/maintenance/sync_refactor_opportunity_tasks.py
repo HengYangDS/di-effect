@@ -15,7 +15,6 @@ from typing import Tuple
 
 from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_patch
 from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_snapshot
-
 from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION

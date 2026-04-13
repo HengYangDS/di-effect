@@ -47,6 +47,7 @@ docker-gate-prune:
 
 policy:
     just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_universal_gate --stage ci_full --execute"
     just docker-gate-exec args="python -m scripts.run.run_policy"
 
 lint:
@@ -441,9 +442,9 @@ workspace-bootstrap provider='' profile='':
 
 env-help:
     @printf '%s\n' \
-      'python -m scripts.env.manage_host_env doctor' \
-      'python -m scripts.env.manage_host_env apply' \
-      'python -m scripts.env.manage_host_env python --ensure' \
+      'python -m di_effect_cli.doctor env doctor' \
+      'python -m di_effect_cli.doctor env apply' \
+      'python -m di_effect_cli.doctor env python --ensure' \
       'python -m di_effect_cli.doctor env install --group dev'
 
 # ==============================================================================
