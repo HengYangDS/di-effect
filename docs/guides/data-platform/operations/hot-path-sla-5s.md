@@ -34,7 +34,7 @@
 - [Ownership and On-Call](#ownership-and-on-call)
 - [Related References](#related-references)
 
-______________________________________________________________________
+---
 
 ## Scope
 
@@ -56,7 +56,7 @@ Does not cover:
 - L0 colo ultra-low latency systems.
 - L3 batch-only datasets (covered in PIT/CDC operations docs).
 
-______________________________________________________________________
+---
 
 ## SLOs and Budget
 
@@ -90,7 +90,7 @@ Notes:
 - L3 finalization can lag without violating L1 SLA.
 - Track stage timing where available so budgets are observable, not inferred.
 
-______________________________________________________________________
+---
 
 ## Error Budget and Go-No-Go (Minimal)
 
@@ -132,7 +132,7 @@ Notes:
 - Use `catalog.tier` to tighten thresholds for gold datasets.
 - If any P1 incident is active, default to no-go.
 
-______________________________________________________________________
+---
 
 ## Signals and Dashboards
 
@@ -169,7 +169,7 @@ Dashboards:
 - DolphinDB write health (latency, failures).
 - Consumer lag (Kafka/Redis offsets).
 
-______________________________________________________________________
+---
 
 ## Alert Tiering
 
@@ -193,7 +193,7 @@ Notes:
 - Always include `release.version` and `ownership.team` in alert payloads.
 - Suppress duplicates within a 10-15 min debounce window.
 
-______________________________________________________________________
+---
 
 ## Consumer SLO Mapping
 
@@ -227,7 +227,7 @@ Notes:
 - `catalog.tier` selects the default thresholds.
 - Override per dataset when business impact is higher or lower.
 
-______________________________________________________________________
+---
 
 ## Dataset Overrides
 
@@ -269,7 +269,7 @@ Audit expectations:
 - Record expiry date and rollback plan in the audit payload.
 - Revert to tier defaults after the expiry window.
 
-______________________________________________________________________
+---
 
 ## Audit Payload Template
 
@@ -307,7 +307,7 @@ Checklist (minimum fields):
 - rollback plan
 - release version and ownership team
 
-______________________________________________________________________
+---
 
 ## Data Map Status Template
 
@@ -346,19 +346,19 @@ Cadence:
 
 - Update on each P1/P2 incident, backfill completion, and daily close.
 
-______________________________________________________________________
+---
 
 ## Dataset Health Score
 
 Complete section: [Dataset Health Score](hot-path-sla-5s-health-scoring-and-overrides.md#dataset-health-score).
 
-______________________________________________________________________
+---
 
 ## Health Override Usage (Local)
 
 Complete section: [Health Override Usage (Local)](hot-path-sla-5s-health-scoring-and-overrides.md#health-override-usage-local).
 
-______________________________________________________________________
+---
 
 ## Health Alert Routing (Minimal)
 
@@ -382,7 +382,7 @@ Notes:
 - Alert thresholds must match the runbook and tier rules.
 - `status` is for routing only; mitigation follows the runbook playbook.
 
-______________________________________________________________________
+---
 
 ## Backlog Limit Baselines
 
@@ -407,7 +407,7 @@ Rules:
 - For datasets without patch tables, set `backlog_limit_rows=0` and omit backlog scoring.
 - Overrides require the same approval path as SLO overrides and must be time-bounded.
 
-______________________________________________________________________
+---
 
 ## Sizing Heuristic (Minute Patch)
 
@@ -457,7 +457,7 @@ Guardrails:
 - For multi-market datasets, use the highest-volume market as the baseline or split by market.
 - Re-evaluate quarterly or after a 2x change in `hot.events_per_s`.
 
-______________________________________________________________________
+---
 
 ## Override Approval Checklist
 
@@ -483,7 +483,7 @@ Rollback gates:
 - Run PIT backfill for affected window if needed.
 - Update data map status to green after 3 clean windows.
 
-______________________________________________________________________
+---
 
 ## Escalation Playbook
 
@@ -518,7 +518,7 @@ Closure criteria:
 - `hot.publish_error_rate` below threshold.
 - Patch backlog cleared or backfill scheduled with evidence.
 
-______________________________________________________________________
+---
 
 ## Incident Communications
 
@@ -547,7 +547,7 @@ Closure notice:
 - Link to [Data Platform - Operations Runbook - Incident Template
   (Minimal)](incident-template.md) for the postmortem.
 
-______________________________________________________________________
+---
 
 ## Degradation Ladder
 
@@ -571,7 +571,7 @@ Rules:
 - Record each degradation action in the audit sink.
 - Roll back degradations only after 3 clean windows.
 
-______________________________________________________________________
+---
 
 ## Backfill and Reconcile
 
@@ -601,7 +601,7 @@ Notes:
 - Keep backfill windows small and deterministic.
 - Use PIT as the final authority for audit.
 
-______________________________________________________________________
+---
 
 ## Failover and Resilience
 
@@ -627,7 +627,7 @@ Orchestration:
 - Dagster handles hot path streaming.
 - Airflow handles scheduled backfill and reconciliation.
 
-______________________________________________________________________
+---
 
 ## Daily Checklist
 
@@ -656,7 +656,7 @@ Post-market:
 - Validate PIT checks and data map status.
 - Archive hot data per retention policy.
 
-______________________________________________________________________
+---
 
 ## Ownership and On-Call
 
@@ -679,7 +679,7 @@ On-call:
 - Shared rotation during trading hours.
 - P1 pages: ops + platform; P2: data engineering; P3: owner.
 
-______________________________________________________________________
+---
 
 ## Related References
 

@@ -1,6 +1,6 @@
 # Proposal: Retire Tier Dependency Alias Residue
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -13,7 +13,7 @@ This change is needed now because the current `dev` branch already absorbed the 
 topology contract work. The remaining residue has no in-tree consumers, so keeping it only prolongs
 ambiguity and stale lint/doc burden.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -30,7 +30,7 @@ Out of scope:
 - Renaming the `SSOT-15` gate identifier.
 - Changing the semantics of the canonical assembly dependency contract policy itself.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -48,7 +48,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

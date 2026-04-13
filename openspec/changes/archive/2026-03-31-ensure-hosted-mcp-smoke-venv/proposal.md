@@ -10,7 +10,7 @@ MCP venv before invoking smoke.
 Without that preparation, hosted smoke can fail for environment reasons that are unrelated to the
 OpenSpec-sensitive diff it is meant to validate.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -21,7 +21,7 @@ ______________________________________________________________________
 - Extend CI template consistency policy and targeted tests so both preparation commands remain part
   of the shared hosted-smoke contract.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -38,7 +38,7 @@ None.
   facet:surface=cli,mcp,docs; facet:execution=host; facet:consumer=agent,hybrid;
   facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

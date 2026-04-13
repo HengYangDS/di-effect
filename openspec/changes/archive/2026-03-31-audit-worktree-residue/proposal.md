@@ -10,7 +10,7 @@ protected worktrees, which paths need human review, and which temp directories a
 That gap is risky in a multi-agent environment. A conservative audit surface should make the safety
 boundary explicit before any deletion happens.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -21,7 +21,7 @@ ______________________________________________________________________
 - classify only empty or stale, non-referenced temp residue as `safe_to_delete`
 - add focused unit coverage and sync the CLI inventory for the new command surface
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -37,7 +37,7 @@ None.
   facet:lifecycle=validation,maintenance; facet:surface=cli; facet:consumer=agent,human;
   facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

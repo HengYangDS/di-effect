@@ -1,6 +1,6 @@
 # Tasks: Refactor Module Dependency Contracts
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 8/8 completed
 - Last Updated: 2026-03-26
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
 - [x] 0.2 Confirm capability routing metadata and delta spec coverage.
 - [x] 0.3 Confirm design decisions or record why design is lightweight.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -29,7 +29,7 @@ ______________________________________________________________________
 - [x] 1.3 Land the first `di-effect-tooling` module scope contracts and wire the new gate into
   policy execution and contract docs.
 
-______________________________________________________________________
+---
 
 ## Validation
 

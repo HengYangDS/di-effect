@@ -13,7 +13,7 @@ conflicting states:
 That is a policy failure, not a branch-user training issue. The repository needs one executable
 guard that turns the documented rule into a CI-enforced invariant.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -25,7 +25,7 @@ ______________________________________________________________________
 - Add targeted regression coverage and update contributor/governance docs to state that the rule is
   CI-enforced.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -40,7 +40,7 @@ None.
   one shared run-policy check surface across GitLab and GitHub; facet:lifecycle=validation,runtime;
   facet:surface=cli,docs; facet:consumer=human,agent; facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

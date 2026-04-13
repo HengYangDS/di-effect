@@ -1,6 +1,6 @@
 # Design: Harden dirty task worktree handoff
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -14,7 +14,7 @@ The missing middle is a dirty task-worktree equivalent. That gap matters because
 worktrees often only remain open due to a small amount of unfinished local scope, but current
 tooling forces operators to preserve that scope manually before cleanup.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -30,7 +30,7 @@ ______________________________________________________________________
 - remote archival or provider-backed handoff flows
 - replacing the existing clean-task retirement command
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -43,7 +43,7 @@ ______________________________________________________________________
   The new path may still preserve the dirty scope into a fresh task branch, but it cannot retire the
   old source branch until the landed invariant is true.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -52,7 +52,7 @@ ______________________________________________________________________
 - Risk: dirty source cleanup could run too early.
   Mitigation: verify retirement preconditions before dropping source scope.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -60,7 +60,7 @@ ______________________________________________________________________
 - add focused unit coverage for transfer, refusal, and retirement behavior
 - use the new path to reduce landed dirty-worktree backlog after the change lands
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

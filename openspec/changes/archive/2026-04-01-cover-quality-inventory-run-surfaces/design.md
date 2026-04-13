@@ -1,6 +1,6 @@
 # Design: Cover Quality Inventory Run Surfaces
 
-______________________________________________________________________
+---
 
 ## Problem
 
@@ -19,7 +19,7 @@ The missing evidence is concrete:
 The current implementation forces these to appear as uncovered run debt even though the repository
 already governs them. That pushes the system toward waivers instead of eliminating false negatives.
 
-______________________________________________________________________
+---
 
 ## Goals
 
@@ -28,7 +28,7 @@ ______________________________________________________________________
 - Reuse existing tracked parsers/policies where they already define canonical surface boundaries.
 - Keep the model bounded so arbitrary prose mentions never count as coverage.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -79,7 +79,7 @@ Rationale:
 - Limiting the docs surface to the runbook CLI inventory block prevents accidental overcounting and
   preserves trust in uncovered-script reports.
 
-______________________________________________________________________
+---
 
 ## Validation Plan
 

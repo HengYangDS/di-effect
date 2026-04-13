@@ -9,7 +9,7 @@ Canonical registry used by [`scripts/checks/check_adr_code_links.py`](../../scri
 consistency in both directions. Code-path cells may use clickable Markdown links as long as they
 still resolve to tracked repo targets.
 
-______________________________________________________________________
+---
 
 ## ADR to Code Mapping
 
@@ -52,7 +52,7 @@ ______________________________________________________________________
 | ADR-036 | [`packages/di-effect-perf/src/di_effect_perf`](../../packages/di-effect-perf/src/di_effect_perf), [`packages/di-effect-observability/src/di_effect_observability`](../../packages/di-effect-observability/src/di_effect_observability), [`packages/di-effect-security/src/di_effect_security`](../../packages/di-effect-security/src/di_effect_security) |
 | ADR-037 | [`packages/di-effect-data/src/di_effect_data/ir`](../../packages/di-effect-data/src/di_effect_data/ir)                                                                                                                                                                                                                                                   |
 
-______________________________________________________________________
+---
 
 ## Code to ADR Mapping
 
@@ -87,7 +87,7 @@ ______________________________________________________________________
 | [`packages/di-effect-security/src/di_effect_security`](../../packages/di-effect-security/src/di_effect_security)                     | ADR-036                                                       |
 | [`packages/di-effect-serialization/src/di_effect_serialization`](../../packages/di-effect-serialization/src/di_effect_serialization) | ADR-026                                                       |
 
-______________________________________________________________________
+---
 
 ## Maintenance Notes
 

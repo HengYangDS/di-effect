@@ -4,7 +4,7 @@ Project delivery, operations handover, pilot launches, and training
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
+---
 
 ## Documents
 
@@ -36,7 +36,7 @@ ______________________________________________________________________
 - [pilot_launch](delivery-pilot-launch.md)
 - [training_enablement](delivery-training-enablement.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 

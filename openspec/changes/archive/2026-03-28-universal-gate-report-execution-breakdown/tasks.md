@@ -6,11 +6,11 @@
 - Progress: 5/5 completed
 - Last Updated: 2026-03-28
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## 1. Change Preparation
 
@@ -18,7 +18,7 @@ ______________________________________________________________________
   execution summaries.
 - [x] 1.2 Add proposal, design, task, and delta spec scaffolding for the reporting surface.
 
-______________________________________________________________________
+---
 
 ## 2. Implementation
 
@@ -27,7 +27,7 @@ ______________________________________________________________________
 - [x] 2.2 Derive source, stage, failure, proof-frequency, and tightening-cue views from the
   retained telemetry without changing universal-gate runtime behavior.
 
-______________________________________________________________________
+---
 
 ## 3. Verification
 

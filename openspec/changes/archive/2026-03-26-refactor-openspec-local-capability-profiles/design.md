@@ -1,6 +1,6 @@
 # Design: Refactor OpenSpec Local Capability Profiles
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -19,7 +19,7 @@ The repository also already has a Docker-first OpenSpec runtime under `tools/age
 and a host-side MCP smoke contract. The missing piece is not a new runtime stack but a
 retained proof step that reuses the same smoke command inside the existing container.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -39,7 +39,7 @@ ______________________________________________________________________
 - Encode every neighboring capability distinction as a maintained pairwise matrix.
 - Introduce a remote OpenSpec MCP transport or service protocol.
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -66,7 +66,7 @@ ______________________________________________________________________
     it duplicates live owners, encourages drift, and grows maintenance cost faster than
     the taxonomy itself.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -93,7 +93,7 @@ ______________________________________________________________________
   avoids unnecessary breakage while the canonical docs and validation move to the new
   profile model.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -111,7 +111,7 @@ ______________________________________________________________________
   Mitigation: switch docs, checks, and reports to the new capability-profile language in
   the same change so old entrypoints remain transitional only.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -126,7 +126,7 @@ ______________________________________________________________________
   existing agentic compose stack.
 - Run focused checks, full-chain drill, and targeted tests; then update task state.
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

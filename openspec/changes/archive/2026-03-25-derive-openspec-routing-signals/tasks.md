@@ -1,6 +1,6 @@
 # Tasks: Derive OpenSpec Routing Signals
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 11/11 completed
 - Last Updated: 2026-03-25
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
 - [x] 0.2 Confirm capability routing metadata and delta spec coverage.
 - [x] 0.3 Confirm design decisions and the official-vs-local boundary.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -31,7 +31,7 @@ ______________________________________________________________________
 - [x] 1.5 Wire the routing-signal surface into existing policy or OpenSpec probe flows.
 - [x] 1.6 Update focused workflow docs to describe routing signals as advisory evidence for split or merge decisions.
 
-______________________________________________________________________
+---
 
 ## Validation
 

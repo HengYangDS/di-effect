@@ -1,6 +1,6 @@
 # Design: Accelerate Pre-Commit Fast Lane
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -28,7 +28,7 @@ that logic.
 The repository already separates default fast-lane behavior from heavy enforcement through
 environment toggles. This change extends that model instead of weakening proof coverage.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -48,7 +48,7 @@ ______________________________________________________________________
 - Removing the Docker-backed proof path for contributors who need or prefer it.
 - Reclassifying full policy or CI requirements as optional.
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -69,7 +69,7 @@ ______________________________________________________________________
   - Bypassing `pre-commit` entirely for local commits was rejected because it would trade
     latency for policy divergence.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -114,7 +114,7 @@ ______________________________________________________________________
     default lane. Heavy enforcement already has an explicit toggle to route back to the full
     canonical config.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -145,23 +145,17 @@ ______________________________________________________________________
   - Mitigation: use the scoped runner only for `.pre-commit-fast.yaml`, where mutating hooks
     are file-scoped; keep the canonical full config on stock `pre-commit` semantics.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
 - Add the fast-lane config and switch `.githooks/pre-commit` to it by default.
-
 - Prefer the host toolchain for that fast lane when `pre-commit` is locally available.
-
 - Preserve heavy-enforcement routing to `.pre-commit-config.yaml`.
-
 - Route fast-lane invocations through a scoped runner that reuses `pre-commit` hook
   environments while replacing repository-wide diff probes with file-scope snapshots.
-
 - Make the Docker fallback pass the resolved fast config into that runner.
-
 - Add unit coverage for fast-config selection and autofix-only retry narrowing.
-
 - Re-measure representative commit-scoped pre-commit batches and retain the host-vs-Docker
   timing delta in the change evidence:
 
@@ -171,7 +165,7 @@ ______________________________________________________________________
   - Docker scoped runner on 9 files: about 23.76s
   - forced-Docker full hook on the 4-file implementation batch: about 43.81s
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

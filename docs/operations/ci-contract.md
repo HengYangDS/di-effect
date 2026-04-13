@@ -16,19 +16,16 @@ The contract requires the same quality gates and outputs in all modes.
 
 Execution steps and pass criteria are captured in [CI Execution Checklist](ci-checklist.md).
 
-______________________________________________________________________
+---
 
 ## Canonical Entrypoints
 
 - Preferred local gate aliases: `just ci`, `just ci-fast`, `just ci-strict`
-
 - Preferred local emulator aliases: `just act`, `just gitlab-ci-local`
-
 - Implementation entrypoints:
   [`scripts/run/run_ci_pipeline.py`](../../scripts/run/run_ci_pipeline.py),
   [`scripts/run/run_act.py`](../../scripts/run/run_act.py), and
   [`scripts/run/run_gitlab_ci_local.py`](../../scripts/run/run_gitlab_ci_local.py)
-
 - Raw module entrypoints when task-runner aliases are unavailable:
 
   - Local full gate: `python -m scripts.run.run_ci_pipeline --mode full`
@@ -38,7 +35,6 @@ ______________________________________________________________________
   - GitHub Actions: `python -m scripts.run.run_act`
 
 - GitLab CI: `python -m scripts.run.run_gitlab_ci_local`
-
 - Docker gate compose/project defaults are resolved by [`justfile`](../../justfile) from
   [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py).
 
@@ -53,7 +49,7 @@ Hosted template sync:
 - Check drift + require generated files:
   `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`
 
-______________________________________________________________________
+---
 
 ## Required Gates
 
@@ -70,7 +66,7 @@ Default output paths:
 - Compliance: `var/reports/compliance/`
 - Gitleaks: `var/reports/gitleaks/`
 
-______________________________________________________________________
+---
 
 ## Hosted CI Policy
 
@@ -96,7 +92,7 @@ If you move to tracked hosted CI mode later:
 1. Generate files from templates.
 1. Enforce `--require-present` checks in CI/local strict mode.
 
-______________________________________________________________________
+---
 
 ## Activation Playbooks
 
@@ -123,7 +119,7 @@ ______________________________________________________________________
 1. Verify both platforms use the same quality thresholds.
 1. Compare artifacts and failure semantics weekly until stable.
 
-______________________________________________________________________
+---
 
 ## Governance Rules
 
@@ -132,7 +128,7 @@ ______________________________________________________________________
 - Any new gate must land first in local pipeline, then templates.
 - Changes to CI behavior require updating this document and runbook references.
 
-______________________________________________________________________
+---
 
 ## Roadmap
 

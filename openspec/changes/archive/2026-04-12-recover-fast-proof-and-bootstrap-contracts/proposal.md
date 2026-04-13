@@ -1,6 +1,6 @@
 # Proposal: Recover Fast Proof And Bootstrap Contracts
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -16,7 +16,7 @@ A clean Windows rebuild exposed several regressions in the repository's fast pro
 The repository needs fast proof and local bootstrap contracts to stay executable on a fresh Windows
 workstation without weakening policy coverage.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -34,7 +34,7 @@ Out of scope:
 - Work-tracking authority or MCP readiness policy changes.
 - A broad redesign of task closeout, archive workflows, or pytest discovery.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -54,7 +54,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

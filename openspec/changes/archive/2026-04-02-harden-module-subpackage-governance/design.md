@@ -1,6 +1,6 @@
 # Design: Harden Module Subpackage Governance
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -15,7 +15,7 @@ The result is structural drift instead of clarity. `repo_ontology*`, `section_go
 `_pre_push*`, and similar families are evidence that concept ownership is leaking into file names
 because the namespace model was never made singular.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -34,7 +34,7 @@ ______________________________________________________________________
 - Enforce namespace-family findings across tests or generic script naming.
 - Preserve old import paths through compatibility re-export shims.
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -57,7 +57,7 @@ ______________________________________________________________________
     rejected because package-root boundaries are already singular, so a second split dialect only
     creates conflict, longer filenames, and weaker enforcement.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -81,7 +81,7 @@ ______________________________________________________________________
   loader, policy, reporting, aggregate, and runtime-gating concepts. The rule is therefore shown
   as a reusable structural invariant rather than a special-case fix for one family.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -96,7 +96,7 @@ ______________________________________________________________________
   Mitigation: this change updates the tracked call sites directly and intentionally avoids
   compatibility re-export shims so the repository converges to one import model.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -107,7 +107,7 @@ ______________________________________________________________________
   migrated.
 - Burn down the remaining historical families in follow-up changes instead of introducing waivers.
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

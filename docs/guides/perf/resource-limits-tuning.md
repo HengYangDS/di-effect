@@ -10,7 +10,7 @@ The di-effect framework enforces resource limits to prevent production failures 
 growth, stack overflow, and indefinite blocking. This guide explains how to tune these limits for
 your production environment.
 
-______________________________________________________________________
+---
 
 ## Default Limits
 
@@ -22,7 +22,7 @@ ______________________________________________________________________
 | `resolution_timeout_ms` | 30,000  | Guidance for wrappers (core does not enforce)         |
 | `factory_timeout_ms`    | 5,000   | Guidance for wrappers (core does not enforce)         |
 
-______________________________________________________________________
+---
 
 ## Configuration Methods
 
@@ -100,7 +100,7 @@ config = DIConfig(
 injector = Injector(config=config)
 ```
 
-______________________________________________________________________
+---
 
 ## Tuning Guidelines
 
@@ -198,7 +198,7 @@ config = DIConfig(limits=ResourceLimits(factory_timeout_ms=3000))  # 50% safety 
 injector = Injector(config=config)
 ```
 
-______________________________________________________________________
+---
 
 ## Observability
 
@@ -265,7 +265,7 @@ def check_resource_pressure(metrics: ResolutionMetrics, config: DIConfig) -> Non
         log.warning("Singleton cache at 80% of limit")
 ```
 
-______________________________________________________________________
+---
 
 ## Production Recommendations
 
@@ -325,7 +325,7 @@ config = DIConfig(
 injector = Injector(config=config)
 ```
 
-______________________________________________________________________
+---
 
 ## Troubleshooting
 
@@ -369,7 +369,7 @@ ______________________________________________________________________
 1. Move blocking ops to lazy initialization
 1. Use async factories for I/O-bound work
 
-______________________________________________________________________
+---
 
 ## Best Practices
 
@@ -380,7 +380,7 @@ ______________________________________________________________________
 1. **Test limits**: Validate tuning with load tests before production
 1. **Document changes**: Record why limits were adjusted
 
-______________________________________________________________________
+---
 
 ## Reference
 
@@ -414,7 +414,7 @@ injector = Injector(config=config)
 config_dict = config.to_dict()
 ```
 
-______________________________________________________________________
+---
 
 ## See Also
 

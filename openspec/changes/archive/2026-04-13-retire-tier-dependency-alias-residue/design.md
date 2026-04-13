@@ -1,6 +1,6 @@
 # Design: Retire Tier Dependency Alias Residue
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -13,7 +13,7 @@ That structure violates the repo's own convergence goals. One invariant should e
 surface. A dead compatibility layer that exists only to restate current truth is unnecessary
 surface area.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -29,7 +29,7 @@ ______________________________________________________________________
 - Rename `SSOT-15` or re-sequence gate identifiers.
 - Normalize historical archive wording beyond active operational surfaces.
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -56,7 +56,7 @@ ______________________________________________________________________
   - `package-isolation` already owns package boundaries and allowed dependency direction, so this
     change stays inside that capability instead of creating a new governance subtype.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -67,7 +67,7 @@ ______________________________________________________________________
 - Leave archived OpenSpec history untouched in this slice because archive normalization is a
   separate concern from active-surface convergence.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -79,7 +79,7 @@ ______________________________________________________________________
   Mitigation: this slice updates active governance surfaces now and leaves broader historical
   normalization for a separate change if it becomes necessary.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -88,7 +88,7 @@ ______________________________________________________________________
 - Remove stale lint-baseline rows that reference deleted files.
 - Validate the narrowed surface with OpenSpec checks plus targeted lint/test runs.
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

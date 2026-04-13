@@ -29,7 +29,7 @@ Use the section index below; the parent file keeps stable anchors and links to f
 
 For cross-links and navigation, use the section index above.
 
-______________________________________________________________________
+---
 
 ## Overview
 
@@ -44,7 +44,7 @@ popular frameworks:
 1. **injector** - Google-style DI
 1. **pinject** - Pinterest's lightweight DI framework
 
-______________________________________________________________________
+---
 
 ## Why di-effect-core?
 
@@ -59,36 +59,28 @@ registration explicit. See
 [Application-Layer Minimization Patterns - SSOT](enterprise-positioning.md#application-layer-minimization-patterns---ssot)
 and [Core Code Examples - Application Patterns](application-patterns.md).
 
-______________________________________________________________________
+---
 
 ## Core migration deltas (0.3+)
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
-
 - **Explicit markers**: Use `Inject`, `Param`, `Value`, `ConfigKey` to mark dependencies and runtime
 
   params.
-
 - **Result-only computations**: `Computation.from_function` requires `Result`; use
   `Computation.from_pure` or `di.pure` for pure functions.
-
 - **Bound DI facade**: `di.use(Injector())` now returns a bound facade; assign it (e.g.,
   `di = di.use(Injector())`) before `@di.register`, `di.resolve`, or `di.run`.
-
 - **Explicit MapBackend selection**: use `select_map_backend(...)` + `map_backend(selection=...)` or
   pass `map_backend_selection` to `Computation`.
-
 - **Config sources are explicit**: stdlib config source registries were removed; pass sources
   directly or use `build_config_sources()`.
-
 - **Config loaders are explicit**: build loader registries with `build_config_loaders()` and pass
   them to `load_config_file()`/`load_config()`.
 
-______________________________________________________________________
+---
 
 ## Compatibility removals (0.3+)
 
@@ -134,7 +126,7 @@ auth_header = config.auth_header
 port = config.runtime_port
 ```
 
-______________________________________________________________________
+---
 
 ## Migrating from dependency-injector
 
@@ -142,7 +134,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
 
-______________________________________________________________________
+---
 
 ## Basic registration
 
@@ -381,7 +373,6 @@ with open("config.yml") as f:
     `di.plan.prune`.
 
 - Validate cached plans in CI: `di-effect doctor plan --check` (fails if any plan is incompatible).
-
 - Plugins should expose a manifest compatible with the core schema:
 
   - Prefer `di_effect_core.hooks.plugins.Manifest` (or `manifest().to_dict()`).
@@ -389,12 +380,10 @@ with open("config.yml") as f:
     `doctor plugins --check`.
 
 - [ ] Group registrations into module packs (register\_`domain`)
-
 - [ ] Move configuration management to a separate module
-
 - [ ] Update tests
 
-______________________________________________________________________
+---
 
 ## Migrating from injector
 
@@ -402,7 +391,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
 
-______________________________________________________________________
+---
 
 ## Basic registration (continued)
 
@@ -598,7 +587,7 @@ di.register(
 - [ ] Update get() calls to resolve()
 - [ ] Test DI behavior
 
-______________________________________________________________________
+---
 
 ## Migrating from pinject
 
@@ -606,7 +595,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
 
-______________________________________________________________________
+---
 
 ## Basic binding
 
@@ -697,7 +686,7 @@ service = di.resolve(UserService)
 - [ ] Replace provide() with resolve()
 - [ ] Add type annotations (required by di-effect-core)
 
-______________________________________________________________________
+---
 
 ## Feature Comparison
 
@@ -716,7 +705,7 @@ ______________________________________________________________________
 | Learning curve           | Medium              | Low         | Low     | Medium-high (FP concepts)                     |
 | Community support        | Large               | Medium      | Small   | New framework                                 |
 
-______________________________________________________________________
+---
 
 ## Advanced Migration
 
@@ -724,7 +713,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
 
-______________________________________________________________________
+---
 
 ## Async Support
 
@@ -869,7 +858,7 @@ for t in threads:
     t.join()
 ```
 
-______________________________________________________________________
+---
 
 ## FAQ
 
@@ -877,7 +866,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
 
-______________________________________________________________________
+---
 
 ## Q: Do I have to use Effect?
 
@@ -977,7 +966,7 @@ Recommended staged migration:
 1. Migrate prior modules gradually
 1. Run both frameworks in parallel for a while
 
-______________________________________________________________________
+---
 
 ## Migration Strategy
 
@@ -985,7 +974,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
 
-______________________________________________________________________
+---
 
 ## Progressive Migration - recommended
 
@@ -1019,7 +1008,7 @@ Only for:
 - Meets SSOT coverage targets (line >=95%, branch >=90%, critical paths 100%)
 - Can tolerate short interruptions
 
-______________________________________________________________________
+---
 
 ## Enterprise Rollout Template
 
@@ -1029,7 +1018,7 @@ ______________________________________________________________________
 
 Use this template for production migrations. Maintain one copy per service or program.
 
-______________________________________________________________________
+---
 
 ## Template Fields
 
@@ -1058,19 +1047,19 @@ Notes:
 - Use RUN-70 and RUN-71 as the minimum proof gates for cutover.
 - Capture a rollback script and validated restore steps before Phase 2.
 
-______________________________________________________________________
+---
 
 ## Best Practices
 
 Complete section: [DI+Effect Migration Guide - Best Practices and Troubleshooting](migration-guide/best-practices-and-troubleshooting.md#best-practices).
 
-______________________________________________________________________
+---
 
 ## Troubleshooting
 
 Complete section: [DI+Effect Migration Guide - Best Practices and Troubleshooting](migration-guide/best-practices-and-troubleshooting.md#troubleshooting).
 
-______________________________________________________________________
+---
 
 ## Next Steps
 
@@ -1093,26 +1082,18 @@ See:
 - [Lifecycle and Diagnostics](../../architecture/lifecycle-and-diagnostics.md)
 - [Implementation Roadmap](../../architecture/implementation-roadmap.md)
 
-______________________________________________________________________
+---
 
 ## Get Help
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
-
 - **Docs**: [Framework Overview](../../architecture/framework-overview.md)
-
 - **API reference**: [Type System](../../architecture/type-system.md)
-
 - **Implementation details**:
 
   [Implementation Reference](../../architecture/implementation-reference.md)
-
 - **Issue tracking**: GitHub Issues (to be created)
-
 - **Last Updated**: 2026-03-01
-
 - **Contributors**: Submit your migration notes and best practices.

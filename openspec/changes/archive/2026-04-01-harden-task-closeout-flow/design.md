@@ -1,6 +1,6 @@
 # Design: Harden task closeout flow
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -14,7 +14,7 @@ Those pieces are individually guarded, but they do not form one explicit closeou
 existing `audit_worktree_residue` surface is also aimed at repo-named sibling/temp residue, not the
 registered `task/*` worktrees and local task refs that operators must actually finish.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -30,7 +30,7 @@ ______________________________________________________________________
 - changing reviewed `submit/*` publication flow
 - collapsing all git helper commands into one opaque command
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -52,7 +52,7 @@ ______________________________________________________________________
   - overloading `integrate_task_branch` with implicit retirement was rejected because it hides a
     second destructive step behind an existing replay command
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -70,7 +70,7 @@ ______________________________________________________________________
   worktree that would need to be removed.
   Closeout should not delete the current checkout or hide uncommitted work.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -81,7 +81,7 @@ ______________________________________________________________________
   Mitigation: compute classifications from the same landed/worktree checks used by the closeout
   helper.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -90,7 +90,7 @@ ______________________________________________________________________
 - keep `integrate_task_branch`, `retire_task_worktree`, and `archive_task_branch_refs` available
   for advanced or partial flows
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

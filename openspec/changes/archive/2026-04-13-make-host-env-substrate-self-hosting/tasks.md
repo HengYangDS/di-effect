@@ -1,6 +1,6 @@
 # Tasks: Make Host Env Substrate Self-Hosting
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 25/25 completed
 - Last Updated: 2026-04-13
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -21,7 +21,7 @@ ______________________________________________________________________
   thin.
 - [x] 0.3 Confirm `mise` / `direnv` evaluation must be deferred until the substrate is singular.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -44,7 +44,7 @@ ______________________________________________________________________
 - [x] 1.11 Retire compatibility-only `scripts.env.host_env_contract`.
 - [x] 1.12 Retire compatibility-only script-local host-env aliases inside `manage_host_env`.
 
-______________________________________________________________________
+---
 
 ## Validation
 

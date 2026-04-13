@@ -22,7 +22,7 @@ This document is Part 4 of the 03 series and focuses on **extension mechanisms**
 - ADR-027: Hook Contracts and Event Taxonomy
 - ADR-015: Optional OpenTelemetry Integration
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -30,7 +30,7 @@ ______________________________________________________________________
 1. [plugins/opentelemetry.py](#pluginsopentelemetrypy---extension-only) - telemetry plugin
    (ADR-015, extension-only, di-effect-observability)
 
-______________________________________________________________________
+---
 
 ## hooks.py
 
@@ -148,7 +148,7 @@ class HookManager:
             return True
 ```
 
-______________________________________________________________________
+---
 
 ## Global HookManager (optional, for global hooks)
 
@@ -218,7 +218,7 @@ class MyPlugin:
 
 - `Injector` uses `HookManager.has_listeners()` to short-circuit event emission on hot paths.
 
-______________________________________________________________________
+---
 
 ## plugins/opentelemetry.py - extension-only
 
@@ -308,7 +308,7 @@ hooks.register(OpenTelemetryPlugin(service_name="my-service", slow_threshold_ms=
   [`packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py) for full
   mapping.
 
-______________________________________________________________________
+---
 
 ## Code Statistics
 
@@ -326,7 +326,7 @@ packages/di-effect-observability/src/di_effect_observability/plugins/opentelemet
 Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
 ```
 
-______________________________________________________________________
+---
 
 ## Test Coverage Requirements
 
@@ -349,7 +349,7 @@ Note: `di_effect_obs` maps to `di_effect_observability`; `test_otel.py` maps to
 
 Coverage target: Line >=95%, Branch >=90% Critical paths: 100% Failure path coverage: >80%
 
-______________________________________________________________________
+---
 
 ## Next Steps
 

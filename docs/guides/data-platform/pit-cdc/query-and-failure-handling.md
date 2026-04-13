@@ -11,7 +11,7 @@
 - [PIT Query and Serving](#pit-query-and-serving)
 - [CDC Failure Handling and Controls](#cdc-failure-handling-and-controls)
 
-______________________________________________________________________
+---
 
 ## PIT Query and Serving
 
@@ -83,7 +83,7 @@ Notes:
 - Treat PIT keysets as derived artifacts with lineage.
 - If you use a composite database, partition `pit_keys` by `dim_id` + `as_of_ts`.
 
-______________________________________________________________________
+---
 
 ## CDC Failure Handling and Controls
 
@@ -119,9 +119,7 @@ Case A: **binlog retained**
 Case B: **binlog truncated**
 
 - Take a consistent snapshot with binlog position (record in `snapshot_store.binlog_pos`).
-
 - Diff snapshot vs current zipper state.
-
 - Apply snapshot repair:
 
   - new rows -> insert version at `snapshot_ts`

@@ -1,6 +1,6 @@
 # Design: Harden proof lane runtime
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -16,7 +16,7 @@ The repository already has the right proof surfaces, but the runtime contract dr
 The result was operator-visible latency spikes, avoidable long tails, and loss of trust in
 `commit`, `push`, and `full` proof feedback.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -37,7 +37,7 @@ ______________________________________________________________________
 - redesign the proof lane taxonomy or replace the existing hook or policy entrypoints
 - convert semantic full-lane checks into optional best-effort checks
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -58,7 +58,7 @@ ______________________________________________________________________
   - a separate host-only fast path for hooks, because it would fork runtime semantics away from the
     Docker-backed proof contract
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -79,7 +79,7 @@ ______________________________________________________________________
   Default `pre-commit` behavior should skip selected high-cost hooks unless the operator explicitly
   reenables the heavy lane.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -95,7 +95,7 @@ ______________________________________________________________________
   Mitigation: materialize the parent diff once, pass it through the shared manifest env contract,
   and strip stale manifest env when repo-wide scope is required.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -104,7 +104,7 @@ ______________________________________________________________________
 - validate targeted unit tests, OpenSpec changes, `run_policy --mode fast --changed-only`, and
   `run_policy --mode full`
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

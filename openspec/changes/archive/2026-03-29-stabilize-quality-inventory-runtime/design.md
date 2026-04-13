@@ -1,6 +1,6 @@
 # Design: Stabilize quality inventory runtime
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -20,7 +20,7 @@ The implementation goal is not to redesign repository bootstrap globally. It is 
 quality inventory runtime chain self-consistent again while keeping the helper logic consolidated in
 `di_effect_tooling.repo`.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -39,7 +39,7 @@ ______________________________________________________________________
 - reviving `scripts._shared` as a second helper implementation layer
 - changing the generated inventory schema or hosted-CI validation semantics
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -61,7 +61,7 @@ ______________________________________________________________________
     recreate duplicate ownership for the same inventory logic and leave package-layer callers and
     script callers on diverging implementations
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -88,7 +88,7 @@ ______________________________________________________________________
 
   - Rationale: this change is a runtime consistency repair, not a broad script-platform redesign.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -107,7 +107,7 @@ ______________________________________________________________________
   - Mitigation: wrappers remain thin delegates into the package-layer helpers rather than carrying
     their own implementation logic.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -117,7 +117,7 @@ ______________________________________________________________________
 - verify `--help`, `--check`, generation, Ruff, and targeted unit coverage in a clean worktree
 - merge the hotfix onto `dev` without reopening the already-closed hosted-CI change scope
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

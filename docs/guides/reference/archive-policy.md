@@ -10,7 +10,7 @@ The `archive/` directories in this repository are intended for auditing, traceab
 recovery during active transitions. They are **not** long-term storage for decommissioned or irrelevant
 information.
 
-______________________________________________________________________
+---
 
 ## Retention Rules
 
@@ -21,7 +21,7 @@ ______________________________________________________________________
 | **Planning/ADR**       | `docs/*/archive/`           | 180 days after replacement      | Removal or summary-only retention |
 | **Residual Artifacts** | `var/archive/` (local)      | 30 days                         | Automatic deletion                |
 
-______________________________________________________________________
+---
 
 ## Governance
 
@@ -32,7 +32,7 @@ ______________________________________________________________________
 - **References**: Dead links to `archive/` must be removed from the primary documentation surface
   during the cleanup cycle.
 
-______________________________________________________________________
+---
 
 ## Cleanup Command
 

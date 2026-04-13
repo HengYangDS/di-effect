@@ -1,6 +1,6 @@
 # Design: Converge YouTrack Env Contract
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -15,7 +15,7 @@ Those paths were individually reasonable, but together they allowed local contra
 visible symptom was local `8080` versus `8081` disagreement, where one surface could treat `8081`
 as canonical while another normalized Hub or MCP traffic back to `8080`.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -34,7 +34,7 @@ ______________________________________________________________________
 - Introducing a new runtime orchestration surface.
 - Auto-rewriting persisted local YouTrack runtime data.
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -59,7 +59,7 @@ ______________________________________________________________________
     derivation was rejected because it keeps normalization logic split across callers and invites
     another round of local drift.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -76,7 +76,7 @@ ______________________________________________________________________
 - Provider and proof surfaces expose a redacted canonical YouTrack status payload.
   This keeps diagnostics useful without leaking raw secrets.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -89,7 +89,7 @@ ______________________________________________________________________
 - Trade-off: the typed config object centralizes more env semantics in one module.
   Mitigation: downstream scripts become thinner, more consistent, and easier to validate.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -98,7 +98,7 @@ ______________________________________________________________________
 - Keep explicit tests that cover placeholder fallback, canonical local-port normalization, and MCP
   projection synchronization.
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

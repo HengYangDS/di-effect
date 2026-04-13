@@ -1,6 +1,6 @@
 # Proposal: Enforce task-scoped worktree coordination
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -19,7 +19,7 @@ The repository needs one task-scoped coordination mechanism that keeps the prima
 the canonical integration branch while also making task branch, task worktree, claim state, and
 handoff context durable and machine-checkable.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -50,7 +50,7 @@ Out of scope:
 - allowing agent-scoped branches to remain a concurrency-isolation primitive
 - switching the primary checkout onto task branches during ordinary task execution
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -67,7 +67,7 @@ None.
   facet:lifecycle=runtime,validation; facet:surface=cli,task-board; facet:consumer=human,agent;
   facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

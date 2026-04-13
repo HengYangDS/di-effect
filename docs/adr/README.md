@@ -16,7 +16,7 @@ Superseded records are kept under [`archive/`](archive/) and are not part of the
 order.
 ADR audit materials and supporting analysis live under [`reports/`](reports/).
 
-______________________________________________________________________
+---
 
 ## Index
 
@@ -71,7 +71,7 @@ ______________________________________________________________________
 | [ADR-026](accepted/adr-026-serialization-strategy.md)         | Serde Serialization Strategy                          | Serialization          | Accepted   |
 | [ADR-035](accepted/adr-035-orchestration-adapter-contract.md) | Orchestration Adapter Contract                        | Orchestration adapters | Accepted   |
 
-______________________________________________________________________
+---
 
 ## How to Read
 
@@ -122,7 +122,7 @@ Core -> Recommended -> Extensions and optional to build the overall understandin
   [ADR-035](accepted/adr-035-orchestration-adapter-contract.md) ->
   [ADR-020](accepted/adr-020-enterprise-architecture.md)
 
-______________________________________________________________________
+---
 
 ## ADR Format
 
@@ -159,14 +159,14 @@ ADRs must follow the unified structure (see [ADR Template: [English Title]](temp
 ## Version History
 ```
 
-______________________________________________________________________
+---
 
 ## ADR Author Checklist
 
 - [ ] Update [`adr-code-links.md`](adr-code-links.md) with ADR-to-code and code-to-ADR entries.
 - [ ] Run `python -m scripts.checks.check_adr_code_links`.
 
-______________________________________________________________________
+---
 
 ## Supporting ADR Artifacts
 
@@ -176,7 +176,7 @@ ______________________________________________________________________
 - [ADR: Audit Report - di-effect-core End State](reports/adr-audit-report.md) - ADR audit report and
   SSOT alignment review
 
-______________________________________________________________________
+---
 
 ## Related Documents
 
@@ -188,7 +188,7 @@ ______________________________________________________________________
 - [Type System](../architecture/type-system.md)
 - [Implementation Reference](../architecture/implementation-reference.md)
 
-______________________________________________________________________
+---
 
 ## Version History
 

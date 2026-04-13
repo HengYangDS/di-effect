@@ -1,6 +1,6 @@
 # Tasks: Harden local control-plane task guards
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 9/9 completed
 - Last Updated: 2026-04-01
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -21,7 +21,7 @@ ______________________________________________________________________
 - [x] 0.2 Keep `YouTrack` mutation explicit instead of adding hidden dual writes to the `agents`
   CLI.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -30,14 +30,14 @@ ______________________________________________________________________
 - [x] 1.3 Reject foreign active overlap unless the shared-file ownership contract is valid.
 - [x] 1.4 Update tracked coordination docs to state the explicit provider mirror boundary.
 
-______________________________________________________________________
+---
 
 ## Validation
 
 - [x] 2.1 Run targeted CLI/command/provider tests for the guardrail change set.
 - [x] 2.2 Run `python -m scripts.run.run_policy --mode fast --changed-only`.
 
-______________________________________________________________________
+---
 
 ## Closeout
 

@@ -56,7 +56,7 @@ Other approved repo-root control files such as [`.editorconfig`](../../../.edito
 and [`tox.ini`](../../../tox.ini) are intentionally tracked via the machine allowlist even when
 omitted from the summary table above.
 
-______________________________________________________________________
+---
 
 ## Naming and Casing Conventions (Repo-wide)
 
@@ -118,7 +118,7 @@ ______________________________________________________________________
   [`check_doc_filename_casing.py`](../../../scripts/checks/check_doc_filename_casing.py), and
   [`check_non_semantic_naming.py`](../../../scripts/checks/check_non_semantic_naming.py).
 
-______________________________________________________________________
+---
 
 ## Config Governance
 
@@ -131,7 +131,7 @@ ______________________________________________________________________
   and the [justfile lockfile shortcuts](runbook-registry-justfile-and-ci.md).
 - Runtime artifacts belong under `var/`, never under [`.config/`](../../../.config/).
 
-______________________________________________________________________
+---
 
 ## `var/` Canonical Layout
 
@@ -153,7 +153,7 @@ ______________________________________________________________________
 - Coverage: `var/reports/tests/coverage.xml`
 - Allure: `var/reports/tests/allure-results/` and `var/reports/tests/allure-report/`
 
-______________________________________________________________________
+---
 
 ## Artifact Taxonomy (SSOT)
 
@@ -179,7 +179,7 @@ move strays into the canonical tree.
 Artifacts are generated outputs (for example Sphinx HTML, diagrams, exports) and are not committed;
 regenerate with [RUN-16](runbook-registry.md) or `just docs`.
 
-______________________________________________________________________
+---
 
 ## Tools Layout (Config vs State)
 
@@ -193,7 +193,7 @@ ______________________________________________________________________
 - Use [`normalize_tools_state.py`](../../../scripts/maintenance/normalize_tools_state.py) to
   normalize tool state when it lands under [`tools/`](../../../tools/).
 
-______________________________________________________________________
+---
 
 ## Artifact Rules
 
@@ -219,14 +219,14 @@ ______________________________________________________________________
 - Propagate `PYTHONPYCACHEPREFIX=var/cache/pycache` to tool containers so caches stay out of
   [`tools/README.md`](../../../tools/README.md).
 
-______________________________________________________________________
+---
 
 ## Maintenance
 
 - Normalize layout: [`normalize_var_layout.py`](../../../scripts/maintenance/normalize_var_layout.py).
 - Clean root artifacts: [`clean_artifacts.py`](../../../scripts/maintenance/clean_artifacts.py).
 
-______________________________________________________________________
+---
 
 ## Retention and Quarantine Exceptions
 

@@ -1,6 +1,6 @@
 # Tasks: Unify branch promotion policy rules
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,18 +8,18 @@ ______________________________________________________________________
 - Progress: 8/8 completed
 - Last Updated: 2026-04-01
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
 - [x] 0.1 Confirm the current local `pre-push` guard and hosted branch-promotion check still keep
   separate rule evaluators.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -30,7 +30,7 @@ ______________________________________________________________________
   preserving provider env parsing and report rendering in the script entrypoint.
 - [x] 1.4 Add focused unit coverage for the shared evaluator and thin-call-site delegation.
 
-______________________________________________________________________
+---
 
 ## Validation
 

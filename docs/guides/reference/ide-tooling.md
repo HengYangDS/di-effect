@@ -11,7 +11,7 @@
 - Ensure IDE lint/type warnings match CLI gates (Ruff + Mypy).
 - Keep Python 3.6+ compatibility while defaulting dev to Python 3.12.
 
-______________________________________________________________________
+---
 
 ## SSOT Sources
 
@@ -27,7 +27,7 @@ ______________________________________________________________________
   [`scripts/run/run_mypy.py`](../../../scripts/run/run_mypy.py); [RUN-91](runbook-registry.md) /
   [RUN-92](runbook-registry.md) via [`pyproject.toml`](../../../pyproject.toml) + Ruff).
 
-______________________________________________________________________
+---
 
 ## PyCharm Baseline (Project Level)
 
@@ -44,7 +44,7 @@ ______________________________________________________________________
 - Enable per-project code style and select the Project scheme for Python.
 - Keep file encoding as UTF-8 and line separators as LF (EditorConfig will enforce).
 
-______________________________________________________________________
+---
 
 ## Ruff Integration (Reformat + Lint)
 
@@ -65,7 +65,7 @@ Note: Ruff only supports Python 3.7+ syntax; runtime compatibility remains 3.6. 
 syntax gate ([`scripts/checks/check_py36_compat.py`](../../../scripts/checks/check_py36_compat.py),
 [RUN-06](runbook-registry.md)) for enforcement.
 
-______________________________________________________________________
+---
 
 ## Mypy Integration (Type Check)
 
@@ -75,7 +75,7 @@ ______________________________________________________________________
 - CLI equivalent: [`scripts/run/run_mypy.py`](../../../scripts/run/run_mypy.py)
   (`python -m scripts.run.run_mypy`, [RUN-90](runbook-registry.md)).
 
-______________________________________________________________________
+---
 
 ## Inspection Parity Profiles
 
@@ -95,7 +95,7 @@ create a dedicated inspection profile:
   `Project Default` profile.
 - Keep the tracked profile strict so shared IDE state does not drift from CLI parity.
 
-______________________________________________________________________
+---
 
 ## Run Configurations
 
@@ -136,7 +136,7 @@ ______________________________________________________________________
 - When these files are written by an external sync step, PyCharm may not show them immediately until
   it reloads external changes for the project.
 
-______________________________________________________________________
+---
 
 ## Recovery and Reindex
 
@@ -153,7 +153,7 @@ ______________________________________________________________________
   one-off module-root rewrites that trim some `excludeFolder` entries. Re-apply once, then only
   relax sync policy if the same drift reproduces consistently after a project reopen or IDE action.
 
-______________________________________________________________________
+---
 
 ## Automation (Recommended)
 
@@ -279,7 +279,7 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
   `python -m di_effect_tooling.mcp smoke --use-junie-config`, so one command can validate both the
   IDE baseline and home MCP runtime health. See also [MCP runtime guidance](../../../tools/mcp/README.md).
 
-______________________________________________________________________
+---
 
 ## Quick Checklist
 
@@ -290,7 +290,7 @@ ______________________________________________________________________
   ([RUN-06](runbook-registry.md)) remains the canonical Python 3.6 compatibility gate.
 - Shared run configurations use project files and default to `$PROJECT_DIR$`.
 
-______________________________________________________________________
+---
 
 ## AI Chat and Junie
 
@@ -350,10 +350,8 @@ ______________________________________________________________________
 ### One-time AI Assistant project settings
 
 - Enable **Project rules** in AI Assistant project settings.
-
 - Add or open [`.aiassistant/rules/repo-baseline.md`](../../../.aiassistant/rules/repo-baseline.md), then mark it as **Always** for repo-wide
   behavior unless you intentionally want narrower file-pattern scoping.
-
 - Recommended file-pattern attachments:
 
   - [`.aiassistant/rules/python-implementation.md`](../../../.aiassistant/rules/python-implementation.md) -> `packages/**` rooted at
@@ -373,36 +371,25 @@ ______________________________________________________________________
 
 - If you add more rule files later, prefer **By file patterns** for language- or subtree-specific
   guidance and use **By model decision** only for narrowly scoped conditional rules.
-
 - Point **Path to rules for AI Self-Review** at [`.aiassistant/rules/self-review.md`](../../../.aiassistant/rules/self-review.md).
-
 - Enable **Usage restrictions from [`.aiignore`](../../../.aiignore)** so AI Chat and related features skip noisy local
   state by default.
-
 - Keep **Codebase mode** enabled for repo-wide questions; disable it only for very narrow prompts
   where full semantic retrieval adds noise.
-
 - When Codebase mode is off or the default retrieval is too broad, attach context explicitly with
   `@file`, `@folder`, `@selection`, `@problems`, `@localChanges`, or the **Add attachment** action.
-
 - If AI Chat starts trimming large attachments, raise the message trimming threshold or attach a
   narrower folder/file set instead of sending the whole repo.
-
 - In **Settings | Tools | AI Assistant | Model Context Protocol (MCP)**, keep repo-specific MCP
   servers at **Project** level and enable **Automatically enable new and changed MCP servers**.
-
 - Use the shared MCP run configurations to install and smoke-test the home AI Assistant config
   before assuming broken chat behavior is a model issue.
-
 - For repo-local runtime truth, prefer the repo wrapper or provider probe over a bare
   `python -m di_effect_tooling.mcp doctor`; the wrapper injects the repo `PYTHONPATH` and catches
   `YouTrack` runtime/auth drift that a non-bootstrapped call can miss.
-
 - If [`scripts/run/run_ai_ide_audit.py`](../../../scripts/run/run_ai_ide_audit.py) with `--with-mcp` or
   the repo-local MCP doctor/probe reports stale MCP configs, refresh in this order:
-
 - `just ai-ide-refresh profile=agentic-memory`
-
 - If the all-in-one refresh still fails or you need a narrower repair path, run the granular steps:
   `python -m di_effect_tooling.mcp install --clients ai --profile agentic-memory --skip-pycharm`
   `python -m di_effect_tooling.mcp install --clients junie --profile agentic-memory --skip-pycharm`

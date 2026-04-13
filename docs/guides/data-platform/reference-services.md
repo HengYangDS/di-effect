@@ -29,7 +29,7 @@ symbology resolution, and universe membership under PIT rules.
 - Vendor-specific data fields (adapters own that).
 - Feature computation and factor logic (business layer).
 
-______________________________________________________________________
+---
 
 ## Market Registry Service
 
@@ -48,7 +48,7 @@ Rules:
 - Crypto markets are modeled as 24x7 sessions.
 - Packs are explicit; they do not auto-fill missing RunContext fields.
 
-______________________________________________________________________
+---
 
 ## Calendar Service
 
@@ -66,7 +66,7 @@ Rules:
 - Session windows are required to align minute bars.
 - Calendars are time-zone aware and market-specific.
 
-______________________________________________________________________
+---
 
 ## Symbology Service
 
@@ -84,7 +84,7 @@ Rules:
 - No overlapping validity windows for the same symbol.
 - FX pairs and crypto symbols are resolved by `venue_id` when required.
 
-______________________________________________________________________
+---
 
 ## Universe Service
 
@@ -101,7 +101,7 @@ Rules:
 - Universe is **event-based**, never a static list.
 - Membership events are stored with effective_time.
 
-______________________________________________________________________
+---
 
 ## Derivatives Chains
 
@@ -118,7 +118,7 @@ Rules:
 - Roll rules are explicit and versioned.
 - Option chains are PIT-bound and instrument-type aware.
 
-______________________________________________________________________
+---
 
 ## RunContext Integration
 
@@ -136,7 +136,7 @@ RunContext fields required for reference services:
 
 Adapters and runners must fail early if any required reference id is missing.
 
-______________________________________________________________________
+---
 
 ## Validation and Automation
 
@@ -155,7 +155,7 @@ Automation targets:
 - Cache PIT snapshots per `as_of` to avoid recomputation.
 - Auto-reconcile symbology changes with instrument master updates.
 
-______________________________________________________________________
+---
 
 ## Version History
 

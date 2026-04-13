@@ -1,6 +1,6 @@
 # Proposal: Make Install Requirements Self-Hosting
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -14,7 +14,7 @@ entrypoint is depending on richer runtime surfaces that only make sense after se
 Because `install_requirements.py` is used from local shell, CI, Docker bootstrap, and host-env
 management, it needs to keep working from a bare checkout.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -37,7 +37,7 @@ Out of scope:
 - Reworking host-env orchestration in `manage_host_env.py`.
 - Broad CLI framework redesign beyond this entrypoint.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -56,7 +56,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

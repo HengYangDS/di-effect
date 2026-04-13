@@ -1,6 +1,6 @@
 # Design: Fix archived OpenSpec repo-relative links
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -13,7 +13,7 @@ The current cleanup layer already rewrites some archive-local references, but it
 that generic repo-root relative case. As a result, archive closeout can succeed while silently
 leaving broken links behind.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -37,7 +37,7 @@ ______________________________________________________________________
    - This avoids corrupting valid `openspec/`-local references such as `../../../specs` or
      `../../../config.yaml` while still fixing moved repo-root links.
 
-______________________________________________________________________
+---
 
 ## Consequences
 

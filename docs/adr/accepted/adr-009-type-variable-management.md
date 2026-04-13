@@ -21,7 +21,7 @@
 >
 > **Usage**: Start from first-principles invariants; do not treat existing code as authority.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -41,7 +41,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -53,7 +53,7 @@ Historical, distributed TypeVar definitions introduced semantic drift, variance 
 inference failures. In an enterprise setting, that translates to slower review cycles, fragile
 integrations, and ambiguous type intent. A single, principled governance model is required.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -106,7 +106,7 @@ composable, and stable across modules under Python 3.6-3.13?
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -126,7 +126,7 @@ ______________________________________________________________________
 - **SSOT**: Compatibility and dependency policy are defined in [`tox.ini`](../../../tox.ini) and [`pyproject.toml`](../../../pyproject.toml); this
   ADR only references them.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -153,7 +153,7 @@ local-only TypeVars governed by Rule of Three.
 Read-only covariant Protocols are allowed only as local views and must not shadow registry names.
 The registry module is the only SSOT for core TypeVars.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -177,7 +177,7 @@ ______________________________________________________________________
 - **Strengths**: Single binding, predictable inference, stable review semantics.
 - **Constraints**: Requires discipline and periodic governance.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -206,7 +206,7 @@ flowchart LR
 1. Mixed variance positions -> invariant core TypeVars.
 1. Composability requirement -> ban A/B in API; adopt T/U/V and E/F naming.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -243,7 +243,7 @@ flowchart LR
 **Isolation Mechanism**: Core registry and rules are authoritative; extensions may define local
 TypeVars but cannot shadow core names.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -261,7 +261,7 @@ ______________________________________________________________________
 | Over-centralization  | Slower local iteration      | Low    | Rule of Three for promotion                  |
 | Misuse of covariance | Unsound signatures          | Medium | Covariance only in local read-only Protocols |
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -271,7 +271,7 @@ ______________________________________________________________________
 | Default covariance   | Unsound for mixed positions           | Not adopted |
 | PEP 695 syntax       | Not supported in compatibility window | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -281,7 +281,7 @@ ______________________________________________________________________
 - PEP 484: Type Hints
 - typing_extensions documentation
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -365,7 +365,7 @@ not the registry definition.
 | Read-only views         | T_co, E_co         | Local Protocols only; do not re-export                                |
 | Theory-only symbols     | A, B               | Laws/proofs only; never in public API                                 |
 
-______________________________________________________________________
+---
 
 ## Version History
 

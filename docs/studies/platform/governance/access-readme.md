@@ -6,7 +6,7 @@
 - **Parent**: [README.md](README.md)
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
+---
 
 ## Overview
 
@@ -14,7 +14,7 @@ This category defines access control policies, data isolation strategies, query/
 audit reporting standards to ensure secure and compliant data platform operations. Security is
 enforced at multiple layers from authentication to data masking.
 
-______________________________________________________________________
+---
 
 ## Documents
 
@@ -26,7 +26,7 @@ ______________________________________________________________________
 | [access-job-governance.md](access-job-governance.md)     | Job submission and resource governance  | 15 min    |
 | [access-query-governance.md](access-query-governance.md) | Query limits and access control         | 15 min    |
 
-______________________________________________________________________
+---
 
 ## Security Framework
 
@@ -51,7 +51,7 @@ ______________________________________________________________________
 - **Data governance**: Ownership, classification, retention
 - **Compliance governance**: GDPR, CCPA, SOX requirements
 
-______________________________________________________________________
+---
 
 ## Quick Start
 
@@ -73,7 +73,7 @@ ______________________________________________________________________
 1. Verify data masking compliance
 1. Validate access controls
 
-______________________________________________________________________
+---
 
 ## Access Control Checklist
 
@@ -88,7 +88,7 @@ ______________________________________________________________________
 - [ ] **Compliance**: Retention policies enforced
 - [ ] **Monitoring**: Security alerts configured
 
-______________________________________________________________________
+---
 
 ## Related Sections
 
@@ -97,7 +97,7 @@ ______________________________________________________________________
 - **Audit**: [Audit](audit-readme.md) - Audit trails and accountability
 - **Observability**: [Observability](observability-readme.md) - Security monitoring
 
-______________________________________________________________________
+---
 
 ## Navigation
 
@@ -105,7 +105,7 @@ ______________________________________________________________________
 - [→ Next: SLA Management](sla-readme.md)
 - [↑ Research Index](../../README.md)
 
-______________________________________________________________________
+---
 
 ## Statistics
 

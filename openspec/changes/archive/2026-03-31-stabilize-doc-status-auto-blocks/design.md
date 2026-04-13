@@ -1,6 +1,6 @@
 # Design: Stabilize tracked generated doc metadata and lifecycle routing
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -17,7 +17,7 @@ constraint by storing render-time dates and timestamps in committed Markdown. Th
 violated the second by mixing compilation/cache material with runtime lifecycle diagnostics in one
 oversized authored surface.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -40,7 +40,7 @@ ______________________________________________________________________
 1. Render tracked DocOS JSON artifacts in the repository's canonical JSON form so pre-commit
    normalization cannot rewrite generated control-plane output after a successful check.
 
-______________________________________________________________________
+---
 
 ## Rejected Alternatives
 
@@ -55,7 +55,7 @@ ______________________________________________________________________
 - Split the lifecycle guide by line count only:
   rejected because that would preserve the navigation problem while merely moving text around.
 
-______________________________________________________________________
+---
 
 ## Verification
 

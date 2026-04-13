@@ -15,7 +15,7 @@ Validation metrics:
 
 - P95 latency, cache hit rate, hot partition ratio.
 
-______________________________________________________________________
+---
 
 ## GOV-04.02 Large-Scale Replay and Backtest Acceleration
 

@@ -1,6 +1,6 @@
 # Proposal: Speed up MCP render contract
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -15,7 +15,7 @@ Those costs do not increase proof coverage. The invariant is still the same cata
 local-client contract validation surface. This round targets redundant render work inside one
 checker invocation, not scope reduction.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -32,7 +32,7 @@ Out of scope:
 - narrowing the contract profile surface or skipping any validation class
 - introducing a parallel worker model for this checker
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -48,7 +48,7 @@ None.
   unchanged; facet:lifecycle=validation,runtime; facet:surface=cli; facet:execution=host;
   facet:consumer=human,agent; facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

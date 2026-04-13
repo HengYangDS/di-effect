@@ -13,13 +13,13 @@
 - [Flow (Alert -> Ticket -> Postmortem)](#flow-alert---ticket---postmortem)
 - [Escalation and On-Call Collaboration (Minimal)](#escalation-and-on-call-collaboration-minimal)
 
-______________________________________________________________________
+---
 
 ## Purpose
 
 > **Goal**: Provide a compact incident template for failover/degrade events.
 
-______________________________________________________________________
+---
 
 ## Template (Minimal)
 
@@ -43,7 +43,7 @@ Notes:
 - Use this template for failover drills and real incidents.
 - Attach audit payloads from Source Failover Audit Payload (Minimal) when available.
 
-______________________________________________________________________
+---
 
 ## Flow (Alert -> Ticket -> Postmortem)
 
@@ -58,7 +58,7 @@ Notes:
 
 - Keep the postmortem lightweight for Bronze tier; full review for Gold.
 
-______________________________________________________________________
+---
 
 ## Escalation and On-Call Collaboration (Minimal)
 

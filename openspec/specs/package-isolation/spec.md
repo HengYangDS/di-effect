@@ -1,12 +1,12 @@
 # Package Isolation Specification
 
-______________________________________________________________________
+---
 
 ## Purpose
 
 Package shape, package boundaries, and isolated dependency contracts.
 
-______________________________________________________________________
+---
 
 ## Requirements
 

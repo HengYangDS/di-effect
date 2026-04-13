@@ -20,7 +20,7 @@
 > **Usage**: Use this ADR to determine whether a safety feature belongs in core, perf, or
 > observability packages.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -41,7 +41,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -66,7 +66,7 @@ Two legitimate perspectives exist:
 
 This ADR resolves the placement question definitively.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -122,7 +122,7 @@ ______________________________________________________________________
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply to each package tier.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -134,7 +134,7 @@ ______________________________________________________________________
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
 - **SSOT**: Package boundaries are defined here, not duplicated elsewhere
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -245,7 +245,7 @@ logging.py           # Structured logging (structlog)
 resources.py         # psutil resource monitoring
 ```
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -273,7 +273,7 @@ ______________________________________________________________________
 1. **Heavy dependencies**: Prometheus, OpenTelemetry, structlog are large dependencies
 1. **Hook-based integration**: Observability consumes core hooks without modifying core behavior
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -328,7 +328,7 @@ Examples:
 1. Extension autonomy + operational concerns -> Resilience in perf
 1. Hook-based extensibility + monitoring -> Observability separate
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -364,7 +364,7 @@ flowchart TB
 **Isolation Mechanism**: Core enforces basic safety without depending on extensions; extensions add
 operational resilience and monitoring via hooks.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -390,7 +390,7 @@ ______________________________________________________________________
    Positioning](../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
 1. Verify no duplicate resilience implementations exist in core
 
-______________________________________________________________________
+---
 
 ## Compatibility Strategy
 
@@ -407,7 +407,7 @@ ______________________________________________________________________
 - Breaking change: remove global resource limit helpers in favor of per-injector
   [`DIConfig.limits`](../../../packages/di-effect-core/src/di_effect_core/injector/config.py)
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -418,7 +418,7 @@ ______________________________________________________________________
 | Create unified safety package     | Unnecessary abstraction, complicates versioning    | Not adopted |
 | **Status quo with clarification** | Preserves existing boundaries, documents rationale | **Adopted** |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -428,7 +428,7 @@ ______________________________________________________________________
 - [ADR-027](adr-027-hook-contracts.md): Hook Contracts and Event Taxonomy
 - [ADR-028](adr-028-error-channel-policy.md): Error Channel Policy
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -492,7 +492,7 @@ class MetricsPlugin:
         self.resolution_duration.labels(key=str(dep_key)).observe(duration_ms / 1000.0)
 ```
 
-______________________________________________________________________
+---
 
 ## Version History
 

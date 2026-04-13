@@ -1,6 +1,6 @@
 # Proposal: converge-governance-kernel-pivots
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -42,7 +42,7 @@ None.
 - **Maintenance**: Zero risk of drift between overlapping truth files.
 - **Performance**: Reduced I/O during kernel bootstrap.
 
-______________________________________________________________________
+---
 
 ## Acceptance Criteria
 

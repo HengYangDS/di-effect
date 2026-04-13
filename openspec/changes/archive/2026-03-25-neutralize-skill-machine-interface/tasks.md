@@ -1,6 +1,6 @@
 # Tasks: Neutralize Skill Machine Interface
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 8/8 completed
 - Last Updated: 2026-03-25
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
 - [x] 0.2 Confirm the delta specs cover agentic consumption, governance truth, and proof obligations end to end.
 - [x] 0.3 Confirm existing validators and DocOS generators are extended rather than replaced.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -28,14 +28,14 @@ ______________________________________________________________________
 - [x] 1.2 Update schema, validation, manifest, and maintenance code to consume `interface.yaml` and reject backend-specific canonical skill filenames.
 - [x] 1.3 Refresh registry and generated inventory artifacts so tracked machine-doc paths point to the neutral interface contract.
 
-______________________________________________________________________
+---
 
 ## Validation
 
 - [x] 2.1 Run targeted tests and checks for backend-neutrality, machine-doc schema, sidecars, and manifest generation.
 - [x] 2.2 Update task state and evidence after verification.
 
-______________________________________________________________________
+---
 
 ## Validation Evidence
 

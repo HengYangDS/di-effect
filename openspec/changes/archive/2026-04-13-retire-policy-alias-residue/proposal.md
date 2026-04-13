@@ -1,6 +1,6 @@
 # Proposal: Retire Policy Alias Residue
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -13,7 +13,7 @@ These aliases no longer carry behavior. They only restate canonical constants or
 canonical check entrypoint. Keeping them violates SSOT and residue-erasure goals while also leaving
 stale tests and lint-baseline rows behind.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -33,7 +33,7 @@ Out of scope:
   entrypoints.
 - Rewriting archived historical documents.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -51,7 +51,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

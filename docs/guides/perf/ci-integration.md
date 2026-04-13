@@ -12,7 +12,7 @@ before they reach production.
 Note: CI workflows are currently disabled in this repo; treat the workflows below as templates for
 when CI is re-enabled.
 
-______________________________________________________________________
+---
 
 ## Concurrency + Large-Graph Regression Gate (Recommended)
 
@@ -33,7 +33,7 @@ Rationale:
 - `0.20` remains the default broad-suite threshold.
 - `0.15` catches thread contention and graph-shape regressions earlier.
 
-______________________________________________________________________
+---
 
 ## GitHub Actions Example
 
@@ -149,7 +149,7 @@ jobs:
           path: var/benchmarks/.baseline
 ```
 
-______________________________________________________________________
+---
 
 ## GitLab CI Example
 
@@ -213,7 +213,7 @@ update_baseline:
     - main
 ```
 
-______________________________________________________________________
+---
 
 ## Jenkins Pipeline Example
 
@@ -277,7 +277,7 @@ pipeline {
 }
 ```
 
-______________________________________________________________________
+---
 
 ## Configuration
 
@@ -322,7 +322,7 @@ on:
   - cron: '0 0 * * 0'  # Sunday midnight
 ```
 
-______________________________________________________________________
+---
 
 ## Notifications
 
@@ -368,7 +368,7 @@ ______________________________________________________________________
     to: team@example.com
 ```
 
-______________________________________________________________________
+---
 
 ## Best Practices
 
@@ -420,7 +420,7 @@ parallel: 3
   run: pytest tests/benchmarks/
 ```
 
-______________________________________________________________________
+---
 
 ## Troubleshooting
 
@@ -457,7 +457,7 @@ steps:
   - run: pytest tests/benchmarks/test_compilation.py --benchmark-only
 ```
 
-______________________________________________________________________
+---
 
 ## See Also
 

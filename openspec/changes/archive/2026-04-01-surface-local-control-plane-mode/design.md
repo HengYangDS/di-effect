@@ -1,6 +1,6 @@
 # Design: Surface Local Control Plane Mode
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -13,7 +13,7 @@ This change also touches the multi-worktree landing model. The repository alread
 `integration/dev` as the dedicated replay worktree for finished task branches, but the guidance
 needs to make that role explicit so users do not treat it like a normal feature branch.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -30,7 +30,7 @@ ______________________________________________________________________
 - Change branch-promotion mechanics or replay semantics.
 - Redesign the seat model or provider policy.
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -50,7 +50,7 @@ ______________________________________________________________________
   - Treating local CLI state as if it already implied `YouTrack` mutation. This was rejected
     because it invents external authority without a provider-backed write path.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -63,7 +63,7 @@ ______________________________________________________________________
 - Clarify `integration/dev` as the serialized landing zone that protects the primary `dev`
   checkout from reset/cherry-pick replay activity.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -76,7 +76,7 @@ ______________________________________________________________________
 - Risk: future provider-backed mutation will need to revise the reporting copy.
   Mitigation: the behavior is centralized in one helper instead of duplicated across surfaces.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -85,7 +85,7 @@ ______________________________________________________________________
 - When provider-backed mutation exists, replace the helper summary/warnings rather than reverting
   docs piecemeal.
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

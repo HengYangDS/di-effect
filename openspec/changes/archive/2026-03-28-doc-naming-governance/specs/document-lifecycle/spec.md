@@ -1,6 +1,6 @@
 # Delta for document-lifecycle
 
-______________________________________________________________________
+---
 
 ## ADDED Requirements
 
@@ -47,7 +47,7 @@ or expires.
 - THEN it MUST accept a single repo filename without requiring a `.md` suffix
 - AND it MUST still reject path-shaped values that attempt to encode a repo-relative path
 
-______________________________________________________________________
+---
 
 ## MODIFIED Requirements
 

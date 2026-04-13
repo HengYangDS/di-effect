@@ -4,7 +4,7 @@ Technical specifications, baselines, and infrastructure standards
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
+---
 
 ## Documents
 
@@ -69,7 +69,7 @@ ______________________________________________________________________
 - [tactical_plan](technical-tactical-plan.md)
 - [validation_matrix](technical-validation-matrix.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 

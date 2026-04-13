@@ -1,6 +1,6 @@
 # Tasks: Stabilize tracked generated doc metadata and lifecycle routing
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 11/11 completed
 - Last Updated: 2026-03-31
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -21,7 +21,7 @@ ______________________________________________________________________
 - [x] 0.2 Confirm the lifecycle guide should split on the compilation-versus-runtime boundary
   rather than by a mechanical line cap.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
 - [x] 1.5 Align tracked DocOS JSON rendering with the repository's canonical JSON formatting so
   pre-commit normalization cannot reintroduce generated artifact drift after checks pass.
 
-______________________________________________________________________
+---
 
 ## Validation
 
@@ -50,7 +50,7 @@ ______________________________________________________________________
   `python -m scripts.docs.generate_docos_artifacts --check`,
   `python -m scripts.checks.check_spec_deltas`, and `openspec validate --changes`.
 
-______________________________________________________________________
+---
 
 ## Closeout
 

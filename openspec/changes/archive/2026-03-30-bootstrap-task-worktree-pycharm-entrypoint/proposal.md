@@ -1,6 +1,6 @@
 # Proposal: Bootstrap task worktree PyCharm entrypoint
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -8,7 +8,7 @@ The repository already depends on one primary checkout that stays on the integra
 
 The fix needs to be executable rather than advisory. The task-worktree bootstrap command should create the linked worktree, preserve or repair the primary checkout invariant, and optionally prepare and open the new worktree in PyCharm so operators do not repurpose the primary checkout window.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -24,7 +24,7 @@ Out of scope:
 - introducing editor-specific state into the shared control-plane runtime under `var/tools/agents/`
 - enforcing IDE window ownership through remote CI or hosted runners
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -39,7 +39,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

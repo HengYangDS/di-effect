@@ -5,14 +5,14 @@
 - **Audience**: Implementation teams, QA engineers
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
+---
 
 ## Overview
 
 This category contains POC execution plans, validation criteria, acceptance metrics, and evidence
 pack templates for systematic DolphinDB evaluation.
 
-______________________________________________________________________
+---
 
 ## Documents
 
@@ -54,7 +54,7 @@ ______________________________________________________________________
 | [poc-planning-load-test-script.md](poc-planning-load-test-script.md)       | Load testing scripts   | Script   |
 | [poc-planning-source-onboarding.md](poc-planning-source-onboarding.md)     | Data source onboarding | Guide    |
 
-______________________________________________________________________
+---
 
 ## POC Phases
 
@@ -84,7 +84,7 @@ ______________________________________________________________________
 - Go/No-go decision
 - **Key Document**: [poc-planning-evidence-pack.md](poc-planning-evidence-pack.md)
 
-______________________________________________________________________
+---
 
 ## Success Criteria
 
@@ -106,7 +106,7 @@ ______________________________________________________________________
 - ✅ Streaming integration works
 - ✅ HA/DR validated
 
-______________________________________________________________________
+---
 
 ## Quick Start
 
@@ -129,7 +129,7 @@ ______________________________________________________________________
 1. Execute [poc-planning-acceptance-metrics.md](poc-planning-acceptance-metrics.md) - Measure success
 1. Document in [poc-planning-evidence-pack.md](poc-planning-evidence-pack.md) - Compile results
 
-______________________________________________________________________
+---
 
 ## Related Sections
 
@@ -137,7 +137,7 @@ ______________________________________________________________________
 - **Next**: [Phase Execution](phase-execution-readme.md) - Full rollout
 - **Integration**: [Integration](integration-readme-03.md) - Architecture details
 
-______________________________________________________________________
+---
 
 ## SSOT References
 

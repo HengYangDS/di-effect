@@ -1,6 +1,6 @@
 # Design: YouTrack Runtime Manager Recovery
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -14,7 +14,7 @@ Compose-only surface, so `doctor` / `recover` did not share one authoritative ex
 At the same time, the recovery logic lived only in a script-local module that had already exceeded
 the script layout boundary.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -33,7 +33,7 @@ ______________________________________________________________________
 - Pulling in control-plane projection, MCP runtime policy-gate, or IDE sync convergence work that
   depends on the explicit projection/runtime stack instead of the local YouTrack recovery contract.
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -55,7 +55,7 @@ ______________________________________________________________________
   - A separate `docker compose recover` alias was rejected because Compose has no native recovery
     semantic and cannot express provider readiness or Hub admin convergence.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -71,7 +71,7 @@ ______________________________________________________________________
 - Keep the default operational contract dry-run first.
   `doctor` remains non-mutating; only `recover` sets `apply=True`.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -84,7 +84,7 @@ ______________________________________________________________________
   Mitigation: the code is now package-owned, lint-clean, and below the module-size threshold, which
   is a better boundary than another large script copy.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -94,7 +94,7 @@ ______________________________________________________________________
 - Re-run targeted tests plus live local smokes so the new routing proves both dry-run and noop/apply
   paths.
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

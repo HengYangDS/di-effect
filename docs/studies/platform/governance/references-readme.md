@@ -6,7 +6,7 @@
 - **Parent**: [README.md](README.md)
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
+---
 
 ## Overview
 
@@ -14,7 +14,7 @@ This category provides reference materials, glossary definitions, tier classific
 supporting documentation for the platform governance framework. Use these materials for quick
 lookups and clarification of governance concepts.
 
-______________________________________________________________________
+---
 
 ## Documents
 
@@ -22,7 +22,7 @@ ______________________________________________________________________
 | ------------------------------------------------ | -------------------------------------- | --------- |
 | [references-glossary.md](references-glossary.md) | Governance terminology and definitions | Reference |
 
-______________________________________________________________________
+---
 
 ## Quick Reference
 
@@ -56,7 +56,7 @@ ______________________________________________________________________
 - **P2 (Medium)**: Response within 4 hours
 - **P3 (Low)**: Response within 24 hours
 
-______________________________________________________________________
+---
 
 ## Framework Cross-References
 
@@ -85,7 +85,7 @@ ______________________________________________________________________
 - **Documentation Hub**: [../../../README.md](../../../README.md)
 - **Research Index**: [../../README.md](../../README.md)
 
-______________________________________________________________________
+---
 
 ## Usage Guidelines
 
@@ -107,7 +107,7 @@ ______________________________________________________________________
 1. Use priority levels for incident classification
 1. Follow framework structure for new governance policies
 
-______________________________________________________________________
+---
 
 ## Navigation
 
@@ -115,7 +115,7 @@ ______________________________________________________________________
 - [↑ Research Index](../../README.md)
 - [→ DolphinDB Evaluation](../../vendors/dolphindb/README.md)
 
-______________________________________________________________________
+---
 
 ## Statistics
 

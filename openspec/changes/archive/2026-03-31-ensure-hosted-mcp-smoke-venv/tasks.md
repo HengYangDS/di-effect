@@ -1,6 +1,6 @@
 # Tasks: Ensure hosted MCP smoke venv
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 8/8 completed
 - Last Updated: 2026-03-31
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
 - [x] 0.2 Route the remaining preparation fix to `proof-lane-execution` instead of inventing a new
   MCP or runtime capability.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -30,7 +30,7 @@ ______________________________________________________________________
 - [x] 1.3 Update CI template consistency policy and targeted tests for the prepared hosted-smoke
   contract.
 
-______________________________________________________________________
+---
 
 ## Validation
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
 - [x] 2.2 Run targeted CI-template and command-surface validation without the repo-wide coverage
   gate.
 
-______________________________________________________________________
+---
 
 ## Closeout
 

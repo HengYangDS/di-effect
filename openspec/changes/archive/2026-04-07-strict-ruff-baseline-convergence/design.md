@@ -1,6 +1,6 @@
 # Design: Strict Ruff Baseline Convergence
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -14,7 +14,7 @@ The change therefore needs one baseline refresh, one narrow policy-step routing
 fix, one regression test, and the standard generated-artifact refreshes that
 follow any tracked change addition.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -35,7 +35,7 @@ ______________________________________________________________________
 - Change non-Ruff strict baseline artifacts.
 - Introduce new policy toggles or new proof lanes.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -51,7 +51,7 @@ ______________________________________________________________________
 - Refresh generated policy artifacts with the existing repository generators
   instead of hand-editing derived files.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -64,7 +64,7 @@ ______________________________________________________________________
   Mitigation: converge one blocking gate at a time and stop on the first new
   failure.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 

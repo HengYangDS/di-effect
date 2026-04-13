@@ -1,6 +1,6 @@
 # Tasks: Land Tao System Kernel
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 15/15 completed
 - Last Updated: 2026-04-13
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -24,7 +24,7 @@ ______________________________________________________________________
 - [x] 0.4 Derive exact pathspec manifests and a temporary-index detach mechanism for the first
   fracture batches so slice preparation does not mutate the giant primary index.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -44,7 +44,7 @@ ______________________________________________________________________
 - [x] 1.8 Land the remaining package convergence and shared substrate extraction in proofable
   structural slices.
 
-______________________________________________________________________
+---
 
 ## Validation
 
@@ -52,7 +52,7 @@ ______________________________________________________________________
 - [x] 2.2 Run the targeted proof closure and temporary-index diff checks for each detached slice
   before real-index staging.
 
-______________________________________________________________________
+---
 
 ## Closeout
 

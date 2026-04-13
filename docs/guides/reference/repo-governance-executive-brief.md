@@ -15,7 +15,7 @@ Use this brief for speed. Use
 [Repository Governance Operating Model](repo-governance-operating-model.md) for full detail,
 evidence paths, and complete inventory appendices.
 
-______________________________________________________________________
+---
 
 ## Core Thesis
 
@@ -26,7 +26,7 @@ Repository governance is a closed-loop control system:
 1. Prove enforcement with machine-readable evidence.
 1. Continuously detect and correct drift.
 
-______________________________________________________________________
+---
 
 ## Governance in One View
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
 | Gate enforcement       | Check policy, code, docs, and structure          | [`scripts/README.md`](../../../scripts/README.md) (`scripts/checks/*`), [`.githooks/pre-commit`](../../../.githooks/pre-commit), test runners                                                                                      |
 | Evidence               | Produce audit artifacts and decision records     | `var/reports/*`, `var/artifacts/*`, `var/evidence/*`                                                                                                                                                                               |
 
-______________________________________________________________________
+---
 
 ## Strategic Guardrail
 
@@ -55,7 +55,7 @@ ______________________________________________________________________
 - Reduces host-environment variance.
 - Converts an operational convention into a checkable contract.
 
-______________________________________________________________________
+---
 
 ## Decision Rubric for Governance Changes
 
@@ -68,7 +68,7 @@ Approve a governance change only if all checks are satisfied:
 1. **Regression guard**: tests fail when the invariant is violated.
 1. **Parity validation**: local and CI paths remain behaviorally aligned.
 
-______________________________________________________________________
+---
 
 ## Operating Modes
 
@@ -80,7 +80,7 @@ ______________________________________________________________________
 | Static quality  | lint/type/format checks      | `just lint`, `just format-check` |
 | Test confidence | full and changed-scope tests | `just test`, `just test-changed` |
 
-______________________________________________________________________
+---
 
 ## Forward Plan (Complete)
 
@@ -108,7 +108,7 @@ Execution authority:
 - Per PR/MR: apply the governance decision rubric and readiness checklist.
 - Per release: execute the `release_governance` stage gate as a hard stop.
 
-______________________________________________________________________
+---
 
 ## Primary Risks and Controls
 
@@ -120,7 +120,7 @@ ______________________________________________________________________
 | Artifact drift  | outputs leak into non-canonical paths | layout/artifact checks + normalization scripts       |
 | Validation gaps | only partial gates run                | full pipeline orchestration + scheduled strict lanes |
 
-______________________________________________________________________
+---
 
 ## Governance Readiness Checklist
 
@@ -133,7 +133,7 @@ Use this before merge/release sign-off:
 1. Compliance artifacts are generated and reviewable.
 1. No unresolved drift findings remain in gate outputs.
 
-______________________________________________________________________
+---
 
 ## Escalation Path
 
@@ -142,7 +142,7 @@ ______________________________________________________________________
 1. Correct declarative source first, then runtime consumers, then orchestrators.
 1. Re-run full gate and confirm evidence artifact updates.
 
-______________________________________________________________________
+---
 
 ## Companion Documents
 

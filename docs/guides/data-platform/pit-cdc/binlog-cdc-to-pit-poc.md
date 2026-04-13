@@ -15,7 +15,7 @@
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
-______________________________________________________________________
+---
 
 ## Purpose
 
@@ -26,7 +26,7 @@ reader maps each row event into CDC events, routes events per table, fans out in
 zipper outputs (daily bars + fundamentals), writes per-table checkpoint files for resume/replay,
 emits a stream checkpoint (binlog cursor), and emits CDC lag/ops metrics for validation.
 
-______________________________________________________________________
+---
 
 ## Capability Statement
 
@@ -44,7 +44,7 @@ ______________________________________________________________________
 - Built-in IO registration: `register_binlog_io(io_manager)` in
   `di_effect_dataeng.io_connectors.registry`.
 
-______________________________________________________________________
+---
 
 ## PoC DSL (Binlog CDC to PIT)
 
@@ -95,7 +95,7 @@ Optional binlog params (via `source.params`):
 - `binlog.ingest_lag_s`: integer lag applied when `ingest_ts` is missing (default: `1`).
 - `binlog.seq_multiplier`: override binlog sequence multiplier (default: `1_000_000`).
 
-______________________________________________________________________
+---
 
 ## PoC ETL Run (Minimal)
 
@@ -108,7 +108,7 @@ Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with mod
 RUN-80 examples.cdc_and_pit.binlog_realtime
 ```
 
-______________________________________________________________________
+---
 
 ## Execution Notes
 
@@ -123,7 +123,7 @@ ______________________________________________________________________
 - Checkpoint consistency is validated: stream cursor >= each table cursor and equals the max table
   cursor for this batch.
 
-______________________________________________________________________
+---
 
 ## Evidence Bundle
 

@@ -1,6 +1,6 @@
 # Tasks: Bootstrap pipeline-spec CI runtime
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,18 +8,18 @@ ______________________________________________________________________
 - Progress: 6/6 completed
 - Last Updated: 2026-03-31
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
 - [x] 0.1 Confirm the scope is limited to hosted proof-lane prerequisites and pipeline-spec
   bootstrap ordering.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -29,13 +29,13 @@ ______________________________________________________________________
 - [x] 1.3 Extend targeted regression coverage for direct file-path loading and hosted reporting
   metadata expectations.
 
-______________________________________________________________________
+---
 
 ## Validation
 
 - [x] 2.1 Run targeted CI-template sync/check and pipeline-spec unit validation.
 
-______________________________________________________________________
+---
 
 ## Closeout
 

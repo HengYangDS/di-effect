@@ -1,6 +1,6 @@
 # Proposal: Tighten config-layout artifact literal coverage
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -12,7 +12,7 @@ This branch only adds regression coverage around that existing policy surface. R
 keeps the proof contract explicit, satisfies the spec-delta gate, and prevents future drift between
 checker behavior and the tracked requirement.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -30,7 +30,7 @@ Out of scope:
   artifact families
 - refactoring the checker into a different module boundary or introducing compatibility shims
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -48,7 +48,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

@@ -10,7 +10,7 @@
 
 - [CDC Merge and Checkpointing](#cdc-merge-and-checkpointing)
 
-______________________________________________________________________
+---
 
 ## CDC Merge and Checkpointing
 

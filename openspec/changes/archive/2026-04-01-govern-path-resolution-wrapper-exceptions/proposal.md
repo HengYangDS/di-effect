@@ -1,6 +1,6 @@
 # Proposal: govern-path-resolution-wrapper-exceptions
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -10,7 +10,7 @@ stale allowlist entries, but the retained exceptions are still bare strings.
 That leaves one governance gap: an allowed wrapper can stay in policy without an owner, without a
 review reason, and without an expiry that forces renewal or retirement.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -30,7 +30,7 @@ Out of scope:
 - Changes to the redundant-wrapper detection semantics themselves.
 - New path-resolution wrapper exceptions beyond preserving the currently empty tracked inventory.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -47,7 +47,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

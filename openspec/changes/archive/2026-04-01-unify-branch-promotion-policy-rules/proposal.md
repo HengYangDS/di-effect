@@ -1,6 +1,6 @@
 # Proposal: Unify branch promotion policy rules
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -13,7 +13,7 @@ their edge cases aligned. The branch lifecycle is already fixed as
 `task/* -> integration/* -> submit/* -> dev -> master`; the next step is to make the rule engine
 single-sourced so local and hosted enforcement cannot drift.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -30,7 +30,7 @@ Out of scope:
 - changing task replay, submit export, retirement, or GitLab branch protection policy
 - introducing new remote automation or new operator-facing workflow steps
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -48,7 +48,7 @@ None.
   rules MUST delegate to one package-owned canonical evaluator under `di_effect_tooling.repo`
   instead of duplicating branch-role logic inline; facet:surface=hook_loader,scripts
 
-______________________________________________________________________
+---
 
 ## Impact
 

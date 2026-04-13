@@ -186,7 +186,7 @@ class Computation(Generic[R, E, T]):
 
 > **Tip**: The full implementation includes map, flat_map, hooks, and policies. See the source.
 
-______________________________________________________________________
+---
 
 ## Layer 4: Injector - orchestration layer
 
@@ -557,7 +557,7 @@ class AsyncInjector:
         return {**overrides, **resolved}
 ```
 
-______________________________________________________________________
+---
 
 ## Supporting Types
 

@@ -6,7 +6,7 @@
 - **Purpose**: Fast reference for governance standards and templates
 - **Audience**: Platform owners, compliance officers, operations teams
 
-______________________________________________________________________
+---
 
 ## TL;DR (60 seconds)
 
@@ -19,7 +19,7 @@ compliance
 
 **Key Value**: Accelerate platform maturity, reduce operational risk, ensure compliance
 
-______________________________________________________________________
+---
 
 ## Quick Navigation
 
@@ -43,7 +43,7 @@ ______________________________________________________________________
 | Plan data product release  | [Release Acceptance](release-release-acceptance.md) | 4h    |
 | Configure access controls  | [Access Masking](access-access-masking.md)          | 2h    |
 
-______________________________________________________________________
+---
 
 ## Framework Overview
 

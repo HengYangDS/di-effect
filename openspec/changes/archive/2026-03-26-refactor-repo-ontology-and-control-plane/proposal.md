@@ -1,6 +1,6 @@
 # Proposal: Refactor Repo Ontology and Control Plane
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -19,7 +19,7 @@ proof drills already separate realization from evidence. What is missing is a re
 control plane that composes those patterns under one invariant: one invariant, one owner, many
 derived projections.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -47,7 +47,7 @@ Out of scope:
 - Introducing one giant central graph file as canonical architecture truth.
 - Rewriting every proof lane, registry, or validator in the same implementation batch.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -84,7 +84,7 @@ ______________________________________________________________________
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

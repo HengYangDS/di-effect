@@ -20,7 +20,7 @@ This document is split into focused sections:
 
 For cross-links and navigation, use the section index above.
 
-______________________________________________________________________
+---
 
 ## Overview
 
@@ -32,7 +32,7 @@ The `MetricsAggregator` provides statistical analysis of resolution metrics acro
 operations. Use it to monitor batch resolutions, analyze performance patterns, and identify
 outliers.
 
-______________________________________________________________________
+---
 
 ## Quick Start
 
@@ -40,7 +40,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Metrics Aggregation Guide](metrics-aggregation.md)
 
-______________________________________________________________________
+---
 
 ## Basic Usage
 
@@ -70,7 +70,7 @@ logger.info("P99 latency: %.2fms", summary.p99_resolution_time_ms)
 logger.info("Cache hit rate: %.1f%%", summary.avg_cache_hit_rate * 100)
 ```
 
-______________________________________________________________________
+---
 
 ## Use Cases
 
@@ -78,7 +78,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Metrics Aggregation Guide](metrics-aggregation.md)
 
-______________________________________________________________________
+---
 
 ## Batch Resolution Monitoring
 
@@ -233,7 +233,7 @@ def handle_request(request):
         end_request_metrics()
 ```
 
-______________________________________________________________________
+---
 
 ## API Reference
 
@@ -241,7 +241,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Metrics Aggregation Guide](metrics-aggregation.md)
 
-______________________________________________________________________
+---
 
 ## MetricsAggregator
 
@@ -356,7 +356,7 @@ Example output:
 }
 ```
 
-______________________________________________________________________
+---
 
 ## Percentile Calculation
 
@@ -371,7 +371,7 @@ rank = (percentile / 100) * (n - 1)
 value = lower + fraction * (upper - lower)
 ```
 
-______________________________________________________________________
+---
 
 ## Example
 
@@ -381,7 +381,7 @@ For values `[1.0, 2.0, 5.0, 10.0, 20.0]`:
 - **P95**: rank = 0.95 * 4 = 3.8 -> `10.0 + 0.8 * (20.0 - 10.0)` = `18.0`
 - **P99**: rank = 0.99 * 4 = 3.96 -> `10.0 + 0.96 * (20.0 - 10.0)` = `19.6`
 
-______________________________________________________________________
+---
 
 ## Best Practices
 
@@ -389,7 +389,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Metrics Aggregation Guide](metrics-aggregation.md)
 
-______________________________________________________________________
+---
 
 ## Aggregate at Appropriate Scope
 
@@ -477,7 +477,7 @@ def check_anomalies(summary, baseline):
         send_alerts(alerts)
 ```
 
-______________________________________________________________________
+---
 
 ## Testing
 
@@ -485,7 +485,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Metrics Aggregation Guide](metrics-aggregation.md)
 
-______________________________________________________________________
+---
 
 ## Unit Tests
 
@@ -537,7 +537,7 @@ def test_batch_resolution_metrics(injector):
     assert 0.0 <= summary.avg_cache_hit_rate <= 1.0
 ```
 
-______________________________________________________________________
+---
 
 ## Performance Considerations
 
@@ -545,7 +545,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Metrics Aggregation Guide](metrics-aggregation.md)
 
-______________________________________________________________________
+---
 
 ## Memory Usage
 
@@ -568,7 +568,7 @@ aggregator = MetricsAggregator()
 
 **Recommendation**: Call `summary()` infrequently (e.g., once per time window).
 
-______________________________________________________________________
+---
 
 ## See Also
 

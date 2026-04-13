@@ -17,7 +17,7 @@
 - Canonical source: [docs/](../../) (this repo).
 - Maintenance: update canonical docs via [`docs/README.md`](../../README.md); use [SSOT-09](../../guides/reference/runbook-registry.md) for count checks.
 
-______________________________________________________________________
+---
 
 ## Core Alignment (Docs -> Code)
 
@@ -30,7 +30,7 @@ ______________________________________________________________________
 | Compilation cache         | [docs/architecture/lifecycle-and-diagnostics.md](../../architecture/lifecycle-and-diagnostics.md) | core compiler + plan cache                                                                          | ✅     | Progressive compilation implemented            |
 | Lifecycle/diagnostics     | [docs/architecture/lifecycle-and-diagnostics.md](../../architecture/lifecycle-and-diagnostics.md) | core injector/scope                                                                                 | ✅     | pre/post hooks in injector/scope               |
 
-______________________________________________________________________
+---
 
 ## Extension Alignment (Docs -> Code)
 
@@ -65,7 +65,7 @@ ______________________________________________________________________
 | di-effect-ai            | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-ai](../../../packages/di-effect-ai/README.md)                       | ✅     | Prompts/tools + OpenAI adapter (client.chat.completions.create only)                        |
 | di-effect-api           | [Ecosystem Plan](eco-001-ecosystem-plan.md)                             | [packages/di-effect-api](../../../packages/di-effect-api/README.md)                     | ✅     | gRPC context + channel helpers                                                              |
 
-______________________________________________________________________
+---
 
 ## Quality Gates Alignment (Docs -> Tooling)
 
@@ -100,7 +100,7 @@ ______________________________________________________________________
 | Doc count check                  | [Operations Notice](../../operations/notice.md)                                                  | ✅      | [SSOT-09](../../guides/reference/runbook-registry.md)                                          |
 | Policy runner                    | [eco-003-closed-loop-checklist.md](eco-003-closed-loop-checklist.md)                             | ✅      | [RUN-01](../../guides/reference/runbook-registry.md)                                           |
 
-______________________________________________________________________
+---
 
 ## Known SSOT Drift (Requires SSOT Update)
 
@@ -108,7 +108,7 @@ Dependency tables refreshed locally to match compat/stdlib usage; SSOT should mi
 Benchmark baseline remains environment-specific by design; compare script skips on platform/python
 mismatch.
 
-______________________________________________________________________
+---
 
 ## Next Actions (Stage 0-6)
 
@@ -120,7 +120,7 @@ ______________________________________________________________________
 - [BLOCKED] Publish packages pending registry credentials (HATCH_INDEX_USER/HATCH_INDEX_AUTH).
 - Next: publish packages (credentials + registry target required).
 
-______________________________________________________________________
+---
 
 ## Pyproject Metadata Audit (2026-02-09)
 

@@ -4,7 +4,7 @@ Observability, monitoring, security baselines, and data management
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
+---
 
 ## Documents
 
@@ -47,7 +47,7 @@ ______________________________________________________________________
 - [sla_metrics](observability-sla-metrics.md)
 - [tenant_onboarding](observability-tenant-onboarding.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 

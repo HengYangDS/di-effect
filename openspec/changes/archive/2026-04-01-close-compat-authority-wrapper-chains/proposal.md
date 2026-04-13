@@ -1,6 +1,6 @@
 # Proposal: close-compat-authority-wrapper-chains
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -11,7 +11,7 @@ This follow-up closes that gap by resolving passthrough chains to their canonica
 removing routine call-site reliance on the legacy alias while keeping the remaining aliases
 explicit, owned, and reviewable in policy.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -28,7 +28,7 @@ Out of scope:
 - A broader redesign of persistent-map helper APIs.
 - New proof-lane stages or hosted workflow changes.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -48,7 +48,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

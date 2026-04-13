@@ -14,7 +14,7 @@
 Define the complete end-state architecture for enterprise internal human plus multi-agent
 collaboration, with OpenSpec as design truth, GitLab-first work control, and Docker-first runtime.
 
-______________________________________________________________________
+---
 
 ## Canonical Override
 
@@ -25,7 +25,7 @@ This document is retained for migration context. When this file conflicts with t
 
 Legacy runtime brand terms in this file are historical planning residue only.
 
-______________________________________________________________________
+---
 
 ## Scope
 
@@ -34,7 +34,7 @@ ______________________________________________________________________
   provider adapters.
 - Non-negotiable policy gates for no-legacy, no-dual-master operation.
 
-______________________________________________________________________
+---
 
 ## First-Principles Invariants
 
@@ -44,7 +44,7 @@ ______________________________________________________________________
 - One recovery truth: explicit checkpoint and handoff artifacts.
 - One governance rule: no compatibility residue after cutover acceptance.
 
-______________________________________________________________________
+---
 
 ## Layered Operating Model
 
@@ -57,7 +57,7 @@ ______________________________________________________________________
 | Runtime Governance  | Deterministic execution and release behavior | Docker compose/runtime manifests, gate logs                                                                                                     | Docker, MCP gate pipeline                   | Docker-first gate policy                        |
 | Recovery Governance | Cross-dialog continuity and restart safety   | `var/evidence/rollout/checkpoints`, `.../handoffs`                                                                                              | checkpoint tooling + runbooks               | Recovery contract completeness                  |
 
-______________________________________________________________________
+---
 
 ## Unified Lifecycle Contract
 
@@ -72,7 +72,7 @@ ______________________________________________________________________
 1. Merge accepted changes and archive OpenSpec deltas.
 1. Run drift audit and update backlog if divergence exists.
 
-______________________________________________________________________
+---
 
 ## Governance Object Identity
 
@@ -85,7 +85,7 @@ ______________________________________________________________________
 | Checkpoint | `checkpoint_id`                      | Yes       |
 | Evidence   | Stable path under evidence directory | Yes       |
 
-______________________________________________________________________
+---
 
 ## Non-Negotiable Policies
 
@@ -95,7 +95,7 @@ ______________________________________________________________________
 - No merge of behavior-changing code without spec delta references.
 - No retained legacy command/path/term after cutover close.
 
-______________________________________________________________________
+---
 
 ## Mandatory Automation Set
 
@@ -104,7 +104,7 @@ ______________________________________________________________________
 - `python scripts/run/run_agentic_workflow.py --mcp-profile <profile> --work-provider <provider>`
 - `python scripts/ops/bootstrap_agentic_team_workspace.py --mcp-profile <profile> --work-provider <provider>`
 
-______________________________________________________________________
+---
 
 ## Acceptance Criteria
 
@@ -114,7 +114,7 @@ ______________________________________________________________________
 - Docker-first gate path is the only accepted release-critical route.
 - Legacy sentinel checks report zero unresolved violations.
 
-______________________________________________________________________
+---
 
 ## Exit Condition
 
@@ -125,7 +125,7 @@ remains.
 Execution authority and stream-level closure criteria are defined in
 [`enterprise-agentic-master-execution-plan.md`](enterprise-agentic-master-execution-plan.md).
 
-______________________________________________________________________
+---
 
 ## Archive Candidate Exit Conditions
 

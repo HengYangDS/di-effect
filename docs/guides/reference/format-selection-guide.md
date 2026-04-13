@@ -12,7 +12,7 @@ Back: [Guides - Reference](README.md)
 - Keep core parsing surface minimal and predictable.
 - Preserve interoperability for external tools and schemas.
 
-______________________________________________________________________
+---
 
 ## Scope
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
 - Does not replace ADR-021 (config adapter boundary) or ADR-026 (serialization strategy).
 - External tool formats remain tool-driven (docker-compose, dbt, Dagster).
 
-______________________________________________________________________
+---
 
 ## Selection Rules (Primary)
 
@@ -33,7 +33,7 @@ ______________________________________________________________________
 | Runtime append-only diagnostic logs   | LOG    | Operational timeline under `var/`  |
 | Runtime event streams                 | JSONL  | Line-delimited machine parsing     |
 
-______________________________________________________________________
+---
 
 ## Root Exceptions
 
@@ -44,7 +44,7 @@ These tool-bound files are allowed at repo root (generated files are optional):
 - [`.readthedocs.yml`](../../../.readthedocs.yml)
 - [`tox.ini`](../../../tox.ini)
 
-______________________________________________________________________
+---
 
 ## Plain Text and Runtime Formats (Strict)
 
@@ -58,16 +58,12 @@ ______________________________________________________________________
     `.config/tooling/repo/format_exceptions.toml`.
 
 - `.log` is runtime-only and must live under `var/`.
-
 - `.jsonl` is runtime-only and must live under `var/`.
-
 - `.ndjson` is not an accepted repo term or extension; use `.jsonl`.
-
 - For narrative/project documentation, use Markdown (`.md`) instead of generic `.txt`.
-
 - For human-authored configuration, use TOML (`.toml`) instead of `.txt`.
 
-______________________________________________________________________
+---
 
 ## Decision Filters
 
@@ -77,7 +73,7 @@ ______________________________________________________________________
 - Diff stability and reviewability (avoid high-noise formats).
 - Parser/compat cost (do not expand core parsers without SSOT/ADR approval).
 
-______________________________________________________________________
+---
 
 ## Decision Tree
 
@@ -93,7 +89,7 @@ flowchart TB
   D -->|No| F[JSON]
 ```
 
-______________________________________________________________________
+---
 
 ## Repo Examples
 
@@ -105,14 +101,14 @@ ______________________________________________________________________
   [`tools/dagster/dagster.yaml`](../../../tools/dagster/dagster.yaml), and per-skill
   `agents/interface.yaml` files under [`skills/`](../../../skills/README.md)
 
-______________________________________________________________________
+---
 
 ## Config Adapter Boundary
 
 - Core config adapter supports TOML/JSON/.env (ADR-021).
 - YAML parsing is out of core scope; if required, parse externally and map into typed configs.
 
-______________________________________________________________________
+---
 
 ## Dual-Format Pattern (Allowed)
 
@@ -122,7 +118,7 @@ ______________________________________________________________________
   authoritative; JSON export via [`scripts/generate/export_policy_registry_json.py`](../../../scripts/generate/export_policy_registry_json.py) writes
   [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json).
 
-______________________________________________________________________
+---
 
 ## Do Not
 
@@ -134,7 +130,7 @@ ______________________________________________________________________
 - Do not add new JSON outside the allowlist below without updating this guide and
   [`.config/tooling/repo/format_selection.toml`](../../../.config/tooling/repo/format_selection.toml).
 
-______________________________________________________________________
+---
 
 ## FAQ
 
@@ -156,7 +152,7 @@ Use the dual-format pattern: keep TOML as the source of truth and export JSON fo
 Only for dependency requirement manifests, runtime/snapshot artifacts, or an explicitly documented
 policy exception. For prose use `.md`; for configs use `.toml`.
 
-______________________________________________________________________
+---
 
 ## Other Formats (Conditional)
 
@@ -176,7 +172,7 @@ These are not default choices. Use only when active ecosystem constraints requir
   `.fbs`, `.capnp`, and `.star` are not active repo contracts and are rejected by policy until a
   concrete use case, owner, and policy update exist.
 
-______________________________________________________________________
+---
 
 ## Migration Checklist
 
@@ -190,7 +186,7 @@ ______________________________________________________________________
 1. Run `python -m scripts.checks.check_format_selection` (or `python -m scripts.run.run_policy`).
 1. Run `python -m scripts.run.run_doc_checks` when doc references change.
 
-______________________________________________________________________
+---
 
 ## Repo Inventory (JSON)
 
@@ -244,7 +240,7 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 <!-- format-json-allowlist:end -->
 
-______________________________________________________________________
+---
 
 ## Compliance Report
 
@@ -259,17 +255,14 @@ ______________________________________________________________________
 - JSON allowlist enforcement policy lives in [`.config/tooling/repo/format_selection.toml`](../../../.config/tooling/repo/format_selection.toml)
   and is consumed by [`scripts/checks/check_format_selection.py`](../../../scripts/checks/check_format_selection.py).
 
-______________________________________________________________________
+---
 
 ## Optional Exception Registry
 
 - Path: `.config/tooling/repo/format_exceptions.toml` (create only when
   [`.config/tooling/repo/format_selection.toml`](../../../.config/tooling/repo/format_selection.toml) defines non-empty `txt.allowed_files`).
-
 - Missing default registry means no active format exceptions.
-
 - Purpose: track non-default format exceptions with explicit ownership and expiry.
-
 - Required fields per `[[exceptions]]` entry:
 
   - `path`
@@ -285,21 +278,16 @@ ______________________________________________________________________
   - an exception is expired;
   - explicit `txt.allowed_files` exceptions are not documented in the registry.
 
-______________________________________________________________________
+---
 
 ## Migration Audit
 
 - Run `python -m scripts.maintenance.format_migration_audit` to write
   `var/reports/compliance/format-migration-audit.json` and a Markdown backlog report.
-
 - Use `--path <rel>` to scope to a subtree and `--owner <owner>` to filter by owner mapping IDs.
-
 - The report includes owners per entry and `counts_by_owner` for triage.
-
 - Use the backlog to prioritize JSON migrations and allowlist updates.
-
 - `scripts.maintenance.autonomous_evolve` runs this during sync steps.
-
 - Owner resolution source priority:
 
   - [`.config/tooling/repo/owners.toml`](../../../.config/tooling/repo/owners.toml) (preferred, free-form owner IDs);
@@ -307,20 +295,18 @@ ______________________________________________________________________
 
 - Use `--owner <owner-id>` for owner-scoped backlog views.
 
-______________________________________________________________________
+---
 
 ## CI Behavior
 
 - `fast` and `local` policy modes run changed-scope format checks as blocking gates.
-
 - `full` and `scheduled` policy modes run full-repo format checks as blocking gates.
-
 - Relevant commands:
 
   - blocking (changed scope): `python -m scripts.checks.check_format_selection --changed-only`
   - blocking (full scope): `python -m scripts.checks.check_format_selection`
 
-______________________________________________________________________
+---
 
 ## Template Scaffolding
 
@@ -334,7 +320,7 @@ ______________________________________________________________________
 - Validate templates with `python -m scripts.checks.check_format_template_schema` (report:
   `var/reports/compliance/format-template-schema.json`).
 
-______________________________________________________________________
+---
 
 ## Audit Cadence
 
@@ -345,7 +331,7 @@ ______________________________________________________________________
 - Run [RUN-59B](runbook-registry.md) monthly (or alongside [RUN-59](runbook-registry.md)) to keep
   the migration backlog current.
 
-______________________________________________________________________
+---
 
 ## References
 

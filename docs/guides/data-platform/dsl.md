@@ -14,7 +14,7 @@
 - [Minimal DSL and Execution](#minimal-dsl-and-execution)
 - [Result Handling Policy](#result-handling-policy)
 
-______________________________________________________________________
+---
 
 ## Contract Clarifications - DSL + Adapter
 
@@ -30,7 +30,7 @@ ______________________________________________________________________
   with `run.context.required=true`, `pipeline(..., require_run_context=True)`, or
   `.require_run_context()`; see [Data Domain and Business Domain Modeling](domain-modeling.md).
 
-______________________________________________________________________
+---
 
 ## Canonical Pipeline Model
 
@@ -134,7 +134,7 @@ Notes:
   ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)).
 - Builders normalize lists to tuples and maps to PMap for hash stability.
 
-______________________________________________________________________
+---
 
 ## Minimal DSL and Execution
 
@@ -382,7 +382,7 @@ Notes:
 
 - This shape is referenced by event triggers and adapter mappings.
 
-______________________________________________________________________
+---
 
 ## Result Handling Policy
 

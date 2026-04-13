@@ -1,6 +1,6 @@
 # Design: Guard canonical JSON rendering in proof-governed Python sources
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -11,7 +11,7 @@ only after upstream checks have passed.
 
 That makes the stored artifact stable only by repair, not by construction.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -21,7 +21,7 @@ ______________________________________________________________________
 1. Run the gate in changed-only pre-commit and policy execution so failures are front-loaded.
 1. Normalize the current residual source surfaces instead of seeding a permanent allowlist.
 
-______________________________________________________________________
+---
 
 ## Rejected Alternatives
 
@@ -32,7 +32,7 @@ ______________________________________________________________________
 - Use plain text grep for `ensure_ascii=False`:
   rejected because AST scanning is more precise and fits the repository's existing mechanistic checks.
 
-______________________________________________________________________
+---
 
 ## Verification
 

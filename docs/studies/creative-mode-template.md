@@ -10,7 +10,7 @@ orphan: true
 
 This template records creative exploration while keeping convergence requirements explicit.
 
-______________________________________________________________________
+---
 
 ## Purpose
 
@@ -18,7 +18,7 @@ ______________________________________________________________________
 - Preserve evidence needed to converge on a single design.
 - Make rollback and risk visible before implementation.
 
-______________________________________________________________________
+---
 
 ## Creative Brief (Template)
 
@@ -31,7 +31,7 @@ Invariants (must not break):
 Evidence tag:
 ```
 
-______________________________________________________________________
+---
 
 ## Option Card (Template)
 
@@ -45,13 +45,13 @@ Risks:
 Rollback:
 ```
 
-______________________________________________________________________
+---
 
 ## Responsibility Lattice (Template)
 
 - Module: Responsibility: Dependencies: Migration notes:
 
-______________________________________________________________________
+---
 
 ## Convergence Checklist
 
@@ -60,7 +60,7 @@ ______________________________________________________________________
 - Policy + test gates run after convergence.
 - Evidence archived under `var/evidence/<tag>/`.
 
-______________________________________________________________________
+---
 
 ## Convergence Metrics (Default)
 

@@ -1,6 +1,6 @@
 # Design: Normalize OpenSpec Routing History
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -13,7 +13,7 @@ That ambiguity should be solved at the interpretation layer, not by rewriting ar
 files. Archives are historical evidence. The durable contract has to come from live
 boundary docs, which already own the current routing registry.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -32,7 +32,7 @@ ______________________________________________________________________
 - changing the live top-level capability set or using route counts as an automatic split or
   merge trigger.
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -55,7 +55,7 @@ ______________________________________________________________________
     would create a second history authority beside the tracked proposals and live boundary
     docs.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -72,7 +72,7 @@ ______________________________________________________________________
 - Split or merge decisions remain human governance decisions. Historical alias support
   improves evidence quality but does not automate topology changes.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -83,7 +83,7 @@ ______________________________________________________________________
 - Some archive routes may remain unresolved even after alias support.
   Mitigation: keep unresolved entries explicit in reports rather than guessing.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -95,7 +95,7 @@ ______________________________________________________________________
   unresolved history separately.
 - Update focused docs and tests, then validate and archive the change.
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

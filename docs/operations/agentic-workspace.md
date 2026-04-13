@@ -15,7 +15,7 @@ MCP, Skills, task worktrees, and provider-neutral collaboration with minimal man
 1. Roles are isolated by responsibility and required MCP tools.
 1. Bootstrap must be reproducible across projects.
 
-______________________________________________________________________
+---
 
 ## Runtime Architecture
 
@@ -26,7 +26,7 @@ ______________________________________________________________________
 1. Skills: reusable operating procedures ([`skills/README.md`](../../skills/README.md)).
 1. Role matrix runtime file: `var/tools/agents/team/role-matrix.json`.
 
-______________________________________________________________________
+---
 
 ## One-Command Bootstrap
 
@@ -58,7 +58,7 @@ Bootstrap performs:
 1. Generate runtime role matrix from template.
 1. Optionally install curated skills from `openai/skills`.
 
-______________________________________________________________________
+---
 
 ## Porting to Other Projects
 
@@ -70,7 +70,7 @@ ______________________________________________________________________
 1. Keep one provider-neutral local profile plus explicit projection/compatibility profiles.
 1. Re-run bootstrap in new repo root.
 
-______________________________________________________________________
+---
 
 ## Minimal Operating Discipline
 

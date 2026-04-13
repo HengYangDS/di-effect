@@ -1,6 +1,6 @@
 # Design: Tighten config-layout artifact literal coverage
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -11,7 +11,7 @@ SSOT defaults modules.
 The missing piece is explicit proof coverage: the repository should record that hard-coded literals
 outside those defaults modules are violations, while the defaults modules themselves stay exempt.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -32,7 +32,7 @@ ______________________________________________________________________
   - Rationale: exemptions belong only at the canonical defaults source, not at arbitrary consumer
     call sites.
 
-______________________________________________________________________
+---
 
 ## Risks / Non-Goals
 

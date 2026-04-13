@@ -24,19 +24,19 @@ Reference maps:
 - [ADR Index](../../adr/README.md)
 - [OpenSpec Change Workflow](../../../openspec/changes/README.md)
 
-______________________________________________________________________
+---
 
 ## Context
 
 What is the issue that motivates this decision or change?
 
-______________________________________________________________________
+---
 
 ## Decision
 
 What is the change that is being proposed and/or decided?
 
-______________________________________________________________________
+---
 
 ## Consequences
 
@@ -54,7 +54,7 @@ What becomes easier or more difficult because of this change?
 
 - ...
 
-______________________________________________________________________
+---
 
 ## Alternatives Considered
 
@@ -63,13 +63,13 @@ ______________________________________________________________________
 | Option A    | ...  | ...  | ...          |
 | Option B    | ...  | ...  | ...          |
 
-______________________________________________________________________
+---
 
 ## Implementation Notes
 
 Key implementation details or migration steps.
 
-______________________________________________________________________
+---
 
 ## Related
 
@@ -78,7 +78,7 @@ ______________________________________________________________________
 - DECs: [DEC Index](../README.md); sibling file example: `../accepted/dec-nnn-slug.md`
 - OpenSpec changes: [OpenSpec change workflow](../../../openspec/changes/README.md) (if applicable)
 
-______________________________________________________________________
+---
 
 ## Version History
 

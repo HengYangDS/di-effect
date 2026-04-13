@@ -18,7 +18,7 @@ This document is intentionally general. It defines a portable mechanism rather t
 layout for this repository. Repository-specific migration details belong in implementation
 blueprints and rollout plans.
 
-______________________________________________________________________
+---
 
 ## First Principles
 
@@ -38,7 +38,7 @@ If any one of these constraints is ignored, documentation decays into either a p
 Markdown, a portal with broken authority, or a set of machine-hostile files that humans can read
 but automation cannot govern.
 
-______________________________________________________________________
+---
 
 ## Scope
 
@@ -56,7 +56,7 @@ In the general case, governed assets include:
 Runtime artifacts, temporary outputs, caches, and evidence stores are excluded unless a repository
 explicitly promotes them into long-lived knowledge assets.
 
-______________________________________________________________________
+---
 
 ## System Model
 
@@ -85,7 +85,7 @@ MECE instead of creating a parallel DocOS universe:
 
 DocOS must integrate with those adjacent planes, but it must not absorb them.
 
-______________________________________________________________________
+---
 
 ## Physical Zones
 
@@ -107,7 +107,7 @@ The model is portable because the zone names can change per repository. What mat
 1. zone purpose is documented, and
 1. control-plane policy treats zones differently when required.
 
-______________________________________________________________________
+---
 
 ## Logical Information Model
 
@@ -136,7 +136,7 @@ Recommended portable fields:
 This information model is intentionally tool-agnostic and can be implemented in TOML, YAML, JSON,
 or a database-backed catalog if a larger platform is justified.
 
-______________________________________________________________________
+---
 
 ## Recommended Tool Boundaries
 
@@ -155,7 +155,7 @@ Use mature tools where they already solve a class of problems well.
 The control plane should be the **thin glue** between these tools, not a custom replacement for
 them.
 
-______________________________________________________________________
+---
 
 ## Minimal Custom Control Plane
 
@@ -196,7 +196,7 @@ Recommended MECE module split for a reusable implementation package:
 This keeps the package layer high-cohesion and low-coupling while making the model portable to
 other repositories.
 
-______________________________________________________________________
+---
 
 ## Agent Contract
 
@@ -214,7 +214,7 @@ The practical rule is:
 
 > Humans may follow redirects; Agents should depend on declared stable paths and manifests.
 
-______________________________________________________________________
+---
 
 ## OpenSpec Integration Contract
 
@@ -249,7 +249,7 @@ The integration rule is therefore:
 
 That separation preserves SSOT, DRY, and SOLID boundaries.
 
-______________________________________________________________________
+---
 
 ## Validation Strategy
 
@@ -281,7 +281,7 @@ failure:
 This ownership split prevents a single tooling package from turning into an undifferentiated
 "tooling bucket".
 
-______________________________________________________________________
+---
 
 ## Canonical Physical Strategy
 
@@ -297,7 +297,7 @@ This is the portable answer to the false binary of either:
 - chaotic distributed docs, or
 - one giant [`docs/`](../../) directory.
 
-______________________________________________________________________
+---
 
 ## Adoption Sequence
 
@@ -312,7 +312,7 @@ Repositories should generally adopt the model in this order:
 
 This sequence prevents governance regressions during restructuring.
 
-______________________________________________________________________
+---
 
 ## Repository-Specific Instantiation
 
@@ -331,7 +331,7 @@ In other words:
 - blueprint documents define local migration order,
 - runbooks define executable commands.
 
-______________________________________________________________________
+---
 
 ## Final Principle
 

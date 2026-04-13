@@ -6,7 +6,7 @@ system and only then expands into architecture, package shells, operations, and 
 - **Last Updated**: 2026-04-11
 - **Reference map**: This document
 
-______________________________________________________________________
+---
 
 ## Kernel-First Entry
 
@@ -23,7 +23,7 @@ Read these in order when reconstructing repository intent:
 
 This chain is the minimum readable closure from source judgment to executable governance.
 
-______________________________________________________________________
+---
 
 ## One Kernel, Two Rails
 
@@ -41,7 +41,7 @@ The governing chain is:
 The rails do not carry separate metaphysics. They share one kernel and differ only in owned subjects
 and derived package shells.
 
-______________________________________________________________________
+---
 
 ## Layer Map
 
@@ -56,7 +56,7 @@ ______________________________________________________________________
 `constitution` is inside Tao. Do not add a separate `charter.md` unless the repository truly gains
 an independent governance boundary that cannot remain derived from Tao.
 
-______________________________________________________________________
+---
 
 ## Document Roles
 
@@ -75,7 +75,7 @@ Escalation rule:
 1. escalate to `ADR` when the change alters kernel, ontology, runtime boundary, or durable structure;
 1. use `DEC` when the kernel and architecture stand, but collaboration, tooling, or projection policy still needs a durable decision.
 
-______________________________________________________________________
+---
 
 ## Fast Paths
 
@@ -84,7 +84,7 @@ ______________________________________________________________________
 - Collaboration and runtime: [DEC-009](dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md) -> [Temporal Runtime Playbook](guides/reference/temporal-migration-playbook.md) -> [Docker FIRST Runtime Governance Roadmap](guides/reference/docker-first-runtime-governance-roadmap.md)
 - Exploratory material: [Studies Index](studies/README.md)
 
-______________________________________________________________________
+---
 
 ## Building Documentation
 
@@ -132,7 +132,7 @@ python -m scripts.run.run_policy
 
 Full validation and publishing obligations: [NOTICE.md](operations/notice.md).
 
-______________________________________________________________________
+---
 
 ## Key References
 
@@ -143,7 +143,7 @@ ______________________________________________________________________
 - Runbook Registry: [Runbook Registry](guides/reference/runbook-registry.md)
 - Release Hub: [operations/release/README.md](operations/release/README.md)
 
-______________________________________________________________________
+---
 
 ## Documentation Statistics
 
@@ -153,7 +153,7 @@ avoid manual drift:
 - SSOT registry: [operations/registry-guide.md](operations/registry-guide.md)
 - Size and link metrics: `var/artifacts/docs/metrics.json`
 
-______________________________________________________________________
+---
 
 ## Contributing
 

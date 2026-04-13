@@ -1,6 +1,6 @@
 # Tasks: Harden agent entry branch-role contract
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 7/7 completed
 - Last Updated: 2026-04-02
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
   policy and hooks, so the required fix is entry-contract hardening rather than a second policy
   implementation.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -30,7 +30,7 @@ ______________________________________________________________________
 - [x] 1.3 Update contributor-facing docs so remote review is described as `submit/*` materialization,
   not direct publication of `task/*` or `integration/*`.
 
-______________________________________________________________________
+---
 
 ## Validation
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
   the same semantic marker contract.
 - [x] 2.2 Run targeted contract and branch-promotion tests for the hardened guidance.
 
-______________________________________________________________________
+---
 
 ## Closeout
 

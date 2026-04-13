@@ -1,6 +1,6 @@
 # Tasks: Sync Work-Tracking Provider Contract
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 8/8 completed
 - Last Updated: 2026-04-11
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
 - [x] 0.2 Confirm capability routing metadata and delta spec coverage.
 - [x] 0.3 Confirm design decisions and rollback posture.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -29,7 +29,7 @@ ______________________________________________________________________
 - [x] 1.3 Extend the provider-contract checker to validate default and mapped MCP
   profile alignment.
 
-______________________________________________________________________
+---
 
 ## Validation
 

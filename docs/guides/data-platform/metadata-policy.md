@@ -32,7 +32,7 @@ Notes:
 - `memmap.*` keys apply when `source.type=memmap` or `sink.type=memmap` and require `source.path` or
   `sink.path`.
 
-______________________________________________________________________
+---
 
 ## Signals vs Metadata Keys (Canonical)
 
@@ -49,7 +49,7 @@ Key takeaways:
 - The signal dictionary lives in [Signal Dictionary
   (Minimal)](appendix.md#signal-dictionary-minimal); keep names stable and adapter-emitted.
 
-______________________________________________________________________
+---
 
 ## Script Parameter Contract and Binding
 
@@ -74,7 +74,7 @@ Rules:
 - Validation belongs to adapters.
 - Runtime context includes `schedule_time`, `run_id`, and `partition.key`.
 
-______________________________________________________________________
+---
 
 ## Resource URI Enforcement Checklist
 
@@ -97,7 +97,7 @@ ______________________________________________________________________
    registry references.
 1. Confirm no deprecated script path keys remain in pipelines, overrides, or docs.
 
-______________________________________________________________________
+---
 
 ## Config Overrides and Validation Order
 
@@ -120,7 +120,7 @@ Notes:
 - Unknown keys are warnings in prod and errors in CI.
 - Runtime overrides must not change graph structure.
 
-______________________________________________________________________
+---
 
 ## Runtime Policy Evaluation Order
 
@@ -145,7 +145,7 @@ Notes:
 - Fail closed on missing policies.
 - Emit `decision=deny` with reason code.
 
-______________________________________________________________________
+---
 
 ## Caching, Resources, SLA, Schema, Retention, Governance
 
@@ -194,7 +194,7 @@ Notes:
 - Keep legal hold decisions in audit logs.
 - Resource resolution is strict by default; pack-relative lookups are not supported.
 
-______________________________________________________________________
+---
 
 ## Config, YAML Overrides, Secrets
 

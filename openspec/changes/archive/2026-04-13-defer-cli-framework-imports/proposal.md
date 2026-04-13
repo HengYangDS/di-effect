@@ -1,6 +1,6 @@
 # Proposal: Defer CLI Framework Imports
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -13,7 +13,7 @@ This violates the kernel's own minimal-surface goal. Repo checks and proof helpe
 for CLI frameworks when they actually construct or execute CLI commands. Clean-room validation and
 bootstrap paths should remain importable without dragging in parser packages first.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -34,7 +34,7 @@ Out of scope:
 - Rewriting every script entrypoint to stop importing `typer`.
 - Broad environment bootstrap redesign outside this targeted dependency leak.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -52,7 +52,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

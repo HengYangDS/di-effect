@@ -1,6 +1,6 @@
 # Design: Refactor OpenSpec Change Contract Helpers
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -14,7 +14,7 @@ completeness validation, and archive closeout all read the same repo-local contr
 The only intended behavioral tightening is around lifecycle verification: archive success
 must reflect real state transitions, not only process exit status.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -33,7 +33,7 @@ ______________________________________________________________________
 - Redesign the live capability taxonomy or dynamic facet registry.
 - Broaden the commit to unrelated staged files in the dirty worktree.
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -57,7 +57,7 @@ ______________________________________________________________________
   - A repo-local archive state machine that bypasses `openspec archive`, because that
     would fork lifecycle authority and let archive truth drift from the official CLI.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -73,7 +73,7 @@ ______________________________________________________________________
   repo-local validation of OpenSpec artifacts (`openspec-validation`) and active-to-archive
   state transition semantics (`change-lifecycle`).
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -84,7 +84,7 @@ ______________________________________________________________________
   retain behavior-focused unit coverage for proposal parsing, tasks status parsing,
   completeness validation, routing consumers, and archive closeout.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -94,7 +94,7 @@ ______________________________________________________________________
 - Archive the change only after the committed delta specs are intentionally merged into
   live specs through the normal OpenSpec closeout flow.
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

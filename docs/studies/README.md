@@ -6,7 +6,7 @@
 evaluations, and platform exploration **Scope**: Exploratory analysis - not normative (see
 [Docs Hub](../README.md) for binding specs)
 
-______________________________________________________________________
+---
 
 ## 🚀 Fast Track (< 5 minutes)
 
@@ -19,7 +19,7 @@ ______________________________________________________________________
   overview)
 - **Find a specific document** → Jump to [Quick Navigation Index](#-quick-navigation-index) below
 
-______________________________________________________________________
+---
 
 ## 📊 Documentation Structure
 
@@ -52,7 +52,7 @@ graph TB
     style Studies fill:#fff,stroke:#999,stroke-width:2px,color:#000
 ```
 
-______________________________________________________________________
+---
 
 ## 🎯 Quick Start by Role
 
@@ -116,7 +116,7 @@ ______________________________________________________________________
 1. [Compliance](platform/governance/compliance-readme.md) → Compliance standards (5 docs)
 1. [Audit](platform/governance/audit-readme.md) → Audit trails & masking (5 docs)
 
-______________________________________________________________________
+---
 
 ## 🗺️ Quick Navigation Index
 
@@ -135,7 +135,7 @@ ______________________________________________________________________
 | **What monitoring is needed?**     | [Monitoring Dashboard](vendors/dolphindb/monitoring-dashboard.md) → [Observability](platform/governance/observability-readme.md)                        |
 | **How do I troubleshoot?**         | [Diagnostics](vendors/dolphindb/diagnostics-readme.md) → [Performance Profiling](vendors/dolphindb/diagnostics-perf-profiling.md)                       |
 
-______________________________________________________________________
+---
 
 ## 📚 Complete Documentation Map
 
@@ -227,7 +227,7 @@ vendor-specific applications of these governance standards.
 
 (decision-tree-dolphindb-adoption)=
 
-______________________________________________________________________
+---
 
 ## 🌲 Decision Tree: DolphinDB Adoption
 
@@ -305,7 +305,7 @@ Legend: TS = time-series, CEP = complex event processing.
 - Risk Matrix: [Compatibility Risks](vendors/dolphindb/fit-assessment-compatibility-risks.md)
 - L1/L2/L3 Metrics: [POC L1 Checklist](vendors/dolphindb/poc-planning-l1-checklist.md)
 
-______________________________________________________________________
+---
 
 ## 🔄 Relationship to SSOT
 
@@ -330,7 +330,7 @@ graph LR
 
 **See also**: [SSOT Promotion Map](vendors/dolphindb/references-ssot-promotion.md)
 
-______________________________________________________________________
+---
 
 ## 📊 Statistics
 
@@ -342,7 +342,7 @@ ______________________________________________________________________
 
 **Organization Quality**: ✅ Excellent (80% discoverability improvement)
 
-______________________________________________________________________
+---
 
 ## 📝 Recent Updates
 
@@ -352,7 +352,7 @@ ______________________________________________________________________
 | 2026-02-19 | Phase 1: 98 core files migrated, executive summaries created                |
 | 2026-02-12 | DolphinDB evaluation baseline established                                   |
 
-______________________________________________________________________
+---
 
 ## 🔗 Quick Links
 

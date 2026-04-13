@@ -1,6 +1,6 @@
 # Design: Route collaboration runtime proofs
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -22,7 +22,7 @@ The missing piece is to route the right collaboration-runtime sub-surfaces to th
 and to make the execution-boundary check inspect the tracked profiles that now embed universal-gate
 commit routing.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
 - normalize every agent profile to the same semantics; and
 - claim that every `.config/tooling/agents/**` path is solved in one change.
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -57,7 +57,7 @@ ______________________________________________________________________
   - creating a new one-off collaboration proof runner instead of extending the existing leaves and
     routing them through the kernel registry snapshot
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -71,7 +71,7 @@ ______________________________________________________________________
 - Leave `supervised.toml`, `docs-governance-batch.toml`, `score.toml`, and team templates out of
   this change because the repo does not yet publish equally explicit behavioral contracts for them.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -82,7 +82,7 @@ ______________________________________________________________________
   Mitigation: limit new assertions to documented guardrails: universal-gate pre-commit routing,
   shared-worktree branch-switch protection, and unattended profile alignment.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -91,7 +91,7 @@ ______________________________________________________________________
 - Add `agent-backend-contract` and collaboration-profile routing to `system/archive/kernel_registry_bootstrap_snapshot_2026_04_08.toml`.
 - Add regression tests for the static check and governance routing.
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

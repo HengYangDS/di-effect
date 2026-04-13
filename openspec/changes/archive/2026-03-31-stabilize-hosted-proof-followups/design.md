@@ -15,7 +15,7 @@ hosted GitLab proof lanes still expose a few narrow regressions:
 The right move is to repair the current `dev` surfaces directly instead of replaying the larger
 shared branch stack.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -35,7 +35,7 @@ ______________________________________________________________________
    The policy lane can invoke shared hosted GitHub workflow validation, so it needs the GitHub
    validator runtime available before policy execution starts.
 
-______________________________________________________________________
+---
 
 ## Consequences
 

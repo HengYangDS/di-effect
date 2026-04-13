@@ -1,6 +1,6 @@
 # Design: Converge CI arm64 tooling
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -18,7 +18,7 @@ runner:
 The fix needs to keep current `dev` green without introducing runner-image-specific manual setup or
 loosening proof behavior once runtime source data exists.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -35,7 +35,7 @@ ______________________________________________________________________
 - change repo ontology or handoff recovery semantics when source runtime inputs are present
 - add permanent runner-image customization outside tracked repository bootstrap surfaces
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -60,7 +60,7 @@ ______________________________________________________________________
     policy lane already fails without a tracked active change and the repair would leave no live
     requirement delta for the hosted proof behavior
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -80,7 +80,7 @@ ______________________________________________________________________
   and DocOS catalog must stay synchronized with the repaired proof entrypoints or policy closure
   simply moves from runtime drift to documentation drift.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -97,7 +97,7 @@ ______________________________________________________________________
   Mitigation: keep metadata refresh in the same tracked change and let policy continue enforcing the
   generated surfaces.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -107,7 +107,7 @@ ______________________________________________________________________
 - rerun the relevant local proof/tests and wait for hosted `dev` and `master` pipelines to clear
 - archive the change after integration and proof-lane closure are complete
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

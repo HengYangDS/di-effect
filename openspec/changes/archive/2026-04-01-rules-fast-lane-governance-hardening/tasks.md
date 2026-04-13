@@ -1,6 +1,6 @@
 # Tasks: Rules Fast-Lane Governance Hardening
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 9/9 completed
 - Last Updated: 2026-04-01
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
 - [x] 0.2 Route the change to `proof-lane-execution` instead of creating a parallel capability.
 - [x] 0.3 Record the cross-boundary design rationale for policy, docs, workflow, and handoff proofs.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -31,14 +31,14 @@ ______________________________________________________________________
 - [x] 1.3 Stabilize Windows-local config-layout allowlist proofs and resynchronize generated doc
   surfaces required by fast doc checks.
 
-______________________________________________________________________
+---
 
 ## Validation
 
 - [x] 2.1 Run targeted unit, lint, and doc validations for the hardened governance surfaces.
 - [x] 2.2 Run the fast policy lane after the OpenSpec delta is in place.
 
-______________________________________________________________________
+---
 
 ## Closeout
 

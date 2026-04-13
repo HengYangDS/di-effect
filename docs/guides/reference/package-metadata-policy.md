@@ -7,7 +7,7 @@
 - **Last Updated**: 2026-04-11
 - **Reference map**: [Reference Guides Index](README.md)
 
-______________________________________________________________________
+---
 
 ## SSOT Rules
 
@@ -15,7 +15,7 @@ ______________________________________________________________________
 - Version, `requires-python`, license, authors, and readme are consistent across packages.
 - Package names are the distribution names; module names live under `src/`.
 
-______________________________________________________________________
+---
 
 ## Package Topology (Required)
 
@@ -48,7 +48,7 @@ ______________________________________________________________________
   target-state dual-track package ontology after destructive host narrowing and package retirement
   waves.
 
-______________________________________________________________________
+---
 
 ## Package Topology (Required)
 
@@ -81,7 +81,7 @@ ______________________________________________________________________
   target-state dual-track package ontology after destructive host narrowing and package retirement
   waves.
 
-______________________________________________________________________
+---
 
 ## Package Topology (Required)
 
@@ -114,7 +114,7 @@ ______________________________________________________________________
   target-state dual-track package ontology after destructive host narrowing and package retirement
   waves.
 
-______________________________________________________________________
+---
 
 ## pyproject Layout and Ordering (Required)
 
@@ -182,7 +182,7 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
   `python -m scripts.generate.generate_pyproject_layout --package di-effect-compat`
 - Policy gate (layout): `python -m scripts.checks.check_pyproject_layout`
 
-______________________________________________________________________
+---
 
 ## Required Fields (PEP 621)
 
@@ -196,7 +196,7 @@ ______________________________________________________________________
 | `project.readme`          | `README.md` (Markdown)   | Use the file + content-type form.                 |
 | `project.authors`         | `di-effect contributors` | Shared authorship line.                           |
 
-______________________________________________________________________
+---
 
 ## Optional Metadata (Uniform Only)
 
@@ -206,7 +206,7 @@ ______________________________________________________________________
   [`scripts/sync/sync_package_metadata.py`](../../../scripts/sync/sync_package_metadata.py).
 - Keep package-specific positioning in the package README instead of per-package keywords.
 
-______________________________________________________________________
+---
 
 ## Build Targets (Hatch)
 
@@ -219,7 +219,7 @@ ______________________________________________________________________
   `../../NOTICE` -> `NOTICE`.
 - Keep this in sync with [RUN-67](runbook-registry.md).
 
-______________________________________________________________________
+---
 
 ## Dependency Policy
 
@@ -252,7 +252,7 @@ Before adding a new third-party dependency, all criteria below must hold:
 
 If a dependency fails any criterion, do not add it; refactor or consolidate existing code instead.
 
-______________________________________________________________________
+---
 
 ## Optional Extras Policy
 
@@ -260,7 +260,7 @@ ______________________________________________________________________
 - `all` is the union of all extras in the package and must be complete.
 - Keep extra names consistent across packages (for example, `redis`, `kafka`, `pandas`).
 
-______________________________________________________________________
+---
 
 ## Shared Extras Registry (Multi-Package)
 
@@ -287,7 +287,7 @@ Auto-generated table. Run [RUN-65](runbook-registry.md) to refresh.
 When a new extra becomes multi-package, add its note in
 [`scripts/sync/sync_package_metadata_policy.py`](../../../scripts/sync/sync_package_metadata_policy.py) and rerun [RUN-65](runbook-registry.md).
 
-______________________________________________________________________
+---
 
 ## Per-Package Extras Summary (Excluding `all`)
 
@@ -337,7 +337,7 @@ Auto-generated table. Run [RUN-65](runbook-registry.md) to refresh.
 
 <!-- extras-per-package:end -->
 
-______________________________________________________________________
+---
 
 ## Audit Snapshot (2026-02-09)
 
@@ -360,7 +360,7 @@ Checks passing:
 - [RUN-05](runbook-registry.md) (optional extras MECE/SSOT)
 - [RUN-08](runbook-registry.md) (package build target consistency)
 
-______________________________________________________________________
+---
 
 ## Automation
 

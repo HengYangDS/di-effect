@@ -1,6 +1,6 @@
 # Proof Baseline Specification Delta
 
-______________________________________________________________________
+---
 
 ## MODIFIED Requirements
 

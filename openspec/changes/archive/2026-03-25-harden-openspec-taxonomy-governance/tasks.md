@@ -1,6 +1,6 @@
 # Tasks: Harden OpenSpec Taxonomy Governance
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 7/7 completed
 - Last Updated: 2026-03-25
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -20,14 +20,14 @@ ______________________________________________________________________
 - [x] 0.2 Confirm the modified governance and quality deltas cover routing, uniqueness, and validation behavior end to end.
 - [x] 0.3 Confirm the design uses existing boundary docs as the registry surface instead of inventing a new registry file.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
 - [x] 1.1 Update live taxonomy guidance and boundary docs to make the routing registry contract explicit.
 - [x] 1.2 Extend existing OpenSpec validation scripts and authoring templates to enforce registered `via=` routing and global sub-capability uniqueness.
 
-______________________________________________________________________
+---
 
 ## Validation
 

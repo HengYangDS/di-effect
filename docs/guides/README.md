@@ -10,25 +10,25 @@
 - [Guides - Reference](reference/README.md) - quick reference, cheat sheet, glossary, testing,
   runbook, autonomy, format selection
 
-______________________________________________________________________
+---
 
 ## Design
 
 - [Guides - Design](design/README.md) - design style guide and organization rules
 
-______________________________________________________________________
+---
 
 ## Usage
 
 - [Guides - Usage](usage/README.md) - code examples, migration, enterprise positioning
 
-______________________________________________________________________
+---
 
 ## FP
 
 - [Guides - FP](fp/README.md) - monad selection and boundaries
 
-______________________________________________________________________
+---
 
 ## Data Platform
 

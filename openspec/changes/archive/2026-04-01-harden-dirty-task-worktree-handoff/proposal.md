@@ -1,6 +1,6 @@
 # Proposal: Harden dirty task worktree handoff
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -13,7 +13,7 @@ old worktree can be retired.
 This change closes that operational gap with a preservation-first handoff command for dirty task
 worktrees.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -31,7 +31,7 @@ Out of scope:
 - changing primary dirty-worktree handoff semantics
 - adding remote writes or hosted workflow steps
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -48,7 +48,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

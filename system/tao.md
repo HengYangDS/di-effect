@@ -13,7 +13,7 @@ Tao is NOT:
 - a rule list
 - a software mechanism
 
-______________________________________________________________________
+---
 
 ## Kernel Anchors
 
@@ -26,7 +26,7 @@ The machine kernel is governed by four irreducible anchors:
 
 Everything else—constitution, method, contract, pivot, inscription—is grammar, shell, or projection.
 
-______________________________________________________________________
+---
 
 ## The Two Rails
 
@@ -37,7 +37,7 @@ The repository operates on a dual-rail structure using one shared kernel:
 
 Both rails consume the same shared substrate (core, stdlib, contracts, adapters) and are governed by the same Tao.
 
-______________________________________________________________________
+---
 
 ## Constitution
 
@@ -51,7 +51,7 @@ ______________________________________________________________________
 1. **Entropy Preservation**: Every transition must keep kernel entropy and safe-action context non-increasing.
 1. **Authoritative Blocking**: Repeated late failures must move earlier until they are blocked by construction or changed-scope proof.
 
-______________________________________________________________________
+---
 
 ## Method
 
@@ -69,7 +69,7 @@ Operating Verbs:
 Stage Preference:
 `scaffold -> edit -> commit -> push -> ci_fast -> ci_full -> scheduled`
 
-______________________________________________________________________
+---
 
 ## The Three Loops
 
@@ -77,7 +77,7 @@ ______________________________________________________________________
 1. **Evolution Loop**: `chronicle -> reflection -> new change/dec/adr -> proof`.
 1. **Constitutional Loop**: `chronicle history -> pattern judgment -> tao refinement` (Slow loop).
 
-______________________________________________________________________
+---
 
 ## Truth Axis
 
@@ -90,7 +90,7 @@ If they disagree:
 1. `Normative Source` wins about intent (what should have happened).
 1. The disagreement is a governed defect that must be compacted.
 
-______________________________________________________________________
+---
 
 ## Success Measures
 
@@ -101,7 +101,7 @@ ______________________________________________________________________
 1. New actors can cold-start from generated capsules without repo-wide search.
 1. The repository becomes structurally simpler as it becomes more powerful.
 
-______________________________________________________________________
+---
 
 ## Practical Reading Rule
 

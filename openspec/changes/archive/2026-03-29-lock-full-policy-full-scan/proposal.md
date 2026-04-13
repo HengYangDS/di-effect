@@ -15,7 +15,7 @@ That gap created three conflicting truths:
 The runtime has already been hardened. This change makes the invariant normative so the proof lane,
 SSOT docs, and retained evidence cannot drift again.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -24,7 +24,7 @@ ______________________________________________________________________
   changed-only unless `DI_EFFECT_MODULE_LAYOUT_FULL=1` is set.
 - Align governance, runbook, and developer guidance so they describe one consistent operator model.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -36,7 +36,7 @@ None.
 
 - `proof-lane-execution`: primary invariant=how proof lanes execute and compose; change=`run_policy --mode full` preserves repo-wide execution semantics for governed full-scan steps and does not silently degrade them to changed-only; facet:lifecycle=validation; facet:surface=cli,docs; facet:consumer=human,agent; facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

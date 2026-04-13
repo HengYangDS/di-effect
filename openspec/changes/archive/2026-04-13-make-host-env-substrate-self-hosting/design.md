@@ -1,6 +1,6 @@
 # Design: Make Host Env Substrate Self-Hosting
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -26,7 +26,7 @@ That is exactly the kind of residue that later causes more fragments such as "ad
 "add `direnv`", and "keep the old alias too". The substrate needs to collapse back into one kernel
 before any optional projection surface is considered.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -48,7 +48,7 @@ ______________________________________________________________________
 - Push `mise` or `direnv` into authority ownership for the host environment.
 - Rewrite every repository document that happens to mention environments.
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -76,7 +76,7 @@ ______________________________________________________________________
   - `kernel` already owns bootstrap safety and dependency direction for repository entrypoints.
     No new capability or new environment abstraction is required.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -104,7 +104,7 @@ ______________________________________________________________________
 - Update onboarding/runbook/README/script-reference surfaces so the public setup path points only at
   `manage_host_env` plus lock-first requirements installation.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -125,7 +125,7 @@ ______________________________________________________________________
   Mitigation: the failure is explicit and actionable because `doctor` prints the proof path and the
   exact `env apply` repair surface.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -139,7 +139,7 @@ ______________________________________________________________________
 - Converge public environment documentation on the canonical host env.
 - Validate OpenSpec artifacts, targeted pytest, and direct bare-interpreter execution.
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

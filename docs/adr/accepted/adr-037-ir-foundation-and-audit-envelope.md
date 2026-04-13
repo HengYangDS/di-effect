@@ -24,7 +24,7 @@
 > **Usage**: Start from invariants, then constraints, then design. Keep governance and audit fields
 > explicit; do not embed vendor runtimes in core.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -39,7 +39,7 @@ ______________________________________________________________________
 - [References](#references)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -52,7 +52,7 @@ and strict separation between business logic and policy enforcement. A unified I
 mandatory audit envelope provides the foundation to meet those requirements without altering core
 runtime semantics.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -91,7 +91,7 @@ execution (Python + Rust) and audit-grade governance without changing core seman
 Targets are defined in SSOT performance guides. This ADR defines which budgets apply; do not
 duplicate target values here.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -107,7 +107,7 @@ ______________________________________________________________________
 - **Documentation**: New SSOT docs must be registered in [REGISTRY - Document Registry
   (SSOT)](../../operations/registry-guide.md).
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -138,7 +138,7 @@ execution path.
 - Core runtime remains unchanged; all IR work is extension-level.
 - Query IR is logical-only in the initial phase; physical plans are engine-owned.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -157,7 +157,7 @@ ______________________________________________________________________
 - **Strengths**: Tailored to domain.
 - **Constraints**: High maintenance cost, low ecosystem interoperability.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -183,14 +183,14 @@ ______________________________________________________________________
   [di-effect-dataeng](../../../packages/di-effect-dataeng/README.md),
   [di-effect-governance](../../../packages/di-effect-governance/README.md), adapters.
 
-______________________________________________________________________
+---
 
 ## Compatibility Strategy
 
 IR emission is mandatory and attached to every pipeline execution/export. There is no IR mode
 switch; failures in IR emission are treated as errors.
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -200,7 +200,7 @@ ______________________________________________________________________
 | Custom query IR           | High control, low ecosystem interoperability | Not adopted |
 | Physical IR first         | High complexity, premature optimization      | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -210,7 +210,7 @@ ______________________________________________________________________
 - **SSOT**: [Data Platform - Spec/Plan/Runner
   Architecture](../../guides/data-platform/spec-plan-runner.md)
 
-______________________________________________________________________
+---
 
 ## Version History
 

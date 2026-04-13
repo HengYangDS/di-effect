@@ -1,6 +1,6 @@
 # Design: Speed up import boundary runtime
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -16,7 +16,7 @@ costs:
 The invariant is unchanged: changed-only lanes must stay precise, and full lanes must stay repo-wide.
 Only the execution plan should become smaller.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -33,7 +33,7 @@ ______________________________________________________________________
 - change which files are considered import-boundary scan roots
 - add a second policy-step definition or a new environment contract just for this checker
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -55,7 +55,7 @@ ______________________________________________________________________
   - a dedicated import-boundary `--changed-only` policy wiring path, because it would duplicate the
     existing manifest contract and create another per-step truth surface
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -72,7 +72,7 @@ ______________________________________________________________________
   Nested test roots or synthetic directories must fall back to the filesystem walk so path semantics
   stay correct outside the real repository root.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -84,7 +84,7 @@ ______________________________________________________________________
 - Risk: a single combined collector could hide one violation class.
   Mitigation: add regression coverage for both violation families and for the single-pass main path.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -93,7 +93,7 @@ ______________________________________________________________________
 - validate targeted unit tests, Ruff, direct check timing, and policy lanes after the OpenSpec
   change is in place
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

@@ -1,6 +1,6 @@
 # Proposal: Document task-ref archive helper inventory
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -13,7 +13,7 @@ That leaves one canonical discovery surface inconsistent with the live workflow.
 from the helper inventory can still miss the supported branch-ref cleanup path and fall back to ad
 hoc local deletion.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -28,7 +28,7 @@ Out of scope:
 - changing task-ref archive/delete runtime behavior, preservation roots, or cleanup defaults
 - broad reordering, regeneration, or automation changes for the wider script inventory
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -43,7 +43,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

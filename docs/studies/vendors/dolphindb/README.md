@@ -6,7 +6,7 @@
 - **Scope**: Complete evaluation of DolphinDB for quant platform integration
 - **Note**: Independent research; not part of the SSOT corpus
 
-______________________________________________________________________
+---
 
 ## Quick Start
 
@@ -27,7 +27,7 @@ Start here for a 5-minute overview:
 | **DevOps / SRE**               | [Operations](operations-readme.md) → [Monitoring](monitoring-readme.md)                |
 | **Developer**                  | [Templates](templates-readme.md) → [Optimization](optimization-readme.md)              |
 
-______________________________________________________________________
+---
 
 ## Documentation Structure
 
@@ -67,7 +67,7 @@ ______________________________________________________________________
 | -------------------------------------- | ----- | -------------------------------------------------------- |
 | **[References](references-readme.md)** | 6     | Glossary, config baselines, pitfalls, SSOT promotion map |
 
-______________________________________________________________________
+---
 
 ## Common Workflows
 
@@ -99,7 +99,7 @@ ______________________________________________________________________
 1. Tune partitions with [Partition Tuning](monitoring-partition-tuning.md)
 1. Profile with [Diagnostics](diagnostics-perf-profiling.md)
 
-______________________________________________________________________
+---
 
 ## SSOT Cross-References
 
@@ -122,7 +122,7 @@ See **[platform/governance](../../platform/governance/README.md)** for:
 - Audit and compliance templates
 - Cost and workload management
 
-______________________________________________________________________
+---
 
 ## Key Conventions
 
@@ -147,7 +147,7 @@ ______________________________________________________________________
 - **Phase 3**: Scale - Multi-tenant, cost control, runbooks
 - **Phase 4**: Optimize - ROI, performance tuning, reliability
 
-______________________________________________________________________
+---
 
 ## Statistics
 
@@ -175,7 +175,7 @@ ______________________________________________________________________
 - [Diagnostics & Profiling](diagnostics-readme.md)
 - [DolphinDB References](references-readme.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 

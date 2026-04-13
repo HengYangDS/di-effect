@@ -1,6 +1,6 @@
 # Design: govern-compat-import-authority-derivation
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -11,7 +11,7 @@ had to maintain the drift-prone shape.
 This change removes the duplicate surface entirely. The proof gate becomes a projection over the
 real authorities instead of a reconciler between parallel catalogs.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -27,7 +27,7 @@ ______________________________________________________________________
 - Introduce a third aggregate policy file for compat import governance.
 - Expand the proof gate to unrelated import-boundary concerns.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -40,7 +40,7 @@ ______________________________________________________________________
   longer implements policy-drift reporting.
 - The repository retires `compat_imports.toml` instead of keeping an empty compatibility shell.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -50,7 +50,7 @@ ______________________________________________________________________
   Mitigation: those rules are still python-version compatibility concerns, and the proof gate is only
   consuming the canonical policy rather than redefining it.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 

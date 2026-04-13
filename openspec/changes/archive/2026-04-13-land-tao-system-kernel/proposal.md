@@ -1,6 +1,6 @@
 # Proposal: Land Tao System Kernel
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -13,7 +13,7 @@ That shape violates the kernel itself. The branch needs one explicit program-lev
 the full Tao-system landing, forces semantic fracture, and keeps the branch explainable without
 hidden chat memory.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -33,7 +33,7 @@ Out of scope:
 - changing accepted `di-effect-core` semantic ADRs outside the repo kernel and package ontology
   boundaries
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -62,7 +62,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

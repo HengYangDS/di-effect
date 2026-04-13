@@ -6,7 +6,7 @@
 - **Back**: [Framework Overview](framework-overview.md)
 - **Purpose**: Detailed onboarding, runnable examples, FAQ, and appendix material extracted from the top-level overview.
 
-______________________________________________________________________
+---
 
 ## Quick Start Guide
 
@@ -30,7 +30,7 @@ This document is split into focused sections:
 
 For cross-links and navigation, use the section index above.
 
-______________________________________________________________________
+---
 
 ## Examples and FAQ
 
@@ -180,7 +180,7 @@ Moved to [Examples and FAQ Appendix](#examples-and-faq-appendix).
 
 Moved to [Examples and FAQ Appendix](#examples-and-faq-appendix).
 
-______________________________________________________________________
+---
 
 ## End-to-End Examples
 
@@ -488,7 +488,7 @@ For minimal application code with strong testability and deterministic behavior:
 - Canonical examples:
   [Core Code Examples - Application Patterns](../guides/usage/application-patterns.md)
 
-______________________________________________________________________
+---
 
 ## FAQ
 
@@ -585,23 +585,18 @@ mermaid = injector.dependency_graph.to_mermaid()
 
 - **Supported versions**: Python 3.6-3.13 (via
   [compat modules](../../packages/di-effect-compat/src/di_effect_compat/))
-
 - **compat modules** ([`di_effect_compat`](../../packages/di-effect-compat/src/di_effect_compat/)
 
   - metadata):
 
 - `cache`, `cached_property` ->
   [`di_effect_compat.cache`](../../packages/di-effect-compat/src/di_effect_compat/cache.py)
-
 - `singledispatchmethod` ->
   [`di_effect_compat.dispatch`](../../packages/di-effect-compat/src/di_effect_compat/dispatch.py)
-
 - `asynccontextmanager`, `nullcontext` ->
   [`di_effect_compat.contextlib`](../../packages/di-effect-compat/src/di_effect_compat/contextlib.py)
-
 - `importlib.metadata` ->
   [`di_effect_compat.metadata`](../../packages/di-effect-compat/src/di_effect_compat/metadata.py)
-
 - `importlib.resources` ->
   [`di_effect_compat.resources`](../../packages/di-effect-compat/src/di_effect_compat/resources.py)
 
@@ -670,7 +665,7 @@ in tests; prefer `fold` or combinators (`map`/`flat_map`/`or_else`) in business 
 | Cycle detection         | Yes (registration time) | Runtime  | Runtime             |
 | Type safety             | Yes (100%)              | Partial  | Partial             |
 
-______________________________________________________________________
+---
 
 ## ADR Quick Index
 
@@ -698,7 +693,7 @@ ______________________________________________________________________
   Taxonomy
 - [ADR-008](../adr/accepted/adr-008-backports-integration.md) - Backports Integration
 
-______________________________________________________________________
+---
 
 ## Glossary
 
@@ -718,7 +713,7 @@ ______________________________________________________________________
 - **License**: Apache 2.0
 - **Maintenance**: Active Development
 
-______________________________________________________________________
+---
 
 ## Examples and FAQ Appendix
 

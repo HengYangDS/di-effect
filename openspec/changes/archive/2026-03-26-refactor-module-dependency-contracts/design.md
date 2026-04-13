@@ -1,6 +1,6 @@
 # Design: Refactor Module Dependency Contracts
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -14,7 +14,7 @@ cross-cutting imports without a canonical contract layer, which makes overloaded
 decompose and turns future package surgery into architecture rewriting instead of controlled
 migration.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -33,7 +33,7 @@ ______________________________________________________________________
 - Do not split `di-effect-tooling` into multiple packages in this change.
 - Do not require every package to define module contracts immediately.
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -55,7 +55,7 @@ ______________________________________________________________________
   - A second hand-maintained architecture registry or package-split plan was rejected because it
     would duplicate RepoOS/OpenSpec truth and drift from the existing control plane.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -74,14 +74,12 @@ ______________________________________________________________________
 
 - Module contracts govern only same-assembly internal imports. Once an import resolves to another
   assembly, the checker defers to package metadata plus assembly dependency contracts.
-
 - Initial rollout is opt-in by assembly. The first governed assembly is `di-effect-tooling`, with
   explicit scopes for shared support, MCP runtime/servers/CLI, tools, and work-tracking slices.
-
 - Shared support modules are modeled explicitly instead of being left as accidental transitive
   dependencies inside unrelated directories.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -99,7 +97,7 @@ ______________________________________________________________________
 
   - Mitigation: allow explicit owned paths instead of forcing one-directory-per-scope.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -109,7 +107,7 @@ ______________________________________________________________________
 - Land initial `di-effect-tooling` module scopes and fix any violated edges found by the new gate.
 - Extend to other overloaded assemblies only after the first contract model stabilizes.
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

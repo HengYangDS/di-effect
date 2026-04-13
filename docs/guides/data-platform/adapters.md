@@ -23,7 +23,7 @@ This document is split into focused sections:
 
 For cross-links and navigation, use the section index above.
 
-______________________________________________________________________
+---
 
 ## Contents
 
@@ -39,7 +39,7 @@ ______________________________________________________________________
 - [Extension Packaging - Proposed](#extension-packaging---proposed)
 - [Adapter Test Matrix - Minimal](#adapter-test-matrix---minimal)
 
-______________________________________________________________________
+---
 
 ## Triggers and Events
 
@@ -74,7 +74,7 @@ Notes:
 - Keep `schedule` for cron-like triggers to preserve determinism.
 - Adapters map events to datasets, sensors, or automations.
 
-______________________________________________________________________
+---
 
 ## Event Trigger Mapping - Adapters
 
@@ -164,7 +164,7 @@ Parity rules:
 - Adapter exports must preserve `inputs/outputs` and step ordering.
 - Retry and timeout defaults are adapter-owned, never implicit in core.
 
-______________________________________________________________________
+---
 
 ## Adapter Contract and Mapping
 
@@ -210,7 +210,7 @@ Notes:
 - Unknown keys are preserved.
 - Adapters may offer optional helpers (`build`, `normalize_context`).
 
-______________________________________________________________________
+---
 
 ## Adapter Manifest (Capability Declaration)
 
@@ -230,7 +230,7 @@ assert_manifest(adapter)
 **Capability keys** (non-exhaustive): `export`, `validate`, `policy.mapping`, `runtime.context`,
 `export.format.dag`, `export.format.payload`, `export.format.definition`, `assets`.
 
-______________________________________________________________________
+---
 
 ## IR-First Adapter Track (Planned)
 
@@ -308,7 +308,7 @@ Recommended keys by adapter:
 | Prefect          | `flow_run_id`, `task_run_id`, `flow_name`, `task_name`                 |
 | DolphinScheduler | `process_instance_id`, `task_instance_id`, `process_name`, `task_name` |
 
-______________________________________________________________________
+---
 
 ## Local Run Parity
 
@@ -326,7 +326,7 @@ Key takeaways:
 - Canonical PipelineSpec and AdapterContext examples live in [Canonical
   Examples](appendix.md#canonical-examples).
 
-______________________________________________________________________
+---
 
 ## Acceptance Gates - Executable Checklist
 
@@ -346,7 +346,7 @@ Notes:
 | Conflict rules                | Known conflicts resolved deterministically     | `policy_conflict_resolution`                |
 | Metadata schema lint          | CI strict validation passes                    | [SSOT-11](../reference/runbook-registry.md) |
 
-______________________________________________________________________
+---
 
 ## Integration Acceptance (Minimum)
 
@@ -369,7 +369,7 @@ Notes:
   [Data Platform - Integration Recommendations](integration-recommendations.md).
 - Source resilience evidence is required only when `source.candidates` is configured.
 
-______________________________________________________________________
+---
 
 ## Integration Adapter Test Matrix (Minimum)
 
@@ -388,7 +388,7 @@ Notes:
 - Gates are minimal; tighten to org policy as needed.
 - Keep artifacts deterministic and stored in CI evidence.
 
-______________________________________________________________________
+---
 
 ## CI Evidence Template
 
@@ -449,7 +449,7 @@ Notes:
 - Result objects are returned for full error visibility.
 - Data movement is external; inject data via overrides for local tests.
 
-______________________________________________________________________
+---
 
 ## Optional Adapter Hooks - Airflow/Dagster/Prefect/DolphinScheduler
 
@@ -459,7 +459,7 @@ ______________________________________________________________________
 
 > **Goal**: Show minimal optional hooks without coupling core.
 
-______________________________________________________________________
+---
 
 ## Airflow 3 Notes
 
@@ -488,7 +488,7 @@ Notes:
 - These are adapter extensions.
 - Use them only when the orchestrator provides the feature.
 
-______________________________________________________________________
+---
 
 ## Pipeline Validation - Optional
 
@@ -596,7 +596,7 @@ Notes:
 - Use the returned order for local execution.
 - Place `validate_spec` in a shared module (for example `di_effect_data.validation`).
 
-______________________________________________________________________
+---
 
 ## Extension Packaging - Proposed
 
@@ -647,7 +647,7 @@ Notes:
   `di-effect-governance`, or `di-effect-orchestration` (see
   [Ecosystem Plan (Monorepo + Extensions)](../../planning/ecosystem/eco-001-ecosystem-plan.md)).
 
-______________________________________________________________________
+---
 
 ## Adapter Test Matrix - Minimal
 
@@ -671,7 +671,7 @@ Key takeaways:
 | Connectors     | SQL/DDB execution, source/sink parity                                 | IO/SQL/DDB          | rows/counts, keys resolved                             |
 | Governance     | redaction                                                             | governance adapters | no sensitive logs                                      |
 
-______________________________________________________________________
+---
 
 ## Integration Test Samples (Minimal)
 

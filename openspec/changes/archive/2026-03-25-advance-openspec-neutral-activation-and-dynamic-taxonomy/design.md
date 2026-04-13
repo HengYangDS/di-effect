@@ -1,6 +1,6 @@
 # Design: Advance OpenSpec Neutral Activation and Dynamic Taxonomy
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -27,7 +27,7 @@ The remaining failure is conceptual rather than mechanical.
    routing reports, toolchain probe, MCP diagnostics), but still no single retained drill
    proving the OpenSpec mechanism works end-to-end.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -46,7 +46,7 @@ ______________________________________________________________________
 - implement a remote OpenSpec MCP transport that the repository does not actually ship;
 - split capabilities by package layout, team chart, or temporary project wave.
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -76,7 +76,7 @@ ______________________________________________________________________
   - re-centering `.codex/` or another host root as repository truth
   - treating Dockerized execution as evidence that a remote MCP transport exists
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -164,7 +164,7 @@ Add one OpenSpec full-chain drill command that composes:
 
 Rationale: the missing ability is orchestration plus retained evidence, not another framework.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -179,7 +179,7 @@ ______________________________________________________________________
 - **The full-chain drill can reveal latent environment failures**: retain partial evidence
   instead of hiding the failure.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -191,7 +191,7 @@ ______________________________________________________________________
 1. Add dynamic facet validation/reporting and one full-chain drill.
 1. Run focused tests plus the full-chain drill and retain the evidence bundle.
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

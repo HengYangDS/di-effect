@@ -1,6 +1,6 @@
 # Proposal: Optimize hook Docker shadow direct runtime
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -12,7 +12,7 @@ and serial `pre-push` work without increasing proof coverage.
 This change removes that redundant wrapper from hot serial hook paths while keeping the CLI entrypoint
 available for manual and non-hook callers.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -30,7 +30,7 @@ Out of scope:
 - changing Docker shadow proof coverage or weakening gate semantics
 - fixing the separate task-worktree gitfile shadow-materialization limitation discovered during benchmarking
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -45,7 +45,7 @@ None.
   facet:lifecycle=validation; facet:surface=git-hooks,cli; facet:consumer=human,agent;
   facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

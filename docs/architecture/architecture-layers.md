@@ -13,7 +13,7 @@ Five-layer architecture, DSL design, concurrency model, core components, data fl
 - Understand basic Monad and DI concepts
 - **Version**: 6.1 Final (ADR-aligned)
 
-______________________________________________________________________
+---
 
 ## Document Notes
 
@@ -28,7 +28,7 @@ This document defines the complete DI + Effect framework architecture based on a
 - ADR-007: Framework Exceptions Taxonomy
 - ADR-008: Backports Integration
 
-______________________________________________________________________
+---
 
 ## Section Index
 

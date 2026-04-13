@@ -1,6 +1,6 @@
 # Proposal: Govern output surfaces
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -13,7 +13,7 @@ This change formalizes one governed report surface for those multi-line outputs.
 restyle everything. The goal is to keep human terminal text readable and stable while making the
 same report structure available to agent and JSON consumers without duplicate rendering logic.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -34,7 +34,7 @@ Out of scope:
 - introduce a new external logging backend or schema versioning layer
 - change command semantics, validation logic, or repository policy ownership outside output surfaces
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -48,7 +48,7 @@ None.
   and additive transport metadata while preserving human terminal text; facet:lifecycle=runtime,validation;
   facet:surface=cli,mcp; facet:consumer=human,agent; facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

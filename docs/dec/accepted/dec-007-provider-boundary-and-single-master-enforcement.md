@@ -28,14 +28,14 @@ links:
 - Non-master providers remain adapter endpoints only; they cannot become authoritative
   task truth.
 
-______________________________________________________________________
+---
 
 ## Context
 
 The architecture defines a single-master provider direction, but unattended execution
 requires hard stage gates to prevent dual-master drift and hidden operator state.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -46,7 +46,7 @@ ______________________________________________________________________
 - Stage checkpoints with evidence are mandatory at provider and authority boundaries.
 - Stage closure is blocked on any unresolved gate failure.
 
-______________________________________________________________________
+---
 
 ## Alternatives Considered
 
@@ -54,7 +54,7 @@ ______________________________________________________________________
   unattended execution).
 - Dual-master during migration with manual reconciliation (rejected — drift risk).
 
-______________________________________________________________________
+---
 
 ## Consequences
 
@@ -63,7 +63,7 @@ ______________________________________________________________________
 - Migration friction increases short term due to strict gate requirements.
 - Long-term operational ambiguity and coordination overhead are reduced.
 
-______________________________________________________________________
+---
 
 ## Rollback Plan
 
@@ -72,7 +72,7 @@ ______________________________________________________________________
 1. Restore from latest valid checkpoint and rerun provider-authority gates.
 1. Any temporary bypass requires explicit architecture approval.
 
-______________________________________________________________________
+---
 
 ## Evidence
 

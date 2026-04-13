@@ -15,7 +15,7 @@ tiers.
 This is a **breaking release** requiring migration from previous versions. See
 [Migration Guide](../../guides/usage/migration-guide.md) for details.
 
-______________________________________________________________________
+---
 
 ## 🏛️ Architecture Principles
 
@@ -31,7 +31,7 @@ Yong (用) → Solution Verticals: data platform, ML, AI, governance
 **Core Invariant**: Fa (runtime) is the only execution engine. Shu and Yong compile into Fa; they do
 not add new runtime layers.
 
-______________________________________________________________________
+---
 
 ## 📦 Ecosystem Structure
 
@@ -80,7 +80,7 @@ ______________________________________________________________________
 - [`di-effect-api`](../../../packages/di-effect-api/README.md): gRPC helpers
 - [`di-effect-orchestration`](../../../packages/di-effect-orchestration/README.md): Workflow engines (Airflow/Dagster/Prefect)
 
-______________________________________________________________________
+---
 
 ## 📊 Quality Metrics
 
@@ -115,7 +115,7 @@ ______________________________________________________________________
 - ✅ Benchmark guide: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
 - ✅ Migration guide: [`docs/guides/usage/migration-guide.md`](../../guides/usage/migration-guide.md)
 
-______________________________________________________________________
+---
 
 ## ⚡ Performance Baselines
 
@@ -146,7 +146,7 @@ python -m scripts.benchmarks.baseline save my-baseline
 python -m scripts.benchmarks.compare --threshold 0.20
 ```
 
-______________________________________________________________________
+---
 
 ## 🔥 Breaking Changes
 
@@ -198,7 +198,7 @@ class Service: ...
 - ❌ Package-root re-exports in ai/api/dataeng/governance → import modules directly
 - ❌ OpenAI previous interfaces → use `client.chat.completions.create` only
 
-______________________________________________________________________
+---
 
 ## 🧪 Benchmark Infrastructure
 
@@ -224,7 +224,7 @@ ______________________________________________________________________
 
 Root artifact check prevents `.benchmarks/` in project root.
 
-______________________________________________________________________
+---
 
 ## 🐍 Python Compatibility
 
@@ -233,7 +233,7 @@ ______________________________________________________________________
 - **Default Dev**: Python 3.12
 - **Compatibility Package**: [`di-effect-compat`](../../../packages/di-effect-compat/README.md) (backports + shims)
 
-______________________________________________________________________
+---
 
 ## 📚 Documentation Highlights
 
@@ -253,7 +253,7 @@ ______________________________________________________________________
 - **Code Quality**: [`docs/guides/reference/code-quality-report.md`](../../guides/reference/code-quality-report.md)
 - **Data Platform**: [`docs/guides/data-platform/README.md`](../../guides/data-platform/README.md) (15+ guides)
 
-______________________________________________________________________
+---
 
 ## 🚀 Installation
 
@@ -279,7 +279,7 @@ python -m pip install --index-url <your-package-index-url> "di-effect-core[all]=
 Repo-local development still uses editable installs from the environment setup runbook; that is not
 the release or deployment surface.
 
-______________________________________________________________________
+---
 
 ## 🔄 Migration from Previous Versions
 
@@ -322,7 +322,7 @@ pytest tests/ --cov --cov-report=term-missing
 
 **Full Migration Guide**: [docs/guides/usage/migration-guide.md](../../guides/usage/migration-guide.md)
 
-______________________________________________________________________
+---
 
 ## 📈 Statistics
 
@@ -339,7 +339,7 @@ Documentation Files: 157 (SSOT)
 Policy Gates: 27
 ```
 
-______________________________________________________________________
+---
 
 ## 🙏 Acknowledgments
 
@@ -349,7 +349,7 @@ enterprise-grade dependency injection and effect systems in Python.
 **Architecture Committee**: Core design and review **Development Team**: Implementation and testing
 **CFI Data Foundation**: Infrastructure and support
 
-______________________________________________________________________
+---
 
 ## 🔗 Resources
 
@@ -359,7 +359,7 @@ ______________________________________________________________________
 - **SSOT Index**: [`docs/README.md`](../../README.md)
 - **Issue Tracker**: Your team's issue tracker / MR workflow
 
-______________________________________________________________________
+---
 
 ## 📝 Changelog
 

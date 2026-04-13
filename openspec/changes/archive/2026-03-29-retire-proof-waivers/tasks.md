@@ -6,18 +6,18 @@
 - Progress: 5/5 completed
 - Last Updated: 2026-03-29
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## 1. Change Preparation
 
 - [x] 1.1 Record the affected live capabilities and proof surfaces.
 - [x] 1.2 Add proposal, design, and delta spec scaffolding.
 
-______________________________________________________________________
+---
 
 ## 2. Implementation
 
@@ -26,7 +26,7 @@ ______________________________________________________________________
 - [x] 2.2 Split oversized guides into companion pages and retire tracked doc-size filename
   exemptions.
 
-______________________________________________________________________
+---
 
 ## 3. Verification
 

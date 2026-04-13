@@ -6,7 +6,7 @@
 - **Parent**: [Lifecycle and Diagnostics](lifecycle-and-diagnostics-runtime.md)
 - **Purpose**: Runtime health-state guidance and appendix navigation extracted from the main lifecycle guide.
 
-______________________________________________________________________
+---
 
 ## Health checks - Runtime tiers
 
@@ -94,7 +94,7 @@ class HealthCheck:
 | Liveness  | `/health/live`  | process liveness      | restart pod               |
 | Readiness | `/health/ready` | readiness for traffic | remove from load balancer |
 
-______________________________________________________________________
+---
 
 ## Lifecycle and Diagnostics
 

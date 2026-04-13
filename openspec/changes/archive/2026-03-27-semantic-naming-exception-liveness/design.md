@@ -1,6 +1,6 @@
 # Design: Semantic naming exception liveness
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -15,7 +15,7 @@ Without a liveness check, the registry can drift in three ways:
 - the file still violates naming policy, but the exception declaration no longer matches the full
   set of current tokens or shells.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -40,7 +40,7 @@ the exception is incomplete and must be tightened before the path can remain exe
 The exception registry stays machine-readable and minimal. Retirement prioritization lives in a
 separate evidence document so remediation planning does not bloat the policy surface itself.
 
-______________________________________________________________________
+---
 
 ## Validation
 

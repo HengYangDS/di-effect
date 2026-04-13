@@ -10,7 +10,7 @@ The repository needs one tracked wrapper for hosted OpenSpec-sensitive smoke exe
 Actions and GitLab CI can invoke the same repo-bootstrapped path while keeping the diff-scoped
 proof gate intact.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -21,7 +21,7 @@ ______________________________________________________________________
 - Extend the CI template consistency policy and targeted tests so the hosted wrapper remains part of
   the shared CI contract.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -37,7 +37,7 @@ None.
   policy; facet:lifecycle=validation,runtime; facet:surface=cli,mcp,docs; facet:execution=host;
   facet:consumer=agent,hybrid; facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

@@ -1,6 +1,6 @@
 # Design: close-compat-authority-wrapper-chains
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -13,7 +13,7 @@ The current authoritative work also upgrades wrapper exceptions from bare string
 records with owner, reason, and expiry metadata, so the proof baseline can reject anonymous or
 stale residue instead of letting it persist indefinitely.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -29,7 +29,7 @@ ______________________________________________________________________
 - Remove the `to_pmap` alias entirely.
 - Introduce a new live capability or proof-lane family.
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -51,7 +51,7 @@ ______________________________________________________________________
     because the initial proof contract would still permit silent second aliases and unowned
     allowlist residue.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -62,7 +62,7 @@ ______________________________________________________________________
 - Treat wrapper exceptions as governed records rather than bare strings so proof can reject missing
   ownership, missing reasons, and expiries that are already inside the renewal window.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -70,7 +70,7 @@ ______________________________________________________________________
   Mitigation: only same-module passthrough functions participate, and explicit allowlists still
   remain available.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -79,7 +79,7 @@ ______________________________________________________________________
 - Validate through targeted tests, the direct compatibility-authority checker, and OpenSpec proof
   deltas before commit.
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

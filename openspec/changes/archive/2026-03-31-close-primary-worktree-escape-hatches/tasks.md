@@ -1,6 +1,6 @@
 # Tasks: Close Primary Worktree Escape Hatches
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 11/11 completed
 - Last Updated: 2026-03-31
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
 - [x] 0.2 Confirm capability routing stays under `control-plane-coordination` only.
 - [x] 0.3 Confirm the design keeps one primary checkout, linked task worktrees, and one linked integration worktree as distinct roles.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -29,7 +29,7 @@ ______________________________________________________________________
 - [x] 1.3 Add one local-first integration script for `task/* -> dev` replay and optional `dev -> master` promotion.
 - [x] 1.4 Update docs, runbook entries, and governance registrations for the new hook and script.
 
-______________________________________________________________________
+---
 
 ## Validation
 
@@ -37,7 +37,7 @@ ______________________________________________________________________
 - [x] 2.2 Run OpenSpec completeness validation for the active change.
 - [x] 2.3 Recheck worktree state so the primary checkout remains on `dev` after implementation.
 
-______________________________________________________________________
+---
 
 ## Closeout
 

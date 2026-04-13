@@ -6,7 +6,7 @@ The package-owned YouTrack admin recovery implementation is reused by script ent
 manager flows. The contract needs to stay importable and policy-compliant without depending on
 script-only CLI helpers inside the package module.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -16,7 +16,7 @@ ______________________________________________________________________
 - Align docs and package metadata so the recovery flow stays policy-clean and operator-facing paths
   remain explicit.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -30,7 +30,7 @@ None.
   script and runtime-manager entrypoints without importing script-only CLI runtime helpers directly;
   facet:surface=package,script; facet:consumer=human,agent; facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

@@ -121,7 +121,7 @@ Remote/reviewed closure:
 
 <!-- gitlab-branch-governance:end -->
 
-______________________________________________________________________
+---
 
 ## Development Setup
 
@@ -138,7 +138,7 @@ Canonical local development uses the tracked host env only.
 - Install optional pydantic profiles only in purpose-built non-shared envs: ENV-17 or ENV-18.
 - Lockfile refresh: RUN-72 (all lockfiles) or RUN-73 (optional only).
 
-______________________________________________________________________
+---
 
 ## IDE Alignment
 
@@ -151,7 +151,7 @@ ______________________________________________________________________
   `python -m scripts.sync.sync_ide_settings --ide-dir .idea`
   ([sync_ide_settings.py](../../scripts/sync/sync_ide_settings.py))).
 
-______________________________________________________________________
+---
 
 ## Required Checks
 
@@ -171,29 +171,24 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
 - Tests: RUN-10
 - Format + lint + type-check: RUN-90/RUN-91/RUN-92
 
-______________________________________________________________________
+---
 
 ## Optional Local Hooks
 
 - Enable repo git hooks: `git config core.hooksPath .githooks` (enforces UTF-8 no BOM + LF on staged
   files).
-
 - Repo `pre-push` hook runs collaboration hardening + fast local CI before push. It blocks
   publishing `task/*`, `integration/*`, and direct `dev`/`master` updates by default, and it
   requires remote `submit/*` publication to originate from local `submit/*` branches so the remote
   path stays `submit/* -> dev -> master`. Break-glass branch publication override:
   `DI_EFFECT_ALLOW_RESTRICTED_BRANCH_PUSH=1 git push`. Full emergency bypass:
   `DI_EFFECT_SKIP_PRE_PUSH=1 git push`.
-
 - Bootstrap git hygiene defaults (hooks + local prune): `just git-setup`.
-
 - Optional global prune defaults: `just git-setup-global`.
-
 - Automatic branch cleanup runs after merge/rebase on `dev`/`master`/`main` and removes merged
   `origin/agents/*` branches plus merged local legacy `agents/*` branches. It preserves `task/*`
   branches and any branch still bound to an active linked worktree. Use `just git-clean` or
   `just git-clean-dry` to run manually.
-
 - Pre-commit hooks are optional but recommended (run ENV-19 first, then RUN-93 / RUN-96; config
   lives at
   [`.pre-commit-config.yaml`](../../.pre-commit-config.yaml)). The set includes:
@@ -212,7 +207,7 @@ ______________________________________________________________________
     and remediation plan; get reviewer sign-off before adding to
     [`.gitleaksignore`](../../.gitleaksignore).
 
-______________________________________________________________________
+---
 
 ## Hosted CI Templates (Optional)
 
@@ -228,7 +223,7 @@ ______________________________________________________________________
   `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`.
 - Operational checklist: [CI Execution Checklist](../operations/ci-checklist.md).
 
-______________________________________________________________________
+---
 
 ## Documentation
 
@@ -250,7 +245,7 @@ ______________________________________________________________________
 - Use `python -m scripts.checks.check_ssot_metadata` when you need a focused metadata-only gate for
   the documents you just changed.
 
-______________________________________________________________________
+---
 
 ## Requirements Files
 
@@ -264,7 +259,7 @@ ______________________________________________________________________
   (`tool.di_effect.dev_requirements` + package metadata).
 - Update via RUN-61 (dev requirements) and RUN-63 (optional requirement groups).
 
-______________________________________________________________________
+---
 
 ## Commit Messages
 
@@ -280,7 +275,7 @@ ______________________________________________________________________
   `@{upstream}..HEAD` (or `HEAD` without an upstream); use `--range` to override.
 - Prefer squash merges in GitLab/GitHub to keep history linear and avoid merge commit noise.
 
-______________________________________________________________________
+---
 
 ## Tips
 

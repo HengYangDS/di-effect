@@ -1,6 +1,6 @@
 # Design: Retire Bootstrap Env Residue
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -16,7 +16,7 @@ older worldview where contributors may bootstrap through multiple competing reci
 
 That is not merely redundant. It recreates a shadow kernel.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -32,7 +32,7 @@ ______________________________________________________________________
 - Redesign `manage_host_env.py` or `install_requirements.py`.
 - Rewrite historical archives that mention older bootstrap thinking.
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -56,7 +56,7 @@ ______________________________________________________________________
   - `kernel` already owns local environment bootstrap semantics, so the correct simplification is to
     remove the parallel surface instead of preserving it.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -67,7 +67,7 @@ ______________________________________________________________________
 - Update planning documents so the remaining open decision is `pixi` versus the current host-env
   substrate, not whether `bootstrap_env.py` should continue to exist.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -77,7 +77,7 @@ ______________________________________________________________________
 - Risk: old active OpenSpec wording could continue to claim `bootstrap_env.py` is canonical.
   Mitigation: rename and rewrite the active change in the same slice as the code deletion.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -87,7 +87,7 @@ ______________________________________________________________________
 - Validate OpenSpec artifacts, targeted pytest coverage on the surviving env surfaces, and codebase
   search for remaining live references.
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

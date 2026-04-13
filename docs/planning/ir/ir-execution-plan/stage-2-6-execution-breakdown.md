@@ -50,7 +50,7 @@ Stage `conformance_optimization` (conformance + physical optimization):
 - Acceptance: physical artifacts emitted with stable hashes and audit envelope fields; optimizer
   passes gated by policy without parity regressions.
 
-______________________________________________________________________
+---
 
 ## Cross-Stage Guardrails
 
@@ -61,7 +61,7 @@ ______________________________________________________________________
 - Dual-path compatibility means prior runners and IR-first adapters execute in parallel with parity
   checks, and the prior path remains a supported rollback until governance gates pass.
 
-______________________________________________________________________
+---
 
 ## Stage Workstream Sequencing (Refactor -> Tests -> Docs -> Packaging)
 

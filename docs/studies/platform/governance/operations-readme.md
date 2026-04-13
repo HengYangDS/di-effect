@@ -6,7 +6,7 @@
 - **Parent**: [README.md](README.md)
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
+---
 
 ## Overview
 
@@ -14,7 +14,7 @@ This category provides operational runbooks, health scoring frameworks, incident
 procedures, and monitoring standards for data platform operations. These standards ensure consistent
 operational excellence and rapid incident resolution.
 
-______________________________________________________________________
+---
 
 ## Documents
 
@@ -29,7 +29,7 @@ ______________________________________________________________________
 | [operations-flow-control.md](operations-flow-control.md)               | Flow control and backpressure handling | 15 min    |
 | [operations-metric-definitions.md](operations-metric-definitions.md)   | Standard operational metrics           | Reference |
 
-______________________________________________________________________
+---
 
 ## Operations Framework
 
@@ -55,7 +55,7 @@ ______________________________________________________________________
 - **Resolution**: Fix root cause
 - **Postmortem**: Document and improve
 
-______________________________________________________________________
+---
 
 ## Quick Start
 
@@ -77,7 +77,7 @@ ______________________________________________________________________
 1. Implement flow control: [operations-flow-control.md](operations-flow-control.md)
 1. Review operational readiness
 
-______________________________________________________________________
+---
 
 ## Related Sections
 
@@ -86,7 +86,7 @@ ______________________________________________________________________
 - **Observability**: [Observability](observability-readme.md) - Monitoring infrastructure
 - **Advanced**: [Advanced](advanced-readme-alt.md) - Incident response playbooks
 
-______________________________________________________________________
+---
 
 ## Navigation
 
@@ -94,7 +94,7 @@ ______________________________________________________________________
 - [→ Next: Release Management](release-readme.md)
 - [↑ Research Index](../../README.md)
 
-______________________________________________________________________
+---
 
 ## Statistics
 

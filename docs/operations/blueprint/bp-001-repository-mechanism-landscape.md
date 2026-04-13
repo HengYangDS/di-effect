@@ -19,7 +19,7 @@ This leads to three consequences:
 1. Migration cost is high because critical scripts still have legacy-control-plane implementation coupling.
 1. Documents overlap and conflict with each other, and governance cost keeps rising.
 
-______________________________________________________________________
+---
 
 ## Mechanism Layer Full Picture (Beyond DI-Effect Core Code)
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
 | Multi-Agent Role Orchestration                                                         | Has 6+2 seat template (1 human + 1 coordinator + 6 core + 2 expansion)                     | [`.config/tooling/agents/team/role-matrix.template.json`](../../../.config/tooling/agents/team/role-matrix.template.json)                                                                                                                                                                                               | Role model is mature, but binding with legacy coordination skill remains heavy                                                   |
 | YouTrack Localization                                                                  | Has local docker compose, MCP overlay, bootstrap scripts                                   | [`tools/youtrack/docker-compose.youtrack.yml`](../../../tools/youtrack/docker-compose.youtrack.yml), [`tools/mcp/mcp.youtrack.shared.example.json`](../../../tools/mcp/mcp.youtrack.shared.example.json), [`scripts/ops/bootstrap_agentic_team_workspace.py`](../../../scripts/ops/bootstrap_agentic_team_workspace.py) | Works end-to-end, but is not yet the sole master-controller path                                                                 |
 
-______________________________________________________________________
+---
 
 ## Factual Verification of User Concerns
 
@@ -91,7 +91,7 @@ Prerequisites for master switch (all must be satisfied simultaneously):
 1. Dual-track reconciliation window consistently meets thresholds (state/priority/assignee/evidence link consistency).
 1. Provider readiness, single-master lock, adapter-only gate all green.
 
-______________________________________________________________________
+---
 
 ## Quantitative Baseline (Current Repository Keyword Coverage Scale)
 
@@ -117,7 +117,7 @@ Supplementary observations:
 1. Legacy task orchestrator / legacy parallel spec runner / legacy goal synthesis adapter are mainly concentrated in [`tools/agentic/`](../../../tools/agentic/README.md), [`docs/planning/`](../../planning/README.md), and some check scripts.
 1. DocOS has entered the operational layer (scripts + config); it is not "only mentioned in documents."
 
-______________________________________________________________________
+---
 
 ## Why the Current State Is Fundamentally Unreasonable
 
@@ -138,7 +138,7 @@ ______________________________________________________________________
 1. The same concept is used inconsistently across different documents (most notably OpenSpec / control-plane master semantics).
 1. A single "current facts vs. target end state" authoritative explanation document is missing, leading to constant verbal clarification during execution.
 
-______________________________________________________________________
+---
 
 ## Current State Conclusion (Migration Prerequisites)
 

@@ -87,7 +87,7 @@ you stay within core Redis commands.
 1. **Execute**: `await async_handler(db=<PostgresDB>, cache=<RedisCache>, user_id=1)`
 1. **Return**: `Result[Exception, User]`
 
-______________________________________________________________________
+---
 
 ## Architecture Layers and DSL
 

@@ -20,7 +20,7 @@
 > [Result](adr-023-result-type-definition.md) per
 > [ADR-028](adr-028-error-channel-policy.md).
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -40,7 +40,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -51,7 +51,7 @@ independent evolution across core modules.
 Implementing a dedicated exception base inside di-effect-core ensures stable semantics for the
 injector, backends, serde, and optional modules without relying on external implementations.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -97,7 +97,7 @@ external implementation?
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -129,7 +129,7 @@ ______________________________________________________________________
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -164,7 +164,7 @@ flat hierarchy of framework-specific error subclasses.
 - DI errors include structured fields: `key`, `key_type`, `path`, `registry_version`, `scope`,
   `cycle`, and `suggestions` when applicable.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -178,7 +178,7 @@ ______________________________________________________________________
 - **Strengths**: Self-contained, stable contract, and clear ownership.
 - **Constraints**: Requires ongoing maintenance and tests.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -213,7 +213,7 @@ flowchart LR
    [`di_effect_core.exceptions`](../../../packages/di-effect-core/src/di_effect_core/exceptions/__init__.py).
 1. Observability requirements -> add stable error codes, immutable context, and hook emission.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -241,7 +241,7 @@ flowchart LR
 
 **Isolation Mechanism**: Framework exceptions remain inside core; domain errors flow through Result.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -257,7 +257,7 @@ ______________________________________________________________________
 | Maintenance burden  | More core code to support  | Medium | Contract tests and ADR updates   |
 | Behavior divergence | Cross-module inconsistency | Low    | Shared base class and guidelines |
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -266,7 +266,7 @@ ______________________________________________________________________
 | Reuse external exception base     | Coupling and drift risk             | Not adopted |
 | Minimal exceptions (strings only) | Poor observability and auditability | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -276,7 +276,7 @@ ______________________________________________________________________
 - **[ADR-023](adr-023-result-type-definition.md)**: Result type definition
 - **[ADR-028](adr-028-error-channel-policy.md)**: Error channel policy
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -326,7 +326,7 @@ Notes:
 - Context is persistent and shallow; prefer small, stable keys.
 - Error codes are stable identifiers for metrics and support playbooks.
 
-______________________________________________________________________
+---
 
 ## Version History
 

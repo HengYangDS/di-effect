@@ -1,6 +1,6 @@
 # Tasks: Fallback primary tools env local
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 8/8 completed
 - Last Updated: 2026-04-02
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
 - [x] 0.2 Confirm capability routing metadata and delta spec coverage.
 - [x] 0.3 Confirm the design choice to keep fallback logic inside `di_effect_tooling.repo.env`.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -28,7 +28,7 @@ ______________________________________________________________________
 - [x] 1.2 Add focused repo env and MCP template tests for task-worktree fallback behavior.
 - [x] 1.3 Inspect the resulting diff to confirm no unrelated runtime or provider behavior changed.
 
-______________________________________________________________________
+---
 
 ## Validation
 

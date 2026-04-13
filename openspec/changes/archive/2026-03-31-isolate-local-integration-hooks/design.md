@@ -22,7 +22,6 @@ disabling hooks globally.
   - parse `gitdir:` indirection when the checkout is linked
 
 - Create one empty `no-hooks` directory inside the resolved git directory.
-
 - Prefix only replay and fast-forward git commands with `-c core.hooksPath=<empty-dir>`.
 
 ## Non-Goals

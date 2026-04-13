@@ -1,6 +1,6 @@
 # Proposal: Neutralize Skill Machine Interface
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -14,7 +14,7 @@ registry entries, generated manifests, and task-sync defaults still treat that b
 specific filename as repository truth. As long as that contract remains canonical, multi-
 backend reuse across Codex, OpenAI, or future hosts is incomplete.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -31,7 +31,7 @@ Out of scope:
 - changing local ignored wrapper roots such as optional `.codex/` state outside repository truth;
 - broadening this change into general DocOS inventory completeness beyond the files touched by the neutral interface migration.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -45,7 +45,7 @@ None.
 - `governance`: primary invariant=repository-owned workflow and skill truth must stay vendor-neutral while official OpenSpec surfaces remain primary; via=official-surface-reuse; change=replace backend-named skill machine docs as canonical tracked truth with a shared neutral interface contract.
 - `quality`: primary invariant=repo checks and machine-document inventories must fail when canonical skill interfaces regress to backend-specific filenames or references; via=proof-baseline; change=validate interface paths, sidecars, registry entries, and generated manifests against the neutral contract.
 
-______________________________________________________________________
+---
 
 ## Impact
 

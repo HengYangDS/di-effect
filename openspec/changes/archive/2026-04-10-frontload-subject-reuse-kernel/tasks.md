@@ -1,6 +1,6 @@
 # Tasks: Frontload Subject Reuse Kernel
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 8/8 completed
 - Last Updated: 2026-04-10
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
 - [x] 0.2 Confirm capability routing metadata and delta spec coverage.
 - [x] 0.3 Confirm design decisions and the official-vs-local boundary.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -28,7 +28,7 @@ ______________________________________________________________________
 - [x] 1.2 Require `design.md` for active changes that declare `reuse=extract`.
 - [x] 1.3 Project active subject, reuse, and governance findings through governance reflection output.
 
-______________________________________________________________________
+---
 
 ## Validation
 

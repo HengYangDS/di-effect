@@ -1,6 +1,6 @@
 # Tasks: Derive OpenSpec Taxonomy Overview
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 11/11 completed
 - Last Updated: 2026-03-25
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
 - [x] 0.2 Confirm capability routing metadata and delta spec coverage.
 - [x] 0.3 Confirm design decisions and the official-vs-local boundary.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -31,7 +31,7 @@ ______________________________________________________________________
 - [x] 1.5 Wire the overview validation into the existing policy and OpenSpec toolchain probe surfaces.
 - [x] 1.6 Add or update focused unit tests for the taxonomy helper, sync/check scripts, and probe or policy integration.
 
-______________________________________________________________________
+---
 
 ## Validation
 

@@ -22,7 +22,7 @@
 >
 > **Usage**: Start from invariants, then apply constraints and layering rules.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -42,7 +42,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -53,7 +53,7 @@ decomposition increases cognitive overhead.
 A stable layered architecture is required to ensure long-term evolution, clear ownership, and
 testable boundaries over a 10-year horizon.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -106,7 +106,7 @@ enabling enterprise-grade extension and runtime orchestration?
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -130,7 +130,7 @@ ______________________________________________________________________
   bespoke core frameworks.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -163,7 +163,7 @@ ______________________________________________________________________
 - Runtime orchestration remains isolated from pure composition.
 - Runtime layers enforce Scope version binding and avoid mixed-version instances.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -185,7 +185,7 @@ ______________________________________________________________________
 - `Computation.dep` enumerates concrete classes to bridge this gap, keeping runtime resolution
   deterministic while preserving type-level expressiveness.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -217,7 +217,7 @@ flowchart LR
 1. Extension safety -> Layer 2 isolates metadata and policies.
 1. Runtime orchestration -> Layer 3-4 manage dependencies and execution.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -251,7 +251,7 @@ flowchart LR
 **Isolation Mechanism**: Core layers define semantics only; runtime layers execute them; user code
 remains unconstrained.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -275,7 +275,7 @@ ______________________________________________________________________
 1. Computation extensions do not alter Effect semantics.
 1. Core examples cover Layer 0-4 minimal paths.
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -285,7 +285,7 @@ ______________________________________________________________________
 | Three-layer model             | Lower learning cost but weaker boundaries | Not adopted |
 | Business-layered architecture | Out of scope for core framework           | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -302,7 +302,7 @@ ______________________________________________________________________
 - **[ADR-022](adr-022-operator-overloading.md)**: Operator overloading and laws
 - **[ADR-023](adr-023-result-type-definition.md)**: Result type definition
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -350,7 +350,7 @@ Notes:
 - Layers remain explicit: Effect defines semantics, Computation adds metadata, Injector executes.
 - Runtime components are reused (no parallel stacks).
 
-______________________________________________________________________
+---
 
 ## Version History
 

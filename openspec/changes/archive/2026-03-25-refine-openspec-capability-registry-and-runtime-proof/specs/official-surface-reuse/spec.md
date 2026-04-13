@@ -1,6 +1,6 @@
 # Delta for Official Surface Reuse
 
-______________________________________________________________________
+---
 
 ## MODIFIED Requirements
 
@@ -36,7 +36,7 @@ Repository OpenSpec automation MUST treat the official OpenSpec CLI as the seman
 - THEN `openspec/specs/` MUST remain the source of truth for the live taxonomy
 - AND the archived label is treated as historical evidence only unless the live registry declares an explicit alias
 
-______________________________________________________________________
+---
 
 ## REMOVED Requirements
 

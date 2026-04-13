@@ -10,7 +10,7 @@ links:
 
 # Work-Tracking Provider Env Overlay Readiness
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -18,7 +18,7 @@ ______________________________________________________________________
 
 That mismatch makes `manage_youtrack_runtime doctor|recover` and direct provider checks disagree with the rest of the repo's work-tracking surfaces, which already support tracked env overlays and MCP token fallback.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -35,7 +35,7 @@ Out of scope:
 - Changing MCP smoke transport semantics or mcp-remote behavior.
 - Changing work-tracking provider policy selection.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -47,7 +47,7 @@ None.
 
 - `runtime-readiness`: change=provider status CLI MUST load the tracked work-tracking env overlay by default so direct readiness and runtime probes observe the same repo-local YouTrack env contract as adjacent runtime-manager and channel flows; facet:lifecycle=runtime; facet:surface=cli; facet:execution=host; facet:consumer=agent,hybrid; facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

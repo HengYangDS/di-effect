@@ -13,7 +13,7 @@
 - **Next**: [Conventions & Types](conventions-types.md)
 - **Parent**: [CODE_EXAMPLES Index](code-examples.md)
 
-______________________________________________________________________
+---
 
 ## Performance Optimization Examples
 
@@ -105,7 +105,7 @@ sig3 = _cached_signature(expensive_signature_function)
 # Target speedup: see guides/perf/benchmarks.md
 ```
 
-______________________________________________________________________
+---
 
 ## Error Handling Examples
 
@@ -199,7 +199,7 @@ except DependencyCycleError as e:
     #         self._b = b
 ```
 
-______________________________________________________________________
+---
 
 ## Visualization Examples
 
@@ -254,7 +254,7 @@ mermaid = injector.dependency_graph.to_mermaid()
 # UserService --> Cache
 ```
 
-______________________________________________________________________
+---
 
 ## Document Navigation (continued)
 
@@ -262,7 +262,7 @@ ______________________________________________________________________
 - **Next**: [Conventions & Types](conventions-types.md)
 - **Parent**: [CODE_EXAMPLES Index](code-examples.md)
 
-______________________________________________________________________
+---
 
 ## Example ID Index
 
@@ -274,7 +274,7 @@ This module contains the following Example IDs:
 - `ERROR-CYCLE-001`: Circular Dependency Error
 - `VIZ-GRAPH-001`: Dependency Graph Export
 
-______________________________________________________________________
+---
 
 ## Version History
 
@@ -283,7 +283,7 @@ ______________________________________________________________________
 | 2.0     | 2026-02-20 | Split from main CODE_EXAMPLES.md; improved formatting and navigation |
 | 1.5     | 2026-02-01 | Original content from unified CODE_EXAMPLES.md                       |
 
-______________________________________________________________________
+---
 
 ## Maintenance
 

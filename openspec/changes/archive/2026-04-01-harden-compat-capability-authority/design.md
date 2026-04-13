@@ -1,6 +1,6 @@
 # Design: Harden compat capability authority
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -20,7 +20,7 @@ That gap allowed a redundant passthrough wrapper to appear in
 problem in `to_pmap -> pmap -> di_effect_compat.map_backend.map_backend`. The repository had no
 local-first proof that would fail either pattern before review or later cleanup.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -37,7 +37,7 @@ ______________________________________________________________________
 - auto-rewrite every compatibility call site in the repository
 - replace existing compat-import governance or public API governance checks
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -62,7 +62,7 @@ ______________________________________________________________________
   Rationale: the runtime surfaces already have the correct owner modules, so the safest fix is to
   call them directly and let the new gate prevent regression.
 
-______________________________________________________________________
+---
 
 ## Validation
 

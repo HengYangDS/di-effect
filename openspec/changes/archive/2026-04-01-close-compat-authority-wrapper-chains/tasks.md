@@ -1,6 +1,6 @@
 # Tasks: close-compat-authority-wrapper-chains
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,18 +8,18 @@ ______________________________________________________________________
 - Progress: 7/7 completed
 - Last Updated: 2026-04-01
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
 - [x] 0.1 Confirm the follow-up scope is limited to transitive wrapper-chain closure.
 - [x] 0.2 Route the change to `layer-direction` and `proof-baseline`.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -27,7 +27,7 @@ ______________________________________________________________________
 - [x] 1.2 Record the retained `pmap` / `to_pmap` aliases as explicit policy exceptions with
   renewal metadata and prefer `pmap` in touched call sites and docs.
 
-______________________________________________________________________
+---
 
 ## Validation
 
@@ -36,7 +36,7 @@ ______________________________________________________________________
 - [x] 2.2 Run `ruff check`, the direct compatibility-authority check, OpenSpec validation, and
   `git diff --check`.
 
-______________________________________________________________________
+---
 
 ## Closeout
 

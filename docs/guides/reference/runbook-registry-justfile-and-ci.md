@@ -17,7 +17,7 @@ gate equivalents extracted from the registry entrypoint.
 - [CI Local Gate Commands](#ci-local-gate-commands)
 - [Mermaid Fast Gate (Agentic)](#mermaid-fast-gate-agentic)
 
-______________________________________________________________________
+---
 
 ## justfile Shortcuts
 
@@ -53,7 +53,7 @@ so operator-facing docs should prefer `just` commands over raw
 | RUN-82  | `just ide-sync`          | Sync IDE settings                   | stdout                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Updates the tracked template.                                                                                                                                                                                                                                                                                                     |
 | RUN-83  | `just ide-apply`         | Apply IDE template locally          | stdout                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Preferred cross-platform: `python -m scripts.run.run_ide_apply` via [`scripts/run/run_ide_apply.py`](../../../scripts/run/run_ide_apply.py) (wraps [`scripts/sync/sync_ide_settings.py`](../../../scripts/sync/sync_ide_settings.py); supports `--ruff-mode`, `--ruff-path`, `--mypy-path`, `--run-on-save`, `--no-run-on-save`). |
 
-______________________________________________________________________
+---
 
 ## Packaging + CI
 
@@ -66,7 +66,7 @@ ______________________________________________________________________
 | RUN-98A | `just gitleaks`                                                                    | Docker secrets scan              | `var/reports/gitleaks/` | Runs gitleaks lane in `gate-security`; if `.bin/gitleaks` exists, also writes JSON report.                                                                                                 |
 | RUN-98B | `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`          | Template drift check             | stdout                  | Add `--require-present` when hosted CI files are tracked/enforced; source: [`sync_ci_templates.py`](../../../scripts/sync/sync_ci_templates.py).                                           |
 
-______________________________________________________________________
+---
 
 ## Hosted CI Templates (Optional)
 
@@ -80,7 +80,7 @@ ______________________________________________________________________
 - Keep Docker gate lanes as the baseline even when hosted CI is not enabled.
 - Execution checklist: [`docs/operations/ci-checklist.md`](../../operations/ci-checklist.md).
 
-______________________________________________________________________
+---
 
 ## CI Local Gate Commands
 
@@ -103,7 +103,7 @@ Hosted CI templates run validation gates in remote pipelines; use these local co
 
 Break-glass host execution (`DI_EFFECT_ALLOW_HOST_GATES=1`) is emergency-only and should be temporary.
 
-______________________________________________________________________
+---
 
 ## Mermaid Fast Gate (Agentic)
 
@@ -131,18 +131,13 @@ python -m scripts.run.run_agentic_mermaid_pipeline \
 ```
 
 - Fast gate scope defaults to changed markdown under the docs and examples trees (entrypoints: [`docs/README.md`](../../README.md), [`examples/README.md`](../../../examples/README.md)) plus the root [`README.md`](../../../README.md).
-
 - Command sources:
   [`run_agentic_mermaid_ci_gate.py`](../../../scripts/run/run_agentic_mermaid_ci_gate.py),
   [`run_agentic_mermaid_pipeline.py`](../../../scripts/run/run_agentic_mermaid_pipeline.py), and
   [`auto_optimize_docs.py`](../../../scripts/maintenance/auto_optimize_docs.py).
-
 - Performance threshold resolution in CI + `--compare-cache` mode: `--max-workflow-seconds` CLI > `DI_EFFECT_MERMAID_MAX_WORKFLOW_SECONDS` > adaptive history > default `6.0`.
-
 - Workflow duration history file: `var/artifacts/docs/diagram-design/workflow_seconds_history.json`.
-
 - Latest workflow duration sample source: `var/artifacts/docs/diagram-design/agentic_pipeline_report.json`.
-
 - Adaptive threshold tuning knobs:
 
   - `DI_EFFECT_MERMAID_ADAPTIVE_MIN_SAMPLES` (default `5`)
@@ -155,7 +150,6 @@ python -m scripts.run.run_agentic_mermaid_pipeline \
 - [`check_mermaid_render.py`](../../../scripts/checks/check_mermaid_render.py)
   `--compare-cache` uses scope-aware artifact lifecycle: stale artifacts in current scope are
   pruned, other-scope cache entries are retained.
-
 - Fully autonomous discovery + apply command (changed markdown scope by default):
 
   ```bash

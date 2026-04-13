@@ -1,12 +1,12 @@
 # Proof Lane Execution Specification
 
-______________________________________________________________________
+---
 
 ## Purpose
 
 How proof lanes execute safely, batch work, and verify end-to-end operational flows.
 
-______________________________________________________________________
+---
 
 ## Requirements
 

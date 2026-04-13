@@ -9,7 +9,7 @@ only creates metadata drift and noisy post-merge validation.
 This change restores one canonical runtime dependency entry so package metadata, local policy
 checks, and install surfaces agree again.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -26,7 +26,7 @@ Out of scope:
 - changing package or module dependency contracts
 - changing MCP evidence or post-merge policy routing
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -42,7 +42,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

@@ -1,6 +1,6 @@
 # Design: Derive OpenSpec Taxonomy Overview
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -14,7 +14,7 @@ live capability topology, invariants, routing questions, and sub-capability owne
 second hand-authored table. Even if the duplicate happens to match today, it creates a
 second update path and weakens MECE over time.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -31,7 +31,7 @@ ______________________________________________________________________
 - changing official OpenSpec lifecycle locations or archive semantics;
 - changing the current top-level capability split unless live boundary docs themselves change.
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -55,7 +55,7 @@ ______________________________________________________________________
     truth surface beside the live boundary docs and reintroduce the drift this change is
     meant to remove.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -70,7 +70,7 @@ ______________________________________________________________________
 - Make drift executable: repo-local validation and the OpenSpec toolchain probe will fail if
   the published overview block is missing or stale relative to the live boundary docs.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -82,7 +82,7 @@ ______________________________________________________________________
   taxonomy parser and plugging into existing policy/probe entry points instead of building a
   separate registry system.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -94,7 +94,7 @@ ______________________________________________________________________
 - Wire the validation into `run_policy.py` and `run_spec_toolchain_probe.py`.
 - Regenerate the overview block and validate with targeted tests plus OpenSpec checks.
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

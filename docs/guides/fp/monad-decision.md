@@ -24,7 +24,7 @@
 > **Note**: Effect already covers IO + Reader concerns when DI context and hooks are required.
 > IO/Reader are special-purpose only.
 
-______________________________________________________________________
+---
 
 ## Decision Tree
 
@@ -52,7 +52,7 @@ flowchart LR
  class Start terminal
 ```
 
-______________________________________________________________________
+---
 
 ## Monad Roles and Boundaries
 
@@ -123,7 +123,7 @@ Avoid Writer when:
 
 - You need real-time logging/observability (use hooks/observability).
 
-______________________________________________________________________
+---
 
 ## Promotion Criteria (Extension -> Core)
 
@@ -138,7 +138,7 @@ Promote only if all are true:
 1. **Law coverage**: Functor/Monad laws validated by tests.
 1. **ADR approved**: New ADR documenting scope and constraints.
 
-______________________________________________________________________
+---
 
 ## Testing and Observability Impact
 
@@ -151,7 +151,7 @@ ______________________________________________________________________
 | Reader | Pure context tests            | No hooks            | Wrap in Effect           |
 | Writer | Deterministic log tests       | No live logging     | Emit logs later          |
 
-______________________________________________________________________
+---
 
 ## Minimal Examples
 
@@ -175,7 +175,7 @@ def inc(x: int) -> State[int, int]:
     return State(lambda s: (s + x, s + x))
 ```
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -186,7 +186,7 @@ ______________________________________________________________________
 - [guides/reference/glossary.md](../reference/glossary.md) (Effect/Result definitions)
 - [packages/di-effect-fp/README.md](../../../packages/di-effect-fp/README.md) (IO/State/Reader/Writer implementations)
 
-______________________________________________________________________
+---
 
 ## Version History
 

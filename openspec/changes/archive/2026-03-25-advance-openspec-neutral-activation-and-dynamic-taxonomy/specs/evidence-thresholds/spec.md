@@ -1,6 +1,6 @@
 # Delta for Evidence Thresholds
 
-______________________________________________________________________
+---
 
 ## ADDED Requirements
 

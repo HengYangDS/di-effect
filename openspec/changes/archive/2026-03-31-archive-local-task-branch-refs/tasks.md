@@ -1,6 +1,6 @@
 # Tasks: Archive local task-branch refs
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 11/11 completed
 - Last Updated: 2026-03-31
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
 - [x] 0.2 Confirm automatic cleanup should continue to preserve `task/*` refs by default.
 - [x] 0.3 Record the local-first preservation boundary before implementation.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -30,14 +30,14 @@ ______________________________________________________________________
 - [x] 1.4 Record branch metadata and verify bundles before optional deletion.
 - [x] 1.5 Add regression coverage for real-git archive/delete behavior and CLI summary output.
 
-______________________________________________________________________
+---
 
 ## Validation
 
 - [x] 2.1 Run targeted unit validation for the helper and CLI wrapper.
 - [x] 2.2 Run a CLI help smoke for the new command surface.
 
-______________________________________________________________________
+---
 
 ## Closeout
 

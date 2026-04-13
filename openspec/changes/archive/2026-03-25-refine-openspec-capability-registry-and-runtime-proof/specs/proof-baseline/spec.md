@@ -1,6 +1,6 @@
 # Delta for Proof Baseline
 
-______________________________________________________________________
+---
 
 ## REMOVED Requirements
 

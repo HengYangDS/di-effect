@@ -25,7 +25,7 @@ This document is split into focused sections:
 
 For cross-links and navigation, use the section index above.
 
-______________________________________________________________________
+---
 
 ## CLI Config
 
@@ -55,7 +55,7 @@ Export:
 di-effect doctor config --export --script scripts/run/run_policy.py --export-output var/config/policy.resolved.toml
 ```
 
-______________________________________________________________________
+---
 
 ## CLI Completions
 
@@ -69,7 +69,7 @@ ______________________________________________________________________
 - Scaffold: `di-effect init --completions --shell powershell`.
 - Preview: add `--dry-run` to `di-effect init` before writing.
 
-______________________________________________________________________
+---
 
 ## Core Concepts
 
@@ -77,7 +77,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
 
-______________________________________________________________________
+---
 
 ## Five-Layer Effect Architecture
 
@@ -242,7 +242,7 @@ order_message = result.fold(
 dependencies; no implicit type/name conversion. **Note**: `@di.register` uses a bound facade; bind
 first with `di = di.use(Injector())`.
 
-______________________________________________________________________
+---
 
 ## Example Scripts
 
@@ -255,19 +255,15 @@ ______________________________________________________________________
   (run: [RUN-80](runbook-registry.md) `examples.foundations.injector_async`)
 - Full list: [`examples/README.md`](../../../examples/README.md)
 
-______________________________________________________________________
+---
 
 ## ADR At-a-Glance
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
-
 - 35 ADRs registered (34 Accepted / 0 Draft / 1 Superseded), see
   [Architecture Decision Records (ADR)](../../adr/README.md)
-
 - Key decisions:
 
   - [ADR-001 immutability](../../adr/accepted/adr-001-immutability.md)
@@ -283,7 +279,7 @@ ______________________________________________________________________
   - [ADR-032 compat boundary](../../adr/accepted/adr-032-compatibility-base-boundary.md)
   - [ADR-033 cycle policy](../../adr/accepted/adr-033-dependency-cycle-policy.md)
 
-______________________________________________________________________
+---
 
 ## Code Quick Lookup
 
@@ -291,7 +287,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
 
-______________________________________________________________________
+---
 
 ## Exception Handling
 
@@ -492,7 +488,7 @@ get_global_hooks().register(plugin)
 ## -> automatic dependency resolution tracing
 ```
 
-______________________________________________________________________
+---
 
 ## Concurrency Model
 
@@ -500,7 +496,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
 
-______________________________________________________________________
+---
 
 ## Single-threaded - default
 
@@ -560,7 +556,7 @@ async def run_async() -> Any:
     _ = async_message
 ```
 
-______________________________________________________________________
+---
 
 ## Performance Notes
 
@@ -575,7 +571,7 @@ ______________________________________________________________________
 | GlobalCache (optional)  | Cross-injector reuse (ADR-016)                |
 | Async concurrency       | I/O-bound overlap via AsyncInjector (ADR-010) |
 
-______________________________________________________________________
+---
 
 ## Policy Gates (SSOT)
 
@@ -600,7 +596,7 @@ ______________________________________________________________________
   ([check_ssot_metadata.py](../../../scripts/checks/check_ssot_metadata.py)) in
   [Runbook Registry](runbook-registry.md).
 
-______________________________________________________________________
+---
 
 ## Format Selection
 
@@ -635,7 +631,7 @@ di-effect doctor format --path .config/lint/markdown/mermaid.json --json --stric
 
 Sample policy file: [mermaid.json](../../../.config/lint/markdown/mermaid.json).
 
-______________________________________________________________________
+---
 
 ## Implementation Timeline
 
@@ -652,7 +648,7 @@ Week 8: Phase 4 (Production) 5 days ########
 Total: 38 days (code) + 27-33 days (docs) = 65-71 days
 ```
 
-______________________________________________________________________
+---
 
 ## Quick Navigation
 

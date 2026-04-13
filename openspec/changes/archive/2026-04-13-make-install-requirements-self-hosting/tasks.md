@@ -1,6 +1,6 @@
 # Tasks: Make Install Requirements Self-Hosting
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 14/14 completed
 - Last Updated: 2026-04-13
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
 - [x] 0.2 Confirm the canonical requirements-management logic can stay package-owned.
 - [x] 0.3 Record the compatibility posture for legacy entrypoint flags.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -31,7 +31,7 @@ ______________________________________________________________________
 - [x] 1.5 Retire compatibility-only script helper aliases once tracked callers no longer need them.
 - [x] 1.6 Move requirements path and install-command coverage to package-owner tests.
 
-______________________________________________________________________
+---
 
 ## Validation
 

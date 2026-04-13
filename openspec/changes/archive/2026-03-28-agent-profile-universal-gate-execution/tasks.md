@@ -1,6 +1,6 @@
 # Tasks: Agent Profile Universal Gate Execution
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 7/7 completed
 - Last Updated: 2026-03-28
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
 - [x] 0.2 Confirm capability routing metadata and delta spec coverage.
 - [x] 0.3 Confirm design decisions and rollout boundary.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -28,7 +28,7 @@ ______________________________________________________________________
   execution-boundary contract.
 - [x] 1.2 Update focused tests for tracked profile commands and agent commit command expansion.
 
-______________________________________________________________________
+---
 
 ## Validation
 

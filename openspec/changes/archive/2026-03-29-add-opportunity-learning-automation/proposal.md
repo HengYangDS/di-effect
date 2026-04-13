@@ -1,12 +1,12 @@
 # Proposal: Add Opportunity Learning Automation
 
-______________________________________________________________________
+---
 
 ## Why
 
 The unattended maintenance lane now tunes both skill and refactor opportunities, captures refactor causality evidence, and routes temporal learning through one bundle runner. The code is already in place, so the OpenSpec change needs to record the owning behavior and keep the proof lane contract explicit.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -21,7 +21,7 @@ Out of scope:
 - New capability creation outside the existing proof-lane execution surface.
 - Archiving this change or merging delta text into the live spec in this commit.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -36,7 +36,7 @@ None.
   facet:lifecycle=runtime,validation; facet:surface=cli; facet:execution=host;
   facet:consumer=agent; facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

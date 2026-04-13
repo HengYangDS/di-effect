@@ -1,6 +1,6 @@
 # Design: Derive OpenSpec Routing Signals
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -15,7 +15,7 @@ proposal history. The metadata needed for a derived signal surface already exist
 and archived `proposal.md` files, so the missing piece is a reusable projection that turns
 that tracked metadata into evidence without inventing another truth surface.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -33,7 +33,7 @@ ______________________________________________________________________
 - introducing a tracked manual registry for routing history or category popularity;
 - changing official OpenSpec lifecycle semantics or archive locations.
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -56,7 +56,7 @@ ______________________________________________________________________
     rejected because it would duplicate information already derivable from proposals and
     boundary docs.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -75,7 +75,7 @@ ______________________________________________________________________
 - Existing surfaces first: route-signal generation is wired into current policy or probe
   flows instead of adding a separate bespoke orchestration path.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -90,7 +90,7 @@ ______________________________________________________________________
   inconsistent results.
   Mitigation: centralize parsing in one shared helper and update existing checks to consume it.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -102,7 +102,7 @@ ______________________________________________________________________
 - Update focused docs and unit tests, then validate with existing OpenSpec and repo-local
   checks.
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

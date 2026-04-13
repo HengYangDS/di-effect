@@ -31,7 +31,7 @@
 - [Integration Rollout Runbook (Minimal)](#integration-rollout-runbook-minimal)
 - [RACI - Registry, Orchestration, Runtime](#raci---registry-orchestration-runtime)
 
-______________________________________________________________________
+---
 
 ## Platform KPIs and SLOs
 
@@ -66,7 +66,7 @@ Notes:
 - Tier-based expectations are defined in [Tier-to-Threshold Matrix
   (Minimal)](../appendix.md#tier-to-threshold-matrix-minimal).
 
-______________________________________________________________________
+---
 
 ## SLI/SLA Dashboard Template (Minimal)
 
@@ -94,7 +94,7 @@ Notes:
   latency thresholds.
 - Keep panels tagged by `catalog.tier` and `ownership.team`.
 
-______________________________________________________________________
+---
 
 ## Tier-Based Overrides (Minimal)
 
@@ -118,7 +118,7 @@ Notes:
 - Tier-to-signal mapping lives in [Tier-to-Threshold Matrix
   (Minimal)](../appendix.md#tier-to-threshold-matrix-minimal).
 
-______________________________________________________________________
+---
 
 ## SLO Exceptions and Escalation
 
@@ -135,7 +135,7 @@ Escalation:
 - Exceptions and incidents are logged with `release.version` and `ownership.team`.
 - Expired exceptions fail fast in prod.
 
-______________________________________________________________________
+---
 
 ## Quality and Lineage Closed Loop
 
@@ -161,7 +161,7 @@ Notes:
 - Data maps consume lineage events; no script content required.
 - `lineage.emitted` is emitted only when `lineage.emit=true`.
 
-______________________________________________________________________
+---
 
 ## Data Map SLA and Refresh Cadence
 
@@ -202,7 +202,7 @@ Notes:
 - Tier targets are policy defaults; governance can raise them.
 - Staleness > 2x SLA triggers incident and re-sync.
 
-______________________________________________________________________
+---
 
 ## Data Map SLA Exceptions
 
@@ -226,7 +226,7 @@ Notes:
 - Log exceptions with `release.version` and `ownership.team`.
 - Include data map staleness metrics in the exception record.
 
-______________________________________________________________________
+---
 
 ## Lifecycle and Deprecation Policy
 
@@ -241,7 +241,7 @@ ______________________________________________________________________
 Deprecations are tied to `release.version`; adapters stay backward compatible during warn windows.
 Support windows define security and critical bug fix eligibility.
 
-______________________________________________________________________
+---
 
 ## Governance, Risk, and Onboarding
 
@@ -270,7 +270,7 @@ Onboarding checklist:
 
 Completion requires a clean policy lint and visible audit logs.
 
-______________________________________________________________________
+---
 
 ## Unified Resource Policy - Compute + IO
 
@@ -301,7 +301,7 @@ Notes:
 - Pool configuration stays in providers.
 - IO clients enforce `max_inflight`.
 
-______________________________________________________________________
+---
 
 ## Workload Classification and Scheduling (Minimal)
 
@@ -329,7 +329,7 @@ Notes:
 - Set `resource.queue` and `resource.concurrency` via policy, not inline overrides.
 - Backfill runs must not consume hot path pools.
 
-______________________________________________________________________
+---
 
 ## Tenant Migration and Merge
 
@@ -357,7 +357,7 @@ Notes:
 - Keep old namespace read-only during migration.
 - Re-run backfill with pinned `release.version`.
 
-______________________________________________________________________
+---
 
 ## Script Registry and Promotion
 
@@ -382,7 +382,7 @@ Model:
   and rollback.
 - Execution resolves scripts via `SqlExecutor` or `DolphinDbClient` with platform-owned credentials.
 
-______________________________________________________________________
+---
 
 ## Script Registry Fields - Out-of-Band
 
@@ -512,7 +512,7 @@ Notes:
 - CI in `pipeline-repo` validates script hashes and required params.
 - Prod deploy requires matching script tag and pipeline `release.version`.
 
-______________________________________________________________________
+---
 
 ## Script Hash Pinning and Rollback
 
@@ -564,7 +564,7 @@ Rules:
 - Rollback re-deploys prior `release.version` with pinned hashes.
 - Adapters validate hashes before execution; audit logs record script hash and runtime context.
 
-______________________________________________________________________
+---
 
 ## Script Registry Contract - Minimal
 
@@ -598,7 +598,7 @@ Notes:
 - Pipelines store only script id/path and hash.
 - Content access is gated by ACL.
 
-______________________________________________________________________
+---
 
 ## Integration Rollout Runbook (Minimal)
 
@@ -629,7 +629,7 @@ Notes:
 - Use [Canary and Rollback Template
   (Minimal)](../appendix.md#canary-and-rollback-template-minimal) for canary/rollback template.
 
-______________________________________________________________________
+---
 
 ## RACI - Registry, Orchestration, Runtime
 
@@ -661,7 +661,7 @@ Notes:
 - A = Accountable.
 - C = Consulted.
 
-______________________________________________________________________
+---
 
 ## Data Platform - Operations Runbook - Performance and Backfill
 

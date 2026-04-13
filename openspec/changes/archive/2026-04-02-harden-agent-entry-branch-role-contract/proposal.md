@@ -11,7 +11,7 @@ branch-role contract, a host can still synthesize the wrong advice and tell cont
 `task/*` directly. That creates a second, lower-authority workflow dialect at the exact point where
 operators expect canonical instructions.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -23,7 +23,7 @@ ______________________________________________________________________
 - Harden the agent-guide contract check so required markers are matched semantically instead of by
   fragile line wrapping.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -40,7 +40,7 @@ None.
   explicit export/closeout repo commands; facet:lifecycle=execution,validation;
   facet:surface=docs,script; facet:consumer=agent,human; facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

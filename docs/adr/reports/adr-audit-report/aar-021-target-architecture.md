@@ -4,7 +4,7 @@
 - **Last Updated**: 2026-03-27
 - **Reference map**: [ADR: Audit Report - di-effect-core End State](../../adr-index.md)
 
-______________________________________________________________________
+---
 
 ## Identity and Keying
 

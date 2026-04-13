@@ -1,12 +1,12 @@
 # Proof Baseline Specification
 
-______________________________________________________________________
+---
 
 ## Purpose
 
 Baseline proof requirements such as tests, lint, builds, and coverage.
 
-______________________________________________________________________
+---
 
 ## Requirements
 

@@ -24,7 +24,7 @@ Interpretation rule:
 1. Keep this document for migration traceability only.
 1. When conflicts exist, follow the replacement set above.
 
-______________________________________________________________________
+---
 
 ## Purpose
 
@@ -38,7 +38,7 @@ repo.
 
 The design goal is autonomous-by-default execution with bounded risk and full traceability.
 
-______________________________________________________________________
+---
 
 ## Layered Architecture
 
@@ -49,7 +49,7 @@ ______________________________________________________________________
 1. Memory Plane (`MCP` + `SKILLS`): cross-session recall and knowledge promotion.
 1. Learning Plane (`legacy control-plane baseline`): metrics, failure taxonomy, and threshold tuning.
 
-______________________________________________________________________
+---
 
 ## Policy Profiles
 
@@ -73,7 +73,7 @@ Default mapping:
 1. `supervised`: agent executes, human approves release, commit planning is default.
 1. `unattended`: scheduled maintenance lanes with bounded auto-include and revisit enforcement.
 
-______________________________________________________________________
+---
 
 ## Canonical Contracts
 
@@ -109,7 +109,7 @@ Historical mapping:
 
 All autonomous runs must carry an evidence tag and assumption log path.
 
-______________________________________________________________________
+---
 
 ## Event Envelope Standard
 
@@ -133,7 +133,7 @@ Backward compatibility rule:
 - New writes are enriched by the runtime writer; legacy lines remain readable and are
   normalized by loaders.
 
-______________________________________________________________________
+---
 
 ## Unified State Model
 
@@ -158,7 +158,7 @@ Projection rule:
 - Derive projected states from event families and gate outcomes.
 - Surface projected state counts in `doctor` summary and board snapshots for operator visibility.
 
-______________________________________________________________________
+---
 
 ## Human Gates (Only Three)
 
@@ -168,7 +168,7 @@ ______________________________________________________________________
 
 All other stages execute autonomously under the selected policy profile.
 
-______________________________________________________________________
+---
 
 ## Memory and Knowledge Stack
 
@@ -180,7 +180,6 @@ ______________________________________________________________________
 ### L2 MCP Memory (lightweight)
 
 - Add `di-effect-memory` MCP server backed by local SQLite + JSONL.
-
 - Minimum tools:
 
   - `remember_decision`
@@ -202,7 +201,7 @@ Memory entry minimum metadata:
 - `confidence`
 - `ttl_days`
 
-______________________________________________________________________
+---
 
 ## Command Policy
 
@@ -212,7 +211,7 @@ ______________________________________________________________________
 1. Require `--evidence-tag` for unattended lanes.
 1. Use `--fail-on-revisit` in maintenance automation.
 
-______________________________________________________________________
+---
 
 ## Cross-IDE and Portability
 
@@ -224,7 +223,7 @@ The model is IDE-agnostic by design:
 - IDE clients are adapters only.
 - PyCharm, AI Assistant, Junie, and other MCP-capable clients share the same runtime semantics.
 
-______________________________________________________________________
+---
 
 ## Rollout Path
 
@@ -234,7 +233,7 @@ ______________________________________________________________________
 1. Phase 3 (Week 9-10): unattended low-risk lanes with memory feedback enabled.
 1. Phase 4 (Week 11-12): weekly metrics and threshold tuning loop.
 
-______________________________________________________________________
+---
 
 ## Definition of Done
 

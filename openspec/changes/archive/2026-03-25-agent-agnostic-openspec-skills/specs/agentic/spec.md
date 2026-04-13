@@ -1,6 +1,6 @@
 # Delta for agentic
 
-______________________________________________________________________
+---
 
 ## MODIFIED Requirements
 
@@ -28,7 +28,7 @@ workflow skills that are independent of any vendor-specific root directory.
 - AND repository-specific guidance under `skills/di-effect-openspec-workflow/` remains an
   extension layer rather than the only workflow source
 
-______________________________________________________________________
+---
 
 ## ADDED Requirements
 

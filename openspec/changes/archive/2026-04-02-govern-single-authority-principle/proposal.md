@@ -1,6 +1,6 @@
 # Proposal: Govern single-authority principle
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -15,7 +15,7 @@ the more fundamental rule: a governed subject may have exactly one canonical own
 every other declared surface in scope must be a subordinate realization, a rebuildable projection,
 or an explicit centrally governed exception.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -37,7 +37,7 @@ Out of scope:
 - redesigning OpenSpec capability ownership, DocOS domain ownership, or work-tracking provider
   semantics beyond the shared single-authority principle
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -59,7 +59,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

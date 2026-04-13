@@ -1,6 +1,6 @@
 # Tasks: Refactor OpenSpec Change Contract Helpers
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 10/10 completed
 - Last Updated: 2026-03-27
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -23,7 +23,7 @@ ______________________________________________________________________
 - [x] 0.3 Record why repo-local helpers remain additive wrappers over official OpenSpec
   surfaces.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -36,7 +36,7 @@ ______________________________________________________________________
 - [x] 1.4 Add or update focused unit coverage for proposal contract parsing, tasks status,
   archive outcome handling, routing, completeness validation, and archive closeout.
 
-______________________________________________________________________
+---
 
 ## Validation
 

@@ -1,6 +1,6 @@
 # Design: Speed up compat import runtime
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -14,7 +14,7 @@ runs. That is structurally out of proportion to the actual semantic work, becaus
 files do not contain compat-policy tokens at all and most files do not need inline payload
 resolution.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -29,7 +29,7 @@ ______________________________________________________________________
 - redesign compat policy rules or dependency enforcement
 - add new process-level parallelism for this checker
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -50,7 +50,7 @@ ______________________________________________________________________
   - a new dedicated worker lane for compat-import scanning, because the checker still had single
     process structural waste available first
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -67,7 +67,7 @@ ______________________________________________________________________
   This round only changes execution shape; it does not change which files are scanned or which
   violations take precedence.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -80,7 +80,7 @@ ______________________________________________________________________
 - Risk: inline script heuristics could miss valid `python -c` checks.
   Mitigation: gate only on literal `-c`, which is required by the existing resolver contract.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -89,7 +89,7 @@ ______________________________________________________________________
 - gate inline payload discovery behind `-c` presence
 - validate unit tests, Ruff, repeated direct timing, and policy lanes before archive
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

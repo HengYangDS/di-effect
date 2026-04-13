@@ -26,7 +26,7 @@ links:
   `var/tools/likec4`.
 - Baseline Node on the active LTS line as defined by [`.node-version`](../../../.node-version).
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -35,7 +35,7 @@ ______________________________________________________________________
   diagram grammars.
 - Team workflows require reproducible tooling with pinned versions.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -46,13 +46,13 @@ ______________________________________________________________________
   `var/tools/likec4`.
 - Baseline Node on the active LTS line as defined by [`.node-version`](../../../.node-version).
 
-______________________________________________________________________
+---
 
 ## Alternatives Considered
 
 - No competing option was selected as the preferred decision.
 
-______________________________________________________________________
+---
 
 ## Consequences
 
@@ -60,13 +60,13 @@ ______________________________________________________________________
 - Tooling adds a lightweight modeling step before complex changes.
 - Export output must be reviewed to meet Mermaid label and layout rules.
 
-______________________________________________________________________
+---
 
 ## Rollback Plan
 
 - Revert LikeC4 adoption and return to Mermaid-only workflow.
 
-______________________________________________________________________
+---
 
 ## Evidence
 

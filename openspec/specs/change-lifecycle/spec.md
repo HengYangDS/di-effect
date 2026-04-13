@@ -1,12 +1,12 @@
 # Change Lifecycle Specification
 
-______________________________________________________________________
+---
 
 ## Purpose
 
 OpenSpec change lifecycle semantics: when a change is required, where active work lives, how tasks stay change-local, and when archive becomes authoritative.
 
-______________________________________________________________________
+---
 
 ## Requirements
 

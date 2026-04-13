@@ -1,6 +1,6 @@
 # Proposal: Agent Profile Universal Gate Execution
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -13,7 +13,7 @@ This change closes that gap where the live contract actually lives: the control-
 wiring. The profile should choose explicit execution at the earliest safe commit boundary, while the
 universal gate itself remains observe-only by default for every other caller.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -32,7 +32,7 @@ Out of scope:
 - New proof routing, new proof authorities, or new source-driven implicit execution semantics.
 - Universal-gate report or telemetry aggregation changes beyond the existing execution events.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -49,7 +49,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

@@ -21,7 +21,7 @@
 > **Usage**: Enable OpenTelemetry via the plugin; core remains no-op when the plugin is not
 > registered.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -42,14 +42,14 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
 Enterprise environments often standardize on OpenTelemetry. Mandatory instrumentation would increase
 footprint and operational coupling, so integration must be opt-in.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -87,7 +87,7 @@ configuration?
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -116,7 +116,7 @@ ______________________________________________________________________
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -128,7 +128,7 @@ ______________________________________________________________________
   no-op.
 - Span naming and attributes are standardized to keep dashboards comparable across services.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -142,7 +142,7 @@ ______________________________________________________________________
 - **Strengths**: Zero cost when disabled; compatible with enterprise stacks.
 - **Constraints**: Requires explicit configuration.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -154,7 +154,7 @@ ______________________________________________________________________
 1. Zero mandatory overhead -> plugin via registration.
 1. Pluggability -> hook-based integration.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -178,7 +178,7 @@ flowchart LR
 
 **Isolation Mechanism**: Core emits hooks only; OpenTelemetry lives entirely in optional plugins.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -193,7 +193,7 @@ ______________________________________________________________________
 | ---------------------- | -------------- | ------ | -------------------------------- |
 | Integration complexity | Setup friction | Medium | Provide example plugins and docs |
 
-______________________________________________________________________
+---
 
 ## Compatibility Strategy
 
@@ -201,7 +201,7 @@ ______________________________________________________________________
   application-owned.
 - Keep hook interfaces backward compatible.
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -210,7 +210,7 @@ ______________________________________________________________________
 | Always-on integration | Removes opt-in boundary    | Not adopted |
 | No integration        | Enterprise tracing blocked | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -219,7 +219,7 @@ ______________________________________________________________________
 - **[ADR-027](adr-027-hook-contracts.md)**: Hook contracts and event taxonomy
 - OpenTelemetry: <https://opentelemetry.io/>
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -268,7 +268,7 @@ Notes:
 - Use stable names to keep dashboards consistent across deployments.
 - Attributes should avoid sensitive data and remain low-cardinality.
 
-______________________________________________________________________
+---
 
 ## Version History
 

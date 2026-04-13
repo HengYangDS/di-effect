@@ -1,6 +1,6 @@
 # Design: Strip Local-Client Server Meta
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -15,7 +15,7 @@ This change is intentionally narrow: it does not alter catalog ownership,
 profile composition, or server selection. It only makes the local-client export
 shape explicit by removing concrete server `_meta` after target rules apply.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -40,7 +40,7 @@ payloads. The contract check now treats surviving server `_meta` as drift so
 future rule edits cannot silently reintroduce metadata that local-client
 consumers should not receive.
 
-______________________________________________________________________
+---
 
 ## Alternatives Considered
 
@@ -51,7 +51,7 @@ ______________________________________________________________________
   rejected because the contract would remain implicit and render validation
   could not prove the final payload shape.
 
-______________________________________________________________________
+---
 
 ## Risks And Mitigations
 

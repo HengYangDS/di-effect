@@ -22,7 +22,7 @@
 >
 > **Usage**: Use this ADR as the single policy for error channel selection and boundary conversion.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -42,7 +42,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -52,7 +52,7 @@ the same failure differently, creating ambiguity in logs, tests, and operational
 Enterprise systems require explicit error channels for consistent handling, auditability, and
 observability. This policy centralizes those rules and prevents drift across modules.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -88,7 +88,7 @@ failures?
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -117,7 +117,7 @@ ______________________________________________________________________
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -153,7 +153,7 @@ failures, with explicit conversion at defined boundaries only.
 - Result failures are values; exceptions are control flow only for framework errors.
 - Framework error payloads must include key identity and resolution path when available.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -173,7 +173,7 @@ ______________________________________________________________________
   issues.
 - **Constraints**: Requires strict discipline and documentation.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -200,7 +200,7 @@ flowchart LR
 1. Boundary clarity -> framework failures are exceptions.
 1. Explicit conversion -> Safe APIs only.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -225,7 +225,7 @@ flowchart LR
 **Isolation Mechanism**: Framework errors do not cross into Result; business errors do not raise
 exceptions by default.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -248,7 +248,7 @@ ______________________________________________________________________
 1. Framework exceptions inherit from `Error`.
 1. Safe APIs are the only exception capture boundary.
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -257,7 +257,7 @@ ______________________________________________________________________
 | Exceptions for everything | Not composable          | Not adopted |
 | Result for everything     | Hides framework failure | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -269,7 +269,7 @@ ______________________________________________________________________
 - [ADR-026](adr-026-serialization-strategy.md): Serde safe encoding contract
 - [ADR-027](adr-027-hook-contracts.md): Hook contracts and event taxonomy
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -299,7 +299,7 @@ def price_handler() -> Result[Exception, int]:
     return Result.failure(ValueError("invalid price"))
 ```
 
-______________________________________________________________________
+---
 
 ## Version History
 

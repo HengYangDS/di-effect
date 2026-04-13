@@ -1,6 +1,6 @@
 # Proposal: Stabilize hosted proof-lane follow-ups
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -19,7 +19,7 @@ runtime preparation fix landed:
 These are follow-up proof-lane issues on current `dev`, not a reason to replay the larger
 `task/youtrack-runtime-convergence` branch as-is.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -37,7 +37,7 @@ Out of scope:
 - changing explicit GitLab validator selections such as `--validator glab` or `--validator gitlab-ci-local`
 - redesigning the hosted proof lanes beyond these narrow current-`dev` follow-ups
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -52,7 +52,7 @@ None.
   unavailable auto-selected GitLab validation backends in hosted CI; facet:surface=gitlab-ci;
   facet:lifecycle=validation; facet:execution=hosted
 
-______________________________________________________________________
+---
 
 ## Impact
 

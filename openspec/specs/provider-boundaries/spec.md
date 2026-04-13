@@ -1,12 +1,12 @@
 # Provider Boundaries Specification
 
-______________________________________________________________________
+---
 
 ## Purpose
 
 Provider adapter boundary contracts across neutral ports.
 
-______________________________________________________________________
+---
 
 ## Requirements
 

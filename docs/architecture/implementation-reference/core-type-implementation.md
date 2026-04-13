@@ -33,7 +33,7 @@ This document is Part 1 of the 03 series and focuses on **core type system** imp
 - ADR-007: Framework Exceptions Taxonomy
 - ADR-008: Backports Integration
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -45,7 +45,7 @@ ______________________________________________________________________
 1. [diagnostics/core.py](#diagnosticscorepy) - DiagnosticsReport payloads
 1. [diagnostics/validation.py](#diagnosticsvalidationpy) - ValidationIssue/ValidationReport
 
-______________________________________________________________________
+---
 
 ## Module structure
 
@@ -103,7 +103,7 @@ flowchart LR
   ExBase["exceptions/base.py"] --> ResBase["result/base.py"] --> RtEffect["runtime/effect.py"] --> CompCore["computation/core"] --> InjCore["injector/core.py"]
 ```
 
-______________________________________________________________________
+---
 
 ## exceptions/base.py
 
@@ -168,13 +168,13 @@ def _limit_context(context: Mapping[str, Any]) -> Dict[str, Any]:
   `error.diagnostics`.
 - `Error` context is immutable via persistent map; use `with_context()` in subclasses for merge.
 
-______________________________________________________________________
+---
 
 ## result/base.py
 
 Moved to [Core Type Implementation Appendix](core-type-implementation-appendix.md).
 
-______________________________________________________________________
+---
 
 ## runtime/effect.py
 
@@ -227,13 +227,13 @@ class Effect(Generic[R, E, T]):
         return self._fn(ctx)
 ```
 
-______________________________________________________________________
+---
 
 ## computation/core.py
 
 Moved to [Core Type Implementation Appendix](core-type-implementation-appendix.md).
 
-______________________________________________________________________
+---
 
 ## diagnostics/core.py
 
@@ -248,7 +248,7 @@ report = DiagnosticsReport(
 payload = report.to_dict()
 ```
 
-______________________________________________________________________
+---
 
 ## diagnostics/validation.py
 
@@ -266,7 +266,7 @@ report = ValidationReport((item,))
 assert report.ok is False
 ```
 
-______________________________________________________________________
+---
 
 ## Code Statistics
 
@@ -290,7 +290,7 @@ serde/core.py Safe encoding helpers
 Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
 ```
 
-______________________________________________________________________
+---
 
 ## Test Coverage Requirements
 
@@ -311,7 +311,7 @@ Note: `test_comp_core.py` maps to `computation/test_computation_core.py`.
 
 Coverage target: Line >=95%, Branch >=90% (see status.md) Critical paths: 100%
 
-______________________________________________________________________
+---
 
 ## Next Steps
 

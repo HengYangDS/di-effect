@@ -1,12 +1,12 @@
 # Architecture Modeling Specification
 
-______________________________________________________________________
+---
 
 ## Purpose
 
 Architecture model ownership and modeling-tool truth surfaces.
 
-______________________________________________________________________
+---
 
 ## Requirements
 

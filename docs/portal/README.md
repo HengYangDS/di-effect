@@ -6,7 +6,7 @@
 > **Start here.** This page is the single entry point for all project documentation,
 > spanning every zone in the repository, not just the docs tree.
 
-______________________________________________________________________
+---
 
 ## By Role
 
@@ -19,7 +19,7 @@ ______________________________________________________________________
 | **Researcher**              | [Research Index](../studies/README.md)                                                                                                      |
 | **Spec Author**             | [Spec Workflow](../guides/reference/spec-workflow.md) · [OpenSpec Specs](../../openspec/specs/README.md)                                    |
 
-______________________________________________________________________
+---
 
 ## By Zone (Catalog-Driven)
 
@@ -79,7 +79,7 @@ Machine-readable policies and tool configurations:
 - CI config: [`.config/ci/README.md`](../../.config/ci/README.md)
 - MCP assembly: [`tools/mcp/README.md`](../../tools/mcp/README.md) + [`.config/tooling/mcp/assembly.toml`](../../.config/tooling/mcp/assembly.toml)
 
-______________________________________________________________________
+---
 
 ## By Collection (Cross-Zone)
 
@@ -98,7 +98,7 @@ or audience.
 | **Governance**            | [Rules Index](../../rules/README.md)                           | Cross-zone rules, guidelines, policies                                   |
 | **Research**              | [Research Index](../studies/README.md)                         | Vendor + platform research                                               |
 
-______________________________________________________________________
+---
 
 ## Control Plane
 
@@ -116,7 +116,7 @@ The DocOS control plane maintains machine-readable metadata for all documents:
 | **Collections**    | [`docs/_meta/collections.toml`](../_meta/collections.toml)       | Cross-zone topic groupings                                  |
 | **Redirects**      | [`docs/_meta/redirects.toml`](../_meta/redirects.toml)           | Path redirect map for moved documents                       |
 
-______________________________________________________________________
+---
 
 ## Build & Search
 

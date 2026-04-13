@@ -19,7 +19,7 @@
 >
 > **Usage**: Start from the invariants here before using package layout, generated models, or proof lanes as architecture truth.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -33,7 +33,7 @@ ______________________________________________________________________
 - [References](#references)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -46,7 +46,7 @@ responsibilities, and surfaces such as [`tests/`](../../../tests/), [`examples/`
 [`scripts/`](../../../scripts/), and [`tools/`](../../../tools/) are treated as secondary even when
 they are primary in runtime behavior and proof.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -78,7 +78,7 @@ ______________________________________________________________________
 - Introducing one giant central architecture graph file as the sole truth surface.
 - Performing the full package split or validator migration in the same ADR.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -88,7 +88,7 @@ ______________________________________________________________________
 - **Repo layout**: No new top-level directories are introduced; repo-wide ontology inputs must fit inside existing governance surfaces.
 - **Locality**: Capability-local or domain-local truth must stay close to its natural owner and be compiled into projections rather than centralized by cosmetic path cleanup.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -120,7 +120,7 @@ ______________________________________________________________________
 - Packages are realization surfaces, not the global architecture ontology.
 - `DocOS != RepoOS`; docs governance stays local while repo-wide ontology remains distinct.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -139,7 +139,7 @@ ______________________________________________________________________
 - **Strengths**: preserves locality, keeps truth surfaces explicit, allows dynamic package reshaping, and gives every top-level surface a stable role.
 - **Constraints**: requires a new vocabulary and staged validator migration.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -165,7 +165,7 @@ ______________________________________________________________________
 - **Maintenance cost**: lower than the current package-tier drift once validators and projections share one ontology.
 - **Impact scope**: OpenSpec capability topology, repo policy, docs and blueprint surfaces, repo tooling, and future package restructuring waves.
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -175,7 +175,7 @@ ______________________________________________________________________
 | Centralize all repo metadata under [`docs/_meta/`](../../_meta/) | overextends docs governance into non-doc domains                   | Not adopted |
 | One giant central graph file as canonical truth                  | destroys locality and becomes a drift hotspot                      | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -185,7 +185,7 @@ ______________________________________________________________________
 - **Documentation System Adoption**: [`documentation-system-adoption.md`](../../guides/reference/documentation-system-adoption.md)
 - **Resources**: [`resources/README.md`](../../../resources/README.md)
 
-______________________________________________________________________
+---
 
 ## Version History
 

@@ -10,7 +10,7 @@
 
 Define the complete implementation route for a Docker-first, GitLab-first, IDE-agnostic operating model for human plus multi-agent collaboration.
 
-______________________________________________________________________
+---
 
 ## Design Invariants
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
 - One recovery contract: checkpoint and handoff protocol.
 - No compatibility residue after cutover acceptance.
 
-______________________________________________________________________
+---
 
 ## Stage Plan
 
@@ -33,7 +33,7 @@ ______________________________________________________________________
 1. Legacy erasure.
 1. Operational closeout.
 
-______________________________________________________________________
+---
 
 ## Deliverables By Stage
 
@@ -48,7 +48,7 @@ ______________________________________________________________________
 | `legacy_erasure`       | Legacy path and term cleanup report               | Zero unresolved legacy findings        |
 | `operational_closeout` | Production operating playbook and closeout pack   | Pilot epics finish end-to-end          |
 
-______________________________________________________________________
+---
 
 ## Implementation Boundaries
 
@@ -57,7 +57,7 @@ ______________________________________________________________________
 - GitHub support remains optional for future open-source release paths.
 - Enterprise default repository and workflow remain GitLab-first.
 
-______________________________________________________________________
+---
 
 ## Companion Documents
 
@@ -70,7 +70,7 @@ ______________________________________________________________________
 - [Cutover Stage Orchestration Protocol](co-009-cutover-stage-orchestration-protocol.md)
 - [Operational Closeout Pilot Checklist And Dry-Run](co-011-operational-closeout-pilot-checklist-and-dry-run.md)
 
-______________________________________________________________________
+---
 
 ## Minimum Evidence Set
 
@@ -79,7 +79,7 @@ ______________________________________________________________________
 - Gate logs are attached for each acceptance step.
 - Cleanup report confirms no legacy residue.
 
-______________________________________________________________________
+---
 
 ## Exit Criteria
 

@@ -57,7 +57,7 @@ canonical entry point and stable anchor surface.
 
 - [Data Platform - Appendix](appendix.md) - appendices and extended matrices
 
-______________________________________________________________________
+---
 
 ## Reference Scenario
 
@@ -69,7 +69,7 @@ The overview also
 captures cross-scenario convergence and the evolution path from data platform baseline to ML/BI/AI
 surfaces.
 
-______________________________________________________________________
+---
 
 ## Organization Rules (Minimal)
 
@@ -82,7 +82,7 @@ ______________________________________________________________________
 - Update this index and reader paths whenever a new document is added.
 - Keep cross-links relative and stable.
 
-______________________________________________________________________
+---
 
 ## Example Path Convention
 
@@ -90,7 +90,7 @@ ______________________________________________________________________
 - Do not use `/tmp`, drive-letter paths, or user-home absolute paths in active examples.
 - Keep tool runtime state under `var/tools/`; reserve `var/tmp/` for non-canonical scratch only.
 
-______________________________________________________________________
+---
 
 ## Reader Paths
 
@@ -145,7 +145,7 @@ ______________________________________________________________________
 
 Back: [Guides Index](../README.md)
 
-______________________________________________________________________
+---
 
 ## Data Platform - Fast Read
 
@@ -158,7 +158,7 @@ Quick links:
 - [Priority roadmap (batch-first, PIT required)](data-platform-fast-read.md#priority-roadmap-batch-first-pit-required)
 - [Where to go next](data-platform-fast-read.md#where-to-go-next)
 
-______________________________________________________________________
+---
 
 ## Data Platform - Overview
 
@@ -173,32 +173,32 @@ Key routes:
 - [Capability Map (Full)](data-platform-overview.md#capability-map-full)
 - [Data Platform - Architecture and Contracts](platform-architecture-and-contracts.md)
 
-______________________________________________________________________
+---
 
 ## Platform Architecture - Overview
 
 Detailed boundary, architecture, extensibility, and contract sections moved to
 [Data Platform - Architecture and Contracts](platform-architecture-and-contracts.md).
 
-______________________________________________________________________
+---
 
 ## Architecture Overview
 
 See [Data Platform - Architecture and Contracts](platform-architecture-and-contracts.md#architecture-overview).
 
-______________________________________________________________________
+---
 
 ## Extensibility Contract
 
 See [Data Platform - Architecture and Contracts](platform-architecture-and-contracts.md#extensibility-contract).
 
-______________________________________________________________________
+---
 
 ## Resolved Questions - Logic
 
 See [Data Platform - Architecture and Contracts](platform-architecture-and-contracts.md#resolved-questions---logic).
 
-______________________________________________________________________
+---
 
 ## Section Index
 

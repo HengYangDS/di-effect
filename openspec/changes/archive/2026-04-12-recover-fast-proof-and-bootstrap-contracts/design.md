@@ -1,6 +1,6 @@
 # Design: Recover Fast Proof And Bootstrap Contracts
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -14,7 +14,7 @@ environment rebuild:
 The failures were not new feature requests. They were contract regressions exposed by running the
 real fast test and policy lanes end to end on a fresh workstation.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -33,7 +33,7 @@ ______________________________________________________________________
 - Change branch-role policy or remote publication rules.
 - Redesign pytest fixture layout or task closeout workflows.
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -53,7 +53,7 @@ ______________________________________________________________________
 
   - bypassing the failing proof or policy checks instead of restoring the tracked contracts
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -68,7 +68,7 @@ ______________________________________________________________________
   use boundary-safe local Windows path handling instead of importing a private helper from another
   package boundary.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -82,7 +82,7 @@ ______________________________________________________________________
   Mitigation: route explicit-branch and local archive fixes through the shared helper layer instead
   of copying behavior into script-local code.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -90,7 +90,7 @@ ______________________________________________________________________
 - Keep the OpenSpec change active until `run_policy --mode fast` passes in the task worktree.
 - Archive the change during normal task closeout once the live specs are synchronized.
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

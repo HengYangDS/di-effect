@@ -16,7 +16,7 @@
 > [`di-effect-core`](../../../packages/di-effect-core/README.md) Layer 0-4 semantic model from
 > [ADR-002](adr-002-effect-five-layer.md).
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -28,7 +28,7 @@ surfaces that continue to behave like partial semantic centers.
 That mismatch is not cosmetic. It causes repeated parallel implementations, repeated prose,
 diffuse ownership, and drift between stated principles and what the system actually makes easy.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -65,7 +65,7 @@ hard constraints instead of advisory preferences?
 - Introducing a giant centralized metadata dump.
 - Making GitLab or any remote provider the kernel truth owner.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -76,7 +76,7 @@ ______________________________________________________________________
 - **Docker-first**: repo-owned local runtime ownership remains containerized.
 - **Local-first**: local human + agents execution must work even when remote projection is absent.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -125,7 +125,7 @@ ______________________________________________________________________
 - JSONL exports, reports, and dashboards are projections of Chronicle or runtime state, never the
   truth center.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -154,7 +154,7 @@ GitLab is not kernel truth, but it is the right remote projection surface: versi
 merge requests, pipelines, discussion, and recoverable remote state. Removing GitLab would reduce
 real collaborative capability. Removing `YouTrack` does not.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -175,7 +175,7 @@ ______________________________________________________________________
 | Containerized PostgreSQL bind mount surprises operators | local setup adjustments       | Medium | document canonical path and keep recovery tooling explicit              |
 | Chronicle durability migration takes more than one wave | temporary dual-export period  | Medium | keep JSONL projection during migration while converging canonical store |
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -185,7 +185,7 @@ ______________________________________________________________________
 | Event store + policy engine as new center           | substrate-first; still not enough for subject ownership and compaction | Not adopted |
 | Fixed seats + external task tracker as architecture | unnecessary ontology and replaceable execution detail                  | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -196,7 +196,7 @@ ______________________________________________________________________
 - [Temporal Runtime Playbook](../../guides/reference/temporal-migration-playbook.md)
 - [Docker FIRST Runtime Governance Roadmap](../../guides/reference/docker-first-runtime-governance-roadmap.md)
 
-______________________________________________________________________
+---
 
 ## Version History
 

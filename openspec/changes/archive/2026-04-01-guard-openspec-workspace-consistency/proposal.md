@@ -1,6 +1,6 @@
 # Proposal: Guard OpenSpec workspace consistency
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -16,7 +16,7 @@ The repository should fail the impossible steady state and explain the temporary
 state explicitly instead of collapsing both cases into an unhelpful "no active change folders"
 message.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -37,7 +37,7 @@ Out of scope:
   still uncommitted in the workspace
 - changing archive folder naming or the live capability taxonomy
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -52,7 +52,7 @@ None.
   valid post-archive workspace transitions; facet:lifecycle=validation,archive;
   facet:surface=cli; facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

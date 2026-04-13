@@ -16,7 +16,7 @@
 > one level deeper: it defines the target package ontology after allowing destructive refactoring of
 > overloaded hosts.
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -46,7 +46,7 @@ The second problem remains:
 
 That means the current package array is still not MECE.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -77,7 +77,7 @@ optional dependencies?
 - keeping a package alive because it has publishable artifacts
 - introducing a second ontology beside the package ontology described here
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -90,7 +90,7 @@ ______________________________________________________________________
   coverage and expressive power must not regress.
 - **Local-first parallelism**: worktree-first human + agent execution remains mandatory.
 
-______________________________________________________________________
+---
 
 ## Precedence Rule
 
@@ -103,7 +103,7 @@ all replaceable. The kernel skeleton is not.
 
 If a package plan conflicts with the kernel skeleton, the package plan is wrong.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -236,7 +236,7 @@ concerns that both rails need:
 It is pre-track or boundary material, not a rival operating center beside the system and capability
 tracks.
 
-______________________________________________________________________
+---
 
 ## Structural Skeleton
 
@@ -325,7 +325,7 @@ and never:
 
 This is the skeleton that allows destructive package refactoring without semantic collapse.
 
-______________________________________________________________________
+---
 
 ## Why This Is More Correct Than The Current Array
 
@@ -463,7 +463,7 @@ shared shells:
 - invocation surfaces -> `di-effect-surface`
 - provider shells -> `di-effect-adapters`
 
-______________________________________________________________________
+---
 
 ## Future-Proofing Axes
 
@@ -505,7 +505,7 @@ backends must preserve the skeleton roles rather than dragging ownership with th
 Agentic planning, review, routing, and self-correction must read and write through the same
 subject/contract/chronicle structure. Model intelligence is not a new ontology.
 
-______________________________________________________________________
+---
 
 ## Thought Experiments
 
@@ -562,7 +562,7 @@ adapter shells change. Contracts and IR remain authoritative.
 If historical residue is removed aggressively, the system still compiles because the skeleton is
 rooted in anchors and intermediate structures, not in the historical package array.
 
-______________________________________________________________________
+---
 
 ## Target Fold Map
 
@@ -589,7 +589,7 @@ ______________________________________________________________________
 | `di-effect-api`           | dissolve staging host into `di-effect-surface` or `di-effect-adapters` by ownership         |
 | `di-effect-web`           | dissolve staging host into `di-effect-surface` or `di-effect-adapters` by ownership         |
 
-______________________________________________________________________
+---
 
 ## Extension Modes Beyond Plugins And Optional Dependencies
 
@@ -663,7 +663,7 @@ transaction boundary.
 
 Plugins are therefore the narrowest extension tool, not the default one.
 
-______________________________________________________________________
+---
 
 ## Migration Policy
 
@@ -703,7 +703,7 @@ Until the target packages physically exist, the current package metadata policy 
 machine SSOT for actual package names and fold targets. This ADR defines the target ontology and the
 destructive migration direction.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -729,7 +729,7 @@ families, not canonical semantic ownership. They are projections of adapter or s
 Without a contracts host, every capability package keeps re-embedding its own registries, schemas,
 and manifests. That is the root cause of repeated duplication and broken SSOT.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -749,7 +749,7 @@ ______________________________________________________________________
 | new `contracts` host becomes a second junk drawer     | declaration drift | Medium | allow only immutable schemas, registries, manifests, and typed contract models |
 | `surface` and `adapters` are created too mechanically | mixed ownership   | Medium | classify by invocation vs backend-provider ownership before moving modules     |
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -759,7 +759,7 @@ ______________________________________________________________________
 | split large packages into many technology-named packages | repeats historical fragmentation in a cleaner shape only              | Not adopted |
 | keep plugins and extras as the main extension path       | too narrow; does not cover contracts, surfaces, workers, or artifacts | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -769,7 +769,7 @@ ______________________________________________________________________
 - [ADR-040](adr-040-package-topology-and-canonical-host-convergence.md): Current-State Package Topology and Canonical Host Convergence
 - [Tao](../../../system/tao.md)
 
-______________________________________________________________________
+---
 
 ## Version History
 

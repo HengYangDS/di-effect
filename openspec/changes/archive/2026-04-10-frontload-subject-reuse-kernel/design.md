@@ -1,6 +1,6 @@
 # Design: Frontload Subject Reuse Kernel
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -14,7 +14,7 @@ This change formalizes that the proposal phase must decide `subject` and `reuse`
 `reuse=extract` is a topology move requiring design evidence, and that the existing governance
 reflection report is the place where those active decisions remain visible after execution.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -31,7 +31,7 @@ ______________________________________________________________________
 - Add a second ownership registry beside live capability specs.
 - Auto-refactor packages or auto-archive changes from reflection output.
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -55,7 +55,7 @@ ______________________________________________________________________
   - a separate meta-governance subsystem or planning OS because the same semantic kernel already
     fits inside OpenSpec authoring plus existing repo-local validation and reflection surfaces
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -75,7 +75,7 @@ ______________________________________________________________________
   chooses `extract` or `new`, the design must name which duplicate or residual surfaces will be
   consolidated or removed rather than allowing long-lived overlap.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -86,7 +86,7 @@ ______________________________________________________________________
 - RISK: reflection output grows. MITIGATION: the new data is projected into the existing governed
   report structure instead of adding another reporting surface.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -96,7 +96,7 @@ ______________________________________________________________________
 - Use governance reflection output as the current review surface for active subject/reuse drift.
 - Later archive this change into live specs once broader convergence work is ready to fold in.
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

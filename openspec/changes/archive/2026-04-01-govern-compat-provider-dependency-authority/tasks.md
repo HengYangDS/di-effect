@@ -1,6 +1,6 @@
 # Tasks: Govern compat provider dependency authority
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,7 +8,7 @@ ______________________________________________________________________
 - Progress: 8/8 completed
 - Last Updated: 2026-04-01
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
@@ -28,14 +28,14 @@ ______________________________________________________________________
   `openspec validate --specs`; full `openspec validate --changes` remains blocked by the separate
   active `work-tracking-provider-env-overlay-readiness` change.
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
 - [x] 0.1 Confirm the dependency-governance drift is an authority-model problem, not another package-specific special case.
 - [x] 0.2 Route the change to `layer-direction` and `proof-baseline`.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -43,7 +43,7 @@ ______________________________________________________________________
 - [x] 1.2 Derive assembly dependency proof from the authority registry and retire the old core-only rule.
 - [x] 1.3 Update targeted tests and live capability specs.
 
-______________________________________________________________________
+---
 
 ## Validation
 
@@ -52,7 +52,7 @@ ______________________________________________________________________
   `openspec validate govern-compat-provider-dependency-authority --type change`, and
   `openspec validate --specs`.
 
-______________________________________________________________________
+---
 
 ## Closeout
 

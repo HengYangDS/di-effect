@@ -1,6 +1,6 @@
 # Proposal: Resolve control-plane worktree root from the current checkout
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -14,7 +14,7 @@ The invariant is straightforward: when the control-plane runs inside one repo ch
 must bind to that checkout's root and state paths. Falling back to the installed-package root
 is only acceptable when the current working directory is not a recognizable repository checkout.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -34,7 +34,7 @@ Out of scope:
 - changing control-plane claim, task, or branch policies beyond root selection
 - changing `AGENTS_DIR` override behavior
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -50,7 +50,7 @@ None.
   recognizable checkout; facet:lifecycle=runtime,coordination; facet:surface=cli;
   facet:execution=host; facet:consumer=human,agent; facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

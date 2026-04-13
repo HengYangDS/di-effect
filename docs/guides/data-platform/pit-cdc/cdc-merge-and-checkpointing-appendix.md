@@ -20,7 +20,7 @@ Consistency rules:
 - If stream < any table, treat as inconsistent: roll back the table checkpoint or re-run merge.
 - If table merges lag, do **not** advance stream checkpoint beyond the last fully merged event.
 
-______________________________________________________________________
+---
 
 ## CDC Idempotency - Event Log
 
@@ -47,7 +47,7 @@ Notes:
 - Store `table_name` as STRING in meta tables to keep a single STRING-hash meta DB; normalize SYMBOL
   names at write time.
 
-______________________________________________________________________
+---
 
 ## CDC Merge - Batch + Parallel Safety
 
@@ -78,7 +78,7 @@ Notes:
 - Workers must not overlap `pk_bucket` ranges; this guarantees no write conflicts.
 - Use the same `worker_count` for both CDC ingest and zipper merge workers.
 
-______________________________________________________________________
+---
 
 ## CDC Merge Template - Production
 
@@ -143,7 +143,7 @@ Notes:
 - If you need strict bitemporal correctness, prefer `(source_ts, source_seq)` ordering and dedup
   first.
 
-______________________________________________________________________
+---
 
 ## Retry/Replay Runbook - Compact
 
@@ -159,7 +159,7 @@ Notes:
 - Checkpoints are authoritative for resume; snapshots are authoritative for repair.
 - Keep event log, checkpoints, and gap registry aligned to the same retention policy.
 
-______________________________________________________________________
+---
 
 ## Zipper Validation - Minimal
 
@@ -176,7 +176,7 @@ version_backwards = select * from t context by pk having version < prev(version)
 // Inspect non-empty result sets to locate violations.
 ```
 
-______________________________________________________________________
+---
 
 ## CDC Watermark and Late Buffer - Minimal Schema
 
@@ -211,7 +211,7 @@ Notes:
 - Cast SYMBOL fields (`table_name`, `op`) to STRING on insert (see streaming merge snippet).
 - Keep meta table retention aligned with backfill SLA.
 
-______________________________________________________________________
+---
 
 ## Streaming Merge - Watermark + Late Arrivals
 
@@ -257,7 +257,7 @@ Notes:
 - Late events can be replayed in a bounded backfill window.
 - Keep late buffer retention aligned with backfill SLA.
 
-______________________________________________________________________
+---
 
 ## Watermark Commit - Atomic-ish
 
@@ -279,7 +279,7 @@ Notes:
 - If validation fails, do not advance watermark; open incident and run repair.
 - For strict atomicity, store watermark in the same transactional system as zipper updates.
 
-______________________________________________________________________
+---
 
 ## Watermark + Checkpoint Consistency Matrix
 
@@ -296,7 +296,7 @@ Notes:
 - Always advance watermark after checkpoint; never the reverse.
 - If checkpoint is ahead of watermark, rewind checkpoint to watermark.
 
-______________________________________________________________________
+---
 
 ## Checkpoint Rollback + Replay - Minimal
 
@@ -321,7 +321,7 @@ Notes:
 - Use this only after validating that watermark is correct and stable.
 - Keep replay windows bounded to avoid full reprocess.
 
-______________________________________________________________________
+---
 
 ## Late Buffer Audit + Cleanup
 
@@ -341,7 +341,7 @@ Notes:
 - Keep late buffer retention >= backfill window.
 - If late buffer grows, increase replay frequency or widen watermark lag.
 
-______________________________________________________________________
+---
 
 ## Late Buffer Trigger - Policy
 
@@ -356,7 +356,7 @@ Notes:
 - Use the smallest replay window that fixes the observed drift.
 - Prefer replay off-peak to reduce zipper contention.
 
-______________________________________________________________________
+---
 
 ## Snapshot Repair - Dry-Run Diff
 
@@ -379,7 +379,7 @@ Notes:
 - Use these result sets to estimate repair impact before mutating zipper.
 - For large tables, hash payloads and compare hashes to reduce memory.
 
-______________________________________________________________________
+---
 
 ## Late Event Repair - Targeted
 

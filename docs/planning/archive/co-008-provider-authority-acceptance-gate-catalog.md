@@ -11,7 +11,7 @@
 Provide one consolidated gate catalog for stages `provider_readiness` and `authority_lock`,
 including objective pass criteria, evidence requirements, and stop conditions.
 
-______________________________________________________________________
+---
 
 ## Canonical Override
 
@@ -20,7 +20,7 @@ This gate catalog is kept for migration continuity. Authoritative gate baseline 
 - [`bp-004-implementation-program-and-legacy-erasure.md`](../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
 - [`bp-007-w0-baseline-freeze-conflict-matrix.md`](../../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md)
 
-______________________________________________________________________
+---
 
 ## Gate Catalog
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
 | `authority_lock`     | AL-G5   | Cutover recoverability       | Authority-lock checkpoint and handoff package               | Recovery requires hidden context             |
 | `authority_lock`     | AL-G6   | Summary schema validity      | Summary contract report for workflow lock evidence          | Missing or invalid lock schema in summaries  |
 
-______________________________________________________________________
+---
 
 ## Gate Ownership
 
@@ -49,7 +49,7 @@ ______________________________________________________________________
 | QA            | Validate evidence completeness and deterministic behavior |
 | PM/Automation | Maintain checkpoint/handoff continuity                    |
 
-______________________________________________________________________
+---
 
 ## Execution Policy
 
@@ -58,7 +58,7 @@ ______________________________________________________________________
 1. Gate bypass requires explicit change-note evidence and architecture approval.
 1. All gate outputs must be attached to stage checkpoint records.
 
-______________________________________________________________________
+---
 
 ## Minimum Command Set
 
@@ -80,7 +80,7 @@ python scripts/ops/capture_rollout_checkpoint.py --stage provider_readiness --ne
 python scripts/ops/capture_rollout_checkpoint.py --stage authority_lock --next-action "advance to runtime_enforcement"
 ```
 
-______________________________________________________________________
+---
 
 ## Exit Rule
 

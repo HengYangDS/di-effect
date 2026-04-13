@@ -20,7 +20,7 @@ current boundaries or fill gaps are adopted.
 | Prior assumption: no compatibility or breaking-change cost                                                                  | ADR-020, ADR-032                                                 | Superseded; compatibility boundaries and migration policy are now required.                                                                                                     |
 | Prior simplification (Result + Computation only)                                                                            | ADR-003, ADR-023                                                 | Superseded; Effect remains core; FP adapters stay in extensions.                                                                                                                |
 
-______________________________________________________________________
+---
 
 ## Archive Delta Rationale Appendix
 

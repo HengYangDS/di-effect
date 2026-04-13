@@ -1,12 +1,12 @@
 # Runtime Boundary Loading Specification
 
-______________________________________________________________________
+---
 
 ## Purpose
 
 Approved runtime loading patterns used to preserve static architecture boundaries.
 
-______________________________________________________________________
+---
 
 ## Requirements
 

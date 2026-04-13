@@ -10,7 +10,7 @@
 
 Guarantee recoverable execution when work moves across separate chat sessions, operators, or agent instances.
 
-______________________________________________________________________
+---
 
 ## Required Artifacts
 
@@ -21,7 +21,7 @@ ______________________________________________________________________
   mirrors of the same continuity kernel.
 - OpenSpec references for every accepted design or scope change.
 
-______________________________________________________________________
+---
 
 ## Checkpoint Contract
 
@@ -37,7 +37,7 @@ Each checkpoint JSON projection must include:
 
 Missing fields invalidate the checkpoint.
 
-______________________________________________________________________
+---
 
 ## Handoff Contract
 

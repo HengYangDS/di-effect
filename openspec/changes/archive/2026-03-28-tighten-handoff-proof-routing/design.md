@@ -1,6 +1,6 @@
 # Design: Tighten handoff proof routing
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -18,7 +18,7 @@ That mechanism is not the problem here. The problem is the data bound to it:
 That mismatch makes the universal gate claim resolver look semantically wrong even though the
 resolver itself is behaving as designed.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -34,7 +34,7 @@ ______________________________________________________________________
 - invent a new collaboration-runtime proof model in the same change; and
 - broaden the universal gate from observe mode into a new execution authority.
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -54,7 +54,7 @@ ______________________________________________________________________
   - special-casing handoff proof selection inside `governance_kernel.py` instead of correcting the
     tracked registry snapshot data
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -67,7 +67,7 @@ ______________________________________________________________________
 - Keep handoff-specific script wiring in scope so generator/checker and related policy wiring still
   trigger the handoff proof.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -78,7 +78,7 @@ ______________________________________________________________________
   Mitigation: include the generator, checker, and handoff-specific policy wiring files in the
   narrowed scope and protect them with regression tests.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -88,7 +88,7 @@ ______________________________________________________________________
   cases.
 - Validate the targeted routing and bootstrap checks before leaving the change active.
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

@@ -11,7 +11,7 @@
 - [PIT Operations and Risk Management](#pit-operations-and-risk-management)
 - [PIT Recovery Workflow](#pit-recovery-workflow)
 
-______________________________________________________________________
+---
 
 ## PIT Operations and Risk Management
 
@@ -179,7 +179,7 @@ Notes:
 - Use the same `backfill.window` and `backfill.event_window` across systems.
 - Always tag runs with `release.version` and `ownership.team`.
 
-______________________________________________________________________
+---
 
 ## PIT Recovery Workflow
 

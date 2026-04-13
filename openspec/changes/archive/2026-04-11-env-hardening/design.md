@@ -1,6 +1,6 @@
 # Design: Env Hardening
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -17,7 +17,7 @@ The branch already carries the implementation work. The remaining gap is to reco
 ownership cleanly enough that OpenSpec and policy gates can validate the change as one coherent
 hardening slice.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -36,7 +36,7 @@ ______________________________________________________________________
 - Change remote publication or archive lifecycle policy.
 - Redesign package topology beyond the repairs needed to keep governed CLI entrypoints discoverable.
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -59,7 +59,7 @@ ______________________________________________________________________
   - keeping docs, CI, IDE sync, and control-plane mutation on separate inline env/state
     assumptions, because that preserves the drift this hardening slice is removing
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -76,7 +76,7 @@ ______________________________________________________________________
   doctor-entry helpers after Typer migrations, so helper modules remain implementation details
   instead of standalone smoke/completion targets.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -89,7 +89,7 @@ ______________________________________________________________________
 - Risk: stricter CLI entrypoint discovery can miss future commands if they bypass the inventory
   helpers. Mitigation: completion, smoke, and inventory checks all reuse the same discovery layer.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -98,7 +98,7 @@ ______________________________________________________________________
 - Keep the change active until `python -m scripts.run.run_policy --mode fast` passes again.
 - Archive the change during normal task closeout after live-spec synchronization is ready.
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

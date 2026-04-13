@@ -21,7 +21,7 @@ Notes:
 - Isolate resources for high-frequency books.
 - Normalize `action` to `add/update/delete` for replay consistency.
 
-______________________________________________________________________
+---
 
 ## GOV-03.05 Multi-Source Market Data Fusion
 

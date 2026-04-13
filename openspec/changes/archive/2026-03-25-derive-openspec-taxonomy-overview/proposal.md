@@ -1,6 +1,6 @@
 # Proposal: Derive OpenSpec Taxonomy Overview
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -15,7 +15,7 @@ surface and every other overview is derived from it. The next step is therefore 
 the published taxonomy overview a projection of the live boundary docs instead of a second
 hand-authored registry.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -36,7 +36,7 @@ Out of scope:
 - replacing official OpenSpec CLI lifecycle commands with repository-local workflow
   semantics.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -52,7 +52,7 @@ None.
 If one work item spans multiple independent primary invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

@@ -1,6 +1,6 @@
 # Proposal: Refine OpenSpec Capability Registry And Runtime Proof
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -20,7 +20,7 @@ execution expressed through `surface` or `mode`. Without an explicit historical
 interpretation layer, routing signals can overstate certainty or count invalid historical
 facet metadata as if it were valid current coverage.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -46,7 +46,7 @@ Out of scope:
 - Replace official OpenSpec lifecycle semantics with a repo-local dialect.
 - Claim remote MCP transport support when the repository only provides a local stdio bridge.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -69,7 +69,7 @@ None.
 
 If one work item spans multiple independent live capability invariants, split it into separate changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

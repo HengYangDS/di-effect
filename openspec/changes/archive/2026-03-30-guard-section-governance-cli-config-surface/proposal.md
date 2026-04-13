@@ -1,6 +1,6 @@
 # Proposal: Guard section-governance CLI config surface
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -12,7 +12,7 @@ noise during `--help` rendering and made the CLI surface ambiguous for humans an
 The fix is a proof-lane contract adjustment, not a policy-rule change. The script must keep the
 shared `--config` meaning intact and move its business-specific policy path onto a distinct flag.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -29,7 +29,7 @@ Out of scope:
 - changing section-governance rule semantics, candidate selection, or exception handling
 - renaming other proof-lane script flags that do not collide with shared CLI framework options
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -48,7 +48,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

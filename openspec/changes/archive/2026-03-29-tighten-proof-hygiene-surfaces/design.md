@@ -1,6 +1,6 @@
 # Design: Tighten proof hygiene surfaces
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -17,7 +17,7 @@ on every commit. The remaining residue came from three sources:
 The hard boundary is unchanged: the repository must retain the same semantics while converging on a
 cleaner stored form.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -33,7 +33,7 @@ ______________________________________________________________________
 - introducing new public APIs for quality inventory helpers
 - changing proof-lane selection or policy ordering
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -52,7 +52,7 @@ ______________________________________________________________________
   - Rationale: SSOT link normalization and generated inventory projections should converge in one
     proof-hygiene pass instead of creating follow-up drift.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -70,7 +70,7 @@ ______________________________________________________________________
 
   - Mitigation: keep edits structural only: stable links, not substantive content rewrites.
 
-______________________________________________________________________
+---
 
 ## Validation Plan
 

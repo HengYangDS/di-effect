@@ -33,7 +33,7 @@ This document is split into focused sections:
 
 For cross-links and navigation, use the section index above.
 
-______________________________________________________________________
+---
 
 ## Core Concepts - 30-Second Version
 
@@ -74,7 +74,7 @@ injector.register(Databasee, lambda: Databasee())
 db = injector.resolve(Databasee)
 ```
 
-______________________________________________________________________
+---
 
 ## Module Imports
 
@@ -124,7 +124,7 @@ _imports = (
 )
 ```
 
-______________________________________________________________________
+---
 
 ## Module Layout Quick Rules
 
@@ -177,7 +177,7 @@ ______________________________________________________________________
   For direct [RUN-95](runbook-registry.md) invocation, use `DI_EFFECT_MODULE_LAYOUT_FULL=1` to force full scans;
   [`RUN-01 --mode full`](runbook-registry.md) already preserves repo-wide module-layout semantics.
 
-______________________________________________________________________
+---
 
 ## Script/Example Skeleton
 
@@ -213,7 +213,7 @@ if __name__ == "__main__":
     raise SystemExit(main())
 ```
 
-______________________________________________________________________
+---
 
 ## Common Patterns
 
@@ -221,7 +221,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 
-______________________________________________________________________
+---
 
 ## Register Dependencies
 
@@ -331,7 +331,7 @@ class B:
         self.a = a
 ```
 
-______________________________________________________________________
+---
 
 ## CLI Troubleshooting
 
@@ -364,7 +364,7 @@ di-effect init --script scripts/run/run_policy.py --config var/config/policy.tom
 
 Preview: add `--dry-run` to `di-effect init` before writing; add `--force` to overwrite.
 
-______________________________________________________________________
+---
 
 ## App-Layer Minimization - Quick Picks
 
@@ -401,7 +401,7 @@ ______________________________________________________________________
 - **Spec order**: merge base -> env -> test explicitly; use override=True for conflicts.
 - **Spec fingerprint cache**: compute deterministic hash and reuse compiled injectors.
 
-______________________________________________________________________
+---
 
 ## Testing Patterns
 
@@ -409,7 +409,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 
-______________________________________________________________________
+---
 
 ## Unit Test
 
@@ -484,7 +484,7 @@ def test_not_found() -> Any:
     assert "suggestions" in exc.value.context
 ```
 
-______________________________________________________________________
+---
 
 ## Integration Test Environment
 
@@ -524,7 +524,7 @@ Notes:
 - Use [RUN-40](runbook-registry.md) with `up --profile heavy` to
   start MSSQL/DolphinDB (optional but recommended for full coverage).
 
-______________________________________________________________________
+---
 
 ## Debugging Tips
 
@@ -532,7 +532,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 
-______________________________________________________________________
+---
 
 ## Inspect Dependency Graph
 
@@ -591,7 +591,7 @@ except DependencyNotFoundError as e:
     # Output: Did you mean: ['Databasee']
 ```
 
-______________________________________________________________________
+---
 
 ## Performance Tuning
 
@@ -599,7 +599,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 
-______________________________________________________________________
+---
 
 ## Use Caches
 
@@ -685,7 +685,7 @@ async def run_request() -> Any:
     result.fold(lambda error: None, lambda value: None)
 ```
 
-______________________________________________________________________
+---
 
 ## Concurrency Safety
 
@@ -693,7 +693,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 
-______________________________________________________________________
+---
 
 ## Single-threaded - default
 
@@ -742,7 +742,7 @@ async_injector = AsyncInjector()
 result = await async_injector.run(handler)
 ```
 
-______________________________________________________________________
+---
 
 ## ADR Quick Index
 
@@ -762,7 +762,7 @@ ______________________________________________________________________
 | 013 | Progressive compilation     | `registry._version`                  |
 | 018 | Mermaid + JSON              | `to_mermaid()`, `to_json()`          |
 
-______________________________________________________________________
+---
 
 ## Documentation Consistency Checks - when updating ADR/core docs
 
@@ -774,7 +774,7 @@ ______________________________________________________________________
 - Dependency naming follows `dep` / `ctx` / `resolved_dependencies`
 - SSOT metadata block is required after H1 ([SSOT-26](runbook-registry.md))
 
-______________________________________________________________________
+---
 
 ## Package Metadata Checks - when updating pyproject.toml
 
@@ -788,7 +788,7 @@ ______________________________________________________________________
   [RUN-05](runbook-registry.md), [RUN-08](runbook-registry.md), [RUN-65](runbook-registry.md),
   [RUN-66](runbook-registry.md), and [RUN-67](runbook-registry.md)
 
-______________________________________________________________________
+---
 
 ## Common Pitfalls
 
@@ -796,7 +796,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 
-______________________________________________________________________
+---
 
 ## Incorrect flat_map Return Type
 
@@ -878,7 +878,7 @@ async def run_request_flow() -> Any:
         await service.do_something()
 ```
 
-______________________________________________________________________
+---
 
 ## Coding Conventions
 
@@ -886,7 +886,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 
-______________________________________________________________________
+---
 
 ## Naming
 
@@ -950,24 +950,18 @@ Rules of thumb:
 - Signature-level docstring lint (pydoclint) targets [`packages/`](../../../packages/) only;
   scripts/tools/examples use module layout enforcement for presence and private multi-line reasons.
 
-______________________________________________________________________
+---
 
 ## Quick Links
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
-
 - **Docs**: [Guides Index](../../README.md)
-
 - **API reference**: [Quick Start Guide](../../architecture/framework-overview-quick-start-and-examples.md#quick-start-guide)
-
 - **Implementation**:
 
   [Core Type Implementation](../../architecture/implementation-reference.md)
-
 - **ADR decisions**: [Architecture Decision Records (ADR)](../../adr/README.md)
 
 **Tip**: Print this page and keep it near your monitor.

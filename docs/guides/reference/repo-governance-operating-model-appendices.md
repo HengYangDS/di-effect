@@ -10,7 +10,7 @@ Back: [Repository Governance Operating Model](repo-governance-operating-model.md
 
 Provide a stable appendix index while keeping each appendix volume below the doc soft-size threshold.
 
-______________________________________________________________________
+---
 
 ## Appendix Volumes
 

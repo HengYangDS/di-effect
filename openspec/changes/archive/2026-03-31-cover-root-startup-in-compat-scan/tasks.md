@@ -1,6 +1,6 @@
 # Tasks: Cover Root Startup In Compat Scan
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 5/5 completed
 - Last Updated: 2026-03-31
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
   as `repo_startup.py` or `repo_path_bootstrap.py` uncovered when the extra-path policy omits
   them.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -28,13 +28,13 @@ ______________________________________________________________________
   `repo_path_bootstrap.py` to the compat-import extra-path policy.
 - [x] 1.2 Keep the targeted compat-import policy proof aligned with the expanded default surface.
 
-______________________________________________________________________
+---
 
 ## Validation
 
 - [x] 2.1 Run targeted pytest coverage for compat-import policy defaults and the default-scan proof.
 
-______________________________________________________________________
+---
 
 ## Closeout
 

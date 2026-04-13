@@ -17,7 +17,7 @@ That split invites residue and inconsistency:
 The workflow needs one explicit retirement surface so landed-task cleanup is as deterministic as the
 rest of the local-first branch lifecycle.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -29,7 +29,7 @@ ______________________________________________________________________
 - Update contributor, IDE, and runbook docs so post-landing local cleanup prefers the new retire
   command and keeps `archive_task_branch_refs` as the ref-only fallback.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -44,7 +44,7 @@ None.
   closed on dirty, unmerged, or self-retiring cleanup attempts; facet:lifecycle=cleanup,recovery;
   facet:surface=cli,docs; facet:consumer=human,agent; facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

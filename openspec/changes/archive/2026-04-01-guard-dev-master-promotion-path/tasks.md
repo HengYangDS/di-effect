@@ -1,6 +1,6 @@
 # Tasks: Guard dev -> master promotion path
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 9/9 completed
 - Last Updated: 2026-04-01
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
   promotion created the governance gap.
 - [x] 0.2 Route the fix to `proof-lane-execution` instead of inventing a second CI-policy dialect.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -31,14 +31,14 @@ ______________________________________________________________________
 - [x] 1.4 Update contributor and governance docs to state that `master` only accepts promotions
   from `dev`.
 
-______________________________________________________________________
+---
 
 ## Validation
 
 - [x] 2.1 Run targeted unit and OpenSpec validation for the new guard.
 - [x] 2.2 Run the fast policy lane to prove the guard composes cleanly with existing checks.
 
-______________________________________________________________________
+---
 
 ## Closeout
 

@@ -1,6 +1,6 @@
 # Tasks: Converge YouTrack Env Contract
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 12/12 completed
 - Last Updated: 2026-04-02
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -22,7 +22,7 @@ ______________________________________________________________________
   MCP configuration convergence.
 - [x] 0.3 Record the typed-config boundary and local default-port decision in the design artifact.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -39,7 +39,7 @@ ______________________________________________________________________
 - [x] 1.6 Keep MCP template env path normalization compatible with the current `dev` helper layout
   while retaining the public `di_effect_tooling.mcp.runtime.template_env` surface.
 
-______________________________________________________________________
+---
 
 ## Validation
 

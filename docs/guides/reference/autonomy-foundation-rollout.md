@@ -12,7 +12,7 @@
 Define executable autonomy foundation rollout lanes so human + agent collaboration can run as a
 governed, Docker-only, continuously improving system.
 
-______________________________________________________________________
+---
 
 ## Stage Lanes
 
@@ -75,7 +75,7 @@ Governance Consistency:
 - Success:
   collaboration gate + policy gate pass.
 
-______________________________________________________________________
+---
 
 ## Unified Execution
 
@@ -96,7 +96,7 @@ Report:
 
 - `var/artifacts/autonomy/autonomy_foundation_rollout_report.json`
 
-______________________________________________________________________
+---
 
 ## Rollback and Safety
 
@@ -107,7 +107,7 @@ ______________________________________________________________________
 - Destructive refactor must stay evidence-tagged:
   `just destructive-refactor-lane evidence_tag=<tag>`.
 
-______________________________________________________________________
+---
 
 ## Metrics
 

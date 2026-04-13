@@ -12,7 +12,7 @@ declared dependencies. That leaves one tool-first gap:
 The existing `tool-first` principle currently waives `deptry` through a central exception because no
 canonical runner, policy surface, or proof-lane integration exists yet.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -29,7 +29,7 @@ Out of scope:
 - adopting `semgrep` or `jscpd` in the same increment
 - enabling noisy `DEP002`/`DEP005` findings before repository semantics are tightened further
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -44,7 +44,7 @@ None.
   misplaced dev dependencies through repo-owned policy before merge; facet:lifecycle=commit,validation;
   facet:surface=cli,inventory; facet:consumer=human,agent; facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

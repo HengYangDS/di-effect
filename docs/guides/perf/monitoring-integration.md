@@ -16,7 +16,7 @@ integrations in di-effect-observability:
 For Datadog, CloudWatch, or other backends, route via OpenTelemetry exporters or write a custom hook
 plugin.
 
-______________________________________________________________________
+---
 
 ## Prometheus Metrics (MetricsPlugin)
 
@@ -65,7 +65,7 @@ sum(rate(di_dependency_calls_total{status="error"}[5m]))
 sum(rate(di_dependency_calls_total{status=~"success|error"}[5m]))
 ```
 
-______________________________________________________________________
+---
 
 ## OpenTelemetry (OpenTelemetryPlugin)
 
@@ -91,7 +91,7 @@ Notes:
 - Plugin emits spans for `di.resolve.*`, `di.computation.*`, and scope events.
 - Use OTel exporters to forward to Datadog, CloudWatch, or other backends.
 
-______________________________________________________________________
+---
 
 ## Structured Logging (StructuredLoggingPlugin)
 
@@ -111,7 +111,7 @@ hooks = get_global_hooks()
 hooks.register(StructuredLoggingPlugin())
 ```
 
-______________________________________________________________________
+---
 
 ## Grafana Dashboard (Prometheus)
 
@@ -123,7 +123,7 @@ Example panels:
   `sum(rate(di_dependency_calls_total{status="error"}[5m])) / sum(rate(di_dependency_calls_total{status=~"success|error"}[5m]))`
 - Computation latency: `histogram_quantile(0.95, rate(di_computation_duration_ms_bucket[5m]))`
 
-______________________________________________________________________
+---
 
 ## Alert Rules
 
@@ -150,7 +150,7 @@ groups:
           description: "Dependency error rate is {{ $value | humanizePercentage }}"
 ```
 
-______________________________________________________________________
+---
 
 ## Best Practices
 
@@ -159,7 +159,7 @@ ______________________________________________________________________
   sampling or grouping when needed).
 - Treat observability as optional: hooks must never raise.
 
-______________________________________________________________________
+---
 
 ## See Also
 

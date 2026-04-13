@@ -1,13 +1,13 @@
 # Design: Export GitLab branch-governance admin surface
 
-______________________________________________________________________
+---
 
 ## Scope
 
 Add one local-first export command that derives operator-facing GitLab admin material from the
 tracked governance policy without calling GitLab APIs.
 
-______________________________________________________________________
+---
 
 ## Decisions
 

@@ -1,6 +1,6 @@
 # Tasks: Recover Fast Proof And Bootstrap Contracts
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 9/9 completed
 - Last Updated: 2026-04-12
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -22,7 +22,7 @@ ______________________________________________________________________
   `control-plane-coordination`.
 - [x] 0.3 Record the design decisions for Windows temp-root handling and shared helper reuse.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -34,7 +34,7 @@ ______________________________________________________________________
   boundary-safe Windows path handling.
 - [x] 1.4 Refresh generated governance artifacts required by the fast policy lane after the repair.
 
-______________________________________________________________________
+---
 
 ## Validation
 

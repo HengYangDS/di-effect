@@ -13,7 +13,7 @@
 - **Next**: [Advanced Features](advanced-features.md)
 - **Parent**: [CODE_EXAMPLES Index](code-examples.md)
 
-______________________________________________________________________
+---
 
 ## Basic Usage Examples
 
@@ -194,7 +194,7 @@ result = injector.run(use_services)
 1. `.get()`: resolves dependency on first access
 1. Cycles are still detected during graph build
 
-______________________________________________________________________
+---
 
 ## Effect Monad Examples
 
@@ -291,7 +291,7 @@ value = result.fold(lambda e: 0, lambda value: value)  # 21
   Success holds Exception), ensure
 - `di_effect_core.result.inspectors`: inspect_success/inspect_failure
 
-______________________________________________________________________
+---
 
 ## Document Navigation (continued)
 
@@ -299,7 +299,7 @@ ______________________________________________________________________
 - **Next**: [Advanced Features](advanced-features.md)
 - **Parent**: [CODE_EXAMPLES Index](code-examples.md)
 
-______________________________________________________________________
+---
 
 ## Example ID Index
 
@@ -311,7 +311,7 @@ This module contains the following Example IDs:
 - `EFFECT-001`: Effect Basics
 - `RESULT-001`: Result Monad Operations
 
-______________________________________________________________________
+---
 
 ## Version History
 
@@ -320,7 +320,7 @@ ______________________________________________________________________
 | 2.0     | 2026-02-20 | Split from main CODE_EXAMPLES.md; improved formatting and navigation |
 | 1.5     | 2026-02-01 | Original content from unified CODE_EXAMPLES.md                       |
 
-______________________________________________________________________
+---
 
 ## Maintenance
 

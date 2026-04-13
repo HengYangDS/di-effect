@@ -35,7 +35,7 @@ context metadata.
 - UI and BI tooling details are in [Data Platform - BI and Consumption](bi-consumption.md).
 - Real-time streaming internals are in [Data Platform - Streaming and Real-time](streaming-realtime.md).
 
-______________________________________________________________________
+---
 
 ## Design Principles
 
@@ -49,7 +49,7 @@ Principles:
 - **PIT by default**: `effective_time` + `as_of` always available.
 - **Extension-safe**: new asset classes add type fields, not new base entities.
 
-______________________________________________________________________
+---
 
 ## Time Semantics and PIT
 
@@ -70,7 +70,7 @@ Rules:
 
 Reference: [`pit-cdc/foundations.md`](pit-cdc/foundations.md) and [`pit-cdc/cdc-merge-and-checkpointing.md`](pit-cdc/cdc-merge-and-checkpointing.md).
 
-______________________________________________________________________
+---
 
 ## Run Context (SSOT)
 
@@ -96,7 +96,7 @@ RunManifest and propagated to all steps. Use `run.context.required=true` (or
 
 `RunManifest` includes the RunContext plus execution metadata (inputs, outputs, checkpoints).
 
-______________________________________________________________________
+---
 
 ## Domain Architecture Overview
 
@@ -152,7 +152,7 @@ flowchart LR
  class Feature,Factor,Signal,Port,Back layer3
 ```
 
-______________________________________________________________________
+---
 
 ## Data Domain Model (SSOT)
 
@@ -203,7 +203,7 @@ Notes:
 - Backtests, training runs, and BI exports reference the same dataset ids for reproducibility.
 - PIT correctness is enforced by `effective_time` + `as_of` in all scenarios.
 
-______________________________________________________________________
+---
 
 ## Unified Instrument Schema and Derivatives
 
@@ -259,7 +259,7 @@ Notes:
 - Trading calendar and timezone mapping are owned by `Calendar` and `Session`.
 - Keep asset identifiers consistent across vendors and internal symbology.
 
-______________________________________________________________________
+---
 
 ## Session and Intraday Semantics
 
@@ -278,7 +278,7 @@ Rules:
 - A market can have multiple sessions per trading day.
 - `event_time` is preserved for tick/snapshot; `as_of` governs PIT queries.
 
-______________________________________________________________________
+---
 
 ## Symbology, Calendar, Universe
 
@@ -302,7 +302,7 @@ ______________________________________________________________________
 Service contracts and interfaces are defined in
 [Reference Services (Calendar, Symbology, Universe)](reference-services.md).
 
-______________________________________________________________________
+---
 
 ## Business Domain Model
 
@@ -320,7 +320,7 @@ Rules:
 - Factors are **cross-sectional** by default; time-series factors are explicit.
 - Business artifacts must embed `run_id` and `as_of`.
 
-______________________________________________________________________
+---
 
 ## Universe Construction and Composition
 
@@ -341,7 +341,7 @@ Rules:
 - Composite universes must retain provenance (source universe + rule).
 - Overrides are tracked as events with reasons and validity windows.
 
-______________________________________________________________________
+---
 
 ## Multi-Market and Multi-Frequency Dimensions
 
@@ -357,7 +357,7 @@ ______________________________________________________________________
 
 Dimension keys are **always** part of RunContext or dataset metadata.
 
-______________________________________________________________________
+---
 
 ## Frequency Coverage and Data Types
 
@@ -373,7 +373,7 @@ Rules:
 - Minute and daily bars are first-class.
 - Tick/snapshot are supported but not required for all workflows.
 
-______________________________________________________________________
+---
 
 ## Constraints and Automation
 
@@ -392,7 +392,7 @@ Automation targets:
 - Auto-detect roll points for futures based on rule registry.
 - Auto-generate `as_of` validation checks in the pipeline compiler.
 
-______________________________________________________________________
+---
 
 ## CSV Format Control (Design Baseline)
 
@@ -413,7 +413,7 @@ Rules:
 - CSV options are normalized once and mapped into pandas/polars/stdlib.
 - `CSVOptions` is SSOT; adapters only translate.
 
-______________________________________________________________________
+---
 
 ## Integration with DSL and Spec
 
@@ -427,7 +427,7 @@ ______________________________________________________________________
 Reference: [Data Platform - DSL Core](dsl.md) and [Data Platform - Spec/Plan/Runner
 Architecture](spec-plan-runner.md).
 
-______________________________________________________________________
+---
 
 ## Version History
 

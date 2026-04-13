@@ -1,6 +1,6 @@
 # Proposal: Stabilize quality inventory runtime
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -16,7 +16,7 @@ The invariant is small but strict: quality inventory runtime must depend only on
 source-tree helpers, and the affected entrypoints must resolve those helpers deterministically
 without requiring an editable reinstall.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -37,7 +37,7 @@ Out of scope:
 - changing the quality inventory report schema, semantics, or Markdown layout
 - changing hosted-CI validator behavior beyond restoring the broken quality inventory runtime path
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -53,7 +53,7 @@ None.
   facet:lifecycle=runtime,validation; facet:surface=cli; facet:execution=host;
   facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

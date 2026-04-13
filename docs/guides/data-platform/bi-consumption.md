@@ -18,7 +18,7 @@
 - [Integration Patterns](#integration-patterns)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
 
-______________________________________________________________________
+---
 
 ## Scope and Principles
 
@@ -63,7 +63,7 @@ graph LR
  Sem --> Api
 ```
 
-______________________________________________________________________
+---
 
 ## Capability Map
 
@@ -75,7 +75,7 @@ ______________________________________________________________________
 | BI workspaces    | dashboards and exploration                | external BI systems              |
 | Serving cache    | query acceleration and reuse              | cache engines and query gateways |
 
-______________________________________________________________________
+---
 
 ## Minimal Contracts
 
@@ -117,7 +117,7 @@ Notes:
   Keys.
 - `quality.*` are metadata keys; `quality.pass` is a signal emitted by the quality adapter.
 
-______________________________________________________________________
+---
 
 ## Metric Versioning and Definition Governance (Minimal)
 
@@ -141,7 +141,7 @@ Notes:
 - Metric registry stays external; keep references in `bi.*`.
 - Align deprecation windows with API or dataset versioning.
 
-______________________________________________________________________
+---
 
 ## Query Governance and Limits (Minimal)
 
@@ -159,7 +159,7 @@ Notes:
 - Use `workload.class=interactive` and `resource.queue` to isolate BI load.
 - Limits are service configs; do not add new metadata keys outside the registry.
 
-______________________________________________________________________
+---
 
 ## Integration Patterns
 
@@ -170,7 +170,7 @@ ______________________________________________________________________
 | Data APIs      | expose datasets as APIs for apps/notebooks | reuse lineage + governance metadata |
 | Acceleration   | cache or materialize BI-ready datasets     | prefer pushdown, avoid duplication  |
 
-______________________________________________________________________
+---
 
 ## Reference BI Services (Local)
 
@@ -191,7 +191,7 @@ Notes:
 - Keep BI metadata (`bi.*`) in pipeline metadata to enable discovery.
 - Pin image versions and configure external DBs for production deployments.
 
-______________________________________________________________________
+---
 
 ## Stage 2 PoC Reference
 
@@ -206,7 +206,7 @@ Example:
 
 - [`examples/advanced_production/governance.py`](../../../examples/advanced_production/governance.py)
 
-______________________________________________________________________
+---
 
 ## What This Guide Does Not Redesign
 

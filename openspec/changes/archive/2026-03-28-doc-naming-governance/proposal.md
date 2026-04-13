@@ -11,7 +11,7 @@ files, and exception expiry only failed after the deadline instead of before it.
 left hidden policy debt in place and made repo-wide enforcement inconsistent with the tracked naming
 policy.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -30,7 +30,7 @@ ______________________________________________________________________
 - Extend regression coverage for policy loading, stale inventory failure modes, redirect-backed
   identity preservation, and active decision-path migration.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -48,7 +48,7 @@ None.
   facet:lifecycle=authoring,validation,migration; facet:surface=docs,schema,cli;
   facet:consumer=human,hybrid; facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Out of Scope
 
@@ -57,7 +57,7 @@ ______________________________________________________________________
 - Resetting local YouTrack state or changing unrelated repo-wide format-selection debt.
 - Archiving this change or updating unrelated capability specs outside the normal closeout flow.
 
-______________________________________________________________________
+---
 
 ## Impact
 

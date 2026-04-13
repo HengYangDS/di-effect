@@ -1,6 +1,6 @@
 # Design: govern-path-resolution-wrapper-exceptions
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -13,7 +13,7 @@ The repository already has a stronger exception pattern in naming, compatibility
 other policy surfaces: exceptions are structured, accountable, and validated against a renewal
 window.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -30,7 +30,7 @@ ______________________________________________________________________
 - Rework redundant-wrapper detection rules.
 - Introduce a second exception registry file for this policy surface.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -41,7 +41,7 @@ ______________________________________________________________________
 - Export both structured exceptions and flattened wrapper values from the loader so existing checks
   can remain simple.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -49,7 +49,7 @@ ______________________________________________________________________
   Mitigation: the current inventory is empty, and the additional metadata is the point of the
   hardening when a future exception is added.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 

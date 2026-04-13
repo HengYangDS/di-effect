@@ -13,7 +13,7 @@
 - **Next**: [Application Patterns](application-patterns.md)
 - **Parent**: [CODE_EXAMPLES Index](code-examples.md)
 
-______________________________________________________________________
+---
 
 ## Naming Conventions Examples
 
@@ -40,7 +40,7 @@ effect.flat_map(lambda x: Effect.pure(x * 2))
 effect.flatMap(lambda x: Effect.pure(x * 2))  # Non-standard alias
 ```
 
-______________________________________________________________________
+---
 
 ## Advanced Type System Examples
 
@@ -121,7 +121,7 @@ ErrorHandler = Callable[[E_contra], None]
 - **Contravariant**: only for callback inputs (E_contra/T_contra)
 - **Covariant**: only in local read-only protocol views (avoid public API pollution)
 
-______________________________________________________________________
+---
 
 ## Document Navigation (continued)
 
@@ -129,7 +129,7 @@ ______________________________________________________________________
 - **Next**: [Application Patterns](application-patterns.md)
 - **Parent**: [CODE_EXAMPLES Index](code-examples.md)
 
-______________________________________________________________________
+---
 
 ## Example ID Index
 
@@ -139,7 +139,7 @@ This module contains the following Example IDs:
 - `TYPEVAR-001`: Centralized TypeVar Management
 - `VARIANCE-001`: Variance Decision Rules
 
-______________________________________________________________________
+---
 
 ## Version History
 
@@ -148,7 +148,7 @@ ______________________________________________________________________
 | 2.0     | 2026-02-20 | Split from main CODE_EXAMPLES.md; improved formatting and navigation |
 | 1.5     | 2026-02-01 | Original content from unified CODE_EXAMPLES.md                       |
 
-______________________________________________________________________
+---
 
 ## Maintenance
 

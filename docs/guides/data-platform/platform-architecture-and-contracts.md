@@ -8,7 +8,7 @@
 - **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 - **Purpose**: Architecture boundary, extensibility, and contract detail extracted from the guide index.
 
-______________________________________________________________________
+---
 
 ## Platform Architecture - Overview
 
@@ -77,7 +77,7 @@ Notes:
 - Runtime systems execute and store data.
 - Adapters bridge both.
 
-______________________________________________________________________
+---
 
 ## Architecture Overview
 
@@ -138,7 +138,7 @@ graph LR
  class Comp,Inj layer1
 ```
 
-______________________________________________________________________
+---
 
 ## Extensibility Contract
 
@@ -161,7 +161,7 @@ Rules:
 - Metadata schemas evolve with backward-compatible defaults.
 - Optional dependencies load at extension boundaries.
 
-______________________________________________________________________
+---
 
 ## Resolved Questions - Logic
 
@@ -194,7 +194,7 @@ Notes:
 - `checkpoint.store.type=redis` is protocol-based; Redis-compatible engines (for example, Dragonfly)
   are valid drop-in options.
 
-______________________________________________________________________
+---
 
 ## Data Platform - Overview
 
@@ -239,7 +239,7 @@ ______________________________________________________________________
 - **Back**: [Data Platform Guide](README.md)
 - **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](spec-plan-runner.md)
 
-______________________________________________________________________
+---
 
 ## Section Index
 

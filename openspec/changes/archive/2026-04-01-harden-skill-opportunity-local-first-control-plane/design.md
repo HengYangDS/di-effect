@@ -1,6 +1,6 @@
 # Design: Harden skill opportunity local-first control plane
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -8,7 +8,7 @@ Promote the already-implemented local-first behavior into the existing
 `control-plane-coordination`, `provider-boundaries`, `proof-lane-execution`, and
 `schedule-maintenance` capabilities instead of inventing a parallel opportunity-sync capability.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -26,7 +26,7 @@ The new behavior has two distinct contracts that both need to stay stable:
 Those contracts touch four capability boundaries, so the correct fix is a coordinated delta across
 those existing capabilities rather than a new isolated surface.
 
-______________________________________________________________________
+---
 
 ## Design Choices
 
@@ -76,7 +76,7 @@ ______________________________________________________________________
 - doctor output escalates missing reports and blocking degraded inputs, while advisory warning
   inputs stay visible in metadata without failing health on their own
 
-______________________________________________________________________
+---
 
 ## Validation Plan
 

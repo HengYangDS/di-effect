@@ -22,7 +22,7 @@
 - Batch/stream isolation and quota enforcement.
 - Pre-upgrade regression and staged rollout.
 
-______________________________________________________________________
+---
 
 ## DDB-05.06 Migration and Cutover Strategy
 

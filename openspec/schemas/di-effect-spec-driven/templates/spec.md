@@ -1,6 +1,6 @@
 # Delta for CAPABILITY_NAME
 
-______________________________________________________________________
+---
 
 ## ADDED Requirements
 
@@ -14,7 +14,7 @@ The system MUST DESCRIBE_BEHAVIOR.
 - WHEN ACTION
 - THEN RESULT
 
-______________________________________________________________________
+---
 
 ## MODIFIED Requirements
 
@@ -28,7 +28,7 @@ The system MUST DESCRIBE_UPDATED_BEHAVIOR.
 - WHEN ACTION
 - THEN RESULT
 
-______________________________________________________________________
+---
 
 ## RENAMED Requirements
 
@@ -37,7 +37,7 @@ ______________________________________________________________________
 - FROM: OLD_REQUIREMENT_NAME
 - TO: NEW_REQUIREMENT_NAME
 
-______________________________________________________________________
+---
 
 ## REMOVED Requirements
 

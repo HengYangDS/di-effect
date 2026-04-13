@@ -1,6 +1,6 @@
 # Proposal: Export GitLab branch-governance admin surface
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -9,7 +9,7 @@ admin baseline. That still leaves one manual gap: operators who need to configur
 branch protections must copy policy intent out of prose instead of deriving it from one local
 export surface.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -25,7 +25,7 @@ Out of scope:
 - changing the branch lifecycle or the already-landed governance contract itself
 - introducing a second hand-maintained admin checklist outside the tracked contract
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -39,7 +39,7 @@ None.
   local-first admin export surface that emits semantically aligned Markdown and JSON for operator
   configuration or audit workflows; facet:lifecycle=review,release; facet:surface=policy,docs,tool
 
-______________________________________________________________________
+---
 
 ## Impact
 

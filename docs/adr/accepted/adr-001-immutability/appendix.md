@@ -4,7 +4,7 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [ADR-001](../adr-001-immutability.md)
 
-______________________________________________________________________
+---
 
 ## Design Prototypes - Representative Examples
 

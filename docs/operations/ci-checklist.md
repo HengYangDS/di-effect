@@ -20,7 +20,7 @@ local gate entrypoint is
 `just docker-gate-exec ...` only when you need custom gate arguments that do not already have a
 named recipe.
 
-______________________________________________________________________
+---
 
 ## Mode A: Docker-Gate Baseline (Default)
 
@@ -48,7 +48,7 @@ Use when hosted CI files are not tracked and Docker gate is the source of truth.
 - Test stage passes.
 - No non-canonical artifact drift is introduced.
 
-______________________________________________________________________
+---
 
 ## Mode B: Hosted CI Enabled (GitHub or GitLab)
 
@@ -63,10 +63,8 @@ Use when one hosted platform is active and generated CI files are part of review
 
 1. Verify template sync:
    `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`
-
 1. Run strict Docker gate:
    `just ci-strict`
-
 1. Open PR/MR with template source changes and generated file changes together.
 
 ### Pass Criteria
@@ -75,7 +73,7 @@ Use when one hosted platform is active and generated CI files are part of review
 - Strict Docker gate passes.
 - Hosted pipeline passes on target platform.
 
-______________________________________________________________________
+---
 
 ## Mode C: Dual-Platform (GitHub + GitLab)
 
@@ -98,7 +96,7 @@ Use when both platforms run in parallel.
 - Artifact paths and report semantics remain equivalent.
 - No platform-specific bypasses are introduced.
 
-______________________________________________________________________
+---
 
 ## Rollback Checklist
 
@@ -111,7 +109,7 @@ Use when a CI template change causes unexpected failures.
 1. Re-run strict Docker gate.
 1. Re-open platform run and confirm recovery.
 
-______________________________________________________________________
+---
 
 ## Weekly Ops Checklist
 

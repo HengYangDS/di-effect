@@ -1,13 +1,13 @@
 # Design: Guard OpenSpec workspace consistency
 
-______________________________________________________________________
+---
 
 ## Decision
 
 Implement one package-owned workspace-consistency helper and reuse it from
 `check_openspec_change_completeness` instead of creating a parallel OpenSpec lifecycle check.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -25,7 +25,7 @@ tree can already contain only archive paths while official `openspec list` corre
 active changes. Failing that state would reject canonical archive commits. The right behavior is
 diagnostic clarity, not a new blocker.
 
-______________________________________________________________________
+---
 
 ## Design Choices
 
@@ -52,12 +52,11 @@ ______________________________________________________________________
 - when no active changes remain but lifecycle paths are still dirty, emit a skip diagnostic that
   explains the workspace is already in post-archive state before commit
 
-______________________________________________________________________
+---
 
 ## Validation Plan
 
 - unit-test the helper against duplicate-slug and pending-closeout fixtures
-
 - unit-test `check_openspec_change_completeness` for:
 
   - duplicate-slug failure

@@ -1,12 +1,12 @@
 # Official Surface Reuse Specification
 
-______________________________________________________________________
+---
 
 ## Purpose
 
 Official OpenSpec CLI, schema, and template surfaces remain the semantic source of truth while repo-local lifecycle extensions stay additive.
 
-______________________________________________________________________
+---
 
 ## Requirements
 

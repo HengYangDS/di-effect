@@ -11,7 +11,7 @@ repository without creating a second operating center.
 This blueprint answers one question: if a mechanism exists, where does it belong in
 `Tao + Subject + Transition + Chronicle`, and should it be kept, absorbed, projected, or retired?
 
-______________________________________________________________________
+---
 
 ## Relationship To Other Blueprints
 
@@ -26,7 +26,7 @@ ______________________________________________________________________
 1. [BP-025 Kernel Convergence and Residue Erasure](./bp-025-kernel-convergence-and-residue-erasure.md)
    defines destructive migration waves.
 
-______________________________________________________________________
+---
 
 ## Coverage Constraints
 
@@ -54,7 +54,7 @@ kernel explicitly assigns them ownership.
 Compatibility surfaces are allowed only when they are named as residue, bounded by migration, and
 prevented from re-promoting themselves into active authority.
 
-______________________________________________________________________
+---
 
 ## Convergence Matrix
 
@@ -80,7 +80,7 @@ ______________________________________________________________________
 | `YouTrack`                                  | `compatibility` projection     | optional legacy provider                             | demote then retire              |
 | fixed-seat language and seat numerology     | `compatibility` ontology       | historical collaboration residue                     | demote then retire              |
 
-______________________________________________________________________
+---
 
 ## Repo-Wide Mapping
 
@@ -111,7 +111,7 @@ ______________________________________________________________________
 - Opportunity discovery, tuning, and compaction consume Chronicle-first evidence signals.
 - Repeated residue must become extraction, schema, constructor, lint rule, or waiver with expiry.
 
-______________________________________________________________________
+---
 
 ## What This Blueprint Rejects
 
@@ -121,7 +121,7 @@ ______________________________________________________________________
 1. host-native databases for canonical repo-local runtime stacks, and
 1. repeated hand-maintained prose or helpers that should be extracted into one owner surface.
 
-______________________________________________________________________
+---
 
 ## Immediate Execution Implications
 
@@ -133,7 +133,7 @@ ______________________________________________________________________
 1. Docker-first must be interpreted literally for repo-owned local persistence, not only for app
    containers.
 
-______________________________________________________________________
+---
 
 ## Acceptance Criteria
 

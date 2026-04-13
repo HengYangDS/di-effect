@@ -1,6 +1,6 @@
 # Proposal: Fix archived OpenSpec repo-relative links
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -17,7 +17,7 @@ archive debt can be generated again unless the closeout normalization logic is t
 The broader full-repository doc link audit still contains separate missing-target debt, but that is
 out of scope for this archive-transition fix.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -33,7 +33,7 @@ Out of scope:
 - changing active change authoring conventions outside the archive transition path
 - rewriting unrelated archive content beyond the broken repo-relative link normalization
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -48,7 +48,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

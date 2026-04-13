@@ -1,12 +1,12 @@
 # Document Lifecycle Specification
 
-______________________________________________________________________
+---
 
 ## Purpose
 
 Lifecycle, freshness, status, naming scope, and authored-content integrity for governed documents.
 
-______________________________________________________________________
+---
 
 ## Requirements
 

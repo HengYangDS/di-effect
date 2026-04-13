@@ -1,6 +1,6 @@
 # Delta for defaults-governance
 
-______________________________________________________________________
+---
 
 ## MODIFIED Requirements
 
@@ -37,7 +37,7 @@ load them via the shared strict loader.
 - THEN the action-profile-contracts gate MUST fail
 - AND the violation MUST identify the script and the broken contract
 
-______________________________________________________________________
+---
 
 ## RENAMED Requirements
 

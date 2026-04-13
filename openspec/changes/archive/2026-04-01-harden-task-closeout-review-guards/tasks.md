@@ -1,6 +1,6 @@
 # Tasks: Harden task closeout review guards
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,18 +8,18 @@ ______________________________________________________________________
 - Progress: 8/8 completed
 - Last Updated: 2026-04-01
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
 - [x] 0.1 Confirm the bad signal is misclassified closeout readiness, not a git transport failure.
 - [x] 0.2 Keep the scope under `control-plane-coordination`.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -28,7 +28,7 @@ ______________________________________________________________________
   review.
 - [x] 1.3 Add unit coverage for multi-change and high-divergence review classification.
 
-______________________________________________________________________
+---
 
 ## Validation
 
@@ -36,7 +36,7 @@ ______________________________________________________________________
 - [x] 2.2 Run `openspec validate --changes`, `git diff --check`, and re-run the local audit against
   the real backlog.
 
-______________________________________________________________________
+---
 
 ## Closeout
 

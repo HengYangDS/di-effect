@@ -1,6 +1,6 @@
 # Proposal: Harden Module Subpackage Governance
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -14,7 +14,7 @@ concept names leak into filenames, imports become harder to reason about, packag
 being uniform, and file paths become longer instead of more coherent. The repository needs one rule,
 not a growing patch stack.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -36,7 +36,7 @@ Out of scope:
 - Test naming conventions and non-library naming patterns.
 - Introducing package-root compatibility re-export shims to preserve pre-migration import paths.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -54,7 +54,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

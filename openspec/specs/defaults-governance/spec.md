@@ -1,12 +1,12 @@
 # Defaults Governance Specification
 
-______________________________________________________________________
+---
 
 ## Purpose
 
 Tracked defaults source-of-truth order and override policy for repository tooling.
 
-______________________________________________________________________
+---
 
 ## Requirements
 

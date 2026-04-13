@@ -1,6 +1,6 @@
 # Proposal: Harden compat capability authority
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -20,7 +20,7 @@ compatibility capabilities, fail redundant wrappers in repo-local proof lanes, r
 wrapper chains back to the canonical target, and move touched runtime consumers back to the
 canonical authority directly.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -46,7 +46,7 @@ Out of scope:
 - redesigning `di_effect_compat` module layout or the existing public compatibility API
 - auto-retiring non-governed wrappers that are not part of the tracked authority policy
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -65,7 +65,7 @@ None.
   regression coverage current; facet:lifecycle=validation; facet:surface=cli,policy;
   facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

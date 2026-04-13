@@ -1,6 +1,6 @@
 # Proposal: Govern compat provider dependency authority
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -21,7 +21,7 @@ tracked compatibility-authority policy, updating proof and architecture specs to
 single-authority rule, and retiring the old core-only forbidden-dependency rule once the derived
 proof is in place.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -43,7 +43,7 @@ Out of scope:
 - changing runtime compat module layouts or public import surfaces
 - adding semantic duplicate-implementation detection beyond dependency ownership in this branch
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -62,7 +62,7 @@ None.
   re-declare governed provider dependencies; facet:lifecycle=validation; facet:surface=cli,policy,schema;
   facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

@@ -1,6 +1,6 @@
 # Design: Task-scoped worktree coordination
 
-______________________________________________________________________
+---
 
 ## Summary
 
@@ -15,7 +15,7 @@ The claim file is the durable execution binding.
 The handoff capsule is the durable cross-chat context surface.
 The primary checkout remains a stable integration root and must not be repurposed as a task worktree.
 
-______________________________________________________________________
+---
 
 ## First Principles
 
@@ -33,7 +33,7 @@ ______________________________________________________________________
   If the current checkout, current branch, claim checkout root, or primary integration branch do not
   line up, commit flow must stop rather than trying to guess a safe repair.
 
-______________________________________________________________________
+---
 
 ## Mechanism
 
@@ -82,7 +82,6 @@ ______________________________________________________________________
 ### Commit Guard
 
 - Re-evaluate primary-checkout status during commit planning and execution.
-
 - Reject commits when:
 
   - the primary checkout drifted away from the expected integration branch
@@ -94,10 +93,9 @@ ______________________________________________________________________
 
 - Allow `branch_strategy=task` to auto-switch only inside non-primary linked worktrees and only when
   no foreign active claim shares that checkout.
-
 - Keep branch isolation task-scoped; do not derive runtime branch identity from `agent_id`.
 
-______________________________________________________________________
+---
 
 ## Rationale
 

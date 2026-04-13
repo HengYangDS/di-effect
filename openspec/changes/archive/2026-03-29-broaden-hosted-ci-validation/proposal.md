@@ -1,6 +1,6 @@
 # Proposal: Broaden hosted CI validation
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -13,7 +13,7 @@ drift as first-class governance surfaces.
 The local proof lane should validate hosted CI definitions as one coherent provider set, not
 as one GitLab-only special case.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -41,7 +41,7 @@ Out of scope:
 - replacing GitLab-specific validation helpers used by other scripts
 - changing the proof ordering of later `pre_commit`, policy, or test stages
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -58,7 +58,7 @@ None.
   facet:surface=cli; facet:execution=host,container; facet:consumer=human,agent;
   facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

@@ -67,7 +67,7 @@ Key entries:
 - [guides/README.md](../guides/README.md): Developer guides (see registry).
 - [planning/README.md](../planning/README.md): Roadmap and execution.
 
-______________________________________________________________________
+---
 
 ## Core Design
 
@@ -82,7 +82,7 @@ ______________________________________________________________________
 - **05/** Guide: IMPLEMENTATION_GUIDE + PHASE1..PHASE4 (PHASE1/PHASE4 split into section folders).
 - **06/** Policy: OPTIMIZATION_STRATEGY, POLICY_ENGINE.
 
-______________________________________________________________________
+---
 
 ## ADRs
 
@@ -92,7 +92,7 @@ ______________________________________________________________________
 
 See [ADR Index (di-effect-core)](../adr/adr-index.md) for the canonical list and status.
 
-______________________________________________________________________
+---
 
 ## Guides
 
@@ -105,7 +105,7 @@ ______________________________________________________________________
 - [**data-platform/**](../guides/data-platform/): DSL, adapters, connectors, PIT/CDC, operations (large guides split into
   section folders).
 
-______________________________________________________________________
+---
 
 ## Statistics
 

@@ -1,6 +1,6 @@
 # Tasks: Stabilize quality inventory runtime
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 9/9 completed
 - Last Updated: 2026-03-29
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -21,7 +21,7 @@ ______________________________________________________________________
   hosted-CI change.
 - [x] 0.3 Record the package-layer ownership and local-bootstrap decisions in `design.md`.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -32,7 +32,7 @@ ______________________________________________________________________
 - [x] 1.3 Extend the affected entrypoints to tolerate host processes that already loaded an older
   installed `di_effect_tooling` package.
 
-______________________________________________________________________
+---
 
 ## Validation
 

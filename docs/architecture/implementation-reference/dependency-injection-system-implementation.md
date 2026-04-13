@@ -38,7 +38,7 @@ implementation:
 - ADR-003: Core Effect Type Standardization - Computation is a policy wrapper over Effect (not an FP
   abstraction)
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -48,7 +48,7 @@ ______________________________________________________________________
 1. [injector/threading.py](#injectorthreadingpy) - thread safety (ADR-012)
 1. [injector/asyncio.py](#injectorasynciopy) - async injection (ADR-010)
 
-______________________________________________________________________
+---
 
 ## Module structure
 
@@ -118,7 +118,7 @@ flowchart LR
   ScopeMgr["scope/manager.py"] --> InjCore
 ```
 
-______________________________________________________________________
+---
 
 ## graph/core.py
 
@@ -173,7 +173,7 @@ class GraphStatistics:
 `DependencyGraph` is implemented in `graph/core.py` and owns the node/edge registry, export helpers
 (`to_mermaid`, `to_json`), and statistics computation (`get_statistics`).
 
-______________________________________________________________________
+---
 
 ## injector/core.py
 
@@ -204,7 +204,7 @@ class Injector:
 Injector delegates work to internal services (registry ops, resolver, executor, scopes) and keeps
 policy/config enforcement centralized.
 
-______________________________________________________________________
+---
 
 ## injector/threading.py
 
@@ -233,7 +233,7 @@ class ThreadSafeInjector(Injector):
     ) -> None: ...
 ```
 
-______________________________________________________________________
+---
 
 ## injector/asyncio.py
 
@@ -251,7 +251,7 @@ class AsyncInjector:
     def __init__(self, config: Optional[DIConfig] = None) -> None: ...
 ```
 
-______________________________________________________________________
+---
 
 ## Code Statistics
 
@@ -273,7 +273,7 @@ scope/ Scope manager + helpers
 Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
 ```
 
-______________________________________________________________________
+---
 
 ## Test Coverage Requirements
 
@@ -291,7 +291,7 @@ flowchart TB
 
 Coverage target: Line >=95%, Branch >=90% Critical paths: 100% Failure path coverage: >80%
 
-______________________________________________________________________
+---
 
 ## Next Steps
 

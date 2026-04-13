@@ -1,12 +1,12 @@
 # Runtime Readiness Specification
 
-______________________________________________________________________
+---
 
 ## Purpose
 
 Runtime readiness, Docker-first assumptions, and doctor or probe controls.
 
-______________________________________________________________________
+---
 
 ## Requirements
 

@@ -1,12 +1,12 @@
 # Agent Surface Contracts Specification
 
-______________________________________________________________________
+---
 
 ## Purpose
 
 Backend-neutral repository agent entrypoints, shared workflow skills, canonical skill interfaces, and neutral agent defaults.
 
-______________________________________________________________________
+---
 
 ## Requirements
 

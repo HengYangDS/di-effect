@@ -1,6 +1,6 @@
 # Proposal: Refactor Internal Import Contracts To Typed Boundary Relations
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -17,7 +17,7 @@ into a projection of the implementation. That breaks SSOT, weakens reviewability
 repo dependent on folder-era semantics even after package dependency governance moved to explicit
 assembly contracts.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -39,7 +39,7 @@ Out of scope:
   `EnvironmentShell` instance beyond the import-boundary source scopes needed here.
 - Bulk package moves or broader package decomposition waves.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -63,7 +63,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

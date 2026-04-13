@@ -24,7 +24,7 @@ Roadmap](docker-first-runtime-governance-roadmap.md).
 For Temporal runtime operating model and recovery guidance, see [Temporal Migration
 Playbook](temporal-migration-playbook.md).
 
-______________________________________________________________________
+---
 
 ## Scope and Non-Goals
 
@@ -58,7 +58,7 @@ Scheduling note:
 - Scheduler learning lane includes skill-weight tuning, external-knowledge ingest, and memory
   retention maintenance.
 
-______________________________________________________________________
+---
 
 ## Execution Boundary (Host vs Docker)
 
@@ -119,7 +119,7 @@ Break-glass:
 - Set `DI_EFFECT_ALLOW_HOST_GATES=1` for emergency host execution when Docker is unavailable.
 - Break-glass is temporary and should be recorded in run evidence/notes when used.
 
-______________________________________________________________________
+---
 
 ## Definitions
 
@@ -133,7 +133,7 @@ ______________________________________________________________________
 - Creative-Destructive Mode: explicit opt-in path for high-impact refactors with enforced
   convergence to DRY/SOLID/MECE/SSOT.
 
-______________________________________________________________________
+---
 
 ## Unattended Startup (Docker Canonical)
 
@@ -182,15 +182,11 @@ python -m scripts.maintenance.manage_temporal_runtime doctor --require-running -
 Docker runtime substrate:
 
 - Compose: [`tools/autonomy/docker-compose.autonomy-dev.yml`](../../../tools/autonomy/docker-compose.autonomy-dev.yml)
-
 - Image: [`tools/autonomy/Dockerfile`](../../../tools/autonomy/Dockerfile)
-
 - Gate service: `gate-dev` (long-lived command runner for hooks, `just`, and agent gates).
-
 - Operator-facing entrypoints should prefer `just` recipes; [`justfile`](../../../justfile) resolves Docker gate
   compose/project defaults from
   [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py).
-
 - Additional gate services for strict workload partitioning:
 
   - `gate-ci`: CI lanes, test lanes, matrix/emulator execution.
@@ -199,34 +195,23 @@ Docker runtime substrate:
 
 - [`.config/tooling/repo/execution_boundary.toml`](../../../.config/tooling/repo/execution_boundary.toml) defines recipe-to-service mapping; boundary checks fail when a recipe
   runs on a non-canonical gate service.
-
 - OpenSpec is an on-demand CLI/toolchain capability inside gate/runtime images; it is not a
   dedicated always-on Docker service in the autonomy runtime topology.
-
 - Container UX tools include `tmux`, `jq`, `ripgrep`, `fd`, and `yq`.
-
 - CI emulator toolchain in image includes `act`, `gitlab-ci-local`, `actionlint`, and `bun`.
-
 - Type-check toolchain in image includes `mypy` + supplemental `ty` (`ty` lane requires Python
   3.8+ only; repository compatibility remains py36-py313 through matrix and policy gates).
-
 - Compose runtime mounts `/var/run/docker.sock` to support CI emulation from inside container.
-
 - Local emulator defaults are pinned to repo-local files:
   [`.config/ci/act.local.yml`](../../../.config/ci/act.local.yml) and [`.config/ci/gitlab-ci.local.yml`](../../../.config/ci/gitlab-ci.local.yml).
-
 - Local tox compatibility matrix lanes are pinned to:
   [`.config/ci/act.local.matrix.yml`](../../../.config/ci/act.local.matrix.yml) and [`.config/ci/gitlab-ci.local.matrix.yml`](../../../.config/ci/gitlab-ci.local.matrix.yml).
-
 - Optional tmux dashboard (after runtime start) via [`justfile`](../../../justfile):
   `just autonomy-tmux`.
-
 - CI emulator readiness check (after runtime start) via [`justfile`](../../../justfile):
   `just docker-ci-emulators-check`.
-
 - Execute both emulator lanes (after runtime start) via [`justfile`](../../../justfile):
   `just docker-ci-emulators`.
-
 - Execute both tox compatibility matrix lanes (after runtime start) via [`justfile`](../../../justfile):
   `just docker-ci-emulators-matrix`.
 
@@ -234,14 +219,11 @@ Unified governance baseline (explicit service semantics):
 
 - Service metadata + canonical runtime paths are centralized in
   [`scripts/maintenance/autonomy_service_registry.py`](../../../scripts/maintenance/autonomy_service_registry.py) (SSOT registry).
-
 - PID liveness checks are centralized in [`scripts/maintenance/process_lifecycle.py`](../../../scripts/maintenance/process_lifecycle.py) to prevent
   Windows false-positive "alive" detection that can leave stale lock/state.
-
 - [`scripts/maintenance/manage_autonomy_service.py`](../../../scripts/maintenance/manage_autonomy_service.py) writes
   `var/artifacts/autonomy/autonomy_service_report.json` with
   scheduler status, doctor summary, audit snapshot, and service registry projection.
-
 - [`scripts/maintenance/manage_autonomy_runtime.py`](../../../scripts/maintenance/manage_autonomy_runtime.py) writes:
 
   - `var/artifacts/autonomy/autonomy_runtime_report.json` (selected runtime, fallback reason,
@@ -251,12 +233,10 @@ Unified governance baseline (explicit service semantics):
 - [`scripts/maintenance/audit_process_lifecycle.py`](../../../scripts/maintenance/audit_process_lifecycle.py)
   with `--strict` is the repository-wide gate for unmanaged high-severity
   detached-background process risks.
-
 - Recommended operator surface:
   [`scripts/maintenance/manage_autonomy_service.py`](../../../scripts/maintenance/manage_autonomy_service.py)
   with `start|stop|status|reap-orphans|doctor|recover`
   (host startup ownership is blocked by Docker FIRST policy).
-
 - Legacy Windows autonomous tasks (`di-effect-autonomous-*`) are not a runtime service. They are
   treated as migration residue only; `doctor` flags them and `recover` attempts disable cleanup.
 
@@ -319,7 +299,7 @@ Temporal job business mapping (top-down):
 - `learning-memory-maintenance` (`learning` lane): performs memory retention/compaction to keep
   retrieval quality stable and bound storage growth.
 
-______________________________________________________________________
+---
 
 ## Full Rollout Profiles and SLOs
 
@@ -363,7 +343,7 @@ Strict matrix command example:
 python -m scripts.maintenance.run_autonomy_full_rollout --profile full --ci-emulators-mode both
 ```
 
-______________________________________________________________________
+---
 
 ## Execution Protocol
 
@@ -392,7 +372,7 @@ Stop and request confirmation when any condition is true:
 - The change alters a public API or architecture contract without ADR alignment.
 - Target scope is ambiguous across multiple packages or domains.
 
-______________________________________________________________________
+---
 
 ## Creative-Destructive Mode (Opt-in)
 
@@ -431,7 +411,7 @@ Stop conditions (must request confirmation):
 - Public API/architecture changes without ADR alignment.
 - Evidence tag missing or artifacts incomplete.
 
-______________________________________________________________________
+---
 
 ## Assumptions and Defaults
 
@@ -454,7 +434,7 @@ Schema:
 }
 ```
 
-______________________________________________________________________
+---
 
 ## Evidence and Artifacts
 
@@ -464,7 +444,7 @@ ______________________________________________________________________
 - Summaries belong under `var/artifacts/assumptions/`.
 - Do not store raw command logs inside SSOT docs.
 
-______________________________________________________________________
+---
 
 ## Runbook Mapping
 
@@ -482,7 +462,7 @@ Default flags:
 - [RUN-53](runbook-registry.md): `--profile daily --evidence-tag auto_daily --fail-on-revisit`
 - [RUN-54](runbook-registry.md): `--path var/evidence --output var/artifacts/assumptions/summary.txt --fail-on-revisit`
 
-______________________________________________________________________
+---
 
 ## Session Closure
 
@@ -499,7 +479,7 @@ ______________________________________________________________________
 - If blocked, summarize progress and ask a minimal question set (1-3 items) with a recommended
   default per question.
 
-______________________________________________________________________
+---
 
 ## Review Checklist
 

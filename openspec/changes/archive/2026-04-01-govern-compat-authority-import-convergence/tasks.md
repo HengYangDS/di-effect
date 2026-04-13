@@ -1,6 +1,6 @@
 # Tasks: govern-compat-authority-import-convergence
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,18 +8,18 @@ ______________________________________________________________________
 - Progress: 8/8 completed
 - Last Updated: 2026-04-01
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
 - [x] 0.1 Confirm the scope is compatibility authority/import policy convergence, not general import-scan redesign.
 - [x] 0.2 Route the change to `proof-baseline`.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -28,7 +28,7 @@ ______________________________________________________________________
 - [x] 1.3 Make `check_compat_imports` fail authority/import policy drift.
 - [x] 1.4 Add targeted loader and checker tests for convergence and newly banned raw imports.
 
-______________________________________________________________________
+---
 
 ## Validation
 

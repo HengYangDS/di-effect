@@ -1,6 +1,6 @@
 # Delta for Document Lifecycle
 
-______________________________________________________________________
+---
 
 ## MODIFIED Requirements
 

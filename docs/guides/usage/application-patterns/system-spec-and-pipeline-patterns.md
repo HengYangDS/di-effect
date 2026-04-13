@@ -17,7 +17,7 @@
 - [SpecIssue Filter and Format - Minimal Example](#specissue-filter-and-format---minimal-example)
 - [Spec Fingerprint and Injector Cache - Minimal Example](#spec-fingerprint-and-injector-cache---minimal-example)
 
-______________________________________________________________________
+---
 
 ## Declarative SystemSpec - Composition Root
 
@@ -106,7 +106,7 @@ cache: Dict[str, Injector] = {}
 injector = get_injector(SystemSpec(providers=[], version="v1"), cache)
 ```
 
-______________________________________________________________________
+---
 
 ## SystemSpec Validation - Deterministic Checks
 
@@ -140,7 +140,7 @@ filtered = filter_issues(issues, ["duplicate_provider"])
 messages = format_issues(filtered)
 ```
 
-______________________________________________________________________
+---
 
 ## Spec Pack Builder - Pure Data
 
@@ -180,7 +180,7 @@ def data_access_spec(dsn: str) -> SystemSpec:
     )
 ```
 
-______________________________________________________________________
+---
 
 ## Spec Composition Order - Base -> Env -> Test
 
@@ -225,7 +225,7 @@ test = SystemSpec(providers=[ProviderSpec("db", lambda: "test", override=True)])
 final_spec = merge_in_order([base, env, test])  # base -> env -> test
 ```
 
-______________________________________________________________________
+---
 
 ## Validate and Compile - Minimal Pipeline
 
@@ -327,7 +327,7 @@ if not is_valid:
 injector = compile_spec(spec)
 ```
 
-______________________________________________________________________
+---
 
 ## Spec Overlay - Validate and Compile
 
@@ -442,7 +442,7 @@ if not is_valid:
 injector = compile_spec(final_spec)
 ```
 
-______________________________________________________________________
+---
 
 ## SpecIssue Filter and Format - Minimal Example
 
@@ -476,7 +476,7 @@ filtered = filter_issues(issues, ["duplicate_provider"])
 messages = format_issues(filtered)
 ```
 
-______________________________________________________________________
+---
 
 ## Spec Fingerprint and Injector Cache - Minimal Example
 

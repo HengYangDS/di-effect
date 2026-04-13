@@ -22,7 +22,7 @@
 - [Orchestration and Researcher Flow](#orchestration-and-researcher-flow)
 - [Evidence Bundle](#evidence-bundle)
 
-______________________________________________________________________
+---
 
 ## Purpose
 
@@ -36,7 +36,7 @@ ______________________________________________________________________
 This E2E scenario uses A-share daily snapshots landing in MySQL, derives CDC events, merges into a
 PIT zipper table, calculates a cross-sectional factor in DolphinDB, and exports the factor to CSV.
 
-______________________________________________________________________
+---
 
 ## Scenario Snapshot
 
@@ -53,7 +53,7 @@ ______________________________________________________________________
 - Sink: factor results dumped to CSV, plus checkpoint + watermark artifacts.
 - Fallback: when DolphinDB is disabled, factor is computed in Python and exported.
 
-______________________________________________________________________
+---
 
 ## End-to-End Flow
 
@@ -80,7 +80,7 @@ flowchart LR
  class Start terminal
 ```
 
-______________________________________________________________________
+---
 
 ## Data Model (PIT + Factor)
 
@@ -105,7 +105,7 @@ Checkpoint + watermark artifacts are persisted alongside the run:
 | `quality_snapshot.json` | Snapshot quality report | row_count + schema checks     |
 | `quality_factor.json`   | Factor quality report   | row_count + schema checks     |
 
-______________________________________________________________________
+---
 
 ## Pipeline DSL (Python)
 
@@ -143,7 +143,7 @@ spec = (
 )
 ```
 
-______________________________________________________________________
+---
 
 ## DolphinDB Script
 
@@ -193,7 +193,7 @@ You can also register the as-of variant if you need explicit overrides:
 createFunctionView('calc_daily_factor_asof')
 ```
 
-______________________________________________________________________
+---
 
 ## Execution (Docker + Env + Run)
 
@@ -274,7 +274,7 @@ Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with mod
 RUN-80 examples.quant_scenarios.daily_factor_pipeline
 ```
 
-______________________________________________________________________
+---
 
 ## Execution Record (Local)
 
@@ -339,7 +339,7 @@ Notes:
 - DolphinDB runtime was not enabled in the Python 3.13 run because the `dolphindb` package is
   unavailable for that interpreter; the demo fell back to the Python factor path.
 
-______________________________________________________________________
+---
 
 ## Execution Record (Py312 + DolphinDB)
 
@@ -377,7 +377,7 @@ sinks_written: {'zipper': True, 'factor_csv': True, 'checkpoint': True, 'waterma
 dolphindb: {'enabled': True, 'error': None}
 ```
 
-______________________________________________________________________
+---
 
 ## Validation Checklist
 
@@ -393,7 +393,7 @@ ______________________________________________________________________
 - Quality reports (`quality_snapshot`, `quality_factor`) are `ok=true`.
 - If DolphinDB is enabled, `dolphindb.enabled` is true and `dolphindb.error` is empty.
 
-______________________________________________________________________
+---
 
 ## Orchestration and Researcher Flow
 
@@ -485,7 +485,7 @@ Run (local):
 - If you see `Access denied for user 'app'`, rerun `mysql-bootstrap`
   ([RUN-33](../../reference/runbook-registry.md)) or switch `DI_EFFECT_IT_MYSQL_USER=admin`.
 
-______________________________________________________________________
+---
 
 ## Troubleshooting (MySQL auth)
 
@@ -510,7 +510,7 @@ from examples.quant_scenarios.daily_factor_pipeline import _register_scripts
 _register_scripts(base_dir)
 ```
 
-______________________________________________________________________
+---
 
 ## Evidence Bundle
 
@@ -524,7 +524,7 @@ ______________________________________________________________________
 - Local evidence: `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
 - When DolphinDB is enabled, include `plugin_inventory.json` and `connector_versions.json`.
 
-______________________________________________________________________
+---
 
 ## Run Evidence (Local Airflow 3, 2026-02-09)
 

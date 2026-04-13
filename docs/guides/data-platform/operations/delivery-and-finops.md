@@ -17,7 +17,7 @@
 - [Monitoring Dashboard Layout (Minimum)](#monitoring-dashboard-layout-minimum)
 - [Self-Serve Portal and UX](#self-serve-portal-and-ux)
 
-______________________________________________________________________
+---
 
 ## Automated Regression and Replay Testing
 
@@ -65,7 +65,7 @@ Notes:
 - If replay diff exceeds threshold, block promotion.
 - Always include `release.version` plus the script registry hash (`script.hash`) when available.
 
-______________________________________________________________________
+---
 
 ## Alerting Strategy and Tiering
 
@@ -110,7 +110,7 @@ Data map alert thresholds:
 | P3       | `data.map.index.lag_s`   | > SLA     | notify owner    | search/index lag        |
 | P3       | `data.map.ui.error_rate` | > 1%      | notify owner    | UI reliability          |
 
-______________________________________________________________________
+---
 
 ## Integration Go-Live Checklist (Minimum)
 
@@ -141,7 +141,7 @@ Notes:
 - Use [Canary and Rollback Template
   (Minimal)](../appendix.md#canary-and-rollback-template-minimal) for canary/rollback template.
 
-______________________________________________________________________
+---
 
 ## Canary and Rollback Template (Minimal)
 
@@ -165,7 +165,7 @@ Notes:
 - Always retain prior script hashes for immediate rollback.
 - Record canary decisions in the audit sink.
 
-______________________________________________________________________
+---
 
 ## Production Change Gate (Minimal)
 
@@ -194,7 +194,7 @@ Notes:
 - High-impact changes must attach lineage diff and impact radius.
 - Keep gate policy consistent with the hot path runbook.
 
-______________________________________________________________________
+---
 
 ## Change Impact Analysis (Minimal)
 
@@ -231,7 +231,7 @@ Notes:
 - Align windows with the trading calendar and L1 SLA windows.
 - All overrides must be logged in the audit sink.
 
-______________________________________________________________________
+---
 
 ## Data Product Release Flow (L1/L2/L3)
 
@@ -262,7 +262,7 @@ Notes:
 - Tighten thresholds for gold datasets via `catalog.tier`.
 - Default to no-go on any active P1 incident.
 
-______________________________________________________________________
+---
 
 ## Responsibility Matrix (Minimal)
 
@@ -285,7 +285,7 @@ Notes:
 - `ownership.team` is the operational owner; `catalog.owner` is the data product owner.
 - Escalation uses the [incident template](incident-template.md) and audit events.
 
-______________________________________________________________________
+---
 
 ## Gray Release and Dual-Write Strategy (Minimal)
 
@@ -313,7 +313,7 @@ Notes:
 - Record `schema.version` and `release.version` for both paths.
 - Dual-write costs must be time-bound and budgeted.
 
-______________________________________________________________________
+---
 
 ## Change Announcement and Subscriber Confirmation (Minimal)
 
@@ -336,7 +336,7 @@ Notes:
 - Announcements must include `dataset_id`, `release.version`, and impact radius.
 - Auto-notify on tier changes or SLA adjustments.
 
-______________________________________________________________________
+---
 
 ## Unified Response Matrix
 
@@ -355,7 +355,7 @@ ______________________________________________________________________
 | `merge.conflict_pct` > 5% | quarantine      | owner    | conflict < 1%              | P2    |
 | canary fail               | rollback        | platform | `release.version` restored | P1    |
 
-______________________________________________________________________
+---
 
 ## Cost Controls and FinOps
 
@@ -403,7 +403,7 @@ Optimization levers:
 - Cache hot joins for repeatable windows.
 - Reduce retries after deterministic failures.
 
-______________________________________________________________________
+---
 
 ## Resource Isolation and Quotas (Minimal)
 
@@ -426,7 +426,7 @@ Minimum rules:
 - Tag every pipeline with `ownership.team` and `catalog.tier`.
 - Enforce `resource.queue` separation for L1/L2/L3 pools.
 
-______________________________________________________________________
+---
 
 ## Cost Anomaly Detection and Budget Alerts (Minimal)
 
@@ -448,7 +448,7 @@ Notes:
 - Use `ownership.team` and `resource.queue` tags for attribution.
 - Budget overrides require approval and audit log entry.
 
-______________________________________________________________________
+---
 
 ## Performance and Capacity Baseline
 
@@ -481,7 +481,7 @@ Trigger actions (when breached):
 | Memory > 80%       | raise `resource.memory_mb` | ops      | avoid OOM               |
 | Throughput drop    | investigate                | owner    | check partitions        |
 
-______________________________________________________________________
+---
 
 ## Monitoring Dashboard Layout (Minimum)
 
@@ -498,7 +498,7 @@ ______________________________________________________________________
 - Storage: partition sizes, DFS replica health.
 - System: CPU, RAM, disk IO, network.
 
-______________________________________________________________________
+---
 
 ## Data Product Metrics
 
@@ -631,7 +631,7 @@ graph LR
  class E decision
 ```
 
-______________________________________________________________________
+---
 
 ## Self-Serve Portal and UX
 

@@ -1,6 +1,6 @@
 # Proposal: Eliminate public/private alias shims
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -17,7 +17,7 @@ That structure is not harmless style noise. It creates two names for one semanti
 
 This cleanup is intentionally local-first. The repository should fail these violations inside task worktrees, pre-commit, and policy execution before any remote PR workflow becomes relevant.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -40,7 +40,7 @@ Out of scope:
 - renaming intentionally private symbols that remain private and are not disguised as public
 - introducing remote-only governance or vendor-specific lint backends as the enforcement authority
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -52,7 +52,7 @@ None.
 
 - `proof-baseline`: change=repo-local proof gates MUST fail Python sources that disguise private implementations through top-level public/private assignment shims, public aliases of private imports, private local aliases of public imports, private local aliases of public-root attributes, or public aliases of private module-handle attributes, while keeping dunder-module imports out of scope for this rule; facet:lifecycle=validation; facet:surface=cli,schema; facet:consumer=human,agent; facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

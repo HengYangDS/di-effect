@@ -1,6 +1,6 @@
 # Design: Canonicalize tooling runtime surfaces
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -23,7 +23,7 @@ multiple entrypoints:
 These concerns belong in `di_effect_tooling.repo`, where host and container flows can share one
 canonical implementation surface.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -41,7 +41,7 @@ ______________________________________________________________________
 - redesigning unrelated proof lanes or repository-wide documentation governance
 - changing hosted CI provider policy beyond canonicalizing the shared runtime helpers
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -63,7 +63,7 @@ ______________________________________________________________________
   - keeping shared runtime and proof logic inside `scripts.*` modules and importing those scripts
     as library surfaces from other scripts
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -96,7 +96,7 @@ ______________________________________________________________________
   - Rationale: operators still rely on direct script execution even when reusable logic has moved
     into packages.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -119,7 +119,7 @@ ______________________________________________________________________
   - Mitigation: regenerate the generated artifact and validate the inventory check in the same
     change.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -129,7 +129,7 @@ ______________________________________________________________________
 - delete obsolete script-local helper modules instead of preserving compatibility wrappers
 - validate with targeted lint, layout, proof, and unit-test coverage before commit and push
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

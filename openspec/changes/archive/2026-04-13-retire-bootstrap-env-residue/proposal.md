@@ -1,6 +1,6 @@
 # Proposal: Retire Bootstrap Env Residue
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -19,7 +19,7 @@ Keeping `bootstrap_env.py` alive still preserves the old recipe-printer worldvie
 That violates SSOT and DRY. Once the canonical host env is singular, a second bootstrap surface is
 not a convenience layer. It is residue.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -37,7 +37,7 @@ Out of scope:
 - Redesigning `manage_host_env.py` or `install_requirements.py`.
 - Rewriting archived historical change artifacts.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -55,7 +55,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

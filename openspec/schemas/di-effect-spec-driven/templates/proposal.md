@@ -1,12 +1,12 @@
 # Proposal: CHANGE_TITLE
 
-______________________________________________________________________
+---
 
 ## Why
 
 <!-- Explain the motivation, constraint, or opportunity. Why does this need to change now? -->
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -18,7 +18,7 @@ Out of scope:
 
 - OUT_OF_SCOPE_ITEM
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -36,7 +36,7 @@ active change at a time. Then make the reuse decision explicit with `reuse=`.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

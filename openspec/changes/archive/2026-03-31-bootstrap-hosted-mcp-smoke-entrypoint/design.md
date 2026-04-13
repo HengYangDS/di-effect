@@ -6,7 +6,7 @@ The hosted OpenSpec smoke lane already exists as a diff-scoped proof step in CI 
 missing part is a stable repository entrypoint that owns path bootstrapping and keeps hosted CI
 YAML free of repeated bootstrap logic.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -19,7 +19,7 @@ Use one thin Python wrapper under `scripts/run/` that:
 This keeps the behavior under `proof-lane-execution`: the change is about how a hosted proof lane
 executes, not about a new runtime subsystem or a new MCP capability owner.
 
-______________________________________________________________________
+---
 
 ## Rejected Alternatives
 

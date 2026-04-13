@@ -8,7 +8,7 @@
 1. 去掉 provider contract 对 `control_plane` 的硬编码主路径依赖，避免把历史编排器当作核心必选项。
 1. 增加活跃范围 legacy 术语防回归门禁，阻断 `legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter` 在当前控制面文件中无上下文回流。
 
-______________________________________________________________________
+---
 
 ## 本批落地
 
@@ -33,14 +33,14 @@ ______________________________________________________________________
    - [`tests/unit/scripts/test_check_work_tracking_provider_contract.py`](../../../tests/unit/scripts/test_check_work_tracking_provider_contract.py)
    - [`tests/unit/scripts/test_run_cutover_stage_rollout.py`](../../../tests/unit/scripts/test_run_cutover_stage_rollout.py)
 
-______________________________________________________________________
+---
 
 ## 设计含义
 
 1. 控制面契约从“依赖某个历史 provider 存在”转为“主控 + 适配 + 其他非主控统一规则”，更容易后续彻底拔除 legacy provider。
 1. P6 清理从“人工 grep”升级为“阶段 gate 自动拦截”，能持续防回归。
 
-______________________________________________________________________
+---
 
 ## 后续批次
 

@@ -18,7 +18,7 @@
 >
 > **Usage**: Async execution is opt-in; the sync path remains the default.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -39,14 +39,14 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
 I/O-bound workloads benefit from async resolution and execution. The framework must provide an async
 path while preserving the synchronous API and semantics.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -84,7 +84,7 @@ breaking synchronous semantics?
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -109,7 +109,7 @@ ______________________________________________________________________
 - **Dependency reuse**: Prefer stdlib and backports; avoid custom event loop wrappers.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -126,7 +126,7 @@ shim (executor-backed) when needed.
 | Semantic parity | Async path mirrors sync resolution semantics                                                            |
 | Explicit opt-in | Separate [`AsyncInjector`](../../../packages/di-effect-core/src/di_effect_core/injector/asyncio.py) API |
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -140,7 +140,7 @@ ______________________________________________________________________
 - **Strengths**: I/O parallelism without altering sync semantics.
 - **Constraints**: Requires async-aware integration by users.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -152,7 +152,7 @@ ______________________________________________________________________
 1. Semantic parity -> AsyncInjector mirrors sync behavior.
 1. Compatibility -> use asyncio with local to_thread shim on Python 3.6-3.8.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -178,7 +178,7 @@ flowchart LR
 
 **Isolation Mechanism**: AsyncInjector is the only async entrypoint; sync Injector is unchanged.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -195,7 +195,7 @@ ______________________________________________________________________
 | Version gaps               | to_thread missing on older versions | Medium | Backport and fallback strategy                 |
 | Ordering ambiguity         | Non-deterministic resolution        | Medium | Preserve gather order and stable plan ordering |
 
-______________________________________________________________________
+---
 
 ## Compatibility Strategy
 
@@ -204,7 +204,7 @@ ______________________________________________________________________
 - **Fallback**: Provide an executor-backed `to_thread` shim on Python 3.6-3.8; any shared backport
   must follow [ADR-008](adr-008-backports-integration.md).
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -213,7 +213,7 @@ ______________________________________________________________________
 | Sync-only              | Insufficient for I/O-heavy workloads | Not adopted |
 | Third-party event loop | Added dependency and complexity      | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -221,7 +221,7 @@ ______________________________________________________________________
 - **[ADR-012](adr-012-thread-safety.md)**: Thread safety strategy
 - **[ADR-013](adr-013-progressive-compilation.md)**: Progressive compilation
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -289,7 +289,7 @@ Notes:
   [`di_effect_core.concurrency.asyncio`](../../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py))
   and avoids extra dependencies.
 
-______________________________________________________________________
+---
 
 ## Version History
 

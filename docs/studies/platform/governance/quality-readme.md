@@ -6,7 +6,7 @@
 - **Parent**: [README.md](README.md)
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
+---
 
 ## Overview
 
@@ -14,7 +14,7 @@ This category defines quality gates, lineage tracking patterns, and drift detect
 ensure data products meet quality standards throughout their lifecycle. Quality validation begins at
 ingestion and continues through transformation, serving, and consumption.
 
-______________________________________________________________________
+---
 
 ## Documents
 
@@ -27,7 +27,7 @@ ______________________________________________________________________
 | [quality-research-prod-consistency.md](quality-research-prod-consistency.md) | Research/production environment consistency | 15 min    |
 | [quality-quality-drift.md](quality-quality-drift.md)                         | Quality drift detection and remediation     | 15 min    |
 
-______________________________________________________________________
+---
 
 ## Quality Framework
 
@@ -53,7 +53,7 @@ ______________________________________________________________________
 - **Volume drift**: Record count anomalies
 - **Latency drift**: Freshness degradation
 
-______________________________________________________________________
+---
 
 ## Quick Start
 
@@ -75,7 +75,7 @@ ______________________________________________________________________
 1. Set up automated drift detection
 1. Implement lineage visualization
 
-______________________________________________________________________
+---
 
 ## Related Sections
 
@@ -83,7 +83,7 @@ ______________________________________________________________________
 - **Operations**: [Operations](operations-readme.md) - Operational health monitoring
 - **Compliance**: [Compliance](compliance-readme.md) - Compliance requirements
 
-______________________________________________________________________
+---
 
 ## Navigation
 
@@ -91,7 +91,7 @@ ______________________________________________________________________
 - [→ Next: Operations](operations-readme.md)
 - [↑ Research Index](../../README.md)
 
-______________________________________________________________________
+---
 
 ## Statistics
 

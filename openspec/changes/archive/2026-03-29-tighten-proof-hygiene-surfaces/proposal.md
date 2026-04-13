@@ -1,6 +1,6 @@
 # Proposal: Tighten proof hygiene surfaces
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -17,7 +17,7 @@ drift:
 These are not feature changes, but they are still proof-baseline regressions because the repository
 should store the canonical post-hygiene form once, not keep re-fixing the same residue.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -37,7 +37,7 @@ Out of scope:
 - introducing a new documentation ownership model beyond current SSOT surfaces
 - changing public runtime APIs outside hygiene and inventory-generation behavior
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -55,7 +55,7 @@ None.
   tracked links without changing the authored meaning of the underlying guidance;
   facet:lifecycle=maintenance; facet:surface=markdown; facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

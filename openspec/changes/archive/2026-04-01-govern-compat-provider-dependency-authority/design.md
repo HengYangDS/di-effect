@@ -1,6 +1,6 @@
 # Design: Govern compat provider dependency authority
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -19,7 +19,7 @@ ways:
 - it forced dependency ownership to be reviewed in a second policy surface rather than in the
   canonical authority registry that already represents capability ownership
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -36,7 +36,7 @@ ______________________________________________________________________
 - replace deptry or broad dependency hygiene checks
 - infer arbitrary duplicate implementations from source semantics alone
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -57,7 +57,7 @@ ______________________________________________________________________
   Rationale: once the authority-derived proof exists, preserving the old rule would keep two active
   models for the same invariant and invite drift.
 
-______________________________________________________________________
+---
 
 ## Validation
 

@@ -12,7 +12,7 @@
 
 Define the docs-first execution contract for stage `authority_lock`: enforce GitLab-first single-master task control and remove dual-master ambiguity.
 
-______________________________________________________________________
+---
 
 ## Canonical Override
 
@@ -24,7 +24,7 @@ This file is migration-stage guidance only. Current authority is:
 
 Legacy runtime brand terms in this file are historical planning residue only.
 
-______________________________________________________________________
+---
 
 ## Scope
 
@@ -33,7 +33,7 @@ ______________________________________________________________________
 - Policy gates that block dual-master writes.
 - Migration and cleanup rules for legacy task paths.
 
-______________________________________________________________________
+---
 
 ## Single-Master Invariants
 
@@ -43,7 +43,7 @@ ______________________________________________________________________
 - No workflow may write lifecycle state to two masters in one stage.
 - Stage closure is blocked if any dual-master trace remains.
 
-______________________________________________________________________
+---
 
 ## Deliverables
 
@@ -56,7 +56,7 @@ ______________________________________________________________________
 | Legacy Cleanup Ledger   | Removed paths, commands, and terms for control plane | PM/Automation | Yes      |
 | Cutover Evidence Pack   | Gate results and migration proof                     | QA            | Yes      |
 
-______________________________________________________________________
+---
 
 ## Execution Sequence
 
@@ -68,7 +68,7 @@ ______________________________________________________________________
 1. Record cleanup ledger and checkpoint/handoff artifacts.
 1. Update OpenSpec evidence and declare `authority_lock` closure.
 
-______________________________________________________________________
+---
 
 ## Acceptance Gates
 
@@ -91,7 +91,7 @@ python scripts/checks/check_policy_ssot_guard.py
 python scripts/ops/capture_rollout_checkpoint.py --stage authority_lock --next-action "advance to runtime_enforcement"
 ```
 
-______________________________________________________________________
+---
 
 ## Adapter Policy
 
@@ -101,7 +101,7 @@ ______________________________________________________________________
 | YouTrack      | Optional adapter view/sync endpoint      | Primary lifecycle authority       |
 | TaskMaster AI | Planner/orchestrator using provider APIs | Independent task lifecycle source |
 
-______________________________________________________________________
+---
 
 ## Risks and Rollback
 
@@ -114,13 +114,13 @@ Rollback policy:
 1. Re-enable last known good single-master route only.
 1. Restore prior checkpoint and reopen `authority_lock` gate set.
 
-______________________________________________________________________
+---
 
 ## Exit Criteria
 
 `authority_lock` is complete only when GitLab-first single-master behavior is enforced by policy and runtime, adapter boundaries are verified, and legacy dual-master residue is zero.
 
-______________________________________________________________________
+---
 
 ## Archive Candidate Exit Conditions
 

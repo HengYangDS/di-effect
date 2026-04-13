@@ -1,6 +1,6 @@
 # Proposal: Harden task closeout review guards
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -13,7 +13,7 @@ That mismatch creates avoidable confusion: operators see a branch marked as clos
 canonical closeout command, and only then discover that the branch is really a stale omnibus lane
 that should be rebased, split, or archived deliberately.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -30,7 +30,7 @@ Out of scope:
 - changing branch integration semantics for normal small clean task branches
 - adding remote writes or hosted workflow coupling
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -47,7 +47,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

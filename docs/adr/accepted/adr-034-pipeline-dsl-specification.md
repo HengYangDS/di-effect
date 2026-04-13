@@ -20,7 +20,7 @@
 >
 > **Usage**: Treat the DSL as code-as-config; start from invariants, then constraints, then design.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -50,7 +50,7 @@ The DSL must remain an extension: core runtime contracts (Result, Effect, Comput
 stay unchanged. The pipeline spec must compile to core constructs and preserve strict boundaries
 around error handling and observability.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -100,7 +100,7 @@ execution and orchestrator export without changing core runtime semantics?
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -133,7 +133,7 @@ ______________________________________________________________________
 - **Metadata exports**: Machine-readable JSON exports are optional, extension-owned, and derived
   from the policy registry.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -216,7 +216,7 @@ schema and graph separation, compiled to core
 - **YAML (config-only)**: YAML remains acceptable for environment overrides via
   [ADR-021](adr-021-config-dsl-syntax-sugar.md); it is not used for policy registry SSOT.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -230,7 +230,7 @@ ______________________________________________________________________
 - **Strengths**: Spec determinism, portable tests, minimal application code.
 - **Constraints**: Requires disciplined adapters and validation gates.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -261,7 +261,7 @@ canonical checklist.
    [ADR-035](adr-035-orchestration-adapter-contract.md)).
 1. Policy registry lint passes in CI (strict); runtime warns and preserves unknown keys.
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -270,7 +270,7 @@ ______________________________________________________________________
 | Orchestrator-native DSLs | Fragmented and non-portable | Not adopted |
 | Config-only pipelines    | Less type safety            | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -281,7 +281,7 @@ ______________________________________________________________________
 - [ADR-030](adr-030-dependency-key-policy.md): Dependency key policy
 - [ADR-020](adr-020-enterprise-architecture.md): Enterprise architecture and ecosystem layout
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -314,7 +314,7 @@ class PipelineSpec:
     metadata: PMap[str, object] = field(factory=pmap, converter=pmap)
 ```
 
-______________________________________________________________________
+---
 
 ## Version History
 

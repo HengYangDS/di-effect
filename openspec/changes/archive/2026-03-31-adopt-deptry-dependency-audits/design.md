@@ -1,6 +1,6 @@
 # Design: Adopt deptry-backed dependency audits for governed packages
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -28,7 +28,7 @@ At the same time, `deptry` immediately exposed high-value findings:
 - `duckdb` in `di-effect-tooling.repo.env` is an intentional optional backend with graceful
   fallback, which should be governed as a bounded waiver rather than forced into runtime deps.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -44,7 +44,7 @@ ______________________________________________________________________
 1. Remove the `deptry` entry from the `tool-first` central exception once a canonical runner is
    wired and producing active backend evidence.
 
-______________________________________________________________________
+---
 
 ## Rejected Alternatives
 
@@ -57,7 +57,7 @@ ______________________________________________________________________
   rejected because the repository’s governance model prefers one tracked repo policy surface for
   shared tooling semantics.
 
-______________________________________________________________________
+---
 
 ## Verification
 

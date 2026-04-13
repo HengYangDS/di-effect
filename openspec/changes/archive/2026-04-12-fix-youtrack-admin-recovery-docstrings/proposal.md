@@ -1,6 +1,6 @@
 # Proposal: Fix YouTrack Admin Recovery Docstrings
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -12,7 +12,7 @@ recovery verification and Hub API modules to match the live signature contract.
 This change records that narrow cleanup as tracked work so policy closure does
 not fail on undocumented maintenance-only edits.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -30,7 +30,7 @@ Out of scope:
 - Changing Hub request payloads, environment resolution, or MCP wiring.
 - Broadening the cleanup into unrelated docstring or typing work.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -45,7 +45,7 @@ None.
   the policy-enforced pydoclint contract so runtime recovery changes do not
   block policy closure on documentation drift alone
 
-______________________________________________________________________
+---
 
 ## Impact
 

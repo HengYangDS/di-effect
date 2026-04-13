@@ -10,7 +10,7 @@ links:
 
 # Harden Task Closeout Residue Stability
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -27,7 +27,7 @@ Local-first cleanup accumulated two concrete failure modes while retiring landed
 Those two issues do not change the local-first workflow itself, but they do make closeout less
 predictable precisely when the backlog is already in a degraded state.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -48,7 +48,7 @@ Out of scope:
 - Auto-resolving dirty scope inside landed handoff worktrees.
 - Changing unlanded `task/youtrack-runtime-convergence` handling.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -60,7 +60,7 @@ None.
 
 - `control-plane-coordination`: change=local-first task closeout MUST treat prunable git worktree metadata as stale residue during audit/bootstrap/archive flows, and repeated dirty-task handoff naming MUST collapse prior terminal handoff stamps before generating the next default target branch; facet:lifecycle=implementation,archive; facet:surface=cli; facet:consumer=agent,human; facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

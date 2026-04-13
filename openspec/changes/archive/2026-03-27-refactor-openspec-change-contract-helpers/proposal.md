@@ -1,6 +1,6 @@
 # Proposal: Refactor OpenSpec Change Contract Helpers
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -13,7 +13,7 @@ This change extracts shared repo-local helpers for those contracts and uses them
 existing validation and archive surfaces. The goal is to keep official OpenSpec lifecycle
 semantics unchanged while making active-change and archive-state checks consistent.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -35,7 +35,7 @@ Out of scope:
   normalization rules.
 - Pulling unrelated staged repository work into this commit.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -53,7 +53,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

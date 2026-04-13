@@ -345,14 +345,8 @@ def _load_pyrsistent() -> Any:
         ImportError: If pyrsistent is not installed.
     """
     try:
-        __import__('pyrsistent.typing', fromlist=['PMap'])
-    except ImportError as exc:
-        raise ImportError(
-            'pyrsistent.typing is required by di_effect_compat.map_backend; '
-            'install a supported pyrsistent version.'
-        ) from exc
-    try:
-        return cast(Any, __import__('pyrsistent', fromlist=['pmap']))
+        import pyrsistent
+        return pyrsistent
     except ImportError as exc:
         raise ImportError(
             'pyrsistent is required by di_effect_compat.map_backend; '
@@ -577,10 +571,17 @@ def _select_backend(
             if mode == 'immutables':
                 raise
 
+    version = None
+    try:
+        from importlib import metadata
+        version = metadata.version('pyrsistent')
+    except (ImportError, Exception):
+        version = getattr(_PYRSISTENT, '__version__', None)
+
     info = _build_backend_info(
         mode=mode,
         selected='pyrsistent',
-        version=getattr(_PYRSISTENT, '__version__', None),
+        version=version,
     )
     return _pyrsistent_factory, info
 

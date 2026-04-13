@@ -1,6 +1,6 @@
 # Tasks: Surface Local Control Plane Mode
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 10/10 completed
 - Last Updated: 2026-04-01
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
 - [x] 0.2 Confirm the boundary is local-first visibility only, not provider-backed mutation.
 - [x] 0.3 Add the delta spec for execution-mode reporting.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -30,7 +30,7 @@ ______________________________________________________________________
   board output.
 - [x] 1.3 Align tracked coordination/worktree documentation with the current local-first runtime.
 
-______________________________________________________________________
+---
 
 ## Validation
 

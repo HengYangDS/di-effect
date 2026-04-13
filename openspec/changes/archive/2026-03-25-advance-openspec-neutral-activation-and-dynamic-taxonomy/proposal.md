@@ -1,6 +1,6 @@
 # Proposal: Advance OpenSpec Neutral Activation and Dynamic Taxonomy
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -23,7 +23,7 @@ keeps dynamic context orthogonal through optional facets, adds a neutral root ac
 entrypoint, clarifies the real CLI/MCP/Docker boundary, and composes one retained
 full-chain drill instead of inventing a parallel workflow.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -53,7 +53,7 @@ Out of scope:
   a local stdio bridge over the CLI;
 - splitting capabilities to mirror packages, teams, or temporary migration waves.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -72,7 +72,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

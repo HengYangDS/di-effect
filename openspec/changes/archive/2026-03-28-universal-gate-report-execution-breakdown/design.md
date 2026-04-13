@@ -15,7 +15,7 @@ turns raw event rows into a retained operational artifact.
 The summarizer should stay derived and offline. It should explain what the universal gate is doing,
 not change what the universal gate does.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -30,7 +30,7 @@ ______________________________________________________________________
    The report is a follow-on summarization step, not a new blocking requirement for hook or CI
    callers.
 
-______________________________________________________________________
+---
 
 ## Verification
 

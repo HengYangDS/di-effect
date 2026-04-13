@@ -1,6 +1,6 @@
 # Tasks: Extract Shared Repo Policy And Worktree Helpers
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,7 +8,7 @@ ______________________________________________________________________
 - Progress: 10/10 completed
 - Last Updated: 2026-04-02
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
@@ -23,7 +23,7 @@ ______________________________________________________________________
 - Passed `openspec validate extract-repo-policy-and-worktree-helpers --type change` and
   `python -m scripts.checks.check_openspec_change_completeness`.
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -32,7 +32,7 @@ ______________________________________________________________________
 - [x] 0.2 Route the change to `repo-ontology-governance` and
   `control-plane-coordination` instead of a tool-backend rollout.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -42,7 +42,7 @@ ______________________________________________________________________
 - [x] 1.4 Extract and wire shared path/upstream helpers in `_worktree_common.py`.
 - [x] 1.5 Rewire task and integration worktree bootstrap surfaces onto the shared helper layer.
 
-______________________________________________________________________
+---
 
 ## Validation
 
@@ -53,7 +53,7 @@ Validation note: the fast policy run still needs one clean relay pass because th
 worktree sits on top of a local `dev` baseline that already reports unrelated `pyproject` layout
 and `work_tracking` module-contract failures outside this helper-extraction scope.
 
-______________________________________________________________________
+---
 
 ## Closeout
 

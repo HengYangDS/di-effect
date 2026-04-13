@@ -14,7 +14,7 @@
 - Phases are internal adoption gates; confirm implementation status in SSOT and code.
 - **Last Updated**: 2026-03-27
 
-______________________________________________________________________
+---
 
 ## DDB-03.07 Acceptance Criteria and Continuous Optimization
 

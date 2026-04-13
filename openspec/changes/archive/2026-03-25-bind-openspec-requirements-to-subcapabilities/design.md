@@ -1,6 +1,6 @@
 # Design: Bind OpenSpec Requirements to Sub-capabilities
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -8,7 +8,7 @@ The repository already has the right live routing registry surface: `openspec/sp
 
 Today one capability can legitimately own multiple sub-capabilities, but its `spec.md` requirements do not declare which sub-capability owns which requirement. That leaves current truth one step too coarse for dynamic MECE maintenance. The result is a structural blind spot: proposal routing is precise at change time, while accepted current truth remains less precise after archive.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -25,7 +25,7 @@ ______________________________________________________________________
 - replace official OpenSpec archive, validation, or artifact lifecycle semantics;
 - solve backend wrapper or AGENTS entrypoint generation in the same change.
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -46,7 +46,7 @@ ______________________________________________________________________
   - a separate requirement-routing registry file was rejected because it would duplicate truth already available from live boundary docs plus the requirement blocks themselves;
   - introducing per-sub-capability spec files was rejected because it would change live capability topology instead of tightening the existing two-level model.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -61,7 +61,7 @@ ______________________________________________________________________
 - Backfill all live capability specs in the same change.
   Rationale: partial adoption would leave the current-truth surface inconsistent and undermine the value of the new rule.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -72,7 +72,7 @@ ______________________________________________________________________
 - Capability-level `via=` in proposal metadata is still coarser than requirement-level ownership.
   Mitigation: keep proposal `via=` as the change-level route while requirement metadata becomes the accepted current-truth route after merge.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -82,7 +82,7 @@ ______________________________________________________________________
 - Backfill live capability specs and README guidance to match the contract.
 - Run focused OpenSpec and unit validation, then update task state.
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

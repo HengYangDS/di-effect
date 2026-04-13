@@ -4,7 +4,7 @@ DDL templates, stream processing examples, and code skeletons
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
+---
 
 ## Documents
 
@@ -46,7 +46,7 @@ ______________________________________________________________________
 - [streaming_quality](templates-streaming-quality.md)
 - [streaming_sql_cep](templates-streaming-sql-cep.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 

@@ -15,14 +15,14 @@ Back: [Guides - Reference](README.md)
 - Validate end-to-end data-platform scenarios that mirror A-share workflows.
 - Make failures observable (artifacts + optional Allure), not only red/green.
 
-______________________________________________________________________
+---
 
 ## Runbook Registry (SSOT)
 
 Canonical command forms live in [Runbook Registry](runbook-registry.md). Use the registry
 for exact CLI invocations; this guide focuses on intent.
 
-______________________________________________________________________
+---
 
 ## Policy Gates (SSOT)
 
@@ -30,7 +30,7 @@ ______________________________________________________________________
 - [RUN-08](runbook-registry.md) checks package build targets (Hatch wheel include/sources).
 - [SSOT-26](runbook-registry.md) enforces metadata blocks after the H1 in SSOT docs.
 
-______________________________________________________________________
+---
 
 ## Test Layers (MECE)
 
@@ -48,7 +48,7 @@ ______________________________________________________________________
 
 Policy gate `check_test_layout` enforces that layer roots contain only component folders.
 
-______________________________________________________________________
+---
 
 ## Property-Based Tests (Hypothesis)
 
@@ -57,7 +57,7 @@ ______________________________________________________________________
 - Property tests must be deterministic: fixed settings, explicit assumptions, no time-based input.
 - Do not import Hypothesis at module import time (avoid import errors when deselected).
 
-______________________________________________________________________
+---
 
 ## A-Share Scenario Coverage
 
@@ -69,7 +69,7 @@ Focus on quant mid/low frequency workflows:
 
 The goal is not a synthetic demo, but realistic research -> backtest -> live handoff.
 
-______________________________________________________________________
+---
 
 ## Observability
 
@@ -100,7 +100,7 @@ Test summaries:
 - Summaries include a module table and a classification audit (missing layer/component/module
   samples).
 
-______________________________________________________________________
+---
 
 ## Artifact Layout (var/)
 
@@ -117,7 +117,7 @@ ______________________________________________________________________
 - Use [RUN-51](runbook-registry.md) to remove non-canonical root
   artifacts.
 
-______________________________________________________________________
+---
 
 ## Test Utilities
 
@@ -128,7 +128,7 @@ ______________________________________________________________________
 - Set `DI_EFFECT_SNAPSHOT_UPDATE=1` to update snapshots (override root with
   `DI_EFFECT_SNAPSHOT_DIR`).
 
-______________________________________________________________________
+---
 
 ## Agile Execution
 
@@ -139,14 +139,14 @@ Canonical CLI forms live in [Runbook Registry](runbook-registry.md). Guidance:
 - Diff-based selection uses [RUN-12](runbook-registry.md); use `--print-only` to preview.
 - justfile shortcuts wrap the same runbook commands.
 
-______________________________________________________________________
+---
 
 ## Diff Coverage
 
 Use [RUN-10](runbook-registry.md) to emit `coverage.json`, then gate diffs with [RUN-07](runbook-registry.md). See
 [Runbook Registry](runbook-registry.md) for the canonical commands.
 
-______________________________________________________________________
+---
 
 ## Coverage Targets and Hotspots
 
@@ -166,13 +166,13 @@ Current hotspot clusters to prioritize when adding regression tests:
 - [`packages/di-effect-stdlib/src/di_effect_stdlib/io/path_scan.py`](../../../packages/di-effect-stdlib/src/di_effect_stdlib/io/path_scan.py)
   (path scanning helpers)
 
-______________________________________________________________________
+---
 
 ## Mutation Testing
 
 - [RUN-14](runbook-registry.md) runs optional mutation tests (requires `mutmut`).
 
-______________________________________________________________________
+---
 
 ## Allure Report Structure
 
@@ -192,7 +192,7 @@ Recommended attachments:
 - Data quality reports (row count / schema / drift).
 - Governance payloads (data map, OpenLineage, audit events).
 
-______________________________________________________________________
+---
 
 ## Zero-Skip Rule
 
@@ -200,7 +200,7 @@ The default matrix run must be green with **zero skips**. Opt-in suites are dese
 unless explicitly enabled. Use `@pytest.mark.requires_env(...)` /
 `@pytest.mark.requires_optional(...)` to deselect gated tests.
 
-______________________________________________________________________
+---
 
 ## Matrix Execution
 
@@ -214,7 +214,7 @@ ______________________________________________________________________
   `matrix-summary.*` in `<reports-dir>`.
 - Matrix summary tables include Allure report paths when `--allure` is enabled.
 
-______________________________________________________________________
+---
 
 ## Tests vs Examples (Boundary)
 

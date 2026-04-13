@@ -1,6 +1,6 @@
 # Proposal: Derive OpenSpec Routing Signals
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -15,7 +15,7 @@ archived changes. That makes split or merge decisions, stale-route detection, an
 cross-project reuse of the taxonomy contract more dependent on anecdotal recall than on
 tracked evidence.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -35,7 +35,7 @@ Out of scope:
   capability promotion;
 - introducing vendor-specific workflow roots or backend-specific skill truth.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -51,7 +51,7 @@ None.
 If one work item spans multiple independent primary invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

@@ -28,7 +28,7 @@ This document is split into focused sections:
 
 For cross-links and navigation, use the section index above.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -80,7 +80,7 @@ ______________________________________________________________________
 | Mermaid Label Length Lint            | [Mermaid Label Length Lint](design-style-guide.md#mermaid-label-length-lint)                       |
 | Version History                      | [Version History](design-style-guide.md#version-history)                                           |
 
-______________________________________________________________________
+---
 
 ## Page Layout
 
@@ -88,7 +88,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Design Document Style Guide](design-style-guide.md)
 
-______________________________________________________________________
+---
 
 ## Document Structure - Pyramid
 
@@ -108,7 +108,7 @@ Code** (omit if not applicable).
 ```markdown
 ```
 
-______________________________________________________________________
+---
 
 ## Section Title
 
@@ -128,7 +128,7 @@ ______________________________________________________________________
 ## Optional code example
 ```
 
-______________________________________________________________________
+---
 
 ## Information Density
 
@@ -139,7 +139,7 @@ ______________________________________________________________________
 | Code lines    | \<= 100                                                |
 | Node text     | \<= 18 characters; avoid line breaks in Mermaid labels |
 
-______________________________________________________________________
+---
 
 ## Document Naming and Series Labels
 
@@ -169,7 +169,7 @@ ______________________________________________________________________
 - Repo-wide naming conventions live in [Repo Layout and Artifact
   Policy](../reference/repo-layout.md).
 
-______________________________________________________________________
+---
 
 ## Doc Registry and Doc IDs
 
@@ -197,7 +197,7 @@ Note: Use a relative link appropriate to the doc location; if the map is the doc
 `Reference map: This document`. All SSOT docs must include a metadata block after the H1 with
 Status, Last Updated/Date, and Reference map; this is enforced by [SSOT-26](../reference/runbook-registry.md).
 
-______________________________________________________________________
+---
 
 ## Mermaid Diagram Rules
 
@@ -209,7 +209,7 @@ Baseline compatibility: Mermaid 9.1.7. Prefer minimal syntax and avoid renderer-
 Approved diagram types are limited to the table below; newer types
 (mindmap/timeline/quadrant/sankey) are not used in this repo.
 
-______________________________________________________________________
+---
 
 ## Diagram Types - v9.1.7 Approved
 
@@ -284,7 +284,6 @@ to `theme: "base"` when local init is still needed.
   so repeated fast-gate runs stay near O(changed Mermaid blocks). Cache lifecycle is scope-aware:
   stale artifacts for files in the current scope are pruned automatically, while other scope caches
   are retained.
-
 - For architecture-grade diagram planning (design-first, open-source), prefer LikeC4 as the
   authoring source and generate Mermaid from it:
   `python -m scripts.run.run_diagram_design_workflow --models-dir tools/likec4/models`
@@ -298,7 +297,6 @@ to `theme: "base"` when local init is still needed.
   `var/artifacts/docs/mermaid/layout-compare/best/`.
   It also writes
   `var/artifacts/docs/diagram-design/replacement_manifest.json` to map each best SVG artifact
-
 - For agentic end-to-end automation (generate -> decide -> apply -> verify), run:
 
   ```bash
@@ -337,15 +335,10 @@ to `theme: "base"` when local init is still needed.
   gating.
 
 - Architecture boundary diagrams use **swimlane layout**: `flowchart LR` + subgraph `direction TB`.
-
 - Subgraph labels \<= 12 characters; if longer, shorten to one word.
-
 - Connect **nodes across lanes**, avoid linking subgraph IDs.
-
 - Subgraph nesting depth \<= 2.
-
 - Node IDs in English, display text in `["]`.
-
 - Avoid `<` or `>` in labels; use words like "less than" or "greater than".
 
 Avoid HTML line breaks in Mermaid labels. Keep labels single-line; shorten, split nodes, or add a
@@ -372,7 +365,7 @@ flowchart LR
  class Validate decision
 ```
 
-______________________________________________________________________
+---
 
 ## Table Rules
 
@@ -380,7 +373,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-02
 - **Reference map**: [Design Document Style Guide](design-style-guide.md)
 
-______________________________________________________________________
+---
 
 ## Intent
 
@@ -388,7 +381,7 @@ ______________________________________________________________________
 - Clarity: one idea per column; keep tokens and units consistent.
 - Elegance: compact phrasing, minimal filler, and clean alignment.
 
-______________________________________________________________________
+---
 
 ## Format
 
@@ -412,7 +405,7 @@ ______________________________________________________________________
 | P50    |          50 | steady-state |
 | P99    |         250 | burst budget |
 
-______________________________________________________________________
+---
 
 ## Content Blocks
 
@@ -420,7 +413,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Design Document Style Guide](design-style-guide.md)
 
-______________________________________________________________________
+---
 
 ## Lead-in
 
@@ -440,7 +433,7 @@ ______________________________________________________________________
 > **Note**: Items that need attention.
 ```
 
-______________________________________________________________________
+---
 
 ## Code Blocks
 
@@ -448,7 +441,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Design Document Style Guide](design-style-guide.md)
 
-______________________________________________________________________
+---
 
 ## Basic Rules
 
@@ -479,7 +472,7 @@ class Effect(Generic[R]):
         return Effect(lambda: f(self._fn())._fn())
 ```
 
-______________________________________________________________________
+---
 
 ## ADR Document Standards
 
@@ -487,7 +480,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Design Document Style Guide](design-style-guide.md)
 
-______________________________________________________________________
+---
 
 ## Standard Structure
 
@@ -544,7 +537,7 @@ The template includes:
 - Compatibility Strategy + Score (optional)
 - Alternatives + References + Version History
 
-______________________________________________________________________
+---
 
 ## Architecture Diagram Principles
 
@@ -552,7 +545,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Design Document Style Guide](design-style-guide.md)
 
-______________________________________________________________________
+---
 
 ## Layering
 
@@ -619,7 +612,7 @@ flowchart LR
  class X1,X2,X3 highlight
 ```
 
-______________________________________________________________________
+---
 
 ## Document Quality Checklist
 
@@ -627,7 +620,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-02
 - **Reference map**: [Design Document Style Guide](design-style-guide.md)
 
-______________________________________________________________________
+---
 
 ## Content Completeness
 
@@ -656,7 +649,7 @@ ______________________________________________________________________
 - [ ] No repeated information (DRY).
 - [ ] Formatting is consistent.
 
-______________________________________________________________________
+---
 
 ## FAQ
 
@@ -664,7 +657,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Design Document Style Guide](design-style-guide.md)
 
-______________________________________________________________________
+---
 
 ## How to Handle Complex Architecture?
 
@@ -704,7 +697,7 @@ ______________________________________________________________________
 
 **Preferred check**: [SSOT-04](../reference/runbook-registry.md).
 
-______________________________________________________________________
+---
 
 ## Version History
 

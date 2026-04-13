@@ -1,6 +1,6 @@
 # Design: Archive local task-branch refs
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -12,7 +12,7 @@ they can safely delete the ref.
 The design should preserve the existing safety boundary. Automatic hooks should continue to leave
 `task/*` refs alone, while one explicit command handles the narrower archival workflow.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -40,7 +40,7 @@ ______________________________________________________________________
    - A branch checked out in any active worktree is still part of live implementation state.
    - The command should fail with the bound worktree path instead of rebinding or deleting that ref.
 
-______________________________________________________________________
+---
 
 ## Consequences
 

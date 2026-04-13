@@ -11,7 +11,7 @@
 - [Best Practices](#best-practices)
 - [Troubleshooting](#troubleshooting)
 
-______________________________________________________________________
+---
 
 ## Best Practices
 
@@ -19,7 +19,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [DI+Effect Framework Migration Guide](../migration-guide.md)
 
-______________________________________________________________________
+---
 
 ## Use type annotations
 
@@ -193,7 +193,7 @@ def test_user_service() -> Any:
     # Then migrate production code
 ```
 
-______________________________________________________________________
+---
 
 ## Troubleshooting
 
@@ -201,7 +201,7 @@ ______________________________________________________________________
 - **Last Updated**: 2026-03-01
 - **Reference map**: [DI+Effect Framework Migration Guide](../migration-guide.md)
 
-______________________________________________________________________
+---
 
 ## Issue: DependencyNotFoundError
 

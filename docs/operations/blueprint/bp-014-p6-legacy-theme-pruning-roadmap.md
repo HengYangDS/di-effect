@@ -8,7 +8,7 @@
 1. Converge `docs/planning/02` from "mixed historical and current narrative" to "executable entry points + historical archive boundary."
 1. Preserve migration traceability value while preventing historical terminology from being misread as current control-plane truth.
 
-______________________________________________________________________
+---
 
 ## Pruning Principles
 
@@ -16,7 +16,7 @@ ______________________________________________________________________
 1. Explicit historical semantic marking: any document containing legacy runtime terminology must have a `Canonical Override` and historical note.
 1. Progressive deletion: mark first, then sink to archive; avoid knowledge gaps from one-time deletion.
 
-______________________________________________________________________
+---
 
 ## First Batch Grouping (Baseline Marking Completed)
 
@@ -30,7 +30,7 @@ These four documents have been uniformly supplemented with:
 1. `Canonical Override` paragraphs.
 1. Explicit notes that "legacy runtime terminology is historical residual only."
 
-______________________________________________________________________
+---
 
 ## Second Batch Actions (Executed)
 
@@ -49,7 +49,7 @@ ______________________________________________________________________
 
    - When the same topic has a complete runbook + evidence in the blueprint directory, the corresponding `planning/02` document is marked as `Archive Candidate`
 
-______________________________________________________________________
+---
 
 ## Second Batch Execution Snapshot (2026-03-19)
 
@@ -75,7 +75,7 @@ Ongoing items:
 1. Blueprint runbook/evidence continues to be reviewed and archive mapping converged to long-term stable state.
 1. New topics added to `planning/02` going forward default to the "no pointer observation period" path unless there is an explicit risk exemption.
 
-______________________________________________________________________
+---
 
 ## Acceptance Criteria
 
@@ -83,7 +83,7 @@ ______________________________________________________________________
 1. `run_doc_checks_fast` and `run_policy --mode fast --changed-only` all green.
 1. Each pruning batch has a change record and rollback path.
 
-______________________________________________________________________
+---
 
 ## Rollback Strategy
 

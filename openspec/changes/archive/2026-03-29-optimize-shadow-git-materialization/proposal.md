@@ -1,6 +1,6 @@
 # Proposal: Optimize shadow git materialization
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -21,7 +21,7 @@ index-sensitive reruns stay correct.
 The proof lane needs the same git-aware behavior with less repeated I/O and an explicit
 same-invocation shadow-boundary contract.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -52,7 +52,7 @@ Out of scope:
 - changing proof scope or weakening hook coverage
 - weakening host/container parity checks
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -70,7 +70,7 @@ None.
   facet:surface=cli; facet:execution=host,container; facet:consumer=human,agent;
   facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

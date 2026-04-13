@@ -19,7 +19,7 @@
 > **Usage**: The synchronous injector remains single-threaded; async resolution is covered in
 > [ADR-010](adr-010-async-processing.md).
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -39,14 +39,14 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
 Parallelizing synchronous resolution could improve I/O performance, but the GIL limits CPU gains and
 adds complexity to the core path.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -80,7 +80,7 @@ ______________________________________________________________________
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -103,14 +103,14 @@ ______________________________________________________________________
 
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
 **Selected Approach**: Do not implement parallel resolution in the synchronous injector (rejected
 proposal).
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -124,7 +124,7 @@ ______________________________________________________________________
 - **Strengths**: Simpler and deterministic.
 - **Constraints**: I/O-bound workloads require async path.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -156,7 +156,7 @@ flowchart LR
 1. Simplicity + GIL constraints -> avoid a parallel executor in core sync resolution.
 1. Concurrency requirement -> route to AsyncInjector or application-level parallelism.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -183,7 +183,7 @@ flowchart LR
 **Isolation Mechanism**: Sync resolution remains deterministic and single-threaded; async
 parallelism is handled by AsyncInjector.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -198,7 +198,7 @@ ______________________________________________________________________
 | -------------------- | ---------------- | ------ | ----------------------------------- |
 | Sync I/O performance | Lower throughput | Medium | Use AsyncInjector for I/O workloads |
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -207,14 +207,14 @@ ______________________________________________________________________
 | Thread pool in sync path | Complexity and limited gains | Not adopted |
 | Process pool             | High IPC overhead            | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
 - **[ADR-010](adr-010-async-processing.md)**: Async processing
 - **[ADR-012](adr-012-thread-safety.md)**: Thread safety strategy
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -280,7 +280,7 @@ Notes:
 - Dependency graph shows stable, parallel-safe subtrees.
 - Measured I/O blocking in sync path exceeds SLOs.
 
-______________________________________________________________________
+---
 
 ## Version History
 

@@ -19,7 +19,7 @@
 > **Usage**: Opt into the global cache only for explicitly shareable resources; default per-Injector
 > isolation remains unchanged.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -39,14 +39,14 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
 Some resources are expensive to create and can be shared across Injectors within a process. A global
 cache may reduce overhead while keeping default isolation intact.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -85,7 +85,7 @@ Injectors?
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -107,7 +107,7 @@ ______________________________________________________________________
 
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -127,7 +127,7 @@ disabled by default.
 - HybridCache (global + scoped) is optional and belongs in a performance extension (for example
   [di-effect-perf](../../../packages/di-effect-perf/README.md)), not core.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -141,7 +141,7 @@ ______________________________________________________________________
 - **Strengths**: Reuse expensive resources when desired.
 - **Constraints**: Requires explicit cleanup to avoid leaks.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -153,7 +153,7 @@ ______________________________________________________________________
 1. Isolation by default -> GlobalCache is opt-in.
 1. Lifecycle safety -> explicit cleanup APIs.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -180,7 +180,7 @@ flowchart LR
 **Isolation Mechanism**: GlobalCache is opt-in and process-local; default Injector isolation remains
 unchanged.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -195,7 +195,7 @@ ______________________________________________________________________
 | --------------- | ------------------ | ------ | --------------------------------------- |
 | Lifecycle leaks | Resource retention | Medium | Provide explicit close and cleanup APIs |
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -204,7 +204,7 @@ ______________________________________________________________________
 | Always global      | Breaks isolation              | Not adopted |
 | User-managed cache | Boilerplate and inconsistency | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -212,7 +212,7 @@ ______________________________________________________________________
 - **[ADR-013](adr-013-progressive-compilation.md)**: Progressive compilation
 - cachetools: <https://pypi.org/project/cachetools/>
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -266,7 +266,7 @@ Notes:
 - Keep keys low-cardinality to avoid cache blowups.
 - Include scope name only when scope affects instance identity.
 
-______________________________________________________________________
+---
 
 ## Version History
 

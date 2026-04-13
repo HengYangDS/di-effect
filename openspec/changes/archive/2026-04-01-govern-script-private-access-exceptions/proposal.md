@@ -1,6 +1,6 @@
 # Proposal: govern-script-private-access-exceptions
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -10,7 +10,7 @@ surfaces and fails stale allowlist entries, but the retained exceptions are stil
 That leaves one governance gap: an allowed private-access pair can stay in policy without an owner,
 without a review reason, and without an expiry that forces renewal or retirement.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -30,7 +30,7 @@ Out of scope:
 - Changes to the private-access detection semantics themselves.
 - New script private-access exceptions beyond migrating the tracked existing inventory.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -47,7 +47,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

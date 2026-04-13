@@ -127,7 +127,7 @@ types (e.g., from typing_extensions) are imported as-is.
 [`types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py) with documentation.
 Follow the naming convention and update `__all__`.
 
-______________________________________________________________________
+---
 
 ## Summary
 

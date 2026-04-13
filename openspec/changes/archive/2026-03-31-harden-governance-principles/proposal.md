@@ -14,7 +14,7 @@ this change, those surfaces had two gaps:
 That mismatch made the canonical governance truth stronger than the proof and report surfaces that
 operators actually review.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -35,7 +35,7 @@ Out of scope:
 - adopting `deptry`, `jscpd`, or `semgrep` in this change
 - changing repo-wide governance score thresholds or promotion policy
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -57,7 +57,7 @@ None.
   principles and principle counts alongside claims and proof sets; facet:lifecycle=runtime,validation;
   facet:surface=cli,telemetry; facet:consumer=human,agent; facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

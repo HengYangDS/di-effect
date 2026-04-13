@@ -1,6 +1,6 @@
 # Tasks: Enforce task-scoped worktree coordination
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,7 +8,7 @@ ______________________________________________________________________
 - Progress: 16/16 completed
 - Last Updated: 2026-03-30
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
@@ -31,7 +31,7 @@ ______________________________________________________________________
 - Ran targeted unit validation with `pytest --no-cov` across the affected tooling, scripts, and
   control-plane test files.
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -40,7 +40,7 @@ ______________________________________________________________________
 - [x] 0.2 Keep the mechanism inside existing control-plane state and claim leases instead of
   inventing a second registry.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -53,7 +53,7 @@ ______________________________________________________________________
 - [x] 1.6 Surface checkout mismatch and shared-checkout contention in board and diagnostics.
 - [x] 1.7 Enforce checkout/task-branch alignment in commit planning and execution.
 
-______________________________________________________________________
+---
 
 ## Validation
 
@@ -64,7 +64,7 @@ ______________________________________________________________________
   `python -m scripts.generate.generate_completions`.
 - [x] 2.5 Run `python -m scripts.run.run_policy --mode fast --changed-only`.
 
-______________________________________________________________________
+---
 
 ## Closeout
 

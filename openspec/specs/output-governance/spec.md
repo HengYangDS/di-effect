@@ -1,12 +1,12 @@
 # Output Governance Specification
 
-______________________________________________________________________
+---
 
 ## Purpose
 
 Canonical human-and-agent report structure for governed multi-line output surfaces.
 
-______________________________________________________________________
+---
 
 ## Requirements
 

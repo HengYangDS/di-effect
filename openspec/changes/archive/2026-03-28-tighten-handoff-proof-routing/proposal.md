@@ -1,6 +1,6 @@
 # Proposal: Tighten handoff proof routing
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -16,7 +16,7 @@ The result is incorrect proof selection:
 - unrelated proof-fabric scripts trigger the handoff proof; and
 - generic collaboration-runtime config paths are treated as handoff-specific work.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -33,7 +33,7 @@ Out of scope:
 - introducing a new commit-stage proof set for generic `collaboration-runtime` surfaces; and
 - making the universal gate authoritative beyond the current observe-mode routing surface.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -51,7 +51,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

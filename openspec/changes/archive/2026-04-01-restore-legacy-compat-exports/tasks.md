@@ -1,6 +1,6 @@
 # Tasks: Restore Legacy Compatibility Exports
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 7/7 completed
 - Last Updated: 2026-04-01
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
   import failures.
 - [x] 0.2 Scope the repair to legacy exports and optional-backend import behavior only.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -28,7 +28,7 @@ ______________________________________________________________________
   `scripts.run.run_policy`.
 - [x] 1.2 Restore explicit optional-backend import failures in `di_effect_compat.map_backend`.
 
-______________________________________________________________________
+---
 
 ## Validation
 
@@ -36,7 +36,7 @@ ______________________________________________________________________
   clients, lint gate policy, and run policy wrappers.
 - [x] 2.2 Validate the active OpenSpec change set.
 
-______________________________________________________________________
+---
 
 ## Closeout
 

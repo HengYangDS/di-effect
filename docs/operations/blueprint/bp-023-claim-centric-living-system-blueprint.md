@@ -143,7 +143,7 @@ The Tao system is only fully landed when the following closures hold at the same
 If any one of these closures is missing, the repository has a partial kernel only and must not
 claim Tao-system convergence yet.
 
-______________________________________________________________________
+---
 
 ## Collaboration Model
 
@@ -197,7 +197,7 @@ same projection discipline, and the same evidence loop.
 
 That is why package topology must separate rails physically while keeping one kernel semantically.
 
-______________________________________________________________________
+---
 
 ## Subject Ownership Guidance For This Repo
 
@@ -212,7 +212,7 @@ ______________________________________________________________________
 | local collaboration runtime         | repo-local control plane plus task worktrees     |
 | remote collaboration projection     | GitLab                                           |
 
-______________________________________________________________________
+---
 
 ## Derived Package Tracks
 
@@ -237,7 +237,7 @@ Implications:
 1. `DB` and `Cloud` are shared adapter shells, not capability roots.
 1. `perf` is residue and must dissolve instead of being preserved as a long-lived host.
 
-______________________________________________________________________
+---
 
 ## Transition Contract
 
@@ -250,7 +250,7 @@ resolve subject -> decide reuse -> mutate owner -> prove -> inscribe -> record c
 This is the same kernel discipline whether the change is code, documentation, MCP configuration, policy, or
 runtime topology.
 
-______________________________________________________________________
+---
 
 ## Minimal Landing Order
 
@@ -270,7 +270,7 @@ This order is important. If Chronicle lands before subject routing, the system r
 transition rules land before Tao, the system becomes procedural without a governing objective
 function.
 
-______________________________________________________________________
+---
 
 ## Complete Landing Order
 
@@ -296,7 +296,7 @@ Current status:
 1. Evolution loops exist, but they are not yet strong enough to guarantee automatic compaction and
    left-shift across the entire repository.
 
-______________________________________________________________________
+---
 
 ## Minimal Evolution Loop
 
@@ -314,7 +314,7 @@ Rules:
 1. higher-order reflection stays MECE by re-entering the same loop at a different subject, instead
    of inventing extra permanent layers.
 
-______________________________________________________________________
+---
 
 ## Migration Rules
 
@@ -327,7 +327,7 @@ ______________________________________________________________________
 1. `YouTrack` may remain temporarily as compatibility residue only.
 1. Repeated explanations and implementations must trigger compaction work.
 
-______________________________________________________________________
+---
 
 ## Acceptance Criteria
 

@@ -1,6 +1,6 @@
 # Delta for MCP Bridge Contracts
 
-______________________________________________________________________
+---
 
 ## ADDED Requirements
 

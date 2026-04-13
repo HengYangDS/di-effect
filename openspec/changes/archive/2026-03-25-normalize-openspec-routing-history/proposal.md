@@ -1,6 +1,6 @@
 # Proposal: Normalize OpenSpec Routing History
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -15,7 +15,7 @@ historical truth with current taxonomy. What is needed instead is a live normali
 contract that lets the repository interpret historical route aliases and explicitly label
 coverage gaps, so maintainers can reason about dynamic MECE with full context.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -35,7 +35,7 @@ Out of scope:
   sub-capability names;
 - changing the live top-level capability map or promoting new capabilities.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -51,7 +51,7 @@ None.
 If one work item spans multiple independent primary invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

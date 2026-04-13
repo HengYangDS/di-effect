@@ -9,7 +9,7 @@
 
 Consolidate the mature, stable opinions from final planning discussions into a single reference.
 
-______________________________________________________________________
+---
 
 ## Positioning Anchor
 
@@ -24,7 +24,7 @@ horizon**. The design favors:
 - **Infinite extensibility**: core abstractions must be stable while extension surfaces remain
   open-ended.
 
-______________________________________________________________________
+---
 
 ## Architecture View Model - Two Views, One System
 
@@ -51,7 +51,7 @@ This view is for application developers and onboarding materials.
 **Key note**: Functor/Applicative/Monad capabilities are expressed inside Effect, not as separate
 public layers.
 
-______________________________________________________________________
+---
 
 ## Infinite Extensibility Anchor: Computation
 
@@ -76,7 +76,7 @@ expansion without changing core semantics.
 - All enterprise concerns attach to Computation, which is **non-executing** and **descriptive**.
 - This separation allows **extension without contamination** of core algebraic laws.
 
-______________________________________________________________________
+---
 
 ## Boundary and Terminology Discipline
 
@@ -98,7 +98,7 @@ These terms are distinct and must not be collapsed.
 This two-level model is intentional and should remain explicit
 ([ADR-028](../../adr/accepted/adr-028-error-channel-policy.md)).
 
-______________________________________________________________________
+---
 
 ## Enterprise Evolution Rules
 
@@ -110,7 +110,7 @@ To preserve infinite extensibility, the core must remain stable while extension 
 1. **Governed plugins**: hooks and policies are opt-in, versioned, and audited.
 1. **Observability as default**: tracing and metrics attach at Computation, not Effect.
 
-______________________________________________________________________
+---
 
 ## Adoption Pattern - Functional Core, Policy Wrapper, Imperative Shell
 
@@ -122,7 +122,7 @@ The recommended enterprise integration pattern is:
 
 This preserves FP correctness while meeting enterprise operational needs.
 
-______________________________________________________________________
+---
 
 ## Scenario-Driven Extension Backlog - Out of Core 1.x
 
@@ -141,7 +141,7 @@ and should remain extension-level or future ADR topics:
 
 These items guide ecosystem planning without changing core semantics.
 
-______________________________________________________________________
+---
 
 ## Matured Decisions Summary
 
@@ -151,7 +151,7 @@ ______________________________________________________________________
 - **Naming and boundaries** (dep/ctx/resolved_dependencies, Result[E, T]) are required for clarity.
 - **Infinite extensibility** is achieved by stable core + open-ended extension surfaces.
 
-______________________________________________________________________
+---
 
 ## Application-Layer Minimization Patterns - SSOT
 

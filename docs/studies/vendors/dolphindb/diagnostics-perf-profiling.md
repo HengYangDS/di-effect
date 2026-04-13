@@ -19,7 +19,7 @@ Notes:
 - Optimization must follow access patterns and measured hotspots.
 - Always pair with performance checks and regression baselines.
 
-______________________________________________________________________
+---
 
 ## DDB-16.08 End-to-End Performance Profiling Template
 

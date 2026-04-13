@@ -19,7 +19,7 @@ direct `dev` updates), which mixes three different meanings:
 The workflow needs one hardened remote candidate branch role so offline local closure and online
 reviewed collaboration stay logically identical instead of drifting into two dialects.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -33,7 +33,7 @@ ______________________________________________________________________
 - Update contributor and IDE workflow docs to define one unified state model for offline and online
   collaboration.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -50,7 +50,7 @@ None.
   lifecycle model; facet:lifecycle=execution,validation; facet:surface=cli,hook,docs;
   facet:consumer=human,agent; facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

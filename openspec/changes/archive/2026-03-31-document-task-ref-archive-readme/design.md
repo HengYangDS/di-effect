@@ -1,6 +1,6 @@
 # Design: Document task-ref archive helper inventory
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -12,7 +12,7 @@ The previous direct doc edit proved the repository policy boundary: this path is
 governed helper-inventory surface, so the sync needs an explicit OpenSpec change instead of an
 ad hoc one-line edit.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -27,7 +27,7 @@ ______________________________________________________________________
      restating the full workflow.
    - This avoids a second divergent explanation of the same command.
 
-______________________________________________________________________
+---
 
 ## Consequences
 

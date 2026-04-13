@@ -25,7 +25,7 @@ Notes:
 - Keep plugin versions aligned with server versions and enforce consistency per DDB-90.01.06 in
   [references-readme.md](./references-readme.md).
 
-______________________________________________________________________
+---
 
 ## DDB-01.09.01 Baseline Change Log (Research)
 

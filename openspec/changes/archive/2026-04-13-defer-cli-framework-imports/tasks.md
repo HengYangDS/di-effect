@@ -1,6 +1,6 @@
 # Tasks: Defer CLI Framework Imports
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 11/11 completed
 - Last Updated: 2026-04-13
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
 - [x] 0.2 Confirm the public `cli.runtime` surface stays stable.
 - [x] 0.3 Record the dependency-leak design and rollback posture.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -30,7 +30,7 @@ ______________________________________________________________________
 - [x] 1.4 Add regression tests for lazy framework loading and non-CLI import safety.
 - [x] 1.5 Update the unreleased changelog for the runtime decoupling.
 
-______________________________________________________________________
+---
 
 ## Validation
 

@@ -20,7 +20,7 @@ The repository already contains provider adapters and explicit mirror/probe scri
 intentional: mixing local lease mutation with hidden external writes would create two mutation
 planes inside one command path.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -37,7 +37,7 @@ Out of scope:
 - changing `integration/dev` semantics or task-branch replay semantics
 - replacing the current local-first control-plane with direct provider-backed mutation
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -51,7 +51,7 @@ None.
   blocked state and unsafe active claim overlap; facet:surface=agents-cli,docs;
   facet:lifecycle=planning,runtime; facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

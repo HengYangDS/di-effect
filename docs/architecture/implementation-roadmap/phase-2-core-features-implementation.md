@@ -13,11 +13,8 @@
 ### Navigation
 
 - **Previous**: [Phase 1: MVP Implementation - 10 Days](phase-1-mvp-implementation.md)
-
 - **Next**: [Phase 3: Advanced Features Implementation - 8 Days](phase-3-advanced-features-implementation.md)
-
 - **Parent**: [Implementation Guide](../implementation-roadmap.md#implementation-guide)
-
 - **Related**:
 
   - [ADR-003](../../adr/accepted/adr-003-effect-standardization.md) - Effect system decisions

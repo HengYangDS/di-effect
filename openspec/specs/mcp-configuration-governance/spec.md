@@ -1,12 +1,12 @@
 # mcp-configuration-governance Specification
 
-______________________________________________________________________
+---
 
 ## Purpose
 
 Tracked governance for MCP configuration composition, target adaptation, and export selection.
 
-______________________________________________________________________
+---
 
 ## Requirements
 

@@ -1,6 +1,6 @@
 # Proposal: Strict Ruff Baseline Convergence
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -13,7 +13,7 @@ Python targets.
 Without a tracked change, the repair blocks on OpenSpec governance even after
 the strict audit lane and local policy routing are corrected.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -36,7 +36,7 @@ Out of scope:
 - Broad changes to other strict quality baseline artifacts.
 - Any remote publication or non-local branch workflow changes.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -57,7 +57,7 @@ If one work item spans multiple independent live capability invariants, split it
 into separate changes or separately classified change units before
 implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

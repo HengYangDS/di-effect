@@ -28,7 +28,7 @@ Key outcomes:
 - Cross-scenario convergence is explicit (data, ML, research, BI, AI) with a single substrate.
 - Package build targets are enforced as a policy gate (Hatch wheel include/sources).
 
-______________________________________________________________________
+---
 
 ## First-Principles Architecture (Dao -> Fa -> Shu -> Yong)
 
@@ -104,7 +104,7 @@ connectors + governance + observability.
 - Observability and lineage trace the same canonical IDs and edges.
 - Adapters are replaceable; semantics stay in Fa.
 
-______________________________________________________________________
+---
 
 ## Canonical SSOT Model
 
@@ -130,7 +130,7 @@ Data platform execution protocol detail:
 Reference map for Dao -> Fa -> Shu -> Yong:
 [Data Platform - Overview](../../guides/data-platform/README.md#data-platform---overview).
 
-______________________________________________________________________
+---
 
 ## DSL Minimalism and Deterministic Compile
 
@@ -161,7 +161,7 @@ assert compiled.edge_meta[("extract", "transform")].origin == "flow"
 **Result**: minimal author syntax, explicit canonical graph, deterministic compile, and stable
 debugging/observability anchors.
 
-______________________________________________________________________
+---
 
 ## Progress Snapshot (Single Source)
 
@@ -189,7 +189,7 @@ evidence changes.
 | Compilation/cache benchmark refresh          | Complete | var/evidence/2026-02-25_perf_profile_cache_compile/benchmarks.log                     | Cache + compilation benchmarks (hot path refresh).                    |
 | Observability label normalization            | Complete | var/evidence/2026-02-24_label_normalization/run-tests.log                             | Core + observability label parity                                     |
 
-______________________________________________________________________
+---
 
 ## Progress Update Protocol
 
@@ -207,7 +207,7 @@ Update order:
 for alignment and [`eco-003-closed-loop-checklist.md`](eco-003-closed-loop-checklist.md) for
 closure evidence.
 
-______________________________________________________________________
+---
 
 ## Next Actions (Semantic Priority Lanes)
 
@@ -229,7 +229,7 @@ Sustainment:
 - Maintain data-platform CDC/PIT PoC smoke tests (last refresh 2026-02-25; evidence
   var/evidence/2026-02-25_cdc_pit_smoke/pipeline-specs.log).
 
-______________________________________________________________________
+---
 
 ## Ultimate Evolution Path (Dao -> Fa -> Shu -> Yong)
 
@@ -243,7 +243,7 @@ Path (single runtime truth throughout):
 1. Yong: grow scenario templates (data platform first) without adding semantics.
 1. Feedback: evidence-driven optimization loops for policy, observability, and performance.
 
-______________________________________________________________________
+---
 
 ## Version History
 

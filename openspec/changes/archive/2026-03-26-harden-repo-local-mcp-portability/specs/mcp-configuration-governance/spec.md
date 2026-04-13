@@ -1,6 +1,6 @@
 # Delta for MCP Configuration Governance
 
-______________________________________________________________________
+---
 
 ## ADDED Requirements
 

@@ -21,7 +21,7 @@ benchmarks use pytest + pytest-benchmark for consistency and standard tooling.
    `var/benchmarks/`
 1. **Regression Detection**: Compare against versioned baselines
 
-______________________________________________________________________
+---
 
 ## Directory Structure
 
@@ -53,7 +53,7 @@ flowchart TB
 
 Note: `test_comp.py` maps to `test_compilation.py`; `test_res.py` maps to `test_resolution.py`.
 
-______________________________________________________________________
+---
 
 ## Writing Benchmarks
 
@@ -113,7 +113,7 @@ def simple_services():
     return ServiceA, ServiceB, ServiceC
 ```
 
-______________________________________________________________________
+---
 
 ## Running Benchmarks
 
@@ -156,7 +156,7 @@ pytest tests/benchmarks/ --benchmark-compare
 pytest tests/benchmarks/ --benchmark-histogram=var/benchmarks/histogram
 ```
 
-______________________________________________________________________
+---
 
 ## Managing Baselines
 
@@ -196,7 +196,7 @@ Available baselines:
 python -m scripts.benchmarks.baseline set 1
 ```
 
-______________________________________________________________________
+---
 
 ## Regression Detection
 
@@ -241,7 +241,7 @@ python -m scripts.benchmarks.compare --fail
 python -m scripts.benchmarks.compare --threshold 0.15 --fail
 ```
 
-______________________________________________________________________
+---
 
 ## Performance Targets
 
@@ -269,7 +269,7 @@ ______________________________________________________________________
 - Deep (10-level): < 10ms
 - Wide (10 deps): < 8ms
 
-______________________________________________________________________
+---
 
 ## Troubleshooting
 
@@ -313,7 +313,7 @@ pytest tests/benchmarks/ --benchmark-json=var/benchmarks/latest.json
 python -m scripts.benchmarks.baseline save ci_py311
 ```
 
-______________________________________________________________________
+---
 
 ## Best Practices
 
@@ -378,7 +378,7 @@ def test_singleton_cache(benchmark): ...
 def test_registry_cache(benchmark): ...
 ```
 
-______________________________________________________________________
+---
 
 ## See Also
 

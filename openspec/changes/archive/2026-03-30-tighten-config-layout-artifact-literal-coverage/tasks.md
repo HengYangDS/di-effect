@@ -1,6 +1,6 @@
 # Tasks: Tighten config-layout artifact literal coverage
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 7/7 completed
 - Last Updated: 2026-03-30
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -22,7 +22,7 @@ ______________________________________________________________________
   defaults governance.
 - [x] 0.3 Record the lightweight design note instead of widening checker ownership or behavior.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -30,7 +30,7 @@ ______________________________________________________________________
   artifact-literal checks.
 - [x] 1.2 Keep checker semantics unchanged apart from a local reporting section marker.
 
-______________________________________________________________________
+---
 
 ## Validation
 

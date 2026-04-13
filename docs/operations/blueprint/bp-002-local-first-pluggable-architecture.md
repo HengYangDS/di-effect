@@ -14,11 +14,11 @@ The end state is not "replacing one tool" but rather "a stable pluggable system"
 1. Opportunity evolution is Chronicle-driven: discover, score, sync, and fix form a generic pipeline that does not depend on legacy control-plane data structures or legacy task-event logs as a sole truth source.
 1. Ultimate zero residuals: no active code or active documents for legacy control-plane, legacy task orchestrator, legacy parallel spec runner, or legacy goal synthesis adapter remain in the repository.
 
-______________________________________________________________________
+---
 
 ## End-State Architecture (Six Planes)
 
-______________________________________________________________________
+---
 
 ## Control Plane
 
@@ -53,7 +53,7 @@ Default master switch rules:
 1. `gitlab` and `youtrack` are adapter-only unless policy is deliberately switched for a bounded migration or recovery drill.
 1. Any authority-plane adjustment must go through configuration release; hard-coding in scripts is forbidden.
 
-______________________________________________________________________
+---
 
 ## Spec & Decision Plane
 
@@ -86,7 +86,7 @@ IDE interaction boundary:
 1. Slash/MCP is only an interaction bridge layer; it does not constitute a new specification semantic source.
 1. If the IDE does not support slash tools, it must fall back to the CLI path; creating parallel processes is forbidden.
 
-______________________________________________________________________
+---
 
 ## Drift Governance Plane
 
@@ -95,7 +95,7 @@ Goal: hand "specification-implementation consistency" to dedicated tools; reduce
 1. `Repo-native drift gate` handles drift detection and evidence output.
 1. Output enters the `Opportunity Hub` uniformly (rather than writing directly in a specific task board format).
 
-______________________________________________________________________
+---
 
 ## Runtime Governance Plane (Runtime Plane)
 
@@ -115,7 +115,7 @@ Host vs. Docker responsibility matrix:
 | Document governance (DocOS)    | Local preview and incremental fixes      | Batch validation and release checks                 | Prevents "passes locally, fails in pipeline"                 |
 | Opportunity evolution pipeline | Local exploration and dry-run            | Formal apply and evidence archival                  | Reduces risk of accidental writes to master controller       |
 
-______________________________________________________________________
+---
 
 ## Document Governance Plane (Doc Governance Plane)
 
@@ -125,7 +125,7 @@ Goal: DocOS becomes the single document control plane.
 1. Documents must have: authority level, status, source, deprecation policy, and conflict resolution rules.
 1. Remove "parallel narrative" documents; retain only executable and verifiable single-source-of-truth content.
 
-______________________________________________________________________
+---
 
 ## Opportunity & Evolution Plane
 
@@ -144,7 +144,7 @@ Key points:
 1. Input uses Chronicle as the default judged-execution stream and may fall back to legacy event logs only as compatibility residue.
 1. Output no longer calls legacy control-plane task API but uses the provider-agnostic control-plane port.
 
-______________________________________________________________________
+---
 
 ## Tool Capability Reuse Matrix (Avoid Reinventing Wheels)
 
@@ -160,7 +160,7 @@ ______________________________________________________________________
 | Parallel execution (legacy)         | legacy parallel spec runner                                     | Decommission        | Replace with standard work tree + policy scheduling; retain capability, not brand residuals |
 | Goal synthesis (legacy)             | legacy goal synthesis adapter                                   | Decommission        | Functionality merged into Opportunity/Planning pipeline                                     |
 
-______________________________________________________________________
+---
 
 ## Dynamic Worker Positioning In The End State
 
@@ -173,7 +173,7 @@ The end state does not depend on a fixed seat matrix:
 Role labels remain useful as routing vocabulary, but they are not fixed seats, license counts, or
 mandatory org topology.
 
-______________________________________________________________________
+---
 
 ## End-State Repository Structure (Recommended)
 
@@ -206,7 +206,7 @@ Single policy entry points:
 1. `.config/tooling/repo/opportunity.toml` (opportunity scoring and sync policy)
 1. `.config/tooling/repo/doc_governance.toml` (DocOS strictness and governance scope)
 
-______________________________________________________________________
+---
 
 ## End-State Hard Constraints (Non-Negotiable)
 
@@ -216,7 +216,7 @@ ______________________________________________________________________
 1. Docker-first critical boundaries remain in effect.
 1. All auto-evolution tasks are driven by the unified Opportunity Pipeline.
 
-______________________________________________________________________
+---
 
 ## Why "Perfect Design" Is Not Wishful Thinking
 
@@ -230,7 +230,7 @@ The current repository already possesses the major prerequisite assets to achiev
 
 What is missing is "unified abstraction ports + strict residual elimination execution," not building from scratch.
 
-______________________________________________________________________
+---
 
 ## Reference Sources (Official + Repository Facts)
 

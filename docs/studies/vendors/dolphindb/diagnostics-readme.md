@@ -4,7 +4,7 @@ Performance diagnostics, profiling, and troubleshooting
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
+---
 
 ## Documents
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
 - [script_versioning](diagnostics-script-versioning.md)
 - [streaming_cep](diagnostics-streaming-cep.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 

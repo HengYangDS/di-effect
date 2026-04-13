@@ -1,12 +1,12 @@
 # Design: Eliminate public/private alias shims
 
-______________________________________________________________________
+---
 
 ## Decision
 
 Use direct canonical names at definition sites and enforce the rule with one repo-local AST proof gate wired into pre-commit and policy execution.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -20,7 +20,7 @@ That makes `public = _public`, `public = _impl`, `_private = PUBLIC`, `import _p
 and `import public as _private` all invalid for canonical shared naming. They are different syntax
 forms of the same governance failure.
 
-______________________________________________________________________
+---
 
 ## Design Choices
 
@@ -51,12 +51,11 @@ ______________________________________________________________________
 - remote GitLab or other PR systems are downstream coordination surfaces, not the primary source of governance truth
 - this keeps violation detection front-loaded and cheap, and avoids letting remote review become the first place structural naming drift is noticed
 
-______________________________________________________________________
+---
 
 ## Validation Plan
 
 - run targeted Ruff checks on the new AST-backed checker and the touched tests
-
 - run targeted pytest coverage for:
 
   - the new alias-shim checker
@@ -64,7 +63,5 @@ ______________________________________________________________________
   - touched cleanup regressions in `policy_loader`, CLI/tooling, policy orchestration modules, and affected tests
 
 - run the repo-local alias-shim checker directly against the workspace
-
 - run `python -m scripts.checks.check_spec_deltas`
-
 - run `openspec validate --changes`

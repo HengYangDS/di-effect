@@ -4,7 +4,7 @@ Operational procedures, release management, and production workflows
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
+---
 
 ## Documents
 
@@ -39,7 +39,7 @@ ______________________________________________________________________
 - [schema_evolution](operations-schema-evolution.md)
 - [sli_slo](operations-sli-slo.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 

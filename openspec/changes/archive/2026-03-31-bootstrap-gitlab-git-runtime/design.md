@@ -10,7 +10,7 @@ The hosted GitLab template now runs several git-aware proof steps on slim Linux 
 `python:3.12-slim` does not guarantee `git` is present, so the proof lane currently relies on an
 ambient tool assumption instead of declaring the dependency explicitly.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -24,7 +24,7 @@ ______________________________________________________________________
    A direct template assertion is enough here because the change is a YAML/runtime contract, not a
    Python behavior change.
 
-______________________________________________________________________
+---
 
 ## Consequences
 

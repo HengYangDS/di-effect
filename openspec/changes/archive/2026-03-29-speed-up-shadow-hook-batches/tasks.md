@@ -1,6 +1,6 @@
 # Tasks: Speed up shadow hook batches
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 11/11 completed
 - Last Updated: 2026-03-29
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -21,7 +21,7 @@ ______________________________________________________________________
 - [x] 0.2 Route the behavior change to `proof-lane-execution` and record the execution
   boundary constraints.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -33,7 +33,7 @@ ______________________________________________________________________
 - [x] 1.4 Collapse shadow sync-back delta discovery to one porcelain-status probe and shared
   parser logic.
 
-______________________________________________________________________
+---
 
 ## Validation
 
@@ -44,7 +44,7 @@ ______________________________________________________________________
 - [x] 2.4 Add regression coverage for rename/delete/untracked classification in the shared
   shadow delta parser.
 
-______________________________________________________________________
+---
 
 ## Closeout
 

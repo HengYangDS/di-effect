@@ -1,6 +1,6 @@
 # Proposal: YouTrack Runtime Manager Recovery
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -13,7 +13,7 @@ canonical `admin` login was not converged, and stack-level commands could not de
 it. The repo needs one cross-platform runtime-manager path that gates readiness first and then
 reuses one package-owned recovery implementation for dry-run and apply flows.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -34,7 +34,7 @@ Out of scope:
 - Replacing Docker Compose lifecycle actions for `start`, `stop`, `restart`, or `status` with a new
   container orchestration layer.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -49,7 +49,7 @@ None.
   through the package-owned recovery flow; facet:lifecycle=runtime; facet:surface=cli;
   facet:execution=host; facet:consumer=agent,hybrid; facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

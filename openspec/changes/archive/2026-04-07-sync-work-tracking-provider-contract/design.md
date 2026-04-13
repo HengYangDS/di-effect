@@ -1,6 +1,6 @@
 # Design: Sync Work-Tracking Provider Contract
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -13,7 +13,7 @@ control-plane-lock semantics but not on the provider contract, and the contract
 checker does not yet prove that default/provider MCP mappings stay aligned with the
 work-tracking policy.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -31,7 +31,7 @@ ______________________________________________________________________
   check.
 - Introduce a parallel OpenSpec workflow outside the official change lifecycle.
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -55,7 +55,7 @@ ______________________________________________________________________
     this is a governance/proof-surface change and should stay traceable through the
     standard change artifacts.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -72,7 +72,7 @@ ______________________________________________________________________
   enforce it directly instead of depending only on hard-coded contract profile
   expectations.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -83,7 +83,7 @@ ______________________________________________________________________
   assets.
   Mitigation: path scopes stay narrow and contract-specific.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -92,7 +92,7 @@ ______________________________________________________________________
 - Leave runtime authority defaults untouched; no rollout or data migration is
   required.
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

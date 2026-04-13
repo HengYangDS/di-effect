@@ -9,7 +9,7 @@
 
 One-page orientation extracted from the guide entrypoint.
 
-______________________________________________________________________
+---
 
 ## Contents
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
 - [Priority roadmap (batch-first, PIT required)](#priority-roadmap-batch-first-pit-required)
 - [Where to go next](#where-to-go-next)
 
-______________________________________________________________________
+---
 
 ## What this guide is
 
@@ -33,7 +33,7 @@ Key takeaways:
 - Orchestrators schedule; Injector runs; adapters map.
 - Data platform is the reference scenario for the full di-effect substrate.
 
-______________________________________________________________________
+---
 
 ## Core idea in 6 lines
 
@@ -44,7 +44,7 @@ ______________________________________________________________________
 1. Runtime context is normalized; Result semantics are preserved.
 1. Governance + observability are metadata-driven and adapter-emitted.
 
-______________________________________________________________________
+---
 
 ## Minimal flow
 
@@ -71,7 +71,7 @@ Notes:
   and [Policy DSL - Metadata Keys](appendix.md#policy-dsl---metadata-keys).
 - Signals such as `quality.pass` are emitted by adapters, not metadata keys.
 
-______________________________________________________________________
+---
 
 ## Cross-scenario substrate
 
@@ -85,7 +85,7 @@ Key takeaways:
 
 See [Data Platform - Overview](data-platform-overview.md) for the full convergence map.
 
-______________________________________________________________________
+---
 
 ## Priority roadmap (batch-first, PIT required)
 
@@ -106,7 +106,7 @@ Notes:
 - Data map + monitoring are Stage 1 because replay depends on them.
 - Redis connectors target the Redis protocol; Dragonfly is a drop-in option.
 
-______________________________________________________________________
+---
 
 ## Stage evidence (examples)
 
@@ -119,7 +119,7 @@ ______________________________________________________________________
 | 4     | [`examples/advanced_production/compliance.py`](../../../examples/advanced_production/compliance.py)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | RBAC/ABAC + redaction + cost guardrails                             |
 | 5     | [`examples/advanced_production/feature_store.py`](../../../examples/advanced_production/feature_store.py)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Training snapshot -> features -> online publish -> training dataset |
 
-______________________________________________________________________
+---
 
 ## Evidence bundle (execution)
 
@@ -134,7 +134,7 @@ ______________________________________________________________________
 - Snapshot evidence (policy + golden path + examples/e2e):
   `var/evidence/run_20260209_daily_snapshot_v6/daily-snapshot.log`
 
-______________________________________________________________________
+---
 
 ## Where to go next
 

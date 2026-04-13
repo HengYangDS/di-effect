@@ -4,7 +4,7 @@ Data export, downstream consumption, and training data pipelines
 
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
+---
 
 ## Documents
 
@@ -31,7 +31,7 @@ ______________________________________________________________________
 - [governance_templates_note](export-governance-templates-note.md)
 - [training_data](export-training-data.md)
 
-______________________________________________________________________
+---
 
 ## Navigation
 

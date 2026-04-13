@@ -5,14 +5,14 @@
 - **Audience**: Architects, decision makers
 - **Last Updated**: 2026-02-20
 
-______________________________________________________________________
+---
 
 ## Overview
 
 This category contains assessment documents for evaluating DolphinDB against platform requirements,
 including capability analysis, compatibility risks, and version baselines.
 
-______________________________________________________________________
+---
 
 ## Documents
 
@@ -34,7 +34,7 @@ ______________________________________________________________________
 | [fit-assessment-sdk-plugins.md](fit-assessment-sdk-plugins.md)                 | SDK and plugin ecosystem                    | 10 min    |
 | [fit-assessment-streaming-batch.md](fit-assessment-streaming-batch.md)         | Streaming and batch processing capabilities | 15 min    |
 
-______________________________________________________________________
+---
 
 ## Quick Start
 
@@ -56,7 +56,7 @@ ______________________________________________________________________
 1. Check [fit-assessment-streaming-batch.md](fit-assessment-streaming-batch.md) - Processing patterns
 1. See [DolphinDB POC Planning](poc-planning-readme.md) - Next steps
 
-______________________________________________________________________
+---
 
 ## Key Questions Answered
 
@@ -66,7 +66,7 @@ ______________________________________________________________________
 - ✅ Which version should we baseline against?
 - ✅ How does it compare to PostgreSQL/ClickHouse alternatives?
 
-______________________________________________________________________
+---
 
 ## Related Sections
 
@@ -74,7 +74,7 @@ ______________________________________________________________________
 - **Integration**: [Integration](integration-readme-03.md) - Architecture patterns
 - **Execution**: [Phase Execution](phase-execution-readme.md) - Rollout plan
 
-______________________________________________________________________
+---
 
 ## SSOT References
 

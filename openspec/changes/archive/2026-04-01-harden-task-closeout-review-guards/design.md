@@ -1,6 +1,6 @@
 # Design: Harden task closeout review guards
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -12,7 +12,7 @@ primary drift, or multiple active OpenSpec changes.
 The failure mode is operational rather than algorithmic: the tool advertises an automatic finish
 path where human scoping or rebasing is still required.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -28,7 +28,7 @@ ______________________________________________________________________
 - replacing existing integration or retirement helpers
 - introducing a second closeout workflow
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -42,7 +42,7 @@ ______________________________________________________________________
   Oversized unlanded commit stacks, strong primary drift, and multiple active OpenSpec changes are
   sufficient local evidence for this guard without adding new configuration overhead.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -52,7 +52,7 @@ ______________________________________________________________________
 - Risk: heuristics could drift from operator expectations.
   Mitigation: surface the exact reason codes and commit-count context in the rejection path.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -60,7 +60,7 @@ ______________________________________________________________________
 - extend task-closeout unit coverage for multi-change and high-divergence branches
 - keep the live capability delta active until the guard lands on `dev`
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

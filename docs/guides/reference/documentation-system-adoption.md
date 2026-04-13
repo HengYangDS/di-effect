@@ -18,7 +18,7 @@ repository has a stable Markdown contract answering four questions without ambig
 This document is intentionally repository-specific. It turns the reusable operating model into a
 clear adoption contract for this repository.
 
-______________________________________________________________________
+---
 
 ## Canonical Set
 
@@ -34,7 +34,7 @@ The canonical documentation-system set for this repository is:
 
 These documents serve different roles and must not be collapsed into a single oversized file.
 
-______________________________________________________________________
+---
 
 ## Sedimented Project Contract
 
@@ -83,7 +83,7 @@ The following points are now considered formally sedimented in the project surfa
    - Repository scripts remain thin entrypoints for orchestration, rollout sequencing, and
      operator-facing execution.
 
-______________________________________________________________________
+---
 
 ## Repository Documentation Zones
 
@@ -113,7 +113,7 @@ DocOS:
 
 DocOS links these planes through contracts and discoverability; it does not replace them.
 
-______________________________________________________________________
+---
 
 ## Quantitative Private Fund Domain Mapping
 
@@ -149,7 +149,7 @@ private fund domain:
 
 This mapping is intentionally domain-aware without turning domain names into a second org chart.
 
-______________________________________________________________________
+---
 
 ## What Counts as Fully Sedimented
 
@@ -172,7 +172,7 @@ For this repository, the DocOS core now meets that bar through the relationship 
 - [Spec Workflow](spec-workflow.md), and
 - [`rules/agents/agents.md`](../../../rules/agents/agents.md).
 
-______________________________________________________________________
+---
 
 ## What Is Not Canonical DocOS Contract
 
@@ -186,7 +186,7 @@ The following are important, but they are **not** the canonical DocOS operating 
 
 They remain part of the broader governed system, but they do not replace the canonical contract.
 
-______________________________________________________________________
+---
 
 ## Required Consistency Rules
 
@@ -200,7 +200,7 @@ Any future DocOS or documentation-governance change in this repository must pres
 1. do not let repository scripts become the only home of reusable DocOS logic,
 1. do not mix OpenSpec truth, work-tracking truth, and runtime truth into a single pseudo-SSOT.
 
-______________________________________________________________________
+---
 
 ## Operational Use
 

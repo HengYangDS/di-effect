@@ -1,6 +1,6 @@
 # Proposal: Harden task closeout flow
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -14,7 +14,7 @@ branches, and dirty unfinished worktrees all stay in the same namespace without 
 surface or one explicit closeout command. The result is manual triage, repeated branch scans, and
 stale local task refs that no longer add delivery value.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -33,7 +33,7 @@ Out of scope:
 - changing remote review publication flow or adding implicit remote writes
 - replacing the existing low-level integration, retirement, or ref-archive commands
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -51,7 +51,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

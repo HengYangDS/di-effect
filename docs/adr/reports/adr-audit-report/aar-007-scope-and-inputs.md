@@ -1,14 +1,10 @@
 # ADR Audit Report: Scope and Inputs
 
 - **Status**: Active
-
 - **Last Updated**: 2026-03-01
-
 - **Reference map**: [ADR: Audit Report - di-effect-core End State](../../adr-index.md)
-
 - Scope: di-effect-core ADRs (ADR-001 to ADR-033) plus extension boundary ADRs (ADR-034 to ADR-035)
   for pipeline/orchestration alignment with core and guides.
-
 - Inputs (local):
 
   - [ADR Index (di-effect-core)](../../adr-index.md) (ADR-001 through ADR-035)

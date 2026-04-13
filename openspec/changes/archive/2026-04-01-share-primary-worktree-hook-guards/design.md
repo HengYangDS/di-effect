@@ -10,7 +10,7 @@ silently drifted.
 This change is intentionally narrower than the original mutation-guard change. It does not change
 policy semantics. It only normalizes how hook entrypoints invoke existing guard modules.
 
-______________________________________________________________________
+---
 
 ## Decisions
 

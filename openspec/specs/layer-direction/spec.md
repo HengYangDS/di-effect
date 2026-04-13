@@ -1,12 +1,12 @@
 # Layer Direction Specification
 
-______________________________________________________________________
+---
 
 ## Purpose
 
 Static layer direction and allowed dependency edges.
 
-______________________________________________________________________
+---
 
 ## Requirements
 

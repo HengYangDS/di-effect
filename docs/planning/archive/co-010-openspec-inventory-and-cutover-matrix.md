@@ -13,7 +13,7 @@ canonical information topology.
 
 This document is the authoritative execution log for structure migration batches.
 
-______________________________________________________________________
+---
 
 ## Canonical Override
 
@@ -30,7 +30,7 @@ Tool-boundary clarification:
 1. Official-tool invocation and boundary rules are defined in:
    [`docs/operations/blueprint/bp-006-tool-capability-contract-openspec.md`](../../operations/blueprint/bp-006-tool-capability-contract-openspec.md).
 
-______________________________________________________________________
+---
 
 ## Current State (2026-03-22)
 
@@ -42,7 +42,7 @@ OpenSpec now follows the official layout:
 | `openspec/changes/<slug>/`                                                 | folder-per-change (proposal)         | 1     | current active change folders                                                                           |
 | [`openspec/changes/archive/`](../../../openspec/changes/archive/README.md) | archived flat + folder changes       | ~90   | historical                                                                                              |
 
-______________________________________________________________________
+---
 
 ## Migration History
 
@@ -79,7 +79,7 @@ Batch-3 completed actions:
    capability-local specs and change folders;
 1. PR/MR templates, workflow docs, and repo layout docs updated.
 
-______________________________________________________________________
+---
 
 ## Canonical Directory Contract
 
@@ -97,7 +97,7 @@ Policy:
 - archived changes move to [`openspec/changes/archive/`](../../../openspec/changes/archive/README.md) `<date>/`;
 - all path moves require link rewrites in the same commit.
 
-______________________________________________________________________
+---
 
 ## Risk and Rollback
 
@@ -111,7 +111,7 @@ Rollback rule:
 
 - each migration batch must be a standalone commit that can be reverted without data loss.
 
-______________________________________________________________________
+---
 
 ## Related Documents
 

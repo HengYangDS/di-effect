@@ -16,7 +16,7 @@ That leaves two weak outcomes:
 This change closes that gap by making the shared CLI reporting helpers emit canonical text and
 stable structured report metadata from the same source sections.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -34,7 +34,7 @@ Out of scope:
 - introducing backend-specific wrappers or report shims
 - adding remote transport or persistence semantics to CLI reports
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -50,7 +50,7 @@ None.
   facet:lifecycle=runtime,validation; facet:surface=cli,mcp; facet:consumer=human,agent;
   facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

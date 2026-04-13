@@ -8,7 +8,7 @@ Use `openspec instructions <artifact>`
 as the source of truth for the current template and instruction text; use this document as a
 compact reference only.
 
-______________________________________________________________________
+---
 
 ## Folder Structure
 
@@ -23,7 +23,7 @@ openspec/changes/<slug>/
         └── spec.md             # Delta requirements for one capability
 ```
 
-______________________________________________________________________
+---
 
 ## Completeness Requirements
 
@@ -39,7 +39,6 @@ Additionally:
 - `design.md` is policy-required for new capabilities and for changes that cross meaningful
   package, runtime, control-plane, or ownership boundaries. It is also required when a proposal
   declares `reuse=extract`.
-
 - `proposal.md` capability bullets must use direct capability routing metadata:
 
   - new capabilities: `subject=<...>`, `reuse=<new|extract>`, `primary invariant=<...>`, and `reason=<...>`
@@ -47,19 +46,16 @@ Additionally:
   - optional dynamic context: `facet:<axis>=<value[,value]>`
 
 - active proposals must route directly by live capability name rather than legacy `via=` labels.
-
 - choose one stable `subject=` boundary before writing capability bullets; one active subject must
   resolve to one owner surface and one active change at a time.
-
 - if a work item spans multiple independent live capability invariants, split it into separate
   changes or separately classified change units before implementation.
-
 - `tasks.md` must include a synchronized `## Status` block with `State`, `Progress`, and
   `Last Updated` lines.
 
 The `check_openspec_change_completeness` gate enforces these rules.
 
-______________________________________________________________________
+---
 
 ## Create And Fill A Change
 
@@ -72,7 +68,7 @@ openspec instructions design --change <slug> --json
 openspec instructions tasks --change <slug> --json
 ```
 
-______________________________________________________________________
+---
 
 ## Closeout
 

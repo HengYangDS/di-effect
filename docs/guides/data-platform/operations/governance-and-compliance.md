@@ -14,7 +14,7 @@
   Compliance](#data-platform---operations-runbook---governance-and-compliance)
 - [Other Focus Areas - Governance and Compliance](#other-focus-areas---governance-and-compliance)
 
-______________________________________________________________________
+---
 
 ## Data Contract and Change Governance
 
@@ -53,7 +53,7 @@ Compatibility rules (minimal):
 | Type widen    | yes     | canary            | backward compatible    |
 | Type narrow   | no      | block             | breaking change        |
 
-______________________________________________________________________
+---
 
 ## Dataset Identity and Rename Policy (Minimal)
 
@@ -75,7 +75,7 @@ Notes:
 - Aliases live in the catalog layer, not in pipeline code.
 - Renames must update the data map and downstream ownership records.
 
-______________________________________________________________________
+---
 
 ## Contract Change Flow - Approval -> Canary -> Rollback
 
@@ -127,7 +127,7 @@ Notes:
 - Canary uses a bounded window and pinned `release.version`.
 - Rollback re-pins to prior `schema.version` and the script registry hash (`script.hash`).
 
-______________________________________________________________________
+---
 
 ## Contract Test Suite and CI Gate (Minimal)
 
@@ -156,7 +156,7 @@ Notes:
 - Bind results to `release.version` and `schema.version`.
 - Store artifacts in the audit sink for traceability.
 
-______________________________________________________________________
+---
 
 ## End-to-End Reconciliation and Acceptance
 
@@ -194,7 +194,7 @@ Tolerance policy:
 - Checksum mismatch triggers a replay for the same window.
 - Sample diff > threshold requires full diff.
 
-______________________________________________________________________
+---
 
 ## Quality Gate Checklist (Minimal)
 
@@ -219,7 +219,7 @@ Notes:
 - Gold datasets default to strict mode; Silver/Bronze may warn.
 - Sync results to the data map health snapshot.
 
-______________________________________________________________________
+---
 
 ## Reconciliation Pipeline (Minimal)
 
@@ -261,7 +261,7 @@ Notes:
 - Store reports in audit sink and catalog metadata.
 - Use the same `release.version` as the recovery run.
 
-______________________________________________________________________
+---
 
 ## Security and Compliance Baseline
 
@@ -299,7 +299,7 @@ Policy hooks:
 - Warn if `audit.sink` not configured in prod.
 - Redaction required for `pii` or `confidential` tiers.
 
-______________________________________________________________________
+---
 
 ## Data Export Compliance Gate (Minimal)
 
@@ -336,7 +336,7 @@ Notes:
 - External exports must be tied to approval events.
 - Attach checksum and snapshot version when possible.
 
-______________________________________________________________________
+---
 
 ## Data Retention, Deletion, and Legal Hold (Minimal)
 
@@ -369,7 +369,7 @@ Notes:
 - `lifecycle.retention_days` defines when archival begins.
 - Legal hold overrides all purge requests.
 
-______________________________________________________________________
+---
 
 ## Data Leak and Compliance Incident Response (Minimal)
 
@@ -392,7 +392,7 @@ Notes:
 - Link incidents to `export_event` and `audit_event` ids.
 - Use the [incident template](incident-template.md) for postmortem and follow-ups.
 
-______________________________________________________________________
+---
 
 ## Credential Lifecycle Management (Minimal)
 
@@ -422,7 +422,7 @@ Notes:
 - Production credentials are never shared across teams.
 - Bind credentials to `tenant_id` and `ownership.team`.
 
-______________________________________________________________________
+---
 
 ## Break-Glass Access (Minimal)
 
@@ -445,7 +445,7 @@ Notes:
 - Full-access grants must trigger immediate alerts.
 - Always attach `incident_id` to audit events.
 
-______________________________________________________________________
+---
 
 ## Compliance Evidence Checklist
 
@@ -468,7 +468,7 @@ Notes:
 - Evidence should be stored in immutable storage.
 - Export in CSV or JSON for audit requests.
 
-______________________________________________________________________
+---
 
 ## Access Review - Minimal Template
 
@@ -491,7 +491,7 @@ Required fields (minimal):
 Template: see
 [Access Review Template (Minimal)](../appendix.md#access-review-template-minimal).
 
-______________________________________________________________________
+---
 
 ## Governance Access Flow
 
@@ -658,7 +658,7 @@ class A,B,C,E,F step
 class D decision
 ```
 
-______________________________________________________________________
+---
 
 ## Cross-Team Sharing Agreement (Minimal)
 
@@ -684,7 +684,7 @@ Notes:
 - Attach agreements to `dataset_id` and `tenant_id`.
 - Breaches trigger tier downgrade or access suspension.
 
-______________________________________________________________________
+---
 
 ## Other Focus Areas - Governance and Compliance
 
@@ -693,7 +693,7 @@ ______________________________________________________________________
 - **Reference map**: [Data Platform - Operations Runbook - Governance and
   Compliance](#data-platform---operations-runbook---governance-and-compliance)
 
-______________________________________________________________________
+---
 
 ## Section Index
 

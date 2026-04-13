@@ -1,6 +1,6 @@
 # Proposal: govern-compat-authority-import-convergence
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -12,7 +12,7 @@ Today those policy files can drift independently. A capability can be marked can
 authority catalog without proving that `compat_imports` actually bans the underlying stdlib,
 backport, runtime, or script-only raw imports.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -32,7 +32,7 @@ Out of scope:
 - New compatibility capabilities beyond cataloging import governance for the existing authorities.
 - Changes to repo code that already routes through the canonical compat surfaces.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -49,7 +49,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

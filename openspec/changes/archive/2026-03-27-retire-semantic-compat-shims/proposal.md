@@ -1,6 +1,6 @@
 # Proposal: Retire semantic compatibility shims
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -17,7 +17,7 @@ clear.
 The naming problem is therefore not just lexical. It is lifecycle drift. A compatibility surface
 must be tied to the canonical thing it points at and to the tracked change that removes it.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -40,7 +40,7 @@ Out of scope:
 - Preserving retired shim policy rows as historical exceptions after removal.
 - Broad package API redesign beyond these two import aliases.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -56,7 +56,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 
@@ -78,7 +78,7 @@ ______________________________________________________________________
   - OpenSpec completeness stays owned by the existing OpenSpec gates rather than being duplicated in
     naming policy code.
 
-______________________________________________________________________
+---
 
 ## Affected Specs
 

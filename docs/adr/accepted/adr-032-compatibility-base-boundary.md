@@ -23,7 +23,7 @@
 > **Usage**: Import runtime backports and backend selection from the compatibility package; core
 > depends on compat directly.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -44,7 +44,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -55,7 +55,7 @@ compatibility boundary.
 The ecosystem also includes stdlib-like modules and extensions that should rely on a stable compat
 package instead of duplicating fallback logic.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -96,7 +96,7 @@ keeping stable import paths and zero-overhead behavior on modern Python?
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -116,7 +116,7 @@ ______________________________________________________________________
   frameworks.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -153,7 +153,7 @@ backports and backend selection; core depends on compat directly and does not re
 - Wrapper exceptions in the tracked compatibility-authority policy must carry an owner, reason, and
   review expiry; anonymous permanent allowlists are not allowed.
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -167,7 +167,7 @@ ______________________________________________________________________
 - **Strengths**: Clear responsibility boundary and reduced duplication.
 - **Constraints**: Requires packaging discipline and compat stability.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -202,7 +202,7 @@ ______________________________________________________________________
 1. Centralization -> dedicated compat package.
 1. Zero overhead -> stdlib-first imports with no wrappers.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -226,7 +226,7 @@ flowchart LR
 
 **Isolation Mechanism**: Compat owns runtime backports/backends; core depends on compat directly.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -242,7 +242,7 @@ ______________________________________________________________________
 | Split package drift | Inconsistent behavior | Medium | Shared CI matrix and contract tests                |
 | Import confusion    | Incorrect module path | Low    | Documentation and import-path migration (no shims) |
 
-______________________________________________________________________
+---
 
 ## Compatibility Strategy
 
@@ -259,7 +259,7 @@ ______________________________________________________________________
 - **Asyncio shims**: For missing `asyncio.run`/`create_task` (3.6), use local shims as documented in
   [ADR-008](adr-008-backports-integration.md).
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -268,7 +268,7 @@ ______________________________________________________________________
 | Keep compat in core   | Blurs boundary and spreads logic | Not adopted |
 | Ad-hoc version checks | Drift and inconsistency          | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -276,7 +276,7 @@ ______________________________________________________________________
 - [ADR-009](adr-009-type-variable-management.md): Type variable management
 - [ADR-029](adr-029-mapbackend-strategy.md): MapBackend strategy and diagnostics
 
-______________________________________________________________________
+---
 
 ## Appendix
 
@@ -300,7 +300,7 @@ from di_effect_compat.metadata import metadata
 current = metadata.version("di-effect-core")
 ```
 
-______________________________________________________________________
+---
 
 ## Version History
 

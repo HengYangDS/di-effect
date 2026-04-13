@@ -1,6 +1,6 @@
 # Proposal: Refactor Module Dependency Contracts
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -12,7 +12,7 @@ That gap is now the main blocker for safe destructive restructuring. Overloaded 
 `di-effect-tooling` can only be split, merged, or stabilized cleanly when their internal slices are
 first modeled as typed RepoOS modules with explicit allowed edges.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -30,7 +30,7 @@ Out of scope:
 - Mandatory module-contract coverage for every package in the repository.
 - Runtime DI, plugin, or optional-dependency redesign beyond static dependency governance.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -50,7 +50,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

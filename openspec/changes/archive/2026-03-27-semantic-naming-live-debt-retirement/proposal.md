@@ -1,6 +1,6 @@
 # Proposal: Retire remaining live semantic naming debt
 
-______________________________________________________________________
+---
 
 ## Intent
 
@@ -8,7 +8,7 @@ Retire the last live semantic naming exceptions so governed current truth no lon
 path-scoped waivers, and align DocOS registry sync defaults with the canonical filesystem source
 already used by active automation.
 
-______________________________________________________________________
+---
 
 ## Scope
 
@@ -29,7 +29,7 @@ Out of scope:
 - changing numbered series families or forbidden token inventories; and
 - repo-wide rename work outside the remaining live exception paths.
 
-______________________________________________________________________
+---
 
 ## Approach
 
@@ -37,7 +37,7 @@ Finish the treatment side of semantic naming governance by eliminating the last 
 making current-truth regeneration default to the same filesystem authority already used by rollout
 automation.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -53,7 +53,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 
@@ -80,7 +80,7 @@ ______________________________________________________________________
     default, which matches active rollout automation and eliminates the stale `registry-md`
     fallback from default behavior.
 
-______________________________________________________________________
+---
 
 ## Affected Specs
 

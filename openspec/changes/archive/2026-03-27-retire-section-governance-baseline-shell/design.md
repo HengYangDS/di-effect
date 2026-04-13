@@ -1,6 +1,6 @@
 # Design: Retire empty section-governance baseline shell
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -8,7 +8,7 @@ The repository still tracks `resources/locks/section-governance.baseline.json` e
 stored summary is entirely zero. Default policy and reporting flows pass that file as a required
 baseline only to preserve an empty shell.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -24,7 +24,7 @@ ______________________________________________________________________
 - Remove the tracked format-compliance diff baseline in the same batch.
 - Add a replacement tracked baseline format.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -37,7 +37,7 @@ ______________________________________________________________________
 - Explicit CLI or override-provided baseline paths remain supported and continue to surface missing
   files as caller errors.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -50,7 +50,7 @@ ______________________________________________________________________
   Mitigation: update the live proof-baseline spec so zero-entry section-governance baselines retire
   instead of persisting as shells.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 

@@ -1,6 +1,6 @@
 # Design: Make Install Requirements Self-Hosting
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -15,7 +15,7 @@ That means this slice can be simpler than the previous bootstrap fix:
 - remove only the non-bootstrap-safe CLI wrapper layer
 - preserve the operational interface
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -31,7 +31,7 @@ ______________________________________________________________________
 - Redesign `requirements_management.py`.
 - Rewrite `manage_host_env.py` in the same slice.
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -57,7 +57,7 @@ ______________________________________________________________________
   - `kernel` still owns the dependency direction and bootstrap safety contract for repo-level
     entrypoints.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -71,7 +71,7 @@ ______________________________________________________________________
 - Add a subprocess regression test that blocks `di_effect_tooling.cli`, `click`, and `typer`
   imports, then verifies the script still resolves the canonical dev requirements path.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -81,7 +81,7 @@ ______________________________________________________________________
 - Risk: some future maintainer might reintroduce CLI runtime imports at module import time.
   Mitigation: keep the blocked-import subprocess regression test.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -90,7 +90,7 @@ ______________________________________________________________________
 - Add focused unit and subprocess regression coverage.
 - Validate OpenSpec artifacts, targeted pytest coverage, and direct bare-interpreter execution.
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

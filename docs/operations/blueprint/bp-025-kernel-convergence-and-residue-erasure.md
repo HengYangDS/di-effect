@@ -11,7 +11,7 @@ control-plane state to the accepted subject-transition kernel.
 This blueprint is the execution companion to
 [ADR-039 Unified Subject-Transition Kernel and Docker-First Local Persistence](../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md).
 
-______________________________________________________________________
+---
 
 ## Current Execution Status
 
@@ -122,7 +122,7 @@ The current hygiene-convergence slice is now also landed:
 1. BOM and line-ending hygiene remains left-shifted through the canonical `check_bom` gate, which is
    currently green after the latest convergence sweep.
 
-______________________________________________________________________
+---
 
 ## Target State
 
@@ -140,7 +140,7 @@ with:
 1. no fixed seat ontology, and
 1. no `YouTrack`-centric canonical flow.
 
-______________________________________________________________________
+---
 
 ## Full Landing Program
 
@@ -163,7 +163,7 @@ This blueprint mainly governs closures `3` through `6`, but it must remain align
 [BP-023](./bp-023-claim-centric-living-system-blueprint.md), which defines the semantic kernel
 itself.
 
-______________________________________________________________________
+---
 
 ## Current Full-Landing Status
 
@@ -176,7 +176,7 @@ ______________________________________________________________________
 | `evolution`  | partial | discovery/tuning loops exist, but automated compaction pressure is still too weak                                 |
 | `surface`    | partial | package and doc convergence has started, but staging shells and residue remain                                    |
 
-______________________________________________________________________
+---
 
 ## Residue To Remove Or Demote
 
@@ -188,7 +188,7 @@ ______________________________________________________________________
 1. hand-maintained repeated explanation documents,
 1. repeated helper and adapter implementations that should be extracted or merged.
 
-______________________________________________________________________
+---
 
 ## Migration Waves
 
@@ -252,7 +252,7 @@ The active destructive package sequence is:
 This order is mandatory. `contracts` had to land first, otherwise `surface`, `adapters`, and
 capability/system packages would keep sharing unstable helper semantics through `tooling`.
 
-______________________________________________________________________
+---
 
 ## End-State Execution Order
 
@@ -276,7 +276,7 @@ The complete Tao-system landing order for active implementation is:
 1. Keep JSONL exports and reports as projections only.
 1. Finalize Chronicle durability and rebuild flow using local exports plus GitLab projections.
 
-______________________________________________________________________
+---
 
 ## Acceptance Criteria
 

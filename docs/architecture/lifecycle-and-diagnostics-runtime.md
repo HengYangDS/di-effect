@@ -12,7 +12,7 @@
 Constructor injection, `Lazy[T]` cycle handling, lifecycle protocol, error diagnostics,
 completeness checks, and runtime-health routing.
 
-______________________________________________________________________
+---
 
 ## This Document Covers
 
@@ -23,7 +23,7 @@ ______________________________________________________________________
 - [Completeness checks](#completeness-checks)
 - [Health checks - Runtime tiers](#health-checks---runtime-tiers)
 
-______________________________________________________________________
+---
 
 ## Constructor injection
 
@@ -204,7 +204,7 @@ class UserService:
 user_service = injector.resolve(UserService)  # db and cache injected automatically
 ```
 
-______________________________________________________________________
+---
 
 ## Lazy[T] cycle handling
 
@@ -350,7 +350,7 @@ cycles = injector.dependency_graph.detect_cycles()
 ## Example: cycles == []
 ```
 
-______________________________________________________________________
+---
 
 ## Lifecycle protocol
 
@@ -514,7 +514,7 @@ db = injector.resolve(Databasee)  # triggers __post_init__
 injector.shutdown()  # triggers __pre_destroy__
 ```
 
-______________________________________________________________________
+---
 
 ## Enhanced error diagnostics
 
@@ -660,7 +660,7 @@ plan_snapshot = injector.plan_cache_snapshot()
 - `plan_cache_snapshot()` includes plan compatibility and auto-prune results.
 - `di-effect doctor plan --check` fails on incompatible plans; `--prune` applies the policy.
 
-______________________________________________________________________
+---
 
 ## Completeness checks
 
@@ -686,7 +686,7 @@ ______________________________________________________________________
 | `test_lazy.py`         | cycles, transparent proxy                     |
 | `test_lifecycle.py`    | hook calls, exception handling                |
 
-______________________________________________________________________
+---
 
 ## Health checks - Runtime tiers
 

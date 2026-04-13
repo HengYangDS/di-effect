@@ -1,6 +1,6 @@
 # Proposal: Speed up py36 runtime
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -13,7 +13,7 @@ That cost does not buy extra proof coverage. The proof invariant is still repo-w
 Python 3.6 syntax and annotation compatibility. The optimization target is the execution plan: keep
 the same scope and findings while collapsing redundant parsing and redundant AST traversal.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -31,7 +31,7 @@ Out of scope:
 - changing which roots belong to the py36 compatibility surface
 - redefining the py36 policy itself or relaxing any compatibility findings
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -46,7 +46,7 @@ None.
   findings remain unchanged; facet:lifecycle=validation,runtime; facet:surface=cli;
   facet:execution=host; facet:consumer=human,agent; facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

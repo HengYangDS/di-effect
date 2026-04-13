@@ -16,7 +16,7 @@ avoidable maintenance noise around a repo-critical invariant.
 This follow-up change keeps behavior stable while consolidating the hook-entry runner into one shared
 helper.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -26,7 +26,7 @@ ______________________________________________________________________
 - extend hook regression coverage so the shared guard runner stays enforced at both commit and push
   entrypoints
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -41,7 +41,7 @@ None.
   hook-local subprocess wiring; facet:lifecycle=validation,runtime; facet:surface=cli;
   facet:consumer=agent,hybrid; facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

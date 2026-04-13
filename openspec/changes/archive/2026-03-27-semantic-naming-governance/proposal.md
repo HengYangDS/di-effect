@@ -1,13 +1,13 @@
 # Proposal: Govern semantic Markdown naming through shared policy
 
-______________________________________________________________________
+---
 
 ## Intent
 
 Unify governed-doc naming, repo-wide Markdown filename casing, and generated documentation artifact
 paths under the tracked doc naming policy so semantic naming rules no longer drift across scripts.
 
-______________________________________________________________________
+---
 
 ## Scope
 
@@ -26,7 +26,7 @@ Out of scope:
 - introducing new naming regex families outside the tracked policy surface; and
 - loosening the non-semantic naming gate for unrelated files or OpenSpec slugs.
 
-______________________________________________________________________
+---
 
 ## Approach
 
@@ -35,7 +35,7 @@ allowlists by governed-doc versus repo-wide Markdown use cases, thread those val
 filename-casing and doc-naming checks, and refresh generated surfaces/tests that depend on the
 governed filenames.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -51,7 +51,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 
@@ -75,7 +75,7 @@ ______________________________________________________________________
   - Generated DocOS health reporting moves to `docs/_meta/health-report.md`, so callers must stop
     targeting the legacy underscore path.
 
-______________________________________________________________________
+---
 
 ## Affected Specs
 

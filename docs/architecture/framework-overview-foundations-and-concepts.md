@@ -13,7 +13,7 @@ Onboarding path, problem framing, and core architecture concepts extracted from 
 - [Why This Framework](#why-this-framework)
 - [Core Concepts](#core-concepts)
 
-______________________________________________________________________
+---
 
 ## Minimal Onboarding Path (Week 1)
 
@@ -51,7 +51,7 @@ python -m pytest tests/unit/di_effect_core -q
 - Can add one dependency-injected service and pass existing unit tests.
 - Can run policy gates locally and interpret first failing check.
 
-______________________________________________________________________
+---
 
 ## Why This Framework
 
@@ -344,7 +344,7 @@ else:
 | **Performance**           | N/A                      | Targets in [Benchmark Guide](../guides/perf/benchmarks.md) (progressive compilation) |
 | **Maintainability**       | Low (tight coupling)     | High (loose coupling)                                                                |
 
-______________________________________________________________________
+---
 
 ## Core Concepts
 

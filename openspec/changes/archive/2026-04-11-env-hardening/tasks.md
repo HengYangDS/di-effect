@@ -1,6 +1,6 @@
 # Tasks: Env Hardening
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 9/9 completed
 - Last Updated: 2026-04-11
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -23,7 +23,7 @@ ______________________________________________________________________
 - [x] 0.3 Record the design decisions for the shared host-env contract, linked-worktree claim
   bootstrap, and package-owned CLI discovery rules.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -36,7 +36,7 @@ ______________________________________________________________________
 - [x] 1.4 Repair CLI inventory, smoke, completion generation, and changed-only policy targeting for
   package-owned Typer entrypoints and doctor helpers.
 
-______________________________________________________________________
+---
 
 ## Validation
 

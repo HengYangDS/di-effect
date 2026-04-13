@@ -1,6 +1,6 @@
 # Tasks: Canonicalize tooling runtime surfaces
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 11/11 completed
 - Last Updated: 2026-03-29
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
 - [x] 0.2 Route the change to `runtime-boundary-loading`, `runtime-readiness`, and
   `proof-baseline`.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -33,7 +33,7 @@ ______________________________________________________________________
   evidence and smoke output paths even when installed or user-level configs still point at a
   different checkout.
 
-______________________________________________________________________
+---
 
 ## Validation
 
@@ -44,7 +44,7 @@ ______________________________________________________________________
 - [x] 2.4 Run targeted MCP smoke/runtime regression coverage and a changed-only policy pass with
   fresh MCP service invocation evidence written under the active checkout.
 
-______________________________________________________________________
+---
 
 ## Closeout
 

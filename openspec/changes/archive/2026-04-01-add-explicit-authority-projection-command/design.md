@@ -12,7 +12,7 @@ What it lacked was a narrow entry surface between layers 1 and 2. Operators eith
 local or had to remember a separate work-tracking script. That kept the local-first model honest,
 but it made authority projection too indirect.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -28,7 +28,7 @@ ______________________________________________________________________
    `project` targets the configured single-master authority; it does not expose a second provider
    policy dialect from the `agents` CLI.
 
-______________________________________________________________________
+---
 
 ## Consequences
 

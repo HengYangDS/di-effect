@@ -1,6 +1,6 @@
 # Design: Retire missing-target doc links
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -12,7 +12,7 @@ The repository should not invent placeholder files under `.ai/` or `var/` only t
 link validation. Those paths are useful as literals, but they are not durable repo navigation
 targets.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -33,7 +33,7 @@ ______________________________________________________________________
      is a real relative-path bug, not a missing-target literal.
    - Repairing it keeps the full doc-link audit entirely green.
 
-______________________________________________________________________
+---
 
 ## Consequences
 

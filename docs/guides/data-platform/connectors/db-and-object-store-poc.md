@@ -17,7 +17,7 @@
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
-______________________________________________________________________
+---
 
 ## Purpose
 
@@ -26,7 +26,7 @@ ______________________________________________________________________
 This PoC runs a full ETL that reads from an object store-like source (`s3`/`oss` metadata), loads to
 a database (`rdbms` metadata), then reads back and exports to object store.
 
-______________________________________________________________________
+---
 
 ## Capability Statement
 
@@ -35,7 +35,7 @@ ______________________________________________________________________
 - The same spec is runnable locally via `IOManager` and portable to adapters.
 - Linear ETL can omit explicit `connect`; the spec auto-chains steps in order.
 
-______________________________________________________________________
+---
 
 ## PoC DSL (Object Store to DB)
 
@@ -74,7 +74,7 @@ spec = (
 )
 ```
 
-______________________________________________________________________
+---
 
 ## PoC DSL (DB to Object Store)
 
@@ -101,7 +101,7 @@ spec = (
 )
 ```
 
-______________________________________________________________________
+---
 
 ## PoC DSL (Object Store Ingestion)
 
@@ -135,7 +135,7 @@ register_object_store_io(io_manager)
 run_pipeline_with_io(spec, io_manager)
 ```
 
-______________________________________________________________________
+---
 
 ## PoC ETL Run (Minimal)
 
@@ -161,7 +161,7 @@ register_rdbms_io(io_manager)
 run_pipeline_with_io(spec, io_manager)
 ```
 
-______________________________________________________________________
+---
 
 ## Execution Notes
 
@@ -172,7 +172,7 @@ ______________________________________________________________________
 - For multi-sink, add multiple `load_step` nodes sharing the same upstream dataset; explicit edges
   are optional.
 
-______________________________________________________________________
+---
 
 ## Evidence Bundle
 

@@ -1,6 +1,6 @@
 # Design: Extract Shared Repo Policy And Worktree Helpers
 
-______________________________________________________________________
+---
 
 ## Goals
 
@@ -11,7 +11,7 @@ ______________________________________________________________________
 - Reduce local duplication without widening change scope into unrelated policy loaders or workflow
   rewrites.
 
-______________________________________________________________________
+---
 
 ## Non-Goals
 
@@ -19,7 +19,7 @@ ______________________________________________________________________
 - Normalizing every string/list parsing helper under `di_effect_tooling.repo`.
 - Changing the user-facing workflow for task worktree bootstrap or integration worktree replay.
 
-______________________________________________________________________
+---
 
 ## Proposed Design
 
@@ -27,10 +27,8 @@ ______________________________________________________________________
 
 - Keep generic TOML loading in
   [policy_loader.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy_loader.py).
-
 - Extend `policy_loader` only with the generic normalized string helpers that are already being
   introduced in this worktree.
-
 - Add
   [\_repo_contract_common.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/_repo_contract_common.py)
   for RepoOS-specific typed binding helpers:
@@ -61,7 +59,7 @@ ______________________________________________________________________
   - `task_worktree.py`
   - `integration_worktree.py`
 
-______________________________________________________________________
+---
 
 ## Sequencing
 
@@ -70,7 +68,7 @@ ______________________________________________________________________
 1. Finish the shared worktree helper extraction and rewire task/integration worktree surfaces.
 1. Refresh targeted unit coverage and run the fast policy lane.
 
-______________________________________________________________________
+---
 
 ## Risks And Checks
 

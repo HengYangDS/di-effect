@@ -1,13 +1,13 @@
 # Proposal: Retire empty section-governance baseline shell
 
-______________________________________________________________________
+---
 
 ## Intent
 
 Remove the tracked empty section-governance trend baseline once the repository no longer carries
 any grandfathered section-governance regressions behind it.
 
-______________________________________________________________________
+---
 
 ## Scope
 
@@ -25,7 +25,7 @@ Out of scope:
 - removing the tracked format-compliance diff baseline; and
 - introducing any replacement tracked section-governance baseline file.
 
-______________________________________________________________________
+---
 
 ## Approach
 
@@ -34,7 +34,7 @@ empty baseline artifact, make the default baseline configuration optional, keep 
 baseline paths supported for manual regression comparison, and refresh generated proof-governance
 surfaces so they no longer advertise the retired file.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -51,7 +51,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 
@@ -82,7 +82,7 @@ ______________________________________________________________________
   - Explicit custom baseline paths remain available for ad hoc regression comparisons and continue
     to fail fast when the caller points at a missing file.
 
-______________________________________________________________________
+---
 
 ## Affected Specs
 

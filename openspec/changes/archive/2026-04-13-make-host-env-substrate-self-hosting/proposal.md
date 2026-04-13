@@ -1,6 +1,6 @@
 # Proposal: Make Host Env Substrate Self-Hosting
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -18,7 +18,7 @@ That violates the repo's own direction: SSOT, DRY, and "if not necessary, do not
 The host-env contract has to be one self-hosting kernel, and script/justfile surfaces should be
 thin projections over it.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -58,7 +58,7 @@ Out of scope:
   slice.
 - Full documentation convergence beyond the host-env and environment-setup surfaces touched here.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -76,7 +76,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 
@@ -99,20 +99,14 @@ ______________________________________________________________________
   - `docs/operations/release/CHANGELOG.md`
 
 - Interfaces, migrations, or operational risks:
-
 - Existing `scripts.env.manage_host_env` commands and compatibility flags remain available.
-
 - `python -m scripts.env.manage_host_env python --ensure` and
   `python -m di_effect_cli.doctor env python --ensure` no longer imply full requirements reinstall;
   use `env apply` for full convergence.
-
 - `env doctor` now rejects stale or missing requirements-sync proof instead of relying on implicit
   `environment.yml` dependency preload.
-
 - Script internals stop owning host-env logic; callers should treat package env management as the
   real owner.
-
 - `mise` / `direnv` evaluation is explicitly deferred until the host-env substrate is singular
   and self-hosting.
-
 - Public setup recipes now intentionally steer contributors away from repo-local dev virtualenvs.

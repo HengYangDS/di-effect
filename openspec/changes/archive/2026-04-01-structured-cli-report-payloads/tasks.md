@@ -1,6 +1,6 @@
 # Tasks: Structured CLI report payloads
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 9/9 completed
 - Last Updated: 2026-04-01
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@ ______________________________________________________________________
 - [x] 0.2 Route the change to `proof-lane-execution` instead of creating a second CLI output
   contract.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -30,7 +30,7 @@ ______________________________________________________________________
 - [x] 1.3 Migrate check-reporting, MCP CLI, and resource command report surfaces onto the shared
   section payload contract.
 
-______________________________________________________________________
+---
 
 ## Validation
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
 - [x] 2.2 Run the fast policy lane after the OpenSpec delta is in place.
 - [x] 2.3 Keep check-script failure report proof aligned with the structured payload contract.
 
-______________________________________________________________________
+---
 
 ## Closeout
 

@@ -1,6 +1,6 @@
 # Design: Land Tao System Kernel
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -142,11 +142,8 @@ Mitigation:
 ## Migration Plan
 
 1. publish the full landing plan and fracture plan
-
 1. repair active OpenSpec completeness regressions already present in the workspace
-
 1. bind the branch to this program-level change
-
 1. detach known-ready slices first:
 
    1. MCP and command-surface convergence
@@ -155,7 +152,6 @@ Mitigation:
 
 1. land constitutional, proof, runtime, docs, and package slices in that order unless evidence
    forces reprioritization
-
 1. archive the change only after the branch is no longer a mixed mega-batch
 
 ## Open Questions

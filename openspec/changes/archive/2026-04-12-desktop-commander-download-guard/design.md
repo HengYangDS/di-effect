@@ -1,6 +1,6 @@
 # Design: Preserve Desktop Commander Download Guard
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -12,7 +12,7 @@ generated example payloads.
 The change is intentionally narrow: it does not alter target adaptation,
 profile composition, or local-client export selection.
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -36,7 +36,7 @@ change validates the rendered `agentic-team` payload in addition to sync and
 assembly checks. That confirms target adaptation preserves the guarded server
 env rather than stripping it during export.
 
-______________________________________________________________________
+---
 
 ## Alternatives Considered
 
@@ -50,7 +50,7 @@ ______________________________________________________________________
   rejected because it would rely on ambient host state to avoid Puppeteer
   download behavior.
 
-______________________________________________________________________
+---
 
 ## Risks And Mitigations
 

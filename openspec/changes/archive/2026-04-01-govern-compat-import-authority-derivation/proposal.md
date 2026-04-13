@@ -1,6 +1,6 @@
 # Proposal: govern-compat-import-authority-derivation
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -11,7 +11,7 @@ owned by python-version compatibility policy.
 Keeping a standalone `compat_imports` policy means the repository keeps solving drift after the
 fact instead of removing the duplicated authority. That is the wrong shape for governed policy.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -31,7 +31,7 @@ Out of scope:
 - New compat capabilities beyond the current authority catalog.
 - Replacing `check_compat_imports` with a different proof entrypoint.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -47,7 +47,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

@@ -1,12 +1,12 @@
 # Taxonomy Governance Specification
 
-______________________________________________________________________
+---
 
 ## Purpose
 
 OpenSpec capability topology, routing, split and merge rules, explicit boundary distinctions, and how live ownership stays MECE.
 
-______________________________________________________________________
+---
 
 ## Requirements
 

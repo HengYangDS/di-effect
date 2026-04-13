@@ -1,6 +1,6 @@
 # Design: Align YouTrack smoke diagnostics
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -10,7 +10,7 @@ HTTP runtime. The smoke diagnostic parser already translates a few YouTrack stde
 actionable hints, but it leaves the non-HTTPS rejection path as raw stderr even though that path is
 common during local Docker or host bridging.
 
-______________________________________________________________________
+---
 
 ## Goals / Non-Goals
 
@@ -26,7 +26,7 @@ ______________________________________________________________________
 - broaden the change into timeout, CI, or provider-runtime refactors
 - introduce a second capability owner for the same readiness behavior
 
-______________________________________________________________________
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -46,7 +46,7 @@ ______________________________________________________________________
   - do not split this into a separate docs-only or MCP-governance change because the behavioral
     delta is smoke-readiness diagnosis, and the README update is only a supporting explanation
 
-______________________________________________________________________
+---
 
 ## Decisions
 
@@ -57,7 +57,7 @@ ______________________________________________________________________
 - Align local examples and notes to the canonical `DI_EFFECT_YOUTRACK_PORT=8080` contract so the
   docs and smoke fixtures no longer imply `8081` is the preferred local port.
 
-______________________________________________________________________
+---
 
 ## Risks / Trade-offs
 
@@ -66,7 +66,7 @@ ______________________________________________________________________
 - README duplication can drift from generated config: mitigate by limiting the doc update to stable
   repo-local facts already declared in tracked env/config surfaces.
 
-______________________________________________________________________
+---
 
 ## Migration Plan
 
@@ -75,7 +75,7 @@ ______________________________________________________________________
 - if the upstream rejection string changes later, adjust the parser and test together without
   changing transport policy
 
-______________________________________________________________________
+---
 
 ## Open Questions
 

@@ -15,7 +15,7 @@ root is still usable as an implementation workspace unless the operator voluntar
 This needs one local-first closure rule. It must work with plain local git, without assuming
 GitLab, GitHub, hosted runners, or any remote service exists.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -33,7 +33,7 @@ Out of scope:
 - hard-locking arbitrary human IDE branch switches outside the Agent workflow
 - changing the existing promotion rule `task/* -> dev -> master`
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -49,7 +49,7 @@ None.
   facet:lifecycle=implementation,runtime; facet:surface=cli,docs; facet:consumer=agent,hybrid;
   facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

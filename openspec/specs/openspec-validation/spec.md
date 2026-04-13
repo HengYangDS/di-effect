@@ -1,12 +1,12 @@
 # Openspec Validation Specification
 
-______________________________________________________________________
+---
 
 ## Purpose
 
 Repo-local OpenSpec validation, delta parsing, taxonomy overview sync, and routing evidence rules.
 
-______________________________________________________________________
+---
 
 ## Requirements
 

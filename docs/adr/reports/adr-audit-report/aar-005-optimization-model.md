@@ -15,7 +15,7 @@ Success means a stable core that is complete within its semantic boundary, with 
 area, a minimal app-facing workflow, and an extension system that scales without architectural
 drift.
 
-______________________________________________________________________
+---
 
 ## Balance Rules - Trade-off Ladder
 

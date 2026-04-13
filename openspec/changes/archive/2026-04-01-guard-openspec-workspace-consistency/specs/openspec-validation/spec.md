@@ -1,6 +1,6 @@
 # Delta for openspec-validation
 
-______________________________________________________________________
+---
 
 ## ADDED Requirements
 

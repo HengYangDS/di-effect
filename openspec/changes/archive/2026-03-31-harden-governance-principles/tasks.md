@@ -1,6 +1,6 @@
 # Tasks: Harden governance principles and backend coverage reporting
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 9/9 completed
 - Last Updated: 2026-03-31
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -21,7 +21,7 @@ ______________________________________________________________________
 - [x] 0.2 Route the work to existing capabilities instead of introducing a new governance
   capability.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -34,7 +34,7 @@ ______________________________________________________________________
 - [x] 1.4 Retire the temporary module-layout baseline by splitting governance-kernel and quality
   inventory helpers into package-owned support modules while preserving the stable wrappers.
 
-______________________________________________________________________
+---
 
 ## Validation
 
@@ -43,7 +43,7 @@ ______________________________________________________________________
 - [x] 2.2 Re-run blocking pre-commit gates after the tracked OpenSpec delta and module-layout
   baseline updates are in place.
 
-______________________________________________________________________
+---
 
 ## Closeout
 

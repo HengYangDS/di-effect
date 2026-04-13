@@ -1,6 +1,6 @@
 # Tasks: Stabilize SSOT metadata checks
 
-______________________________________________________________________
+---
 
 ## Status
 
@@ -8,11 +8,11 @@ ______________________________________________________________________
 - Progress: 9/9 completed
 - Last Updated: 2026-03-31
 
-______________________________________________________________________
+---
 
 ## Completed Work
 
-______________________________________________________________________
+---
 
 ## Change Preparation
 
@@ -21,7 +21,7 @@ ______________________________________________________________________
 - [x] 0.2 Route the behavior through existing `document-lifecycle` and `proof-lane-execution`
   capabilities instead of creating a new docs-governance capability.
 
-______________________________________________________________________
+---
 
 ## Implementation
 
@@ -34,7 +34,7 @@ ______________________________________________________________________
 - [x] 1.4 Codify the parser-stable metadata block contract in repository rules, contributor
   guidance, and OpenSpec requirement text.
 
-______________________________________________________________________
+---
 
 ## Validation
 
@@ -42,7 +42,7 @@ ______________________________________________________________________
 - [x] 2.2 Run `check_ssot_metadata --all`, `check_module_layout --changed-only --no-cache`, and
   `check_spec_deltas` after the OpenSpec delta is in place.
 
-______________________________________________________________________
+---
 
 ## Closeout
 

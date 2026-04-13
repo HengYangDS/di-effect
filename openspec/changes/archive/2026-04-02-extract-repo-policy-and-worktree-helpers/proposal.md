@@ -1,6 +1,6 @@
 # Proposal: Extract Shared Repo Policy And Worktree Helpers
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -16,7 +16,7 @@ The local WIP in this worktree has already started extracting those helpers, but
 formalized as an OpenSpec change package. That makes the scope easy to misread and leaves the
 implementation without an explicit capability route.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -39,7 +39,7 @@ Out of scope:
 - Changing task or integration worktree user-visible semantics beyond preserving the current
   contract through shared helpers.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -59,7 +59,7 @@ None.
 If one work item diverges into separate semantic changes for RepoOS policy contracts and worktree
 bootstrap semantics, split it before implementation continues.
 
-______________________________________________________________________
+---
 
 ## Impact
 

@@ -1,6 +1,6 @@
 # Proposal: Align YouTrack smoke diagnostics
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -14,7 +14,7 @@ This change keeps the behavior narrow: it improves smoke-readiness diagnostics f
 YouTrack failure path and aligns the local README with the existing canonical `.env.tools.local`
 and `DI_EFFECT_YOUTRACK_PORT=8080` contract.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -32,7 +32,7 @@ Out of scope:
 - refactor unrelated smoke timeout, tool-call, or subprocess behavior
 - migrate unrelated YouTrack runtime docs, tests, or provider flows
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -49,7 +49,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

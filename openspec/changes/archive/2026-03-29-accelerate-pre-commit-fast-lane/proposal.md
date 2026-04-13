@@ -1,6 +1,6 @@
 # Proposal: Accelerate Pre-Commit Fast Lane
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -16,7 +16,7 @@ The repository needs a faster local commit path that preserves the canonical ful
 governance surface for heavy enforcement while removing avoidable duplicate work from the
 default fast lane.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -39,7 +39,7 @@ Out of scope:
 - Reworking the canonical full `.pre-commit-config.yaml` into a different policy surface.
 - Lowering CI, policy, or heavy local proof requirements.
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -55,7 +55,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
-______________________________________________________________________
+---
 
 ## Impact
 

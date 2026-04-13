@@ -14,7 +14,7 @@ below with the Git host and package endpoints used in your environment. **GitLab
 - ✅ [`docs/operations/release/CHANGELOG.md`](CHANGELOG.md) updated
 - ✅ Canonical package artifacts built under `var/artifacts/packages/`
 
-______________________________________________________________________
+---
 
 ## Step 0: Build Canonical Package Artifacts
 
@@ -25,7 +25,7 @@ python -m scripts.run.run_package_build
 This writes per-package wheel/sdist outputs under `var/artifacts/packages/<package>/` and a release
 inventory at `var/artifacts/packages/build_manifest.json`.
 
-______________________________________________________________________
+---
 
 ## Step 1: Navigate to Release Page
 
@@ -33,7 +33,7 @@ ______________________________________________________________________
 1. Click **"Deployments"** → **"Releases"** in left sidebar
 1. Click **"New release"** button (top right)
 
-______________________________________________________________________
+---
 
 ## Step 2: Configure Release
 
@@ -114,7 +114,7 @@ python -m pip install --index-url <your-package-index-url> "di-effect-core[all]=
 Repo-local editable installs remain valid for local development, but they are not the release or
 deployment surface.
 
-______________________________________________________________________
+---
 
 ## 📚 Documentation
 
@@ -124,7 +124,7 @@ ______________________________________________________________________
 - [Onboarding: Getting Started](../../onboarding/getting-started.md) - Quick start guide
 - [Docs Hub](../../README.md) - Documentation hub
 
-______________________________________________________________________
+---
 
 ## 🔥 Breaking Changes
 
@@ -135,7 +135,7 @@ ______________________________________________________________________
 
 See [Migration Guide](../../guides/usage/migration-guide.md) for details.
 
-______________________________________________________________________
+---
 
 ## 🐍 Python Compatibility
 
@@ -143,13 +143,13 @@ ______________________________________________________________________
 - **Tested**: Full matrix (py36-py313)
 - **Default Dev**: Python 3.12
 
-______________________________________________________________________
+---
 
 ## 🙏 Acknowledgments
 
 Architecture Committee, Development Team, CFI Data Foundation
 
-______________________________________________________________________
+---
 
 ## Step 3: Upload Release Assets (Wheel Files)
 
@@ -186,7 +186,7 @@ In GitLab Release form:
 1. Repeat for all packages
 1. Or drag-and-drop multiple files at once
 
-______________________________________________________________________
+---
 
 ## Step 4: Additional Configuration
 
@@ -204,14 +204,14 @@ ______________________________________________________________________
 
 - **Released at**: 2026-02-20 (auto-filled from tag)
 
-______________________________________________________________________
+---
 
 ## Step 5: Publish Release
 
 1. Review all information
 1. Click **"Create release"** button
 
-______________________________________________________________________
+---
 
 ## Step 6: Verification
 
@@ -238,7 +238,7 @@ python -c "import sys; sys.stdout.write('ok\\n')"
 
 - Share with team: `YOUR_RELEASE_URL`
 
-______________________________________________________________________
+---
 
 ## Step 7: Team Notification
 
@@ -275,7 +275,7 @@ Best regards,
 
 Stable documentation targets for this template: [Getting Started](../../onboarding/getting-started.md), [Quick Start and Examples](../../architecture/framework-overview-quick-start-and-examples.md), and [Release Notes](release-notes-v030.md).
 
-______________________________________________________________________
+---
 
 ## Troubleshooting
 
@@ -301,7 +301,7 @@ git push origin v0.3.0  # Push tag
 **Problem**: Markdown not rendering **Solution**: Ensure proper markdown syntax (no tabs, correct
 headers)
 
-______________________________________________________________________
+---
 
 ## Alternative: CLI Release Creation
 
@@ -323,7 +323,7 @@ gitlab release create v0.3.0 \
   ]'
 ```
 
-______________________________________________________________________
+---
 
 ## Checklist
 
@@ -342,7 +342,7 @@ After publishing:
 - [ ] Team notified
 - [ ] Documentation links updated
 
-______________________________________________________________________
+---
 
 ## Next Steps
 

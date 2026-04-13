@@ -1,12 +1,12 @@
 # Schedule Maintenance Specification
 
-______________________________________________________________________
+---
 
 ## Purpose
 
 Runtime schedule semantics and maintenance operations.
 
-______________________________________________________________________
+---
 
 ## Requirements
 

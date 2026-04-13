@@ -1,6 +1,6 @@
 # Proposal: Speed up compat import runtime
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -14,7 +14,7 @@ Those costs do not increase proof coverage. The invariant is still the same repo
 surface with the same violation set. This round targets structural waste inside the checker, not
 scope reduction.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -32,7 +32,7 @@ Out of scope:
 - relaxing or redefining compat-import policy violations
 - introducing a parallel worker model for this checker
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -48,7 +48,7 @@ None.
   runtime; facet:surface=cli; facet:execution=host; facet:consumer=human,agent;
   facet:authority=repo-local
 
-______________________________________________________________________
+---
 
 ## Impact
 

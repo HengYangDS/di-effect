@@ -23,7 +23,7 @@
 >
 > **Usage**: Start from first-principles invariants; do not treat existing code as authority.
 
-______________________________________________________________________
+---
 
 ## Table of Contents
 
@@ -43,7 +43,7 @@ ______________________________________________________________________
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
-______________________________________________________________________
+---
 
 ## Background
 
@@ -55,7 +55,7 @@ A Result algebra turns failures into values, enabling deterministic composition,
 reasoning, and structured observability. To preserve correctness, exception capture must be explicit
 and separated from core composition.
 
-______________________________________________________________________
+---
 
 ## Problem Statement
 
@@ -129,7 +129,7 @@ stable?
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
-______________________________________________________________________
+---
 
 ## Constraints
 
@@ -159,7 +159,7 @@ ______________________________________________________________________
 - **SSOT**: Compatibility and dependency policy are defined in [`tox.ini`](../../../tox.ini) and [`pyproject.toml`](../../../pyproject.toml); this
   ADR only references them.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -239,7 +239,7 @@ encoder contract.
 - `sequence` / `traverse`: merge metadata in iteration order (right-biased).
 - `with_tracing` / `with_audit`: merge provided keys into existing metadata (right-biased).
 
-______________________________________________________________________
+---
 
 ## Rationale
 
@@ -280,7 +280,7 @@ ______________________________________________________________________
 - **Serde module**: Safe encoder contract lives in
   [ADR-026](adr-026-serialization-strategy.md) and is used by Result logging.
 
-______________________________________________________________________
+---
 
 ## Selection Guidance
 
@@ -311,7 +311,7 @@ flowchart LR
 1. Closure invariant -> closed hierarchy with explicit constructors.
 1. Enterprise safety -> metadata-aware equality and audit-safe logging defaults.
 
-______________________________________________________________________
+---
 
 ## Architecture Boundary
 
@@ -348,7 +348,7 @@ flowchart LR
 **Isolation Mechanism**: Core composition remains exception-transparent; Safe API is the only
 capture boundary.
 
-______________________________________________________________________
+---
 
 ## Impact Assessment
 
@@ -378,7 +378,7 @@ at implementation stage.
 1. Metadata merge rules are verified with property tests across Success/Failure mixes.
 1. Functor/Monad law checks pass for core combinators.
 
-______________________________________________________________________
+---
 
 ## Alternatives
 
@@ -388,7 +388,7 @@ ______________________________________________________________________
 | Implicit capture  | Breaks algebraic transparency | Not adopted |
 | Heavy schema libs | Excessive dependency cost     | Not adopted |
 
-______________________________________________________________________
+---
 
 ## References
 
@@ -400,13 +400,13 @@ ______________________________________________________________________
 - Rust Result and Haskell Either (conceptual references)
 - PEP 484: Type Hints
 
-______________________________________________________________________
+---
 
 ## Appendix
 
 Appendix content is retained in this ADR; no external appendix file is required.
 
-______________________________________________________________________
+---
 
 ## Version History
 

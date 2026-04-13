@@ -1,6 +1,6 @@
 # Proposal: Codify GitLab branch governance contract
 
-______________________________________________________________________
+---
 
 ## Why
 
@@ -13,7 +13,7 @@ The next hardening step is to make the GitLab governance baseline single-sourced
 itself. That keeps local-first and hosted collaboration aligned without requiring live GitLab access
 for ordinary development.
 
-______________________________________________________________________
+---
 
 ## What Changes
 
@@ -30,7 +30,7 @@ Out of scope:
 - changing pre-push publication rules or hosted merge-request source/target enforcement
 - calling GitLab APIs or requiring remote access during ordinary local closure
 
-______________________________________________________________________
+---
 
 ## Capabilities
 
@@ -44,7 +44,7 @@ None.
   MUST be codified as a local contract that stays aligned with branch-promotion policy and the
   contributor-facing baseline guidance; facet:lifecycle=review,release; facet:surface=policy,docs
 
-______________________________________________________________________
+---
 
 ## Impact
 

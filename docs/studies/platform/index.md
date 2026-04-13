@@ -6,7 +6,7 @@
 
 Curated index of platform governance and infrastructure research.
 
-______________________________________________________________________
+---
 
 ## Governance (102 documents)
 

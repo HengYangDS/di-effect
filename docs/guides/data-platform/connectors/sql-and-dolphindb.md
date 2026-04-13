@@ -14,7 +14,7 @@
 - [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 - [DolphinDB In-Database Transform](#dolphindb-in-database-transform)
 
-______________________________________________________________________
+---
 
 ## Resource Resolution Behavior (Summary)
 
@@ -25,7 +25,7 @@ ______________________________________________________________________
 - Accepted: `file://` and absolute paths for local development only (requires strict=false).
 - Pack-relative paths are no longer supported; use `res://` URIs for reproducible runs.
 
-______________________________________________________________________
+---
 
 ## Separation of Concerns - SQL-First
 
@@ -40,7 +40,7 @@ ______________________________________________________________________
 | Execution policy | Adapter  | SqlExecutor  | Retries, timeouts, metrics |
 | Sink mapping     | Platform | IO manager   | File or DB sinks           |
 
-______________________________________________________________________
+---
 
 ## Adapter Execution and Parameter Binding
 
@@ -106,7 +106,7 @@ Notes:
   driver-level pooling.
 - Pools are provider-owned; steps receive a client/session via DI.
 
-______________________________________________________________________
+---
 
 ## Provider Wiring - Framework
 
@@ -128,7 +128,7 @@ Notes:
 - Credentials stay in config loaders or secret managers.
 - Parameter binding stays outside core for flexibility.
 
-______________________________________________________________________
+---
 
 ## SQL Output Mapping - IO Managers
 
@@ -181,7 +181,7 @@ Notes:
 - The dataset registry lives in config, not pipeline code.
 - IO managers resolve dataset ids to locations and formats.
 
-______________________________________________________________________
+---
 
 ## Extract and Load Skeleton - Code-as-Config
 
@@ -213,7 +213,7 @@ Notes:
 - For SQL-only, remove `transform`.
 - For in-db ELT, replace `transform` + `load_step` with `dolphindb_step`.
 
-______________________________________________________________________
+---
 
 ## Connector Type Matrix
 
@@ -243,7 +243,7 @@ Notes:
   degradation.
 - When `RESOURCE_URI` points to a DolphinDB script, `DDB_TARGET_TABLE` is required (source or sink).
 
-______________________________________________________________________
+---
 
 ## DolphinDB Warehouse Metadata (SSOT)
 
@@ -284,7 +284,7 @@ Notes:
 - Runtime merges `ddb.*` table intent keys into `ddb.params` when invoking scripts; explicit
   `ddb.params` keys take precedence.
 
-______________________________________________________________________
+---
 
 ## DolphinDB Ecosystem Constraints (SSOT)
 
@@ -305,7 +305,7 @@ Notes:
 - Connector and plugin baselines are tracked in research and promoted when validated.
 - Record plugin inventory and connector versions in PoC and E2E evidence packs.
 
-______________________________________________________________________
+---
 
 ## ETL Recipes - Minimal DSL
 
@@ -329,7 +329,7 @@ Notes:
 - `sink.database` and `sink.mode` are optional for DuckDB/DolphinDB.
 - IO managers can map JSON to parquet.
 
-______________________________________________________________________
+---
 
 ## API Reliability (HTTP Source)
 
@@ -369,7 +369,7 @@ extract_step(
 )
 ```
 
-______________________________________________________________________
+---
 
 ## Connector Contract - Minimal
 
@@ -405,7 +405,7 @@ Notes:
 - Connectors live in extensions (for example `di-effect-db`, `di-effect-cloud`, `di-effect-api`).
 - Use `sql_step` + `dolphindb_step` for RDBMS -> DolphinDB ELT.
 
-______________________________________________________________________
+---
 
 ## SQL-to-DolphinDB - ELT Pattern
 
@@ -429,7 +429,7 @@ Notes:
 - `orders_stage` must be in a staging location readable by DolphinDB.
 - Use `SQL_MODE="execute"` for DDL or merge operations when needed.
 
-______________________________________________________________________
+---
 
 ## Multi-source Fusion - Minimal DSL
 
@@ -592,7 +592,7 @@ Notes:
 - `{{dataset(...)}}` is adapter-templated to a physical table/view.
 - Use `merge_key` and `merge_ts` names consistent with `source.params`.
 
-______________________________________________________________________
+---
 
 ## Multi-Source Merge and Conflict Policy
 
@@ -700,7 +700,7 @@ Merge observability (minimal):
 | Coverage      | `merge.coverage_pct` | >= 0.99 | P1 if < 0.95 |
 | Late updates  | `merge.late_count`   | 0       | P2 if > 0    |
 
-______________________________________________________________________
+---
 
 ## SQL-First Extraction and Loading
 
@@ -779,7 +779,7 @@ Notes:
 - Use `SQL_PARAMS` for runtime values.
 - Use `SQL_MODE="execute"` for DDL or merge operations.
 
-______________________________________________________________________
+---
 
 ## Section Index
 
@@ -815,7 +815,7 @@ This document is split into focused sections:
 
 For cross-links and navigation, use the section index above.
 
-______________________________________________________________________
+---
 
 ## DolphinDB In-Database Transform
 
@@ -943,7 +943,7 @@ def dolphindb_pooled_client(pool: Inject[DolphinDbSessionPool]) -> DolphinDbClie
     return DolphinDbPooledClient(pool)
 ```
 
-______________________________________________________________________
+---
 
 ## Separation of Concerns - DolphinDB
 

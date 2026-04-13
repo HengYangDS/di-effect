@@ -21,7 +21,7 @@ links:
 Adopt OpenSpec as the only SDD toolchain in this repository and remove external drift adapters from
 the active runtime path.
 
-______________________________________________________________________
+---
 
 ## Context
 
@@ -29,7 +29,7 @@ The repository already runs on OpenSpec artifacts and OpenSpec CLI operations fo
 spec lifecycle work. Running multiple SDD authoring systems in parallel adds ambiguity, duplicated
 governance text, and avoidable operational overhead.
 
-______________________________________________________________________
+---
 
 ## Decision
 
@@ -38,7 +38,7 @@ ______________________________________________________________________
 1. MCP/IDE integration remains thin-bridge only: tool semantics come from upstream CLI behavior,
    not custom MCP semantics.
 
-______________________________________________________________________
+---
 
 ## Alternatives Considered
 
@@ -47,7 +47,7 @@ ______________________________________________________________________
 1. Replace OpenSpec with another authoring tool: rejected due to migration cost and existing
    OpenSpec adoption across repo-local workflows.
 
-______________________________________________________________________
+---
 
 ## Consequences
 
@@ -55,7 +55,7 @@ ______________________________________________________________________
 1. Probe and smoke evidence must validate OpenSpec contract only.
 1. Historical records are retained under archive and must not be treated as active policy.
 
-______________________________________________________________________
+---
 
 ## Rollback Plan
 
@@ -63,7 +63,7 @@ ______________________________________________________________________
 1. Publish a new accepted decision with explicit migration and compatibility plan before any
    multi-tool reintroduction.
 
-______________________________________________________________________
+---
 
 ## Evidence
 
