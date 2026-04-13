@@ -17,6 +17,10 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.meta_thinking import run_reflection_cycle
 from di_effect_tooling.repo.root import resolve_repo_root
 
+# ============================================================================
+# CLI
+# ============================================================================
+
 app = typer.Typer(help='Run the repository meta-thinking cycle.', add_completion=False)
 
 
@@ -39,16 +43,21 @@ def run(
     )
     root = resolve_repo_root(Path(args.repo_root) if args.repo_root else None)
     reflection = run_reflection_cycle(root)
-    
-    typer.echo(f"Meta-Thinking Cycle Complete")
-    typer.echo(f"---------------------------")
-    typer.echo(f"Repository Health Score: {reflection['repository_health_score']}%")
-    typer.echo(f"Compaction Required: {reflection['compaction_required_count']} subject(s)")
+
+    typer.echo('Meta-Thinking Cycle Complete')
+    typer.echo('---------------------------')
+    typer.echo(f'Repository Health Score: {reflection["repository_health_score"]}%')
+    typer.echo(f'Compaction Required: {reflection["compaction_required_count"]} subject(s)')
     if reflection['compaction_subjects']:
         for subject in reflection['compaction_subjects']:
-            typer.echo(f"  - {subject}")
-    typer.echo(f"Architecture Violations: {reflection['architecture_violations_count']}")
+            typer.echo(f'  - {subject}')
+    typer.echo(f'Architecture Violations: {reflection["architecture_violations_count"]}')
 
 
-if __name__ == "__main__":
+# ============================================================================
+# Main
+# ============================================================================
+
+
+if __name__ == '__main__':
     run_app(app)

@@ -698,8 +698,8 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ADR-124"
-path = "adr/archives/adr-019-visualization.md"
+doc_id = "DOC-ADR-133"
+path = "adr/archive/adr-019-visualization.md"
 title = "ADR-019: Dependency Graph Visualization"
 type = "spec"
 domain = "ADR"
@@ -1682,16 +1682,16 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-DEC-003"
-path = "dec/archives/dec-005-superseded-sdd-tooling-selection.md"
+doc_id = "DOC-DEC-012"
+path = "dec/archive/dec-005-superseded-sdd-tooling-selection.md"
 title = "Historical SDD Tooling Selection (Superseded)"
-type = "decision"
+type = "spec"
 domain = "DEC"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
-notes = "DEC-005 superseded SDD selection"
+notes = ""
 
 [[documents]]
 doc_id = "DOC-DEC-010"
@@ -2522,16 +2522,28 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-GUIDE-170"
-path = "guides/reference/archives/control-plane-unified-operating-baseline.md"
-title = "Archive: Control-Plane Unified Operating Baseline"
-type = "guide"
+doc_id = "DOC-GUIDE-222"
+path = "guides/reference/archive-policy.md"
+title = "Archive Retention and Cleanup Policy"
+type = "spec"
 domain = "GUIDE"
-status = "superseded"
-owner = "architecture-committee"
+status = "active"
+owner = "docs-maintainers"
 review_after = "2026-12-31"
-source_of_truth = false
-notes = "Historical control-plane baseline retained for traceability only"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-221"
+path = "guides/reference/archive/control-plane-unified-operating-baseline.md"
+title = "Archive: Control-Plane Unified Operating Baseline"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
 
 [[documents]]
 doc_id = "DOC-GUIDE-022"
@@ -4202,16 +4214,16 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-RESEARCH-245"
-path = "studies/archives/control-plane-operating-model-v1.md"
+doc_id = "DOC-RESEARCH-262"
+path = "studies/archive/control-plane-operating-model-v1.md"
 title = "Archive: Control-Plane Operating Model v1"
 type = "spec"
 domain = "RESEARCH"
-status = "superseded"
+status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = false
-notes = "Historical research draft superseded by current blueprint and governance model"
+source_of_truth = true
+notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-244"

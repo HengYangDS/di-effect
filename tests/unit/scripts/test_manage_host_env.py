@@ -8,7 +8,6 @@ import sys
 from pathlib import Path
 
 from di_effect_stdlib.config.loaders.files import write_toml_text
-from di_effect_stdlib.io.text import write_text
 from scripts.env import manage_host_env
 
 # ============================================================================
@@ -30,7 +29,7 @@ def test_main_doctor_runs(tmp_path: Path, capsys, monkeypatch) -> None:
     _mark_repo_root(tmp_path)
 
     # We need to mock the underlying engine to avoid actual conda/pip calls
-    from di_effect_tooling.repo import env_management
+    import di_effect_tooling.repo.env_management as env_management
     from di_effect_tooling.repo.env_contract import HostEnvContract
 
     contract = HostEnvContract(

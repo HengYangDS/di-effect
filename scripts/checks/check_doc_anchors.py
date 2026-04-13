@@ -43,7 +43,7 @@ from di_effect_tooling.docs.paths import resolve_docs_root
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.doc_anchors_policy import DOC_ANCHORS_CODE_FENCE_RE
 from di_effect_tooling.repo.doc_anchors_policy import DOC_ANCHORS_DEFAULT_EXCLUDE_DIRS
-from di_effect_tooling.repo.doc_anchors_policy import DOC_ANCHORS_DEFAULT_INCLUDE_ARCHIVES
+from di_effect_tooling.repo.doc_anchors_policy import DOC_ANCHORS_DEFAULT_INCLUDE_ARCHIVE
 from di_effect_tooling.repo.doc_anchors_policy import DOC_ANCHORS_DEFAULT_INCLUDE_TRANSLATION_BACKUP
 from di_effect_tooling.repo.doc_anchors_policy import DOC_ANCHORS_DEFAULT_ONLY_READMES
 from di_effect_tooling.repo.doc_anchors_policy import DOC_ANCHORS_DEFAULT_ROOT
@@ -64,7 +64,7 @@ CODE_FENCE_RE = DOC_ANCHORS_CODE_FENCE_RE
 
 _DEFAULTS = SimpleNamespace(
     root=DOC_ANCHORS_DEFAULT_ROOT,
-    include_archives=DOC_ANCHORS_DEFAULT_INCLUDE_ARCHIVES,
+    include_archive=DOC_ANCHORS_DEFAULT_INCLUDE_ARCHIVE,
     include_translation_backup=DOC_ANCHORS_DEFAULT_INCLUDE_TRANSLATION_BACKUP,
     exclude_dirs=','.join(DOC_ANCHORS_DEFAULT_EXCLUDE_DIRS),
     only_readmes=DOC_ANCHORS_DEFAULT_ONLY_READMES,
@@ -91,9 +91,9 @@ def run(
         '--root',
         help='Docs root to scan.',
     ),
-    include_archives: bool = typer.Option(
-        _DEFAULTS.include_archives,
-        '--include-archives',
+    include_archive: bool = typer.Option(
+        _DEFAULTS.include_archive,
+        '--include-archive',
         help='Include docs archives in scan.',
     ),
     include_translation_backup: bool = typer.Option(
@@ -125,7 +125,7 @@ def run(
     args = prepare_cli_args(
         ctx,
         root=root,
-        include_archives=include_archives,
+        include_archive=include_archive,
         include_translation_backup=include_translation_backup,
         exclude_dirs=exclude_dirs,
         only_readmes=only_readmes,
@@ -158,7 +158,7 @@ def _slugify_heading(text: str, slugify: Callable[[str], str]) -> str:
 
 def _iter_md_files(
     root: Path,
-    include_archives: bool,
+    include_archive: bool,
     include_translation_backup: bool,
     exclude_dirs: Set[str],
     paths: Optional[List[Path]],
@@ -169,7 +169,7 @@ def _iter_md_files(
     for path in candidates:
         if _is_excluded_part(path, exclude_dirs):
             continue
-        if not include_archives and 'archives' in path.parts:
+        if not include_archive and 'archive' in path.parts:
             continue
         if is_translation_backup(path) and not include_translation_backup:
             continue
@@ -241,7 +241,7 @@ def _is_anchor_target_allowed(
     root: Path,
     *,
     exclude_dirs: Set[str],
-    include_archives: bool,
+    include_archive: bool,
     include_translation_backup: bool,
 ) -> bool:
     """Return True when an anchor target should be checked."""
@@ -249,7 +249,7 @@ def _is_anchor_target_allowed(
         return False
     if _is_excluded_part(path, exclude_dirs):
         return False
-    if not include_archives and 'archives' in path.parts:
+    if not include_archive and 'archive' in path.parts:
         return False
     return not (is_translation_backup(path) and not include_translation_backup)
 
@@ -277,7 +277,7 @@ def _ensure_heading_slugs(
     *,
     root: Path,
     exclude_dirs: Set[str],
-    include_archives: bool,
+    include_archive: bool,
     include_translation_backup: bool,
 ) -> Set[str]:
     """Ensure heading slugs are loaded for a target path."""
@@ -285,7 +285,7 @@ def _ensure_heading_slugs(
         target_path,
         root,
         exclude_dirs=exclude_dirs,
-        include_archives=include_archives,
+        include_archive=include_archive,
         include_translation_backup=include_translation_backup,
     ):
         heading_slugs[target_path] = _load_heading_slugs(target_path, slugify)
@@ -300,7 +300,7 @@ def _check_link_target(
     slugify: Callable[[str], str],
     root: Path,
     exclude_dirs: Set[str],
-    include_archives: bool,
+    include_archive: bool,
     include_translation_backup: bool,
     redirects: List[Dict[str, str]],
 ) -> Optional[Tuple[Path, str, str]]:
@@ -330,7 +330,7 @@ def _check_link_target(
         target_path,
         root,
         exclude_dirs=exclude_dirs,
-        include_archives=include_archives,
+        include_archive=include_archive,
         include_translation_backup=include_translation_backup,
     ):
         return None
@@ -340,7 +340,7 @@ def _check_link_target(
         slugify,
         root=root,
         exclude_dirs=exclude_dirs,
-        include_archives=include_archives,
+        include_archive=include_archive,
         include_translation_backup=include_translation_backup,
     )
     if anchor.lower() not in slugs:
@@ -355,7 +355,7 @@ def _find_broken_links(
     *,
     root: Path,
     exclude_dirs: Set[str],
-    include_archives: bool,
+    include_archive: bool,
     include_translation_backup: bool,
     redirects: List[Dict[str, str]],
 ) -> List[Tuple[Path, str, str]]:
@@ -372,7 +372,7 @@ def _find_broken_links(
                 slugify=slugify,
                 root=root,
                 exclude_dirs=exclude_dirs,
-                include_archives=include_archives,
+                include_archive=include_archive,
                 include_translation_backup=include_translation_backup,
                 redirects=redirects,
             )
@@ -433,7 +433,7 @@ def _run(args) -> int:
             path
             for path in candidates
             if path.name == 'README.md'
-            and (args.include_archives or 'archives' not in path.parts)
+            and (args.include_archive or 'archive' not in path.parts)
             and (args.include_translation_backup or not is_translation_backup(path))
             and not _is_excluded_part(path, exclude_dirs)
             and _is_under_root(path, root)
@@ -442,7 +442,7 @@ def _run(args) -> int:
         md_files = list(
             _iter_md_files(
                 root,
-                args.include_archives,
+                args.include_archive,
                 args.include_translation_backup,
                 exclude_dirs,
                 args.paths,
@@ -457,7 +457,7 @@ def _run(args) -> int:
         slugify,
         root=root,
         exclude_dirs=exclude_dirs,
-        include_archives=args.include_archives,
+        include_archive=args.include_archive,
         include_translation_backup=args.include_translation_backup,
         redirects=redirects,
     )

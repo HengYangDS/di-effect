@@ -14,7 +14,7 @@ gates to one judged transition kernel.
 1. Turn late failures into earlier construction or commit-time constraints.
 1. Make reuse and compaction hard rules instead of advisory review outcomes.
 
-______________________________________________________________________
+---
 
 ## Current Scope
 
@@ -25,35 +25,28 @@ ______________________________________________________________________
 - Full Tao-system landing is still in progress until subject, transition, Chronicle, evolution, and
   physical surface convergence all close.
 
-______________________________________________________________________
+---
 
 ## Layout
 
 - [`tao.md`](tao.md): human source text for the Tao -> Subject -> Transition -> Chronicle kernel;
   it carries constitution, method, truth boundary, and the working grammar around the same kernel.
-- [`inscription_ledger.toml`](inscription_ledger.toml): chronicle-derived inscription anchor for
-  reflection surfaces; it does not override Chronicle.
 - [`kernel.schema.json`](./kernel.schema.json):
   allowed kernel graph node and edge kinds for machines; `subjects` are canonical semantic nodes,
   `transitions` are canonical executable contract nodes, and `claims` remain compatible projection
   nodes during convergence.
 - [`pivot.schema.json`](./pivot.schema.json): machine-readable contract for the canonical
   pivot-native routing registry surface.
-- [`pivots.toml`](pivots.toml): canonical pivot-native routing and proof registry for machine
-  execution.
+- [`pivots.toml`](pivots.toml): canonical pivot-native routing, proof, and waiver registry.
+  It is the single truth for machine execution; `exceptions.toml` logic is now projected
+  from this file.
 - [`archive/README.md`](archive/README.md): archive-only historical kernel artifacts retained for
   audit and reconstruction, never for execution.
-- [`exceptions.toml`](exceptions.toml): central exception registry policy and empty-state baseline.
-  Active entries are authored against `subject_id`; `claim_id` is compatibility projection only.
-  Principle-linked `tool_backend_ids` may be waived only through the same central, expiring
-  exception path.
-- [`universal_gate_mvp.md`](universal_gate_mvp.md): MVP design and rollout path for the compiled
-  universal gate.
 - [`.config/tooling/repo/meta/principles.toml`](../.config/tooling/repo/meta/principles.toml):
   subject-native principle registry compiled into the kernel graph and plan; governed claim ids are
   derived compatibility projection only.
 
-______________________________________________________________________
+---
 
 ## Non-Goals
 
@@ -61,7 +54,7 @@ ______________________________________________________________________
 - Checking in hand-maintained generated outputs under `system/generated/`.
 - Replacing current scripts and gates before the resolver and compiler are proven.
 
-______________________________________________________________________
+---
 
 ## Immediate Next Steps
 

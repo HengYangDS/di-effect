@@ -141,7 +141,7 @@ See [Code Examples](docs/guides/usage/code-examples.md) for more examples and pa
 - di-effect-ai: AI adapter helpers (prompts/tools).
 - di-effect-api: API integration helpers (gRPC).
 
-See [docs/planning/ecosystem/eco-001-ecosystem-plan.md](docs/planning/ecosystem/eco-001-ecosystem-plan.md) for planned extension packages.
+See [docs/planning/archive/eco-001-ecosystem-plan.md](docs/planning/archive/eco-001-ecosystem-plan.md) for planned extension packages.
 
 ---
 
@@ -166,9 +166,7 @@ See [docs/guides/reference/repo-layout.md](docs/guides/reference/repo-layout.md)
 ## Compatibility
 
 - Supported Python: 3.6-3.13 (tested on 3.6-3.13).
-
 - Default dev Python: 3.12 (SSOT: `tool.di_effect.python.default`).
-
 - Compatibility shims live in di-effect-compat; no re-exports.
 
   - Use `di_effect_compat.attrs`, `di_effect_compat.cache`, `di_effect_compat.contextlib`,
@@ -291,4 +289,4 @@ python -m scripts.maintenance.summarize_assumptions --path var/evidence --output
 
 - See [examples/README.md](examples/README.md) for a minimal pipeline-to-orchestration adapter flow.
 
-See [docs/planning/ecosystem/eco-001-ecosystem-plan.md](docs/planning/ecosystem/eco-001-ecosystem-plan.md) for the ecosystem plan.
+See [docs/planning/archive/eco-001-ecosystem-plan.md](docs/planning/archive/eco-001-ecosystem-plan.md) for the ecosystem plan.

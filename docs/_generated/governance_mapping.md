@@ -98,7 +98,7 @@
 - Status: review
 - Explicit refs:
 - `packages/di-effect-tooling/src/di_effect_tooling/lint/gate_policy.py`
-- `scripts/run/policy/change_flags.py`
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/change_flags.py`
 - Structural refs:
 - none
 
@@ -123,7 +123,7 @@
 - Status: ok
 - Explicit refs:
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/config_layout_policy.py`
-- `scripts/run/policy/change_flags.py`
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/change_flags.py`
 - Structural refs:
 - `scripts/checks/check_config_layout.py`
 
@@ -156,9 +156,9 @@
 - Status: ok
 - Explicit refs:
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/doc_naming_policy.py`
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/change_flags.py`
 - `scripts/checks/check_doc_filename_casing.py`
 - `scripts/checks/check_doc_naming.py`
-- `scripts/run/policy/change_flags.py`
 - Structural refs:
 - none
 
@@ -203,9 +203,9 @@
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/config_layout_policy.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/layout_config.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/package_data_layout_policy.py`
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/change_flags.py`
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/repo_root_layout_policy.py`
 - `scripts/checks/check_repo_root_layout.py`
-- `scripts/run/policy/change_flags.py`
 - Structural refs:
 - none
 
@@ -460,7 +460,7 @@
 - Status: review
 - Explicit refs:
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/governance_reporting_policy.py`
-- `scripts/run/policy/change_flags.py`
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/change_flags.py`
 - Structural refs:
 - none
 

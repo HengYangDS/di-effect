@@ -52,7 +52,7 @@ All Docs
    ../adr/adr-code-links
    ../adr/adr-dependency-map
    ../adr/adr-index
-   ../adr/archives/adr-019-visualization
+   ../adr/archive/adr-019-visualization
    ../adr/reports/adr-audit-report
    ../adr/reports/adr-audit-report/aar-001-executive-intent
    ../adr/reports/adr-audit-report/aar-002-first-principles-frame
@@ -140,7 +140,7 @@ All Docs
    ../dec/accepted/dec-007-provider-boundary-and-single-master-enforcement
    ../dec/accepted/dec-008-openspec-only-sdd-toolchain
    ../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection
-   ../dec/archives/dec-005-superseded-sdd-tooling-selection
+   ../dec/archive/dec-005-superseded-sdd-tooling-selection
    ../dec/templates/dec-template
    ../guides/README
    ../guides/data-platform/README
@@ -210,7 +210,8 @@ All Docs
    ../guides/perf/resource-limits-tuning
    ../guides/perf/troubleshooting
    ../guides/reference/README
-   ../guides/reference/archives/control-plane-unified-operating-baseline
+   ../guides/reference/archive-policy
+   ../guides/reference/archive/control-plane-unified-operating-baseline
    ../guides/reference/autonomous-execution
    ../guides/reference/autonomy-foundation-rollout
    ../guides/reference/cli-config-precedence
@@ -284,7 +285,6 @@ All Docs
    ../operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map
    ../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure
    ../operations/blueprint/bp-026-tao-system-full-landing-plan
-   ../operations/blueprint/bp-027-kernel-convergence-batch-fracture-plan
    ../operations/ci-checklist
    ../operations/ci-contract
    ../operations/deployment-checklist
@@ -295,27 +295,29 @@ All Docs
    ../operations/release/gitlab-release-guide
    ../operations/release/release-notes-v030
    ../planning/README
+   ../planning/archive/co-001-enterprise-agentic-platform-cutover-playbook
+   ../planning/archive/co-004-toolchain-integration-and-replacement-matrix
+   ../planning/archive/co-005-unattended-execution-full-roadmap
+   ../planning/archive/co-006-agentic-toolchain-runtime-stack
+   ../planning/archive/co-007-provider-readiness-boundary-productionization-plan
+   ../planning/archive/co-008-provider-authority-acceptance-gate-catalog
+   ../planning/archive/co-009-cutover-stage-orchestration-protocol
+   ../planning/archive/co-010-openspec-inventory-and-cutover-matrix
+   ../planning/archive/eco-001-ecosystem-plan
+   ../planning/archive/eco-002-ssot-alignment-checklist
+   ../planning/archive/eco-003-closed-loop-checklist
+   ../planning/archive/eco-004-architecture-map-and-progress-ledger
+   ../planning/archive/ir-001-execution-plan
    ../planning/cutover/README
-   ../planning/cutover/co-001-enterprise-agentic-platform-cutover-playbook
    ../planning/cutover/co-002-cross-dialog-continuity-protocol
    ../planning/cutover/co-003-execution-checkpoint-log-template
-   ../planning/cutover/co-004-toolchain-integration-and-replacement-matrix
-   ../planning/cutover/co-005-unattended-execution-full-roadmap
-   ../planning/cutover/co-006-agentic-toolchain-runtime-stack
-   ../planning/cutover/co-007-provider-readiness-boundary-productionization-plan
-   ../planning/cutover/co-008-provider-authority-acceptance-gate-catalog
-   ../planning/cutover/co-009-cutover-stage-orchestration-protocol
-   ../planning/cutover/co-010-openspec-inventory-and-cutover-matrix
    ../planning/cutover/co-011-operational-closeout-pilot-checklist-and-dry-run
    ../planning/ecosystem/archive/authority-lock-gitlab-single-master-plan
    ../planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint
    ../planning/ecosystem/archive/enterprise-agentic-master-execution-plan
    ../planning/ecosystem/archive/information-architecture-canonicalization-plan
-   ../planning/ecosystem/eco-001-ecosystem-plan
-   ../planning/ecosystem/eco-002-ssot-alignment-checklist
-   ../planning/ecosystem/eco-003-closed-loop-checklist
-   ../planning/ecosystem/eco-004-architecture-map-and-progress-ledger
    ../planning/ecosystem/eco-005-ecosystem-plan-appendix
+   ../planning/ecosystem/eco-006-modern-tooling-replacement-matrix
    ../planning/ecosystem/ecosystem-plan/core-architecture-overview
    ../planning/ecosystem/ecosystem-plan/core-dependency-policy
    ../planning/ecosystem/ecosystem-plan/core-scope-di-effect-core
@@ -337,7 +339,6 @@ All Docs
    ../planning/ecosystem/ecosystem-plan/goals
    ../planning/ecosystem/ecosystem-plan/non-goals
    ../planning/ecosystem/ecosystem-plan/stdlib-scope-di-effect-stdlib
-   ../planning/ir/ir-001-execution-plan
    ../planning/ir/ir-execution-plan/cross-agent-coordination
    ../planning/ir/ir-execution-plan/data-platform-scenario-mapping
    ../planning/ir/ir-execution-plan/effort-risk-decisions-and-references
@@ -350,7 +351,7 @@ All Docs
    ../planning/next-steps-roadmap-appendix
    ../portal/README
    ../studies/README
-   ../studies/archives/control-plane-operating-model-v1
+   ../studies/archive/control-plane-operating-model-v1
    ../studies/creative-mode-template
    ../studies/platform/governance/README
    ../studies/platform/governance/access-access-masking

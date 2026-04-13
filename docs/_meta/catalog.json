@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 600,
+  "entry_count": 601,
   "collections": [
     {
       "id": "getting-started",
@@ -129,7 +129,7 @@
       "path": "_generated/governance_mapping.md",
       "zone": "ROOT",
       "exists": true,
-      "size_bytes": 16494,
+      "size_bytes": 16704,
       "type": "spec"
     },
     {
@@ -476,7 +476,7 @@
       "type": "decision"
     },
     {
-      "path": "adr/archives/adr-019-visualization.md",
+      "path": "adr/archive/adr-019-visualization.md",
       "zone": "ADR",
       "exists": true,
       "size_bytes": 3507,
@@ -1050,11 +1050,11 @@
       "type": "spec"
     },
     {
-      "path": "dec/archives/dec-005-superseded-sdd-tooling-selection.md",
+      "path": "dec/archive/dec-005-superseded-sdd-tooling-selection.md",
       "zone": "DEC",
       "exists": true,
       "size_bytes": 1363,
-      "type": "decision"
+      "type": "spec"
     },
     {
       "path": "dec/templates/dec-template.md",
@@ -1540,11 +1540,18 @@
       "type": "index"
     },
     {
-      "path": "guides/reference/archives/control-plane-unified-operating-baseline.md",
+      "path": "guides/reference/archive-policy.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 1861,
+      "type": "spec"
+    },
+    {
+      "path": "guides/reference/archive/control-plane-unified-operating-baseline.md",
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 7639,
-      "type": "guide"
+      "type": "spec"
     },
     {
       "path": "guides/reference/autonomous-execution.md",
@@ -2089,7 +2096,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 175236,
+      "size_bytes": 154589,
       "type": "spec"
     },
     {
@@ -2278,7 +2285,7 @@
       "path": "planning/ecosystem/eco-005-ecosystem-plan-appendix.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 4240,
+      "size_bytes": 4262,
       "type": "appendix"
     },
     {
@@ -2404,7 +2411,7 @@
       "path": "planning/ecosystem/ecosystem-plan/executive-summary.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 1571,
+      "size_bytes": 1582,
       "type": "spec"
     },
     {
@@ -2509,7 +2516,7 @@
       "path": "portal/README.md",
       "zone": "PORTAL",
       "exists": true,
-      "size_bytes": 10414,
+      "size_bytes": 10412,
       "type": "index"
     },
     {
@@ -2520,7 +2527,7 @@
       "type": "index"
     },
     {
-      "path": "studies/archives/control-plane-operating-model-v1.md",
+      "path": "studies/archive/control-plane-operating-model-v1.md",
       "zone": "RESEARCH",
       "exists": true,
       "size_bytes": 10074,

@@ -32,7 +32,7 @@ allow_exact_paths = [
 fix_pairs = [
   [".githooks/_cleanup-branches.sh", ".githooks/_cleanup_branches.py"],
 ]
-allow_prefixes = ["openspec/changes/", "docs/archives/"]
+allow_prefixes = ["openspec/changes/", "docs/archive/"]
 allow_exact_paths = [
   ".config/ci/cross-platform-compat.toml",
   "scripts/checks/check_cross_platform_compat.py",

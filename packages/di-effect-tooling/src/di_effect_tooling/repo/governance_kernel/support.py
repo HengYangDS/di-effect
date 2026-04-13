@@ -33,8 +33,10 @@ from di_effect_tooling.repo.root import repo_root
 __all__ = [
     'DEFAULT_STAGE_ORDER',
     'GOVERNANCE_KERNEL_EXCEPTIONS_PATH',
+    'GOVERNANCE_KERNEL_PIVOTS_PATH',
     'GOVERNANCE_KERNEL_SCHEMA_PATH',
     'load_governance_kernel_exceptions',
+    'load_governance_kernel_pivots',
     'load_governance_kernel_schema',
 ]
 
@@ -43,7 +45,8 @@ __all__ = [
 # ============================================================================
 
 GOVERNANCE_KERNEL_SCHEMA_PATH = Path('system/kernel.schema.json')
-GOVERNANCE_KERNEL_EXCEPTIONS_PATH = Path('system/exceptions.toml')
+GOVERNANCE_KERNEL_PIVOTS_PATH = Path('system/pivots.toml')
+GOVERNANCE_KERNEL_EXCEPTIONS_PATH = GOVERNANCE_KERNEL_PIVOTS_PATH
 
 _PIVOT_TO_CLAIM_ID = {
     'repo.kernel': 'kernel-governance',
@@ -76,16 +79,79 @@ DEFAULT_STAGE_ORDER = (
 
 
 def load_governance_kernel_schema(root: Optional[Path] = None) -> Dict[str, object]:
-    """Load the governance kernel JSON schema."""
+    """Load the governance kernel JSON schema.
+
+    Args:
+        root (Optional[Path]): Repository root override.
+
+    Returns:
+        Dict[str, object]: The JSON schema payload.
+    """
     path = _resolve_kernel_path(root, GOVERNANCE_KERNEL_SCHEMA_PATH)
     raw_payload = load_json_mapping(path, encoding='utf-8')
     return {str(key): value for key, value in raw_payload.items()}
 
 
+def load_governance_kernel_pivots(root: Optional[Path] = None) -> Dict[str, object]:
+    """Load the canonical pivot registry.
+
+    Args:
+        root (Optional[Path]): Repository root override.
+
+    Returns:
+        Dict[str, object]: The pivot registry payload.
+    """
+    path = _resolve_kernel_path(root, GOVERNANCE_KERNEL_PIVOTS_PATH)
+    return _load_toml_dict(path, label='Governance kernel pivots')
+
+
 def load_governance_kernel_exceptions(root: Optional[Path] = None) -> Dict[str, object]:
-    """Load the governance kernel exception registry."""
-    path = _resolve_kernel_path(root, GOVERNANCE_KERNEL_EXCEPTIONS_PATH)
-    return _load_toml_dict(path, label='Governance kernel exceptions')
+    """Load the governance kernel exception registry from the canonical pivot registry.
+
+    Args:
+        root (Optional[Path]): Repository root override.
+
+    Returns:
+        Dict[str, object]: The projected exception registry payload.
+    """
+    pivots_payload = load_governance_kernel_pivots(root)
+    waivers = _mapping(pivots_payload.get('waivers'), label='pivots.waivers')
+    entries = []
+    pivots_root = _mapping(pivots_payload.get('pivots'), label='pivots')
+    repo_pivots = _mapping(pivots_root.get('repo'), label='pivots.repo')
+    for pivot_name, pivot_payload in repo_pivots.items():
+        pivot_id = f'repo.{pivot_name}'
+        payload = _mapping(pivot_payload, label=f'pivot {pivot_id}')
+        raw_waivers = payload.get('waiver')
+        if not raw_waivers:
+            continue
+        items = (
+            [raw_waivers]
+            if isinstance(raw_waivers, dict)
+            else (raw_waivers if isinstance(raw_waivers, list) else [])
+        )
+        for item in items:
+            entry = _mapping(item, label=f'waiver in {pivot_id}')
+            entry['subject_id'] = pivot_id
+            entry['claim_id'] = _PIVOT_TO_CLAIM_ID.get(pivot_id) or pivot_id
+            entries.append(entry)
+    policy = _mapping(waivers.get('policy'), label='waivers.policy')
+    if 'require_pivot_id' in policy:
+        policy['require_subject_id'] = policy['require_claim_id'] = policy['require_pivot_id']
+    example_entry = _mapping(waivers.get('example_entry'), label='waivers.example_entry')
+    ex_id = str(example_entry.get('pivot_id') or 'repo.docs')
+    example_entry['subject_id'], example_entry['claim_id'] = (
+        ex_id,
+        _PIVOT_TO_CLAIM_ID.get(ex_id) or ex_id,
+    )
+    return {
+        'meta': _mapping(pivots_payload.get('meta'), label='meta'),
+        'policy': policy,
+        'review': _mapping(waivers.get('review'), label='waivers.review'),
+        'empty_state': _mapping(waivers.get('empty_state'), label='waivers.empty_state'),
+        'example_entry': example_entry,
+        'entries': entries,
+    }
 
 
 # ============================================================================

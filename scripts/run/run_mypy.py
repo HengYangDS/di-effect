@@ -260,7 +260,7 @@ def _load_target(root: Path) -> str:
         return require_python_config_value(
             load_python_config(root),
             key='mypy',
-            fallback_key='default',
+            alternate_key='default',
         )
     except ValueError as exc:
         emit_line(str(exc), file=sys.stderr)

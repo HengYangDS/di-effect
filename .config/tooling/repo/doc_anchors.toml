@@ -9,7 +9,7 @@ updated = "2026-03-05"
 
 [defaults]
 root = "docs"
-include_archives = false
+include_archive = false
 include_translation_backup = false
 only_readmes = false
 exclude_dirs = [

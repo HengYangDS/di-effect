@@ -50,7 +50,7 @@ def test_render_freshness_table_uses_fixed_width_columns() -> None:
     lines = mod._render_freshness_table(
         [
             {
-                'path': 'docs/studies/archives/control-plane-operating-model-v1.md',
+                'path': 'docs/studies/archive/control-plane-operating-model-v1.md',
                 'class': 'core',
                 'last_updated': 'missing',
                 'age': None,
@@ -63,7 +63,7 @@ def test_render_freshness_table_uses_fixed_width_columns() -> None:
         '',
         '| Path                                                      | Class | Last Updated | Age (days) | Issue            |',
         '| --------------------------------------------------------- | ----- | ------------ | ---------- | ---------------- |',
-        '| docs/studies/archives/control-plane-operating-model-v1.md | core  | missing      |            | missing metadata |',
+        '| docs/studies/archive/control-plane-operating-model-v1.md | core  | missing      |            | missing metadata |',
     ]
 
 

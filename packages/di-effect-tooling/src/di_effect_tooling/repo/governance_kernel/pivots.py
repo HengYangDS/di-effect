@@ -19,10 +19,11 @@ from di_effect_stdlib.config.loaders.files import load_json_mapping
 
 from .support import _CLAIM_TO_PIVOT_ID
 from .support import _PIVOT_TO_CLAIM_ID
-from .support import _load_toml_dict
+from .support import GOVERNANCE_KERNEL_PIVOTS_PATH
 from .support import _mapping
 from .support import _resolve_kernel_path
 from .support import _string_list
+from .support import load_governance_kernel_pivots as load_pivots_source
 
 # ============================================================================
 # Exports
@@ -45,7 +46,6 @@ __all__ = [
 # Types and Constants
 # ============================================================================
 
-GOVERNANCE_KERNEL_PIVOTS_PATH = Path('system/pivots.toml')
 GOVERNANCE_KERNEL_PIVOT_SCHEMA_PATH = Path('system/pivot.schema.json')
 
 _REQUIRED_PIVOT_MAPPINGS = (
@@ -67,65 +67,108 @@ _REQUIRED_PIVOT_MAPPINGS = (
 
 
 def load_governance_kernel_pivots(root: Optional[Path] = None) -> Dict[str, object]:
-    """Load the canonical pivot registry."""
-    path = _resolve_kernel_path(root, GOVERNANCE_KERNEL_PIVOTS_PATH)
-    return _load_toml_dict(path, label='Governance kernel pivots')
+    """Load the canonical pivot registry.
 
+    Args:
+        root (Optional[Path]): Repository root override.
+
+    Returns:
+        Dict[str, object]: The pivot registry payload.
+    """
+    return load_pivots_source(root)
 
 
 def load_governance_kernel_pivot_schema(root: Optional[Path] = None) -> Dict[str, object]:
-    """Load the canonical pivot-registry JSON schema."""
+    """Load the canonical pivot-registry JSON schema.
+
+    Args:
+        root (Optional[Path]): Repository root override.
+
+    Returns:
+        Dict[str, object]: The JSON schema payload.
+    """
     path = _resolve_kernel_path(root, GOVERNANCE_KERNEL_PIVOT_SCHEMA_PATH)
     raw_payload = load_json_mapping(path, encoding='utf-8')
     return {str(key): value for key, value in raw_payload.items()}
 
 
-
 def load_governance_kernel_profile(root: Optional[Path] = None) -> Dict[str, object]:
-    """Load the derived subject-native planning view from the canonical pivot registry."""
+    """Load the derived subject-native planning view from the canonical pivot registry.
+
+    Args:
+        root (Optional[Path]): Repository root override.
+
+    Returns:
+        Dict[str, object]: The subject-native planning profile.
+    """
     return _translate_pivots_to_profile(load_governance_kernel_pivots(root))
 
 
-
 def subject_id_for_claim_id(claim_id: object) -> str:
-    """Project one compatibility claim identifier back to its pivot-native subject id."""
+    """Project one compatibility claim identifier back to its pivot-native subject id.
+
+    Args:
+        claim_id (object): The claim identifier to project.
+
+    Returns:
+        str: The pivot-native subject identifier.
+    """
     token = str(claim_id or '').strip()
     if not token:
         return ''
     return str(_CLAIM_TO_PIVOT_ID.get(token) or token)
 
 
-
 def pivot_id_for_claim_id(claim_id: object) -> str:
-    """Return the pivot identifier for one compatibility claim id."""
+    """Return the pivot identifier for one compatibility claim id.
+
+    Args:
+        claim_id (object): The claim identifier.
+
+    Returns:
+        str: The pivot identifier.
+    """
     return subject_id_for_claim_id(claim_id)
 
 
-
 def claim_id_for_subject_id(subject_id: object) -> str:
-    """Project one pivot-native subject identifier to its compatibility claim id."""
+    """Project one pivot-native subject identifier to its compatibility claim id.
+
+    Args:
+        subject_id (object): The subject identifier to project.
+
+    Returns:
+        str: The compatibility claim identifier.
+    """
     token = str(subject_id or '').strip()
     if not token:
         return ''
     return str(_PIVOT_TO_CLAIM_ID.get(token) or token)
 
 
-
 def plan_pivot_ids(plan: Optional[Dict[str, object]]) -> List[str]:
-    """Return ordered pivot ids from one plan payload."""
+    """Return ordered pivot ids from one plan payload.
+
+    Args:
+        plan (Optional[Dict[str, object]]): The plan payload.
+
+    Returns:
+        List[str]: List of pivot identifiers.
+    """
     if not isinstance(plan, dict):
         return []
     rows = plan.get('pivots')
     if not isinstance(rows, list):
-        rows = plan.get('subjects') if isinstance(plan.get('subjects'), list) else plan.get('claims')
+        rows = (
+            plan.get('subjects') if isinstance(plan.get('subjects'), list) else plan.get('claims')
+        )
     if not isinstance(rows, list):
         return []
     ordered: List[str] = []
     seen = set()
     for item in rows:
-        if not isinstance(item, dict):
-            continue
-        pivot_id = str(item.get('id') or '').strip()
+        payload = _mapping(item, label='plan row')
+        pivot_id = str(payload.get('id') or '').strip()
         if not pivot_id or not pivot_id.startswith('repo.') or pivot_id in seen:
             continue
         seen.add(pivot_id)
@@ -133,12 +176,19 @@ def plan_pivot_ids(plan: Optional[Dict[str, object]]) -> List[str]:
     return ordered
 
 
-
 def validate_governance_kernel_pivot_surface(
     pivots_payload: Dict[str, object],
     schema_payload: Dict[str, object],
 ) -> List[str]:
-    """Validate the raw pivot surface against the tracked schema contract."""
+    """Validate the raw pivot surface against the tracked schema contract.
+
+    Args:
+        pivots_payload (Dict[str, object]): The raw pivots payload.
+        schema_payload (Dict[str, object]): The JSON schema to validate against.
+
+    Returns:
+        List[str]: List of validation issues.
+    """
     issues: List[str] = []
     required_fields, required_issues = _required_schema_fields(schema_payload)
     issues.extend(required_issues)
@@ -165,7 +215,6 @@ def _required_schema_fields(schema_payload: Dict[str, object]) -> Tuple[List[str
     return fields, []
 
 
-
 def _missing_required_field_issues(
     pivots_payload: Dict[str, object],
     required_fields: List[str],
@@ -177,14 +226,12 @@ def _missing_required_field_issues(
     ]
 
 
-
 def _required_mapping_issues(pivots_payload: Dict[str, object]) -> List[str]:
     return [
         f'pivot registry field `{key}` must be a mapping.'
         for key in _REQUIRED_PIVOT_MAPPINGS
         if not isinstance(pivots_payload.get(key), dict)
     ]
-
 
 
 def _resolver_reference_issues(pivots_payload: Dict[str, object]) -> List[str]:
@@ -194,15 +241,16 @@ def _resolver_reference_issues(pivots_payload: Dict[str, object]) -> List[str]:
     if not isinstance(resolver, dict):
         return issues
     repo_pivots = _repo_pivots_mapping(pivots, issues)
-    available_pivot_ids = {'repo.{0}'.format(name) for name in repo_pivots}
-    default_pivot = str(resolver.get('default_pivot') or '').strip()
+    available_pivot_ids = {f'repo.{name}' for name in repo_pivots}
+    resolver_mapping = _mapping(resolver, label='resolver')
+    default_pivot = str(resolver_mapping.get('default_pivot') or '').strip()
     if default_pivot and default_pivot not in available_pivot_ids:
         issues.append(
             'pivot registry resolver.default_pivot references unknown pivot: {0}'.format(
                 default_pivot
             )
         )
-    path_order = resolver.get('path_order')
+    path_order = resolver_mapping.get('path_order')
     if isinstance(path_order, list):
         for raw_pivot_id in path_order:
             pivot_id = str(raw_pivot_id or '').strip()
@@ -215,20 +263,24 @@ def _resolver_reference_issues(pivots_payload: Dict[str, object]) -> List[str]:
     return issues
 
 
-
 def _repo_pivots_mapping(pivots: object, issues: List[str]) -> Dict[str, object]:
-    if not isinstance(pivots, dict):
-        return {}
-    raw_repo_pivots = pivots.get('repo')
-    if isinstance(raw_repo_pivots, dict):
-        return raw_repo_pivots
+    pivots_mapping = _mapping(pivots, label='pivots')
+    raw_repo_pivots = pivots_mapping.get('repo')
+    if raw_repo_pivots is not None:
+        return _mapping(raw_repo_pivots, label='pivots.repo')
     issues.append('pivot registry field `pivots.repo` must be a mapping.')
     return {}
 
 
-
 def _translate_pivots_to_profile(payload: Dict[str, object]) -> Dict[str, object]:
-    """Translate the pivot-native kernel registry into the subject-native planning view."""
+    """Translate the pivot-native kernel registry into the subject-native planning view.
+
+    Args:
+        payload (Dict[str, object]): The raw pivots payload.
+
+    Returns:
+        Dict[str, object]: The translated profile payload.
+    """
     resolver = _mapping(payload.get('resolver'), label='resolver')
     registry = _mapping(payload.get('registry'), label='registry')
     pivots = _mapping(payload.get('pivots'), label='pivots')

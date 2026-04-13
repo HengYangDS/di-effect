@@ -1,0 +1,12 @@
+version: 1
+id: converge-governance-kernel-pivots
+created-date: '2026-04-13'
+last-updated: '2026-04-13'
+status: active
+capabilities:
+- kernel
+owners:
+- architecture-committee
+priority: high
+Progress: 100%
+Subject: Converge governance kernel truth into pivots.toml

@@ -32,7 +32,7 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
             [
                 '[legacy]',
                 'fix_pairs = [["legacy.sh", "modern.py"]]',
-                'allow_prefixes = ["archives/"]',
+                'allow_prefixes = ["archive/"]',
                 'allow_exact_paths = ["custom/path.txt"]',
                 '',
                 '[content]',
@@ -49,7 +49,7 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     module = importlib.reload(cross_platform_compat_policy)
     try:
         assert module.CROSS_PLATFORM_COMPAT_LEGACY_FIX_PAIRS == (('legacy.sh', 'modern.py'),)
-        assert module.CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_PREFIXES == ('archives/',)
+        assert module.CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_PREFIXES == ('archive/',)
         assert module.CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_EXACT_PATHS == ('custom/path.txt',)
         assert module.CROSS_PLATFORM_COMPAT_GITLEAKS_HINTS_REL_PATH == 'scripts/run/custom.py'
         assert module.CROSS_PLATFORM_COMPAT_DEFAULT_REPORT_PATH == 'tmp/report.json'

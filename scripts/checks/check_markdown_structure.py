@@ -47,7 +47,7 @@ MAX_TABLE_COLS = 9
 MIN_TABLE_DASHES = 3
 TABLE_SEP_RE = re.compile(r'^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$')
 TABLE_SEP_CELL_RE = re.compile(r'^:?-{3,}:?$')
-THEMATIC_BREAK_MARKERS = {'-'}
+THEMATIC_BREAK_MARKERS = {'-', '_', '*'}
 MIN_BREAK_LEN = 3
 _WINDOWS_LONG_PATH_THRESHOLD = 248
 

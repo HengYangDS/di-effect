@@ -68,7 +68,7 @@ Each package ships its own README. See:
 
 - [di-effect-tooling](../../packages/di-effect-tooling/README.md) — DocOS tooling, catalog, manifest generators
 - Individual package READMEs live under [`packages/`](../../packages/) as `<name>/README.md`; use
-  [Ecosystem Plan](../planning/ecosystem/eco-001-ecosystem-plan.md) for the package map.
+  [Ecosystem Plan](../planning/archive/eco-001-ecosystem-plan.md) for the package map.
 
 ### Configuration (.config)
 

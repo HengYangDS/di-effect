@@ -24,7 +24,7 @@ from di_effect_tooling.repo.policy_loader import normalize_rel_path
 __all__ = [
     'DOC_ANCHORS_CODE_FENCE_RE',
     'DOC_ANCHORS_DEFAULT_EXCLUDE_DIRS',
-    'DOC_ANCHORS_DEFAULT_INCLUDE_ARCHIVES',
+    'DOC_ANCHORS_DEFAULT_INCLUDE_ARCHIVE',
     'DOC_ANCHORS_DEFAULT_INCLUDE_TRANSLATION_BACKUP',
     'DOC_ANCHORS_DEFAULT_ONLY_READMES',
     'DOC_ANCHORS_DEFAULT_ROOT',
@@ -44,7 +44,7 @@ DOC_ANCHORS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_anchors.toml')
 DOC_ANCHORS_POLICY_PATH = DOC_ANCHORS_POLICY_DEFAULT_PATH.as_posix()
 
 DOC_ANCHORS_DEFAULT_ROOT: object
-DOC_ANCHORS_DEFAULT_INCLUDE_ARCHIVES: object
+DOC_ANCHORS_DEFAULT_INCLUDE_ARCHIVE: object
 DOC_ANCHORS_DEFAULT_INCLUDE_TRANSLATION_BACKUP: object
 DOC_ANCHORS_DEFAULT_ONLY_READMES: object
 DOC_ANCHORS_DEFAULT_EXCLUDE_DIRS: object
@@ -93,7 +93,7 @@ def _compile_pattern(raw: object, *, flags: int = 0) -> Pattern[str]:
 
 def _apply_payload(payload: dict) -> None:
     global DOC_ANCHORS_DEFAULT_ROOT  # noqa: PLW0603
-    global DOC_ANCHORS_DEFAULT_INCLUDE_ARCHIVES  # noqa: PLW0603
+    global DOC_ANCHORS_DEFAULT_INCLUDE_ARCHIVE  # noqa: PLW0603
     global DOC_ANCHORS_DEFAULT_INCLUDE_TRANSLATION_BACKUP  # noqa: PLW0603
     global DOC_ANCHORS_DEFAULT_ONLY_READMES  # noqa: PLW0603
     global DOC_ANCHORS_DEFAULT_EXCLUDE_DIRS  # noqa: PLW0603
@@ -106,7 +106,7 @@ def _apply_payload(payload: dict) -> None:
     if not isinstance(raw_root, str):
         raise TypeError(f'Expected defaults.root str, got {type(raw_root).__name__}')
     DOC_ANCHORS_DEFAULT_ROOT = normalize_rel_path(raw_root)
-    DOC_ANCHORS_DEFAULT_INCLUDE_ARCHIVES = _as_bool(defaults['include_archives'])
+    DOC_ANCHORS_DEFAULT_INCLUDE_ARCHIVE = _as_bool(defaults['include_archive'])
     DOC_ANCHORS_DEFAULT_INCLUDE_TRANSLATION_BACKUP = _as_bool(
         defaults['include_translation_backup']
     )

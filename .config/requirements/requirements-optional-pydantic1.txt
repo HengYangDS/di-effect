@@ -74,6 +74,7 @@ sqlalchemy>=1.4,<2.0; python_version < '3.8'
 sqlalchemy>=1.4; python_version >= '3.8'
 structlog>=20.1,<23; python_version < '3.8'
 structlog>=21.1; python_version >= '3.8'
+tomli-w>=1.0
 tqdm>=4.62.0
 wrapt>=1.14,<2; python_version < '3.8'
 wrapt>=1.15,<2; python_version >= '3.8'

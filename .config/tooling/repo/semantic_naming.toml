@@ -47,7 +47,6 @@ skip_segments = [
   ".git",
   ".idea",
   "archive",
-  "archives",
   "node_modules",
   ".tox",
 ]
@@ -100,13 +99,13 @@ reason = "Temporal end-state claim instead of object identity."
 
 [[series_prefixes]]
 prefix = "adr"
-roots = ["docs/adr/accepted", "docs/adr/archives"]
+roots = ["docs/adr/accepted", "docs/adr/archive"]
 meaning = "Architecture decision record sequence"
 status = "canonical"
 
 [[series_prefixes]]
 prefix = "dec"
-roots = ["docs/dec/accepted", "docs/dec/archives"]
+roots = ["docs/dec/accepted", "docs/dec/archive"]
 meaning = "Tool and process decision sequence"
 status = "canonical"
 
