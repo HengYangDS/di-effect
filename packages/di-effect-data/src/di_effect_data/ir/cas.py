@@ -71,5 +71,12 @@ def write_cas_json(
     hash_value = compute_hash_text(text)
     digest = hash_value.split(':', 1)[1]
     cas_path = cas_root(root) / kind / f'{digest}.json'
-    write_json_document(cas_path, payload, indent=None, sort_keys=True, encoding='utf-8')
+    write_json_document(
+        cas_path,
+        payload,
+        indent=None,
+        sort_keys=True,
+        encoding='utf-8',
+        ensure_parent=True,
+    )
     return {'hash': hash_value, 'path': cas_path.as_posix()}
