@@ -7,9 +7,7 @@
 How proof lanes execute safely, batch work, and verify end-to-end operational flows.
 
 ---
-
 ## Requirements
-
 ### Requirement: Pre-commit Uses a Safe File-Scoped Fast Path
 
 The repository pre-commit hook MUST prefer explicit file-scoped execution only when staged
@@ -1240,3 +1238,12 @@ while still failing when populated source state produces missing or stale genera
 - THEN the proof lane MUST fail if the generated artifact is missing or inconsistent with the live
   runtime state
 - AND the empty-state allowance MUST NOT weaken populated-state drift detection
+
+### Requirement: Parity Verification
+The system MUST provide a 'ParityHarness' capable of comparing step-level outputs between different runner implementations.
+
+#### Scenario: Golden Pipeline Parity
+- Given a validated golden pipeline spec
+- When executed through both legacy and IR-first runners
+- Then all step results MUST be bit-for-bit identical.
+

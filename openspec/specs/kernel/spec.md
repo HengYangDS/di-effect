@@ -8,16 +8,14 @@ Establish a package-first core where the `di-effect-core` and `di-effect-tooling
 provide the authoritative bootstrap and execution environment, replacing legacy top-level scripts.
 
 ---
-
 ## Requirements
-
 ### Requirement: Governance Package Core
+The core runtime MUST enforce mandatory IR emission and audit envelope wrapping for all subject-transition events.
 
-The repository MUST establish `packages/di-effect-tooling` as the core governance package.
-
-#### Scenario:
-
-When a developer runs a repository-level operation, the logic must be sourced from the `di-effect-tooling` package rather than top-level scripts.
+#### Scenario: Mandatory Audit Wrap
+- Given a core runtime transition
+- When the execution begins
+- Then the transition MUST emit a signed Audit Envelope containing the transition's IR CAS hash.
 
 ### Requirement: Unified CLI Entry Point
 
@@ -165,3 +163,4 @@ The repository MUST maintain exactly one canonical pivot-native routing and waiv
 - WHEN the governance kernel bootstrap logic loads exceptions via `load_governance_kernel_exceptions()`
 - THEN the returned payload MUST include the dynamic projection of those waivers
 - AND it MUST remain compatible with existing exception-policy consumers
+

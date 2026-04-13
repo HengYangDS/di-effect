@@ -20,8 +20,8 @@ The project is transitioning from dispersed toolchain logic to a unified subject
 
 ### Modified Capabilities
 
-- `kernel`: subject=governance-audit; reuse=extend; change=Add support for mandatory IR emission and audit envelope wrapping in core runtime transitions.; facet:surface=core; facet:lifecycle=validation
-- `proof-lane-execution`: subject=validation-parity; reuse=extend; change=Add Parity Harness for verifying IR-first vs legacy runner execution results.; facet:surface=cli
+- `kernel`: subject=governance-audit; reuse=extend; change=Add support for mandatory IR emission and audit envelope wrapping in core runtime transitions.; facet:surface=cli; facet:lifecycle=validation
+- `proof-lane-execution`: subject=validation-parity; reuse=extend; change=Add Parity Harness for verifying IR-first vs legacy runner execution results.; facet:surface=cli; facet:lifecycle=validation
 
 ## Scope
 - Define CAS-friendly IR schemas (Pipeline + Logical Query).
