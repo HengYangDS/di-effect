@@ -1,6 +1,6 @@
 # Design: Make Host Env Substrate Self-Hosting
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -26,7 +26,7 @@ That is exactly the kind of residue that later causes more fragments such as "ad
 "add `direnv`", and "keep the old alias too". The substrate needs to collapse back into one kernel
 before any optional projection surface is considered.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -48,7 +48,7 @@ before any optional projection surface is considered.
 - Push `mise` or `direnv` into authority ownership for the host environment.
 - Rewrite every repository document that happens to mention environments.
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -67,7 +67,6 @@ before any optional projection surface is considered.
 
   - Keep a second host-env implementation in `scripts/env/manage_host_env.py`. This was rejected
     because it recreates the exact duplication the change is supposed to remove.
-
   - Introduce `mise + envrc` as a second environment authority. This was rejected because the
     substrate had not yet converged on one canonical owner, so adding another layer would only hide
     the conflict instead of resolving it.
@@ -77,7 +76,7 @@ before any optional projection surface is considered.
   - `kernel` already owns bootstrap safety and dependency direction for repository entrypoints.
     No new capability or new environment abstraction is required.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -105,32 +104,28 @@ before any optional projection surface is considered.
 - Update onboarding/runbook/README/script-reference surfaces so the public setup path points only at
   `manage_host_env` plus lock-first requirements installation.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
 - Risk: package-level bootstrap safety now matters even more because the script shell delegates to
   it directly.
   Mitigation: add blocked-import regression coverage for the wrapper path.
-
 - Risk: there are still broader docs that describe older `uv`-managed repo-local env flows.
   Mitigation: converge the public onboarding/runbook/README surfaces in this slice and leave only
   deeper, non-user-facing references for later cleanup.
-
 - Risk: some callers may have been relying on script-private helpers for tests.
   Mitigation: move real behavior tests to the package owner and patch direct package-owner imports
   in wrapper tests instead of keeping compatibility aliases alive.
-
 - Risk: operators may mistake `python --ensure` for a full environment repair command.
   Mitigation: keep `env apply` as the explicit full-convergence surface and document the lighter
   `python --ensure` semantics in runbook and changelog text.
-
 - Risk: existing shared host envs bootstrapped before the proof change will fail `doctor` once
   until operators run `env apply`.
   Mitigation: the failure is explicit and actionable because `doctor` prints the proof path and the
   exact `env apply` repair surface.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -144,7 +139,7 @@ before any optional projection surface is considered.
 - Converge public environment documentation on the canonical host env.
 - Validate OpenSpec artifacts, targeted pytest, and direct bare-interpreter execution.
 
----
+______________________________________________________________________
 
 ## Open Questions
 

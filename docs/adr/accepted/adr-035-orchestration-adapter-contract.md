@@ -23,7 +23,7 @@
 > **Usage**: Start from invariants and constraints, then map adapter rules; keep core unchanged and
 > keep adapters deterministic.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -43,7 +43,7 @@
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -56,7 +56,7 @@ spec; this ADR defines how adapters
 translate that spec into orchestrator-native constructs while preserving error boundaries,
 observability, and dependency resolution inside task execution.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
@@ -111,7 +111,7 @@ core semantics while enabling multi-orchestrator exports?
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -139,7 +139,7 @@ This ADR defines which budgets apply.
 - **Optional dependencies**: Follow [ADR-025](adr-025-optional-dependencies.md); adapters are lazy
   and degrade gracefully.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -199,7 +199,7 @@ artifacts with deterministic ordering, explicit policy precedence, and parity te
 - **Conflict rules**: Conflict resolution follows the guide's Policy Conflict Resolution appendix;
   adapters must not invent new precedence.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -213,7 +213,7 @@ artifacts with deterministic ordering, explicit policy precedence, and parity te
 - **Strengths**: Deterministic export ordering, consistent policy mapping, portable tests.
 - **Constraints**: Requires adapter discipline and upfront contract definition.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -241,7 +241,7 @@ flowchart LR
 1. Parity invariant -> parity tests against local Injector behavior.
 1. Extension-only invariant -> adapter package outside core.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -278,7 +278,7 @@ flowchart LR
 **Isolation Mechanism**: Adapters translate PipelineSpec to orchestrator-native objects; core
 remains the only runtime engine.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -314,7 +314,7 @@ canonical checklist.
 1. Policy registry lint passes ([SSOT-11](../../guides/reference/runbook-registry.md)).
 1. Event-triggered exports use deterministic run keys derived from event.id plus optional partition.
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -323,7 +323,7 @@ canonical checklist.
 | Per-orchestrator ad hoc contracts | Fast but inconsistent    | Not adopted |
 | Core-owned orchestration runtime  | Violates core minimality | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -335,7 +335,7 @@ canonical checklist.
 - [ADR-021](adr-021-config-dsl-syntax-sugar.md): Configuration Adapter and Syntax Sugar Specification
 - [ADR-020](adr-020-enterprise-architecture.md): Enterprise Architecture
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -378,7 +378,7 @@ class OrchestrationAdapter(Protocol):
 1. Adapter defaults apply only when metadata is missing.
 1. Conflicts are resolved deterministically (lower of limits, fail-fast on incompatible triggers).
 
----
+______________________________________________________________________
 
 ## Version History
 

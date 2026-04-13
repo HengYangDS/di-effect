@@ -1,6 +1,6 @@
 # Delta for control-plane-coordination
 
----
+______________________________________________________________________
 
 ## ADDED Requirements
 
@@ -26,7 +26,7 @@ instead of advertising them as directly closeout-ready.
 - THEN the report MUST classify that branch as review-required
 - AND it MUST NOT report that branch as ready to close automatically
 
----
+______________________________________________________________________
 
 ## ADDED Requirements
 

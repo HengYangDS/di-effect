@@ -13,7 +13,7 @@ That is the root cause. The missing invariant is not branch naming alone. It is 
 the primary checkout is a shared coordination root, not a place where tracked implementation
 commits are created.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -34,7 +34,7 @@ commits are created.
    Push-time checks are too late and remote-only policy violates the local-first requirement. The
    repo should fail before commit creation, not after history already diverged.
 
----
+______________________________________________________________________
 
 ## Verification
 

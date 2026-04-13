@@ -1,6 +1,6 @@
 # Proposal: Harden skill opportunity local-first control plane
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -17,7 +17,7 @@ That gap is risky for two reasons:
 This change records the local-first contract explicitly: pure local execution must work first, and
 hosted trackers participate only when an operator asks for them or when they are used as adapters.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -43,7 +43,7 @@ Out of scope:
   the current runtime
 - redefining catchup-window semantics or unrelated Temporal schedule behavior
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -69,7 +69,7 @@ None.
   through command summaries, doctor issues, and eligible job metadata; facet:lifecycle=runtime,ops;
   facet:surface=cli,ui; facet:authority=repo-local
 
----
+______________________________________________________________________
 
 ## Impact
 

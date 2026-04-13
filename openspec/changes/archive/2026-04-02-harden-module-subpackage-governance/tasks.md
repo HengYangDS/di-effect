@@ -1,6 +1,6 @@
 # Tasks: Harden Module Subpackage Governance
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 23/23 completed
 - Last Updated: 2026-04-02
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -21,7 +21,7 @@
 - [x] 0.3 Confirm design decisions for namespace ownership, proof ratchet scope, and boundary-only
   package roots.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -57,7 +57,7 @@
   files to owned `_pre_commit/` and `_pre_push/` subpackages and update the affected hook
   entrypoints, hardening guards, impact mapping, and mirrored tests.
 
----
+______________________________________________________________________
 
 ## Spec Sync
 
@@ -65,14 +65,14 @@
 - [x] 2.2 Synchronize the live capability specs with the new namespace-ownership and proof-ratchet
   requirements.
 
----
+______________________________________________________________________
 
 ## Validation
 
 - [x] 3.1 Run targeted lint, unit tests, and policy validation for the migrated package and new
   module-layout rule.
 
----
+______________________________________________________________________
 
 ## Closeout
 

@@ -166,7 +166,7 @@ def _detect_section(line: str, section: Optional[str]) -> Optional[str]:
         return 'adr'
     if f'{BRANCH} planning/' in line:
         return 'planning'
-    if f'{END} archives/' in line or f'{BRANCH} archives/' in line:
+    if f'{END} archive/' in line or f'{BRANCH} archive/' in line:
         return 'archives'
     return section
 

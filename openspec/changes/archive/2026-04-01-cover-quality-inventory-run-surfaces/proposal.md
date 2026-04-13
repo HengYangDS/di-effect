@@ -1,6 +1,6 @@
 # Proposal: Cover Quality Inventory Run Surfaces
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -14,7 +14,7 @@ That mismatch keeps `check_quality_tooling_inventory` failing even though the re
 routes both scripts through governed entry surfaces. The result is worse than a noisy report: it
 pushes maintainers toward exception stock instead of fixing the actual coverage model.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -35,7 +35,7 @@ Out of scope:
 - Changing hosted CI behavior, YouTrack recovery behavior, or tool-stack runtime semantics.
 - Adding new uncovered-run allowlists or threshold waivers to paper over the current mismatch.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -50,11 +50,12 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 
 - Affected code/tests:
+
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory_script_coverage.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/runbook_registry_inventory.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/runbook.py`
@@ -65,6 +66,7 @@ separate changes or separately classified change units before implementation.
   - `var/reports/quality/quality_tooling_inventory.json`
 
 - Interfaces, migrations, or operational risks:
+
   - The runbook parser must stay scoped to the curated CLI inventory block so prose docs do not
     become accidental coverage evidence.
   - CI template coverage must resolve from the tracked template sources rather than ad hoc rendered

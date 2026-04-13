@@ -23,7 +23,7 @@
 > **Usage**: Use explicit key wrappers for identity; public APIs may accept bare Python types as
 > shorthand for `TypeKey`. No implicit conversion between type and name keys.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -43,7 +43,7 @@
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -55,7 +55,7 @@ di-effect-core needs a single, explicit identity model that remains deterministi
 supports both type and name use cases, and produces consistent diagnostics in logs and graph
 exports.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
@@ -93,7 +93,7 @@ name-based keys are explicit, deterministic, and collision-safe across the entir
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -112,7 +112,7 @@ This ADR defines which budgets apply.
   frameworks.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -151,7 +151,7 @@ aliasing, deterministic normalization at API boundaries, and canonical string id
   [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py); internal storage is
   always `DepKey`.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -171,7 +171,7 @@ aliasing, deterministic normalization at API boundaries, and canonical string id
   namespaces.
 - **Constraints**: Slightly more verbose in user code.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -193,7 +193,7 @@ aliasing, deterministic normalization at API boundaries, and canonical string id
 1. Deterministic identity -> explicit key wrappers.
 1. Explicitness -> deterministic normalization (type -> TypeKey) only; alias map for key bridging.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -223,7 +223,7 @@ flowchart LR
 
 **Isolation Mechanism**: Keys are immutable wrappers; runtime modules depend only on DepKey.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -240,7 +240,7 @@ flowchart LR
 | Key confusion | Wrong key kind used            | Medium | Explicit constructors and naming guidance |
 | Alias drift   | Hidden mapping inconsistencies | Medium | Centralized alias map with diagnostics    |
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -250,7 +250,7 @@ flowchart LR
 | Raw string keys only             | Weak typing and collisions | Not adopted |
 | Implicit type\<->name conversion | Hidden behavior and drift  | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -262,7 +262,7 @@ flowchart LR
 - [ADR-001](adr-001-immutability.md): Immutability for core data structures
 - [ADR-009](adr-009-type-variable-management.md): Type variable management
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -313,7 +313,7 @@ def name_key_from_path(path: Path) -> NameKey:
     return NameKey(canonical=canonical)
 ```
 
----
+______________________________________________________________________
 
 ## Version History
 

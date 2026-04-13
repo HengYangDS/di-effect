@@ -114,7 +114,7 @@ def test_collect_issues_flags_transitive_same_module_wrapper_chain(
             'from di_effect_compat.map_backend import map_backend\n\n'
             'def pmap(value=None):\n'
             '    return map_backend(value)\n\n'
-            'def to_pmap(value):\n'
+            'def pmap(value):\n'
             '    return pmap(value)\n'
         ),
     )

@@ -16,7 +16,7 @@
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
----
+______________________________________________________________________
 
 ## Purpose
 
@@ -25,7 +25,7 @@
 This PoC proves low-code ETL from a memmap-backed dataset, using the same DSL and IO runtime as
 other connectors.
 
----
+______________________________________________________________________
 
 ## Capability Statement
 
@@ -37,7 +37,7 @@ other connectors.
 - DolphinDB tables can map to memmap directories by emitting array-like payloads and writing to a
   `dir` layout.
 
----
+______________________________________________________________________
 
 ## PoC DSL (Memmap IO)
 
@@ -81,7 +81,7 @@ flowchart LR
   class Extract,Scale,Load step
 ```
 
----
+______________________________________________________________________
 
 ## PoC DSL (DolphinDB -> Memmap Dir)
 
@@ -146,7 +146,7 @@ Manifest (example):
 }
 ```
 
----
+______________________________________________________________________
 
 ## PoC Run (Minimal)
 
@@ -166,7 +166,7 @@ The PoC uses:
 - A low-code runner (`run_pipeline_with_io`) to execute the pipeline.
 - Optional DolphinDB source registration with a stub reader (no live cluster required).
 
----
+______________________________________________________________________
 
 ## Execution Notes
 
@@ -178,7 +178,7 @@ The PoC uses:
 - A DolphinDB table can map to a memmap directory by providing a fixed row/column shape and shard
   size.
 
----
+______________________________________________________________________
 
 ## Evidence Bundle
 

@@ -1,6 +1,6 @@
 # Tasks: Document task-ref archive helper inventory
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 7/7 completed
 - Last Updated: 2026-03-31
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -23,13 +23,13 @@
 - [x] 0.3 Keep the scope limited to helper-inventory sync rather than widening into a broader
   scripts index rewrite.
 
----
+______________________________________________________________________
 
 ## Implementation
 
 - [x] 1.1 Add `archive_task_branch_refs` to the Git helper inventory in [`scripts/README.md`](../../../../scripts/README.md).
 
----
+______________________________________________________________________
 
 ## Validation
 
@@ -37,7 +37,7 @@
 - [x] 2.2 Run `openspec validate --changes` and keep the task status synchronized with the actual
   implementation state.
 
----
+______________________________________________________________________
 
 ## Closeout
 

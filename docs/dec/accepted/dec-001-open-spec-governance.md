@@ -34,7 +34,7 @@ links:
   spec-driven development workflow and change management.
 - Tooling and process decisions are recorded on the [DEC surface](../README.md).
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -47,7 +47,7 @@ links:
 - The installed CLI and tracked shared OpenSpec skills describe specs in terms of capabilities,
   so repository-local governance must use the same semantic unit.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -72,7 +72,7 @@ links:
 - **SSOT/ADR authority**: Core architecture decisions stay as `ADR-NNN-*.md` in the
   [ADR index](../../adr/adr-index.md). OpenSpec does not duplicate or override them.
 
----
+______________________________________________________________________
 
 ## Alternatives Considered
 
@@ -81,7 +81,7 @@ links:
 - SpecFact — rejected; optional DevOps adapter, not needed as core governance
   (see DEC-08).
 
----
+______________________________________________________________________
 
 ## Consequences
 
@@ -92,7 +92,7 @@ links:
 - Capability granularity can evolve through governed split and merge decisions instead of
   adding status layers or duplicating live truth.
 
----
+______________________________________________________________________
 
 ## Evidence
 

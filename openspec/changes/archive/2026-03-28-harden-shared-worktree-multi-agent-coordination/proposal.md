@@ -29,7 +29,7 @@ At the architecture level, the boundaries also need to stay explicit:
 
 This change strengthens the third layer without promoting it into a new SSOT.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -44,7 +44,7 @@ This change strengthens the third layer without promoting it into a new SSOT.
 - Surface cadence drift, push pending state, and shared-file ownership through diagnostics, status,
   and board views.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -56,7 +56,7 @@ None.
 
 - `control-plane-coordination`: primary invariant=workspace-local multi-agent coordination stays safe under shared-worktree execution without replacing `OpenSpec` or `YouTrack` as higher-order authorities; change=control-plane tasks can declare shared files and a single shared-file owner task, commit flow blocks unsafe shared-worktree branch switching, push automation is cooldown-gated, and diagnostics expose commit-cadence/push/overlap state; facet:lifecycle=implementation; facet:surface=cli; facet:consumer=agent,human; facet:authority=repo-local
 
----
+______________________________________________________________________
 
 ## Impact
 

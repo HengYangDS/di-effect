@@ -1,6 +1,6 @@
 # Tasks: Clean Up OpenSpec Workspace Residue
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 10/10 completed
 - Last Updated: 2026-04-02
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@
 - [x] 0.2 Confirm capability routing metadata and delta spec coverage.
 - [x] 0.3 Confirm design decisions and cleanup boundary.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -29,14 +29,14 @@
 - [x] 1.3 Add targeted unit tests for detection, strict check mode, and apply mode.
 - [x] 1.4 Update OpenSpec workflow guidance and live capability specs for the residue pattern.
 
----
+______________________________________________________________________
 
 ## Validation
 
 - [x] 2.1 Run targeted validation for the new cleanup command and OpenSpec change completeness.
 - [x] 2.2 Use the cleanup command against the primary checkout residue and verify official plus repo-local OpenSpec views agree.
 
----
+______________________________________________________________________
 
 ## Closeout
 

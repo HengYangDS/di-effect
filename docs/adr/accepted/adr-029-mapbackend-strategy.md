@@ -21,7 +21,7 @@
 >
 > **Usage**: Use this ADR as the SSOT for MapBackend selection, semantics, and diagnostic payloads.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -42,7 +42,7 @@
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -53,7 +53,7 @@ are unavailable.
 A single MapBackend policy avoids drift, ensures consistent semantics, and enables diagnostics that
 detect backend differences across nodes.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
@@ -89,7 +89,7 @@ ensuring stable semantics and diagnostics across environments?
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -115,7 +115,7 @@ This ADR defines which budgets apply.
 
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -153,7 +153,7 @@ path, pyrsistent fallback) and a strict semantics contract.
 - Full contract and parity assertions: see the
   [ADR-029 appendix](adr-029-mapbackend-strategy/appendix.md).
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -167,7 +167,7 @@ path, pyrsistent fallback) and a strict semantics contract.
 - **Strengths**: Performance where available, safe fallback where not.
 - **Constraints**: Requires parity tests and explicit selection wiring.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -185,7 +185,7 @@ path, pyrsistent fallback) and a strict semantics contract.
 1. Deterministic choice -> explicit selection per injector or call.
 1. Semantics parity -> shared contract + property tests.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -212,7 +212,7 @@ flowchart LR
 **Isolation Mechanism**: Core code depends on the compat MapBackend selector; backend choice is
 hidden behind the compat boundary.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -236,7 +236,7 @@ hidden behind the compat boundary.
 1. Parity tests cover MapBackend semantics.
 1. Diagnostics payload is exposed in observability hooks.
 
----
+______________________________________________________________________
 
 ## Compatibility Strategy
 
@@ -254,7 +254,7 @@ hidden behind the compat boundary.
   [`di_effect_compat.map_backend`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py);
   core imports compat directly.
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -264,7 +264,7 @@ hidden behind the compat boundary.
 | Always immutables  | C-extension availability risk | Not adopted |
 | Custom map backend | Higher maintenance cost       | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -276,14 +276,14 @@ hidden behind the compat boundary.
 - immutables: <https://github.com/MagicStack/immutables>
 - pyrsistent: <https://pyrsistent.readthedocs.io/en/v0.21.0/>
 
----
+______________________________________________________________________
 
 ## Appendix
 
 See the [ADR-029 appendix](adr-029-mapbackend-strategy/appendix.md) for the selection sketch, full
 semantics contract, diagnostics payload, and performance notes.
 
----
+______________________________________________________________________
 
 ## Version History
 

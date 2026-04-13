@@ -1,6 +1,6 @@
 # Design: Retire empty exception shells
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -8,7 +8,7 @@ The repository still tracks empty exception registries and an empty doc-size exe
 though they no longer suppress any live waivers. That keeps shell governance surfaces alive after
 the underlying debt is already gone.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -27,7 +27,7 @@ the underlying debt is already gone.
   genuinely needed.
 - Expand `.txt` usage beyond the already-governed requirement/snapshot/runtime surfaces.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -40,7 +40,7 @@ the underlying debt is already gone.
 - Remove stale doc and governance-map references so required-surface inventories only list active
   policy files.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -51,7 +51,7 @@ the underlying debt is already gone.
 - [Risk] Format-selection docs may drift from actual `.txt` policy. -> Mitigation: tighten the
   policy text and refresh the guide in the same batch.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 

@@ -10,7 +10,7 @@ role from the pre-push guard.
 That weakens the intended branch contract because remote review publication is supposed to come only
 from a proven local `submit/*` branch materialized by the tracked export flow.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -27,7 +27,7 @@ Out of scope:
 - changing break-glass override semantics for restricted branch publication
 - changing local task replay, submit export, or retirement mechanics
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -41,14 +41,17 @@ None.
   active local branch and MUST allow remote `submit/*` publication only from local `submit/*`
   branches so reviewed collaboration stays aligned with the local-first proof flow
 
----
+______________________________________________________________________
 
 ## Impact
 
 - Affected code/tests:
+
   - `.githooks/pre-push`
   - `tests/unit/scripts/test_pre_push_hook.py`
   - `docs/onboarding/contributing.md`
+
 - Interfaces, migrations, or operational risks:
+
   - low risk; the change only closes review-branch publication bypasses and keeps break-glass
     override behavior unchanged

@@ -1,6 +1,6 @@
 # Proposal: Canonicalize tooling runtime surfaces
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -17,7 +17,7 @@ multiple entrypoints. That reuse belongs in package-owned canonical surfaces und
 The repository needs one clear rule: scripts remain thin Typer entrypoints, while reusable repo
 runtime logic lives in package modules that can be shared across host and container flows.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -41,7 +41,7 @@ Out of scope:
   surfaces
 - broad repository-wide section-governance reform outside the touched runtime and proof surfaces
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -65,7 +65,7 @@ None.
   facet:lifecycle=validation; facet:surface=cli,docs; facet:consumer=human,agent;
   facet:authority=repo-local
 
----
+______________________________________________________________________
 
 ## Impact
 

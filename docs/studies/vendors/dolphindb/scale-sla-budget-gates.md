@@ -20,7 +20,7 @@ Notes:
   [poc-planning-acceptance-metrics.md](poc-planning-acceptance-metrics.md).
 - Watermark tuning is for short-term relief, not a steady state.
 
----
+______________________________________________________________________
 
 ## DDB-14.03 Go/No-Go Gates (Recommended)
 

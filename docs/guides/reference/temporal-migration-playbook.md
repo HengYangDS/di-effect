@@ -15,7 +15,7 @@
 This playbook defines how runtime scheduling, worker execution, recovery, and scaling operate after
 cutover to Temporal as the single scheduler ownership path.
 
----
+______________________________________________________________________
 
 ## Canonical Runtime Model
 
@@ -44,7 +44,7 @@ Kernel note:
 - Git, OpenSpec, and GitLab remain outside the runtime substrate.
 - JSONL reports remain projections of runtime state, not the truth center.
 
----
+______________________________________________________________________
 
 ## Required Services
 
@@ -69,7 +69,7 @@ Persistence path:
 
 - `var/tools/autonomy/temporal-postgres/` for repo-owned local PostgreSQL state
 
----
+______________________________________________________________________
 
 ## Control Commands
 
@@ -114,7 +114,7 @@ python -m scripts.maintenance.cleanup_host_runtime_residue --strict
 python -m scripts.maintenance.cleanup_host_runtime_residue --apply
 ```
 
----
+______________________________________________________________________
 
 ## Recovery Protocol
 
@@ -126,7 +126,7 @@ python -m scripts.maintenance.cleanup_host_runtime_residue --apply
 1. Run `manage_temporal_runtime doctor --probe-workflow-status`.
 1. If still unhealthy, run `manage_autonomy_runtime recover` and re-run doctor.
 
----
+______________________________________________________________________
 
 ## Observability Baseline
 
@@ -142,7 +142,7 @@ Use these artifacts as the primary source for runtime health, schedule status, a
 
 They are operator projections. They do not replace canonical runtime state or Chronicle.
 
----
+______________________________________________________________________
 
 ## Scaling and Performance
 
@@ -162,7 +162,7 @@ Preferred modernization path:
 - Keep execution boundary in Docker gate/runtime services.
 - Prefer mature observability stack (OpenTelemetry + Prometheus + Grafana) over ad-hoc probes.
 
----
+______________________________________________________________________
 
 ## Governance Rule
 

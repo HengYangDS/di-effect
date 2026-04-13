@@ -1,6 +1,6 @@
 # Design: Agent Profile Universal Gate Execution
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -14,7 +14,7 @@ tracked collaboration profile command is allowed to participate in shared-worktr
 `proof-lane-execution` already owns what `--execute` means, so this change should reuse that
 existing behavior instead of creating a second semantic owner.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -32,7 +32,7 @@ existing behavior instead of creating a second semantic owner.
 - Adding source-based implicit execution rules inside `run_universal_gate`.
 - Reworking proof routing, telemetry shape, or agent commit orchestration.
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -56,7 +56,7 @@ existing behavior instead of creating a second semantic owner.
     was rejected because it would hide authority, blur observe-versus-execute semantics, and make
     profile intent harder to audit.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -71,7 +71,7 @@ existing behavior instead of creating a second semantic owner.
 - Hook, CI, and manual CLI defaults remain observe-only until a separate change explicitly widens
   rollout.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -90,7 +90,7 @@ existing behavior instead of creating a second semantic owner.
   - Mitigation: that asymmetry is intentional so the first production use stays narrow and
     observable before widening to other entrypoints.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -99,7 +99,7 @@ existing behavior instead of creating a second semantic owner.
 - Update focused unit tests that assert canonical profile commands and command expansion order.
 - Run targeted validation plus real execute smoke on interactive and unattended profile paths.
 
----
+______________________________________________________________________
 
 ## Open Questions
 

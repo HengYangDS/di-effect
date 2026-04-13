@@ -24,7 +24,7 @@ index_rst["index.rst"]
 core["core/"]
 adr["adr/"]
 adr_current["current/"]
-adr_archives["archives/"]
+adr_archives["archive/"]
 adr_reports["reports/"]
 adr_templates["templates/"]
 guides["guides/"]
@@ -61,13 +61,13 @@ Key entries:
   the registry for the full list).
 - [adr/README.md](../adr/README.md): Architecture Decision Records hub.
 - [adr/adr-index.md](../adr/adr-index.md): Active ADR index and status.
-- [docs/adr/archives/](../adr/archives/): Superseded ADRs.
+- [docs/adr/archive/](../adr/archive/): Superseded ADRs.
 - [docs/adr/reports/](../adr/reports/): ADR audit and supporting analysis.
 - [docs/adr/templates/](../adr/templates/): ADR templates.
 - [guides/README.md](../guides/README.md): Developer guides (see registry).
 - [planning/README.md](../planning/README.md): Roadmap and execution.
 
----
+______________________________________________________________________
 
 ## Core Design
 
@@ -82,17 +82,17 @@ Key entries:
 - **05/** Guide: IMPLEMENTATION_GUIDE + PHASE1..PHASE4 (PHASE1/PHASE4 split into section folders).
 - **06/** Policy: OPTIMIZATION_STRATEGY, POLICY_ENGINE.
 
----
+______________________________________________________________________
 
 ## ADRs
 
 - **current/**: Active ADRs; primary file per ADR, with optional section folders for appendices.
-- **archives/**: Superseded ADRs retained for history.
+- **archive/**: Superseded ADRs retained for history.
 - **reports/**: Audit report and supporting analysis sections.
 
 See [ADR Index (di-effect-core)](../adr/adr-index.md) for the canonical list and status.
 
----
+______________________________________________________________________
 
 ## Guides
 
@@ -105,7 +105,7 @@ See [ADR Index (di-effect-core)](../adr/adr-index.md) for the canonical list and
 - [**data-platform/**](../guides/data-platform/): DSL, adapters, connectors, PIT/CDC, operations (large guides split into
   section folders).
 
----
+______________________________________________________________________
 
 ## Statistics
 

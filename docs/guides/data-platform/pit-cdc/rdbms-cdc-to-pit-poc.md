@@ -15,7 +15,7 @@
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
----
+______________________________________________________________________
 
 ## Purpose
 
@@ -26,7 +26,7 @@ This PoC demonstrates a CDC event stream extracted from an RDBMS (`source.type =
 a PIT zipper table written to DolphinDB (`sink.type = dolphindb`). A checkpoint file is written
 alongside the PIT sink.
 
----
+______________________________________________________________________
 
 ## Capability Statement
 
@@ -38,7 +38,7 @@ alongside the PIT sink.
   [Execution Roadmap - Quant Platform (Batch First, PIT
   Required)](../README.md#data-platform---overview)).
 
----
+______________________________________________________________________
 
 ## PoC DSL (RDBMS CDC to PIT)
 
@@ -75,7 +75,7 @@ def merge_zipper(events): ...
 spec = pipeline("a_share_daily_cdc_pit").steps(extract, merge_zipper, ...).build()
 ```
 
----
+______________________________________________________________________
 
 ## PoC ETL Run (Minimal)
 
@@ -88,7 +88,7 @@ Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with mod
 RUN-80 examples.cdc_and_pit.cdc_to_pit
 ```
 
----
+______________________________________________________________________
 
 ## Execution Notes
 
@@ -96,7 +96,7 @@ RUN-80 examples.cdc_and_pit.cdc_to_pit
 - CDC event ordering is `(pk, source_ts, source_seq)` to keep merges deterministic.
 - PIT zipper rows track `valid_from_ts`/`valid_to_ts` with `is_current` for as-of queries.
 
----
+______________________________________________________________________
 
 ## Evidence Bundle
 

@@ -1,6 +1,6 @@
 # Proposal: Frontload Subject Reuse Kernel
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -14,7 +14,7 @@ own normative workflow. The repository needs one formal change that records the 
 kernel, the `reuse=extract` design gate, and the reflection surface that keeps those decisions
 visible after execution.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -32,7 +32,7 @@ Out of scope:
 - Replacing official OpenSpec lifecycle semantics with a repo-local workflow dialect.
 - Automating topology rewrites or compaction actions from reflection output alone.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -58,7 +58,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 

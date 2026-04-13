@@ -1,6 +1,6 @@
 # Design: govern-compat-authority-import-convergence
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -11,7 +11,7 @@ remain as parallel surfaces in governed code.
 The gap is that the two policy files have no machine-checked convergence. Maintainers can add or
 change an authority entry without proving the raw provider imports were also blocked.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -28,7 +28,7 @@ change an authority entry without proving the raw provider imports were also blo
 - Replace the compat import checker with a new proof lane.
 - Rework how the repo scans Python files for disallowed imports.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -39,19 +39,18 @@ change an authority entry without proving the raw provider imports were also blo
 - Fail convergence inside `check_compat_imports` so import scanning and import-policy drift stay in
   one proof surface.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
 - The authority catalog becomes more verbose.
   Mitigation: that verbosity is the reviewed source of truth for why a compat capability forbids
   parallel raw imports.
-
 - One check now reports both source violations and policy drift.
   Mitigation: both findings belong to the same invariant, and the report keeps them in separate
   sections.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 

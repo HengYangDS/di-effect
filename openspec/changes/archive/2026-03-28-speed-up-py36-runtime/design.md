@@ -1,6 +1,6 @@
 # Design: Speed up py36 runtime
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -13,7 +13,7 @@ The governing invariant is unchanged: full policy mode must still validate every
 surface, and changed-only mode must keep its existing scope logic. The redesign only removes
 redundant work inside one checker invocation.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -28,7 +28,7 @@ redundant work inside one checker invocation.
 - add new diff-scoping rules to the checker
 - parallelize the checker with a new worker model in this round
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -49,7 +49,7 @@ redundant work inside one checker invocation.
   - a py36-specific policy runner or parallel subprocess lane, because it would add another runtime
     dialect before exhausting single-process structural waste
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -66,7 +66,7 @@ redundant work inside one checker invocation.
   The checker should keep the simpler existing full-scan enumeration path in this round rather than
   introducing a git-backed fast path with negligible payoff.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -79,7 +79,7 @@ redundant work inside one checker invocation.
   Mitigation: land the structural reduction first and use the new timing data to decide whether
   parallelization or further specialization is justified.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -87,7 +87,7 @@ redundant work inside one checker invocation.
 - collapse repeated tree walks into one import-context pass plus one annotation pass
 - validate targeted unit tests, Ruff, direct timing, and policy lanes before archive
 
----
+______________________________________________________________________
 
 ## Open Questions
 

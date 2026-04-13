@@ -1,6 +1,6 @@
 # Tasks: Refactor OpenSpec Local Capability Profiles
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 10/10 completed
 - Last Updated: 2026-03-26
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@
 - [x] 0.2 Confirm capability routing metadata and delta spec coverage.
 - [x] 0.3 Confirm design decisions and migration posture.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -33,7 +33,7 @@
 - [x] 1.4 Extend retained OpenSpec proof to run MCP smoke through the existing
   `tools/agentic` Docker runtime and retain separate host/container evidence.
 
----
+______________________________________________________________________
 
 ## Validation
 

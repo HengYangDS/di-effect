@@ -15,7 +15,7 @@ This file defines "problem-driven" operational constraints, not new periodic tar
 1. Which commands must be executed after triggering.
 1. How to stop the bleeding and roll back on failure.
 
----
+______________________________________________________________________
 
 ## Trigger Conditions (Sole Entry Point)
 
@@ -28,7 +28,7 @@ Operational acceptance is executed only when any of the following occurs:
 
 If not triggered, do not execute; no new weekly/monthly report targets are added.
 
----
+______________________________________________________________________
 
 ## Post-Trigger Execution Matrix
 
@@ -63,7 +63,7 @@ python -m scripts.maintenance.run_cutover_stage_rollout `
   --fast --keep-going --capture-checkpoints
 ```
 
----
+______________________________________________________________________
 
 ## SLO and Blocking Thresholds
 
@@ -75,7 +75,7 @@ python -m scripts.maintenance.run_cutover_stage_rollout `
 | cutover fail       | 0      | > 0    | > 0 (block)    |
 | doc/policy gate    | 100%   | 1 fail | 2 consec fails |
 
----
+______________________________________________________________________
 
 ## Failure Mitigation and Rollback
 
@@ -91,11 +91,12 @@ python -m scripts.maintenance.run_cutover_stage_rollout `
 1. Use the most recent checkpoint/handoff to recover context.
 1. After fix, must re-run: `stability_window + master_switch_drill + cutover_stage_rollout`.
 
----
+______________________________________________________________________
 
 ## Evidence and Audit Trail
 
 1. Every triggered execution must output a JSON report and write to `archive/latest/index`.
+
 1. Checkpoint/handoff must land in:
 
    - `var/evidence/rollout/checkpoints/`
@@ -103,7 +104,7 @@ python -m scripts.maintenance.run_cutover_stage_rollout `
 
 1. Historical cadence documents are retained for the record only; they are no longer used as task planning inputs.
 
----
+______________________________________________________________________
 
 ## Prohibited Actions
 

@@ -1,12 +1,12 @@
 # Evidence Thresholds Specification
 
----
+______________________________________________________________________
 
 ## Purpose
 
 Evidence visibility, retained drill artifacts, and completeness thresholds.
 
----
+______________________________________________________________________
 
 ## Requirements
 

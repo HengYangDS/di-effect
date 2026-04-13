@@ -7,7 +7,7 @@
 - Use burn metrics to prioritize reliability work.
 - **Last Updated**: 2026-02-20
 
----
+______________________________________________________________________
 
 ## GOV-12.04 Lineage Coverage and Integrity Checks
 

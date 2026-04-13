@@ -1,6 +1,6 @@
 # Proposal: Preserve Desktop Commander for Local-Client MCP Targets
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -13,7 +13,7 @@ breaks workflows that now require `desktop-commander` to be present in MCP confi
 The repository needs one consistent rule: local-client projections may replace semantic
 memory with the stdio-safe fallback, but they must keep `desktop-commander`.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -34,7 +34,7 @@ Out of scope:
 - Changing non-local-client target families.
 - Reworking the semantic-memory fallback behavior.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -50,7 +50,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 

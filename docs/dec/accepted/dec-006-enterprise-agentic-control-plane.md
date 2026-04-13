@@ -27,7 +27,7 @@ links:
 - Keep OpenSpec as repo-level design governance and enforce Docker-first runtime execution.
 - Provider adapters (GitLab, YouTrack) are pluggable through `WorkProvider` boundary.
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -35,7 +35,7 @@ The project has mature governance scripts and multiple integrations. Control-pla
 ownership must be explicit to support human + multi-agent collaboration and
 cross-dialog recoverability.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -48,7 +48,7 @@ cross-dialog recoverability.
 - Docker-first runtime is mandatory for policy and release-critical workflows.
 - After cutover acceptance, no compatibility residue is retained.
 
----
+______________________________________________________________________
 
 ## Alternatives Considered
 
@@ -56,7 +56,7 @@ cross-dialog recoverability.
 - Proprietary orchestration adapter as primary (rejected — vendor lock-in).
 - Local-first runtime with optional Docker (rejected — inconsistent environments).
 
----
+______________________________________________________________________
 
 ## Consequences
 
@@ -65,14 +65,14 @@ cross-dialog recoverability.
 - Migration cost is front-loaded due to hard cleanup and strict policy activation.
 - External integrations remain possible through adapters without core redesign.
 
----
+______________________________________________________________________
 
 ## Rollback Plan
 
 - Disable current master provider in config and restore previous provider mapping.
 - After hard gate activation, rollback requires explicit architecture approval.
 
----
+______________________________________________________________________
 
 ## Evidence
 

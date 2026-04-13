@@ -1,6 +1,6 @@
 # Tasks: Dedupe tooling pyproject runtime dependencies
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 8/8 completed
 - Last Updated: 2026-04-01
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -21,7 +21,7 @@
 - [x] 0.3 Record lightweight design notes because the change stays within one package metadata
   surface.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -29,7 +29,7 @@
   `packages/di-effect-tooling/pyproject.toml`.
 - [x] 1.2 Stage the pyproject fix together with the OpenSpec delta in the cleanup task worktree.
 
----
+______________________________________________________________________
 
 ## Validation
 

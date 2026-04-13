@@ -18,7 +18,7 @@
 | **Incidents**    | Count and brief summary of incidents                   |
 | **Action Items** | Carry-forward items for next week                      |
 
----
+______________________________________________________________________
 
 ## Why This Template Is No Longer Used
 

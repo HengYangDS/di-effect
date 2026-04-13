@@ -9,7 +9,7 @@ The repository still carried proof-governance debt in two forms:
 
 Those waivers hid real drift and kept proof lanes from reflecting the live repository surface.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -19,7 +19,7 @@ Those waivers hid real drift and kept proof lanes from reflecting the live repos
   while detailed content moves out of the hard doc-size lane.
 - Regenerate derived quality and documentation artifacts after the waiver retirement.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -32,7 +32,7 @@ None.
 - `proof-baseline`: primary invariant=proof lanes stay zero-waiver and live; change=retire uncovered quality-inventory exceptions through canonical proof entrypoints.
 - `document-lifecycle`: primary invariant=governed docs keep stable entry anchors under lifecycle gates; change=split oversized guides into companion pages and remove filename-based doc-size exemptions.
 
----
+______________________________________________________________________
 
 ## Impact
 

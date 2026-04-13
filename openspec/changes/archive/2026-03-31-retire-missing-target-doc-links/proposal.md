@@ -1,6 +1,6 @@
 # Proposal: Retire missing-target doc links
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -16,7 +16,7 @@ them as live Markdown links is incorrect when the repository does not actually c
 That leaves the full doc-link audit red for documentation-only debt rather than for real broken
 repo navigation.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -33,7 +33,7 @@ Out of scope:
 - changing runtime artifact retention policy or local AI consumer layout
 - rewriting unrelated wording outside the missing-target link cleanup
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -53,7 +53,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 

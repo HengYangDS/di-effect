@@ -1,6 +1,6 @@
 # Proposal: Audit forbidden remote branches
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -15,7 +15,7 @@ That gap is active in the current repository state. Local remote-tracking refs a
 `task/*` branch role that should have remained local-only. Without a dedicated audit, forbidden
 remote residue stays easy to miss and branch-governance cleanup becomes ad hoc.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -35,7 +35,7 @@ Out of scope:
 - changing `submit/* -> dev -> master` promotion rules or pre-push guard behavior
 - treating remote `submit/*` review branches as forbidden residue
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -50,7 +50,7 @@ None.
   remote residue becomes visible and removable without redefining branch-promotion policy;
   facet:branch-governance=remote-audit
 
----
+______________________________________________________________________
 
 ## Impact
 

@@ -1,6 +1,6 @@
 # Tasks: Converge CI arm64 tooling
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 19/19 completed
 - Last Updated: 2026-04-12
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -21,7 +21,7 @@
   derived impact.
 - [x] 0.3 Record the clean-runner bootstrap and empty-state artifact decisions in `design.md`.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -52,7 +52,7 @@
 - [x] 1.13 Backfill Python 3.6/3.7-safe host detection, polling, closeout, and dataclass-aware
   regression coverage so the repaired arm64 tooling lane stays green across compat jobs.
 
----
+______________________________________________________________________
 
 ## Validation
 
@@ -61,7 +61,7 @@
 - [x] 2.2 Re-run hosted `dev` and `master` pipelines and confirm the policy lane closes with the
   active change in place.
 
----
+______________________________________________________________________
 
 ## Closeout
 

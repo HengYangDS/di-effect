@@ -22,7 +22,7 @@
 > **Usage**: Export graphs for diagnostics only; serialization stays in-memory and storage/transport
 > is handled externally.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -43,14 +43,14 @@
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
 Dependency graphs are essential for debugging, reviews, and CI rules. We need a format that is
 human-readable and machine-readable without forcing heavy rendering dependencies.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
@@ -89,7 +89,7 @@ automated tooling, and diagnostics?
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -117,7 +117,7 @@ This ADR defines which budgets apply.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -153,7 +153,7 @@ This ADR defines which budgets apply.
 - **max_dependencies**: tuple of (node_id, node_name, dep_count) for the most dependent node, or
   None.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -167,7 +167,7 @@ This ADR defines which budgets apply.
 - **Strengths**: Tool-friendly and stable.
 - **Constraints**: Not human-friendly without visualization.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -182,7 +182,7 @@ This ADR defines which budgets apply.
 1. Determinism -> stable ordering in exports.
 1. Dual use -> Mermaid and JSON outputs.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -214,7 +214,7 @@ flowchart LR
 
 **Isolation Mechanism**: Core exports data only; I/O is handled by callers.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -239,7 +239,7 @@ flowchart LR
 1. Schema versioning is applied to incompatible JSON changes.
 1. Statistics output is immutable and deterministic.
 
----
+______________________________________________________________________
 
 ## Compatibility Strategy
 
@@ -249,7 +249,7 @@ flowchart LR
 - **Encoding**: Prefer `orjson` if available (Python 3.7+); fall back to stdlib `json` with sorted
   keys.
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -259,7 +259,7 @@ flowchart LR
 | JSON only       | No human-readable output         | Not adopted |
 | Mermaid only    | No structured tooling input      | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -271,7 +271,7 @@ flowchart LR
 - networkx: <https://networkx.org/>
 - orjson: <https://pypi.org/project/orjson/>
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -320,7 +320,7 @@ class GraphStatistics:
     max_dependencies: Optional[Tuple[str, str, int]]
 ```
 
----
+______________________________________________________________________
 
 ## Version History
 

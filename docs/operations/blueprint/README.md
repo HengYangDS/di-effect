@@ -32,7 +32,7 @@ Default execution entry point:
 
 1. `python -m scripts.run.run_problem_triggered_acceptance --trigger <type>`
 
----
+______________________________________________________________________
 
 ## Historical Evidence Chain (Read-Only, Not Used as New Target Input)
 
@@ -47,7 +47,7 @@ Default execution entry point:
 1. [`bp-017-run-mode-operations-and-slo.md`](bp-017-run-mode-operations-and-slo.md)
 1. [`bp-019-monthly-full-chain-rehearsal-2026-03.md`](bp-019-monthly-full-chain-rehearsal-2026-03.md)
 
----
+______________________________________________________________________
 
 ## Applicable Scope
 
@@ -59,7 +59,7 @@ Default execution entry point:
 - Auto-evolution and opportunity discovery (opportunity/evolution)
 - Dynamic human + coordinator + worker collaboration
 
----
+______________________________________________________________________
 
 ## Current Execution Principles
 

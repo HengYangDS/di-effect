@@ -7,7 +7,7 @@
 - Use aggregation and downsampling to reduce storage cost.
 - **Last Updated**: 2026-02-20
 
----
+______________________________________________________________________
 
 ## DDB-14.07 Error Budget and SLA Governance
 
@@ -15,7 +15,7 @@
 - Trigger throttling or degradation when budgets are exceeded.
 - Use error budgets to prioritize performance work.
 
----
+______________________________________________________________________
 
 ## DDB-14.08 Automated Operations and Governance
 

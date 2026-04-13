@@ -13,7 +13,7 @@ Core type system specification, layer-by-layer type definitions, advanced types,
 - Familiar with Python type annotations
 - **Version**: 6.1 Final (ADR-driven)
 
----
+______________________________________________________________________
 
 ## Document Notes
 
@@ -32,7 +32,7 @@ This document defines the complete DI + Effect type system based on all ADR deci
 **Implementation note**: Use `di_effect_compat.attrs.frozen` in code to keep slots safe across
 Python 3.6-3.13; examples may show `@frozen` for brevity.
 
----
+______________________________________________________________________
 
 ## Section Index
 

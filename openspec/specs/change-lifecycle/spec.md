@@ -1,13 +1,15 @@
 # Change Lifecycle Specification
 
----
+______________________________________________________________________
 
 ## Purpose
 
 OpenSpec change lifecycle semantics: when a change is required, where active work lives, how tasks stay change-local, and when archive becomes authoritative.
 
----
+______________________________________________________________________
+
 ## Requirements
+
 ### Requirement: Spec-Driven Change Process
 
 Every change to the system that is more than a one-line correction MUST be captured as an
@@ -67,6 +69,7 @@ links for non-tracked local or runtime paths.
 - WHEN maintainers clean up documentation debt in that artifact
 - THEN the path MUST be rendered as a literal code reference instead of a Markdown link
 - AND tracked repository targets MUST keep valid repo-relative Markdown links
+
 #### Scenario: nested change specs keep tracked repo-root links valid
 
 - GIVEN an active change spec under `openspec/changes/<slug>/specs/<capability>/spec.md`
@@ -106,4 +109,3 @@ MUST close through semantically detached slices rather than one mixed mega-batch
 - THEN the selected batch MUST map to one dominant semantic center
 - AND it MUST have one explicit proof closure
 - AND unrelated remaining slices MUST stay out of that batch
-

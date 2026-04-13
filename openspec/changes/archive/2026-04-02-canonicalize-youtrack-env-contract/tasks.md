@@ -1,6 +1,6 @@
 # Tasks: Canonicalize YouTrack Env Contract
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 8/8 completed
 - Last Updated: 2026-04-02
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@
   `mcp-configuration-governance`.
 - [x] 0.2 Limit the slice to the canonical YouTrack env and MCP transport contract.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -32,7 +32,7 @@
   the canonical YouTrack transport values.
 - [x] 1.4 Add targeted unit coverage for canonicalized YouTrack env and MCP rendering behavior.
 
----
+______________________________________________________________________
 
 ## Validation
 

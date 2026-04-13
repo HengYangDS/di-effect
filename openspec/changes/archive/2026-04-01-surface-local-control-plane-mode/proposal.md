@@ -1,6 +1,6 @@
 # Proposal: Surface Local Control Plane Mode
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -13,7 +13,7 @@ The same ambiguity exists around `integration/dev`. The branch exists as a dedic
 zone for replaying finished `task/*` work, but the current guidance does not state that purpose
 clearly enough.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -31,7 +31,7 @@ Out of scope:
 - Changing the single-master policy away from `youtrack`.
 - Reworking task-branch replay, branch promotion, or claim storage semantics.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -44,7 +44,7 @@ None.
 - `control-plane-coordination`: change=local-first runtime surfaces must report mutation-plane vs
   authority-plane split explicitly; facet:surface=agents-cli,worktree
 
----
+______________________________________________________________________
 
 ## Impact
 

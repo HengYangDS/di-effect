@@ -1,6 +1,6 @@
 # Tasks: Tighten proof hygiene surfaces
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 10/10 completed
 - Last Updated: 2026-03-29
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -21,7 +21,7 @@
 - [x] 0.2 Confirm the remaining failures come from canonical-form drift, helper-boundary
   violations, and missing spec coverage rather than from runtime regressions.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -30,7 +30,7 @@
   boundary policy.
 - [x] 1.3 Refresh governed docs and generated inventory views to stable SSOT links.
 
----
+______________________________________________________________________
 
 ## Validation
 
@@ -40,7 +40,7 @@
 - [x] 2.3 Run targeted `pytest --no-cov` for markdown and inventory surfaces.
 - [x] 2.4 Run `python -m scripts.generate.generate_quality_tool_inventory --check`.
 
----
+______________________________________________________________________
 
 ## Closeout
 

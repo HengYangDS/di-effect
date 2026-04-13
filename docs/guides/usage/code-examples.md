@@ -13,7 +13,7 @@ code examples referenced across the design docs.
 
 The examples have been organized into 5 focused modules for better maintainability and navigation.
 
----
+______________________________________________________________________
 
 ## Module Structure
 
@@ -26,7 +26,7 @@ The examples have been organized into 5 focused modules for better maintainabili
 | **Conventions & Types**  | [Core Code Examples - Conventions & Types](conventions-types.md)            | Naming Standards, Advanced Type System                          | ~250  |
 | **Application Patterns** | [Core Code Examples - Application Patterns](application-patterns.md)        | Application-Layer Minimization Patterns                         | ~900  |
 
----
+______________________________________________________________________
 
 ## Quick Navigation by Category
 
@@ -96,7 +96,7 @@ minimization patterns including:
 - Spec-Based Composition
 - And 16 more patterns...
 
----
+______________________________________________________________________
 
 ## Usage Notes
 
@@ -123,7 +123,7 @@ See example `BASIC-DI-001` in CODE_EXAMPLES 04
 1. Keep Example IDs unique across all modules
 1. Update version history in each affected module
 
----
+______________________________________________________________________
 
 ## Document Navigation
 
@@ -138,7 +138,7 @@ See example `BASIC-DI-001` in CODE_EXAMPLES 04
 - [Core Code Examples - Conventions & Types](conventions-types.md)
 - [Core Code Examples - Application Patterns](application-patterns.md)
 
----
+______________________________________________________________________
 
 ## Version History
 
@@ -153,7 +153,7 @@ See example `BASIC-DI-001` in CODE_EXAMPLES 04
 | 1.2     | 2026-01-26 | Normalize SystemSpec version + validation across spec examples         |
 | 1.0     | 2026-01-22 | Initial version, extracted from 00-05 docs                             |
 
----
+______________________________________________________________________
 
 ## Maintenance Checklist
 

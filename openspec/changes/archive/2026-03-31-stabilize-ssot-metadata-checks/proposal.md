@@ -14,7 +14,7 @@ That combination made the lane harder to trust: changed-only runs could overscan
 plans could pass root directories instead of real markdown targets, and metadata normalization work
 could not be expressed as one stable contract.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -37,7 +37,7 @@ Out of scope:
 - redesigning CLI output beyond reuse of the existing governed report helpers
 - editing governed docs beyond metadata normalization and canonical link cleanup
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -56,7 +56,7 @@ None.
   than explicit markdown targets; facet:lifecycle=runtime,validation; facet:surface=cli,policy;
   facet:consumer=human,agent; facet:authority=repo-local
 
----
+______________________________________________________________________
 
 ## Impact
 

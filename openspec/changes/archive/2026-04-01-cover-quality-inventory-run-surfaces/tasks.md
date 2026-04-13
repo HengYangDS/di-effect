@@ -1,6 +1,6 @@
 # Tasks: Cover Quality Inventory Run Surfaces
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 9/9 completed
 - Last Updated: 2026-04-01
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -21,7 +21,7 @@
 - [x] 0.2 Route the invariant to `proof-baseline` as a quality inventory coverage contract change.
 - [x] 0.3 Record the design decision to reuse shared runbook parsing and existing CI policy paths.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -31,14 +31,14 @@
   inventory commands as direct coverage surfaces.
 - [x] 1.3 Regenerate quality tooling inventory artifacts after the coverage-model change.
 
----
+______________________________________________________________________
 
 ## Validation
 
 - [x] 2.1 Add targeted regression tests for CI-template and runbook-inventory coverage.
 - [x] 2.2 Run targeted pytest, quality inventory checks, and OpenSpec validation.
 
----
+______________________________________________________________________
 
 ## Closeout
 

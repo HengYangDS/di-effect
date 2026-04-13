@@ -1,6 +1,6 @@
 # Design: Retire missing-target doc links
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -12,7 +12,7 @@ The repository should not invent placeholder files under `.ai/` or `var/` only t
 link validation. Those paths are useful as literals, but they are not durable repo navigation
 targets.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -21,19 +21,19 @@ targets.
    - This preserves the exact path information readers need.
    - It avoids promising a clickable tracked target when no such file exists.
 
-2. Keep Markdown links only for tracked repository targets.
+1. Keep Markdown links only for tracked repository targets.
 
    - Live repo files and directories remain clickable.
    - Missing local/runtime paths become plain literals instead of synthetic placeholders.
 
-3. Fix the one remaining tracked repo-root relative link directly in place.
+1. Fix the one remaining tracked repo-root relative link directly in place.
 
    - The final residual failure under
      `openspec/changes/cover-root-startup-in-compat-scan/specs/proof-lane-execution/spec.md`
      is a real relative-path bug, not a missing-target literal.
    - Repairing it keeps the full doc-link audit entirely green.
 
----
+______________________________________________________________________
 
 ## Consequences
 

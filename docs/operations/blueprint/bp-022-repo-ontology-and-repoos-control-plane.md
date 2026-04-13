@@ -7,7 +7,7 @@
 
 This blueprint is the repository-specific landing plan for ADR-038 and the OpenSpec change `refactor-repo-ontology-and-control-plane`. It defines the concrete RepoOS target model, the control-plane file layout, and the migration sequence that makes destructive package restructuring safe.
 
----
+______________________________________________________________________
 
 ## Final Axioms
 
@@ -23,7 +23,7 @@ Compressed form:
 Repo = Truth + Rule + Realization + Proof + State
 ```
 
----
+______________________________________________________________________
 
 ## Canonical Planes
 
@@ -42,7 +42,7 @@ Repo = Truth + Rule + Realization + Proof + State
 - OpenSpec remains change and live behavior truth.
 - Runtime readiness and execution evidence remain in the runtime and proof planes.
 
----
+______________________________________________________________________
 
 ## Canonical Asset Taxonomy
 
@@ -66,7 +66,7 @@ Recommended stable asset kinds:
 
 The ID is canonical. The path is an attribute.
 
----
+______________________________________________________________________
 
 ## Relation Model
 
@@ -84,7 +84,7 @@ The ontology is a typed hypergraph in practice, but the first landing only needs
 | `emits`       | realization or proof produces state                  |
 | `supersedes`  | newer truth replaces earlier truth                   |
 
----
+______________________________________________________________________
 
 ## Top-Level Mapping
 
@@ -106,7 +106,7 @@ Top-level directories should no longer be interpreted as one tier ladder.
 | [`tests/`](../../../tests/)                                                  | `Proof` sets                                                      |
 | `var/`                                                                       | `State`                                                           |
 
----
+______________________________________________________________________
 
 ## Repo-Wide Meta Plane Layout
 
@@ -137,7 +137,7 @@ Non-goal for this directory:
 - It must not turn into one monolithic graph dump.
 - It must not absorb domain-local truth that already has a better owner.
 
----
+______________________________________________________________________
 
 ## RepoOS Target In di-effect-tooling
 
@@ -157,7 +157,7 @@ Immediate rule:
 
 - New repo-wide logic should land in one of these slices conceptually, even if the Python module path temporarily remains under `di_effect_tooling.repo.*`.
 
----
+______________________________________________________________________
 
 ## Migration Waves
 
@@ -183,7 +183,7 @@ Immediate rule:
 - Use the stable ontology to split `di-effect-tooling`.
 - Merge, split, or rename packages based on capability and realization boundaries instead of historical path inertia.
 
----
+______________________________________________________________________
 
 ## Acceptance Bar
 

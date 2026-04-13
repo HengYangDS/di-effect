@@ -19,7 +19,7 @@
 >
 > **Usage**: Core APIs use first-order generics and type-specific Protocols only.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -39,7 +39,7 @@
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -49,7 +49,7 @@ lacks native HKT support, and most simulations rely on complex typing tricks or 
 For long-lived enterprise usage, toolchain compatibility and readability outweigh theoretical
 completeness.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
@@ -90,7 +90,7 @@ preserving toolchain compatibility?
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -115,7 +115,7 @@ This ADR defines which budgets apply.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -132,7 +132,7 @@ core.
 | Readability             | Simple generics and Protocols |
 | Zero overhead           | No runtime abstraction layers |
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -146,7 +146,7 @@ core.
 - **Strengths**: Standard tooling support and maintainable signatures.
 - **Constraints**: Some combinator duplication.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -159,7 +159,7 @@ core.
 1. Toolchain compatibility -> no HKT simulation in core.
 1. Rule of Three -> Protocols for reuse.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -192,7 +192,7 @@ flowchart LR
 **Isolation Mechanism**: Core does not depend on user-defined HKT abstractions and keeps FP adapters
 in extensions.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -207,7 +207,7 @@ in extensions.
 | ------------------------- | --------------------------- | ------ | -------------------------------------- |
 | Reduced abstraction reuse | More combinator duplication | Medium | Rule of Three and Protocol-based reuse |
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -217,7 +217,7 @@ in extensions.
 | Mypy plugins          | Tooling lock-in              | Not adopted |
 | Documentation only    | Insufficient for reuse       | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -226,7 +226,7 @@ in extensions.
 - **[ADR-009](adr-009-type-variable-management.md)**: TypeVar management
 - **[ADR-023](adr-023-result-type-definition.md)**: Result type definition
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -258,7 +258,7 @@ Notes:
 - At least two cross-type use cases cannot be expressed via Protocols.
 - The change does not add runtime overhead or reduce readability.
 
----
+______________________________________________________________________
 
 ## Version History
 

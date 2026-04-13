@@ -18,7 +18,7 @@ decoupling and tool-boundary authority, use:
 
 If this index or a referenced guide conflicts with the blueprint set, follow the blueprint set.
 
----
+______________________________________________________________________
 
 ## Documents
 
@@ -83,9 +83,10 @@ the parent file as the entry point.
 - [Quant Private Fund Agent Operating Model](quant-private-fund-agent-operating-model.md):
   quant-private-fund-specific activation model for `Tech`, `Data`, `Research`, `ML`, and `Trade`.
 
----
+______________________________________________________________________
+
 ## Historical Archives
 
-- [Archive: Control-Plane Unified Operating Baseline](archives/control-plane-unified-operating-baseline.md):
+- [Archive: Control-Plane Unified Operating Baseline](archive/control-plane-unified-operating-baseline.md):
   historical baseline retained for migration traceability only; superseded by the blueprint set
   and kernel convergence plan.

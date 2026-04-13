@@ -42,7 +42,7 @@ local Git metadata and ignored host-only state stay outside that machine policy.
 | [`rules/`](../../../rules/README.md)                                                                | Policy rules                | Guidelines, lint baselines, and Vale styles.                                                                                                                                                                                                                                                                                                                                                                                               |
 | [`scripts/`](../../../scripts/README.md)                                                            | Automation                  | See RUN/ENV registry and [scripts/README.md](../../../scripts/README.md).                                                                                                                                                                                                                                                                                                                                                                  |
 | [`skills/`](../../../skills/README.md)                                                              | Local AI skills             | Tracked, agent-agnostic workflow skills (`SKILL.md` bundles) for reusable repo execution, including shared OpenSpec action skills and di-effect-specific policy extensions. See [skills/README.md](../../../skills/README.md).                                                                                                                                                                                                             |
-| [`system/`](../../../system/README.md)                                                              | Governance kernel bootstrap | Semantic governance bootstrap surface; future kernel center, not yet merge-time authority.                                                                                                                                                                                                                                                                                                                                                 |
+| [`system/`](../../../system/tao.md)                                                                 | Governance kernel bootstrap | Semantic governance bootstrap surface; future kernel center, not yet merge-time authority.                                                                                                                                                                                                                                                                                                                                                 |
 | [`tests/`](../../../tests/)                                                                         | Test suites                 | Outputs go to `var/reports/tests/`.                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [`tools/`](../../../tools/README.md)                                                                | Tool configs                | Compose files, templates; no state.                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `var/`                                                                                              | Runtime artifacts           | Canonical location below.                                                                                                                                                                                                                                                                                                                                                                                                                  |
@@ -56,7 +56,7 @@ Other approved repo-root control files such as [`.editorconfig`](../../../.edito
 and [`tox.ini`](../../../tox.ini) are intentionally tracked via the machine allowlist even when
 omitted from the summary table above.
 
----
+______________________________________________________________________
 
 ## Naming and Casing Conventions (Repo-wide)
 
@@ -70,7 +70,7 @@ omitted from the summary table above.
   [`packages/di-effect-core/README.md`](../../../packages/di-effect-core/README.md),
   [`docs/guides/data-platform/README.md`](../data-platform/README.md)).
 - Explicit lifecycle containers are allowed only when the directory itself is the governed concept
-  (for example [`docs/adr/accepted/`](../../adr/accepted/), [`docs/adr/archives/`](../../adr/archives/), [`openspec/changes/archive/`](../../../openspec/changes/archive/README.md)); do not
+  (for example [`docs/adr/accepted/`](../../adr/accepted/), [`docs/adr/archive/`](../../adr/archive/), [`openspec/changes/archive/`](../../../openspec/changes/archive/README.md)); do not
   invent new lifecycle folders without SSOT approval.
 - [`openspec/changes/`](../../../openspec/changes/): folder names use semantic `kebab-case`
   slugs; [`openspec/specs/`](../../../openspec/specs/): `<capability>/spec.md` plus optional
@@ -118,7 +118,7 @@ omitted from the summary table above.
   [`check_doc_filename_casing.py`](../../../scripts/checks/check_doc_filename_casing.py), and
   [`check_non_semantic_naming.py`](../../../scripts/checks/check_non_semantic_naming.py).
 
----
+______________________________________________________________________
 
 ## Config Governance
 
@@ -131,7 +131,7 @@ omitted from the summary table above.
   and the [justfile lockfile shortcuts](runbook-registry-justfile-and-ci.md).
 - Runtime artifacts belong under `var/`, never under [`.config/`](../../../.config/).
 
----
+______________________________________________________________________
 
 ## `var/` Canonical Layout
 
@@ -153,7 +153,7 @@ omitted from the summary table above.
 - Coverage: `var/reports/tests/coverage.xml`
 - Allure: `var/reports/tests/allure-results/` and `var/reports/tests/allure-report/`
 
----
+______________________________________________________________________
 
 ## Artifact Taxonomy (SSOT)
 
@@ -179,7 +179,7 @@ move strays into the canonical tree.
 Artifacts are generated outputs (for example Sphinx HTML, diagrams, exports) and are not committed;
 regenerate with [RUN-16](runbook-registry.md) or `just docs`.
 
----
+______________________________________________________________________
 
 ## Tools Layout (Config vs State)
 
@@ -193,7 +193,7 @@ regenerate with [RUN-16](runbook-registry.md) or `just docs`.
 - Use [`normalize_tools_state.py`](../../../scripts/maintenance/normalize_tools_state.py) to
   normalize tool state when it lands under [`tools/`](../../../tools/).
 
----
+______________________________________________________________________
 
 ## Artifact Rules
 
@@ -219,14 +219,14 @@ regenerate with [RUN-16](runbook-registry.md) or `just docs`.
 - Propagate `PYTHONPYCACHEPREFIX=var/cache/pycache` to tool containers so caches stay out of
   [`tools/README.md`](../../../tools/README.md).
 
----
+______________________________________________________________________
 
 ## Maintenance
 
 - Normalize layout: [`normalize_var_layout.py`](../../../scripts/maintenance/normalize_var_layout.py).
 - Clean root artifacts: [`clean_artifacts.py`](../../../scripts/maintenance/clean_artifacts.py).
 
----
+______________________________________________________________________
 
 ## Retention and Quarantine Exceptions
 

@@ -1,13 +1,13 @@
 # Proposal: Retire empty exception shells
 
----
+______________________________________________________________________
 
 ## Intent
 
 Remove tracked empty exception registries and exemption placeholder files once the repository no
 longer carries live waivers behind them.
 
----
+______________________________________________________________________
 
 ## Scope
 
@@ -27,7 +27,7 @@ Out of scope:
 - widening `.txt` usage beyond the tracked requirement/snapshot/runtime surfaces already governed
   by policy.
 
----
+______________________________________________________________________
 
 ## Approach
 
@@ -36,7 +36,7 @@ Delete the empty registries and exemption file, keep the registry loaders option
 paths are absent, and refresh generated governance docs so the official surface no longer requires
 empty placeholders.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -52,7 +52,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 
@@ -82,7 +82,7 @@ changes or separately classified change units before implementation.
   - Custom exception registries remain supported, but the default absence now means strict
     zero-waiver operation.
 
----
+______________________________________________________________________
 
 ## Affected Specs
 

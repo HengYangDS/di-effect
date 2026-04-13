@@ -1,6 +1,6 @@
 # Tasks: Harden compat capability authority
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,7 +8,7 @@
 - Progress: 8/8 completed
 - Last Updated: 2026-04-01
 
----
+______________________________________________________________________
 
 ## Completed Work
 
@@ -27,7 +27,7 @@
 - Verified that the only remaining `run_policy --mode fast --changed-only` failure is the unrelated
   `check_script_private_access` baseline debt already reproducible on clean `dev`.
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -35,7 +35,7 @@
   broad compatibility API redesign.
 - [x] 0.2 Route the change to `layer-direction` and `proof-baseline`.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -43,7 +43,7 @@
 - [x] 1.2 Add and wire the repo-local authority checker plus run-policy/config-layout coverage.
 - [x] 1.3 Remove the touched redundant wrapper and update the related docs/ADR surfaces.
 
----
+______________________________________________________________________
 
 ## Validation
 
@@ -53,7 +53,7 @@
   and run `python -m scripts.run.run_policy --mode fast --changed-only`, isolating the remaining
   non-change failure to pre-existing repo baseline debt.
 
----
+______________________________________________________________________
 
 ## Closeout
 

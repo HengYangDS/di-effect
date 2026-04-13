@@ -41,7 +41,7 @@ def test_pmap_helpers():
     result = pmap_mod.pmap(data)
     assert result['alpha'] == 1
     assert len(result) == 1
-    empty = pmap_mod.to_pmap(None)
+    empty = pmap_mod.pmap(None)
     assert len(empty) == 0
 
 

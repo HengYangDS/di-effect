@@ -21,7 +21,7 @@ This entry point keeps stable anchors and links to focused companion pages under
 
 For cross-links and navigation, use the section index above.
 
----
+______________________________________________________________________
 
 ## Document Navigation
 
@@ -32,7 +32,7 @@ For cross-links and navigation, use the section index above.
 - **Next**: None (last module)
 - **Parent**: [CODE_EXAMPLES Index](code-examples.md)
 
----
+______________________________________________________________________
 
 ## Overview
 
@@ -46,7 +46,7 @@ testability and determinism.
 See [Application-Layer Minimization Patterns - SSOT](enterprise-positioning.md#application-layer-minimization-patterns---ssot)
 for SSOT decisions.
 
----
+______________________________________________________________________
 
 ## Registry Module Packs
 
@@ -82,7 +82,7 @@ injector = Injector()
 register_data_access(injector, dsn="postgresql://localhost")
 ```
 
----
+______________________________________________________________________
 
 ## Typed Config Adapter Boundary
 
@@ -116,7 +116,7 @@ injector = Injector()
 injector.register(AppConfig, load_config, scope=Scope.SINGLETON)
 ```
 
----
+______________________________________________________________________
 
 ## Layered BaseConfig Loader
 
@@ -145,7 +145,7 @@ config = load_config(
 )
 ```
 
----
+______________________________________________________________________
 
 ## DepKey Alias Map - TypeKey \<-> NameKey
 
@@ -184,7 +184,7 @@ def resolve_with_aliases(
 db = resolve_with_aliases(injector, TypeKey(Database), alias_map)
 ```
 
----
+______________________________________________________________________
 
 ## Provider Template + Lifecycle Protocol
 
@@ -223,7 +223,7 @@ injector.register(
 )
 ```
 
----
+______________________________________________________________________
 
 ## Result Pipeline Composition
 
@@ -250,7 +250,7 @@ def load_user(user_id: int) -> Result[Exception, dict]:
 result = validate_user_id(42).flat_map(load_user)
 ```
 
----
+______________________________________________________________________
 
 ## Data-Only Hooks for Debugging
 
@@ -280,7 +280,7 @@ global_hooks = get_global_hooks()
 global_hooks.register(DebugHooks())
 ```
 
----
+______________________________________________________________________
 
 ## Registry Overlays - Environment/Test
 
@@ -321,7 +321,7 @@ register_base(injector)
 register_test_overrides(injector)
 ```
 
----
+______________________________________________________________________
 
 ## Test Harness Pack
 
@@ -353,7 +353,7 @@ def build_test_injector(overrides: Dict[object, Callable[[], object]]) -> Inject
     return injector
 ```
 
----
+______________________________________________________________________
 
 ## Optional Adapter Skeleton - Extension-Only
 
@@ -384,7 +384,7 @@ def build_dataframe_adapter() -> Any:
     return to_frame
 ```
 
----
+______________________________________________________________________
 
 ## Dataframe IO Helpers - CSV/Parquet/Feather
 
@@ -412,7 +412,7 @@ arrow_tbl = read_feather("data.feather")  # falls back to pyarrow if installed
 write_feather(arrow_tbl, "snapshot.feather")
 ```
 
----
+______________________________________________________________________
 
 ## Connector Helpers - DB and Streaming
 
@@ -436,7 +436,7 @@ consumer = create_kafka_consumer(["events"], bootstrap_servers="localhost:9092")
 
 - Redis URLs can target Redis-protocol engines (for example, Dragonfly).
 
----
+______________________________________________________________________
 
 ## Package Capability Reuse - Curated Dependencies
 
@@ -470,7 +470,7 @@ injector = Injector()
 injector.register(UserService, lambda: UserService(), scope=Scope.SINGLETON)
 ```
 
----
+______________________________________________________________________
 
 ## Provider Manifest - Data-Driven Registration
 
@@ -519,7 +519,7 @@ injector = Injector()
 register_manifest(injector, manifest)
 ```
 
----
+______________________________________________________________________
 
 ## Hook Pack - Single Registration
 
@@ -550,7 +550,7 @@ class ObservabilityPack:
 get_global_hooks().register(ObservabilityPack())
 ```
 
----
+______________________________________________________________________
 
 ## Bootstrap Blueprint - Explicit Assembly
 
@@ -605,55 +605,55 @@ spec = BootSpec(
 injector = build_injector(spec)
 ```
 
----
+______________________________________________________________________
 
 ## Declarative SystemSpec - Composition Root
 
 Complete section: [Core Code Examples - Application Patterns - SystemSpec and Pipeline Patterns](application-patterns/system-spec-and-pipeline-patterns.md#declarative-systemspec---composition-root).
 
----
+______________________________________________________________________
 
 ## SystemSpec Validation - Deterministic Checks
 
 Complete section: [Core Code Examples - Application Patterns - SystemSpec and Pipeline Patterns](application-patterns/system-spec-and-pipeline-patterns.md#systemspec-validation---deterministic-checks).
 
----
+______________________________________________________________________
 
 ## Spec Pack Builder - Pure Data
 
 Complete section: [Core Code Examples - Application Patterns - SystemSpec and Pipeline Patterns](application-patterns/system-spec-and-pipeline-patterns.md#spec-pack-builder---pure-data).
 
----
+______________________________________________________________________
 
 ## Spec Composition Order - Base -> Env -> Test
 
 Complete section: [Core Code Examples - Application Patterns - SystemSpec and Pipeline Patterns](application-patterns/system-spec-and-pipeline-patterns.md#spec-composition-order---base---env---test).
 
----
+______________________________________________________________________
 
 ## Validate + Compile - Minimal Pipeline
 
 Complete section: [Core Code Examples - Application Patterns - SystemSpec and Pipeline Patterns](application-patterns/system-spec-and-pipeline-patterns.md#validate-and-compile---minimal-pipeline).
 
----
+______________________________________________________________________
 
 ## Spec Overlay + Validate + Compile
 
 Complete section: [Core Code Examples - Application Patterns - SystemSpec and Pipeline Patterns](application-patterns/system-spec-and-pipeline-patterns.md#spec-overlay---validate-and-compile).
 
----
+______________________________________________________________________
 
 ## SpecIssue Filter + Format - Minimal Example
 
 Complete section: [Core Code Examples - Application Patterns - SystemSpec and Pipeline Patterns](application-patterns/system-spec-and-pipeline-patterns.md#specissue-filter-and-format---minimal-example).
 
----
+______________________________________________________________________
 
 ## Spec Fingerprint + Injector Cache - Minimal Example
 
 Complete section: [Core Code Examples - Application Patterns - SystemSpec and Pipeline Patterns](application-patterns/system-spec-and-pipeline-patterns.md#spec-fingerprint-and-injector-cache---minimal-example).
 
----
+______________________________________________________________________
 
 ## Application-Layer Minimization Patterns
 
@@ -661,7 +661,7 @@ Complete section: [Core Code Examples - Application Patterns - SystemSpec and Pi
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Core Code Examples - Application Patterns](application-patterns.md)
 
----
+______________________________________________________________________
 
 ## Section Index
 
@@ -694,7 +694,7 @@ This entry point keeps stable anchors and links to focused companion pages under
 
 For cross-links and navigation, use the section index above.
 
----
+______________________________________________________________________
 
 ## Example ID Index
 
@@ -729,7 +729,7 @@ This module contains 24 Application Pattern Example IDs:
 - `APP-SPEC-ISSUE-001`: [SpecIssue Filter + Format - Minimal Example](#specissue-filter--format---minimal-example)
 - `APP-SPEC-HASH-001`: [Spec Fingerprint + Injector Cache - Minimal Example](#spec-fingerprint--injector-cache---minimal-example)
 
----
+______________________________________________________________________
 
 ## Pattern Categories
 
@@ -737,7 +737,7 @@ This module contains 24 Application Pattern Example IDs:
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Core Code Examples - Application Patterns](application-patterns.md)
 
----
+______________________________________________________________________
 
 ## Configuration Management (3 patterns)
 
@@ -767,7 +767,7 @@ This module contains 24 Application Pattern Example IDs:
 
 - APP-SPEC-PIPE-001, APP-SPEC-OVERLAY-001, APP-SPEC-HASH-001
 
----
+______________________________________________________________________
 
 ## Version History
 
@@ -780,7 +780,7 @@ This module contains 24 Application Pattern Example IDs:
 | 2.0     | 2026-02-20 | Split from main CODE_EXAMPLES.md; improved formatting and navigation; added pattern categories |
 | 1.5     | 2026-02-01 | Original Application-Layer Minimization Patterns section (Section 11)                          |
 
----
+______________________________________________________________________
 
 ## Maintenance
 

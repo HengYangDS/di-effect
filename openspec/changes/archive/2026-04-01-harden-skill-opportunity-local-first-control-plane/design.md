@@ -1,6 +1,6 @@
 # Design: Harden skill opportunity local-first control plane
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -8,7 +8,7 @@ Promote the already-implemented local-first behavior into the existing
 `control-plane-coordination`, `provider-boundaries`, `proof-lane-execution`, and
 `schedule-maintenance` capabilities instead of inventing a parallel opportunity-sync capability.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -21,12 +21,12 @@ for opportunity sync and unattended schedule flows.
 The new behavior has two distinct contracts that both need to stay stable:
 
 1. pure-local control-plane execution must work without hosted credentials
-2. hosted adapters must remain usable without becoming implicit lifecycle authority
+1. hosted adapters must remain usable without becoming implicit lifecycle authority
 
 Those contracts touch four capability boundaries, so the correct fix is a coordinated delta across
 those existing capabilities rather than a new isolated surface.
 
----
+______________________________________________________________________
 
 ## Design Choices
 
@@ -76,7 +76,7 @@ those existing capabilities rather than a new isolated surface.
 - doctor output escalates missing reports and blocking degraded inputs, while advisory warning
   inputs stay visible in metadata without failing health on their own
 
----
+______________________________________________________________________
 
 ## Validation Plan
 

@@ -19,7 +19,7 @@ Key outcomes:
 - Clear evolution path from IR emission to IR-first adapters without changing core runtime
   semantics.
 
----
+______________________________________________________________________
 
 ## Scope and Non-Goals
 
@@ -36,7 +36,7 @@ Non-goals:
 - Forcing DolphinDB to execute Substrait directly.
 - Changing core runtime semantics (Result/Effect/Computation/Injector).
 
----
+______________________________________________________________________
 
 ## IR Artifact Model
 
@@ -100,7 +100,7 @@ Optional fields:
 
 Evidence: [packages/di-effect-data/src/di_effect_data/ir/envelope.py](../../../packages/di-effect-data/src/di_effect_data/ir/envelope.py).
 
----
+______________________________________________________________________
 
 ## Canonicalization and Hashing
 
@@ -117,7 +117,7 @@ Evidence:
 - [packages/di-effect-data/src/di_effect_data/ir/cas.py](../../../packages/di-effect-data/src/di_effect_data/ir/cas.py)
 - [packages/di-effect-data/src/di_effect_data/script_registry.py](../../../packages/di-effect-data/src/di_effect_data/script_registry.py)
 
----
+______________________________________________________________________
 
 ## CAS Layout and Environment
 
@@ -134,7 +134,7 @@ Each file is newline-terminated JSON with deterministic key ordering.
 
 Evidence: [packages/di-effect-data/src/di_effect_data/ir/cas.py](../../../packages/di-effect-data/src/di_effect_data/ir/cas.py).
 
----
+______________________________________________________________________
 
 ## Emission and Attachment Points
 
@@ -147,7 +147,7 @@ Emission occurs in two primary paths.
   `payload['ir']` for adapter exports. Evidence:
   [packages/di-effect-orchestration/src/di_effect_orchestration/export.py](../../../packages/di-effect-orchestration/src/di_effect_orchestration/export.py).
 
----
+______________________________________________________________________
 
 ## IR Emission and Failure Semantics
 
@@ -156,7 +156,7 @@ Emission occurs in two primary paths.
 
 Evidence: [packages/di-effect-data/src/di_effect_data/ir/runtime.py](../../../packages/di-effect-data/src/di_effect_data/ir/runtime.py).
 
----
+______________________________________________________________________
 
 ## Substrait Strategy and DolphinDB Integration
 
@@ -170,7 +170,7 @@ physical plans in adapter space.
 
 Evidence: ADR-037 and [packages/di-effect-data/src/di_effect_data/ir/query.py](../../../packages/di-effect-data/src/di_effect_data/ir/query.py).
 
----
+______________________________________________________________________
 
 ## Gap Ledger (Phases)
 
@@ -310,7 +310,7 @@ Evidence targets:
 - `var/evidence/<run_id>/ir_phase6_optimizer.log`
 - `var/evidence/<run_id>/ir_phase6_physical_artifacts.log`
 
----
+______________________________________________________________________
 
 ## Developer Workflow (Minimal)
 
@@ -336,7 +336,9 @@ Evidence targets:
   ```
 
 - Test file: [tests/unit/di_effect_orchestration/test_export_contract.py](../../../tests/unit/di_effect_orchestration/test_export_contract.py).
+
 - Result: export contract test passed; CAS artifacts present under `var/artifacts/ir-cas/`.
+
 - Evidence: `var/evidence/ir-cas-validation-20260228/run-tests.log`
 
 ### Developer Experience, Coverage, and Cost
@@ -363,7 +365,7 @@ Cost-reduction levers (no loss of governance or determinism):
 Smooth transition is enforced by dual-path compatibility: baseline runners remain supported while
 IR-first adapters are gated by parity tests and audit envelope validation.
 
----
+______________________________________________________________________
 
 ## References
 

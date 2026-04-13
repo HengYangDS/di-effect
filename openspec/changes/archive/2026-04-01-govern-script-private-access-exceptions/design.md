@@ -1,6 +1,6 @@
 # Design: govern-script-private-access-exceptions
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -12,7 +12,7 @@ must be reviewed.
 The repository already has a stronger exception pattern in naming and compatibility-authority
 policy surfaces: exceptions are structured, accountable, and validated against a renewal window.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -27,7 +27,7 @@ policy surfaces: exceptions are structured, accountable, and validated against a
 - Rework private-access detection rules.
 - Introduce a second exception registry file for this policy surface.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -38,7 +38,7 @@ policy surfaces: exceptions are structured, accountable, and validated against a
 - Export both structured exceptions and flattened pair values from the loader so existing checks can
   remain simple.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -46,7 +46,7 @@ policy surfaces: exceptions are structured, accountable, and validated against a
   Mitigation: the surface already carries a small bounded inventory, and the additional metadata is
   the point of the hardening.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 

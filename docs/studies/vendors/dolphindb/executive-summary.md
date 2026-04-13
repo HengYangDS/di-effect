@@ -6,7 +6,7 @@
 - **Purpose**: Fast decision guide for DolphinDB adoption
 - **Audience**: Decision makers, architects, project managers
 
----
+______________________________________________________________________
 
 ## TL;DR (60 seconds)
 
@@ -29,7 +29,7 @@
 
 **Next Step**: Execute Phase 1 POC (4-6 weeks)
 
----
+______________________________________________________________________
 
 ## Decision Framework
 
@@ -45,7 +45,7 @@
 
 **Decision**: ✅ Proceed to POC with validated success criteria
 
----
+______________________________________________________________________
 
 ## Quick Navigation
 
@@ -70,7 +70,7 @@
 1. [Learning Path](poc-planning-learning-path.md) - Team onboarding
 1. [Phase 1 POC](phase-execution-phase1-poc.md) - Detailed execution plan
 
----
+______________________________________________________________________
 
 ## Capability Assessment
 
@@ -100,7 +100,7 @@
 | ML feature store         | 8/10      | High                    |
 | Audit/compliance         | 6/10      | Low - needs enhancement |
 
----
+______________________________________________________________________
 
 ## Risk Assessment
 
@@ -109,7 +109,9 @@
 #### Operational Complexity ⚠️
 
 - **Impact**: High
+
 - **Probability**: Medium
+
 - **Mitigation**:
 
   - Phase 2 operations training (2 weeks)
@@ -119,7 +121,9 @@
 #### Ecosystem Maturity ⚠️
 
 - **Impact**: Medium
+
 - **Probability**: Low
+
 - **Mitigation**:
 
   - Validate all integrations in POC
@@ -129,7 +133,9 @@
 #### Cost Uncertainty 💰
 
 - **Impact**: High
+
 - **Probability**: Medium
+
 - **Mitigation**:
 
   - Capacity baseline in Phase 0
@@ -141,7 +147,9 @@
 #### Vendor Lock-in 🔒
 
 - **Impact**: Medium
+
 - **Probability**: High
+
 - **Mitigation**:
 
   - Abstract behind adapter layer (see SSOT ADR-035)
@@ -151,7 +159,9 @@
 #### Learning Curve 📚
 
 - **Impact**: Medium
+
 - **Probability**: Medium
+
 - **Mitigation**:
 
   - Structured learning path (see
@@ -159,7 +169,7 @@
   - Internal documentation and examples
   - External training engagement
 
----
+______________________________________________________________________
 
 ## Phase Plan Summary
 
@@ -208,7 +218,7 @@
 
 **Success Criteria**: ROI positive, P95 latency < targets, 99.9% uptime
 
----
+______________________________________________________________________
 
 ## Cost-Benefit Analysis
 
@@ -235,7 +245,7 @@
 **Note**: Update these provisional estimates in Phase 0 with actual vendor quotes and detailed
 capacity planning.
 
----
+______________________________________________________________________
 
 ## Dependencies and Prerequisites
 
@@ -253,7 +263,7 @@ capacity planning.
 - ⏳ DevOps engineer (0.5 FTE)
 - ⚠️ DolphinDB expertise (external or training)
 
----
+______________________________________________________________________
 
 ## Success Metrics
 
@@ -277,7 +287,7 @@ capacity planning.
 | Cost per query    | < $0.01    | FinOps dashboard  |
 | Team satisfaction | > 4/5      | Survey            |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -295,7 +305,7 @@ capacity planning.
 - [Python API Reference](https://docs.dolphindb.com/en/pydoc/index.html)
 - [Support & Contact](https://dolphindb.com/contact-us)
 
----
+______________________________________________________________________
 
 ## Change Log
 

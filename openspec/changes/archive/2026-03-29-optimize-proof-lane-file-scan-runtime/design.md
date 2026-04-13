@@ -1,6 +1,6 @@
 # Design: Optimize proof-lane file-scan runtime
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -16,7 +16,7 @@ That pattern hurts twice:
 The design goal is therefore to remove duplicated file-system work at the checker layer while
 keeping hooks and orchestrators thin.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -35,7 +35,7 @@ keeping hooks and orchestrators thin.
 - weakening proof lanes into advisory-only scans
 - adding re-export or shim layers to paper over poor ownership boundaries
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -56,7 +56,7 @@ keeping hooks and orchestrators thin.
   - adding separate host-only fast paths or Docker-only bypass logic, because that would split the
     proof contract instead of fixing the repeated I/O pattern
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -99,7 +99,7 @@ keeping hooks and orchestrators thin.
   - Rationale: proof entrypoints should stay declarative and thin; bespoke token parsers make the
     CLI surface harder to govern and test.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -117,7 +117,7 @@ keeping hooks and orchestrators thin.
   - Mitigation: keep the snapshot model read-only and composable so multiple archive planners can
     consume it directly.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -126,7 +126,7 @@ keeping hooks and orchestrators thin.
 - follow with section-governance candidate normalization and CLI cleanup
 - then collapse OpenSpec archive planning onto a shared snapshot and rerun targeted timings
 
----
+______________________________________________________________________
 
 ## Open Questions
 

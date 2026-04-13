@@ -13,7 +13,7 @@
 - [Pipeline Outline (Daily + Fundamentals PIT)](#pipeline-outline-daily--fundamentals-pit)
 - [Evidence](#evidence)
 
----
+______________________________________________________________________
 
 ## Why this scenario
 
@@ -23,7 +23,7 @@ Target audience is a large internal quant platform (A-share, mid/low frequency).
 - Fundamental three-statement data with publish dates (PIT).
 - Research -> backtest -> live order handoff in one pipeline.
 
----
+______________________________________________________________________
 
 ## Example Coverage
 
@@ -41,7 +41,7 @@ Target audience is a large internal quant platform (A-share, mid/low frequency).
 
 These are not abstract demos; they emulate a realistic A-share workflow.
 
----
+______________________________________________________________________
 
 ## Pipeline Outline (Daily + Fundamentals PIT)
 
@@ -56,7 +56,7 @@ These are not abstract demos; they emulate a realistic A-share workflow.
 1. Persist factors and orders (CSV + DolphinDB sink).
 1. Emit governance artifacts (data map + catalog + audit).
 
----
+______________________________________________________________________
 
 ## Evidence
 
@@ -69,7 +69,7 @@ The smoke test [`tests/integration/data_platform/test_data_platform_examples.py`
 - Data map / OpenLineage payloads are generated.
 - When DolphinDB is enabled, include `plugin_inventory.json` and `connector_versions.json`.
 
----
+______________________________________________________________________
 
 ## CSV Options and Dialect Model
 
@@ -84,7 +84,7 @@ The smoke test [`tests/integration/data_platform/test_data_platform_examples.py`
 CSV options are normalized once and then mapped into stdlib `csv`, pandas, and polars. This avoids
 per-engine drift and guarantees consistent behavior.
 
----
+______________________________________________________________________
 
 ## CSVOptions (SSOT)
 
@@ -110,7 +110,7 @@ Rules:
 - When `quoting=none`, `escapechar` is required.
 - Defaults are safe for embedded commas and deterministic output.
 
----
+______________________________________________________________________
 
 ## Mapping to Engines
 
@@ -132,7 +132,7 @@ Notes:
 - Some engines do not support `strict`, `extrasaction`, or `restval`; preserve them in metadata.
 - Use adapter-specific fallbacks when a field is unsupported.
 
----
+______________________________________________________________________
 
 ## Financial Data Defaults
 
@@ -151,7 +151,7 @@ Rationale:
 - Safely handles embedded commas in text fields.
 - Compatible with high-volume minute bars and day bars.
 
----
+______________________________________________________________________
 
 ## Example
 
@@ -174,7 +174,7 @@ extract_step(
 )
 ```
 
----
+______________________________________________________________________
 
 ## Version History
 

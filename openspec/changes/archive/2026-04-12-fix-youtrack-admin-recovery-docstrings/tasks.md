@@ -1,6 +1,6 @@
 # Tasks: Fix YouTrack Admin Recovery Docstrings
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 8/8 completed
 - Last Updated: 2026-04-12
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## 1. Change Preparation
 
@@ -20,7 +20,7 @@
 - [x] 1.2 Add one delta spec under the live capability route
 - [x] 1.3 Capture the technical approach in `design.md`
 
----
+______________________________________________________________________
 
 ## 2. Implementation
 
@@ -28,7 +28,7 @@
 - [x] 2.2 Align helper docstrings in `youtrack_hub_api.py`
 - [x] 2.3 Normalize the policy-blocking path link in `tools/youtrack/README.md`
 
----
+______________________________________________________________________
 
 ## 3. Validation
 

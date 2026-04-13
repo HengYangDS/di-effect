@@ -40,7 +40,7 @@ This document is split into focused sections:
 
 For cross-links and navigation, use the section index above.
 
----
+______________________________________________________________________
 
 ## Usage Notes
 
@@ -56,7 +56,7 @@ This document defines the standard terminology used across all design docs and c
 - **Long-term maintenance over short-term convenience**: 10+ year lifecycle
 - **Extensibility over purity**: reserve all extension points for the future
 
----
+______________________________________________________________________
 
 ## Naming Principles
 
@@ -72,7 +72,7 @@ Follow the classic translation triad:
 1. **Must not use** terms in the "Forbidden terms" column
 1. Prefer English terms in code; keep comments in English for consistency
 
----
+______________________________________________________________________
 
 ## Quick Index
 
@@ -83,7 +83,7 @@ Follow the classic translation triad:
 > **How to use**: locate terms quickly by alphabet or frequency; use comparisons to resolve common
 > confusions
 
----
+______________________________________________________________________
 
 ## Core Terms - learn first
 
@@ -132,7 +132,7 @@ Follow the classic translation triad:
 | **Success/Failure vs Ok/Err**    | Enterprise self-documenting vs open-source shorthand                | [Result Monad](#result-monad), [FAQ](#faq)                 |
 | **DI vs IoC**                    | Concrete implementation vs abstract design principle                | [Dependency Injection](#dependency-injection), [FAQ](#faq) |
 
----
+______________________________________________________________________
 
 ## Quick Map Core Concepts
 
@@ -142,7 +142,7 @@ Follow the classic translation triad:
 
 > **Section goal**: define standard terms for DI, lifecycle, and lazy evaluation
 
----
+______________________________________________________________________
 
 ## Dependency Injection
 
@@ -291,7 +291,7 @@ class ConsumerPrior:
         pass
 ```
 
----
+______________________________________________________________________
 
 ## Effect System
 
@@ -299,7 +299,7 @@ class ConsumerPrior:
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Glossary](glossary.md)
 
----
+______________________________________________________________________
 
 ## Effect Monad
 
@@ -509,7 +509,7 @@ value. **See** [Generic Types - single-letter scheme](#generic-types---single-le
 **Reference**: [ADR-002](../../adr/accepted/adr-002-effect-five-layer.md),
 [ADR-004](../../adr/accepted/adr-004-di-run-return.md)
 
----
+______________________________________________________________________
 
 ## Architecture Concepts
 
@@ -517,7 +517,7 @@ value. **See** [Generic Types - single-letter scheme](#generic-types---single-le
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Glossary](glossary.md)
 
----
+______________________________________________________________________
 
 ## Dependency Graph
 
@@ -590,7 +590,7 @@ registry.add(UserService, factory)  # unclear semantics
 registry.get(UserService)  # confused with dict
 ```
 
----
+______________________________________________________________________
 
 ## Concurrency Model
 
@@ -598,7 +598,7 @@ registry.get(UserService)  # confused with dict
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Glossary](glossary.md)
 
----
+______________________________________________________________________
 
 ## Thread Safety
 
@@ -675,7 +675,7 @@ async def run_flow() -> Any:
 ## await async_injector.run_async(fetch_data)
 ```
 
----
+______________________________________________________________________
 
 ## Error Handling
 
@@ -683,7 +683,7 @@ async def run_flow() -> Any:
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Glossary](glossary.md)
 
----
+______________________________________________________________________
 
 ## Exception Types
 
@@ -716,7 +716,7 @@ raise DependencyCycleError(f"Cycle: {cycle}")
 raise MissingDependencyError("Database")  # less precise semantics
 ```
 
----
+______________________________________________________________________
 
 ## ADR Terminology
 
@@ -724,7 +724,7 @@ raise MissingDependencyError("Database")  # less precise semantics
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Glossary](glossary.md)
 
----
+______________________________________________________________________
 
 ## Architectural Decision Records
 
@@ -745,7 +745,7 @@ raise MissingDependencyError("Database")  # less precise semantics
 ## Correct
 ```
 
----
+______________________________________________________________________
 
 ## ADR-007: Exceptions Implementation Strategy
 
@@ -755,7 +755,7 @@ raise MissingDependencyError("Database")  # less precise semantics
 
 All framework errors inherit from Error; tests verify context and fingerprint.
 
----
+______________________________________________________________________
 
 ## Incorrect
 
@@ -765,7 +765,7 @@ All framework errors inherit from Error; tests verify context and fingerprint.
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Glossary](glossary.md)
 
----
+______________________________________________________________________
 
 ## Performance Terminology
 
@@ -773,7 +773,7 @@ All framework errors inherit from Error; tests verify context and fingerprint.
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Glossary](glossary.md)
 
----
+______________________________________________________________________
 
 ## Optimization
 
@@ -805,7 +805,7 @@ performance_result = run_performance_check()
 build_time = 10  # compilation is not build
 ```
 
----
+______________________________________________________________________
 
 ## Type System
 
@@ -813,7 +813,7 @@ build_time = 10  # compilation is not build
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Glossary](glossary.md)
 
----
+______________________________________________________________________
 
 ## Generic Types - single-letter scheme
 
@@ -876,7 +876,7 @@ def get_user(id: int) -> Effect[Database, UserNotFound, User]:
 
 **Reference**: ADR-002
 
----
+______________________________________________________________________
 
 ## Testing Terminology
 
@@ -884,7 +884,7 @@ def get_user(id: int) -> Effect[Database, UserNotFound, User]:
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Glossary](glossary.md)
 
----
+______________________________________________________________________
 
 ## Testing Tools
 
@@ -929,7 +929,7 @@ test_injector = Injector()
 | Strict validation             | strict validation             | hard validation                              | CI mode: invalid metadata -> error; runtime warns                      |
 | Runtime context               | runtime context (adapter)     | run context                                  | Normalized `run_id/task_id/schedule_time/attempt/upstream_tasks`       |
 
----
+______________________________________________________________________
 
 ## Documentation Terminology
 
@@ -937,7 +937,7 @@ test_injector = Injector()
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Glossary](glossary.md)
 
----
+______________________________________________________________________
 
 ## Document Types
 
@@ -954,7 +954,7 @@ test_injector = Injector()
 | ------------------ | ---------------- | -------------------- | -------------------------------------------- |
 | Artifact           | generated output | build output, assets | Stored under `var/artifacts/`, not committed |
 
----
+______________________________________________________________________
 
 ## Forbidden Abbreviations
 
@@ -962,7 +962,7 @@ test_injector = Injector()
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Glossary](glossary.md)
 
----
+______________________________________________________________________
 
 ## Variable Naming
 
@@ -1027,7 +1027,7 @@ for i in range(10):
     _ = i
 ```
 
----
+______________________________________________________________________
 
 ## Terminology Quick Map - EN Gloss
 
@@ -1035,7 +1035,7 @@ for i in range(10):
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Glossary](glossary.md)
 
----
+______________________________________________________________________
 
 ## Core Concepts
 
@@ -1074,7 +1074,7 @@ for i in range(10):
 | with_tracing | add tracing   | Result operation (enterprise feature)   |
 | with_audit   | add audit     | Result operation (enterprise extension) |
 
----
+______________________________________________________________________
 
 ## FAQ
 
@@ -1084,7 +1084,7 @@ for i in range(10):
 
 > **Section goal**: answer 10 key questions (dep/R/ctx/Success naming decisions)
 
----
+______________________________________________________________________
 
 ## Why use `dep` instead of `dependencies`?
 
@@ -1144,7 +1144,7 @@ or use the [Quick Index](#quick-index) at the top.
 **A**: No essential difference. Use "See" for cross-links; "Reference" for ADRs. The goal is fast
 navigation.
 
----
+______________________________________________________________________
 
 ## Version History
 
@@ -1160,7 +1160,7 @@ navigation.
 | 2.6     | 2026-01-23 | Phase 2 DRY: Section 2/Section 8/Section 14 compressed (-30%)                  |
 | 2.0     | 2026-01-23 | Enterprise upgrade: Success/Failure replace Ok/Err                             |
 
----
+______________________________________________________________________
 
 ## Terminology Review Process
 
@@ -1168,7 +1168,7 @@ navigation.
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Glossary](glossary.md)
 
----
+______________________________________________________________________
 
 ## Adding a term
 

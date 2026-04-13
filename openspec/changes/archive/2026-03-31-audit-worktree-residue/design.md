@@ -13,7 +13,7 @@ time, but the operator has to rediscover the safety boundary every time:
 
 This change makes that boundary executable through one read-only audit surface.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -34,7 +34,7 @@ This change makes that boundary executable through one read-only audit surface.
    GitHub Copilot cache nests under the temp root. It deliberately avoids broader IDE cache trees
    because those paths are noisy and frequently active under multi-agent use.
 
----
+______________________________________________________________________
 
 ## Validation
 

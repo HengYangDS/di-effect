@@ -1,6 +1,6 @@
 # Design: Agent-Agnostic OpenSpec Skills
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -14,7 +14,7 @@ At the same time, several runtime defaults still embed Codex in names even thoug
 underlying behavior is backend-neutral. That makes multi-agent support look broader in
 principle than it is in practice.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -32,7 +32,7 @@ principle than it is in practice.
 - remove historical archive evidence that mentions prior Codex usage;
 - fork OpenSpec or replace its built-in change lifecycle.
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -58,7 +58,7 @@ principle than it is in practice.
     truth, because it would duplicate lifecycle semantics already owned by official OpenSpec
     and destroy cross-agent reuse.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -80,7 +80,7 @@ principle than it is in practice.
   `codex_session_handoffs` to `agent_session_handoffs`.
   Rationale: default values should reflect the actual abstraction boundary.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -93,7 +93,7 @@ principle than it is in practice.
 - Renaming handoff roots can break callers that hard-code old paths.
   Mitigation: update all governed defaults and tests in the same change.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -103,7 +103,7 @@ principle than it is in practice.
 - Rename runtime defaults and handoff root defaults to agent-neutral names.
 - Run focused validation, then archive the change through the official closeout wrapper.
 
----
+______________________________________________________________________
 
 ## Open Questions
 

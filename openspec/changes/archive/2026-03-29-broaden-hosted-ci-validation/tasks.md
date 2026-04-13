@@ -1,6 +1,6 @@
 # Tasks: Broaden hosted CI validation
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 12/12 completed
 - Last Updated: 2026-03-29
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -21,7 +21,7 @@
 - [x] 0.2 Route the change to `proof-lane-execution` while preserving GitLab helper reuse and
   legacy skip compatibility.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -36,7 +36,7 @@
 - [x] 1.5 Preserve direct `python scripts/...` execution for hosted-CI-adjacent entrypoints
   that import repo-local `scripts.*` modules.
 
----
+______________________________________________________________________
 
 ## Validation
 
@@ -47,7 +47,7 @@
 - [x] 2.4 Add regression coverage for external quality inventory/advisory catalog reuse and
   direct script entrypoint bootstrap execution.
 
----
+______________________________________________________________________
 
 ## Closeout
 

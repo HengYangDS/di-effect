@@ -5,12 +5,12 @@
 The hosted GitLab template now runs several git-aware proof steps on slim Linux images:
 
 1. policy and docs jobs resolve commit ranges with `git cat-file` / `git diff`; and
-2. gitleaks and other changed-scope jobs depend on the repository being git-readable.
+1. gitleaks and other changed-scope jobs depend on the repository being git-readable.
 
 `python:3.12-slim` does not guarantee `git` is present, so the proof lane currently relies on an
 ambient tool assumption instead of declaring the dependency explicitly.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -24,7 +24,7 @@ ambient tool assumption instead of declaring the dependency explicitly.
    A direct template assertion is enough here because the change is a YAML/runtime contract, not a
    Python behavior change.
 
----
+______________________________________________________________________
 
 ## Consequences
 

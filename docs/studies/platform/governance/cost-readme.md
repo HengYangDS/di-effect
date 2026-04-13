@@ -4,7 +4,7 @@ Cost optimization, workload classification, and resource tiering
 
 - **Last Updated**: 2026-02-20
 
----
+______________________________________________________________________
 
 ## Documents
 
@@ -38,7 +38,7 @@ Cost optimization, workload classification, and resource tiering
 - [tier_rules](cost-tier-rules.md)
 - [workload_classification](cost-workload-classification.md)
 
----
+______________________________________________________________________
 
 ## Navigation
 

@@ -1,6 +1,6 @@
 # Proposal: govern-compat-authority-import-convergence
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -12,7 +12,7 @@ Today those policy files can drift independently. A capability can be marked can
 authority catalog without proving that `compat_imports` actually bans the underlying stdlib,
 backport, runtime, or script-only raw imports.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -32,7 +32,7 @@ Out of scope:
 - New compatibility capabilities beyond cataloging import governance for the existing authorities.
 - Changes to repo code that already routes through the canonical compat surfaces.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -49,11 +49,12 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 
 - Affected code/tests:
+
   - `.config/tooling/repo/compat_capability_authority.toml`
   - `.config/tooling/repo/compat_imports.toml`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/compat_capability_authority_policy.py`
@@ -64,5 +65,6 @@ changes or separately classified change units before implementation.
   - `openspec/specs/proof-baseline/spec.md`
 
 - Interfaces, migrations, or operational risks:
+
   - Future compat authorities must declare the raw import surfaces that policy must ban.
   - Compat import policy drift now fails proof before raw-provider loopholes can persist.

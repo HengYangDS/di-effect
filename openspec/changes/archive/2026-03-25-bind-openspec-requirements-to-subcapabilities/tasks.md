@@ -1,6 +1,6 @@
 # Tasks: Bind OpenSpec Requirements to Sub-capabilities
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 10/10 completed
 - Last Updated: 2026-03-25
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@
 - [x] 0.2 Confirm capability routing metadata and delta spec coverage.
 - [x] 0.3 Confirm design decisions and why no parallel taxonomy registry is needed.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -28,7 +28,7 @@
 - [x] 1.2 Update OpenSpec templates and guidance so future spec authoring includes requirement-level ownership by default.
 - [x] 1.3 Backfill live capability specs with canonical `Sub-capability` ownership metadata.
 
----
+______________________________________________________________________
 
 ## Validation
 

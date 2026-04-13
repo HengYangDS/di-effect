@@ -121,7 +121,7 @@ Remote/reviewed closure:
 
 <!-- gitlab-branch-governance:end -->
 
----
+______________________________________________________________________
 
 ## Development Setup
 
@@ -138,7 +138,7 @@ Canonical local development uses the tracked host env only.
 - Install optional pydantic profiles only in purpose-built non-shared envs: ENV-17 or ENV-18.
 - Lockfile refresh: RUN-72 (all lockfiles) or RUN-73 (optional only).
 
----
+______________________________________________________________________
 
 ## IDE Alignment
 
@@ -151,7 +151,7 @@ Canonical local development uses the tracked host env only.
   `python -m scripts.sync.sync_ide_settings --ide-dir .idea`
   ([sync_ide_settings.py](../../scripts/sync/sync_ide_settings.py))).
 
----
+______________________________________________________________________
 
 ## Required Checks
 
@@ -171,7 +171,7 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
 - Tests: RUN-10
 - Format + lint + type-check: RUN-90/RUN-91/RUN-92
 
----
+______________________________________________________________________
 
 ## Optional Local Hooks
 
@@ -212,7 +212,7 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
     and remediation plan; get reviewer sign-off before adding to
     [`.gitleaksignore`](../../.gitleaksignore).
 
----
+______________________________________________________________________
 
 ## Hosted CI Templates (Optional)
 
@@ -228,7 +228,7 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
   `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`.
 - Operational checklist: [CI Execution Checklist](../operations/ci-checklist.md).
 
----
+______________________________________________________________________
 
 ## Documentation
 
@@ -250,7 +250,7 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
 - Use `python -m scripts.checks.check_ssot_metadata` when you need a focused metadata-only gate for
   the documents you just changed.
 
----
+______________________________________________________________________
 
 ## Requirements Files
 
@@ -264,7 +264,7 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
   (`tool.di_effect.dev_requirements` + package metadata).
 - Update via RUN-61 (dev requirements) and RUN-63 (optional requirement groups).
 
----
+______________________________________________________________________
 
 ## Commit Messages
 
@@ -280,7 +280,7 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
   `@{upstream}..HEAD` (or `HEAD` without an upstream); use `--range` to override.
 - Prefer squash merges in GitLab/GitHub to keep history linear and avoid merge commit noise.
 
----
+______________________________________________________________________
 
 ## Tips
 

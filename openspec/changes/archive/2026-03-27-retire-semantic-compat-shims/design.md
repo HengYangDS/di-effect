@@ -1,6 +1,6 @@
 # Design: Retire semantic compatibility shims
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -16,7 +16,7 @@ bounded sunset, and public migration notice. The missing contract is lifecycle o
 linked active change, a shim can satisfy local metadata yet still survive indefinitely as "known
 legacy".
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -35,7 +35,7 @@ legacy".
   completeness.
 - Do not change the public migration notice format beyond what the existing check already requires.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -78,7 +78,7 @@ proof lane for public import semantics instead of adding a second deprecated-imp
 same gate also fails stale allowlist paths once they no longer import the legacy module, so the
 temporary exception surface cannot fossilize after migration.
 
----
+______________________________________________________________________
 
 ## Verification
 

@@ -1,6 +1,6 @@
 # Tasks: Harden proof lane runtime
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 12/12 completed
 - Last Updated: 2026-03-28
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@
 - [x] 0.2 Confirm capability routing metadata and delta spec coverage.
 - [x] 0.3 Confirm design decisions or record why design is lightweight.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -34,7 +34,7 @@
 - [x] 1.5 Materialize resolved changed-only policy scope into a manifest for nested checks and
   clear inherited manifest scope when repo-wide validation is required.
 
----
+______________________________________________________________________
 
 ## Validation
 

@@ -82,7 +82,7 @@ class Result(Generic[E, T]):
         return chain
 ```
 
----
+______________________________________________________________________
 
 ## computation/core.py
 

@@ -1,6 +1,6 @@
 # Tasks: Strict Ruff Baseline Convergence
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 11/11 completed
 - Last Updated: 2026-04-07
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## 1. Change Preparation
 
@@ -21,7 +21,7 @@
 - [x] 1.2 Add delta specs under the live proof capability routes
 - [x] 1.3 Capture the narrow implementation plan in `design.md`
 
----
+______________________________________________________________________
 
 ## 2. Implementation
 
@@ -34,7 +34,7 @@
 - [x] 2.4 Normalize the policy-blocking local YouTrack README path reference
   and refresh generated policy artifacts required by the touched change surface
 
----
+______________________________________________________________________
 
 ## 3. Validation
 

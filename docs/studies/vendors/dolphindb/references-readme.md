@@ -5,7 +5,7 @@
 - **Audience**: All users
 - **Last Updated**: 2026-02-20
 
----
+______________________________________________________________________
 
 ## Documents
 
@@ -18,7 +18,7 @@
 | [references-pitfalls.md](references-pitfalls.md)                 | Common pitfalls and how to avoid them | 15 min    |
 | [references-query-isolation.md](references-query-isolation.md)   | Query isolation patterns              | 10 min    |
 
----
+______________________________________________________________________
 
 ## Quick Reference
 
@@ -40,7 +40,7 @@
 See [references-ssot-promotion.md](references-ssot-promotion.md) for mapping between research findings and normative SSOT
 documentation.
 
----
+______________________________________________________________________
 
 ## Related Sections
 

@@ -10,7 +10,7 @@ Phased implementation plan (MVP through production), optimization strategy, and 
 
 - **Version**: 7.0 (Refactored for clarity)
 
----
+______________________________________________________________________
 
 ## Overview
 
@@ -23,7 +23,7 @@ This guide provides a **phased implementation roadmap** for the DI+Effect framew
 - Documentation work: 27-33 days
 - **Total**: 65-71 days
 
----
+______________________________________________________________________
 
 ## Implementation Principles
 
@@ -47,7 +47,7 @@ flowchart LR
 
 **Risk Mitigation**: Phased approach enables early validation and course correction.
 
----
+______________________________________________________________________
 
 ## Phase Roadmap
 
@@ -67,7 +67,7 @@ flowchart LR
 - [Phase 3: Advanced Features Implementation - 8 Days](implementation-roadmap/phase-3-advanced-features-implementation.md)
 - [Phase 4: Production Ready Implementation - 5 Days](implementation-roadmap/phase-4-production-ready-implementation.md)
 
----
+______________________________________________________________________
 
 ## Quick Navigation
 
@@ -102,7 +102,7 @@ container)
 - Focus: Phase 2 (architecture) + Phase 3 (optimization)
 - Time: 3 hours deep dive
 
----
+______________________________________________________________________
 
 ## Coverage Standards
 
@@ -120,7 +120,7 @@ Mirror)](../../rules/guidelines/context_rationale.md#quality)):
 **Validation**: Run [RUN-10](../guides/reference/runbook-registry.md) (test gate via
 [`scripts/run/run_tests.py`](../../scripts/run/run_tests.py)) after each phase.
 
----
+______________________________________________________________________
 
 ## Milestone Checkpoints
 
@@ -156,7 +156,7 @@ Mirror)](../../rules/guidelines/context_rationale.md#quality)):
 ([RUN-01](../guides/reference/runbook-registry.md) via
 [`scripts/run/run_policy.py`](../../scripts/run/run_policy.py)).
 
----
+______________________________________________________________________
 
 ## Related Documents
 
@@ -178,7 +178,7 @@ Mirror)](../../rules/guidelines/context_rationale.md#quality)):
 - [Testing Strategy](implementation-reference/testing-and-acceptance-standards.md)
 - [Code Examples](../guides/usage/code-examples.md)
 
----
+______________________________________________________________________
 
 ## Document History
 
@@ -186,7 +186,7 @@ Mirror)](../../rules/guidelines/context_rationale.md#quality)):
 - **v6.3** (2026-02-20): Consolidated from 35 ADR decisions
 - **v6.0** (2026-02-18): Added extension contracts and Phase 4 details
 
----
+______________________________________________________________________
 
 ## Section Index
 

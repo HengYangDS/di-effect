@@ -1,6 +1,6 @@
 # Proposal: Restore config-layout artifact literal coverage
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -8,7 +8,7 @@ The live `proof-baseline` spec already says `check_config_layout.py` must govern
 
 This change restores that missing proof surface without changing checker semantics, ownership, or artifact layouts. The goal is to close the stash residue with an auditable OpenSpec delta and a small dedicated test module.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -24,7 +24,7 @@ Out of scope:
 - replaying unrelated stash content or reintroducing archived doc drift
 - introducing shims, re-exports, or new artifact-default modules
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -38,7 +38,7 @@ None.
 
 If one work item spans multiple independent live capability invariants, split it into separate changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 

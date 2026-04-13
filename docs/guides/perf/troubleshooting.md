@@ -16,7 +16,7 @@ This document is split into focused sections:
 
 For cross-links and navigation, use the section index above.
 
----
+______________________________________________________________________
 
 ## Common Issues
 
@@ -24,7 +24,7 @@ For cross-links and navigation, use the section index above.
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Performance Troubleshooting Guide](troubleshooting.md)
 
----
+______________________________________________________________________
 
 ## Slow Resolution Performance
 
@@ -446,7 +446,7 @@ def test_resolution(benchmark):
     benchmark.pedantic(lambda inj: inj.resolve(Service), setup=setup, rounds=100)
 ```
 
----
+______________________________________________________________________
 
 ## Debugging Tools
 
@@ -454,7 +454,7 @@ def test_resolution(benchmark):
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Performance Troubleshooting Guide](troubleshooting.md)
 
----
+______________________________________________________________________
 
 ## Enable Debug Logging
 
@@ -525,7 +525,7 @@ def resolve_many():
 resolve_many()
 ```
 
----
+______________________________________________________________________
 
 ## Performance Checklist
 
@@ -545,7 +545,7 @@ Before deploying to production:
 - [ ] **Monitoring**: Metrics exported
 - [ ] **Alerts**: Performance alerts configured
 
----
+______________________________________________________________________
 
 ## Getting Help
 
@@ -553,7 +553,7 @@ Before deploying to production:
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Performance Troubleshooting Guide](troubleshooting.md)
 
----
+______________________________________________________________________
 
 ## Gather Information
 
@@ -597,7 +597,7 @@ injector.register(SlowService, SlowService)
 service = injector.resolve(SlowService)
 ```
 
----
+______________________________________________________________________
 
 ## See Also
 

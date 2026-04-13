@@ -1,6 +1,6 @@
 # Design: Optimize hook Docker shadow direct runtime
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -12,7 +12,7 @@ arguments and call back into the same runtime.
 That layering kept behavior correct but violated the intended thin-hook boundary and left measurable
 hot-path startup overhead in serial Docker-backed `pre-commit` and `pre-push` execution.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -29,7 +29,7 @@ hot-path startup overhead in serial Docker-backed `pre-commit` and `pre-push` ex
 - changing Docker shadow materialization behavior or proof coverage
 - introducing a separate host-only proof lane
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -44,7 +44,7 @@ hot-path startup overhead in serial Docker-backed `pre-commit` and `pre-push` ex
 - Decision: parallel `pre-push` worker execution keeps the wrapper-command path for now because its
   deterministic output capture isolation is a separate concern.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -55,7 +55,7 @@ hot-path startup overhead in serial Docker-backed `pre-commit` and `pre-push` ex
 - Risk: optimization work could drift into broader shadow-materialization redesign.
   Mitigation: keep the discovered task-worktree gitfile issue explicitly out of scope for this change.
 
----
+______________________________________________________________________
 
 ## Validation Plan
 
@@ -65,7 +65,7 @@ hot-path startup overhead in serial Docker-backed `pre-commit` and `pre-push` ex
   repo-level blockers separately from code regressions
 - compare retained wrapper and new direct hot-path execution in a reuse benchmark
 
----
+______________________________________________________________________
 
 ## Open Questions
 

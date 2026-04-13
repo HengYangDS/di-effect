@@ -1,6 +1,6 @@
 # Proposal: Clean Up OpenSpec Workspace Residue
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -14,7 +14,7 @@ maintenance flows that normalize archive history, but it does not have a focused
 surface for this residue pattern. Contributors currently need to diagnose the mismatch manually and
 delete shell directories by hand.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -31,7 +31,7 @@ Out of scope:
 - mutating file-backed active changes or divergent task worktrees automatically
 - repairing external MCP runtime cwd drift automatically
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -47,11 +47,12 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 
 - Affected code/tests:
+
   - `scripts/maintenance/cleanup_openspec_workspace_residue.py`
   - `tests/unit/scripts/test_cleanup_openspec_workspace_residue.py`
   - `openspec/changes/README.md`
@@ -59,5 +60,6 @@ separate changes or separately classified change units before implementation.
   - `openspec/specs/openspec-validation/spec.md`
 
 - Interfaces, migrations, or operational risks:
+
   - adds a local-only maintenance command with explicit `--apply`
   - cleanup deletes only fileless directories under `openspec/changes/`

@@ -1,6 +1,6 @@
 # Proposal: Agent-Agnostic OpenSpec Skills
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -13,7 +13,7 @@ The same bias also leaks into defaults such as `codex-local` and
 `var/reports/codex_session_handoffs`. As long as those names remain canonical, the
 repository is not genuinely backend-neutral for Codex, OpenAI, or any future agent host.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -35,7 +35,7 @@ Out of scope:
 - implementing vendor-specific adapters for Codex, OpenAI, or other backends;
 - replacing the official OpenSpec CLI with a custom repository workflow engine.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -49,7 +49,7 @@ None.
 - `governance`: primary invariant=repository current truth stays on official OpenSpec CLI plus tracked repo guidance; via=spec-driven-process; change=forbid vendor-specific root bridge directories as normative workflow surfaces
 - `quality`: primary invariant=quality gates enforce tracked workflow neutrality on live guidance surfaces; via=workflow-validation; change=add validation that blocks `.codex/`, another backend-named root, or vendor-specific OpenSpec bridge contracts from re-entering live guidance
 
----
+______________________________________________________________________
 
 ## Impact
 

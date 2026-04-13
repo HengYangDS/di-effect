@@ -4,7 +4,7 @@ Scaling strategies, multi-asset models, and multi-market deployments
 
 - **Last Updated**: 2026-02-20
 
----
+______________________________________________________________________
 
 ## Documents
 
@@ -42,7 +42,7 @@ Scaling strategies, multi-asset models, and multi-market deployments
 - [scale_out_strategy](scale-scale-out-strategy.md)
 - [sla_budget_gates](scale-sla-budget-gates.md)
 
----
+______________________________________________________________________
 
 ## Navigation
 

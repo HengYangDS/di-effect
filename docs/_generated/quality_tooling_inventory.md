@@ -40,7 +40,7 @@
 - partially covered principles: 0
 - uncovered principles: 0
 
----
+______________________________________________________________________
 
 ## Policy Mode Summary
 
@@ -50,7 +50,7 @@
 | full      |          151 |            144 |
 | scheduled |          152 |            151 |
 
----
+______________________________________________________________________
 
 ## Policy Steps
 
@@ -223,7 +223,7 @@
 | Run full doc checks                        | `scripts/run/run_doc_checks.py`                                | `scheduled`            | `docs`                                         | `python scripts/run/run_doc_checks.py`                                                                                                                        |
 | Validate policy registry                   | `scripts/checks/validate_policy_registry.py`                   | `full,local,scheduled` | `policy`                                       | `python scripts/checks/validate_policy_registry.py`                                                                                                           |
 
----
+______________________________________________________________________
 
 ## External Quality Tools
 
@@ -234,7 +234,7 @@
 | `hadolint`   | `linter`    | `dockerfiles`      | `dockerfile` |       3 | yes           | no       | `scripts.maintenance.style_opportunity_autopilot,scripts.run.run_quality_advisory_audits,scripts.maintenance.manage_autonomy_runtime`                                          | `tools/agentic/Dockerfile,tools/autonomy/Dockerfile,tools/dagster/Dockerfile`                                                                                                                          |
 | `shfmt`      | `formatter` | `shell-scripts`    | `shell`      |      13 | yes           | yes      | `scripts.maintenance.style_opportunity_autopilot,scripts.run.run_quality_advisory_audits,scripts.maintenance.manage_autonomy_runtime`                                          | `tools/airflow/scripts/run_airflow.sh,tools/autonomy/scripts/autonomy_tmux.sh,tools/autonomy/scripts/entrypoint.sh,tools/autonomy/scripts/run_ci_emulators.sh,tools/autonomy/scripts/run_ci_parity.sh` |
 
----
+______________________________________________________________________
 
 ## Principle Backend Coverage
 
@@ -284,7 +284,7 @@
 | `tool-first`                  | `excepted` |   100.0% | `deptry,import-linter`            | \`\`               | `jscpd,semgrep` | \`\`    |
 | `exception-discipline`        | `covered`  |   100.0% | `governance-kernel`               | \`\`               | \`\`            | \`\`    |
 
----
+______________________________________________________________________
 
 ## Tool Stack Posture
 
@@ -345,7 +345,7 @@ Launcher
 | `likec4`    | \`\`           | `di_effect_tooling.tools.likec4`              | `passthrough` | \`\`                                                    | \`\`                                                        | \`\`             | `gen`                                                    | yes            |
 | `youtrack`  | \`\`           | `scripts.maintenance.manage_youtrack_runtime` | `declared`    | `start,stop,restart,status,doctor,recover`              | `down=stop,ps=status,up=start`                              | \`\`             | `doctor,recover`                                         | yes            |
 
----
+______________________________________________________________________
 
 ## Pre-commit Hooks
 
@@ -413,7 +413,7 @@ Launcher
 | local                                                               | `ty`                                 | `scripts.run.run_ty`                                     | \`\`     | `python -m scripts.run.run_ty`                                                   |
 | local                                                               | `vale`                               | `scripts.run.run_vale`                                   | \`\`     | `python -m scripts.run.run_vale --include-ssot`                                  |
 
----
+______________________________________________________________________
 
 ## just Quality Recipes
 
@@ -583,7 +583,7 @@ Launcher
 | `rollout-autonomy-learning-loop`          | `just docker-gate-exec args="python -m scripts.maintenance.sync_skill_evolution_tasks --apply"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `scripts.maintenance.sync_skill_evolution_tasks`         |
 | `rollout-autonomy-refactor-sync`          | `just docker-gate-up`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `just`                                                   |
 | `rollout-autonomy-refactor-sync`          | `just docker-gate-exec args="python -m scripts.maintenance.sync_refactor_opportunity_tasks --apply"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `scripts.maintenance.sync_refactor_opportunity_tasks`    |
-| `rollout-temporal-capacity`               | `python -m scripts.maintenance.manage_temporal_runtime doctor --require-running --require-healthy --probe-workflow-status --max-runtime-fact-rows 500 --report-path var/artifacts/autonomy/temporal_runtime_report.json`                                                                                                                                                                                                                                                                                                                                                                                                                      | `scripts.maintenance.manage_temporal_runtime`            |
+| `rollout-temporal-capacity`               | `python -m scripts.maintenance.manage_temporal_runtime doctor --require-running --require-healthy --probe-workflow-status --max-runtime-fact-rows 500 --report-path var/artifacts/autonomy/temporal_runtime_report.json`                                                                                                                                                                                                                                                                                                                                                                                                                  | `scripts.maintenance.manage_temporal_runtime`            |
 | `rollout-temporal-capacity`               | `just temporal-capacity-report`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `just`                                                   |
 | `rollout-temporal-governance`             | `just docker-gate-up gate-ci`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `just`                                                   |
 | `rollout-temporal-governance`             | `just docker-gate-exec gate-ci args="python -m scripts.checks.check_temporal_runtime_governance"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `scripts.checks.check_temporal_runtime_governance`       |
@@ -633,7 +633,7 @@ Launcher
 | `type-check`                              | `just docker-gate-exec args="python -m scripts.run.run_mypy"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `scripts.run.run_mypy`                                   |
 | `type-check`                              | `just docker-gate-exec args="python -m scripts.run.run_ty"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `scripts.run.run_ty`                                     |
 
----
+______________________________________________________________________
 
 ## Lint Config Files
 
@@ -661,7 +661,7 @@ Launcher
 - `.config/lint/yaml/spectral.yaml`
 - `.config/lint/yaml/yamllint.yaml`
 
----
+______________________________________________________________________
 
 ## Uncovered Scripts
 

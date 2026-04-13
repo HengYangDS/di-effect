@@ -15,7 +15,7 @@ If operators publish `dev`, they bypass the accepted-history boundary entirely.
 The repository needs one submission branch role that is derived from local proof but distinct from
 both task execution and accepted integration history.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -39,7 +39,7 @@ both task execution and accepted integration history.
    Offline closure stays `task/* -> integration/dev -> dev -> master`.
    Online collaboration becomes `task/* -> integration/dev -> submit/* -> dev -> master`.
 
----
+______________________________________________________________________
 
 ## Verification
 

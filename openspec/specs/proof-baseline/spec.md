@@ -1,13 +1,15 @@
 # Proof Baseline Specification
 
----
+______________________________________________________________________
 
 ## Purpose
 
 Baseline proof requirements such as tests, lint, builds, and coverage.
 
----
+______________________________________________________________________
+
 ## Requirements
+
 ### Requirement: Test Coverage Threshold
 
 The test suite MUST maintain a minimum coverage percentage as defined in
@@ -522,4 +524,3 @@ deployment, package metadata, and governed residue before broader structural fol
 - WHEN those supporting proof surfaces are not yet green for the changed scope
 - THEN the structural fold MUST stop
 - AND the supporting proof surfaces MUST be repaired before the fold is treated as ready
-

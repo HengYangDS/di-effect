@@ -6,7 +6,7 @@ Current hosted smoke already routes through the repo-bootstrapped `scripts.run.r
 wrapper. The remaining gap is preparation: the repo-local config and MCP venv are governed runtime
 prerequisites, but the hosted proof lane still relies on them being present implicitly.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -18,7 +18,7 @@ Prepare the hosted smoke lane explicitly in CI by:
 This keeps the change inside `proof-lane-execution`: it is about how a hosted proof lane executes
 reliably, not about a new MCP capability or a new runtime owner.
 
----
+______________________________________________________________________
 
 ## Rejected Alternatives
 

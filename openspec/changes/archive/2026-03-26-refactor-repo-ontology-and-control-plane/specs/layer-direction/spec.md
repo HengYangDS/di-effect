@@ -1,6 +1,6 @@
 # Delta for layer-direction
 
----
+______________________________________________________________________
 
 ## MODIFIED Requirements
 
@@ -22,7 +22,7 @@ The system MUST reserve `layer` terminology for accepted semantic layers inside 
 - THEN it MUST resolve the source and target through declared asset kinds and surface roles
 - AND the policy MUST NOT require both paths to fit a single global tier ladder
 
----
+______________________________________________________________________
 
 ## RENAMED Requirements
 

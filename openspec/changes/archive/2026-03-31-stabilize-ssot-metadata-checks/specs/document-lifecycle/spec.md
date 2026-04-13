@@ -1,6 +1,6 @@
 # Document Lifecycle Specification Delta
 
----
+______________________________________________________________________
 
 ## MODIFIED Requirements
 
@@ -30,7 +30,7 @@ freshness field with `Last Updated`, `Date`, or `Updated`.
 
 #### Scenario: ADR metadata accepts tracked freshness aliases
 
-- GIVEN an ADR record under `docs/adr/accepted/`, `docs/adr/archives/`, or legacy
+- GIVEN an ADR record under `docs/adr/accepted/`, `docs/adr/archive/`, or legacy
   `docs/ssot/adr/`
 - WHEN the SSOT metadata proof validates the file
 - THEN `Last Updated`, `Date`, or `Updated` MAY satisfy the freshness requirement

@@ -1,18 +1,17 @@
 # Proposal: close-compat-authority-wrapper-chains
 
----
+______________________________________________________________________
 
 ## Why
 
 The first compatibility-authority hardening change established canonical authorities and a wrapper
-proof gate, but one gap remained: same-module wrapper chains such as `to_pmap -> pmap ->
-map_backend` could still hide behind an allowlisted first hop.
+proof gate, but one gap remained: same-module wrapper chains such as `to_pmap -> pmap -> map_backend` could still hide behind an allowlisted first hop.
 
 This follow-up closes that gap by resolving passthrough chains to their canonical target, then
 removing routine call-site reliance on the legacy alias while keeping the remaining aliases
 explicit, owned, and reviewable in policy.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -29,7 +28,7 @@ Out of scope:
 - A broader redesign of persistent-map helper APIs.
 - New proof-lane stages or hosted workflow changes.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -49,11 +48,12 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 
 - Affected code/tests:
+
   - `.config/tooling/repo/compat_capability_authority.toml`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/compat_capability_authority_policy.py`
   - `scripts/checks/check_compat_capability_authority.py`
@@ -69,5 +69,6 @@ changes or separately classified change units before implementation.
   - `docs/adr/accepted/adr-032-compatibility-base-boundary.md`
 
 - Interfaces, migrations, or operational risks:
+
   - Legacy wrapper aliases remain possible only when the policy marks them explicit exceptions with
     accountable renewal metadata.

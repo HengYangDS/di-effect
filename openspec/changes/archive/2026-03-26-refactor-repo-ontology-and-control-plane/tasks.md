@@ -1,6 +1,6 @@
 # Tasks: Refactor Repo Ontology and Control Plane
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 10/10 completed
 - Last Updated: 2026-03-26
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@
 - [x] 0.2 Confirm capability routing metadata and delta spec coverage.
 - [x] 0.3 Confirm design decisions and migration posture.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -30,7 +30,7 @@
 - [x] 1.4 Add RepoOS readers, validators, and generated views under `di-effect-tooling` while preserving current entrypoints.
 - [x] 1.5 Rewrite package-tier and layer policy files into asset-kind and surface-role contracts.
 
----
+______________________________________________________________________
 
 ## Validation
 

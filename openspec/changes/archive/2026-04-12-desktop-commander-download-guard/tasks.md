@@ -1,6 +1,6 @@
 # Tasks: Preserve Desktop Commander Download Guard
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 8/8 completed
 - Last Updated: 2026-04-12
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -22,7 +22,7 @@
 - [x] 0.3 Record proposal, design, and delta spec artifacts for the guarded
   launcher-env update.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -31,7 +31,7 @@
 - [x] 1.2 Preserve `PUPPETEER_SKIP_DOWNLOAD=1` in the shared catalog and synced
   generated MCP overlays.
 
----
+______________________________________________________________________
 
 ## Validation
 

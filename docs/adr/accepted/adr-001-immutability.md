@@ -22,7 +22,7 @@
 > **Usage**: Keep core data structures immutable; only `Scope` provides a mutable runtime store
 > exception.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -43,7 +43,7 @@
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -55,7 +55,7 @@ enterprise contexts.
 Immutable structures provide structural sharing, traceability, and concurrency safety, making them a
 reasonable core foundation.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
@@ -102,21 +102,24 @@ targets while supporting version management, concurrency safety, and deep immuta
   This ADR defines which budgets apply.
 - **Target applicability**: Targets are absolute per backend; CI gates each backend independently.
 
----
+______________________________________________________________________
 
 ## Constraints
 
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
+
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
+
 - **Project Standard**: Simple value objects use
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   (wrapper with
   capability-driven slots guard for Generic + slots); **no dataclasses**
   ([Guidelines: Context + Rationale (Docs
   Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+
 - **Dependency Policy**: Immutability uses
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
 
@@ -124,14 +127,16 @@ targets while supporting version management, concurrency safety, and deep immuta
     MapBackend selection is defined in [ADR-029](adr-029-mapbackend-strategy.md).
 
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
+
 - **Dependency Versions**: Minimums are attrs >= 22.2.0, pyrsistent >= 0.18; MapBackend backend
   versions (immutables) are defined in [ADR-029](adr-029-mapbackend-strategy.md); pins/ranges and
   env markers are SSOT in
   [pyproject.toml](../../../pyproject.toml); Python 3.6 uses pinned versions, Python 3.7+ uses
   compatible ranges.
+
 - **SSOT**: Dependencies/compatibility/versions/CI are only referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -180,7 +185,7 @@ targets while supporting version management, concurrency safety, and deep immuta
 - MapBackend remains a core abstraction; keep the interface minimal and selection centralized per
   [ADR-029](adr-029-mapbackend-strategy.md).
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -212,7 +217,7 @@ MapBackend backend selection, immutables rationale, and diagnostics are defined 
   `cached_property` relies on `__dict__` on older Python; avoid slots-only classes when using it.
 - **Scope**: Shallow immutability only; nested collections should be persistent or frozen.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -249,7 +254,7 @@ guesswork).
 1. **Simple value object** ->
    [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -291,7 +296,7 @@ flowchart LR
 without intruding on Effect internals or business data structures. The user layer remains
 unconstrained.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -330,7 +335,7 @@ targets are defined in Performance and Stability Targets and validated at implem
 1. MapBackend selection, parity, and diagnostics acceptance criteria are defined in
    [ADR-029](adr-029-mapbackend-strategy.md).
 
----
+______________________________________________________________________
 
 ## Compatibility Strategy
 
@@ -338,7 +343,7 @@ MapBackend selection, semantics, and diagnostics are defined in
 [ADR-029](adr-029-mapbackend-strategy.md). This ADR focuses on immutability semantics and version
 retention.
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -349,7 +354,7 @@ retention.
 | Pure immutables | Fast but low-level API                                                          | Not suitable for complex object modeling |
 | Custom stores   | Controllable but high maintenance cost                                          | Not recommended                          |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -368,7 +373,7 @@ retention.
 - Persistent data structures: <https://en.wikipedia.org/wiki/Persistent_data_structure>
 - HAMT: <https://en.wikipedia.org/wiki/Hash_array_mapped_trie>
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -376,7 +381,7 @@ See the [ADR-001 appendix](adr-001-immutability/appendix.md) for representative 
 retention sketches, and supplemental notes. This ADR remains the normative decision record; the
 appendix is supporting material only.
 
----
+______________________________________________________________________
 
 ## Version History
 

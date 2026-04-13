@@ -1,12 +1,12 @@
 # Design: Bootstrap task worktree PyCharm entrypoint
 
----
+______________________________________________________________________
 
 ## Context
 
 The repository has one primary checkout that owns shared runtime state and should remain on `dev`. Task implementation belongs in linked `task/*` worktrees. The existing guard can repair the primary checkout branch, but the operator still has too much manual IDE work: create the worktree, apply tracked `.idea` settings, and open the task worktree in a separate PyCharm window. That manual gap is where branch drift and wrong-window edits happen.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -22,7 +22,7 @@ The repository has one primary checkout that owns shared runtime state and shoul
 - support arbitrary editors in this change
 - replace the existing primary checkout repair logic or task-branch naming rules
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -40,7 +40,7 @@ The repository has one primary checkout that owns shared runtime state and shoul
 
   - manual branch switching inside the primary PyCharm project was rejected because it relies on operator discipline instead of preserving the invariant in the workflow itself
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -50,7 +50,7 @@ The repository has one primary checkout that owns shared runtime state and shoul
 - Launcher resolution uses one deterministic order: explicit option, environment override, executable lookup, then common Windows install paths. Failure stays explicit rather than silently skipping the request.
 - Capability routing stays in `control-plane-coordination` because the stable invariant is multi-agent checkout isolation around one canonical integration root, not generic IDE tooling.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -58,7 +58,7 @@ The repository has one primary checkout that owns shared runtime state and shoul
 - Risk: optional IDE launch happens after worktree creation, so a launcher failure can leave a valid worktree behind. Mitigation: keep the failure explicit and non-destructive so the operator can open that worktree manually.
 - Trade-off: PyCharm-specific support is intentionally narrow. That keeps the change aligned with the concrete failure mode instead of inventing an editor abstraction that the repo does not need yet.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -66,7 +66,7 @@ The repository has one primary checkout that owns shared runtime state and shoul
 - keep the main `di-effect` PyCharm window on `dev` and treat it as the shared integration view only
 - open each task worktree in its own PyCharm window and do branch-local edits there
 
----
+______________________________________________________________________
 
 ## Open Questions
 

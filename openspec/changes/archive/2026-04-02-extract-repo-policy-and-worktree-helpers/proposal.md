@@ -1,6 +1,6 @@
 # Proposal: Extract Shared Repo Policy And Worktree Helpers
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -16,7 +16,7 @@ The local WIP in this worktree has already started extracting those helpers, but
 formalized as an OpenSpec change package. That makes the scope easy to misread and leaves the
 implementation without an explicit capability route.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -39,7 +39,7 @@ Out of scope:
 - Changing task or integration worktree user-visible semantics beyond preserving the current
   contract through shared helpers.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -59,18 +59,18 @@ None.
 If one work item diverges into separate semantic changes for RepoOS policy contracts and worktree
 bootstrap semantics, split it before implementation continues.
 
----
+______________________________________________________________________
 
 ## Impact
 
 - Affected code/tests:
 
   - [packages/di-effect-tooling/src/di_effect_tooling/repo/policy_loader.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy_loader.py)
-  - [packages/di-effect-tooling/src/di_effect_tooling/repo/_repo_contract_common.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/_repo_contract_common.py)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/\_repo_contract_common.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/_repo_contract_common.py)
   - [packages/di-effect-tooling/src/di_effect_tooling/repo/action_profile_contracts_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/action_profile_contracts_policy.py)
   - [packages/di-effect-tooling/src/di_effect_tooling/repo/assembly_dependency_contracts_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/assembly_dependency_contracts_policy.py)
   - [packages/di-effect-tooling/src/di_effect_tooling/repo/import_boundary_contracts_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/import_boundary_contracts_policy.py)
-  - [packages/di-effect-tooling/src/di_effect_tooling/repo/_worktree_common.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/_worktree_common.py)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/\_worktree_common.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/_worktree_common.py)
   - [packages/di-effect-tooling/src/di_effect_tooling/repo/integration_worktree.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/integration_worktree.py)
   - [packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree.py)
   - `tests/unit/di_effect_tooling/test_*policy*.py`

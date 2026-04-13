@@ -1,6 +1,6 @@
 # Proposal: Canonicalize YouTrack Env Contract
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -19,7 +19,7 @@ That drift created two concrete failures:
 The repository needs one shared typed YouTrack env contract so local runtime readiness and MCP
 projection surfaces converge on the same canonical values.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -41,7 +41,7 @@ Out of scope:
 - Broad MCP smoke workflow changes outside the YouTrack env contract.
 - Work-tracking provider policy or single-master authority changes.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -63,11 +63,12 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 
 - Affected code/tests:
+
   - `.config/env/tools/.env.tools.example`
   - `.config/tooling/mcp/catalog.toml`
   - `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py`
@@ -83,6 +84,7 @@ changes or separately classified change units before implementation.
   - `tools/mcp/mcp.youtrack.shared.example.json`
 
 - Interfaces, migrations, or operational risks:
+
   - Local YouTrack defaults now converge on port `8080`.
   - Repo-local YouTrack env values win for YouTrack-specific MCP template keys when tracked local
     env files are present.

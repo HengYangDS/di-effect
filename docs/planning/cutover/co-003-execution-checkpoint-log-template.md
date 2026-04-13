@@ -10,7 +10,7 @@
 
 Provide a stable template for cross-dialog checkpoint capture and recovery.
 
----
+______________________________________________________________________
 
 ## Template
 
@@ -48,7 +48,7 @@ Checkpoint: <checkpoint-id>
 - Rollback Hint:
 ```
 
----
+______________________________________________________________________
 
 ## Usage Rules
 

@@ -1,13 +1,13 @@
 # Proposal: Retire wave 1 semantic naming debt in blueprint and ecosystem SSOT
 
----
+______________________________________________________________________
 
 ## Intent
 
 Retire the first high-value batch of historical naming debt so live SSOT paths describe the stable
 subject they govern instead of rhetorical posture or temporal status wording.
 
----
+______________________________________________________________________
 
 ## Scope
 
@@ -26,7 +26,7 @@ Out of scope:
 - changing unrelated document bodies whose current paths are already semantically faithful; and
 - adding new forbidden token families or widening the semantic naming policy itself.
 
----
+______________________________________________________________________
 
 ## Approach
 
@@ -34,7 +34,7 @@ Treat semantic debt retirement as an atomic migration unit. A live document rena
 when the filesystem path, document title, registry, generated DocOS views, compatibility redirects,
 active references, and exact exception inventory all converge in one wave.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -51,7 +51,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 
@@ -76,7 +76,7 @@ changes or separately classified change units before implementation.
   - Retired exception entries now disappear immediately, which makes any missed old reference fail
     fast in validation instead of silently persisting.
 
----
+______________________________________________________________________
 
 ## Affected Specs
 

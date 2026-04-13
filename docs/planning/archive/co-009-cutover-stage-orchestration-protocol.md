@@ -11,7 +11,7 @@
 Define one unattended execution entrypoint for closing all cutover stages with deterministic
 evidence and per-stage recovery checkpoints.
 
----
+______________________________________________________________________
 
 ## Canonical Override
 
@@ -21,7 +21,7 @@ sequence, use:
 - [`bp-004-implementation-program-and-legacy-erasure.md`](../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
 - [`bp-007-w0-baseline-freeze-conflict-matrix.md`](../../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md)
 
----
+______________________________________________________________________
 
 ## Entrypoint
 
@@ -41,7 +41,7 @@ Explicit env source (recommended for unattended shells):
 python -m scripts.maintenance.run_cutover_stage_rollout --env-file .config/env/tools/.env.tools.local
 ```
 
----
+______________________________________________________________________
 
 ## Stage Command Contract
 
@@ -56,7 +56,7 @@ python -m scripts.maintenance.run_cutover_stage_rollout --env-file .config/env/t
 | `legacy_erasure`       | Legacy residue hard cleanup             | legacy marker gate and no-backup-residue gate                                         |
 | `operational_closeout` | Operational close                       | policy inventory snapshot and docs fast lane                                          |
 
----
+______________________________________________________________________
 
 ## Evidence Contract
 
@@ -67,7 +67,7 @@ python -m scripts.maintenance.run_cutover_stage_rollout --env-file .config/env/t
 
 Every stage is invalid if checkpoint or handoff for that stage is missing.
 
----
+______________________________________________________________________
 
 ## Failure Policy
 
@@ -86,7 +86,7 @@ Every stage is invalid if checkpoint or handoff for that stage is missing.
 - Baseline alignment includes `sync_tools_env_local --check` to block silent env-structure drift.
 - Drift evidence lane follows standard policy gate rules and fails on required gate violations.
 
----
+______________________________________________________________________
 
 ## Completion Definition
 

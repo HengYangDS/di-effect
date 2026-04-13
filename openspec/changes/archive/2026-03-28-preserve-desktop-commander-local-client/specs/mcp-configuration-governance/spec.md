@@ -1,6 +1,6 @@
 # Delta for mcp-configuration-governance
 
----
+______________________________________________________________________
 
 ## MODIFIED Requirements
 

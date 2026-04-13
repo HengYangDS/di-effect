@@ -14,7 +14,7 @@ This checklist guides deployment of the di-effect documentation portal to ReadTh
 
 Current state: infrastructure ready, local build validated, deployment ready.
 
----
+______________________________________________________________________
 
 ## Pre-Deployment Validation
 
@@ -42,7 +42,7 @@ Current state: infrastructure ready, local build validated, deployment ready.
 - [x] Format health: EXCELLENT
 - [x] Fidelity/Clarity/Elegance score: 4.8/5
 
----
+______________________________________________________________________
 
 ## ReadTheDocs Setup
 
@@ -89,14 +89,16 @@ Current state: infrastructure ready, local build validated, deployment ready.
 
   - DNS: add CNAME `docs.di-effect.io` -> `di-effect.readthedocs.io`.
 
----
+______________________________________________________________________
 
 ## Post-Deployment Validation
 
 ### Functional Testing
 
 - [ ] Verify homepage loads: `https://di-effect.readthedocs.io/`.
+
 - [ ] Confirm navigation: sidebar, toctree, search bar.
+
 - [ ] Verify key pages:
 
   - Docs README: `https://di-effect.readthedocs.io/en/latest/README.html`
@@ -104,6 +106,7 @@ Current state: infrastructure ready, local build validated, deployment ready.
   - ADR Index: `https://di-effect.readthedocs.io/en/latest/adr/README.html`
 
 - [ ] Test search queries: "DI+Effect", "ADR-001", "Resource limits".
+
 - [ ] Verify Mermaid diagram rendering in ADRs and guides.
 
 ### Performance Testing
@@ -116,7 +119,7 @@ Current state: infrastructure ready, local build validated, deployment ready.
 - [ ] Enable ReadTheDocs analytics (Admin -> Analytics).
 - [ ] Configure Google Analytics (Admin -> Integrations).
 
----
+______________________________________________________________________
 
 ## Integration with CI/CD
 
@@ -145,7 +148,7 @@ Current state: infrastructure ready, local build validated, deployment ready.
   - RUN-74A (doc-checks-fast) for change-only validation
   - RUN-74 (docs build) before release
 
----
+______________________________________________________________________
 
 ## Maintenance Procedures
 
@@ -191,7 +194,7 @@ Search issues:
 1. Clear browser cache.
 1. Contact ReadTheDocs support if persistent.
 
----
+______________________________________________________________________
 
 ## Rollback Procedure
 
@@ -230,7 +233,7 @@ git push origin master
 # ReadTheDocs will rebuild within 1-2 minutes
 ```
 
----
+______________________________________________________________________
 
 ## Success Criteria
 
@@ -250,7 +253,7 @@ Nice-to-have (non-blocking):
 - [ ] PDF download available
 - [ ] Mermaid diagrams render
 
----
+______________________________________________________________________
 
 ## Contact and Support
 
@@ -266,7 +269,7 @@ Project contacts:
 - Technical contact: [DevOps/SRE Team]
 - Emergency contact: [On-call rotation]
 
----
+______________________________________________________________________
 
 ## Deployment Timeline
 
@@ -288,7 +291,7 @@ Automatic on every push to `master`:
 - Build time: 5-10 minutes
 - Total: ~10 minutes (automated)
 
----
+______________________________________________________________________
 
 ## Commands Reference
 
@@ -335,7 +338,7 @@ python -m scripts.maintenance.add_doc_dates
 python -m scripts.run.run_policy
 ```
 
----
+______________________________________________________________________
 
 ## Troubleshooting
 
@@ -349,7 +352,7 @@ Common issues and fixes:
 - Version switcher not working. Activate versions in ReadTheDocs admin panel.
 - PDF build fails. Validate images and diagrams for LaTeX compatibility.
 
----
+______________________________________________________________________
 
 ## Version History
 
@@ -358,7 +361,7 @@ Common issues and fixes:
 | 1.1     | 2026-02-21 | Align RTD Python version and Mermaid note |
 | 1.0     | 2026-02-20 | Initial deployment checklist created      |
 
----
+______________________________________________________________________
 
 ## Checklist Metadata
 

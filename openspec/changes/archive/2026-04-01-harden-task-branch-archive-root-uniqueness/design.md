@@ -1,6 +1,6 @@
 # Design: Harden task branch archive root uniqueness
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -15,7 +15,7 @@ That shared layer currently derives a default archive root from a UTC timestamp 
 the second. Repeated cleanup runs inside the same second can therefore collide on the same
 directory.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -25,14 +25,14 @@ directory.
 - Use deterministic numeric suffixes (`-01`, `-02`, ...) instead of random tokens so operators can
   still reason about archive batches chronologically.
 
----
+______________________________________________________________________
 
 ## Trade-offs
 
 - The archive root name may be slightly longer during burst cleanup periods.
 - This is preferable to a false failure on a valid local cleanup command.
 
----
+______________________________________________________________________
 
 ## Validation
 

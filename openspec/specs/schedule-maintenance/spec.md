@@ -1,13 +1,15 @@
 # Schedule Maintenance Specification
 
----
+______________________________________________________________________
 
 ## Purpose
 
 Runtime schedule semantics and maintenance operations.
 
----
+______________________________________________________________________
+
 ## Requirements
+
 ### Requirement: Temporal Schedule Catchup Window Zero Disables Backfill
 
 Temporal schedule maintenance MUST treat non-positive catchup-window values as an explicit request to disable backfill.

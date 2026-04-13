@@ -24,7 +24,7 @@
 > **Usage**: Prefer safe, deterministic encoding for logs and diagnostics; schema validation remains
 > outside core.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -45,7 +45,7 @@
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -65,7 +65,7 @@ uses optional adapters for schema or performance-oriented libraries.
 This ADR evaluates marshmallow and other serialization options and sets the strategy for core and
 optional integrations.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
@@ -106,7 +106,7 @@ integrated without violating core guarantees?
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -136,7 +136,7 @@ This ADR defines which budgets apply.
   (see [ADR-011](adr-011-observability-strategy.md)).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -169,7 +169,7 @@ dependencies.
 - Schema frameworks are evaluated as optional adapters, not core.
 - Performance-oriented JSON backends may be used only as optional fast paths.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -207,7 +207,7 @@ dependencies.
 - **Constraints**: Includes type metadata, security concerns, and non-deterministic output;
   unsuitable for logs and telemetry.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -241,7 +241,7 @@ flowchart LR
 1. Deterministic output -> cycle detection, truncation rules, and stable ordering in core encoders.
 1. Dependency-robust core -> stdlib `json` by default; schema libs remain optional adapters.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -262,7 +262,7 @@ flowchart LR
  class adapters,py,SafeJSONEncoder terminal
 ```
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -280,7 +280,7 @@ flowchart LR
 | Optional adapters drift        | Inconsistent behavior       | Low    | Keep adapters thin; test hooks             |
 | Performance gaps vs C libs     | Slower dumps for large data | Low    | Optional fast path with performance checks |
 
----
+______________________________________________________________________
 
 ## Compatibility Strategy
 
@@ -295,7 +295,7 @@ flowchart LR
 - **Version gating**: adapters must honor the project Python support policy; no core hard-dep on
   libs that drop 3.6.
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -308,7 +308,7 @@ flowchart LR
 | msgspec/orjson/ujson/rapidjson as core | Performance only; still need encoders and wheels        | Not adopted |
 | jsonpickle as core                     | Non-deterministic and security-sensitive                | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -320,7 +320,7 @@ flowchart LR
 - [`tox.ini`](../../../tox.ini)
 - `SECURITY.md`
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -407,7 +407,7 @@ Notes:
 | ujson/rapidjson | High | Med               | Low          | Opt          |
 | jsonpickle      | Low  | Med               | Med/Varies   | Not for core |
 
----
+______________________________________________________________________
 
 ## Version History
 

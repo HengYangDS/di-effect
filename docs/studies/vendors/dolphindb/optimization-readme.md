@@ -4,7 +4,7 @@ Performance tuning, query optimization, and advanced techniques
 
 - **Last Updated**: 2026-02-20
 
----
+______________________________________________________________________
 
 ## Documents
 
@@ -30,7 +30,7 @@ Performance tuning, query optimization, and advanced techniques
 - [query_optimization](optimization-query-optimization.md)
 - [subscription_fault_tolerance](optimization-subscription-fault-tolerance.md)
 
----
+______________________________________________________________________
 
 ## Navigation
 

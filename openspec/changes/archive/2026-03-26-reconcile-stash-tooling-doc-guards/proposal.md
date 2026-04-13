@@ -1,6 +1,6 @@
 # Proposal: Reconcile Residual Stash Tooling and Docs Guards
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -13,7 +13,7 @@ This change narrows the reconciliation to the surviving behavior that is still m
 from the tree: repo-neutral documentation navigation, stricter documentation-entrypoint
 validation, shared validation-helper reuse, and launcher-aware tool-stack reporting.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -38,7 +38,7 @@ Out of scope:
 - Using this recovery change as the vehicle for broader package- or tooling-level
   architecture redesign.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -53,7 +53,7 @@ None.
   changed-only diff resolution; facet:surface=docs,cli,tooling;
   facet:lifecycle=validation,recovery
 
----
+______________________________________________________________________
 
 ## Impact
 

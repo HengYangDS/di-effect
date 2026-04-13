@@ -17,7 +17,7 @@ Docker-first critical runtime, and IDE-neutral collaboration.
 This plan is documentation-first and recovery-first: every step must be resumable from repository
 artifacts without hidden chat memory.
 
----
+______________________________________________________________________
 
 ## Canonical Override
 
@@ -29,7 +29,7 @@ authorities are:
 
 Legacy runtime brand terms in this file are historical planning residue only.
 
----
+______________________________________________________________________
 
 ## Non-Negotiable Constraints
 
@@ -42,7 +42,7 @@ Legacy runtime brand terms in this file are historical planning residue only.
 - Explicit exception boundary remains valid: keep `di-effect-compat` and py36+ compatibility
   mechanisms.
 
----
+______________________________________________________________________
 
 ## Canonical Information Topology (Target)
 
@@ -61,7 +61,7 @@ Rule:
 - If content explains how to operate/understand, it belongs to SSOT docs.
 - If content executes policy, it belongs to scripts and must be traceable to docs.
 
----
+______________________________________________________________________
 
 ## OpenSpec Domain Contract
 
@@ -73,6 +73,7 @@ Rule:
 ### [`openspec/changes/`](../../../../openspec/changes/README.md)
 
 - Stores proposal packets before archival.
+
 - Every packet must include:
 
   - scope and non-goals,
@@ -85,13 +86,16 @@ Rule:
 - Stores decision records that explain tradeoffs and selected path.
 - Every behavior-breaking or governance-breaking move must reference at least one decision artifact.
 
----
+______________________________________________________________________
 
 ## Documentation Contract (DocOS + Registry)
 
 - `docs/ssot/REGISTRY.md` remains the authoritative doc inventory.
+
 - Planning docs are execution overlays, not replacements for OpenSpec truths.
+
 - Naming must be semantic and stable; no opaque progress IDs as primary navigation.
+
 - Every new planning document must define:
 
   - purpose,
@@ -99,7 +103,7 @@ Rule:
   - acceptance criteria,
   - exact operator commands.
 
----
+______________________________________________________________________
 
 ## Control-Plane and IDE Decoupling
 
@@ -118,7 +122,7 @@ Rule:
 - JetBrains and VSCode both terminate into repository scripts and provider contracts.
 - IDE plugins are productivity adapters only, never authority surfaces.
 
----
+______________________________________________________________________
 
 ## Migration Waves (Semantic, No P-Numbering)
 
@@ -158,7 +162,7 @@ Rule:
 - Run one end-to-end pilot proving human + multi-agent continuity.
 - Output: closeout dossier with replayable commands and artifacts.
 
----
+______________________________________________________________________
 
 ## Execution Streams Per Unattended Batch
 
@@ -171,7 +175,7 @@ Each unattended batch must advance at least three streams:
 
 A batch touching only superficial format/naming changes is invalid.
 
----
+______________________________________________________________________
 
 ## Mandatory Evidence for Each Wave
 
@@ -184,7 +188,7 @@ A batch touching only superficial format/naming changes is invalid.
 
 Evidence paths must remain under repository-controlled directories.
 
----
+______________________________________________________________________
 
 ## Acceptance Criteria (Final)
 
@@ -195,7 +199,7 @@ Evidence paths must remain under repository-controlled directories.
 - 0 dual-master authority violations.
 - SSOT registry and documentation quality gates continuously green.
 
----
+______________________________________________________________________
 
 ## Immediate Next Batch (Now)
 
@@ -205,7 +209,7 @@ Evidence paths must remain under repository-controlled directories.
 1. Land first structure-cutover batch with evidence and rollback hooks.
 1. Re-run full doc and policy gates before the next unattended cycle.
 
----
+______________________________________________________________________
 
 ## References
 
@@ -214,7 +218,7 @@ Evidence paths must remain under repository-controlled directories.
 - [Authority Lock GitLab Single-Master Plan](authority-lock-gitlab-single-master-plan.md)
 - [Cutover Stage Orchestration Protocol](../../cutover/co-009-cutover-stage-orchestration-protocol.md)
 
----
+______________________________________________________________________
 
 ## Archive Candidate Exit Conditions
 

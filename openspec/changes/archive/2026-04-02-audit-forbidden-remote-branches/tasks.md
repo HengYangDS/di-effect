@@ -1,6 +1,6 @@
 # Tasks: Audit forbidden remote branch publication residue
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,18 +8,18 @@
 - Progress: 7/7 completed
 - Last Updated: 2026-04-02
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
 - [x] 0.1 Confirm the repository already blocks new publication of `task/*` and `integration/*`, so
   the required slice is residue audit rather than another push blocker.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -28,7 +28,7 @@
   `--strict` support.
 - [x] 1.3 Update script inventory and runbook docs for the new local audit command.
 
----
+______________________________________________________________________
 
 ## Validation
 

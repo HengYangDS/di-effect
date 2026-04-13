@@ -5,7 +5,7 @@
 - **Audience**: Architects, senior engineers
 - **Last Updated**: 2026-02-20
 
----
+______________________________________________________________________
 
 ## Documents
 
@@ -20,7 +20,7 @@
 | [integration-streaming-patterns.md](integration-streaming-patterns.md)     | Streaming integration patterns              | 20 min    |
 | [integration-integration-map.md](integration-integration-map.md)           | Complete integration topology               | 15 min    |
 
----
+______________________________________________________________________
 
 ## Integration Patterns
 
@@ -42,7 +42,7 @@
 - CSV export for reporting
 - API serving for applications
 
----
+______________________________________________________________________
 
 ## Related Sections
 

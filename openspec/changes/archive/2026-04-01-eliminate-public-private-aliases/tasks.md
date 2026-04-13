@@ -1,6 +1,6 @@
 # Tasks: Eliminate public/private alias shims
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,7 +8,7 @@
 - Progress: 10/10 completed
 - Last Updated: 2026-04-01
 
----
+______________________________________________________________________
 
 ## Completed Work
 
@@ -32,14 +32,14 @@
 - Promoted the former attr-rooted fake-private inventory scan into the repo-local AST proof gate so commits and policy lanes now fail `private local <- public-root attribute` shims directly.
 - Validated the cleanup with targeted Ruff, pytest, repo-local alias-shim enforcement, `check_spec_deltas`, and `openspec validate --changes`.
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
 - [x] 0.1 Inventory the repo-wide alias-shim anti-pattern and confirm the real scope includes equivalent import-alias variants.
 - [x] 0.2 Route the invariant to `proof-baseline` and keep the authority repo-local instead of remote-review-first.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -49,14 +49,14 @@
 - [x] 1.2c Remove equivalent top-level direct assignment aliases that disguise `_private` names as public local names or disguise public names as fake-private local names.
 - [x] 1.3 Add and wire one AST-backed repo-local checker for assignment and import alias shims.
 
----
+______________________________________________________________________
 
 ## Validation
 
 - [x] 2.1 Add targeted regression coverage for the checker, policy wiring, and touched cleanup surfaces.
 - [x] 2.2 Run targeted lint, pytest, repo-local checker, and OpenSpec validation for the change.
 
----
+______________________________________________________________________
 
 ## Closeout
 

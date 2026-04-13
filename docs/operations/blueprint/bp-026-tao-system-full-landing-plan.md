@@ -1,9 +1,13 @@
 # BP-026: Tao System Full Landing Plan and Batch Fracture Program
 
 - **Status**: Active
+
 - **Last Updated**: 2026-04-12
+
 - **Reference map**: [Blueprint Index](README.md)
+
 - **Depends on**:
+
   - [system/tao.md](../../../system/tao.md)
   - [ADR-039](../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md)
   - [ADR-041](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md)
@@ -27,7 +31,7 @@ This blueprint is therefore both:
 1. the immediate execution program for converging the current oversized `task/kernel-convergence`
    batch into closeout-capable slices.
 
----
+______________________________________________________________________
 
 ## Executive Summary
 
@@ -72,7 +76,7 @@ The main execution priority is to reduce semantic closure risk:
 1. harden left-shifted gates, and only then
 1. continue package, docs, and workflow convergence.
 
----
+______________________________________________________________________
 
 ## First-Principles Judgment
 
@@ -117,7 +121,7 @@ Therefore:
 Under the current model, adding `charter.md` would increase ontology count without adding meaning.
 That violates the kernel.
 
----
+______________________________________________________________________
 
 ## One Kernel, Two Rails
 
@@ -148,7 +152,7 @@ Both rails consume the same shared substrate:
 The shared substrate is not a third rail and not a third truth center.
 It exists only because both rails need the same lower shells.
 
----
+______________________________________________________________________
 
 ## Normative Axis and Evidentiary Axis
 
@@ -184,7 +188,7 @@ If the normative axis and evidentiary axis disagree:
 
 This is how the system avoids both fiction and chaos.
 
----
+______________________________________________________________________
 
 ## Artifact Ladder
 
@@ -216,7 +220,7 @@ A well-formed repository change usually moves through this chain:
 Not every change needs every artifact.
 But every durable change must be explainable by this ladder.
 
----
+______________________________________________________________________
 
 ## Meta Thinking, Without Ontology Inflation
 
@@ -267,7 +271,7 @@ This is the repository version of:
 
 without turning the ten thousand things into ten thousand new truth centers.
 
----
+______________________________________________________________________
 
 ## Tooling Selection From First Principles
 
@@ -323,7 +327,7 @@ The rule is:
 
 So the canonical answer is yes: governed PostgreSQL belongs in Docker.
 
----
+______________________________________________________________________
 
 ## Package Topology Target
 
@@ -389,7 +393,7 @@ The correct split is:
 
 If two packages both own the same kind of graph logic, the repo is still violating SSOT and DRY.
 
----
+______________________________________________________________________
 
 ## What This Plan Must Eliminate
 
@@ -404,7 +408,7 @@ This plan is only successful if it removes the following failure modes at the ro
 
 The repository should behave as if redundant shapes had never been allowed to stabilize.
 
----
+______________________________________________________________________
 
 ## Full Landing Program
 
@@ -573,7 +577,7 @@ This is the actual `meta thinking` landing.
 
 The repository gets structurally simpler as it evolves, not structurally noisier.
 
----
+______________________________________________________________________
 
 ## Why Current Pre-Work Is More Urgent Than More Local Refactor
 
@@ -596,7 +600,7 @@ That makes continued refactoring inside the same unsliced batch a direct threat 
 So batch fracture and precondition hardening are not side quests.
 They are prerequisites for landing the kernel correctly.
 
----
+______________________________________________________________________
 
 ## Continuity, Long Sessions, and History Loss
 
@@ -643,7 +647,7 @@ A new session should be able to recover by reading, in order:
 
 If that chain is insufficient, the repository still depends too much on hidden chat memory.
 
----
+______________________________________________________________________
 
 ## Acceptance Criteria
 
@@ -660,7 +664,7 @@ This blueprint is only considered landed when all of the following are true:
 1. repeated late failures are moved earlier or explicitly justified as inherently late,
 1. the repository becomes easier to change as it becomes more powerful.
 
----
+______________________________________________________________________
 
 ## Immediate Execution Order
 
@@ -677,7 +681,7 @@ For the current worktree, the next strict order is:
 This is the shortest path to the full landing.
 Any attempt to skip these steps will create another round of parallel surfaces and cleanup debt.
 
----
+______________________________________________________________________
 
 ## References
 

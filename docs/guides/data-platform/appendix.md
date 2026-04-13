@@ -44,7 +44,7 @@ This entry point keeps stable anchors and links to focused companion pages under
 
 For cross-links and navigation, use the section index above.
 
----
+______________________________________________________________________
 
 ## Contents
 
@@ -90,7 +90,7 @@ For cross-links and navigation, use the section index above.
 - [Unified Substrate Matrix](#unified-substrate-matrix)
 - [Evolution Path Matrix](#evolution-path-matrix)
 
----
+______________________________________________________________________
 
 ## Policy DSL - Metadata Keys
 
@@ -113,7 +113,7 @@ Key takeaways:
 - Unknown keys are preserved but not enforced by default.
 - Registry parsing is fail-fast: wrong shapes raise TypeError; content issues raise ValueError.
 
----
+______________________________________________________________________
 
 ## Naming Conventions - Events vs Metrics vs Metadata
 
@@ -349,7 +349,7 @@ Notes:
 - `redis` store types cover Redis protocol-compatible engines (for example, Dragonfly); keep
   `checkpoint.store.type` and `cache.store` as `redis` for portability.
 
----
+______________________________________________________________________
 
 ## Policy Validation - Metadata Lint
 
@@ -364,7 +364,7 @@ Key takeaways:
 - Type/key validation is strict in CI; runtime warns and preserves unknown keys.
 - Semantic rules prevent invalid combinations.
 
----
+______________________________________________________________________
 
 ## Type/Key Validation and Workflow - SSOT
 
@@ -475,7 +475,7 @@ Notes:
 - `memmap` requires `sink.path` + `memmap.dtype` + `memmap.shape`.
 - `sink.mode` in {append,overwrite,merge}.
 
----
+______________________________________________________________________
 
 ## Policy Compatibility Matrix
 
@@ -493,7 +493,7 @@ Key takeaways:
 Legend: **Native** = built-in orchestrator support; **Mapped** = via adapter mapping; **External** =
 via extension services.
 
----
+______________________________________________________________________
 
 ## Orchestrator Policies
 
@@ -518,7 +518,7 @@ Notes:
 - External policies are handled by adapters or integration services.
 - Mapped policies translate to native constructs where available.
 
----
+______________________________________________________________________
 
 ## Adapter Policy Implementation
 
@@ -564,7 +564,7 @@ Notes:
 - External policies can be implemented via separate tasks or hooks.
 - `backfill.dedup_key` and `backfill.late_policy` are enforced in adapter logic.
 
----
+______________________________________________________________________
 
 ## Metadata Example - Full ETL
 
@@ -635,7 +635,7 @@ Notes:
 - Adapters map fields into native constructs or external services.
 - DolphinDB fields can live in the same step metadata or a separate `ddb_step_meta`.
 
----
+______________________________________________________________________
 
 ## Policy Enforcement Flow
 
@@ -678,7 +678,7 @@ Notes:
 - Governance runs before step execution to avoid PII exposure.
 - Quality checks may run after execution and write audit artifacts.
 
----
+______________________________________________________________________
 
 ## Adapter Policy Snippets
 
@@ -705,7 +705,7 @@ Notes:
 - The mapping logic belongs in adapter packages.
 - Keep core and PipelineSpec immutable.
 
----
+______________________________________________________________________
 
 ## End-to-End Metadata Threading
 
@@ -772,7 +772,7 @@ Notes:
 - `pipeline_meta` and `step_meta` follow Metadata Example - Full ETL.
 - Adapters map policies during build or export.
 
----
+______________________________________________________________________
 
 ## Policy Conflict Resolution
 
@@ -830,7 +830,7 @@ Notes:
 - Schedule granularity inference uses `croniter` when available (baseline 2020-01-01 UTC), with a
   heuristic fallback when it is not installed.
 
----
+______________________________________________________________________
 
 ## Policy Validation Workflow
 
@@ -841,7 +841,7 @@ Notes:
 See Type/Key Validation and Workflow - SSOT for the combined type/key + semantic validation flow
 and `policy_mode` example.
 
----
+______________________________________________________________________
 
 ## Policy Compliance Checklist
 
@@ -866,7 +866,7 @@ Checklist:
 - `obs.*` is set for tier-1 datasets.
 - `source.*` + `sink.*` are set for external IO; `governance.*` is set when PII is processed.
 
----
+______________________________________________________________________
 
 ## Canonical Examples
 
@@ -879,7 +879,7 @@ Checklist:
 Reader guide: Use these as the canonical reference for contract examples; other snippets are
 illustrative only.
 
----
+______________________________________________________________________
 
 ## PipelineSpec + StepSpec - Minimal
 
@@ -939,115 +939,115 @@ Notes:
 - Precedence and conflict examples live in Policy Conflict Resolution.
 - Runtime context normalization rules live in the Adapter contract (ADR-035).
 
----
+______________________________________________________________________
 
 ## Data Map Exports and Examples
 
 Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#data-map-exports-and-examples).
 
----
+______________________________________________________________________
 
 ## Impact Analysis Report Template
 
 Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#impact-analysis-report-template).
 
----
+______________________________________________________________________
 
 ## Data Map Snapshot Schema (Minimal)
 
 Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#data-map-snapshot-schema-minimal).
 
----
+______________________________________________________________________
 
 ## Data Map Health Extension (Optional)
 
 Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#data-map-health-extension-optional).
 
----
+______________________________________________________________________
 
 ## Access Review Template (Minimal)
 
 Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#access-review-template-minimal).
 
----
+______________________________________________________________________
 
 ## Ops Report Template (Minimal)
 
 Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#ops-report-template-minimal).
 
----
+______________________________________________________________________
 
 ## Data Map Health Panel (Minimal)
 
 Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#data-map-health-panel-minimal).
 
----
+______________________________________________________________________
 
 ## Integration Acceptance Checklist (Minimum)
 
 Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#integration-acceptance-checklist-minimum).
 
----
+______________________________________________________________________
 
 ## Signal Dictionary (Minimal)
 
 Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#signal-dictionary-minimal).
 
----
+______________________________________________________________________
 
 ## Default Thresholds (Minimal)
 
 Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#default-thresholds-minimal).
 
----
+______________________________________________________________________
 
 ## Data-Type Quality Thresholds (Minimal)
 
 Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#data-type-quality-thresholds-minimal).
 
----
+______________________________________________________________________
 
 ## Tier-to-Threshold Matrix (Minimal)
 
 Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#tier-to-threshold-matrix-minimal).
 
----
+______________________________________________________________________
 
 ## Template-to-Acceptance Mapping (Minimal)
 
 Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#template-to-acceptance-mapping-minimal).
 
----
+______________________________________________________________________
 
 ## Operational Evidence Mapping (Minimal)
 
 Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#operational-evidence-mapping-minimal).
 
----
+______________________________________________________________________
 
 ## Canary and Rollback Template (Minimal)
 
 Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#canary-and-rollback-template-minimal).
 
----
+______________________________________________________________________
 
 ## Source Failover Audit Payload (Minimal)
 
 Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#source-failover-audit-payload-minimal).
 
----
+______________________________________________________________________
 
 ## CSV Params (File/Object Store)
 
 Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#csv-params-fileobject-store).
 
----
+______________________________________________________________________
 
 ## Unified Substrate Matrix
 
 Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#unified-substrate-matrix).
 
----
+______________________________________________________________________
 
 ## Evolution Path Matrix
 

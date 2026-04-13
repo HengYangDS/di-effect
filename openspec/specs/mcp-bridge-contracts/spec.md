@@ -1,12 +1,12 @@
 # Mcp Bridge Contracts Specification
 
----
+______________________________________________________________________
 
 ## Purpose
 
 Thin CLI-backed MCP bridge behavior and the proof contract that verifies the bridge through the real OpenSpec surface.
 
----
+______________________________________________________________________
 
 ## Requirements
 

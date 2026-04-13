@@ -24,7 +24,7 @@ links:
 - Keep Mermaid 9.1.7 compatible output and existing lint/render gates.
 - Monitor Structurizr vNext and re-evaluate when the consolidated tooling stabilizes.
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -33,7 +33,7 @@ links:
   diagram grammars.
 - Any architecture boundary change must remain in ADR/SSOT.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -42,13 +42,13 @@ links:
 - Keep Mermaid 9.1.7 compatible output and existing lint/render gates.
 - Monitor Structurizr vNext and re-evaluate when the consolidated tooling stabilizes.
 
----
+______________________________________________________________________
 
 ## Alternatives Considered
 
 - No competing option was selected as the preferred decision.
 
----
+______________________________________________________________________
 
 ## Consequences
 
@@ -56,13 +56,13 @@ links:
 - Tooling adds a lightweight modeling step before complex changes.
 - Export output must be reviewed to meet Mermaid label and layout rules.
 
----
+______________________________________________________________________
 
 ## Rollback Plan
 
 - Revert Structurizr adoption and return to Mermaid-only workflow.
 
----
+______________________________________________________________________
 
 ## Evidence
 

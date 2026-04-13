@@ -1,6 +1,6 @@
 # Design: Retire doc-format baseline shell
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -9,7 +9,7 @@ but the repository no longer tracks that file. The old contract left `check_doc_
 ambiguous state: default execution looked like it had a baseline, while explicit custom baseline
 paths were silently treated as empty when missing.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -31,7 +31,7 @@ retired baseline and exception shells.
 `--update-baseline` still requires a concrete output path. When no tracked default baseline exists,
 callers must pass `--baseline <path>` if they want to materialize an ad hoc comparison file.
 
----
+______________________________________________________________________
 
 ## Validation
 

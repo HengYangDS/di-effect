@@ -1,6 +1,6 @@
 # Tasks: Harden Repo-Local MCP Portability
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 10/10 completed
 - Last Updated: 2026-03-26
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@
 - [x] 0.2 Route the change to the live `mcp-configuration-governance` capability.
 - [x] 0.3 Record why repo-relative output is preferred over non-runnable sample markers.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -32,7 +32,7 @@
   with safe example values from the tracked MCP/env contract.
 - [x] 1.4 Add focused regression coverage for repo-local MCP portability normalization.
 
----
+______________________________________________________________________
 
 ## Validation
 

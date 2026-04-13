@@ -1,6 +1,6 @@
 # Delta for Mcp Bridge Contracts
 
----
+______________________________________________________________________
 
 ## ADDED Requirements
 
@@ -22,7 +22,7 @@ Repository proof lanes MUST validate the `openspec` MCP bridge through the track
 - THEN the drill verdict MUST fail or block
 - AND the retained evidence MUST show the MCP smoke failure explicitly
 
----
+______________________________________________________________________
 
 ## REMOVED Requirements
 

@@ -32,7 +32,7 @@ Primary cost drivers:
 - Cross-language canonicalization and FFI hardening (`cross_language_canonicalization`).
 - Conformance suite and optimizer regression checks (`conformance_optimization`).
 
----
+______________________________________________________________________
 
 ## Risk Register (Plan-Specific)
 
@@ -44,7 +44,7 @@ Primary cost drivers:
 | FFI boundary instability (`cross_language_canonicalization`) | Integration churn                    | Keep Rust optional until hash parity is stable.                   |
 | Governance enforcement too early                             | Blocked pipelines                    | Stage enforcement after `governance_consistency` parity coverage. |
 
----
+______________________________________________________________________
 
 ## Open Decisions
 
@@ -53,7 +53,7 @@ Primary cost drivers:
   `conformance_optimization`).
 - Governance lineage system of record for audit linkage.
 
----
+______________________________________________________________________
 
 ## References
 

@@ -16,7 +16,7 @@ Two documentation-governance surfaces had started to work against each other.
 The repository needs tracked generated docs to stay stable after commit, and it needs the
 architecture guide split to follow a real semantic boundary rather than a mechanical line cut.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -39,7 +39,7 @@ Out of scope:
 - redesigning retained test report storage
 - rewriting the runtime guidance beyond the semantic split and routing cleanup
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -58,7 +58,7 @@ None.
   the same change; facet:lifecycle=authoring,validation; facet:surface=docs,registry;
   facet:consumer=human,agent; facet:authority=repo-local
 
----
+______________________________________________________________________
 
 ## Impact
 

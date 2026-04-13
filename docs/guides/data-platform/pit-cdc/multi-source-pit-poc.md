@@ -15,7 +15,7 @@
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
----
+______________________________________________________________________
 
 ## Purpose
 
@@ -26,7 +26,7 @@ This PoC demonstrates two upstream sources (RDBMS + CSV) normalized into a CDC e
 into a PIT zipper table written to DolphinDB (`sink.type = dolphindb`). Checkpoint and
 reconciliation metrics are emitted as file sinks alongside the zipper output.
 
----
+______________________________________________________________________
 
 ## Capability Statement
 
@@ -36,7 +36,7 @@ reconciliation metrics are emitted as file sinks alongside the zipper output.
 - Checkpoint output is emitted as a file sink for audit and replay.
 - Reconciliation metrics capture overlap keys and latest-source dominance.
 
----
+______________________________________________________________________
 
 ## PoC DSL (Multi-source to PIT)
 
@@ -80,7 +80,7 @@ spec = (
 )
 ```
 
----
+______________________________________________________________________
 
 ## PoC ETL Run (Minimal)
 
@@ -93,7 +93,7 @@ Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with mod
 RUN-80 examples.data_fusion.multi_source_pit
 ```
 
----
+______________________________________________________________________
 
 ## Execution Notes
 
@@ -103,7 +103,7 @@ RUN-80 examples.data_fusion.multi_source_pit
   `di_effect_data.cdc.build_checkpoint`.
 - Metrics are stored in `cdc_metrics.json` to prove multi-source overlap handling.
 
----
+______________________________________________________________________
 
 ## Evidence Bundle
 

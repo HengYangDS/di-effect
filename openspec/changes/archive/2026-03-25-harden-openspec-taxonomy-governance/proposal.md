@@ -1,6 +1,6 @@
 # Proposal: Harden OpenSpec Taxonomy Governance
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -15,7 +15,7 @@ parallel registry. The live capability `design.md` files should become the check
 boundary surface, proposals should route through those live registries, and validation
 should fail when sub-capability ownership becomes ambiguous or stale.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -32,7 +32,7 @@ Out of scope:
 - Replacing official OpenSpec CLI lifecycle commands with a repo-local workflow.
 - Creating a second taxonomy registry file that duplicates the live capability boundary docs.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -45,7 +45,7 @@ None.
 - `governance`: primary invariant=live capability taxonomy must remain MECE by routing every requirement through a registered sub-capability and explicit split or merge criteria; via=taxonomy-governance; change=require machine-checkable live boundary registries and change splitting when work spans multiple primary invariants.
 - `quality`: primary invariant=repo-local OpenSpec validation must prove taxonomy contracts instead of only checking metadata presence; via=openspec-validation; change=validate live sub-capability registries, global uniqueness, and active proposal `via=` references against current-truth boundary docs.
 
----
+______________________________________________________________________
 
 ## Impact
 

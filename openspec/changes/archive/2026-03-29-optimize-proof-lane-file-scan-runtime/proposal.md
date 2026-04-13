@@ -1,6 +1,6 @@
 # Proposal: Optimize proof-lane file-scan runtime
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -21,7 +21,7 @@ The current evidence is concrete:
 This is a proof-lane runtime problem, not a correctness problem. The repository should preserve the
 same proof surface while eliminating redundant file-system work that Docker amplifies.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -42,7 +42,7 @@ Out of scope:
 - adding changed-only shortcuts beyond the existing manifest-driven contracts
 - weakening Docker-backed proof semantics or replacing them with host-only assumptions
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -57,7 +57,7 @@ None.
   accelerators preserve the existing candidate scope and finding set; facet:lifecycle=validation;
   facet:surface=policy,script; facet:execution=host,container; facet:authority=repo-local
 
----
+______________________________________________________________________
 
 ## Impact
 

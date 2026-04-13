@@ -1,6 +1,6 @@
 # Design: Stabilize Hook Tool Env Loading
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -14,7 +14,7 @@ Hooks run before any packaging bootstrap can be assumed, which is why `.githooks
 already carries a small dynamic-import bridge for tool-stack constants. The env-loading
 fix needs the same style of bridge instead of a second shell fallback path.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -30,7 +30,7 @@ fix needs the same style of bridge instead of a second shell fallback path.
 - Changing compose service definitions or renaming autonomy env keys.
 - Introducing a hook-specific env registry outside the existing repo env helpers.
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -49,7 +49,7 @@ fix needs the same style of bridge instead of a second shell fallback path.
 
   - shell-side fallback literals or `${VAR:-default}` compose defaults, because they would recreate a second tracked default source outside `.env.tools.example`
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -58,14 +58,14 @@ fix needs the same style of bridge instead of a second shell fallback path.
 - Reuse the same resolved path for setup hints so operator guidance matches runtime behavior.
 - Keep the change scoped to hook startup; quality proof remains targeted unit tests plus the normal OpenSpec validation flow.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
 - Dynamic imports can drift from the repo helper module path: mitigate by mirroring the existing `_tool_stack_defaults.py` pattern and keeping tests on the resolved path behavior.
 - Compose behavior depends on argument ordering: mitigate by adding the env file in the shared compose base command instead of per-call string concatenation.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -74,7 +74,7 @@ fix needs the same style of bridge instead of a second shell fallback path.
 - Add or update unit tests for compose command construction.
 - Validate the targeted hook tests and the affected OpenSpec checks.
 
----
+______________________________________________________________________
 
 ## Open Questions
 

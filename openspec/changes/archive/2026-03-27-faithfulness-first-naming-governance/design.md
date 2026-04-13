@@ -1,6 +1,6 @@
 # Design: Faithfulness-first naming governance
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -20,7 +20,7 @@ semantic rule itself: some guidance treated numbered series prefixes as a genera
 scripts enforced only casing, and historical filenames with `current`, `final`, `full-picture`, or
 `perfect-design` kept leaking the idea that rhetorical or temporal wording was acceptable.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -71,7 +71,7 @@ The raw scan outputs stay under `var/evidence/2026-03-27-naming-ssot-audit/`. SS
 rule, policy files encode the enforcement inputs, and evidence files justify why the rule exists.
 That separation prevents yet another naming truth surface from emerging.
 
----
+______________________________________________________________________
 
 ## Validation
 

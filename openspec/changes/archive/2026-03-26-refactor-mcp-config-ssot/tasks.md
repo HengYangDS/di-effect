@@ -1,6 +1,6 @@
 # Tasks: Refactor MCP Configuration SSOT
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 10/10 completed
 - Last Updated: 2026-03-26
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@
 - [x] 0.2 Confirm capability routing metadata and delta spec coverage.
 - [x] 0.3 Confirm design decisions and phased migration posture.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -31,7 +31,7 @@
 - [x] 1.4 Replace implicit component override order with explicit catalog-driven export
   selection and materialized overlay generation.
 
----
+______________________________________________________________________
 
 ## Validation
 

@@ -26,7 +26,7 @@
 - [Anti-Patterns (Avoid)](#anti-patterns-avoid)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
 
----
+______________________________________________________________________
 
 ## Selection Principles
 
@@ -39,7 +39,7 @@ Key takeaways:
 - Start with one tool per layer and integrate via adapters.
 - Keep recommendations aligned with the data platform reference substrate.
 
----
+______________________________________________________________________
 
 ## Adapter Contract Quick Map
 
@@ -63,7 +63,7 @@ Notes:
   Keys.
 - Signals (for example, `quality.pass`, `data.freshness.s`) are emitted metrics, not metadata keys.
 
----
+______________________________________________________________________
 
 ## Recommended Stacks by Capability
 
@@ -80,7 +80,7 @@ Notes:
 - Options are examples, not endorsements.
 - Choose based on your governance and deployment model.
 
----
+______________________________________________________________________
 
 ## Reference Service Bundles (Local)
 
@@ -136,7 +136,7 @@ Notes:
 - Dagster base image uses `dockerproxy.com/library/python:3.10-slim` to avoid Docker Hub timeouts in
   restricted networks.
 
----
+______________________________________________________________________
 
 ## Selection Matrix (Quick)
 
@@ -150,7 +150,7 @@ Notes:
 | Need shared metric layer?     | dbt Semantic Layer or Cube      | if metrics are app-owned            |
 | Need quality checks in CI/CD? | Great Expectations or Soda Core | if runtime-only checks suffice      |
 
----
+______________________________________________________________________
 
 ## Redis vs Dragonfly (Cache and Checkpoint Stores)
 
@@ -204,7 +204,7 @@ Decision checklist:
 - Need maximum single-node throughput with simple key/value semantics -> choose Dragonfly.
 - Want strict portability across teams/environments -> choose Redis as the default.
 
----
+______________________________________________________________________
 
 ## Landing Paths (Minimum Viable)
 
@@ -215,7 +215,7 @@ Decision checklist:
 | Quality + observability | Quality checks -> metrics + audit events -> alerting + dashboards            |
 | API exposure            | Catalog dataset -> apply governance -> publish via API gateway               |
 
----
+______________________________________________________________________
 
 ## Landing Checklist (Minimum)
 
@@ -251,7 +251,7 @@ Notes:
   (Minimal)](appendix.md#tier-to-threshold-matrix-minimal) when landing Gold/Silver/Bronze
   datasets.
 
----
+______________________________________________________________________
 
 ## Evaluation Matrix (Minimum)
 
@@ -272,7 +272,7 @@ Notes:
 - Store validation evidence alongside PoC runs (see
   [RUN-21](../reference/runbook-registry.md)).
 
----
+______________________________________________________________________
 
 ## Landing Templates (Minimal)
 
@@ -363,7 +363,7 @@ Notes:
 
 - Gold tier APIs require audit + SLA compliance.
 
----
+______________________________________________________________________
 
 ## Template Checklist (Minimal)
 
@@ -390,7 +390,7 @@ Notes:
 - Failover evidence is required only when `source.candidates` is present.
 - Evidence should be stored as CI artifacts.
 
----
+______________________________________________________________________
 
 ## Anti-Patterns (Avoid)
 
@@ -399,7 +399,7 @@ Notes:
 - Omitting idempotency keys for replayable pipelines.
 - Skipping HA for critical stream tables or checkpoint stores.
 
----
+______________________________________________________________________
 
 ## What This Guide Does Not Redesign
 

@@ -20,7 +20,7 @@ ______________________________________________________________________
 - New ADRs append with the next available number.
 - Superseded ADRs remain but are excluded from the default reading order.
 - ADR files live under [`adr/accepted/`](accepted/) (`adr/accepted/ADR-000-TITLE.md`);
-  superseded ADRs are stored under [`adr/archives/`](archives/).
+  superseded ADRs are stored under [`adr/archive/`](archive/).
 
 ______________________________________________________________________
 
@@ -104,7 +104,7 @@ ______________________________________________________________________
 ### Superseded - not in reading order
 
 - ADR-019 Dependency Graph Visualization (Superseded; archived under
-  [adr-019-visualization.md](archives/adr-019-visualization.md))
+  [adr-019-visualization.md](archive/adr-019-visualization.md))
 
 ______________________________________________________________________
 

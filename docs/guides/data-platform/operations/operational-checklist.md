@@ -20,7 +20,7 @@
 - [Troubleshooting - Airflow DAG Serialization](#troubleshooting---airflow-dag-serialization)
 - [Troubleshooting - Airflow Logical Date](#troubleshooting---airflow-logical-date)
 
----
+______________________________________________________________________
 
 ## Operational Checklist
 
@@ -62,7 +62,7 @@ Detail checklist:
   boundaries; DI stays inside task execution; runtime overrides allowed; local parity; stable export
   ids; respect parallelism/checkpoint; enforce resource/SLA; redaction/governance on outputs/logs.
 
----
+______________________________________________________________________
 
 ## Data Product Acceptance Checklist (Minimal)
 
@@ -87,7 +87,7 @@ Notes:
   (Minimal)](../appendix.md#tier-to-threshold-matrix-minimal).
 - Any active P1 incident defaults to no-go.
 
----
+______________________________________________________________________
 
 ## Data Product Tier Change Checklist (Minimal)
 
@@ -115,7 +115,7 @@ Notes:
 - Record tier changes in the data map with reasons and timestamps.
 - Notify subscribers before tier changes.
 
----
+______________________________________________________________________
 
 ## Data Product Retirement Checklist (Minimal)
 
@@ -134,7 +134,7 @@ Notes:
 - Apply legal hold rules before purge.
 - Tie retirement to `dataset_id` and `release.version`.
 
----
+______________________________________________________________________
 
 ## Retirement Notice Windows (Minimal)
 
@@ -151,7 +151,7 @@ Notes:
 - Override by contract or regulatory obligations.
 - Record approved overrides in change notices and the data map.
 
----
+______________________________________________________________________
 
 ## Data Map Operations Checklist
 
@@ -173,7 +173,7 @@ Notes:
 - Fail prod promotion when gold-tier lineage coverage < 0.99.
 - Ownership sync runs daily; rerun after registry changes.
 
----
+______________________________________________________________________
 
 ## Operational Reporting - Minimal
 
@@ -193,7 +193,7 @@ Required report (weekly):
 Template: see Ops Report Template (Minimal) (Ops Report Template) in
 [Ops Report Template (Minimal)](../appendix.md#ops-report-template-minimal).
 
----
+______________________________________________________________________
 
 ## Troubleshooting - Airflow MySQL Auth
 
@@ -210,7 +210,7 @@ Checklist:
   `.config/env/integration/.env.integration.local`.
 - Switch to `DI_EFFECT_IT_MYSQL_USER=admin` when using the default integration stack.
 
----
+______________________________________________________________________
 
 ## Troubleshooting - Airflow Metadata DB
 
@@ -226,7 +226,7 @@ Checklist:
   [RUN-28](../../reference/runbook-registry.md).
 - Recreate Airflow users if needed (`airflow users create` runs in the compose entrypoint).
 
----
+______________________________________________________________________
 
 ## Troubleshooting - Airflow DAG Serialization
 
@@ -242,7 +242,7 @@ Checklist:
 - Clear or replace old runs with [RUN-26](../../reference/runbook-registry.md) `--replace` if the
   logical date is already used.
 
----
+______________________________________________________________________
 
 ## Troubleshooting - Airflow Logical Date
 

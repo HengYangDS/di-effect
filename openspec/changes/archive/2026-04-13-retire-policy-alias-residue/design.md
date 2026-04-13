@@ -1,6 +1,6 @@
 # Design: Retire Policy Alias Residue
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -13,7 +13,7 @@ The repo kernel still contains a small class of transitional policy aliases:
 These files no longer own behavior or authority. They only keep old names alive, plus a small
 amount of alias-only test and lint-baseline residue.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -29,7 +29,7 @@ amount of alias-only test and lint-baseline residue.
 - Rename the canonical policy modules or checks.
 - Normalize every historical reference in archived material.
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -55,7 +55,7 @@ amount of alias-only test and lint-baseline residue.
   - `kernel` already owns repository-core residue erasure and canonical runtime surfaces, so this
     cleanup belongs there instead of being split across multiple policy capabilities.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -65,18 +65,17 @@ amount of alias-only test and lint-baseline residue.
   layered-defaults tests.
 - Keep canonical action-profile and import-boundary policy surfaces unchanged.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
 - Risk: an out-of-tree local workflow may still import the alias modules or run the alias script.
   Mitigation: keep the canonical policy modules and canonical check entrypoints unchanged.
-
 - Risk: some stale history may still mention the removed alias names.
   Mitigation: this slice cleans active code and baseline surfaces now; broader history cleanup can be
   handled separately if needed.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -84,7 +83,7 @@ amount of alias-only test and lint-baseline residue.
 - Remove alias-only tests and stale baseline rows.
 - Validate OpenSpec plus targeted kernel-policy tests.
 
----
+______________________________________________________________________
 
 ## Open Questions
 

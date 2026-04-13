@@ -22,7 +22,7 @@
 > **Usage**: Treat the config adapter and light syntax sugar as optional; prefer explicit code for
 > core logic and external config libraries for validation.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -42,7 +42,7 @@
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -52,7 +52,7 @@ safety, while pure code can be too rigid for configuration-heavy environments.
 The ecosystem already provides mature configuration and validation libraries (dynaconf,
 python-dotenv, marshmallow, pydantic v1). Reusing those reduces risk and accelerates adoption.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
@@ -95,7 +95,7 @@ without compromising type safety?
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -121,7 +121,7 @@ This ADR defines which budgets apply.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -139,7 +139,7 @@ custom DSL in core.
 - Schema validation stays outside core and is explicitly chosen by the user (marshmallow or pydantic
   v1).
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -158,7 +158,7 @@ custom DSL in core.
 - **Strengths**: Config usability without polluting core semantics.
 - **Constraints**: Requires validation and mapping utilities.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -170,7 +170,7 @@ custom DSL in core.
 1. Core purity -> config layer outside core.
 1. Type safety -> validate config before execution.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -196,7 +196,7 @@ flowchart LR
 **Isolation Mechanism**: Config parsing and validation live outside core; only typed adapters reach
 the Injector.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -213,7 +213,7 @@ the Injector.
 | Type info loss    | Runtime errors        | Medium | Schema validation in config layer                       |
 | DIY DSL creep     | Maintenance and drift | Medium | Enforce library reuse and reject custom parsers in core |
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -222,7 +222,7 @@ the Injector.
 | Full DSL  | Weak type safety                   | Not adopted |
 | Code-only | Insufficient configuration support | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -239,7 +239,7 @@ the Injector.
 - marshmallow: <https://marshmallow.readthedocs.io/en/latest/>
 - pydantic v1: <https://docs.pydantic.dev/1.10/>
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -360,7 +360,7 @@ Notes:
   if needed.
 - Avoid pydantic v2 in core due to Python 3.6 support constraints.
 
----
+______________________________________________________________________
 
 ## Version History
 

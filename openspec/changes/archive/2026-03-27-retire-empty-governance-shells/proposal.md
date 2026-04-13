@@ -1,13 +1,13 @@
 # Proposal: Retire empty governance shells
 
----
+______________________________________________________________________
 
 ## Intent
 
 Remove tracked empty baseline artifacts and their surrounding governance scaffolding once the
 repository no longer carries real baseline debt.
 
----
+______________________________________________________________________
 
 ## Scope
 
@@ -26,7 +26,7 @@ Out of scope:
 - introducing replacement waivers or new tracked baselines; and
 - retiring the empty doc-size exemption shell under `docs/.size_exemptions.txt` in this change.
 
----
+______________________________________________________________________
 
 ## Approach
 
@@ -34,7 +34,7 @@ Convert the repository from "tracked empty baseline" mode to baseline-free stric
 empty artifacts, remove `ty` baseline governance and reporting hooks, and make the remaining
 runtime surfaces interpret a missing tracked baseline as an empty comparator set.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -51,7 +51,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 
@@ -84,7 +84,7 @@ changes or separately classified change units before implementation.
   - `run_ty` and `run_vale` remain usable, but a missing tracked baseline now means strict
     zero-debt behavior.
 
----
+______________________________________________________________________
 
 ## Affected Specs
 

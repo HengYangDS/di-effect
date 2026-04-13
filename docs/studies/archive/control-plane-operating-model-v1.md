@@ -1,9 +1,13 @@
 # Archive: Control-Plane Operating Model v1
 
 - **Status**: Superseded Research Draft
+
 - **Last Updated**: 2026-03-28
+
 - **Scope**: Human + Agents operating system for this repo
+
 - **Non-Normative**: Research draft; SSOT updates required before enforcement
+
 - Related:
 
   - [`rules/agents/coordination.md`](../../../rules/agents/coordination.md)
@@ -12,7 +16,7 @@
   - [`docs/guides/reference/runbook-registry.md`](../../guides/reference/runbook-registry.md)
   - [`docs/guides/reference/runbook-registry.md#runbook-index` (Policy + SSOT Gates)](../../guides/reference/runbook-registry.md#runbook-index)
 
----
+______________________________________________________________________
 
 ## Purpose
 
@@ -26,7 +30,7 @@ Define a single operating model that unifies:
 Target outcome: autonomous-by-default execution with bounded risk
 and full traceability.
 
----
+______________________________________________________________________
 
 ## Design Principles
 
@@ -36,7 +40,7 @@ and full traceability.
 1. Small number of human gates on high-leverage decisions only.
 1. Closed feedback loop: sense -> decide -> act -> verify -> learn.
 
----
+______________________________________________________________________
 
 ## Control Plane Architecture
 
@@ -56,7 +60,7 @@ Current repo assets already cover most of this:
 - Spec lookup: SSOT MCP
 - Automation entrypoints: `agents` CLI + `scripts.run.*`
 
----
+______________________________________________________________________
 
 ## Policy Profiles (Resolve Current Rule Tension)
 
@@ -97,7 +101,7 @@ Example knobs (per profile):
 - `pre_commit_commands`
 - `push`/`auto_push`
 
----
+______________________________________________________________________
 
 ## Canonical Contracts
 
@@ -148,7 +152,7 @@ Historical mapping:
 }
 ```
 
----
+______________________________________________________________________
 
 ## Event Schema (Runtime SSOT)
 
@@ -183,7 +187,7 @@ Required event families:
 1. Evidence: `assumption.log`, `artifact.write`, `revisit.flag`.
 1. Control: `policy.override`, `gate.blocked`, `manual.approval`.
 
----
+______________________________________________________________________
 
 ## State Machine
 
@@ -209,7 +213,7 @@ Transition rules:
 - `committable -> merged`: human release gate approval.
 - Any state -> `blocked`: unresolved revisit, policy conflict, or missing scope.
 
----
+______________________________________________________________________
 
 ## Human Gates (Only Three)
 
@@ -230,7 +234,7 @@ Transition rules:
 
 All other steps default to autonomous execution under selected profile.
 
----
+______________________________________________________________________
 
 ## Command Protocol (Mapped to Existing Tooling)
 
@@ -270,7 +274,7 @@ For unattended cycles:
 1. `python -m scripts.maintenance.summarize_assumptions --path var/evidence`
    `--fail-on-revisit`
 
----
+______________________________________________________________________
 
 ## Supervisor Loop (Reference Algorithm)
 
@@ -288,7 +292,7 @@ Hard stops:
 - API/ADR impact without gate approval
 - revisit flag unresolved under unattended profile
 
----
+______________________________________________________________________
 
 ## Metrics and SLOs
 
@@ -310,7 +314,7 @@ Autonomy metrics:
 - Auto-commit plan acceptance rate
 - Revisit backlog count and age
 
----
+______________________________________________________________________
 
 ## Migration Plan (90 Days)
 
@@ -339,7 +343,7 @@ Phase 4 (Week 11-12):
 - Add learning loop dashboard from the historical transition log.
 - Tune score and policy thresholds from observed data.
 
----
+______________________________________________________________________
 
 ## Definition of Done for Legacy Control-Plane v1
 

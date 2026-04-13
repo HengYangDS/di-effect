@@ -1,13 +1,15 @@
 # Package Isolation Specification
 
----
+______________________________________________________________________
 
 ## Purpose
 
 Package shape, package boundaries, and isolated dependency contracts.
 
----
+______________________________________________________________________
+
 ## Requirements
+
 ### Requirement: Package Isolation
 
 Each package under [`packages/`](../../../packages/) MUST remain independently installable with explicit dependency
@@ -109,4 +111,3 @@ compatibility surface.
 - WHEN maintainers update or validate the repo
 - THEN those active surfaces MUST refer to assembly dependency contracts instead of tier dependencies
 - AND deleted alias tests or modules MUST not remain in active lint baselines
-

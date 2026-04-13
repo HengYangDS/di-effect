@@ -16,7 +16,7 @@ an owned repo helper that the contract registry does not classify at all.
 
 This change restores contract alignment without widening the generic CLI surface.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -27,7 +27,7 @@ This change restores contract alignment without widening the generic CLI surface
 - update the tracked module dependency contract to reflect the MCP runtime to work-tracking adapter
   boundary
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -42,7 +42,7 @@ None.
   same-assembly boundary checks do not rely on undeclared imports or undefined target scopes;
   facet:lifecycle=validation,runtime; facet:surface=cli,repo-local; facet:authority=repo-local
 
----
+______________________________________________________________________
 
 ## Impact
 

@@ -1,6 +1,6 @@
 # Design: close-compat-authority-wrapper-chains
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -13,7 +13,7 @@ The current authoritative work also upgrades wrapper exceptions from bare string
 records with owner, reason, and expiry metadata, so the proof baseline can reject anonymous or
 stale residue instead of letting it persist indefinitely.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -29,26 +29,29 @@ stale residue instead of letting it persist indefinitely.
 - Remove the `to_pmap` alias entirely.
 - Introduce a new live capability or proof-lane family.
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
 - Official OpenSpec surfaces reused:
+
   - Active change artifacts under `openspec/changes/close-compat-authority-wrapper-chains/`
   - Live capability specs under `openspec/specs/layer-direction/spec.md` and
     `openspec/specs/proof-baseline/spec.md`
 
 - Repo-local extensions retained:
+
   - `.config/tooling/repo/compat_capability_authority.toml`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/compat_capability_authority_policy.py`
   - `scripts/checks/check_compat_capability_authority.py`
 
 - Rejected parallel workflow:
+
   - Leaving chain wrappers and exception renewal to reviewer judgment alone. That was rejected
     because the initial proof contract would still permit silent second aliases and unowned
     allowlist residue.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -59,7 +62,7 @@ stale residue instead of letting it persist indefinitely.
 - Treat wrapper exceptions as governed records rather than bare strings so proof can reject missing
   ownership, missing reasons, and expiries that are already inside the renewal window.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -67,7 +70,7 @@ stale residue instead of letting it persist indefinitely.
   Mitigation: only same-module passthrough functions participate, and explicit allowlists still
   remain available.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -76,7 +79,7 @@ stale residue instead of letting it persist indefinitely.
 - Validate through targeted tests, the direct compatibility-authority checker, and OpenSpec proof
   deltas before commit.
 
----
+______________________________________________________________________
 
 ## Open Questions
 

@@ -1,6 +1,6 @@
 # Proposal: Route collaboration runtime proofs
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -21,7 +21,7 @@ The repository already has existing checks that are close to the needed semantic
 What is missing is proof routing and one small extension of the execution-boundary contract so the
 shared-worktree-sensitive profiles are validated by the same proof surface they invoke.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -44,7 +44,7 @@ Out of scope:
 - broadening this change into package-level control-plane runtime tests for every
   `packages/di-effect-cli/src/di_effect_cli/agents/**` module.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -66,7 +66,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 

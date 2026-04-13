@@ -7,7 +7,7 @@
 - Include change approvals in audit logs.
 - **Last Updated**: 2026-02-20
 
----
+______________________________________________________________________
 
 ## GOV-12.06 Export Approval and Whitelist
 

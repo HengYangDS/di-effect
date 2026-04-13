@@ -6,16 +6,16 @@ Current `dev` already carries the compatible hosted MCP smoke preparation fix, b
 hosted GitLab proof lanes still expose a few narrow regressions:
 
 1. the policy lane can advertise artifact paths that do not exist when optional generators skip;
-2. shared hosted GitLab validation can fail in hosted CI when `glab` is unusable and the only
+1. shared hosted GitLab validation can fail in hosted CI when `glab` is unusable and the only
    remaining fallback is Docker-backed `gitlab-ci-local`;
-3. the non-scheduled docs lane still runs repository-wide Markdown integrity gates; and
-4. the GitLab policy lane depends on `actionlint` through shared hosted-CI validation without
+1. the non-scheduled docs lane still runs repository-wide Markdown integrity gates; and
+1. the GitLab policy lane depends on `actionlint` through shared hosted-CI validation without
    ensuring it is installed first.
 
 The right move is to repair the current `dev` surfaces directly instead of replaying the larger
 shared branch stack.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -35,7 +35,7 @@ shared branch stack.
    The policy lane can invoke shared hosted GitHub workflow validation, so it needs the GitHub
    validator runtime available before policy execution starts.
 
----
+______________________________________________________________________
 
 ## Consequences
 

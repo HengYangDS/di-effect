@@ -1,13 +1,15 @@
 # Layer Direction Specification
 
----
+______________________________________________________________________
 
 ## Purpose
 
 Static layer direction and allowed dependency edges.
 
----
+______________________________________________________________________
+
 ## Requirements
+
 ### Requirement: Layer Terminology Stays Core-Semantic
 
 The system MUST reserve `layer` terminology for accepted semantic layers inside `di-effect-core`

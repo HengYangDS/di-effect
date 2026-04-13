@@ -1,6 +1,6 @@
 # Design: Resolve control-plane worktree root from the current checkout
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -13,7 +13,7 @@ The repository already has one stronger first-principles rule for local tooling:
 must follow the checkout that the command is actually operating on. Installed-package paths are a
 fallback, not authority, when a recognizable checkout is available.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -31,7 +31,7 @@ fallback, not authority, when a recognizable checkout is available.
 - changing claim semantics, branch strategies, or task ownership rules
 - changing `AGENTS_DIR` override precedence when an explicit override is supplied
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -49,7 +49,7 @@ fallback, not authority, when a recognizable checkout is available.
   - deriving control-plane state only from the installed package path, because worktree execution
     must bind to the active checkout rather than to wherever Python imported the package from
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -65,7 +65,7 @@ fallback, not authority, when a recognizable checkout is available.
 
   - Rationale: letting each layer choose a different root recreates split-brain state.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -82,7 +82,7 @@ fallback, not authority, when a recognizable checkout is available.
   - Mitigation: require concrete checkout markers such as `.git`, `pyproject.toml`, `packages/`,
     and `.config/tooling/`.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 

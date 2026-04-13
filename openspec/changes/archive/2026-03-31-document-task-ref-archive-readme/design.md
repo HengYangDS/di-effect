@@ -1,6 +1,6 @@
 # Design: Document task-ref archive helper inventory
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -12,7 +12,7 @@ The previous direct doc edit proved the repository policy boundary: this path is
 governed helper-inventory surface, so the sync needs an explicit OpenSpec change instead of an
 ad hoc one-line edit.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -21,13 +21,13 @@ ad hoc one-line edit.
    - The runbook registry remains the canonical invocation surface.
    - This change only closes the remaining helper-inventory discovery gap.
 
-2. Reuse the canonical local-first wording already established in the runbook registry.
+1. Reuse the canonical local-first wording already established in the runbook registry.
 
    - The helper inventory should describe archive-first behavior and optional deletion without
      restating the full workflow.
    - This avoids a second divergent explanation of the same command.
 
----
+______________________________________________________________________
 
 ## Consequences
 

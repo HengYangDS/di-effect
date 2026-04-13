@@ -1,6 +1,6 @@
 # Tasks: Add explicit authority projection command
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 10/10 completed
 - Last Updated: 2026-04-01
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@
 - [x] 0.2 Reuse the existing provider adapter and mirror model instead of creating a second
   projection algorithm.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -29,7 +29,7 @@
 - [x] 1.3 Keep `project` dry-run by default and require `--apply` for provider mutations.
 - [x] 1.4 Update tracked coordination docs to point operators to the new explicit command.
 
----
+______________________________________________________________________
 
 ## Validation
 
@@ -37,7 +37,7 @@
 - [x] 2.2 Run `openspec validate --changes`.
 - [x] 2.3 Run `python -m scripts.run.run_policy --mode fast --changed-only`.
 
----
+______________________________________________________________________
 
 ## Closeout
 

@@ -1,6 +1,6 @@
 # Design: Restore legacy compatibility exports
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -16,7 +16,7 @@ compatibility proofs and older callers still depend on stable names from these w
 When those names disappear, validation shifts from testing supported contracts to testing
 incidental implementation details.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -32,7 +32,7 @@ incidental implementation details.
 - expand the change into broader runtime-boundary convergence work
 - alter logging, MCP client, or policy execution semantics beyond compatibility surfaces
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -46,7 +46,7 @@ incidental implementation details.
   Rationale: the current failures are concrete and independently fixable without taking on the
   larger control-plane or CI refactors.
 
----
+______________________________________________________________________
 
 ## Validation
 

@@ -15,7 +15,7 @@
 - [Coverage Matrix](#coverage-matrix)
 - [Next Steps](#next-steps)
 
----
+______________________________________________________________________
 
 ## Spec/Plan/Runner Protocol
 
@@ -53,7 +53,7 @@ Key points:
 - RunContext is required for PIT-sensitive runs; enforce with `run.context.required=true` (or
   `pipeline(..., require_run_context=True)`) and adapters must preserve it in exports.
 
----
+______________________________________________________________________
 
 ## Data Platform Canonical Mapping
 
@@ -69,7 +69,7 @@ Key points:
 | Observability signals | event envelope + hook schema                                                                                                                                                                                                              | [ADR-027: Hook Contracts](../../adr/accepted/adr-027-hook-contracts.md), [Data Platform - Governance and Observability](governance-observability.md)                                                                                                                               |
 | Run context           | `RunContext` (PIT, calendar, symbology, universe)                                                                                                                                                                                         | [Data Domain and Business Domain Modeling](domain-modeling.md)                                                                                                                                                                                                                     |
 
----
+______________________________________________________________________
 
 ## Cross-Scenario Alignment
 
@@ -84,7 +84,7 @@ Key takeaways:
 - See Unified Substrate Matrix in [Data Platform - Appendix](appendix.md) for the shared contract
   matrix.
 
----
+______________________________________________________________________
 
 ## Deterministic Compile Rules
 
@@ -109,7 +109,7 @@ Canonical references:
 - [packages/di-effect-data/src/di_effect_data/pipeline/plan.py](../../../packages/di-effect-data/src/di_effect_data/pipeline/plan.py)
 - [packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)
 
----
+______________________________________________________________________
 
 ## Coverage Matrix
 
@@ -122,7 +122,7 @@ Canonical references:
 | Progress snapshot + update protocol        | Alignment + closed-loop checklists                                                                        | [SSOT Alignment Checklist](../../planning/ecosystem/eco-002-ssot-alignment-checklist.md), [Closed-Loop Checklist](../../planning/ecosystem/eco-003-closed-loop-checklist.md)                                                                                                                 |
 | Doc registry                               | Single doc index                                                                                          | [REGISTRY - Document Registry (SSOT)](../../operations/registry-guide.md)                                                                                                                                                                                                                    |
 
----
+______________________________________________________________________
 
 ## Next Steps
 

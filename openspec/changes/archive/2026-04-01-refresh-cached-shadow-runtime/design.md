@@ -1,12 +1,12 @@
 # Design: Refresh cached shadow runtime
 
----
+______________________________________________________________________
 
 ## Context
 
 The Docker-backed proof lane already supports explicit reusable shadow roots inside one hook batch, but the shared runtime still rematerializes too much state between invocations and repeatedly pays the cost of `docker compose exec` command assembly. The shared checkout is concurrently dirty, so the runtime must keep correctness anchored in repo-scoped state checks and deterministic fallback rather than relying on operator discipline.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -22,7 +22,7 @@ The Docker-backed proof lane already supports explicit reusable shadow roots ins
 - widen shadow-root reuse beyond repo-scoped, explicitly refreshed boundaries
 - change official OpenSpec lifecycle semantics or split a new capability away from `proof-lane-execution`
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -41,7 +41,7 @@ The Docker-backed proof lane already supports explicit reusable shadow roots ins
 
   - a separate cache daemon or shadow-runtime service was rejected because it would add another mutable authority and coordination channel when repo-scoped state plus fallback already solve the correctness problem
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -50,7 +50,7 @@ The Docker-backed proof lane already supports explicit reusable shadow roots ins
 - Refresh only dirty worktree paths plus the minimal `.git` metadata contract needed for the next git-aware step; if any prerequisite is missing or mismatched, delete cached state and fall back to full materialization.
 - Keep hook-owned cached shadow roots stable per repo and service, but require refresh before any later git-aware step that observes host mutations.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -61,7 +61,7 @@ The Docker-backed proof lane already supports explicit reusable shadow roots ins
 - Risk: direct `docker exec` may diverge from `docker compose exec` semantics.
   Mitigation: route command construction through one helper that preserves env forwarding and fall back to compose exec when container resolution is unavailable.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -70,7 +70,7 @@ The Docker-backed proof lane already supports explicit reusable shadow roots ins
 - validate with targeted pytest coverage, OpenSpec validation, and `run_policy --mode fast --changed-only`
 - preserve full materialization as the fallback path until the cached-refresh contract is proven in normal gate usage
 
----
+______________________________________________________________________
 
 ## Open Questions
 

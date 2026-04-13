@@ -1,6 +1,6 @@
 # Design: Semantic naming wave 1 retirement
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -24,7 +24,7 @@ registry views, cutover scripts, and normalization tooling. That creates three s
 Wave 1 addresses the highest-value live exceptions first and turns that retirement sequence into a
 reusable mechanism.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -65,7 +65,7 @@ queue.
 to the new paths. That mechanism reduces the recurrence surface because repo-local link cleanup can
 auto-converge when older references reappear in documentation maintenance.
 
----
+______________________________________________________________________
 
 ## Validation
 

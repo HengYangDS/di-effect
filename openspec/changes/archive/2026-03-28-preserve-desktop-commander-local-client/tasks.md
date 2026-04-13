@@ -1,6 +1,6 @@
 # Tasks: Preserve Desktop Commander for Local-Client MCP Targets
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,18 +8,18 @@
 - Progress: 11/11 completed
 - Last Updated: 2026-03-28
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
 - [x] 0.1 Route the behavior change to `mcp-configuration-governance`.
 - [x] 0.2 Record why `desktop-commander` must remain in local-client MCP configs.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -30,7 +30,7 @@
 - [x] 1.5 Ignore shutdown-only broken-resource errors after successful desktop-commander smoke
   handshakes.
 
----
+______________________________________________________________________
 
 ## Validation
 

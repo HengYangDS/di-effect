@@ -1,13 +1,13 @@
 # Proposal: Retire doc-format baseline shell
 
----
+______________________________________________________________________
 
 ## Intent
 
 Remove the stale default `doc_format` baseline contract once the repository no longer carries a
 tracked baseline file for grandfathered documentation-format debt.
 
----
+______________________________________________________________________
 
 ## Scope
 
@@ -24,7 +24,7 @@ Out of scope:
 - introducing a replacement tracked doc-format baseline file; and
 - removing unrelated proof-baseline artifacts such as the format-compliance diff baseline.
 
----
+______________________________________________________________________
 
 ## Approach
 
@@ -32,7 +32,7 @@ Convert doc-format baseline handling from "implicit tracked shell path" mode to 
 configuration. Store a blank tracked baseline token, map blank policy values to `None`, and teach
 the CLI to distinguish default baseline resolution from caller-supplied custom baseline paths.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -48,7 +48,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 
@@ -67,7 +67,7 @@ changes or separately classified change units before implementation.
   - Explicit custom baseline paths remain available for manual comparison and now fail fast when
     the pointed file is missing.
 
----
+______________________________________________________________________
 
 ## Affected Specs
 

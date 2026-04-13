@@ -13,7 +13,7 @@ This change crosses proof governance and document lifecycle boundaries:
 The implementation must retire those waivers without creating unstable links or parallel proof
 surfaces.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -29,7 +29,7 @@ surfaces.
 1. Governance-kernel proof commands declared in `system/archive/kernel_registry_bootstrap_snapshot_2026_04_08.toml` count as covered only when
    `scripts.run.run_universal_gate` is already reachable from tracked proof surfaces.
 
----
+______________________________________________________________________
 
 ## Verification
 

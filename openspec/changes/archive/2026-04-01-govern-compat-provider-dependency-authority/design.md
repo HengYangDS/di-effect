@@ -1,6 +1,6 @@
 # Design: Govern compat provider dependency authority
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -19,7 +19,7 @@ ways:
 - it forced dependency ownership to be reviewed in a second policy surface rather than in the
   canonical authority registry that already represents capability ownership
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -36,7 +36,7 @@ ways:
 - replace deptry or broad dependency hygiene checks
 - infer arbitrary duplicate implementations from source semantics alone
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -44,23 +44,20 @@ ways:
   registry.
   Rationale: the canonical authority registry already owns the compatibility capability model; raw
   provider dependency ownership is another property of the same authority, not a second domain.
-
 - Decision: store raw provider ownership as per-authority `raw_external_dependencies` metadata.
   Rationale: ownership stays reviewable in the same row as the canonical module, owner paths, and
   wrapper exceptions, which makes the contract easier to audit and extend.
-
 - Decision: derive dependency proof from the authority registry inside
   `check_assembly_dependency_contracts.py`.
   Rationale: package dependency drift is still most naturally caught where package manifests are
   already evaluated, but the ownership source of truth should no longer live in that checker or in a
   second policy file.
-
 - Decision: retire `core_forbidden_external_dependencies` entirely instead of keeping it as a shadow
   compatibility alias.
   Rationale: once the authority-derived proof exists, preserving the old rule would keep two active
   models for the same invariant and invite drift.
 
----
+______________________________________________________________________
 
 ## Validation
 

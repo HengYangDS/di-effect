@@ -8,7 +8,7 @@
 - Avoid high-cardinality sort keys that hurt ingest.
 - **Last Updated**: 2026-02-20
 
----
+______________________________________________________________________
 
 ## DDB-14.11 Late/Out-of-Order Data Handling
 

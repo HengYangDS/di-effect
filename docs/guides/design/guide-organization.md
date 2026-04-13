@@ -23,7 +23,7 @@ Guide domains:
 - [`fp/`](../fp/README.md): monad selection and FP boundaries.
 - [`data-platform/`](../data-platform/README.md): data platform guide series.
 
----
+______________________________________________________________________
 
 ## Size and Split Rules
 
@@ -32,7 +32,7 @@ Guide domains:
 - Split by domain boundaries first (e.g., DSL, adapters, governance, runbooks).
 - Keep appendices in a single appendix.md per domain unless it exceeds the size limit.
 
----
+______________________________________________________________________
 
 ## Naming and Placement
 
@@ -43,7 +43,7 @@ Guide domains:
 - Avoid renaming files unless necessary. For registry-driven reorgs, stubs are optional if
   [REGISTRY](../../_meta/registry.toml) and link gates are updated and green.
 
----
+______________________________________________________________________
 
 ## Registration and Navigation
 
@@ -58,7 +58,7 @@ Guide domains:
 - For new aspects/domains, add a path prefix row in [REGISTRY](../../_meta/registry.toml)
   (Domain Map) before registering docs.
 
----
+______________________________________________________________________
 
 ## Cross-Reference Rules
 
@@ -66,7 +66,7 @@ Guide domains:
 - Link to the glossary for terms introduced in a guide.
 - Keep links relative and stable; avoid deep nesting in URLs.
 
----
+______________________________________________________________________
 
 ## Update Checklist
 

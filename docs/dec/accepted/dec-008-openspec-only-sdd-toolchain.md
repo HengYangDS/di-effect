@@ -4,7 +4,7 @@ status: accepted
 owner: architecture-committee
 date: 2026-03-21
 summary: Adopt OpenSpec as the only SDD toolchain and remove external drift adapters from active runtime.
-supersedes: docs/dec/archives/dec-005-superseded-sdd-tooling-selection.md
+supersedes: docs/dec/archive/dec-005-superseded-sdd-tooling-selection.md
 links:
 
   - openspec/specs/official-surface-reuse/spec.md
@@ -21,7 +21,7 @@ links:
 Adopt OpenSpec as the only SDD toolchain in this repository and remove external drift adapters from
 the active runtime path.
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -29,7 +29,7 @@ The repository already runs on OpenSpec artifacts and OpenSpec CLI operations fo
 spec lifecycle work. Running multiple SDD authoring systems in parallel adds ambiguity, duplicated
 governance text, and avoidable operational overhead.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -38,7 +38,7 @@ governance text, and avoidable operational overhead.
 1. MCP/IDE integration remains thin-bridge only: tool semantics come from upstream CLI behavior,
    not custom MCP semantics.
 
----
+______________________________________________________________________
 
 ## Alternatives Considered
 
@@ -47,7 +47,7 @@ governance text, and avoidable operational overhead.
 1. Replace OpenSpec with another authoring tool: rejected due to migration cost and existing
    OpenSpec adoption across repo-local workflows.
 
----
+______________________________________________________________________
 
 ## Consequences
 
@@ -55,7 +55,7 @@ governance text, and avoidable operational overhead.
 1. Probe and smoke evidence must validate OpenSpec contract only.
 1. Historical records are retained under archive and must not be treated as active policy.
 
----
+______________________________________________________________________
 
 ## Rollback Plan
 
@@ -63,7 +63,7 @@ governance text, and avoidable operational overhead.
 1. Publish a new accepted decision with explicit migration and compatibility plan before any
    multi-tool reintroduction.
 
----
+______________________________________________________________________
 
 ## Evidence
 

@@ -1,6 +1,6 @@
 # Proposal: Rules Fast-Lane Governance Hardening
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -13,7 +13,7 @@ This change hardens those surfaces into proof contracts. Fast policy and doc lan
 pass, or fail with concrete evidence and explicit next steps instead of relying on manual cleanup
 or host-specific exceptions.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -30,7 +30,7 @@ Out of scope:
 - widen governance ownership beyond the existing proof-lane capability surface
 - change business behavior outside governance, docs, workflow, and handoff proof artifacts
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -48,7 +48,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 

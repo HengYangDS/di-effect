@@ -1,12 +1,12 @@
 # Design: CHANGE_TITLE
 
----
+______________________________________________________________________
 
 ## Context
 
 <!-- Background, current state, and constraints. -->
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -18,7 +18,7 @@
 
 - NON_GOAL_ITEM
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -34,7 +34,7 @@
 
   - REJECTED_OPTION_AND_REASON
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -43,19 +43,19 @@ owner cannot absorb the invariant and which residue will be retired or consolida
 
 - DECISION: RATIONALE
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
 - RISK: MITIGATION
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
 - MIGRATION_STEP
 
----
+______________________________________________________________________
 
 ## Open Questions
 

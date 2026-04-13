@@ -38,12 +38,6 @@ def test_defaults_are_loaded():
         doc_naming_policy.DOC_NAMING_DOCS_CONVENTION_FILE_EXCEPTIONS[0].expires_on,
         date,
     )
-    # Legacy aliases still work
-    assert doc_naming_policy.DOC_NAMING_NAME_PATTERN == doc_naming_policy.DOC_NAMING_GENERAL_PATTERN
-    assert (
-        doc_naming_policy.DOC_NAMING_EXEMPT_FILES
-        == doc_naming_policy.DOC_NAMING_DOCS_CONVENTION_FILES
-    )
 
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):

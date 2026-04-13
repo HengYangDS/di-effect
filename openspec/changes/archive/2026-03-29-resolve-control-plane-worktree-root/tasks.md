@@ -1,6 +1,6 @@
 # Tasks: Resolve control-plane worktree root from the current checkout
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 7/7 completed
 - Last Updated: 2026-03-29
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@
   instead of the active isolated worktree checkout.
 - [x] 0.2 Route the normative delta to `control-plane-coordination`.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -29,7 +29,7 @@
 - [x] 1.2 Preserve fallback to the canonical installed-package root when the current working
   directory is not a recognizable checkout, and align the shared repo-root helper with that rule.
 
----
+______________________________________________________________________
 
 ## Validation
 
@@ -37,7 +37,7 @@
   the shared repo-root helper and control-plane path surface.
 - [x] 2.2 Run targeted Ruff and pytest validation for the touched control-plane files.
 
----
+______________________________________________________________________
 
 ## Closeout
 

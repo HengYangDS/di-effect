@@ -23,7 +23,7 @@
 A previously listed competing SDD workflow (DEC-05) was **never used** and has been
 **removed** (DEC-08).
 
----
+______________________________________________________________________
 
 ## Scope
 
@@ -60,7 +60,7 @@ Execution notes:
    [`.config/tooling/repo/openspec_history_normalization.toml`](../../../.config/tooling/repo/openspec_history_normalization.toml);
    that policy improves evidence quality but does not change live ownership.
 
----
+______________________________________________________________________
 
 ## Project Configuration
 
@@ -135,7 +135,7 @@ This project currently uses the project-local `di-effect-spec-driven` schema und
 Custom schemas should only be introduced when the built-in
 schema is demonstrably insufficient and the repository needs tracked extensions.
 
----
+______________________________________________________________________
 
 ## SDD Full Lifecycle
 
@@ -223,7 +223,7 @@ not create `proposal.md`, `tasks.md`, `design.md`, or delta specs on its own. Th
 repository treats those as implementation-ready completeness requirements enforced by
 `check_openspec_change_completeness`, not as stock CLI bootstrapping behavior.
 
----
+______________________________________________________________________
 
 ## Artifact Model
 
@@ -325,7 +325,7 @@ On archive: ADDED → appended to main spec; MODIFIED → replaces existing; REM
 
 Most changes should stay in Lite mode.
 
----
+______________________________________________________________________
 
 ## Templates
 
@@ -335,7 +335,7 @@ Most changes should stay in Lite mode.
   structure, artifact templates, and
   completeness requirements.
 
----
+______________________________________________________________________
 
 ## Validation Gates
 
@@ -397,7 +397,7 @@ This workflow stays aligned with the surrounding repository planes:
 That split keeps SSOT boundaries explicit and prevents the spec layer from absorbing
 work-tracking or runtime responsibilities.
 
----
+______________________________________________________________________
 
 ## Storage Rules
 
@@ -416,7 +416,7 @@ work-tracking or runtime responsibilities.
   [`openspec/specs/`](../../../openspec/specs/README.md) or
   [`openspec/changes/`](../../../openspec/changes/README.md) surfaces).
 
----
+______________________________________________________________________
 
 ## MCP Bridge
 
@@ -440,7 +440,7 @@ python -m scripts.checks.check_spec_deltas
 
 Implementation: [check_spec_deltas.py](../../../scripts/checks/check_spec_deltas.py).
 
----
+______________________________________________________________________
 
 ## References
 

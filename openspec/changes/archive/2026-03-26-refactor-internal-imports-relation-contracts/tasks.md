@@ -1,6 +1,6 @@
 # Tasks: Refactor Internal Import Contracts To Typed Boundary Relations
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 9/9 completed
 - Last Updated: 2026-03-26
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@
 - [x] 0.2 Confirm capability routing metadata and delta spec coverage.
 - [x] 0.3 Confirm design decisions and split-gate migration posture.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -33,7 +33,7 @@
 - [x] 1.4 Update config layout, generated inventories, and reference docs to the new canonical
   contract names.
 
----
+______________________________________________________________________
 
 ## Validation
 

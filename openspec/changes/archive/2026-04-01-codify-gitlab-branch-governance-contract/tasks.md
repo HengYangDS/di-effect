@@ -1,6 +1,6 @@
 # Tasks: Codify GitLab branch governance contract
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,18 +8,18 @@
 - Progress: 8/8 completed
 - Last Updated: 2026-04-01
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
 - [x] 0.1 Confirm the current GitLab admin baseline is still primarily prose in contributor docs
   rather than a tracked local contract.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -30,7 +30,7 @@
   wire the checked block into `docs/onboarding/contributing.md`.
 - [x] 1.4 Add focused unit coverage for policy loading, rendering, and contract validation.
 
----
+______________________________________________________________________
 
 ## Validation
 

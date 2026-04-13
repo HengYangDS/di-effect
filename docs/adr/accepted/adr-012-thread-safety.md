@@ -18,7 +18,7 @@
 >
 > **Usage**: Lock-free reads, locked writes in Scope, and explicit thread-safe injector variants.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -38,14 +38,14 @@
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
 Injectors often run in multi-threaded environments. Full thread safety can add overhead, so the
 framework needs an explicit strategy that keeps the fast path lean.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
@@ -81,7 +81,7 @@ overhead on single-threaded use?
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -108,7 +108,7 @@ This ADR defines which budgets apply.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -129,7 +129,7 @@ remains non-thread-safe.
 | Safe concurrency | Lock-free reads + locked Scope writes |
 | Predictability   | Explicit thread-safe variant          |
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -143,7 +143,7 @@ remains non-thread-safe.
 - **Strengths**: Users opt in to safety when needed.
 - **Constraints**: Requires user awareness and documentation.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -155,7 +155,7 @@ remains non-thread-safe.
 1. Safety invariant -> lock-free reads, locked Scope writes.
 1. Performance -> explicit ThreadSafeInjector option.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -184,7 +184,7 @@ flowchart LR
 **Isolation Mechanism**: Only Scope writes are locked; immutable structures remain lock-free across
 threads.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -199,7 +199,7 @@ threads.
 | --------------------- | ---------------- | ------ | ----------------------- |
 | Wrong injector choice | Concurrency bugs | Medium | Clear docs and defaults |
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -208,7 +208,7 @@ threads.
 | Always thread-safe | Overhead for all users   | Not adopted |
 | Runtime switch     | Complexity and ambiguity | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -216,7 +216,7 @@ threads.
 - **[ADR-005](adr-005-scope-abstraction.md)**: Scope abstraction
 - **[ADR-029](adr-029-mapbackend-strategy.md)**: MapBackend strategy and diagnostics
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -271,7 +271,7 @@ Notes:
   [MapBackend](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py) semantics
   ([ADR-029](adr-029-mapbackend-strategy.md)).
 
----
+______________________________________________________________________
 
 ## Version History
 

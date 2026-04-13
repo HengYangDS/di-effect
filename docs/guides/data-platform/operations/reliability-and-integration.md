@@ -21,7 +21,7 @@
 | Idempotency | required for sinks | use `sink.mode`    |
 | Timeouts    | explicit           | no hidden defaults |
 
----
+______________________________________________________________________
 
 ## Source Failover and Degradation (Minimal)
 
@@ -59,7 +59,7 @@ Notes:
   [Data Platform - Connectors and IO - Schema and
   Checkpoint](../connectors.md#multi-source-failover-and-degradation-minimal).
 
----
+______________________________________________________________________
 
 ## Failover/Degrade Runbook (Minimal)
 
@@ -92,7 +92,7 @@ Notes:
 - Use `source.failover.mode=manual` for critical datasets; require approval before step 2.
 - If `source.degrade.max_staleness_s` is breached, fail fast and page.
 
----
+______________________________________________________________________
 
 ## Failover Drill Plan (Quarterly, Minimal)
 
@@ -118,7 +118,7 @@ Notes:
 - Run drills on non-peak windows.
 - Record results in the audit sink and attach to the drill ticket.
 
----
+______________________________________________________________________
 
 ## Failover Alerting Policy (Env + Tier, Minimal)
 
@@ -143,7 +143,7 @@ Notes:
   [Tier-to-Threshold Matrix (Minimal)](../appendix.md#tier-to-threshold-matrix-minimal) for
   default thresholds and tier overrides.
 
----
+______________________________________________________________________
 
 ## Source Failover Dashboard (Minimal)
 
@@ -203,7 +203,7 @@ Notes:
 - Replace `source_failover_count` with your metrics backend naming.
 - Use labels for `catalog.tier` and `ownership.team`.
 
----
+______________________________________________________________________
 
 ## Backup, Snapshot, and Restore (Minimal)
 
@@ -227,7 +227,7 @@ Notes:
 - Backups include metadata, access policies, and job configs.
 - Restore drills must record `restore_run_id` and verification results.
 
----
+______________________________________________________________________
 
 ## Streaming HA and Subscription Failover (Minimal)
 
@@ -250,7 +250,7 @@ Notes:
 - Record failover events in the incident log.
 - Replay and validation must not consume L1 hot path pools.
 
----
+______________________________________________________________________
 
 ## Vendor SLA and Backup Mapping (Minimal)
 
@@ -272,7 +272,7 @@ Notes:
 - L1 hot path must have dual sources or a switchable backup.
 - Vendor incidents are recorded in `vendor_incident_log`.
 
----
+______________________________________________________________________
 
 ## Cross-Region and Data Sovereignty (Minimal)
 
@@ -294,7 +294,7 @@ Notes:
 - `governance.classification` + `governance.region` tags drive allowed sync.
 - Failover promotion must be approved and audited.
 
----
+______________________________________________________________________
 
 ## Chaos Drills and Fault Injection (Minimal)
 
@@ -316,7 +316,7 @@ Notes:
 - Run quarterly for gold-tier datasets.
 - Record `drill_id`, `release.version`, and `ownership.team`.
 
----
+______________________________________________________________________
 
 ## Orchestrator Implementation Checklist
 
@@ -339,7 +339,7 @@ Notes:
 - Retries should not exceed connector retry budget.
 - Export lineage via native dataset/asset metadata where possible.
 
----
+______________________________________________________________________
 
 ## Orchestrator Differences - Quick
 
@@ -461,7 +461,7 @@ Connector test checklist:
 - Error classification mapping validated.
 - Lineage emission on success.
 
----
+______________________________________________________________________
 
 ## Multi-Cloud and Multi-Env Migration
 
@@ -501,7 +501,7 @@ Migration modes:
 | Blue/green     | cutover            | medium | isolate risk    |
 | Lift-and-shift | infra move         | high   | re-validate     |
 
----
+______________________________________________________________________
 
 ## Migration Runbook Flow - Cutover/Rollback
 
@@ -564,7 +564,7 @@ Data residency rules:
 - Enforce `source.uri`/`sink.uri` locality.
 - Audit cross-region transfers.
 
----
+______________________________________________________________________
 
 ## Dev/Test/Prod Promotion Gates
 
@@ -588,7 +588,7 @@ Notes:
 - Lineage gate assumes `lineage.emit=true` in metadata.
 - Impact report uses Impact Analysis Report Template template and must be stored in the audit sink.
 
----
+______________________________________________________________________
 
 ## Release Event Stream - Publish and Rollback
 
@@ -696,7 +696,7 @@ graph LR
  class C,F decision
 ```
 
----
+______________________________________________________________________
 
 ## Data Map Operations - Refresh, Gap Detection, Ownership Sync
 
@@ -771,7 +771,7 @@ Notes:
 - Signals are metrics, not metadata keys.
 - Ownership sync does not require script content access.
 
----
+______________________________________________________________________
 
 ## Data Map Backfill and Rebuild (Minimal)
 
@@ -793,6 +793,6 @@ Notes:
 
 - Prefer incremental backfill; use full rebuild after schema changes or large drift.
 
----
+______________________________________________________________________
 
 ## Other Focus Areas - Reliability and Integration

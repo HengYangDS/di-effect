@@ -1,6 +1,6 @@
 # Design: Semantic naming governance
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -14,7 +14,7 @@ The repository had split naming logic across several scripts:
 This created policy drift: changing one naming rule meant updating multiple scripts and generated
 artifacts by hand.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -42,7 +42,7 @@ The DocOS health report output moves from `docs/_meta/health_report.md` to
 `docs/_meta/health-report.md` so generated docs follow the same kebab-case semantics as governed
 Markdown files.
 
----
+______________________________________________________________________
 
 ## Validation
 

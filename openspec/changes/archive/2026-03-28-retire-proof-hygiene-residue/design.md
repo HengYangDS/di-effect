@@ -9,7 +9,7 @@ This cleanup sits inside the proof-baseline surface, not product behavior:
 1. full policy currently fails on helper-docstring and lint drift in governed MCP modules; and
 1. those failures create noisy worktree churn that obscures the real remaining proof baseline.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -26,7 +26,7 @@ This cleanup sits inside the proof-baseline surface, not product behavior:
    Targeted `pydoclint` and `ruff` checks come first, then the broader proof lanes are rerun to
    measure the remaining baseline.
 
----
+______________________________________________________________________
 
 ## Verification
 

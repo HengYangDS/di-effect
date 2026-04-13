@@ -24,7 +24,7 @@
 > **Usage**: Use the compatibility layer for stdlib backports; prefer stdlib implementations on
 > newer Python and keep version gates centralized.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -45,7 +45,7 @@
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -64,7 +64,7 @@ The framework therefore needs a dedicated compat layer that provides stable impo
 [`di_effect_compat.attrs`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)),
 uses stdlib when available, and falls back to proven backport packages only when needed.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
@@ -129,7 +129,7 @@ consistent, and maintainable way across Python 3.6+?
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -157,7 +157,7 @@ This ADR defines which budgets apply.
   [`di_effect_compat.metadata`](../../../packages/di-effect-compat/src/di_effect_compat/metadata.py);
   core depends on compat directly ([ADR-032](adr-032-compatibility-base-boundary.md)).
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -224,7 +224,7 @@ imports; keep importlib metadata helpers in
 - [`di_effect_compat.toml`](../../../packages/di-effect-compat/src/di_effect_compat/toml.py)
 - [`di_effect_compat.zoneinfo`](../../../packages/di-effect-compat/src/di_effect_compat/zoneinfo.py)
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -243,7 +243,7 @@ imports; keep importlib metadata helpers in
 - **Strengths**: Full control over behavior.
 - **Constraints**: High maintenance and security burden.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -264,7 +264,7 @@ imports; keep importlib metadata helpers in
 1. Zero-overhead invariant -> stdlib-first imports.
 1. Deterministic selection -> feature detection with fallback.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -297,7 +297,7 @@ and
 [`di_effect_compat.metadata`](../../../packages/di-effect-compat/src/di_effect_compat/metadata.py);
 core modules import compat directly.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -323,7 +323,7 @@ core modules import compat directly.
 1. `entry_points` parameter support is validated on old and new versions.
 1. Backport dependencies resolve via [`pyproject.toml`](../../../pyproject.toml) markers.
 
----
+______________________________________________________________________
 
 ## Compatibility Strategy
 
@@ -344,7 +344,7 @@ core modules import compat directly.
   `asyncio.create_task` with `asyncio.ensure_future` in local shims (tests/tools). No new compat
   module is introduced unless reused widely.
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -354,7 +354,7 @@ core modules import compat directly.
 | Per-version branching    | High maintenance and drift risk | Not adopted |
 | Vendor custom shims      | High ongoing maintenance        | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -371,7 +371,7 @@ core modules import compat directly.
 - async_generator: <https://pypi.org/project/async_generator/>
 - tomli: <https://pypi.org/project/tomli/>
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -467,7 +467,7 @@ Notes:
 - Imports are stable across versions; stdlib is used when available.
 - Feature detection avoids explicit version checks in call sites.
 
----
+______________________________________________________________________
 
 ## Version History
 

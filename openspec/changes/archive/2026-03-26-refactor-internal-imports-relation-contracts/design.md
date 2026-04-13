@@ -1,6 +1,6 @@
 # Design: Refactor Internal Import Contracts To Typed Boundary Relations
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -19,7 +19,7 @@ that re-derives those allowlists from the current AST. That design now conflicts
 - RepoOS already defines the canonical asset kinds and surface roles needed to type non-package
   source scopes.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -38,7 +38,7 @@ that re-derives those allowlists from the current AST. That design now conflicts
 - Introduce a full repository catalog of every proof, narrative, action, or shell instance.
 - Change runtime dynamic-import patterns or plugin loading semantics.
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -67,7 +67,7 @@ that re-derives those allowlists from the current AST. That design now conflicts
     only needs stable typed source scopes for boundary enforcement, not a new monolithic control
     plane
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -92,7 +92,7 @@ that re-derives those allowlists from the current AST. That design now conflicts
   Rationale: this batch changes canonical names and semantics but should not break downstream
   callers abruptly.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -106,7 +106,7 @@ that re-derives those allowlists from the current AST. That design now conflicts
   Mitigation: switch all canonical docs, `run_policy` labels, and inventories to the new names in
   the same batch.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -122,7 +122,7 @@ that re-derives those allowlists from the current AST. That design now conflicts
 - Run targeted unit tests and OpenSpec validation, then archive the change once live specs are in
   sync.
 
----
+______________________________________________________________________
 
 ## Open Questions
 

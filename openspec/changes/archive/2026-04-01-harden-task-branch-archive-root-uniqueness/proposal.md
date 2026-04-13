@@ -1,6 +1,6 @@
 # Proposal: Harden task branch archive root uniqueness
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -12,7 +12,7 @@ even though each operation is otherwise valid.
 This change hardens the default archive-root allocation so repeated local cleanup runs remain
 preservation-safe instead of failing on a reused timestamp directory.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -29,7 +29,7 @@ Out of scope:
 - altering bundle contents or deletion ordering
 - changing dirty-worktree handoff conflict behavior
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -46,7 +46,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 

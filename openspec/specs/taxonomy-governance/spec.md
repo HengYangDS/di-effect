@@ -1,13 +1,15 @@
 # Taxonomy Governance Specification
 
----
+______________________________________________________________________
 
 ## Purpose
 
 OpenSpec capability topology, routing, split and merge rules, explicit boundary distinctions, and how live ownership stays MECE.
 
----
+______________________________________________________________________
+
 ## Requirements
+
 ### Requirement: Live Capability Ownership Maps Directly To Live Spec Paths
 
 The repository OpenSpec taxonomy MUST keep one direct normative owner per live capability
@@ -200,4 +202,3 @@ owners are introduced.
 - THEN they MUST choose reuse, extraction, or retirement before adding another owner surface
 - AND the repository MUST NOT accept a new parallel owner just because the old topology is
   inconvenient
-

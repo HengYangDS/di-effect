@@ -1,6 +1,6 @@
 # Proposal: Refactor OpenSpec Local Capability Profiles
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -17,7 +17,7 @@ owner, simplifying MECE validation to stable owner tuples, and extending retaine
 so the OpenSpec MCP bridge is exercised through the existing Docker runtime as well as
 the host runtime.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -42,7 +42,7 @@ Out of scope:
 - Inventing a remote MCP transport contract for OpenSpec.
 - Redesigning unrelated repository capabilities or the existing dynamic facet axes.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -60,7 +60,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 

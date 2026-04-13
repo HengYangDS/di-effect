@@ -17,7 +17,7 @@ Key outcomes in the first month:
 - Audit envelope enforced on all runs.
 - Substrait logical IR generation for SQL steps.
 
----
+______________________________________________________________________
 
 ## Goals
 
@@ -30,7 +30,7 @@ Key outcomes in the first month:
 CAS stores IR payloads by their hash to guarantee immutable, deduplicated artifacts and stable audit
 replay.
 
----
+______________________________________________________________________
 
 ## Non-goals
 
@@ -38,7 +38,7 @@ replay.
 - Delivering full physical-plan optimization.
 - Forcing DolphinDB to execute Substrait directly.
 
----
+______________________________________________________________________
 
 ## Dependencies
 

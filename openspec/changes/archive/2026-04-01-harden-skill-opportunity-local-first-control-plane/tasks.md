@@ -1,6 +1,6 @@
 # Tasks: Harden skill opportunity local-first control plane
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,7 +8,7 @@
 - Progress: 13/13 completed
 - Last Updated: 2026-04-01
 
----
+______________________________________________________________________
 
 ## Completed Work
 
@@ -26,7 +26,7 @@
 - Repaired post-merge refactor sync support parity by restoring shared action/stale-close helpers
   and realigning the work-tracking policy test with the tracked repo policy defaults.
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -35,7 +35,7 @@
 - [x] 0.2 Map the implemented behavior to `control-plane-coordination`,
   `provider-boundaries`, `proof-lane-execution`, and `schedule-maintenance`.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -48,7 +48,7 @@
 - [x] 1.5 Add schedule-maintenance delta for skill-discovery summary, doctor, and metadata
   surfacing.
 
----
+______________________________________________________________________
 
 ## Validation
 
@@ -60,7 +60,7 @@
   `test_work_tracking_policy` / `test_sync_refactor_opportunity_tasks` slices plus the full
   skill-opportunity regression batch.
 
----
+______________________________________________________________________
 
 ## Closeout
 

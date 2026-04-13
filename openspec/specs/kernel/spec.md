@@ -1,13 +1,13 @@
 # kernel Specification
 
----
+______________________________________________________________________
 
 ## Purpose
 
 Establish a package-first core where the `di-effect-core` and `di-effect-tooling` packages
 provide the authoritative bootstrap and execution environment, replacing legacy top-level scripts.
 
----
+______________________________________________________________________
 
 ## Requirements
 

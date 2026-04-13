@@ -427,14 +427,14 @@ def _engine_contract_issues(engine_text: str) -> List[str]:
         engine_text,
         flags=re.MULTILINE,
     ):
-        issues.append('legacy alias run_command_specs = _run_command_specs detected')
+        issues.append('obsolete alias run_command_specs = _run_command_specs detected')
     if re.search(
         r'^\s*execute_opportunity_cycle\s*=\s*_execute_opportunity_cycle\s*$',
         engine_text,
         flags=re.MULTILINE,
     ):
         issues.append(
-            'legacy alias execute_opportunity_cycle = _execute_opportunity_cycle detected'
+            'obsolete alias execute_opportunity_cycle = _execute_opportunity_cycle detected'
         )
     return issues
 

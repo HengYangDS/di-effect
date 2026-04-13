@@ -1,6 +1,6 @@
 # Design: Retire empty governance shells
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -8,7 +8,7 @@ The repository currently tracks three empty baseline artifacts and still carries
 and runbook machinery that exists only to manage those zero-entry files. That state keeps waiver
 infrastructure alive after the debt is already gone.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -24,7 +24,7 @@ infrastructure alive after the debt is already gone.
 - Add new baseline formats or replacement waivers.
 - Retire the empty doc-size exemption shell in the same batch.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -37,7 +37,7 @@ infrastructure alive after the debt is already gone.
 - Remove stale `pydoclint` and `vale` baseline references from allowlists and runbooks once the
   tracked files are deleted.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -48,7 +48,7 @@ infrastructure alive after the debt is already gone.
 - [Risk] Teams may still expect the old refresh commands. -> Mitigation: remove stale runbook
   entries so the official surface no longer advertises them.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 

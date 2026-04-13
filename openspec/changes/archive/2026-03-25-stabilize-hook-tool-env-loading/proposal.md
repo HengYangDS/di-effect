@@ -1,6 +1,6 @@
 # Proposal: Stabilize Hook Tool Env Loading
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -15,7 +15,7 @@ The repository already has a canonical env-resolution contract in
 entrypoints so commit and push flows stay deterministic without introducing a second
 default source.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -31,7 +31,7 @@ Out of scope:
 - Replacing Docker-backed gates with host-mode execution.
 - Redesigning general tool launcher behavior outside git hooks.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -43,7 +43,7 @@ None.
 
 - `quality`: primary invariant=git hook proof lanes must stay runnable through canonical repository env resolution; via=proof-lane-execution; change=require Docker-backed hook gates to resolve the canonical tools env file before compose startup.
 
----
+______________________________________________________________________
 
 ## Impact
 

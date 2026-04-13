@@ -1,6 +1,6 @@
 # Design: Govern single-authority principle
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -13,7 +13,7 @@ The compat domain exposed the pattern clearly: a second policy catalog (`compat_
 next to a stronger owner catalog (`compat_capability_authority`). Removing that duplicate fixed one
 case, but the repo still had no first-class way to say why the duplicate was structurally wrong.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -30,7 +30,7 @@ case, but the repo still had no first-class way to say why the duplicate was str
 - replace domain-specific AST scanners that still detect behavior-level wrappers or raw-import drift
 - create a second governance kernel or a parallel workflow around OpenSpec or RepoOS
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -53,7 +53,7 @@ case, but the repo still had no first-class way to say why the duplicate was str
   - adding another compat-specific or governance-specific shadow registry outside RepoOS, because
     that would repeat the same duplication pattern the change is trying to remove
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -72,7 +72,7 @@ case, but the repo still had no first-class way to say why the duplicate was str
   A domain-specific check remains justified only when it proves something the structural contract
   does not, such as AST-discovered passthrough wrappers or raw-import violations.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -86,7 +86,7 @@ case, but the repo still had no first-class way to say why the duplicate was str
   Mitigation: keep only those that prove behavior-level properties; retire duplicate-catalog rules
   once their authority relation is fully expressed through RepoOS.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -98,7 +98,7 @@ case, but the repo still had no first-class way to say why the duplicate was str
 - review existing narrow duplicate-authority rules and keep only the ones that still prove
   behavior-level properties outside the structural model
 
----
+______________________________________________________________________
 
 ## Open Questions
 

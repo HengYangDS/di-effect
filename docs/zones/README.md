@@ -6,7 +6,7 @@
 This section provides navigational landing pages for all documentation zones
 managed by DocOS. Each zone represents a distinct knowledge area in the repository.
 
----
+______________________________________________________________________
 
 ## Zone Map
 
@@ -22,7 +22,7 @@ managed by DocOS. Each zone represents a distinct knowledge area in the reposito
 | **Examples**   | [`examples/`](../../examples/)       | Hands-on tutorials and sample configurations                      |
 | **Config**     | [`.config/`](../../.config/)         | Tooling configuration, CI templates, policy TOML files            |
 
----
+______________________________________________________________________
 
 ## How Zones Relate
 
@@ -36,7 +36,7 @@ OpenSpec (specs) ◄──────────────────┘
 Packages (libraries) ◄─── Examples (tutorials)
 ```
 
----
+______________________________________________________________________
 
 ## Control Plane
 
@@ -53,7 +53,7 @@ All zones are tracked by the DocOS control plane:
 - **Collections**: [`docs/_meta/collections.toml`](../_meta/collections.toml) — cross-zone
   logical groupings
 
----
+______________________________________________________________________
 
 ## Entry Points
 

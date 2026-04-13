@@ -36,7 +36,7 @@ Acceptance checklist:
 - Audit envelope fields present on compile and export payloads.
 - CAS artifacts written with stable paths and immutable content.
 
----
+______________________________________________________________________
 
 ## Current Implementation Footprint
 

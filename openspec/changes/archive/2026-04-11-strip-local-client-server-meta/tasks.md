@@ -1,6 +1,6 @@
 # Tasks: Strip Local-Client Server Meta
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 7/7 completed
 - Last Updated: 2026-04-11
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@
 - [x] 0.2 Route the change to `mcp-configuration-governance`.
 - [x] 0.3 Record lightweight proposal, design, and delta spec artifacts.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -29,7 +29,7 @@
 - [x] 1.2 Tighten render and sanitize tests so local-client projections reject
   surviving server `_meta`.
 
----
+______________________________________________________________________
 
 ## Validation
 

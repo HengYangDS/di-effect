@@ -1,6 +1,6 @@
 # Design: Speed up MCP render contract
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -20,7 +20,7 @@ The governing invariant is unchanged: full policy mode must still validate every
 component, every contract profile, and every local-client adaptation outcome. The redesign only
 removes redundant work inside one checker process.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -35,7 +35,7 @@ removes redundant work inside one checker process.
 - redesign MCP profile composition or target-adaptation semantics
 - add a new multiprocessing or batching model for the checker
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -58,7 +58,7 @@ removes redundant work inside one checker process.
   - a new multi-process render lane, because this checker still had single-process structural waste
     available first
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -78,7 +78,7 @@ removes redundant work inside one checker process.
   The checker should pass preloaded `McpTargetRules` into target adaptation instead of reloading the
   rules for every profile.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -92,7 +92,7 @@ removes redundant work inside one checker process.
   Mitigation: drive overlay assembly from `McpAssembly.profile_exports()` and keep contract tests for
   export-name reuse and target-rule reuse.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -101,7 +101,7 @@ removes redundant work inside one checker process.
 - pass preloaded target rules into local-client adaptation checks
 - validate targeted pytest, Ruff, direct timing, and policy lanes before archive
 
----
+______________________________________________________________________
 
 ## Open Questions
 

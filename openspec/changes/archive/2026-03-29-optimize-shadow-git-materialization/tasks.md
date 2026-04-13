@@ -1,6 +1,6 @@
 # Tasks: Optimize shadow git materialization
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 13/13 completed
 - Last Updated: 2026-03-29
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -21,7 +21,7 @@
 - [x] 0.2 Route the behavior change to `proof-lane-execution` and retain a no-regression
   fallback contract.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -37,7 +37,7 @@
 - [x] 1.6 Rematerialize the explicit shadow root before autofix reruns that follow host-side
   staging.
 
----
+______________________________________________________________________
 
 ## Validation
 
@@ -48,7 +48,7 @@
 - [x] 2.4 Add regression coverage for same-invocation shared-shadow reuse and refresh-after-
   mutation behavior in pre-commit and pre-push helpers.
 
----
+______________________________________________________________________
 
 ## Closeout
 

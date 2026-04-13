@@ -17,7 +17,7 @@ Actions:
 - Log slow queries and full scans for review.
 - Trace regressions to `schema`/partition and release changes.
 
----
+______________________________________________________________________
 
 ## DDB-16.07 Capacity Model and Hardware Selection
 

@@ -60,7 +60,7 @@ def test_pmap_reload_roundtrip():
     result = pmap_mod.pmap({'alpha': 1})
     assert result['alpha'] == 1
     assert result.to_dict() == {'alpha': 1}
-    empty = pmap_mod.to_pmap(None)
+    empty = pmap_mod.pmap(None)
     assert empty.to_dict() == {}
 
 

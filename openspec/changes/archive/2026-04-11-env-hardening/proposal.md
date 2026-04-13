@@ -1,6 +1,6 @@
 # Proposal: Harden Canonical Host Env And Checkout-Aware Runtime
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -15,7 +15,7 @@ Typer/config wiring. Inventory, smoke, completion, and changed-only policy targe
 resolve the real package-owned CLI app boundary instead of treating helper modules as standalone
 commands.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -38,7 +38,7 @@ Out of scope:
 - A broad CLI/package topology redesign beyond the governed entrypoint-discovery and config-surface
   repairs needed for this branch.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -60,7 +60,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 

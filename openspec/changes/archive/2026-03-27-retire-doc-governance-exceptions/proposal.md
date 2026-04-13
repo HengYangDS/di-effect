@@ -1,6 +1,6 @@
 # Proposal: Retire stale documentation governance exceptions
 
----
+______________________________________________________________________
 
 ## Intent
 
@@ -8,7 +8,7 @@ Reduce lingering documentation-governance waivers by splitting oversized authore
 empty path exemptions, and pruning naming or size exceptions that no longer correspond to live
 documents.
 
----
+______________________________________________________________________
 
 ## Scope
 
@@ -26,7 +26,7 @@ Out of scope:
 - redesigning the general naming patterns for governed docs; and
 - splitting unrelated soft-limit documents that are not part of the current exception list.
 
----
+______________________________________________________________________
 
 ## Approach
 
@@ -34,7 +34,7 @@ Reuse the existing documentation policy surfaces. Extract appendix-heavy section
 documents, leave redirect-style stubs in the original documents so inbound links keep working, and
 refresh the tracked policy inputs and focused tests so the exception list reflects only live debt.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -50,7 +50,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 
@@ -73,7 +73,7 @@ changes or separately classified change units before implementation.
   - Stable source anchors remain in the original docs so existing inbound links keep working.
   - Doc size warnings may remain for large overview docs, but the path-based waiver set is retired.
 
----
+______________________________________________________________________
 
 ## Affected Specs
 

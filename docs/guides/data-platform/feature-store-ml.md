@@ -17,7 +17,7 @@
 - [Operational Guardrails](#operational-guardrails)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
 
----
+______________________________________________________________________
 
 ## Scope and Principles
 
@@ -30,7 +30,7 @@ Key takeaways:
 - Feature stores are external systems integrated through adapters.
 - Feature workflows reuse the same Spec -> Plan -> Run substrate.
 
----
+______________________________________________________________________
 
 ## Minimal Contract
 
@@ -52,7 +52,7 @@ Notes:
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Policy DSL - Metadata
   Keys.
 
----
+______________________________________________________________________
 
 ## Integration Patterns
 
@@ -81,7 +81,7 @@ steps:
       sink.format: parquet
 ```
 
----
+______________________________________________________________________
 
 ## Stage 5 PoC Evidence
 
@@ -94,7 +94,7 @@ The Stage 5 feature store PoC demonstrates:
 
 Example script: [`examples/advanced_production/feature_store.py`](../../../examples/advanced_production/feature_store.py).
 
----
+______________________________________________________________________
 
 ## Adapter Deliverables (Minimum)
 
@@ -108,7 +108,7 @@ Example script: [`examples/advanced_production/feature_store.py`](../../../examp
 | PIT training view | point-in-time training datasets     | leakage tests pass     |
 | Observability     | training/serving skew metrics       | skew alert thresholds  |
 
----
+______________________________________________________________________
 
 ## Operational Guardrails
 
@@ -116,7 +116,7 @@ Example script: [`examples/advanced_production/feature_store.py`](../../../examp
 - Track training/serving skew via observability metrics.
 - Define release gates for feature schema changes.
 
----
+______________________________________________________________________
 
 ## What This Guide Does Not Redesign
 

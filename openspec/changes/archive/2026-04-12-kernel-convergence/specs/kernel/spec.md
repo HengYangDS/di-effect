@@ -7,7 +7,7 @@
 Establish a package-first core where the `di-effect-core` and `di-effect-tooling` packages
 provide the authoritative bootstrap and execution environment, replacing legacy top-level scripts.
 
----
+______________________________________________________________________
 
 ## ADDED Requirements
 
@@ -41,13 +41,14 @@ Legacy top-level script logic in `scripts/env/` MUST be decommissioned.
 
 #### Scenario:
 
----
+______________________________________________________________________
+
 ## ||||||| cdf0a5b61
 
 Establish a package-first core where the `di-effect-core` and `di-effect-tooling` packages
 provide the authoritative bootstrap and execution environment, replacing legacy top-level scripts.
 
----
+______________________________________________________________________
 
 ## ADDED Requirements
 

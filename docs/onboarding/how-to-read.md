@@ -14,7 +14,7 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 - [Guidelines Overview](guidelines-overview.md) - development guidelines mirror and canonical links
 - [Contributing](contributing.md) - contribution expectations for docs and code
 
----
+______________________________________________________________________
 
 ## 🎯 By Time Available
 
@@ -35,7 +35,7 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 1. [Layers & DSL](../architecture/architecture-layers.md) (40 min)
 1. [Core Types](../architecture/type-system.md) (35 min)
 
----
+______________________________________________________________________
 
 ## 👤 By Role
 
@@ -94,7 +94,7 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 1. [Performance Tuning](../guides/perf/README.md) (30 min)
 1. [Troubleshooting](../guides/perf/troubleshooting.md) (20 min)
 
----
+______________________________________________________________________
 
 ## 🎓 By Goal
 
@@ -126,7 +126,7 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 1. [PIT Foundations](../guides/data-platform/pit-cdc/foundations.md) (50 min)
 1. [ADR-034: Pipeline DSL Specification](../adr/accepted/adr-034-pipeline-dsl-specification.md) (30 min)
 
----
+______________________________________________________________________
 
 ## 📖 Reading Tips
 

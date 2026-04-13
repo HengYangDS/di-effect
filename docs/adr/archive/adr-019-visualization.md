@@ -19,7 +19,7 @@
 >
 > **Usage**: Use ADR-018 as the SSOT for graph export, statistics, and visualization metadata.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -36,14 +36,14 @@
 - [References](#references)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
 Visualization was originally specified separately from export semantics, creating duplication and
 drift risk.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
@@ -56,7 +56,7 @@ semantics?
 - **Single SSOT**: Export and visualization metadata must not diverge.
 - **Deterministic output**: Graph metadata must be stable for diffing.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -66,14 +66,14 @@ semantics?
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Graph export and visualization metadata are defined in ADR-018.
 
----
+______________________________________________________________________
 
 ## Decision
 
 **Superseded by ADR-018**: Graph export formats, statistics, and visualization metadata are defined
 as a single SSOT in ADR-018. This ADR remains only as a historical pointer.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -81,7 +81,7 @@ as a single SSOT in ADR-018. This ADR remains only as a historical pointer.
 - **Operational clarity**: ADR-018 already owns export and statistics boundaries.
 - **Maintenance cost**: One ADR is cheaper to keep accurate.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -95,21 +95,21 @@ as a single SSOT in ADR-018. This ADR remains only as a historical pointer.
 | ---------------- | --------- | ----- | --------------------------------------- |
 | Prior references | Confusion | Low   | Retain this ADR as a pointer to ADR-018 |
 
----
+______________________________________________________________________
 
 ## Alternatives
 
 1. **Keep visualization separate**: Rejected due to duplication and drift risk.
 1. **Fold into ADR-018 (chosen)**: Keeps export and visualization metadata consistent.
 
----
+______________________________________________________________________
 
 ## References
 
 - **ADR-018**: Dependency graph export format (SSOT)
 - **ADR-011**: Observability strategy
 
----
+______________________________________________________________________
 
 ## Version History
 

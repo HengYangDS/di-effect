@@ -26,7 +26,7 @@
 > [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) directly; no
 > facade is required.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -46,7 +46,7 @@
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -57,7 +57,7 @@ facade duplicates semantics and violates SSOT/MECE.
 The objective is to keep functionality while removing redundant runtime surfaces, accepting a
 breaking change to maximize clarity, testability, and long-term maintainability.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
@@ -95,7 +95,7 @@ facade and keeping a single, explicit runtime surface?
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -122,7 +122,7 @@ This ADR defines which budgets apply.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -156,7 +156,7 @@ core contracts
 - Any prior naming convenience belongs in extensions, not core.
 - Named registrations and graph operations emit the same core hooks.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -170,7 +170,7 @@ core contracts
 - **Strengths**: Single authoritative API, clearer semantics, lower maintenance cost.
 - **Constraints**: Breaking change for Field users; requires migration guidance.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -189,7 +189,7 @@ core contracts
 1. Explicit identity -> DepKey wrappers only.
 1. Determinism -> explicit graph APIs and ordered operations.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -220,7 +220,7 @@ flowchart LR
 
 **Isolation Mechanism**: Core exposes a single runtime surface; any prior naming is extension-only.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -237,7 +237,7 @@ flowchart LR
 | Breaking change | Prior Field usage breaks | High   | Migration guide and optional extension adapters |
 | User confusion  | Transition period        | Medium | Clear docs and updated examples                 |
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -246,7 +246,7 @@ flowchart LR
 | Keep facade        | Duplicate semantics and surfaces | Not adopted |
 | Full Field runtime | Parallel system and drift        | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -258,7 +258,7 @@ flowchart LR
 - [ADR-030](adr-030-dependency-key-policy.md): Dependency key policy
 - [ADR-020](adr-020-enterprise-architecture.md): Enterprise architecture and ecosystem layout
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -277,7 +277,7 @@ Notes:
 - Mapping is conceptual; no facade types exist in core.
 - Any prior naming convenience belongs in extensions.
 
----
+______________________________________________________________________
 
 ## Version History
 

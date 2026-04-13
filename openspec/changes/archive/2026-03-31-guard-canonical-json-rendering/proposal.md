@@ -9,7 +9,7 @@ rewritten by commit hooks, which reintroduces avoidable drift after proof has al
 That failure mode is not document-specific. It is a proof-baseline gap: source changes can disable
 canonical JSON escaping without any pre-commit or policy gate rejecting the change up front.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -23,7 +23,7 @@ Out of scope:
 - changing JSON key ordering policy beyond the existing `pretty-format-json` contract
 - introducing a new JSON serializer dependency or replacing the repository hook stack
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -35,7 +35,7 @@ None.
 
 - `proof-baseline`: change=proof gates MUST fail repo Python sources that explicitly disable canonical JSON escaping so tracked or proof-governed JSON artifacts cannot rely on post-check hook rewrites; facet:lifecycle=validation; facet:surface=cli,schema; facet:consumer=human,agent; facet:authority=repo-local
 
----
+______________________________________________________________________
 
 ## Impact
 

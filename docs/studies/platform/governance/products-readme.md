@@ -5,7 +5,7 @@
 - **Audience**: Data engineers, product managers
 - **Last Updated**: 2026-02-20
 
----
+______________________________________________________________________
 
 ## Documents
 
@@ -18,7 +18,7 @@
 | [products-e2e-example.md](products-e2e-example.md)           | End-to-end data product example              | 25 min    |
 | [products-data-map-entity.md](products-data-map-entity.md)   | Data map entity standards                    | 15 min    |
 
----
+______________________________________________________________________
 
 ## Product Types
 
@@ -42,7 +42,7 @@
 - Near-real-time aggregations
 - Mixed hot/cold data access
 
----
+______________________________________________________________________
 
 ## Standards Checklist
 
@@ -68,7 +68,7 @@
 - ✅ Reconciliation strategy
 - ✅ Backfill procedures
 
----
+______________________________________________________________________
 
 ## Related Sections
 

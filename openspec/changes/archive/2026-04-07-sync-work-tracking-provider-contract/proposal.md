@@ -1,6 +1,6 @@
 # Proposal: Sync Work-Tracking Provider Contract
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -14,7 +14,7 @@ semantics. It keeps `control_plane` as the current default/master provider and
 makes the existing contract executable across both policy closure and
 changed-scope universal-gate proof routing.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -32,7 +32,7 @@ Out of scope:
 - Redesign global MCP assembly defaults outside the work-tracking capability.
 - Introduce new provider types, migration workflows, or runtime authority changes.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -45,7 +45,7 @@ Out of scope:
 - `control-plane-coordination`: change=make work-tracking provider-contract drift
   blocking in policy and proof lanes; facet:proof=policy-gate
 
----
+______________________________________________________________________
 
 ## Impact
 

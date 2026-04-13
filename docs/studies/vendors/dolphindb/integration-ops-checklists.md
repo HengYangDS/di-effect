@@ -7,7 +7,7 @@
 - Write failures: check permissions and disk capacity.
 - **Last Updated**: 2026-03-27
 
----
+______________________________________________________________________
 
 ## DDB-13.02 Production Go-Live Checklist (Short)
 
@@ -19,7 +19,7 @@
   [../../platform/governance/sla-sla-baselines.md](../../platform/governance/sla-sla-baselines.md)).
 - Rollback path and incident plan complete.
 
----
+______________________________________________________________________
 
 ## DDB-13.03 Rollback and Incident Playbook (Template)
 

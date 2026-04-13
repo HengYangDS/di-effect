@@ -136,7 +136,7 @@ LEGACY_TEXT_REPLACEMENTS: Tuple[Tuple[str, str], ...] = (
     ),
     (
         'openspec/decisions/archive/0005-superseded-sdd-tooling-selection.md',
-        'docs/dec/archives/dec-005-superseded-sdd-tooling-selection.md',
+        'docs/dec/archive/dec-005-superseded-sdd-tooling-selection.md',
     ),
     ('openspec/decisions/README.md', 'docs/dec/README.md'),
 )

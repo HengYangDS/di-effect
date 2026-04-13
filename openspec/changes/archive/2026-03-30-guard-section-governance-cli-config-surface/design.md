@@ -1,6 +1,6 @@
 # Design: Guard section-governance CLI config surface
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -9,7 +9,7 @@ operators. The command already depends on the shared CLI adapter, which reserves
 runtime config contract used across governed scripts. Reusing `--config` for the script's policy
 file created one avoidable collision at the CLI surface.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -24,7 +24,7 @@ file created one avoidable collision at the CLI surface.
 - redesign section-governance policy loading or config precedence
 - introduce a second parser layer or special-case wrapper around Typer
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -43,7 +43,7 @@ file created one avoidable collision at the CLI surface.
   - removing the shared `--config` flag from this script was rejected because it would fork the
     governed CLI surface instead of fixing the local collision
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -55,7 +55,7 @@ file created one avoidable collision at the CLI surface.
   governed proof step, not a change to section-governance policy semantics.
 - Add a regression on `--help` so duplicate-parameter warnings become a stable proof artifact.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -63,7 +63,7 @@ file created one avoidable collision at the CLI surface.
   Mitigation: the shared `--config` meaning remains canonical, and `--help` now exposes the
   distinct policy flag explicitly.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -72,7 +72,7 @@ file created one avoidable collision at the CLI surface.
 - prove the new surface through targeted unit coverage, OpenSpec validation, and the fast
   changed-only policy lane
 
----
+______________________________________________________________________
 
 ## Open Questions
 

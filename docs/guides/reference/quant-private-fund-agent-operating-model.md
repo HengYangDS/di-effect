@@ -20,7 +20,7 @@ keeps domain nuance while preserving the canonical collaboration kernel:
 
 with tracked parallel mutation isolated by `task/*` worktrees.
 
----
+______________________________________________________________________
 
 ## Canonical Collaboration Model
 
@@ -46,7 +46,7 @@ Role words remain useful, but they are routing labels, not fixed seats or licens
 These labels describe closure responsibilities that may be activated by one or more workers during
 one transition. They do not imply one permanent agent per label.
 
----
+______________________________________________________________________
 
 ## First-Principles Domain Rule
 
@@ -69,22 +69,22 @@ Therefore the operating model must keep the kernel stable and vary only:
 If domain names or seat counts become the primary model, the result stops being MECE because
 multiple parallel actors start closing the same artifacts without one governing subject boundary.
 
----
+______________________________________________________________________
 
 ## Domain Activation Matrix
 
-| Domain     | Typical active role labels                         | Common emphasis                               |
-| ---------- | -------------------------------------------------- | --------------------------------------------- |
-| `Research` | `spec`, `design`, `build`, `verify`, `knowledge`   | research traceability and offline validation  |
-| `Data`     | `spec`, `design`, `build`, `verify`, `knowledge`   | schema stability, data quality, lineage       |
-| `Tech`     | `design`, `build`, `verify`, `ship`, `guard`       | integration reliability and delivery flow     |
-| `ML`       | `spec`, `design`, `build`, `verify`, `guard`, `run`| evaluation rigor and deployment safety        |
-| `Trade`    | `spec`, `build`, `verify`, `guard`, `run`, `ship`  | runtime evidence, latency, risk acceptance    |
+| Domain     | Typical active role labels                          | Common emphasis                              |
+| ---------- | --------------------------------------------------- | -------------------------------------------- |
+| `Research` | `spec`, `design`, `build`, `verify`, `knowledge`    | research traceability and offline validation |
+| `Data`     | `spec`, `design`, `build`, `verify`, `knowledge`    | schema stability, data quality, lineage      |
+| `Tech`     | `design`, `build`, `verify`, `ship`, `guard`        | integration reliability and delivery flow    |
+| `ML`       | `spec`, `design`, `build`, `verify`, `guard`, `run` | evaluation rigor and deployment safety       |
+| `Trade`    | `spec`, `build`, `verify`, `guard`, `run`, `ship`   | runtime evidence, latency, risk acceptance   |
 
 The matrix guides activation, not staffing. One worker may cover multiple labels, and one label may
 be split across multiple independent worktree slices when the transition is large enough.
 
----
+______________________________________________________________________
 
 ## Quant Interpretation Of Role Labels
 
@@ -97,7 +97,7 @@ be split across multiple independent worktree slices when the transition is larg
 - `guard`: model risk, data governance, strategy compliance, trade-risk acceptance
 - `run`: live or paper runtime evidence, latency or slippage proof, operational health
 
----
+______________________________________________________________________
 
 ## Ordering Constraint
 
@@ -114,7 +114,7 @@ For executable work the ordering is:
 This means `OpenSpec` remains upstream of local execution, and worktree isolation remains upstream
 of parallel worker claims.
 
----
+______________________________________________________________________
 
 ## Done Criteria
 

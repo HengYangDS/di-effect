@@ -19,7 +19,7 @@
 - [Distributed Retry and Idempotency](#distributed-retry-and-idempotency)
 - [Distributed Execution Cheatsheet](#distributed-execution-cheatsheet)
 
----
+______________________________________________________________________
 
 ## Compute and DataFrame Integrations
 
@@ -36,7 +36,7 @@ Key takeaways:
 - Results stay small; large data is materialized as datasets.
 - Schema validation stays external and versioned.
 
----
+______________________________________________________________________
 
 ## Integration Matrix
 
@@ -166,7 +166,7 @@ Notes:
 - Polars/Arrow live in `di-effect-dataframe`.
 - Use `schema.*` to validate Arrow table schemas.
 
----
+______________________________________________________________________
 
 ## Distributed Result Boundaries
 
@@ -194,7 +194,7 @@ Notes:
 - Dask futures and Ray object refs should carry references, not full payloads.
 - Use `inputs/outputs` to materialize large data.
 
----
+______________________________________________________________________
 
 ## Data Flow Mapping - Dask/Ray/Polars/Arrow
 
@@ -224,7 +224,7 @@ Notes:
 - IO managers handle serialization and storage.
 - Adapters enforce resource and retry policies.
 
----
+______________________________________________________________________
 
 ## Data Carrier Patterns - Quick
 
@@ -349,7 +349,7 @@ class A,C,D,E,F,G step
 class B decision
 ```
 
----
+______________________________________________________________________
 
 ## Distributed Retry and Idempotency
 
@@ -524,7 +524,7 @@ graph LR
  class B,D,J decision
 ```
 
----
+______________________________________________________________________
 
 ## Distributed Execution Cheatsheet
 
@@ -581,11 +581,11 @@ class PipelineSpec:
     metadata: PMap[str, object] = field(factory=pmap, converter=pmap)
 ```
 
----
+______________________________________________________________________
 
 ## Data Platform - Connectors and IO - Schema and Checkpoint
 
----
+______________________________________________________________________
 
 ## Schema and Checkpoint Contents
 
@@ -596,7 +596,7 @@ class PipelineSpec:
 - [Candidate Source Consistency Checks (Minimal)](#candidate-source-consistency-checks-minimal)
 - [Fusion Diff Template (Minimal)](#fusion-diff-template-minimal)
 
----
+______________________________________________________________________
 
 ## Polars/Arrow Schema Alignment
 
@@ -619,7 +619,7 @@ Notes:
 - Polars can export Arrow tables.
 - IO managers validate schema before writing.
 
----
+______________________________________________________________________
 
 ## Schema Checkpoint Helper (Minimal)
 
@@ -645,7 +645,7 @@ Notes:
 - Store the checkpoint in your schema registry or audit sink.
 - Use `schema.*` metadata as the policy surface; checkpoints are operational evidence.
 
----
+______________________________________________________________________
 
 ## Distributed Resource Isolation - Dask/Ray
 
@@ -670,7 +670,7 @@ Notes:
 - Keep pool config in providers.
 - Avoid per-step cluster spin-up unless required.
 
----
+______________________________________________________________________
 
 ## Distributed Checkpoint and Replay
 
@@ -696,7 +696,7 @@ Notes:
 - Redis store types include Redis-protocol engines (for example, Dragonfly); keep
   `checkpoint.store.type` as `redis` for portability.
 
----
+______________________________________________________________________
 
 ## Multi-source Failover and Degradation (Minimal)
 
@@ -763,7 +763,7 @@ Fusion pattern (minimal):
 - Reconcile with a deterministic merge step (priority order, idempotent sink).
 - Emit lineage to all inputs and the merged output.
 
----
+______________________________________________________________________
 
 ## Candidate Source Consistency Checks (Minimal)
 
@@ -787,7 +787,7 @@ Notes:
 - Use [Data Platform - Fusion Acceptance Use Cases (Minimal)](fusion-acceptance-use-cases.md) for
   example evidence bundles.
 
----
+______________________________________________________________________
 
 ## Fusion Diff Template (Minimal)
 

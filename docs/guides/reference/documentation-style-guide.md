@@ -12,7 +12,7 @@
 - Ensure docs render correctly in GitHub and Sphinx.
 - Provide a minimal toolchain that is low-friction to run locally and in CI.
 
----
+______________________________________________________________________
 
 ## Structure and Layout
 
@@ -199,7 +199,9 @@ print("ok")
 
 - Templates live under
   [adr-template.md](../../adr/templates/adr-template.md) (other template dirs require SSOT approval).
+
 - Placeholder tokens are allowed only in template directories or fenced code blocks.
+
 - Allowed placeholder tokens:
 
   ```text
@@ -212,7 +214,7 @@ print("ok")
 - Placeholder scans use `python -m scripts.maintenance.scan_placeholders`
   ([scan_placeholders.py](../../../scripts/maintenance/scan_placeholders.py)).
 
----
+______________________________________________________________________
 
 ## Linking Rules
 
@@ -229,14 +231,14 @@ print("ok")
 - Avoid linking to directories; link to a specific file (e.g., `EXAMPLES.md`).
 - External links should be stable, official sources.
 
----
+______________________________________________________________________
 
 ## Sphinx Compatibility
 
 - Keep Sphinx/MyST directives out of `.md` (no toctree/include directive blocks).
 - If you need Sphinx-only features, place them in `.rst` files.
 
----
+______________________________________________________________________
 
 ## Tooling Baseline (Repo Standard)
 
@@ -286,7 +288,7 @@ Notes:
 - `run_doc_checks` runs codespell + vale when available; lychee is required and fails doc checks
   when missing.
 
----
+______________________________________________________________________
 
 ## Recommended Modern Tools (Optional)
 
@@ -296,7 +298,7 @@ Notes:
 
 Use these if you want stricter editorial enforcement beyond the repo baseline.
 
----
+______________________________________________________________________
 
 ## Best Practice Workflow
 

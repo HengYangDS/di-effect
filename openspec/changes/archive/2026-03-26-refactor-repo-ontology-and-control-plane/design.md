@@ -1,6 +1,6 @@
 # Design: Refactor Repo Ontology and Control Plane
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -15,7 +15,7 @@ That design has predictable failure modes. Paths become identity. Packages becom
 
 The repository also already demonstrates the right direction in several local domains. OpenSpec keeps live ownership direct. DocOS uses a thin control plane over distributed assets. `resources/` uses typed logical URIs rather than raw paths. Docker-first runtime and retained drills separate realization from proof. The change should therefore lift those patterns to the repo level instead of inventing a second disconnected workflow.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -34,7 +34,7 @@ The repository also already demonstrates the right direction in several local do
 - Bulk-moving packages or fully splitting `di-effect-tooling` in the same change.
 - Introducing one giant central graph file as canonical architecture truth.
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -60,7 +60,7 @@ The repository also already demonstrates the right direction in several local do
   - a single giant `architecture_graph.toml` was rejected because it recentralizes all truth into one brittle file and fights locality
   - collapsing DocOS into whole-repo metadata was rejected because documentation governance is a domain control plane, not the canonical owner of every repo asset
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -81,7 +81,7 @@ The repository also already demonstrates the right direction in several local do
 - Decision: Canonical truth stays capability-local or domain-local; generated views remain rebuildable projections.
   Rationale: one invariant, one owner, many projections keeps SSOT, DRY, and locality intact while still enabling repo-wide navigation, modeling, and validation.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -94,7 +94,7 @@ The repository also already demonstrates the right direction in several local do
 - Risk: validators may lag the design.
   Mitigation: land the canonical inputs first, then migrate validators and generated views in separate implementation tasks rather than inventing hidden truth in the validator code.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -105,7 +105,7 @@ The repository also already demonstrates the right direction in several local do
 - Rewrite tracked defaults governance from layered-defaults aliases to explicit action profile contracts while preserving compatibility entrypoints.
 - Execute destructive package and tooling split waves only after the ontology and proof contracts are stable.
 
----
+______________________________________________________________________
 
 ## Open Questions
 

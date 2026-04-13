@@ -1,6 +1,6 @@
 # Tasks: Harden task worktree retirement cleanup
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 8/8 completed
 - Last Updated: 2026-04-01
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -21,7 +21,7 @@
 - [x] 0.2 Keep the cleanup surface conservative by failing closed on dirty, unmerged, and
   self-retiring task worktrees.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -31,7 +31,7 @@
 - [x] 1.3 Update contributor, IDE, and runbook docs so post-landing cleanup prefers the new retire
   command and uses ref-only archive cleanup as the fallback.
 
----
+______________________________________________________________________
 
 ## Validation
 
@@ -39,7 +39,7 @@
 - [x] 2.2 Re-run adjacent task-branch archive/integration/export/create script tests to confirm the
   local-first workflow still passes around the new cleanup surface.
 
----
+______________________________________________________________________
 
 ## Closeout
 

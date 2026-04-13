@@ -1,6 +1,6 @@
 # Design: Fallback primary tools env local
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -9,7 +9,7 @@ coordination root while task worktrees isolate tracked code changes. The machine
 normally maintained only once under the primary checkout, but the generic repo env helpers do not
 currently reuse that file when a task worktree lacks its own local overlay.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -25,7 +25,7 @@ currently reuse that file when a task worktree lacks its own local overlay.
 - add new env-file layering models beyond the primary-local fallback
 - make the current task worktree depend on a second tracked config surface
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -45,7 +45,7 @@ currently reuse that file when a task worktree lacks its own local overlay.
   - do not duplicate tools env files into each task worktree because that would reintroduce manual
     local state fan-out and drift
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -54,7 +54,7 @@ currently reuse that file when a task worktree lacks its own local overlay.
 - Keep the fallback generic in `di_effect_tooling.repo.env` so MCP template rendering and other
   repo env consumers inherit the same behavior automatically.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -63,7 +63,7 @@ currently reuse that file when a task worktree lacks its own local overlay.
 - Reusing the primary local env in task worktrees increases implicit coupling by design, but that
   coupling matches the repository's local-first worktree model and avoids duplicate local files.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -71,7 +71,7 @@ currently reuse that file when a task worktree lacks its own local overlay.
 - validate the fallback through unit tests and defaults-governance spec delta
 - keep task-worktree-specific local env files optional; no data migration is required
 
----
+______________________________________________________________________
 
 ## Open Questions
 

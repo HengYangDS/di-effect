@@ -1,6 +1,6 @@
 # Tasks: Semantic naming wave 1 retirement
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,17 +8,17 @@
 - Progress: 5/5 completed
 - Last Updated: 2026-03-27
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
 - [x] Define wave 1 rename targets, canonical names, and compatibility strategy
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -27,7 +27,7 @@
   active references/scripts/tests
 - [x] Remove the retired semantic naming exceptions and extend normalization tooling coverage
 
----
+______________________________________________________________________
 
 ## Validation And Closeout
 

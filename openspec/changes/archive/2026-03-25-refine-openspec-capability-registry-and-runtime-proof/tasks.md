@@ -1,6 +1,6 @@
 # Tasks: Refine OpenSpec Capability Registry And Runtime Proof
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -9,11 +9,11 @@
 - Last Updated: 2026-03-26
 - Historical Note: This archive entry was normalized from a legacy flat proposal note; original task and design artifacts were not preserved in the source layout.
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -21,7 +21,7 @@
 - [x] 0.2 Finalize delta spec coverage for the new and modified capabilities.
 - [x] 0.3 Finalize design decisions on registry shape, orthogonal decision axes, and runtime proof reuse.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -33,14 +33,14 @@
 - [x] 1.6 Add a tracked archived-history normalization policy for legacy capability, `via=`, and facet metadata without rewriting archived proposals.
 - [x] 1.7 Extend routing-signal evidence with explicit historical normalization classes, invalid historical facet handling, and topology-health review signals.
 
----
+______________________________________________________________________
 
 ## Validation
 
 - [x] 2.1 Add or update unit tests for the registry, facet policy, taxonomy, routing, and full-chain drill.
 - [x] 2.2 Run targeted OpenSpec, lint, type, and test validation for the changed surfaces.
 
----
+______________________________________________________________________
 
 ## Historical Record Preservation
 

@@ -6,7 +6,7 @@
 
 Curated index of vendor evaluation research. All documents are exploratory — not normative.
 
----
+______________________________________________________________________
 
 ## DolphinDB (145 documents)
 

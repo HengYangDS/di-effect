@@ -1,6 +1,6 @@
 # Design: Unify branch promotion policy rules
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -14,7 +14,7 @@ in two places:
 The shared policy constants already live in `di_effect_tooling.repo.branch_promotion.policy`, but
 the decision logic is still duplicated at the call sites.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -32,7 +32,7 @@ The helper stays pure and side-effect free. Callers keep their own boundary-spec
 - `check_branch_promotion_policy.py` still owns GitHub/GitLab CI env resolution and report
   rendering
 
----
+______________________________________________________________________
 
 ## Consequences
 
@@ -41,7 +41,7 @@ The helper stays pure and side-effect free. Callers keep their own boundary-spec
 - hook-side loading remains worktree-local through `_hook_repo_loaders`, so the active checkout
   still defines the canonical helper implementation
 
----
+______________________________________________________________________
 
 ## Validation Plan
 

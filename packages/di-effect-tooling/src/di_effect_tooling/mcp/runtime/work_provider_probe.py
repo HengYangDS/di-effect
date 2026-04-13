@@ -1,6 +1,6 @@
 """MCP runtime adapters for work-provider runtime probes.
 
-Responsibility: Re-export work-provider runtime probe helpers through the MCP runtime layer.
+Responsibility: Bridge work-provider runtime probe helpers through the MCP runtime layer.
 Usage: Import from `di_effect_tooling.mcp.cli` when doctor flows need provider runtime details.
 Boundary: Delegates probing behavior to `di_effect_tooling.work_tracking.runtime_probe`.
 """

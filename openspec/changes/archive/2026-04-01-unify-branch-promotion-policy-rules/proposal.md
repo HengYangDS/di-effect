@@ -1,6 +1,6 @@
 # Proposal: Unify branch promotion policy rules
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -13,7 +13,7 @@ their edge cases aligned. The branch lifecycle is already fixed as
 `task/* -> integration/* -> submit/* -> dev -> master`; the next step is to make the rule engine
 single-sourced so local and hosted enforcement cannot drift.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -30,7 +30,7 @@ Out of scope:
 - changing task replay, submit export, retirement, or GitLab branch protection policy
 - introducing new remote automation or new operator-facing workflow steps
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -48,11 +48,12 @@ None.
   rules MUST delegate to one package-owned canonical evaluator under `di_effect_tooling.repo`
   instead of duplicating branch-role logic inline; facet:surface=hook_loader,scripts
 
----
+______________________________________________________________________
 
 ## Impact
 
 - Affected code/tests:
+
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/evaluator.py`
   - `.githooks/_hook_repo_loaders.py`
   - `.githooks/pre-push`
@@ -62,5 +63,6 @@ None.
   - `tests/unit/scripts/test_check_branch_promotion_policy.py`
 
 - Interfaces, migrations, or operational risks:
+
   - low risk; operator-visible branch policy remains the same, but local and hosted enforcement now
     share one implementation surface

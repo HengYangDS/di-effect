@@ -19,11 +19,11 @@ declarations:
 
 1. Keep `cli.mcp_report_sections` presentation-only by passing pre-resolved config paths from
    `mcp.cli`.
-2. Extend `mcp.runtime.bootstrap` with thin wrappers for repo-root and PYTHONPATH resolution so MCP
+1. Extend `mcp.runtime.bootstrap` with thin wrappers for repo-root and PYTHONPATH resolution so MCP
    entrypoints keep their dependency direction inside the MCP runtime surface.
-3. Add one MCP runtime adapter module for work-provider runtime probes and permit the MCP runtime
+1. Add one MCP runtime adapter module for work-provider runtime probes and permit the MCP runtime
    scope to depend on the work-tracking runtime probe helper.
-4. Register `repo.runbook_registry_inventory` under the existing `repo.policy` scope because it
+1. Register `repo.runbook_registry_inventory` under the existing `repo.policy` scope because it
    reads a tracked governance inventory rather than providing generic path/bootstrap support.
 
 ## Consequences

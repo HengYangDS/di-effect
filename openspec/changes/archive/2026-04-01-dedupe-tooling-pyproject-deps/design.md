@@ -9,7 +9,7 @@ metadata drift and unnecessary gate churn.
 This change stays inside one package metadata surface and does not alter package or module
 dependency contracts or runtime behavior.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -24,7 +24,7 @@ dependency contracts or runtime behavior.
    `check_module_dependency_contracts` confirms the earlier merge triage did not regress module
    boundaries.
 
----
+______________________________________________________________________
 
 ## Consequences
 

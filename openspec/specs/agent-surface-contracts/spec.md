@@ -1,13 +1,15 @@
 # Agent Surface Contracts Specification
 
----
+______________________________________________________________________
 
 ## Purpose
 
 Backend-neutral repository agent entrypoints, shared workflow skills, canonical skill interfaces, and neutral agent defaults.
 
----
+______________________________________________________________________
+
 ## Requirements
+
 ### Requirement: Backend-Neutral Root Activation
 
 The repository OpenSpec workflow MUST publish one backend-neutral root activation entrypoint that directs hosts to official lifecycle surfaces, tracked shared skills, and machine-readable manifests without requiring a vendor-specific wrapper root as repository truth.

@@ -17,7 +17,7 @@ This change touches repo-local policy config, the policy loader, naming gates, r
 synchronization, generated DocOS artifacts, active decision paths, and their tests, but all behavior
 still belongs to one stable capability owner: `document-lifecycle`.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -36,7 +36,7 @@ still belongs to one stable capability owner: `document-lifecycle`.
 - Create a second exception registry or per-script local override files.
 - Change OpenSpec capability topology.
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -55,7 +55,7 @@ still belongs to one stable capability owner: `document-lifecycle`.
   - Separate script-local allowlists or a second exception registry, because either option would
     recreate the same drift this change is removing.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -78,7 +78,7 @@ still belongs to one stable capability owner: `document-lifecycle`.
 - Refresh active docs, repo control-plane metadata, and tests to the new canonical paths in the same
   change that retires the naming exceptions.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -95,7 +95,7 @@ still belongs to one stable capability owner: `document-lifecycle`.
   keep those historical references untouched where they are part of the audit trail and rely on
   compatibility redirects rather than rewriting archive history.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -112,7 +112,7 @@ still belongs to one stable capability owner: `document-lifecycle`.
 - Validate with targeted tests, direct naming/link checks, registry regeneration, and OpenSpec spec
   validation.
 
----
+______________________________________________________________________
 
 ## Open Questions
 

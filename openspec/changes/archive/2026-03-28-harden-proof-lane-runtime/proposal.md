@@ -1,6 +1,6 @@
 # Proposal: Harden proof lane runtime
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -21,7 +21,7 @@ recompute scope independently unless the caller had already injected a manifest.
 long-tail hotspot in direct `run_policy` invocations and risked inheriting stale manifest scope in
 full-mode runs.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -42,7 +42,7 @@ Out of scope:
 - Replacing Docker-backed proof lanes with host-first execution.
 - Loosening proof coverage or removing existing quality gates from full validation.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -60,7 +60,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 

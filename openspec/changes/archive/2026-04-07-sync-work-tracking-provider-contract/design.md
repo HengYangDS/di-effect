@@ -1,6 +1,6 @@
 # Design: Sync Work-Tracking Provider Contract
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -13,7 +13,7 @@ control-plane-lock semantics but not on the provider contract, and the contract
 checker does not yet prove that default/provider MCP mappings stay aligned with the
 work-tracking policy.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -31,7 +31,7 @@ work-tracking policy.
   check.
 - Introduce a parallel OpenSpec workflow outside the official change lifecycle.
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -55,38 +55,35 @@ work-tracking policy.
     this is a governance/proof-surface change and should stay traceable through the
     standard change artifacts.
 
----
+______________________________________________________________________
 
 ## Decisions
 
 - Add a distinct `run_policy` step for the provider contract.
   Rationale: control-plane lock and provider-contract checks fail for different
   reasons and should remain separable in operator output.
-
 - Add a distinct universal-gate proof set for provider-contract assets.
   Rationale: MCP assembly/env-example edits should trigger the narrower
   provider-contract proof without forcing the broader lock-semantics proof to own
   the entire surface.
-
 - Extend the checker to validate `WORK_TRACKING_DEFAULT_MCP_PROFILE` and
   `WORK_TRACKING_MCP_PROFILE_BY_PROVIDER` against MCP contract profiles.
   Rationale: the live capability already describes the invariant; the checker should
   enforce it directly instead of depending only on hard-coded contract profile
   expectations.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
 - Risk: local policy runs may start failing on existing drift.
   Mitigation: the new step remains read-only and reports concrete broken contract
   edges.
-
 - Risk: universal-gate plans gain one more proof set for work-tracking contract
   assets.
   Mitigation: path scopes stay narrow and contract-specific.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -95,7 +92,7 @@ work-tracking policy.
 - Leave runtime authority defaults untouched; no rollout or data migration is
   required.
 
----
+______________________________________________________________________
 
 ## Open Questions
 

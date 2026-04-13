@@ -1,6 +1,6 @@
 # Tasks: Retire Bootstrap Env Residue
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 11/11 completed
 - Last Updated: 2026-04-13
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@
 - [x] 0.2 Confirm `bootstrap_env.py` no longer owns any tracked production bootstrap path.
 - [x] 0.3 Confirm the change belongs to `kernel` simplification rather than a new capability.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -29,7 +29,7 @@
 - [x] 1.3 Remove unreleased changelog and lint-baseline residue for the deleted files.
 - [x] 1.4 Update planning and OpenSpec references so only the canonical host-env story remains live.
 
----
+______________________________________________________________________
 
 ## Validation
 

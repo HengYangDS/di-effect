@@ -1,6 +1,6 @@
 # Delta for taxonomy-governance
 
----
+______________________________________________________________________
 
 ## ADDED Requirements
 
@@ -25,7 +25,7 @@ central capability registry.
 - THEN it MUST aggregate the metadata from capability-local profiles
 - AND a central registry file MUST NOT be required as the canonical source of that data
 
----
+______________________________________________________________________
 
 ## MODIFIED Requirements
 

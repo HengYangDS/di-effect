@@ -1,6 +1,6 @@
 # Tasks: Guard primary worktree mutations
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 8/8 completed
 - Last Updated: 2026-03-30
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -21,7 +21,7 @@
 - [x] 0.2 Route the fix to `control-plane-coordination` instead of inventing a second git or IDE
   workflow dialect.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -32,7 +32,7 @@
 - [x] 1.3 Update tracked agent entry surfaces to direct implementation work from the primary
   checkout into linked task worktrees.
 
----
+______________________________________________________________________
 
 ## Validation
 
@@ -40,7 +40,7 @@
   integration.
 - [x] 2.2 Run the fast policy lane with the OpenSpec delta in place.
 
----
+______________________________________________________________________
 
 ## Closeout
 

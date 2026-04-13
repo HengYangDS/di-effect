@@ -15,7 +15,7 @@ Without that surface, `YouTrack` remained technically supported but operationall
 
 That is a usability and governance gap, not a reason to add hidden dual writes into local commands.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -31,7 +31,7 @@ Out of scope:
 - replacing generic work-tracking mirror scripts
 - changing the single-master provider policy away from `youtrack`
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -45,7 +45,7 @@ None.
   state into the configured authority only through one explicit dry-run-first command surface;
   facet:surface=agents-cli,docs; facet:lifecycle=runtime,closeout; facet:authority=repo-local
 
----
+______________________________________________________________________
 
 ## Impact
 

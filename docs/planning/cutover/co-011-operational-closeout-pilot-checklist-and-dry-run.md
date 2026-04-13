@@ -11,7 +11,7 @@
 Define one deterministic pilot closeout checklist for the `operational_closeout` stage, including
 required dry-run commands, expected evidence outputs, and rollback actions.
 
----
+______________________________________________________________________
 
 ## Canonical Override
 
@@ -20,7 +20,7 @@ This pilot checklist is kept for migration closeout traceability. Current implem
 - [`bp-004-implementation-program-and-legacy-erasure.md`](../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
 - [`bp-007-w0-baseline-freeze-conflict-matrix.md`](../../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md)
 
----
+______________________________________________________________________
 
 ## Scope
 
@@ -28,11 +28,12 @@ This pilot checklist is kept for migration closeout traceability. Current implem
 - Uses GitLab single-master work tracking and Docker-first runtime boundaries.
 - Keeps IDE neutrality: JetBrains and VSCode operators follow the same checklist.
 
----
+______________________________________________________________________
 
 ## Preconditions
 
 - Branch is synchronized with remote and has no unintended dirty files.
+
 - Provider boundary is ready:
 
   - `DI_EFFECT_GITLAB_URL`
@@ -40,9 +41,12 @@ This pilot checklist is kept for migration closeout traceability. Current implem
   - `DI_EFFECT_GITLAB_PROJECT_ID`
 
 - Drift evidence pipeline:
+
 - `var/artifacts/openspec/spec_toolchain_probe.live.json` must exist and report `status=pass`.
+
 - Rollout env overlay is available: `.config/env/tools/.env.tools.local` (seed from
   [`.config/env/tools/.env.tools.example`](../../../.config/env/tools/.env.tools.example)).
+
 - Command sources:
   [`sync_tools_env_local.py`](../../../scripts/maintenance/sync_tools_env_local.py),
   [`run_work_tracking_provider.py`](../../../scripts/run/run_work_tracking_provider.py),
@@ -51,7 +55,7 @@ This pilot checklist is kept for migration closeout traceability. Current implem
   [`run_doc_checks_fast.py`](../../../scripts/run/run_doc_checks_fast.py), and
   [`capture_rollout_checkpoint.py`](../../../scripts/ops/capture_rollout_checkpoint.py).
 
----
+______________________________________________________________________
 
 ## Pilot Checklist
 
@@ -64,7 +68,7 @@ This pilot checklist is kept for migration closeout traceability. Current implem
 | PC-04 | Docs closeout baseline              | `python -m scripts.run.run_doc_checks_fast`                                                                                                       | doc checks output and policy inventory snapshot                        |
 | PC-05 | Final checkpoint capture            | `python scripts/ops/capture_rollout_checkpoint.py --stage operational_closeout --status green --next-action "prepare closeout merge"`             | `var/evidence/rollout/checkpoints/` + `var/evidence/rollout/handoffs/` |
 
----
+______________________________________________________________________
 
 ## Evidence Contract
 
@@ -76,7 +80,7 @@ Operational closeout pilot is valid only when all required artifacts exist:
 - `var/evidence/rollout/checkpoints/operational_closeout.json`
 - `var/evidence/rollout/handoffs/operational_closeout.md`
 
----
+______________________________________________________________________
 
 ## Rollback Policy
 
@@ -88,7 +92,7 @@ If any mandatory step fails:
 
 No compatibility fallback path is accepted for pilot closure.
 
----
+______________________________________________________________________
 
 ## Completion Definition
 

@@ -1,6 +1,6 @@
 # Tasks: Accelerate Pre-Commit Fast Lane
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 12/12 completed
 - Last Updated: 2026-03-29
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -21,7 +21,7 @@
 - [x] 0.2 Route the behavior change to `proof-lane-execution`.
 - [x] 0.3 Record the fast-lane and autofix-retry design decisions.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -36,7 +36,7 @@
   hook environments while avoiding repository-wide diff probes.
 - [x] 1.6 Make the Docker fallback honor the resolved fast config and scoped runner path.
 
----
+______________________________________________________________________
 
 ## Validation
 

@@ -1,12 +1,12 @@
 # CAPABILITY_NAME Specification
 
----
+______________________________________________________________________
 
 ## Purpose
 
 Describe the stable behavior this capability owns.
 
----
+______________________________________________________________________
 
 ## Requirements
 

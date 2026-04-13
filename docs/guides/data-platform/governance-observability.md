@@ -54,7 +54,7 @@ This document is split into focused sections:
 
 For cross-links and navigation, use the section index above.
 
----
+______________________________________________________________________
 
 ## Contents
 
@@ -87,7 +87,7 @@ For cross-links and navigation, use the section index above.
 - [Data Map Health Extensions - Hot Path](#data-map-health-extensions---hot-path)
 - [Impact Analysis and Change Blast Radius](#impact-analysis-and-change-blast-radius)
 
----
+______________________________________________________________________
 
 ## Observability Metric Names - Minimal
 
@@ -123,7 +123,7 @@ Notes:
 - Avoid high-cardinality tags beyond `run_id` and `step.name`.
 - Metric names are emitted signals (not metadata keys) and do not require registry entries.
 
----
+______________________________________________________________________
 
 ## Signals Registry and Naming - Minimal
 
@@ -161,7 +161,7 @@ Rules:
 - Always include `release.version` and `run_id` when available.
 - Keep signal names short and scoped to a clear owner.
 
----
+______________________________________________________________________
 
 ## Hot Path Signal Names - Minimal
 
@@ -193,7 +193,7 @@ Notes:
   [Data Platform - Operations Runbook - Hot Path SLA
   (5s)](operations.md#data-platform---operations-runbook---hot-path-sla-5s).
 
----
+______________________________________________________________________
 
 ## Data Quality Profiling and Drift Monitoring - Minimal
 
@@ -229,7 +229,7 @@ Notes:
 - Compute drift by trading day or session.
 - Gold datasets route drift breaches into the hot path runbook.
 
----
+______________________________________________________________________
 
 ## Multi-Tenant Isolation - Minimal
 
@@ -258,7 +258,7 @@ Notes:
 - Use `resource.queue` and `catalog.tier` as primary fences.
 - Deny cross-namespace access by default.
 
----
+______________________________________________________________________
 
 ## Cross-Tenant Audit and Reporting
 
@@ -286,7 +286,7 @@ Notes:
 - Reports use audit logs only.
 - No script content access required.
 
----
+______________________________________________________________________
 
 ## Access Control and Visibility - RBAC
 
@@ -330,7 +330,7 @@ Notes:
   ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)).
 - Audit fields are safe-encoded; PII is redacted per `governance.redact_keys`.
 
----
+______________________________________________________________________
 
 ## Data Map Access Control Matrix
 
@@ -358,7 +358,7 @@ Notes:
 - Access is gated by `catalog.tier` and `governance.classification`.
 - All data map access is logged and auditable.
 
----
+______________________________________________________________________
 
 ## Access Control Model - RBAC + ABAC
 
@@ -404,7 +404,7 @@ Notes:
   `governance.classification`, and `governance.region`.
 - Break-glass access is logged with approval metadata.
 
----
+______________________________________________________________________
 
 ## Audit and Compliance - Events, Schema, Retention
 
@@ -461,7 +461,7 @@ Notes:
 - Payloads use safe encoding (ADR-026).
 - Redact PII and keep audit exports separate from business data storage.
 
----
+______________________________________________________________________
 
 ## Data Access Control - Dataset-Level
 
@@ -491,7 +491,7 @@ Notes:
 - Use `governance.classification`, `governance.region`, and `catalog.tier`.
 - Enforce at IO manager and registry; deny by default when unknown.
 
----
+______________________________________________________________________
 
 ## Field-Level Masking Template (Minimal)
 
@@ -530,7 +530,7 @@ Notes:
 - Masking policies are stored in governance services, not in pipeline metadata.
 - Audit must record `principal`, `dataset_id`, `fields`, and policy version.
 
----
+______________________________________________________________________
 
 ## Access Request and Policy Lifecycle (Minimal)
 
@@ -561,7 +561,7 @@ Notes:
 - Avoid writing field-level policies into raw tables.
 - Use the same audit sink as other governance events.
 
----
+______________________________________________________________________
 
 ## Audit Failure Handling
 
@@ -589,7 +589,7 @@ Notes:
 - Buffer size and retry policy are adapter settings.
 - Emit `audit.degraded` signal (metric + event) on fallback.
 
----
+______________________________________________________________________
 
 ## Audit Query Keys - Minimal Indexes
 
@@ -621,7 +621,7 @@ Notes:
 - Index keys are storage-specific.
 - Keep canonical names in logs for portability.
 
----
+______________________________________________________________________
 
 ## Data Quality, Observability, Catalog, Lineage
 
@@ -650,7 +650,9 @@ Recommended integrations:
 PoC (data map + lineage + quality engines):
 
 - Script: [`examples/governance_and_quality/quality_lineage.py`](../../../examples/governance_and_quality/quality_lineage.py)
+
 - Outputs: `data_map_snapshot.json`, `lineage_graph.json`, `quality_reports.json`
+
 - Engines:
 
   - Built-in checks: `di_effect_dataeng.quality`
@@ -693,7 +695,7 @@ Catalog + lineage surface:
 | Graph view      | `export_mermaid(spec)` => `graph LR` + nodes from steps + edges from `spec.edges` | human view                                          |
 | OpenLineage     | emit events                                                                       | cross-platform lineage                              |
 
----
+______________________________________________________________________
 
 ## Data Map and Lineage Visualization
 
@@ -731,7 +733,7 @@ from di_effect_data.data_map import build_data_map_snapshot
 snapshot = build_data_map_snapshot([pipeline_spec], release_version="v1")
 ```
 
----
+______________________________________________________________________
 
 ## Reference Services (Local)
 
@@ -767,7 +769,7 @@ Notes:
   registries.
 - UI credentials are sourced from [tools/datahub/user.props](../../../tools/datahub/user.props).
 
----
+______________________________________________________________________
 
 ## Data Map Quality Checks - Minimal
 
@@ -797,7 +799,7 @@ Notes:
 - Signal names are metrics/events, not metadata keys.
 - Use the same thresholds as the data map SLOs in the runbook.
 
----
+______________________________________________________________________
 
 ## Data Map Health Extensions - Hot Path
 
@@ -860,7 +862,7 @@ Update rules (minimum):
 - Keep `health_status` aligned with `catalog.status` in the data map.
 - Store raw time-series in monitoring; keep only the latest snapshot in the data map.
 
----
+______________________________________________________________________
 
 ## Catalog/Data Map Config Example (Minimal)
 
@@ -904,7 +906,7 @@ Operational anchor:
 reference: [Data Map Health Extension
 (Optional)](appendix.md#data-map-health-extension-optional).
 
----
+______________________________________________________________________
 
 ## Impact Analysis and Change Blast Radius
 
@@ -958,24 +960,32 @@ Notes:
 - Impact analysis does not require script content access.
 - Store impact reports in the audit sink for traceability.
 
----
+______________________________________________________________________
 
 ## Evidence Bundle
 
 - **Status**: Active
+
 - **Last Updated**: 2026-03-01
+
 - **Reference map**: [Data Platform - Governance and
   Observability](governance-observability.md)
+
 - Example file: [`examples/advanced_production/monitoring.py`](../../../examples/advanced_production/monitoring.py)
+
 - Example file: [`examples/advanced_production/governance.py`](../../../examples/advanced_production/governance.py)
+
 - Example file: [`examples/governance_and_quality/hotpath_monitoring.py`](../../../examples/governance_and_quality/hotpath_monitoring.py)
+
 - Example file: [`examples/advanced_production/compliance.py`](../../../examples/advanced_production/compliance.py)
 
   - Stage 4 emits audit events for access checks, redaction, and budget decisions.
 
 - Smoke test (stage2):
   [`tests/integration/data_platform/test_data_platform_examples.py::test_stage2_governance_example`](../../../tests/integration/data_platform/test_data_platform_examples.py)
+
 - Smoke test (hot path health):
   [`tests/integration/data_platform/test_data_platform_examples.py::test_data_map_hot_path_health_example`](../../../tests/integration/data_platform/test_data_platform_examples.py)
+
 - Smoke test (stage4):
   [`tests/integration/data_platform/test_data_platform_examples.py::test_stage4_compliance_example`](../../../tests/integration/data_platform/test_data_platform_examples.py)

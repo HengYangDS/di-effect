@@ -1,6 +1,6 @@
 # Proposal: Bootstrap git in GitLab proof lanes
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -12,7 +12,7 @@ gitleaks paths.
 If `git` is absent, hosted proof lanes fail before the actual governed checks run. This is a direct
 current-`dev` defect and can be fixed independently from the larger shared convergence branch.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -28,7 +28,7 @@ Out of scope:
 - changing GitHub Actions behavior
 - redesigning broader hosted proof-lane diff scoping or validation policy
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -42,7 +42,7 @@ None.
   slim Linux images MUST ensure `git` exists before those steps run; facet:surface=gitlab-ci;
   facet:lifecycle=validation; facet:execution=hosted
 
----
+______________________________________________________________________
 
 ## Impact
 

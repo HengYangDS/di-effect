@@ -16,7 +16,7 @@ Without patch-equivalence awareness, repeat integration tries to replay already-
 and fails with empty cherry-picks, while task retirement incorrectly treats a cherry-picked task as
 still unmerged.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -28,7 +28,7 @@ still unmerged.
 - Add targeted tests that cover repeated integration and task retirement after cherry-pick-style
   landing.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -44,7 +44,7 @@ None.
   branches; facet:lifecycle=validation,cleanup; facet:surface=cli; facet:consumer=human,agent;
   facet:authority=repo-local
 
----
+______________________________________________________________________
 
 ## Impact
 

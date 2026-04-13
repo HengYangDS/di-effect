@@ -1,6 +1,6 @@
 # Tasks: Govern output surfaces
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 10/10 completed
 - Last Updated: 2026-03-31
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@
 - [x] 0.2 Confirm no existing live capability owns the shared report-structure contract cleanly.
 - [x] 0.3 Record the cross-surface design decisions and OpenSpec routing boundary.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -31,7 +31,7 @@
 - [x] 1.3 Extend targeted regression coverage for representative check, MCP, resource, doctor, and
   agent report surfaces.
 
----
+______________________________________________________________________
 
 ## Validation
 
@@ -53,7 +53,7 @@
   agent backend contract enforcement, agentic runtime contract enforcement, compat public export
   governance, public import contract governance, and cross-platform compatibility checks.
 
----
+______________________________________________________________________
 
 ## Closeout
 

@@ -1,6 +1,6 @@
 # Design: Speed up shadow hook batches
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -19,7 +19,7 @@ runtime still kept paying repeated setup costs around the shadow repo:
 The invariant is unchanged: proof coverage and scope must stay the same. Only the repeated
 snapshot work should shrink.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -40,7 +40,7 @@ snapshot work should shrink.
 - introduce persistent caching between hook invocations
 - change hook routing, proof scope, or host-safe policy decisions
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -60,7 +60,7 @@ snapshot work should shrink.
   - reusing the same shadow root across `pre-commit` autofix retries, because
     `sync_back='worktree'` changes the correctness model and needs a separate design
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -96,7 +96,7 @@ snapshot work should shrink.
   - Rationale: `sync_back='worktree'` means host state and shadow state can diverge between
     autofix retries, so a correct reuse strategy needs a separate design.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -116,7 +116,7 @@ snapshot work should shrink.
   - Mitigation: retain the same metadata and extra artifact collection, and cover the merged
     probe with unit tests.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -126,7 +126,7 @@ snapshot work should shrink.
 - collapse sync-back delta discovery to one porcelain-status probe and one shared parser
 - validate with targeted Ruff and hook-shadow unit tests
 
----
+______________________________________________________________________
 
 ## Open Questions
 

@@ -1,6 +1,6 @@
 # Design: Rules Fast-Lane Governance Hardening
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -9,7 +9,7 @@ hard-enforced. The affected areas cross repo policy, docs fast lanes, workflow s
 handoff contracts, and Windows-local proof stability, so the change needs one explicit design note
 instead of relying on scattered implementation rationale.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -25,7 +25,7 @@ instead of relying on scattered implementation rationale.
 - add a parallel workflow or waiver layer for docs, policy, or handoff validation
 - weaken policy scope just to avoid Windows-local fixture constraints
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -46,7 +46,7 @@ instead of relying on scattered implementation rationale.
   - ad hoc doc or governance exceptions, because they would hide drift instead of proving the
     canonical repo-local surfaces
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -61,7 +61,7 @@ instead of relying on scattered implementation rationale.
 - Fix doc fast-lane failures by regenerating canonical outputs and normalizing markdown structure
   instead of suppressing the doc checks.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -74,7 +74,7 @@ instead of relying on scattered implementation rationale.
   Mitigation: keep the scope limited to fast-lane proof behavior and record secondary impacts only
   in proposal/design sections.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -82,7 +82,7 @@ instead of relying on scattered implementation rationale.
 - resync generated doc registry and auto-block surfaces before running fast doc or policy lanes
 - archive this change only after the hardened proofs are merged and promoted
 
----
+______________________________________________________________________
 
 ## Open Questions
 

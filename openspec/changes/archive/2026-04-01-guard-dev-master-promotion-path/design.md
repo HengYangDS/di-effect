@@ -11,7 +11,7 @@ The branch topology is simple by design:
 The failure mode came from mixing policy declaration and policy enforcement. The workflow was
 documented, but the hosted proof lane still allowed a task branch to target `master` directly.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -29,7 +29,7 @@ documented, but the hosted proof lane still allowed a task branch to target `mas
    cleanly for this release-promotion guard, while later review-branch rules may still govern
    `submit/* -> dev`.
 
----
+______________________________________________________________________
 
 ## Verification
 

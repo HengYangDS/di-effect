@@ -1,13 +1,15 @@
 # Defaults Governance Specification
 
----
+______________________________________________________________________
 
 ## Purpose
 
 Tracked defaults source-of-truth order and override policy for repository tooling.
 
----
+______________________________________________________________________
+
 ## Requirements
+
 ### Requirement: Tracked Collaboration Defaults
 
 Human-authored collaboration defaults MUST resolve through the canonical action-profile order:

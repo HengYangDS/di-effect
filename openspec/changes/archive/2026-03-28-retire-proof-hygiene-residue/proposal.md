@@ -13,7 +13,7 @@ still blocks clean verification:
 As long as those residues remain tracked, full proof runs mutate the workspace and hide the real
 failing baseline behind repeated autofixes.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -23,7 +23,7 @@ failing baseline behind repeated autofixes.
   lint contract.
 - Keep the cleanup non-semantic: no runtime behavior or public API changes.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -35,7 +35,7 @@ None.
 
 - `proof-baseline`: primary invariant=baseline proof lanes stay clean, repeatable, and fail only on live contract drift; change=retire recurring archive-encoding residue and helper-docstring lint drift from tracked proof surfaces before a full proof run is considered stable; facet:lifecycle=validation; facet:surface=cli,docs; facet:consumer=human,agent; facet:authority=repo-local
 
----
+______________________________________________________________________
 
 ## Impact
 

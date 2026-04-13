@@ -44,7 +44,9 @@ Required additions to core:
 - Scoped cache
 
   - Default ScopedCache supports SINGLETON, REQUEST, SESSION.
+
   - HybridCache is optional via di-effect-perf (enable after profiling).
+
   - Capability absorption (no facade)
 
     - Named keying uses NameKey and Path; no implicit conversion from TypeKey.

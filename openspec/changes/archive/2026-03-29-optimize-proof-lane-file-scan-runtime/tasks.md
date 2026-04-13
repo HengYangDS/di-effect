@@ -1,6 +1,6 @@
 # Tasks: Optimize proof-lane file-scan runtime
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 10/10 completed
 - Last Updated: 2026-03-29
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -22,7 +22,7 @@
 - [x] 0.3 Record the final helper ownership and CLI-boundary decisions in `design.md` after the
   first implementation tranche lands.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -33,7 +33,7 @@
 - [x] 1.3 Refactor OpenSpec archive cleanup planning to reuse one archive snapshot across migration,
   task, reference, redirect, and rename planning.
 
----
+______________________________________________________________________
 
 ## Validation
 
@@ -43,7 +43,7 @@
   without changing findings.
 - [x] 2.3 Run targeted proof commands from the changed surfaces and record the retained results.
 
----
+______________________________________________________________________
 
 ## Closeout
 

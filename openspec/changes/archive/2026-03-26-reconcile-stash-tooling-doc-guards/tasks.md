@@ -1,6 +1,6 @@
 # Tasks: Reconcile Residual Stash Tooling and Docs Guards
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 9/9 completed
 - Last Updated: 2026-03-26
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -21,7 +21,7 @@
 - [x] 0.2 Align proposal, design, and delta-spec content with the real staged recovery
   set.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -35,7 +35,7 @@
 - [x] 1.5 Confirm no case-only duplicate Git paths or additional example/handoff
   artifacts need landing for this recovery set.
 
----
+______________________________________________________________________
 
 ## Validation
 

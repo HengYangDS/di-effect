@@ -9,7 +9,7 @@ Resolve the conflation problem in the blueprint directory of "which documents de
 
 This file defines unified entry rules to prevent execution from being derailed by historical phase documents again.
 
----
+______________________________________________________________________
 
 ## Current Authority Chain (Execution Basis)
 
@@ -34,7 +34,7 @@ Current execution default entry point:
 
 1. `python -m scripts.run.run_problem_triggered_acceptance --trigger <type>`
 
----
+______________________________________________________________________
 
 ## Historical Evidence Chain (Read-Only Reference)
 
@@ -51,7 +51,7 @@ The following documents are retained as historical evidence and are not used as 
 1. [`bp-017-run-mode-operations-and-slo.md`](bp-017-run-mode-operations-and-slo.md)
 1. [`bp-019-monthly-full-chain-rehearsal-2026-03.md`](bp-019-monthly-full-chain-rehearsal-2026-03.md)
 
----
+______________________________________________________________________
 
 ## Conflict Resolution Rules
 
@@ -64,7 +64,7 @@ When conflicts arise between documents, resolve by the following priority:
 1. `21` (trigger entry and handoff contract) takes precedence over old phase command examples.
 1. The historical evidence chain only provides "what was done at the time"; it does not define "what should be done now."
 
----
+______________________________________________________________________
 
 ## Maintenance Constraints
 

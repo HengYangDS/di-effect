@@ -1,6 +1,6 @@
 # Design: Refactor MCP Configuration SSOT
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -20,7 +20,7 @@ remember override order and helper behavior instead of reading one declarative m
 The immediate highest-risk layer is target adaptation because it changes under client
 constraints but currently requires code edits.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -39,7 +39,7 @@ constraints but currently requires code edits.
 - Rename profile slugs or change the existing MCP client registry.
 - Add new runtime transports or change the official OpenSpec CLI authority model.
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -62,7 +62,7 @@ constraints but currently requires code edits.
   - keeping target adaptation in Python and treating `.ai/` or `.junie/` configs as truth
     was rejected because host-local payloads are consumers of tracked config, not owners.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -88,7 +88,7 @@ constraints but currently requires code edits.
   Rationale: MECE breaks when one name tries to represent all three concepts; future
   catalog work must make conflicts explicit instead of depending on component order.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -106,7 +106,7 @@ constraints but currently requires code edits.
   Mitigation: keep wrappers thin and track catalog migration as a remaining task instead of
   silently treating the phase-1 model as the final state.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -126,7 +126,7 @@ Rollback posture:
   previous wrapper behavior because phase 1 keeps the wrapper entrypoint and does not yet
   remove packaged JSON overlays.
 
----
+______________________________________________________________________
 
 ## Open Questions
 

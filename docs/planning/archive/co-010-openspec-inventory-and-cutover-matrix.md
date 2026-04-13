@@ -13,7 +13,7 @@ canonical information topology.
 
 This document is the authoritative execution log for structure migration batches.
 
----
+______________________________________________________________________
 
 ## Canonical Override
 
@@ -30,7 +30,7 @@ Tool-boundary clarification:
 1. Official-tool invocation and boundary rules are defined in:
    [`docs/operations/blueprint/bp-006-tool-capability-contract-openspec.md`](../../operations/blueprint/bp-006-tool-capability-contract-openspec.md).
 
----
+______________________________________________________________________
 
 ## Current State (2026-03-22)
 
@@ -42,7 +42,7 @@ OpenSpec now follows the official layout:
 | `openspec/changes/<slug>/`                                                 | folder-per-change (proposal)         | 1     | current active change folders                                                                           |
 | [`openspec/changes/archive/`](../../../openspec/changes/archive/README.md) | archived flat + folder changes       | ~90   | historical                                                                                              |
 
----
+______________________________________________________________________
 
 ## Migration History
 
@@ -61,7 +61,7 @@ Final alignment to the official OpenSpec layout:
 | Legacy Path Pattern                                           | New Location                            | State     |
 | ------------------------------------------------------------- | --------------------------------------- | --------- |
 | former OpenSpec decision files in the legacy active surface   | `docs/dec/accepted/dec-00x-*.md`        | completed |
-| former OpenSpec decision files in the legacy archived surface | `docs/dec/archives/dec-00x-*.md`        | completed |
+| former OpenSpec decision files in the legacy archived surface | `docs/dec/archive/dec-00x-*.md`         | completed |
 | `specs/active/000x-*.md` (legacy numbered)                    | `openspec/specs/<capability>/spec.md`   | completed |
 | `specs/active/` (flat numbered)                               | `openspec/specs/<capability>/spec.md`   | completed |
 | `openspec/changes/*.md` (flat files)                          | `openspec/changes/archive/<date-slug>/` | completed |
@@ -70,7 +70,7 @@ Batch-3 completed actions:
 
 1. `openspec/decisions/` directory removed — decisions are not part of official OpenSpec;
 1. decision files migrated to the [DEC surface](../../dec/README.md) ([`docs/dec/accepted/`](../../dec/accepted/) and
-   [`docs/dec/archives/`](../../dec/archives/));
+   [`docs/dec/archive/`](../../dec/archive/));
 1. flat numbered specs consolidated into capability-local specs (`openspec/specs/<capability>/spec.md`);
 1. live ownership moved to capability-local surfaces; broad concern buckets remain navigation
    groupings, not spec owners;
@@ -79,7 +79,7 @@ Batch-3 completed actions:
    capability-local specs and change folders;
 1. PR/MR templates, workflow docs, and repo layout docs updated.
 
----
+______________________________________________________________________
 
 ## Canonical Directory Contract
 
@@ -97,7 +97,7 @@ Policy:
 - archived changes move to [`openspec/changes/archive/`](../../../openspec/changes/archive/README.md) `<date>/`;
 - all path moves require link rewrites in the same commit.
 
----
+______________________________________________________________________
 
 ## Risk and Rollback
 
@@ -111,7 +111,7 @@ Rollback rule:
 
 - each migration batch must be a standalone commit that can be reverted without data loss.
 
----
+______________________________________________________________________
 
 ## Related Documents
 

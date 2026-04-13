@@ -71,7 +71,7 @@ All notable changes to the di-effect monorepo will be documented in this file.
   and `check_layered_defaults.py`; use the canonical action-profile and import-boundary contract
   surfaces only.
 
----
+______________________________________________________________________
 
 ## [0.3.0] - 2026-02-20
 
@@ -220,7 +220,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - **Tested**: Python 3.6-3.13 (full matrix in [`tox.ini`](../../../tox.ini))
 - **Default dev**: Python 3.12
 
----
+______________________________________________________________________
 
 ## [0.2.0] - 2026-01-31
 
@@ -252,7 +252,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - Event timestamps now use UTC-aware `now()` internally to avoid `datetime.utcnow` deprecation while
   preserving naive UTC output.
 
----
+______________________________________________________________________
 
 ## [0.1.0] - 2026-01-28
 

@@ -1,6 +1,6 @@
 # Proposal: Speed up shadow hook batches
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -16,7 +16,7 @@ On Windows-backed Docker runtimes, those costs dominate the wall time much more 
 repo-local checks themselves. The proof lane needs the same coverage with less repeated
 snapshot work.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -38,7 +38,7 @@ Out of scope:
 - weakening proof coverage, changing hook step ordering, or changing host-safe routing
 - introducing a persistent cross-invocation shadow cache
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -55,7 +55,7 @@ None.
   facet:surface=cli; facet:execution=host,container; facet:consumer=human,agent;
   facet:authority=repo-local
 
----
+______________________________________________________________________
 
 ## Impact
 

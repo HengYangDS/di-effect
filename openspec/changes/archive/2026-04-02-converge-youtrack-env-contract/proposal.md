@@ -1,6 +1,6 @@
 # Proposal: Converge YouTrack Env Contract
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -15,7 +15,7 @@ values through multiple helper paths. That left the repo with two classes of dri
 The repo needs one authoritative YouTrack env resolver so runtime readiness, local MCP projections,
 and proof surfaces all observe the same canonical values.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -34,7 +34,7 @@ Out of scope:
 - Adding automatic local runtime resets or data migration behavior.
 - Changing remote, managed YouTrack endpoint conventions outside the tracked local contract.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -51,7 +51,7 @@ None.
   MUST derive their YouTrack endpoint and auth values from the shared env contract and MUST NOT
   keep redundant server-local YouTrack env passthrough fields; facet:surface=config; facet:consumer=local-client; facet:authority=repo-local
 
----
+______________________________________________________________________
 
 ## Impact
 

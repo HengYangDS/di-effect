@@ -18,7 +18,7 @@
 >
 > **Usage**: Scope governs object lifetime and isolation without constraining user data structures.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -38,7 +38,7 @@
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -48,7 +48,7 @@ stateless components, and request-level isolation for per-request context.
 A unified Scope abstraction ensures consistency, thread safety, and predictable cleanup across the
 framework.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
@@ -94,7 +94,7 @@ sharing and request isolation?
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -121,7 +121,7 @@ This ADR defines which budgets apply.
   context stacks).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -147,7 +147,7 @@ This ADR defines which budgets apply.
 - Scope exit calls cleanup hooks and disposes resources that implement `close()` or context manager
   protocols.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -161,7 +161,7 @@ This ADR defines which budgets apply.
 - **Strengths**: Single entry point and consistent lifecycle rules.
 - **Constraints**: Requires clear documentation for scope semantics.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -175,7 +175,7 @@ This ADR defines which budgets apply.
 1. Lifecycle consistency -> define Singleton/Transient/Request.
 1. Isolation invariant -> Request uses contextvars or backport.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -204,7 +204,7 @@ flowchart LR
 **Isolation Mechanism**: ScopeManager is the only access point to scoped instances; user code never
 manipulates scope storage directly.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -221,7 +221,7 @@ manipulates scope storage directly.
 | Misused scope            | Resource leaks                      | Medium | Documentation and cleanup hooks           |
 | Version mixing           | Inconsistent instances              | Medium | Scope version binding + reset rules       |
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -230,7 +230,7 @@ manipulates scope storage directly.
 | Separate scope classes | More moving parts          | Not adopted |
 | Decorator-based scope  | Hard to switch dynamically | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -240,7 +240,7 @@ manipulates scope storage directly.
 - **[ADR-012](adr-012-thread-safety.md)**: Thread safety strategy
 - **[ADR-032](adr-032-compatibility-base-boundary.md)**: Compatibility base boundary
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -352,7 +352,7 @@ Notes:
 - Use this helper inside async task boundaries to keep request scope isolated.
 - Session scope uses explicit session tokens so threads can opt in to sharing.
 
----
+______________________________________________________________________
 
 ## Version History
 

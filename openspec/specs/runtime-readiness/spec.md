@@ -1,13 +1,15 @@
 # Runtime Readiness Specification
 
----
+______________________________________________________________________
 
 ## Purpose
 
 Runtime readiness, Docker-first assumptions, and doctor or probe controls.
 
----
+______________________________________________________________________
+
 ## Requirements
+
 ### Requirement: Docker-First Runtime
 
 All agent tools and services MUST be runnable via Docker Compose
@@ -176,4 +178,3 @@ belongs to the governed local stack.
 - WHEN runtime-readiness policy evaluates canonical repository readiness
 - THEN that host-native service MAY remain a personal compatibility convenience
 - BUT it MUST NOT redefine the canonical repository runtime contract
-

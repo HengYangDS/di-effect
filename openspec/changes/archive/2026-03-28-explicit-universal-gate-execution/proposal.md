@@ -14,7 +14,7 @@ That is useful for observe and mirror phases, but it leaves one practical gap:
 The repository already has the right proof leaves. What is missing is a thin, explicit execution
 surface that can delegate to those existing commands without changing the default observe behavior.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -23,7 +23,7 @@ surface that can delegate to those existing commands without changing the defaul
 - execute selected proof-set commands in deterministic plan order when `--execute` is set
 - fail fast on the first non-zero proof command and retain per-proof execution telemetry
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -38,7 +38,7 @@ None.
   order while plain run_universal_gate remains observe-only; facet:lifecycle=validation;
   facet:surface=cli; facet:consumer=human,agent; facet:authority=repo-local
 
----
+______________________________________________________________________
 
 ## Impact
 

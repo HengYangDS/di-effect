@@ -1,6 +1,6 @@
 # Design: Canonicalize YouTrack Env Contract
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -13,7 +13,7 @@ Before this change, both families derived overlapping YouTrack values independen
 contract could therefore diverge between `DI_EFFECT_YOUTRACK_*` values, `YOUTRACK_MCP_*` values,
 and generated `mcp-remote` payloads.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -43,7 +43,7 @@ args, including `--allow-http` for trusted local HTTP runtimes. The generated pa
 duplicates the same transport values under an `env` block, which makes packaged overlays, example
 JSON, and local sanitization behavior align.
 
----
+______________________________________________________________________
 
 ## Risks And Mitigations
 

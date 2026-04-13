@@ -1,6 +1,6 @@
 # Tasks: Harden dirty task worktree handoff
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 8/8 completed
 - Last Updated: 2026-04-01
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@
   missing archive/delete commands.
 - [x] 0.2 Keep the scope under `control-plane-coordination`.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -30,14 +30,14 @@
   retirement.
 - [x] 1.3 Add focused unit coverage for successful handoff, refusal, and source-retirement guards.
 
----
+______________________________________________________________________
 
 ## Validation
 
 - [x] 2.1 Run targeted unit coverage for the handoff helper and CLI wrapper.
 - [x] 2.2 Run `openspec validate --changes`, `git diff --check`, and module-layout checks.
 
----
+______________________________________________________________________
 
 ## Closeout
 

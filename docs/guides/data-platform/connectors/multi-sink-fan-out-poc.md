@@ -15,7 +15,7 @@
 - [Execution Notes](#execution-notes)
 - [Evidence Bundle](#evidence-bundle)
 
----
+______________________________________________________________________
 
 ## Purpose
 
@@ -24,7 +24,7 @@
 This PoC shows a single transformed dataset being written to multiple sinks by modeling each output
 as a dedicated `load_step`.
 
----
+______________________________________________________________________
 
 ## Capability Statement
 
@@ -36,7 +36,7 @@ as a dedicated `load_step`.
   adapter-specific behavior if needed.
 - Low-code execution uses `IOManager` + `run_pipeline_with_io`.
 
----
+______________________________________________________________________
 
 ## PoC DSL (Fan-Out)
 
@@ -84,7 +84,7 @@ flowchart LR
   class Extract,Transform,Csv,Json step
 ```
 
----
+______________________________________________________________________
 
 ## PoC ETL Run (Minimal)
 
@@ -128,7 +128,7 @@ spec = (
 run_pipeline_with_io(spec, io_manager)
 ```
 
----
+______________________________________________________________________
 
 ## Execution Notes
 
@@ -136,7 +136,7 @@ run_pipeline_with_io(spec, io_manager)
 - The PoC runner uses file sinks (csv/json) to keep the example dependency-free.
 - In production, adapters resolve the same metadata to real sinks.
 
----
+______________________________________________________________________
 
 ## Evidence Bundle
 

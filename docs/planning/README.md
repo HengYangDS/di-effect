@@ -28,14 +28,14 @@ For control-plane default, tool-capability boundary, and legacy-removal authorit
 When a statement in this planning directory conflicts with the blueprint set above, treat this
 planning entry as historical and resolve in favor of the blueprint.
 
----
+______________________________________________________________________
 
 ## Documents
 
 - [Cross-Dialog Continuity Protocol](cutover/co-002-cross-dialog-continuity-protocol.md): Session-boundary recovery contract for human plus multi-agent execution.
 - [Execution Checkpoint Log Template](cutover/co-003-execution-checkpoint-log-template.md): Standardized checkpoint payload template for recoverable execution.
 
----
+______________________________________________________________________
 
 ## Archive (Historical Planning Docs)
 
@@ -57,7 +57,7 @@ planning entry as historical and resolve in favor of the blueprint.
 - [Archive: Cutover Stage Orchestration Protocol](archive/co-009-cutover-stage-orchestration-protocol.md): Historical semantic stage runner contract.
 - [Archive: OpenSpec Inventory and Cutover Matrix](archive/co-010-openspec-inventory-and-cutover-matrix.md): Historical inventory baseline.
 
----
+______________________________________________________________________
 
 ## Related SSOT
 

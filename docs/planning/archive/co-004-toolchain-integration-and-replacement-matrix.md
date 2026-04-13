@@ -11,7 +11,7 @@
 Provide one explicit selection and replacement matrix so the team can reuse mature ecosystem tools
 without creating project-local wheel reinvention.
 
----
+______________________________________________________________________
 
 ## Canonical Override
 
@@ -20,7 +20,7 @@ This file is a migration snapshot. Current target-state authority is:
 - [`bp-002-local-first-pluggable-architecture.md`](../../operations/blueprint/bp-002-local-first-pluggable-architecture.md)
 - [`bp-006-tool-capability-contract-openspec.md`](../../operations/blueprint/bp-006-tool-capability-contract-openspec.md)
 
----
+______________________________________________________________________
 
 ## Selection Criteria
 
@@ -30,7 +30,7 @@ This file is a migration snapshot. Current target-state authority is:
 - Enterprise internal compatibility (GitLab-first, Docker-first, private deployment).
 - Low migration friction and measurable operational value.
 
----
+______________________________________________________________________
 
 ## Capability Matrix
 
@@ -45,7 +45,7 @@ This file is a migration snapshot. Current target-state authority is:
 | Runtime determinism             | Docker-first policy        | local dev convenience mode    | Reproducible gates and release behavior         | Container execution cannot satisfy critical flow latency/reliability |
 | IDE interaction                 | IDE-neutral via MCP        | JetBrains/VSCode-specific UX  | Prevents platform lock-in                       | IDE adapter cannot preserve workflow contracts                       |
 
----
+______________________________________________________________________
 
 ## Integration Rules
 
@@ -55,7 +55,7 @@ This file is a migration snapshot. Current target-state authority is:
 - Docker-first is mandatory for release-critical and policy-critical flows.
 - Drift reports from repo-native gates must feed back into task planning and OpenSpec updates.
 
----
+______________________________________________________________________
 
 ## Replacement Protocol
 
@@ -65,7 +65,7 @@ This file is a migration snapshot. Current target-state authority is:
 1. Publish evidence and architecture decision update.
 1. Remove superseded path entirely after acceptance.
 
----
+______________________________________________________________________
 
 ## Rejected Patterns
 
@@ -74,7 +74,7 @@ This file is a migration snapshot. Current target-state authority is:
 - IDE-coupled process logic as a source of truth.
 - Keeping backward compatibility layers after cutover acceptance.
 
----
+______________________________________________________________________
 
 ## Acceptance Criteria
 

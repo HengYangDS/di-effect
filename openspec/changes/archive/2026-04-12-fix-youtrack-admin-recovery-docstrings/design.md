@@ -1,6 +1,6 @@
 # Design: Fix YouTrack Admin Recovery Docstrings
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -10,7 +10,7 @@ modules keeping their helper docstrings compliant with repository pydoclint
 rules. The code paths are already correct; the remaining work is constrained to
 documentation shape and generated metadata refreshes.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -27,7 +27,7 @@ documentation shape and generated metadata refreshes.
 - Redesign local work-tracking readiness or provider boundaries.
 - Sweep unrelated docstring debt in other packages.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -37,7 +37,7 @@ documentation shape and generated metadata refreshes.
 - Use the existing repository generators to refresh derived metadata instead of
   hand-editing generated outputs.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -47,7 +47,7 @@ documentation shape and generated metadata refreshes.
   Mitigation: regenerate DocOS and RepoOS derived outputs after the change is
   added.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 

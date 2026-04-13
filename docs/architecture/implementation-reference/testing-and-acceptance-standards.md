@@ -17,7 +17,7 @@ This document is the final part of the 03 series and focuses on **testing and qu
   async cancellations
 - **Completeness checks**: ADR coverage, code statistics, type checking
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -25,7 +25,7 @@ This document is the final part of the 03 series and focuses on **testing and qu
 1. [P1-5: failure scenario tests](#failure-scenario-tests-p1-5)
 1. [Completeness checks](#completeness-checks)
 
----
+______________________________________________________________________
 
 ## Test suite overview
 
@@ -52,7 +52,7 @@ and [Core Code Examples - Application Patterns](../../guides/usage/application-p
 **Injector state note**: There is no implicit global injector. Use a fresh Injector per test (or a
 fixture-scoped injector) to avoid cross-test leakage.
 
----
+______________________________________________________________________
 
 ## Failure Scenario Tests (P1-5)
 
@@ -331,7 +331,7 @@ async def test_async_partial_failure_rollback() -> Any:
 - All negative tests pass
 - Documentation updated
 
----
+______________________________________________________________________
 
 ## Completeness checks
 
@@ -390,7 +390,7 @@ RUN-90
 ## Expected: 0 errors
 ```
 
----
+______________________________________________________________________
 
 ## Next Steps
 

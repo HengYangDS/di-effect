@@ -1,12 +1,12 @@
 # repo-ontology-governance Specification
 
----
+______________________________________________________________________
 
 ## Purpose
 
 Tracked governance for repo-wide asset identity, canonical plane mapping, and ontology ownership.
 
----
+______________________________________________________________________
 
 ## Requirements
 

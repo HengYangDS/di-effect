@@ -1,6 +1,6 @@
 # Tasks: Advance OpenSpec Neutral Activation and Dynamic Taxonomy
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 15/15 completed
 - Last Updated: 2026-03-28
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@
 - [x] 0.2 Confirm which live capabilities and proposal metadata rules replace the old `via=` routing model.
 - [x] 0.3 Confirm neutral activation, dynamic facet, legacy-route normalization, and full-chain drill design decisions.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -32,7 +32,7 @@
 - [x] 1.6 Add one reusable OpenSpec full-chain drill command that composes official validation, repo-local checks, routing signals, MCP diagnostics, and spec-bridge readiness.
 - [x] 1.7 Tighten backend-neutrality checks so tracked workflow guidance covers the new root `AGENTS.md` entrypoint.
 
----
+______________________________________________________________________
 
 ## Validation
 
@@ -42,7 +42,7 @@
 - [x] 2.4 Run official OpenSpec validation plus repo-local completeness, taxonomy-overview, and spec-delta checks.
 - [x] 2.5 Update task state and evidence after verification.
 
----
+______________________________________________________________________
 
 ## Evidence
 

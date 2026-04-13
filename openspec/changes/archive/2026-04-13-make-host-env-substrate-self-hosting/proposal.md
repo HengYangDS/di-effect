@@ -1,6 +1,6 @@
 # Proposal: Make Host Env Substrate Self-Hosting
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -18,7 +18,7 @@ That violates the repo's own direction: SSOT, DRY, and "if not necessary, do not
 The host-env contract has to be one self-hosting kernel, and script/justfile surfaces should be
 thin projections over it.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -58,7 +58,7 @@ Out of scope:
   slice.
 - Full documentation convergence beyond the host-env and environment-setup surfaces touched here.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -76,7 +76,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 

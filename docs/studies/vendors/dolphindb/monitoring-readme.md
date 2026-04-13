@@ -4,7 +4,7 @@ Monitoring dashboards, capacity planning, and resource governance
 
 - **Last Updated**: 2026-02-20
 
----
+______________________________________________________________________
 
 ## Documents
 
@@ -49,7 +49,7 @@ Monitoring dashboards, capacity planning, and resource governance
 - [release_mechanism](monitoring-release-mechanism.md)
 - [resource_governance](monitoring-resource-governance.md)
 
----
+______________________________________________________________________
 
 ## Navigation
 

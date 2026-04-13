@@ -1,6 +1,6 @@
 # Proposal: Fallback primary tools env local
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -14,7 +14,7 @@ Without a fallback, task worktrees can silently lose the operator's repo-local t
 drop to tracked examples or ambient process env. That breaks the intended local-first experience for
 MCP template rendering and other repo env consumers.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -31,7 +31,7 @@ Out of scope:
 - changing tracked `.env.tools.example` contents or introducing new env files
 - altering process-env precedence for unrelated MCP template keys
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -47,7 +47,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 

@@ -1,6 +1,6 @@
 # Delta for control-plane-coordination
 
----
+______________________________________________________________________
 
 ## ADDED Requirements
 
@@ -35,7 +35,7 @@ step.
 - THEN the report MUST classify that branch as review-required
 - AND it MUST NOT classify that branch as closeout-ready
 
----
+______________________________________________________________________
 
 ## ADDED Requirements
 

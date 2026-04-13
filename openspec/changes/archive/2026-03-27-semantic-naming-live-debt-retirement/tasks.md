@@ -1,6 +1,6 @@
 # Tasks: Remaining live naming debt retirement
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,18 +8,18 @@
 - Progress: 5/5 completed
 - Last Updated: 2026-03-27
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
 - [x] Confirm the remaining live exceptions are still current-truth surfaces and choose stable
   replacement names
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -29,7 +29,7 @@
 - [x] Remove the now-empty semantic naming exception inventory and align `generate_ssot_views`
   default source plus active runbook command examples to filesystem
 
----
+______________________________________________________________________
 
 ## Validation And Closeout
 

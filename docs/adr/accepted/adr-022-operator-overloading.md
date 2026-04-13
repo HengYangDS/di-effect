@@ -20,7 +20,7 @@
 > **Usage**: Use operators sparingly for short chains; prefer methods for complex flows and preserve
 > algebraic laws.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -40,14 +40,14 @@
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
 Operator overloading can improve readability for Effect composition, but incorrect mappings can
 violate Functor/Monad laws and introduce subtle bugs.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
@@ -82,7 +82,7 @@ obscuring the primary API?
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -108,7 +108,7 @@ This ADR defines which budgets apply.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -133,7 +133,7 @@ No operator is assigned to sequencing without a value; use `.flat_map(lambda _: 
 if provided. No other operator overloads are permitted in core; any additions require a new ADR and
 must satisfy C1-C6.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -148,7 +148,7 @@ must satisfy C1-C6.
 - **Symbol fit**: See Mathematical Derivation for why `|` is reserved for Alternative and why
   `+`, `&`, and comparisons are avoided.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -174,7 +174,7 @@ Order among these operators: `@` > `<<`/`>>` > `|`.
 
 Example: `a @ b >> f | g` parses as `((a @ b) >> f) | g`.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -200,7 +200,7 @@ flowchart LR
 
 **Isolation Mechanism**: Operators are thin aliases; method APIs remain canonical and unchanged.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -232,7 +232,7 @@ at implementation stage.
 1. Property tests validate Functor/Monad/Applicative/Alternative laws.
 1. Operator mappings remain 1:1 with method combinators.
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -245,7 +245,7 @@ Selection is based on lawfulness, precedence, and operator semantics in Python.
 | Use `>=` for flat_map                               | Comparison semantics and chaining ambiguity                                         | Not adopted |
 | No operators                                        | Lower readability                                                                   | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -254,7 +254,7 @@ Selection is based on lawfulness, precedence, and operator semantics in Python.
 - [ADR-023](adr-023-result-type-definition.md): Result type definition
 - [ADR-021](adr-021-config-dsl-syntax-sugar.md): Configuration Adapter and Syntax Sugar Specification
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -452,7 +452,7 @@ Alternative is associative with an identity element but is generally not commuta
 - Avoid `__bool__`, `__len__`, `__iter__`, `__contains__` to prevent implicit control-flow
   semantics.
 
----
+______________________________________________________________________
 
 ## Version History
 

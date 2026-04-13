@@ -16,7 +16,7 @@ tools / data / docs).
 Perf observability for developer workflows (policy/tests) is tracked under `var/reports/perf/`
 (local, gitignored). Use these baselines to spot regressions in gate runtime.
 
----
+______________________________________________________________________
 
 ## Documents
 
@@ -112,7 +112,7 @@ pack
 
 **Scope**: Prometheus/OpenTelemetry/Grafana-compatible layouts
 
----
+______________________________________________________________________
 
 ## Quick Start
 
@@ -166,7 +166,7 @@ summary = aggregator.summary()
 logger.info("P99 latency: %.2fms", summary.p99_resolution_time_ms)
 ```
 
----
+______________________________________________________________________
 
 ## Directory Structure
 
@@ -215,7 +215,7 @@ flowchart TB
   class Var,BaselineDir,BaselineInit,BaselineCur,BaselineTxt,Latest step
 ```
 
----
+______________________________________________________________________
 
 ## Design Principles
 
@@ -245,7 +245,7 @@ flowchart TB
 - Configurable thresholds
 - JSON output for automation
 
----
+______________________________________________________________________
 
 ## Performance Targets
 
@@ -257,7 +257,7 @@ flowchart TB
 | Deep resolution     | < 10ms | `test_deep_resolution` (10-level graph)                           |
 | Wide resolution     | < 8ms  | `test_wide_resolution` (10 dependencies)                          |
 
----
+______________________________________________________________________
 
 ## See Also
 

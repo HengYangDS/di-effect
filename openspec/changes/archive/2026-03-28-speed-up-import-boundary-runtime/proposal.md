@@ -1,6 +1,6 @@
 # Proposal: Speed up import boundary runtime
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -14,7 +14,7 @@ That made the step slower than the invariant required. The proof lane needs the 
 smaller runtime: changed-only runs should honor the shared manifest contract, and full runs should
 reuse safe repo-backed discovery plus single-pass parsing without narrowing scope.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -31,7 +31,7 @@ Out of scope:
 - redefining import-boundary policy rules, source-scope ownership, or allowed package contracts
 - introducing a separate policy-step wiring dialect just for import-boundary changed-only execution
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -46,7 +46,7 @@ None.
   in full lanes without narrowing repo-wide proof scope; facet:lifecycle=validation,runtime;
   facet:surface=cli; facet:execution=host; facet:consumer=human,agent; facet:authority=repo-local
 
----
+______________________________________________________________________
 
 ## Impact
 

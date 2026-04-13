@@ -1,6 +1,6 @@
 # Tasks: Adopt deptry-backed dependency audits for governed packages
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,18 +8,18 @@
 - Progress: 8/8 completed
 - Last Updated: 2026-03-31
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
 - [x] 0.1 Confirm `deptry` is the highest-match mature backend for package dependency hygiene in
   this monorepo, and keep `semgrep`/`jscpd` out of this increment.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -31,7 +31,7 @@
 - [x] 1.4 Normalize validated direct dependency drift uncovered by adoption and retire the deptry
   tool-first exception.
 
----
+______________________________________________________________________
 
 ## Validation
 
@@ -40,7 +40,7 @@
 - [x] 2.2 Re-run blocking generators and policy checks after generated governance/reporting
   surfaces are refreshed.
 
----
+______________________________________________________________________
 
 ## Closeout
 

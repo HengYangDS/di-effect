@@ -21,7 +21,7 @@
 > **Usage**: Start from invariants and assumptions, then constraints and design; keep aliases and
 > compatibility in scope only if explicitly adopted.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -41,7 +41,7 @@
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
@@ -53,7 +53,7 @@ If these conveniences are placed in core, they expand the surface area and raise
 for enterprise users. A separate extension module allows optional ergonomics without weakening core
 guarantees.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
@@ -97,7 +97,7 @@ explicit boundaries, and low cognitive load for enterprise teams?
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -118,7 +118,7 @@ This ADR defines which budgets apply.
 - **Dependency reuse**: Extensions should remain dependency-free; optional adapters may reuse
   existing helper libs in extensions only.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -156,7 +156,7 @@ only.
 - Metadata follows core merge rules; multi-result helpers merge tracing and audit metadata
   right-biased.
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -175,7 +175,7 @@ only.
 - **Strengths**: Easier migration from returns.
 - **Constraints**: Adds synonym overloads and reduces readability in enterprise reviews.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -203,7 +203,7 @@ flowchart LR
 1. Behavioral invariant -> no implicit capture or truthiness.
 1. Enterprise usability -> explicit names, no synonym overloads.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -239,7 +239,7 @@ flowchart LR
 
 **Isolation Mechanism**: Extensions are opt-in and must not expand core semantics.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -256,7 +256,7 @@ flowchart LR
 | Surface fragmentation | Inconsistent usage across teams | Medium | Document and recommend core-only defaults |
 | Extension drift       | New semantics creep in          | Medium | Require ADR update for new helpers        |
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -265,14 +265,14 @@ flowchart LR
 | All conveniences in core | Higher cognitive load, less explicit | Not adopted |
 | returns-style aliases    | Adds synonyms, lowers readability    | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
 - **[ADR-023](adr-023-result-type-definition.md)**: Result core definition and boundaries
 - **[ADR-009](adr-009-type-variable-management.md)**: TypeVar governance and naming
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -457,7 +457,7 @@ No performance checks yet. Targets are defined in "Performance and Stability Tar
 
 Extensions must not add new constructors or capture exceptions implicitly.
 
----
+______________________________________________________________________
 
 ## Version History
 

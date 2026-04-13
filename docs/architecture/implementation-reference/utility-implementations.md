@@ -26,7 +26,7 @@ This document is Part 3 of the 03 series and focuses on **supporting utilities**
 - ADR-013: Progressive Execution Plan Compilation
 - B-3 decision: Lazy[T] as cycle-breaking solution
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -36,7 +36,7 @@ This document is Part 3 of the 03 series and focuses on **supporting utilities**
 1. [normalize/\*](#normalize) - canonicalization helpers (SSOT)
 1. [collections/pmap.py](#collectionspmappy) - pmap conversion helper (SSOT)
 
----
+______________________________________________________________________
 
 ## scope/manager.py
 
@@ -88,7 +88,7 @@ with builder.scope(context):
     handle_request(context)
 ```
 
----
+______________________________________________________________________
 
 ## runtime/lazy.py
 
@@ -122,7 +122,7 @@ class Lazy(Generic[T]):
         ...
 ```
 
----
+______________________________________________________________________
 
 ## registry/registry.py
 
@@ -150,7 +150,7 @@ class Registry:
     ) -> None: ...
 ```
 
----
+______________________________________________________________________
 
 ## normalize/\*
 
@@ -170,7 +170,7 @@ mode = normalize_choice("BATCH", field="mode", allowed=("batch", "stream"))
 path = normalize_path(["data", "raw"], field="path")
 ```
 
----
+______________________________________________________________________
 
 ## collections/pmap.py
 
@@ -183,7 +183,7 @@ metadata = pmap({"owner": "data-platform"})
 empty = pmap(None)
 ```
 
----
+______________________________________________________________________
 
 ## Code Statistics
 
@@ -202,7 +202,7 @@ collections/pmap.py Persistent map helpers
 Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
 ```
 
----
+______________________________________________________________________
 
 ## Test Coverage Requirements
 
@@ -223,7 +223,7 @@ Note: `test_scope_bld.py` maps to `test_scope_builder.py`.
 
 Coverage target: Line >=95%, Branch >=90%
 
----
+______________________________________________________________________
 
 ## Next Steps
 

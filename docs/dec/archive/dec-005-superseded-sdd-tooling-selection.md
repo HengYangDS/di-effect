@@ -19,13 +19,13 @@ links:
 
 This record is kept only for audit continuity. It is superseded and has no active effect.
 
----
+______________________________________________________________________
 
 ## Context
 
 An earlier selection was recorded before the current toolchain contract stabilized.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -34,7 +34,7 @@ This decision is superseded by
 Active workflows must follow the current
 [spec workflow](../../guides/reference/spec-workflow.md).
 
----
+______________________________________________________________________
 
 ## Consequences
 
@@ -42,7 +42,7 @@ Active workflows must follow the current
 1. Any new implementation work must reference
    [DEC-008](../accepted/dec-008-openspec-only-sdd-toolchain.md) instead.
 
----
+______________________________________________________________________
 
 ## Evidence
 

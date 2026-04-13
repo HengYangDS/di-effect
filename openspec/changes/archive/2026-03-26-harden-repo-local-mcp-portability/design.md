@@ -1,6 +1,6 @@
 # Design: Harden Repo-Local MCP Portability
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -16,7 +16,7 @@ environment placeholders, but they do not interpret angle-bracket sample markers
 runtime path contract. The projection therefore needs a portable form that is still
 directly runnable.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -34,7 +34,7 @@ directly runnable.
 - Move target adaptation logic out of the tracked `local-client` rule family again.
 - Introduce a repo-wide generic secret-redaction layer beyond this tracked projection.
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -56,7 +56,7 @@ directly runnable.
     because the local file remains a consumer projection and must not become a second
     source of truth.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -74,7 +74,7 @@ directly runnable.
   Rationale: repo-local portability must preserve the already adapted local-client server
   set and must not reintroduce semantic memory or removed servers.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -88,7 +88,7 @@ directly runnable.
   Mitigation: keep the helper boundaries explicit so a later change can extract shared
   runtime helpers only if another tracked surface needs them.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -97,7 +97,7 @@ directly runnable.
 - Validate targeted tests plus full policy.
 - Archive the change once the committed baseline is accepted.
 
----
+______________________________________________________________________
 
 ## Open Questions
 

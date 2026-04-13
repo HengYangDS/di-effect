@@ -4,7 +4,7 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [ADR-029](../adr-029-mapbackend-strategy.md)
 
----
+______________________________________________________________________
 
 ## MapBackend selection sketch - illustrative
 

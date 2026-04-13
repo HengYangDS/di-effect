@@ -11,7 +11,7 @@ This directory hosts release artifacts and publishing guides for di-effect.
 - [release-notes-v030.md](release-notes-v030.md): versioned release notes (latest example).
 - [gitlab-release-guide.md](gitlab-release-guide.md): step-by-step release creation.
 
----
+______________________________________________________________________
 
 ## Release Flow (Quick)
 
@@ -24,7 +24,7 @@ This directory hosts release artifacts and publishing guides for di-effect.
    manifest under `var/artifacts/packages/build_manifest.json` (`python -m scripts.run.run_package_build`).
 1. Tag the release and follow [gitlab-release-guide.md](gitlab-release-guide.md).
 
----
+______________________________________________________________________
 
 ## References
 

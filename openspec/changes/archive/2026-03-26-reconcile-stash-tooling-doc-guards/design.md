@@ -1,6 +1,6 @@
 # Design: Reconcile Residual Stash Tooling and Docs Guards
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -15,7 +15,7 @@ state and make the recovery itself the source of regression. The correct model i
 selective recovery: keep newer owners, recover only the missing guard logic, and
 document the narrowed scope explicitly so the change can be archived cleanly.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -37,7 +37,7 @@ document the narrowed scope explicitly so the change can be archived cleanly.
 - Use this change to redefine package boundaries or the long-term tooling architecture.
 - Replace official OpenSpec CLI lifecycle semantics.
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -66,7 +66,7 @@ document the narrowed scope explicitly so the change can be archived cleanly.
     would overwrite newer owners and produce a recovery set that is less correct than
     current `dev`.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -94,7 +94,7 @@ document the narrowed scope explicitly so the change can be archived cleanly.
   Rationale: the purpose of this change is to recover missing guards without regressing
   already-landed implementations.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -109,7 +109,7 @@ document the narrowed scope explicitly so the change can be archived cleanly.
   Mitigation: keep the schema small, pair it with focused unit tests, and surface the
   result in generated inventory so failures are diagnosable.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -121,7 +121,7 @@ document the narrowed scope explicitly so the change can be archived cleanly.
 - Validate the change with OpenSpec, then archive it through the repo-local wrapper
   around the official CLI.
 
----
+______________________________________________________________________
 
 ## Open Questions
 

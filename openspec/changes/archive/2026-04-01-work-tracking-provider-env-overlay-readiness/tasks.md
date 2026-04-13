@@ -1,6 +1,6 @@
 # Tasks: Work-Tracking Provider Env Overlay Readiness
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,18 +8,18 @@
 - Progress: 7/7 completed
 - Last Updated: 2026-04-01
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
 - [x] 0.1 Confirm the change stays within `runtime-readiness` and does not introduce a new capability.
 - [x] 0.2 Limit the behavior change to provider-status env loading and pass-through.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -27,7 +27,7 @@
 - [x] 1.2 Load the merged work-tracking env before readiness and runtime probes.
 - [x] 1.3 Update targeted unit tests for env overlay pass-through.
 
----
+______________________________________________________________________
 
 ## Validation
 

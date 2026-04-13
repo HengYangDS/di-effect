@@ -12,7 +12,7 @@ The underlying requirement is simple:
 - render human text from those same sections; and
 - attach the structured sections only when the output channel can carry machine metadata safely.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -28,7 +28,7 @@ The underlying requirement is simple:
    The reporting layer keeps real helper functions for the new structured report behavior and does
    not introduce backend-style forwarding wrappers.
 
----
+______________________________________________________________________
 
 ## Verification
 

@@ -1,6 +1,6 @@
 # Tasks: Optimize hook Docker shadow direct runtime
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 11/11 completed
 - Last Updated: 2026-03-30
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@
 - [x] 0.2 Route the change to `proof-lane-execution` and keep the CLI/manual boundary explicit.
 - [x] 0.3 Record the cross-boundary design because the change touches hook entrypoints and shared runtime helpers.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -29,7 +29,7 @@
 - [x] 1.3 Route shared shadow prepare/cleanup and serial `pre-push` Docker shadow steps through the same direct runtime.
 - [x] 1.4 Update affected tests to assert direct-runtime behavior instead of wrapper command text.
 
----
+______________________________________________________________________
 
 ## Validation
 

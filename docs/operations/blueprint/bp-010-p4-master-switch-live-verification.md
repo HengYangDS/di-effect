@@ -13,7 +13,7 @@ Verification scope:
 1. Execution of `run_work_tracking_master_switch_drill` in bundle mode (with pre/post cutover dry-run)
 1. Enable `master-switch` optional gate in `run_policy` and execute fast changed-only
 
----
+______________________________________________________________________
 
 ## Execution Commands and Results
 
@@ -86,7 +86,7 @@ python -m scripts.run.run_work_tracking_master_switch_drill `
 
 Result: `status=pass`, `failed=0`, `step_count=8`
 
----
+______________________________________________________________________
 
 ## Artifact Locations
 
@@ -105,7 +105,7 @@ Result: `status=pass`, `failed=0`, `step_count=8`
 1. `var/artifacts/work_tracking/master_switch_drill/cutover_dry_run.pre.json`
 1. `var/artifacts/work_tracking/master_switch_drill/cutover_dry_run.post.json`
 
----
+______________________________________________________________________
 
 ## Key Observations
 
@@ -114,7 +114,7 @@ Result: `status=pass`, `failed=0`, `step_count=8`
 1. `state_mirror` dry-run produced no failed actions (`failed_actions=0`).
 1. Policy gate can stably trigger the `master-switch` gate and pass in fast mode.
 
----
+______________________________________________________________________
 
 ## Next Steps
 

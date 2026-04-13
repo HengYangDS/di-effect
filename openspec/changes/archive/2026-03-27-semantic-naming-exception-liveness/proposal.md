@@ -1,13 +1,13 @@
 # Proposal: Keep semantic naming exceptions live and exact
 
----
+______________________________________________________________________
 
 ## Intent
 
 Prevent the semantic naming exception registry from turning into a permanent graveyard of stale or
 over-broad waivers.
 
----
+______________________________________________________________________
 
 ## Scope
 
@@ -25,7 +25,7 @@ Out of scope:
 - adding new exception families or widening existing exception semantics; and
 - changing the forbidden token or forbidden shell inventories themselves.
 
----
+______________________________________________________________________
 
 ## Approach
 
@@ -33,7 +33,7 @@ Treat the exception registry as a debt ledger, not as an allowlist dump. The nam
 that each exception is still live, still needed, and still narrowly scoped to the current filename
 or change slug.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -50,7 +50,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 
@@ -68,7 +68,7 @@ changes or separately classified change units before implementation.
   - Stale exception entries now fail the naming gate instead of accumulating silently.
   - Maintainers get a path-by-path retirement sequence for the remaining historical exceptions.
 
----
+______________________________________________________________________
 
 ## Affected Specs
 

@@ -27,7 +27,7 @@ Key points:
   opt-in.
 - Enhancements listed below are optional expansions, not missing contract obligations.
 
----
+______________________________________________________________________
 
 ## Closed-Loop Definition
 
@@ -44,7 +44,7 @@ Key points:
 Baseline evidence applies to all packages unless a boundary is noted in
 [Package Closed-Loop Checklist](#package-closed-loop-checklist).
 
----
+______________________________________________________________________
 
 ## Status Model
 
@@ -56,7 +56,7 @@ Baseline evidence applies to all packages unless a boundary is noted in
 | Partial  | At least one loop element missing                | Fill gap before release |
 | Planned  | Scope defined but not implemented                | Build from 00.01 plan   |
 
----
+______________________________________________________________________
 
 ## Verification Snapshot
 
@@ -72,7 +72,7 @@ Baseline evidence applies to all packages unless a boundary is noted in
 | Matrix                                                              | py36-py313                                     | var/reports/tests/matrix logs                                       |
 | Policy gates ([RUN-01](../../guides/reference/runbook-registry.md)) | Pass                                           | var/evidence/run_20260209_daily_snapshot_v6/policy/policy-gates.log |
 
----
+______________________________________________________________________
 
 ## Package Closed-Loop Checklist
 
@@ -144,7 +144,7 @@ Baseline boundaries (apply to all extension packages unless noted):
 | [di-effect-ai](../../../packages/di-effect-ai/README.md)                       | AI adapters            | Complete | OpenAI adapter limited to chat.completions                            |
 | [di-effect-api](../../../packages/di-effect-api/README.md)                     | API adapters           | Complete | -                                                                     |
 
----
+______________________________________________________________________
 
 ## Enhancement Backlog (Post-Closure)
 
@@ -156,7 +156,7 @@ Baseline boundaries (apply to all extension packages unless noted):
 1. Expand event adapters beyond Kafka/Postgres when demand justifies it.
 1. Expand AI adapters beyond chat completions when demand justifies it.
 
----
+______________________________________________________________________
 
 ## Next Actions
 

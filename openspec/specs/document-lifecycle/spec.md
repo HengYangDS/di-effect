@@ -1,12 +1,12 @@
 # Document Lifecycle Specification
 
----
+______________________________________________________________________
 
 ## Purpose
 
 Lifecycle, freshness, status, naming scope, and authored-content integrity for governed documents.
 
----
+______________________________________________________________________
 
 ## Requirements
 
@@ -36,7 +36,7 @@ freshness field with `Last Updated`, `Date`, or `Updated`.
 
 #### Scenario: ADR metadata accepts tracked freshness aliases
 
-- GIVEN an ADR record under `docs/adr/accepted/`, `docs/adr/archives/`, or the legacy `docs/ssot/adr/` path
+- GIVEN an ADR record under `docs/adr/accepted/`, `docs/adr/archive/`, or the legacy `docs/ssot/adr/` path
 - WHEN the SSOT metadata proof validates the file
 - THEN `Last Updated`, `Date`, or `Updated` MAY satisfy the freshness requirement
 - AND `Reference map` MUST still remain required

@@ -1,6 +1,6 @@
 # Design: Preserve Desktop Commander for Local-Client MCP Targets
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -14,7 +14,7 @@ The MCP governance split already models three separate concerns:
 from `local-client` targets is a narrow adaptation choice rather than a profile or catalog
 decision. The new requirement is to keep that server available in local-client MCP configs.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -58,7 +58,7 @@ Why this shape:
 - The ignore rule stays narrow by matching only broken-resource leaves after a successful
   payload has already been built.
 
----
+______________________________________________________________________
 
 ## Non-Goals
 

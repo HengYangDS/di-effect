@@ -1,6 +1,6 @@
 # Proposal: Cover Root Startup In Compat Scan
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -11,7 +11,7 @@ compat-import scan silently narrowed: newly added startup hooks were left outsid
 extra-path surface even though the proof still claimed to cover all repository Python except the
 docs Sphinx config.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -29,7 +29,7 @@ Out of scope:
 - broaden compat-import coverage beyond tracked repo-root startup hooks
 - change docs-only exclusions such as `docs/conf.py`
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -44,7 +44,7 @@ None.
   narrow; facet:lifecycle=validation; facet:surface=cli; facet:execution=host;
   facet:authority=repo-local
 
----
+______________________________________________________________________
 
 ## Impact
 

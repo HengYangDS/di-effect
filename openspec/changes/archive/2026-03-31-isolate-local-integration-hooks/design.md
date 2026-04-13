@@ -17,9 +17,12 @@ disabling hooks globally.
 ## Mechanism
 
 - Read `.git` directly:
+
   - use the directory when the checkout is primary
   - parse `gitdir:` indirection when the checkout is linked
+
 - Create one empty `no-hooks` directory inside the resolved git directory.
+
 - Prefix only replay and fast-forward git commands with `-c core.hooksPath=<empty-dir>`.
 
 ## Non-Goals

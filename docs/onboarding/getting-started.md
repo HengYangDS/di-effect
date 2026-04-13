@@ -12,7 +12,7 @@ One-page setup for a new contributor cloning the repository on a clean machine.
 - A system Python interpreter for bootstrap-safe repo commands
 - Node.js major version from [`.node-version`](../../.node-version) when running doc/schema checks
 
----
+______________________________________________________________________
 
 ## Clone and Enter Repo
 
@@ -21,7 +21,7 @@ git clone <your-gitlab-url>/di-effect.git
 cd di-effect
 ```
 
----
+______________________________________________________________________
 
 ## Create Canonical Host Env
 
@@ -38,7 +38,8 @@ records the shared requirements proof used by `doctor`.
 The repository no longer treats `.venv`, `venv`, or `var/venvs/dev` as canonical development
 surfaces.
 
----
+______________________________________________________________________
+
 ## Resolve Active Interpreter
 
 ```bash
@@ -50,7 +51,8 @@ your manager's standard activation command.
 This command only ensures the canonical interpreter exists and prints its path. Use
 `python -m scripts.env.manage_host_env apply` when you need full host-env convergence.
 
----
+______________________________________________________________________
+
 ## Optional Profiles
 
 Keep the shared host env on the baseline `dev` group.
@@ -64,7 +66,7 @@ place:
 python -m scripts.checks.check_dev_toolchain_runtime --repair
 ```
 
----
+______________________________________________________________________
 
 ## First Verification
 
@@ -73,7 +75,7 @@ python -m scripts.run.run_policy --mode fast
 python -m scripts.run.run_tests --fast
 ```
 
----
+______________________________________________________________________
 
 ## Enable Local Guardrails (Recommended)
 
@@ -95,7 +97,7 @@ Run all hooks before opening MR:
 python -m pre_commit run --all-files --hook-stage manual --color always
 ```
 
----
+______________________________________________________________________
 
 ## Daily Collaboration Loop
 
@@ -111,7 +113,7 @@ git push -u origin feature/<topic>
 
 Open MR to `dev`.
 
----
+______________________________________________________________________
 
 ## Proactive Auto-Hardening (Recommended)
 
@@ -128,7 +130,7 @@ For unattended daily maintenance cycles with evidence logging:
 python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily
 ```
 
----
+______________________________________________________________________
 
 ## Cross-Environment Reproducibility Notes
 

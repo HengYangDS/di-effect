@@ -43,7 +43,7 @@ CHECK_TITLE = 'SSOT metadata'
 KEY_RE = re.compile(r'^\s*-\s*\*\*([^*]+)\*\*:\s*')
 ADR_PREFIXES = (
     'docs/adr/accepted/',
-    'docs/adr/archives/',
+    'docs/adr/archive/',
     'docs/ssot/adr/',
 )
 WARN_ONLY_NOTICE = 'warn-only enabled; not failing this run'

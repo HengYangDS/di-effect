@@ -56,7 +56,9 @@ _ALLOWLISTED_PATHS = frozenset(
     {
         'scripts/checks/check_no_shims_or_deprecated.py',
         'scripts/maintenance/discover_refactor_opportunities.py',
+        'scripts/maintenance/refactor_opportunity_scoring.py',
         'scripts/maintenance/generate_abstraction_recommendations.py',
+        'tests/unit/scripts/test_discover_refactor_opportunities.py',
     }
 )
 _MARKERS: Tuple[Tuple[str, re.Pattern], ...] = (

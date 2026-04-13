@@ -1,6 +1,6 @@
 # Tasks: Harden Task Closeout Residue Stability
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,18 +8,18 @@
 - Progress: 7/7 completed
 - Last Updated: 2026-04-01
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
 - [x] 0.1 Confirm the change stays within `control-plane-coordination` and does not introduce a new capability.
 - [x] 0.2 Limit the hardening to stale worktree residue handling and handoff branch naming stability.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -27,7 +27,7 @@
 - [x] 1.2 Prune or ignore stale worktree residue in bootstrap, archive, retirement, and closeout flows.
 - [x] 1.3 Collapse repeated terminal handoff suffixes when generating default dirty-task handoff branches.
 
----
+______________________________________________________________________
 
 ## Validation
 

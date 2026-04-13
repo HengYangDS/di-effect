@@ -12,11 +12,11 @@ appendices; the primary file stays the entry point.
 
 Tooling and process decisions live in a separate directory: [`docs/dec/`](../dec/README.md).
 
-Superseded records are kept under [`archives/`](archives/) and are not part of the default reading
+Superseded records are kept under [`archive/`](archive/) and are not part of the default reading
 order.
 ADR audit materials and supporting analysis live under [`reports/`](reports/).
 
----
+______________________________________________________________________
 
 ## Index
 
@@ -64,14 +64,14 @@ ADR audit materials and supporting analysis live under [`reports/`](reports/).
 | [ADR-016](accepted/adr-016-global-cache.md)                   | Cross-Injector Global Cache Strategy                  | Performance            | Accepted   |
 | [ADR-017](accepted/adr-017-hkt-simulation.md)                 | Higher-Kinded Types Simulation                        | Type system            | Accepted   |
 | [ADR-018](accepted/adr-018-graph-persistence.md)              | Dependency Graph Export Format                        | Tooling                | Accepted   |
-| [ADR-019](archives/adr-019-visualization.md)                  | Dependency Graph Visualization                        | Tooling                | Superseded |
+| [ADR-019](archive/adr-019-visualization.md)                   | Dependency Graph Visualization                        | Tooling                | Superseded |
 | [ADR-021](accepted/adr-021-config-dsl-syntax-sugar.md)        | Configuration Adapter and Syntax Sugar Specification  | Developer experience   | Accepted   |
 | [ADR-022](accepted/adr-022-operator-overloading.md)           | Operator Overloading and Algebraic Laws Specification | API syntax             | Accepted   |
 | [ADR-024](accepted/adr-024-result-extensions.md)              | Optional Result Combinator Extensions                 | API ergonomics         | Accepted   |
 | [ADR-026](accepted/adr-026-serialization-strategy.md)         | Serde Serialization Strategy                          | Serialization          | Accepted   |
 | [ADR-035](accepted/adr-035-orchestration-adapter-contract.md) | Orchestration Adapter Contract                        | Orchestration adapters | Accepted   |
 
----
+______________________________________________________________________
 
 ## How to Read
 
@@ -122,7 +122,7 @@ Core -> Recommended -> Extensions and optional to build the overall understandin
   [ADR-035](accepted/adr-035-orchestration-adapter-contract.md) ->
   [ADR-020](accepted/adr-020-enterprise-architecture.md)
 
----
+______________________________________________________________________
 
 ## ADR Format
 
@@ -159,14 +159,14 @@ ADRs must follow the unified structure (see [ADR Template: [English Title]](temp
 ## Version History
 ```
 
----
+______________________________________________________________________
 
 ## ADR Author Checklist
 
 - [ ] Update [`adr-code-links.md`](adr-code-links.md) with ADR-to-code and code-to-ADR entries.
 - [ ] Run `python -m scripts.checks.check_adr_code_links`.
 
----
+______________________________________________________________________
 
 ## Supporting ADR Artifacts
 
@@ -176,7 +176,7 @@ ADRs must follow the unified structure (see [ADR Template: [English Title]](temp
 - [ADR: Audit Report - di-effect-core End State](reports/adr-audit-report.md) - ADR audit report and
   SSOT alignment review
 
----
+______________________________________________________________________
 
 ## Related Documents
 
@@ -188,7 +188,7 @@ ADRs must follow the unified structure (see [ADR Template: [English Title]](temp
 - [Type System](../architecture/type-system.md)
 - [Implementation Reference](../architecture/implementation-reference.md)
 
----
+______________________________________________________________________
 
 ## Version History
 

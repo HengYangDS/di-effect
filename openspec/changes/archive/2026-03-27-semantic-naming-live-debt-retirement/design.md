@@ -1,6 +1,6 @@
 # Design: Remaining live naming debt retirement
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -19,7 +19,7 @@ At the same time, `scripts.docs.generate_ssot_views` still defaulted to `registr
 though active automation already standardized on `--source filesystem`. That left a quiet split
 between the canonical workflow and the script default.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -58,7 +58,7 @@ compatibility mode rather than an implicit current-truth source.
 rewritten automatically during later docs maintenance. This turns rename debt retirement into a
 reusable hygiene mechanism rather than a one-time manual cleanup.
 
----
+______________________________________________________________________
 
 ## Validation
 

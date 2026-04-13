@@ -1,6 +1,6 @@
 # Design: Close Primary Worktree Escape Hatches
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -15,7 +15,7 @@ What failed was execution closure, not policy wording. The primary mutation guar
 an escape hatch. At the same time, there is no tracked local integration command that agents can
 prefer over manual `checkout`, `merge`, or `cherry-pick` in the primary checkout.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -33,7 +33,7 @@ prefer over manual `checkout`, `merge`, or `cherry-pick` in the primary checkout
 - Invent a second branching model beyond `task/* -> dev -> master`.
 - Auto-resolve merge conflicts or preserve arbitrary dirty integration worktrees.
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -52,7 +52,7 @@ prefer over manual `checkout`, `merge`, or `cherry-pick` in the primary checkout
   - Manual primary-checkout integration or remote-only promotion. That would keep the unsafe path
     simpler than the safe path and would fail in local-only Git environments.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -73,7 +73,7 @@ prefer over manual `checkout`, `merge`, or `cherry-pick` in the primary checkout
   The integration worktree must be clean before reset or replay. Source branches with merge commits
   are rejected so the promotion path remains deterministic and reviewable.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -86,7 +86,7 @@ prefer over manual `checkout`, `merge`, or `cherry-pick` in the primary checkout
   Mitigation: failure messages will point directly to the task worktree or integration-worktree
   commands.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -96,7 +96,7 @@ prefer over manual `checkout`, `merge`, or `cherry-pick` in the primary checkout
 - Validate with targeted unit tests, OpenSpec change completeness, and the relevant fast policy or
   script-level checks.
 
----
+______________________________________________________________________
 
 ## Open Questions
 

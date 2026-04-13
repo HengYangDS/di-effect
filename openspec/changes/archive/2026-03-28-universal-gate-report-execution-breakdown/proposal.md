@@ -1,6 +1,6 @@
 # Proposal: Universal gate report execution breakdown
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -14,7 +14,7 @@ have to inspect individual events to answer basic questions such as:
 
 Without a derived summary, telemetry remains technically present but operationally weak.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -34,7 +34,7 @@ Out of scope:
 - introducing new telemetry event families beyond the existing plan and run rows; and
 - making report generation itself a blocking hook, CI, or profile-managed proof step.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -52,7 +52,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 

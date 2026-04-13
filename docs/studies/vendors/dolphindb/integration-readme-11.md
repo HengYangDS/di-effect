@@ -4,7 +4,7 @@ Integration with DI+Effect, promotion checklists, and end-to-end flows
 
 - **Last Updated**: 2026-02-20
 
----
+______________________________________________________________________
 
 ## Documents
 
@@ -33,7 +33,7 @@ Integration with DI+Effect, promotion checklists, and end-to-end flows
 - [ops_checklists](integration-ops-checklists.md)
 - [promotion_checklist](integration-promotion-checklist.md)
 
----
+______________________________________________________________________
 
 ## Navigation
 

@@ -4,14 +4,14 @@
 - **Last Updated**: 2026-04-13
 - **Reference map**: [Architecture Map and Progress Ledger](eco-004-architecture-map-and-progress-ledger.md)
 
----
+______________________________________________________________________
 
 ## Purpose
 
 Evaluate which repo-local environment and tooling mechanisms should remain custom kernel, which
 should collapse into thin adapters, and which should be replaced by mature external tooling.
 
----
+______________________________________________________________________
 
 ## First-Principles Boundary
 
@@ -29,7 +29,7 @@ should collapse into thin adapters, and which should be replaced by mature exter
 Rule: a framework may replace projection or surface, but it must not silently become a shadow
 kernel.
 
----
+______________________________________________________________________
 
 ## Current Repo State
 
@@ -49,7 +49,7 @@ Thin or residual shells currently live in:
 The substrate is now singular again, but the projection layer is still fragmented across legacy
 requirements wrappers and task shells.
 
----
+______________________________________________________________________
 
 ## Evaluation Criteria
 
@@ -60,7 +60,7 @@ requirements wrappers and task shells.
 1. Reduces repo-owned code instead of merely relocating duplication.
 1. Preserves or improves IDE, MCP, and automation interoperability.
 
----
+______________________________________________________________________
 
 ## Replacement Matrix
 
@@ -72,7 +72,7 @@ requirements wrappers and task shells.
 | `devenv`            | Full Nix-based environment platform               | environment, tasks, services, git hooks, containers, secret loading                                                 | repo governance kernel; should not silently absorb Docker/runtime authority            | Powerful but too large a worldview shift for the current migration stage                                |
 | `devbox`            | Simpler Nix-based shell/service platform          | local shells, scripts, services, `.env` loading, generated devcontainers/dockerfiles/direnv files                   | repo governance kernel, canonical runtime policy                                       | Better than hand-rolled shell bootstrap, but weaker fit than `pixi` for current conda-aligned substrate |
 
----
+______________________________________________________________________
 
 ## Tool-by-Tool Judgment
 
@@ -149,7 +149,7 @@ convergence of the repo's current conda-compatible authority.
 For this repo, `devbox` is more interesting as a local developer convenience surface than as the
 canonical project environment kernel.
 
----
+______________________________________________________________________
 
 ## Recommendation
 
@@ -174,16 +174,19 @@ Reason:
 
 1. Keep `manage_host_env.py` as the canonical thin wrapper until a `pixi` pilot proves equivalent
    or stronger onboarding, repair, and CI flows.
+
 1. Build a `pixi` pilot that covers:
+
    - Python + non-Python tool bootstrap
    - lock discipline
    - multi-environment tasks
    - `environment.yml` export compatibility
    - shell activation
+
 1. If the pilot passes, retire repo-owned requirements install logic and collapse `just` env/task
    wrappers around `pixi run`.
 
----
+______________________________________________________________________
 
 ## Current Working Rule
 

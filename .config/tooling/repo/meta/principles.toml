@@ -308,7 +308,7 @@ kind = "governance"
 owner = "architecture-committee"
 truth_refs = [
   "system/tao.md",
-  "system/exceptions.toml",
+  "system/pivots.toml",
 ]
 governed_subject_ids = [
   "repo.kernel",

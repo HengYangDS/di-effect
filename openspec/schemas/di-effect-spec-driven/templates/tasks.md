@@ -1,6 +1,6 @@
 # Tasks: CHANGE_TITLE
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,7 +8,7 @@
 - Progress: 0/5 completed
 - Last Updated: YYYY-MM-DD
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -16,14 +16,14 @@
 - [ ] 0.2 Confirm capability routing metadata and delta spec coverage.
 - [ ] 0.3 Confirm design decisions or record why design is lightweight.
 
----
+______________________________________________________________________
 
 ## Implementation
 
 - [ ] 1.1 Replace with the first implementation task.
 - [ ] 1.2 Replace with the second implementation task.
 
----
+______________________________________________________________________
 
 ## Validation
 

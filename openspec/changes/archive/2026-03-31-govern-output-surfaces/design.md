@@ -1,6 +1,6 @@
 # Design: Govern output surfaces
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -16,7 +16,7 @@ The implementation already favors one narrow rule: preserve human terminal text 
 structured metadata at the transport boundary. The OpenSpec change should capture that rule as the
 stable owner contract.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -33,7 +33,7 @@ stable owner contract.
 - redesign command workflows or change validation semantics
 - add a second report DSL, decorator system, or vendor-specific output wrapper
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -55,7 +55,7 @@ stable owner contract.
     helpers was rejected because it would duplicate lifecycle authority and fragment output
     ownership again
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -75,7 +75,7 @@ stable owner contract.
   Rationale: one-line status logs and generic log transport need separate scope if they later need a
   similar contract.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -88,7 +88,7 @@ stable owner contract.
 - Risk: presentation cleanup could accidentally change human-visible text.
   Mitigation: preserve existing report wording and treat human text drift as a regression.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -97,7 +97,7 @@ stable owner contract.
 - promote the delta into a live `openspec/specs/output-governance/` capability during archive or
   the follow-up spec sync step
 
----
+______________________________________________________________________
 
 ## Open Questions
 

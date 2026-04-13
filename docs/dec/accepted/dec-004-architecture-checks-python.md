@@ -29,14 +29,14 @@ links:
 - Adopt docstr-coverage for docstring coverage (replacing interrogate to avoid `py`).
 - Keep tooling dev-only and run via repo scripts.
 
----
+______________________________________________________________________
 
 ## Context
 
 - We need architecture boundary checks beyond dependency declarations.
 - Mermaid is the standard diagram format for architecture artifacts.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -49,13 +49,13 @@ links:
 - Adopt docstr-coverage for docstring coverage (replacing interrogate to avoid `py`).
 - Keep tooling dev-only and run via repo scripts.
 
----
+______________________________________________________________________
 
 ## Alternatives Considered
 
 - No competing option was selected as the preferred decision.
 
----
+______________________________________________________________________
 
 ## Consequences
 
@@ -65,13 +65,13 @@ links:
 - Security and dependency audits are available via repo run scripts.
 - Docstring coverage is available via a repo run script.
 
----
+______________________________________________________________________
 
 ## Rollback Plan
 
 - Remove adopted tools from dev dependencies and revert to manual architecture review.
 
----
+______________________________________________________________________
 
 ## Evidence
 

@@ -15,7 +15,7 @@
 This document sets the canonical execution boundary, service responsibilities, scheduler strategy,
 performance plan, and migration criteria for autonomy runtime and gate services.
 
----
+______________________________________________________________________
 
 ## Current Baseline (2026-03-07)
 
@@ -45,7 +45,9 @@ Operator shortcuts:
 Runtime process inventory (container):
 
 - PID 1: container init + autonomy entrypoint.
+
 - PID 7: `python -m scripts.maintenance.manage_temporal_schedules apply ...` (reconcile loop).
+
 - Active child lane example (explicit maintenance commit path):
 
   - `python -m scripts.maintenance.autonomous_evolve --profile daily --commit ...`
@@ -72,7 +74,7 @@ Scheduler jobs (current):
 - Temporal runtime fact evidence path:
   `var/artifacts/autonomy/temporal_runtime_facts.jsonl`.
 
----
+______________________________________________________________________
 
 ## Docker FIRST Boundary
 
@@ -105,7 +107,7 @@ Policy SSOT:
 - [`.config/tooling/repo/execution_boundary.toml`](../../../.config/tooling/repo/execution_boundary.toml).
 - [`scripts/checks/check_execution_boundary.py`](../../../scripts/checks/check_execution_boundary.py).
 
----
+______________________________________________________________________
 
 ## Service Topology and Responsibility
 
@@ -124,7 +126,7 @@ Operational rule:
 - `manage_autonomy_runtime` treats these services as one governance unit.
 - Any required service unhealthy state is a runtime doctor failure.
 
----
+______________________________________________________________________
 
 ## Scheduler Strategy Decision
 
@@ -153,7 +155,7 @@ Authoritative policy:
   - Owns lane command execution, retries, and workflow status lifecycle.
   - Doctor gates enforce workflow-running and submission-failure thresholds.
 
----
+______________________________________________________________________
 
 ## Performance and Reliability Plan
 
@@ -188,7 +190,7 @@ Stage `orchestrator_modernization_decision` (2-3 months)
 - Decide keep-and-harden vs migrate with ADR.
 - Acceptance: architecture decision with rollback and data migration plan.
 
----
+______________________________________________________________________
 
 ## Rollback and Safety
 
@@ -205,7 +207,7 @@ Safety gates:
 - `manage_autonomy_runtime doctor --require-running --require-healthy --require-orphan-free --require-ci-emulation`.
 - `scripts.checks.check_execution_boundary` in lint and pre-commit lanes.
 
----
+______________________________________________________________________
 
 ## Next 30/60/90 Days
 

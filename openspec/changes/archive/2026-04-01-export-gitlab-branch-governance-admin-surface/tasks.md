@@ -1,6 +1,6 @@
 # Tasks: Export GitLab branch-governance admin surface
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,18 +8,18 @@
 - Progress: 8/8 completed
 - Last Updated: 2026-04-01
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
 - [x] 0.1 Confirm the repository has a tracked GitLab governance contract and docs/check sync, but
   no local export surface for operator-facing admin material.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -30,7 +30,7 @@
 - [x] 1.4 Add focused unit coverage for the new payload builder, checklist rendering, and export
   command.
 
----
+______________________________________________________________________
 
 ## Validation
 

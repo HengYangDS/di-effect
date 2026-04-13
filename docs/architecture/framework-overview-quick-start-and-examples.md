@@ -6,7 +6,7 @@
 - **Back**: [Framework Overview](framework-overview.md)
 - **Purpose**: Detailed onboarding, runnable examples, FAQ, and appendix material extracted from the top-level overview.
 
----
+______________________________________________________________________
 
 ## Quick Start Guide
 
@@ -30,7 +30,7 @@ This document is split into focused sections:
 
 For cross-links and navigation, use the section index above.
 
----
+______________________________________________________________________
 
 ## Examples and FAQ
 
@@ -180,7 +180,7 @@ Moved to [Examples and FAQ Appendix](#examples-and-faq-appendix).
 
 Moved to [Examples and FAQ Appendix](#examples-and-faq-appendix).
 
----
+______________________________________________________________________
 
 ## End-to-End Examples
 
@@ -488,7 +488,7 @@ For minimal application code with strong testability and deterministic behavior:
 - Canonical examples:
   [Core Code Examples - Application Patterns](../guides/usage/application-patterns.md)
 
----
+______________________________________________________________________
 
 ## FAQ
 
@@ -670,7 +670,7 @@ in tests; prefer `fold` or combinators (`map`/`flat_map`/`or_else`) in business 
 | Cycle detection         | Yes (registration time) | Runtime  | Runtime             |
 | Type safety             | Yes (100%)              | Partial  | Partial             |
 
----
+______________________________________________________________________
 
 ## ADR Quick Index
 
@@ -698,7 +698,7 @@ in tests; prefer `fold` or combinators (`map`/`flat_map`/`or_else`) in business 
   Taxonomy
 - [ADR-008](../adr/accepted/adr-008-backports-integration.md) - Backports Integration
 
----
+______________________________________________________________________
 
 ## Glossary
 
@@ -718,7 +718,7 @@ in tests; prefer `fold` or combinators (`map`/`flat_map`/`or_else`) in business 
 - **License**: Apache 2.0
 - **Maintenance**: Active Development
 
----
+______________________________________________________________________
 
 ## Examples and FAQ Appendix
 

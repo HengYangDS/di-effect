@@ -9,7 +9,7 @@
 
 Positioning, first principles, roadmap, and capability coverage extracted from the guide entrypoint.
 
----
+______________________________________________________________________
 
 ## Overview Contents
 
@@ -49,7 +49,7 @@ Positioning, first principles, roadmap, and capability coverage extracted from t
 - [Extensibility Contract](platform-architecture-and-contracts.md#extensibility-contract)
 - [Resolved Questions - Logic](platform-architecture-and-contracts.md#resolved-questions---logic)
 
----
+______________________________________________________________________
 
 ## Goals and Non-Goals
 
@@ -62,20 +62,26 @@ Positioning, first principles, roadmap, and capability coverage extracted from t
 | Goals     | Deliver an enterprise data platform DSL with minimal app code; preserve core semantics and stability; integrate broadly via adapters; enforce governance, observability, and auditability; keep Python 3.6-3.13 and reuse mature packages |
 | Non-goals | No semantic changes to core Effect/Result/Computation/Injector; no vendor runtime in core; no custom config language in core; no implicit async or parallelism in sync path; no replacement of external orchestrators or storage engines  |
 
----
+______________________________________________________________________
 
 ## Reader Paths - Fast Track
 
 - **Status**: Active
+
 - **Last Updated**: 2026-03-27
+
 - **Reference map**: [Data Platform Overview](#data-platform---overview)
+
 - **Adapter implementer**: ADR-035 Decision + Contract Clarifications. Guide sections: Local Run
 
   Parity, Runtime Context Normalization, Policy Conflict Resolution, Adapter Template.
+
 - **DSL author**: ADR-034 Decision + Contract Clarifications; guide sections on Minimal DSL
   Template, Step Rules, and Policy Conflict Resolution.
+
 - **Platform owner**: guide sections on CI gates, promotion gates, governance, and acceptance
   checklists; ADR-020 for extension boundaries.
+
 - **Reviewer**: ADR-034/035 acceptance gates + guide acceptance checklist; verify determinism,
   parity, and runtime semantics alignment.
 
@@ -112,7 +118,7 @@ end
  R4 --> D3["Runtime Alignment"]
 ```
 
----
+______________________________________________________________________
 
 ## Terminology Alignment
 
@@ -131,7 +137,7 @@ end
 | Runtime context               | Normalized run_id/task_id/schedule_time/attempt/upstream_tasks         | ADR-035, adapter guidance      |
 | Export artifact               | Orchestrator-neutral export summary for tests and audit                | ADR-035                        |
 
----
+______________________________________________________________________
 
 ## Runtime Semantics Alignment
 
@@ -146,7 +152,7 @@ end
 - Adapters must preserve Result/exception boundaries and must not reclassify errors.
 - Hooks emit data-only payloads; logging/exporters remain outside core (ADR-011/ADR-027).
 
----
+______________________________________________________________________
 
 ## First Principles
 
@@ -161,7 +167,7 @@ end
 1. Integrations are adapters. Optional dependencies never pollute the core.
 1. Observability and governance are first-class, not afterthoughts.
 
----
+______________________________________________________________________
 
 ## Dao -> Fa -> Shu -> Yong Map
 
@@ -207,7 +213,7 @@ Common substrate across scenarios:
   the
   full map.
 
----
+______________________________________________________________________
 
 ## Foundations and Constraints
 
@@ -237,7 +243,7 @@ Constraints:
 - Observability returns data; no printing (ADR-011).
 - Async is opt-in; sync remains deterministic (ADR-010/014).
 
----
+______________________________________________________________________
 
 ## Optimal Balance - Under Constraints
 
@@ -254,7 +260,7 @@ Constraints:
 | Integration breadth vs coupling | Adapter per domain                                | Decoupled upgrades and minimal lock-in |
 | Governance vs velocity          | Policy metadata + gated promotion                 | Compliance without blocking iteration  |
 
----
+______________________________________________________________________
 
 ## Integration Strategy
 
@@ -271,7 +277,7 @@ Key takeaways:
 - Metadata is the contract that keeps integrations coherent.
 - Data platform remains the reference scenario for the shared substrate.
 
----
+______________________________________________________________________
 
 ## Integration Surface Matrix
 
@@ -305,7 +311,7 @@ Patterns:
 - Schema adapters for versioning and compatibility.
 - Governance adapters for access control and redaction.
 
----
+______________________________________________________________________
 
 ## Data Platform Positioning
 
@@ -328,7 +334,7 @@ Platform scope and boundary:
 - Adapters provide orchestration, governance, observability, and compute integration.
 - Scheduling, storage, and compute remain delegated to existing systems.
 
----
+______________________________________________________________________
 
 ## Platform Service Map
 
@@ -383,7 +389,7 @@ Key takeaways:
 | Developer experience    | how fast teams can build safely        | DSL + templates + CI gates             |
 | Environment promotion   | how changes reach prod safely          | dev/test/prod gates + release/rollback |
 
----
+______________________________________________________________________
 
 ## Cross-Scenario Convergence (Dao -> Fa -> Shu -> Yong)
 
@@ -400,7 +406,7 @@ Key takeaways:
   orchestration).
 - ML, strategy research, BI, and AI are additive layers, not divergent runtimes.
 
----
+______________________________________________________________________
 
 ## Scenario Map (Condensed)
 
@@ -439,7 +445,7 @@ Key takeaways:
 - Shu: vector store adapters, LLM clients, MCP integrations.
 - Yong: RAG workflows, policy-gated copilots, audit-ready traces.
 
----
+______________________________________________________________________
 
 ## Unified Substrate (Shared Contracts)
 
@@ -458,7 +464,7 @@ Shared contracts (SSOT):
 - **Dataset identity**: stable dataset naming + versioning anchors lineage and audit.
 - **Adapter parity**: local run semantics match orchestration exports.
 
----
+______________________________________________________________________
 
 ## Ultimate Form - End-State Architecture
 
@@ -484,7 +490,7 @@ Operational characteristics:
 - Observability is data-first (events, lineage, quality signals).
 - Release and promotion gates are policy-driven and automated.
 
----
+______________________________________________________________________
 
 ## Evolution Path - From Data Platform to Multi-Scenario Fabric
 
@@ -508,7 +514,7 @@ Notes:
 - This is additive: each phase builds on the previous without changing core semantics.
 - The quant platform roadmap below is the concrete instantiation of phase 2+.
 
----
+______________________________________________________________________
 
 ## Execution Roadmap - Quant Platform (Batch First, PIT Required)
 
@@ -537,7 +543,7 @@ flowchart LR
 
 Legend: Sources = RDBMS/Redis/Kafka/FTP/S3/OSS/files. Downstream = BI/API/files.
 
----
+______________________________________________________________________
 
 ## Stage Priorities
 
@@ -581,7 +587,7 @@ Notes:
 Local evidence artifact:
 `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
 
----
+______________________________________________________________________
 
 ## BI and Consumption
 
@@ -600,7 +606,7 @@ Key takeaways:
 See [Data Platform - BI and Consumption](bi-consumption.md) for the full BI/semantic layer
 contract.
 
----
+______________________________________________________________________
 
 ## Capability Coverage (Minimum)
 
@@ -622,7 +628,7 @@ contract.
 | Feature store + ML pipelines | [feature-store-ml.md](feature-store-ml.md)                                                                                                                                          | adapters |
 | Data APIs + sharing          | [data-apis-sharing.md](data-apis-sharing.md)                                                                                                                                        | adapters |
 
----
+______________________________________________________________________
 
 ## Capability Map (Full)
 
@@ -660,7 +666,7 @@ Notes:
   practical
   integration options.
 
----
+______________________________________________________________________
 
 ## Operating Model
 

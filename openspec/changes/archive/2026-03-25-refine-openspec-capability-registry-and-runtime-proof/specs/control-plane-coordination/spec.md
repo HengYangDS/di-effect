@@ -1,6 +1,6 @@
 # Delta for Control Plane Coordination
 
----
+______________________________________________________________________
 
 ## ADDED Requirements
 
@@ -15,7 +15,7 @@ Multi-agent coordination MUST maintain claim isolation when multiple agents oper
 - THEN the board MUST render each agent's claim independently
 - AND releasing one agent's claim MUST NOT affect the other agent's claim
 
----
+______________________________________________________________________
 
 ## REMOVED Requirements
 

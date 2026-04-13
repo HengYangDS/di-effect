@@ -1,6 +1,6 @@
 # Proposal: Close Primary Worktree Escape Hatches
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -16,7 +16,7 @@ Git. When task work reaches the integration step, operators fall back to ad hoc 
 `cherry-pick`, or branch switching in the primary checkout. That is the real root cause: the safe
 workflow is documented, but the unsafe path is still the easiest executable path.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -37,7 +37,7 @@ Out of scope:
 - Replacing the existing `task/*` worktree model, claim model, or PyCharm bootstrap contract.
 - Requiring GitLab, a runner, or any hosted remote to complete the local branch-integration flow.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -56,7 +56,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 

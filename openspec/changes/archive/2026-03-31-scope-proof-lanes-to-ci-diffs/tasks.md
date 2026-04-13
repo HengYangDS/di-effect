@@ -1,6 +1,6 @@
 # Tasks: Scope proof lanes to CI diffs
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,18 +8,18 @@
 - Progress: 6/6 completed
 - Last Updated: 2026-03-31
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
 - [x] 0.1 Confirm the slice is limited to hosted precommit and raw gitleaks diff scoping plus
   matching consistency policy updates.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -29,13 +29,13 @@
 - [x] 1.3 Update CI template consistency policy and targeted regression coverage for the new scoped
   tokens.
 
----
+______________________________________________________________________
 
 ## Validation
 
 - [x] 2.1 Run targeted CI sync, CI consistency tests, and OpenSpec completeness checks.
 
----
+______________________________________________________________________
 
 ## Closeout
 

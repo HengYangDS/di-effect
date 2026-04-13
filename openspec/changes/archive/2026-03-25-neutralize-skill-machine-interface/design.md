@@ -1,6 +1,6 @@
 # Design: Neutralize Skill Machine Interface
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -15,7 +15,7 @@ generated manifests, machine-doc schemas, maintenance automation, and tests. Bec
 filename is canonical rather than optional, the repository still encodes one backend into
 its shared skill contract even after removing vendor roots from the workflow layer.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -33,7 +33,7 @@ its shared skill contract even after removing vendor roots from the workflow lay
 - redesign the skill payload shape beyond its current display-name, summary, and default-prompt contract;
 - expand this change into unrelated DocOS registry cleanup.
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -55,7 +55,7 @@ its shared skill contract even after removing vendor roots from the workflow lay
   - keeping `agents/openai.yaml` as canonical while adding a second neutral file, because that would create two competing truth surfaces for one skill contract;
   - introducing tracked per-backend wrappers under repo truth, because that would reintroduce backend-specific canonical ownership instead of one shared interface.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -76,7 +76,7 @@ its shared skill contract even after removing vendor roots from the workflow lay
   Rationale: without a gate, the neutral contract will regress through path drift in skills,
   registry entries, or generated manifests.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -89,7 +89,7 @@ its shared skill contract even after removing vendor roots from the workflow lay
 - Dirty DocOS files in the working tree increase merge risk.
   Mitigation: edit only the skill-interface-specific entries and avoid unrelated normalization.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -99,7 +99,7 @@ its shared skill contract even after removing vendor roots from the workflow lay
 - Extend existing validation so backend-specific canonical interface filenames fail.
 - Run focused tests/checks for backend-neutrality, machine-doc schema, sidecars, and manifest generation.
 
----
+______________________________________________________________________
 
 ## Open Questions
 

@@ -19,7 +19,7 @@
 - [Versioning and Deprecation (Minimal)](#versioning-and-deprecation-minimal)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
 
----
+______________________________________________________________________
 
 ## Scope and Principles
 
@@ -32,7 +32,7 @@ Key takeaways:
 - Sharing is a contract, not a storage rewrite.
 - APIs and sharing reuse the same Spec -> Plan -> Run substrate.
 
----
+______________________________________________________________________
 
 ## Minimal Contract
 
@@ -56,7 +56,7 @@ Notes:
 - Policy keys follow the policy registry SSOT; see 02_01_METADATA_POLICY and Policy DSL - Metadata
   Keys.
 
----
+______________________________________________________________________
 
 ## Interface Contract Examples (Minimal)
 
@@ -90,7 +90,7 @@ Key takeaways:
 - Schema: `ts`, `sym`, `payload` (plus `offset`/`event_id` for replay).
 - Incremental delivery only; full snapshots must be batch paths.
 
----
+______________________________________________________________________
 
 ## Query Governance and Limits (Minimal)
 
@@ -109,7 +109,7 @@ Notes:
 - Align timeouts with `sla.max_duration_s` and `obs.freshness_sla_s`.
 - Treat limits as service config; log decisions in the audit sink.
 
----
+______________________________________________________________________
 
 ## Integration Patterns
 
@@ -141,7 +141,7 @@ pipeline:
         schema.version: 1.0.0
 ```
 
----
+______________________________________________________________________
 
 ## Adapter Deliverables (Minimum)
 
@@ -155,7 +155,7 @@ pipeline:
 | Caching policy  | cache TTL + invalidation policy | hit ratio healthy   |
 | Lineage hooks   | dataset -> API lineage emission | lineage graph OK    |
 
----
+______________________________________________________________________
 
 ## Stage 2 PoC Reference
 
@@ -170,7 +170,7 @@ Example:
 
 - [`examples/advanced_production/governance.py`](../../../examples/advanced_production/governance.py)
 
----
+______________________________________________________________________
 
 ## Operational Guardrails
 
@@ -178,7 +178,7 @@ Example:
 - Track access events for audit and anomaly detection.
 - Version APIs with explicit deprecation windows.
 
----
+______________________________________________________________________
 
 ## Versioning and Deprecation (Minimal)
 
@@ -202,7 +202,7 @@ Notes:
 - Versioning is a service contract; do not add new metadata keys outside the registry.
 - Use `release.version` and the script registry hash for audit trails.
 
----
+______________________________________________________________________
 
 ## What This Guide Does Not Redesign
 

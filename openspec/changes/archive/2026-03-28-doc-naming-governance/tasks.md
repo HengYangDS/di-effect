@@ -6,11 +6,11 @@
 - Progress: 13/13 completed
 - Last Updated: 2026-03-28
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -19,7 +19,7 @@
 - [x] 0.2 Route the behavior changes to `document-lifecycle` and add a matching delta spec.
 - [x] 0.3 Record the design decisions for review-window gating and repo-root convention handling.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -39,7 +39,7 @@
 - [x] 1.8 Publish compatibility redirects and retire the temporary ADR/DEC naming exceptions in the
   same change.
 
----
+______________________________________________________________________
 
 ## Validation
 

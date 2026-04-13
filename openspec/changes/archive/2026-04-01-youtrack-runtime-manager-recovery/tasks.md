@@ -1,6 +1,6 @@
 # Tasks: YouTrack Runtime Manager Recovery
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 9/9 completed
 - Last Updated: 2026-04-01
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@
 - [x] 0.2 Route the work to `runtime-readiness` instead of introducing a new capability.
 - [x] 0.3 Record the package-owned recovery plus thin-wrapper boundary in the design artifact.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -31,7 +31,7 @@
 - [x] 1.3 Route the `youtrack` tool-stack `doctor` / `recover` actions through the runtime-manager
   launcher and update docs/env examples to match the canonical admin recovery contract.
 
----
+______________________________________________________________________
 
 ## Validation
 

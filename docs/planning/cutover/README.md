@@ -9,7 +9,7 @@
 
 This section defines the documentation-first cutover contract for enterprise human plus multi-agent collaboration.
 
----
+______________________________________________________________________
 
 ## Canonical Notice
 
@@ -27,7 +27,7 @@ Legacy terms found in this folder (for example `legacy task orchestrator`, `lega
 - migration context only, not target-state architecture
 - historical planning residue under cleanup, gated out of active control-plane surfaces
 
----
+______________________________________________________________________
 
 ## Current Authority Mapping (Wave-2)
 
@@ -42,7 +42,7 @@ This table is the active mapping baseline for the current pruning wave.
 
 The migration-window pointer files have been removed from `planning/02`; only archive copies remain.
 
----
+______________________________________________________________________
 
 ## Documents
 

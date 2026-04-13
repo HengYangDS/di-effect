@@ -1,13 +1,15 @@
 # Provider Boundaries Specification
 
----
+______________________________________________________________________
 
 ## Purpose
 
 Provider adapter boundary contracts across neutral ports.
 
----
+______________________________________________________________________
+
 ## Requirements
+
 ### Requirement: Provider Boundary Isolation
 
 Each work-tracking provider adapter MUST implement the `ControlPlanePort` interface without leaking provider-specific types across the boundary.

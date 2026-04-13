@@ -1,6 +1,6 @@
 # Proposal: Bind OpenSpec Requirements to Sub-capabilities
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -8,7 +8,7 @@ The repository already routes active proposals through canonical sub-capabilitie
 
 As a result, MECE currently depends on proposal-time routing and human memory more than on current truth. When one top-level capability contains requirements from multiple sub-capabilities, capability-level `via=` metadata cannot fully prove requirement ownership. The repository needs requirement-level ownership in live and delta specs so dynamic change load stays auditable, machine-checkable, and aligned with the existing taxonomy.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -25,7 +25,7 @@ Out of scope:
 - introducing a second taxonomy registry beside live capability `design.md` files;
 - solving AGENTS or backend-wrapper entrypoint generation in this change.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -38,7 +38,7 @@ None.
 - `governance`: primary invariant=current truth must bind every live requirement to exactly one canonical sub-capability owner so taxonomy stays MECE beyond proposal-time routing; via=taxonomy-governance; change=add requirement-level ownership metadata and document how it complements capability-level proposal routing
 - `quality`: primary invariant=repo OpenSpec validation must fail missing, stale, cross-capability, or ambiguous requirement ownership metadata in live and delta specs; via=openspec-validation; change=extend existing checks and templates to enforce the requirement-level ownership contract
 
----
+______________________________________________________________________
 
 ## Impact
 

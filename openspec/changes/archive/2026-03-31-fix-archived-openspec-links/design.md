@@ -1,6 +1,6 @@
 # Design: Fix archived OpenSpec repo-relative links
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -13,7 +13,7 @@ The current cleanup layer already rewrites some archive-local references, but it
 that generic repo-root relative case. As a result, archive closeout can succeed while silently
 leaving broken links behind.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -22,14 +22,14 @@ leaving broken links behind.
    - This fixes future archives at the point where the path transition happens.
    - It also gives the existing normalization command a reusable rule for current archive debt.
 
-2. Restrict the rewrite to archived Markdown link targets that clearly point back to repo-root
+1. Restrict the rewrite to archived Markdown link targets that clearly point back to repo-root
    surfaces.
 
    - Change-local links such as `specs/...` must remain untouched.
    - Repo-root relative links that begin with `../../../` in archived change docs gain exactly one
      extra `../`.
 
-3. Decide whether to rewrite by validating the archived target on disk.
+1. Decide whether to rewrite by validating the archived target on disk.
 
    - If the current `../../../...` target still resolves inside the repository, leave it unchanged.
    - Rewrite only when the current archived target is missing and the one-level-deeper
@@ -37,7 +37,7 @@ leaving broken links behind.
    - This avoids corrupting valid `openspec/`-local references such as `../../../specs` or
      `../../../config.yaml` while still fixing moved repo-root links.
 
----
+______________________________________________________________________
 
 ## Consequences
 

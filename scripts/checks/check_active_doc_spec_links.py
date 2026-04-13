@@ -37,8 +37,8 @@ ACTIVE_DOC_PREFIXES = (
     'docs/portal/',
 )
 INACTIVE_DOC_PREFIXES = (
-    'docs/adr/archives/',
-    'docs/dec/archives/',
+    'docs/adr/archive/',
+    'docs/dec/archive/',
     'docs/studies/',
 )
 FRONTMATTER_DELIM = '---'

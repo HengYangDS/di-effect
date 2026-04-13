@@ -14,7 +14,7 @@ health references.
 - **Next**: [Lifecycle and Diagnostics](lifecycle-and-diagnostics-runtime.md)
 - **Reading Time**: 20 minutes
 
----
+______________________________________________________________________
 
 ## Remaining Coverage
 
@@ -22,14 +22,14 @@ health references.
 - [Global cache](#global-cache)
 - [Lifecycle and Diagnostics](lifecycle-and-diagnostics-runtime.md)
 
----
+______________________________________________________________________
 
 ## Target Audience
 
 Developers focused on performance optimization who want to understand compilation and caching
 strategies.
 
----
+______________________________________________________________________
 
 ## Prerequisites
 
@@ -37,7 +37,7 @@ strategies.
 - Understand DI injector basics
 - **Version**: 6.7 Final (based on 35 ADRs, including extension contracts)
 
----
+______________________________________________________________________
 
 ## Document Notes
 
@@ -49,7 +49,7 @@ features are ADR-driven.
 - ADR-013: Progressive Execution Plan Compilation
 - ADR-016: Cross-Injector Global Cache Strategy
 
----
+______________________________________________________________________
 
 ## Progressive compilation
 
@@ -299,7 +299,7 @@ class Injector:
 | Compiled (3+ calls)      | Faster                     | See [Benchmark Guide](../guides/perf/benchmarks.md) |
 | Overhead saved           | Depends on dependency size | -                                                   |
 
----
+______________________________________________________________________
 
 ## Global cache
 
@@ -438,7 +438,7 @@ class CachingInjector(Injector):
 | Cache miss | Baseline  | 0%                  |
 | Cache hit  | Near O(1) | Depends on I/O cost |
 
----
+______________________________________________________________________
 
 ## Performance optimization summary
 
@@ -475,7 +475,7 @@ descriptive only.
 | Multi-threaded | `ThreadSafeInjector()`        | Thread safety            |
 | Async          | `AsyncInjector()`             | Concurrency optimization |
 
----
+______________________________________________________________________
 
 ## Next Steps
 
@@ -488,7 +488,7 @@ Read [Lifecycle and Diagnostics](lifecycle-and-diagnostics-runtime.md) for:
 - Completeness checks
 - Runtime health appendix
 
----
+______________________________________________________________________
 
 ## Lifecycle and Diagnostics
 

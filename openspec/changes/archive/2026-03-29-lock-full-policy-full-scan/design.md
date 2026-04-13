@@ -15,7 +15,7 @@ The failure mode appeared when full-lane orchestration reused that step without 
 full-scan override. The lane then advertised release-readiness semantics while one governed step
 could still execute with changed-only scope.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -31,7 +31,7 @@ could still execute with changed-only scope.
    RUN-01 documents lane semantics; RUN-95 and quick guides document direct-command behavior
    without redefining RUN-01.
 
----
+______________________________________________________________________
 
 ## Verification
 

@@ -9,7 +9,7 @@
 - Reliability: partition-level backups + metadata protection + replay as recovery path.
 - **Last Updated**: 2026-02-20
 
----
+______________________________________________________________________
 
 ## DDB-03.05 Security and Governance
 

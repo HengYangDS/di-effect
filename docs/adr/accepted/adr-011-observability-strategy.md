@@ -18,7 +18,7 @@
 >
 > **Usage**: Core emits events; plugins decide output and sinks.
 
----
+______________________________________________________________________
 
 ## Table of Contents
 
@@ -38,14 +38,14 @@
 - [Appendix](#appendix)
 - [Version History](#version-history)
 
----
+______________________________________________________________________
 
 ## Background
 
 Direct printing or hard-wired logging reduces testability and limits integration with enterprise
 observability stacks. A pluggable mechanism is required.
 
----
+______________________________________________________________________
 
 ## Problem Statement
 
@@ -83,7 +83,7 @@ specific logging library?
 **Budget note**: Targets are centralized in [ADR Budget Targets](../../guides/perf/benchmarks.md).
 This ADR defines which budgets apply.
 
----
+______________________________________________________________________
 
 ## Constraints
 
@@ -112,7 +112,7 @@ This ADR defines which budgets apply.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
----
+______________________________________________________________________
 
 ## Decision
 
@@ -134,7 +134,7 @@ plugins.
 | Event emission | [`di_effect_core.hooks.core`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py)                                                       | Decouples core from sinks |
 | Log payload    | [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core/serde/core.py) ([ADR-026](adr-026-serialization-strategy.md)) | Prevents logging failures |
 
----
+______________________________________________________________________
 
 ## Rationale
 
@@ -148,7 +148,7 @@ plugins.
 - **Strengths**: Pluggable and testable with zero mandatory usage/configuration.
 - **Constraints**: Requires plugin setup for production telemetry.
 
----
+______________________________________________________________________
 
 ## Selection Guidance
 
@@ -160,7 +160,7 @@ plugins.
 1. Output neutrality -> hooks instead of direct logging.
 1. Safety invariant -> safe encoder contract.
 
----
+______________________________________________________________________
 
 ## Architecture Boundary
 
@@ -186,7 +186,7 @@ flowchart LR
 
 **Isolation Mechanism**: Core emits hook events only; plugins own all sink integrations.
 
----
+______________________________________________________________________
 
 ## Impact Assessment
 
@@ -201,7 +201,7 @@ flowchart LR
 | ----------------- | ---------------------- | ------ | ---------------------------------- |
 | No default output | Troubleshooting harder | Medium | Provide example plugins and guides |
 
----
+______________________________________________________________________
 
 ## Alternatives
 
@@ -210,7 +210,7 @@ flowchart LR
 | Print in core             | Not testable in production | Not adopted |
 | Mandatory logging library | Heavy dependency           | Not adopted |
 
----
+______________________________________________________________________
 
 ## References
 
@@ -220,7 +220,7 @@ flowchart LR
 - structlog: <https://www.structlog.org/en/stable/>
 - prometheus-client: <https://pypi.org/project/prometheus-client/>
 
----
+______________________________________________________________________
 
 ## Appendix
 
@@ -277,7 +277,7 @@ Notes:
 - Plugins must not raise exceptions on logging failure.
 - Use structured payloads to preserve audit and tracing metadata.
 
----
+______________________________________________________________________
 
 ## Version History
 

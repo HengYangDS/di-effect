@@ -10,7 +10,7 @@ entry.
 This change stays local-first. It does not introduce hidden `YouTrack` writes from the everyday
 `agents` CLI path.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -28,7 +28,7 @@ This change stays local-first. It does not introduce hidden `YouTrack` writes fr
    Intentional overlap remains allowed only when tasks declare the same shared files and resolve to
    one `shared_file_owner_task_id`.
 
----
+______________________________________________________________________
 
 ## Consequences
 

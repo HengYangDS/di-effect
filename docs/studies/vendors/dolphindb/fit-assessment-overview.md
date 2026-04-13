@@ -17,7 +17,7 @@
   DDB-07.05 in [poc-planning-acceptance-metrics.md](./poc-planning-acceptance-metrics.md)).
 - **Last Updated**: 2026-03-27
 
----
+______________________________________________________________________
 
 ## DDB-01.02 Version Baseline and Sources
 

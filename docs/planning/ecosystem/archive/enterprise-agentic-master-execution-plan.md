@@ -15,7 +15,7 @@ Define one complete, execution-ready operating plan for enterprise internal coll
 humans and multi-agent workers, with OpenSpec design governance, GitLab-first control plane, and
 Docker-first runtime enforcement.
 
----
+______________________________________________________________________
 
 ## Canonical Override
 
@@ -27,7 +27,7 @@ This file contains migration-era detail. For current execution and cleanup autho
 
 Legacy runtime brand terms in this file are historical planning residue only.
 
----
+______________________________________________________________________
 
 ## Scope
 
@@ -37,11 +37,12 @@ Legacy runtime brand terms in this file are historical planning residue only.
 - IDE-neutral collaboration contract (JetBrains and VSCode parity through MCP/provider boundary).
 - Evidence, checkpoint, rollback, and continuity requirements for unattended execution.
 
----
+______________________________________________________________________
 
 ## Strategic Position
 
 - This repository is an enterprise internal platform.
+
 - Default authority stack:
 
   - source control and work control: GitLab-first;
@@ -50,7 +51,7 @@ Legacy runtime brand terms in this file are historical planning residue only.
 
 - GitHub, YouTrack, and IDE-specific workflows are adapters, not control-plane authorities.
 
----
+______________________________________________________________________
 
 ## First-Principles Invariants
 
@@ -63,7 +64,7 @@ Legacy runtime brand terms in this file are historical planning residue only.
 - Explicit exception boundary: retain `di-effect-compat` and py36+ compatibility mechanisms as
   documented platform constraints.
 
----
+______________________________________________________________________
 
 ## Constraint Coverage Matrix (Authoritative)
 
@@ -82,7 +83,7 @@ Map full-dialog constraints to enforceable rules so planning cannot drift into l
 | Explicit compatibility exception        | `di-effect-compat` and py36+ guards remain only as documented constraints            | scoped policy allowlist + compatibility checks                       |
 | Docs-first and recovery-first execution | Every stage transition must emit replayable checkpoint and handoff artifacts         | continuity protocol + checkpoint tooling + rollout evidence contract |
 
----
+______________________________________________________________________
 
 ## Target Operating Model
 
@@ -96,7 +97,7 @@ Map full-dialog constraints to enforceable rules so planning cannot drift into l
 | Continuity governance    | Cross-dialog recoverability                    | checkpoint/handoff protocol                                                                                                                                | stage checkpoint JSON + handoff markdown                   |
 | Documentation governance | SSOT consistency and long-term maintainability | DocOS + registry policy + quality gates                                                                                                                    | filesystem-sourced registry sync + format/lint/link checks |
 
----
+______________________________________________________________________
 
 ## Stage Program (Canonical)
 
@@ -111,7 +112,7 @@ Map full-dialog constraints to enforceable rules so planning cannot drift into l
 | `legacy_erasure`       | Remove superseded legacy residues            | legacy marker and residue sentinels green, no unresolved blocked residues               |
 | `operational_closeout` | Demonstrate full pilot closure               | one complete end-to-end pilot closed with evidence and recovery proof                   |
 
----
+______________________________________________________________________
 
 ## Delivery Streams and Batch Execution
 
@@ -131,7 +132,7 @@ Batch validity rule:
 - A batch is incomplete if it touches only naming/formatting without at least one governance or
   execution-contract advancement.
 
----
+______________________________________________________________________
 
 ## Tooling Authority and Adapter Policy
 
@@ -146,7 +147,7 @@ Batch validity rule:
 | IDE interaction            | IDE-neutral MCP contract   | JetBrains AI Assistant, VSCode assistants  | adapter cannot become authority          |
 | Runtime critical execution | Docker-first policy        | local convenience mode (non-critical only) | host bypass forbidden for critical lanes |
 
----
+______________________________________________________________________
 
 ## Minimal Middle-Layer Architecture
 
@@ -162,12 +163,14 @@ Guardrails:
 - no IDE plugin or external SaaS endpoint can bypass repository-native scripts;
 - default operator workflow remains command-contract first and IDE independent.
 
----
+______________________________________________________________________
 
 ## IDE-Neutral Human + Multi-Agent Contract
 
 - JetBrains and VSCode are both supported through the same provider and gate contracts.
+
 - Any IDE-specific automation must terminate in repository-native scripts and policy checks.
+
 - Review authority remains human-owned for:
 
   - architecture decisions;
@@ -180,7 +183,7 @@ Guardrails:
   - non-overlapping write surfaces per batch;
   - checkpoint artifacts at every stage boundary.
 
----
+______________________________________________________________________
 
 ## Operational Cadence
 
@@ -202,7 +205,7 @@ Release window:
 1. Confirm OpenSpec linkage completeness.
 1. Enforce no unresolved legacy residue findings.
 
----
+______________________________________________________________________
 
 ## Semantic Execution Waves (No Opaque Numbering)
 
@@ -219,7 +222,7 @@ Rule:
 
 - numeric phase labels are not allowed as primary operator-facing navigation.
 
----
+______________________________________________________________________
 
 ## Recovery and Cross-Dialog Continuity
 
@@ -234,7 +237,7 @@ Rule:
 
   - any new session can resume current stage and next action in under 10 minutes.
 
----
+______________________________________________________________________
 
 ## Acceptance Metrics
 
@@ -248,7 +251,7 @@ Rule:
 | Drift control        | high-severity drift items without owner                 | 0                        |
 | Docs governance      | active-scope docs fast checks                           | green                    |
 
----
+______________________________________________________________________
 
 ## Portfolio Replication Template (Multi-Repo)
 
@@ -268,7 +271,7 @@ Replication invariant:
 - parameters may vary by repository, but single-master authority and Docker-first critical lanes
   cannot be removed.
 
----
+______________________________________________________________________
 
 ## Internal-First with Future Open-Source Capability
 
@@ -281,7 +284,7 @@ a controlled export lane:
 
 This preserves current enterprise efficiency without creating future migration dead ends.
 
----
+______________________________________________________________________
 
 ## Rollout Order (Implementation)
 
@@ -291,7 +294,7 @@ This preserves current enterprise efficiency without creating future migration d
 1. Productionize `drift_control` with scheduled report and remediation ownership.
 1. Run one complete `operational_closeout` pilot and publish closeout artifacts.
 
----
+______________________________________________________________________
 
 ## Runtime Companion
 
@@ -300,7 +303,7 @@ This preserves current enterprise efficiency without creating future migration d
 - Canonical repository information topology and destructive cutover sequence are defined in
   `13-information-architecture-canonicalization-plan.md`.
 
----
+______________________________________________________________________
 
 ## Non-Goals
 
@@ -308,7 +311,7 @@ This preserves current enterprise efficiency without creating future migration d
 - Coupling process truth to any single IDE product surface.
 - Preserving superseded legacy commands or wrapper layers after acceptance.
 
----
+______________________________________________________________________
 
 ## Exit Condition
 
@@ -318,7 +321,7 @@ This plan is complete only when:
 - the pilot closeout confirms end-to-end recoverability and governance compliance;
 - no unresolved legacy residue remains in active governance surfaces.
 
----
+______________________________________________________________________
 
 ## Archive Candidate Exit Conditions
 

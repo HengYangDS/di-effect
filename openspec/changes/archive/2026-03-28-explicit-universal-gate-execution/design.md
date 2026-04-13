@@ -15,7 +15,7 @@ as a fast-fail entrypoint unless the caller manually re-runs each proof leaf.
 At the same time, recent changes explicitly kept hook and CI mirrors observe-only. That boundary is
 still correct. The next step should not silently convert every mirror caller into a blocking lane.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -30,7 +30,7 @@ still correct. The next step should not silently convert every mirror caller int
 1. Do not change hook, CI, or agent-profile defaults in this change.
    Those entrypoints can adopt `--execute` later under explicit contract changes.
 
----
+______________________________________________________________________
 
 ## Verification
 

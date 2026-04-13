@@ -13,8 +13,11 @@
 ### Navigation
 
 - **Previous**: [Phase 2: Core Features Implementation - 15 Days](phase-2-core-features-implementation.md)
+
 - **Next**: [Phase 4: Production Ready Implementation - 5 Days](phase-4-production-ready-implementation.md)
+
 - **Parent**: [Implementation Guide](../implementation-roadmap.md#implementation-guide)
+
 - **Related**:
 
   - [ADR-013](../../adr/accepted/adr-013-progressive-compilation.md) - Progressive compilation

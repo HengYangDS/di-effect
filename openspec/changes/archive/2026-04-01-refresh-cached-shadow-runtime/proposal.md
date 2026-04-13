@@ -1,6 +1,6 @@
 # Proposal: Refresh cached shadow runtime
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -8,7 +8,7 @@ The current Docker-backed shadow runtime still pays repeated materialization and
 
 This change captures the stricter reuse contract now implemented in the runtime: a repo-stable cached shadow root may be refreshed and reused only when the runtime can prove the source repo state, git metadata, and Docker alternates contract still match. The change also records the equivalent direct `docker exec` fast path used once the gate container is already running.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -25,7 +25,7 @@ Out of scope:
 - changing host-mode break-glass behavior or non-Docker proof-lane execution
 - redefining the capability owner away from `proof-lane-execution`
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -37,7 +37,7 @@ None.
 
 - `proof-lane-execution`: change=docker-backed shadow execution MUST permit repo-stable cached shadow roots only when refresh state proves the next git-aware step still observes the correct source snapshot, and MAY reuse a resolved gate container id when command semantics remain equivalent; facet:lifecycle=runtime,validation; facet:surface=cli,docs; facet:execution=host,container; facet:consumer=human,agent; facet:authority=repo-local
 
----
+______________________________________________________________________
 
 ## Impact
 

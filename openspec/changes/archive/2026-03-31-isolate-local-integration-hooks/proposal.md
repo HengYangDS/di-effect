@@ -16,7 +16,7 @@ That failure mode is structural:
 This change hardens the local integration surface without weakening hooks for normal authoring and
 push flows.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -26,7 +26,7 @@ push flows.
 - add regression coverage for linked-worktree `.git` indirection and hook-isolated command
   construction
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -42,7 +42,7 @@ None.
   facet:lifecycle=integration,validation; facet:surface=cli; facet:consumer=human,agent;
   facet:authority=repo-local
 
----
+______________________________________________________________________
 
 ## Impact
 

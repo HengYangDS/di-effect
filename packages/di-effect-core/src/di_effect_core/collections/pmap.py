@@ -22,7 +22,7 @@ from di_effect_compat.map_backend import map_backend
 # Exports
 # ============================================================================
 
-__all__ = ['PMap', 'pmap', 'to_pmap']
+__all__ = ['PMap', 'pmap']
 
 # ============================================================================
 # Types and Constants
@@ -47,15 +47,3 @@ def pmap(value: Optional[Mapping[KMap, VMap]] = None) -> PMap[KMap, VMap]:
         PMap[KMap, VMap]: Persistent map with the provided contents.
     """
     return map_backend(value)
-
-
-def to_pmap(value: Optional[Mapping[KMap, VMap]]) -> PMap[KMap, VMap]:
-    """Legacy alias for ``pmap``.
-
-    Args:
-        value (Optional[Mapping[KMap, VMap]]): Mapping to convert, or None for an empty map.
-
-    Returns:
-        PMap[KMap, VMap]: Persistent map with the provided contents.
-    """
-    return pmap(value)

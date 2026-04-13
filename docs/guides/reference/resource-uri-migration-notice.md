@@ -12,7 +12,7 @@ Back: [Guides - Reference](README.md)
 - Remove ambiguity from legacy SQL/DDB path metadata keys.
 - Keep CI policy checks deterministic and auditable.
 
----
+______________________________________________________________________
 
 ## What Changed
 
@@ -20,7 +20,7 @@ Back: [Guides - Reference](README.md)
 - CI enforces a script-literal gate to prevent legacy path keys and hard-coded script paths.
 - Resource packs + registry/lock are the canonical source of script files.
 
----
+______________________________________________________________________
 
 ## Required Actions
 
@@ -33,7 +33,7 @@ Back: [Guides - Reference](README.md)
 - `python -m scripts.checks.check_script_literals`
 - `python -m scripts.run.run_policy`
 
----
+______________________________________________________________________
 
 ## Quick Validation
 
@@ -42,7 +42,7 @@ python -m scripts.checks.check_script_literals
 python -m scripts.run.run_policy
 ```
 
----
+______________________________________________________________________
 
 ## FAQ
 
@@ -55,7 +55,7 @@ file paths are for development only and should not be relied on in CI.
 **Q: What should I do if a URI is missing?** A: Register the script in the pack, update the
 registry/lock, then re-run policy.
 
----
+______________________________________________________________________
 
 ## References
 

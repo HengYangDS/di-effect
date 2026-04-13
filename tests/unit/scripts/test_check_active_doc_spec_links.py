@@ -161,7 +161,7 @@ def test_main_ignores_archives_and_flags_active_docs(tmp_path: Path, monkeypatch
     assert isinstance(kwargs['report_sections'], list)
     assert kwargs['report_sections']
     assert 'docs/dec/accepted/demo.md:3:' in rendered
-    assert 'docs/dec/archives/demo.md:3:' not in rendered
+    assert 'docs/dec/archive/demo.md:3:' not in rendered
     assert 'point active docs to live capability-local spec.md surfaces only' in rendered.lower()
 
 

@@ -1,6 +1,6 @@
 # Design: Defer CLI Framework Imports
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -14,7 +14,7 @@ needs `CLIError` or `run_app` becomes transitively dependent on parser framework
 repository checks during validation, where `check_assembly_dependency_contracts` could not load in a
 minimal environment unless `click` and `typer` were installed first.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -30,7 +30,7 @@ minimal environment unless `click` and `typer` were installed first.
 - Split every CLI script into a new framework package.
 - Redesign the full repo bootstrap process in this slice.
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -55,7 +55,7 @@ minimal environment unless `click` and `typer` were installed first.
   - `kernel` already owns repository core and bootstrap behavior, so the dependency leak belongs
     there instead of spawning a new execution-specific capability.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -65,18 +65,17 @@ minimal environment unless `click` and `typer` were installed first.
   `except click...` clauses.
 - Add regression coverage for both deferred framework loading and downstream non-CLI imports.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
 - Risk: deferred exception handling could change how click exceptions are normalized.
   Mitigation: keep the same exit-code logic and cover click-specific cases in existing runtime
   tests.
-
 - Risk: some code may implicitly rely on eager import side effects from `click` or `typer`.
   Mitigation: retain the same exported names and trigger imports on first attribute access.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -84,7 +83,7 @@ minimal environment unless `click` and `typer` were installed first.
 - Add unit tests for lazy loading and non-CLI import safety.
 - Run targeted kernel/runtime and package-isolation validations.
 
----
+______________________________________________________________________
 
 ## Open Questions
 

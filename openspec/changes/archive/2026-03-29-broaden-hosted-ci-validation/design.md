@@ -1,6 +1,6 @@
 # Design: Broaden hosted CI validation
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -18,7 +18,7 @@ hosted CI as a single concern instead of a GitLab-only stage.
 The invariant remains unchanged: hosted CI validation should stay thin, composable, and
 backward compatible where existing callers depend on GitLab-focused helpers.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -40,7 +40,7 @@ backward compatible where existing callers depend on GitLab-focused helpers.
 - changing template sync policy or hosted CI governance documents
 - changing the order or required/optional semantics of unrelated CI pipeline stages
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -64,7 +64,7 @@ backward compatible where existing callers depend on GitLab-focused helpers.
     `run_ci_pipeline`, because that would thicken the orchestration entrypoint and fragment
     validation reuse
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -111,7 +111,7 @@ backward compatible where existing callers depend on GitLab-focused helpers.
   - Rationale: direct `python scripts/...` execution must remain valid outside package-style
     import contexts.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -142,7 +142,7 @@ backward compatible where existing callers depend on GitLab-focused helpers.
   - Mitigation: move repo-local script imports behind `bootstrap_script(...)` and add
     regression coverage for `--help` entrypoint execution.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -153,7 +153,7 @@ backward compatible where existing callers depend on GitLab-focused helpers.
 - consolidate external quality tool metadata for advisory and inventory surfaces
 - validate with targeted Ruff, direct script entrypoint checks, and CI-related unit tests
 
----
+______________________________________________________________________
 
 ## Open Questions
 

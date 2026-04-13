@@ -1,6 +1,6 @@
 # Design: Optimize shadow git materialization
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -27,7 +27,7 @@ retries.
 The invariant stays unchanged: proof coverage, git-aware behavior, and host/container parity
 must remain intact.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -50,7 +50,7 @@ must remain intact.
 - reusing stale shadow git metadata after the host repo has changed inside the same hook
   invocation
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -69,7 +69,7 @@ must remain intact.
   - hard-coding the container repo root path into the shadow runtime, because object-dir
     resolution should keep following git truth rather than a second invented path contract
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -122,7 +122,7 @@ must remain intact.
   - Rationale: `pre-commit` and `pre-push` need the same lifecycle contract, and the hook
     entrypoints should orchestrate rather than reimplement it.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -147,7 +147,7 @@ must remain intact.
   - Mitigation: both paths resolve object directories explicitly and use matched regression
     coverage.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -160,7 +160,7 @@ must remain intact.
 - rematerialize the same explicit root for autofix reruns after host-side staging
 - validate with targeted Ruff and hook-shadow unit tests
 
----
+______________________________________________________________________
 
 ## Open Questions
 

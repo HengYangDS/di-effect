@@ -1,6 +1,6 @@
 # Proposal: Restore Legacy Compatibility Exports
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -11,7 +11,7 @@ no longer observe `ImportError` deterministically because optional backend loadi
 standard import hook path. Repo-local runtime wrappers also stopped re-exposing a small set of
 constants that older callers still target.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -29,7 +29,7 @@ Out of scope:
 - broader runtime-boundary or CI workflow convergence work
 - new compatibility shims beyond the legacy names already exercised by proofs
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -46,7 +46,7 @@ None.
   and legacy exports observable on supported runtime surfaces; facet:lifecycle=validation;
   facet:surface=compat,ci; facet:authority=repo-local
 
----
+______________________________________________________________________
 
 ## Impact
 

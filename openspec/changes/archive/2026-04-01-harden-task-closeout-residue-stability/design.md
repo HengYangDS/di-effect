@@ -1,6 +1,6 @@
 # Design: Harden Task Closeout Residue Stability
 
----
+______________________________________________________________________
 
 ## Summary
 
@@ -9,7 +9,7 @@ The hardening keeps the existing local-first workflow intact and narrows two uns
 - stale `prunable` worktree metadata must stop behaving like a live checkout;
 - repeated handoff cleanup must stop compounding branch names.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -41,7 +41,7 @@ Instead of rejecting the flow, the default target branch generator strips any tr
 `-handoff-YYYYMMDD-HHMMSS` chain from the source suffix before appending the next stamp. That
 preserves task identity while preventing unbounded branch-name growth.
 
----
+______________________________________________________________________
 
 ## Validation
 

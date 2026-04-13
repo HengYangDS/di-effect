@@ -3,7 +3,7 @@
 Changes are proposed modifications to the system, packaged as folders following the
 OpenSpec change model.
 
----
+______________________________________________________________________
 
 ## When To Create A Change
 
@@ -11,7 +11,7 @@ OpenSpec change model.
 - Cross-module refactors that change ownership, dependency direction, or proof surfaces.
 - Any work that benefits from explicit proposal, design, or capability delta artifacts.
 
----
+______________________________________________________________________
 
 ## Structure
 
@@ -33,7 +33,7 @@ gate enforces that every active change folder
 contains at least `.openspec.yaml`, `proposal.md`, `tasks.md`, and one delta spec under
 [`openspec/specs/`](../specs/README.md) (`specs/<capability>/spec.md`).
 
----
+______________________________________________________________________
 
 ## Workflow
 
@@ -61,7 +61,7 @@ authority: it runs official `openspec archive` first and then applies the existi
 cleanup routines. Use `--skip-specs` only when live specs are already synchronized or the
 change does not need live spec materialization.
 
----
+______________________________________________________________________
 
 ## Official Vs Repo-Local Layers
 
@@ -106,7 +106,7 @@ Repository-local layers are additive only:
 Do not create a second workflow dialect around these local checks. They extend the official
 artifact graph; they do not replace it.
 
----
+______________________________________________________________________
 
 ## Shared Skill Integration
 
@@ -125,7 +125,7 @@ tracked workflow surfaces under [`rules/agents/agents.md`](../../rules/agents/ag
 tracked [`docs/_meta/agent_manifest.json`](../../docs/_meta/agent_manifest.json). Vendor-specific
 wrapper roots are optional consumers only.
 
----
+______________________________________________________________________
 
 ## Change Rules
 
@@ -152,7 +152,7 @@ wrapper roots are optional consumers only.
 - A change remains active until official `openspec archive <slug>` runs; do not invent extra
   status folders to represent non-active work.
 
----
+______________________________________________________________________
 
 ## Writing Quality
 

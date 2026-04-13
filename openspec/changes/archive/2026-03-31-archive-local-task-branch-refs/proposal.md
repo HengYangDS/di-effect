@@ -1,6 +1,6 @@
 # Proposal: Archive local task-branch refs
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -13,7 +13,7 @@ The missing piece is a manual local-first archive surface. Operators need one co
 recoverable bundle outside the repository, records enough metadata to explain what was archived, and
 only then removes the local ref when deletion is explicitly requested.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -29,7 +29,7 @@ Out of scope:
 - deleting or pruning remote refs
 - deleting task branches that are still checked out in active linked worktrees
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -44,7 +44,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 

@@ -1,6 +1,6 @@
 # Proposal: Strip Local-Client Server Meta
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -17,7 +17,7 @@ fields are removed from the exported server payloads. That keeps the rendered
 contract aligned with the repo-local sanitize path and closes the gap in MCP
 render validation.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -35,7 +35,7 @@ Out of scope:
   selection.
 - Changing env sanitization beyond the existing local-client behavior.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -50,7 +50,7 @@ None.
   replacement so rendered payloads stay compatible with local AI clients;
   facet:target=local-client; facet:surface=render,projection
 
----
+______________________________________________________________________
 
 ## Impact
 

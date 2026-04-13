@@ -1,6 +1,6 @@
 # Proposal: Refactor MCP Configuration SSOT
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -17,7 +17,7 @@ is encoded as branch logic instead of tracked rules. That makes dynamic change b
 increases review cost, and hides configuration semantics in places that should be
 materialized outputs rather than owners.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -42,7 +42,7 @@ Out of scope:
 - Changing official OpenSpec lifecycle semantics or introducing vendor-specific MCP truth
   at `.ai/`, `.junie/`, or other host-local roots.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -57,7 +57,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 

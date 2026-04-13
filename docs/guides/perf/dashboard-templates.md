@@ -19,7 +19,7 @@ Required panels:
 
 Recommended refresh: 30s (prod), 10s (staging).
 
----
+______________________________________________________________________
 
 ## Template B: Benchmark Regression Gate
 
@@ -36,7 +36,7 @@ Suggested alerting thresholds:
 - Warning: `regression_ratio > 0.15`
 - Critical: `regression_ratio > 0.20`
 
----
+______________________________________________________________________
 
 ## Template C: Trace/Hook Alignment ([ADR-015](../../adr/accepted/adr-015-opentelemetry.md))
 
@@ -50,7 +50,7 @@ Required dimensions:
 
 Use stable naming to keep cross-environment dashboards comparable.
 
----
+______________________________________________________________________
 
 ## Provisioned Dashboards (Grafana)
 
@@ -71,7 +71,7 @@ See
 [`tools/monitoring/docker-compose.monitoring.yml`](../../../tools/monitoring/docker-compose.monitoring.yml)
 for the stack definition.
 
----
+______________________________________________________________________
 
 ## Rollout Checklist
 

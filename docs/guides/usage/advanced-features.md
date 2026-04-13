@@ -13,7 +13,7 @@
 - **Next**: [Optimization & Error Handling](optimization-error.md)
 - **Parent**: [CODE_EXAMPLES Index](code-examples.md)
 
----
+______________________________________________________________________
 
 ## Advanced Feature Examples
 
@@ -168,7 +168,7 @@ result = injector.run(use_database)
 - Immutability (fixed at construction time)
 - Easier testing (mock the whole object)
 
----
+______________________________________________________________________
 
 ## Type System Examples
 
@@ -281,7 +281,7 @@ result_error = validate_age(-5).run({})
 # result_error == Failure(ValueError('Age cannot be negative'))
 ```
 
----
+______________________________________________________________________
 
 ## Testing Examples
 
@@ -365,7 +365,7 @@ def test_effect_monad_laws() -> Any:
     assert left == right
 ```
 
----
+______________________________________________________________________
 
 ## Document Navigation (continued)
 
@@ -373,7 +373,7 @@ def test_effect_monad_laws() -> Any:
 - **Next**: [Optimization & Error Handling](optimization-error.md)
 - **Parent**: [CODE_EXAMPLES Index](code-examples.md)
 
----
+______________________________________________________________________
 
 ## Example ID Index
 
@@ -387,7 +387,7 @@ This module contains the following Example IDs:
 - `TEST-DI-001`: DI Testing
 - `TEST-EFFECT-001`: Effect Testing
 
----
+______________________________________________________________________
 
 ## Version History
 
@@ -396,7 +396,7 @@ This module contains the following Example IDs:
 | 2.0     | 2026-02-20 | Split from main CODE_EXAMPLES.md; improved formatting and navigation |
 | 1.5     | 2026-02-01 | Original content from unified CODE_EXAMPLES.md                       |
 
----
+______________________________________________________________________
 
 ## Maintenance
 

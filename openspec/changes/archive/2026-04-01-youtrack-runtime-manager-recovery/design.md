@@ -1,20 +1,20 @@
 # Design: YouTrack Runtime Manager Recovery
 
----
+______________________________________________________________________
 
 ## Context
 
 The repo already had two adjacent local YouTrack surfaces:
 
 1. `scripts.maintenance.manage_youtrack_runtime` for stack lifecycle commands
-2. `scripts.run.run_youtrack_admin_recovery` for Hub admin-login repair
+1. `scripts.run.run_youtrack_admin_recovery` for Hub admin-login repair
 
 They were not actually one runtime contract. The stack registry still treated `youtrack` like a
 Compose-only surface, so `doctor` / `recover` did not share one authoritative execution path.
 At the same time, the recovery logic lived only in a script-local module that had already exceeded
 the script layout boundary.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -33,7 +33,7 @@ the script layout boundary.
 - Pulling in control-plane projection, MCP runtime policy-gate, or IDE sync convergence work that
   depends on the explicit projection/runtime stack instead of the local YouTrack recovery contract.
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -55,7 +55,7 @@ the script layout boundary.
   - A separate `docker compose recover` alias was rejected because Compose has no native recovery
     semantic and cannot express provider readiness or Hub admin convergence.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -71,7 +71,7 @@ the script layout boundary.
 - Keep the default operational contract dry-run first.
   `doctor` remains non-mutating; only `recover` sets `apply=True`.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -84,7 +84,7 @@ the script layout boundary.
   Mitigation: the code is now package-owned, lint-clean, and below the module-size threshold, which
   is a better boundary than another large script copy.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -94,7 +94,7 @@ the script layout boundary.
 - Re-run targeted tests plus live local smokes so the new routing proves both dry-run and noop/apply
   paths.
 
----
+______________________________________________________________________
 
 ## Open Questions
 

@@ -1,6 +1,6 @@
 # Design: Harden OpenSpec Taxonomy Governance
 
----
+______________________________________________________________________
 
 ## Context
 
@@ -15,7 +15,7 @@ capability may carry `design.md` as a non-normative boundary map. The correct mo
 eat that existing capability fully and validate it, not to introduce a parallel taxonomy
 file beside the official OpenSpec structure.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -32,7 +32,7 @@ file beside the official OpenSpec structure.
 - Adding custom `active/` or `archive/` semantics under `openspec/specs/`.
 - Replacing official OpenSpec CLI validation or archive behavior with a repo-defined lifecycle.
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -53,7 +53,7 @@ file beside the official OpenSpec structure.
 
   - a dedicated `taxonomy.yaml` or other standalone registry file, because it would duplicate truth already present in live capability boundary docs and create another drift surface
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -63,7 +63,7 @@ file beside the official OpenSpec structure.
 - Update `openspec/specs/README.md`, schema templates, and config guidance so future authors split work by primary invariant and understand that `design.md` is the repo-local routing registry.
 - Keep the current top-level capability set unchanged because the existing split scorecard is not met for another top-level split today.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -71,7 +71,7 @@ file beside the official OpenSpec structure.
 - Stronger validation can surface existing drift immediately: mitigate by updating the live docs and tests in the same change.
 - Authoring guidance becomes stricter: mitigate by baking the rules into templates and validator error messages instead of relying on tribal knowledge.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -80,7 +80,7 @@ file beside the official OpenSpec structure.
 - Extend the two existing validation scripts and tests.
 - Validate the updated change flow and close out through the normal archive path.
 
----
+______________________________________________________________________
 
 ## Open Questions
 

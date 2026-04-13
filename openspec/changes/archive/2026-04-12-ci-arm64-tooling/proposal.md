@@ -1,6 +1,6 @@
 # Proposal: Converge CI arm64 tooling
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -18,7 +18,7 @@ A fresh GitLab arm64 runner exposed several narrow regressions on current `dev`:
 The repository needs hosted proof lanes to stay green on a clean arm64 runner without depending on
 leftover local state, x64-only bootstrap assumptions, or manually refreshed generated metadata.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -38,7 +38,7 @@ Out of scope:
 - changing repo-ontology or handoff recovery behavior when source runtime inputs are present
 - broader runner fleet changes outside the current hosted GitLab arm64 proof lanes
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -55,7 +55,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 

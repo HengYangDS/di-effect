@@ -4,7 +4,7 @@ Audit trails, data masking, compliance reporting, and accountability
 
 - **Last Updated**: 2026-02-20
 
----
+______________________________________________________________________
 
 ## Documents
 
@@ -36,7 +36,7 @@ Audit trails, data masking, compliance reporting, and accountability
 - [error_budget_lineage](audit-error-budget-lineage.md)
 - [masking_sampling](audit-masking-sampling.md)
 
----
+______________________________________________________________________
 
 ## Navigation
 

@@ -4,7 +4,7 @@ Service contracts, APIs, quality standards, and testing
 
 - **Last Updated**: 2026-02-20
 
----
+______________________________________________________________________
 
 ## Documents
 
@@ -40,7 +40,7 @@ Service contracts, APIs, quality standards, and testing
 - [serving_views](services-serving-views.md)
 - [testing_gates](services-testing-gates.md)
 
----
+______________________________________________________________________
 
 ## Navigation
 

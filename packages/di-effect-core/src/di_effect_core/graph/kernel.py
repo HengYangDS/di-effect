@@ -52,7 +52,7 @@ _CYCLE_ARGS_INDEX = 1
 # ============================================================================
 
 
-def _to_pmap(value: Optional[Mapping[str, object]]) -> PMap[str, object]:
+def _pmap(value: Optional[Mapping[str, object]]) -> PMap[str, object]:
     if value is None:
         return pmap()
     return pmap(dict(value))
@@ -69,7 +69,7 @@ class GraphNode:
 
     node_id: str
     kind: str
-    attributes: PMap[str, object] = attrs.field(factory=pmap, converter=_to_pmap)
+    attributes: PMap[str, object] = attrs.field(factory=pmap, converter=_pmap)
 
     def to_mapping(self) -> dict:
         """Return one JSON-friendly node mapping."""
@@ -85,7 +85,7 @@ class GraphEdge:
     source: str
     relation_type: str
     target: str
-    attributes: PMap[str, object] = attrs.field(factory=pmap, converter=_to_pmap)
+    attributes: PMap[str, object] = attrs.field(factory=pmap, converter=_pmap)
 
     def to_mapping(self) -> dict:
         """Return one JSON-friendly relationship mapping."""

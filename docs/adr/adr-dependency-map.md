@@ -4,14 +4,14 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [ADR Index](adr-index.md)
 
----
+______________________________________________________________________
 
 ## Purpose
 
 This map lists ADR-to-ADR references for impact analysis. It is a navigation aid, not a replacement
 for SSOT decisions inside each ADR.
 
----
+______________________________________________________________________
 
 ## Notes
 
@@ -19,7 +19,7 @@ for SSOT decisions inside each ADR.
 - A reference is not always a hard dependency; confirm in each ADR's Constraints and Ops Notes.
 - This map is updated when ADRs are added, merged, or superseded.
 
----
+______________________________________________________________________
 
 ## Implementation Gates (post-acceptance)
 
@@ -28,7 +28,7 @@ for SSOT decisions inside each ADR.
 - ADR-035: parity tests (at least one orchestrator) + deterministic export ordering tests + policy
   registry ([`di_effect_data/pkgdata/policy/registry.toml`](../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) lint passes.
 
----
+______________________________________________________________________
 
 ## Reference Map
 

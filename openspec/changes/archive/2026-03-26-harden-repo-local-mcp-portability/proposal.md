@@ -1,6 +1,6 @@
 # Proposal: Harden Repo-Local MCP Portability
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -18,7 +18,7 @@ That behavior creates two concrete problems:
 The sync flow needs a commit-safe projection that stays portable without changing the
 user-home AI/Junie installation flows or weakening the cross-platform policy.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -38,7 +38,7 @@ Out of scope:
 - Redesigning shared MCP target rules or packaged MCP templates.
 - Adding new MCP servers, clients, or transports.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -55,7 +55,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into
 separate changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 

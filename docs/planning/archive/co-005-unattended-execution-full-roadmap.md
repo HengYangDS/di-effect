@@ -11,7 +11,7 @@
 Define the complete unattended delivery route from current state to final cutover, with mandatory
 evidence at each stage boundary.
 
----
+______________________________________________________________________
 
 ## Canonical Override
 
@@ -21,7 +21,7 @@ This file is retained as migration guidance. Current authority is:
 - [`bp-004-implementation-program-and-legacy-erasure.md`](../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
 - [`bp-007-w0-baseline-freeze-conflict-matrix.md`](../../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md)
 
----
+______________________________________________________________________
 
 ## Stage Ledger
 
@@ -36,14 +36,14 @@ This file is retained as migration guidance. Current authority is:
 | `legacy_erasure`       | Legacy sentinel hard cleanup               | Legacy path/term/command removal report                                  | Zero unresolved legacy sentinel findings |
 | `operational_closeout` | Full-picture operational close             | Final governance report and runbook closeout                             | End-to-end pilot epics complete          |
 
----
+______________________________________________________________________
 
 ## Stage Naming Rule
 
 - Operator-facing planning must use semantic stage IDs from this ledger.
 - Opaque progress numbering is forbidden as primary execution navigation.
 
----
+______________________________________________________________________
 
 ## Stage Companion Documents
 
@@ -55,7 +55,7 @@ This file is retained as migration guidance. Current authority is:
 - Tool runtime substrate: [Agentic Toolchain Runtime Stack](co-006-agentic-toolchain-runtime-stack.md)
 - Closeout pilot checklist: [Operational Closeout Pilot Checklist And Dry-Run](co-011-operational-closeout-pilot-checklist-and-dry-run.md)
 
----
+______________________________________________________________________
 
 ## Immediate Execution Sequence (Unattended)
 
@@ -66,7 +66,7 @@ This file is retained as migration guidance. Current authority is:
 1. Sync runbook inventory and quality inventory artifacts.
 1. Update OpenSpec change evidence and continue to next stage.
 
----
+______________________________________________________________________
 
 ## Mandatory Command Baseline
 
@@ -95,7 +95,7 @@ python scripts/ops/capture_rollout_checkpoint.py --stage <stage-id> --next-actio
 python -m scripts.maintenance.run_cutover_stage_rollout --fast --env-file .config/env/tools/.env.tools.local
 ```
 
----
+______________________________________________________________________
 
 ## Evidence Contract
 
@@ -109,7 +109,7 @@ python -m scripts.maintenance.run_cutover_stage_rollout --fast --env-file .confi
 
 - Missing evidence blocks stage closure.
 
----
+______________________________________________________________________
 
 ## Failure and Rollback Policy
 
@@ -117,7 +117,7 @@ python -m scripts.maintenance.run_cutover_stage_rollout --fast --env-file .confi
 - On provider mismatch, fail fast and realign profile/provider selection before edits.
 - On unrecoverable gate failure, revert stage-local change set and resume from latest valid checkpoint.
 
----
+______________________________________________________________________
 
 ## No-Legacy Enforcement
 
@@ -125,7 +125,7 @@ python -m scripts.maintenance.run_cutover_stage_rollout --fast --env-file .confi
 - Compatibility shims are prohibited once their replacement stage exits.
 - Every cleanup action must update OpenSpec change notes and registry references.
 
----
+______________________________________________________________________
 
 ## Completion Definition
 

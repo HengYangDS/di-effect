@@ -19,12 +19,11 @@ direct `dev` updates), which mixes three different meanings:
 The workflow needs one hardened remote candidate branch role so offline local closure and online
 reviewed collaboration stay logically identical instead of drifting into two dialects.
 
----
+______________________________________________________________________
 
 ## What Changes
 
-- Keep `integrate_task_branch` as the local landing path for offline closure (`task/* -> dev ->
-  master`).
+- Keep `integrate_task_branch` as the local landing path for offline closure (`task/* -> dev -> master`).
 - Add one tracked submit-branch export surface that replays `task/*` through `integration/dev`,
   materializes `submit/*`, and optionally pushes that candidate branch for remote review.
 - Harden pre-push behavior so local-only `task/*` and `integration/*` branches are not published to
@@ -34,7 +33,7 @@ reviewed collaboration stay logically identical instead of drifting into two dia
 - Update contributor and IDE workflow docs to define one unified state model for offline and online
   collaboration.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -51,7 +50,7 @@ None.
   lifecycle model; facet:lifecycle=execution,validation; facet:surface=cli,hook,docs;
   facet:consumer=human,agent; facet:authority=repo-local
 
----
+______________________________________________________________________
 
 ## Impact
 

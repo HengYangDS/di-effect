@@ -1,6 +1,6 @@
 # Delta for control-plane-coordination
 
----
+______________________________________________________________________
 
 ## ADDED Requirements
 
@@ -44,7 +44,7 @@ coordination-only root.
 - THEN it MUST fail before mutating `dev` or `master`
 - AND it MUST preserve the primary checkout on `dev`
 
----
+______________________________________________________________________
 
 ## MODIFIED Requirements
 

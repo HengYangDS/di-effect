@@ -10,7 +10,7 @@ Even under destructive changes, the optimal design is to remove the facade and a
 into core contracts directly. Any prior naming can only exist outside core as an optional
 compatibility layer and is not required under the accepted breaking change.
 
----
+______________________________________________________________________
 
 ## Field Capability Coverage Map
 

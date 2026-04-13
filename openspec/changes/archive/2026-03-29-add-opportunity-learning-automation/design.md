@@ -1,12 +1,12 @@
 # Design: Add Opportunity Learning Automation
 
----
+______________________________________________________________________
 
 ## Context
 
 Autonomous maintenance previously tuned skill opportunities inline and synced refactor work with a thinner contract surface. The current implementation adds a shared learning bundle, refactor causality capture, and explicit policy-driven refactor sync wiring.
 
----
+______________________________________________________________________
 
 ## Goals / Non-Goals
 
@@ -21,7 +21,7 @@ Autonomous maintenance previously tuned skill opportunities inline and synced re
 - Create a new capability for opportunity learning.
 - Replace official OpenSpec lifecycle surfaces with repo-local workflow shortcuts.
 
----
+______________________________________________________________________
 
 ## Official vs Repo-Local Boundary
 
@@ -37,7 +37,7 @@ Autonomous maintenance previously tuned skill opportunities inline and synced re
 
   - Separate ad hoc docs-only approval for the tuning bundle, because the behavior already changes executable proof-lane orchestration.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -46,7 +46,7 @@ Autonomous maintenance previously tuned skill opportunities inline and synced re
 - Persist refactor causality reports beside skill causality reports so proof evidence remains symmetric across both opportunity lanes.
 - Preserve compatibility for existing artifact-path imports through module-level compatibility lookup instead of duplicating path literals.
 
----
+______________________________________________________________________
 
 ## Risks / Trade-offs
 
@@ -58,7 +58,7 @@ Autonomous maintenance previously tuned skill opportunities inline and synced re
 
   - Mitigation: keep the compatibility shim minimal and local to one defaults module.
 
----
+______________________________________________________________________
 
 ## Migration Plan
 
@@ -66,7 +66,7 @@ Autonomous maintenance previously tuned skill opportunities inline and synced re
 - Validate with Ruff, module-layout, and pre-commit gates.
 - Archive the change only after the live proof-lane spec absorbs the delta.
 
----
+______________________________________________________________________
 
 ## Open Questions
 

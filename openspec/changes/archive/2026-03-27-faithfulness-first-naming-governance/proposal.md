@@ -1,13 +1,13 @@
 # Proposal: Govern naming by faithfulness-first semantics
 
----
+______________________________________________________________________
 
 ## Intent
 
 Reduce naming debt by making filenames and change slugs describe the stable thing they identify
 instead of editorial posture, temporary state, or frozen historical rhetoric.
 
----
+______________________________________________________________________
 
 ## Scope
 
@@ -28,7 +28,7 @@ Out of scope:
 - changing document body wording when the filename contract is already semantically faithful; and
 - creating new ad hoc series-prefix families outside the tracked policy registration flow.
 
----
+______________________________________________________________________
 
 ## Approach
 
@@ -37,7 +37,7 @@ metadata, register the few series families that still carry real catalog meaning
 historical debt behind explicit path exceptions rather than allowing legacy names to keep acting as
 precedent.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -54,7 +54,7 @@ None.
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
 
----
+______________________________________________________________________
 
 ## Impact
 
@@ -77,7 +77,7 @@ changes or separately classified change units before implementation.
   - Future renames should use redirects and stable-path contracts instead of copying legacy shells
     into new defaults.
 
----
+______________________________________________________________________
 
 ## Affected Specs
 

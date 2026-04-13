@@ -1,6 +1,6 @@
 # Proposal: Preserve Desktop Commander Download Guard
 
----
+______________________________________________________________________
 
 ## Why
 
@@ -14,7 +14,7 @@ payloads exposed to avoidable Puppeteer download behavior during bootstrap.
 This change records that narrow contract update as tracked work so the catalog,
 generated pkgdata overlays, and generated example payloads stay aligned.
 
----
+______________________________________________________________________
 
 ## What Changes
 
@@ -36,7 +36,7 @@ Out of scope:
 - Changing `desktop-commander` behavior beyond the tracked launcher version and
   env contract.
 
----
+______________________________________________________________________
 
 ## Capabilities
 
@@ -51,7 +51,7 @@ None.
   payloads so local-client projections can suppress Puppeteer download behavior
   without moving that responsibility outside the tracked MCP configuration layer
 
----
+______________________________________________________________________
 
 ## Impact
 

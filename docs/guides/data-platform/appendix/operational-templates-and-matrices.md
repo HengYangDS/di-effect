@@ -28,7 +28,7 @@
 - [Unified Substrate Matrix](#unified-substrate-matrix)
 - [Evolution Path Matrix](#evolution-path-matrix)
 
----
+______________________________________________________________________
 
 ## Data Map Exports and Examples
 
@@ -102,7 +102,7 @@ Notes:
   map snapshots dataset-centric.
 - Store snapshots in the audit sink for reproducible governance queries.
 
----
+______________________________________________________________________
 
 ## Impact Analysis Report Template
 
@@ -178,7 +178,7 @@ Notes:
 - Use `release.version` plus the script registry hash (`script.hash`) in audit payloads to pin
   reproducibility.
 
----
+______________________________________________________________________
 
 ## Data Map Snapshot Schema (Minimal)
 
@@ -252,7 +252,7 @@ Notes:
 - Missing required fields in production should block promotion.
 - `health.*` fields are computed and should not be manually edited.
 
----
+______________________________________________________________________
 
 ## Data Map Health Extension (Optional)
 
@@ -302,7 +302,7 @@ Notes:
   [Data Platform - Operations Runbook - Hot Path SLA
   (5s)](../operations.md#data-platform---operations-runbook---hot-path-sla-5s).
 
----
+______________________________________________________________________
 
 ## Access Review Template (Minimal)
 
@@ -348,7 +348,7 @@ Notes:
 - Store review records in the audit sink.
 - Keep the review scope dataset-centric; no script content required.
 
----
+______________________________________________________________________
 
 ## Ops Report Template (Minimal)
 
@@ -376,7 +376,7 @@ Notes:
 - Use signals and audit logs as the data source.
 - Keep report access scoped by role.
 
----
+______________________________________________________________________
 
 ## Data Map Health Panel (Minimal)
 
@@ -422,7 +422,7 @@ Notes:
 - KPIs should be derived from audit + data map snapshots.
 - Leadership views stay aggregated; ops views retain drill-down.
 
----
+______________________________________________________________________
 
 ## Integration Acceptance Checklist (Minimum)
 
@@ -449,7 +449,7 @@ Notes:
 - Use the same dataset ids across catalog, lineage, BI, and APIs.
 - Source resilience evidence is required only when `source.candidates` is configured.
 
----
+______________________________________________________________________
 
 ## Signal Dictionary (Minimal)
 
@@ -476,7 +476,7 @@ Notes:
 - Signals are emitted metrics, not metadata keys.
 - Thresholds live in metadata (`obs.*`, `sla.*`) and in runbooks.
 
----
+______________________________________________________________________
 
 ## Default Thresholds (Minimal)
 
@@ -503,7 +503,7 @@ Notes:
 - Use `catalog.tier` to override thresholds by tier.
 - Treat any `source.failover.count > 0` as warn in dev/test and page in prod for gold tier datasets.
 
----
+______________________________________________________________________
 
 ## Data-Type Quality Thresholds (Minimal)
 
@@ -523,7 +523,7 @@ Notes:
 - Apply via `quality.profile`; avoid ad-hoc, per-pipeline overrides.
 - Tighten thresholds for gold datasets; relax only with approval.
 
----
+______________________________________________________________________
 
 ## Tier-to-Threshold Matrix (Minimal)
 
@@ -549,7 +549,7 @@ Notes:
 - Template checklist mapping is in [Template-to-Acceptance Mapping
   (Minimal)](#template-to-acceptance-mapping-minimal).
 
----
+______________________________________________________________________
 
 ## Template-to-Acceptance Mapping (Minimal)
 
@@ -576,7 +576,7 @@ Notes:
 - Use [Signal Dictionary (Minimal)](#signal-dictionary-minimal) signals as the verification
   mechanism.
 
----
+______________________________________________________________________
 
 ## Operational Evidence Mapping (Minimal)
 
@@ -597,7 +597,7 @@ Notes:
 - Store artifacts in the audit sink or CI evidence bucket.
 - Keep dataset ids and `release.version` in filenames where possible.
 
----
+______________________________________________________________________
 
 ## Canary and Rollback Template (Minimal)
 
@@ -638,7 +638,7 @@ Notes:
 - Keep canary aligned with `obs.freshness_sla_s` and `sla.*`.
 - Store canary decisions in the audit sink.
 
----
+______________________________________________________________________
 
 ## Source Failover Audit Payload (Minimal)
 
@@ -692,7 +692,7 @@ Notes:
   [Data Platform - Source Resilience
   Cheatsheet](../connectors.md#data-platform---source-resilience-cheatsheet).
 
----
+______________________________________________________________________
 
 ## CSV Params (File/Object Store)
 
@@ -732,7 +732,7 @@ Notes:
 - If the source CSV uses quoting, set `csv.quoting` and `csv.quotechar` accordingly and omit
   `csv.escapechar` unless required.
 
----
+______________________________________________________________________
 
 ## Unified Substrate Matrix
 
@@ -760,7 +760,7 @@ Notes:
 - Use `feature.*` and `training.*` for ML, `universe.*`/`signal.*` for research, `bi.*` for BI, and
   `rag.*`/`prompt.*` for AI.
 
----
+______________________________________________________________________
 
 ## Evolution Path Matrix
 

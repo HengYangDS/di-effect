@@ -13,7 +13,7 @@ Quick-start code paths, ADR summary, and API reference extracted from the overvi
 - [ADR Decision Summary](#adr-decision-summary)
 - [API Reference](#api-reference)
 
----
+______________________________________________________________________
 
 ## Quick Start
 
@@ -131,7 +131,7 @@ result = injector.run(process_user, user_id=-1)
 failure_error = result.error  # Example: error case
 ```
 
----
+______________________________________________________________________
 
 ## ADR Decision Summary
 
@@ -206,7 +206,7 @@ flows. In production, use structured logging (such as structlog) or return data 
 | [**034**](../adr/accepted/adr-034-pipeline-dsl-specification.md)     | Pipeline DSL specification     | Extension-only PipelineSpec/StepSpec + metadata schema             |
 | [**035**](../adr/accepted/adr-035-orchestration-adapter-contract.md) | Orchestration adapter contract | Deterministic export ordering + parity tests; adapter policy rules |
 
----
+______________________________________________________________________
 
 ## API Reference
 

@@ -13,7 +13,7 @@ Health scoring, override workflow, and local tooling notes extracted from the ho
 - [Dataset Health Score](#dataset-health-score)
 - [Health Override Usage (Local)](#health-override-usage-local)
 
----
+______________________________________________________________________
 
 ## Dataset Health Score
 
@@ -83,7 +83,7 @@ Usage rules:
 - Dataset owners can override weights only with governance approval.
 - If the dataset has no patch tables, drop the backlog component and renormalize weights.
 
----
+______________________________________________________________________
 
 ## Health Override Usage (Local)
 
@@ -92,7 +92,9 @@ Usage rules:
 Workflow (minimal):
 
 - Quick path (overrides + snapshot): `python -m tools.data_map.scripts.run_local`
+
 - Serve the local API (optional): `python -m tools.data_map.scripts.run_local --serve --port 8000`
+
 - Manual override flow:
 
   - Generate overrides: `python -m tools.data_map.scripts.generate_health_overrides`

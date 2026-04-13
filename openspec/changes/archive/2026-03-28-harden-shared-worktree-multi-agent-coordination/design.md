@@ -26,7 +26,7 @@ The repository already contains the right primitives to extend instead of replac
 
 The design therefore stays local-first and incremental.
 
----
+______________________________________________________________________
 
 ## Decisions
 
@@ -62,7 +62,7 @@ The design therefore stays local-first and incremental.
    This change governs commit/push safety and recovery.
    Full non-interrupting isolation still requires per-agent worktrees.
 
----
+______________________________________________________________________
 
 ## Borrowed Patterns
 
@@ -72,7 +72,7 @@ The design therefore stays local-first and incremental.
 - Workspace isolation as the gold standard: shared-worktree safety is a guarded fallback, not the
   ideal topology.
 
----
+______________________________________________________________________
 
 ## Verification
 

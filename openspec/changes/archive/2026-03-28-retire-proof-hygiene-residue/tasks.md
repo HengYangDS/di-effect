@@ -6,17 +6,17 @@
 - Progress: 5/5 completed
 - Last Updated: 2026-03-28
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## 1. Change Preparation
 
 - [x] 1.1 Capture the proof-baseline hygiene scope and delta spec.
 
----
+______________________________________________________________________
 
 ## 2. Implementation
 
@@ -24,13 +24,13 @@
 - [x] 2.2 Align targeted MCP helper docstrings with current pydoclint requirements.
 - [x] 2.3 Resolve the local MCP lint residues reported by full CI without changing runtime behavior.
 
----
+______________________________________________________________________
 
 ## 3. Verification
 
 - [x] 3.1 Re-run targeted lint checks plus full policy/CI lanes and record the remaining baseline.
 
----
+______________________________________________________________________
 
 ## 4. Remaining Baseline
 

@@ -1,6 +1,6 @@
 # Tasks: Retire Policy Alias Residue
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 11/11 completed
 - Last Updated: 2026-04-13
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@
 - [x] 0.2 Confirm canonical action-profile and import-boundary surfaces already exist.
 - [x] 0.3 Record deletion and migration posture.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -30,7 +30,7 @@
 - [x] 1.4 Remove alias-only tests and stale baseline rows.
 - [x] 1.5 Update the unreleased changelog for the residue cleanup.
 
----
+______________________________________________________________________
 
 ## Validation
 

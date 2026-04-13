@@ -1,6 +1,6 @@
 # Tasks: Govern single-authority principle
 
----
+______________________________________________________________________
 
 ## Status
 
@@ -8,11 +8,11 @@
 - Progress: 8/8 completed
 - Last Updated: 2026-04-02
 
----
+______________________________________________________________________
 
 ## Completed Work
 
----
+______________________________________________________________________
 
 ## Change Preparation
 
@@ -20,7 +20,7 @@
 - [x] 0.2 Confirm capability routing metadata and delta spec coverage.
 - [x] 0.3 Confirm the design choice to extend RepoOS rather than add another compat-specific rule.
 
----
+______________________________________________________________________
 
 ## Implementation
 
@@ -30,7 +30,7 @@
 - [x] 1.3 Update repo-meta principles and supporting documentation to anchor the single-authority
   model.
 
----
+______________________________________________________________________
 
 ## Validation
 
