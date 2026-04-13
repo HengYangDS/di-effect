@@ -19,6 +19,8 @@ from di_effect_compat.attrs import frozen
 from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
+from di_effect_core.ir.base import PipelineIR
+from di_effect_core.ir.query import QueryPlanIR
 from di_effect_core.policy.engine import PolicyEngine
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.runtime import AdapterContext
@@ -38,6 +40,7 @@ __all__ = [
     'CAP_POLICY_MAPPING',
     'CAP_RUNTIME_CONTEXT',
     'CAP_VALIDATE',
+    'EngineAdapter',
     'OrchestrationAdapter',
 ]
 
@@ -58,6 +61,50 @@ CAP_EXPORT_FORMAT_DEFINITION = 'export.format.definition'
 # ============================================================================
 # Protocols
 # ============================================================================
+
+
+class EngineAdapter(Protocol):
+    """Execution engine adapter contract for IR-first computing."""
+
+    def manifest(self) -> 'AdapterManifest':  # pragma: no cover
+        """Return engine manifest metadata.
+
+        Returns:
+            AdapterManifest: Engine manifest.
+        """
+        ...
+
+    def execute_pipeline(
+        self,
+        pipeline_ir: PipelineIR,
+        context: Optional[AdapterContext] = None,
+    ) -> object:  # pragma: no cover
+        """Execute one data pipeline IR end-to-end.
+
+        Args:
+            pipeline_ir (PipelineIR): Pipeline Intermediate Representation.
+            context (Optional[AdapterContext]): Optional runtime context.
+
+        Returns:
+            object: Engine-specific execution summary.
+        """
+        ...
+
+    def execute_query(
+        self,
+        query_plan: QueryPlanIR,
+        context: Optional[AdapterContext] = None,
+    ) -> object:  # pragma: no cover
+        """Execute one relational query plan.
+
+        Args:
+            query_plan (QueryPlanIR): Logical Query IR.
+            context (Optional[AdapterContext]): Optional runtime context.
+
+        Returns:
+            object: Engine-specific query result (e.g. DataFrame or Cursor).
+        """
+        ...
 
 
 class OrchestrationAdapter(Protocol):
