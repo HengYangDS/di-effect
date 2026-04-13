@@ -1,203 +1,80 @@
-"""Manage the single canonical host development environment.
+"""Stdlib CLI wrapper for the canonical host development environment manager.
 
-Responsibility: detect, validate, and apply the tracked host env contract.
+Responsibility: expose one bootstrap-safe CLI shell over package-owned host-env logic.
 Usage: run before IDE/MCP/bootstrap commands so every worktree shares one host baseline.
-Boundary: local subprocess and filesystem operations only.
+Boundary: argument parsing and compatibility flags only.
 """
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-import os
-import shutil
-import subprocess
+import argparse
 import sys
-import time
-from contextlib import contextmanager
-from contextlib import suppress
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Optional
 from typing import Sequence
-from typing import Tuple
 
-from di_effect_tooling.cli.config import CONFIG_OPTION
-from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.config import prepare_cli_args
-from di_effect_tooling.cli.runtime import run_app
-from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.repo.env_contract import HostEnvContract
-from di_effect_tooling.repo.env_contract import load_conda_environment_baseline
-from di_effect_tooling.repo.env_contract import normalize_python_minor
 from di_effect_tooling.repo.env_contract import resolve_repo_root
-from di_effect_tooling.repo.env_management import HostEnvStatus
 from di_effect_tooling.repo.env_management import apply_host_env
 from di_effect_tooling.repo.env_management import doctor_host_env
-from scripts.env import install_requirements
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_HOST_ENV_TOOL_ENV = 'DI_EFFECT_HOST_ENV_TOOL'
-_HOST_ENV_LOCK_TIMEOUT_SECONDS = 600.0
-_HOST_ENV_LOCK_POLL_SECONDS = 0.2
-_HOST_ENV_LOCK_STALE_SECONDS = 1800.0
-_ACTIVE_HOST_ENV_LOCKS = set()
+from di_effect_tooling.repo.env_management import emit_host_env_status
+from di_effect_tooling.repo.env_management import ensure_host_env_python
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Manage the canonical host development environment.', add_completion=False)
 
-
-def _apply_cli_command(
-    ctx: typer.Context,
-    repo_root: str,
-    manager: str,
-    config_path: Optional[str],
-    config_section: Optional[str],
-    log_json: bool,
-) -> int:
-    """Run the apply subcommand through the shared CLI option contract."""
-    args = SimpleNamespace(repo_root=repo_root, manager=manager)
-    prepare_cli_args(
-        ctx,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-        **vars(args),
-    )
-    status = apply_host_env(
-        _cli_root(str(args.repo_root or '')),
-        manager_override=str(args.manager or ''),
-    )
-    return _emit_status(status)
-
-
-def _doctor_cli_command(
-    ctx: typer.Context,
-    repo_root: str,
-    manager: str,
-    config_path: Optional[str],
-    config_section: Optional[str],
-    log_json: bool,
-) -> int:
-    """Run the doctor subcommand through the shared CLI option contract."""
-    args = SimpleNamespace(repo_root=repo_root, manager=manager)
-    prepare_cli_args(
-        ctx,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-        **vars(args),
-    )
-    status = doctor_host_env(
-        _cli_root(str(args.repo_root or '')),
-        manager_override=str(args.manager or ''),
-    )
-    return _emit_status(status)
-
-
-def _python_cli_command(
-    ctx: typer.Context,
-    repo_root: str,
-    manager: str,
-    ensure: bool,
-    config_path: Optional[str],
-    config_section: Optional[str],
-    log_json: bool,
-) -> int:
-    """Run the python subcommand through the shared CLI option contract."""
-    args = SimpleNamespace(repo_root=repo_root, manager=manager, ensure=ensure)
-    prepare_cli_args(
-        ctx,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-        **vars(args),
-    )
-    root = _cli_root(str(args.repo_root or ''))
-    if args.ensure:
-        status = apply_host_env(root, manager_override=str(args.manager or ''))
-    else:
-        status = doctor_host_env(root, manager_override=str(args.manager or ''))
-    if not status.ready:
-        return _emit_status(status)
-    sys.stdout.write('{0}\n'.format(status.python_path))
-    return 0
-
-
-@app.command('apply')
 def apply_cli(
-    ctx: typer.Context,
-    repo_root: str = typer.Option('', '--repo-root', help='Repository root override.'),
-    manager: str = typer.Option('', '--manager', help='Explicit host env manager override.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
+    ctx: object = None,
+    repo_root: str = '',
+    manager: str = '',
+    config_path: Optional[str] = None,
+    config_section: Optional[str] = None,
+    log_json: bool = False,
 ) -> int:
     """Create or reconcile the canonical host environment."""
-    return _apply_cli_command(
-        ctx,
-        repo_root,
-        manager,
-        config_path,
-        config_section,
-        log_json,
-    )
+    del ctx, config_path, config_section, log_json
+    status = apply_host_env(_cli_root(repo_root), manager_override=manager)
+    return emit_host_env_status(status)
 
 
-@app.command('doctor')
 def doctor_cli(
-    ctx: typer.Context,
-    repo_root: str = typer.Option('', '--repo-root', help='Repository root override.'),
-    manager: str = typer.Option('', '--manager', help='Explicit host env manager override.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
+    ctx: object = None,
+    repo_root: str = '',
+    manager: str = '',
+    config_path: Optional[str] = None,
+    config_section: Optional[str] = None,
+    log_json: bool = False,
 ) -> int:
     """Check the canonical host environment without mutating it."""
-    return _doctor_cli_command(
-        ctx,
-        repo_root,
-        manager,
-        config_path,
-        config_section,
-        log_json,
-    )
+    del ctx, config_path, config_section, log_json
+    status = doctor_host_env(_cli_root(repo_root), manager_override=manager)
+    return emit_host_env_status(status)
 
 
-@app.command('python')
 def python_cli(
-    ctx: typer.Context,
-    repo_root: str = typer.Option('', '--repo-root', help='Repository root override.'),
-    manager: str = typer.Option('', '--manager', help='Explicit host env manager override.'),
-    ensure: bool = typer.Option(
-        False,
-        '--ensure',
-        help='Apply the contract before printing the interpreter path.',
-    ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
+    ctx: object = None,
+    repo_root: str = '',
+    manager: str = '',
+    ensure: bool = False,
+    config_path: Optional[str] = None,
+    config_section: Optional[str] = None,
+    log_json: bool = False,
 ) -> int:
     """Print the canonical host-environment Python path."""
-    return _python_cli_command(
-        ctx,
-        repo_root,
-        manager,
-        ensure,
-        config_path,
-        config_section,
-        log_json,
+    del ctx, config_path, config_section, log_json
+    root = _cli_root(repo_root)
+    status = (
+        ensure_host_env_python(root, manager_override=manager)
+        if ensure
+        else doctor_host_env(root, manager_override=manager)
     )
+    if not status.ready:
+        return emit_host_env_status(status)
+    sys.stdout.write('{0}\n'.format(status.python_path))
+    return 0
 
 
 # ============================================================================
@@ -205,21 +82,42 @@ def python_cli(
 # ============================================================================
 
 
-def _resolve_host_env_manager(contract: HostEnvContract, override: str = '') -> str:
-    """Resolve the active conda-compatible tool for the host environment."""
-    explicit = str(override or os.environ.get(_HOST_ENV_TOOL_ENV, '') or '').strip()
-    if explicit:
-        if shutil.which(explicit):
-            return explicit
-        message = 'Requested host env manager is not available: {0}'.format(explicit)
-        raise RuntimeError(message)
-    for candidate in contract.manager_candidates:
-        if shutil.which(candidate):
-            return candidate
-    message = 'No supported host env manager found. Tried: {0}'.format(
-        ', '.join(contract.manager_candidates)
+def _build_parser() -> argparse.ArgumentParser:
+    """Build the stdlib CLI parser for host-env management."""
+    parser = argparse.ArgumentParser(
+        description='Manage the canonical host development environment.'
     )
-    raise RuntimeError(message)
+    subparsers = parser.add_subparsers(dest='command', required=True)
+    for name in ('apply', 'doctor'):
+        subparser = subparsers.add_parser(name)
+        subparser.add_argument('--repo-root', default='', help='Repository root override.')
+        subparser.add_argument('--manager', default='', help='Explicit host env manager override.')
+        subparser.add_argument('--config', default=None, help=argparse.SUPPRESS)
+        subparser.add_argument('--config-section', default=None, help=argparse.SUPPRESS)
+        subparser.add_argument(
+            '--log-json',
+            action='store_true',
+            default=False,
+            help=argparse.SUPPRESS,
+        )
+    python_parser = subparsers.add_parser('python')
+    python_parser.add_argument('--repo-root', default='', help='Repository root override.')
+    python_parser.add_argument('--manager', default='', help='Explicit host env manager override.')
+    python_parser.add_argument(
+        '--ensure',
+        action='store_true',
+        default=False,
+        help='Ensure the canonical env interpreter exists before printing the path.',
+    )
+    python_parser.add_argument('--config', default=None, help=argparse.SUPPRESS)
+    python_parser.add_argument('--config-section', default=None, help=argparse.SUPPRESS)
+    python_parser.add_argument(
+        '--log-json',
+        action='store_true',
+        default=False,
+        help=argparse.SUPPRESS,
+    )
+    return parser
 
 
 def _cli_root(repo_root: str) -> Path:
@@ -229,224 +127,6 @@ def _cli_root(repo_root: str) -> Path:
     return resolve_repo_root()
 
 
-def _collect_contract_issues(
-    contract: HostEnvContract,
-    *,
-    requirements_path: str,
-) -> Tuple[str, ...]:
-    """Return contract drift issues for the canonical host environment."""
-    issues = []
-    try:
-        baseline = load_conda_environment_baseline(contract)
-    except RuntimeError as exc:
-        issues.append(str(exc))
-    else:
-        if baseline.name != contract.env_name:
-            issues.append(
-                'Conda environment name drifted from host env contract: expected={0} actual={1}'.format(
-                    contract.env_name,
-                    baseline.name,
-                )
-            )
-        if normalize_python_minor(baseline.python_version) != normalize_python_minor(
-            contract.python_version
-        ):
-            issues.append(
-                'Conda environment Python drifted from host env contract: expected={0} actual={1}'.format(
-                    contract.python_version,
-                    baseline.python_version,
-                )
-            )
-    for forbidden_path in contract.forbidden_local_env_paths:
-        if forbidden_path.exists():
-            issues.append(
-                'Remove deprecated repo-local env path and keep only the canonical host env: {0}'.format(
-                    forbidden_path
-                )
-            )
-    if not requirements_path:
-        issues.append(
-            'Required locked requirements group is missing: {0}'.format(contract.requirements_group)
-        )
-    return tuple(issues)
-
-
-def _host_env_lock_path(contract: HostEnvContract) -> Path:
-    """Return the shared host-env lock path for the contract."""
-    return _host_env_lock_root() / '{0}.lock'.format(contract.env_name)
-
-
-def _host_env_lock_root() -> Path:
-    """Return the cross-worktree lock root for host-env mutations."""
-    if sys.platform.startswith('win'):
-        appdata = str(os.environ.get('LOCALAPPDATA') or os.environ.get('APPDATA') or '').strip()
-        if appdata:
-            return Path(appdata).expanduser().resolve() / 'di-effect' / 'locks' / 'host-env'
-    xdg_state = str(os.environ.get('XDG_STATE_HOME') or '').strip()
-    if xdg_state:
-        return Path(xdg_state).expanduser().resolve() / 'di-effect' / 'locks' / 'host-env'
-    xdg_cache = str(os.environ.get('XDG_CACHE_HOME') or '').strip()
-    if xdg_cache:
-        return Path(xdg_cache).expanduser().resolve() / 'di-effect' / 'locks' / 'host-env'
-    return Path.home().resolve() / '.cache' / 'di-effect' / 'locks' / 'host-env'
-
-
-def _lock_is_stale(path: Path) -> bool:
-    """Return whether the lock file is older than the stale threshold."""
-    try:
-        age = time.time() - path.stat().st_mtime
-    except OSError:
-        return False
-    return age > _HOST_ENV_LOCK_STALE_SECONDS
-
-
-@contextmanager
-def _host_env_lock(contract: HostEnvContract):
-    """Serialize shared host-env reads and writes across local worktrees."""
-    lock_path = _host_env_lock_path(contract)
-    lock_key = str(lock_path)
-    if lock_key in _ACTIVE_HOST_ENV_LOCKS:
-        yield
-        return
-    lock_path.parent.mkdir(parents=True, exist_ok=True)
-    deadline = time.time() + _HOST_ENV_LOCK_TIMEOUT_SECONDS
-    while True:
-        try:
-            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        except FileExistsError:
-            if _lock_is_stale(lock_path):
-                with suppress(FileNotFoundError):
-                    lock_path.unlink()
-                continue
-            if time.time() >= deadline:
-                message = 'Timed out waiting for canonical host env lock: {0}'.format(lock_path)
-                raise RuntimeError(message) from None
-            time.sleep(_HOST_ENV_LOCK_POLL_SECONDS)
-            continue
-        try:
-            payload = 'pid={0}\nstarted_at={1}\n'.format(os.getpid(), int(time.time()))
-            os.write(fd, payload.encode('utf-8'))
-        except Exception:
-            try:
-                os.close(fd)
-            finally:
-                with suppress(OSError):
-                    lock_path.unlink()
-            raise
-        else:
-            os.close(fd)
-        break
-    _ACTIVE_HOST_ENV_LOCKS.add(lock_key)
-    try:
-        yield
-    finally:
-        _ACTIVE_HOST_ENV_LOCKS.discard(lock_key)
-        with suppress(FileNotFoundError):
-            lock_path.unlink()
-
-
-def _resolve_requirements_path(contract: HostEnvContract) -> str:
-    """Return the locked requirements path for the host environment, if available."""
-    try:
-        return str(
-            install_requirements._resolve_requirements_path(  # noqa: SLF001
-                root=contract.root,
-                group=contract.requirements_group,
-                require_lock=True,
-            )
-        )
-    except (FileNotFoundError, KeyError):
-        return ''
-
-
-def _emit_status(status: HostEnvStatus) -> int:
-    """Emit one human-readable host environment status report."""
-    lines = [
-        'manager={0}'.format(status.manager or '-'),
-        'env_name={0}'.format(status.contract.env_name),
-        'python_expected={0}'.format(status.contract.python_version),
-        'python_actual={0}'.format(status.python_version or '-'),
-        'python_path={0}'.format(status.python_path or '-'),
-        'requirements={0}'.format(status.requirements_path or '-'),
-        'status={0}'.format('ready' if status.ready else 'not-ready'),
-    ]
-    for line in lines:
-        sys.stdout.write(line + '\n')
-    if status.issues:
-        for issue in status.issues:
-            sys.stderr.write(issue + '\n')
-        return 1
-    return 0
-
-
-def _query_env_python_path(contract: HostEnvContract, manager: str) -> str:
-    """Return the canonical environment Python path when the env exists."""
-    result = subprocess.run(
-        [
-            manager,
-            'run',
-            '--name',
-            contract.env_name,
-            'python',
-            '-c',
-            'import sys; print(sys.executable)',
-        ],
-        cwd=str(contract.root),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
-        check=False,
-    )
-    if result.returncode != 0:
-        return ''
-    return str(result.stdout or '').strip().splitlines()[-1].strip() if result.stdout else ''
-
-
-def _query_python_version(python_path: str) -> str:
-    """Return the interpreter version string for one Python executable."""
-    result = subprocess.run(
-        [python_path, '-c', 'import sys; print(sys.version.split()[0])'],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
-        check=False,
-    )
-    if result.returncode != 0:
-        message = 'Failed to query Python version: {0}'.format(python_path)
-        raise RuntimeError(message)
-    return str(result.stdout or '').strip()
-
-
-def _run_checked(command: Sequence[str], *, cwd: Path) -> None:
-    """Run one command and raise when it fails."""
-    completed = subprocess.run(
-        [str(part) for part in command],
-        cwd=str(cwd),
-        check=False,
-    )
-    if completed.returncode != 0:
-        message = 'Host env command failed ({0}): {1}'.format(
-            completed.returncode,
-            _shell_join(command),
-        )
-        raise RuntimeError(message)
-
-
-def _shell_join(parts: Sequence[str]) -> str:
-    """Return one display-safe shell command string."""
-    return ' '.join(_quote_shell(str(part)) for part in parts)
-
-
-def _quote_shell(value: str) -> str:
-    """Return one shell-quoted token."""
-    if not value:
-        return "''"
-    safe = set('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-/=:')
-    if all(char in safe for char in value):
-        return value
-    return "'" + value.replace("'", "'\\''") + "'"
-
-
 # ============================================================================
 # Main
 # ============================================================================
@@ -454,14 +134,40 @@ def _quote_shell(value: str) -> str:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     """CLI entrypoint."""
-    if argv is None:
-        return run_app(app)
-    original_argv = list(sys.argv)
-    sys.argv = [original_argv[0], *list(argv)]
+    args = _build_parser().parse_args(list(argv) if argv is not None else None)
     try:
-        return run_app(app)
-    finally:
-        sys.argv = original_argv
+        if args.command == 'apply':
+            return apply_cli(
+                repo_root=args.repo_root,
+                manager=args.manager,
+                config_path=args.config,
+                config_section=args.config_section,
+                log_json=args.log_json,
+            )
+        if args.command == 'doctor':
+            return doctor_cli(
+                repo_root=args.repo_root,
+                manager=args.manager,
+                config_path=args.config,
+                config_section=args.config_section,
+                log_json=args.log_json,
+            )
+        if args.command == 'python':
+            return python_cli(
+                repo_root=args.repo_root,
+                manager=args.manager,
+                ensure=args.ensure,
+                config_path=args.config,
+                config_section=args.config_section,
+                log_json=args.log_json,
+            )
+        message = 'Unknown command: {0}'.format(args.command)
+        raise RuntimeError(message)
+    except KeyboardInterrupt:
+        return 130
+    except Exception as exc:
+        sys.stderr.write(str(exc) + '\n')
+        return 1
 
 
 if __name__ == '__main__':

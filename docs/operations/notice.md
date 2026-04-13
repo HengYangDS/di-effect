@@ -26,7 +26,7 @@ set. Direct checks and SSOT tooling are registered as:
 - SSOT-12: export policy registry JSON
 - SSOT-13: TypeVar import gate
 - SSOT-14: compat import gate
-- SSOT-15: tier dependency gate
+- SSOT-15: assembly dependency gate
 - SSOT-16: internal import gate
 - SSOT-17: BOM check
 - SSOT-18: Markdown line-break lint

@@ -166,7 +166,9 @@ See [docs/guides/reference/repo-layout.md](docs/guides/reference/repo-layout.md)
 ## Compatibility
 
 - Supported Python: 3.6-3.13 (tested on 3.6-3.13).
+
 - Default dev Python: 3.12 (SSOT: `tool.di_effect.python.default`).
+
 - Compatibility shims live in di-effect-compat; no re-exports.
 
   - Use `di_effect_compat.attrs`, `di_effect_compat.cache`, `di_effect_compat.contextlib`,
@@ -180,13 +182,15 @@ See [docs/guides/reference/repo-layout.md](docs/guides/reference/repo-layout.md)
 
 ### Environment and Dependencies
 
-- Conda environment: [`.config/tooling/conda/environment.yml`](.config/tooling/conda/environment.yml).
-- Env bootstrap helper: [ENV-00](docs/guides/reference/runbook-registry.md) (see runbook for options).
-- Dev deps bundle: [ENV-04](docs/guides/reference/runbook-registry.md) (SSOT:
-  [`pyproject.toml`](pyproject.toml) `tool.di_effect.dev_requirements`).
-- Recommended dev sync:
-  `uv pip sync .config/requirements/requirements-dev.lock` (pinned, reproducible; lockfile:
-  [`.config/requirements/requirements-dev.lock`](.config/requirements/requirements-dev.lock)).
+- Host env contract:
+  [host_env.toml](.config/tooling/repo/host_env.toml) and
+  [environment.yml](.config/tooling/conda/environment.yml) (substrate only; ENV-01 performs
+  lock-first dependency sync and writes the shared readiness proof).
+- Canonical host env bootstrap/apply: [ENV-01](docs/guides/reference/runbook-registry.md).
+- Canonical interpreter discovery: [ENV-02](docs/guides/reference/runbook-registry.md).
+- Dev deps bundle: [ENV-03](docs/guides/reference/runbook-registry.md) (lock-first) and
+  [ENV-04](docs/guides/reference/runbook-registry.md) (floating fallback). SSOT:
+  [`pyproject.toml`](pyproject.toml) `tool.di_effect.dev_requirements`.
 - Optional deps: [`.config/requirements/requirements-optional-pydantic1.txt`](.config/requirements/requirements-optional-pydantic1.txt) (pydantic\<2).
 - Optional deps (pydantic>=2 base): [`.config/requirements/requirements-optional-pydantic2.txt`](.config/requirements/requirements-optional-pydantic2.txt).
 - Optional deps (pydantic>=2 profiles, install in separate envs):
@@ -195,7 +199,8 @@ See [docs/guides/reference/repo-layout.md](docs/guides/reference/repo-layout.md)
   [`.config/requirements/requirements-optional-pydantic2-db.txt`](.config/requirements/requirements-optional-pydantic2-db.txt),
   [`.config/requirements/requirements-optional-pydantic2-dataeng.txt`](.config/requirements/requirements-optional-pydantic2-dataeng.txt).
 - Use [RUN-73](docs/guides/reference/runbook-registry.md) for optional lockfiles.
-- uv lockfiles: [`.config/requirements/requirements-dev.lock`](.config/requirements/requirements-dev.lock)
+- Dev lockfile:
+  [`.config/requirements/requirements-dev.lock`](.config/requirements/requirements-dev.lock)
   (plus optional lockfiles via [RUN-72](docs/guides/reference/runbook-registry.md)).
 - Build a package: [RUN-97](docs/guides/reference/runbook-registry.md).
 - Install editable: [ENV-12](docs/guides/reference/runbook-registry.md).

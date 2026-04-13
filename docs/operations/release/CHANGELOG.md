@@ -36,12 +36,40 @@ All notable changes to the di-effect monorepo will be documented in this file.
 - Default IR CAS root moved to `var/artifacts/ir-cas` (override with `DI_EFFECT_IR_CAS_ROOT`).
 - Removed compatibility import alias `di_effect_dataeng.csv_utils`; use `di_effect_dataeng.csv_io`.
 - Removed compatibility import alias `di_effect_perf.async_utils`; use `di_effect_perf.loop_resources`.
+- Removed legacy bootstrap recipe printer `python -m scripts.env.bootstrap_env`; use
+  `python -m scripts.env.manage_host_env` plus `python -m di_effect_cli.doctor env install` as the
+  canonical local environment surfaces.
 
 ### Changed
 
 - YouTrack runtime readiness, bootstrap env normalization, MCP template rendering, repo-local env
   overlay loading, and tools env alias generation now share one typed config resolution path via
   `resolve_youtrack_env_config()`.
+- `python -m scripts.env.install_requirements` is now a stdlib-only entrypoint shell over the
+  canonical requirements-management logic, so clean interpreters can resolve lockfile-backed
+  installs without loading the shared CLI runtime first.
+- Script entrypoint shells no longer keep compatibility-only private helper aliases once tracked
+  callers have moved; package owners now hold the real helper coverage.
+- The canonical host-env substrate now self-hosts from `di_effect_tooling.repo.env_contract` and
+  `di_effect_tooling.repo.env_management`; `scripts.env.manage_host_env` is a thin stdlib wrapper
+  and `just env-help` no longer points at retired bootstrap tool aliases.
+- `python -m scripts.env.manage_host_env python --ensure` and
+  `python -m di_effect_cli.doctor env python --ensure` now ensure interpreter availability only;
+  full dependency convergence remains explicit through `env apply`.
+- The tracked host-env substrate no longer installs `requirements-dev.txt` implicitly from
+  `environment.yml`; `env apply` now writes a shared requirements-sync proof that `env doctor`
+  validates for the current lock/interpreter.
+- Removed compatibility-only `scripts.env.host_env_contract`; tracked code and tests now import the
+  package-owned host-env contract helpers directly.
+- Public onboarding, runbook, and README environment surfaces now converge on the tracked canonical
+  host env; repo-local `uv` / `pip + venv` / Poetry dev bootstrap flows are no longer documented as
+  primary development setup.
+- `di_effect_tooling.cli.runtime` now defers `click` and `typer` imports until CLI-only paths
+  actually touch them, so repo-local validation helpers can load without pulling CLI frameworks
+  into minimal proof environments.
+- Removed repo policy alias residue `layered_defaults_policy.py`, `internal_imports_policy.py`,
+  and `check_layered_defaults.py`; use the canonical action-profile and import-boundary contract
+  surfaces only.
 
 ---
 
@@ -109,7 +137,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - Event adapters for Kafka/Postgres (optional).
 - Minimal WSGI service example with di-effect web request scoping.
 - WSGI smoke-test runner and integration coverage for the example service.
-- Tier dependency gate to enforce SSOT package boundaries.
+- Assembly dependency gate to enforce SSOT package boundaries.
 - Internal import gate to ensure declared dependencies match code usage.
 - BOM gate to prevent encoding drift in sources and docs.
 - Optional dependency gate now scans require_optional usage.

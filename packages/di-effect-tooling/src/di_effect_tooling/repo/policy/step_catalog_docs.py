@@ -9,7 +9,7 @@ from typing import List
 
 import di_effect_tooling.repo.policy.constants as policy_constants
 import di_effect_tooling.repo.policy.shared as policy_shared
-from scripts.run import doc_checks_markdown_lint
+from di_effect_tooling.process.commands import build_module_command
 
 # ============================================================================
 # Helpers
@@ -31,6 +31,17 @@ def _build_ssot_metadata_command(ssot_scan_targets: List[str]) -> List[str]:
     if normalized_targets and set(normalized_targets) == set(_SSOT_METADATA_ROOT_FALLBACK_TARGETS):
         return [*command, '--all', '--warn-only']
     return [*command, *ssot_scan_targets]
+
+
+def _build_markdown_lint_command(markdown_targets_for_checks: List[str]) -> List[str]:
+    """Build the canonical markdown-lint step command."""
+    if markdown_targets_for_checks:
+        return build_module_command(
+            'scripts.run.doc_checks_markdown_lint',
+            '--cache',
+            *markdown_targets_for_checks,
+        )
+    return build_module_command('scripts.checks.check_markdown_lint')
 
 
 def _docs_and_reporting_steps(
@@ -192,7 +203,7 @@ def _docs_and_reporting_steps(
         ),
         policy_shared._make_step(
             'Check markdown lint',
-            doc_checks_markdown_lint._build_markdownlint_command(markdown_targets_for_checks),
+            _build_markdown_lint_command(markdown_targets_for_checks),
             requires=['markdown', 'lint_config'],
         ),
         policy_shared._make_step(

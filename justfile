@@ -440,19 +440,11 @@ workspace-bootstrap provider='' profile='':
     python -m di_effect_cli.doctor env apply --work-provider "{{ provider }}" --mcp-profile "{{ profile }}"
 
 env-help:
-    python -m scripts.env.bootstrap_env --tool host
-
-env-legacy-help:
-    python -m scripts.env.bootstrap_env --tool legacy
-
-env-uv:
-    python -m scripts.env.bootstrap_env --tool uv
-
-env-conda:
-    python -m scripts.env.bootstrap_env --tool conda
-
-env-poetry:
-    python -m scripts.env.bootstrap_env --tool poetry
+    @printf '%s\n' \
+      'python -m scripts.env.manage_host_env doctor' \
+      'python -m scripts.env.manage_host_env apply' \
+      'python -m scripts.env.manage_host_env python --ensure' \
+      'python -m di_effect_cli.doctor env install --group dev'
 
 # ==============================================================================
 # Lockfile Maintenance

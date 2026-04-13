@@ -180,7 +180,7 @@ def register_bootstrap_commands(app: Any, typer: Any) -> None:
         ensure: bool = typer.Option(
             False,
             '--ensure',
-            help='Apply the contract before printing the interpreter path.',
+            help='Ensure the canonical env interpreter exists before printing the path.',
         ),
         config_path: Optional[str] = CONFIG_OPTION,
         config_section: Optional[str] = CONFIG_SECTION_OPTION,
@@ -192,7 +192,7 @@ def register_bootstrap_commands(app: Any, typer: Any) -> None:
             ctx (typer.Context): Typer context.
             repo_root (str): Repository root override.
             host_env_manager (str): Host environment manager override.
-            ensure (bool): Whether to apply the contract before printing path.
+            ensure (bool): Whether to ensure the interpreter exists before printing path.
             config_path (Optional[str]): Configuration file path.
             config_section (Optional[str]): Configuration section name.
             log_json (bool): Whether to log in JSON format.
@@ -203,8 +203,8 @@ def register_bootstrap_commands(app: Any, typer: Any) -> None:
         import sys
 
         from di_effect_tooling.repo.env_contract import resolve_repo_root
-        from di_effect_tooling.repo.env_management import apply_host_env
         from di_effect_tooling.repo.env_management import doctor_host_env
+        from di_effect_tooling.repo.env_management import ensure_host_env_python
 
         prepare_cli_args(
             ctx,
@@ -218,7 +218,7 @@ def register_bootstrap_commands(app: Any, typer: Any) -> None:
         )
         root = resolve_repo_root(Path(repo_root).expanduser()) if repo_root else resolve_repo_root()
         if ensure:
-            status = apply_host_env(root, manager_override=host_env_manager)
+            status = ensure_host_env_python(root, manager_override=host_env_manager)
         else:
             status = doctor_host_env(root, manager_override=host_env_manager)
 

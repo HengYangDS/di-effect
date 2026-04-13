@@ -35,7 +35,8 @@ from di_effect_tooling.mcp.runtime.pycharm import resolve_pycharm_root
 from di_effect_tooling.repo.env_contract import default_ide_sdk_name
 from di_effect_tooling.repo.env_contract import load_host_env_contract
 from di_effect_tooling.repo.env_contract import resolve_repo_root
-from scripts.env import manage_host_env
+from di_effect_tooling.repo.env_management import apply_host_env
+from di_effect_tooling.repo.env_management import doctor_host_env
 
 # ============================================================================
 # Types and Constants
@@ -157,9 +158,9 @@ def _sync_canonical_pycharm_sdk(
     resolved_python = str(python_path or '').strip()
     if not resolved_python:
         status = (
-            manage_host_env._doctor_host_env(root)  # noqa: SLF001
+            doctor_host_env(root)
             if check
-            else manage_host_env._apply_host_env(root)  # noqa: SLF001
+            else apply_host_env(root)
         )
         if not status.ready:
             return SyncResult(

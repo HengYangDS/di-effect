@@ -11,7 +11,6 @@ import pytest
 
 from scripts.benchmarks import baseline
 from scripts.benchmarks import compare
-from scripts.env import bootstrap_env
 from scripts.lint import check_doc_links
 from scripts.ops import airflow_ops
 from scripts.ops import capture_rollout_checkpoint
@@ -81,23 +80,6 @@ RUN_CASES = (
             'action': 'pause',
             'dag_id': 'quant_daily',
             'dry_run': True,
-        },
-    ),
-    (
-        bootstrap_env,
-        {
-            'tool': 'uv',
-            'python': 'python3.12',
-            'venv_dir': 'var/venvs/dev',
-            'poetry_dir': 'var/venvs/poetry-dev',
-            'apply': True,
-        },
-        {
-            'tool': 'uv',
-            'python': 'python3.12',
-            'venv_dir': 'var/venvs/dev',
-            'poetry_dir': 'var/venvs/poetry-dev',
-            'apply': True,
         },
     ),
     (

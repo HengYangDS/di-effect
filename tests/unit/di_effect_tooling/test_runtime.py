@@ -4,9 +4,12 @@
 # Imports
 # ============================================================================
 
+import importlib
+
 import pytest
 
 import di_effect_tooling.cli.output as output_module
+import di_effect_tooling.cli.package_metadata_runtime as package_metadata_runtime_module
 import di_effect_tooling.cli.runtime as runtime_module
 from di_effect_tooling.cli.runtime import click
 from tests._json import parse_json_mapping_text
@@ -73,6 +76,73 @@ def test_report_cli_error_plain(monkeypatch, capsys):
     assert 'try again' in captured
     assert 'Evidence' in captured
     assert 'log' in captured
+
+
+def test_runtime_defers_click_and_typer_imports_until_used() -> None:
+    real_import_module = importlib.import_module
+    calls = []
+
+    class _FakeClickException(Exception):
+        exit_code = 1
+
+        def show(self) -> None:
+            return None
+
+    class _FakeClickExit(Exception):
+        def __init__(self, code: int = 0) -> None:
+            self.exit_code = code
+
+    class _FakeTyper:
+        Typer = object
+
+    class _FakeClick:
+        ClickException = _FakeClickException
+
+        class exceptions:
+            Exit = _FakeClickExit
+
+    def _tracking_import(name: str, package=None):
+        if name == 'click':
+            calls.append(name)
+            return _FakeClick
+        if name == 'typer':
+            calls.append(name)
+            return _FakeTyper
+        return real_import_module(name, package)
+
+    importlib.import_module = _tracking_import
+    try:
+        reloaded = importlib.reload(runtime_module)
+        assert calls == []
+        assert reloaded.click.ClickException is _FakeClickException
+        assert calls == ['click']
+        assert reloaded.typer.Typer is object
+        assert calls == ['click', 'typer']
+    finally:
+        importlib.import_module = real_import_module
+        importlib.reload(runtime_module)
+
+
+def test_package_metadata_runtime_import_does_not_require_cli_frameworks() -> None:
+    real_import_module = importlib.import_module
+    calls = []
+
+    def _tracking_import(name: str, package=None):
+        if name in {'click', 'typer'}:
+            calls.append(name)
+            message = 'unexpected CLI framework import: {0}'.format(name)
+            raise AssertionError(message)
+        return real_import_module(name, package)
+
+    importlib.import_module = _tracking_import
+    try:
+        importlib.reload(runtime_module)
+        importlib.reload(package_metadata_runtime_module)
+        assert calls == []
+    finally:
+        importlib.import_module = real_import_module
+        importlib.reload(runtime_module)
+        importlib.reload(package_metadata_runtime_module)
 
 
 def test_run_app_handles_cli_error(monkeypatch):

@@ -1,6 +1,6 @@
 # Getting Started
 
-- **Last Updated**: 2026-03-03
+- **Last Updated**: 2026-04-13
 - **Reference map**: [Docs Index](../README.md)
 
 One-page setup for a new contributor cloning the repository on a clean machine.
@@ -8,8 +8,8 @@ One-page setup for a new contributor cloning the repository on a clean machine.
 ## Prerequisites
 
 - Git (for clone/pull/push)
-- Python 3.12 (recommended default dev version)
-- `uv` (recommended) or `pip + venv`
+- One conda-compatible host env manager: `micromamba`, `mamba`, or `conda`
+- A system Python interpreter for bootstrap-safe repo commands
 - Node.js major version from [`.node-version`](../../.node-version) when running doc/schema checks
 
 ---
@@ -23,62 +23,42 @@ cd di-effect
 
 ---
 
-## Create Dev Environment (Recommended: uv + lockfile)
+## Create Canonical Host Env
 
 ```bash
-uv venv var/venvs/dev --python 3.12
-uv pip sync --python var/venvs/dev/bin/python .config/requirements/requirements-dev.lock
-var/venvs/dev/bin/python -m scripts.checks.check_dev_toolchain_runtime
+python -m scripts.env.manage_host_env apply
+python -m scripts.env.manage_host_env doctor
 ```
 
-Lockfile: [requirements-dev.lock](../../.config/requirements/requirements-dev.lock).
-On Windows, replace `var/venvs/dev/bin/python` with `var/venvs/dev/Scripts/python.exe`.
-
-Optional dependency profiles (pick only what you need, and at most one pydantic2 profile per env):
-
-```bash
-uv pip install -r .config/requirements/requirements-optional-pydantic1.lock
-# or:
-uv pip install -r .config/requirements/requirements-optional-pydantic2.lock
-```
-
-Optional profile lockfiles:
-[requirements-optional-pydantic1.lock](../../.config/requirements/requirements-optional-pydantic1.lock),
-[requirements-optional-pydantic2.lock](../../.config/requirements/requirements-optional-pydantic2.lock).
-
-Fallback when lockfiles are intentionally unavailable:
-
-```bash
-uv pip install -r .config/requirements/requirements-optional-pydantic1.txt
-# or:
-uv pip install -r .config/requirements/requirements-optional-pydantic2.txt
-```
-
-Fallback floating profiles:
-[requirements-optional-pydantic1.txt](../../.config/requirements/requirements-optional-pydantic1.txt),
-[requirements-optional-pydantic2.txt](../../.config/requirements/requirements-optional-pydantic2.txt).
+The canonical host env contract lives in
+[host_env.toml](../../.config/tooling/repo/host_env.toml) and
+[environment.yml](../../.config/tooling/conda/environment.yml).
+`environment.yml` seeds only the substrate env. `apply` performs the lock-first `dev` sync and
+records the shared requirements proof used by `doctor`.
+The repository no longer treats `.venv`, `venv`, or `var/venvs/dev` as canonical development
+surfaces.
 
 ---
-
-## Alternative: pip + venv
-
-```bash
-python -m venv var/venvs/dev
-var/venvs/dev/bin/python -m pip install --upgrade pip
-var/venvs/dev/bin/python -m pip install -r .config/requirements/requirements-dev.lock
-var/venvs/dev/bin/python -m scripts.checks.check_dev_toolchain_runtime
-```
-
-If lockfile is unavailable for your workflow, use:
+## Resolve Active Interpreter
 
 ```bash
-var/venvs/dev/bin/python -m pip install -r .config/requirements/requirements-dev.txt
+python -m scripts.env.manage_host_env python --ensure
 ```
 
-Fallback file: [requirements-dev.txt](../../.config/requirements/requirements-dev.txt).
-On Windows, replace `var/venvs/dev/bin/python` with `var/venvs/dev/Scripts/python.exe`.
+If you want plain `python` in your shell to point at the canonical env, activate `di-effect` with
+your manager's standard activation command.
+This command only ensures the canonical interpreter exists and prints its path. Use
+`python -m scripts.env.manage_host_env apply` when you need full host-env convergence.
 
-If the active interpreter later drifts and `mdformat` / `pre_commit` disappear, repair it in place:
+---
+## Optional Profiles
+
+Keep the shared host env on the baseline `dev` group.
+Install optional pydantic profiles only in purpose-built non-shared envs, and use at most one
+pydantic2 profile per env.
+
+If the active host interpreter later drifts and `mdformat` / `pre_commit` disappear, repair it in
+place:
 
 ```bash
 python -m scripts.checks.check_dev_toolchain_runtime --repair
@@ -153,6 +133,8 @@ python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag a
 ## Cross-Environment Reproducibility Notes
 
 - Prefer lockfiles (`*.lock`) over floating `*.txt` in team workflows.
+- Keep the canonical shared development baseline in the tracked host env rather than repo-local
+  virtualenvs.
 - Keep Node major aligned with [`.node-version`](../../.node-version) for Mermaid/Spectral checks.
 - Keep local overrides in untracked file `.config/env/integration/.env.integration.local`, seeded
   from [`.env.integration.example`](../../.config/env/integration/.env.integration.example).
