@@ -5,7 +5,7 @@
 ## Status
 
 - State: implemented
-- Progress: 23/24 completed
+- Progress: 25/25 completed
 - Last Updated: 2026-04-13
 
 ---
@@ -57,4 +57,4 @@
 - [x] 2.8 Validate package-owner coverage for host-env contract helpers after wrapper retirement.
 - [x] 2.9 Validate wrapper tests against direct package-owner host-env imports after alias
   retirement.
-- [ ] 2.10 Archive the change after closeout and live-spec synchronization.
+- [x] 2.10 Archive the change after closeout and live-spec synchronization.

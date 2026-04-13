@@ -5,7 +5,7 @@
 ## Status
 
 - State: implemented
-- Progress: 10/11 completed
+- Progress: 11/11 completed
 - Last Updated: 2026-04-13
 
 ---
@@ -32,4 +32,4 @@
 - [x] 2.1 Run codebase search for remaining live tracked `bootstrap_env` references.
 - [x] 2.2 Run `openspec validate --changes`.
 - [x] 2.3 Run targeted pytest on the surviving environment entrypoints.
-- [ ] 2.4 Archive the change after closeout and live-spec synchronization.
+- [x] 2.4 Archive the change after closeout and live-spec synchronization.

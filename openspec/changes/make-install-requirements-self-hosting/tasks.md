@@ -5,7 +5,7 @@
 ## Status
 
 - State: implemented
-- Progress: 13/14 completed
+- Progress: 14/14 completed
 - Last Updated: 2026-04-13
 
 ---
@@ -37,4 +37,4 @@
   execution works from a bare interpreter.
 - [x] 2.4 Validate package-owner coverage for requirements-management helpers after wrapper
   retirement.
-- [ ] 2.5 Archive the change after closeout and live-spec synchronization.
+- [x] 2.5 Archive the change after closeout and live-spec synchronization.

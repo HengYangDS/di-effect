@@ -5,7 +5,7 @@
 ## Status
 
 - State: implemented
-- Progress: 10/11 completed
+- Progress: 11/11 completed
 - Last Updated: 2026-04-13
 
 ---
@@ -32,4 +32,4 @@
 
 - [x] 2.1 Run targeted runtime tests with CLI frameworks present.
 - [x] 2.2 Run the affected non-CLI check tests in a minimal environment without `click` or `typer`.
-- [ ] 2.3 Archive the change after closeout and live-spec synchronization.
+- [x] 2.3 Archive the change after closeout and live-spec synchronization.

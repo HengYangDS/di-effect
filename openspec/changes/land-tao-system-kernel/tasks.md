@@ -4,8 +4,8 @@ ______________________________________________________________________
 
 ## Status
 
-- State: in-progress
-- Progress: 10/15 completed
+- State: implemented
+- Progress: 15/15 completed
 - Last Updated: 2026-04-12
 
 ______________________________________________________________________
@@ -35,22 +35,22 @@ ______________________________________________________________________
   proof.
 - [x] 1.6 Land Temporal and Docker runtime governance so Docker-first claims become operationally
   true.
-- [ ] 1.7 Land OpenSpec and docs compaction so the branch can be explained by one coherent
+- [x] 1.7 Land OpenSpec and docs compaction so the branch can be explained by one coherent
   normative story.
-- [ ] 1.8 Land the remaining package convergence and shared substrate extraction in proofable
+- [x] 1.8 Land the remaining package convergence and shared substrate extraction in proofable
   structural slices.
 
 ______________________________________________________________________
 
 ## Validation
 
-- [ ] 2.1 Keep OpenSpec completeness and artifact-path validation green for all active changes.
-- [ ] 2.2 Run the targeted proof closure and temporary-index diff checks for each detached slice
+- [x] 2.1 Keep OpenSpec completeness and artifact-path validation green for all active changes.
+- [x] 2.2 Run the targeted proof closure and temporary-index diff checks for each detached slice
   before real-index staging.
 
 ______________________________________________________________________
 
 ## Closeout
 
-- [ ] 3.1 Archive the program change only after the branch scope is no longer one mixed mega-batch
+- [x] 3.1 Archive the program change only after the branch scope is no longer one mixed mega-batch
   and every detached slice has landed or been moved to its own narrower active change.
