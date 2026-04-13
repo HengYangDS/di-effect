@@ -71,12 +71,20 @@ def _normalize_sync_back(value: str) -> str:
     raise ValueError(message)
 
 
+def _time_ns() -> int:
+    """Return the current time in nanoseconds with fallback for Python 3.6."""
+    try:
+        return time.time_ns()
+    except AttributeError:
+        return int(time.time() * 1e9)
+
+
 def _resolve_shadow_root(raw: str) -> Tuple[str, bool]:
     """Return the effective shadow root path and whether it is ephemeral."""
     token = str(raw or '').strip() or _DEFAULT_SHADOW_ROOT
     if token != _DEFAULT_SHADOW_ROOT:
         return token, False
-    suffix = '{0}-{1}'.format(os.getpid(), time.time_ns())
+    suffix = '{0}-{1}'.format(os.getpid(), _time_ns())
     return '{0}-{1}'.format(token.rstrip('/'), suffix), True
 
 
@@ -255,7 +263,7 @@ def _shadow_command_env(
 
 def _shadow_pycache_prefix(shadow_root: str) -> str:
     """Return one per-invocation pycache path rooted under the shadow repo."""
-    suffix = '{0}-{1}'.format(os.getpid(), time.time_ns())
+    suffix = '{0}-{1}'.format(os.getpid(), _time_ns())
     return '{0}/var/cache/pycache/{1}'.format(str(shadow_root).rstrip('/'), suffix)
 
 

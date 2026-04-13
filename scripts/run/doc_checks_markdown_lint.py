@@ -223,6 +223,9 @@ def _update_cache(
     )
 
 
+_build_markdownlint_command = _build_direct_markdownlint_command
+
+
 def _markdownlint_literal_paths(paths: Sequence[str]) -> List[str]:
     """Return literal markdownlint path arguments for a scoped markdown list."""
     return [':' + str(path).replace('\\', '/').strip() for path in paths]

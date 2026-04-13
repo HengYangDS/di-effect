@@ -15,8 +15,19 @@ from typing import NamedTuple
 from typing import Optional
 from typing import Tuple
 
-from di_effect_stdlib.config.loaders.files import load_toml_mapping
-from di_effect_stdlib.io.text import read_lines
+# ============================================================================
+# Exports
+# ============================================================================
+
+__all__ = [
+    'CondaEnvironmentBaseline',
+    'HostEnvContract',
+    'default_ide_sdk_name',
+    'load_conda_environment_baseline',
+    'load_host_env_contract',
+    'normalize_python_minor',
+    'resolve_repo_root',
+]
 
 # ============================================================================
 # Types and Constants
@@ -29,7 +40,18 @@ _PYTHON_MINOR_PARTS = 2
 
 
 class HostEnvContract(NamedTuple):
-    """Resolved host environment contract payload."""
+    """Resolved host environment contract payload.
+
+    Attributes:
+        root (Path): The repository root.
+        policy_path (Path): Path to the host env contract file.
+        env_name (str): The expected conda environment name.
+        python_version (str): The expected Python version string.
+        environment_file (Path): Path to the environment.yml file.
+        requirements_group (str): The requirements group name.
+        manager_candidates (Tuple[str, ...]): Supported manager tool names.
+        forbidden_local_env_paths (Tuple[Path, ...]): Deprecated env paths to remove.
+    """
 
     root: Path
     policy_path: Path
@@ -42,7 +64,13 @@ class HostEnvContract(NamedTuple):
 
 
 class CondaEnvironmentBaseline(NamedTuple):
-    """Minimal baseline extracted from the tracked conda environment file."""
+    """Minimal baseline extracted from the tracked conda environment file.
+
+    Attributes:
+        path (Path): Path to the environment.yml file.
+        name (str): The environment name from the file.
+        python_version (str): The Python version from the file.
+    """
 
     path: Path
     name: str
@@ -50,12 +78,19 @@ class CondaEnvironmentBaseline(NamedTuple):
 
 
 # ============================================================================
-# Helpers
+# Public API
 # ============================================================================
 
 
 def resolve_repo_root(start: Optional[Path] = None) -> Path:
-    """Resolve the repository root from one starting path."""
+    """Resolve the repository root from one starting path.
+
+    Args:
+        start (Optional[Path]): Optional starting path for search.
+
+    Returns:
+        Path: The resolved repository root.
+    """
     candidate = Path(start).expanduser().resolve() if start is not None else Path.cwd().resolve()
     if candidate.is_file():
         candidate = candidate.parent
@@ -70,7 +105,18 @@ def resolve_repo_root(start: Optional[Path] = None) -> Path:
 
 
 def load_host_env_contract(root: Optional[Path] = None) -> HostEnvContract:
-    """Load and validate the tracked host-development environment contract."""
+    """Load and validate the tracked host-development environment contract.
+
+    Args:
+        root (Optional[Path]): Optional repository root override.
+
+    Returns:
+        HostEnvContract: The resolved host environment contract.
+
+    Raises:
+        RuntimeError: When the contract file is missing or invalid.
+        TypeError: When the contract metadata has an invalid structure.
+    """
     resolved_root = _resolve_contract_root(root)
     policy_path = (resolved_root / HOST_ENV_CONTRACT_REL_PATH).resolve()
     if not policy_path.is_file():
@@ -115,12 +161,31 @@ def load_host_env_contract(root: Optional[Path] = None) -> HostEnvContract:
 
 
 def default_ide_sdk_name(contract: HostEnvContract) -> str:
-    """Return the canonical PyCharm SDK name for the host environment."""
+    """Return the canonical PyCharm SDK name for the host environment.
+
+    Args:
+        contract (HostEnvContract): The host environment contract.
+
+    Returns:
+        str: The canonical SDK name.
+    """
     return 'Python {0} ({1})'.format(contract.python_version, contract.env_name)
 
 
 def load_conda_environment_baseline(contract: HostEnvContract) -> CondaEnvironmentBaseline:
-    """Extract the tracked conda env name and Python version from environment.yml."""
+    """Extract the tracked conda env name and Python version from environment.yml.
+
+    Args:
+        contract (HostEnvContract): The host environment contract.
+
+    Returns:
+        CondaEnvironmentBaseline: The extracted environment baseline.
+
+    Raises:
+        RuntimeError: When the environment file is missing or incomplete.
+    """
+    from di_effect_stdlib.io.text import read_lines
+
     path = contract.environment_file
     if not path.is_file():
         message = 'Tracked conda environment file not found: {0}'.format(path)
@@ -150,7 +215,14 @@ def load_conda_environment_baseline(contract: HostEnvContract) -> CondaEnvironme
 
 
 def normalize_python_minor(version: str) -> str:
-    """Normalize one Python version string to major.minor form."""
+    """Normalize one Python version string to major.minor form.
+
+    Args:
+        version (str): The Python version string.
+
+    Returns:
+        str: The major.minor version string.
+    """
     token = str(version or '').strip()
     parts = token.split('.')
     if len(parts) >= _PYTHON_MINOR_PARTS and parts[0].isdigit() and parts[1].isdigit():
@@ -158,8 +230,20 @@ def normalize_python_minor(version: str) -> str:
     return token
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 def _resolve_contract_root(root: Optional[Path]) -> Path:
-    """Resolve the effective root for the host-env contract lookup."""
+    """Resolve the effective root for the host-env contract lookup.
+
+    Args:
+        root (Optional[Path]): Optional starting path.
+
+    Returns:
+        Path: The resolved contract lookup root.
+    """
     if root is None:
         return resolve_repo_root()
     candidate = Path(root).expanduser().resolve()
@@ -172,12 +256,33 @@ def _resolve_contract_root(root: Optional[Path]) -> Path:
 
 
 def _load_host_env_mapping(policy_path: Path) -> dict:
-    """Load the host env contract TOML into one Python mapping."""
+    """Load the host env contract TOML into one Python mapping.
+
+    Args:
+        policy_path (Path): Path to the TOML contract file.
+
+    Returns:
+        dict: The loaded contract mapping.
+    """
+    from di_effect_stdlib.config.loaders.files import load_toml_mapping
+
     return load_toml_mapping(policy_path)
 
 
 def _require_non_empty_string(value: object, *, key: str) -> str:
-    """Return one non-empty string value."""
+    """Return one non-empty string value.
+
+    Args:
+        value (object): The value to validate.
+        key (str): The key name for error reporting.
+
+    Returns:
+        str: The validated non-empty string.
+
+    Raises:
+        TypeError: When the value is not a string.
+        RuntimeError: When the string is empty.
+    """
     message = '{0} must be a non-empty string.'.format(key)
     if not isinstance(value, str):
         raise TypeError(message)
@@ -188,7 +293,19 @@ def _require_non_empty_string(value: object, *, key: str) -> str:
 
 
 def _require_string_tuple(value: object, *, key: str) -> Tuple[str, ...]:
-    """Return one unique tuple of non-empty strings."""
+    """Return one unique tuple of non-empty strings.
+
+    Args:
+        value (object): The value to validate.
+        key (str): The key name for error reporting.
+
+    Returns:
+        Tuple[str, ...]: The validated string tuple.
+
+    Raises:
+        TypeError: When the value is not a list.
+        RuntimeError: When the list is empty.
+    """
     message = '{0} must be a non-empty list[str].'.format(key)
     if not isinstance(value, list):
         raise TypeError(message)
@@ -203,7 +320,18 @@ def _require_string_tuple(value: object, *, key: str) -> Tuple[str, ...]:
 
 
 def _optional_string_tuple(value: object, *, key: str) -> Tuple[str, ...]:
-    """Return one optional tuple of unique non-empty strings."""
+    """Return one optional tuple of unique non-empty strings.
+
+    Args:
+        value (object): The value to validate.
+        key (str): The key name for error reporting.
+
+    Returns:
+        Tuple[str, ...]: The validated string tuple, or an empty tuple.
+
+    Raises:
+        TypeError: When the value is provided but is not a list.
+    """
     if value is None:
         return ()
     if not isinstance(value, list):
@@ -218,7 +346,15 @@ def _optional_string_tuple(value: object, *, key: str) -> Tuple[str, ...]:
 
 
 def _resolve_relative_path(root: Path, token: str) -> Path:
-    """Resolve one root-relative path token."""
+    """Resolve one root-relative path token.
+
+    Args:
+        root (Path): The repository root.
+        token (str): The relative path string.
+
+    Returns:
+        Path: The resolved absolute path.
+    """
     candidate = Path(token).expanduser()
     if candidate.is_absolute():
         return candidate.resolve()

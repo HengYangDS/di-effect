@@ -14,12 +14,13 @@ from datetime import date
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
-from pathlib import Path
 from typing import Mapping
-from typing import NamedTuple
 from typing import Tuple
 from typing import cast
 
+from di_effect_tooling.repo.doc_naming_types import DOC_NAMING_POLICY_DEFAULT_PATH
+from di_effect_tooling.repo.doc_naming_types import DOC_NAMING_POLICY_ENV
+from di_effect_tooling.repo.doc_naming_types import DocNamingExceptionEntry
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 
 # ============================================================================
@@ -27,36 +28,17 @@ from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 # ============================================================================
 
 __all__ = [
-    'DOC_NAMING_POLICY_DEFAULT_PATH',
-    'DOC_NAMING_POLICY_ENV',
-    'DOC_NAMING_POLICY_PATH',
-    'DOC_NAMING_GOVERNED_ROOT',
-    'DOC_NAMING_GENERAL_PATTERN',
-    'DOC_NAMING_ORDERED_PATTERN',
-    'DOC_NAMING_ADR_PATTERN',
-    'DOC_NAMING_FORBIDDEN_PATTERN',
-    'DOC_NAMING_EXCEPTION_REVIEW_WINDOW_DAYS',
-    'DOC_NAMING_DOCS_CONVENTION_FILE_EXCEPTIONS',
-    'DOC_NAMING_REPO_CONVENTION_FILE_EXCEPTIONS',
-    'DOC_NAMING_ROOT_ALLOW_FILE_EXCEPTIONS',
-    'DOC_NAMING_ORDERED_DIR_EXCEPTIONS',
-    'DOC_NAMING_EXEMPT_DIR_EXCEPTIONS',
     'DOC_NAMING_DOCS_CONVENTION_FILES',
-    'DOC_NAMING_REPO_CONVENTION_FILES',
     'DOC_NAMING_EXEMPT_FILES',
-    'DOC_NAMING_ORDERED_DIRS',
-    'DOC_NAMING_EXEMPT_DIRS',
+    'DOC_NAMING_GOVERNED_ROOT',
+    'DOC_NAMING_REPO_CONVENTION_FILES',
     'DOC_NAMING_ROOT_ALLOW_FILES',
-    'DocNamingExceptionEntry',
 ]
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-DOC_NAMING_POLICY_ENV = 'DI_EFFECT_DOC_NAMING_POLICY_PATH'
-DOC_NAMING_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_naming.toml')
-DOC_NAMING_POLICY_PATH = DOC_NAMING_POLICY_DEFAULT_PATH.as_posix()
 _DIR_SEGMENT_RE = re.compile(r'[a-z0-9_][a-z0-9_-]*$')
 DOC_NAMING_GOVERNED_ROOT: str
 DOC_NAMING_GENERAL_PATTERN: str
@@ -78,22 +60,6 @@ DOC_NAMING_ROOT_ALLOW_FILES: Tuple[str, ...]
 DOC_NAMING_NAME_PATTERN: str
 DOC_NAMING_DOUBLE_PREFIX_PATTERN: str
 DOC_NAMING_ADR_ALLOW_FILES: Tuple[str, ...]
-
-
-class DocNamingExceptionEntry(NamedTuple):
-    """One structured doc naming exception entry.
-
-    Attributes:
-        value (str): Exception value for the target category.
-        owner (str): Owner accountable for the exception.
-        reason (str): Human-readable reason for the exception.
-        expires_on (date): Review expiry date for the exception.
-    """
-
-    value: str
-    owner: str
-    reason: str
-    expires_on: date
 
 
 # ============================================================================
@@ -282,9 +248,6 @@ def _apply_payload(payload: dict) -> None:
     global DOC_NAMING_ORDERED_DIRS  # noqa: PLW0603
     global DOC_NAMING_EXEMPT_DIRS  # noqa: PLW0603
     global DOC_NAMING_ROOT_ALLOW_FILES  # noqa: PLW0603
-    global DOC_NAMING_NAME_PATTERN  # noqa: PLW0603
-    global DOC_NAMING_DOUBLE_PREFIX_PATTERN  # noqa: PLW0603
-    global DOC_NAMING_ADR_ALLOW_FILES  # noqa: PLW0603
 
     scope = payload.get('scope', {})
     if not isinstance(scope, dict):

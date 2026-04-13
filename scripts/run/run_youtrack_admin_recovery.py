@@ -29,6 +29,12 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 # CLI
 # ============================================================================
 
+
+def _apply_cli_options(ctx: typer.Context, args: SimpleNamespace) -> SimpleNamespace:
+    """Apply global CLI options to the parsed args (Compatibility helper)."""
+    return prepare_cli_args(ctx, args)
+
+
 app = typer.Typer(
     help='Recover one local YouTrack admin login into a canonical single-login state.',
     add_completion=False,

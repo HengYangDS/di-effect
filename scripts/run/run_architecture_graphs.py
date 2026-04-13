@@ -6,11 +6,13 @@
 
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 from typing import Dict
 from typing import List
 from typing import Optional
 
 from di_effect_stdlib.config.loaders.files import write_json_document
+from di_effect_stdlib.io.text import write_text
 from di_effect_stdlib.logging.formatting import utc_now
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
@@ -39,10 +41,17 @@ DEFAULT_SOURCE = SCRIPT_ROOT / 'packages' / 'di-effect-core' / 'src'
 DEFAULT_LIKEC4_DIR = SCRIPT_ROOT / 'tools' / 'likec4' / 'models'
 DEFAULT_LIKEC4_OUTDIR = SCRIPT_ROOT / 'var' / 'artifacts' / 'diagrams' / 'likec4'
 DEFAULT_SUMMARY = SCRIPT_ROOT / 'var' / 'reports' / 'architecture' / 'graph-summary.json'
+DEFAULT_SKIP_MARKER = 'architecture-graphs-skip'
 
 # ============================================================================
 # CLI
 # ============================================================================
+
+
+def _apply_cli_options(ctx: typer.Context, args: Any) -> Any:
+    """Apply global CLI options to the parsed args (Compatibility helper)."""
+    return prepare_cli_args(ctx, args)
+
 
 app = typer.Typer(help='Generate architecture graphs with repo defaults.', add_completion=False)
 
@@ -250,6 +259,17 @@ def _run(args: SimpleNamespace) -> int:
     env = apply_pythonpath()
     if args.changed_only and _should_skip_changed_only(args):
         emit_line('No relevant architecture changes detected; skipping graph generation.')
+        summary: Dict[str, object] = {
+            'generated_at': utc_now(),
+            'package': args.package,
+            'status': 'skipped',
+            'reason': 'No relevant architecture changes detected; skipping graph generation.',
+            'steps': [{'name': 'change_detection', 'status': 'skipped'}],
+        }
+        marker_path = ensure_output_file(Path(DEFAULT_SKIP_MARKER))
+        write_text(marker_path, f'{summary["reason"]}\n', encoding='utf-8')
+        emit_line(f'Skip marker: {format_path(marker_path, SCRIPT_ROOT)}')
+        _write_summary(summary, Path(args.summary))
         return 0
     summary: Dict[str, object] = {
         'generated_at': utc_now(),
