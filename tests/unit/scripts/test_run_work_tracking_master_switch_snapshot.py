@@ -50,7 +50,7 @@ def _args(**overrides):
 # ============================================================================
 
 
-def test_run_snapshot_archives_and_indexes(tmp_path, monkeypatch):
+def test_run_snapshot_archive_and_indexes(tmp_path, monkeypatch):
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     captured = {}
 

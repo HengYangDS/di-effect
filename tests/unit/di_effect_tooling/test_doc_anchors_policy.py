@@ -16,7 +16,7 @@ from tests._toml import write_toml_mapping_text_file
 
 def test_defaults_are_loaded():
     assert doc_anchors_policy.DOC_ANCHORS_DEFAULT_ROOT == 'docs'
-    assert not doc_anchors_policy.DOC_ANCHORS_DEFAULT_INCLUDE_ARCHIVES
+    assert not doc_anchors_policy.DOC_ANCHORS_DEFAULT_INCLUDE_ARCHIVE
     assert not doc_anchors_policy.DOC_ANCHORS_DEFAULT_INCLUDE_TRANSLATION_BACKUP
     assert not doc_anchors_policy.DOC_ANCHORS_DEFAULT_ONLY_READMES
     assert '.git' in doc_anchors_policy.DOC_ANCHORS_DEFAULT_EXCLUDE_DIRS
@@ -31,7 +31,7 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
             [
                 '[defaults]',
                 'root = "docs/custom"',
-                'include_archives = true',
+                'include_archive = true',
                 'include_translation_backup = true',
                 'only_readmes = true',
                 'exclude_dirs = [".git", "tmp"]',
@@ -48,7 +48,7 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     module = importlib.reload(doc_anchors_policy)
     try:
         assert module.DOC_ANCHORS_DEFAULT_ROOT == 'docs/custom'
-        assert module.DOC_ANCHORS_DEFAULT_INCLUDE_ARCHIVES
+        assert module.DOC_ANCHORS_DEFAULT_INCLUDE_ARCHIVE
         assert module.DOC_ANCHORS_DEFAULT_INCLUDE_TRANSLATION_BACKUP
         assert module.DOC_ANCHORS_DEFAULT_ONLY_READMES
         assert module.DOC_ANCHORS_DEFAULT_EXCLUDE_DIRS == ('.git', 'tmp')

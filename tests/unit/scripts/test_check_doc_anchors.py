@@ -65,7 +65,7 @@ def test_run_emits_failure_report_for_broken_anchor_references(monkeypatch, tmp_
     exit_code = module._run(  # noqa: SLF001
         SimpleNamespace(
             root=str(docs_root),
-            include_archives=False,
+            include_archive=False,
             include_translation_backup=False,
             exclude_dirs='',
             only_readmes=False,
@@ -111,7 +111,7 @@ def test_run_emits_success_when_all_anchor_references_resolve(monkeypatch, tmp_p
     exit_code = module._run(  # noqa: SLF001
         SimpleNamespace(
             root=str(docs_root),
-            include_archives=False,
+            include_archive=False,
             include_translation_backup=False,
             exclude_dirs='',
             only_readmes=False,

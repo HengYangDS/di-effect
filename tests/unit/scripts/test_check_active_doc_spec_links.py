@@ -116,7 +116,7 @@ def test_validate_body_spec_reference_rejects_domain_placeholder(tmp_path: Path)
     assert 'placeholder `<domain>` is retired' in issue
 
 
-def test_main_ignores_archives_and_flags_active_docs(tmp_path: Path, monkeypatch) -> None:
+def test_main_ignores_archive_and_flags_active_docs(tmp_path: Path, monkeypatch) -> None:
     _write(
         tmp_path / 'docs' / 'dec' / 'accepted' / 'demo.md',
         '\n'.join(
@@ -130,7 +130,7 @@ def test_main_ignores_archives_and_flags_active_docs(tmp_path: Path, monkeypatch
         ),
     )
     _write(
-        tmp_path / 'docs' / 'dec' / 'archives' / 'demo.md',
+        tmp_path / 'docs' / 'dec' / 'archive' / 'demo.md',
         '\n'.join(
             [
                 '---',

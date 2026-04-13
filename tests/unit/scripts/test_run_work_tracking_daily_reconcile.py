@@ -39,7 +39,7 @@ def _args(**overrides):
 # ============================================================================
 
 
-def test_run_archives_latest_and_index(tmp_path, monkeypatch):
+def test_run_archive_latest_and_index(tmp_path, monkeypatch):
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
 
     def _fake_reconcile(args):  # noqa: ANN001

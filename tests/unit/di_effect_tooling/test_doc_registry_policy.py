@@ -35,7 +35,7 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
                 'allowed_statuses = ["Active", "Draft"]',
                 'domain_map_cols = 4',
                 'registry_cols = 6',
-                'coverage_exclude_dirs = ["archives", "legacy"]',
+                'coverage_exclude_dirs = ["archive", "legacy"]',
                 '',
                 '[[domain_map.fallback]]',
                 'prefix = "custom/"',
@@ -52,7 +52,7 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         assert module.DOC_REGISTRY_ALLOWED_STATUS == ('Active', 'Draft')
         assert module.DOC_REGISTRY_DOMAIN_MAP_COLS == 4
         assert module.DOC_REGISTRY_REGISTRY_COLS == 6
-        assert module.DOC_REGISTRY_COVERAGE_EXCLUDE_DIRS == ('archives', 'legacy')
+        assert module.DOC_REGISTRY_COVERAGE_EXCLUDE_DIRS == ('archive', 'legacy')
         assert module.DOC_REGISTRY_DEFAULT_DOMAIN_MAP == (('custom/', 'CUS'),)
     finally:
         monkeypatch.delenv('DI_EFFECT_DOC_REGISTRY_POLICY_PATH', raising=False)

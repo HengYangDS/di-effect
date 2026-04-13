@@ -75,7 +75,7 @@ def test_doc_anchors_emits_error_when_root_missing(monkeypatch, tmp_path: Path):
     exit_code = check_doc_anchors._run(  # noqa: SLF001
         SimpleNamespace(
             root='docs',
-            include_archives=False,
+            include_archive=False,
             include_translation_backup=False,
             exclude_dirs='',
             only_readmes=False,

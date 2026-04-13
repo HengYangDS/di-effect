@@ -257,7 +257,7 @@ def test_closeout_task_branch_integrates_and_retires_clean_unlanded_worktree(
     assert deleted_ref.returncode != 0
 
 
-def test_closeout_task_branch_archives_landed_ref_only_branch(tmp_path: Path) -> None:
+def test_closeout_task_branch_archive_landed_ref_only_branch(tmp_path: Path) -> None:
     repo = _init_repo(tmp_path)
     _create_task_branch(repo)
     task_head = _run_git(repo, 'rev-parse', 'task/demo').stdout.strip()
