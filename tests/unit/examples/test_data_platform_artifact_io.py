@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
-from examples.solutions.data_platform._shared import _artifact_io as artifact_io
-from examples.solutions.data_platform._shared import _data_map_health as data_map_health
+from examples.solutions.data_platform._shared import _artifact_io
+from examples.solutions.data_platform._shared import _data_map_health
 from tests._json import parse_json_mapping_text
 from tests._json import parse_jsonl_text
 
@@ -15,11 +15,11 @@ from tests._json import parse_jsonl_text
 
 
 def test_write_json_and_jsonl_use_canonical_json_helpers(tmp_path) -> None:
-    json_target = artifact_io.write_json(
+    json_target = _artifact_io.write_json(
         tmp_path / 'artifacts' / 'sample.json',
         {'b': 2, 'a': 1},
     )
-    jsonl_target = artifact_io.write_jsonl(
+    jsonl_target = _artifact_io.write_jsonl(
         tmp_path / 'artifacts' / 'sample.jsonl',
         [{'b': 2, 'a': 1}, {'a': 3}],
     )
@@ -40,7 +40,7 @@ def test_write_data_map_snapshot_creates_parent_and_writes_mapping(tmp_path) -> 
         'lineage': [],
     }
 
-    target = data_map_health.write_data_map_snapshot(
+    target = _data_map_health.write_data_map_snapshot(
         tmp_path / 'nested' / 'data_map.json',
         snapshot,
     )
