@@ -10,8 +10,8 @@ singular:
 
 - `python -m scripts.env.manage_host_env`
 - `python -m di_effect_cli.doctor env install`
-- [`.config/tooling/repo/host_env.toml`](../../../.config/tooling/repo/host_env.toml)
-- [`.config/tooling/conda/environment.yml`](../../../.config/tooling/conda/environment.yml)
+- [`.config/tooling/repo/host_env.toml`](../../../../.config/tooling/repo/host_env.toml)
+- [`.config/tooling/conda/environment.yml`](../../../../.config/tooling/conda/environment.yml)
 
 Keeping `bootstrap_env.py` alive still preserves the old recipe-printer worldview (`pip`, `uv`,
 `conda`, `poetry`) and therefore keeps a parallel environment narrative inside the repo.

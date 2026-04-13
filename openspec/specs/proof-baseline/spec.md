@@ -7,9 +7,7 @@
 Baseline proof requirements such as tests, lint, builds, and coverage.
 
 ---
-
 ## Requirements
-
 ### Requirement: Test Coverage Threshold
 
 The test suite MUST maintain a minimum coverage percentage as defined in
@@ -504,3 +502,24 @@ after the refreshed baseline is written.
 - THEN the strict audit lane MUST pass
 - AND maintainers MUST NOT need unrelated repository-wide style cleanup just to
   close the baseline refresh
+
+### Requirement: Kernel Convergence Slices Use Blocking Changed-Scope Proof
+
+Kernel convergence slices MUST run changed-scope blocking proof for encoding, markdown, package
+deployment, package metadata, and governed residue before broader structural folding continues.
+
+#### Scenario: changed-scope residue fails before the slice expands
+
+- GIVEN a selected kernel-convergence slice touches governed encoding, markdown, deployment, or
+  package-metadata surfaces
+- WHEN the slice proof closure runs
+- THEN those changed-scope checks MUST fail the slice before broader convergence continues
+- AND maintainers MUST resolve the residue instead of postponing it to a later mixed batch
+
+#### Scenario: structural package fold waits for supporting proof surfaces
+
+- GIVEN a package-convergence slice depends on package metadata, deployment, or residue checks
+- WHEN those supporting proof surfaces are not yet green for the changed scope
+- THEN the structural fold MUST stop
+- AND the supporting proof surfaces MUST be repaired before the fold is treated as ready
+

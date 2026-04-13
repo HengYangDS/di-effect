@@ -149,6 +149,6 @@ before any optional projection surface is considered.
 ## Open Questions
 
 - Post-convergence tooling evaluation is now tracked in
-  [Modern Tooling Replacement Matrix](../../../docs/planning/ecosystem/eco-006-modern-tooling-replacement-matrix.md).
+  [Modern Tooling Replacement Matrix](../../../../docs/planning/ecosystem/eco-006-modern-tooling-replacement-matrix.md).
   Current recommendation: `mise` remains optional projection only, `.envrc` remains subordinate,
   and `pixi` is the only serious authority-replacement candidate.

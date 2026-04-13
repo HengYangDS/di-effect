@@ -93,4 +93,4 @@ That is not merely redundant. It recreates a shadow kernel.
 ## Open Questions
 
 - Whether `pixi` should later replace the current host-env substrate. That follow-up is tracked in
-  [Modern Tooling Replacement Matrix](../../../docs/planning/ecosystem/eco-006-modern-tooling-replacement-matrix.md).
+  [Modern Tooling Replacement Matrix](../../../../docs/planning/ecosystem/eco-006-modern-tooling-replacement-matrix.md).
