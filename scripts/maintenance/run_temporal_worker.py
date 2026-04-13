@@ -534,7 +534,9 @@ def _append_runtime_fact_record(*, payload: Dict[str, Any], result: Dict[str, An
     """Append runtime fact JSONL fallback and chronicle rows best-effort."""
     runtime_fact_path = _WORKER_RUNTIME.get('runtime_fact_path')
     path = (
-        runtime_fact_path if isinstance(runtime_fact_path, Path) else _resolve_runtime_fact_path()
+        runtime_fact_path
+        if isinstance(runtime_fact_path, Path)
+        else _resolve_runtime_fact_path()
     )
     row = temporal_worker_logic.build_runtime_fact_record(payload=payload, result=result)
     with contextlib.suppress(OSError):

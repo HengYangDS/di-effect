@@ -16,7 +16,7 @@ subject-transition kernel. The active kernel is:
 This blueprint is the semantic compression layer that binds RepoOS, DocOS, OpenSpec, local
 collaboration, Docker-first runtime, and evolution feedback into one readable kernel grammar.
 
----
+`Tao + Subject + Transition + Chronicle`
 
 ## Kernel Compression
 
@@ -64,7 +64,10 @@ Chronicle records what actually happened, with timestamps, proof ids, principle 
 inscription refs, and escape signals. Reports, ledgers, dashboards, and generated views are all
 projections of Chronicle or of canonical owner surfaces.
 
----
+1. entropy must not increase,
+1. required context must not increase,
+1. repeated late failures must move left, and
+1. repeated parallel expression must compact.
 
 ## Kernel Constitution
 
@@ -102,7 +105,7 @@ under `var/tools/<stack>/`.
 When a bootstrap or projection surface disagrees with Chronicle, Chronicle wins and the other
 surface is residue.
 
----
+The only execution truth stream.
 
 ## Planes Derived From The Kernel
 
@@ -118,7 +121,7 @@ surface is residue.
 `Constitution`, `Method`, `Use`, and `Evidence` are working grammar inside these planes, not extra
 planes.
 
----
+### Chronicle Wins
 
 ## Full Tao System
 
@@ -159,7 +162,8 @@ Rules:
 A role label such as `spec`, `build`, or `verify` is useful only when it sharpens subject routing or
 proof closure. It must not become a parallel ontology.
 
----
+A role label such as `spec`, `build`, or `verify` is useful only when it sharpens subject routing or
+proof closure. It must not become a parallel ontology.
 
 ## Runtime And Persistence Model
 
@@ -172,7 +176,10 @@ proof closure. It must not become a parallel ontology.
 For this repository, the canonical local PostgreSQL example is the Temporal backing store mounted at
 `var/tools/autonomy/temporal-postgres/`.
 
----
+1. the self-hosting repository system rail: governance, tooling, documentation, collaboration,
+   runtime, and proof surfaces; and
+1. the `di-effect` capability system rail: the business and technical capability packages that
+   ultimately serve real use cases.
 
 ## Two Rails Under One Kernel
 
@@ -302,7 +309,7 @@ observe chronicle -> detect repetition or escape -> resolve subject -> choose re
 Rules:
 
 1. the same loop governs business code, docs, policy, collaboration, and the kernel itself,
-1. "meta-thinking" is simply the loop applied to tao, owner, transition, or chronicle subjects,
+1. "meta-thinking" is fully the loop applied to tao, owner, transition, or chronicle subjects,
    not a second operating system, and
 1. higher-order reflection stays MECE by re-entering the same loop at a different subject, instead
    of inventing extra permanent layers.

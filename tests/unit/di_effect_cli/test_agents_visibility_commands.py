@@ -110,9 +110,7 @@ def test_task_status_human_output(monkeypatch, tmp_path, capsys):
 def test_task_status_json_uses_explicit_coordination_fields(monkeypatch, capsys):
     monkeypatch.setattr(task_status_cmd, 'sync_board', lambda: None)
     monkeypatch.setattr(task_status_cmd, 'load_executions', dict)
-    monkeypatch.setattr(
-        task_status_cmd, 'current_execution_for_task', lambda task_id, executions=None: {}
-    )
+    monkeypatch.setattr(task_status_cmd, 'current_execution_for_task', lambda task_id, executions=None: {})
     monkeypatch.setattr(task_status_cmd, 'load_events', list)
     monkeypatch.setattr(
         task_status_cmd,
@@ -246,9 +244,7 @@ def test_task_status_json_reads_transition_capsule_from_handoff_json(
     monkeypatch.setattr(task_status_cmd, 'get_paths', lambda: paths)
     monkeypatch.setattr(task_status_cmd, 'sync_board', lambda: None)
     monkeypatch.setattr(task_status_cmd, 'load_executions', dict)
-    monkeypatch.setattr(
-        task_status_cmd, 'current_execution_for_task', lambda task_id, executions=None: {}
-    )
+    monkeypatch.setattr(task_status_cmd, 'current_execution_for_task', lambda task_id, executions=None: {})
     monkeypatch.setattr(task_status_cmd, 'load_events', list)
     monkeypatch.setattr(
         task_status_cmd,

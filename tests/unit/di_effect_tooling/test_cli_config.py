@@ -68,6 +68,7 @@ def test_prepare_cli_args_can_capture_applied_sources(monkeypatch) -> None:
     assert args.applied_sources == {'output': 'file', 'limit': 'env'}
 
 
+
 def test_resolve_cli_path_normalizes_relative_input(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.chdir(tmp_path)
 

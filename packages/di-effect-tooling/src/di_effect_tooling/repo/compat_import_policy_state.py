@@ -262,6 +262,11 @@ def _build_import_text_scan_hints() -> Tuple[str, ...]:
 # Module State
 # ============================================================================
 
+CACHE_ENV = 'DI_EFFECT_COMPAT_IMPORTS_CACHE'
+CACHE_PATH_ENV = 'DI_EFFECT_COMPAT_IMPORTS_CACHE_PATH'
+CACHE_VERSION = 1
+DEFAULT_CACHE_PATH = Path('var/cache/repo/compat_imports.json')
+
 DISALLOWED_MODULES = _stdlib_same_name_modules()
 DISALLOWED_RUNTIME_MODULES = _compat_runtime_modules()
 DISALLOWED_STDLIB_MODULE_SYMBOLS = _compat_stdlib_module_symbols()

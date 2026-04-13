@@ -15,6 +15,71 @@
 - Version, `requires-python`, license, authors, and readme are consistent across packages.
 - Package names are the distribution names; module names live under `src/`.
 
+---
+## Package Topology (Required)
+
+- Machine SSOT lives in
+  [`package_metadata.toml`](../../../.config/tooling/repo/package_metadata.toml).
+- Every package must declare one topology row with `track`, `role`, `disposition`, `reason`, and
+  `target` when folded.
+- [`assembly_dependency_contracts.toml`](../../../.config/tooling/repo/assembly_dependency_contracts.toml)
+  is a derived enforcement surface. It must admit the internal dependencies that topology requires
+  and must not silently contradict package topology truth.
+- `track` expresses whether the package belongs to the shared substrate/boundary layer, the
+  repository self-hosting system, or the `di-effect` capability system: `shared`, `system`, or
+  `capability`.
+- `role` expresses the package function inside that track: `kernel`, `foundation`, `contracts`,
+  `subject`, `surface`, `adapter`, `operations`, or `proof`.
+- `disposition = "keep"` means the package is an active top-level host on the current physical
+  surface. A kept package may still be a staging shell instead of a target-state canonical root.
+- `disposition = "fold"` means the package is migration residue and must converge into its
+  canonical host.
+- `disposition = "dissolve"` means the package is residue that must disappear through
+  redistribution rather than by folding into one host.
+- A package may still exist physically while marked `fold`; during that period it is not
+  architecture truth, only migration residue.
+- A package with `disposition = "keep"` must not add direct internal dependencies on packages marked
+  `fold` or `dissolve`; route through the canonical keep host instead.
+- Use [ADR-040](../../adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md) as
+  the current-state package-boundary rationale and this policy file as the machine-executable
+  contract.
+- Use [ADR-041](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md) for the
+  target-state dual-track package ontology after destructive host narrowing and package retirement
+  waves.
+
+---
+## Package Topology (Required)
+
+- Machine SSOT lives in
+  [`package_metadata.toml`](../../../.config/tooling/repo/package_metadata.toml).
+- Every package must declare one topology row with `track`, `role`, `disposition`, `reason`, and
+  `target` when folded.
+- [`assembly_dependency_contracts.toml`](../../../.config/tooling/repo/assembly_dependency_contracts.toml)
+  is a derived enforcement surface. It must admit the internal dependencies that topology requires
+  and must not silently contradict package topology truth.
+- `track` expresses whether the package belongs to the shared substrate/boundary layer, the
+  repository self-hosting system, or the `di-effect` capability system: `shared`, `system`, or
+  `capability`.
+- `role` expresses the package function inside that track: `kernel`, `foundation`, `contracts`,
+  `subject`, `surface`, `adapter`, `operations`, or `proof`.
+- `disposition = "keep"` means the package is an active top-level host on the current physical
+  surface. A kept package may still be a staging shell instead of a target-state canonical root.
+- `disposition = "fold"` means the package is migration residue and must converge into its
+  canonical host.
+- `disposition = "dissolve"` means the package is residue that must disappear through
+  redistribution rather than by folding into one host.
+- A package may still exist physically while marked `fold`; during that period it is not
+  architecture truth, only migration residue.
+- A package with `disposition = "keep"` must not add direct internal dependencies on packages marked
+  `fold` or `dissolve`; route through the canonical keep host instead.
+- Use [ADR-040](../../adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md) as
+  the current-state package-boundary rationale and this policy file as the machine-executable
+  contract.
+- Use [ADR-041](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md) for the
+  target-state dual-track package ontology after destructive host narrowing and package retirement
+  waves.
+
+---
 ## Package Topology (Required)
 
 - Machine SSOT lives in

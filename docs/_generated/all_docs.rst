@@ -47,6 +47,8 @@ All Docs
    ../adr/accepted/adr-037-ir-foundation-and-audit-envelope
    ../adr/accepted/adr-038-repo-ontology-and-projection-control-plane
    ../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence
+   ../adr/accepted/adr-040-package-topology-and-canonical-host-convergence
+   ../adr/accepted/adr-041-mece-package-ontology-and-extension-modes
    ../adr/adr-code-links
    ../adr/adr-dependency-map
    ../adr/adr-index
@@ -281,6 +283,8 @@ All Docs
    ../operations/blueprint/bp-023-claim-centric-living-system-blueprint
    ../operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map
    ../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure
+   ../operations/blueprint/bp-026-tao-system-full-landing-plan
+   ../operations/blueprint/bp-027-kernel-convergence-batch-fracture-plan
    ../operations/ci-checklist
    ../operations/ci-contract
    ../operations/deployment-checklist

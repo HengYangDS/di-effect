@@ -23,6 +23,7 @@ from di_effect_cli.agents.core.constants import OVERLAP_PREVIEW_LIMIT
 from di_effect_cli.agents.core.time import parse_ts
 from di_effect_cli.agents.core.worktree import same_worktree_root
 from di_effect_cli.agents.io.paths import get_paths
+from di_effect_contracts.repo.event_rows import event_text
 from di_effect_tooling.repo.worktree_runtime import build_default_task_worktree_path
 from di_effect_tooling.repo.worktree_runtime import evaluate_primary_worktree_branch
 from di_effect_tooling.repo.worktree_runtime import normalize_task_branch_name

@@ -40,9 +40,10 @@ None.
 
 ### Modified Capabilities
 
-- `runtime-readiness`: change=keep local YouTrack admin-recovery helper
-  documentation aligned with the policy-enforced pydoclint contract so runtime
-  recovery changes do not block policy closure on documentation drift alone
+- `runtime-readiness`: subject=youtrack-admin-recovery-docstrings; reuse=reuse;
+  change=keep local YouTrack admin-recovery helper documentation aligned with
+  the policy-enforced pydoclint contract so runtime recovery changes do not
+  block policy closure on documentation drift alone
 
 ---
 

@@ -24,7 +24,7 @@ from typing import Tuple
 
 from _hook.repo_loaders import load_docker_exec_module
 from _hook.repo_loaders import load_shadow_env_module
-from _repo_env import load_stdlib_text_module
+from _hook.repo_loaders import load_stdlib_text_module
 
 # ============================================================================
 # Exports
@@ -580,8 +580,7 @@ def _load_cached_docker_python(root: Path, cache_relative: Path) -> str:
     """Load a cached Docker Python executable candidate when present."""
     path = _docker_python_cache_path(root, cache_relative)
     try:
-        with load_stdlib_text_module().open_text(path) as handle:
-            return handle.read().strip()
+        return load_stdlib_text_module().read_text(path, encoding='utf-8').strip()
     except OSError:
         return ''
 
@@ -596,8 +595,13 @@ def _store_cached_docker_python(
     if candidate not in candidates:
         return
     path = _docker_python_cache_path(root, cache_relative)
-    with load_stdlib_text_module().open_text(path, mode='w', ensure_parent=True) as handle:
-        handle.write(candidate)
+    load_stdlib_text_module().write_text(
+        path,
+        candidate,
+        encoding='utf-8',
+        newline='\n',
+        ensure_parent=True,
+    )
 
 
 def _resolve_docker_python(

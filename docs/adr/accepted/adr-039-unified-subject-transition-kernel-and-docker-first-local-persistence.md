@@ -84,12 +84,12 @@ hard constraints instead of advisory preferences?
 
 ### Kernel Meaning
 
-| Kernel term   | Role                                      |
-| ------------- | ----------------------------------------- |
-| `Tao`         | objective function and invariants         |
-| `Subject`     | governed semantic object with one owner   |
-| `Transition`  | judged change over one or more subjects   |
-| `Chronicle`   | canonical memory of judged execution      |
+| Kernel term  | Role                                    |
+| ------------ | --------------------------------------- |
+| `Tao`        | objective function and invariants       |
+| `Subject`    | governed semantic object with one owner |
+| `Transition` | judged change over one or more subjects |
+| `Chronicle`  | canonical memory of judged execution    |
 
 ### Required Constitution
 
@@ -168,22 +168,22 @@ real collaborative capability. Removing `YouTrack` does not.
 
 ### Risks and Mitigations
 
-| Risk                                                     | Impact                        | Level  | Mitigation                                                              |
-| -------------------------------------------------------- | ----------------------------- | ------ | ----------------------------------------------------------------------- |
-| Migration leaves partial residue for a time              | mixed old/new language        | Medium | make residue explicit, bounded, and ordered by migration wave           |
-| Tooling still assumes `YouTrack` or fixed seats          | policy drift during migration | Medium | keep compatibility residue until runtime consumers are removed          |
-| Containerized PostgreSQL bind mount surprises operators  | local setup adjustments       | Medium | document canonical path and keep recovery tooling explicit              |
-| Chronicle durability migration takes more than one wave  | temporary dual-export period  | Medium | keep JSONL projection during migration while converging canonical store |
+| Risk                                                    | Impact                        | Level  | Mitigation                                                              |
+| ------------------------------------------------------- | ----------------------------- | ------ | ----------------------------------------------------------------------- |
+| Migration leaves partial residue for a time             | mixed old/new language        | Medium | make residue explicit, bounded, and ordered by migration wave           |
+| Tooling still assumes `YouTrack` or fixed seats         | policy drift during migration | Medium | keep compatibility residue until runtime consumers are removed          |
+| Containerized PostgreSQL bind mount surprises operators | local setup adjustments       | Medium | document canonical path and keep recovery tooling explicit              |
+| Chronicle durability migration takes more than one wave | temporary dual-export period  | Medium | keep JSONL projection during migration while converging canonical store |
 
 ---
 
 ## Alternatives
 
-| Option                                               | Assessment                                                                | Conclusion  |
-| ---------------------------------------------------- | ------------------------------------------------------------------------- | ----------- |
-| Keep existing control-plane mesh                     | preserves current duplication and residue pressure                        | Not adopted |
-| Event store + policy engine as new center            | substrate-first; still not enough for subject ownership and compaction    | Not adopted |
-| Fixed seats + external task tracker as architecture  | unnecessary ontology and replaceable execution detail                     | Not adopted |
+| Option                                              | Assessment                                                             | Conclusion  |
+| --------------------------------------------------- | ---------------------------------------------------------------------- | ----------- |
+| Keep existing control-plane mesh                    | preserves current duplication and residue pressure                     | Not adopted |
+| Event store + policy engine as new center           | substrate-first; still not enough for subject ownership and compaction | Not adopted |
+| Fixed seats + external task tracker as architecture | unnecessary ontology and replaceable execution detail                  | Not adopted |
 
 ---
 

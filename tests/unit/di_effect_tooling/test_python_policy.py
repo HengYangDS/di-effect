@@ -53,7 +53,7 @@ def test_require_python_config_value_supports_fallback_key() -> None:
         require_python_config_value(
             {'default': '3.12'},
             key='mypy',
-            fallback_key='default',
+            alternate_key='default',
         )
         == '3.12'
     )

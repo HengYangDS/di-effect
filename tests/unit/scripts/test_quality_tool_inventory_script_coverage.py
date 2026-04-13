@@ -110,3 +110,48 @@ def test_refs_from_ast_node_accepts_legacy_ast_string_nodes():
     )
 
     assert refs == {'scripts/checks/check_leaf.py'}
+
+
+def test_build_script_reference_graph_uses_graph_kernel_reachability(tmp_path: Path):
+    scripts_root = tmp_path / 'scripts'
+    (scripts_root / 'checks').mkdir(parents=True, exist_ok=True)
+    (scripts_root / 'run').mkdir(parents=True, exist_ok=True)
+
+    (scripts_root / 'checks' / 'check_leaf.py').write_text(
+        '"""leaf"""\n',
+        encoding='utf-8',
+    )
+    (scripts_root / 'run' / 'run_parent.py').write_text(
+        'from scripts.run.helper_plan import build_plan\n',
+        encoding='utf-8',
+    )
+    (scripts_root / 'run' / 'helper_plan.py').write_text(
+        'LEAF = "scripts.checks.check_leaf"\n',
+        encoding='utf-8',
+    )
+
+    graph = script_coverage._build_script_reference_graph(  # noqa: SLF001
+        tmp_path,
+        (
+            'scripts/checks/check_leaf.py',
+            'scripts/run/helper_plan.py',
+            'scripts/run/run_parent.py',
+        ),
+    )
+
+    assert graph.node_ids(kind='script') == (
+        'scripts/checks/check_leaf.py',
+        'scripts/run/helper_plan.py',
+        'scripts/run/run_parent.py',
+    )
+    assert graph.neighbors(
+        'scripts/run/run_parent.py',
+        relation_types=('references',),
+    ) == ('scripts/run/helper_plan.py',)
+    assert graph.reachable(
+        ('scripts/run/run_parent.py',),
+        relation_types=('references',),
+    ) == (
+        'scripts/checks/check_leaf.py',
+        'scripts/run/helper_plan.py',
+    )

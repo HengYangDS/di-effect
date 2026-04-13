@@ -15,8 +15,6 @@ from typing import Any
 from typing import Dict
 from typing import Optional
 
-from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_snapshot
-
 from di_effect_cli.agents.commands.task_contracts import task_responsible_agent_id
 from di_effect_cli.agents.core.time import parse_ts
 from di_effect_cli.agents.io.output import emit_json
@@ -34,6 +32,7 @@ from di_effect_cli.agents.state.projection import build_state_projection
 from di_effect_cli.agents.state.projection import state_projection_counts
 from di_effect_cli.agents.state.tasks import build_state
 from di_effect_cli.agents.state.tasks import status_counts
+from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_snapshot
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.output import emit_line
 

@@ -303,7 +303,7 @@ drift_check_commands = ["python -m scripts.checks.check_quality_tooling_inventor
 [registry.projection_sets.governance-reflection]
 description = "Derived Chronicle reflection and proposed-inscription report."
 derive_commands = ["python -m scripts.maintenance.generate_governance_reflection_report"]
-drift_check_commands = ["python -m scripts.maintenance.generate_governance_reflection_report"]
+drift_check_commands = ["python -m scripts.maintenance.generate_governance_reflection_report --check"]
 
 [registry.projection_sets.mcp-local-clients]
 description = "Rendered local MCP client configs and example projections."

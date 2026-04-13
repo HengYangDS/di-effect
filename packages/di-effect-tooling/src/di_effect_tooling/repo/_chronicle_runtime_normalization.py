@@ -15,7 +15,6 @@ from di_effect_contracts.repo.transition_capsule import handoff_locator_fields_p
 from di_effect_contracts.repo.transition_capsule import resolve_handoff_json_ref_fields
 from di_effect_contracts.repo.transition_capsule import resolve_transition_capsule_snapshot
 from di_effect_contracts.repo.transition_capsule import transition_capsule_has_handoff
-
 from di_effect_tooling.repo._chronicle_runtime_shared import _TRANSITION_CAPSULE_FIELD_SET
 from di_effect_tooling.repo._chronicle_runtime_shared import _TRANSITION_CONTINUITY_TRIGGER_FIELDS
 from di_effect_tooling.repo._chronicle_runtime_shared import _TRANSITION_LOADED_FIELDS
@@ -182,9 +181,7 @@ def _loaded_transition_has_capsule(
 ) -> bool:
     """Return whether one loaded transition row carries continuity capsule semantics."""
     for mapping in (normalized, payload_dict, row):
-        if isinstance(mapping.get('transition_capsule'), dict) and mapping.get(
-            'transition_capsule'
-        ):
+        if isinstance(mapping.get('transition_capsule'), dict) and mapping.get('transition_capsule'):
             return True
     if transition_capsule_has_handoff({**row, **payload_dict, **normalized}):
         return True

@@ -11,9 +11,9 @@ from di_effect_core.graph.kernel import GraphEdge
 from di_effect_core.graph.kernel import GraphKernel
 from di_effect_core.graph.kernel import GraphNode
 
-# ==========================================================================
+# ============================================================================
 # Tests
-# ==========================================================================
+# ============================================================================
 
 
 def test_graph_kernel_neighbors_and_reachable() -> None:

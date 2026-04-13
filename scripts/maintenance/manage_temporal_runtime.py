@@ -462,9 +462,7 @@ def _run(args: SimpleNamespace) -> int:
         root,
         str(getattr(args, 'runtime_fact_path', _DEFAULTS.runtime_fact_path)),
     )
-    max_runtime_fact_rows = max(
-        1, int(getattr(args, 'max_runtime_fact_rows', _DEFAULTS.max_runtime_fact_rows))
-    )
+    max_runtime_fact_rows = max(1, int(getattr(args, 'max_runtime_fact_rows', _DEFAULTS.max_runtime_fact_rows)))
     max_runtime_fact_age_hours = max(
         0,
         int(getattr(args, 'max_runtime_fact_age_hours', _DEFAULTS.max_runtime_fact_age_hours)),
@@ -655,9 +653,7 @@ def _run(args: SimpleNamespace) -> int:
                 exit_code = max(exit_code, 1)
 
             submitted_count = int(runtime_fact_summary.get('submitted_count', 0) or 0)
-            submission_failure_count = int(
-                runtime_fact_summary.get('submission_failure_count', 0) or 0
-            )
+            submission_failure_count = int(runtime_fact_summary.get('submission_failure_count', 0) or 0)
             submission_attempt_count = submitted_count + submission_failure_count
             submission_failure_rate = (
                 float(submission_failure_count) / float(submission_attempt_count)

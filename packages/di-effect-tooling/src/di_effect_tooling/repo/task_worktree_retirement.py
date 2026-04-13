@@ -185,7 +185,8 @@ def _branch_is_landed_in_primary(root: Path, *, branch_name: str, primary_branch
 
 
 def _branch_has_unlanded_commits(root: Path, *, branch_name: str, primary_branch: str) -> bool:
-    """Return whether the branch still carries commits whose patches are not in the primary branch."""
+    """Return whether the branch still carries commits whose patches are not in the primary
+    branch."""
     result = run_command(
         ['git', 'cherry', primary_branch, branch_name],
         cwd=root,

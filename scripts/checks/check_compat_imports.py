@@ -504,7 +504,10 @@ class _CompatImportVisitor(ast.NodeVisitor):
                 _record_hit(self.hits, self.seen, lineno=lineno, text=self.text)
 
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:  # noqa: N802
-        """Scan one ``from ... import ...`` statement for direct violations."""
+        """Scan one ``from ...
+
+        import ...`` statement for direct violations.
+        """
         lineno = _node_lineno(node)
         if node.level and node.level > 0:
             return

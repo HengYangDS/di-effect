@@ -115,7 +115,6 @@ def archive_task_branch_refs(
 
     Returns:
         TaskBranchRefArchiveBatchResult: Structured archive result for the batch.
-
     """
     normalized_branches = _normalize_requested_branch_names(branch_names)
     status = evaluate_primary_worktree_branch(

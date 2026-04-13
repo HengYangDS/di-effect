@@ -8,7 +8,6 @@ import importlib.util  # noqa: I001 - keep section spacing aligned with module l
 import os
 import sys
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Dict
 from typing import Optional
 
@@ -95,7 +94,8 @@ def run(  # noqa: PLR0913 - CLI options surface
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run local data map snapshot generation."""
-    args = SimpleNamespace(
+    args = prepare_cli_args(
+        ctx,
         datasets=datasets,
         health_template=health_template,
         health_out=health_out,

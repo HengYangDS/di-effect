@@ -617,9 +617,7 @@ def build_execution_report(
     """
     normalized_records = [dict(row) for row in records if isinstance(row, Mapping)]
     failed = [
-        row
-        for row in normalized_records
-        if str(row.get('status') or '').strip().lower() != 'success'
+        row for row in normalized_records if str(row.get('status') or '').strip().lower() != 'success'
     ]
     payload = {
         'generated_at': str(generated_at or '').strip(),
@@ -658,8 +656,8 @@ def build_schedule_payload(  # noqa: PLR0913
 ) -> Dict[str, object]:
     """Build the canonical static schedule payload.
 
-    Static payloads must not embed dynamic runtime facts such as submission time.
-    Those belong to runtime-emitted runtime fact rows only.
+    Static payloads must not embed dynamic runtime facts such as submission time. Those belong to
+    runtime-emitted runtime fact rows only.
     """
     normalized_job = normalize_job_name(job_name)
     normalized_command = _normalize_command(command)

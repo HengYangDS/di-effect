@@ -14,18 +14,11 @@ from di_effect_tooling.repo import _branch_naming_common
 
 
 def test_normalize_branch_name_strips_tracking_prefixes() -> None:
-    assert (
-        _branch_naming_common.normalize_branch_name(' refs/heads/origin/task/demo ') == 'task/demo'
-    )
+    assert _branch_naming_common.normalize_branch_name(' refs/heads/origin/task/demo ') == 'task/demo'
 
 
 def test_normalize_branch_prefix_canonicalizes_one_branch_role_prefix() -> None:
-    assert (
-        _branch_naming_common.normalize_branch_prefix(
-            ' refs/heads/task/ ', label='naming.task_prefix'
-        )
-        == 'task/'
-    )
+    assert _branch_naming_common.normalize_branch_prefix(' refs/heads/task/ ', label='naming.task_prefix') == 'task/'
 
 
 def test_has_branch_prefix_requires_non_empty_suffix() -> None:

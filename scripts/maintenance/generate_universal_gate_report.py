@@ -17,7 +17,6 @@ from di_effect_contracts.repo.chronicle_rows import chronicle_entry_kind
 from di_effect_contracts.repo.chronicle_rows import chronicle_is_event
 from di_effect_contracts.repo.chronicle_rows import chronicle_row_tokens
 from di_effect_contracts.repo.chronicle_rows import chronicle_transition_reuse_decisions
-
 from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -28,7 +27,9 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.chronicle_runtime import CHRONICLE_PATH_DEFAULT
 from di_effect_tooling.repo.chronicle_runtime import load_kernel_chronicle_rows
+from di_effect_tooling.repo.chronicle_runtime import resolve_shared_chronicle_file
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.workflow.jsonio import utc_now_timestamp
 
@@ -38,7 +39,7 @@ from di_effect_tooling.workflow.jsonio import utc_now_timestamp
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 REPORT_SCHEMA_VERSION = 1
-DEFAULT_CHRONICLE_PATH = Path('var/system/chronicle.jsonl')
+DEFAULT_CHRONICLE_PATH = Path(CHRONICLE_PATH_DEFAULT)
 DEFAULT_OUTPUT_JSON = Path('var/reports/system/universal_gate/summary.json')
 DEFAULT_OUTPUT_MD = Path('var/reports/system/universal_gate/summary.md')
 _ORDERED_STAGES = ('scaffold', 'edit', 'commit', 'push', 'ci_fast', 'ci_full', 'scheduled')
@@ -100,7 +101,7 @@ def run(
 def _run(args: SimpleNamespace) -> int:
     """Generate universal-gate JSON and Markdown summary reports."""
     root = repo_root()
-    chronicle_path = _resolve_path(root, args.chronicle_path)
+    chronicle_path = _resolve_chronicle_path(root, args.chronicle_path)
     output_json = _resolve_path(root, args.output_json)
     output_markdown = _resolve_path(root, args.output_markdown)
     rows = load_kernel_chronicle_rows(chronicle_path)
@@ -117,6 +118,17 @@ def _run(args: SimpleNamespace) -> int:
         )
     )
     return 0
+
+
+def _resolve_chronicle_path(root: Path, path_value: Path) -> Path:
+    """Resolve chronicle input path with shared-worktree defaults."""
+    token = str(path_value or '').strip()
+    if not token or token == CHRONICLE_PATH_DEFAULT:
+        return resolve_shared_chronicle_file(root)
+    candidate = Path(token)
+    if candidate.is_absolute():
+        return candidate
+    return (root / candidate).resolve()
 
 
 def _resolve_path(root: Path, path_value: Path) -> Path:

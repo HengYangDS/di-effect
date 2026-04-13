@@ -62,10 +62,10 @@ RUN npm install --global \
 RUN useradd --create-home --shell /bin/bash app
 WORKDIR /workspace
 
-COPY scripts/env/install_requirements.py /opt/di-effect/bootstrap/install_requirements.py
-COPY .config/requirements /opt/di-effect/.config/requirements
-RUN PIP_NO_CACHE_DIR=1 python /opt/di-effect/bootstrap/install_requirements.py --repo-root /opt/di-effect --group dev --require-lock --upgrade-pip \
-    && pip install --no-cache-dir pre-commit
+COPY .config/requirements/requirements-dev.txt /tmp/requirements-dev.txt
+COPY .config/requirements/requirements-dev.lock /tmp/requirements-dev.lock
+RUN pip install --no-cache-dir --upgrade pip \
+    && if [ -f /tmp/requirements-dev.lock ]; then pip install --no-cache-dir -r /tmp/requirements-dev.lock; else pip install --no-cache-dir -r /tmp/requirements-dev.txt; fi
 
 COPY tools/autonomy/scripts /opt/di-effect/tools/autonomy/scripts
 RUN chmod +x /opt/di-effect/tools/autonomy/scripts/*.sh \

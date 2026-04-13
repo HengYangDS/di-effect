@@ -1,60 +1,70 @@
-# Tao-Pivot Kernel
+# Tao -> Subject -> Transition -> Chronicle
 
 ## Purpose
 
-`system/tao.md` is the human intent layer for the governance kernel.
+This document is the human source text for the kernel.
 
-It does not introduce a second source of truth. Active runtime truth compiles from
-[`pivots.toml`](pivots.toml), [`profile.toml`](profile.toml), and
-[`scripts/run/run_universal_gate.py`](../scripts/run/run_universal_gate.py).
+Tao is not Chronicle, not a routing registry, not a projection surface, and not a rule list.
 
-This document explains the shared vocabulary and operating law that those machine-readable surfaces
-encode.
+Tao is the source from which constitution, method, use, and evidence are judged.
 
----
+The current repository still carries routing and compatibility surfaces such as
+[`pivots.toml`](pivots.toml) and archived bootstrap-registry residue, but Chronicle is the only
+truth anchor. Tao explains how to interpret and judge that truth; it does not replace it.
 
-## Core Commitments
+The current repository still carries routing and compatibility surfaces such as
+[`pivots.toml`](pivots.toml) and archived bootstrap-registry residue, but Chronicle is the only
+truth anchor. Tao explains how to interpret and judge that truth; it does not replace it.
 
-1. Keep kernel entropy non-increasing.
-1. Keep required safe-action context non-increasing.
-1. Keep late-detection distance non-increasing.
-1. Resolve governed scope before executing proof.
-1. Keep exceptions explicit, bounded, owned, justified, and expiring.
-1. Record plan, run, and proof outcomes in one chronicle that can reconstruct governance intent
-   after failures.
+## Kernel Compression
 
----
+The machine kernel compresses to four anchors:
 
-## Kernel Vocabulary
+1. **Tao**: the source of judgment, compression, and optimization.
+1. **Subject**: the governed semantic object.
+1. **Transition**: the governed movement over one or more subjects.
+1. **Chronicle**: the only judged truth stream.
 
-- **pivot**: one semantic routing node that owns a governed scope and the attached proof,
-  projection, and construction closure.
-- **principle**: one normative rule applied across pivots and stages.
-- **proof set**: one executable validation closure selected for a routed scope.
-- **projection set**: one disposable derived view regenerated from canonical sources.
-- **construction set**: one sanctioned scaffold used to create a valid owner-truth change.
-- **chronicle**: one append-only governance event stream for plan, run, and proof events.
-- **escape distance**: how far a defect was detected from the earliest stage that should have owned
-  it.
-- **returned to deep**: signal that execution escaped the governed path and fell back to manual or
-  recovery behavior.
+`Constitution`, `Method`, `Use`, `Evidence`, `Pivot`, `Inscription`, and `Deep` remain working
+grammar around the same kernel. They do not define separate machine centers.
 
----
+The machine kernel compresses to four anchors:
 
-## Resolution Law
+## Constitution
 
-1. Start from changed paths, not from guessed narratives.
-1. Resolve each governed path through the ordered pivot registry in [`pivots.toml`](pivots.toml).
-1. Fail closed when a path resolves to zero or multiple pivots.
-1. Expand the routed pivot into `prove`, `derive`, and `construct` closures.
-1. Keep only the closures allowed by the current stage.
-1. Emit the plan before execution.
+Derived from Tao, the kernel constitution is:
 
-This keeps routing deterministic, reviewable, and reconstructable after the fact.
+1. One subject, one canonical owner, one executable proof closure.
+1. Resolve before create.
+1. Every accepted transition records a reuse decision: `reuse`, `extend`, `extract`, or `new`.
+1. Repeated parallel explanations or implementations must converge, compact, or retire.
+1. Local owner truth stays local.
+1. Derived views are disposable and must be regenerated from canonical sources.
+1. Exceptions are explicit, bounded, owned, justified, and expiring.
+1. Repo-owned canonical local runtime services are Docker-first, including local PostgreSQL when it
+   is required by a canonical stack.
+1. Every accepted transition must keep kernel entropy non-increasing.
+1. Every accepted transition must keep required safe-action context non-increasing.
+1. Every repeated late failure must either move earlier or be justified as inherently late.
 
 ---
 
-## Stage Law
+## Method
+
+The operating verbs are:
+
+- `resolve`: map path, subject, change, or intent to the minimum semantic closure.
+- `construct`: create the smallest valid owner-truth skeleton for a governed change.
+- `change`: mutate canonical owner truth or approved realization only.
+- `prove`: execute the claim-attached proof closure.
+- `derive`: regenerate affected projections.
+- `verify`: enforce constitution and stage policy.
+- `archive`: close the transition without polluting current truth.
+- `evolve`: use chronicle evidence to compress the system and shorten feedback distance.
+
+---
+
+## Stage Preference
 
 The preferred failure order is:
 
@@ -66,47 +76,168 @@ Interpretation:
 1. If a defect can be detected statically on changed scope, do not defer it to repo-wide proof.
 1. If a defect requires runtime, environment, or time-series context, keep it in later lanes.
 
-The stage model is not a convenience ladder. It is the compression rule for moving repeated late
-failures earlier.
+---
+
+## Success Measures
+
+1. Governed changed paths resolve to exactly one subject cluster.
+1. Active multi-owner subjects converge to zero.
+1. Parallel implementations and parallel explanations trend downward over time.
+1. Manual projection count decreases over time.
+1. Late-detection distance decreases over time.
+1. New actors can cold-start from generated capsules instead of repo-wide search.
 
 ---
 
-## Chronicle Law
+## Working Grammar
 
-The chronicle exists so a later reader can answer five questions without replaying the entire repo
-history:
+- **Use** names the concrete owner, runtime, collaboration, and projection surfaces through which
+  the kernel becomes operational.
+- **Evidence** names proof, verification, judgment, and replay surfaces. Chronicle is the canonical
+  memory stream inside Evidence.
+- **Pivot** is the routing hinge that binds a path or intent to one governed subject closure.
+- **Inscription** is the marked ref surface emitted from governed movement and carried by Chronicle.
+- **Deep** is the unmanaged or recovery depth outside governed closure, measured through escape
+  signals such as `returned_to_deep` and `escape_distance`.
 
-1. What semantic scope was routed?
-1. Which principles applied?
-1. Which proof, projection, and construction sets were selected?
-1. Whether execution stayed inside the governed path.
-1. How far any failure escaped before it was detected.
+These are useful reading terms, not peer truth centers.
 
-In the current kernel, `run_universal_gate` emits chronicle events with a stable `tao_ref` pointing
-to this document so the event stream always carries a human-readable interpretive anchor alongside
-machine-readable routing data.
+______________________________________________________________________
+
+## Constitution
+
+Derived from Tao, the kernel constitution is:
+
+1. One subject, one canonical owner, one executable proof closure.
+1. Resolve before create.
+1. Every accepted transition records a reuse decision: `reuse`, `extend`, `extract`, or `new`.
+1. Repeated parallel explanations or implementations must converge, compact, or retire.
+1. Local owner truth stays local.
+1. Derived views are disposable and must be regenerated from canonical sources.
+1. Exceptions are explicit, bounded, owned, justified, and expiring.
+1. Repo-owned canonical local runtime services are Docker-first, including local PostgreSQL when it
+   is required by a canonical stack.
+1. Every accepted transition must keep kernel entropy non-increasing.
+1. Every accepted transition must keep required safe-action context non-increasing.
+1. Every repeated late failure must either move earlier or be justified as inherently late.
+
+______________________________________________________________________
+
+## Method
+
+The operating verbs are:
+
+- `resolve`: map path, subject, change, or intent to the minimum semantic closure.
+- `construct`: create the smallest valid owner-truth skeleton for a governed change.
+- `change`: mutate canonical owner truth or approved realization only.
+- `prove`: execute the claim-attached proof closure.
+- `derive`: regenerate affected projections.
+- `verify`: enforce constitution and stage policy.
+- `archive`: close the transition without polluting current truth.
+- `evolve`: use chronicle evidence to compress the system and shorten feedback distance.
+
+______________________________________________________________________
+
+## Stage Preference
+
+The preferred failure order is:
+
+`scaffold -> edit -> commit -> push -> ci_fast -> ci_full -> scheduled`
+
+Interpretation:
+
+1. If a defect can be prevented by construction, do not defer it to a check.
+1. If a defect can be detected statically on changed scope, do not defer it to repo-wide proof.
+1. If a defect requires runtime, environment, or time-series context, keep it in later lanes.
+
+______________________________________________________________________
+
+## Success Measures
+
+1. Governed changed paths resolve to exactly one subject cluster.
+1. Active multi-owner subjects converge to zero.
+1. Parallel implementations and parallel explanations trend downward over time.
+1. Manual projection count decreases over time.
+1. Late-detection distance decreases over time.
+1. New actors can cold-start from generated capsules instead of repo-wide search.
+
+______________________________________________________________________
+
+## Working Grammar
+
+- **Use** names the concrete owner, runtime, collaboration, and projection surfaces through which
+  the kernel becomes operational.
+- **Evidence** names proof, verification, judgment, and replay surfaces. Chronicle is the canonical
+  memory stream inside Evidence.
+- **Pivot** is the routing hinge that binds a path or intent to one governed subject closure.
+- **Inscription** is the marked ref surface emitted from governed movement and carried by Chronicle.
+- **Deep** is the unmanaged or recovery depth outside governed closure, measured through escape
+  signals such as `returned_to_deep` and `escape_distance`.
+
+These are useful reading terms, not peer truth centers.
+
+______________________________________________________________________
+
+## Chronicle Is The Only Truth
+
+Chronicle is the only truth because it is the only layer that records governed execution as it
+actually occurred.
+
+The current repo already exposes this through `run_universal_gate`, which emits `kernel.chronicle`
+rows carrying:
+
+- `tao_ref`
+- `transition_ids`
+- `subject_ids`
+- `pivot_ids`
+- `principle_ids`
+- `proof_set_ids`
+- `inscription_refs`
+- `returned_to_deep`
+- `escape_distance`
+
+That event stream is the authoritative record of whether a governed action stayed inside the kernel
+or escaped toward Deep.
+
+______________________________________________________________________
+
+## What Is Not Truth
+
+- archived bootstrap-registry snapshots are not truth. They are historical carry-over only.
+- [`pivots.toml`](pivots.toml) is not truth. It is the active routing registry for Pivot semantics.
+- [`inscription_ledger.toml`](inscription_ledger.toml) is not truth. It is a chronicle-derived
+  reflection anchor.
+- generated reports, projections, and scorecards are not truth. They are disposable views.
+
+When any of those surfaces disagree with Chronicle, Chronicle wins.
 
 ---
 
-## Boundary Rules
+## Current Boundary
 
-- Tao is not owner truth. Owner truth stays in local domain surfaces.
-- Tao is not a generated report. Derived views remain disposable.
-- Tao does not replace OpenSpec, DocOS, RepoOS, MCP, or work-tracking truth.
-- Tao states the operating law behind the kernel; machine authority still compiles from tracked
-  registries and executable proof surfaces.
+Read the current system surfaces with this boundary in mind:
+
+1. [`tao.md`](tao.md) carries Tao, constitution, method, and boundary guidance.
+1. [`pivots.toml`](pivots.toml) expresses Pivot routing and reflection scopes.
+1. historical bootstrap-registry payloads live only under
+   [`archive/README.md`](archive/README.md), and they do not own the execution path.
+1. [`inscription_ledger.toml`](inscription_ledger.toml) is a reflection anchor for inscriptions,
+   not a replacement for Chronicle.
+1. Chronicle remains the only truth anchor, currently referenced by the kernel through the
+   chronicle JSONL path and the `kernel.chronicle` event model.
 
 ---
 
-## Practical Use
+## Practical Reading Rule
 
-Use this document when you need to interpret why the kernel routes or judges work the way it does:
+When reconstructing intent:
 
-1. Read [`charter.md`](charter.md) for the constitutional rules.
-1. Read [`pivots.toml`](pivots.toml) for the active routing and proof registry.
-1. Read [`profile.toml`](profile.toml) when auditing bootstrap-era claim bindings.
-1. Read [`universal_gate_mvp.md`](universal_gate_mvp.md) for the rollout path of the compiled
-   universal gate.
+1. read Tao for source, constitution, and method;
+1. resolve the governed subject closure;
+1. read Pivot for routing;
+1. read Inscription for marked surfaces;
+1. read Deep through escape signals; and
+1. trust Chronicle over every other layer.
 
-When the machine surfaces and this document appear to diverge, the tracked machine surfaces are the
-active authority and Tao should be updated to match.
+If a bootstrap snapshot disagrees with Chronicle, treat the snapshot as historical residue rather
+than as the truth center.

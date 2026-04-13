@@ -14,7 +14,6 @@ from typing import Optional
 
 from di_effect_contracts.repo.chronicle_rows import chronicle_string_tokens
 from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_snapshot
-
 from di_effect_tooling.repo._chronicle_runtime_normalization import (
     _extract_transition_inscription_refs,
 )
@@ -156,9 +155,7 @@ def project_run_chronicle_event(
             'principle_count': _plan_summary_value(plan, 'principle_count') if plan else 0,
             'proof_set_count': _plan_summary_value(plan, 'proof_set_count') if plan else 0,
             'projection_count': _plan_summary_value(plan, 'projection_count') if plan else 0,
-            'construction_set_count': _plan_summary_value(plan, 'construction_set_count')
-            if plan
-            else 0,
+            'construction_set_count': _plan_summary_value(plan, 'construction_set_count') if plan else 0,
         }
     )
     event['stage'] = str(stage or '').strip()
@@ -183,15 +180,12 @@ def project_execution_chronicle_event(
         dict(nested_runtime_fact) if isinstance(nested_runtime_fact, dict) else {}
     )
     runtime_token = str(runtime or '').strip() or 'runtime'
-    stage = (
-        str(
-            payload_mapping.get('cycle_stage')
-            or payload_mapping.get('stage')
-            or runtime_fact_mapping.get('cycle_stage')
-            or 'runtime'
-        ).strip()
+    stage = str(
+        payload_mapping.get('cycle_stage')
+        or payload_mapping.get('stage')
+        or runtime_fact_mapping.get('cycle_stage')
         or 'runtime'
-    )
+    ).strip() or 'runtime'
     judgment = str(result_mapping.get('judgment') or result_mapping.get('status') or '').strip()
     if not judgment:
         judgment = 'success'
@@ -307,9 +301,9 @@ def project_execution_chronicle_event(
                 'profile': str(payload_mapping.get('profile') or '').strip().lower(),
                 'cycle_stage': str(payload_mapping.get('cycle_stage') or '').strip().lower(),
                 'verify_mode': str(payload_mapping.get('verify_mode') or '').strip().lower(),
-                'cycle_executor_mode': str(payload_mapping.get('cycle_executor_mode') or '')
-                .strip()
-                .lower(),
+                'cycle_executor_mode': str(
+                    payload_mapping.get('cycle_executor_mode') or ''
+                ).strip().lower(),
                 'runtime_fact': {
                     'submitted': bool(runtime_fact_submitted),
                     'submitted_at': runtime_fact_submitted_at,

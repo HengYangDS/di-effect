@@ -282,3 +282,47 @@ def test_run_writes_json_and_markdown_reports(tmp_path: Path):
     assert payload['summary']['unique_transition_count'] == 1
     assert payload['summary']['unique_subject_count'] == 1
     assert '# Universal Gate Report' in output_markdown.read_text(encoding='utf-8')
+
+
+def test_run_uses_shared_chronicle_path_for_default_in_linked_worktree(
+    tmp_path: Path,
+    monkeypatch,
+):
+    primary = tmp_path / 'di-effect'
+    linked = tmp_path / 'di-effect-task-task-1'
+    primary.mkdir(parents=True, exist_ok=True)
+    linked.mkdir(parents=True, exist_ok=True)
+    chronicle_path = primary / 'var' / 'system' / 'chronicle.jsonl'
+    chronicle_path.parent.mkdir(parents=True, exist_ok=True)
+    write_jsonl_documents_file(
+        chronicle_path,
+        [
+            {
+                'type': 'kernel.chronicle',
+                'entry_kind': 'run',
+                'stage': 'commit',
+                'source': 'hook_pre_commit',
+                'status': 'success',
+                'path_count': 1,
+                'subject_count': 1,
+                'claim_count': 1,
+                'proof_set_count': 1,
+            }
+        ],
+    )
+    output_json = linked / 'summary.json'
+    output_markdown = linked / 'summary.md'
+    args = SimpleNamespace(
+        chronicle_path=Path('var/system/chronicle.jsonl'),
+        output_json=output_json,
+        output_markdown=output_markdown,
+    )
+    monkeypatch.setattr(module, 'repo_root', lambda: linked)
+    monkeypatch.setattr(module, 'resolve_shared_chronicle_file', lambda _root: chronicle_path)
+
+    code = module._run(args)  # noqa: SLF001
+
+    assert code == 0
+    payload = load_json_mapping_file(output_json)
+    assert payload['summary']['run_count'] == 1
+    assert '# Universal Gate Report' in output_markdown.read_text(encoding='utf-8')

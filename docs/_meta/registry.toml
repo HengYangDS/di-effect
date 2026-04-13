@@ -638,7 +638,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ADR-131"
+doc_id = "DOC-ADR-132"
 path = "adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md"
 title = "ADR-040: Package Topology and Canonical Host Convergence"
 type = "spec"
@@ -650,7 +650,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ADR-132"
+doc_id = "DOC-ADR-131"
 path = "adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md"
 title = "ADR-041: MECE Package Ontology and Extension Modes"
 type = "spec"

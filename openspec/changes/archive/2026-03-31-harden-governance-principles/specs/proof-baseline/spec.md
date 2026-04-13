@@ -12,7 +12,7 @@ already-covered proof lanes.
 
 #### Scenario: principle governance checks are published through tracked proof lanes
 
-- GIVEN `system/profile.toml` publishes `principle-registry-validate` and
+- GIVEN `system/archive/kernel_registry_bootstrap_snapshot_2026_04_08.toml` publishes `principle-registry-validate` and
   `principle-coverage-validate`
 - AND `di_effect_tooling.repo.policy.step_catalog` publishes the same check entrypoints in the policy
   inventory surface

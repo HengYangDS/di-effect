@@ -84,7 +84,9 @@ def test_defaults_are_loaded():
     ] == (
         'mod:di-effect-tooling.git',
         'mod:di-effect-tooling.process',
+        'mod:di-effect-tooling.repo.naming',
         'mod:di-effect-tooling.repo.support',
+        'mod:di-effect-tooling.repo.worktree_base',
     )
     assert (
         'packages/di-effect-tooling/src/di_effect_tooling/repo/runbook_registry_inventory.py'
