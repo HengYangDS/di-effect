@@ -49,9 +49,54 @@ EVIDENCE_DIR_ENV = 'DI_EFFECT_EVIDENCE_DIR'
 
 _BOOL_TRUE = {'1', 'true', 'yes', 'y', 'on'}
 _BOOL_FALSE = {'0', 'false', 'no', 'n', 'off'}
+_REPORTED_RUNTIME_EXCEPTIONS = (
+    AttributeError,
+    KeyError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
 
-click = cast(Any, importlib.import_module('click'))
-typer = cast(Any, importlib.import_module('typer'))
+
+class _DeferredModuleProxy:
+    """Lazily resolve one CLI framework module when a CLI path touches it."""
+
+    def __init__(self, module_name: str, *, missing_message: str) -> None:
+        """Initialize one deferred module proxy."""
+        self._module_name = module_name
+        self._missing_message = missing_message
+        self._module: Optional[Any] = None
+
+    def __getattr__(self, name: str) -> Any:
+        """Resolve one attribute from the deferred module."""
+        return getattr(self._require_module(), name)
+
+    def _require_module(self) -> Any:
+        """Return the wrapped module or raise one explicit import error."""
+        if self._module is not None:
+            return self._module
+        module = _import_optional_module(self._module_name)
+        if module is None:
+            raise ImportError(self._missing_message)
+        self._module = module
+        return module
+
+
+click = cast(
+    Any,
+    _DeferredModuleProxy(
+        'click',
+        missing_message='click is required for CLI execution support',
+    ),
+)
+typer = cast(
+    Any,
+    _DeferredModuleProxy(
+        'typer',
+        missing_message='typer is required for CLI command construction',
+    ),
+)
 
 # ============================================================================
 # Public API
@@ -134,7 +179,7 @@ def report_cli_error(
     return exit_code
 
 
-def run_app(app: Callable[..., Optional[int]]) -> int:  # noqa: PLR0911
+def run_app(app: Callable[..., Optional[int]]) -> int:
     """Run a typer app and normalize exit codes.
 
     Args:
@@ -156,11 +201,6 @@ def run_app(app: Callable[..., Optional[int]]) -> int:  # noqa: PLR0911
         return _normalize_exit_code(result)
     except CLIError as exc:
         return report_cli_error(exc.message, exit_code=exc.exit_code, hint=exc.hint)
-    except click.ClickException as exc:
-        exc.show()
-        return _normalize_exit_code(exc.exit_code)
-    except click.exceptions.Exit as exc:
-        return _normalize_exit_code(exc.exit_code)
     except KeyboardInterrupt:
         return report_cli_error('Interrupted.', exit_code=130)
     except SystemExit as exc:
@@ -171,10 +211,15 @@ def run_app(app: Callable[..., Optional[int]]) -> int:  # noqa: PLR0911
         if message:
             return report_cli_error(message, exit_code=1)
         return 1
-    except (AttributeError, KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
-        if debug_enabled():
-            raise
-        return report_cli_error(str(exc))
+    except Exception as exc:
+        click_exit_code = _click_exception_exit_code(exc)
+        if click_exit_code is not None:
+            return click_exit_code
+        if isinstance(exc, _REPORTED_RUNTIME_EXCEPTIONS):
+            if debug_enabled():
+                raise
+            return report_cli_error(str(exc))
+        raise
 
 
 def get_typer_command(app: Callable[..., Optional[int]]) -> object:
@@ -186,7 +231,10 @@ def get_typer_command(app: Callable[..., Optional[int]]) -> object:
     Returns:
         object: Click command object generated from the app.
     """
-    typer_main = cast(Any, importlib.import_module('typer.main'))
+    typer_main = _require_module(
+        'typer.main',
+        missing_message='typer is required for CLI command generation',
+    )
     return typer_main.get_command(app)
 
 
@@ -197,6 +245,42 @@ def get_typer_command(app: Callable[..., Optional[int]]) -> object:
 
 def _get_env(key: str, default: Optional[str] = None) -> Optional[str]:
     return os.environ.get(key, default)
+
+
+def _import_optional_module(name: str) -> Optional[Any]:
+    """Return one imported module or None when unavailable."""
+    try:
+        return importlib.import_module(name)
+    except ImportError:
+        return None
+
+
+def _require_module(name: str, *, missing_message: str) -> Any:
+    """Return one required module or raise one explicit import error."""
+    module = _import_optional_module(name)
+    if module is None:
+        raise ImportError(missing_message)
+    return module
+
+
+def _click_exception_types() -> Tuple[Optional[Any], Optional[Any]]:
+    """Return click exception classes when click is available."""
+    click_module = _import_optional_module('click')
+    if click_module is None:
+        return None, None
+    click_exceptions = getattr(click_module, 'exceptions', None)
+    return getattr(click_module, 'ClickException', None), getattr(click_exceptions, 'Exit', None)
+
+
+def _click_exception_exit_code(exc: Exception) -> Optional[int]:
+    """Return one normalized click exit code when the exception came from click."""
+    click_exception, click_exit = _click_exception_types()
+    if click_exception is not None and isinstance(exc, click_exception):
+        exc.show()
+        return _normalize_exit_code(getattr(exc, 'exit_code', 1))
+    if click_exit is not None and isinstance(exc, click_exit):
+        return _normalize_exit_code(getattr(exc, 'exit_code', None))
+    return None
 
 
 def _parse_env_bool(value: Optional[str], *, default: bool) -> bool:

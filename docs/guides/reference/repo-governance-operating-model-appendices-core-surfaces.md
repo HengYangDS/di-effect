@@ -252,7 +252,7 @@ Full script file list:
 - [`scripts/checks/validate_policy_registry.py`](../../../scripts/checks/validate_policy_registry.py)
 - [`scripts/docs/generate_ssot_views.py`](../../../scripts/docs/generate_ssot_views.py)
 - [`scripts/docs/new_doc.py`](../../../scripts/docs/new_doc.py)
-- [`scripts/env/bootstrap_env.py`](../../../scripts/env/bootstrap_env.py)
+- [`scripts/env/manage_host_env.py`](../../../scripts/env/manage_host_env.py)
 - [`scripts/generate/export_policy_registry_json.py`](../../../scripts/generate/export_policy_registry_json.py)
 - [`scripts/generate/generate_completions.py`](../../../scripts/generate/generate_completions.py)
 - [`scripts/generate/generate_dev_requirements.py`](../../../scripts/generate/generate_dev_requirements.py)

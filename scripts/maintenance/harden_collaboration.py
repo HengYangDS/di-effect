@@ -207,18 +207,13 @@ def _run_checks(*, root: Path, apply: bool, refresh_cli_metadata: bool) -> List[
     )
     findings.append(
         _check_text_contains(
-            rule_id='env_bootstrap_lock_first',
-            title='bootstrap_env includes lockfile-first install commands',
-            path=root / 'scripts' / 'env' / 'bootstrap_env.py',
-            required=['requirements-dev.lock', 'requirements-dev.txt'],
-        )
-    )
-    findings.append(
-        _check_text_contains(
-            rule_id='getting_started_present',
-            title='One-page onboarding exists and uses lockfiles',
+            rule_id='getting_started_canonical_host_env',
+            title='One-page onboarding uses canonical host env bootstrap',
             path=root / 'docs' / 'onboarding/getting-started.md',
-            required=['requirements-dev.lock', 'requirements-optional-pydantic1.lock'],
+            required=[
+                'scripts.env.manage_host_env apply',
+                'scripts.env.manage_host_env python --ensure',
+            ],
         )
     )
     findings.append(

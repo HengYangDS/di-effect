@@ -127,49 +127,16 @@ Remote/reviewed closure:
 
 For direct copy/paste setup commands, start with [Getting Started](getting-started.md).
 
-Use ENV-00 in [Runbook Registry](../guides/reference/runbook-registry.md) to print uv/conda/poetry setup
-commands.
+Canonical local development uses the tracked host env only.
 
-### pip + venv
-
-- Create the venv: ENV-14.
-- Activate the venv using your shell's standard activation command.
-- Upgrade pip: ENV-15.
-- Install dev deps (pinned): `python -m pip install -r .config/requirements/requirements-dev.lock`
-  using [requirements-dev.lock](../../.config/requirements/requirements-dev.lock).
-- Validate or repair the active interpreter toolchain: ENV-19.
-- Fallback when lockfile is intentionally unavailable: ENV-04.
-
-### uv
-
-- Create the venv: ENV-02.
-- Sync dev deps: ENV-03.
-- Validate or repair the active interpreter toolchain: ENV-19.
-- Optional extras (additive): ENV-17 or ENV-18 (use uv's pip wrapper if needed).
+- Preflight the host env contract: ENV-00.
+- Create or reconcile the canonical host env: ENV-01.
+- Resolve the canonical interpreter path when shell activation is uncertain: ENV-02.
+- Refresh pinned dev dependencies in the active host env: ENV-03.
+- Use ENV-04 only when a floating `.txt` reinstall is intentionally required.
+- Validate or repair the active host interpreter toolchain: ENV-19.
+- Install optional pydantic profiles only in purpose-built non-shared envs: ENV-17 or ENV-18.
 - Lockfile refresh: RUN-72 (all lockfiles) or RUN-73 (optional only).
-
-Optional groups (pydantic split):
-
-- [requirements-optional-pydantic1.txt](../../.config/requirements/requirements-optional-pydantic1.txt)
-- [requirements-optional-pydantic2.txt](../../.config/requirements/requirements-optional-pydantic2.txt)
-- [requirements-optional-pydantic2-orchestration.txt](../../.config/requirements/requirements-optional-pydantic2-orchestration.txt)
-- [requirements-optional-pydantic2-governance.txt](../../.config/requirements/requirements-optional-pydantic2-governance.txt)
-- [requirements-optional-pydantic2-db.txt](../../.config/requirements/requirements-optional-pydantic2-db.txt)
-- [requirements-optional-pydantic2-dataeng.txt](../../.config/requirements/requirements-optional-pydantic2-dataeng.txt)
-
-Use the pydantic2 base file plus at most one profile per environment.
-
-### conda
-
-- Create the env: ENV-01.
-- Activate the env (standard conda activation).
-- Optional extras (inside the env): ENV-17 or ENV-18.
-
-### Poetry (optional)
-
-Poetry is optional and best suited for a subset of packages. Create a local Poetry project and add
-packages as editable path dependencies. Use ENV-08 to install Poetry. Once the project exists, use
-ENV-09 to install dev deps.
 
 ---
 
@@ -210,18 +177,23 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
 
 - Enable repo git hooks: `git config core.hooksPath .githooks` (enforces UTF-8 no BOM + LF on staged
   files).
+
 - Repo `pre-push` hook runs collaboration hardening + fast local CI before push. It blocks
   publishing `task/*`, `integration/*`, and direct `dev`/`master` updates by default, and it
   requires remote `submit/*` publication to originate from local `submit/*` branches so the remote
   path stays `submit/* -> dev -> master`. Break-glass branch publication override:
   `DI_EFFECT_ALLOW_RESTRICTED_BRANCH_PUSH=1 git push`. Full emergency bypass:
   `DI_EFFECT_SKIP_PRE_PUSH=1 git push`.
+
 - Bootstrap git hygiene defaults (hooks + local prune): `just git-setup`.
+
 - Optional global prune defaults: `just git-setup-global`.
+
 - Automatic branch cleanup runs after merge/rebase on `dev`/`master`/`main` and removes merged
   `origin/agents/*` branches plus merged local legacy `agents/*` branches. It preserves `task/*`
   branches and any branch still bound to an active linked worktree. Use `just git-clean` or
   `just git-clean-dry` to run manually.
+
 - Pre-commit hooks are optional but recommended (run ENV-19 first, then RUN-93 / RUN-96; config
   lives at
   [`.pre-commit-config.yaml`](../../.pre-commit-config.yaml)). The set includes:

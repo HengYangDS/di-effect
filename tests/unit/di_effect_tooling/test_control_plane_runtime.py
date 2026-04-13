@@ -61,7 +61,7 @@ def test_resolve_control_plane_checkout_root_falls_back_to_canonical_root(
 
     resolved = runtime_mod.resolve_control_plane_checkout_root(
         start=outside,
-        checkout_root_resolver=lambda _: outside,
+        checkout_root_resolver=lambda path: path,
         canonical_root_resolver=lambda: canonical_root,
     )
 

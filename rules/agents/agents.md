@@ -54,10 +54,13 @@ If conflicts exist, obey the highest authority.
 - Before repo-dependent Python commands on a fresh or drifted machine, converge the checkout with
   `python -m di_effect_cli.doctor env apply` or validate it with
   `python -m di_effect_cli.doctor env doctor`.
+  `env doctor` now validates the shared requirements-sync proof in addition to manager and
+  contract drift.
   Add `--ide pycharm` only when the current checkout is a PyCharm interaction plane or already has
   local `.idea` state.
   Resolve the canonical interpreter with `python -m di_effect_cli.doctor env python --ensure`
-  when shell activation is uncertain.
+  when shell activation is uncertain. Treat `env apply` as the full convergence command;
+  `python --ensure` is for interpreter availability only.
 - If the current checkout is the primary checkout and the task needs tracked repo changes, stop and
   bootstrap or reuse a linked task worktree first. Canonical bootstrap:
   `python -m scripts.git.create_task_worktree <task-id>`

@@ -9,9 +9,12 @@ Boundary: local subprocess and filesystem operations only.
 # Imports
 # ============================================================================
 
+import hashlib
+import json
 import os
 import shutil
 import subprocess
+import sys
 import time
 from contextlib import contextmanager
 from contextlib import suppress
@@ -26,6 +29,7 @@ from di_effect_tooling.repo.env_contract import load_conda_environment_baseline
 from di_effect_tooling.repo.env_contract import load_host_env_contract
 from di_effect_tooling.repo.env_contract import normalize_python_minor
 from di_effect_tooling.repo.requirements_management import resolve_requirements_path
+from di_effect_tooling.repo.root import resolve_primary_checkout_root
 
 # ============================================================================
 # Types and Constants
@@ -35,6 +39,7 @@ _HOST_ENV_TOOL_ENV = 'DI_EFFECT_HOST_ENV_TOOL'
 _HOST_ENV_LOCK_TIMEOUT_SECONDS = 600.0
 _HOST_ENV_LOCK_POLL_SECONDS = 0.2
 _HOST_ENV_LOCK_STALE_SECONDS = 1800.0
+_HOST_ENV_SYNC_PROOF_SCHEMA_VERSION = 1
 _ACTIVE_HOST_ENV_LOCKS = set()
 
 # ============================================================================
@@ -52,53 +57,58 @@ class HostEnvStatus(NamedTuple):
     python_path: str
     python_version: str
     requirements_path: str
+    requirements_synced: bool
+    sync_proof_path: str
+    requirements_hash: str
     issues: Tuple[str, ...]
+
+
+def emit_host_env_status(status: HostEnvStatus) -> int:
+    """Emit one human-readable host environment status report."""
+    lines = [
+        'manager={0}'.format(status.manager or '-'),
+        'env_name={0}'.format(status.contract.env_name),
+        'python_expected={0}'.format(status.contract.python_version),
+        'python_actual={0}'.format(status.python_version or '-'),
+        'python_path={0}'.format(status.python_path or '-'),
+        'requirements={0}'.format(status.requirements_path or '-'),
+        'requirements_hash={0}'.format(status.requirements_hash or '-'),
+        'requirements_status={0}'.format('ready' if status.requirements_synced else 'not-ready'),
+        'requirements_proof={0}'.format(status.sync_proof_path or '-'),
+        'status={0}'.format('ready' if status.ready else 'not-ready'),
+    ]
+    for line in lines:
+        sys.stdout.write(line + '\n')
+    if status.issues:
+        for issue in status.issues:
+            sys.stderr.write(issue + '\n')
+        return 1
+    return 0
 
 
 def doctor_host_env(root: Optional[Path] = None, manager_override: str = '') -> HostEnvStatus:
     """Inspect the canonical host environment without mutating it."""
     contract = load_host_env_contract(root)
     with _host_env_lock(contract):
-        requirements_path = _resolve_requirements_path(contract)
-        issues = list(_collect_contract_issues(contract, requirements_path=requirements_path))
-        manager = ''
-        python_path = ''
-        python_version = ''
-        env_exists = False
-        try:
-            manager = _resolve_host_env_manager(contract, override=manager_override)
-        except RuntimeError as exc:
-            issues.append(str(exc))
-        if manager:
-            python_path = _query_env_python_path(contract, manager)
-            env_exists = bool(python_path)
-            if not env_exists:
-                issues.append(
-                    'Canonical host env is missing: {0} (manager={1})'.format(
-                        contract.env_name,
-                        manager,
-                    )
-                )
-            else:
-                python_version = _query_python_version(python_path)
-                if normalize_python_minor(python_version) != normalize_python_minor(
-                    contract.python_version
-                ):
-                    issues.append(
-                        'Canonical host env Python drifted: expected={0} actual={1}'.format(
-                            contract.python_version,
-                            python_version,
-                        )
-                    )
-        return HostEnvStatus(
-            contract=contract,
-            manager=manager,
-            ready=not issues,
-            env_exists=env_exists,
-            python_path=python_path,
-            python_version=python_version,
-            requirements_path=requirements_path,
-            issues=tuple(issues),
+        return _resolve_host_env_status(
+            contract,
+            manager_override=manager_override,
+            ensure_env=False,
+            require_requirements_sync=True,
+            sync_requirements=False,
+        )
+
+
+def ensure_host_env_python(root: Optional[Path] = None, manager_override: str = '') -> HostEnvStatus:
+    """Ensure the canonical env interpreter exists without replaying requirements sync."""
+    contract = load_host_env_contract(root)
+    with _host_env_lock(contract):
+        return _resolve_host_env_status(
+            contract,
+            manager_override=manager_override,
+            ensure_env=True,
+            require_requirements_sync=False,
+            sync_requirements=False,
         )
 
 
@@ -106,90 +116,358 @@ def apply_host_env(root: Optional[Path] = None, manager_override: str = '') -> H
     """Ensure the canonical host environment exists and matches the tracked contract."""
     contract = load_host_env_contract(root)
     with _host_env_lock(contract):
-        requirements_path = _resolve_requirements_path(contract)
-        preflight_issues = list(
-            _collect_contract_issues(contract, requirements_path=requirements_path)
+        return _resolve_host_env_status(
+            contract,
+            manager_override=manager_override,
+            ensure_env=True,
+            require_requirements_sync=True,
+            sync_requirements=True,
         )
-        if preflight_issues:
-            return HostEnvStatus(
-                contract=contract,
-                manager='',
-                ready=False,
-                env_exists=False,
-                python_path='',
-                python_version='',
-                requirements_path=requirements_path,
-                issues=tuple(preflight_issues),
-            )
-        manager = _resolve_host_env_manager(contract, override=manager_override)
-        python_path = _query_env_python_path(contract, manager)
-        if not python_path:
-            _run_checked(
-                [
-                    manager,
-                    'env',
-                    'create',
-                    '--yes',
-                    '--name',
-                    contract.env_name,
-                    '--file',
-                    str(contract.environment_file),
-                ],
-                cwd=contract.root,
-            )
-            python_path = _query_env_python_path(contract, manager)
-        if not python_path:
-            return HostEnvStatus(
-                contract=contract,
-                manager=manager,
-                ready=False,
-                env_exists=False,
-                python_path='',
-                python_version='',
-                requirements_path=requirements_path,
-                issues=(
-                    'Unable to resolve canonical host env Python after create/apply: {0}'.format(
-                        contract.env_name
-                    ),
-                ),
-            )
-        python_version = _query_python_version(python_path)
-        if normalize_python_minor(python_version) != normalize_python_minor(
-            contract.python_version
-        ):
-            _run_checked(
-                [
-                    manager,
-                    'install',
-                    '--yes',
-                    '--name',
-                    contract.env_name,
-                    'pip',
-                    'python={0}'.format(contract.python_version),
-                ],
-                cwd=contract.root,
-            )
-            python_path = _query_env_python_path(contract, manager)
-            python_version = _query_python_version(python_path)
-        _run_checked(
-            [
-                python_path,
-                '-m',
-                'scripts.env.install_requirements',
-                '--group',
-                contract.requirements_group,
-                '--require-lock',
-                '--python',
-                python_path,
-            ],
-            cwd=contract.root,
-        )
-        return doctor_host_env(contract.root, manager_override=manager)
 
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _resolve_host_env_status(
+    contract: HostEnvContract,
+    *,
+    manager_override: str,
+    ensure_env: bool,
+    require_requirements_sync: bool,
+    sync_requirements: bool,
+) -> HostEnvStatus:
+    """Resolve one canonical host-env status, optionally ensuring env state first."""
+    requirements_path, sync_proof_path, requirements_hash, issues = _resolve_host_env_preconditions(
+        contract
+    )
+    if issues:
+        return _build_host_env_status(
+            contract=contract,
+            manager='',
+            python_path='',
+            python_version='',
+            requirements_path=requirements_path,
+            requirements_synced=False,
+            sync_proof_path=sync_proof_path,
+            requirements_hash=requirements_hash,
+            issues=issues,
+        )
+    manager, manager_issue = _resolve_host_env_manager_state(
+        contract,
+        manager_override=manager_override,
+    )
+    if manager_issue:
+        return _build_host_env_status(
+            contract=contract,
+            manager='',
+            python_path='',
+            python_version='',
+            requirements_path=requirements_path,
+            requirements_synced=False,
+            sync_proof_path=sync_proof_path,
+            requirements_hash=requirements_hash,
+            issues=(manager_issue,),
+        )
+    python_path, python_version, python_issues = _resolve_host_env_python_state(
+        contract,
+        manager=manager,
+        ensure_env=ensure_env,
+    )
+    if python_issues:
+        return _build_host_env_status(
+            contract=contract,
+            manager=manager,
+            python_path=python_path,
+            python_version=python_version,
+            requirements_path=requirements_path,
+            requirements_synced=False,
+            sync_proof_path=sync_proof_path,
+            requirements_hash=requirements_hash,
+            issues=python_issues,
+        )
+    requirements_synced, sync_issues = _resolve_host_env_requirements_state(
+        contract,
+        python_path=python_path,
+        python_version=python_version,
+        requirements_hash=requirements_hash,
+        sync_proof_path=sync_proof_path,
+        sync_requirements=sync_requirements,
+        require_requirements_sync=require_requirements_sync,
+    )
+    return _build_host_env_status(
+        contract=contract,
+        manager=manager,
+        python_path=python_path,
+        python_version=python_version,
+        requirements_path=requirements_path,
+        requirements_synced=requirements_synced,
+        sync_proof_path=sync_proof_path,
+        requirements_hash=requirements_hash,
+        issues=sync_issues,
+    )
+
+
+def _build_host_env_status(
+    *,
+    contract: HostEnvContract,
+    manager: str,
+    python_path: str,
+    python_version: str,
+    requirements_path: str,
+    requirements_synced: bool,
+    sync_proof_path: str,
+    requirements_hash: str,
+    issues: Tuple[str, ...],
+) -> HostEnvStatus:
+    """Build one canonical host-env status payload."""
+    return HostEnvStatus(
+        contract=contract,
+        manager=manager,
+        ready=not issues,
+        env_exists=bool(python_path),
+        python_path=python_path,
+        python_version=python_version,
+        requirements_path=requirements_path,
+        requirements_synced=requirements_synced,
+        sync_proof_path=sync_proof_path,
+        requirements_hash=requirements_hash,
+        issues=issues,
+    )
+
+
+def _create_host_env(contract: HostEnvContract, manager: str) -> None:
+    """Create the canonical host env from the tracked environment baseline."""
+    _run_checked(
+        [
+            manager,
+            'env',
+            'create',
+            '--yes',
+            '--name',
+            contract.env_name,
+            '--file',
+            str(contract.environment_file),
+        ],
+        cwd=contract.root,
+    )
+
+
+def _repair_host_env_python(contract: HostEnvContract, manager: str) -> None:
+    """Repair Python minor-version drift inside the canonical host env."""
+    _run_checked(
+        [
+            manager,
+            'install',
+            '--yes',
+            '--name',
+            contract.env_name,
+            'pip',
+            'python={0}'.format(contract.python_version),
+        ],
+        cwd=contract.root,
+    )
+
+
+def _sync_host_env_requirements(contract: HostEnvContract, python_path: str) -> None:
+    """Reinstall the tracked locked requirements into the canonical host env."""
+    _run_checked(
+        [
+            python_path,
+            '-m',
+            'scripts.env.install_requirements',
+            '--group',
+            contract.requirements_group,
+            '--require-lock',
+            '--python',
+            python_path,
+        ],
+        cwd=contract.root,
+    )
+
+
+def _resolve_host_env_preconditions(
+    contract: HostEnvContract,
+) -> Tuple[str, str, str, Tuple[str, ...]]:
+    """Resolve static requirements metadata and contract issues."""
+    requirements_path = _resolve_requirements_path(contract)
+    sync_proof_path = str(_host_env_sync_proof_path(contract))
+    requirements_hash = ''
+    issues = list(_collect_contract_issues(contract, requirements_path=requirements_path))
+    if requirements_path:
+        try:
+            requirements_hash = _hash_file(Path(requirements_path))
+        except RuntimeError as exc:
+            issues.append(str(exc))
+    return requirements_path, sync_proof_path, requirements_hash, tuple(issues)
+
+
+def _resolve_host_env_manager_state(
+    contract: HostEnvContract,
+    *,
+    manager_override: str,
+) -> Tuple[str, str]:
+    """Resolve the active host-env manager or return one diagnostic issue."""
+    try:
+        return _resolve_host_env_manager(contract, override=manager_override), ''
+    except RuntimeError as exc:
+        return '', str(exc)
+
+
+def _resolve_host_env_python_state(
+    contract: HostEnvContract,
+    *,
+    manager: str,
+    ensure_env: bool,
+) -> Tuple[str, str, Tuple[str, ...]]:
+    """Resolve canonical host-env interpreter state, optionally repairing drift."""
+    python_path = _query_env_python_path(contract, manager)
+    if ensure_env and not python_path:
+        _create_host_env(contract, manager)
+        python_path = _query_env_python_path(contract, manager)
+    if not python_path:
+        return (
+            '',
+            '',
+            (
+                'Canonical host env is missing: {0} (manager={1})'.format(
+                    contract.env_name,
+                    manager,
+                ),
+            ),
+        )
+    python_version = _query_python_version(python_path)
+    if normalize_python_minor(python_version) == normalize_python_minor(contract.python_version):
+        return python_path, python_version, ()
+    if ensure_env:
+        _repair_host_env_python(contract, manager)
+        python_path = _query_env_python_path(contract, manager)
+        if not python_path:
+            return (
+                '',
+                '',
+                (
+                    'Unable to resolve canonical host env Python after create/repair: {0}'.format(
+                        contract.env_name
+                    ),
+                ),
+            )
+        python_version = _query_python_version(python_path)
+    if normalize_python_minor(python_version) == normalize_python_minor(contract.python_version):
+        return python_path, python_version, ()
+    return (
+        python_path,
+        python_version,
+        (
+            'Canonical host env Python drifted: expected={0} actual={1}'.format(
+                contract.python_version,
+                python_version,
+            ),
+        ),
+    )
+
+
+def _resolve_host_env_requirements_state(
+    contract: HostEnvContract,
+    *,
+    python_path: str,
+    python_version: str,
+    requirements_hash: str,
+    sync_proof_path: str,
+    sync_requirements: bool,
+    require_requirements_sync: bool,
+) -> Tuple[bool, Tuple[str, ...]]:
+    """Resolve requirements-sync state for the canonical host env."""
+    if sync_requirements:
+        _sync_host_env_requirements(contract, python_path)
+        _write_host_env_sync_proof(
+            contract,
+            python_path=python_path,
+            python_version=python_version,
+            requirements_hash=requirements_hash,
+        )
+    issues = []
+    try:
+        requirements_synced = _host_env_sync_proof_matches(
+            contract,
+            python_path=python_path,
+            python_version=python_version,
+            requirements_hash=requirements_hash,
+        )
+    except RuntimeError as exc:
+        issues.append(str(exc))
+        requirements_synced = False
+    if require_requirements_sync and not requirements_synced:
+        issues.append(
+            'Canonical host env requirements are not converged for the current lock/interpreter. '
+            'Run `python -m scripts.env.manage_host_env apply` to refresh {0}.'.format(
+                sync_proof_path
+            )
+        )
+    return requirements_synced, tuple(issues)
+
+
+def _write_host_env_sync_proof(
+    contract: HostEnvContract,
+    *,
+    python_path: str,
+    python_version: str,
+    requirements_hash: str,
+) -> None:
+    """Write one shared proof that locked requirements were synced into the host env."""
+    proof_path = _host_env_sync_proof_path(contract)
+    proof_path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        'schema_version': _HOST_ENV_SYNC_PROOF_SCHEMA_VERSION,
+        'env_name': contract.env_name,
+        'requirements_group': contract.requirements_group,
+        'requirements_hash': requirements_hash,
+        'python_path': python_path,
+        'python_version': python_version,
+        'python_fingerprint': _python_fingerprint(python_path),
+        'updated_at': int(time.time()),
+    }
+    proof_path.write_text(
+        json.dumps(payload, indent=2, sort_keys=True) + '\n',
+        encoding='utf-8',
+    )
+
+
+def _host_env_sync_proof_matches(
+    contract: HostEnvContract,
+    *,
+    python_path: str,
+    python_version: str,
+    requirements_hash: str,
+) -> bool:
+    """Return whether the shared requirements-sync proof matches current env state."""
+    payload = _load_host_env_sync_proof(_host_env_sync_proof_path(contract))
+    if not payload:
+        return False
+    return all(
+        (
+            str(payload.get('schema_version') or '') == str(_HOST_ENV_SYNC_PROOF_SCHEMA_VERSION),
+            str(payload.get('env_name') or '') == contract.env_name,
+            str(payload.get('requirements_group') or '') == contract.requirements_group,
+            str(payload.get('requirements_hash') or '') == requirements_hash,
+            str(payload.get('python_path') or '') == python_path,
+            normalize_python_minor(str(payload.get('python_version') or ''))
+            == normalize_python_minor(python_version),
+            str(payload.get('python_fingerprint') or '') == _python_fingerprint(python_path),
+        )
+    )
+
+
+def _load_host_env_sync_proof(path: Path) -> dict:
+    """Load one host-env requirements-sync proof payload."""
+    if not path.is_file():
+        return {}
+    try:
+        payload = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return {}
+    return payload if isinstance(payload, dict) else {}
 
 
 def _resolve_host_env_manager(contract: HostEnvContract, override: str = '') -> str:
@@ -271,6 +549,38 @@ def _host_env_lock_root() -> Path:
     return Path.home().resolve() / '.cache' / 'di-effect' / 'locks' / 'host-env'
 
 
+def _host_env_state_root() -> Path:
+    """Return the cross-worktree state root for shared host-env proof artifacts."""
+    if os.name == 'nt':
+        appdata = str(os.environ.get('LOCALAPPDATA') or os.environ.get('APPDATA') or '').strip()
+        if appdata:
+            return Path(appdata).expanduser().resolve() / 'di-effect' / 'state' / 'host-env'
+    xdg_state = str(os.environ.get('XDG_STATE_HOME') or '').strip()
+    if xdg_state:
+        return Path(xdg_state).expanduser().resolve() / 'di-effect' / 'host-env'
+    if sys.platform == 'darwin':
+        return Path.home().resolve() / 'Library' / 'Application Support' / 'di-effect' / 'host-env'
+    return Path.home().resolve() / '.local' / 'state' / 'di-effect' / 'host-env'
+
+
+def _host_env_sync_proof_path(contract: HostEnvContract) -> Path:
+    """Return the shared requirements-sync proof path for one host env."""
+    repo_key = _host_env_repo_key(contract)
+    return (
+        _host_env_state_root()
+        / repo_key
+        / contract.env_name
+        / '{0}.json'.format(contract.requirements_group)
+    )
+
+
+def _host_env_repo_key(contract: HostEnvContract) -> str:
+    """Return one stable namespace key shared by linked worktrees of the same checkout family."""
+    primary_root = resolve_primary_checkout_root(contract.root)
+    normalized_root = os.path.normcase(str(primary_root))
+    return hashlib.sha256(normalized_root.encode('utf-8')).hexdigest()[:16]
+
+
 def _lock_is_stale(path: Path) -> bool:
     """Return whether the lock file is older than the stale threshold."""
     try:
@@ -339,9 +649,30 @@ def _resolve_requirements_path(contract: HostEnvContract) -> str:
         return ''
 
 
+def _hash_file(path: Path) -> str:
+    """Return one SHA-256 digest for a file."""
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError as exc:
+        message = 'Failed to read host env requirements file: {0}'.format(path)
+        raise RuntimeError(message) from exc
+
+
+def _python_fingerprint(python_path: str) -> str:
+    """Return one stable fingerprint for the resolved host-env interpreter."""
+    candidate = Path(python_path).expanduser()
+    try:
+        resolved = candidate.resolve(strict=True)
+        stat = resolved.stat()
+    except OSError as exc:
+        message = 'Failed to fingerprint host env Python: {0}'.format(python_path)
+        raise RuntimeError(message) from exc
+    return '{0}:{1}:{2}'.format(resolved, stat.st_size, stat.st_mtime_ns)
+
+
 def _query_env_python_path(contract: HostEnvContract, manager: str) -> str:
     """Return the canonical environment Python path when the env exists."""
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603
         [
             manager,
             'run',
@@ -364,7 +695,7 @@ def _query_env_python_path(contract: HostEnvContract, manager: str) -> str:
 
 def _query_python_version(python_path: str) -> str:
     """Return the interpreter version string for one Python executable."""
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603
         [python_path, '-c', 'import sys; print(sys.version.split()[0])'],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -379,7 +710,7 @@ def _query_python_version(python_path: str) -> str:
 
 def _run_checked(command: Sequence[str], *, cwd: Path) -> None:
     """Run one command and raise when it fails."""
-    completed = subprocess.run(
+    completed = subprocess.run(  # noqa: S603
         [str(part) for part in command],
         cwd=str(cwd),
         check=False,

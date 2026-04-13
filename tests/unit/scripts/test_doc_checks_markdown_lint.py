@@ -45,30 +45,58 @@ def test_main_emits_cache_hit_skip(monkeypatch, tmp_path: Path):
     assert messages == ['Markdown lint skipped: cache hit.']
 
 
-def test_build_markdownlint_command_uses_no_globs_literal_paths_when_tool_available():
-    command = module._build_markdownlint_command(  # noqa: SLF001
-        ['docs/guides/reference/spec-workflow.md']
+def test_main_filters_ignored_generated_targets_before_running(monkeypatch):
+    captured = {}
+    monkeypatch.setattr(
+        module,
+        '_filter_ignored_paths',
+        lambda paths: ['docs/guides/reference/spec-workflow.md'],
     )
 
-    assert command == [
-        module.sys.executable,
-        '-m',
-        'scripts.run.doc_checks_markdown_lint',
-        '--cache',
-        'docs/guides/reference/spec-workflow.md',
-    ]
+    def _fake_run(paths, *, cache, cache_path):
+        captured['paths'] = list(paths)
+        captured['cache'] = cache
+        captured['cache_path'] = cache_path
+        return 0
 
+    monkeypatch.setattr(module, '_run_scoped_markdownlint', _fake_run)
 
-def test_build_markdownlint_command_filters_ignored_generated_targets():
-    command = module._build_markdownlint_command(  # noqa: SLF001
+    exit_code = module.main(
         [
+            '--cache',
             'docs/_generated/governance_mapping.md',
             'docs/guides/reference/spec-workflow.md',
         ]
     )
 
-    assert 'docs/_generated/governance_mapping.md' not in command
-    assert 'docs/guides/reference/spec-workflow.md' in command
+    assert exit_code == 0
+    assert captured == {
+        'paths': ['docs/guides/reference/spec-workflow.md'],
+        'cache': True,
+        'cache_path': None,
+    }
+
+
+def test_main_skips_when_all_targets_are_ignored(monkeypatch):
+    messages = []
+    monkeypatch.setattr(module, '_filter_ignored_paths', lambda paths: [])
+    monkeypatch.setattr(
+        module,
+        '_run_scoped_markdownlint',
+        lambda *args, **kwargs: (_ for _ in ()).throw(
+            AssertionError('_run_scoped_markdownlint should not run for ignored-only targets')
+        ),
+    )
+    monkeypatch.setattr(
+        module,
+        'emit_check_skip',
+        lambda label, *, reason: messages.append('{0} skipped: {1}.'.format(label, reason)),
+    )
+
+    exit_code = module.main(['docs/_generated/governance_mapping.md'])
+
+    assert exit_code == 0
+    assert messages == ['Markdown lint skipped: no markdown files to check.']
 
 
 def test_run_scoped_markdownlint_only_persists_successful_results(monkeypatch, tmp_path: Path):

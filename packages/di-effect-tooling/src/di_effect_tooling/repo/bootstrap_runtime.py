@@ -13,6 +13,7 @@ Boundary: local filesystem and subprocess only; does not publish remote changes.
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 from typing import Dict
 from typing import Sequence
@@ -20,7 +21,7 @@ from typing import Tuple
 
 from di_effect_tooling.repo.env_management import apply_host_env
 from di_effect_tooling.repo.env_management import doctor_host_env
-from di_effect_tooling.repo.env_management import HostEnvStatus
+from di_effect_tooling.repo.env_management import emit_host_env_status
 
 # ============================================================================
 # Types and Constants
@@ -211,35 +212,6 @@ def doctor_workspace(
 # ============================================================================
 
 
-def emit_host_env_status(status: HostEnvStatus) -> int:
-    """Emit one human-readable host environment status report.
-
-    Args:
-        status (HostEnvStatus): Resolved host environment status payload.
-
-    Returns:
-        int: 0 if ready, 1 if issues were found.
-    """
-    import sys
-
-    lines = [
-        'manager={0}'.format(status.manager or '-'),
-        'env_name={0}'.format(status.contract.env_name),
-        'python_expected={0}'.format(status.contract.python_version),
-        'python_actual={0}'.format(status.python_version or '-'),
-        'python_path={0}'.format(status.python_path or '-'),
-        'requirements={0}'.format(status.requirements_path or '-'),
-        'status={0}'.format('ready' if status.ready else 'not-ready'),
-    ]
-    for line in lines:
-        sys.stdout.write(line + '\n')
-    if status.issues:
-        for issue in status.issues:
-            sys.stderr.write(issue + '\n')
-        return 1
-    return 0
-
-
 def _build_workspace_bootstrap_command(
     *,
     python_path: str,
@@ -387,7 +359,7 @@ def _resolve_provider_context(
         RuntimeError: If the provider resolution script fails.
         TypeError: If the result is not a valid JSON object.
     """
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603
         [
             python_path,
             '-c',
@@ -427,10 +399,10 @@ def _run_steps(*, root: Path, steps: Sequence[Sequence[str]], dry_run: bool) -> 
     """
     command_env = _build_repo_python_env(root)
     for command in steps:
-        print(_shell_join(command))
+        sys.stdout.write(_shell_join(command) + '\n')
         if dry_run:
             continue
-        completed = subprocess.run(
+        completed = subprocess.run(  # noqa: S603
             [str(part) for part in command],
             cwd=str(root),
             env=command_env,

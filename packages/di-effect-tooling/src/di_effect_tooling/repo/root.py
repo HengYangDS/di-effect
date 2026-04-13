@@ -19,6 +19,7 @@ from typing import Union
 
 __all__ = [
     'repo_root',
+    'resolve_primary_checkout_root',
     'resolve_repo_root',
 ]
 
@@ -64,6 +65,12 @@ def resolve_repo_root(start: Optional[Union[str, Path]] = None) -> Path:
     return candidate
 
 
+def resolve_primary_checkout_root(start: Optional[Union[str, Path]] = None) -> Path:
+    """Resolve the primary checkout root shared by linked worktrees."""
+    checkout_root = resolve_repo_root(start)
+    return _resolve_primary_checkout_root(checkout_root)
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -85,3 +92,30 @@ def _is_repo_checkout_root(path: Path) -> bool:
         and (path / 'packages').is_dir()
         and (path / '.config' / 'tooling').is_dir()
     )
+
+
+def _resolve_primary_checkout_root(checkout_root: Path) -> Path:
+    """Return the primary checkout root for one checkout, or the checkout itself."""
+    git_marker = checkout_root / '.git'
+    if git_marker.is_dir():
+        return checkout_root
+    if not git_marker.is_file():
+        return checkout_root
+    try:
+        first_line = git_marker.read_text(encoding='utf-8').splitlines()[0]
+    except (FileNotFoundError, IndexError, OSError, UnicodeDecodeError):
+        return checkout_root
+    if not first_line.startswith('gitdir:'):
+        return checkout_root
+    raw_gitdir = first_line[len('gitdir:') :].strip()
+    if not raw_gitdir:
+        return checkout_root
+    gitdir = Path(raw_gitdir)
+    if not gitdir.is_absolute():
+        gitdir = (checkout_root / gitdir).resolve()
+    if gitdir.parent.name != 'worktrees':
+        return checkout_root
+    common_git_dir = gitdir.parent.parent
+    if common_git_dir.name != '.git':
+        return checkout_root
+    return common_git_dir.parent.resolve()

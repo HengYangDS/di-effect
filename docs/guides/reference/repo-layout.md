@@ -29,7 +29,7 @@ local Git metadata and ignored host-only state stay outside that machine policy.
 | [`README.md`](../../../README.md)                                                                   | Repo overview               | Human-facing repo entrypoint and navigation surface.                                                                                                                                                                                                                                                                                                                                                                                       |
 | [`justfile`](../../../justfile)                                                                     | Task runner                 | Canonical local command registry and workflow entrypoint.                                                                                                                                                                                                                                                                                                                                                                                  |
 | [`pyproject.toml`](../../../pyproject.toml)                                                         | Python project config       | Monorepo packaging, build metadata, and Python tool configuration.                                                                                                                                                                                                                                                                                                                                                                         |
-| [`repo_path_bootstrap.py`](../../../repo_path_bootstrap.py)                                         | Import path bootstrap       | Shared helper that prepends the repo root plus package `src/` paths for root startup hooks such as [`repo_startup.py`](../../../repo_startup.py), [`sitecustomize.py`](../../../sitecustomize.py), and test/bootstrap surfaces.                                                                                                                                                                                                            |
+| [`repo_path_bootstrap.py`](../../../repo_path_bootstrap.py)                                         | Import path bootstrap       | Shared helper that prepends the repo root plus package `src/` paths for root startup hooks such as [`sitecustomize.py`](../../../sitecustomize.py) and test/bootstrap surfaces.                                                                                                                                                                                                                                                            |
 | [`docs/`](../../README.md)                                                                          | Documentation               | SSOT lives in [docs/README.md](../../README.md); research notes live in [`docs/studies/`](../../studies/README.md) (non-normative).                                                                                                                                                                                                                                                                                                        |
 | [`openspec/config.yaml`](../../../openspec/config.yaml)                                             | OpenSpec config             | Project-level OpenSpec configuration: default schema, context injection, per-artifact rules. See [customization docs](https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md).                                                                                                                                                                                                                                             |
 | [`openspec/specs/`](../../../openspec/specs/README.md)                                              | Specs                       | Capability-organized behavior specs (`<capability>/spec.md`), source of truth for live system behavior. See [openspec/specs/README.md](../../../openspec/specs/README.md).                                                                                                                                                                                                                                                                 |
@@ -53,9 +53,8 @@ Other approved repo-root control files such as [`.editorconfig`](../../../.edito
 [`.gitattributes`](../../../.gitattributes), [`.gitleaksignore`](../../../.gitleaksignore),
 [`.node-version`](../../../.node-version), [`LICENSE`](../../../LICENSE), [`NOTICE`](../../../NOTICE),
 [`conftest.py`](../../../conftest.py), [`repo_path_bootstrap.py`](../../../repo_path_bootstrap.py),
-[`repo_startup.py`](../../../repo_startup.py), and
-[`tox.ini`](../../../tox.ini) are intentionally tracked via the machine allowlist even when omitted
-from the summary table above.
+and [`tox.ini`](../../../tox.ini) are intentionally tracked via the machine allowlist even when
+omitted from the summary table above.
 
 ---
 
@@ -146,7 +145,7 @@ from the summary table above.
 | `var/reports/`    | Test and coverage reports.                        |
 | `var/tools/`      | Runtime state for external tools.                 |
 | `var/tmp/`        | Scratch space and non-canonical moves.            |
-| `var/venvs/`      | Local virtualenvs (uv/pip/dev/poetry).            |
+| `var/venvs/`      | Tool-local or temporary virtualenvs only.         |
 
 **Test outputs** live under `var/reports/tests/`:
 
@@ -169,7 +168,8 @@ Use MECE buckets; keep each output in exactly one place:
 - **Data**: `var/data/` (local DBs and snapshots).
 - **Tool state**: `var/tools/` (external service state).
 - **Tmp**: `var/tmp/` (scratch space and non-canonical migrations).
-- **Venvs**: `var/venvs/` (local environments).
+- **Venvs**: `var/venvs/` is not the canonical primary dev baseline; use the tracked host env for
+  shared development and reserve repo-local venvs for tool-local or temporary cases only.
 
 The `var/` top level must contain only canonical directories.
 [`check_var_layout.py`](../../../scripts/checks/check_var_layout.py) enforces this; use

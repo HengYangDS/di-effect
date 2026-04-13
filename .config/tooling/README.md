@@ -7,6 +7,7 @@ Developer tooling environment manifests (not runtime `.env` templates).
 ## Role
 
 - **Role**: Source manifests for local dev tooling.
+
 - **Consumers**: [ENV-01](../../docs/guides/reference/runbook-registry.md#environment-setup)
 
   - bootstrap tooling.
@@ -23,8 +24,11 @@ Developer tooling environment manifests (not runtime `.env` templates).
 
 ## Files
 
-- Conda base dev env: [`.config/tooling/conda/environment.yml`](conda/environment.yml)
+- Conda host-env substrate: [`.config/tooling/conda/environment.yml`](conda/environment.yml)
   ([ENV-01](../../docs/guides/reference/runbook-registry.md#environment-setup)).
+- Locked baseline dependency sync is explicit through [ENV-01](../../docs/guides/reference/runbook-registry.md#environment-setup)
+  or [ENV-03](../../docs/guides/reference/runbook-registry.md#environment-setup), not via inline
+  `pip -r` side effects inside `environment.yml`.
 - MCP runtime overrides: [`.config/tooling/mcp/runtime.toml`](mcp/runtime.toml).
 - Repo layout overrides: [`.config/tooling/repo/layout.toml`](repo/layout.toml).
 - Section governance policy: [`.config/tooling/repo/section_governance.toml`](repo/section_governance.toml).

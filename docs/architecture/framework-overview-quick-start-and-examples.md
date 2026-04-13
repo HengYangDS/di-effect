@@ -150,13 +150,17 @@ See [Implementation Guide](implementation-roadmap.md):
 
 Development happens in the `di-effect` monorepo. Clone the repo and enter it, then:
 
-Canonical development commands: [ENV-04](../guides/reference/runbook-registry.md),
+Canonical development commands: [ENV-01](../guides/reference/runbook-registry.md),
+[ENV-03](../guides/reference/runbook-registry.md),
 [ENV-12](../guides/reference/runbook-registry.md), [RUN-10](../guides/reference/runbook-registry.md),
 and [RUN-90](../guides/reference/runbook-registry.md).
 
 ```bash
-## Install dev dependencies
-ENV-04
+## Reconcile the canonical host env
+ENV-01
+
+## Refresh pinned dev dependencies
+ENV-03
 
 ## Optional: editable core package
 ENV-12
@@ -581,18 +585,23 @@ mermaid = injector.dependency_graph.to_mermaid()
 
 - **Supported versions**: Python 3.6-3.13 (via
   [compat modules](../../packages/di-effect-compat/src/di_effect_compat/))
+
 - **compat modules** ([`di_effect_compat`](../../packages/di-effect-compat/src/di_effect_compat/)
 
   - metadata):
 
 - `cache`, `cached_property` ->
   [`di_effect_compat.cache`](../../packages/di-effect-compat/src/di_effect_compat/cache.py)
+
 - `singledispatchmethod` ->
   [`di_effect_compat.dispatch`](../../packages/di-effect-compat/src/di_effect_compat/dispatch.py)
+
 - `asynccontextmanager`, `nullcontext` ->
   [`di_effect_compat.contextlib`](../../packages/di-effect-compat/src/di_effect_compat/contextlib.py)
+
 - `importlib.metadata` ->
   [`di_effect_compat.metadata`](../../packages/di-effect-compat/src/di_effect_compat/metadata.py)
+
 - `importlib.resources` ->
   [`di_effect_compat.resources`](../../packages/di-effect-compat/src/di_effect_compat/resources.py)
 

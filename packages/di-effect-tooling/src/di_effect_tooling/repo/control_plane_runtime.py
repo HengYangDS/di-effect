@@ -16,9 +16,11 @@ from pathlib import Path
 from typing import Callable
 from typing import Optional
 
-from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.repo.paths.tools_state import resolve_tools_state_subdir
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.root import (
+    resolve_primary_checkout_root as resolve_repo_primary_checkout_root,
+)
 from di_effect_tooling.repo.root import resolve_repo_root
 
 # ============================================================================
@@ -76,7 +78,7 @@ def resolve_control_plane_state_root(
 
 def resolve_primary_checkout_root(checkout_root: Path) -> Path:
     """Return the primary checkout root for one checkout, or the checkout itself."""
-    return _resolve_primary_checkout_root(Path(checkout_root).expanduser().resolve())
+    return resolve_repo_primary_checkout_root(Path(checkout_root).expanduser().resolve())
 
 
 def resolve_agents_runtime_dir(
@@ -104,30 +106,3 @@ def _resolve_checkout_context_root(root: Path, *, current_root: Optional[Path] =
         if looks_like_control_plane_checkout_root(current_candidate):
             return current_candidate
     return Path(root).expanduser().resolve()
-
-
-def _resolve_primary_checkout_root(checkout_root: Path) -> Path:
-    """Return the primary checkout root for one checkout, or the checkout itself."""
-    git_marker = checkout_root / '.git'
-    if git_marker.is_dir():
-        return checkout_root
-    if not git_marker.is_file():
-        return checkout_root
-    try:
-        first_line = read_lines(git_marker, encoding='utf-8')[0]
-    except (FileNotFoundError, IndexError, OSError, UnicodeDecodeError):
-        return checkout_root
-    if not first_line.startswith('gitdir:'):
-        return checkout_root
-    raw_gitdir = first_line[len('gitdir:') :].strip()
-    if not raw_gitdir:
-        return checkout_root
-    gitdir = Path(raw_gitdir)
-    if not gitdir.is_absolute():
-        gitdir = (checkout_root / gitdir).resolve()
-    if gitdir.parent.name != 'worktrees':
-        return checkout_root
-    common_git_dir = gitdir.parent.parent
-    if common_git_dir.name != '.git':
-        return checkout_root
-    return common_git_dir.parent.resolve()

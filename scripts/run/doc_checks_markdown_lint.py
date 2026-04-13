@@ -20,7 +20,6 @@ from di_effect_tooling.cli.check_reporting import emit_check_error
 from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.check_reporting import emit_check_usage
 from di_effect_tooling.lint.paths import MARKDOWNLINT_CONFIG
-from di_effect_tooling.process.commands import build_module_command
 from di_effect_tooling.process.commands import resolve_npx_command
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.markdown_lint_policy import MARKDOWN_LINT_CACHE_ENABLE_ENV
@@ -40,22 +39,6 @@ from di_effect_tooling.workflow.cache import save_cache_entries
 
 DEFAULT_CACHE_PATH = Path(MARKDOWN_LINT_DEFAULT_CACHE_PATH)
 _WINDOWS_LONG_PATH_THRESHOLD = 248
-
-# ============================================================================
-# Public API
-# ============================================================================
-
-
-def _build_markdownlint_command(rel_all: Sequence[str]) -> List[str]:
-    """Build the markdownlint command with fast explicit-path execution."""
-    if rel_all:
-        return build_module_command(
-            'scripts.run.doc_checks_markdown_lint',
-            '--cache',
-            *_filter_ignored_paths(rel_all),
-        )
-    return build_module_command('scripts.checks.check_markdown_lint')
-
 
 # ============================================================================
 # Helpers
@@ -293,11 +276,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     cache_enabled, cache_path, scoped_paths, exit_code = _parse_args(argv)
     if exit_code != 0:
         return exit_code
-    if not scoped_paths:
+    filtered_paths = _filter_ignored_paths(scoped_paths)
+    if not filtered_paths:
         emit_check_skip('Markdown lint', reason='no markdown files to check')
         return 0
     return _run_scoped_markdownlint(
-        scoped_paths,
+        filtered_paths,
         cache=cache_enabled,
         cache_path=cache_path,
     )

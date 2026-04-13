@@ -7,7 +7,8 @@
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from scripts.env.host_env_contract import HostEnvContract
+from di_effect_tooling.repo.env_contract import HostEnvContract
+from di_effect_tooling.repo.env_management import HostEnvStatus
 from scripts.sync import sync_pycharm_sdk as module
 
 # ============================================================================
@@ -36,6 +37,23 @@ def _metadata(python_path: str = '$USER_HOME$/.conda/envs/di-effect/bin/python')
             'file:///opt/python/lib/python3.12',
             'file:///opt/python/lib/python3.12/site-packages',
         ),
+    )
+
+
+def _status(tmp_path: Path, python_path: str = '$USER_HOME$/.conda/envs/di-effect/bin/python'):
+    contract = _contract(tmp_path)
+    return HostEnvStatus(
+        contract=contract,
+        manager='conda',
+        ready=True,
+        env_exists=True,
+        python_path=python_path,
+        python_version='3.12.13',
+        requirements_path=str(tmp_path / '.config' / 'requirements' / 'requirements-dev.lock'),
+        requirements_synced=True,
+        sync_proof_path=str(tmp_path / '.state' / 'host-env' / 'dev.json'),
+        requirements_hash='abc123',
+        issues=(),
     )
 
 
@@ -162,3 +180,34 @@ def test_sync_canonical_pycharm_sdk_check_reports_drift_without_writing(
 
     assert result.issues
     assert jdk_table.read_text(encoding='utf-8') == original
+
+
+def test_sync_canonical_pycharm_sdk_uses_package_host_env_owner_when_python_unspecified(
+    monkeypatch,
+    tmp_path: Path,
+) -> None:
+    config_root = tmp_path / 'pycharm'
+    monkeypatch.setattr(module, 'load_host_env_contract', lambda root=None: _contract(tmp_path))
+    monkeypatch.setattr(module, '_query_python_sdk_metadata', lambda _python: _metadata())
+    calls = {'doctor': False, 'apply': False}
+
+    def _unexpected_doctor(_root: Path):
+        calls['doctor'] = True
+        raise AssertionError('check=False must not use doctor_host_env')
+
+    def _fake_apply(_root: Path):
+        calls['apply'] = True
+        return _status(tmp_path)
+
+    monkeypatch.setattr(module, 'doctor_host_env', _unexpected_doctor)
+    monkeypatch.setattr(module, 'apply_host_env', _fake_apply)
+
+    result = module._sync_canonical_pycharm_sdk(  # noqa: SLF001
+        root=tmp_path,
+        check=False,
+        pycharm_config_root=str(config_root),
+        python_path='',
+    )
+
+    assert result.issues == ()
+    assert calls == {'doctor': False, 'apply': True}

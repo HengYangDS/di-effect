@@ -16,12 +16,12 @@ channels:
 dependencies:
 - python=3.12   # SSOT: tool.di_effect.python.default
 - pip
-- pip:
-  - -r ../../requirements/requirements-dev.txt
 
 # ==============================================================================
 # Optional Extras
 # ==============================================================================
+# Baseline requirements sync is explicit via `python -m scripts.env.manage_host_env apply`
+# or `python -m di_effect_cli.doctor env install --group dev`.
 # Install .config/requirements/requirements-optional-pydantic1.txt or
 # .config/requirements/requirements-optional-pydantic2.txt after creation.
 # Pydantic2 profiles live in requirements-optional-pydantic2-*.txt; use one per env.

@@ -6,14 +6,18 @@
 
 import os
 import re
+from pathlib import Path
 
 from typer.testing import CliRunner
 
 import di_effect_cli.doctor.app as doctor_app
+import di_effect_cli.doctor.commands.bootstrap_commands as bootstrap_commands
 import di_effect_cli.doctor.commands.graph as graph_command
 import di_effect_cli.doctor.scaffold as scaffold
 import di_effect_cli.doctor.scripts as scripts
 from di_effect_stdlib.config.loaders.files import write_toml_mapping
+from di_effect_tooling.repo.env_contract import HostEnvContract
+from di_effect_tooling.repo.env_management import HostEnvStatus
 from tests._json import parse_json_mapping_text
 
 ANSI_ESCAPE_RE = re.compile(r'\x1b\[[0-9;?]*[ -/]*[@-~]')
@@ -25,6 +29,32 @@ ANSI_ESCAPE_RE = re.compile(r'\x1b\[[0-9;?]*[ -/]*[@-~]')
 
 def _plain(text: str) -> str:
     return ANSI_ESCAPE_RE.sub('', text)
+
+
+def _host_env_status(root: Path) -> HostEnvStatus:
+    contract = HostEnvContract(
+        root=root,
+        policy_path=root / '.config' / 'tooling' / 'repo' / 'host_env.toml',
+        env_name='di-effect',
+        python_version='3.12',
+        environment_file=root / '.config' / 'tooling' / 'conda' / 'environment.yml',
+        requirements_group='dev',
+        manager_candidates=('conda',),
+        forbidden_local_env_paths=(),
+    )
+    return HostEnvStatus(
+        contract=contract,
+        manager='conda',
+        ready=True,
+        env_exists=True,
+        python_path='/envs/di-effect/bin/python',
+        python_version='3.12.8',
+        requirements_path=str(root / '.config' / 'requirements' / 'requirements-dev.lock'),
+        requirements_synced=True,
+        sync_proof_path=str(root / '.state' / 'host-env' / 'dev.json'),
+        requirements_hash='abc123',
+        issues=(),
+    )
 
 
 def _clear_test_env(monkeypatch):
@@ -41,6 +71,41 @@ def test_config_command_mutually_exclusive():
     )
     assert result.exit_code != 0
     assert 'mutually exclusive' in _plain(result.output)
+
+
+def test_doctor_env_python_ensure_uses_lightweight_helper(monkeypatch, tmp_path):
+    import di_effect_tooling.repo.env_contract as env_contract_module
+    import di_effect_tooling.repo.env_management as env_management_module
+
+    app = doctor_app.build_app()
+    status = _host_env_status(tmp_path)
+    calls = {'apply_called': False}
+
+    monkeypatch.setattr(bootstrap_commands, 'prepare_cli_args', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(env_contract_module, 'resolve_repo_root', lambda *_args, **_kwargs: tmp_path)
+
+    def _fake_ensure(root, manager_override=''):
+        calls['root'] = root
+        calls['manager_override'] = manager_override
+        return status
+
+    def _unexpected_apply(*_args, **_kwargs):
+        calls['apply_called'] = True
+        raise AssertionError('doctor env python --ensure must not call apply_host_env')
+
+    monkeypatch.setattr(env_management_module, 'ensure_host_env_python', _fake_ensure)
+    monkeypatch.setattr(env_management_module, 'apply_host_env', _unexpected_apply)
+
+    result = CliRunner().invoke(
+        app,
+        ['env', 'python', '--repo-root', str(tmp_path), '--host-env-manager', 'conda', '--ensure'],
+    )
+
+    assert result.exit_code == 0
+    assert result.output.strip() == '/envs/di-effect/bin/python'
+    assert calls['root'] == tmp_path
+    assert calls['manager_override'] == 'conda'
+    assert calls['apply_called'] is False
 
 
 def test_config_command_template_set_error():

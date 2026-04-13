@@ -34,3 +34,17 @@ def test_build_ssot_metadata_command_degrades_root_fallback_to_warn_only_full_sc
         '--all',
         '--warn-only',
     ]
+
+
+def test_build_markdown_lint_command_uses_scoped_runner():
+    command = step_catalog_docs._build_markdown_lint_command(  # noqa: SLF001
+        ['docs/guides/reference/spec-workflow.md'],
+    )
+
+    assert command == [
+        step_catalog_docs.sys.executable,
+        '-m',
+        'scripts.run.doc_checks_markdown_lint',
+        '--cache',
+        'docs/guides/reference/spec-workflow.md',
+    ]

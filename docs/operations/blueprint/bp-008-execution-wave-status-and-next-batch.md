@@ -180,7 +180,7 @@
 
 修复措施（2026-03-24 完成）：
 
-1. 修复 `tier_dependencies.toml` 中 plan candidates 路径适配文件重命名。
+1. 修复 `assembly_dependency_contracts.toml` 中 plan candidates 路径适配文件重命名。
 1. 修复 `run_autonomy_foundation_rollout.py` 重复 import。
 1. 修复 5 个 docs 文件的 HR 样式（`______` → `---`）。
 1. 分 5 批提交所有堆积变更，working tree 从 664 文件降至 0。

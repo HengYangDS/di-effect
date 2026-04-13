@@ -23,9 +23,10 @@ Migration note (2026-03-17):
 
 ## Environment + maintenance
 
-- [`scripts/env/bootstrap_env.py`](env/bootstrap_env.py) (ENV-00): print environment bootstrap commands
-  (uv/conda/poetry/pip); supports `--python`, `--venv-dir`, `--poetry-dir`, and `--apply`
-  executes venv-bound installs plus ENV-19 for `pip` / `uv`.
+- [`scripts/env/manage_host_env.py`](env/manage_host_env.py) (ENV-00/01/02): bootstrap-safe host
+  env contract doctor/apply/interpreter discovery for the single canonical development baseline.
+- [`scripts/env/install_requirements.py`](env/install_requirements.py) (ENV-03/04/17/18): resolve
+  generated requirements groups with lock-first policy for the active or selected interpreter.
 - [`scripts/checks/check_dev_toolchain_runtime.py`](checks/check_dev_toolchain_runtime.py) (ENV-19):
   validate or repair the active interpreter against the canonical dev requirements surface.
 - [`scripts/maintenance/clean_artifacts.py`](maintenance/clean_artifacts.py) (RUN-51): clean non-canonical artifacts (root + optional

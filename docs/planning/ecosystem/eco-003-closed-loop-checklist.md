@@ -166,7 +166,7 @@ Baseline boundaries (apply to all extension packages unless noted):
 - Keep [`eco-002-ssot-alignment-checklist.md`](eco-002-ssot-alignment-checklist.md) aligned with delivery status.
 - Keep the quant execution roadmap current (Stage 1 priorities: CDC + PIT, data map snapshots,
   monitoring baseline).
-- Run the tier dependency gate to enforce SSOT package boundaries.
+- Run the assembly dependency gate to enforce SSOT package boundaries.
 - Run the internal import gate to keep pyproject dependencies honest.
 - Run the BOM gate to prevent encoding drift.
 - Run SSOT doc validation (anchors, version history, CJK scan, counts, architecture).
