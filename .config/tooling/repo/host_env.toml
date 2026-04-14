@@ -3,16 +3,17 @@
 # ============================================================================
 
 [meta]
-version = 1
+version = 2
 owner = "architecture-committee"
-updated = "2026-04-11"
+updated = "2026-04-14"
 
 [host_env]
 name = "di-effect"
 python = "3.12"
-environment_file = ".config/tooling/conda/environment.yml"
+environment_file = "pixi.toml"
 requirements_group = "dev"
 manager_candidates = [
+  "pixi",
   "micromamba",
   "mamba",
   "conda",

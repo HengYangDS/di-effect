@@ -257,6 +257,27 @@ purpose = "Access environment label."
 example = "prod"
 
 [[keys]]
+key = "pipeline.ir.hash"
+scope = "pipeline"
+type = "str"
+purpose = "Deterministic hash of the pipeline intermediate representation."
+example = "sha256:..."
+
+[[keys]]
+key = "query.ir.logical.hash"
+scope = "pipeline"
+type = "str"
+purpose = "Deterministic hash of the logical query plan."
+example = "sha256:..."
+
+[[keys]]
+key = "query.ir.physical.hash"
+scope = "pipeline"
+type = "str"
+purpose = "Deterministic hash of the physical query plan."
+example = "sha256:..."
+
+[[keys]]
 key = "lifecycle.retention_days"
 scope = "pipeline"
 type = "int"

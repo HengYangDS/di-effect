@@ -21,10 +21,13 @@ from typing import Tuple
 
 __all__ = [
     'CondaEnvironmentBaseline',
+    'EnvironmentBaseline',
     'HostEnvContract',
     'default_ide_sdk_name',
     'load_conda_environment_baseline',
+    'load_environment_baseline',
     'load_host_env_contract',
+    'load_pixi_environment_baseline',
     'normalize_python_minor',
     'resolve_repo_root',
 ]
@@ -63,8 +66,24 @@ class HostEnvContract(NamedTuple):
     forbidden_local_env_paths: Tuple[Path, ...]
 
 
+class EnvironmentBaseline(NamedTuple):
+    """Minimal baseline extracted from the tracked environment file (conda or pixi).
+
+    Attributes:
+        path (Path): Path to the environment configuration file.
+        name (str): The environment name from the file.
+        python_version (str): The Python version from the file.
+    """
+
+    path: Path
+    name: str
+    python_version: str
+
+
 class CondaEnvironmentBaseline(NamedTuple):
     """Minimal baseline extracted from the tracked conda environment file.
+
+    (DEPRECATED: use EnvironmentBaseline instead).
 
     Attributes:
         path (Path): Path to the environment.yml file.
@@ -170,6 +189,68 @@ def default_ide_sdk_name(contract: HostEnvContract) -> str:
         str: The canonical SDK name.
     """
     return 'Python {0} ({1})'.format(contract.python_version, contract.env_name)
+
+
+def load_environment_baseline(contract: HostEnvContract) -> EnvironmentBaseline:
+    """Extract the tracked env name and Python version from the environment file.
+
+    Args:
+        contract (HostEnvContract): The host environment contract.
+
+    Returns:
+        EnvironmentBaseline: The extracted environment baseline.
+    """
+    if contract.environment_file.suffix == '.toml' or contract.environment_file.name == 'pixi.toml':
+        return load_pixi_environment_baseline(contract)
+    conda = load_conda_environment_baseline(contract)
+    return EnvironmentBaseline(
+        path=conda.path,
+        name=conda.name,
+        python_version=conda.python_version,
+    )
+
+
+def load_pixi_environment_baseline(contract: HostEnvContract) -> EnvironmentBaseline:
+    """Extract the tracked pixi env name and Python version from pixi.toml.
+
+    Args:
+        contract (HostEnvContract): The host environment contract.
+
+    Returns:
+        EnvironmentBaseline: The extracted environment baseline.
+
+    Raises:
+        RuntimeError: When the pixi file is missing or incomplete.
+        TypeError: When the pixi file structure is invalid.
+    """
+    path = contract.environment_file
+    if not path.is_file():
+        message = 'Tracked pixi environment file not found: {0}'.format(path)
+        raise RuntimeError(message)
+    payload = _load_host_env_mapping(path)
+    project = payload.get('project')
+    if not isinstance(project, dict):
+        message = 'Pixi environment baseline missing [project] table: {0}'.format(path)
+        raise TypeError(message)
+    name = str(project.get('name') or '').strip()
+    if not name:
+        message = 'Pixi environment baseline missing project name: {0}'.format(path)
+        raise RuntimeError(message)
+    dependencies = payload.get('dependencies')
+    if not isinstance(dependencies, dict):
+        message = 'Pixi environment baseline missing [dependencies] table: {0}'.format(path)
+        raise TypeError(message)
+    python_spec = str(dependencies.get('python') or '').strip()
+    if not python_spec:
+        message = 'Pixi environment baseline missing python spec: {0}'.format(path)
+        raise RuntimeError(message)
+    # Extract version from spec like "3.12.*" or ">=3.12"
+    python_version = (
+        python_spec.replace('=', '').replace('>', '').replace('<', '').replace('*', '').strip()
+    )
+    if python_version.endswith('.'):
+        python_version = python_version[:-1]
+    return EnvironmentBaseline(path=path, name=name, python_version=python_version)
 
 
 def load_conda_environment_baseline(contract: HostEnvContract) -> CondaEnvironmentBaseline:

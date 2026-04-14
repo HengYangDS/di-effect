@@ -6,8 +6,9 @@ set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
 # Force project root path for sitecustomize discovery and monorepo src routing
 export PYTHONPATH := "."
+pixi_cmd := `if command -v pixi > /dev/null 2>&1; then echo "pixi run "; else echo ""; fi`
 
-python_default := `python -m di_effect_tooling.python.print_default`
+python_default := `{{ pixi_cmd }}python -m di_effect_tooling.python.print_default`
 work_tracking_mcp_profile := `python -c "from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider, single_master_provider; print(mcp_profile_for_provider(single_master_provider()))"`
 python_dataeng_lock := env_var_or_default('PYTHON_DATAENG_LOCK', python_default)
 dag_id := env_var_or_default('DAG_ID', '')
@@ -47,8 +48,8 @@ docker-gate-prune:
 
 policy:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.run.run_universal_gate --stage ci_full --execute"
-    just docker-gate-exec args="python -m scripts.run.run_policy"
+    just docker-gate-exec args="{{ pixi_cmd }}python -m scripts.run.run_universal_gate --stage ci_full --execute"
+    just docker-gate-exec args="{{ pixi_cmd }}python -m scripts.run.run_policy"
 
 lint:
     just docker-gate-up
@@ -291,7 +292,7 @@ openspec-full-chain-drill:
 # ==============================================================================
 test:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_tests"
+    just docker-gate-exec gate-ci args="{{ pixi_cmd }}python -m scripts.run.run_tests"
 
 test-fast:
     just docker-gate-up gate-ci

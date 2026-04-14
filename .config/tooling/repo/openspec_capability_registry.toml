@@ -24,6 +24,12 @@ description = "Capabilities that govern static structure, package boundaries, an
 [families.repo-governance]
 description = "Capabilities that govern repository defaults, document lifecycle, and other current-truth governance surfaces."
 
+[families.data-platform]
+description = "Capabilities that govern data modeling, fusion, CDC, and point-in-time consistency."
+
+[families.ir]
+description = "Capabilities that govern Intermediate Representation (IR) structure, hashing, and cross-language consistency."
+
 [capabilities.agent-surface-contracts]
 family = "agent-surfaces"
 owner_object = "repo-agent-entrypoints"
@@ -401,4 +407,32 @@ openspec-validation = "Use openspec-validation when the change governs additive 
 lifecycle = ["authoring", "validation"]
 surface = ["schema", "docs"]
 consumer = ["human", "agent"]
+authority = ["repo-local"]
+
+[capabilities.data-platform]
+family = "data-platform"
+owner_object = "data-platform-core"
+primary_invariant = "data modeling and fusion consistency"
+routing_question = "Is the change about data schemas, multi-source fusion, CDC, or point-in-time recovery?"
+decision_axes = ["lifecycle", "surface", "consumer", "authority"]
+aliases = []
+
+[capabilities.data-platform.recommended_facets]
+lifecycle = ["runtime", "validation"]
+surface = ["schema", "docs"]
+consumer = ["agent", "human"]
+authority = ["repo-local"]
+
+[capabilities.ir-governance]
+family = "ir"
+owner_object = "ir-core"
+primary_invariant = "IR structure and hashing consistency"
+routing_question = "Is the change about IR schemas, canonical hashing, or cross-language parity?"
+decision_axes = ["lifecycle", "surface", "consumer", "authority"]
+aliases = []
+
+[capabilities.ir-governance.recommended_facets]
+lifecycle = ["runtime", "validation"]
+surface = ["schema", "docs"]
+consumer = ["agent", "human"]
 authority = ["repo-local"]

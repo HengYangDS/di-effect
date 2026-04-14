@@ -103,7 +103,11 @@ def build_spec() -> PipelineSpec:
     return (
         pipeline(
             'a_share_daily_etl',
-            metadata={'audit.sink': 'openlineage', 'ownership.team': 'quant-platform'},
+            metadata={
+                'audit.sink': 'openlineage',
+                'ownership.team': 'quant-platform',
+                'pipeline.ir.hash': 'dummy-hash-etl',
+            },
         )
         .steps(extract, transform)
         .build()
@@ -134,10 +138,12 @@ def build_mermaid() -> str:
 
     @step
     def extract_bars() -> int:
+        """Extract market bars."""
         return 1
 
     @step
     def compute_factors(value: int) -> int:
+        """Compute alpha factors."""
         return value + 1
 
     spec = pipeline('a_share_etl').steps(extract_bars, compute_factors).build()

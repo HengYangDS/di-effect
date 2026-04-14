@@ -9,8 +9,12 @@ Boundary: logical subset of Substrait plan nodes.
 # Imports
 # ============================================================================
 
-from typing import List, Optional, Union, Dict
-from di_effect_compat import attrs
+from typing import Dict
+from typing import List
+from typing import Optional
+from typing import Union
+
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 
 # ============================================================================
 # Exports
@@ -29,6 +33,7 @@ __all__ = [
 # Nodes
 # ============================================================================
 
+
 @attrs.frozen(slots=True)
 class ReadNodeIR:
     """Logical Read operation (Scan).
@@ -43,6 +48,7 @@ class ReadNodeIR:
     columns: List[str] = attrs.field(factory=list)
     base_schema: Optional[str] = None
 
+
 @attrs.frozen(slots=True)
 class ProjectNodeIR:
     """Logical Project operation (Select/Map).
@@ -55,6 +61,7 @@ class ProjectNodeIR:
     input_node: 'RelationalNodeIR'
     expressions: List[str]  # Simplified for foundation stage
 
+
 @attrs.frozen(slots=True)
 class FilterNodeIR:
     """Logical Filter operation (Where).
@@ -66,6 +73,7 @@ class FilterNodeIR:
 
     input_node: 'RelationalNodeIR'
     condition: str  # Simplified for foundation stage
+
 
 @attrs.frozen(slots=True)
 class JoinNodeIR:
@@ -83,6 +91,7 @@ class JoinNodeIR:
     join_type: str  # 'inner', 'left', etc.
     on_condition: str
 
+
 @attrs.frozen(slots=True)
 class AggregateNodeIR:
     """Logical Aggregate operation (Group By).
@@ -97,13 +106,9 @@ class AggregateNodeIR:
     grouping_keys: List[str]
     measures: List[str]
 
-RelationalNodeIR = Union[
-    ReadNodeIR,
-    ProjectNodeIR,
-    FilterNodeIR,
-    JoinNodeIR,
-    AggregateNodeIR
-]
+
+RelationalNodeIR = Union[ReadNodeIR, ProjectNodeIR, FilterNodeIR, JoinNodeIR, AggregateNodeIR]
+
 
 @attrs.frozen(slots=True)
 class QueryPlanIR:

@@ -163,7 +163,10 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
         return quiet_fail('Task {0} not found. Use task add first.'.format(task_id))
     task_data: Dict[str, Any] = task
     claim = claims.get(task_id)
-    expected_branch = expected_task_branch(task_id, task_data)
+    branch_strategy = config.get('branch_strategy') or 'task'
+    expected_branch = expected_task_branch(
+        task_id, task_data, agent_id=agent_id, strategy=branch_strategy
+    )
     if config.get('require_claim'):
         if not claim:
             return quiet_fail('Task {0} is not claimed. Claim it first.'.format(task_id))
@@ -257,8 +260,7 @@ def run_commit(args: Any) -> int:  # noqa: C901, PLR0911, PLR0912, PLR0915
                 return quiet_fail(error_message, benign=True)
             if plan is None:
                 return quiet_fail('Commit plan missing.', benign=True)
-        branch_strategy = config.get('branch_strategy') or 'task'
-        branch_name = expected_branch if branch_strategy == 'task' else ''
+        branch_name = expected_branch if branch_strategy != 'none' else ''
         current_branch = git_current_branch()
         current_root = get_paths().root.resolve()
         coordination_error = task_worktree_coordination_error(

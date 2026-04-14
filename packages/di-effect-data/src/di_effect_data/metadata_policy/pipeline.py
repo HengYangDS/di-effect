@@ -48,6 +48,7 @@ def validate_pipeline_semantics(
     issues.extend(_validate_trigger_semantics(metadata))
     issues.extend(_validate_backfill_semantics(metadata, strict))
     issues.extend(_validate_lifecycle_semantics(metadata))
+    issues.extend(_validate_audit_semantics(metadata, strict))
     return issues
 
 
@@ -173,4 +174,52 @@ def _validate_lifecycle_semantics(metadata: Mapping[str, object]) -> list:
         key='lifecycle.retention_days',
         message='lifecycle.retention_days must be positive',
     )
+    return issues
+
+
+def _validate_audit_semantics(metadata: Mapping[str, object], strict: bool) -> list:
+    """Validate audit envelope semantics for IR consistency.
+
+    Args:
+        metadata (Mapping[str, object]): Pipeline metadata to inspect.
+        strict (bool): Whether to treat missing audit fields as errors.
+
+    Returns:
+        list: Validation issues for audit semantics.
+    """
+    issues = []
+    level = LEVEL_ERROR if strict else LEVEL_WARNING
+
+    # Every pipeline should have an IR hash for audit consistency
+    _require_when(
+        metadata,
+        issues,
+        key='pipeline.ir.hash',
+        condition=True,
+        message='pipeline.ir.hash is required for audit consistency',
+        level=level,
+    )
+
+    # If it's a query-based pipeline, logical hash is required
+    is_query = 'query.sql' in metadata or 'query.logical.hash' in metadata
+    _require_when(
+        metadata,
+        issues,
+        key='query.ir.logical.hash',
+        condition=is_query,
+        message='query.ir.logical.hash is required for query-based pipelines',
+        level=level,
+    )
+
+    # Engine target must be specified if physical hash is present
+    if 'query.ir.physical.hash' in metadata:
+        _require_when(
+            metadata,
+            issues,
+            key='engine.target',
+            condition=True,
+            message='engine.target is required when query.ir.physical.hash is present',
+            level=LEVEL_ERROR,
+        )
+
     return issues

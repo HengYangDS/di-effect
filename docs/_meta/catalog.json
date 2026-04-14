@@ -129,7 +129,7 @@
       "path": "_generated/governance_mapping.md",
       "zone": "ROOT",
       "exists": true,
-      "size_bytes": 16704,
+      "size_bytes": 16775,
       "type": "spec"
     },
     {
@@ -1641,7 +1641,7 @@
       "path": "guides/reference/package-metadata-policy.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 21200,
+      "size_bytes": 18115,
       "type": "guide"
     },
     {

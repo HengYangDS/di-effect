@@ -289,6 +289,32 @@ allowed_dependency_ids = [
   "mod:di-effect-tooling.repo.chronicle",
   "mod:di-effect-tooling.repo.task_worktree",
   "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.repo.agent_coordination",
+  "mod:di-effect-tooling.repo.agent_telemetry",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.agent_coordination"
+module_scope = "di-effect-tooling.repo.agent_coordination"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/agent_coordination.py",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.repo.support",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.agent_telemetry"
+module_scope = "di-effect-tooling.repo.agent_telemetry"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/agent_telemetry.py",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.repo.support",
 ]
 
 [[module_scope]]

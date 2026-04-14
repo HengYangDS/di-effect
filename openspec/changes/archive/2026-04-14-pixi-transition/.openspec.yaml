@@ -1,0 +1,16 @@
+schema: di-effect-spec-driven
+created: 2026-04-14
+name: pixi-transition
+title: Transition to Pixi as the authoritative environment substrate
+status: active
+owner: coordinator
+capabilities:
+  - runtime-readiness
+subjects:
+  - host-env-substrate
+  - environment-management
+tags:
+  - environment
+  - substrate
+  - pixi
+  - v0.4.0

@@ -1,0 +1,21 @@
+[package]
+name = "di-effect-ir-canonicalizer"
+version = "0.1.0"
+edition = "2021"
+description = "Rust canonicalizer for di-effect IR and Substrait subsets"
+
+[lib]
+name = "di_effect_ir_canonicalizer"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+hex = "0.4"
+substrait = "0.33"
+pyo3 = { version = "0.21", features = ["extension-module"], optional = true }
+
+[features]
+default = []
+python = ["pyo3"]

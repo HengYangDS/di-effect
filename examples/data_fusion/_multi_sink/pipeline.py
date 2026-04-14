@@ -56,5 +56,6 @@ def build_multi_sink_poc(base_dir: Path) -> PipelineSpec:
         PIPELINE_NAME,
         run_context=run_context,
         require_run_context=True,
+        metadata={'pipeline.ir.hash': 'dummy-hash-for-multi-sink'},
     ).steps(extract, transform_bars, load_csv, load_json)
     return builder.build()

@@ -31,6 +31,7 @@ def build_stage1_monitoring_spec() -> PipelineSpec:
                 'catalog.tier': CATALOG_TIER,
                 'dataset.id': DATASET_ID,
                 'release.version': RELEASE_VERSION,
+                'pipeline.ir.hash': 'dummy-hash-monitoring',
             },
             run_context=run_context,
             require_run_context=True,

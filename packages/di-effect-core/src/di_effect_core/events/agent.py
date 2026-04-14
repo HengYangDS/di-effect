@@ -9,8 +9,10 @@ Boundary: data models only.
 # Imports
 # ============================================================================
 
-from typing import Dict, List, Optional
-from di_effect_compat import attrs
+from typing import Dict
+from typing import List
+
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 
 # ============================================================================
 # Exports
@@ -24,6 +26,7 @@ __all__ = [
 # ============================================================================
 # Models
 # ============================================================================
+
 
 @attrs.frozen(slots=True)
 class AgentPulse:

@@ -105,6 +105,7 @@ def _make_airflow_seed_step(trade_date_default: str):
 
     @step(name='seed_mysql_snapshot', outputs=('seed_info',))
     def seed_mysql_snapshot() -> Dict[str, object]:
+        """Seed MySQL snapshot."""
         trade_date = _resolve_airflow_trade_date(trade_date_default)
         base_dir, _ = _resolve_artifacts_dir(trade_date)
         checkpoint_path = base_dir / 'snapshot_checkpoint.json'
@@ -142,6 +143,7 @@ def _make_airflow_build_cdc_step(trade_date_default: str):
 
     @step(name='build_cdc', inputs=('daily_snapshot',), outputs=('cdc_payload',))
     def build_cdc(snapshot: List[Row]) -> Dict[str, object]:
+        """Build CDC events."""
         trade_date = _resolve_airflow_trade_date(trade_date_default)
         base_dir, _ = _resolve_artifacts_dir(trade_date)
         checkpoint_path = base_dir / 'snapshot_checkpoint.json'
@@ -173,6 +175,7 @@ def _make_airflow_compute_factor_step(trade_date_default: str):
 
     @step(name='compute_factor', inputs=('zipper_expanded',), outputs=('factor_payload',))
     def compute_factor(rows: List[Row]) -> Dict[str, object]:
+        """Compute alpha factors."""
         trade_date = _resolve_airflow_trade_date(trade_date_default)
         step_context = build_run_context(
             trade_date=trade_date,
@@ -222,6 +225,7 @@ def _make_airflow_cleanup_step():
 
     @step(name='cleanup_xcom')
     def cleanup_xcom() -> Dict[str, object]:
+        """Cleanup Airflow XCom."""
         return {'removed': 0}
 
     return cleanup_xcom
@@ -302,6 +306,7 @@ def _build_quant_daily_airflow_pipeline(
                 'partition.granularity': 'day',
                 'catalog.owner': 'quant-research',
                 'ownership.team': 'quant-platform',
+                'pipeline.ir.hash': 'dummy-hash-quant-airflow',
             },
             run_context=run_context,
             require_run_context=True,

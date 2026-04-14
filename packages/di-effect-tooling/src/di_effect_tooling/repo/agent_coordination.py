@@ -12,11 +12,12 @@ Boundary: local filesystem coordination only.
 import os
 import time
 from pathlib import Path
-from typing import List, Optional
+from typing import List
+from typing import Optional
 
+from di_effect_core.events.agent import AgentPulse
 from di_effect_stdlib.config.loaders.files import load_optional_json_mapping
 from di_effect_stdlib.config.loaders.files import write_json_mapping
-from di_effect_core.events.agent import AgentPulse
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -76,7 +77,7 @@ def emit_agent_pulse(
         metadata=metadata or {},
     )
 
-    target_path = pulse_dir / f"{agent_id}.json"
+    target_path = pulse_dir / f'{agent_id}.json'
     # Convert AgentPulse to dict for serialization
     # In foundation stage, we use a simple dict mapping
     payload = {
@@ -87,7 +88,7 @@ def emit_agent_pulse(
         'claim_ids': pulse.claim_ids,
         'metadata': pulse.metadata,
     }
-    
+
     write_json_mapping(target_path, payload, indent=2, sort_keys=True)
     return target_path
 
@@ -107,19 +108,21 @@ def list_active_pulses(root: Optional[Path] = None) -> List[AgentPulse]:
         return []
 
     pulses = []
-    for path in pulse_dir.glob("*.json"):
+    for path in pulse_dir.glob('*.json'):
         payload = load_optional_json_mapping(path)
         if not payload:
             continue
         try:
-            pulses.append(AgentPulse(
-                agent_id=str(payload.get('agent_id') or ''),
-                pid=int(payload.get('pid') or 0),
-                stage=str(payload.get('stage') or 'unknown'),
-                timestamp=int(payload.get('timestamp') or 0),
-                claim_ids=list(payload.get('claim_ids') or []),
-                metadata=dict(payload.get('metadata') or {}),
-            ))
+            pulses.append(
+                AgentPulse(
+                    agent_id=str(payload.get('agent_id') or ''),
+                    pid=int(payload.get('pid') or 0),
+                    stage=str(payload.get('stage') or 'unknown'),
+                    timestamp=int(payload.get('timestamp') or 0),
+                    claim_ids=list(payload.get('claim_ids') or []),
+                    metadata=dict(payload.get('metadata') or {}),
+                )
+            )
         except (ValueError, TypeError):
             continue
     return pulses
@@ -141,14 +144,14 @@ def prune_stale_pulses(root: Optional[Path] = None) -> int:
 
     now = time.time()
     pruned_count = 0
-    for path in pulse_dir.glob("*.json"):
+    for path in pulse_dir.glob('*.json'):
         payload = load_optional_json_mapping(path)
         if not payload:
             continue
-        
+
         timestamp = int(payload.get('timestamp') or 0)
         if now - timestamp > STALE_AGENT_THRESHOLD_SECONDS:
             path.unlink(missing_ok=True)
             pruned_count += 1
-            
+
     return pruned_count

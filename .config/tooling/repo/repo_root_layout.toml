@@ -46,6 +46,7 @@ allowed_files = [
   "conftest.py",
   "justfile",
   "pyproject.toml",
+  "pixi.toml",
   "repo_path_bootstrap.py",
   "repo_startup.py",
   "sitecustomize.py",

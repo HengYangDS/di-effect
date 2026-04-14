@@ -1,0 +1,17 @@
+schema: di-effect-spec-driven
+created: 2026-04-14
+name: agent-coordination-phases-4-6
+title: Implement Multi-Agent Coordination Phase 4-6 (Git Automation, Compatibility, and Testing)
+status: active
+owner: coordinator
+capabilities:
+  - control-plane-coordination
+subjects:
+  - git-automation-safety
+  - cross-provider-compatibility
+  - testing-hardening
+tags:
+  - agent
+  - coordination
+  - git
+  - telemetry

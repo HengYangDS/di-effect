@@ -24,6 +24,7 @@ __all__ = [
     'OVERLAP_PREVIEW_LIMIT',
     'PRIORITY_MAX',
     'PRIORITY_MIN',
+    'STALE_HEARTBEAT_THRESHOLD_SECONDS',
     'STATUS_LABELS',
     'STATUS_ORDER',
     'TASK_ID_RE',
@@ -44,6 +45,7 @@ STATUS_LABELS = {
 TASK_ID_RE = re.compile(r'^[a-z0-9][a-z0-9_-]*$')
 
 DEFAULT_CLAIM_TTL_MIN = 120
+STALE_HEARTBEAT_THRESHOLD_SECONDS = 120
 OVERLAP_PREVIEW_LIMIT = 3
 AGENT_ID_REQUIRED_MESSAGE = 'Missing agent id. Set AGENT_ID or pass --agent.'
 PRIORITY_MIN = 0
@@ -72,7 +74,7 @@ DEFAULT_SCORE_CONFIG = {
 
 DEFAULT_GIT_CONFIG = {
     'enabled': False,
-    'branch_strategy': 'task',
+    'branch_strategy': 'agent',
     'branch_prefix': 'task',
     'commit_message_template': '{type}{scope}: {task_id} | {title}',
     'commit_type_default': 'chore',
@@ -97,8 +99,8 @@ DEFAULT_GIT_CONFIG = {
     'require_claim': True,
     'require_clean': True,
     'require_index_clean': True,
-    'auto_include_unrelated': False,
-    'auto_include_untracked': False,
+    'auto_include_unrelated': True,
+    'auto_include_untracked': True,
     'allow_untracked': True,
     'max_files': 15,
     'max_lines': 200,

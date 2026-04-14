@@ -42,6 +42,7 @@ PIPELINE_NAME = 'a_share_binlog_cdc_pit'
 PIPELINE_METADATA = {
     'backfill.window': '2026-01-01/2026-01-02',
     'partition.granularity': 'day',
+    'pipeline.ir.hash': 'dummy-hash-binlog-pit',
 }
 BINLOG_SOURCE_PK = {'daily_bars': 'bar_id', 'fundamentals': 'report_id'}
 

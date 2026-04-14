@@ -9,13 +9,12 @@ Boundary: local filesystem writes only.
 # Imports
 # ============================================================================
 
-import json
 import time
 from pathlib import Path
 from typing import Optional
 
-from di_effect_stdlib.io.text import open_text
 from di_effect_core.events.agent import TelemetryEvent
+from di_effect_stdlib.config.loaders.files import append_jsonl_mapping
 from di_effect_tooling.repo.root import repo_root
 
 # ============================================================================
@@ -73,9 +72,8 @@ def emit_telemetry_event(
         metadata=metadata or {},
     )
 
-    stream_path = telemetry_dir / f"{agent_id}.jsonl"
-    
-    # Simple dict mapping for serialization
+    stream_path = telemetry_dir / f'{agent_id}.jsonl'
+
     payload = {
         'agent_id': event.agent_id,
         'timestamp': event.timestamp,
@@ -84,9 +82,8 @@ def emit_telemetry_event(
         'message': event.message,
         'metadata': event.metadata,
     }
-    
-    line = json.dumps(payload, sort_keys=True) + "\n"
-    with open_text(stream_path, mode='a', encoding='utf-8') as f:
-        f.write(line)
-    
+
+    # Append one line of canonical JSON
+    append_jsonl_mapping(stream_path, payload, sort_keys=True)
+
     return stream_path

@@ -28,6 +28,7 @@ __all__ = [
     'BRANCH_PROMOTION_RELEASE_BRANCHES',
     'BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX',
     'BRANCH_PROMOTION_TASK_BRANCH_PREFIX',
+    'BRANCH_PROMOTION_AGENT_BRANCH_PREFIX',
     'BRANCH_PROMOTION_PROOF_BRANCH_PREFIX',
     'is_local_only_branch',
     'is_integration_branch',
@@ -47,6 +48,7 @@ BRANCH_PROMOTION_POLICY_PATH = BRANCH_PROMOTION_POLICY_DEFAULT_PATH.as_posix()
 BRANCH_PROMOTION_RELEASE_BRANCHES: Tuple[str, ...] = ()
 BRANCH_PROMOTION_INTEGRATION_BRANCHES: Tuple[str, ...] = ()
 BRANCH_PROMOTION_TASK_BRANCH_PREFIX = ''
+BRANCH_PROMOTION_AGENT_BRANCH_PREFIX = ''
 BRANCH_PROMOTION_PROOF_BRANCH_PREFIX = ''
 BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX = ''
 BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES: Tuple[str, ...] = ()
@@ -121,6 +123,7 @@ def _apply_payload(payload: dict) -> None:
     global BRANCH_PROMOTION_RELEASE_BRANCHES  # noqa: PLW0603
     global BRANCH_PROMOTION_INTEGRATION_BRANCHES  # noqa: PLW0603
     global BRANCH_PROMOTION_TASK_BRANCH_PREFIX  # noqa: PLW0603
+    global BRANCH_PROMOTION_AGENT_BRANCH_PREFIX  # noqa: PLW0603
     global BRANCH_PROMOTION_PROOF_BRANCH_PREFIX  # noqa: PLW0603
     global BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX  # noqa: PLW0603
     global BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES  # noqa: PLW0603
@@ -139,6 +142,10 @@ def _apply_payload(payload: dict) -> None:
         naming['task_prefix'],
         label='naming.task_prefix',
     )
+    BRANCH_PROMOTION_AGENT_BRANCH_PREFIX = normalize_branch_prefix(
+        naming['agent_prefix'],
+        label='naming.agent_prefix',
+    )
     BRANCH_PROMOTION_PROOF_BRANCH_PREFIX = normalize_branch_prefix(
         naming['proof_prefix'],
         label='naming.proof_prefix',
@@ -149,6 +156,7 @@ def _apply_payload(payload: dict) -> None:
     )
     prefixes = (
         BRANCH_PROMOTION_TASK_BRANCH_PREFIX,
+        BRANCH_PROMOTION_AGENT_BRANCH_PREFIX,
         BRANCH_PROMOTION_PROOF_BRANCH_PREFIX,
         BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX,
     )
@@ -156,6 +164,7 @@ def _apply_payload(payload: dict) -> None:
         raise ValueError('Branch promotion naming prefixes must be distinct.')
     BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES = (
         BRANCH_PROMOTION_TASK_BRANCH_PREFIX,
+        BRANCH_PROMOTION_AGENT_BRANCH_PREFIX,
         BRANCH_PROMOTION_PROOF_BRANCH_PREFIX,
     )
 

@@ -91,7 +91,13 @@ allowed_dependency_ids = [
   "pkg:di-effect-core",
   "pkg:di-effect-db",
   "pkg:di-effect-stdlib",
+  "pkg:di-effect-ir-canonicalizer",
 ]
+
+[[assembly]]
+assembly_id = "pkg:di-effect-ir-canonicalizer"
+assembly = "di-effect-ir-canonicalizer"
+allowed_dependency_ids = []
 
 [[assembly]]
 assembly_id = "pkg:di-effect-dataeng"

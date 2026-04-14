@@ -11,9 +11,8 @@ Boundary: immutable governance metadata only.
 
 import datetime
 from typing import Dict
-from typing import Optional
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 
 # ============================================================================
 # Exports

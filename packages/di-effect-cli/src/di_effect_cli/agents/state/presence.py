@@ -79,12 +79,12 @@ def load_agent_heartbeats() -> List[Dict[str, Any]]:
     paths = get_paths()
     # 1. Prune stale pulses first
     prune_stale_pulses(root=paths.root)
-    
+
     # 2. Load legacy heartbeats
     agents_dir = paths.base_dir / 'agents'
     now = datetime.now(timezone.utc)
     heartbeats: List[Dict[str, Any]] = []
-    
+
     if agents_dir.exists():
         for path in sorted(agents_dir.glob('*.json')):
             data = read_json(path) or {}
@@ -100,13 +100,13 @@ def load_agent_heartbeats() -> List[Dict[str, Any]]:
             payload['path'] = path
             payload['kind'] = 'legacy'
             heartbeats.append(payload)
-            
+
     # 3. Load standardized pulses
     active_pulses = list_active_pulses(root=paths.root)
     for pulse in active_pulses:
         # Check if already present from legacy (standardized pulses take precedence)
         existing = next((h for h in heartbeats if h['agent_id'] == pulse.agent_id), None)
-        
+
         age_seconds = max(0, int(time.time() - pulse.timestamp))
         payload = {
             'agent_id': pulse.agent_id,
@@ -118,7 +118,7 @@ def load_agent_heartbeats() -> List[Dict[str, Any]]:
             'kind': 'standard',
             'metadata': pulse.metadata,
         }
-        
+
         if existing:
             existing.update(payload)
         else:

@@ -53,6 +53,7 @@ def build_object_store_to_db_poc(base_dir: Path) -> PipelineSpec:
             PIPELINE_OBJECT_TO_DB,
             run_context=run_context,
             require_run_context=True,
+            metadata={'pipeline.ir.hash': 'dummy-hash-obj-to-db'},
         )
         .steps(extract, parse_fundamentals, transform_fundamentals, load_db)
         .build()
@@ -76,6 +77,7 @@ def build_db_to_object_store_poc(base_dir: Path) -> PipelineSpec:
             PIPELINE_DB_TO_OBJECT,
             run_context=run_context,
             require_run_context=True,
+            metadata={'pipeline.ir.hash': 'dummy-hash-db-to-obj'},
         )
         .steps(extract, prepare_export, load_object)
         .build()

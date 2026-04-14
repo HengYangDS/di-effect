@@ -24,6 +24,7 @@ from di_effect_cli.agents.io.paths import get_paths
 from di_effect_contracts.repo.event_rows import event_text
 from di_effect_tooling.repo.worktree_runtime import build_default_task_worktree_path
 from di_effect_tooling.repo.worktree_runtime import evaluate_primary_worktree_branch
+from di_effect_tooling.repo.worktree_runtime import normalize_agent_branch_name
 from di_effect_tooling.repo.worktree_runtime import normalize_task_branch_name
 
 # ============================================================================
@@ -32,6 +33,7 @@ from di_effect_tooling.repo.worktree_runtime import normalize_task_branch_name
 
 __all__ = [
     'expected_task_branch',
+    'agent_task_branch',
     'push_cooldown_reason',
     'shared_worktree_branch_switch_error',
     'task_worktree_coordination_error',
@@ -42,18 +44,37 @@ __all__ = [
 # ============================================================================
 
 
-def expected_task_branch(task_id: str, task_data: Dict[str, Any]) -> str:
+def expected_task_branch(
+    task_id: str, task_data: Dict[str, Any], *, agent_id: str = '', strategy: str = 'task'
+) -> str:
     """Return the canonical task branch for one task payload.
 
     Args:
         task_id (str): Task identifier.
         task_data (Dict[str, Any]): Stored task payload.
+        agent_id (str): Optional agent identifier for agent-based strategy.
+        strategy (str): Branch strategy (task or agent).
 
     Returns:
-        str: Canonical ``task/*`` branch token.
+        str: Canonical branch token.
     """
+    if strategy == 'agent' and agent_id:
+        return agent_task_branch(agent_id, task_id)
     token = str(task_data.get('task_branch') or task_id or '').strip()
     return normalize_task_branch_name(token)
+
+
+def agent_task_branch(agent_id: str, task_id: str) -> str:
+    """Return the canonical agent-task branch.
+
+    Args:
+        agent_id (str): Agent identifier.
+        task_id (str): Task identifier.
+
+    Returns:
+        str: Canonical ``agent/*`` branch token.
+    """
+    return normalize_agent_branch_name(agent_id, task_id)
 
 
 def task_worktree_coordination_error(

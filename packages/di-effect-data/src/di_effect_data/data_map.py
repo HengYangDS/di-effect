@@ -11,6 +11,7 @@ Boundary: Does not crawl external catalogs.
 
 from datetime import datetime
 from datetime import timezone
+from typing import Any
 from typing import Dict
 from typing import Iterable
 from typing import List
@@ -18,6 +19,7 @@ from typing import Mapping
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
+from typing import cast
 
 from di_effect_core.graph.kernel import GraphKernel
 from di_effect_core.graph.lineage import LineageEdge
@@ -106,13 +108,14 @@ def build_data_map_snapshot(  # noqa: C901 - explicit snapshot assembly
             schema = _dataset_schema_from_steps(dataset_id, spec.steps)
         if not isinstance(schema, Mapping):
             schema = {'name': 'unknown', 'version': 'unknown'}
+        schema_map = cast(Mapping[str, object], schema)
         dataset_entry: Dict[str, object] = {
             'id': dataset_id,
             'owner': str(owner or 'unknown'),
             'tier': str(tier or 'unknown'),
             'schema': {
-                'name': str(schema.get('name', 'unknown')),
-                'version': str(schema.get('version', 'unknown')),
+                'name': str(schema_map.get('name', 'unknown')),
+                'version': str(schema_map.get('version', 'unknown')),
             },
             'inputs': [],
             'outputs': [],
@@ -171,9 +174,10 @@ def index_data_map_snapshot(snapshot: Mapping[str, object]) -> Dict[str, Mapping
     for item in datasets:
         if not isinstance(item, Mapping):
             continue
-        dataset_id = item.get('id')
+        item_map = cast(Dict[str, Any], item)
+        dataset_id = item_map.get('id')
         if dataset_id:
-            index[str(dataset_id)] = item
+            index[str(dataset_id)] = cast(Mapping[str, object], item)
     return index
 
 
@@ -212,29 +216,30 @@ def filter_data_map_snapshot(  # noqa: C901 - explicit snapshot filtering
     for item in datasets:
         if not isinstance(item, Mapping):
             continue
-        if owner_value and str(item.get('owner', '')).lower() != owner_value:
+        item_map = cast(Dict[str, Any], item)
+        if owner_value and str(item_map.get('owner', '')).lower() != owner_value:
             continue
-        if tier_value and str(item.get('tier', '')).lower() != tier_value:
+        if tier_value and str(item_map.get('tier', '')).lower() != tier_value:
             continue
         if region_value:
-            item_region = item.get('region')
+            item_region = item_map.get('region')
             if item_region is None:
-                item_region = item.get('governance.region')
+                item_region = item_map.get('governance.region')
             if str(item_region or '').lower() != region_value:
                 continue
         if (
             classification_value
-            and str(item.get('classification', '')).lower() != classification_value
+            and str(item_map.get('classification', '')).lower() != classification_value
         ):
             continue
         if query:
             haystack = ' '.join(
                 (
-                    str(item.get('id', '')),
-                    str(item.get('owner', '')),
-                    str(item.get('tier', '')),
-                    str(item.get('region') or item.get('governance.region') or ''),
-                    str(item.get('classification', '')),
+                    str(item_map.get('id', '')),
+                    str(item_map.get('owner', '')),
+                    str(item_map.get('tier', '')),
+                    str(item_map.get('region') or item_map.get('governance.region') or ''),
+                    str(item_map.get('classification', '')),
                 )
             ).lower()
             if query not in haystack:
@@ -279,9 +284,11 @@ def _collect_lineage_edges(
         Tuple[Dict[str, object], ...]: Lineage edge payloads derived from the spec.
     """
     edges: List[Dict[str, object]] = []
+    pipeline_hash = spec.metadata.get('pipeline.ir.hash') if spec.metadata else None
     for step in spec.steps:
         if not step.inputs or not step.outputs:
             continue
+        logical_hash = step.metadata.get('query.ir.logical.hash') if step.metadata else None
         for input_ds in step.inputs:
             for output_ds in step.outputs:
                 entry: Dict[str, object] = {
@@ -292,6 +299,10 @@ def _collect_lineage_edges(
                 }
                 if release_version:
                     entry['release_version'] = release_version
+                if pipeline_hash:
+                    entry['pipeline_ir_hash'] = str(pipeline_hash)
+                if logical_hash:
+                    entry['query_ir_logical_hash'] = str(logical_hash)
                 edges.append(entry)
     return tuple(edges)
 
@@ -301,7 +312,15 @@ def _lineage_kernel(
     dataset_ids: Iterable[str],
     lineage: Iterable[Mapping[str, object]],
 ) -> GraphKernel:
-    """Build one lineage graph kernel from snapshot lineage payloads."""
+    """Build one lineage graph kernel from snapshot lineage payloads.
+
+    Args:
+        dataset_ids (Iterable[str]): Initial dataset identifiers.
+        lineage (Iterable[Mapping[str, object]]): Set of lineage edge payloads.
+
+    Returns:
+        GraphKernel: The resulting lineage graph kernel.
+    """
     normalized_ids = {
         str(dataset_id).strip() for dataset_id in dataset_ids if str(dataset_id).strip()
     }

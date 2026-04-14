@@ -10,7 +10,7 @@ build-backend = "hatchling.build"
 # ==============================================================================
 [project]
 name = "di-effect-events"
-version = "0.3.0"
+version = "0.4.0"
 description = "Event sourcing helpers for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
@@ -24,9 +24,9 @@ dependencies = [
   # ---------------------------------------------------------------------------
   # Internal Dependencies
   # ---------------------------------------------------------------------------
-  "di-effect-core>=0.3.0",
-  "di-effect-compat>=0.3.0",
-  "di-effect-db>=0.3.0",
+  "di-effect-core>=0.4.0",
+  "di-effect-compat>=0.4.0",
+  "di-effect-db>=0.4.0",
 ]
 
 # ==============================================================================

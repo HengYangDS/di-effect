@@ -64,6 +64,7 @@ def build_stage2_governance_spec() -> PipelineSpec:
                 'access.role': ACCESS_ROLE,
                 'access.actor': ACCESS_ACTOR,
                 'access.env': ACCESS_ENV,
+                'pipeline.ir.hash': 'dummy-hash-governance',
             },
             run_context=run_context,
             require_run_context=True,

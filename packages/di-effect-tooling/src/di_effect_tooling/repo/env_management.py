@@ -496,17 +496,17 @@ def _collect_contract_issues(
     Returns:
         Tuple[str, ...]: The collection of contract drift issues.
     """
-    from di_effect_tooling.repo.env_contract import load_conda_environment_baseline
+    from di_effect_tooling.repo.env_contract import load_environment_baseline
 
     issues = []
     try:
-        baseline = load_conda_environment_baseline(contract)
+        baseline = load_environment_baseline(contract)
     except RuntimeError as exc:
         issues.append(str(exc))
     else:
         if baseline.name != contract.env_name:
             issues.append(
-                'Conda environment name drifted from host env contract: expected={0} actual={1}'.format(
+                'Environment name drifted from host env contract: expected={0} actual={1}'.format(
                     contract.env_name,
                     baseline.name,
                 )
@@ -515,7 +515,7 @@ def _collect_contract_issues(
             contract.python_version
         ):
             issues.append(
-                'Conda environment Python drifted from host env contract: expected={0} actual={1}'.format(
+                'Environment Python drifted from host env contract: expected={0} actual={1}'.format(
                     contract.python_version,
                     baseline.python_version,
                 )

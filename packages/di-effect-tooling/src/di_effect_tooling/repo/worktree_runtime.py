@@ -21,6 +21,7 @@ from di_effect_tooling.git.commands import git_is_dirty
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo._branch_naming_common import resolve_branch_role_suffix
 from di_effect_tooling.repo._worktree_common import build_default_worktree_path
+from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_AGENT_BRANCH_PREFIX
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_INTEGRATION_BRANCHES
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_RELEASE_BRANCHES
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_TASK_BRANCH_PREFIX
@@ -36,10 +37,12 @@ __all__ = [
     'PrimaryWorktreeStatus',
     'WorktreeInfo',
     'build_default_task_worktree_path',
+    'build_default_agent_worktree_path',
     'describe_task_worktree_binding',
     'evaluate_primary_worktree_branch',
     'list_git_worktrees',
     'normalize_task_branch_name',
+    'normalize_agent_branch_name',
     'primary_integration_branch',
     'prune_git_worktrees',
     'repair_primary_worktree_branch',
@@ -146,6 +149,22 @@ def normalize_task_branch_name(value: object) -> str:
     return '{0}{1}'.format(task_prefix, suffix)
 
 
+def normalize_agent_branch_name(agent_id: str, task_id: str) -> str:
+    """Normalize one agent branch token to ``agent/<agent_id>/<task_id>``.
+
+    Args:
+        agent_id (str): Agent identifier.
+        task_id (str): Task identifier.
+
+    Returns:
+        str: Normalized ``agent/<agent_id>/<task_id>`` branch name.
+    """
+    agent_prefix = BRANCH_PROMOTION_AGENT_BRANCH_PREFIX
+    agent_slug = normalize_branch_name(agent_id).strip().strip('/')
+    task_slug = normalize_branch_name(task_id).strip().strip('/')
+    return '{0}{1}/{2}'.format(agent_prefix, agent_slug, task_slug)
+
+
 def build_default_task_worktree_path(primary_root: Path, branch_name: object) -> Path:
     """Return the canonical sibling path for one task worktree.
 
@@ -157,6 +176,21 @@ def build_default_task_worktree_path(primary_root: Path, branch_name: object) ->
         Path: Canonical sibling worktree path for the task branch.
     """
     normalized_branch = normalize_task_branch_name(branch_name)
+    return build_default_worktree_path(primary_root, normalized_branch)
+
+
+def build_default_agent_worktree_path(primary_root: Path, agent_id: str, task_id: str) -> Path:
+    """Return the canonical sibling path for one agent worktree.
+
+    Args:
+        primary_root (Path): Primary checkout root.
+        agent_id (str): Agent identifier.
+        task_id (str): Task identifier.
+
+    Returns:
+        Path: Canonical sibling worktree path for the agent branch.
+    """
+    normalized_branch = normalize_agent_branch_name(agent_id, task_id)
     return build_default_worktree_path(primary_root, normalized_branch)
 
 

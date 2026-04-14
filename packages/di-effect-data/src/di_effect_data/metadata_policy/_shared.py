@@ -60,6 +60,7 @@ def _require_when(
     key: str,
     condition: bool,
     message: str,
+    level: str = LEVEL_ERROR,
 ) -> None:
     """Append an error issue when a key is required but missing.
 
@@ -69,9 +70,10 @@ def _require_when(
         key (str): Metadata key to require.
         condition (bool): Whether the requirement applies.
         message (str): Error message for the issue.
+        level (str): Diagnostic level for the issue.
     """
     if condition and not metadata.get(key):
-        issues.append(issue(level=LEVEL_ERROR, message=message, key=key))
+        issues.append(issue(level=level, message=message, key=key))
 
 
 def _require_any_when(

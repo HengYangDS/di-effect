@@ -1,0 +1,16 @@
+schema: di-effect-spec-driven
+created: 2026-04-14
+name: ir-execution-stages-3-4
+title: Implement IR Execution Plan Stage 3 (Governance Consistency) and Stage 4 (Cross-language Canonicalization)
+status: active
+owner: coordinator
+capabilities:
+  - ir-governance
+subjects:
+  - governance-consistency
+  - cross-language-canonicalization
+tags:
+  - ir
+  - governance
+  - rust
+  - substrait

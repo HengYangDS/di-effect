@@ -14,14 +14,21 @@ from typing import Dict
 from typing import Mapping
 from typing import Sequence
 from typing import Tuple
+from typing import cast
 
 from di_effect_core.serde.core import safe_encode
+
+try:
+    import di_effect_ir_canonicalizer  # type: ignore[import]
+except ImportError:
+    di_effect_ir_canonicalizer = None
 
 # ============================================================================
 # Exports
 # ============================================================================
 
 __all__ = [
+    'canonicalize_ir',
     'canonicalize_value',
 ]
 
@@ -60,6 +67,32 @@ def canonicalize_value(value: Any) -> Any:
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def canonicalize_ir(payload: Mapping[str, object]) -> str:
+    """Canonicalize and hash one IR payload using the best available engine.
+
+    Args:
+        payload (Mapping[str, object]): IR payload to hash.
+
+    Returns:
+        str: Hexadecimal hash of the canonicalized payload.
+    """
+    import json
+
+    canonical = canonicalize_value(payload)
+    if di_effect_ir_canonicalizer:
+        try:
+            return cast(str, di_effect_ir_canonicalizer.canonicalize_ir(json.dumps(canonical)))
+        except Exception:  # noqa: BLE001, S110
+            # Fallback to pure-Python hashing if Rust engine fails
+            pass
+
+    # Fallback to pure-Python hashing
+    import hashlib
+
+    content = json.dumps(canonical, sort_keys=True)
+    return hashlib.sha256(content.encode('utf-8')).hexdigest()
 
 
 def _canonicalize_mapping(value: Mapping[object, object]) -> Dict[str, object]:

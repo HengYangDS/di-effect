@@ -7,7 +7,7 @@
 # ------------------------------------------------------------------------------
 [project]
 name = "di-effect"
-version = "0.3.0"
+version = "0.4.0"
 requires-python = ">=3.12,<3.14"
 
 [tool.uv]
@@ -63,7 +63,7 @@ base = [
   "docstr-coverage>=2.3.2",
 ]
 "python_version < '3.8'" = ["tox<4"]
-"python_version >= '3.8'" = ["tox>=4", "ty==0.0.20", "rust-just==1.46.0"]
+"python_version >= '3.8'" = ["tox>=4", "ty==0.0.29", "rust-just==1.46.0"]
 "python_version >= '3.9'" = [
   "build>=1.2",
   "mdformat==0.7.22",

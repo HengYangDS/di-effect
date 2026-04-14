@@ -27,6 +27,9 @@ __all__ = [
     'DDB_TABLE_PARTITION',
     'DDB_TABLE_TYPE',
     'DDB_TARGET_TABLE',
+    'PIPELINE_IR_HASH',
+    'QUERY_IR_LOGICAL_HASH',
+    'QUERY_IR_PHYSICAL_HASH',
     'RESOURCE_CID',
     'RESOURCE_PACK',
     'RESOURCE_TYPE',
@@ -52,3 +55,7 @@ RESOURCE_URI: Final[str] = 'resource.uri'
 RESOURCE_TYPE: Final[str] = 'resource.type'
 RESOURCE_PACK: Final[str] = 'resource.pack'
 RESOURCE_CID: Final[str] = 'resource.cid'
+
+PIPELINE_IR_HASH: Final[str] = 'pipeline.ir.hash'
+QUERY_IR_LOGICAL_HASH: Final[str] = 'query.ir.logical.hash'
+QUERY_IR_PHYSICAL_HASH: Final[str] = 'query.ir.physical.hash'

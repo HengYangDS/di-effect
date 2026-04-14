@@ -10,11 +10,11 @@ Boundary: immutable data structures only.
 # ============================================================================
 
 import hashlib
+import json
 from typing import Dict
 from typing import List
-from typing import Optional
 
-from di_effect_compat import attrs
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.serde.core import safe_encode
 
 # ============================================================================
@@ -74,7 +74,3 @@ class PipelineIR:
         safe_payload = safe_encode(self)
         encoded = json.dumps(safe_payload, sort_keys=True).encode('utf-8')
         return hashlib.sha256(encoded).hexdigest()
-
-
-# Circular import guard for json
-import json

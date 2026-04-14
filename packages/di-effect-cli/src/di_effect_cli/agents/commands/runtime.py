@@ -232,6 +232,14 @@ def run_autopilot(args: SimpleNamespace) -> int:  # noqa: C901, PLR0912, PLR0915
                     _emit_runtime_report('Autopilot', body=['No eligible tasks found.'])
 
             _pulse_agent(agent_id, silent=True, quiet=quiet)
+            append_event(
+                {
+                    'type': 'telemetry',
+                    'agent': agent_id,
+                    'status': 'autopilot_running',
+                    'cycle': cycles,
+                }
+            )
 
             git_config = load_git_config(args.git_config)
             auto_commit = args.auto_commit

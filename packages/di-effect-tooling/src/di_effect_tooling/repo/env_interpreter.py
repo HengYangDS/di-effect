@@ -105,8 +105,18 @@ def query_env_python_path(contract: HostEnvContract, manager: str) -> str:
     Returns:
         str: The resolved interpreter path, or an empty string.
     """
-    result = subprocess.run(  # noqa: S603
-        [
+    if manager == 'pixi':
+        command = [
+            manager,
+            'run',
+            '--environment',
+            contract.requirements_group,
+            'python',
+            '-c',
+            'import sys; print(sys.executable)',
+        ]
+    else:
+        command = [
             manager,
             'run',
             '--name',
@@ -114,7 +124,9 @@ def query_env_python_path(contract: HostEnvContract, manager: str) -> str:
             'python',
             '-c',
             'import sys; print(sys.executable)',
-        ],
+        ]
+    result = subprocess.run(  # noqa: S603
+        command,
         cwd=str(contract.root),
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -186,19 +198,26 @@ def _create_host_env(contract: HostEnvContract, manager: str) -> None:
         contract (HostEnvContract): The host environment contract.
         manager (str): The environment manager tool name.
     """
-    run_checked(
-        [
-            manager,
-            'env',
-            'create',
-            '--yes',
-            '--name',
-            contract.env_name,
-            '--file',
-            str(contract.environment_file),
-        ],
-        cwd=contract.root,
-    )
+    if manager == 'pixi':
+        # Pixi just needs install/project sync
+        run_checked(
+            [manager, 'install', '--environment', contract.requirements_group],
+            cwd=contract.root,
+        )
+    else:
+        run_checked(
+            [
+                manager,
+                'env',
+                'create',
+                '--yes',
+                '--name',
+                contract.env_name,
+                '--file',
+                str(contract.environment_file),
+            ],
+            cwd=contract.root,
+        )
 
 
 def _repair_host_env_python(contract: HostEnvContract, manager: str) -> None:
@@ -208,18 +227,25 @@ def _repair_host_env_python(contract: HostEnvContract, manager: str) -> None:
         contract (HostEnvContract): The host environment contract.
         manager (str): The environment manager tool name.
     """
-    run_checked(
-        [
-            manager,
-            'install',
-            '--yes',
-            '--name',
-            contract.env_name,
-            'pip',
-            'python={0}'.format(contract.python_version),
-        ],
-        cwd=contract.root,
-    )
+    if manager == 'pixi':
+        # Pixi handles version via pixi.toml; just ensure install
+        run_checked(
+            [manager, 'install', '--environment', contract.requirements_group],
+            cwd=contract.root,
+        )
+    else:
+        run_checked(
+            [
+                manager,
+                'install',
+                '--yes',
+                '--name',
+                contract.env_name,
+                'pip',
+                'python={0}'.format(contract.python_version),
+            ],
+            cwd=contract.root,
+        )
 
 
 def _shell_join(parts: Sequence[str]) -> str:

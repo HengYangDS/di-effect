@@ -7,9 +7,7 @@
 Runtime readiness, Docker-first assumptions, and doctor or probe controls.
 
 ---
-
 ## Requirements
-
 ### Requirement: Docker-First Runtime
 
 All agent tools and services MUST be runnable via Docker Compose
@@ -178,3 +176,19 @@ belongs to the governed local stack.
 - WHEN runtime-readiness policy evaluates canonical repository readiness
 - THEN that host-native service MAY remain a personal compatibility convenience
 - BUT it MUST NOT redefine the canonical repository runtime contract
+
+### Requirement: REQ-PIXI-001
+The system MUST identify the Pixi substrate.
+
+#### Scenario: verify-pixi-substrate
+- When the project root contains `pixi.toml`.
+- Then `di-effect env doctor` MUST recognize Pixi as a valid manager.
+- And `just` tasks MUST delegate to `pixi run`.
+
+### Requirement: REQ-PIXI-002
+The system MUST support environment fallback.
+
+#### Scenario: fallback-to-conda
+- When `pixi` is not installed on the host.
+- Then the environment management logic MUST fall back to `micromamba` or `conda` as specified in the contract.
+

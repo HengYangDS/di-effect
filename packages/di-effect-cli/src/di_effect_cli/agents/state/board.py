@@ -9,10 +9,14 @@ Boundary: Writes only the board file; no other state mutation.
 # Imports
 # ============================================================================
 
+from typing import Any
 from typing import Dict
+from typing import Iterable
 from typing import List
 from typing import Optional
+from typing import cast
 
+from di_effect_cli.agents.core.constants import STALE_HEARTBEAT_THRESHOLD_SECONDS
 from di_effect_cli.agents.core.constants import STATUS_LABELS
 from di_effect_cli.agents.core.constants import STATUS_ORDER
 from di_effect_cli.agents.core.time import now_ts
@@ -73,7 +77,9 @@ def sync_board() -> None:
     lines.append('Last updated: {0} UTC'.format(now_ts().replace('Z', '')))
     lines.append('Execution mode: {0}'.format(execution_mode.get('summary') or 'unknown'))
     provider_status = execution_mode.get('provider_status')
-    provider_status_dict = provider_status if isinstance(provider_status, dict) else {}
+    provider_status_dict = cast(
+        Dict[str, Any], provider_status if isinstance(provider_status, dict) else {}
+    )
     lines.append(
         'Authority provider: {0} (locked={1}, ready={2})'.format(
             execution_mode.get('authority_plane') or 'unknown',
@@ -85,13 +91,10 @@ def sync_board() -> None:
     if execution_warnings:
         lines.append('Execution warnings: {0}'.format('; '.join(execution_warnings)))
     projection_summary = ', '.join(
-        [
-            '{0}={1}'.format(state, projection_counts[state])
-            for state in STATE_PROJECTION_ORDER
-        ]
+        ['{0}={1}'.format(state, projection_counts[state]) for state in STATE_PROJECTION_ORDER]
     )
     lines.append('State projection: {0}'.format(projection_summary))
-    
+
     # Standardized Heartbeats & Agent Health
     heartbeats = load_agent_heartbeats()
     if heartbeats:
@@ -100,16 +103,18 @@ def sync_board() -> None:
         for hb in heartbeats:
             age = hb.get('age_seconds', 0)
             status = 'active'
-            if age > 120:  # Warning threshold
+            if age > STALE_HEARTBEAT_THRESHOLD_SECONDS:
                 status = 'stale (age={0}s)'.format(age)
-            
-            lines.append('- **{0}** [pid={1}, {2}]: status={3}, kind={4}'.format(
-                hb.get('agent_id', 'unknown'),
-                hb.get('pid', '-'),
-                hb.get('stage', 'unknown'),
-                status,
-                hb.get('kind', 'legacy'),
-            ))
+
+            lines.append(
+                '- **{0}** [pid={1}, {2}]: status={3}, kind={4}'.format(
+                    hb.get('agent_id', 'unknown'),
+                    hb.get('pid', '-'),
+                    hb.get('stage', 'unknown'),
+                    status,
+                    hb.get('kind', 'legacy'),
+                )
+            )
 
     for status in STATUS_ORDER:
         lines.append('')
@@ -195,10 +200,12 @@ def _render_task_line(  # noqa: C901, PLR0912, PLR0915
         meta.append('kernel: frontload')
     elif bool(kernel_metadata.get('compaction_required', False)):
         meta.append('kernel: required')
-    subject_ids = list(kernel_metadata.get('subject_ids') or [])
+    subject_ids = list(cast(Iterable[Any], kernel_metadata.get('subject_ids') or []))
     if subject_ids:
         meta.append('subjects: {0}'.format(_preview(subject_ids)))
-    reuse_decisions = list(kernel_metadata.get('transition_reuse_decisions') or [])
+    reuse_decisions = list(
+        cast(Iterable[Any], kernel_metadata.get('transition_reuse_decisions') or [])
+    )
     if reuse_decisions:
         meta.append('reuse: {0}'.format(_preview(reuse_decisions)))
     if task.get('status') == 'blocked' and task.get('reason'):
@@ -279,8 +286,8 @@ def _render_notes(notes: List[Dict]) -> List[str]:
         task_id = note.get('task_id')
         message = note.get('message') or ''
         kind = str(note.get('kind') or '').strip()
-        refs = list(note.get('refs') or [])
-        related_task_ids = list(note.get('related_task_ids') or [])
+        refs = list(cast(Iterable[Any], note.get('refs') or []))
+        related_task_ids = list(cast(Iterable[Any], note.get('related_task_ids') or []))
         prefix = '[{0}] '.format(task_id) if task_id else ''
         suffix: List[str] = []
         if kind and kind != 'note':
@@ -297,7 +304,15 @@ def _render_notes(notes: List[Dict]) -> List[str]:
 
 
 def _preview_text(value: str, limit: int = 48) -> str:
-    """Return a compact single-line preview for board metadata."""
+    """Return a compact single-line preview for board metadata.
+
+    Args:
+        value (str): Raw text value to preview.
+        limit (int): Character limit before truncation.
+
+    Returns:
+        str: Compact single-line preview string.
+    """
     token = ' '.join(str(value or '').strip().split())
     if len(token) <= limit:
         return token

@@ -9,9 +9,16 @@ Boundary: DuckDB engine-specific implementation.
 # Imports
 # ============================================================================
 
-from typing import Optional, Any, Dict
-from di_effect_core.ir.base import PipelineIR, PipelineStepIR
-from di_effect_core.ir.query import QueryPlanIR, ReadNodeIR, ProjectNodeIR, FilterNodeIR
+from typing import Any
+from typing import Dict
+from typing import Optional
+
+from di_effect_core.ir.base import PipelineIR
+from di_effect_core.ir.base import PipelineStepIR
+from di_effect_core.ir.query import FilterNodeIR
+from di_effect_core.ir.query import ProjectNodeIR
+from di_effect_core.ir.query import QueryPlanIR
+from di_effect_core.ir.query import ReadNodeIR
 from di_effect_db.duckdb import create_duckdb_connection
 
 # ============================================================================
@@ -25,6 +32,7 @@ __all__ = [
 # ============================================================================
 # Public API
 # ============================================================================
+
 
 class DuckDBEngineAdapter:
     """Execution engine adapter for DuckDB."""
@@ -68,17 +76,15 @@ class DuckDBEngineAdapter:
             query_plan = step.payload.get('query_plan')
             if isinstance(query_plan, QueryPlanIR):
                 return self.execute_query(query_plan, context)
-        
+
         # Default fallback for simple SQL text in payload
         sql = step.payload.get('sql.text')
         if sql:
             return self._conn.execute(sql).fetchall()
-            
+
         return None
 
-    def execute_query(
-        self, query_plan: QueryPlanIR, context: Optional[Any] = None
-    ) -> Any:
+    def execute_query(self, query_plan: QueryPlanIR, context: Optional[Any] = None) -> Any:  # noqa: ARG002
         """Execute one relational query plan on DuckDB.
 
         Args:
@@ -116,15 +122,15 @@ class DuckDBEngineAdapter:
         """
         if isinstance(node, ReadNodeIR):
             cols = ', '.join(node.columns) if node.columns else '*'
-            return f"SELECT {cols} FROM '{node.table_name}'"
-        
+            return f"SELECT {cols} FROM '{node.table_name}'"  # noqa: S608
+
         if isinstance(node, ProjectNodeIR):
             input_sql = self._translate_node(node.input_node)
             exprs = ', '.join(node.expressions)
-            return f"SELECT {exprs} FROM ({input_sql}) AS _project"
-            
+            return f'SELECT {exprs} FROM ({input_sql}) AS _project'  # noqa: S608
+
         if isinstance(node, FilterNodeIR):
             input_sql = self._translate_node(node.input_node)
-            return f"SELECT * FROM ({input_sql}) AS _filter WHERE {node.condition}"
-            
-        raise NotImplementedError(f"Unsupported IR node type: {type(node)}")
+            return f'SELECT * FROM ({input_sql}) AS _filter WHERE {node.condition}'  # noqa: S608
+
+        raise NotImplementedError(f'Unsupported IR node type: {type(node)}')

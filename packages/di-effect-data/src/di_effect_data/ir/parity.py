@@ -10,8 +10,11 @@ Boundary: result comparison and auditing only.
 # ============================================================================
 
 import sys
-from typing import Any, Dict, List
-from di_effect_compat import attrs
+from typing import Any
+from typing import Dict
+from typing import List
+
+import di_effect_compat.attrs as attrs  # noqa: PLR0402
 
 # ============================================================================
 # Exports
@@ -25,6 +28,7 @@ __all__ = [
 # ============================================================================
 # Models
 # ============================================================================
+
 
 @attrs.frozen(slots=True)
 class ParityIssue:
@@ -43,7 +47,13 @@ class ParityIssue:
     reason: str
 
     def __repr__(self) -> str:
-        return f"ParityIssue(step={self.step_id}, reason={self.reason})"
+        """Return a string representation of the parity issue.
+
+        Returns:
+            str: String representation of the parity issue.
+        """
+        return f'ParityIssue(step={self.step_id}, reason={self.reason})'
+
 
 class ParityHarness:
     """Harness for verifying execution parity."""
@@ -62,21 +72,21 @@ class ParityHarness:
         """
         issues = []
         all_steps = set(legacy_results.keys()) | set(ir_results.keys())
-        
+
         for step_id in sorted(all_steps):
             if step_id not in legacy_results:
-                issues.append(ParityIssue(step_id, None, ir_results[step_id], "Missing in legacy"))
+                issues.append(ParityIssue(step_id, None, ir_results[step_id], 'Missing in legacy'))
                 continue
             if step_id not in ir_results:
-                issues.append(ParityIssue(step_id, legacy_results[step_id], None, "Missing in IR"))
+                issues.append(ParityIssue(step_id, legacy_results[step_id], None, 'Missing in IR'))
                 continue
-            
+
             l_val = legacy_results[step_id]
             i_val = ir_results[step_id]
-            
+
             if l_val != i_val:
-                issues.append(ParityIssue(step_id, l_val, i_val, "Value mismatch"))
-                
+                issues.append(ParityIssue(step_id, l_val, i_val, 'Value mismatch'))
+
         return issues
 
     def report(self, issues: List[ParityIssue]) -> int:
@@ -89,12 +99,12 @@ class ParityHarness:
             int: Number of discrepancies found.
         """
         if not issues:
-            sys.stdout.write("PARITY OK: Legacy and IR-first results are identical.\n")
+            sys.stdout.write('PARITY OK: Legacy and IR-first results are identical.\n')
             return 0
-        
-        sys.stdout.write(f"PARITY FAILED: Found {len(issues)} discrepancies.\n")
+
+        sys.stdout.write(f'PARITY FAILED: Found {len(issues)} discrepancies.\n')
         for issue in issues:
             sys.stdout.write(f"  - Step '{issue.step_id}': {issue.reason}\n")
-            sys.stdout.write(f"    Legacy: {issue.legacy_val}\n")
-            sys.stdout.write(f"    IR:     {issue.ir_val}\n")
+            sys.stdout.write(f'    Legacy: {issue.legacy_val}\n')
+            sys.stdout.write(f'    IR:     {issue.ir_val}\n')
         return len(issues)

@@ -41,11 +41,11 @@ from di_effect_tooling.cli.runtime import EVIDENCE_LOG_ENV
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_head_sha
 from di_effect_tooling.process.commands import EXTERNAL_TEXT_ERRORS
+from di_effect_tooling.repo.agent_coordination import emit_agent_pulse
+from di_effect_tooling.repo.agent_telemetry import emit_telemetry_event
 from di_effect_tooling.repo.paths.directories import (
     resolve_evidence_dir as resolve_repo_evidence_dir,
 )
-from di_effect_tooling.repo.agent_coordination import emit_agent_pulse
-from di_effect_tooling.repo.agent_telemetry import emit_telemetry_event
 
 # ============================================================================
 # Exports
@@ -217,9 +217,11 @@ def update_latest_index(root: Path, name: str, entry: Mapping[str, object]) -> N
             payload = cast(Dict[str, object], load_json_mapping(latest_path))
         except (OSError, TypeError, UnicodeDecodeError, ValueError):
             payload = {'updated_at': _utc_now(), 'entries': {}}
-    entries = payload.get('entries')
-    if not isinstance(entries, dict):
-        entries = {}
+    entries_raw = payload.get('entries')
+    if not isinstance(entries_raw, dict):
+        entries: Dict[str, Any] = {}
+    else:
+        entries = cast(Dict[str, Any], entries_raw)
     entries[name] = _safe_json(entry)
     payload['entries'] = entries
     payload['updated_at'] = _utc_now()
@@ -257,21 +259,32 @@ class EvidenceSession:
         self._manifest: Dict[str, object] = {}
         self._started_at = _utc_now()
         self._evidence_tag = evidence_tag
-        self._agent_id = str((metadata or {}).get('responsible_agent_id') or os.environ.get('DI_EFFECT_AGENT_ID') or '').strip()
-        self._governance_stage = str((metadata or {}).get('governance_stage') or os.environ.get('DI_EFFECT_GOVERNANCE_STAGE') or 'operation').strip()
-        self._claim_ids = list((metadata or {}).get('claim_ids') or [])
-        
+        self._agent_id = str(
+            (metadata or {}).get('responsible_agent_id')
+            or os.environ.get('DI_EFFECT_AGENT_ID')
+            or ''
+        ).strip()
+        self._governance_stage = str(
+            (metadata or {}).get('governance_stage')
+            or os.environ.get('DI_EFFECT_GOVERNANCE_STAGE')
+            or 'operation'
+        ).strip()
+        self._claim_ids = list(cast(Iterable[Any], (metadata or {}).get('claim_ids') or []))
+
         if evidence_dir is None:
             return
         os.environ[EVIDENCE_DIR_ENV] = str(evidence_dir)
         os.environ[EVIDENCE_LOG_ENV] = str(evidence_dir / log_name)
         evidence_dir.mkdir(parents=True, exist_ok=True)
         self._manifest_path = evidence_dir / 'manifest.json'
-        self._log_handle = open_text(
-            evidence_dir / log_name,
-            mode='w',
-            encoding='utf-8',
-            newline='\n',
+        self._log_handle = cast(
+            TextIO,
+            open_text(
+                evidence_dir / log_name,
+                mode='w',
+                encoding='utf-8',
+                newline='\n',
+            ),
         )
         self._manifest = {
             'started_at': self._started_at,
@@ -397,7 +410,7 @@ class EvidenceSession:
         if extra:
             normalized = _safe_json(extra)
             if isinstance(normalized, dict):
-                entry.update(normalized)
+                entry.update(cast(Dict[str, Any], normalized))
             else:
                 entry['extra'] = normalized
         update_latest_index(self._root, name, entry)
@@ -747,7 +760,15 @@ def _drain_command_output(
 
 
 def _command_poll_timeout(*, heartbeat_seconds: float, timeout_seconds: float) -> float:
-    """Return the output-queue poll timeout for command liveness checks."""
+    """Return the output-queue poll timeout for command liveness checks.
+
+    Args:
+        heartbeat_seconds (float): Heartbeat interval in seconds.
+        timeout_seconds (float): Global command timeout in seconds.
+
+    Returns:
+        float: Polling timeout in seconds.
+    """
     intervals = [0.5]
     if heartbeat_seconds > 0:
         intervals.append(max(heartbeat_seconds / 2.0, 0.01))

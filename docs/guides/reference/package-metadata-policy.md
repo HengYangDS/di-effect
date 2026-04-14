@@ -50,72 +50,6 @@
 
 ---
 
-## Package Topology (Required)
-
-- Machine SSOT lives in
-  [`package_metadata.toml`](../../../.config/tooling/repo/package_metadata.toml).
-- Every package must declare one topology row with `track`, `role`, `disposition`, `reason`, and
-  `target` when folded.
-- [`assembly_dependency_contracts.toml`](../../../.config/tooling/repo/assembly_dependency_contracts.toml)
-  is a derived enforcement surface. It must admit the internal dependencies that topology requires
-  and must not silently contradict package topology truth.
-- `track` expresses whether the package belongs to the shared substrate/boundary layer, the
-  repository self-hosting system, or the `di-effect` capability system: `shared`, `system`, or
-  `capability`.
-- `role` expresses the package function inside that track: `kernel`, `foundation`, `contracts`,
-  `subject`, `surface`, `adapter`, `operations`, or `proof`.
-- `disposition = "keep"` means the package is an active top-level host on the current physical
-  surface. A kept package may still be a staging shell instead of a target-state canonical root.
-- `disposition = "fold"` means the package is migration residue and must converge into its
-  canonical host.
-- `disposition = "dissolve"` means the package is residue that must disappear through
-  redistribution rather than by folding into one host.
-- A package may still exist physically while marked `fold`; during that period it is not
-  architecture truth, only migration residue.
-- A package with `disposition = "keep"` must not add direct internal dependencies on packages marked
-  `fold` or `dissolve`; route through the canonical keep host instead.
-- Use [ADR-040](../../adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md) as
-  the current-state package-boundary rationale and this policy file as the machine-executable
-  contract.
-- Use [ADR-041](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md) for the
-  target-state dual-track package ontology after destructive host narrowing and package retirement
-  waves.
-
----
-
-## Package Topology (Required)
-
-- Machine SSOT lives in
-  [`package_metadata.toml`](../../../.config/tooling/repo/package_metadata.toml).
-- Every package must declare one topology row with `track`, `role`, `disposition`, `reason`, and
-  `target` when folded.
-- [`assembly_dependency_contracts.toml`](../../../.config/tooling/repo/assembly_dependency_contracts.toml)
-  is a derived enforcement surface. It must admit the internal dependencies that topology requires
-  and must not silently contradict package topology truth.
-- `track` expresses whether the package belongs to the shared substrate/boundary layer, the
-  repository self-hosting system, or the `di-effect` capability system: `shared`, `system`, or
-  `capability`.
-- `role` expresses the package function inside that track: `kernel`, `foundation`, `contracts`,
-  `subject`, `surface`, `adapter`, `operations`, or `proof`.
-- `disposition = "keep"` means the package is an active top-level host on the current physical
-  surface. A kept package may still be a staging shell instead of a target-state canonical root.
-- `disposition = "fold"` means the package is migration residue and must converge into its
-  canonical host.
-- `disposition = "dissolve"` means the package is residue that must disappear through
-  redistribution rather than by folding into one host.
-- A package may still exist physically while marked `fold`; during that period it is not
-  architecture truth, only migration residue.
-- A package with `disposition = "keep"` must not add direct internal dependencies on packages marked
-  `fold` or `dissolve`; route through the canonical keep host instead.
-- Use [ADR-040](../../adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md) as
-  the current-state package-boundary rationale and this policy file as the machine-executable
-  contract.
-- Use [ADR-041](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md) for the
-  target-state dual-track package ontology after destructive host narrowing and package retirement
-  waves.
-
----
-
 ## pyproject Layout and Ordering (Required)
 
 ### Section Order
@@ -154,7 +88,7 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 
 - **Internal deps first**: list all `di-effect-*` dependencies before third-party deps.
 - **Internal order**: follow the ecosystem tiers from
-  [`eco-001-ecosystem-plan.md`](../../planning/ecosystem/eco-001-ecosystem-plan.md) (core → compat
+  [`eco-001-ecosystem-plan.md`](../../planning/archive/eco-001-ecosystem-plan.md) (core → compat
   → stdlib
   → tiered packages in tier order).
 - **Third-party groups**: use functional groups and omit empty ones: Foundation (type system +
@@ -298,42 +232,43 @@ Auto-generated table. Run [RUN-65](runbook-registry.md) to refresh.
 
 <!-- extras-per-package:start -->
 
-| Package                 | Shared extras   | Unique extras                                     |
-| ----------------------- | --------------- | ------------------------------------------------- |
-| di-effect-adapters      | none            | none                                              |
-| di-effect-ai            | mcp             | langchain, llama-index, openai                    |
-| di-effect-api           | mcp             | grpc                                              |
-| di-effect-async         | none            | none                                              |
-| di-effect-cli           | none            | rich, tqdm                                        |
-| di-effect-cloud         | none            | boto3, oss                                        |
-| di-effect-collections   | none            | bidict                                            |
-| di-effect-compat        | pydantic        | immutables                                        |
-| di-effect-contracts     | none            | none                                              |
-| di-effect-core          | orjson          | docs, graph, makefun, wrapt                       |
-| di-effect-data          | kafka           | croniter, memmap                                  |
-| di-effect-dataeng       | pandas          | great_expectations, soda                          |
-| di-effect-dataframe     | pandas          | delta, fsspec, polars, pyarrow                    |
-| di-effect-db            | postgres, redis | adbc, dolphindb, duckdb, mssql, mysql, sqlalchemy |
-| di-effect-distributed   | none            | dask, ray                                         |
-| di-effect-events        | kafka, postgres | none                                              |
-| di-effect-fp            | none            | none                                              |
-| di-effect-governance    | none            | datahub, openlineage                              |
-| di-effect-observability | logging         | metrics, otel, resources, stdlib                  |
-| di-effect-orchestration | none            | airflow, dagster, dolphinscheduler, prefect       |
-| di-effect-perf          | redis           | parallel                                          |
-| di-effect-reactive      | none            | rx                                                |
-| di-effect-saga          | none            | none                                              |
-| di-effect-security      | none            | bcrypt, cryptography, pyjwt                       |
-| di-effect-serialization | orjson          | msgpack, msgspec                                  |
-| di-effect-stdlib        | logging         | config, datetime                                  |
-| di-effect-stream        | kafka           | rabbitmq                                          |
-| di-effect-surface       | none            | none                                              |
-| di-effect-system        | none            | filelock                                          |
-| di-effect-test          | none            | none                                              |
-| di-effect-text          | none            | humanize, inflection                              |
-| di-effect-tooling       | none            | none                                              |
-| di-effect-validators    | pydantic        | marshmallow                                       |
-| di-effect-web           | none            | none                                              |
+| Package                    | Shared extras   | Unique extras                                     |
+| -------------------------- | --------------- | ------------------------------------------------- |
+| di-effect-adapters         | none            | none                                              |
+| di-effect-ai               | mcp             | langchain, llama-index, openai                    |
+| di-effect-api              | mcp             | grpc                                              |
+| di-effect-async            | none            | none                                              |
+| di-effect-cli              | none            | rich, tqdm                                        |
+| di-effect-cloud            | none            | boto3, oss                                        |
+| di-effect-collections      | none            | bidict                                            |
+| di-effect-compat           | pydantic        | immutables                                        |
+| di-effect-contracts        | none            | none                                              |
+| di-effect-core             | orjson          | docs, graph, makefun, wrapt                       |
+| di-effect-data             | kafka           | croniter, memmap                                  |
+| di-effect-dataeng          | pandas          | great_expectations, soda                          |
+| di-effect-dataframe        | pandas          | delta, fsspec, polars, pyarrow                    |
+| di-effect-db               | postgres, redis | adbc, dolphindb, duckdb, mssql, mysql, sqlalchemy |
+| di-effect-distributed      | none            | dask, ray                                         |
+| di-effect-events           | kafka, postgres | none                                              |
+| di-effect-fp               | none            | none                                              |
+| di-effect-governance       | none            | datahub, openlineage                              |
+| di-effect-ir-canonicalizer | none            | none                                              |
+| di-effect-observability    | logging         | metrics, otel, resources, stdlib                  |
+| di-effect-orchestration    | none            | airflow, dagster, dolphinscheduler, prefect       |
+| di-effect-perf             | redis           | parallel                                          |
+| di-effect-reactive         | none            | rx                                                |
+| di-effect-saga             | none            | none                                              |
+| di-effect-security         | none            | bcrypt, cryptography, pyjwt                       |
+| di-effect-serialization    | orjson          | msgpack, msgspec                                  |
+| di-effect-stdlib           | logging         | config, datetime                                  |
+| di-effect-stream           | kafka           | rabbitmq                                          |
+| di-effect-surface          | none            | none                                              |
+| di-effect-system           | none            | filelock                                          |
+| di-effect-test             | none            | none                                              |
+| di-effect-text             | none            | humanize, inflection                              |
+| di-effect-tooling          | none            | none                                              |
+| di-effect-validators       | pydantic        | marshmallow                                       |
+| di-effect-web              | none            | none                                              |
 
 <!-- extras-per-package:end -->
 

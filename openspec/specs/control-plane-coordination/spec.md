@@ -7,9 +7,7 @@
 Multi-agent coordination state, claim isolation, and master-provider rules.
 
 ---
-
 ## Requirements
-
 ### Requirement: Single-Master Provider
 
 The work-tracking control plane MUST enforce exactly one master provider at any time, and the
@@ -696,3 +694,12 @@ closure, and next action so cross-chat recovery does not depend on hidden sessio
 - THEN the active change, active slice, and proof closure MUST be recoverable from tracked
   repository artifacts
 - AND the workflow MUST NOT require hidden chat-local memory to decide the next step
+
+### Requirement: REQ-TEST-001
+The system MUST prevent claim overlap.
+
+#### Scenario: verify-claim-isolation
+- When a task is claimed by one agent.
+- Then any other agent MUST be blocked from claiming the same task unless the `--force` flag is used.
+- And the integration tests MUST prove this isolation.
+

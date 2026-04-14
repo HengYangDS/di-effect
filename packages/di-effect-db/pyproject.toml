@@ -10,7 +10,7 @@ build-backend = "hatchling.build"
 # ==============================================================================
 [project]
 name = "di-effect-db"
-version = "0.3.0"
+version = "0.4.0"
 description = "Database provider helpers for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
@@ -24,16 +24,20 @@ dependencies = [
   # ---------------------------------------------------------------------------
   # Internal Dependencies
   # ---------------------------------------------------------------------------
-  "di-effect-core>=0.3.0",
-  "di-effect-compat>=0.3.0",
-  "di-effect-stdlib>=0.3.0",
-  "di-effect-adapters>=0.3.0",
-  "duckdb>=0.9.0; python_version >= '3.7'",
+  "di-effect-core>=0.4.0",
+  "di-effect-compat>=0.4.0",
+  "di-effect-stdlib>=0.4.0",
+  "di-effect-adapters>=0.4.0",
 
   # ---------------------------------------------------------------------------
   # Foundation (Type System + Metadata)
   # ---------------------------------------------------------------------------
   "typing-extensions>=4.0",
+
+  # ---------------------------------------------------------------------------
+  # Other
+  # ---------------------------------------------------------------------------
+  "duckdb>=0.9.0; python_version >= '3.7'",
 ]
 
 # ==============================================================================
