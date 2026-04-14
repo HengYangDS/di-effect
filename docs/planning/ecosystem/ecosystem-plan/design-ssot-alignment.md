@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Design SSOT Alignment
 
 - **Status**: Active

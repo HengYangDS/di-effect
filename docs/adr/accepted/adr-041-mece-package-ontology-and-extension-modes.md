@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-041: MECE Package Ontology and Extension Modes
 
 - **Decision Makers**: Architecture Committee | Tech Lead

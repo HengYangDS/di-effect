@@ -1,4 +1,14 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Scale and SLA: Cost and Ops Governance
+
+- **Status**: Active
+- **Last Updated**: 2026-04-14
+- **Reference map**: [Docs Index](../../../README.md)
+
 
 ## DDB-14.04 Data Cost Optimization and Hot/Cold Tiering
 

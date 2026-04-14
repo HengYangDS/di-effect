@@ -16,10 +16,10 @@ from typing import Mapping
 from typing import Optional
 from typing import Tuple
 
-from di_effect_core.optional.core import optional
-from di_effect_core.optional.core import optional_available
-from di_effect_db.dolphindb.client import create_dolphindb_session
-from di_effect_db.dolphindb.client import run_dolphindb_script
+from di_effect_core.optional import optional
+from di_effect_core.optional import optional_available
+from di_effect_adapters.db.dolphindb.client import create_dolphindb_session
+from di_effect_adapters.db.dolphindb.client import run_dolphindb_script
 from di_effect_stdlib.config.defaults import resolve_default_host
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool

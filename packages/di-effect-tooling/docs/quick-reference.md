@@ -83,8 +83,8 @@ di-effect doctor config --export --script scripts/run/run_policy.py --export-out
 
 ```python
 from di_effect_core.runtime.effect import Effect
-from di_effect_core.injector.core import Injector
-from di_effect_core.keys.core import TypeKey
+from di_effect_core.injector import Injector
+from di_effect_core.keys import TypeKey
 from di_effect_core.registry.registry import Registry
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
@@ -181,7 +181,7 @@ result = Result.success("bad").flat_map(parse_int)
 
 ```python
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
 from di_effect_core.registry.scope import Scope
@@ -293,7 +293,7 @@ first with `di = di.use(Injector())`.
 
 ```python
 ## ADR-007: inherit from Error
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.exceptions.base import Error
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 
@@ -338,7 +338,7 @@ class Computation:
 ### Registry Utilities
 
 ```python
-from di_effect_core.keys.core import TypeKey
+from di_effect_core.keys import TypeKey
 from di_effect_core.registry.builder import RegistryBuilder
 from di_effect_core.registry.scope import Scope
 
@@ -351,7 +351,7 @@ registry = builder.freeze()  # prevent further mutation
 
 ```python
 from di_effect_core.injector.config import DIConfig
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 config = DIConfig(plan_cache_policy="compatible", plan_cache_auto_prune=True)
 injector = Injector(config=config)
@@ -380,7 +380,7 @@ di-effect doctor plan --import var/artifacts/plan_cache.json
 ### Dependency Annotation Validation
 
 ```python
-from di_effect_core.computation.core import Computation
+from di_effect_core.computation import Computation
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
 
@@ -451,7 +451,7 @@ class Databasee:
 ### Visualization
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 
 class TextFormatter:
@@ -501,7 +501,7 @@ get_global_hooks().register(plugin)
 ## Single-threaded - default
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 injector = Injector()  # no locks, fastest
 ```

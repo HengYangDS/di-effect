@@ -9,8 +9,8 @@ import tempfile
 from pathlib import Path
 from typing import Dict
 
-from di_effect_core.optional.core import optional
-from di_effect_core.optional.core import optional_available
+from di_effect_core.optional import optional
+from di_effect_core.optional import optional_available
 from di_effect_data.io_runtime import run_pipeline_with_io
 from di_effect_data.memmap.io import read_memmap_source
 from di_effect_data.pipeline.plan import export_mermaid

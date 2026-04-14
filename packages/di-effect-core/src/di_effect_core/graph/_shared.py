@@ -16,7 +16,7 @@ from typing import List
 from typing import Tuple
 from typing import cast
 
-from di_effect_core.keys.core import DepKey
+from di_effect_core.keys import DepKey
 from di_effect_core.keys.identity import key_display
 from di_effect_core.keys.identity import key_id
 from di_effect_core.keys.metadata import key_metadata

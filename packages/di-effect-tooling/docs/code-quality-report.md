@@ -96,7 +96,7 @@ Files over 400 lines requiring periodic review:
 | ---------------------------------------------------------------------------------------------------------------- | ----- | ---------- | ------------------ |
 | [scope/manager.py](../../../packages/di-effect-core/src/di_effect_core/scope/manager.py)                         | 665   | ✅ Pass    | Well-structured    |
 | [doctor/config.py](../../../packages/di-effect-cli/src/di_effect_cli/doctor/config.py)                           | 499   | ✅ Pass    | CLI config         |
-| [injector/core.py](../../../packages/di-effect-core/src/di_effect_core/injector/core.py)                         | 431   | ✅ Pass    | Core injector      |
+| [injector/core.py](../../../packages/di-effect-core/src/di_effect_core.injector.py)                         | 431   | ✅ Pass    | Core injector      |
 | [io_connectors/registry.py](../../../packages/di-effect-data (dataeng)/src/di_effect_dataeng/io_connectors/registry.py) | 423   | ✅ Pass    | Connector registry |
 
 **Analysis**: All large files pass complexity checks. The scope manager (665 lines) is

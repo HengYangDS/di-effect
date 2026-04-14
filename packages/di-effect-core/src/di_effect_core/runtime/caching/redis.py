@@ -14,7 +14,7 @@ import pickle  # nosec B403
 from typing import Any
 from typing import Optional
 
-from di_effect_core.optional.core import optional
+from di_effect_core.optional import optional
 from di_effect_core.runtime.caching.base import AsyncCacheBase
 from di_effect_core.runtime.caching.config import resolve_redis_settings
 

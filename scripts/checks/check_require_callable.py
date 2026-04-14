@@ -78,7 +78,7 @@ def main() -> int:
                 '{0}:{1}: {2}'.format(path.relative_to(root).as_posix(), line_no, line)
                 for path, line_no, line in violations
             ],
-            hint='use di_effect_core.optional.core.require_callable for callability checks',
+            hint='use di_effect_core.optional.require_callable for callability checks',
         )
         return 1
     emit_check_success('Require callable')

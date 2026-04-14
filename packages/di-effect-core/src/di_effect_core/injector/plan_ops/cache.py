@@ -11,7 +11,7 @@ Boundary: No plan execution or compilation.
 
 from typing import TYPE_CHECKING
 
-from di_effect_core.computation.core import Computation
+from di_effect_core.computation import Computation
 from di_effect_core.injector.resolution import _comp_key
 
 # ============================================================================

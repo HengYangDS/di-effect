@@ -15,20 +15,20 @@ from typing import Tuple
 from typing import cast
 
 import di_effect_compat.attrs as attrs  # noqa: PLR0402
-from di_effect_core.collections.pmap import PMap
-from di_effect_core.collections.pmap import pmap
+from di_effect_compat.map_backend import MapBackend as PMap
+from di_effect_compat.map_backend import map_backend as pmap
 from di_effect_core.compiler.spec_plan import PlanRunner
 from di_effect_core.compiler.spec_plan import SpecCompiler
 from di_effect_core.compiler.spec_plan import compile_spec as core_compile_spec
 from di_effect_core.compiler.spec_plan import run_plan as core_run_plan
-from di_effect_core.computation.core import Computation
-from di_effect_core.injector.core import Injector
+from di_effect_core.computation import Computation
+from di_effect_core.injector import Injector
 from di_effect_core.policy.engine import PolicyEngine
 from di_effect_core.result.base import Result
 from di_effect_data.ir.runtime import emit_pipeline_ir
 from di_effect_data.metadata_registry.registry import MetadataRegistry
-from di_effect_data.pipeline.spec.core import PipelineSpec
-from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_data.pipeline.spec import PipelineSpec
+from di_effect_data.pipeline.spec import StepSpec
 from di_effect_data.pipeline.spec.normalization import Edge
 
 # ============================================================================

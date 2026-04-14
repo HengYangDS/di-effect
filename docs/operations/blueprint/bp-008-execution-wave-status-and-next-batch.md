@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Execution Wave Status and Next Batch (A+B+C+D+E+F+G)
 
 - **Status**: Active

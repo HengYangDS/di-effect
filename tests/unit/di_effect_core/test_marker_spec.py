@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_core.keys.core import NameKey
+from di_effect_core.keys import NameKey
 from di_effect_core.markers.injection import Inject
 from di_effect_core.markers.injection import Param
 from di_effect_core.markers.kinds import KIND_CONFIG

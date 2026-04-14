@@ -13,7 +13,7 @@ modules.
 #### Scenario: runtime wrappers keep stable compatibility names after helper refactors
 
 - GIVEN repo-local callers import `scripts.run.run_policy`,
-  `di_effect_tooling.mcp.runtime.clients`, or `di_effect_stdlib.logging.core`
+  `di_effect_tooling.mcp.runtime.clients`, or `di_effect_stdlib.logging`
 - WHEN helper ownership narrows behind lint, config, or typing modules
 - THEN those wrapper surfaces MUST continue to expose the compatibility names that governed callers
   and proofs still target

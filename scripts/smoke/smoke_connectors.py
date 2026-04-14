@@ -33,7 +33,7 @@ def _is_enabled() -> bool:
 
 def _optional_required(option, label: str) -> None:
     """Return optional required."""
-    from di_effect_core.optional.core import optional_available
+    from di_effect_core.optional import optional_available
 
     if not optional_available(option):
         raise RuntimeError(f'missing optional dependency: {label}')
@@ -54,7 +54,7 @@ def _safe_close(obj: Any) -> None:
 
 def _check_postgres(optional, safe_exceptions) -> Optional[str]:
     """Return check postgres."""
-    from di_effect_db.postgres import create_postgres_connection
+    from di_effect_adapters.db.postgres import create_postgres_connection
 
     if not _maybe_env('DI_EFFECT_IT_POSTGRES_DSN'):
         return None
@@ -72,7 +72,7 @@ def _check_postgres(optional, safe_exceptions) -> Optional[str]:
 
 def _check_mysql(optional, safe_exceptions) -> Optional[str]:
     """Return check MySQL."""
-    from di_effect_db.mysql import create_mysql_connection
+    from di_effect_adapters.db.mysql import create_mysql_connection
 
     if not _maybe_env('DI_EFFECT_IT_MYSQL_HOST'):
         return None
@@ -96,7 +96,7 @@ def _check_mysql(optional, safe_exceptions) -> Optional[str]:
 
 def _check_mssql(optional, safe_exceptions) -> Optional[str]:
     """Return check mssql."""
-    from di_effect_db.mssql import create_mssql_connection
+    from di_effect_adapters.db.mssql import create_mssql_connection
 
     if not _maybe_env('DI_EFFECT_IT_MSSQL_DSN'):
         return None
@@ -111,7 +111,7 @@ def _check_mssql(optional, safe_exceptions) -> Optional[str]:
 
 def _check_redis(optional, safe_exceptions) -> Optional[str]:
     """Return check redis."""
-    from di_effect_db.redis import create_redis_client
+    from di_effect_adapters.db.redis import create_redis_client
 
     if not _maybe_env('DI_EFFECT_IT_REDIS_URL'):
         return None
@@ -170,7 +170,7 @@ def _check_rabbitmq(optional, safe_exceptions) -> Optional[str]:
 
 def _check_dolphindb(optional, safe_exceptions) -> Optional[str]:
     """Return check dolphindb."""
-    from di_effect_db.dolphindb.client import create_dolphindb_session
+    from di_effect_adapters.db.dolphindb.client import create_dolphindb_session
 
     if not _maybe_env('DI_EFFECT_IT_DOLPHINDB_URL'):
         return None
@@ -195,7 +195,7 @@ def _check_dolphindb(optional, safe_exceptions) -> Optional[str]:
 def main() -> int:
     """CLI entrypoint."""
     apply_sys_path(SCRIPT_ROOT)
-    from di_effect_core.optional.core import optional
+    from di_effect_core.optional import optional
     from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 
     if not _is_enabled():

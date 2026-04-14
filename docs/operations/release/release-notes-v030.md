@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Release Notes - di-effect v0.3.0
 
 - **Status**: Active
@@ -159,7 +164,7 @@ All packages use new structure. Update imports:
 from di_effect import Effect, Injector, Result
 
 # After (new structure)
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
 from di_effect_data.pipeline.spec.core import StepSpec
@@ -180,7 +185,7 @@ class Service: ...
 
 
 # After (explicit binding)
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.runtime.di import di
 
 injector = Injector()
@@ -290,7 +295,7 @@ the release or deployment surface.
 
 ```python
 # Update all imports to new package structure
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
 from di_effect_data.pipeline.steps import pipeline
@@ -299,7 +304,7 @@ from di_effect_data.pipeline.steps import pipeline
 ### Update DI Binding
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.runtime.di import di
 
 injector = Injector()

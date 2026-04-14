@@ -1,4 +1,14 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Integration & Alignment
+
+- **Status**: Active
+- **Last Updated**: 2026-04-14
+- **Reference map**: [Docs Index](../../../README.md)
+
 
 Integration with DI+Effect, promotion checklists, and end-to-end flows
 

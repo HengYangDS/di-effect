@@ -8,17 +8,17 @@ import threading
 
 import pytest
 
-import di_effect_observability.formatters as observability_formatters
+import di_effect_adapters.observability.formatters as observability_formatters
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.exceptions.scope import InvalidScopeError
 from di_effect_core.graph.models import GraphStatistics
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.injector.global_cache import GlobalCache
 from di_effect_core.injector.global_cache import clear_global_cache
 from di_effect_core.injector.global_cache import get_global_cache
 from di_effect_core.injector.global_cache import is_missing
-from di_effect_core.keys.core import NameKey
-from di_effect_core.keys.core import TypeKey
+from di_effect_core.keys import NameKey
+from di_effect_core.keys import TypeKey
 from di_effect_core.keys.identity import key_canonical
 from di_effect_core.keys.identity import key_display
 from di_effect_core.keys.identity import key_id

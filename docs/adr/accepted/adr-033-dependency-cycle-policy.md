@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-033: Dependency Cycle Policy
 
 - **Decision Makers**: Architecture Committee | Tech Lead
@@ -137,10 +142,10 @@ with runtime guards.
 
 | Component    | Data Structure                                                                                                                                                | Rationale                  |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| Strong edge  | [`DepKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) -> [`DepKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py)  | Required dependency        |
-| Lazy edge    | [`DepKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) -> [`Lazy`](../../../packages/di-effect-core/src/di_effect_core/runtime/lazy.py) | Explicit cycle break       |
+| Strong edge  | [`DepKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) -> [`DepKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py)  | Required dependency        |
+| Lazy edge    | [`DepKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) -> [`Lazy`](../../../packages/di-effect-core/src/di_effect_core/runtime/lazy.py) | Explicit cycle break       |
 | Cycle error  | [`DependencyCycleError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/cycle.py)                                                             | Structured diagnostics     |
-| Cycle report | Ordered [`DepKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) sequence                                                                 | Stable, ordered cycle path |
+| Cycle report | Ordered [`DepKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) sequence                                                                 | Stable, ordered cycle path |
 
 **Notes**:
 

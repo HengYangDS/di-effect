@@ -1,4 +1,14 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Operations & Productization
+
+- **Status**: Active
+- **Last Updated**: 2026-04-14
+- **Reference map**: [Docs Index](../../../README.md)
+
 
 Operational procedures, release management, and production workflows
 

@@ -14,7 +14,7 @@ from typing import Mapping
 from typing import Optional
 from typing import cast
 
-from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec import PipelineSpec
 from di_effect_data.runtime import AdapterContext
 from di_effect_orchestration.adapters import CAP_EXPORT
 from di_effect_orchestration.adapters import CAP_VALIDATE

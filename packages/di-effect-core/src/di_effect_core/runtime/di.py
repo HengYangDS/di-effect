@@ -16,8 +16,8 @@ from typing import Optional
 from typing import Type
 from typing import overload
 
-from di_effect_core.computation.core import Computation
-from di_effect_core.keys.core import DepKey
+from di_effect_core.computation import Computation
+from di_effect_core.keys import DepKey
 from di_effect_core.registry.scope import Scope
 
 # ============================================================================
@@ -34,7 +34,7 @@ __all__ = [
 # ============================================================================
 
 if TYPE_CHECKING:
-    from di_effect_core.injector.core import Injector
+    from di_effect_core.injector import Injector
 
     InjectorLike = Injector
 else:

@@ -364,7 +364,7 @@ except ResourceLimitError as e:
 ```python
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 config = DIConfig(limits=ResourceLimits(max_resolution_depth=200))  # Default: 100
 injector = Injector(config=config)
@@ -559,7 +559,7 @@ Before deploying to production:
 
 ```python
 ## Run diagnostics
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 snapshot = injector.diagnostics()
 print(snapshot)
@@ -580,7 +580,7 @@ logger.info("Metrics: %s", metrics)
 
 ```python
 ## Minimal example that reproduces issue
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 import attrs
 
 

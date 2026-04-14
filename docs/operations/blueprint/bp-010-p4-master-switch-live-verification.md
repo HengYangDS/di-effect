@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # P4 Master Controller Switch Live Verification Record
 
 - **Status**: Frozen

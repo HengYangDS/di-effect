@@ -142,7 +142,6 @@ canonical_symbols = [
 owner_paths = ["packages/di-effect-compat/src/di_effect_compat/map_backend.py"]
 raw_external_dependencies = []
 allowed_wrapper_functions = [
-  { wrapper = "packages/di-effect-core/src/di_effect_core/collections/pmap.py:pmap", owner = "architecture-committee", reason = "Legacy public alias that preserves the stable pmap helper surface over compat.map_backend.", expires_on = "2027-04-01" },
 ]
 
 [[authority]]

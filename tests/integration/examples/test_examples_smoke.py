@@ -115,7 +115,7 @@ def test_wsgi_example_root_endpoint():
 
 def test_injector_providers_singleton_vs_transient():
     """Test factory pattern with different scopes."""
-    from di_effect_core.injector.core import Injector
+    from di_effect_core.injector import Injector
     from di_effect_core.registry.scope import Scope
 
     class Cache:
@@ -149,10 +149,10 @@ def test_factory_pattern_with_lambda():
     """Test factory pattern using factory lambda."""
     from typing_extensions import Protocol
 
-    from di_effect_core.injector.core import Injector
+    from di_effect_core.injector import Injector
     from di_effect_core.markers.injection import Inject
     from di_effect_core.registry.scope import Scope
-    from di_effect_db.sql_builder import build_select_literal_sql
+    from di_effect_adapters.db.sql_builder import build_select_literal_sql
 
     class Database(Protocol):
         def query(self, sql: str) -> str: ...

@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-036: Resource Limits and Safety Boundaries Placement
 
 - **Decision Makers**: Architecture Committee | Tech Lead
@@ -171,7 +176,7 @@ MAX_SINGLETON_CACHE_SIZE: Final[int] = 10_000  # Enforced in ScopeManager
 - `MAX_RESOLUTION_DEPTH`: Prevents unbounded recursion in dependency resolution (enforced in
   [`injector/resolve_ops/resolve.py`](../../../packages/di-effect-core/src/di_effect_core/injector/resolve_ops/resolve.py))
 - `MAX_DEPENDENCY_GRAPH_SIZE`: Prevents memory exhaustion from pathological graphs (enforced in
-  [`graph/core.py`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py))
+  [`graph/core.py`](../../../packages/di-effect-core/src/di_effect_core.graph.py))
 - `DEFAULT_RESOLUTION_TIMEOUT_MS`: Guidance constant; actual timeout enforcement is in
   [`timeout.py`](../../../packages/di-effect-core (dissolved)/src/di_effect_perf/resilience/timeout.py)
 - `MAX_FACTORY_EXECUTION_TIME_MS`: Guidance constant; actual enforcement is in

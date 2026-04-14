@@ -20,9 +20,9 @@ pytest = cast(Any, importlib.import_module('pytest'))
 
 if TYPE_CHECKING:
     from di_effect_core.events.envelope import EventEnvelope
-    from di_effect_core.graph.core import DependencyGraph
-    from di_effect_core.hooks.core import HookManager
-    from di_effect_core.injector.core import Injector
+    from di_effect_core.graph import DependencyGraph
+    from di_effect_core.hooks import HookManager
+    from di_effect_core.injector import Injector
     from di_effect_core.registry.registry import Registry
 else:
     EventEnvelope = Any
@@ -79,7 +79,7 @@ def hooks() -> 'HookManager':
     Returns:
         HookManager: Hook manager used by test fixtures.
     """
-    from di_effect_core.hooks.core import HookManager
+    from di_effect_core.hooks import HookManager
 
     return HookManager()
 
@@ -103,7 +103,7 @@ def graph() -> 'DependencyGraph':
     Returns:
         DependencyGraph: Dependency graph used by test fixtures.
     """
-    from di_effect_core.graph.core import DependencyGraph
+    from di_effect_core.graph import DependencyGraph
 
     return DependencyGraph()
 
@@ -120,7 +120,7 @@ def injector(hooks: 'HookManager', registry: 'Registry', graph: 'DependencyGraph
     Returns:
         Injector: Injector configured for tests.
     """
-    from di_effect_core.injector.core import Injector
+    from di_effect_core.injector import Injector
 
     return Injector(registry=registry, graph=graph, hooks=hooks)
 

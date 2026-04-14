@@ -6,7 +6,7 @@
 
 import pytest
 
-import di_effect_core.diagnostics.core as diagnostics_core
+import di_effect_core.diagnostics as diagnostics_core
 
 # ============================================================================
 # Tests

@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # P6 Archive Candidate Queue and Execution Checklist
 
 - **Status**: Frozen

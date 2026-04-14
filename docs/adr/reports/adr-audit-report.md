@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR: Audit Report - di-effect-core End State
 
 - **Status**: Active

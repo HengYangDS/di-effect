@@ -19,7 +19,7 @@ from typing_extensions import Final
 
 from di_effect_core.diagnostics.validation import issue
 from di_effect_core.policy.engine import PolicyEngine
-from di_effect_data.metadata_policy.core import validate_policy_semantics
+from di_effect_data.metadata_policy import validate_policy_semantics
 from di_effect_data.metadata_registry.constants import _ALLOWED_SCOPES
 from di_effect_data.metadata_registry.constants import LEVEL_ERROR
 from di_effect_data.metadata_registry.constants import LEVEL_WARNING

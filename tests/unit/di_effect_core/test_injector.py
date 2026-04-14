@@ -6,22 +6,22 @@
 
 import pytest
 
-from di_effect_core.computation.core import Computation
+from di_effect_core.computation import Computation
 from di_effect_core.events.envelope import EventEnvelope
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.hooks.core import HookManager
-from di_effect_core.hooks.core import hookimpl
+from di_effect_core.hooks import HookManager
+from di_effect_core.hooks import hookimpl
 from di_effect_core.injector.config import DIConfig
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.injector.resolution import _resolution_set
 from di_effect_core.injector.resolution import _resolution_stack
 from di_effect_core.injector.resolution import _resolve_lazy
 from di_effect_core.injector.resolution import typing_get_type_hints
 from di_effect_core.injector.scopes import _is_cached
-from di_effect_core.keys.core import NameKey
-from di_effect_core.keys.core import TypeKey
+from di_effect_core.keys import NameKey
+from di_effect_core.keys import TypeKey
 from di_effect_core.markers.injection import Inject
 from di_effect_core.markers.injection import Param
 from di_effect_core.registry.registration import Registration

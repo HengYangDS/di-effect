@@ -24,10 +24,10 @@ from typing import Tuple
 from di_effect_compat.attrs import frozen
 from di_effect_core.exceptions.optional import DependencyError
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_core.optional.core import optional
-from di_effect_core.optional.core import require_callable
+from di_effect_core.optional import optional
+from di_effect_core.optional import require_callable
 from di_effect_data.io_runtime import IOManager
-from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_data.pipeline.spec import StepSpec
 from di_effect_data.pipeline.steps import extract_step
 
 # ============================================================================

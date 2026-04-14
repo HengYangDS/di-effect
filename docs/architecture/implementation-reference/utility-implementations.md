@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Utility Implementations
 
 - **Status**: Active
@@ -101,7 +106,7 @@ from typing import Generic
 from typing import Optional
 
 from di_effect_core.exceptions.contract import ContractError
-from di_effect_core.keys.core import DepKey
+from di_effect_core.keys import DepKey
 from di_effect_core.types import T
 
 
@@ -132,7 +137,7 @@ class Lazy(Generic[T]):
 from typing import Callable
 from typing import Optional
 
-from di_effect_core.keys.core import DepKey
+from di_effect_core.keys import DepKey
 from di_effect_core.registry.scope import Scope
 
 

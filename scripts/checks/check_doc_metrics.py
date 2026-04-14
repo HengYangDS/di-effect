@@ -176,7 +176,9 @@ class _DocMetricsCollector:
                 has_date += 1
             if re.search(r'^\s*-\s*\*\*Version\*\*:', content, re.MULTILINE | re.IGNORECASE):
                 has_version += 1
-            if 'Reference map:' in content:
+            if re.search(r'Reference map:', content, re.IGNORECASE) or re.search(
+                r'\*\*Reference map\*\*:', content, re.IGNORECASE
+            ):
                 has_reference_map += 1
 
         return {

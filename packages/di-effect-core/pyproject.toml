@@ -76,6 +76,21 @@ wrapt = [
   "wrapt>=1.15,<2; python_version >= '3.8'",
 ]
 
+# ---------------------------------------------------------------------------
+# Security Capability Extras
+# ---------------------------------------------------------------------------
+bcrypt = [
+  "bcrypt>=3.2.0",
+]
+
+cryptography = [
+  "cryptography>=3.4.0",
+]
+
+pyjwt = [
+  "pyjwt>=2.3.0",
+]
+
 docs = [
   "sphinx>=7.2,<8; python_version >= '3.7'",
   "myst-parser>=2.0,<3; python_version >= '3.7'",
@@ -90,6 +105,9 @@ all = [
   "di-effect-core[makefun]",
   "di-effect-core[orjson]",
   "di-effect-core[wrapt]",
+  "di-effect-core[bcrypt]",
+  "di-effect-core[cryptography]",
+  "di-effect-core[pyjwt]",
   "di-effect-core[docs]",
 ]
 

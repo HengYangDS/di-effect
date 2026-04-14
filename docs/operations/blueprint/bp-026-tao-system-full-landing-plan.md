@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # BP-026: Tao System Full Landing Plan and Batch Fracture Program
 
 - **Status**: Active

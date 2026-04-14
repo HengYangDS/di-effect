@@ -11,7 +11,7 @@ import pytest
 import di_effect_data.metadata_keys as metadata_keys
 from di_effect_core.diagnostics.validation import ValidationIssue
 from di_effect_data.metadata_keys import SQL_PARAMS
-from di_effect_data.metadata_policy.core import validate_policy_semantics
+from di_effect_data.metadata_policy import validate_policy_semantics
 from di_effect_data.metadata_registry.constants import LEVEL_ERROR
 from di_effect_data.metadata_registry.defaults import ALLOW_ALL_METADATA_REGISTRY
 from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY

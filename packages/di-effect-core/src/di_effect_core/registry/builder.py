@@ -11,7 +11,7 @@ Boundary: No injector resolution.
 
 from typing import Callable
 
-from di_effect_core.keys.core import DepKey
+from di_effect_core.keys import DepKey
 from di_effect_core.registry.registry import Registry
 from di_effect_core.registry.scope import Scope
 

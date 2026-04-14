@@ -39,13 +39,13 @@ from di_effect_data.dataeng.io_connectors.registry import register_file_io
 from di_effect_data.dataeng.io_connectors.registry import register_object_store_io
 from di_effect_data.dataeng.io_connectors.registry import register_rdbms_io
 from di_effect_data.dataeng.io_connectors.registry import register_redis_snapshot_io
-from di_effect_db.sql_builder import append_where_clause
-from di_effect_db.sql_builder import build_create_table_sql
-from di_effect_db.sql_builder import build_delete_all_sql
-from di_effect_db.sql_builder import build_insert_sql
-from di_effect_db.sql_builder import build_select_literal_sql
-from di_effect_db.sql_builder import build_select_sql
-from di_effect_db.sql_builder import build_where_comparison
+from di_effect_adapters.db.sql_builder import append_where_clause
+from di_effect_adapters.db.sql_builder import build_create_table_sql
+from di_effect_adapters.db.sql_builder import build_delete_all_sql
+from di_effect_adapters.db.sql_builder import build_insert_sql
+from di_effect_adapters.db.sql_builder import build_select_literal_sql
+from di_effect_adapters.db.sql_builder import build_select_sql
+from di_effect_adapters.db.sql_builder import build_where_comparison
 from tests._json import write_json_document_file
 from tests._json import write_jsonl_documents_file
 

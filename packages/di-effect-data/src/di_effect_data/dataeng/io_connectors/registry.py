@@ -17,10 +17,10 @@ from typing import Optional
 from typing import Sequence
 
 from di_effect_adapters.object_store import coerce_object_payload_bytes
-from di_effect_cloud.oss import read_oss_object
-from di_effect_cloud.oss import write_oss_object
-from di_effect_cloud.s3 import read_s3_object
-from di_effect_cloud.s3 import write_s3_object
+from di_effect_adapters.cloud.oss import read_oss_object
+from di_effect_adapters.cloud.oss import write_oss_object
+from di_effect_adapters.cloud.s3 import read_s3_object
+from di_effect_adapters.cloud.s3 import write_s3_object
 from di_effect_core.normalize.numbers import normalize_int
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.io_runtime import IOManager
@@ -31,8 +31,8 @@ from di_effect_data.metadata_keys import RESOURCE_TYPE
 from di_effect_data.metadata_keys import RESOURCE_URI
 from di_effect_data.dataeng.csv_io import read_csv_payload
 from di_effect_data.dataeng.csv_io import write_csv_payload
-from di_effect_db.dolphindb.client import DolphinDbClient
-from di_effect_db.redis import read_redis_snapshot
+from di_effect_adapters.db.dolphindb.client import DolphinDbClient
+from di_effect_adapters.db.redis import read_redis_snapshot
 from di_effect_stdlib.config.loaders.files import write_json_mapping
 
 # ============================================================================

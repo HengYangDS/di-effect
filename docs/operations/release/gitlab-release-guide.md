@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # GitLab Release Creation Guide - v0.3.0
 
 - **Status**: Active

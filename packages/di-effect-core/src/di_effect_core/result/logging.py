@@ -17,7 +17,7 @@ from typing import Set
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
-from di_effect_core.serde.core import safe_encode
+from di_effect_core.serde import safe_encode
 
 # ============================================================================
 # Exports

@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # DocOS Repo-Wide Landing Blueprint (Repo-Wide / Agent-Ready)
 
 - **Status**: Active

@@ -35,7 +35,7 @@ def test_core_constants_values():
 
 
 def test_pmap_helpers():
-    import di_effect_core.collections.pmap as pmap_mod
+    import di_effect_compat.map_backend as pmap_mod
 
     data = {'alpha': 1}
     result = pmap_mod.pmap(data)

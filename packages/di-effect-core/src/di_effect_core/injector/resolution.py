@@ -19,9 +19,9 @@ from typing import Tuple
 from typing import cast
 
 from di_effect_core.exceptions.cycle import DependencyCycleError
-from di_effect_core.graph.core import DependencyGraph
+from di_effect_core.graph import DependencyGraph
 from di_effect_core.injector.scopes import _is_cached
-from di_effect_core.keys.core import DepKey
+from di_effect_core.keys import DepKey
 from di_effect_core.keys.identity import key_display
 from di_effect_core.keys.identity import key_id
 from di_effect_core.keys.normalize import normalize_dep_key
@@ -42,7 +42,7 @@ __all__ = [
 # ============================================================================
 
 if TYPE_CHECKING:
-    from di_effect_core.computation.core import Computation
+    from di_effect_core.computation import Computation
     from di_effect_core.injector.protocols import InjectorContext
 
 _EMPTY_RESOLUTION_STACK = cast(Tuple[DepKey, ...], ())

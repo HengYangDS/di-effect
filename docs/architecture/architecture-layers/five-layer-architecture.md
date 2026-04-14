@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Five-Layer Architecture - User View, Three Segments
 
 - **Status**: Active
@@ -166,7 +171,7 @@ class Computation(Generic[R, E, T]):
 **Implementation**:
 
 ```python
-from di_effect_core.computation.core import Computation
+from di_effect_core.computation import Computation
 from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 
@@ -188,7 +193,7 @@ class Injector:
 **User code**:
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.result.base import Result
 from di_effect_core.markers.injection import Inject, Param

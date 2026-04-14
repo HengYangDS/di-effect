@@ -51,16 +51,12 @@ allowed_target_ids = [
   "pkg:di-effect-adapters",
   "pkg:di-effect-ai",
   "pkg:di-effect-cli",
-  "pkg:di-effect-cloud",
   "pkg:di-effect-compat",
   "pkg:di-effect-contracts",
   "pkg:di-effect-core",
   "pkg:di-effect-data",
-  "pkg:di-effect-db",
   "pkg:di-effect-governance",
-  "pkg:di-effect-observability",
   "pkg:di-effect-orchestration",
-  "pkg:di-effect-security",
   "pkg:di-effect-stdlib",
   "pkg:di-effect-test",
   "pkg:di-effect-tooling",
@@ -72,10 +68,10 @@ source_asset_kind = "Narrative"
 source_surface_role = "reference_narratives"
 path_prefix = "examples/"
 allowed_target_ids = [
+  "pkg:di-effect-adapters",
   "pkg:di-effect-compat",
   "pkg:di-effect-core",
   "pkg:di-effect-data",
-  "pkg:di-effect-db",
   "pkg:di-effect-governance",
   "pkg:di-effect-orchestration",
   "pkg:di-effect-stdlib",
@@ -87,12 +83,12 @@ source_asset_kind = "Action"
 source_surface_role = "actions"
 path_prefix = "scripts/"
 allowed_target_ids = [
+  "pkg:di-effect-adapters",
   "pkg:di-effect-cli",
   "pkg:di-effect-compat",
   "pkg:di-effect-contracts",
   "pkg:di-effect-core",
   "pkg:di-effect-data",
-  "pkg:di-effect-db",
   "pkg:di-effect-orchestration",
   "pkg:di-effect-stdlib",
   "pkg:di-effect-tooling",

@@ -18,9 +18,9 @@ from typing import Sequence
 
 from di_effect_ai.tools import ToolRegistry
 from di_effect_core.exceptions.optional import DependencyError
-from di_effect_core.optional.core import optional
-from di_effect_core.optional.core import require_callable
-from di_effect_core.optional.core import require_optional
+from di_effect_core.optional import optional
+from di_effect_core.optional import require_callable
+from di_effect_core.optional import require_optional
 
 # ============================================================================
 # Dependency Guard

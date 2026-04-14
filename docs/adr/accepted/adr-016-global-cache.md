@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-016: Cross-Injector Global Cache Strategy
 
 - **Decision Makers**: Architecture Committee | Tech Lead

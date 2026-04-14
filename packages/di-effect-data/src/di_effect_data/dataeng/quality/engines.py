@@ -19,11 +19,11 @@ from typing import Sequence
 
 from di_effect_core.diagnostics.validation import ValidationReport
 from di_effect_core.diagnostics.validation import issue
-from di_effect_core.optional.core import optional
-from di_effect_core.optional.core import require_callable
-from di_effect_core.optional.core import require_optional
-from di_effect_data.dataeng.quality.core import DataQualityCheck
-from di_effect_data.dataeng.quality.core import run_quality_checks
+from di_effect_core.optional import optional
+from di_effect_core.optional import require_callable
+from di_effect_core.optional import require_optional
+from di_effect_data.dataeng.quality import DataQualityCheck
+from di_effect_data.dataeng.quality import run_quality_checks
 
 # ============================================================================
 # Dependency Guard

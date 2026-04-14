@@ -54,7 +54,7 @@ def test_core_constants_reload():
 
 
 def test_pmap_reload_roundtrip():
-    import di_effect_core.collections.pmap as pmap_mod
+    import di_effect_compat.map_backend as pmap_mod
 
     pmap_mod = importlib.reload(pmap_mod)
     result = pmap_mod.pmap({'alpha': 1})
@@ -65,10 +65,10 @@ def test_pmap_reload_roundtrip():
 
 
 def test_diagnostics_report_reload():
-    path = importlib.util.find_spec('di_effect_core.diagnostics.core').origin
+    path = importlib.util.find_spec('di_effect_core.diagnostics').origin
     diagnostics_core = _load_module(
         path,
-        'di_effect_core.diagnostics.core.__coverage__',
+        'di_effect_core.diagnostics.__coverage__',
     )
     payload = {'code': 'C1', 'message': 'msg', 'extra': 1}
     report = diagnostics_core.DiagnosticsReport.from_payload(payload)
@@ -116,8 +116,8 @@ def test_core_exceptions_reload():
 
 
 def test_serde_core_reload():
-    path = importlib.util.find_spec('di_effect_core.serde.core').origin
-    serde_core = _load_module(path, 'di_effect_core.serde.core.__coverage__')
+    path = importlib.util.find_spec('di_effect_core.serde').origin
+    serde_core = _load_module(path, 'di_effect_core.serde.__coverage__')
     payload = serde_core.safe_encode({'alpha': 1})
     assert payload == {'alpha': 1}
     assert serde_core.safe_encode(['ok']) == ['ok']

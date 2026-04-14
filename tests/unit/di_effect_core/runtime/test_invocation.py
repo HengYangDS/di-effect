@@ -7,7 +7,7 @@
 from pyrsistent import pmap
 
 from di_effect_core.events.context import current_event_context
-from di_effect_core.keys.core import NameKey
+from di_effect_core.keys import NameKey
 from di_effect_core.scope.manager import ScopeManager
 from di_effect_core.runtime.invocation import DEFAULT_INVOCATION_KEY
 from di_effect_core.runtime.invocation import InvocationContext

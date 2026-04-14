@@ -13,7 +13,7 @@ Target: 3x speedup (baseline: naive, optimized: plan cache)
 import pytest
 
 from di_effect_core.injector.config import DIConfig
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 # ============================================================================
 # Tests

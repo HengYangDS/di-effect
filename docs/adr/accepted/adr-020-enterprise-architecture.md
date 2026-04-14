@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-020: Enterprise Architecture and Ecosystem Layout
 
 - **Decision Makers**: Architecture Committee | Tech Lead

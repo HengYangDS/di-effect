@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Historical Monthly Full-Chain Rehearsal Record (2026-03, Sealed)
 
 - **Status**: Frozen

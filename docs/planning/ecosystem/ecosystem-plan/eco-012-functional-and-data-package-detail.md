@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Functional and Data Package Detail
 
 - **Status**: Active

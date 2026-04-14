@@ -254,8 +254,15 @@ def test_load_runtime_chronicle_rows_filters_temporal_runtime_rows(tmp_path):
 
 
 def test_resolve_runtime_fact_rows_prefers_chronicle_over_fallback(tmp_path):
-    chronicle_path = tmp_path / 'var' / 'system' / 'chronicle.jsonl'
+    # Force primary root to tmp_path
+    primary_root = tmp_path
+    chronicle_path = chronicle.resolve_shared_chronicle_file(tmp_path, primary_root=primary_root)
     fallback_path = tmp_path / 'runtime_facts.jsonl'
+    
+    # Create directory explicitly
+    chronicle_path.parent.mkdir(parents=True, exist_ok=True)
+    
+    # Write chronicle data
     write_jsonl_documents_file(
         chronicle_path,
         [
@@ -268,9 +275,11 @@ def test_resolve_runtime_fact_rows_prefers_chronicle_over_fallback(tmp_path):
         ],
         ensure_parent=True,
     )
+    
+    # Write fallback data (different content)
     write_jsonl_documents_file(
         fallback_path,
-        [{'runtime_fact_submitted': True, 'workflow_id': 'wf-legacy'}],
+        [{'type': 'kernel.chronicle', 'entry_kind': 'run', 'runtime': 'temporal', 'workflow_id': 'wf-fallback'}],
         ensure_parent=True,
     )
 
@@ -281,8 +290,10 @@ def test_resolve_runtime_fact_rows_prefers_chronicle_over_fallback(tmp_path):
         max_rows=20,
         fallback_loader=lambda path, _max_rows: chronicle.load_chronicle_rows(path),
         fallback_source='runtime_fact',
+        primary_root=tmp_path,
     )
 
+    assert resolution['source'] == 'chronicle'
     assert rows == [
         {
             'type': 'kernel.chronicle',

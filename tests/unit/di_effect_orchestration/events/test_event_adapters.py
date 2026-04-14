@@ -16,7 +16,7 @@ from di_effect_orchestration.events.adapters import KafkaEventPublisher
 from di_effect_orchestration.events.adapters import PostgresEventStore
 from di_effect_orchestration.events.adapters import kafka_publish_event
 from di_effect_orchestration.events.adapters import postgres_event_store
-from di_effect_orchestration.events.core import new_event
+from di_effect_orchestration.events import new_event
 
 # ============================================================================
 # Helpers

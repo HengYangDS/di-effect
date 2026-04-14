@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Ecosystem Plan Appendix
 
 - **Document Series**: 00 Planning (Appendix)

@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Data Flow and Architecture Layers DSL
 
 - **Status**: Active

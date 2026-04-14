@@ -21,14 +21,14 @@ from typing import Tuple
 from typing import Union
 from typing import cast
 
-import di_effect_core.keys.core as keys
+import di_effect_core.keys as keys
 from di_effect_compat.map_backend import MapBackend
 from di_effect_core.concurrency.asyncio import to_thread
 from di_effect_core.events.payloads import dependency_event
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.hooks.core import build_hook_context
+from di_effect_core.hooks import build_hook_context
 from di_effect_core.injector.protocols import AsyncInjectorContext
 from di_effect_core.keys.identity import key_display
 from di_effect_core.keys.normalize import normalize_dep_key

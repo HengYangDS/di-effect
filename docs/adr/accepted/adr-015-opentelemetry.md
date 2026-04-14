@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-015: Optional OpenTelemetry Integration
 
 - **Decision Makers**: Architecture Committee | Tech Lead

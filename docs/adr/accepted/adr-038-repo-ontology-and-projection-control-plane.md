@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-038: Repo Ontology and Projection Control Plane
 
 - **Decision Makers**: Architecture Committee | Tech Lead

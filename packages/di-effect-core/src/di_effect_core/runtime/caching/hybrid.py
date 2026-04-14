@@ -13,7 +13,7 @@ from typing import Any
 from typing import Optional
 
 from di_effect_compat.cachetools import LRUCache
-from di_effect_core.optional.core import optional_available
+from di_effect_core.optional import optional_available
 from di_effect_core.runtime.caching.base import AsyncCacheBase
 
 from .redis import _AIREDIS

@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Enterprise Agentic Full Picture Blueprint
 
 - **Status**: Transitional

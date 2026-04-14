@@ -19,26 +19,26 @@ from typing import Sequence
 from typing import cast
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_core.optional.core import require_callable
+from di_effect_core.optional import require_callable
 from di_effect_data.metadata_keys import RESOURCE_TYPE
 from di_effect_data.metadata_keys import RESOURCE_URI
 from di_effect_data.dataeng.io_connectors.base import _coerce_row_payload
 from di_effect_data.dataeng.io_connectors.base import _normalize_rows
 from di_effect_data.dataeng.io_connectors.base import _resolve_params
 from di_effect_data.dataeng.io_connectors.base import _sqlite_type
-from di_effect_db.sql import SQL_MODE_EXECUTE
-from di_effect_db.sql import SqlExecutor
-from di_effect_db.sql import build_sql_params
-from di_effect_db.sql import read_sql_file
-from di_effect_db.sql import resolve_sql_mode
-from di_effect_db.sql import run_sql_step
-from di_effect_db.sql_builder import build_create_table_sql
-from di_effect_db.sql_builder import build_delete_all_sql
-from di_effect_db.sql_builder import build_drop_table_sql
-from di_effect_db.sql_builder import build_insert_sql
-from di_effect_db.sql_builder import build_select_sql
-from di_effect_db.sqlalchemy.engine import create_sqlalchemy_engine
-from di_effect_db.sqlalchemy.executor import create_sqlalchemy_executor
+from di_effect_adapters.db.sql import SQL_MODE_EXECUTE
+from di_effect_adapters.db.sql import SqlExecutor
+from di_effect_adapters.db.sql import build_sql_params
+from di_effect_adapters.db.sql import read_sql_file
+from di_effect_adapters.db.sql import resolve_sql_mode
+from di_effect_adapters.db.sql import run_sql_step
+from di_effect_adapters.db.sql_builder import build_create_table_sql
+from di_effect_adapters.db.sql_builder import build_delete_all_sql
+from di_effect_adapters.db.sql_builder import build_drop_table_sql
+from di_effect_adapters.db.sql_builder import build_insert_sql
+from di_effect_adapters.db.sql_builder import build_select_sql
+from di_effect_adapters.db.sqlalchemy.engine import create_sqlalchemy_engine
+from di_effect_adapters.db.sqlalchemy.executor import create_sqlalchemy_executor
 
 # ============================================================================
 # Exports

@@ -141,7 +141,7 @@ def serialize_exception(
     Notes:
         Designed to keep error payloads portable across logging and transport.
     """
-    from di_effect_core.serde.core import safe_encode
+    from di_effect_core.serde import safe_encode
 
     seen = seen or set()
     exc_id = id(exc)

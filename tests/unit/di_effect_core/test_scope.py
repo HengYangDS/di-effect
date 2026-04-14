@@ -13,8 +13,8 @@ import pytest
 import di_effect_core.scope.manager as scope_module
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.exceptions.scope import InvalidScopeError
-from di_effect_core.keys.core import NameKey
-from di_effect_core.keys.core import TypeKey
+from di_effect_core.keys import NameKey
+from di_effect_core.keys import TypeKey
 from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.scope import Scope
 from di_effect_core.scope.manager import ScopeManager

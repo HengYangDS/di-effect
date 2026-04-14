@@ -17,7 +17,7 @@ from typing import Callable
 from typing import Optional
 
 from di_effect_core.exceptions.contract import ContractError
-from di_effect_core.keys.core import DepKey
+from di_effect_core.keys import DepKey
 from di_effect_core.scope.context import SCOPE_MISSING
 from di_effect_core.scope.state import _create_waiter
 from di_effect_core.scope.state import _fail_waiter

@@ -23,10 +23,10 @@ from graphlib import CycleError
 from graphlib import TopologicalSorter
 
 import di_effect_compat.attrs as attrs  # noqa: PLR0402
-from di_effect_core.collections.pmap import PMap
-from di_effect_core.collections.pmap import pmap
-from di_effect_core.collections.pset import PSet
-from di_effect_core.collections.pset import pset
+from di_effect_compat.map_backend import MapBackend as PMap
+from di_effect_compat.map_backend import map_backend as pmap
+from di_effect_compat.set_backend import PSet
+from di_effect_compat.set_backend import pset
 
 # ============================================================================
 # Exports

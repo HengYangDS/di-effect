@@ -1,17 +1,17 @@
 {
-  "generated_at_utc": "2026-04-14T07:23:28Z",
+  "generated_at_utc": "2026-04-14T09:36:37Z",
   "scores": {
-    "documentation": 80.0,
+    "documentation": 100.0,
     "mapping": 85.42,
     "minimum_score": 95,
-    "overall": 89.63,
+    "overall": 95.63,
     "section_governance": 100.0,
-    "status": "review"
+    "status": "pass"
   },
   "signals": {
     "doc_quality": {
-      "documentation_health": "needs_improvement",
-      "metadata_completeness": 48.478701825557806,
+      "documentation_health": "excellent",
+      "metadata_completeness": 99.39148073022312,
       "oversized_docs_count": 0,
       "size_compliance_pct": 100.0
     },

@@ -9,9 +9,9 @@ from di_effect_data.ir.parity import ParityHarness
 from di_effect_data.ir.runner import IRRunner
 from di_effect_data.metadata_keys import RESOURCE_TYPE
 from di_effect_data.metadata_keys import RESOURCE_URI
-from di_effect_data.pipeline.spec.core import PipelineSpec
-from di_effect_data.pipeline.spec.core import StepSpec
-from di_effect_db.ir_adapter import DuckDBEngineAdapter
+from di_effect_data.pipeline.spec import PipelineSpec
+from di_effect_data.pipeline.spec import StepSpec
+from di_effect_adapters.db.ir_adapter import DuckDBEngineAdapter
 
 # ============================================================================
 # Helpers

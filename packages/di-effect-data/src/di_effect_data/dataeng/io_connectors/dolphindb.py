@@ -17,7 +17,7 @@ from di_effect_data.metadata_keys import RESOURCE_TYPE
 from di_effect_data.metadata_keys import RESOURCE_URI
 from di_effect_data.dataeng.io_connectors.base import _merge_ddb_params
 from di_effect_data.dataeng.io_connectors.base import _resolve_params
-from di_effect_db.dolphindb.client import DolphinDbClient
+from di_effect_adapters.db.dolphindb.client import DolphinDbClient
 
 # ============================================================================
 # Exports

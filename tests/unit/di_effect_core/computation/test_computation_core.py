@@ -10,7 +10,7 @@ import pytest
 
 import di_effect_compat.attrs as attrs
 from di_effect_compat.map_backend import map_backend
-from di_effect_core.computation.core import Computation
+from di_effect_core.computation import Computation
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.markers.injection import Inject
 from di_effect_core.markers.injection import Param

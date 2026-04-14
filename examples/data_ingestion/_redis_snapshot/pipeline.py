@@ -8,7 +8,7 @@ from pathlib import Path
 
 from di_effect_data.io_spec.files import file_sink
 from di_effect_data.io_spec.redis import redis_source
-from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec import PipelineSpec
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline

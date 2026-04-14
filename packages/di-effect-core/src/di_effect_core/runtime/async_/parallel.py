@@ -16,8 +16,8 @@ from typing import Optional
 from typing import Sequence
 from typing import cast
 
-from di_effect_core.optional.core import optional
-from di_effect_core.optional.core import optional_available
+from di_effect_core.optional import optional
+from di_effect_core.optional import optional_available
 from di_effect_core.types import R
 from di_effect_core.types import T
 

@@ -16,7 +16,7 @@ from typing import Optional
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
 from di_effect_data.metadata_registry.registry import MetadataRegistry
-from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec import PipelineSpec
 
 # ============================================================================
 # Exports

@@ -1,4 +1,14 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Implementation Delivery Readiness: Risks and Capacity
+
+- **Status**: Active
+- **Last Updated**: 2026-04-14
+- **Reference map**: [Docs Index](../../../README.md)
+
 
 ## DDB-06.01 Anti-Patterns and No-Go Zones
 

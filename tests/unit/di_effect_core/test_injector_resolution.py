@@ -4,9 +4,9 @@
 # Imports
 # ============================================================================
 
-from di_effect_core.graph.core import DependencyGraph
+from di_effect_core.graph import DependencyGraph
 from di_effect_core.injector.resolution import _collect_unresolved_edges
-from di_effect_core.keys.core import TypeKey
+from di_effect_core.keys import TypeKey
 from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.scope import Scope
 

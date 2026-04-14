@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Archive: Control-Plane Operating Model v1
 
 - **Status**: Superseded Research Draft

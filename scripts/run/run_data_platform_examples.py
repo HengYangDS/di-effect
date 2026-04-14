@@ -187,7 +187,7 @@ def _wait_settings(env: dict) -> tuple:
 
 def _probe_dolphindb(url: str, user: Optional[str], password: Optional[str]) -> None:
     """Return probe dolphindb."""
-    from di_effect_db.dolphindb.client import create_dolphindb_session
+    from di_effect_adapters.db.dolphindb.client import create_dolphindb_session
 
     session = create_dolphindb_session(url, user=user, password=password)
     try:

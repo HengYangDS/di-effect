@@ -9,8 +9,8 @@ from typing import Mapping
 from typing import Tuple
 
 from di_effect_data.dataeng.checks import check_row_count
-from di_effect_data.dataeng.quality.core import DataQualityCheck
-from di_effect_data.dataeng.quality.core import run_quality_checks
+from di_effect_data.dataeng.quality import DataQualityCheck
+from di_effect_data.dataeng.quality import run_quality_checks
 from examples.quant_scenarios._fundamental_pit.types import Row
 
 # ============================================================================

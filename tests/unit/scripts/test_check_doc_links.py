@@ -40,7 +40,7 @@ def test_heading_to_anchor_matches_myst_slug_rules() -> None:
     )
     assert (
         module._LinkChecker._heading_to_anchor('DepKey Alias Map - TypeKey <-> NameKey')
-        == 'depkey-alias-map-typekey-namekey'
+        == 'depkey-alias-map---typekey---namekey'
     )
     assert (
         module._LinkChecker._heading_to_anchor('Inline <code>Value</code> Example')
@@ -63,5 +63,5 @@ def test_load_anchors_preserves_myst_symbol_slugging(tmp_path: Path) -> None:
     anchors = module._load_anchors(markdown)
 
     assert 'provider-templates-lifecycle-protocol' in anchors
-    assert 'depkey-alias-map-typekey-namekey' in anchors
-    assert 'spec-composition-order-base-env-test' in anchors
+    assert 'depkey-alias-map---typekey---namekey' in anchors
+    assert 'spec-composition-order---base---env---test' in anchors

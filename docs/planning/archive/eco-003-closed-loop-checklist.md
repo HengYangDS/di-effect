@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Closed-Loop Checklist (Ecosystem Completion)
 
 - **Document Series**: 00 Planning (Part 3/4)

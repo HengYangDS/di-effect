@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Phase 1: MVP Implementation - 10 Days
 
 - **Status**: Active
@@ -234,7 +239,7 @@ class Injector:
 
 ```python
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -312,7 +317,7 @@ class DependencyGraph:
 
 ```python
 from typing import Any
-from di_effect_core.graph.core import DependencyGraph
+from di_effect_core.graph import DependencyGraph
 
 
 def test_topological_sort() -> Any:

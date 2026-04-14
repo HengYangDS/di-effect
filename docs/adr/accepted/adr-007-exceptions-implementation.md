@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-007: Framework Exceptions Taxonomy
 
 - **Decision Makers**: Architecture Committee | Tech Lead

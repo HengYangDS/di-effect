@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-011: Observability Strategy
 
 - **Decision Makers**: Architecture Committee | Tech Lead
@@ -132,7 +137,7 @@ plugins.
 | Component      | Mechanism                                                                                                                                              | Rationale                 |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------- |
 | Event emission | [`di_effect_core.hooks.core`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py)                                                       | Decouples core from sinks |
-| Log payload    | [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core/serde/core.py) ([ADR-026](adr-026-serialization-strategy.md)) | Prevents logging failures |
+| Log payload    | [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core.serde.py) ([ADR-026](adr-026-serialization-strategy.md)) | Prevents logging failures |
 
 ---
 

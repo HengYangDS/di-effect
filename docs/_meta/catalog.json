@@ -122,7 +122,7 @@
       "path": "README.md",
       "zone": "ROOT",
       "exists": true,
-      "size_bytes": 10796,
+      "size_bytes": 10894,
       "type": "index"
     },
     {
@@ -136,7 +136,7 @@
       "path": "_generated/quality_tooling_inventory.md",
       "zone": "ROOT",
       "exists": true,
-      "size_bytes": 255061,
+      "size_bytes": 259427,
       "type": "spec"
     },
     {
@@ -150,7 +150,7 @@
       "path": "_meta/health-report.md",
       "zone": "ROOT",
       "exists": true,
-      "size_bytes": 1199,
+      "size_bytes": 1300,
       "type": "spec"
     },
     {
@@ -276,7 +276,7 @@
       "path": "adr/accepted/adr-016-global-cache.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 8419,
+      "size_bytes": 8443,
       "type": "decision"
     },
     {
@@ -297,7 +297,7 @@
       "path": "adr/accepted/adr-020-enterprise-architecture.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 18263,
+      "size_bytes": 18524,
       "type": "decision"
     },
     {
@@ -416,14 +416,14 @@
       "path": "adr/accepted/adr-036-resource-limits-placement.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 22404,
+      "size_bytes": 22632,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-037-ir-foundation-and-audit-envelope.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 9448,
+      "size_bytes": 9462,
       "type": "decision"
     },
     {
@@ -451,14 +451,14 @@
       "path": "adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 33156,
+      "size_bytes": 33692,
       "type": "spec"
     },
     {
       "path": "adr/adr-code-links.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 20385,
+      "size_bytes": 20469,
       "type": "reference"
     },
     {
@@ -626,14 +626,14 @@
       "path": "adr/reports/adr-audit-report/aar-020-field-metaphor-audit.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 2877,
+      "size_bytes": 2946,
       "type": "appendix"
     },
     {
       "path": "adr/reports/adr-audit-report/aar-021-target-architecture.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 6120,
+      "size_bytes": 6151,
       "type": "appendix"
     },
     {
@@ -822,7 +822,7 @@
       "path": "architecture/framework-overview.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 20418,
+      "size_bytes": 21129,
       "type": "spec"
     },
     {
@@ -1074,7 +1074,7 @@
       "path": "onboarding/contributing.md",
       "zone": "ONBOARD",
       "exists": true,
-      "size_bytes": 15836,
+      "size_bytes": 15937,
       "type": "spec"
     },
     {
@@ -1088,14 +1088,14 @@
       "path": "onboarding/getting-started.md",
       "zone": "ONBOARD",
       "exists": true,
-      "size_bytes": 4073,
+      "size_bytes": 4174,
       "type": "spec"
     },
     {
       "path": "onboarding/guidelines-overview.md",
       "zone": "ONBOARD",
       "exists": true,
-      "size_bytes": 653,
+      "size_bytes": 754,
       "type": "spec"
     },
     {
@@ -1179,7 +1179,7 @@
       "path": "operations/blueprint/bp-008-execution-wave-status-and-next-batch.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 7934,
+      "size_bytes": 8345,
       "type": "spec"
     },
     {
@@ -1284,7 +1284,7 @@
       "path": "operations/blueprint/bp-023-claim-centric-living-system-blueprint.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 15379,
+      "size_bytes": 15397,
       "type": "spec"
     },
     {
@@ -1298,14 +1298,14 @@
       "path": "operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 15396,
+      "size_bytes": 15438,
       "type": "spec"
     },
     {
       "path": "operations/blueprint/bp-026-tao-system-full-landing-plan.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 27299,
+      "size_bytes": 27317,
       "type": "spec"
     },
     {
@@ -1347,7 +1347,7 @@
       "path": "operations/release/CHANGELOG.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 14204,
+      "size_bytes": 14282,
       "type": "spec"
     },
     {
@@ -1368,7 +1368,7 @@
       "path": "operations/release/release-notes-v030.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 12320,
+      "size_bytes": 12794,
       "type": "spec"
     },
     {
@@ -1445,14 +1445,14 @@
       "path": "planning/archive/eco-002-ssot-alignment-checklist.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 21035,
+      "size_bytes": 21746,
       "type": "spec"
     },
     {
       "path": "planning/archive/eco-003-closed-loop-checklist.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 12745,
+      "size_bytes": 13242,
       "type": "spec"
     },
     {
@@ -1529,7 +1529,7 @@
       "path": "planning/ecosystem/eco-005-ecosystem-plan-appendix.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 4262,
+      "size_bytes": 4490,
       "type": "appendix"
     },
     {
@@ -1557,7 +1557,7 @@
       "path": "planning/ecosystem/ecosystem-plan/core-scope-di-effect-core.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 4571,
+      "size_bytes": 4602,
       "type": "spec"
     },
     {
@@ -1585,14 +1585,14 @@
       "path": "planning/ecosystem/ecosystem-plan/eco-012-functional-and-data-package-detail.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 905,
+      "size_bytes": 966,
       "type": "plan"
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/eco-013-monorepo-layout.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 542,
+      "size_bytes": 567,
       "type": "plan"
     },
     {
@@ -1620,7 +1620,7 @@
       "path": "planning/ecosystem/ecosystem-plan/eco-017-expert-committee-review-summary.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 1204,
+      "size_bytes": 1216,
       "type": "plan"
     },
     {
@@ -1655,14 +1655,14 @@
       "path": "planning/ecosystem/ecosystem-plan/executive-summary.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 1582,
+      "size_bytes": 1613,
       "type": "spec"
     },
     {
       "path": "planning/ecosystem/ecosystem-plan/extension-panorama-full-ecosystem.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 9070,
+      "size_bytes": 9363,
       "type": "spec"
     },
     {
@@ -1683,7 +1683,7 @@
       "path": "planning/ecosystem/ecosystem-plan/stdlib-scope-di-effect-stdlib.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 1319,
+      "size_bytes": 1337,
       "type": "spec"
     },
     {
@@ -1767,7 +1767,7 @@
       "path": "studies/README.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 18798,
+      "size_bytes": 18899,
       "type": "index"
     },
     {
@@ -1788,42 +1788,42 @@
       "path": "studies/platform/governance/README.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 14811,
+      "size_bytes": 14918,
       "type": "index"
     },
     {
       "path": "studies/platform/governance/access-access-masking.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 939,
+      "size_bytes": 1046,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/access-audit-report.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 872,
+      "size_bytes": 979,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/access-isolation.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1242,
+      "size_bytes": 1349,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/access-job-governance.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1774,
+      "size_bytes": 1881,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/access-query-governance.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1624,
+      "size_bytes": 1731,
       "type": "spec"
     },
     {
@@ -1837,308 +1837,308 @@
       "path": "studies/platform/governance/advanced-backtest-traceability.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 964,
+      "size_bytes": 1071,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/advanced-calendar-alignment.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 613,
+      "size_bytes": 720,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/advanced-calendars.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1003,
+      "size_bytes": 1110,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/advanced-change-freeze.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 810,
+      "size_bytes": 917,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/advanced-contract-tests.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 997,
+      "size_bytes": 1104,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/advanced-cross-region-strategy.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1024,
+      "size_bytes": 1131,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/advanced-dependency-drills.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 592,
+      "size_bytes": 699,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/advanced-event-orchestration.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1024,
+      "size_bytes": 1131,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/advanced-feature-service.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 616,
+      "size_bytes": 723,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/advanced-incident-response.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 665,
+      "size_bytes": 772,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/advanced-key-lifecycle.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 313,
+      "size_bytes": 420,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/advanced-market-structure.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1412,
+      "size_bytes": 1519,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/advanced-platform-value.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 693,
+      "size_bytes": 800,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/advanced-portal-self-service.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 729,
+      "size_bytes": 836,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/advanced-readme-alt.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1613,
+      "size_bytes": 1720,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/advanced-readme.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 895,
+      "size_bytes": 1002,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/advanced-retention-legal-hold.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 988,
+      "size_bytes": 1095,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/advanced-retirement-notice-windows.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 483,
+      "size_bytes": 590,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/advanced-retirement.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 655,
+      "size_bytes": 762,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/audit-accountability-access.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 485,
+      "size_bytes": 592,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/audit-api-compat-retention.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 457,
+      "size_bytes": 564,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/audit-data-map-export.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 449,
+      "size_bytes": 556,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/audit-error-budget-lineage.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 481,
+      "size_bytes": 588,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/audit-masking-sampling.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 432,
+      "size_bytes": 539,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/audit-readme.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 926,
+      "size_bytes": 1033,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/compliance-backup-restore.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1003,
+      "size_bytes": 1110,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/compliance-export-compliance.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 902,
+      "size_bytes": 1009,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/compliance-governance-kpis.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1155,
+      "size_bytes": 1262,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/compliance-readme.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 631,
+      "size_bytes": 738,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/compliance-reconciliation.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1113,
+      "size_bytes": 1220,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/compliance-streaming-ha.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 529,
+      "size_bytes": 636,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/cost-anomaly-alerts.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 291,
+      "size_bytes": 398,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/cost-canary-dual-write.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 259,
+      "size_bytes": 366,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/cost-change-announcements.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 294,
+      "size_bytes": 401,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/cost-readme.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 990,
+      "size_bytes": 1097,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/cost-requirements-backlog.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 275,
+      "size_bytes": 382,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/cost-tier-rules.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 5295,
+      "size_bytes": 5402,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/cost-workload-classification.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 274,
+      "size_bytes": 381,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/delivery-deliverables-closeout.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 462,
+      "size_bytes": 569,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/delivery-metrics-risks-cadence.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 632,
+      "size_bytes": 739,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/delivery-operations-handover.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 505,
+      "size_bytes": 612,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/delivery-pilot-launch.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 432,
+      "size_bytes": 539,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/delivery-readme.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 922,
+      "size_bytes": 1029,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/delivery-training-enablement.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 204,
+      "size_bytes": 311,
       "type": "spec"
     },
     {
@@ -2152,112 +2152,112 @@
       "path": "studies/platform/governance/observability-anomaly-self-healing.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1552,
+      "size_bytes": 1659,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/observability-caching-nearline.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 876,
+      "size_bytes": 983,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/observability-chaos-drills.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1939,
+      "size_bytes": 2046,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/observability-data-map-sync.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1167,
+      "size_bytes": 1274,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/observability-feature-model-monitoring.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1412,
+      "size_bytes": 1519,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/observability-readme.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1433,
+      "size_bytes": 1540,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/observability-schema-registry.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 688,
+      "size_bytes": 795,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/observability-security-baseline.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1068,
+      "size_bytes": 1175,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/observability-sla-metrics.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1471,
+      "size_bytes": 1578,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/observability-tenant-onboarding.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 716,
+      "size_bytes": 823,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/operations-drill-checklist.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1483,
+      "size_bytes": 1590,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/operations-flow-control.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1242,
+      "size_bytes": 1349,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/operations-health-alerts.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1839,
+      "size_bytes": 1946,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/operations-health-score.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 864,
+      "size_bytes": 971,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/operations-incident-escalation.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1580,
+      "size_bytes": 1687,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/operations-metric-definitions.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1434,
+      "size_bytes": 1541,
       "type": "spec"
     },
     {
@@ -2271,98 +2271,98 @@
       "path": "studies/platform/governance/operations-risk-monitoring.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 415,
+      "size_bytes": 522,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/operations-runbook-template.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1894,
+      "size_bytes": 2001,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/products-batch.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1772,
+      "size_bytes": 1879,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/products-consumer-mapping.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1590,
+      "size_bytes": 1697,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/products-data-map-entity.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1006,
+      "size_bytes": 1113,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/products-e2e-example.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1050,
+      "size_bytes": 1157,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/products-hot-path.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1685,
+      "size_bytes": 1792,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/products-pit-semantics.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 583,
+      "size_bytes": 690,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/products-readme.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 2681,
+      "size_bytes": 2788,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/quality-ingest-matrix.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1181,
+      "size_bytes": 1288,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/quality-lineage-events.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 825,
+      "size_bytes": 932,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/quality-naming-versioning.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 534,
+      "size_bytes": 641,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/quality-quality-drift.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1152,
+      "size_bytes": 1259,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/quality-quality-gates.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1229,
+      "size_bytes": 1336,
       "type": "spec"
     },
     {
@@ -2376,14 +2376,14 @@
       "path": "studies/platform/governance/quality-research-prod-consistency.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 584,
+      "size_bytes": 691,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/references-glossary.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 122,
+      "size_bytes": 229,
       "type": "spec"
     },
     {
@@ -2397,105 +2397,105 @@
       "path": "studies/platform/governance/release-billing-capacity.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 821,
+      "size_bytes": 928,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/release-cost-attribution.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 537,
+      "size_bytes": 644,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/release-delivery-package.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1587,
+      "size_bytes": 1694,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/release-maturity.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1869,
+      "size_bytes": 1976,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/release-performance-replay.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 867,
+      "size_bytes": 974,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/release-readme.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 763,
+      "size_bytes": 870,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/release-release-acceptance.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 3101,
+      "size_bytes": 3208,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/release-replay-orchestration.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1167,
+      "size_bytes": 1274,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/sla-change-impact.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 777,
+      "size_bytes": 884,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/sla-data-map-fields.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1543,
+      "size_bytes": 1650,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/sla-readme.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 595,
+      "size_bytes": 702,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/sla-sla-baselines.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1655,
+      "size_bytes": 1762,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/sla-sla-contracts.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1929,
+      "size_bytes": 2036,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/sla-trading-sessions.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 952,
+      "size_bytes": 1059,
       "type": "spec"
     },
     {
       "path": "studies/platform/governance/sla-vendor-failover.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 980,
+      "size_bytes": 1087,
       "type": "spec"
     },
     {
@@ -2509,35 +2509,35 @@
       "path": "studies/us-equity-stat-arb/data-subproject/us-equity-stat-arb-data-subproject-cn.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 8285,
+      "size_bytes": 8392,
       "type": "spec"
     },
     {
       "path": "studies/us-equity-stat-arb/us-equity-stat-arb-execution-plan-cn.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 7057,
+      "size_bytes": 7161,
       "type": "spec"
     },
     {
       "path": "studies/us-equity-stat-arb/us-equity-stat-arb-master-doc-cn.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 15564,
+      "size_bytes": 16683,
       "type": "spec"
     },
     {
       "path": "studies/us-equity-stat-arb/us-equity-stat-arb-planning-brief-cn.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 3782,
+      "size_bytes": 3886,
       "type": "spec"
     },
     {
       "path": "studies/us-equity-stat-arb/us-equity-stat-arb-report-cn.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 6803,
+      "size_bytes": 6907,
       "type": "spec"
     },
     {
@@ -2551,49 +2551,49 @@
       "path": "studies/vendors/dolphindb/diagnostics-capacity.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1123,
+      "size_bytes": 1230,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/diagnostics-import-throughput.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 561,
+      "size_bytes": 668,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/diagnostics-multi-model-mapping.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 480,
+      "size_bytes": 587,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/diagnostics-perf-profiling.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 2998,
+      "size_bytes": 3105,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/diagnostics-readme.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 990,
+      "size_bytes": 1097,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/diagnostics-script-versioning.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 501,
+      "size_bytes": 608,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/diagnostics-streaming-cep.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 600,
+      "size_bytes": 707,
       "type": "spec"
     },
     {
@@ -2607,952 +2607,952 @@
       "path": "studies/vendors/dolphindb/export-downstream-consumption.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 385,
+      "size_bytes": 492,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/export-exchange-formats.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 229,
+      "size_bytes": 336,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/export-governance-templates-note.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 390,
+      "size_bytes": 497,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/export-readme.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 791,
+      "size_bytes": 898,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/export-training-data.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 274,
+      "size_bytes": 381,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/fit-assessment-assessment.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 2644,
+      "size_bytes": 2751,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/fit-assessment-capabilities.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1684,
+      "size_bytes": 1791,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/fit-assessment-compatibility-risks.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1518,
+      "size_bytes": 1625,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/fit-assessment-overview.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1624,
+      "size_bytes": 1731,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/fit-assessment-readme.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 4157,
+      "size_bytes": 4264,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/fit-assessment-release-highlights.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1745,
+      "size_bytes": 1852,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/fit-assessment-sdk-plugins.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1168,
+      "size_bytes": 1275,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/fit-assessment-streaming-batch.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 893,
+      "size_bytes": 1000,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/fit-assessment-version-facts.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 2797,
+      "size_bytes": 2904,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/integration-alignment-di-effect.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1380,
+      "size_bytes": 1487,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/integration-architecture.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1278,
+      "size_bytes": 1385,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/integration-catalog-security.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 417,
+      "size_bytes": 524,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/integration-data-models.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 630,
+      "size_bytes": 737,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/integration-decision-matrices.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 2346,
+      "size_bytes": 2453,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/integration-ecosystem.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 13422,
+      "size_bytes": 13529,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/integration-end-to-end-path.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 245,
+      "size_bytes": 352,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/integration-integration-map.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 888,
+      "size_bytes": 995,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/integration-ops-checklists.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 971,
+      "size_bytes": 1078,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/integration-performance-security.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 726,
+      "size_bytes": 833,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/integration-promotion-checklist.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 738,
+      "size_bytes": 845,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/integration-readme-03.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 2652,
+      "size_bytes": 2759,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/integration-readme-11.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 923,
+      "size_bytes": 1030,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/integration-roadmap-acceptance.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1106,
+      "size_bytes": 1213,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/integration-streaming-patterns.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 544,
+      "size_bytes": 651,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/monitoring-capacity-estimation.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 288,
+      "size_bytes": 395,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/monitoring-dashboard.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 334,
+      "size_bytes": 441,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/monitoring-domain-dictionary.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 627,
+      "size_bytes": 734,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/monitoring-interface-contracts.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1703,
+      "size_bytes": 1810,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/monitoring-multi-cluster-collab.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 257,
+      "size_bytes": 364,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/monitoring-ops-scripts.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 352,
+      "size_bytes": 459,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/monitoring-partition-tuning.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 262,
+      "size_bytes": 369,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/monitoring-readme.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1509,
+      "size_bytes": 1616,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/monitoring-regression-scenarios.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 223,
+      "size_bytes": 330,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/monitoring-release-mechanism.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 227,
+      "size_bytes": 334,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/monitoring-resource-governance.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 408,
+      "size_bytes": 515,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/operations-delivery-flow.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 323,
+      "size_bytes": 430,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/operations-ingest-standardization.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 521,
+      "size_bytes": 628,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/operations-metadata-isolation.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1463,
+      "size_bytes": 1570,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/operations-productization-service.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 874,
+      "size_bytes": 981,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/operations-readme.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1216,
+      "size_bytes": 1323,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/operations-release-management.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1347,
+      "size_bytes": 1454,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/operations-runbook.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 2519,
+      "size_bytes": 2626,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/operations-schema-evolution.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 487,
+      "size_bytes": 594,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/operations-sli-slo.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 2453,
+      "size_bytes": 2560,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/optimization-patch-backfill.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 376,
+      "size_bytes": 483,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/optimization-performance-tuning.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 366,
+      "size_bytes": 473,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/optimization-pit-cdc.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 641,
+      "size_bytes": 748,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/optimization-query-optimization.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 269,
+      "size_bytes": 376,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/optimization-readme.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 901,
+      "size_bytes": 1008,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/optimization-subscription-fault-tolerance.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 819,
+      "size_bytes": 926,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/phase-execution-phase0-assess.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 2088,
+      "size_bytes": 2195,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/phase-execution-phase1-evidence.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 399,
+      "size_bytes": 506,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/phase-execution-phase1-execution.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 929,
+      "size_bytes": 1036,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/phase-execution-phase1-poc.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1093,
+      "size_bytes": 1200,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/phase-execution-phase2-pilot.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1102,
+      "size_bytes": 1209,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/phase-execution-phase3-scale.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 860,
+      "size_bytes": 967,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/phase-execution-phase4-optimize.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 675,
+      "size_bytes": 782,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/phase-execution-readme.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 956,
+      "size_bytes": 1063,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/phase-execution-roadmap.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 3140,
+      "size_bytes": 3247,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/poc-planning-acceptance-metrics.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 3569,
+      "size_bytes": 3676,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/poc-planning-batch-stream-script.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 705,
+      "size_bytes": 812,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/poc-planning-evidence-pack.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 3526,
+      "size_bytes": 3633,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/poc-planning-execution-cadence.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 842,
+      "size_bytes": 949,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/poc-planning-forward-plan.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 384,
+      "size_bytes": 491,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/poc-planning-l1-checklist.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1247,
+      "size_bytes": 1354,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/poc-planning-learning-path.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 454,
+      "size_bytes": 561,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/poc-planning-load-test-script.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 801,
+      "size_bytes": 908,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/poc-planning-readme.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 7286,
+      "size_bytes": 7393,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/poc-planning-source-onboarding.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1283,
+      "size_bytes": 1390,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/poc-planning-strategy-batch-stream.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 318,
+      "size_bytes": 425,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/poc-planning-strategy-ecosystem.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 905,
+      "size_bytes": 1012,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/poc-planning-strategy-engine.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 544,
+      "size_bytes": 651,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/poc-planning-strategy-modeling.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 400,
+      "size_bytes": 507,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/poc-planning-strategy-pipeline.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 631,
+      "size_bytes": 738,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/poc-planning-strategy-roadmap.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 357,
+      "size_bytes": 464,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/poc-planning-templates-ddl.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 2395,
+      "size_bytes": 2502,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/poc-planning-test-matrix.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 2241,
+      "size_bytes": 2348,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/poc-planning-validation-plan.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1173,
+      "size_bytes": 1280,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/references-conclusion.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 930,
+      "size_bytes": 1037,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/references-config-baselines.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 500,
+      "size_bytes": 607,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/references-glossary.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 2606,
+      "size_bytes": 2713,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/references-pitfalls.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 496,
+      "size_bytes": 603,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/references-query-isolation.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 476,
+      "size_bytes": 583,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/references-readme.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 2231,
+      "size_bytes": 2338,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/references-ssot-promotion.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 5539,
+      "size_bytes": 5646,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/scale-assumptions.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 867,
+      "size_bytes": 974,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/scale-cost-ops-governance.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 711,
+      "size_bytes": 818,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/scale-environment-release.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 269,
+      "size_bytes": 376,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/scale-index-late-data.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 588,
+      "size_bytes": 695,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/scale-multi-asset-models.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 2174,
+      "size_bytes": 2281,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/scale-multi-market-dr.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 456,
+      "size_bytes": 563,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/scale-readme.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1203,
+      "size_bytes": 1310,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/scale-scale-out-strategy.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 245,
+      "size_bytes": 352,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/scale-sla-budget-gates.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 2283,
+      "size_bytes": 2390,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/services-audit-isolation.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 660,
+      "size_bytes": 767,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/services-contracts-versioning.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1965,
+      "size_bytes": 2072,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/services-people-improvement.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 483,
+      "size_bytes": 590,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/services-quality-dictionary.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1222,
+      "size_bytes": 1329,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/services-readme.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1123,
+      "size_bytes": 1230,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/services-service-interfaces.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 659,
+      "size_bytes": 766,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/services-serving-views.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 374,
+      "size_bytes": 481,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/services-testing-gates.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 495,
+      "size_bytes": 602,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/technical-acceptance-optimizations.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 472,
+      "size_bytes": 579,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/technical-baseline-load-test.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 397,
+      "size_bytes": 504,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/technical-canary-rollback.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 377,
+      "size_bytes": 484,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/technical-capacity-baselines.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 397,
+      "size_bytes": 504,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/technical-consistency-quality.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 455,
+      "size_bytes": 562,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/technical-execution-checklist.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1011,
+      "size_bytes": 1118,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/technical-lifecycle-tiers.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 735,
+      "size_bytes": 842,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/technical-observability-alerting.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 3557,
+      "size_bytes": 3664,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/technical-org-raci.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1042,
+      "size_bytes": 1149,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/technical-readme.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 2379,
+      "size_bytes": 2486,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/technical-reference-blueprint.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 854,
+      "size_bytes": 961,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/technical-reliability-recovery.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 374,
+      "size_bytes": 481,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/technical-risk-migration.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1036,
+      "size_bytes": 1143,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/technical-risks-capacity.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 685,
+      "size_bytes": 792,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/technical-schema-script-standards.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1028,
+      "size_bytes": 1135,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/technical-security-access.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 304,
+      "size_bytes": 411,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/technical-tactical-plan.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1052,
+      "size_bytes": 1159,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/technical-validation-matrix.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 325,
+      "size_bytes": 432,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/templates-ddl-cash-corp-actions.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1245,
+      "size_bytes": 1352,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/templates-ddl-risk-nav.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1147,
+      "size_bytes": 1254,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/templates-ddl-signals.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 736,
+      "size_bytes": 843,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/templates-load-test-skeleton.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 681,
+      "size_bytes": 788,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/templates-pipeline-skeleton.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 965,
+      "size_bytes": 1072,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/templates-query-templates.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 423,
+      "size_bytes": 530,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/templates-readme.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1478,
+      "size_bytes": 1585,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/templates-stream-engine-examples.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1463,
+      "size_bytes": 1570,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/templates-streaming-ddl-core.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1609,
+      "size_bytes": 1716,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/templates-streaming-quality.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1174,
+      "size_bytes": 1281,
       "type": "spec"
     },
     {
       "path": "studies/vendors/dolphindb/templates-streaming-sql-cep.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 576,
+      "size_bytes": 683,
       "type": "spec"
     },
     {

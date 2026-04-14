@@ -21,7 +21,7 @@ from di_effect_compat.pydantic import resolve_model_validator
 from di_effect_compat.pydantic import resolve_pydantic_error
 from di_effect_core.diagnostics.validation import ValidationReport
 from di_effect_core.diagnostics.validation import issue
-from di_effect_core.optional.core import optional
+from di_effect_core.optional import optional
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success

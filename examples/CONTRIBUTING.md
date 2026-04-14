@@ -61,7 +61,7 @@ from typing import Optional
 # Third-party imports (if any)
 
 # di-effect imports grouped by package
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
 

@@ -21,7 +21,7 @@ from typing import cast
 
 import di_effect_core.markers.kinds as kinds  # noqa: PLR0402
 from di_effect_core.exceptions.contract import ContractError
-from di_effect_core.keys.core import DepKey
+from di_effect_core.keys import DepKey
 from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.registry.registration import Registration
 from di_effect_core.runtime.lazy import Lazy

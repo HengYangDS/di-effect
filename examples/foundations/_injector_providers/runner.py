@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.foundations._injector_providers.providers import provide_cache

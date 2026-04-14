@@ -11,7 +11,7 @@ Boundary: No OS configuration management.
 
 from typing import Optional
 
-from di_effect_core.optional.core import optional
+from di_effect_core.optional import optional
 
 # ============================================================================
 # Dependency Guard

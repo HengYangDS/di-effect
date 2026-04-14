@@ -9,7 +9,7 @@ import asyncio
 import pytest
 
 import di_effect_core.runtime.resilience.bulkhead as bulkhead_module
-import di_effect_core.runtime.resilience.circuit_breaker.core as breaker_module
+import di_effect_core.runtime.resilience.circuit_breaker as breaker_module
 import di_effect_core.runtime.resilience.circuit_breaker.state as breaker_state
 import di_effect_core.runtime.resilience.guard as guard_module
 import di_effect_core.runtime.resilience.retry as retry_module

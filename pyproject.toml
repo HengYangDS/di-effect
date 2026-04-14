@@ -123,38 +123,19 @@ addopts = """-ra
 --cov=di_effect_core
 --cov=di_effect_compat
 --cov=di_effect_stdlib
---cov=di_effect_validators
---cov=di_effect_fp
---cov=di_effect_perf
---cov=di_effect_async
---cov=di_effect_observability
 --cov=di_effect_test
 --cov=di_effect_data
 --cov=di_effect_orchestration
 --cov=di_effect_cli
---cov=di_effect_security
---cov=di_effect_serialization
---cov=di_effect_system
---cov=di_effect_web
---cov=di_effect_db
---cov=di_effect_cloud
---cov=di_effect_stream
---cov=di_effect_distributed
---cov=di_effect_dataframe
---cov=di_effect_reactive
---cov=di_effect_saga
---cov=di_effect_dataeng
 --cov=di_effect_governance
 --cov=di_effect_ai
---cov=di_effect_api
 --cov=di_effect_tooling
 --cov=di_effect_contracts
 --cov=di_effect_adapters
 --cov=di_effect_ir_canonicalizer
 --cov-branch
 --cov-report=term-missing
---cov-report=html
--n auto"""
+--cov-report=html"""
 testpaths = ["packages", "tests"]
 cache_dir = "var/cache/pytest_cache"
 timeout = 120
@@ -193,36 +174,14 @@ source = [
   "di_effect_core",
   "di_effect_compat",
   "di_effect_stdlib",
-  "di_effect_validators",
-  "di_effect_fp",
-  "di_effect_perf",
-  "di_effect_async",
-  "di_effect_observability",
   "di_effect_test",
   "di_effect_data",
   "di_effect_orchestration",
   "di_effect_cli",
-  "di_effect_text",
-  "di_effect_security",
-  "di_effect_serialization",
-  "di_effect_system",
-  "di_effect_collections",
-  "di_effect_web",
-  "di_effect_db",
-  "di_effect_cloud",
-  "di_effect_stream",
-  "di_effect_distributed",
-  "di_effect_dataframe",
-  "di_effect_reactive",
-  "di_effect_events",
-  "di_effect_saga",
-  "di_effect_dataeng",
   "di_effect_governance",
   "di_effect_ai",
-  "di_effect_api",
   "di_effect_tooling",
   "di_effect_contracts",
-  "di_effect_surface",
   "di_effect_adapters",
   "di_effect_ir_canonicalizer",
 ]

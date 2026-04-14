@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Framework Overview - Quick Start and Examples
 
 - **Status**: Active
@@ -375,7 +380,7 @@ async def test_get_user_orders() -> Any:
 #### Circular Dependency Handling - Lazy[T]
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 
@@ -563,7 +568,7 @@ class ANoCycle:
 ## Enable tracing via hooks (extension-only)
 from di_effect_core.hooks.core import get_global_hooks
 from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 get_global_hooks().register(OpenTelemetryPlugin())
 injector = Injector()
@@ -623,7 +628,7 @@ mermaid = injector.dependency_graph.to_mermaid()
 ## Step 1: Create injector
 from typing import Any
 from di_effect_core.runtime.di import di
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 

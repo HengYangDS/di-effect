@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Stdlib Scope (di-effect-stdlib)
 
 - **Status**: Active
@@ -23,6 +28,6 @@ Recommended stdlib modules:
 Serde stays in core ([ADR-026](../../../adr/accepted/adr-026-serialization-strategy.md)); stdlib
 logging and config helpers reuse core serde and Result utilities where needed.
 
-Optional dependency loader lives in core (`di_effect_core.optional.core`); stdlib stays focused on
+Optional dependency loader lives in core (`di_effect_core.optional`); stdlib stays focused on
 higher-level utilities. Optional extras include python-dateutil, structlog, python-dotenv, dynaconf,
 and pydantic\<2. Validation adapters (pydantic\<2, marshmallow) are in di-effect-stdlib (validators).

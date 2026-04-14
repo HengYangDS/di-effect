@@ -20,8 +20,8 @@ from typing import Optional
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_core.optional.core import optional
-from di_effect_core.optional.core import require_callable
+from di_effect_core.optional import optional
+from di_effect_core.optional import require_callable
 from di_effect_core.runtime.invocation import InvocationContext
 from di_effect_core.runtime.invocation import invocation_context_from_mapping
 from di_effect_core.runtime.invocation import invocation_context_scope

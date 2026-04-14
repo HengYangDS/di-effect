@@ -21,14 +21,14 @@ from typing import Union
 
 from di_effect_compat.map_backend import MapBackend
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_core.optional.core import optional
-from di_effect_core.optional.core import require_callable
-from di_effect_core.optional.core import require_optional
-from di_effect_db.sql_builder import append_where_clause
-from di_effect_db.sql_builder import build_insert_sql
-from di_effect_db.sql_builder import build_select_sql
-from di_effect_db.sql_builder import build_where_equal
-from .core import Event
+from di_effect_core.optional import optional
+from di_effect_core.optional import require_callable
+from di_effect_core.optional import require_optional
+from di_effect_adapters.db.sql_builder import append_where_clause
+from di_effect_adapters.db.sql_builder import build_insert_sql
+from di_effect_adapters.db.sql_builder import build_select_sql
+from di_effect_adapters.db.sql_builder import build_where_equal
+from . import Event
 
 # ============================================================================
 # Dependency Guard

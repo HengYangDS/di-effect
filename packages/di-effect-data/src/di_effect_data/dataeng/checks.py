@@ -19,7 +19,7 @@ from typing import Sequence
 from typing import Tuple
 from typing import cast
 
-from di_effect_data.dataeng.quality.core import DataQualityCheck
+from di_effect_data.dataeng.quality import DataQualityCheck
 
 # ============================================================================
 # Exports

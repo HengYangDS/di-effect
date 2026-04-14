@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Computation, Injector, and Supporting Types
 
 - **Status**: Active
@@ -333,7 +338,7 @@ from di_effect_compat.attrs import frozen, field, evolve
 from pyrsistent import pmap, pset, PMap, PSet
 
 from di_effect_core.exceptions.cycle import DependencyCycleError
-from di_effect_core.keys.core import DepKey
+from di_effect_core.keys import DepKey
 
 
 @frozen(slots=True)
@@ -405,10 +410,10 @@ class DependencyCycleError(Error):
 
 from typing import Callable, List, Type
 
-from di_effect_core.computation.core import Computation
+from di_effect_core.computation import Computation
 from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.graph.core import DependencyGraph
+from di_effect_core.graph import DependencyGraph
 from di_effect_core.registry.registry import Registry
 from di_effect_core.result.base import Result
 from di_effect_core.registry.scope import Scope
@@ -476,7 +481,7 @@ class Injector:
 
 import threading
 
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.scope.manager import ScopeManager
 
 
@@ -715,9 +720,9 @@ order). **ExecutionPlan structure**:
 from typing import Any, Optional, Tuple
 
 from di_effect_compat.attrs import frozen
-from di_effect_core.computation.core import Computation
-from di_effect_core.injector.core import Injector
-from di_effect_core.keys.core import DepKey
+from di_effect_core.computation import Computation
+from di_effect_core.injector import Injector
+from di_effect_core.keys import DepKey
 from di_effect_core.registry.registration import Registration
 from di_effect_core.result.base import Result
 

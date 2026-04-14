@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # SSOT Alignment Checklist
 
 - **Document Series**: 00 Planning (Part 2/4)

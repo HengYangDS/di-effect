@@ -12,7 +12,7 @@ Target: 20x speedup (baseline: no cache, optimized: with cache)
 
 import pytest
 
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 
 # ============================================================================

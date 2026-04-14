@@ -23,7 +23,7 @@ def test_defaults_are_loaded():
     assert 'wrong' in public_import_contracts_policy.PUBLIC_IMPORT_CONTRACTS_ALLOW_CONTEXT_TOKENS
     injector = public_import_contracts_policy.PUBLIC_IMPORT_CONTRACTS_CONTRACTS[0]
     assert injector.symbol == 'Injector'
-    assert injector.canonical_import == 'from di_effect_core.injector.core import Injector'
+    assert injector.canonical_import == 'from di_effect_core.injector import Injector'
     assert injector.forbidden_from == ('di_effect_core', 'di_effect_core.injector')
 
 
@@ -34,7 +34,7 @@ def test_defaults_include_foundational_boundary_contracts():
     }
 
     assert contracts['StepSpec'].canonical_import == (
-        'from di_effect_data.pipeline.spec.core import StepSpec'
+        'from di_effect_data.pipeline.spec import StepSpec'
     )
     assert contracts['StepSpec'].forbidden_from == ('di_effect_data',)
     assert contracts['pipeline'].canonical_import == (

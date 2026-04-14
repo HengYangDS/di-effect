@@ -16,7 +16,7 @@ from typing import Any
 from typing import Callable
 from typing import List
 
-from di_effect_core.serde.core import safe_encode
+from di_effect_core.serde import safe_encode
 from di_effect_stdlib.context import get_context_value
 from di_effect_stdlib.logging._shared import _get_current_pid
 from di_effect_stdlib.logging._shared import _get_node_name

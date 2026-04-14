@@ -33,7 +33,7 @@ from di_effect_compat.metadata import entry_points
 from di_effect_core.config.env import get_env_raw
 from di_effect_core.hooks.plugins import manifest_payload
 from di_effect_core.hooks.plugins import validate_manifest_payload
-from di_effect_core.optional.core import require_callable
+from di_effect_core.optional import require_callable
 from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_tooling.cli.presentation import render_report_payload
 from di_effect_tooling.cli.presentation import section_payload

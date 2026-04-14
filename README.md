@@ -67,7 +67,7 @@ See [Getting Started](docs/onboarding/getting-started.md) for detailed installat
 ```python
 import logging
 
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.markers.injection import Inject
 
 logging.basicConfig(level="INFO", format="%(message)s")

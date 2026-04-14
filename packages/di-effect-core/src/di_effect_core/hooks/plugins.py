@@ -19,7 +19,7 @@ from typing import cast as typing_cast
 
 import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
-from di_effect_core.optional.core import require_callable
+from di_effect_core.optional import require_callable
 
 # ============================================================================
 # Exports

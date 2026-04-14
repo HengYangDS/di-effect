@@ -67,21 +67,6 @@ reason = "Canonical capability host for governance-aware data modeling and quali
 
 
 [[package]]
-name = "di-effect-db"
-track = "shared"
-role = "adapter"
-disposition = "keep"
-reason = "Persistence-adapter staging host while provider-specific residue converges into di-effect-adapters."
-
-
-[[package]]
-name = "di-effect-observability"
-track = "capability"
-role = "subject"
-disposition = "keep"
-reason = "Canonical capability host for metrics, tracing, and runtime observation."
-
-[[package]]
 name = "di-effect-orchestration"
 track = "capability"
 role = "subject"
@@ -89,14 +74,6 @@ disposition = "keep"
 reason = "Canonical capability host for evented orchestration and workflow execution."
 
 
-
-
-[[package]]
-name = "di-effect-security"
-track = "capability"
-role = "subject"
-disposition = "keep"
-reason = "Canonical capability host for security controls and crypto integrations."
 
 
 [[package]]
@@ -112,13 +89,6 @@ track = "system"
 role = "operations"
 disposition = "keep"
 reason = "Canonical operations host for repo automation, packaging, docsops, checks, and generation."
-
-[[package]]
-name = "di-effect-cloud"
-track = "shared"
-role = "adapter"
-disposition = "keep"
-reason = "Cloud-adapter staging host while provider-specific residue converges into di-effect-adapters."
 
 [[package]]
 name = "di-effect-cli"

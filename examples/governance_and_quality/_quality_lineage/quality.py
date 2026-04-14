@@ -8,7 +8,7 @@ from typing import Dict
 from typing import List
 
 from di_effect_data.dataeng.checks import resolve_quality_checks
-from di_effect_data.dataeng.quality.core import run_quality_checks
+from di_effect_data.dataeng.quality import run_quality_checks
 from di_effect_data.dataeng.quality.engines import run_great_expectations_checks
 from di_effect_data.dataeng.quality.engines import run_soda_checks
 from examples.governance_and_quality._quality_lineage.constants import GE_EXPECTATIONS

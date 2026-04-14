@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Repo Ontology Summary
 
 - Meta root: `.config/tooling/repo/meta`

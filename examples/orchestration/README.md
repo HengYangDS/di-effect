@@ -244,7 +244,7 @@ Speedup: 247.3ms → 2.1ms (100x faster with cache!)
 ```python
 from airflow import DAG
 from airflow.operators.python import PythonOperator
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from examples.orchestration.factor_scheduler import FactorScheduler, FactorConfig
 
 
@@ -298,7 +298,7 @@ with DAG(
 
 ```python
 from dagster import job, op, In, Out
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from examples.orchestration.factor_scheduler import FactorScheduler, FactorConfig
 
 

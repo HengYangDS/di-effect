@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Documentation Portal Deployment Checklist
 
 - **Status**: Ready for Deployment

@@ -183,7 +183,7 @@ Follow the classic translation triad:
 ```python
 ## Correct
 from di_effect_core.runtime.di import di
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 injector = Injector()
 di = di.use(injector)
@@ -215,7 +215,7 @@ class UserServicePrior:
 ```python
 ## Scope examples
 from di_effect_core.runtime.di import di
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 
 di = di.use(Injector())
@@ -398,7 +398,7 @@ separate FP abstraction.
 **Example**:
 
 ```python
-from di_effect_core.computation.core import Computation
+from di_effect_core.computation import Computation
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 
@@ -452,7 +452,7 @@ from typing import Any
 from di_effect_core.runtime.di import di
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.exceptions.base import Error
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 
@@ -615,7 +615,7 @@ registry.get(UserService)  # confused with dict
 ## Correct
 import threading
 from di_effect_core.runtime.di import di
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 
 di = di.use(Injector())
@@ -899,7 +899,7 @@ def get_user(id: int) -> Effect[Database, UserNotFound, User]:
 
 ```python
 ## Correct
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 
 class EmailService:

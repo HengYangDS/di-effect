@@ -589,7 +589,7 @@ Key takeaways:
 from typing import Dict, List, Any
 
 from di_effect_data.pipeline.steps import pipeline, step
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 
 class AppConfig:
@@ -727,7 +727,7 @@ Key takeaways:
 from typing import Dict, List, Any
 
 from di_effect_data.pipeline.steps import pipeline, step
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 
 class AppConfig:

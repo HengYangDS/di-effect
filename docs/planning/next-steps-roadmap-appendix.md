@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Next Steps Roadmap Appendix
 
 - **Parent**: [Documentation System Next Steps Roadmap](next-steps-roadmap.md)

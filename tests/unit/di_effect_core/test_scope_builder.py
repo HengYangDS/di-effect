@@ -6,7 +6,7 @@
 
 import asyncio
 
-from di_effect_core.keys.core import NameKey
+from di_effect_core.keys import NameKey
 from di_effect_core.scope.builder import ContextBuilder
 from di_effect_core.scope.builder import context_builder
 from di_effect_core.scope.manager import ScopeManager

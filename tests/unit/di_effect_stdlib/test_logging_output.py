@@ -8,7 +8,7 @@ import importlib
 import logging
 from types import SimpleNamespace
 
-import di_effect_stdlib.logging.core as logging_core
+import di_effect_stdlib.logging as logging_core
 import di_effect_stdlib.logging.formatting as logging_formatting
 import di_effect_stdlib.logging.output as logging_output
 from tests._json import parse_json_mapping_text

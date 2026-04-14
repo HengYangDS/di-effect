@@ -19,7 +19,7 @@ from di_effect_adapters.object_store import coerce_object_payload_bytes
 from di_effect_core.normalize.numbers import normalize_float
 from di_effect_core.normalize.numbers import normalize_int
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_core.optional.core import require_callable
+from di_effect_core.optional import require_callable
 
 # ============================================================================
 # Exports

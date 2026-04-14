@@ -145,7 +145,7 @@ class MetricsPlugin:
 
 
 # Layer 3: Lazy Loading (optional dependencies)
-from di_effect_core.optional.core import optional  # project optional-dep helper
+from di_effect_core.optional import optional  # project optional-dep helper
 
 pandas = optional("pandas", ">=1.0")
 
@@ -203,8 +203,8 @@ class B:
 ### Core Runtime Contracts
 
 ```python
-from di_effect_core.computation.core import Computation  # core abstractions
-from di_effect_core.injector.core import Injector
+from di_effect_core.computation import Computation  # core abstractions
+from di_effect_core.injector import Injector
 from di_effect_core.markers.injection import Param
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.result.base import Result

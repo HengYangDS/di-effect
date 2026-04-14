@@ -16,9 +16,9 @@ from typing import Iterator
 from typing import Mapping
 from typing import Optional
 
-from di_effect_core.keys.core import NameKey
-from di_effect_core.optional.core import optional
-from di_effect_core.optional.core import require_callable
+from di_effect_core.keys import NameKey
+from di_effect_core.optional import optional
+from di_effect_core.optional import require_callable
 from di_effect_core.scope.manager import ScopeManager
 
 # ============================================================================

@@ -14,11 +14,11 @@ from typing import TYPE_CHECKING
 from typing import Any
 from typing import Mapping
 
-from di_effect_core.compiler.core import ExecutionPlan
-from di_effect_core.computation.core import Computation
+from di_effect_core.compiler import ExecutionPlan
+from di_effect_core.computation import Computation
 from di_effect_core.events.payloads import plan_event
 from di_effect_core.exceptions.contract import ContractError
-from di_effect_core.hooks.core import build_hook_context
+from di_effect_core.hooks import build_hook_context
 from di_effect_core.injector.plan_ops.hooks import run_with_hooks
 from di_effect_core.injector.resolve_ops.resolve import make_lazy_instance
 from di_effect_core.injector.resolve_ops.resolve import resolve_all

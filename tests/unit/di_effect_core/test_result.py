@@ -17,8 +17,8 @@ from di_effect_core.result.safe import attempt
 from di_effect_core.result.safe import flat_map_safe
 from di_effect_core.result.safe import map_safe
 from di_effect_core.result.safe import safe
-from di_effect_core.serde.core import safe_encode as log_safe_encode
-from di_effect_core.serde.core import serialize_exception as log_serialize_exception
+from di_effect_core.serde import safe_encode as log_safe_encode
+from di_effect_core.serde import serialize_exception as log_serialize_exception
 
 # ============================================================================
 # Tests

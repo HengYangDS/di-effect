@@ -16,7 +16,7 @@ from typing import Optional
 from typing import Tuple
 from typing import Type
 
-import di_effect_core.keys.core as keys
+import di_effect_core.keys as keys
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.injector.global_cache import is_missing

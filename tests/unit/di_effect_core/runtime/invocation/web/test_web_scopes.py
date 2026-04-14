@@ -7,7 +7,7 @@
 import pytest
 from pyrsistent import pmap
 
-from di_effect_core.keys.core import NameKey
+from di_effect_core.keys import NameKey
 from di_effect_core.scope.manager import ScopeManager
 from di_effect_core.runtime.invocation.web.scopes import RequestContext
 from di_effect_core.runtime.invocation.web.scopes import get_request_context

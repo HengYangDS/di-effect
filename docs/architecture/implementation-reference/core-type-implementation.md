@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Core Type Implementation
 
 - **Status**: Active
@@ -273,10 +278,10 @@ assert report.ok is False
 Key module entrypoints:
 
 - [`runtime/effect.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py)
-- [`computation/core.py`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py)
+- [`computation/core.py`](../../../packages/di-effect-core/src/di_effect_core.computation.py)
 - [`diagnostics/core.py`](../../../packages/di-effect-core/src/di_effect_core/diagnostics/core.py)
 - [`diagnostics/validation.py`](../../../packages/di-effect-core/src/di_effect_core/diagnostics/validation.py)
-- [`serde/core.py`](../../../packages/di-effect-core/src/di_effect_core/serde/core.py)
+- [`serde/core.py`](../../../packages/di-effect-core/src/di_effect_core.serde.py)
 
 ```text
 Module Path Purpose

@@ -9,7 +9,7 @@ from typing import Dict
 from typing import Mapping
 
 from di_effect_core.graph.lineage import LineageGraph
-from di_effect_core.optional.core import optional_available
+from di_effect_core.optional import optional_available
 from di_effect_data.data_map import build_data_map_snapshot
 from di_effect_data.dataeng.quality.engines import _GREAT_EXPECTATIONS
 from di_effect_data.dataeng.quality.engines import _SODA_CORE

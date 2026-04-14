@@ -21,7 +21,7 @@ from typing import List
 from typing import Optional
 
 from di_effect_cli.doctor.serializers import safe_json
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.injector.protocols import InjectorLike
 from di_effect_tooling.cli.runtime import click
 from di_effect_tooling.cli.runtime import get_typer_command

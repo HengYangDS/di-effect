@@ -7,13 +7,13 @@
 import pytest
 from pyrsistent import pmap
 
-import di_effect_orchestration.streaming.scopes.core as stream_core
+import di_effect_orchestration.streaming.scopes as stream_core
 from di_effect_stdlib.headers import header_mapping_from
-from di_effect_orchestration.streaming.scopes.core import StreamContext
-from di_effect_orchestration.streaming.scopes.core import stream_context_from_amqp_message
-from di_effect_orchestration.streaming.scopes.core import stream_context_from_headers
-from di_effect_orchestration.streaming.scopes.core import stream_context_from_kafka_message
-from di_effect_orchestration.streaming.scopes.core import stream_context_from_message
+from di_effect_orchestration.streaming.scopes import StreamContext
+from di_effect_orchestration.streaming.scopes import stream_context_from_amqp_message
+from di_effect_orchestration.streaming.scopes import stream_context_from_headers
+from di_effect_orchestration.streaming.scopes import stream_context_from_kafka_message
+from di_effect_orchestration.streaming.scopes import stream_context_from_message
 from di_effect_orchestration.streaming.scopes.scope import get_stream_context
 from di_effect_orchestration.streaming.scopes.scope import stream_scope
 from di_effect_orchestration.streaming.scopes.scope import wrap_async_consumer

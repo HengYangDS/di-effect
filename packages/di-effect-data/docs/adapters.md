@@ -187,7 +187,7 @@ Key takeaways:
 from importlib import import_module
 from typing import Any, Dict
 
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_data.runtime import unwrap_result
 
 
@@ -415,7 +415,7 @@ Notes:
 from typing import Dict, List, Set
 from graphlib import CycleError, TopologicalSorter
 
-from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec import PipelineSpec
 
 try:
     import networkx as nx

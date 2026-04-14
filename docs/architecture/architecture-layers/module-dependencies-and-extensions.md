@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Module Dependencies and Extensions
 
 - **Status**: Active
@@ -216,9 +221,9 @@ Users can extend functionality by implementing Protocols:
 ```python
 from typing import Any
 from typing_extensions import Protocol
-from di_effect_core.keys.core import DepKey
-from di_effect_core.computation.core import Computation
-from di_effect_core.compiler.core import ExecutionPlan
+from di_effect_core.keys import DepKey
+from di_effect_core.computation import Computation
+from di_effect_core.compiler import ExecutionPlan
 
 
 ## Custom scope strategy

@@ -12,9 +12,9 @@ import di_effect_cli.doctor.formatters as formatters
 import di_effect_cli.doctor.output_writers as output_writers
 import di_effect_cli.doctor.plugins as plugins
 import di_effect_cli.doctor.scripts as scripts
-from di_effect_core.computation.core import Computation
+from di_effect_core.computation import Computation
 from di_effect_core.injector.config import DIConfig
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result

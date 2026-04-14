@@ -1,4 +1,14 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # DI+Effect Documentation
+
+- **Status**: Active
+- **Last Updated**: 2026-04-14
+- **Reference map**: [Docs Index](README.md)
+
 
 This repository now reads kernel-first. The shortest complete path starts from the Tao
 system and only then expands into architecture, package shells, operations, and studies.

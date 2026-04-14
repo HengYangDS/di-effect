@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-018: Dependency Graph Export Format
 
 - **Decision Makers**: Architecture Committee | Tech Lead
@@ -127,11 +132,11 @@ This ADR defines which budgets apply.
 
 | Component      | Data Structure                                                                                                                                                | Rationale                             |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| Mermaid export | [`DependencyGraph.to_mermaid`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py)                                                             | Human review in Markdown              |
-| JSON export    | [`DependencyGraph.to_json`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py)                                                                | CI analysis and tooling               |
+| Mermaid export | [`DependencyGraph.to_mermaid`](../../../packages/di-effect-core/src/di_effect_core.graph.py)                                                             | Human review in Markdown              |
+| JSON export    | [`DependencyGraph.to_json`](../../../packages/di-effect-core/src/di_effect_core.graph.py)                                                                | CI analysis and tooling               |
 | Metadata       | node_count, edge_count                                                                                                                                        | Stable diagnostics                    |
 | Statistics     | [`GraphStatistics`](../../../packages/di-effect-core/src/di_effect_core/graph/models.py)                                                                      | Monitoring and debugging              |
-| Key metadata   | [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) / [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) | Preserve DepKey type and canonical ID |
+| Key metadata   | [`NameKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) / [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) | Preserve DepKey type and canonical ID |
 
 ### Export Semantics - SSOT
 

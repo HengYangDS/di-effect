@@ -12,7 +12,7 @@ from di_effect_core.runtime.async_.concurrency import gather_with_limit
 from di_effect_core.runtime.async_.concurrency import map_async
 from di_effect_core.runtime.async_.scopes import request_scope
 from di_effect_core.runtime.async_.scopes import session_scope
-from di_effect_core.keys.core import NameKey
+from di_effect_core.keys import NameKey
 from di_effect_core.scope.manager import ScopeManager
 
 # ============================================================================

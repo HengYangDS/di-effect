@@ -19,11 +19,11 @@ from typing import Optional
 from typing import Tuple
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_db.sql_builder import append_where_clause
-from di_effect_db.sql_builder import build_create_table_sql
-from di_effect_db.sql_builder import build_insert_sql
-from di_effect_db.sql_builder import build_select_sql
-from di_effect_db.sql_builder import build_where_equal
+from di_effect_adapters.db.sql_builder import append_where_clause
+from di_effect_adapters.db.sql_builder import build_create_table_sql
+from di_effect_adapters.db.sql_builder import build_insert_sql
+from di_effect_adapters.db.sql_builder import build_select_sql
+from di_effect_adapters.db.sql_builder import build_where_equal
 from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_stdlib.config.loaders.files import write_json_mapping
 

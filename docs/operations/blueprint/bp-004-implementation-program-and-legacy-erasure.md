@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Best Landing Path (Migration Plan + Residual Cleanup + Deep Doc Governance)
 
 - **Status**: Active

@@ -9,19 +9,19 @@ import asyncio
 import pytest
 
 import di_effect_core.injector.services.async_resolver as async_resolver
-from di_effect_core.computation.core import Computation
+from di_effect_core.computation import Computation
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.exceptions.resource import ResolutionDepthExceededError
-from di_effect_core.hooks.core import HookManager
-from di_effect_core.hooks.core import hookimpl
+from di_effect_core.hooks import HookManager
+from di_effect_core.hooks import hookimpl
 from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
 from di_effect_core.injector.global_cache import clear_global_cache
-from di_effect_core.keys.core import NameKey
-from di_effect_core.keys.core import TypeKey
+from di_effect_core.keys import NameKey
+from di_effect_core.keys import TypeKey
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result

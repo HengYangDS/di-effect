@@ -18,7 +18,7 @@ from di_effect_compat.contextlib import asynccontextmanager
 from di_effect_core.events.context import event_context
 from di_effect_core.events.context import new_scope_id
 from di_effect_core.events.payloads import scope_event
-from di_effect_core.hooks.core import build_hook_context
+from di_effect_core.hooks import build_hook_context
 from di_effect_core.injector.protocols import AsyncInjectorContext
 from di_effect_core.scope._shared import _build_scope_stats
 from di_effect_core.scope.manager import ScopeManager

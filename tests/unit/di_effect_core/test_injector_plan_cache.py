@@ -6,17 +6,17 @@
 
 import pytest
 
-from di_effect_core.computation.core import Computation
+from di_effect_core.computation import Computation
 from di_effect_core.events.envelope import EventEnvelope
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.exceptions.cycle import DependencyCycleError
-from di_effect_core.hooks.core import HookManager
-from di_effect_core.hooks.core import hookimpl
+from di_effect_core.hooks import HookManager
+from di_effect_core.hooks import hookimpl
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.injector.resolution import _resolution_stack
-from di_effect_core.keys.core import TypeKey
+from di_effect_core.keys import TypeKey
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
@@ -372,7 +372,7 @@ def test_injector_resolve_precompiled_calls_error_hook_with_listeners():
 
 
 def test_injector_plan_cache_shared_size_mismatch_raises(monkeypatch):
-    import di_effect_core.injector.plan_cache.core as plan_cache_module
+    import di_effect_core.injector.plan_cache as plan_cache_module
 
     monkeypatch.setattr(plan_cache_module, '_PLAN_CACHE_STATE', plan_cache_module._PlanCacheState())
 

@@ -535,7 +535,7 @@ from typing import List, Mapping, Optional, Tuple
 from di_effect_compat.attrs import frozen
 from typing_extensions import Protocol
 
-from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec import PipelineSpec
 
 
 @frozen(slots=True)

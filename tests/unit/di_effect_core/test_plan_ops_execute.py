@@ -6,10 +6,10 @@
 
 import pytest
 
-from di_effect_core.computation.core import Computation
-from di_effect_core.hooks.core import HookManager
-from di_effect_core.hooks.core import hookimpl
-from di_effect_core.injector.core import Injector
+from di_effect_core.computation import Computation
+from di_effect_core.hooks import HookManager
+from di_effect_core.hooks import hookimpl
+from di_effect_core.injector import Injector
 from di_effect_core.injector.plan_ops.execute import execute_plan
 from di_effect_core.result.base import Result
 

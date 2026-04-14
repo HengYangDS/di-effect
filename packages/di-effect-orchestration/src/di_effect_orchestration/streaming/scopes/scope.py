@@ -17,8 +17,8 @@ from typing import Mapping
 from typing import Optional
 
 from di_effect_core.scope.builder import context_builder
-from di_effect_orchestration.streaming.scopes.core import DEFAULT_STREAM_KEY
-from di_effect_orchestration.streaming.scopes.core import StreamContext
+from di_effect_orchestration.streaming.scopes import DEFAULT_STREAM_KEY
+from di_effect_orchestration.streaming.scopes import StreamContext
 
 # ============================================================================
 # Exports

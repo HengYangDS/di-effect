@@ -15,7 +15,7 @@ from typing import Dict
 from typing import List
 
 import di_effect_compat.attrs as attrs  # noqa: PLR0402
-from di_effect_core.serde.core import safe_encode
+from di_effect_core.serde import safe_encode
 
 # ============================================================================
 # Exports

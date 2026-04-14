@@ -11,10 +11,10 @@ import pytest
 
 import di_effect_core.config.env as env_module
 import di_effect_stdlib.config.base as config_base
-import di_effect_stdlib.config.loaders.core as loaders_core
+import di_effect_stdlib.config.loaders as loaders_core
 import di_effect_stdlib.config.loaders.files as loaders_files
 import di_effect_stdlib.config.loaders.registry as config_loaders
-import di_effect_stdlib.config.sources.core as config_sources
+import di_effect_stdlib.config.sources as config_sources
 from di_effect_core.config.env import expand_env_var
 from di_effect_core.config.env import get_env_raw
 from di_effect_core.config.env import with_env
@@ -28,7 +28,7 @@ from di_effect_stdlib.config.env import get_env_float
 from di_effect_stdlib.config.env import get_env_int
 from di_effect_stdlib.config.env import get_env_list
 from di_effect_stdlib.config.env import require_env
-from di_effect_stdlib.config.loaders.core import load_config
+from di_effect_stdlib.config.loaders import load_config
 from di_effect_stdlib.config.loaders.files import load_env_file
 from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_stdlib.config.loaders.files import load_toml_file

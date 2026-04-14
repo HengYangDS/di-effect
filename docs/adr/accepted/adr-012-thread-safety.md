@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-012: Thread Safety Strategy
 
 - **Decision Makers**: Architecture Committee | Tech Lead
@@ -114,7 +119,7 @@ This ADR defines which budgets apply.
 
 **Selected Approach**: Provide an explicit
 [`ThreadSafeInjector`](../../../packages/di-effect-core/src/di_effect_core/injector/threading.py);
-default [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py)
+default [`Injector`](../../../packages/di-effect-core/src/di_effect_core.injector.py)
 remains non-thread-safe.
 
 **Notes**:
@@ -226,7 +231,7 @@ threads.
 
 ```python
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 
 class ThreadSafeInjector(Injector):
