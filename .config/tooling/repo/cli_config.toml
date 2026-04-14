@@ -15,7 +15,7 @@ required_tokens = [
 ]
 entrypoint_tokens = ["prepare_cli_args"]
 script_path_token = "script_path=Path(__file__)"
-doc_path = "docs/guides/reference/cli-config-precedence.md"
+doc_path = "packages/di-effect-tooling/docs/cli-config-precedence.md"
 
 [cache]
 enable_env = "DI_EFFECT_CLI_CONFIG_CACHE"

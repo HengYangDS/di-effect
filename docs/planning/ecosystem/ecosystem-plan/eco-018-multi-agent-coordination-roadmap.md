@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../eco-001-ecosystem-plan.md)
+- **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../../archive/eco-001-ecosystem-plan.md)
 
 > **Section Goal**: Define the staged rollout for cross-provider, unattended agent coordination.
 
@@ -41,3 +41,21 @@ Phase 6 (Testing + Hardening):
 
 - Add integration tests for claim overlap, stale takeover, and git guardrails.
 - Add smoke tests for `autopilot` and `commit --plan --json`.
+
+Phase 7 (Semantic Routing + Conflict Resolution):
+
+- Implement semantic task routing based on capability match and file overlap density.
+- Automatic conflict detection for multi-agent concurrent writes to the same subject.
+- Governance-led resolution: lock-and-wait vs. branch-and-merge strategies.
+
+Phase 8 (Autonomous Self-Repair + Meta-Thinking):
+
+- Integrate Meta-Thinking signals (compaction required, violations) into agent intake.
+- Auto-generate repair tasks for architectural drift or quality debt.
+- Enable unattended "hygiene waves" driven by autopilot fleets.
+
+Phase 9 (Cross-Worktree Integration + Full Autopilot):
+
+- Fully unattended worktree lifecycle: create -> implement -> prove -> archive.
+- Orchestrate cross-worktree dependencies without human checkpointing.
+- Self-hosting coordination: agents monitoring and scaling the coordination plane.

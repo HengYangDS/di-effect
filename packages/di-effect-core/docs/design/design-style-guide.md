@@ -5,8 +5,7 @@
 - **Status**: Active
 - **Reference map**: [Design Guides Index](README.md)
 
-> This guide aligns with [Guidelines: Quick Reference (Docs
-> Mirror)](../../../rules/guidelines/quick_reference.md).
+> This guide aligns with [Guidelines: Quick Reference (Docs Mirror)](../../../../rules/guidelines/quick_reference.md).
 > SSOT/MECE/DRY are the core principles.
 
 ## Section Index
@@ -147,14 +146,14 @@ Code** (omit if not applicable).
 - File names describe the stable subject. Status, freshness, owner, and review cadence belong in
   metadata, registry records, redirects, and stable-path contracts.
 - Convention files may keep their tracked canonical names only when the surface requires them:
-  [`README.md`](../../../README.md), [`CHANGELOG.md`](../../operations/release/CHANGELOG.md),
-  `SKILL.md` within [`skills/`](../../../skills/), `CONTRIBUTING.md`,
-  [`LICENSE`](../../../LICENSE), and repo-root [`AGENTS.md`](../../../AGENTS.md).
+  [`README.md`](../../../../README.md), [`CHANGELOG.md`](../../operations/release/CHANGELOG.md),
+  `SKILL.md` within [`skills/`](../../../../skills/), `CONTRIBUTING.md`,
+  [`LICENSE`](../../../../LICENSE), and repo-root [`AGENTS.md`](../../../../AGENTS.md).
 - Registered series prefixes are allowed only for tracked families:
   `adr`, `dec`, `aar`, `bp`, `co`, `eco`, `ir`. Treat these as catalog keys, not as a free-form
   naming habit.
 - New series families require SSOT approval and registration in
-  [`.config/tooling/repo/semantic_naming.toml`](../../../.config/tooling/repo/semantic_naming.toml)
+  [`.config/tooling/repo/semantic_naming.toml`](../../../../.config/tooling/repo/semantic_naming.toml)
   before use.
 - Historical naming exceptions must stay exact and temporary. If the filename no longer carries the
   registered token or shell, remove the exception instead of keeping a dormant waiver.
@@ -262,7 +261,7 @@ flowchart TB
 
 ### Flowchart Rules
 
-- Prefer repo-level Mermaid config ([`.config/lint/markdown/mermaid.json`](../../../.config/lint/markdown/mermaid.json)) for consistent spacing and
+- Prefer repo-level Mermaid config ([`.config/lint/markdown/mermaid.json`](../../../../.config/lint/markdown/mermaid.json)) for consistent spacing and
   typography across docs. The repo default uses `flowchart.defaultRenderer = elk`.
 
 Use the standard init line only when a diagram requires a local override.
@@ -312,7 +311,7 @@ to `theme: "base"` when local init is still needed.
   python -m scripts.run.run_agentic_mermaid_ci_gate --run-workflow --workflow-skip-likec4 --compare-cache --max-warnings 0
   ```
 
-  It scopes to changed markdown files under [`docs/README.md`](../../README.md), [`examples/README.md`](../../../examples/README.md), and root [`README.md`](../../../README.md), then fails
+  It scopes to changed markdown files under [`docs/README.md`](../../README.md), [`examples/README.md`](../../../../examples/README.md), and root [`README.md`](../../../../README.md), then fails
   when pending Mermaid override diffs remain or warning count exceeds the threshold.
   Optional performance gate: add `--max-workflow-seconds <N>` to fail fast on workflow latency
   regressions in CI.
@@ -449,9 +448,7 @@ flowchart LR
 - Add comments for key lines.
 - Keep within 100 lines.
 - Use 4 spaces for indentation.
-- Python examples follow
-  [Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#code-standards).
+- Python examples follow [Guidelines: Context + Rationale (Docs Mirror)](../../../../rules/guidelines/context_rationale.md#code-standards).
 
 ### Code Example
 

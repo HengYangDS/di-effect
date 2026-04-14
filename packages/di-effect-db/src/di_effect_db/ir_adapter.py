@@ -12,6 +12,7 @@ Boundary: DuckDB engine-specific implementation.
 from typing import Any
 from typing import Dict
 from typing import Optional
+from typing import cast
 
 from di_effect_core.ir.base import PipelineIR
 from di_effect_core.ir.base import PipelineStepIR
@@ -73,6 +74,11 @@ class DuckDBEngineAdapter:
             Any: Step execution result.
         """
         if step.kind == 'sql':
+            # Check for Substrait logical plan in payload
+            substrait_plan = step.payload.get('substrait.logical.plan')
+            if isinstance(substrait_plan, dict):
+                return self.execute_substrait(cast(Dict[str, Any], substrait_plan), context)
+
             query_plan = step.payload.get('query_plan')
             if isinstance(query_plan, QueryPlanIR):
                 return self.execute_query(query_plan, context)
@@ -83,6 +89,70 @@ class DuckDBEngineAdapter:
             return self._conn.execute(sql).fetchall()
 
         return None
+
+    def execute_substrait(self, plan: Dict[str, Any], context: Optional[Any] = None) -> Any:  # noqa: ARG002
+        """Execute a Substrait logical plan subset on DuckDB.
+
+        Args:
+            plan (Dict[str, Any]): Substrait logical plan (JSON-like).
+            context (Optional[Any]): Runtime context.
+
+        Returns:
+            Any: Execution result.
+        """
+        sql = self.translate_substrait_to_sql(plan)
+        return self._conn.execute(sql).fetchall()
+
+    def translate_substrait_to_sql(self, plan: Dict[str, Any]) -> str:
+        """Translate a Substrait logical plan subset into SQL.
+
+        Args:
+            plan (Dict[str, Any]): Substrait logical plan.
+
+        Returns:
+            str: SQL statement.
+        """
+        # Very minimal Substrait-like translator for demonstration
+        # Real Substrait would use protobuf or a robust library
+        rel = plan.get('relations', [{}])[0].get('rel', {})
+        return self._translate_substrait_rel(rel)
+
+    def _translate_substrait_rel(self, rel: Dict[str, Any]) -> str:
+        """Recursive Substrait relation translator.
+
+        Args:
+            rel (Dict[str, Any]): Substrait relation.
+
+        Returns:
+            str: Translated SQL.
+
+        Raises:
+            NotImplementedError: When the relation type is unsupported.
+        """
+        if 'read' in rel:
+            read = rel['read']
+            named_table = read.get('namedTable', {})
+            names = named_table.get('names', ['unknown'])
+            table = names[0]
+            base_schema = read.get('baseSchema', {})
+            names = base_schema.get('names', [])
+            cols = ', '.join(names) if names else '*'
+            return f"SELECT {cols} FROM '{table}'"  # noqa: S608
+
+        if 'project' in rel:
+            project = rel['project']
+            input_sql = self._translate_substrait_rel(project['input'])
+            exprs = [str(e) for e in project.get('expressions', [])]
+            cols = ', '.join(exprs) if exprs else '*'
+            return f'SELECT {cols} FROM ({input_sql}) AS _project'  # noqa: S608
+
+        if 'filter' in rel:
+            filt = rel['filter']
+            input_sql = self._translate_substrait_rel(filt['input'])
+            condition = filt.get('condition', '1=1')
+            return f'SELECT * FROM ({input_sql}) AS _filter WHERE {condition}'  # noqa: S608
+
+        raise NotImplementedError(f'Unsupported Substrait relation: {rel.keys()}')
 
     def execute_query(self, query_plan: QueryPlanIR, context: Optional[Any] = None) -> Any:  # noqa: ARG002
         """Execute one relational query plan on DuckDB.

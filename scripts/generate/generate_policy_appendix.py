@@ -30,6 +30,7 @@ from di_effect_tooling.repo.root import repo_root
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
 _POLICY_APPENDIX_CANDIDATES = (
+    Path('packages/di-effect-data/docs/appendix.md'),
     Path('docs/guides/data-platform/appendix.md'),
     Path('docs/ssot/guides/data-platform/90_APPENDIX/02_POLICY_DSL_METADATA_KEYS.md'),
 )

@@ -236,7 +236,7 @@ def _failure_report_sections(
     sections.append(
         section_payload(
             'Hint',
-            bullets=['see docs/guides/reference/format-selection-guide.md for policy'],
+            bullets=['see packages/di-effect-tooling/docs/format-selection-guide.md for policy'],
         )
     )
     return sections

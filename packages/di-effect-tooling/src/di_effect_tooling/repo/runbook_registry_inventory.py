@@ -34,6 +34,7 @@ __all__ = [
 RUNBOOK_CLI_INVENTORY_START_MARKER = '<!-- CLI-INVENTORY:START -->'
 RUNBOOK_CLI_INVENTORY_END_MARKER = '<!-- CLI-INVENTORY:END -->'
 RUNBOOK_REGISTRY_CANDIDATES = (
+    Path('packages/di-effect-tooling/docs/runbook-registry.md'),
     Path('docs/guides/reference/runbook-registry.md'),
     Path('docs/ssot/guides/reference/runbook-registry.md'),
 )

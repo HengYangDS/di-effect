@@ -2,10 +2,10 @@
 
 Repository automation and validation scripts.
 
-- **Reference map**: [Runbook Registry](../docs/guides/reference/runbook-registry.md)
+- **Reference map**: [Runbook Registry](../packages/di-effect-tooling/docs/runbook-registry.md)
 
 Canonical invocation forms live in
-[`docs/guides/reference/runbook-registry.md`](../docs/guides/reference/runbook-registry.md). Items
+[`packages/di-effect-tooling/docs/runbook-registry.md`](../packages/di-effect-tooling/docs/runbook-registry.md). Items
 without IDs are internal helpers or invoked by the policy gate (RUN-01).
 
 Migration note (2026-03-17):
