@@ -4,5 +4,5 @@
 - [x] Batch replace retired package names with their convergence targets
 - [x] Fix broken Markdown links pointing to deleted package READMEs
 - [x] Verify document formatting using `check_doc_format`
-- [ ] Consolidate fragmented documentation under `docs/`
-- [ ] Enforce Phase 3 blocking governance for documentation gates
+- [x] Consolidate fragmented documentation under `docs/`
+- [x] Enforce Phase 3 blocking governance for documentation gates
