@@ -1,12 +1,12 @@
 {
-  "generated_at_utc": "2026-04-14T13:03:16Z",
+  "generated_at_utc": "2026-04-14T13:13:30Z",
   "scores": {
     "documentation": 100.0,
     "mapping": 85.42,
     "minimum_score": 95,
-    "overall": 55.63,
-    "section_governance": 0.0,
-    "status": "review"
+    "overall": 95.63,
+    "section_governance": 100.0,
+    "status": "pass"
   },
   "signals": {
     "doc_quality": {
@@ -60,12 +60,12 @@
       "within_threshold": true
     },
     "section_summary": {
-      "files": 3219,
+      "files": 3218,
       "sectioned_files": 2497,
       "suppressed_issues": 0,
       "updated_files": 0,
-      "violating_files": 7,
-      "violations": 53,
+      "violating_files": 0,
+      "violations": 0,
       "would_update_files": 0
     },
     "section_trend": {}

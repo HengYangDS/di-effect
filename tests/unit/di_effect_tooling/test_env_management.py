@@ -111,7 +111,7 @@ def test_apply_host_env_creates_missing_env_and_installs_requirements(monkeypatc
     monkeypatch.setattr(
         env_interpreter, 'query_python_version', lambda *_args, **_kwargs: '3.12.8'
     )
-    
+
     def _mock_run(command, cwd):
         commands.append(list(command))
 
@@ -162,7 +162,7 @@ def test_ensure_host_env_python_creates_missing_env_without_syncing_requirements
     monkeypatch.setattr(
         env_interpreter, 'query_python_version', lambda *_args, **_kwargs: '3.12.8'
     )
-    
+
     def _mock_run(command, cwd):
         commands.append(list(command))
 
@@ -209,7 +209,7 @@ def test_ensure_host_env_python_repairs_python_without_syncing_requirements(
         'query_python_version',
         lambda *_args, **_kwargs: next(python_versions),
     )
-    
+
     def _mock_run(command, cwd):
         commands.append(list(command))
 
@@ -297,7 +297,7 @@ def test_doctor_host_env_accepts_shared_requirements_sync_proof(
     monkeypatch.setattr(
         env_interpreter, 'query_python_version', lambda *_args, **_kwargs: '3.12.8'
     )
-    
+
     def _mock_run(command, cwd):
         commands.append(list(command))
 

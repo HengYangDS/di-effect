@@ -28,10 +28,10 @@ def test_stdlib_init_reload():
     ):
         reloaded = importlib.reload(module)
         assert reloaded.__all__ == []
-    
+
     reloaded_casting = importlib.reload(casting_pkg)
     assert reloaded_casting.__all__ == ['cast', 'cast_result', 'try_cast']
-    
+
     reloaded_logging = importlib.reload(logging_pkg)
     assert 'get_logger' in reloaded_logging.__all__
 

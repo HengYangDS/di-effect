@@ -80,25 +80,25 @@ def patch_metadata_validation(request: pytest.FixtureRequest):
         try:
             import di_effect_data.metadata_validation as mv
             import di_effect_data.pipeline.spec as ps
-            
+
             orig_mv = mv.validate_metadata
-            
+
             def selective_patch(*args, **kwargs):
                 issues = orig_mv(*args, **kwargs)
                 # Filter out resource validation errors caused by cross-test
                 # registry pollution during the transition.
                 return [
-                    i for i in issues 
-                    if 'resource.uri' not in i.message 
+                    i for i in issues
+                    if 'resource.uri' not in i.message
                     and 'resource.type' not in i.message
                     and 'ddb.target.table' not in i.message
                 ]
-            
+
             mv.validate_metadata = selective_patch
             ps.validate_metadata = selective_patch
-            
+
             yield
-            
+
             mv.validate_metadata = orig_mv
             ps.validate_metadata = orig_mv
         except ImportError:

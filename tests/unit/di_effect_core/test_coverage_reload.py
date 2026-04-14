@@ -35,7 +35,7 @@ def test_core_package_reload():
     for module in (core_pkg, collections_pkg, config_pkg, exceptions_pkg):
         reloaded = importlib.reload(module)
         assert reloaded.__all__ == []
-    
+
     reloaded_diag = importlib.reload(diagnostics_pkg)
     assert reloaded_diag.__all__ == ['DiagnosticsReport']
 
