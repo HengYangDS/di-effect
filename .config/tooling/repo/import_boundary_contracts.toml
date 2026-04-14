@@ -68,6 +68,7 @@ allowed_target_ids = [
   "pkg:di-effect-saga",
   "pkg:di-effect-security",
   "pkg:di-effect-stdlib",
+  "pkg:di-effect-stream",
   "pkg:di-effect-test",
   "pkg:di-effect-tooling",
 ]
