@@ -15,8 +15,8 @@ from typing import List
 from typing import Mapping
 
 from di_effect_data.cdc.events import parse_ts
-from di_effect_dataeng.checks import resolve_quality_checks
-from di_effect_dataeng.quality.core import run_quality_checks
+from di_effect_data.dataeng.checks import resolve_quality_checks
+from di_effect_data.dataeng.quality.core import run_quality_checks
 from examples.quant_scenarios._daily_factor_pipeline.types import FactorRow
 from examples.quant_scenarios._daily_factor_pipeline.types import Row
 

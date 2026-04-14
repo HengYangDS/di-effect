@@ -22,6 +22,11 @@ allowed_dependency_ids = [
 ]
 
 [[assembly]]
+assembly_id = "pkg:di-effect-adapters"
+assembly = "di-effect-adapters"
+allowed_dependency_ids = ["pkg:di-effect-core"]
+
+[[assembly]]
 assembly_id = "pkg:di-effect-cli"
 assembly = "di-effect-cli"
 allowed_dependency_ids = [
@@ -72,24 +77,7 @@ assembly_id = "pkg:di-effect-ir-canonicalizer"
 assembly = "di-effect-ir-canonicalizer"
 allowed_dependency_ids = []
 
-[[assembly]]
-assembly_id = "pkg:di-effect-dataeng"
-assembly = "di-effect-dataeng"
-allowed_dependency_ids = [
-  "pkg:di-effect-adapters",
-  "pkg:di-effect-cloud",
-  "pkg:di-effect-compat",
-  "pkg:di-effect-core",
-  "pkg:di-effect-data",
-  "pkg:di-effect-dataframe",
-  "pkg:di-effect-db",
-  "pkg:di-effect-stdlib",
-]
 
-[[assembly]]
-assembly_id = "pkg:di-effect-dataframe"
-assembly = "di-effect-dataframe"
-allowed_dependency_ids = ["pkg:di-effect-core"]
 
 [[assembly]]
 assembly_id = "pkg:di-effect-db"
@@ -101,10 +89,6 @@ allowed_dependency_ids = [
   "pkg:di-effect-stdlib",
 ]
 
-[[assembly]]
-assembly_id = "pkg:di-effect-distributed"
-assembly = "di-effect-distributed"
-allowed_dependency_ids = ["pkg:di-effect-core"]
 
 [[assembly]]
 assembly_id = "pkg:di-effect-governance"
@@ -130,30 +114,12 @@ allowed_dependency_ids = [
   "pkg:di-effect-compat",
   "pkg:di-effect-core",
   "pkg:di-effect-data",
+  "pkg:di-effect-db",
   "pkg:di-effect-stdlib",
 ]
 
-[[assembly]]
-assembly_id = "pkg:di-effect-perf"
-assembly = "di-effect-perf"
-allowed_dependency_ids = [
-  "pkg:di-effect-compat",
-  "pkg:di-effect-core",
-  "pkg:di-effect-stdlib",
-]
 
-[[assembly]]
-assembly_id = "pkg:di-effect-reactive"
-assembly = "di-effect-reactive"
-allowed_dependency_ids = ["pkg:di-effect-core"]
 
-[[assembly]]
-assembly_id = "pkg:di-effect-saga"
-assembly = "di-effect-saga"
-allowed_dependency_ids = [
-  "pkg:di-effect-compat",
-  "pkg:di-effect-core",
-]
 
 [[assembly]]
 assembly_id = "pkg:di-effect-security"
@@ -175,12 +141,10 @@ allowed_dependency_ids = ["pkg:di-effect-core"]
 
 [[assembly]]
 assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
 allowed_dependency_ids = [
   "pkg:di-effect-compat",
   "pkg:di-effect-contracts",
   "pkg:di-effect-core",
   "pkg:di-effect-stdlib",
 ]
-
-[[assembly]]
-assembly_id = "pkg:di-effect-test"

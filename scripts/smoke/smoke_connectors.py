@@ -126,8 +126,8 @@ def _check_redis(optional, safe_exceptions) -> Optional[str]:
 
 def _check_kafka(optional, safe_exceptions) -> Optional[str]:
     """Return check kafka."""
-    from di_effect_stream.kafka import create_kafka_consumer
-    from di_effect_stream.kafka import create_kafka_producer
+    from di_effect_orchestration.streaming.kafka import create_kafka_consumer
+    from di_effect_orchestration.streaming.kafka import create_kafka_producer
 
     if not _maybe_env('DI_EFFECT_IT_KAFKA_BOOTSTRAP'):
         return None
@@ -155,7 +155,7 @@ def _check_kafka(optional, safe_exceptions) -> Optional[str]:
 
 def _check_rabbitmq(optional, safe_exceptions) -> Optional[str]:
     """Return check rabbitmq."""
-    from di_effect_stream.rabbitmq import create_rabbitmq_connection
+    from di_effect_orchestration.streaming.rabbitmq import create_rabbitmq_connection
 
     if not _maybe_env('DI_EFFECT_IT_RABBITMQ_URL'):
         return None

@@ -14,9 +14,9 @@ from di_effect_db.mssql import create_mssql_connection
 from di_effect_db.mysql import create_mysql_connection
 from di_effect_db.postgres import create_postgres_connection
 from di_effect_db.redis import create_redis_client
-from di_effect_stream.kafka import create_kafka_consumer
-from di_effect_stream.kafka import create_kafka_producer
-from di_effect_stream.rabbitmq import create_rabbitmq_connection
+from di_effect_orchestration.streaming.kafka import create_kafka_consumer
+from di_effect_orchestration.streaming.kafka import create_kafka_producer
+from di_effect_orchestration.streaming.rabbitmq import create_rabbitmq_connection
 from examples.data_ingestion._database.constants import DOLPHINDB_URL
 from examples.data_ingestion._database.constants import DUCKDB_PATH
 from examples.data_ingestion._database.constants import DUCKDB_READ_ONLY

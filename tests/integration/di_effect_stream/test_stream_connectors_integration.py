@@ -7,9 +7,9 @@
 import pytest
 
 from di_effect_core.optional.core import optional
-from di_effect_stream.kafka import create_kafka_consumer
-from di_effect_stream.kafka import create_kafka_producer
-from di_effect_stream.rabbitmq import create_rabbitmq_connection
+from di_effect_orchestration.streaming.kafka import create_kafka_consumer
+from di_effect_orchestration.streaming.kafka import create_kafka_producer
+from di_effect_orchestration.streaming.rabbitmq import create_rabbitmq_connection
 from tests._connector_test_support import _env_or_default
 from tests._connector_test_support import _require_real
 from tests._connector_test_support import _skip_if

@@ -64,21 +64,7 @@ role = "subject"
 disposition = "keep"
 reason = "Canonical capability host for governance-aware data modeling and quality."
 
-[[package]]
-name = "di-effect-dataeng"
-track = "capability"
-role = "subject"
-disposition = "fold"
-target = "di-effect-data"
-reason = "Data engineering is one execution face of the data domain and should converge into data."
 
-[[package]]
-name = "di-effect-dataframe"
-track = "capability"
-role = "subject"
-disposition = "fold"
-target = "di-effect-data"
-reason = "Dataframe adapters are one data engineering capability slice, not an independent root."
 
 [[package]]
 name = "di-effect-db"
@@ -87,13 +73,6 @@ role = "adapter"
 disposition = "keep"
 reason = "Persistence-adapter staging host while provider-specific residue converges into di-effect-adapters."
 
-[[package]]
-name = "di-effect-distributed"
-track = "capability"
-role = "subject"
-disposition = "fold"
-target = "di-effect-data"
-reason = "Distributed data execution belongs inside data engineering, not a standalone ontology."
 
 [[package]]
 name = "di-effect-observability"
@@ -109,28 +88,8 @@ role = "subject"
 disposition = "keep"
 reason = "Canonical capability host for evented orchestration and workflow execution."
 
-[[package]]
-name = "di-effect-reactive"
-track = "capability"
-role = "subject"
-disposition = "fold"
-target = "di-effect-orchestration"
-reason = "Reactive stream coordination is an orchestration capability, not a separate root."
 
-[[package]]
-name = "di-effect-saga"
-track = "capability"
-role = "subject"
-disposition = "fold"
-target = "di-effect-orchestration"
-reason = "Saga compensation semantics belong to orchestration."
 
-[[package]]
-name = "di-effect-perf"
-track = "shared"
-role = "subject"
-disposition = "dissolve"
-reason = "Cross-track residue bucket for caching, resilience, and optimization; it must dissolve across shared substrate, observability, and adapter shells."
 
 [[package]]
 name = "di-effect-security"
@@ -139,13 +98,6 @@ role = "subject"
 disposition = "keep"
 reason = "Canonical capability host for security controls and crypto integrations."
 
-[[package]]
-name = "di-effect-stream"
-track = "capability"
-role = "subject"
-disposition = "fold"
-target = "di-effect-orchestration"
-reason = "Streaming runtime coordination belongs to orchestration."
 
 [[package]]
 name = "di-effect-governance"

@@ -95,14 +95,14 @@ def _load_dependencies() -> Tuple[Any, Any, Any, Any, Any, Any, Any, Any, Any, A
     apply_sys_path(SCRIPT_ROOT)
     from di_effect_core.optional.core import optional
     from di_effect_core.optional.core import optional_available
-    from di_effect_dataframe.frames import create_polars_frame
-    from di_effect_dataframe.io import create_pandas_frame
-    from di_effect_dataframe.io import read_csv
-    from di_effect_dataframe.io import read_feather
-    from di_effect_dataframe.io import read_parquet
-    from di_effect_dataframe.io import write_csv
-    from di_effect_dataframe.io import write_feather
-    from di_effect_dataframe.io import write_parquet
+    from di_effect_data.dataframe.frames import create_polars_frame
+    from di_effect_data.dataframe.io import create_pandas_frame
+    from di_effect_data.dataframe.io import read_csv
+    from di_effect_data.dataframe.io import read_feather
+    from di_effect_data.dataframe.io import read_parquet
+    from di_effect_data.dataframe.io import write_csv
+    from di_effect_data.dataframe.io import write_feather
+    from di_effect_data.dataframe.io import write_parquet
 
     return (
         optional,
