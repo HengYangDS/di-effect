@@ -11,10 +11,13 @@ version = 1
 created_at = 2026-03-12
 status = "active"
 
+[truth]
+canonical_source = "var/system/chronicle.jsonl"
+
 [[inscriptions]]
 id = "ins:bp-026-complete"
 timestamp = "2026-04-14T15:30:00Z"
 type = "milestone"
 label = "Tao System BP-026 Full Landing"
-proof_reference = "task/bp026-phase4-surface-fold"
+proof_reference = "openspec/changes/archive/2026-04-14-land-tao-system-kernel-phase-7-repair/tasks.md"
 digest = "01b4d5eb356fb455eddcfd8826c5ea0def69fde2"
