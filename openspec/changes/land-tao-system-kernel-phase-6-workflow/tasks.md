@@ -1,5 +1,5 @@
-- [ ] Implement git-worktree based task creation script (scripts/git/task_init.sh)
-- [ ] Update justfile to support docker-first test execution
+- [x] Implement git-worktree based task creation script (Verified existing `scripts/git/create_task_worktree.py`)
+- [ ] Update justfile to support docker-first test execution (Add `just docker-test`)
 - [ ] Add Dockerfile.runtime for local isolated execution
 - [ ] Verify worktree-to-branch mapping consistency
 - [ ] Finalize Phase 6 convergence and archive change set

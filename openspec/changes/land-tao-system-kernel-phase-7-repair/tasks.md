@@ -1,0 +1,5 @@
+- [ ] Implement Chronicle-based metadata integrity check
+- [ ] Verify `system/inscription_ledger.toml` synchronization with physical topology
+- [ ] Enable `--heal` flags in core governance scripts
+- [ ] Run final Tao System end-to-end verification
+- [ ] Finalize Phase 7 and archive all BP-026 change sets
