@@ -31,14 +31,6 @@ target = "di-effect-core"
 reason = "Async execution primitives are shared kernel semantics, not a standalone ontology."
 
 [[package]]
-name = "di-effect-collections"
-track = "shared"
-role = "foundation"
-disposition = "fold"
-target = "di-effect-stdlib"
-reason = "Generic collections are shared utility substrate and should not live as a thin shell."
-
-[[package]]
 name = "di-effect-fp"
 track = "shared"
 role = "kernel"
@@ -68,13 +60,6 @@ disposition = "keep"
 reason = "Provider-neutral declarations, schemas, manifests, and normalization contracts shared across both tracks."
 
 [[package]]
-name = "di-effect-surface"
-track = "shared"
-role = "surface"
-disposition = "keep"
-reason = "Canonical shared invocation host for protocol-neutral entry context, scope binding, and user-facing interaction contracts."
-
-[[package]]
 name = "di-effect-adapters"
 track = "shared"
 role = "adapter"
@@ -96,14 +81,6 @@ role = "foundation"
 disposition = "fold"
 target = "di-effect-stdlib"
 reason = "System helpers are shared utility substrate and should not be a separate root."
-
-[[package]]
-name = "di-effect-text"
-track = "shared"
-role = "foundation"
-disposition = "fold"
-target = "di-effect-stdlib"
-reason = "Text helpers are shared utility substrate and should not be a separate root."
 
 [[package]]
 name = "di-effect-validators"
@@ -237,8 +214,8 @@ name = "di-effect-api"
 track = "shared"
 role = "surface"
 disposition = "fold"
-target = "di-effect-surface"
-reason = "Transport-specific gRPC and MCP shells now converge into the shared invocation surface."
+target = "di-effect-core"
+reason = "Transport-specific gRPC and MCP shells now converge into the kernel runtime surface."
 
 [[package]]
 name = "di-effect-cloud"
@@ -252,8 +229,8 @@ name = "di-effect-web"
 track = "shared"
 role = "surface"
 disposition = "fold"
-target = "di-effect-surface"
-reason = "ASGI and WSGI web shells now converge into the shared invocation surface."
+target = "di-effect-core"
+reason = "ASGI and WSGI web shells now converge into the kernel runtime surface."
 
 [[package]]
 name = "di-effect-cli"

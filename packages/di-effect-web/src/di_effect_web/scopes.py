@@ -2,7 +2,7 @@
 
 Responsibility: Adapt web transports onto the shared invocation surface.
 Usage: Use to bridge ASGI/WSGI systems into di-effect.
-Boundary: Transport helpers only; the invocation contract itself lives in di-effect-surface.
+Boundary: Transport helpers only; the invocation contract itself lives in di-effect-core.
 """
 
 # ============================================================================
@@ -19,14 +19,14 @@ from typing import cast
 
 from di_effect_stdlib.headers import header_mapping_from
 from di_effect_stdlib.headers import normalize_header_name
-from di_effect_surface.invocation import DEFAULT_INVOCATION_KEY
-from di_effect_surface.invocation import DEFAULT_REQUEST_ID_KEY
-from di_effect_surface.invocation import DEFAULT_TRACE_ID_KEY
-from di_effect_surface.invocation import DEFAULT_USER_ID_KEY
-from di_effect_surface.invocation import InvocationContext
-from di_effect_surface.invocation import get_invocation_context
-from di_effect_surface.invocation import invocation_context_from_mapping
-from di_effect_surface.invocation import invocation_context_scope
+from di_effect_core.runtime.invocation import DEFAULT_INVOCATION_KEY
+from di_effect_core.runtime.invocation import DEFAULT_REQUEST_ID_KEY
+from di_effect_core.runtime.invocation import DEFAULT_TRACE_ID_KEY
+from di_effect_core.runtime.invocation import DEFAULT_USER_ID_KEY
+from di_effect_core.runtime.invocation import InvocationContext
+from di_effect_core.runtime.invocation import get_invocation_context
+from di_effect_core.runtime.invocation import invocation_context_from_mapping
+from di_effect_core.runtime.invocation import invocation_context_scope
 
 # ============================================================================
 # Exports

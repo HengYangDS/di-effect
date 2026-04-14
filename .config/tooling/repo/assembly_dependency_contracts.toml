@@ -27,7 +27,6 @@ assembly = "di-effect-api"
 allowed_dependency_ids = [
   "pkg:di-effect-compat",
   "pkg:di-effect-core",
-  "pkg:di-effect-surface",
 ]
 
 [[assembly]]
@@ -62,11 +61,6 @@ allowed_dependency_ids = [
   "pkg:di-effect-compat",
   "pkg:di-effect-core",
 ]
-
-[[assembly]]
-assembly_id = "pkg:di-effect-collections"
-assembly = "di-effect-collections"
-allowed_dependency_ids = ["pkg:di-effect-core"]
 
 [[assembly]]
 assembly_id = "pkg:di-effect-compat"
@@ -218,15 +212,6 @@ allowed_dependency_ids = [
 ]
 
 [[assembly]]
-assembly_id = "pkg:di-effect-surface"
-assembly = "di-effect-surface"
-allowed_dependency_ids = [
-  "pkg:di-effect-compat",
-  "pkg:di-effect-core",
-  "pkg:di-effect-stdlib",
-]
-
-[[assembly]]
 assembly_id = "pkg:di-effect-stream"
 assembly = "di-effect-stream"
 allowed_dependency_ids = [
@@ -243,11 +228,6 @@ allowed_dependency_ids = ["pkg:di-effect-core"]
 [[assembly]]
 assembly_id = "pkg:di-effect-test"
 assembly = "di-effect-test"
-allowed_dependency_ids = ["pkg:di-effect-core"]
-
-[[assembly]]
-assembly_id = "pkg:di-effect-text"
-assembly = "di-effect-text"
 allowed_dependency_ids = ["pkg:di-effect-core"]
 
 [[assembly]]
@@ -273,5 +253,5 @@ assembly_id = "pkg:di-effect-web"
 assembly = "di-effect-web"
 allowed_dependency_ids = [
   "pkg:di-effect-stdlib",
-  "pkg:di-effect-surface",
+  "pkg:di-effect-core",
 ]

@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-import di_effect_collections.collections as collections_module
+import di_effect_stdlib.collections.bidict as collections_module
 
 # ============================================================================
 # Helpers

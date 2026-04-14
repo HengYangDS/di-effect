@@ -9,11 +9,11 @@ from pyrsistent import pmap
 from di_effect_core.events.context import current_event_context
 from di_effect_core.keys.core import NameKey
 from di_effect_core.scope.manager import ScopeManager
-from di_effect_surface.invocation import DEFAULT_INVOCATION_KEY
-from di_effect_surface.invocation import InvocationContext
-from di_effect_surface.invocation import get_invocation_context
-from di_effect_surface.invocation import invocation_context_from_mapping
-from di_effect_surface.invocation import invocation_context_scope
+from di_effect_core.runtime.invocation import DEFAULT_INVOCATION_KEY
+from di_effect_core.runtime.invocation import InvocationContext
+from di_effect_core.runtime.invocation import get_invocation_context
+from di_effect_core.runtime.invocation import invocation_context_from_mapping
+from di_effect_core.runtime.invocation import invocation_context_scope
 
 # ============================================================================
 # Tests

@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-import di_effect_text.text as text_module
+import di_effect_stdlib.text.formatting as text_module
 
 # ============================================================================
 # Helpers
