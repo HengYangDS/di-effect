@@ -1,4 +1,4 @@
-"""Tests for di_effect_events.adapters."""
+"""Tests for di_effect_orchestration.events.adapters."""
 
 # ============================================================================
 # Imports
@@ -8,15 +8,15 @@ import datetime
 
 import pytest
 
-import di_effect_events.adapters as adapters_module
+import di_effect_orchestration.events.adapters as adapters_module
 from di_effect_core.exceptions.optional import DependencyError
 from di_effect_db.sql_builder import append_where_clause
 from di_effect_db.sql_builder import build_where_equal
-from di_effect_events.adapters import KafkaEventPublisher
-from di_effect_events.adapters import PostgresEventStore
-from di_effect_events.adapters import kafka_publish_event
-from di_effect_events.adapters import postgres_event_store
-from di_effect_events.events import new_event
+from di_effect_orchestration.events.adapters import KafkaEventPublisher
+from di_effect_orchestration.events.adapters import PostgresEventStore
+from di_effect_orchestration.events.adapters import kafka_publish_event
+from di_effect_orchestration.events.adapters import postgres_event_store
+from di_effect_orchestration.events.core import new_event
 
 # ============================================================================
 # Helpers

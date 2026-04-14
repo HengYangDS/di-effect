@@ -1,4 +1,4 @@
-"""Tests for di_effect_events.events."""
+"""Tests for di_effect_orchestration.events.core."""
 
 # ============================================================================
 # Imports
@@ -9,9 +9,9 @@ import datetime
 import pytest
 from pyrsistent import pmap
 
-from di_effect_events.events import Event
-from di_effect_events.events import InMemoryEventStore
-from di_effect_events.events import new_event
+from di_effect_orchestration.events.core import Event
+from di_effect_orchestration.events.core import InMemoryEventStore
+from di_effect_orchestration.events.core import new_event
 
 # ============================================================================
 # Tests

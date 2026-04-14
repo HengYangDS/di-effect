@@ -1,4 +1,4 @@
-"""Tests for di_effect_surface.invocation."""
+"""Tests for di_effect_core.runtime.invocation."""
 
 # ============================================================================
 # Imports

@@ -136,14 +136,6 @@ target = "di-effect-data"
 reason = "Distributed data execution belongs inside data engineering, not a standalone ontology."
 
 [[package]]
-name = "di-effect-events"
-track = "capability"
-role = "subject"
-disposition = "fold"
-target = "di-effect-orchestration"
-reason = "Event transport and workflow transitions are one orchestration capability."
-
-[[package]]
 name = "di-effect-observability"
 track = "capability"
 role = "subject"

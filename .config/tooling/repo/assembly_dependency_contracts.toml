@@ -128,15 +128,6 @@ assembly = "di-effect-distributed"
 allowed_dependency_ids = ["pkg:di-effect-core"]
 
 [[assembly]]
-assembly_id = "pkg:di-effect-events"
-assembly = "di-effect-events"
-allowed_dependency_ids = [
-  "pkg:di-effect-compat",
-  "pkg:di-effect-core",
-  "pkg:di-effect-db",
-]
-
-[[assembly]]
 assembly_id = "pkg:di-effect-fp"
 assembly = "di-effect-fp"
 allowed_dependency_ids = [

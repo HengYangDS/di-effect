@@ -142,7 +142,6 @@ addopts = """-ra
 --cov=di_effect_distributed
 --cov=di_effect_dataframe
 --cov=di_effect_reactive
---cov=di_effect_events
 --cov=di_effect_saga
 --cov=di_effect_dataeng
 --cov=di_effect_governance

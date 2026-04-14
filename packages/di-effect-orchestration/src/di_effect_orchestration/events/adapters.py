@@ -28,7 +28,7 @@ from di_effect_db.sql_builder import append_where_clause
 from di_effect_db.sql_builder import build_insert_sql
 from di_effect_db.sql_builder import build_select_sql
 from di_effect_db.sql_builder import build_where_equal
-from di_effect_events.events import Event
+from .core import Event
 
 # ============================================================================
 # Dependency Guard

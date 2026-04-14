@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 7/10 completed
+- Progress: 8/10 completed
 - Last Updated: 2026-04-14
 
 ---
@@ -23,7 +23,7 @@
 - [x] 1.1 Migrate `InvocationContext` to `di-effect-core.runtime.invocation`.
 - [x] 1.2 Migrate `bidict` and text helpers to `di-effect-stdlib`.
 - [x] 1.3 Erase thin wrapper packages (`surface`, `collections`, `text`) and update governance configs.
-- [ ] 1.4 Pivot to `di-effect-events` folding into `di-effect-orchestration`.
+- [x] 1.4 Fold `di-effect-events` into `di-effect-orchestration`.
 - [ ] 1.5 Activate Phase 3 blocking gates (left-shift governance).
 
 ---

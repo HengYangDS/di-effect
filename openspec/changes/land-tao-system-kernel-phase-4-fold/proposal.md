@@ -15,6 +15,7 @@ In scope:
 - Folding `di-effect-surface` into `di-effect-core.runtime.invocation`.
 - Folding `di-effect-collections` (bidict) into `di-effect-stdlib.collections.bidict`.
 - Folding `di-effect-text` (inflection, humanize) into `di-effect-stdlib.text.formatting`.
+- Folding `di-effect-events` into `di-effect-orchestration.events`.
 - Updating all governance configs to reflect the erased packages.
 - Removing physical directories and migrating tests.
 
@@ -33,6 +34,7 @@ active change at a time. Then make the reuse decision explicit with `reuse=`.
 
 - `kernel-runtime`: subject=invocation; reuse=extend; change=Absorb protocol-neutral invocation context and scope binding from di-effect-surface.
 - `stdlib-utilities`: subject=text-collections; reuse=extend; change=Absorb bidict, inflection, and humanize helpers from thin shell packages.
+- `orchestration-events`: subject=events; reuse=extract; change=Absorb event sourcing and transport logic from di-effect-events.
 
 ---
 

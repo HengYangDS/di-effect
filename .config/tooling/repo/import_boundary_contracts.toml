@@ -62,7 +62,6 @@ allowed_target_ids = [
   "pkg:di-effect-dataframe",
   "pkg:di-effect-db",
   "pkg:di-effect-distributed",
-  "pkg:di-effect-events",
   "pkg:di-effect-fp",
   "pkg:di-effect-governance",
   "pkg:di-effect-observability",
