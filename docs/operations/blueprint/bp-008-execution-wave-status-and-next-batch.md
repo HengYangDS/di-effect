@@ -24,7 +24,7 @@
 
 1. H（command kernel convergence and residue erasure pre-work）：已完成。
 
----
+______________________________________________________________________
 
 ## 已完成批次（含证据）
 
@@ -49,25 +49,31 @@
 ### D：DocOS deep governance（完成）
 
 1. `repo-governance-operating-model.md` 拆分为主体+appendices 索引。
+
 1. appendices 再拆分为语义化两卷，消除 soft-size 超限告警：
 
    1. `...APPENDICES_CORE_SURFACES.md`（A-G）
    1. `...APPENDICES_ASSURANCE_AND_RULES.md`（H-K）
 
 1. SSOT registry / doc audit / docs toctree 已联动刷新并通过 gate。
+
 1. 提交并推送：`dce18c54`、`4e130ef8`。
 
 ### F：handoff recoverability productization（完成）
 
 1. 新增生成脚本：`python -m scripts.maintenance.generate_handoff_recovery_contract`。
+
 1. 新增校验脚本：`python -m scripts.checks.check_handoff_recovery_contract`。
+
 1. 产物路径固定：`var/artifacts/handoffs/recovery_contract.json`。
+
 1. `run_policy` 已接入两道门：
 
    1. `Generate handoff recovery contract`
    1. `Check handoff recovery contract`
 
 1. changed-only 引入 `handoff` 变更标志，避免非相关变更触发。
+
 1. 相关单测已补齐并通过。
 
 ### E：ready queue convergence（完成）
@@ -97,7 +103,7 @@
 1. 验证已通过：多批 `ruff check`、多批 `pytest --no-cov`，以及
    `git -c core.fsmonitor=false diff --check`。
 
----
+______________________________________________________________________
 
 ## 当前硬门禁状态
 
@@ -114,7 +120,7 @@
 
 说明：本次变更新增 CLI 脚本后，已同步 `CLI inventory` 与 `completion scripts`，避免后续 gate 漂移。
 
----
+______________________________________________________________________
 
 ## E/G 收官结果
 
@@ -129,7 +135,7 @@
 1. active 残留扫描全绿（legacy、非语义命名）。
 1. 质量工具清单产物已刷新：[`docs/_generated/quality_tooling_inventory.md`](../../_generated/quality_tooling_inventory.md)。
 
----
+______________________________________________________________________
 
 ## 风险与约束
 
@@ -137,7 +143,7 @@
 1. IDE 交互面收敛到 PyCharm + VS Code + CLI 三轨，禁止再引入平台专属验收分支阻塞主链路。
 1. 节奏型目标（周/月）已永久终止，不作为执行输入。
 
----
+______________________________________________________________________
 
 ## 触发式验收增量证据（2026-03-21）
 
@@ -161,11 +167,11 @@
 1. `var/artifacts/autonomy/problem_triggered_acceptance/latest.json`
 1. `var/artifacts/autonomy/problem_triggered_acceptance/index.jsonl`
 
----
+______________________________________________________________________
 
 ## 门禁回归与修复记录（2026-03-24）
 
-2026-03-21 至 2026-03-24 期间，大规模文档治理重构（DocOS重组、ADR重命名、registry再生成等）
+2026-03-21 至 2026-03-24 期间，大规模文档治理重构（DocOS 重组、ADR 重命名、registry 再生成等）
 产出 664 个未提交文件，导致以下门禁回归：
 
 1. `run_policy` 失败：`generate_docos_artifacts.py` 直接 import typer 违反 CLI 框架规范 + CLI inventory 过期。
