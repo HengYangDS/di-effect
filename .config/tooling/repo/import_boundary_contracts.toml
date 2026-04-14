@@ -50,8 +50,6 @@ path_prefix = "tests/"
 allowed_target_ids = [
   "pkg:di-effect-adapters",
   "pkg:di-effect-ai",
-  "pkg:di-effect-api",
-  "pkg:di-effect-async",
   "pkg:di-effect-cli",
   "pkg:di-effect-cloud",
   "pkg:di-effect-compat",
@@ -62,7 +60,6 @@ allowed_target_ids = [
   "pkg:di-effect-dataframe",
   "pkg:di-effect-db",
   "pkg:di-effect-distributed",
-  "pkg:di-effect-fp",
   "pkg:di-effect-governance",
   "pkg:di-effect-observability",
   "pkg:di-effect-orchestration",
@@ -70,14 +67,9 @@ allowed_target_ids = [
   "pkg:di-effect-reactive",
   "pkg:di-effect-saga",
   "pkg:di-effect-security",
-  "pkg:di-effect-serialization",
   "pkg:di-effect-stdlib",
-  "pkg:di-effect-stream",
-  "pkg:di-effect-system",
   "pkg:di-effect-test",
   "pkg:di-effect-tooling",
-  "pkg:di-effect-validators",
-  "pkg:di-effect-web",
 ]
 
 [[source_scope]]
