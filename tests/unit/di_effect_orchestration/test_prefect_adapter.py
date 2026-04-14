@@ -52,6 +52,7 @@ def _build_spec():
             {
                 'audit.sink': 'openlineage',
                 'ownership.team': 'data-platform',
+                'pipeline.ir.hash': 'test-hash',
             }
         )
         .steps(extract, transform)
@@ -99,7 +100,7 @@ def test_prefect_adapter_order_matches_io_execution():
         execution.append('load')
         return value + 1
 
-    spec = pipeline('order').steps(order_load, order_transform, order_extract).build()
+    spec = pipeline('order').metadata({'pipeline.ir.hash': 'test-hash'}).steps(order_load, order_transform, order_extract).build()
     plan = compile_pipeline(spec, strict=True, profile='base')
     adapter = PrefectAdapter()
     export = adapter.export(spec, strict=True, profile='base')
@@ -151,7 +152,11 @@ def test_prefect_policy_variants():
 def test_prefect_adapter_empty_pipeline_policy():
     spec = (
         pipeline('empty')
-        .metadata({'audit.sink': 'openlineage', 'ownership.team': 'data-platform'})
+        .metadata({
+            'audit.sink': 'openlineage',
+            'ownership.team': 'data-platform',
+            'pipeline.ir.hash': 'test-hash',
+        })
         .steps(extract)
         .build()
     )

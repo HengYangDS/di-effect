@@ -178,7 +178,7 @@ def test_run_emits_failure_for_keep_package_dependency_on_folded_residue(
     monkeypatch.setattr(
         module,
         '_allowed_dependency_map',
-        lambda: {'di-effect-cli': {'di-effect-collections', 'di-effect-core'}},
+        lambda: {'di-effect-cli': {'di-effect-core'}},
     )
     monkeypatch.setattr(
         module,
