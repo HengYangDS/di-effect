@@ -121,6 +121,7 @@ def test_prefect_adapter_strict_errors():
                 'audit.sink': 'openlineage',
                 'ownership.team': 'data-platform',
                 'trigger.type': 'event',
+                'pipeline.ir.hash': 'test-hash',
             }
         )
         .steps(extract)

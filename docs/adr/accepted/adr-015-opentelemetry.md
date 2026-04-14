@@ -255,7 +255,7 @@ Notes:
 - Plugin is optional; if tracing is not configured, it becomes a no-op.
 - Core runtime path does not import OpenTelemetry; only the plugin module does.
 - Plugin import path:
-  [`di_effect_observability.plugins.opentelemetry`](../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py).
+  [`di_effect_adapters.observability.plugins.opentelemetry`](../../../packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py).
 
 #### Span Naming and Attributes - Illustrative Only
 

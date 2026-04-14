@@ -30,7 +30,7 @@ Register the plugin:
 
 ```python
 from di_effect_core.hooks import get_global_hooks
-from di_effect_observability.metrics import MetricsPlugin
+from di_effect_adapters.observability.metrics import MetricsPlugin
 
 hooks = get_global_hooks()
 hooks.register(MetricsPlugin())
@@ -79,7 +79,7 @@ Register:
 
 ```python
 from di_effect_core.hooks import get_global_hooks
-from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
+from di_effect_adapters.observability.plugins.opentelemetry import OpenTelemetryPlugin
 
 hooks = get_global_hooks()
 hooks.register(OpenTelemetryPlugin(service_name="di-effect-core"))
@@ -105,7 +105,7 @@ Register:
 
 ```python
 from di_effect_core.hooks import get_global_hooks
-from di_effect_observability.logging import StructuredLoggingPlugin
+from di_effect_adapters.observability.logging import StructuredLoggingPlugin
 
 hooks = get_global_hooks()
 hooks.register(StructuredLoggingPlugin())

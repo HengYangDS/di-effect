@@ -167,7 +167,7 @@ from di_effect import Effect, Injector, Result
 from di_effect_core.injector import Injector
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
-from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_data.pipeline.spec import StepSpec
 from di_effect_data.pipeline.steps import pipeline
 ```
 

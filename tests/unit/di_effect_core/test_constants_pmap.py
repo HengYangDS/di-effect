@@ -15,7 +15,7 @@ def test_core_package_exports():
     assert core_pkg.__all__ == []
     assert collections_pkg.__all__ == []
     assert config_pkg.__all__ == []
-    assert diagnostics_pkg.__all__ == []
+    assert diagnostics_pkg.__all__ == ['DiagnosticsReport']
     assert exceptions_pkg.__all__ == []
 
 
@@ -38,10 +38,10 @@ def test_pmap_helpers():
     import di_effect_compat.map_backend as pmap_mod
 
     data = {'alpha': 1}
-    result = pmap_mod.pmap(data)
+    result = pmap_mod.map_backend(data)
     assert result['alpha'] == 1
     assert len(result) == 1
-    empty = pmap_mod.pmap(None)
+    empty = pmap_mod.map_backend(None)
     assert len(empty) == 0
 
 

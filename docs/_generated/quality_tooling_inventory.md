@@ -1,16 +1,11 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # Quality Tooling Inventory
 
 - Policy steps: 167
 - Policy tools: 151
 - Pre-commit hooks: 64
 - Pre-commit tools: 61
-- just recipes (quality): 103
-- just commands (quality): 214
+- just recipes (quality): 104
+- just commands (quality): 216
 - lint config files: 23
 - external quality tools: 4
 - targeted external quality tools: 4
@@ -45,7 +40,7 @@ Date: 2026-04-14
 - partially covered principles: 0
 - uncovered principles: 0
 
-______________________________________________________________________
+---
 
 ## Policy Mode Summary
 
@@ -55,7 +50,7 @@ ______________________________________________________________________
 | full      |          152 |            145 |
 | scheduled |          153 |            151 |
 
-______________________________________________________________________
+---
 
 ## Policy Steps
 
@@ -229,7 +224,7 @@ ______________________________________________________________________
 | Run full doc checks                        | `scripts/run/run_doc_checks.py`                                | `scheduled`            | `docs`                                         | `python scripts/run/run_doc_checks.py`                                                                                                                        |
 | Validate policy registry                   | `scripts/checks/validate_policy_registry.py`                   | `full,local,scheduled` | `policy`                                       | `python scripts/checks/validate_policy_registry.py`                                                                                                           |
 
-______________________________________________________________________
+---
 
 ## External Quality Tools
 
@@ -240,7 +235,7 @@ ______________________________________________________________________
 | `hadolint`   | `linter`    | `dockerfiles`      | `dockerfile` |       3 | yes           | no       | `scripts.maintenance.style_opportunity_autopilot,scripts.run.run_quality_advisory_audits,scripts.maintenance.manage_autonomy_runtime`                                          | `tools/agentic/Dockerfile,tools/autonomy/Dockerfile,tools/dagster/Dockerfile`                                                                                                                          |
 | `shfmt`      | `formatter` | `shell-scripts`    | `shell`      |      13 | yes           | yes      | `scripts.maintenance.style_opportunity_autopilot,scripts.run.run_quality_advisory_audits,scripts.maintenance.manage_autonomy_runtime`                                          | `tools/airflow/scripts/run_airflow.sh,tools/autonomy/scripts/autonomy_tmux.sh,tools/autonomy/scripts/entrypoint.sh,tools/autonomy/scripts/run_ci_emulators.sh,tools/autonomy/scripts/run_ci_parity.sh` |
 
-______________________________________________________________________
+---
 
 ## Principle Backend Coverage
 
@@ -290,7 +285,7 @@ ______________________________________________________________________
 | `tool-first`                  | `excepted` |   100.0% | `deptry,import-linter`            | \`\`               | `jscpd,semgrep` | \`\`    |
 | `exception-discipline`        | `covered`  |   100.0% | `governance-kernel`               | \`\`               | \`\`            | \`\`    |
 
-______________________________________________________________________
+---
 
 ## Tool Stack Posture
 
@@ -351,7 +346,7 @@ Launcher
 | `likec4`    | \`\`           | `di_effect_tooling.tools.likec4`              | `passthrough` | \`\`                                                    | \`\`                                                        | \`\`             | `gen`                                                    | yes            |
 | `youtrack`  | \`\`           | `scripts.maintenance.manage_youtrack_runtime` | `declared`    | `start,stop,restart,status,doctor,recover`              | `down=stop,ps=status,up=start`                              | \`\`             | `doctor,recover`                                         | yes            |
 
-______________________________________________________________________
+---
 
 ## Pre-commit Hooks
 
@@ -422,7 +417,7 @@ ______________________________________________________________________
 | local                                                               | `ty`                                  | `scripts.run.run_ty`                                     | \`\`     | `python -m scripts.run.run_ty`                                                             |
 | local                                                               | `vale`                                | `scripts.run.run_vale`                                   | \`\`     | `python -m scripts.run.run_vale --include-ssot`                                            |
 
-______________________________________________________________________
+---
 
 ## just Quality Recipes
 
@@ -506,6 +501,8 @@ ______________________________________________________________________
 | `docker-gate-prune`                       | `python -m scripts.maintenance.prune_autonomy_dangling_images --mode prune --project-name "{{ docker_gate_project_name }}" --runtime-image "{{ docker_gate_runtime_image }}"`                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `scripts.maintenance.prune_autonomy_dangling_images`     |
 | `docker-gate-up`                          | `python -c "import subprocess; base=['docker','compose','--project-name','{{ docker_gate_project_name }}','-f','{{ docker_gate_compose_file }}']; svc='{{ service }}'; ps=subprocess.run([*base,'ps','--status','running','--services'],check=False,text=True,capture_output=True); running={line.strip() for line in (ps.stdout or '').splitlines() if line.strip()} if ps.returncode==0 else set(); raise SystemExit(0 if svc in running else subprocess.call([*base,'up','-d',svc]))"`                                                                                                                                                 | `python`                                                 |
 | `docker-gate-up`                          | `python -m scripts.maintenance.prune_autonomy_dangling_images --mode prune --project-name "{{ docker_gate_project_name }}" --runtime-image "{{ docker_gate_runtime_image }}"`                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `scripts.maintenance.prune_autonomy_dangling_images`     |
+| `docker-test`                             | `just docker-gate-up`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `just`                                                   |
+| `docker-test`                             | `just docker-gate-exec args="python -m scripts.run.run_tests --fast {{ args }}"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `scripts.run.run_tests`                                  |
 | `docs`                                    | `just docker-gate-up gate-docs`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `just`                                                   |
 | `docs`                                    | `just docker-gate-exec gate-docs args="python -m scripts.run.run_docs"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `scripts.run.run_docs`                                   |
 | `examples`                                | `just docker-gate-up gate-docs`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `just`                                                   |
@@ -644,7 +641,7 @@ ______________________________________________________________________
 | `type-check`                              | `just docker-gate-exec args="python -m scripts.run.run_ty"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `scripts.run.run_ty`                                     |
 | `workspace-doctor`                        | `python -m di_effect_cli.doctor env doctor --work-provider "{{ provider }}" --mcp-profile "{{ profile }}"`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `di_effect_cli.doctor`                                   |
 
-______________________________________________________________________
+---
 
 ## Lint Config Files
 
@@ -672,7 +669,7 @@ ______________________________________________________________________
 - `.config/lint/yaml/spectral.yaml`
 - `.config/lint/yaml/yamllint.yaml`
 
-______________________________________________________________________
+---
 
 ## Uncovered Scripts
 

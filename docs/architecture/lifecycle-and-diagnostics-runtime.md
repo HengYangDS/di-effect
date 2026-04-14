@@ -639,7 +639,7 @@ Fix suggestions:
 `DiagnosticsReport` turns diagnostics into a first-class data object.
 
 ```python
-from di_effect_core.diagnostics.core import DiagnosticsReport
+from di_effect_core.diagnostics import DiagnosticsReport
 from di_effect_core.exceptions.contract import ContractError
 
 report = DiagnosticsReport(

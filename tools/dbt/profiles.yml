@@ -1,4 +1,4 @@
-di_effect_dbt:
+di_effect_adapters.dbt:
   target: dev
   outputs:
     dev:

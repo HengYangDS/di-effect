@@ -32,9 +32,12 @@ def test_core_package_reload():
     import di_effect_core.diagnostics as diagnostics_pkg
     import di_effect_core.exceptions as exceptions_pkg
 
-    for module in (core_pkg, collections_pkg, config_pkg, diagnostics_pkg, exceptions_pkg):
+    for module in (core_pkg, collections_pkg, config_pkg, exceptions_pkg):
         reloaded = importlib.reload(module)
         assert reloaded.__all__ == []
+    
+    reloaded_diag = importlib.reload(diagnostics_pkg)
+    assert reloaded_diag.__all__ == ['DiagnosticsReport']
 
 
 def test_core_constants_reload():
@@ -57,10 +60,10 @@ def test_pmap_reload_roundtrip():
     import di_effect_compat.map_backend as pmap_mod
 
     pmap_mod = importlib.reload(pmap_mod)
-    result = pmap_mod.pmap({'alpha': 1})
+    result = pmap_mod.map_backend({'alpha': 1})
     assert result['alpha'] == 1
     assert result.to_dict() == {'alpha': 1}
-    empty = pmap_mod.pmap(None)
+    empty = pmap_mod.map_backend(None)
     assert empty.to_dict() == {}
 
 

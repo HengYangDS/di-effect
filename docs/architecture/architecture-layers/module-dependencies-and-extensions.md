@@ -110,7 +110,7 @@ Developers who need to understand the internal module layout and extension mecha
   **[`normalize/`](../../../packages/di-effect-core/src/di_effect_core/normalize/)**,
   **[`events/`](../../../packages/di-effect-core/src/di_effect_core/events/)**
 - **OpenTelemetry plugin** - extension-only
-  ([`packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py))
+  ([`packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py))
 
 #### Dependency graph
 
@@ -256,7 +256,7 @@ class Resolver(Protocol):
 ## Reuse di_effect_core hook system
 from typing import Any
 from di_effect_core.events.envelope import EventEnvelope
-from di_effect_core.hooks.core import hookimpl
+from di_effect_core.hooks import hookimpl
 
 
 class TracingPlugin:

@@ -566,8 +566,8 @@ class ANoCycle:
 
 ```python
 ## Enable tracing via hooks (extension-only)
-from di_effect_core.hooks.core import get_global_hooks
-from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
+from di_effect_core.hooks import get_global_hooks
+from di_effect_adapters.observability.plugins.opentelemetry import OpenTelemetryPlugin
 from di_effect_core.injector import Injector
 
 get_global_hooks().register(OpenTelemetryPlugin())

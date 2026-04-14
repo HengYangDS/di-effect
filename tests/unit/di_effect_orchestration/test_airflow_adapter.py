@@ -177,6 +177,7 @@ def test_airflow_adapter_policy_mapping_and_strict_errors():
                 'audit.sink': 'openlineage',
                 'ownership.team': 'data-platform',
                 'trigger.type': 'event',
+                'pipeline.ir.hash': 'test-hash',
             }
         )
         .steps(extract)

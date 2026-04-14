@@ -101,7 +101,7 @@ deterministic behavior, version validation, thread safety, and observability?
   exists and is the canonical error type.
 - [`di_effect_compat.metadata`](../../../packages/di-effect-compat/src/di_effect_compat/metadata.py)
   provides `version()` for package lookup (backports shim remains available).
-- [`di_effect_core.hooks.core.HookManager`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py)
+- [`di_effect_core.hooks.HookManager`](../../../packages/di-effect-core/src/di_effect_core/hooks.py)
   is the plugin manager; optional hook emission uses it
   ([ADR-027](adr-027-hook-contracts.md)).
 - `lazy-object-proxy` and `packaging` are core dependencies.

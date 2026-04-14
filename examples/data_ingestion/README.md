@@ -51,7 +51,7 @@ time-series, PostgreSQL for analytics)
 **Key Pattern**:
 
 ```python
-from di_effect_db.postgres import create_postgres_connection
+from di_effect_adapters.db.postgres import create_postgres_connection
 
 # DI-managed connection with automatic pooling
 injector.register(

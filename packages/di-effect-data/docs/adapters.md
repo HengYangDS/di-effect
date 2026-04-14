@@ -624,8 +624,8 @@ Packaging map:
 Example (connector helpers):
 
 ```python
-from di_effect_db.postgres import create_postgres_connection
-from di_effect_db.redis import create_redis_client
+from di_effect_adapters.db.postgres import create_postgres_connection
+from di_effect_adapters.db.redis import create_redis_client
 from di_effect_stream.kafka import create_kafka_consumer
 
 pg = create_postgres_connection(

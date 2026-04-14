@@ -237,13 +237,13 @@ guard.py             # Combined resilience guards
 
 Key observability entrypoints:
 
-- [`metrics.py`](../../../packages/di-effect-observability/src/di_effect_observability/metrics.py)
-- [`plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py)
-- [`logging.py`](../../../packages/di-effect-observability/src/di_effect_observability/logging.py)
-- [`resources.py`](../../../packages/di-effect-observability/src/di_effect_observability/resources.py)
+- [`metrics.py`](../../../packages/di-effect-observability/src/di_effect_adapters.observability/metrics.py)
+- [`plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py)
+- [`logging.py`](../../../packages/di-effect-observability/src/di_effect_adapters.observability/logging.py)
+- [`resources.py`](../../../packages/di-effect-observability/src/di_effect_adapters.observability/resources.py)
 
 ```text
-# packages/di-effect-observability/src/di_effect_observability/
+# packages/di-effect-observability/src/di_effect_adapters.observability/
 metrics.py           # Prometheus metrics integration
 plugins/opentelemetry.py  # OpenTelemetry tracing
 logging.py           # Structured logging (structlog)
@@ -483,8 +483,8 @@ class CircuitBreaker:
 #### Observability Package Integration
 
 ```python
-# packages/di-effect-observability/src/di_effect_observability/metrics.py
-from di_effect_core.hooks.core import hookimpl
+# packages/di-effect-observability/src/di_effect_adapters.observability/metrics.py
+from di_effect_core.hooks import hookimpl
 
 
 class MetricsPlugin:

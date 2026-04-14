@@ -135,7 +135,7 @@ class DataProcessor:
 
 
 # Layer 2: Hook-Based (runtime extensibility)
-from di_effect_core.hooks.core import hookimpl  # project hook system
+from di_effect_core.hooks import hookimpl  # project hook system
 
 
 class MetricsPlugin:
@@ -259,7 +259,7 @@ class Serializable(Protocol): ...
 # Imports: stdlib -> third-party -> first-party
 import sys
 from typing_extensions import Protocol
-from myproject.core import base
+from myproject import base
 
 # Exports
 __all__ = ["PublicClass", "public_function"]

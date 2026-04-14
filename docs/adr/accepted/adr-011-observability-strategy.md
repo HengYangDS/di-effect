@@ -136,7 +136,7 @@ plugins.
 
 | Component      | Mechanism                                                                                                                                              | Rationale                 |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------- |
-| Event emission | [`di_effect_core.hooks.core`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py)                                                       | Decouples core from sinks |
+| Event emission | [`di_effect_core.hooks`](../../../packages/di-effect-core/src/di_effect_core/hooks.py)                                                       | Decouples core from sinks |
 | Log payload    | [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core.serde.py) ([ADR-026](adr-026-serialization-strategy.md)) | Prevents logging failures |
 
 ---
@@ -267,7 +267,7 @@ Notes:
 ```python
 from typing import Any
 import structlog
-from di_effect_core.hooks.core import hookimpl
+from di_effect_core.hooks import hookimpl
 
 logger = structlog.get_logger("di-effect-core")
 

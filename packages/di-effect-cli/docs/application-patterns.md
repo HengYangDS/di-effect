@@ -263,7 +263,7 @@ result = validate_user_id(42).flat_map(load_user)
 ```python
 from typing import List, Any
 from di_effect_core.events.envelope import EventEnvelope
-from di_effect_core.hooks.core import hookimpl, get_global_hooks
+from di_effect_core.hooks import hookimpl, get_global_hooks
 
 events: List[str] = []
 
@@ -423,8 +423,8 @@ write_feather(arrow_tbl, "snapshot.feather")
 - **Document references**: [Data Platform Adapters](../data-platform/adapters.md)
 
 ```python
-from di_effect_db.postgres import create_postgres_connection
-from di_effect_db.redis import create_redis_client
+from di_effect_adapters.db.postgres import create_postgres_connection
+from di_effect_adapters.db.redis import create_redis_client
 from di_effect_stream.kafka import create_kafka_consumer
 
 pg = create_postgres_connection("postgres://admin:__SET_ME__@localhost/db")
@@ -532,7 +532,7 @@ register_manifest(injector, manifest)
 ```python
 from typing import List, Any
 from di_effect_core.events.envelope import EventEnvelope
-from di_effect_core.hooks.core import hookimpl, get_global_hooks
+from di_effect_core.hooks import hookimpl, get_global_hooks
 
 events: List[str] = []
 
@@ -565,7 +565,7 @@ from typing import Iterable
 from di_effect_compat.attrs import frozen
 from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
-from di_effect_core.hooks.core import get_global_hooks
+from di_effect_core.hooks import get_global_hooks
 
 
 @frozen

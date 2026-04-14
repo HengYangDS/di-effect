@@ -480,8 +480,8 @@ formatted = TextFormatter().format(stats)
 
 ```python
 ## ADR-015: OpenTelemetry (extension-only)
-from di_effect_core.hooks.core import get_global_hooks
-from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
+from di_effect_core.hooks import get_global_hooks
+from di_effect_adapters.observability.plugins.opentelemetry import OpenTelemetryPlugin
 
 plugin = OpenTelemetryPlugin(service_name="my-app")
 get_global_hooks().register(plugin)

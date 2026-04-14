@@ -189,7 +189,7 @@ class GraphStatistics:
 from typing import Optional
 
 from di_effect_core.graph import DependencyGraph
-from di_effect_core.hooks.core import HookManager
+from di_effect_core.hooks import HookManager
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.registry.registry import Registry
 
@@ -219,7 +219,7 @@ policy/config enforcement centralized.
 from typing import Optional
 
 from di_effect_core.graph import DependencyGraph
-from di_effect_core.hooks.core import HookManager
+from di_effect_core.hooks import HookManager
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector import Injector
 from di_effect_core.registry.registry import Registry
