@@ -19,8 +19,8 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_core.optional.core import optional
-from di_effect_core.optional.core import optional_available
+from di_effect_core.optional import optional
+from di_effect_core.optional import optional_available
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.logging._shared import _level_to_int
 from di_effect_stdlib.logging.formatting import format_fields
@@ -231,7 +231,7 @@ def _configure_output(
     normalized = _normalize_level(level)
     if optional_available(_STRUCTLOG):
         try:
-            from di_effect_stdlib.logging.core import configure
+            from di_effect_stdlib.logging import configure
 
             configure(log_level=normalized, json_output=json_output, pretty=pretty, stream=stream)
             _CONFIGURED['value'] = True
@@ -282,7 +282,7 @@ def _configure_stdlib_logging(level: str, stream: Any = sys.stdout) -> None:
 def _get_logger(name: str) -> Any:
     if optional_available(_STRUCTLOG):
         try:
-            from di_effect_stdlib.logging.core import get_logger
+            from di_effect_stdlib.logging import get_logger
 
             return get_logger(name)
         except Exception:  # noqa: BLE001

@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Problem-Triggered Operations and SLO (Non-Cadence Targets)
 
 - **Status**: Frozen

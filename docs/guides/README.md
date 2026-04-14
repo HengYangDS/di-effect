@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Guides Index
 
 - **Last Updated**: 2026-03-01

@@ -6,14 +6,14 @@
 
 import pytest
 
-from di_effect_core.diagnostics.core import DiagnosticsReport
+from di_effect_core.diagnostics import DiagnosticsReport
 from di_effect_core.exceptions.base import Error
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.exceptions.injection import InjectionError
 from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.keys.core import NameKey
-from di_effect_core.keys.core import TypeKey
+from di_effect_core.keys import NameKey
+from di_effect_core.keys import TypeKey
 
 # ============================================================================
 # Tests

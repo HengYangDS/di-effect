@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Observability Implementation Guide - ADR-011
 
 - **Status**: Active
@@ -27,7 +32,7 @@ flowchart LR
 ##### Pattern 1: Development/Debug - Simple Formatting
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 
 def format_statistics_text(stats) -> str:
@@ -49,7 +54,7 @@ formatted = format_statistics_text(stats)
 
 ```python
 import structlog
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 logger = structlog.get_logger()
 injector = Injector()
@@ -63,7 +68,7 @@ logger.info("graph_statistics", **stats.to_dict())
 ```python
 ## extension-only: di-effect-observability
 from opentelemetry import metrics
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 meter = metrics.get_meter("di_effect")
 node_gauge = meter.create_gauge("di.graph.nodes")
@@ -157,7 +162,7 @@ import io
 import sys
 
 from di_effect_core.graph.models import GraphStatistics
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 
 class Database:

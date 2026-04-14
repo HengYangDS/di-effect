@@ -6,8 +6,8 @@
 
 import pytest
 
-from di_effect_core.optional.core import optional
-from di_effect_core.optional.core import optional_available
+from di_effect_core.optional import optional
+from di_effect_core.optional import optional_available
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from tests._allure import attach_csv_rows

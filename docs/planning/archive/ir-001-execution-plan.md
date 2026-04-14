@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # IR Execution Plan (Pipeline + Query IR + Audit Envelope)
 
 - **Document Series**: 01 Planning (Part 1/1)

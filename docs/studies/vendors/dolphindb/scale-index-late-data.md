@@ -1,4 +1,14 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Scale and SLA: Index and Late Data
+
+- **Status**: Active
+- **Last Updated**: 2026-04-14
+- **Reference map**: [Docs Index](../../../README.md)
+
 
 ## DDB-14.10 TSDB/OLAP Index and Sort Strategy
 

@@ -5,7 +5,7 @@
 # ============================================================================
 
 from di_effect_core.result.base import Result
-from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec import PipelineSpec
 
 # ============================================================================
 # Helpers

@@ -10,7 +10,7 @@ from di_effect_data.io_spec.object_store import s3_sink
 from di_effect_data.io_spec.object_store import s3_source
 from di_effect_data.io_spec.rdbms import rdbms_sink
 from di_effect_data.io_spec.rdbms import rdbms_source
-from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec import PipelineSpec
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
 from di_effect_data.pipeline.steps import pipeline

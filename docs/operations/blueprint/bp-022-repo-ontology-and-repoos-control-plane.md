@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Repo Ontology and RepoOS Control Plane Blueprint
 
 - **Status**: Active

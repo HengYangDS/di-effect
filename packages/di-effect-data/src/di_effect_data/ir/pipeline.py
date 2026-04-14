@@ -15,8 +15,8 @@ from typing import cast
 
 from di_effect_data.ir.canonical import canonicalize_value
 from di_effect_data.ir.constants import PIPELINE_IR_SCHEMA_VERSION
-from di_effect_data.pipeline.spec.core import PipelineSpec
-from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_data.pipeline.spec import PipelineSpec
+from di_effect_data.pipeline.spec import StepSpec
 
 # ============================================================================
 # Exports

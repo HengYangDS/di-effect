@@ -202,6 +202,18 @@ repos:
     language: system
     pass_filenames: false
     files: ^(packages/|scripts/|tools/|tests/|examples/|\.config/tooling/repo/import_boundary_contracts\.toml|scripts/checks/check_import_boundary_contracts\.py|packages/di-effect-tooling/src/di_effect_tooling/repo/import_boundary_contracts_policy\.py)
+  - id: check-package-metadata
+    name: Check package metadata
+    entry: python -m scripts.checks.check_package_metadata
+    language: system
+    pass_filenames: false
+    files: ^(\.config/tooling/repo/package_metadata\.toml|packages/|scripts/checks/check_package_metadata\.py)
+  - id: check-assembly-dependency-contracts
+    name: Check assembly dependency contracts
+    entry: python -m scripts.checks.check_assembly_dependency_contracts
+    language: system
+    pass_filenames: false
+    files: ^(\.config/tooling/repo/assembly_dependency_contracts\.toml|packages/|scripts/checks/check_assembly_dependency_contracts\.py)
   - id: check-json-rendering
     name: Check JSON rendering
     entry: python -m scripts.checks.check_json_rendering --changed-only

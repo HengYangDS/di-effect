@@ -17,7 +17,7 @@ from di_effect_core.exceptions.optional import DependencyError
 # Helpers
 # ============================================================================
 
-optional_module = importlib.import_module('di_effect_core.optional.core')
+optional_module = importlib.import_module('di_effect_core.optional')
 
 # ============================================================================
 # Tests

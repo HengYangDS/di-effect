@@ -1,4 +1,14 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # DocOS Health Report
+
+- **Status**: Active
+- **Last Updated**: 2026-04-14
+- **Reference map**: [Docs Index](../README.md)
+
 
 - **Catalog source**: `docs\_meta\catalog.json`
 - **Manifest source**: `docs\_meta\agent_manifest.json`

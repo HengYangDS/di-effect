@@ -16,8 +16,8 @@ from di_effect_core.ir.base import PipelineIR
 from di_effect_core.ir.base import PipelineStepIR
 from di_effect_data.metadata_keys import RESOURCE_TYPE
 from di_effect_data.metadata_keys import RESOURCE_URI
-from di_effect_data.pipeline.spec.core import PipelineSpec
-from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_data.pipeline.spec import PipelineSpec
+from di_effect_data.pipeline.spec import StepSpec
 
 # ============================================================================
 # Exports

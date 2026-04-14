@@ -22,7 +22,7 @@ from typing import cast
 from di_effect_compat.lazy_object_proxy import Proxy
 from di_effect_core.concurrency.asyncio import get_event_loop_safe
 from di_effect_core.exceptions.contract import ContractError
-from di_effect_core.keys.core import DepKey
+from di_effect_core.keys import DepKey
 from di_effect_core.keys.identity import key_display
 from di_effect_core.keys.normalize import ensure_dep_key
 from di_effect_core.types import T

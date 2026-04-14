@@ -16,14 +16,14 @@ from typing import MutableMapping
 from typing import Optional
 
 from di_effect_compat.attrs import frozen
-from di_effect_core.computation.core import Computation
+from di_effect_core.computation import Computation
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.policy.engine import PolicyEngine
 from di_effect_core.runtime.effect import Effect
 from di_effect_data.metadata_registry.registry import MetadataRegistry
 from di_effect_data.pipeline.plan import compile_pipeline
-from di_effect_data.pipeline.spec.core import PipelineSpec
-from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_data.pipeline.spec import PipelineSpec
+from di_effect_data.pipeline.spec import StepSpec
 
 # ============================================================================
 # Exports

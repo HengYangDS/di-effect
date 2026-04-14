@@ -20,21 +20,21 @@ from typing import Union
 from typing import cast
 
 import di_effect_data.pipeline.schedule as pipeline_schedule
-from di_effect_core.collections.pmap import PMap
-from di_effect_core.collections.pmap import pmap
-from di_effect_core.computation.core import Computation
+from di_effect_compat.map_backend import MapBackend as PMap
+from di_effect_compat.map_backend import map_backend as pmap
+from di_effect_core.computation import Computation
 from di_effect_core.graph.kernel import GraphEdge
 from di_effect_core.graph.kernel import GraphKernel
 from di_effect_core.graph.kernel import GraphNode
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_core.optional.core import optional
+from di_effect_core.optional import optional
 from di_effect_core.result.base import Result
 from di_effect_core.result.result_predicates import is_result_instance
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.types import T
 
 if TYPE_CHECKING:
-    from di_effect_data.pipeline.spec.core import StepSpec
+    from di_effect_data.pipeline.spec import StepSpec
 
 # ============================================================================
 # Dependency Guard

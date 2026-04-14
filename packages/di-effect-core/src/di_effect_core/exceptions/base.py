@@ -14,8 +14,8 @@ from typing import Dict
 from typing import Mapping
 from typing import Optional
 
-from di_effect_core.collections.pmap import pmap
-from di_effect_core.diagnostics.core import DiagnosticsReport
+from di_effect_compat.map_backend import map_backend as pmap
+from di_effect_core.diagnostics import DiagnosticsReport
 
 # ============================================================================
 # Exports

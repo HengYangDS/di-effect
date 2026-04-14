@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-017: Higher-Kinded Types Simulation
 
 - **Decision Makers**: Architecture Committee | Tech Lead

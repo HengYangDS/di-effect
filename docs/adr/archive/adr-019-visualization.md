@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-019: Dependency Graph Visualization
 
 - **Decision Makers**: Architecture Committee | Tech Lead

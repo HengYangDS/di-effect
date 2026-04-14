@@ -21,12 +21,12 @@ from typing_extensions import Protocol
 from typing_extensions import runtime_checkable
 
 from di_effect_compat.map_backend import MapBackend
-from di_effect_core.graph.core import DependencyGraph
-from di_effect_core.hooks.core import HookManager
+from di_effect_core.graph import DependencyGraph
+from di_effect_core.hooks import HookManager
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.global_cache import GlobalCache
-from di_effect_core.injector.plan_cache.core import _PlanCache
-from di_effect_core.keys.core import DepKey
+from di_effect_core.injector.plan_cache import _PlanCache
+from di_effect_core.keys import DepKey
 from di_effect_core.registry.registry import Registry
 from di_effect_core.scope.manager import ScopeManager
 

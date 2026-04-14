@@ -13,10 +13,10 @@ from typing import Any
 from typing import Optional
 
 from di_effect_core.events.payloads import optional_event
-from di_effect_core.hooks.core import build_hook_context
-from di_effect_core.hooks.core import get_global_hooks
-from di_effect_core.optional.core import _OptionalResolveEvent
-from di_effect_core.optional.core import optional
+from di_effect_core.hooks import build_hook_context
+from di_effect_core.hooks import get_global_hooks
+from di_effect_core.optional import _OptionalResolveEvent
+from di_effect_core.optional import optional
 
 # ============================================================================
 # Exports

@@ -1,4 +1,14 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Overview and Fit: Summary
+
+- **Status**: Active
+- **Last Updated**: 2026-04-14
+- **Reference map**: [Docs Index](../../../README.md)
+
 
 ## DDB-01.01 Executive Summary
 

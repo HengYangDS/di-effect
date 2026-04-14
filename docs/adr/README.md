@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Architecture Decision Records (ADR)
 
 - **Last Updated**: 2026-03-22

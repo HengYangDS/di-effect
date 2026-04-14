@@ -92,7 +92,7 @@ class CastStrategyBase:
 
     Examples:
         >>> import uuid
-        >>> from di_effect_stdlib.casting.core import cast
+        >>> from di_effect_stdlib.casting import cast
         >>> from di_effect_stdlib.casting.strategies import CastStrategyBase
         >>>
         >>> # Auto-registration on class definition
@@ -177,7 +177,7 @@ def register_cast_strategy(strategy: Any, *, priority: int = 0) -> None:
 
     Example:
         >>> import uuid
-        >>> from di_effect_stdlib.casting.core import cast
+        >>> from di_effect_stdlib.casting import cast
         >>> from di_effect_stdlib.casting.strategies import register_cast_strategy
         >>>
         >>> class UUIDCastStrategy:

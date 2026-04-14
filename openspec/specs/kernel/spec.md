@@ -8,9 +8,7 @@ Establish a package-first core where the `di-effect-core` and `di-effect-tooling
 provide the authoritative bootstrap and execution environment, replacing legacy top-level scripts.
 
 ---
-
 ## Requirements
-
 ### Requirement: Governance Package Core
 
 The core runtime MUST enforce mandatory IR emission and audit envelope wrapping for all subject-transition events.
@@ -139,22 +137,14 @@ without importing the shared CLI runtime layer first.
 
 ### Requirement: Kernel Policy Concepts Keep One Canonical Naming Surface
 
-The repository kernel MUST not keep transitional policy alias modules or alias check entrypoints
-once the canonical policy surface exists and no tracked in-tree behavior depends on the alias.
+The repository kernel MUST not keep transitional policy alias modules or alias check entrypoints once the canonical policy surface exists and no tracked in-tree behavior depends on the alias.
 
-#### Scenario: canonical policy modules replace alias naming shells
-
-- GIVEN a repo policy concept already has a canonical module and canonical constants
-- WHEN maintainers audit transitional compatibility aliases in the kernel
-- THEN alias-only naming-view modules MUST be removed
-- AND tracked tests and lint baselines MUST stop referencing the removed aliases
-
-#### Scenario: canonical check entrypoint replaces alias wrapper
-
-- GIVEN a repo policy check already has a canonical script entrypoint
-- WHEN maintainers audit transitional check wrappers
-- THEN alias wrapper entrypoints MUST be removed
-- AND operators MUST use the canonical check command path only
+#### Scenario: canonical policy modules replace alias naming shells (Fold: di-effect-core (runtime.invocation))
+- GIVEN `di-effect-core (runtime.invocation)` was a transitional naming shell for shared invocation context.
+- WHEN `InvocationContext` and scope binding are moved to `di_effect_core.runtime.invocation`.
+- THEN `di-effect-core (runtime.invocation)` MUST be removed from the active package set.
+- AND all internal consumers MUST import from `di_effect_core.runtime.invocation`.
+- AND the legacy `di_effect_surface` namespace MUST NOT remain as a compatibility alias.
 
 ### Requirement: Governance Kernel Truth Source Consolidation
 
@@ -177,3 +167,4 @@ The control plane MUST identify and warn about agents whose heartbeats are older
 - Given a stale pulse file (>120s old)
 - When the board is synchronized
 - Then the agent status MUST be displayed as 'stale' with its age.
+

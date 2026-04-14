@@ -22,25 +22,12 @@ allowed_dependency_ids = [
 ]
 
 [[assembly]]
-assembly_id = "pkg:di-effect-api"
-assembly = "di-effect-api"
-allowed_dependency_ids = [
-  "pkg:di-effect-compat",
-  "pkg:di-effect-core",
-  "pkg:di-effect-surface",
-]
-
-[[assembly]]
 assembly_id = "pkg:di-effect-adapters"
 assembly = "di-effect-adapters"
-allowed_dependency_ids = ["pkg:di-effect-core"]
-
-[[assembly]]
-assembly_id = "pkg:di-effect-async"
-assembly = "di-effect-async"
 allowed_dependency_ids = [
-  "pkg:di-effect-compat",
   "pkg:di-effect-core",
+  "pkg:di-effect-compat",
+  "pkg:di-effect-stdlib",
 ]
 
 [[assembly]]
@@ -53,20 +40,6 @@ allowed_dependency_ids = [
   "pkg:di-effect-stdlib",
   "pkg:di-effect-tooling",
 ]
-
-[[assembly]]
-assembly_id = "pkg:di-effect-cloud"
-assembly = "di-effect-cloud"
-allowed_dependency_ids = [
-  "pkg:di-effect-adapters",
-  "pkg:di-effect-compat",
-  "pkg:di-effect-core",
-]
-
-[[assembly]]
-assembly_id = "pkg:di-effect-collections"
-assembly = "di-effect-collections"
-allowed_dependency_ids = ["pkg:di-effect-core"]
 
 [[assembly]]
 assembly_id = "pkg:di-effect-compat"
@@ -89,7 +62,7 @@ assembly = "di-effect-data"
 allowed_dependency_ids = [
   "pkg:di-effect-compat",
   "pkg:di-effect-core",
-  "pkg:di-effect-db",
+  "pkg:di-effect-adapters",
   "pkg:di-effect-stdlib",
   "pkg:di-effect-ir-canonicalizer",
 ]
@@ -99,56 +72,7 @@ assembly_id = "pkg:di-effect-ir-canonicalizer"
 assembly = "di-effect-ir-canonicalizer"
 allowed_dependency_ids = []
 
-[[assembly]]
-assembly_id = "pkg:di-effect-dataeng"
-assembly = "di-effect-dataeng"
-allowed_dependency_ids = [
-  "pkg:di-effect-adapters",
-  "pkg:di-effect-cloud",
-  "pkg:di-effect-compat",
-  "pkg:di-effect-core",
-  "pkg:di-effect-data",
-  "pkg:di-effect-dataframe",
-  "pkg:di-effect-db",
-  "pkg:di-effect-stdlib",
-]
 
-[[assembly]]
-assembly_id = "pkg:di-effect-dataframe"
-assembly = "di-effect-dataframe"
-allowed_dependency_ids = ["pkg:di-effect-core"]
-
-[[assembly]]
-assembly_id = "pkg:di-effect-db"
-assembly = "di-effect-db"
-allowed_dependency_ids = [
-  "pkg:di-effect-adapters",
-  "pkg:di-effect-compat",
-  "pkg:di-effect-core",
-  "pkg:di-effect-stdlib",
-]
-
-[[assembly]]
-assembly_id = "pkg:di-effect-distributed"
-assembly = "di-effect-distributed"
-allowed_dependency_ids = ["pkg:di-effect-core"]
-
-[[assembly]]
-assembly_id = "pkg:di-effect-events"
-assembly = "di-effect-events"
-allowed_dependency_ids = [
-  "pkg:di-effect-compat",
-  "pkg:di-effect-core",
-  "pkg:di-effect-db",
-]
-
-[[assembly]]
-assembly_id = "pkg:di-effect-fp"
-assembly = "di-effect-fp"
-allowed_dependency_ids = [
-  "pkg:di-effect-compat",
-  "pkg:di-effect-core",
-]
 
 [[assembly]]
 assembly_id = "pkg:di-effect-governance"
@@ -159,55 +83,15 @@ allowed_dependency_ids = [
 ]
 
 [[assembly]]
-assembly_id = "pkg:di-effect-observability"
-assembly = "di-effect-observability"
-allowed_dependency_ids = [
-  "pkg:di-effect-compat",
-  "pkg:di-effect-core",
-  "pkg:di-effect-stdlib",
-]
-
-[[assembly]]
 assembly_id = "pkg:di-effect-orchestration"
 assembly = "di-effect-orchestration"
 allowed_dependency_ids = [
   "pkg:di-effect-compat",
   "pkg:di-effect-core",
   "pkg:di-effect-data",
+  "pkg:di-effect-adapters",
   "pkg:di-effect-stdlib",
 ]
-
-[[assembly]]
-assembly_id = "pkg:di-effect-perf"
-assembly = "di-effect-perf"
-allowed_dependency_ids = [
-  "pkg:di-effect-compat",
-  "pkg:di-effect-core",
-  "pkg:di-effect-stdlib",
-]
-
-[[assembly]]
-assembly_id = "pkg:di-effect-reactive"
-assembly = "di-effect-reactive"
-allowed_dependency_ids = ["pkg:di-effect-core"]
-
-[[assembly]]
-assembly_id = "pkg:di-effect-saga"
-assembly = "di-effect-saga"
-allowed_dependency_ids = [
-  "pkg:di-effect-compat",
-  "pkg:di-effect-core",
-]
-
-[[assembly]]
-assembly_id = "pkg:di-effect-security"
-assembly = "di-effect-security"
-allowed_dependency_ids = ["pkg:di-effect-core"]
-
-[[assembly]]
-assembly_id = "pkg:di-effect-serialization"
-assembly = "di-effect-serialization"
-allowed_dependency_ids = ["pkg:di-effect-core"]
 
 [[assembly]]
 assembly_id = "pkg:di-effect-stdlib"
@@ -218,36 +102,8 @@ allowed_dependency_ids = [
 ]
 
 [[assembly]]
-assembly_id = "pkg:di-effect-surface"
-assembly = "di-effect-surface"
-allowed_dependency_ids = [
-  "pkg:di-effect-compat",
-  "pkg:di-effect-core",
-  "pkg:di-effect-stdlib",
-]
-
-[[assembly]]
-assembly_id = "pkg:di-effect-stream"
-assembly = "di-effect-stream"
-allowed_dependency_ids = [
-  "pkg:di-effect-compat",
-  "pkg:di-effect-core",
-  "pkg:di-effect-stdlib",
-]
-
-[[assembly]]
-assembly_id = "pkg:di-effect-system"
-assembly = "di-effect-system"
-allowed_dependency_ids = ["pkg:di-effect-core"]
-
-[[assembly]]
 assembly_id = "pkg:di-effect-test"
 assembly = "di-effect-test"
-allowed_dependency_ids = ["pkg:di-effect-core"]
-
-[[assembly]]
-assembly_id = "pkg:di-effect-text"
-assembly = "di-effect-text"
 allowed_dependency_ids = ["pkg:di-effect-core"]
 
 [[assembly]]
@@ -258,20 +114,4 @@ allowed_dependency_ids = [
   "pkg:di-effect-contracts",
   "pkg:di-effect-core",
   "pkg:di-effect-stdlib",
-]
-
-[[assembly]]
-assembly_id = "pkg:di-effect-validators"
-assembly = "di-effect-validators"
-allowed_dependency_ids = [
-  "pkg:di-effect-compat",
-  "pkg:di-effect-core",
-]
-
-[[assembly]]
-assembly_id = "pkg:di-effect-web"
-assembly = "di-effect-web"
-allowed_dependency_ids = [
-  "pkg:di-effect-stdlib",
-  "pkg:di-effect-surface",
 ]

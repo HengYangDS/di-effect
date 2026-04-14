@@ -24,8 +24,8 @@ from di_effect_data.metadata_keys import RESOURCE_URI
 from di_effect_data.metadata_keys import SQL_DIALECT
 from di_effect_data.metadata_keys import SQL_MODE
 from di_effect_data.metadata_keys import SQL_PARAMS
-from di_effect_data.pipeline.spec.core import PipelineSpec
-from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_data.pipeline.spec import PipelineSpec
+from di_effect_data.pipeline.spec import StepSpec
 from di_effect_data.script_registry import compute_hash_text
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.resources.resolver import resolve_resource_path

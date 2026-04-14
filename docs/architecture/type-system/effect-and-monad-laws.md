@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Layer 1: Effect and Monad Laws
 
 - **Status**: Active

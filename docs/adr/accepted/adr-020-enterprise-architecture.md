@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-020: Enterprise Architecture and Ecosystem Layout
 
 - **Decision Makers**: Architecture Committee | Tech Lead
@@ -140,7 +145,7 @@ This ADR defines which budgets apply.
 | Compat     | Runtime backports and backends            | [di-effect-compat](../../../packages/di-effect-compat/README.md)                                                                                                                                                                                                                           |
 | Core       | Core kernel                               | [di-effect-core](../../../packages/di-effect-core/README.md)                                                                                                                                                                                                                               |
 | Stdlib     | Optional utilities (no runtime semantics) | [di-effect-stdlib](../../../packages/di-effect-stdlib/README.md)                                                                                                                                                                                                                           |
-| Extensions | Optional packages                         | [di-effect-observability](../../../packages/di-effect-observability/README.md), [di-effect-perf](../../../packages/di-effect-perf/README.md), [di-effect-data](../../../packages/di-effect-data/README.md), [di-effect-orchestration](../../../packages/di-effect-orchestration/README.md) |
+| Extensions | Optional packages                         | [di-effect-observability](../../../packages/di-effect-observability/README.md), [di-effect-core (dissolved)](../../../packages/di-effect-core (dissolved)/README.md), [di-effect-data](../../../packages/di-effect-data/README.md), [di-effect-orchestration](../../../packages/di-effect-orchestration/README.md) |
 | Ecosystem  | Third-party plugins                       | Industry adapters, partner tooling                                                                                                                                                                                                                                                         |
 
 **Notes**:
@@ -278,7 +283,7 @@ stdlib and extensions may depend on core/compat and integrate via hooks and expl
 EXTENSIONS = {
     # Tier 2: Domain extensions
     "fp": {
-        "package": "di-effect-fp",
+        "package": "di-effect-core (collections.fp)",
         "tier": 2,
         "dependencies": ["core", "compat"],
         "min_core": "1.x",
@@ -290,19 +295,19 @@ EXTENSIONS = {
         "min_core": "1.x",
     },
     "validators": {
-        "package": "di-effect-validators",
+        "package": "di-effect-stdlib (validators)",
         "tier": 2,
         "dependencies": ["core"],
         "min_core": "1.x",
     },
     "perf": {
-        "package": "di-effect-perf",
+        "package": "di-effect-core (dissolved)",
         "tier": 2,
         "dependencies": ["core", "compat"],
         "min_core": "1.x",
     },
     "async": {
-        "package": "di-effect-async",
+        "package": "di-effect-core (runtime.async_)",
         "tier": 2,
         "dependencies": ["core", "compat"],
         "min_core": "1.x",
@@ -320,7 +325,7 @@ EXTENSIONS = {
         "min_core": "1.x",
     },
     "text": {
-        "package": "di-effect-text",
+        "package": "di-effect-stdlib (text)",
         "tier": 2,
         "dependencies": ["core"],
         "min_core": "1.x",
@@ -332,26 +337,26 @@ EXTENSIONS = {
         "min_core": "1.x",
     },
     "serialization": {
-        "package": "di-effect-serialization",
+        "package": "di-effect-stdlib (serialization)",
         "tier": 2,
         "dependencies": ["core", "compat"],
         "min_core": "1.x",
     },
     "system": {
-        "package": "di-effect-system",
+        "package": "di-effect-stdlib (sys_)",
         "tier": 2,
         "dependencies": ["core"],
         "min_core": "1.x",
     },
     "collections": {
-        "package": "di-effect-collections",
+        "package": "di-effect-stdlib (collections.bidict)",
         "tier": 2,
         "dependencies": ["core"],
         "min_core": "1.x",
     },
     # Tier 3: Integrations
     "web": {
-        "package": "di-effect-web",
+        "package": "di-effect-core (runtime.invocation.web)",
         "tier": 3,
         "dependencies": ["core", "compat", "stdlib"],
         "min_core": "1.x",
@@ -369,26 +374,26 @@ EXTENSIONS = {
         "min_core": "1.x",
     },
     "stream": {
-        "package": "di-effect-stream",
+        "package": "di-effect-orchestration (streaming)",
         "tier": 3,
         "dependencies": ["core", "compat", "stdlib"],
         "min_core": "1.x",
     },
     # Tier 4: Advanced extensions
     "distributed": {
-        "package": "di-effect-distributed",
+        "package": "di-effect-data (distributed)",
         "tier": 4,
         "dependencies": ["core"],
         "min_core": "1.x",
     },
     "dataframe": {
-        "package": "di-effect-dataframe",
+        "package": "di-effect-data (dataframe)",
         "tier": 4,
         "dependencies": ["core"],
         "min_core": "1.x",
     },
     "reactive": {
-        "package": "di-effect-reactive",
+        "package": "di-effect-orchestration (reactive)",
         "tier": 4,
         "dependencies": ["core"],
         "min_core": "1.x",
@@ -400,13 +405,13 @@ EXTENSIONS = {
         "min_core": "1.x",
     },
     "events": {
-        "package": "di-effect-events",
+        "package": "di-effect-orchestration (events)",
         "tier": 4,
         "dependencies": ["core", "compat"],
         "min_core": "1.x",
     },
     "saga": {
-        "package": "di-effect-saga",
+        "package": "di-effect-orchestration (saga)",
         "tier": 4,
         "dependencies": ["core", "compat"],
         "min_core": "1.x",
@@ -419,7 +424,7 @@ EXTENSIONS = {
         "min_core": "1.x",
     },
     "dataeng": {
-        "package": "di-effect-dataeng",
+        "package": "di-effect-data (dataeng)",
         "tier": 5,
         "dependencies": ["core", "compat", "dataframe"],
         "min_core": "1.x",
@@ -437,7 +442,7 @@ EXTENSIONS = {
         "min_core": "1.x",
     },
     "api": {
-        "package": "di-effect-api",
+        "package": "di-effect-core (runtime.invocation.api)",
         "tier": 5,
         "dependencies": ["core", "compat"],
         "min_core": "1.x",

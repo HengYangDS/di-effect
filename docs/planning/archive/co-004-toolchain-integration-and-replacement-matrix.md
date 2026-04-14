@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Toolchain Integration and Replacement Matrix
 
 - **Status**: Transitional

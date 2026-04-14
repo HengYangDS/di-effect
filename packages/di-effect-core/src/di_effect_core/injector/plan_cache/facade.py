@@ -12,7 +12,7 @@ Boundary: No plan compilation or execution.
 from typing import List
 from typing import Optional
 
-from di_effect_core.injector.plan_cache.core import PlanCacheStats
+from di_effect_core.injector.plan_cache import PlanCacheStats
 from di_effect_core.injector.plan_cache.ops import _plan_cache_prune
 from di_effect_core.injector.plan_cache.ops import diagnostics
 from di_effect_core.injector.plan_cache.ops import plan_cache_clear

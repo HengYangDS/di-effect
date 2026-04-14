@@ -10,8 +10,8 @@ from typing import Mapping
 from typing import Tuple
 
 from di_effect_data.io_runtime import IOManager
-from di_effect_dataeng.io_connectors.registry import register_file_io
-from di_effect_dataeng.io_connectors.registry import register_redis_snapshot_io
+from di_effect_data.dataeng.io_connectors.registry import register_file_io
+from di_effect_data.dataeng.io_connectors.registry import register_redis_snapshot_io
 
 # ============================================================================
 # Helpers

@@ -6,13 +6,13 @@
 
 import pytest
 
-from di_effect_core.optional.core import optional
-from di_effect_db.dolphindb.client import create_dolphindb_session
-from di_effect_db.duckdb import create_duckdb_connection
-from di_effect_db.mssql import create_mssql_connection
-from di_effect_db.mysql import create_mysql_connection
-from di_effect_db.postgres import create_postgres_connection
-from di_effect_db.redis import create_redis_client
+from di_effect_core.optional import optional
+from di_effect_adapters.db.dolphindb.client import create_dolphindb_session
+from di_effect_adapters.db.duckdb import create_duckdb_connection
+from di_effect_adapters.db.mssql import create_mssql_connection
+from di_effect_adapters.db.mysql import create_mysql_connection
+from di_effect_adapters.db.postgres import create_postgres_connection
+from di_effect_adapters.db.redis import create_redis_client
 from tests._connector_test_support import _env_or_default
 from tests._connector_test_support import _require_real
 from tests._connector_test_support import _skip_if

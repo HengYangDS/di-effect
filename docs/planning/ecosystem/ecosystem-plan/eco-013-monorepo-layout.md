@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Monorepo Layout
 
 - **Status**: Active
@@ -12,8 +17,8 @@ packages/
   di-effect-stdlib/
   di-effect-tooling/
   di-effect-data/
-  di-effect-validators/
-  di-effect-async/
+  di-effect-stdlib (validators)/
+  di-effect-core (runtime.async_)/
   di-effect-test/
   di-effect-observability/
   ... (other extensions)

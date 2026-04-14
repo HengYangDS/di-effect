@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Blueprint Authority Chain and Historical Evidence Entry Map
 
 - **Status**: Active

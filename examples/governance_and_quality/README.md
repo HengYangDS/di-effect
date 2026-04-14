@@ -40,7 +40,7 @@ pipelines, and integrate with enterprise data catalogs like DataHub.
 # Core packages
 pip install -e packages/di-effect-core
 pip install -e packages/di-effect-data
-pip install -e packages/di-effect-dataeng
+pip install -e packages/di-effect-data (dataeng)
 pip install -e packages/di-effect-governance
 
 # Optional: Data quality engines
@@ -87,7 +87,7 @@ pip install acryl-datahub        # For DataHub catalog emission
 
 ```python
 from di_effect_data.data_map import build_data_map_snapshot
-from di_effect_dataeng.quality.core import run_quality_checks
+from di_effect_dataeng.quality import run_quality_checks
 from di_effect_dataeng.quality.engines import run_great_expectations_checks
 from di_effect_dataeng.quality.engines import run_soda_checks
 from di_effect_core.graph.lineage import LineageGraph
@@ -815,7 +815,7 @@ def extract_bars(): ...
   - `emit_datahub_catalog()` - DataHub integration
 
 - **Quality API**:
-  [`di_effect_dataeng.quality`](../../packages/di-effect-dataeng/src/di_effect_dataeng/quality/__init__.py)
+  [`di_effect_dataeng.quality`](../../packages/di-effect-data (dataeng)/src/di_effect_dataeng/quality/__init__.py)
 
   - `run_quality_checks()` - Builtin checks
   - `run_great_expectations_checks()` - GE integration

@@ -49,11 +49,7 @@ def test_defaults_are_loaded():
     assert 'packages' in policy_module.COMPAT_CAPABILITY_AUTHORITY_SCAN_ROOTS
     assert 'tools' in policy_module.COMPAT_CAPABILITY_AUTHORITY_SCAN_ROOTS
     assert (
-        'packages/di-effect-core/src/di_effect_core/collections/pmap.py:pmap'
-        in policy_module.COMPAT_CAPABILITY_AUTHORITY_ALLOWED_WRAPPER_FUNCTIONS
-    )
-    assert (
-        'packages/di-effect-core/src/di_effect_core/collections/pmap.py:to_pmap'
+        'packages/di-effect-core/src/di_effect_compat.map_backend.py:pmap'
         in policy_module.COMPAT_CAPABILITY_AUTHORITY_ALLOWED_WRAPPER_FUNCTIONS
     )
     assert by_name['compat.map_backend'].allowed_wrapper_exceptions[0].owner == (

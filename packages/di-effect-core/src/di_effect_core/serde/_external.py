@@ -193,7 +193,7 @@ def _load_serde_core() -> Optional[Any]:
         Optional[Any]: Computed result.
     """
     try:
-        import di_effect_core.serde.core as serde_core
+        import di_effect_core.serde as serde_core
     except ImportError:
         return None
     return serde_core

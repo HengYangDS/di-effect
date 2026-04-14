@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-007: Framework Exceptions Taxonomy
 
 - **Decision Makers**: Architecture Committee | Tech Lead
@@ -153,7 +158,7 @@ flat hierarchy of framework-specific error subclasses.
 | ---------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
 | Base error       | [`di_effect_core.exceptions.Error`](../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py)  | Immutable context + structured logging        |
 | Framework errors | Flat subclasses                                                                                              | Predictable taxonomy without deep inheritance |
-| Hook emission    | [`di_effect_core.hooks.core.HookManager`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py) | Pluggable observability events                |
+| Hook emission    | [`di_effect_core.hooks.HookManager`](../../../packages/di-effect-core/src/di_effect_core/hooks.py) | Pluggable observability events                |
 
 **Notes**:
 

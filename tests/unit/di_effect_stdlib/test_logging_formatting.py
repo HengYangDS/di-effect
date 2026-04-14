@@ -12,7 +12,7 @@ from datetime import timezone
 import pytest
 
 import di_effect_stdlib.logging.formatting as log_format
-from di_effect_core.serde.core import safe_encode
+from di_effect_core.serde import safe_encode
 from tests._json import parse_json_mapping_text
 
 # ============================================================================

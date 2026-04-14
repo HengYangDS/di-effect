@@ -75,7 +75,7 @@ DEFAULT_INTERNAL_ORDER = [
     'di-effect-system',
     'di-effect-collections',
     'di-effect-web',
-    'di-effect-db',
+    'di-effect-adapters',
     'di-effect-cloud',
     'di-effect-stream',
     'di-effect-distributed',

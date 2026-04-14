@@ -26,8 +26,8 @@ from typing import cast
 from di_effect_compat.toml import tomllib
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.exceptions.config import ConfigError
-from di_effect_core.optional.core import optional
-from di_effect_core.optional.core import optional_available
+from di_effect_core.optional import optional
+from di_effect_core.optional import optional_available
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
 

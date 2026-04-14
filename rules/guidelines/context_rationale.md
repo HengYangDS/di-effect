@@ -446,7 +446,7 @@ Header tie-breakers (if multiple could apply):
   helpers).
 - Adapter/plugin interface checks raise `AttributeError` when required attributes/methods are
   missing or non-callable; reserve `TypeError` for invalid argument types/values.
-- Use `di_effect_core.optional.core.require_callable` for adapter/plugin callability checks to
+- Use `di_effect_core.optional.require_callable` for adapter/plugin callability checks to
   centralize AttributeError semantics.
 - Adapter/plugin boundaries may catch `Exception` only to normalize third-party error taxonomies;
   keep scope narrow, document the boundary, and use a named tuple constant (e.g.,

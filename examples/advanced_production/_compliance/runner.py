@@ -7,10 +7,10 @@
 from typing import Dict
 from typing import List
 
-from di_effect_dataeng.cost import CostProfile
-from di_effect_dataeng.cost import build_cost_snapshot
-from di_effect_dataeng.cost import estimate_run_cost
-from di_effect_dataeng.cost import evaluate_budget
+from di_effect_data.dataeng.cost import CostProfile
+from di_effect_data.dataeng.cost import build_cost_snapshot
+from di_effect_data.dataeng.cost import estimate_run_cost
+from di_effect_data.dataeng.cost import evaluate_budget
 from di_effect_governance.access import AccessPolicy
 from di_effect_governance.access import AccessRule
 from di_effect_governance.access import evaluate_access

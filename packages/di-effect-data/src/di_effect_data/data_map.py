@@ -24,8 +24,8 @@ from typing import cast
 from di_effect_core.graph.kernel import GraphKernel
 from di_effect_core.graph.lineage import LineageEdge
 from di_effect_core.graph.lineage import build_lineage_kernel
-from di_effect_data.pipeline.spec.core import PipelineSpec
-from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_data.pipeline.spec import PipelineSpec
+from di_effect_data.pipeline.spec import StepSpec
 
 # ============================================================================
 # Exports

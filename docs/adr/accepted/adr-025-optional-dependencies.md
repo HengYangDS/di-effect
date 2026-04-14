@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-025: Optional Dependency Resolution Policy
 
 - **Decision Makers**: Architecture Committee | Tech Lead
@@ -96,7 +101,7 @@ deterministic behavior, version validation, thread safety, and observability?
   exists and is the canonical error type.
 - [`di_effect_compat.metadata`](../../../packages/di-effect-compat/src/di_effect_compat/metadata.py)
   provides `version()` for package lookup (backports shim remains available).
-- [`di_effect_core.hooks.core.HookManager`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py)
+- [`di_effect_core.hooks.HookManager`](../../../packages/di-effect-core/src/di_effect_core/hooks.py)
   is the plugin manager; optional hook emission uses it
   ([ADR-027](adr-027-hook-contracts.md)).
 - `lazy-object-proxy` and `packaging` are core dependencies.
@@ -153,13 +158,13 @@ This ADR defines which budgets apply.
 ## Decision
 
 **Selected Approach**: Keep
-[`di_effect_core.optional.core`](../../../packages/di-effect-core/src/di_effect_core/optional/core.py)
+[`di_effect_core.optional`](../../../packages/di-effect-core/src/di_effect_core.optional.py)
 hook-free for lazy access and version validation; provide
 [`optional_with_hooks`](../../../packages/di-effect-core/src/di_effect_core/optional/hooks.py) as
 an opt-in observability adapter that emits `di.optional.resolve`.
 
 **Public Module**:
-[`di_effect_core.optional.core`](../../../packages/di-effect-core/src/di_effect_core/optional/core.py).
+[`di_effect_core.optional`](../../../packages/di-effect-core/src/di_effect_core.optional.py).
 
 ### Key Properties Coverage
 
@@ -292,7 +297,7 @@ flowchart LR
 **Acceptance**: Implementation stage only.
 
 1. Import
-   [`di_effect_core.optional.core`](../../../packages/di-effect-core/src/di_effect_core/optional/core.py)
+   [`di_effect_core.optional`](../../../packages/di-effect-core/src/di_effect_core.optional.py)
    across supported Python versions.
 1. Verify `.available` and `.require()` semantics for missing and installed dependencies.
 1. Validate hook emission on success and failure when using `optional_with_hooks`.
@@ -350,8 +355,8 @@ flowchart LR
 #### Optional Loader Sketch - Illustrative Only
 
 ```python
-from di_effect_core.optional.core import optional
-from di_effect_core.optional.core import optional_available
+from di_effect_core.optional import optional
+from di_effect_core.optional import optional_available
 
 dynaconf = optional("dynaconf", ">=3.1.0")
 

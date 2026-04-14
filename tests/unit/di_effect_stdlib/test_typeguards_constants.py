@@ -24,10 +24,21 @@ def test_stdlib_constants_exports():
     import di_effect_stdlib.typeguards as typeguards_pkg
 
     assert stdlib_pkg.__all__ == []
-    assert casting_pkg.__all__ == []
+    assert casting_pkg.__all__ == ['cast', 'cast_result', 'try_cast']
     assert config_pkg.__all__ == []
     assert constants_pkg.__all__ == []
-    assert logging_pkg.__all__ == []
+    assert logging_pkg.__all__ == [
+        'BoundLogger',
+        'FilteringBoundLogger',
+        'Processor',
+        'configure',
+        'configure_defaults',
+        'get_logger',
+        'reset_defaults',
+        'configure_production',
+        'configure_development',
+        'set_auto_configure',
+    ]
     assert typeguards_pkg.__all__ == []
     assert bool_constants.STR_TO_BOOL['true'] is True
     assert bool_constants.STR_TO_BOOL['false'] is False

@@ -8,7 +8,7 @@ set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 export PYTHONPATH := "."
 pixi_cmd := `if command -v pixi > /dev/null 2>&1; then echo "pixi run "; else echo ""; fi`
 
-python_default := `{{ pixi_cmd }}python -m di_effect_tooling.python.print_default`
+python_default := pixi_cmd + "python -m di_effect_tooling.python.print_default"
 work_tracking_mcp_profile := `python -c "from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider, single_master_provider; print(mcp_profile_for_provider(single_master_provider()))"`
 python_dataeng_lock := env_var_or_default('PYTHON_DATAENG_LOCK', python_default)
 dag_id := env_var_or_default('DAG_ID', '')
@@ -39,6 +39,10 @@ docker-gate-up service='gate-dev':
 
 docker-gate-exec service='gate-dev' args='':
     @python -c "import shlex, subprocess; svc='{{ service }}'.strip(); raw='{{ args }}'.strip(); svc=svc[8:] if svc.startswith('service=') else svc; svc, raw=('gate-dev', svc[5:]) if (not raw and svc.startswith('args=')) else (svc, raw); raw=raw[5:] if raw.startswith('args=') else raw; svc='gate-dev' if not svc else svc; (_ for _ in ()).throw(SystemExit('Error: docker-gate-exec requires a command string.')) if not raw else None; cmd=['docker','compose','--project-name','{{ docker_gate_project_name }}','-f','{{ docker_gate_compose_file }}','exec','-T',svc,*shlex.split(raw)]; raise SystemExit(subprocess.call(cmd))"
+
+docker-test args='':
+    just docker-gate-up
+    just docker-gate-exec args="python -m scripts.run.run_tests --fast {{ args }}"
 
 docker-gate-images:
     @python -m scripts.maintenance.prune_autonomy_dangling_images --mode list --project-name "{{ docker_gate_project_name }}" --runtime-image "{{ docker_gate_runtime_image }}"

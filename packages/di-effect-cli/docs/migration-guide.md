@@ -166,7 +166,7 @@ class Container(containers.DeclarativeContainer):
 **di_effect_core**:
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -203,7 +203,7 @@ di.register(
 Group registrations into explicit module packs to reduce app-layer boilerplate:
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -271,8 +271,8 @@ def get_user(
 **di_effect_core**:
 
 ```python
-from di_effect_core.computation.core import Computation
-from di_effect_core.injector.core import Injector
+from di_effect_core.computation import Computation
+from di_effect_core.injector import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
 
@@ -342,7 +342,7 @@ container.config.from_yaml("config.yml")
 ```python
 ## di-effect-core does not provide config management; use standard libraries
 import yaml
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 
 di = Injector()
@@ -428,7 +428,7 @@ injector = Injector([AppModule()])
 **di_effect_core**:
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -480,7 +480,7 @@ controller = injector.get(UserController)
 
 ```python
 from di_effect_core.runtime.di import di
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.markers.injection import Inject
 
 
@@ -621,7 +621,7 @@ obj_graph = pinject.new_object_graph(binding_specs=[DatabaseSpec()])
 **di_effect_core**:
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -658,7 +658,7 @@ service = obj_graph.provide(UserService)
 
 ```python
 ## di-effect-core requires explicit registration (safer)
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 
 class Database:
@@ -762,8 +762,8 @@ async def run_async_flow() -> Any:
 ```python
 from typing import List, Tuple
 from di_effect_core.runtime.effect import Effect
-from di_effect_core.computation.core import Computation
-from di_effect_core.injector.core import Injector
+from di_effect_core.computation import Computation
+from di_effect_core.injector import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
 
@@ -874,8 +874,8 @@ for t in threads:
 
 ```python
 ## Simple mode (like other frameworks)
-from di_effect_core.injector.core import Injector
-from di_effect_core.computation.core import Computation
+from di_effect_core.injector import Injector
+from di_effect_core.computation import Computation
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
@@ -913,7 +913,7 @@ See the P1-6 performance targets.
 ```python
 ## Production code
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.markers.injection import Inject
 
 
@@ -981,7 +981,7 @@ Recommended staged migration:
 ```python
 ## Phase 1: coexist
 from dependency_injector import containers
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 ## Old container
 old_container = containers.DynamicContainer()

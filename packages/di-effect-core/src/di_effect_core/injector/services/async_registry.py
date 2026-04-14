@@ -14,7 +14,7 @@ from typing import Callable
 from typing import Mapping
 from typing import Optional
 
-import di_effect_core.keys.core as keys
+import di_effect_core.keys as keys
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.injector.protocols import AsyncInjectorContext
 from di_effect_core.injector.resolve_ops.factory import build_ctor_factory_async

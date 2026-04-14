@@ -14,7 +14,7 @@ from typing import Dict
 from typing import Optional
 from typing import Sequence
 
-from di_effect_core.keys.core import DepKey
+from di_effect_core.keys import DepKey
 from di_effect_core.keys.identity import key_id
 from di_effect_core.keys.identity import key_kind
 

@@ -23,30 +23,6 @@ disposition = "keep"
 reason = "Semantic kernel and canonical host for shared reusable primitives."
 
 [[package]]
-name = "di-effect-async"
-track = "shared"
-role = "kernel"
-disposition = "fold"
-target = "di-effect-core"
-reason = "Async execution primitives are shared kernel semantics, not a standalone ontology."
-
-[[package]]
-name = "di-effect-collections"
-track = "shared"
-role = "foundation"
-disposition = "fold"
-target = "di-effect-stdlib"
-reason = "Generic collections are shared utility substrate and should not live as a thin shell."
-
-[[package]]
-name = "di-effect-fp"
-track = "shared"
-role = "kernel"
-disposition = "fold"
-target = "di-effect-core"
-reason = "Functional algebra helpers are shared kernel semantics and should converge at the kernel."
-
-[[package]]
 name = "di-effect-compat"
 track = "shared"
 role = "foundation"
@@ -68,50 +44,11 @@ disposition = "keep"
 reason = "Provider-neutral declarations, schemas, manifests, and normalization contracts shared across both tracks."
 
 [[package]]
-name = "di-effect-surface"
-track = "shared"
-role = "surface"
-disposition = "keep"
-reason = "Canonical shared invocation host for protocol-neutral entry context, scope binding, and user-facing interaction contracts."
-
-[[package]]
 name = "di-effect-adapters"
 track = "shared"
 role = "adapter"
 disposition = "keep"
 reason = "Canonical shared adapter substrate for provider-neutral lifecycle primitives and placement rules."
-
-[[package]]
-name = "di-effect-serialization"
-track = "shared"
-role = "foundation"
-disposition = "fold"
-target = "di-effect-stdlib"
-reason = "Serialization helpers are shared utility substrate and should not be a separate root."
-
-[[package]]
-name = "di-effect-system"
-track = "shared"
-role = "foundation"
-disposition = "fold"
-target = "di-effect-stdlib"
-reason = "System helpers are shared utility substrate and should not be a separate root."
-
-[[package]]
-name = "di-effect-text"
-track = "shared"
-role = "foundation"
-disposition = "fold"
-target = "di-effect-stdlib"
-reason = "Text helpers are shared utility substrate and should not be a separate root."
-
-[[package]]
-name = "di-effect-validators"
-track = "shared"
-role = "foundation"
-disposition = "fold"
-target = "di-effect-stdlib"
-reason = "Validation helpers are shared utility substrate and should converge with stdlib."
 
 [[package]]
 name = "di-effect-ai"
@@ -127,51 +64,7 @@ role = "subject"
 disposition = "keep"
 reason = "Canonical capability host for governance-aware data modeling and quality."
 
-[[package]]
-name = "di-effect-dataeng"
-track = "capability"
-role = "subject"
-disposition = "fold"
-target = "di-effect-data"
-reason = "Data engineering is one execution face of the data domain and should converge into data."
 
-[[package]]
-name = "di-effect-dataframe"
-track = "capability"
-role = "subject"
-disposition = "fold"
-target = "di-effect-data"
-reason = "Dataframe adapters are one data engineering capability slice, not an independent root."
-
-[[package]]
-name = "di-effect-db"
-track = "shared"
-role = "adapter"
-disposition = "keep"
-reason = "Persistence-adapter staging host while provider-specific residue converges into di-effect-adapters."
-
-[[package]]
-name = "di-effect-distributed"
-track = "capability"
-role = "subject"
-disposition = "fold"
-target = "di-effect-data"
-reason = "Distributed data execution belongs inside data engineering, not a standalone ontology."
-
-[[package]]
-name = "di-effect-events"
-track = "capability"
-role = "subject"
-disposition = "fold"
-target = "di-effect-orchestration"
-reason = "Event transport and workflow transitions are one orchestration capability."
-
-[[package]]
-name = "di-effect-observability"
-track = "capability"
-role = "subject"
-disposition = "keep"
-reason = "Canonical capability host for metrics, tracing, and runtime observation."
 
 [[package]]
 name = "di-effect-orchestration"
@@ -180,43 +73,8 @@ role = "subject"
 disposition = "keep"
 reason = "Canonical capability host for evented orchestration and workflow execution."
 
-[[package]]
-name = "di-effect-perf"
-track = "shared"
-role = "subject"
-disposition = "dissolve"
-reason = "Cross-track residue bucket for caching, resilience, and optimization; it must dissolve across shared substrate, observability, and adapter shells."
 
-[[package]]
-name = "di-effect-reactive"
-track = "capability"
-role = "subject"
-disposition = "fold"
-target = "di-effect-orchestration"
-reason = "Reactive stream coordination is an orchestration capability, not a separate root."
 
-[[package]]
-name = "di-effect-saga"
-track = "capability"
-role = "subject"
-disposition = "fold"
-target = "di-effect-orchestration"
-reason = "Saga compensation semantics belong to orchestration."
-
-[[package]]
-name = "di-effect-security"
-track = "capability"
-role = "subject"
-disposition = "keep"
-reason = "Canonical capability host for security controls and crypto integrations."
-
-[[package]]
-name = "di-effect-stream"
-track = "capability"
-role = "subject"
-disposition = "fold"
-target = "di-effect-orchestration"
-reason = "Streaming runtime coordination belongs to orchestration."
 
 [[package]]
 name = "di-effect-governance"
@@ -231,29 +89,6 @@ track = "system"
 role = "operations"
 disposition = "keep"
 reason = "Canonical operations host for repo automation, packaging, docsops, checks, and generation."
-
-[[package]]
-name = "di-effect-api"
-track = "shared"
-role = "surface"
-disposition = "fold"
-target = "di-effect-surface"
-reason = "Transport-specific gRPC and MCP shells now converge into the shared invocation surface."
-
-[[package]]
-name = "di-effect-cloud"
-track = "shared"
-role = "adapter"
-disposition = "keep"
-reason = "Cloud-adapter staging host while provider-specific residue converges into di-effect-adapters."
-
-[[package]]
-name = "di-effect-web"
-track = "shared"
-role = "surface"
-disposition = "fold"
-target = "di-effect-surface"
-reason = "ASGI and WSGI web shells now converge into the shared invocation surface."
 
 [[package]]
 name = "di-effect-cli"

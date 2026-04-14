@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-039: Unified Subject-Transition Kernel and Docker-First Local Persistence
 
 - **Decision Makers**: Architecture Committee | Tech Lead

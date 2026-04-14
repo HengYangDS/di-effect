@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Framework Overview - Foundations and Concepts
 
 - **Status**: Active
@@ -124,7 +129,7 @@ def create_order_handler() -> Any:
 
 ```python
 from di_effect_core.runtime.di import di
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
 
@@ -277,7 +282,7 @@ def process_user(user_id: Any) -> Any:
 ```python
 from typing import Tuple
 
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.di import di
@@ -388,7 +393,7 @@ Layer 4 orchestrates runtime resolution and execution.
 
 ```python
 from di_effect_core.runtime.effect import Effect
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result

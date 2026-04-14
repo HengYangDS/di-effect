@@ -18,7 +18,7 @@ from typing import Sequence
 from typing import Tuple
 from typing import cast
 
-from di_effect_core.optional.core import require_callable
+from di_effect_core.optional import require_callable
 from di_effect_data.memmap.runtime import _require_numpy
 from di_effect_data.memmap.spec import _MANIFEST_VERSION
 from di_effect_data.memmap.spec import MemmapDir

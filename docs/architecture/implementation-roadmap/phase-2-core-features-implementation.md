@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Phase 2: Core Features Implementation - 15 Days
 
 - **Status**: Active
@@ -202,7 +207,7 @@ class Computation(Generic[R, E, T]):
 from typing import Any
 import asyncio
 
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 
 class AsyncInjector(Injector):
@@ -244,7 +249,7 @@ class AsyncInjector(Injector):
 from typing import Any
 import threading
 
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 
 

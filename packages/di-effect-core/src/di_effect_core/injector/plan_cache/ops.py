@@ -15,10 +15,10 @@ from typing import Optional
 
 from di_effect_core.events.labels import comp_label
 from di_effect_core.events.payloads import plan_cache_event
-from di_effect_core.hooks.core import build_hook_context
-from di_effect_core.injector.plan_cache.core import PLAN_CACHE_SNAPSHOT_SCHEMA_VERSION
-from di_effect_core.injector.plan_cache.core import PlanCacheStats
-from di_effect_core.injector.plan_cache.core import _PlanCacheEntry
+from di_effect_core.hooks import build_hook_context
+from di_effect_core.injector.plan_cache import PLAN_CACHE_SNAPSHOT_SCHEMA_VERSION
+from di_effect_core.injector.plan_cache import PlanCacheStats
+from di_effect_core.injector.plan_cache import _PlanCacheEntry
 from di_effect_core.injector.resolution import _collect_unresolved_edges
 from di_effect_core.keys.identity import key_display
 from di_effect_core.scope.manager import current_scope_name

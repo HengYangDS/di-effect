@@ -15,7 +15,7 @@ from typing import Tuple
 from typing import TypeVar
 from typing import cast
 
-from di_effect_core.collections.pmap import PMap
+from di_effect_compat.map_backend import MapBackend as PMap
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success

@@ -5,9 +5,9 @@
 # ============================================================================
 
 from di_effect_core.injector.config import DIConfig
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.injector.global_cache import clear_global_cache
-from di_effect_core.keys.core import NameKey
+from di_effect_core.keys import NameKey
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.di import di

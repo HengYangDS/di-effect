@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-006: Constructor Injection Strategy
 
 - **Decision Makers**: Architecture Committee | Tech Lead
@@ -260,7 +265,7 @@ Notes:
 import inspect
 from typing import Callable, Type
 
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 from di_effect_core.types import T
 

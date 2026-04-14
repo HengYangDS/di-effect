@@ -11,16 +11,16 @@ from graphlib import CycleError
 
 import di_effect_compat.attrs as attrs
 import di_effect_core.graph._shared as _shared
-import di_effect_core.graph.core as graph_module
-from di_effect_core.collections.pmap import pmap
-from di_effect_core.collections.pset import pset
+import di_effect_core.graph as graph_module
+from di_effect_compat.map_backend import map_backend as pmap
+from di_effect_compat.set_backend import pset
 from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.graph._shared import _cycle_from_exception
 from di_effect_core.graph._shared import _normalize_cycles
-from di_effect_core.graph.core import DependencyGraph
-from di_effect_core.graph.core import _dump_json
+from di_effect_core.graph import DependencyGraph
+from di_effect_core.graph import _dump_json
 from di_effect_core.graph.models import DependencyEdge
-from di_effect_core.keys.core import TypeKey
+from di_effect_core.keys import TypeKey
 from di_effect_core.keys.identity import key_id
 from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.scope import Scope

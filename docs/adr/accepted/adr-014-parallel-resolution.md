@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-014: Synchronous Parallel Dependency Resolution
 
 - **Decision Makers**: Architecture Committee | Tech Lead

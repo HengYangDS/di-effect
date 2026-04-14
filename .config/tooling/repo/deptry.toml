@@ -38,5 +38,5 @@ reason = "Repo env bootstrap treats duckdb as an optional backend with graceful 
 [[package_rule_ignore]]
 package = "di-effect-tooling"
 rule = "DEP003"
-modules = ["scripts", "duckdb"]
-reason = "Legacy script imports and optional duckdb backend are handled with graceful fallback."
+modules = ["scripts"]
+reason = "Legacy script imports are handled with graceful fallback."

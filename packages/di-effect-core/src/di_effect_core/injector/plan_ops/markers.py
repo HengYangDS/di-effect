@@ -16,7 +16,7 @@ from typing import Union
 from typing import cast
 
 from di_effect_core.computation._shared import _normalize_marker_mode
-from di_effect_core.computation.core import Computation
+from di_effect_core.computation import Computation
 from di_effect_core.result.base import Result
 
 # ============================================================================

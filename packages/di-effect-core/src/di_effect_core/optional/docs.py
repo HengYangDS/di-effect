@@ -9,7 +9,7 @@ Boundary: No runtime logic.
 # Imports
 # ============================================================================
 
-from di_effect_core.optional.core import optional
+from di_effect_core.optional import optional
 
 # ============================================================================
 # Exports

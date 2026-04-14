@@ -15,7 +15,7 @@ After completing Stage 1 (baseline platform IO), Stage 2 (Multi-Source Fusion) i
 
 In scope:
 - Implement multi-source fusion examples in `examples/solutions/data_platform`.
-- Implement CDC (Change Data Capture) and PIT (Point-In-Time) logic in `di_effect_db`.
+- Implement CDC (Change Data Capture) and PIT (Point-In-Time) logic in `di_effect_adapters.db`.
 - Deliver PoC evidence for multi-source fusion and CDC/PIT using smoke tests.
 
 Out of scope:

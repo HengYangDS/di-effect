@@ -12,8 +12,8 @@ Boundary: No recovery logic; callers decide how to handle limits.
 from typing import Any
 from typing import Optional
 
-from di_effect_core.collections.pmap import PMap
-from di_effect_core.collections.pmap import pmap
+from di_effect_compat.map_backend import MapBackend as PMap
+from di_effect_compat.map_backend import map_backend as pmap
 from di_effect_core.exceptions.contract import ContractError
 
 # ============================================================================

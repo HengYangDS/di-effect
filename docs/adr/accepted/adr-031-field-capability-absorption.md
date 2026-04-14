@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-031: No-Facade Field Capability Absorption
 
 - **Decision Makers**: Architecture Committee | Tech Lead
@@ -22,8 +27,8 @@
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
 > **Usage**: Use [`Registry`](../../../packages/di-effect-core/src/di_effect_core/registry/registry.py),
-> [`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py), and
-> [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) directly; no
+> [`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core.graph.py), and
+> [`Injector`](../../../packages/di-effect-core/src/di_effect_core.injector.py) directly; no
 > facade is required.
 
 ---
@@ -107,7 +112,7 @@ This ADR defines which budgets apply.
 - **Hook contracts**: Use the same hook taxonomy and payloads
   ([ADR-027](adr-027-hook-contracts.md)).
 - **Graph semantics**:
-  [`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py) is
+  [`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core.graph.py) is
   authoritative ([ADR-018](adr-018-graph-persistence.md)).
 - **Immutability**: Core data structures remain immutable ([ADR-001](adr-001-immutability.md)).
 - **Project Standard**: Use
@@ -129,26 +134,26 @@ This ADR defines which budgets apply.
 **Selected Approach**: Remove the Field facade from core and absorb its capabilities directly into
 core contracts
 ([`Registry`](../../../packages/di-effect-core/src/di_effect_core/registry/registry.py),
-[`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py),
-[`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py),
-[`DepKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py)).
+[`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core.graph.py),
+[`Injector`](../../../packages/di-effect-core/src/di_effect_core.injector.py),
+[`DepKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py)).
 
 ### Key Properties Coverage
 
 | Invariant              | How the design guarantees it                                                                                                                                                                 |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Single runtime surface | No facade layer; only core contracts                                                                                                                                                         |
-| Explicit identity      | [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) and [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) only, with explicit aliasing |
+| Explicit identity      | [`NameKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) and [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) only, with explicit aliasing |
 | Determinism            | Graph operations remain pure and ordered                                                                                                                                                     |
 
 ### Capability Mapping - SSOT
 
 | Prior capability      | Core contract                                                                                        | Notes                            |
 | --------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------- |
-| Named keys            | [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) + Path                 | Canonical dot-separated identity |
+| Named keys            | [`NameKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) + Path                 | Canonical dot-separated identity |
 | Particles             | [`Registry`](../../../packages/di-effect-core/src/di_effect_core/registry/registry.py) registrations | No wrapper type in core          |
-| entangle              | [`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py) edge APIs     | Explicit graph operations        |
-| observe / observe_all | [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) resolve / run     | Direct calls, no facade          |
+| entangle              | [`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core.graph.py) edge APIs     | Explicit graph operations        |
+| observe / observe_all | [`Injector`](../../../packages/di-effect-core/src/di_effect_core.injector.py) resolve / run     | Direct calls, no facade          |
 
 **Notes**:
 
@@ -175,10 +180,10 @@ core contracts
 ## Selection Guidance
 
 - Use [`Registry`](../../../packages/di-effect-core/src/di_effect_core/registry/registry.py),
-  [`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py), and
-  [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) directly.
-- Use [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) and Path for
-  named dependencies; [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py)
+  [`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core.graph.py), and
+  [`Injector`](../../../packages/di-effect-core/src/di_effect_core.injector.py) directly.
+- Use [`NameKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) and Path for
+  named dependencies; [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py)
   for type-based DI.
 - Use explicit alias mappings when bridging key kinds.
 - Provide any prior naming as optional extensions, never in core.

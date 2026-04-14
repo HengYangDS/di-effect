@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-021: Configuration Adapter and Syntax Sugar Specification
 
 - **Decision Makers**: Architecture Committee | Tech Lead
@@ -79,7 +84,7 @@ without compromising type safety?
 
 - **Optional layer**: Config adapter is opt-in; core runs without it.
 - **Validation first**: Config is validated before
-  [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) execution.
+  [`Injector`](../../../packages/di-effect-core/src/di_effect_core.injector.py) execution.
 - **Typed models**: Config maps to
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   or validated models.
@@ -135,7 +140,7 @@ custom DSL in core.
 - The adapter maps config to typed
   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
   models before
-  [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) execution.
+  [`Injector`](../../../packages/di-effect-core/src/di_effect_core.injector.py) execution.
 - Schema validation stays outside core and is explicitly chosen by the user (marshmallow or pydantic
   v1).
 

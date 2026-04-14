@@ -57,7 +57,7 @@ for SSOT decisions.
 - **Document references**: [Registry Module Packs - Explicit Registration](enterprise-positioning.md#registry-module-packs---explicit-registration)
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -95,7 +95,7 @@ register_data_access(injector, dsn="postgresql://localhost")
 ```python
 import os
 from di_effect_compat.attrs import frozen
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -128,7 +128,7 @@ injector.register(AppConfig, load_config, scope=Scope.SINGLETON)
 
 ```python
 from di_effect_stdlib.config.base import BaseConfig
-from di_effect_stdlib.config.loaders.core import load_config
+from di_effect_stdlib.config.loaders import load_config
 
 
 class AppConfig(BaseConfig):
@@ -157,10 +157,10 @@ config = load_config(
 
 ```python
 from typing import Dict, Any
-from di_effect_core.injector.core import Injector
-from di_effect_core.keys.core import DepKey
-from di_effect_core.keys.core import NameKey
-from di_effect_core.keys.core import TypeKey
+from di_effect_core.injector import Injector
+from di_effect_core.keys import DepKey
+from di_effect_core.keys import NameKey
+from di_effect_core.keys import TypeKey
 
 
 class Database:
@@ -197,7 +197,7 @@ db = resolve_with_aliases(injector, TypeKey(Database), alias_map)
 ```python
 from typing import Any
 from di_effect_compat.attrs import define, field
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -263,7 +263,7 @@ result = validate_user_id(42).flat_map(load_user)
 ```python
 from typing import List, Any
 from di_effect_core.events.envelope import EventEnvelope
-from di_effect_core.hooks.core import hookimpl, get_global_hooks
+from di_effect_core.hooks import hookimpl, get_global_hooks
 
 events: List[str] = []
 
@@ -291,7 +291,7 @@ global_hooks.register(DebugHooks())
 - **Document references**: [Registry Composition + Environment Overlays](enterprise-positioning.md#registry-composition--environment-overlays)
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -333,7 +333,7 @@ register_test_overrides(injector)
 
 ```python
 from typing import Callable, Dict
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 
 class Database:
@@ -423,8 +423,8 @@ write_feather(arrow_tbl, "snapshot.feather")
 - **Document references**: [Data Platform Adapters](../data-platform/adapters.md)
 
 ```python
-from di_effect_db.postgres import create_postgres_connection
-from di_effect_db.redis import create_redis_client
+from di_effect_adapters.db.postgres import create_postgres_connection
+from di_effect_adapters.db.redis import create_redis_client
 from di_effect_stream.kafka import create_kafka_consumer
 
 pg = create_postgres_connection("postgres://admin:__SET_ME__@localhost/db")
@@ -449,7 +449,7 @@ consumer = create_kafka_consumer(["events"], bootstrap_servers="localhost:9092")
 ```python
 from cachetools import TTLCache, cached
 from tenacity import retry, wait_fixed, stop_after_attempt
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 
 _cache = TTLCache(maxsize=256, ttl=30)
@@ -483,7 +483,7 @@ injector.register(UserService, lambda: UserService(), scope=Scope.SINGLETON)
 ```python
 from typing import Callable, Iterable
 from di_effect_compat.attrs import frozen
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -532,7 +532,7 @@ register_manifest(injector, manifest)
 ```python
 from typing import List, Any
 from di_effect_core.events.envelope import EventEnvelope
-from di_effect_core.hooks.core import hookimpl, get_global_hooks
+from di_effect_core.hooks import hookimpl, get_global_hooks
 
 events: List[str] = []
 
@@ -563,9 +563,9 @@ get_global_hooks().register(ObservabilityPack())
 ```python
 from typing import Iterable
 from di_effect_compat.attrs import frozen
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
-from di_effect_core.hooks.core import get_global_hooks
+from di_effect_core.hooks import get_global_hooks
 
 
 @frozen

@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Concurrency Model
 
 - **Status**: Active
@@ -79,7 +84,7 @@ class Injector:
 ```python
 import threading
 
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.scope.manager import ScopeManager
 
 

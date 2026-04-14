@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-010: Async Injector Architecture
 
 - **Decision Makers**: Architecture Committee | Tech Lead

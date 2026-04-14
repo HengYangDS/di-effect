@@ -1,4 +1,14 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Getting Started
+
+- **Status**: Active
+- **Last Updated**: 2026-04-14
+- **Reference map**: [Docs Index](../README.md)
+
 
 - **Last Updated**: 2026-04-13
 - **Reference map**: [Docs Index](../README.md)

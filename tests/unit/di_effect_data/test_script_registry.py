@@ -13,7 +13,7 @@ from di_effect_data.script_registry import ScriptRegistry
 from di_effect_data.script_registry import compute_hash_path
 from di_effect_data.script_registry import compute_hash_text
 from di_effect_data.script_registry import is_valid_hash
-from di_effect_db.sql_builder import build_select_literal_sql
+from di_effect_adapters.db.sql_builder import build_select_literal_sql
 
 # ============================================================================
 # Tests

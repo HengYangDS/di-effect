@@ -6,9 +6,9 @@
 
 import pytest
 
-from di_effect_core.keys.core import DepKey
-from di_effect_core.keys.core import NameKey
-from di_effect_core.keys.core import TypeKey
+from di_effect_core.keys import DepKey
+from di_effect_core.keys import NameKey
+from di_effect_core.keys import TypeKey
 from di_effect_core.keys.identity import key_canonical
 from di_effect_core.keys.identity import key_display
 from di_effect_core.keys.identity import key_id

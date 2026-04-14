@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Framework Overview - Quick Start and API Reference
 
 - **Status**: Active
@@ -36,7 +41,7 @@ ENV-10
 #### Hello World - DI
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.registry.scope import Scope
@@ -89,7 +94,7 @@ value_or_error = result.fold(lambda error: f"Error: {error}", lambda value: valu
 #### DI + Effect Composition
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.di import di
@@ -225,7 +230,7 @@ flows. In production, use structured logging (such as structlog) or return data 
 ```python
 ## @di.injectable - decorate a function to declare dependencies
 from di_effect_core.runtime.di import di
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
@@ -258,9 +263,9 @@ class UserRepository:
 ```python
 from typing import Any, Callable, Optional, Union
 
-from di_effect_core.computation.core import Computation
+from di_effect_core.computation import Computation
 from di_effect_core.injector.config import DIConfig
-from di_effect_core.keys.core import DepKey
+from di_effect_core.keys import DepKey
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
 

@@ -18,9 +18,9 @@ from typing import Optional
 from typing import TypeVar
 
 import di_effect_compat.attrs as attrs  # noqa: PLR0402
-from di_effect_core.collections.pmap import PMap
-from di_effect_core.collections.pmap import pmap
-from di_effect_core.keys.core import NameKey
+from di_effect_compat.map_backend import MapBackend as PMap
+from di_effect_compat.map_backend import map_backend as pmap
+from di_effect_core.keys import NameKey
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.scope.manager import ScopeManager
 

@@ -8,7 +8,7 @@ import pytest
 
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.injector.asyncio import AsyncInjector
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 # ============================================================================
 # Helpers

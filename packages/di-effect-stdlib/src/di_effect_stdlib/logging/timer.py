@@ -16,8 +16,8 @@ from typing import Optional
 
 import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.runtime.wrapping import wraps
-from di_effect_stdlib.logging.core import BoundLogger
-from di_effect_stdlib.logging.core import get_logger
+from di_effect_stdlib.logging import BoundLogger
+from di_effect_stdlib.logging import get_logger
 
 # ============================================================================
 # Exports

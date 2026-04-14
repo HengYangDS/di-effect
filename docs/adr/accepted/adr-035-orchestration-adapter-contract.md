@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-035: Orchestration Adapter Contract
 
 - **Decision Makers**: Architecture Committee | Tech Lead
@@ -152,7 +157,7 @@ artifacts with deterministic ordering, explicit policy precedence, and parity te
 | Invariant      | How the design guarantees it                                                                                                    |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | Determinism    | Stable ordering and deterministic export identifiers                                                                            |
-| Parity         | Adapter parity tests against local [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) execution |
+| Parity         | Adapter parity tests against local [`Injector`](../../../packages/di-effect-core/src/di_effect_core.injector.py) execution |
 | Extension-only | Adapters live in extensions; core remains unchanged                                                                             |
 
 ### Key Object Mapping - SSOT

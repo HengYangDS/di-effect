@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Weekly Run-Mode Report Template (Historical, Sealed)
 
 - **Status**: Archived

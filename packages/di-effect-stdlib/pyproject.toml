@@ -61,6 +61,15 @@ logging = [
   "rich>=10.0.0",
 ]
 
+collections = [
+  "bidict>=0.22.0",
+]
+
+text = [
+  "inflection>=0.5.1",
+  "humanize>=4.0.0",
+]
+
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
@@ -68,6 +77,8 @@ all = [
   "di-effect-stdlib[config]",
   "di-effect-stdlib[datetime]",
   "di-effect-stdlib[logging]",
+  "di-effect-stdlib[collections]",
+  "di-effect-stdlib[text]",
 ]
 
 # ==============================================================================

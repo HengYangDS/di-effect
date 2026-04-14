@@ -11,9 +11,9 @@ Boundary: No runtime logic.
 
 from typing import TypeVar
 
-from di_effect_core.keys.core import DepKey
-from di_effect_core.keys.core import NameKey
-from di_effect_core.keys.core import TypeKey
+from di_effect_core.keys import DepKey
+from di_effect_core.keys import NameKey
+from di_effect_core.keys import TypeKey
 
 # ============================================================================
 # Exports

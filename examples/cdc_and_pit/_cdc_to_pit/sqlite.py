@@ -7,9 +7,9 @@
 import json
 import sqlite3
 
-from di_effect_db.sql_builder import build_create_table_sql
-from di_effect_db.sql_builder import build_drop_table_sql
-from di_effect_db.sql_builder import build_insert_sql
+from di_effect_adapters.db.sql_builder import build_create_table_sql
+from di_effect_adapters.db.sql_builder import build_drop_table_sql
+from di_effect_adapters.db.sql_builder import build_insert_sql
 
 # ============================================================================
 # Helpers

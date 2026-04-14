@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Repository Mechanism Landscape
 
 - **Status**: Active

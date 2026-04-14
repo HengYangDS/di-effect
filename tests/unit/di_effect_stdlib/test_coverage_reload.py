@@ -22,14 +22,18 @@ def test_stdlib_init_reload():
 
     for module in (
         stdlib_pkg,
-        casting_pkg,
         config_pkg,
         constants_pkg,
-        logging_pkg,
         typeguards_pkg,
     ):
         reloaded = importlib.reload(module)
         assert reloaded.__all__ == []
+    
+    reloaded_casting = importlib.reload(casting_pkg)
+    assert reloaded_casting.__all__ == ['cast', 'cast_result', 'try_cast']
+    
+    reloaded_logging = importlib.reload(logging_pkg)
+    assert 'get_logger' in reloaded_logging.__all__
 
 
 def test_stdlib_constants_reload():

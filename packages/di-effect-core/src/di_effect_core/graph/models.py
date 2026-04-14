@@ -14,7 +14,7 @@ from typing import Optional
 from typing import Tuple
 
 import di_effect_compat.attrs as attrs  # noqa: PLR0402
-from di_effect_core.keys.core import DepKey
+from di_effect_core.keys import DepKey
 
 # ============================================================================
 # Exports

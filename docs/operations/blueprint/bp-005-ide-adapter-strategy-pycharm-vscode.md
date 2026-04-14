@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # IDE Interaction Plane Adaptation Strategy (PyCharm / VS Code / Others)
 
 - **Status**: Active

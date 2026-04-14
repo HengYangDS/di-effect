@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Operations & Runbooks
 
 - **Category**: 03 - Operations & Runbooks

@@ -207,14 +207,14 @@ Auto-generated table. Run [RUN-65](runbook-registry.md) to refresh.
 
 | Extra    | Packages                                           | Notes                                                         |
 | -------- | -------------------------------------------------- | ------------------------------------------------------------- |
-| kafka    | di-effect-data, di-effect-events, di-effect-stream | Streaming clients and adapters.                               |
+| kafka    | di-effect-data, di-effect-orchestration (events), di-effect-orchestration (streaming) | Streaming clients and adapters.                               |
 | logging  | di-effect-observability, di-effect-stdlib          | Structured logging helpers.                                   |
-| mcp      | di-effect-ai, di-effect-api                        | MCP adapters.                                                 |
-| orjson   | di-effect-core, di-effect-serialization            | Fast JSON serialization.                                      |
-| pandas   | di-effect-dataeng, di-effect-dataframe             | Dataframe adapters.                                           |
-| postgres | di-effect-db, di-effect-events                     | Postgres connectors.                                          |
-| pydantic | di-effect-compat, di-effect-validators             | Pydantic validation helpers.                                  |
-| redis    | di-effect-db, di-effect-perf                       | Redis protocol connectors and caching (Dragonfly compatible). |
+| mcp      | di-effect-ai, di-effect-core (runtime.invocation.api)                        | MCP adapters.                                                 |
+| orjson   | di-effect-core, di-effect-stdlib (serialization)            | Fast JSON serialization.                                      |
+| pandas   | di-effect-data (dataeng), di-effect-data (dataframe)             | Dataframe adapters.                                           |
+| postgres | di-effect-db, di-effect-orchestration (events)                     | Postgres connectors.                                          |
+| pydantic | di-effect-compat, di-effect-stdlib (validators)             | Pydantic validation helpers.                                  |
+| redis    | di-effect-db, di-effect-core (dissolved)                       | Redis protocol connectors and caching (Dragonfly compatible). |
 
 <!-- extras-shared:end -->
 
@@ -236,39 +236,39 @@ Auto-generated table. Run [RUN-65](runbook-registry.md) to refresh.
 | -------------------------- | --------------- | ------------------------------------------------- |
 | di-effect-adapters         | none            | none                                              |
 | di-effect-ai               | mcp             | langchain, llama-index, openai                    |
-| di-effect-api              | mcp             | grpc                                              |
-| di-effect-async            | none            | none                                              |
+| di-effect-core (runtime.invocation.api)              | mcp             | grpc                                              |
+| di-effect-core (runtime.async_)            | none            | none                                              |
 | di-effect-cli              | none            | rich, tqdm                                        |
 | di-effect-cloud            | none            | boto3, oss                                        |
-| di-effect-collections      | none            | bidict                                            |
+| di-effect-stdlib (collections.bidict)      | none            | bidict                                            |
 | di-effect-compat           | pydantic        | immutables                                        |
 | di-effect-contracts        | none            | none                                              |
 | di-effect-core             | orjson          | docs, graph, makefun, wrapt                       |
 | di-effect-data             | kafka           | croniter, memmap                                  |
-| di-effect-dataeng          | pandas          | great_expectations, soda                          |
-| di-effect-dataframe        | pandas          | delta, fsspec, polars, pyarrow                    |
+| di-effect-data (dataeng)          | pandas          | great_expectations, soda                          |
+| di-effect-data (dataframe)        | pandas          | delta, fsspec, polars, pyarrow                    |
 | di-effect-db               | postgres, redis | adbc, dolphindb, duckdb, mssql, mysql, sqlalchemy |
-| di-effect-distributed      | none            | dask, ray                                         |
-| di-effect-events           | kafka, postgres | none                                              |
-| di-effect-fp               | none            | none                                              |
+| di-effect-data (distributed)      | none            | dask, ray                                         |
+| di-effect-orchestration (events)           | kafka, postgres | none                                              |
+| di-effect-core (collections.fp)               | none            | none                                              |
 | di-effect-governance       | none            | datahub, openlineage                              |
 | di-effect-ir-canonicalizer | none            | none                                              |
 | di-effect-observability    | logging         | metrics, otel, resources, stdlib                  |
 | di-effect-orchestration    | none            | airflow, dagster, dolphinscheduler, prefect       |
-| di-effect-perf             | redis           | parallel                                          |
-| di-effect-reactive         | none            | rx                                                |
-| di-effect-saga             | none            | none                                              |
+| di-effect-core (dissolved)             | redis           | parallel                                          |
+| di-effect-orchestration (reactive)         | none            | rx                                                |
+| di-effect-orchestration (saga)             | none            | none                                              |
 | di-effect-security         | none            | bcrypt, cryptography, pyjwt                       |
-| di-effect-serialization    | orjson          | msgpack, msgspec                                  |
+| di-effect-stdlib (serialization)    | orjson          | msgpack, msgspec                                  |
 | di-effect-stdlib           | logging         | config, datetime                                  |
-| di-effect-stream           | kafka           | rabbitmq                                          |
-| di-effect-surface          | none            | none                                              |
-| di-effect-system           | none            | filelock                                          |
+| di-effect-orchestration (streaming)           | kafka           | rabbitmq                                          |
+| di-effect-core (runtime.invocation)          | none            | none                                              |
+| di-effect-stdlib (sys_)           | none            | filelock                                          |
 | di-effect-test             | none            | none                                              |
-| di-effect-text             | none            | humanize, inflection                              |
+| di-effect-stdlib (text)             | none            | humanize, inflection                              |
 | di-effect-tooling          | none            | none                                              |
-| di-effect-validators       | pydantic        | marshmallow                                       |
-| di-effect-web              | none            | none                                              |
+| di-effect-stdlib (validators)       | pydantic        | marshmallow                                       |
+| di-effect-core (runtime.invocation.web)              | none            | none                                              |
 
 <!-- extras-per-package:end -->
 

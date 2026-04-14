@@ -134,7 +134,7 @@ python -m scripts.benchmarks.compare
 ```python
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 # Production configuration
 config = DIConfig(

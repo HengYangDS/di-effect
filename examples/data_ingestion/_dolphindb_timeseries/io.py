@@ -6,7 +6,7 @@
 
 from di_effect_data.io_runtime import IOManager
 from di_effect_data.memmap.io import register_memmap_io
-from di_effect_dataeng.io_connectors.registry import register_dolphindb_io
+from di_effect_data.dataeng.io_connectors.registry import register_dolphindb_io
 
 # ============================================================================
 # Helpers

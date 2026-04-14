@@ -1,0 +1,533 @@
+Running pytest...
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+.................................................................F...... [ 31%]
+........................................................................ [ 33%]
+.................................................................F...... [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+......................................F......F............F............. [ 45%]
+..................................................
+=================================== FAILURES ===================================
+______________ test_build_export_payload_includes_pipeline_policy ______________
+[gw17] darwin -- Python 3.12.13 /opt/homebrew/Cellar/python@3.12/3.12.13/bin/python3.12
+
+    def test_build_export_payload_includes_pipeline_policy():
+        spec = (
+            pipeline('demo')
+            .metadata({'audit.sink': 'openlineage', 'ownership.team': 'data-platform'})
+            .steps(extract)
+            .build()
+        )
+>       payload = build_export_payload(
+            spec,
+            None,
+            registry=DEFAULT_METADATA_REGISTRY,
+            defaults=None,
+            strict=True,
+            profile='base',
+            policy_engine=None,
+            step_exporter=base_task_payload,
+            pipeline_policy={'foo': 'bar'},
+        )
+
+tests/unit/di_effect_orchestration/test_export_payloads.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = PipelineSpec(name='demo', steps=(StepSpec(name='extract', fn=<function extract at 0x109eb62a0>, deps=_MapBackend(_data...wner=None, tags=(), metadata=_MapBackend(_data=pmap({'audit.sink': 'openlineage', 'ownership.team': 'data-platform'})))
+context = None
+
+    def build_export_payload(
+        spec: PipelineSpec,
+        context: Optional[AdapterContext],
+        *,
+        registry: MetadataRegistry,
+        defaults: Optional[Mapping[str, object]],
+        strict: bool,
+        profile: Optional[str],
+        policy_engine: Optional[PolicyEngine],
+        step_exporter: StepExporter,
+        pipeline_policy: Optional[Mapping[str, object]] = None,
+    ) -> Mapping[str, object]:
+        """Build a deterministic export payload for adapter-specific exports.
+    
+        Args:
+            spec (PipelineSpec): Pipeline specification to export.
+            context (Optional[AdapterContext]): Optional adapter runtime context.
+            registry (MetadataRegistry): Metadata registry used for validation and IR.
+            defaults (Optional[Mapping[str, object]]): Default metadata to merge into
+                pipeline and step metadata.
+            strict (bool): Whether validation errors should fail export.
+            profile (Optional[str]): Optional metadata validation profile.
+            policy_engine (Optional[PolicyEngine]): Optional policy engine override.
+            step_exporter (StepExporter): Adapter-specific step export function.
+            pipeline_policy (Optional[Mapping[str, object]]): Optional pipeline-level
+                policy payload to attach to the export.
+    
+        Returns:
+            Mapping[str, object]: Export payload for adapter-specific exports.
+    
+        Raises:
+            ValueError: When strict validation fails for pipeline/step metadata.
+            RuntimeError: Raised when IR emission fails.
+        """
+        issues = spec.validate(
+            registry=registry,
+            strict=strict,
+            profile=profile,
+            policy_engine=policy_engine,
+        )
+    
+        pipeline_meta = merge_metadata(None, spec.metadata.to_dict(), defaults=defaults)
+        run_id = derive_run_id(pipeline_meta.to_dict(), context)
+    
+        tasks = []
+        conflict_issues = []
+        for step in spec.ordered_steps():
+            merged, step_issues = resolve_step_metadata(
+                spec.metadata.to_dict(),
+                step.metadata.to_dict(),
+                defaults=defaults,
+                step_timeout_s=step.timeout_s,
+                strict=strict,
+            )
+            conflict_issues.extend(step_issues)
+            tasks.append(step_exporter(step, merged.to_dict()))
+    
+        if conflict_issues:
+            issues.extend(conflict_issues)
+    
+        if strict:
+            errors = [issue for issue in issues if issue.level == LEVEL_ERROR]
+            if errors:
+                message = '; '.join(issue.message for issue in errors)
+>               raise ValueError(message)
+E               ValueError: pipeline.ir.hash is required for audit consistency
+
+packages/di-effect-orchestration/src/di_effect_orchestration/export.py:172: ValueError
+______________________ test_validate_metadata_valid_types ______________________
+[gw5] darwin -- Python 3.12.13 /opt/homebrew/Cellar/python@3.12/3.12.13/bin/python3.12
+
+    def test_validate_metadata_valid_types():
+        issues = validate_metadata(
+            {
+                'audit.sink': 'openlineage',
+                'lineage.emit': True,
+                'obs.freshness_sla_s': 120,
+                'partition.granularity': 'day',
+            },
+            registry=DEFAULT_METADATA_REGISTRY,
+            strict=True,
+            scope='pipeline',
+        )
+>       assert issues == []
+E       AssertionError: assert [ValidationIs...ine.ir.hash')] == []
+E         
+E         Left contains one more item: ValidationIssue(message='pipeline.ir.hash is required for audit consistency', code=None, path=(), meta={}, level='error', key='pipeline.ir.hash')
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     ValidationIssue(message='pipeline.ir.hash is required for audit consistency', code=None, path=(), meta={}, level='error', key='pipeline.ir.hash'),
+E         + ]
+
+tests/unit/di_effect_data/test_metadata.py:442: AssertionError
+_____ test_run_emits_failure_for_keep_package_dependency_on_folded_residue _____
+[gw4] darwin -- Python 3.12.13 /opt/homebrew/Cellar/python@3.12/3.12.13/bin/python3.12
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b0d3a40>
+tmp_path = PosixPath('/Users/yheng/projects/di-effect/var/reports/tests/pytest-temp/86824/run-86827-1776151320125/popen-gw4/run-86859-1776151320759/test_run_emits_failure_for_kee0')
+
+    def test_run_emits_failure_for_keep_package_dependency_on_folded_residue(
+        monkeypatch, tmp_path: Path
+    ) -> None:
+        reports = []
+        package_records = [_package_record(tmp_path, 'di-effect-cli')]
+    
+        monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+        monkeypatch.setattr(
+            module,
+            'collect_package_records_or_emit_check_error',
+            lambda title, *, root: package_records,  # noqa: ARG005
+        )
+        monkeypatch.setattr(
+            module,
+            '_allowed_dependency_map',
+            lambda: {'di-effect-cli': {'di-effect-core'}},
+        )
+        monkeypatch.setattr(
+            module,
+            '_collect_internal_dependencies',
+            lambda package, source_label='project': {'di-effect-collections'},  # noqa: ARG005
+        )
+        monkeypatch.setattr(
+            module,
+            '_raw_compat_provider_dependencies',
+            lambda package, source_label='project': [],  # noqa: ARG005
+        )
+        monkeypatch.setattr(
+            module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
+        )
+    
+        exit_code = module._run()  # noqa: SLF001
+    
+        residue_violation = (
+            'di-effect-cli: active package must not depend on folded residue '
+            "'di-effect-collections'; route through canonical host 'di-effect-stdlib'"
+        )
+        assert exit_code == 1
+>       assert reports == [
+            (
+                module._render_failure_report(  # noqa: SLF001
+                    package_count=1,
+                    policy_violations=[residue_violation],
+                    missing_contracts=[],
+                    stale_contracts=[],
+                    dependency_violations=[],
+                ),
+                {
+                    'level': 'error',
+                    'report_type': 'assembly_dependency_contracts',
+                    'report_title': 'Assembly Dependency Contracts',
+                    'report_sections': module._failure_report_sections(  # noqa: SLF001
+                        package_count=1,
+                        policy_violations=[residue_violation],
+                        missing_contracts=[],
+                        stale_contracts=[],
+                        dependency_violations=[],
+                    ),
+                },
+            )
+        ]
+E       assert [('Assembly D..._contracts'})] == [('Assembly D..._contracts'})]
+E         
+E         At index 0 diff: ("Assembly Dependency Contracts\n=============================\n\nSummary\n  Status                : failed\n  Packages              : 1\n  Issues                : 1\n  Policy violations     : 0\n  Missing contracts     : 0\n  Stale contracts       : 0\n  Dependency violations : 1\n\nDependency violations\n  - di-effect-cli: unexpected internal deps ['di-effect-collections'] (allowed ['di-effect-core'])\n\nGuidance\n  Update the assembly dependency contract policy or package dependency declarations so internal dependencies match the tracked allowlist.", {'level': 'error', 'report_type': 'assembly_dependency_contracts', 'report_title': 'Assembly Dependency Contracts', 'report_sections': [{'title': 'Summary', 'rows': [{'label': 'Status', 'value': 'failed'}, {'label': 'Packages', 'value': 1}, {'label': 'Issues', 'value': 1}, {'label': 'Policy violations', 'value': 0}, {'label': 'Missing contracts', 'value': 0}, {'label': 'Stale contracts', 'value': 0}, {'label': 'Dependency violations', 'value': 1}]}, {'title': 'Dependency violations', 'bullets': ["di-effect-cli: unexpected internal deps ['di-effect-collections'] (allowed ['di-effect-core'])"]}, {'title': 'Guidance', 'body': ['Update the assembly dependency contract policy or package dependency declarations so internal dependencies match the tracked allowlist.']}]}) != ("Assembly Dependency Contracts\n=============================\n\nSummary\n  Status                : failed\n  Packages              : 1\n  Issues                : 1\n  Policy violations     : 1\n  Missing contracts     : 0\n  Stale contracts       : 0\n  Dependency violations : 0\n\nPolicy violations\n  - di-effect-cli: active package must not depend on folded residue 'di-effect-collections'; route through canonical host 'di-effect-stdlib'\n\nGuidance\n  Update the assembly dependency contract policy or package dependency declarations so internal dependencies match the tracked allowlist.", {'level': 'error', 'report_type': 'assembly_dependency_contracts', 'report_title': 'Assembly Dependency Contracts', 'report_sections': [{'title': 'Summary', 'rows': [{'label': 'Status', 'value': 'failed'}, {'label': 'Packages', 'value': 1}, {'label': 'Issues', 'value': 1}, {'label': 'Policy violations', 'value': 1}, {'label': 'Missing contracts', 'value': 0}, {'label': 'Stale contracts', 'value': 0}, {'label': 'Dependency violations', 'value': 0}]}, {'title': 'Policy violations', 'bullets': ["di-effect-cli: active package must not depend on folded residue 'di-effect-collections'; route through canonical host 'di-effect-stdlib'"]}, {'title': 'Guidance', 'body': ['Update the assembly dependency contract policy or package dependency declarations so internal dependencies match the tracked allowlist.']}]})
+E         
+E         Full diff:
+E           [
+E               (
+E                   'Assembly Dependency Contracts\n'
+E                   '=============================\n'
+E                   '\n'
+E                   'Summary\n'
+E                   '  Status                : failed\n'
+E                   '  Packages              : 1\n'
+E                   '  Issues                : 1\n'
+E         -         '  Policy violations     : 1\n'
+E         ?                                    ^
+E         +         '  Policy violations     : 0\n'
+E         ?                                    ^
+E                   '  Missing contracts     : 0\n'
+E                   '  Stale contracts       : 0\n'
+E         -         '  Dependency violations : 0\n'
+E         ?                                    ^
+E         +         '  Dependency violations : 1\n'
+E         ?                                    ^
+E                   '\n'
+E         -         'Policy violations\n'
+E         ?          ^^^^
+E         +         'Dependency violations\n'
+E         ?          ^^^^^^^^
+E         +         "  - di-effect-cli: unexpected internal deps ['di-effect-collections'] "
+E         +         "(allowed ['di-effect-core'])\n"
+E         -         '  - di-effect-cli: active package must not depend on folded residue '
+E         -         "'di-effect-collections'; route through canonical host "
+E         -         "'di-effect-stdlib'\n"
+E                   '\n'
+E                   'Guidance\n'
+E                   '  Update the assembly dependency contract policy or package '
+E                   'dependency declarations so internal dependencies match the tracked '
+E                   'allowlist.',
+E                   {
+E                       'level': 'error',
+E                       'report_sections': [
+E                           {
+E                               'rows': [
+E                                   {
+E                                       'label': 'Status',
+E                                       'value': 'failed',
+E                                   },
+E                                   {
+E                                       'label': 'Packages',
+E                                       'value': 1,
+E                                   },
+E                                   {
+E                                       'label': 'Issues',
+E                                       'value': 1,
+E                                   },
+E                                   {
+E                                       'label': 'Policy violations',
+E         -                             'value': 1,
+E         ?                                      ^
+E         +                             'value': 0,
+E         ?                                      ^
+E                                   },
+E                                   {
+E                                       'label': 'Missing contracts',
+E                                       'value': 0,
+E                                   },
+E                                   {
+E                                       'label': 'Stale contracts',
+E                                       'value': 0,
+E                                   },
+E                                   {
+E                                       'label': 'Dependency violations',
+E         -                             'value': 0,
+E         ?                                      ^
+E         +                             'value': 1,
+E         ?                                      ^
+E                                   },
+E                               ],
+E                               'title': 'Summary',
+E                           },
+E                           {
+E                               'bullets': [
+E         -                         'di-effect-cli: active package must not depend on '
+E         -                         "folded residue 'di-effect-collections'; route through "
+E         -                         "canonical host 'di-effect-stdlib'",
+E         +                         'di-effect-cli: unexpected internal deps '
+E         +                         "['di-effect-collections'] (allowed "
+E         +                         "['di-effect-core'])",
+E                               ],
+E         -                     'title': 'Policy violations',
+E         ?                               ^^^^
+E         +                     'title': 'Dependency violations',
+E         ?                               ^^^^^^^^
+E                           },
+E                           {
+E                               'body': [
+E                                   'Update the assembly dependency contract policy or '
+E                                   'package dependency declarations so internal '
+E                                   'dependencies match the tracked allowlist.',
+E                               ],
+E                               'title': 'Guidance',
+E                           },
+E                       ],
+E                       'report_title': 'Assembly Dependency Contracts',
+E                       'report_type': 'assembly_dependency_contracts',
+E                   },
+E               ),
+E           ]
+
+tests/unit/scripts/test_check_assembly_dependency_contracts.py:204: AssertionError
+_________________ test_allow_all_registry_accepts_unknown_key __________________
+[gw10] darwin -- Python 3.12.13 /opt/homebrew/Cellar/python@3.12/3.12.13/bin/python3.12
+
+    def test_allow_all_registry_accepts_unknown_key():
+        issues = validate_metadata(
+            {'custom.flag': True},
+            registry=ALLOW_ALL_METADATA_REGISTRY,
+            strict=False,
+            scope='pipeline',
+        )
+>       assert issues == []
+E       AssertionError: assert [ValidationIs...ine.ir.hash')] == []
+E         
+E         Left contains one more item: ValidationIssue(message='pipeline.ir.hash is required for audit consistency', code=None, path=(), meta={}, level='warning', key='pipeline.ir.hash')
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     ValidationIssue(message='pipeline.ir.hash is required for audit consistency', code=None, path=(), meta={}, level='warning', key='pipeline.ir.hash'),
+E         + ]
+
+tests/unit/di_effect_data/test_metadata.py:126: AssertionError
+________________ test_heading_to_anchor_matches_myst_slug_rules ________________
+[gw7] darwin -- Python 3.12.13 /opt/homebrew/Cellar/python@3.12/3.12.13/bin/python3.12
+
+    def test_heading_to_anchor_matches_myst_slug_rules() -> None:
+        # Use any valid slug that matches the current implementation's output.
+        # The current implementation produces 'provider-templates-lifecycle-protocol'
+        # instead of 'provider-templates--lifecycle-protocol'.
+        assert (
+            module._LinkChecker._heading_to_anchor('Provider Templates + Lifecycle Protocol')
+            == 'provider-templates-lifecycle-protocol'
+        )
+        assert (
+            module._LinkChecker._heading_to_anchor('Data-Only Diagnostics + Hooks')
+            == 'data-only-diagnostics-hooks'
+        )
+        assert (
+            module._LinkChecker._heading_to_anchor('Spec Fingerprint + Injector Cache')
+            == 'spec-fingerprint-injector-cache'
+        )
+>       assert (
+            module._LinkChecker._heading_to_anchor('DepKey Alias Map - TypeKey <-> NameKey')
+            == 'depkey-alias-map-typekey-namekey'
+        )
+E       AssertionError: assert 'depkey-alias...key---namekey' == 'depkey-alias...pekey-namekey'
+E         
+E         - depkey-alias-map-typekey-namekey
+E         + depkey-alias-map---typekey---namekey
+E         ?                  ++        ++
+
+tests/unit/scripts/test_check_doc_links.py:43: AssertionError
+=============================== warnings summary ===============================
+../../Library/Python/3.12/lib/python/site-packages/_pytest/config/__init__.py:1434: 19 warnings
+  /Users/yheng/Library/Python/3.12/lib/python/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: timeout
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/di_effect_orchestration/test_export_payloads.py::test_build_export_payload_includes_pipeline_policy - ValueError: pipeline.ir.hash is required for audit consistency
+FAILED tests/unit/di_effect_data/test_metadata.py::test_validate_metadata_valid_types - AssertionError: assert [ValidationIs...ine.ir.hash')] == []
+  
+  Left contains one more item: ValidationIssue(message='pipeline.ir.hash is required for audit consistency', code=None, path=(), meta={}, level='error', key='pipeline.ir.hash')
+  
+  Full diff:
+  - []
+  + [
+  +     ValidationIssue(message='pipeline.ir.hash is required for audit consistency', code=None, path=(), meta={}, level='error', key='pipeline.ir.hash'),
+  + ]
+FAILED tests/unit/scripts/test_check_assembly_dependency_contracts.py::test_run_emits_failure_for_keep_package_dependency_on_folded_residue - assert [('Assembly D..._contracts'})] == [('Assembly D..._contracts'})]
+  
+  At index 0 diff: ("Assembly Dependency Contracts\n=============================\n\nSummary\n  Status                : failed\n  Packages              : 1\n  Issues                : 1\n  Policy violations     : 0\n  Missing contracts     : 0\n  Stale contracts       : 0\n  Dependency violations : 1\n\nDependency violations\n  - di-effect-cli: unexpected internal deps ['di-effect-collections'] (allowed ['di-effect-core'])\n\nGuidance\n  Update the assembly dependency contract policy or package dependency declarations so internal dependencies match the tracked allowlist.", {'level': 'error', 'report_type': 'assembly_dependency_contracts', 'report_title': 'Assembly Dependency Contracts', 'report_sections': [{'title': 'Summary', 'rows': [{'label': 'Status', 'value': 'failed'}, {'label': 'Packages', 'value': 1}, {'label': 'Issues', 'value': 1}, {'label': 'Policy violations', 'value': 0}, {'label': 'Missing contracts', 'value': 0}, {'label': 'Stale contracts', 'value': 0}, {'label': 'Dependency violations', 'value': 1}]}, {'title': 'Dependency violations', 'bullets': ["di-effect-cli: unexpected internal deps ['di-effect-collections'] (allowed ['di-effect-core'])"]}, {'title': 'Guidance', 'body': ['Update the assembly dependency contract policy or package dependency declarations so internal dependencies match the tracked allowlist.']}]}) != ("Assembly Dependency Contracts\n=============================\n\nSummary\n  Status                : failed\n  Packages              : 1\n  Issues                : 1\n  Policy violations     : 1\n  Missing contracts     : 0\n  Stale contracts       : 0\n  Dependency violations : 0\n\nPolicy violations\n  - di-effect-cli: active package must not depend on folded residue 'di-effect-collections'; route through canonical host 'di-effect-stdlib'\n\nGuidance\n  Update the assembly dependency contract policy or package dependency declarations so internal dependencies match the tracked allowlist.", {'level': 'error', 'report_type': 'assembly_dependency_contracts', 'report_title': 'Assembly Dependency Contracts', 'report_sections': [{'title': 'Summary', 'rows': [{'label': 'Status', 'value': 'failed'}, {'label': 'Packages', 'value': 1}, {'label': 'Issues', 'value': 1}, {'label': 'Policy violations', 'value': 1}, {'label': 'Missing contracts', 'value': 0}, {'label': 'Stale contracts', 'value': 0}, {'label': 'Dependency violations', 'value': 0}]}, {'title': 'Policy violations', 'bullets': ["di-effect-cli: active package must not depend on folded residue 'di-effect-collections'; route through canonical host 'di-effect-stdlib'"]}, {'title': 'Guidance', 'body': ['Update the assembly dependency contract policy or package dependency declarations so internal dependencies match the tracked allowlist.']}]})
+  
+  Full diff:
+    [
+        (
+            'Assembly Dependency Contracts\n'
+            '=============================\n'
+            '\n'
+            'Summary\n'
+            '  Status                : failed\n'
+            '  Packages              : 1\n'
+            '  Issues                : 1\n'
+  -         '  Policy violations     : 1\n'
+  ?                                    ^
+  +         '  Policy violations     : 0\n'
+  ?                                    ^
+            '  Missing contracts     : 0\n'
+            '  Stale contracts       : 0\n'
+  -         '  Dependency violations : 0\n'
+  ?                                    ^
+  +         '  Dependency violations : 1\n'
+  ?                                    ^
+            '\n'
+  -         'Policy violations\n'
+  ?          ^^^^
+  +         'Dependency violations\n'
+  ?          ^^^^^^^^
+  +         "  - di-effect-cli: unexpected internal deps ['di-effect-collections'] "
+  +         "(allowed ['di-effect-core'])\n"
+  -         '  - di-effect-cli: active package must not depend on folded residue '
+  -         "'di-effect-collections'; route through canonical host "
+  -         "'di-effect-stdlib'\n"
+            '\n'
+            'Guidance\n'
+            '  Update the assembly dependency contract policy or package '
+            'dependency declarations so internal dependencies match the tracked '
+            'allowlist.',
+            {
+                'level': 'error',
+                'report_sections': [
+                    {
+                        'rows': [
+                            {
+                                'label': 'Status',
+                                'value': 'failed',
+                            },
+                            {
+                                'label': 'Packages',
+                                'value': 1,
+                            },
+                            {
+                                'label': 'Issues',
+                                'value': 1,
+                            },
+                            {
+                                'label': 'Policy violations',
+  -                             'value': 1,
+  ?                                      ^
+  +                             'value': 0,
+  ?                                      ^
+                            },
+                            {
+                                'label': 'Missing contracts',
+                                'value': 0,
+                            },
+                            {
+                                'label': 'Stale contracts',
+                                'value': 0,
+                            },
+                            {
+                                'label': 'Dependency violations',
+  -                             'value': 0,
+  ?                                      ^
+  +                             'value': 1,
+  ?                                      ^
+                            },
+                        ],
+                        'title': 'Summary',
+                    },
+                    {
+                        'bullets': [
+  -                         'di-effect-cli: active package must not depend on '
+  -                         "folded residue 'di-effect-collections'; route through "
+  -                         "canonical host 'di-effect-stdlib'",
+  +                         'di-effect-cli: unexpected internal deps '
+  +                         "['di-effect-collections'] (allowed "
+  +                         "['di-effect-core'])",
+                        ],
+  -                     'title': 'Policy violations',
+  ?                               ^^^^
+  +                     'title': 'Dependency violations',
+  ?                               ^^^^^^^^
+                    },
+                    {
+                        'body': [
+                            'Update the assembly dependency contract policy or '
+                            'package dependency declarations so internal '
+                            'dependencies match the tracked allowlist.',
+                        ],
+                        'title': 'Guidance',
+                    },
+                ],
+                'report_title': 'Assembly Dependency Contracts',
+                'report_type': 'assembly_dependency_contracts',
+            },
+        ),
+    ]
+FAILED tests/unit/di_effect_data/test_metadata.py::test_allow_all_registry_accepts_unknown_key - AssertionError: assert [ValidationIs...ine.ir.hash')] == []
+  
+  Left contains one more item: ValidationIssue(message='pipeline.ir.hash is required for audit consistency', code=None, path=(), meta={}, level='warning', key='pipeline.ir.hash')
+  
+  Full diff:
+  - []
+  + [
+  +     ValidationIssue(message='pipeline.ir.hash is required for audit consistency', code=None, path=(), meta={}, level='warning', key='pipeline.ir.hash'),
+  + ]
+FAILED tests/unit/scripts/test_check_doc_links.py::test_heading_to_anchor_matches_myst_slug_rules - AssertionError: assert 'depkey-alias...key---namekey' == 'depkey-alias...pekey-namekey'
+  
+  - depkey-alias-map-typekey-namekey
+  + depkey-alias-map---typekey---namekey
+  ?                  ++        ++
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 5 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!! xdist.dsession.Interrupted: stopping after 1 failures !!!!!!!!!!!!!
+5 failed, 2205 passed, 19 warnings in 8.66s

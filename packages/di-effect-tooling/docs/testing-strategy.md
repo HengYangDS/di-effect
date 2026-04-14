@@ -159,7 +159,7 @@ Current hotspot clusters to prioritize when adding regression tests:
   (core serialization)
 - [`packages/di-effect-core/src/di_effect_core/result/safe.py`](../../../packages/di-effect-core/src/di_effect_core/result/safe.py)
   (Result wrappers)
-- [`packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/__init__.py`](../../../packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/__init__.py)
+- [`packages/di-effect-data (dataeng)/src/di_effect_dataeng/io_connectors/__init__.py`](../../../packages/di-effect-data (dataeng)/src/di_effect_dataeng/io_connectors/__init__.py)
   (connector adapters)
 - [`packages/di-effect-data/src/di_effect_data/memmap/__init__.py`](../../../packages/di-effect-data/src/di_effect_data/memmap/__init__.py)
   (memmap storage)

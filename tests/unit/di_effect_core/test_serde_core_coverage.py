@@ -11,7 +11,7 @@ import uuid
 
 import pytest
 
-import di_effect_core.serde.core as serde
+import di_effect_core.serde as serde
 from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
 
 # ============================================================================

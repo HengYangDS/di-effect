@@ -17,10 +17,10 @@ from typing import Optional
 from typing import Tuple
 from typing import Union
 
-from di_effect_core.compiler.core import ExecutionPlan
-from di_effect_core.computation.core import Computation
+from di_effect_core.compiler import ExecutionPlan
+from di_effect_core.computation import Computation
 from di_effect_core.injector.config import ResolutionMetrics
-from di_effect_core.injector.plan_cache.core import _PlanCacheEntry
+from di_effect_core.injector.plan_cache import _PlanCacheEntry
 from di_effect_core.injector.plan_cache.ops import emit_plan_cache_event
 from di_effect_core.injector.plan_ops.cache import comp_cache_key
 from di_effect_core.injector.plan_ops.compile import compile_plan

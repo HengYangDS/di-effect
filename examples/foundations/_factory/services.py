@@ -7,7 +7,7 @@
 import functools
 
 from di_effect_core.markers.injection import Inject
-from di_effect_db.sql_builder import build_select_sql
+from di_effect_adapters.db.sql_builder import build_select_sql
 from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.foundations._factory.interfaces import Database
 

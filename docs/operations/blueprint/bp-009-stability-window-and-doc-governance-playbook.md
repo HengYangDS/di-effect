@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # P2/P3 Landing Playbook (Stability Window + Deep Doc Governance)
 
 - **Status**: Frozen

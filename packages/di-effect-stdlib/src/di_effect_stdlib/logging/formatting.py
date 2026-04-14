@@ -15,7 +15,7 @@ from datetime import timezone
 from typing import Any
 from typing import Mapping
 
-from di_effect_core.serde.core import safe_encode
+from di_effect_core.serde import safe_encode
 
 # ============================================================================
 # Exports

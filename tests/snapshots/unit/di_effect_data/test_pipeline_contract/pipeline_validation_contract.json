@@ -17,6 +17,14 @@
   },
   {
     "code": null,
+    "key": "pipeline.ir.hash",
+    "level": "warning",
+    "message": "pipeline.ir.hash is required for audit consistency",
+    "meta": {},
+    "path": []
+  },
+  {
+    "code": null,
     "key": "run_context",
     "level": "error",
     "message": "run_context is required when run.context.required is true",

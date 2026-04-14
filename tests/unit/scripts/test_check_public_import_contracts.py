@@ -69,7 +69,7 @@ def test_scan_markdown_flags_package_root_symbol_forwarding() -> None:
 
     assert len(issues) == 1
     assert 'README.md:2:' in issues[0]
-    assert 'from di_effect_core.injector.core import Injector' in issues[0]
+    assert 'from di_effect_core.injector import Injector' in issues[0]
 
 
 def test_scan_markdown_flags_multiple_package_root_symbol_forwarding() -> None:
@@ -81,7 +81,7 @@ def test_scan_markdown_flags_multiple_package_root_symbol_forwarding() -> None:
     assert len(issues) == 2
     assert all('README.md:2:' in issue for issue in issues)
     assert any(
-        'from di_effect_data.pipeline.spec.core import StepSpec' in issue for issue in issues
+        'from di_effect_data.pipeline.spec import StepSpec' in issue for issue in issues
     )
     assert any('from di_effect_data.pipeline.steps import pipeline' in issue for issue in issues)
 

@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Operational Closeout Pilot Checklist And Dry-Run
 
 - **Status**: Transitional

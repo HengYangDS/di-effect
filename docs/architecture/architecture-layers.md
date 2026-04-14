@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Architecture Layers and Concurrency
 
 - **Last Updated**: 2026-03-31

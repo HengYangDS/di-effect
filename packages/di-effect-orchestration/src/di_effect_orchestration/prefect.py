@@ -17,8 +17,8 @@ import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.policy.engine import PolicyEngine
 from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
 from di_effect_data.metadata_registry.registry import MetadataRegistry
-from di_effect_data.pipeline.spec.core import PipelineSpec
-from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_data.pipeline.spec import PipelineSpec
+from di_effect_data.pipeline.spec import StepSpec
 from di_effect_data.runtime import AdapterContext
 from di_effect_orchestration.adapters import ADAPTER_KIND_ORCHESTRATION
 from di_effect_orchestration.adapters import CAP_EXPORT

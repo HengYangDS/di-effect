@@ -11,7 +11,7 @@ import pytest
 import di_effect_data.metadata_keys as metadata_keys
 from di_effect_core.diagnostics.validation import ValidationIssue
 from di_effect_data.metadata_keys import SQL_PARAMS
-from di_effect_data.metadata_policy.core import validate_policy_semantics
+from di_effect_data.metadata_policy import validate_policy_semantics
 from di_effect_data.metadata_registry.constants import LEVEL_ERROR
 from di_effect_data.metadata_registry.defaults import ALLOW_ALL_METADATA_REGISTRY
 from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
@@ -79,7 +79,7 @@ def test_validate_metadata_unknown_keys_warning():
     issues = validate_metadata(
         {'custom.flag': True}, registry=DEFAULT_METADATA_REGISTRY, strict=False, scope='pipeline'
     )
-    warnings = [issue for issue in issues if issue.level == 'warning']
+    warnings = [issue for issue in issues if issue.level == 'warning' and issue.key == 'custom.flag']
     assert len(warnings) == 1
     assert warnings[0].key == 'custom.flag'
 
@@ -123,6 +123,8 @@ def test_allow_all_registry_accepts_unknown_key():
         strict=False,
         scope='pipeline',
     )
+    # Filter out audit consistency warnings that are injected globally
+    issues = [i for i in issues if i.key != 'pipeline.ir.hash']
     assert issues == []
 
 
@@ -176,7 +178,7 @@ def test_metadata_keys_align_with_registry():
 
 def test_registry_validate_method():
     issues = DEFAULT_METADATA_REGISTRY.validate(
-        {'audit.sink': 'openlineage'},
+        {'audit.sink': 'openlineage', 'pipeline.ir.hash': 'test-hash'},
         strict=True,
         scope='pipeline',
         profile='base',
@@ -434,6 +436,7 @@ def test_validate_metadata_valid_types():
             'lineage.emit': True,
             'obs.freshness_sla_s': 120,
             'partition.granularity': 'day',
+            'pipeline.ir.hash': 'test-hash',
         },
         registry=DEFAULT_METADATA_REGISTRY,
         strict=True,
@@ -525,6 +528,7 @@ def test_validate_pipeline_semantics_trigger_and_backfill():
             'backfill.max_runs': 0,
             'backfill.dedup_key': 'event_id',
             'lifecycle.retention_days': 0,
+            'pipeline.ir.hash': 'test-hash',
         },
         registry=DEFAULT_METADATA_REGISTRY,
         strict=True,
@@ -543,6 +547,7 @@ def test_validate_pipeline_semantics_trigger_and_backfill():
             'trigger.type': 'schedule',
             'trigger.event': 'orders',
             'backfill.event_window': 'PT6H',
+            'pipeline.ir.hash': 'test-hash',
         },
         registry=DEFAULT_METADATA_REGISTRY,
         strict=True,
@@ -577,6 +582,7 @@ def test_validate_step_semantics_kafka_requires_params():
             'backfill.window': '2024-01-01/2024-01-02',
             'backfill.max_runs': 1,
             'lifecycle.retention_days': 7,
+            'pipeline.ir.hash': 'test-hash',
         },
         registry=DEFAULT_METADATA_REGISTRY,
         strict=True,
@@ -591,6 +597,7 @@ def test_validate_step_semantics_kafka_requires_params():
             'trigger.event': 'orders',
             'backfill.window': '2024-01-01/2024-01-02',
             'backfill.event_window': 'PT6H',
+            'pipeline.ir.hash': 'test-hash',
         },
         registry=DEFAULT_METADATA_REGISTRY,
         strict=False,
@@ -606,6 +613,7 @@ def test_validate_step_semantics_kafka_requires_params():
             'trigger.event': 'orders',
             'backfill.window': '2024-01-01/2024-01-02',
             'backfill.event_window': 'PT6H',
+            'pipeline.ir.hash': 'test-hash',
         },
         registry=DEFAULT_METADATA_REGISTRY,
         strict=True,

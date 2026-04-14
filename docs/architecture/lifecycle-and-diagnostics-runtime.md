@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Lifecycle and Diagnostics
 
 - **Status**: Active
@@ -36,7 +41,7 @@ completeness checks, and runtime-health routing.
 
 ```python
 ## Manual registration example
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 
 class Databasee:
@@ -176,7 +181,7 @@ class Injector:
 
 ```python
 ## Automatic constructor injection
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 
@@ -216,7 +221,7 @@ user_service = injector.resolve(UserService)  # db and cache injected automatica
 
 ```python
 ## Circular dependency
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 
@@ -324,7 +329,7 @@ class Lazy(Generic[T]):
 ```python
 ## Break cycles
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 
@@ -473,7 +478,7 @@ class Injector:
 
 ```python
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 injector = Injector()
 
@@ -578,7 +583,7 @@ flowchart LR
 ```python
 ## Example error
 from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 
 class Database:
@@ -634,7 +639,7 @@ Fix suggestions:
 `DiagnosticsReport` turns diagnostics into a first-class data object.
 
 ```python
-from di_effect_core.diagnostics.core import DiagnosticsReport
+from di_effect_core.diagnostics import DiagnosticsReport
 from di_effect_core.exceptions.contract import ContractError
 
 report = DiagnosticsReport(
@@ -647,7 +652,7 @@ raise ContractError("Marker validation failed", diagnostics=report)
 
 ```python
 from di_effect_core.injector.config import DIConfig
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 injector = Injector(
     config=DIConfig(diagnostics_level="debug", plan_cache_auto_prune=True)

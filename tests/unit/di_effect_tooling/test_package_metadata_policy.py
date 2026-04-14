@@ -21,9 +21,6 @@ def test_defaults_are_loaded():
     assert package_metadata_policy.PACKAGE_TOPOLOGY_BY_NAME['di-effect-core'].track == 'shared'
     assert package_metadata_policy.PACKAGE_TOPOLOGY_BY_NAME['di-effect-core'].role == 'kernel'
     assert package_metadata_policy.PACKAGE_TOPOLOGY_BY_NAME['di-effect-core'].disposition == 'keep'
-    assert package_metadata_policy.PACKAGE_TOPOLOGY_BY_NAME['di-effect-async'].target == (
-        'di-effect-core'
-    )
 
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):

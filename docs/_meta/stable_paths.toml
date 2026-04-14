@@ -146,22 +146,6 @@ freeze_level = "hard"
 description = "Primary machine contract telling agents which paths are safe to hardcode"
 
 [[stable_path]]
-path = "docs/guides/reference/documentation-operating-model.md"
-reason = "DocOS operating model — cross-project reusable mechanism"
-consumers = ["doc-governance", "all-agents"]
-audience = "both"
-freeze_level = "soft"
-description = "Abstract DocOS mechanisms reusable across projects"
-
-[[stable_path]]
-path = "docs/guides/reference/documentation-system-adoption.md"
-reason = "DocOS adoption contract for this repository"
-consumers = ["doc-governance"]
-audience = "both"
-freeze_level = "soft"
-description = "Formal adoption contract defining DocOS settlement boundary"
-
-[[stable_path]]
 path = "docs/_meta/stable_paths.toml"
 reason = "Self-referential — the stable paths contract itself must be stable"
 consumers = ["generate_docos_artifacts", "check_doc_stable_paths"]

@@ -6,7 +6,7 @@
 
 import functools
 
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 from di_effect_stdlib.logging.output import ConsoleOutput
 from examples.orchestration._factor_scheduler.calculator import FactorCalculator

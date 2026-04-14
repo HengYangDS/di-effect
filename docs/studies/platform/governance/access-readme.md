@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Access & Security
 
 - **Category**: 05 - Access & Security

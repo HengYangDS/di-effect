@@ -44,7 +44,7 @@ capabilities:
 # Core packages
 pip install -e packages/di-effect-core
 pip install -e packages/di-effect-data
-pip install -e packages/di-effect-dataeng
+pip install -e packages/di-effect-data (dataeng)
 pip install -e packages/di-effect-governance
 
 # Optional: Streaming support
@@ -974,7 +974,7 @@ zipper = merge_cdc_events(events_sorted)
 - **Governance API**:
   [`di_effect_governance`](../../packages/di-effect-governance/src/di_effect_governance/__init__.py)
 - **Cost API**:
-  [`di_effect_dataeng.cost`](../../packages/di-effect-dataeng/src/di_effect_dataeng/cost.py)
+  [`di_effect_dataeng.cost`](../../packages/di-effect-data (dataeng)/src/di_effect_dataeng/cost.py)
 
 ### Related Examples
 
