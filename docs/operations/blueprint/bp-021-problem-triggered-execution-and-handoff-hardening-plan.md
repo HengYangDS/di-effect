@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Trigger-Based Execution Entry and Handoff Hardening Plan
 
 - **Status**: Active

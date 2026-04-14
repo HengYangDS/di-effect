@@ -8,7 +8,7 @@ from typing import ClassVar
 from typing import Dict
 
 from di_effect_data.io_runtime import IOManager
-from di_effect_dataeng.io_connectors.registry import register_object_store_io
+from di_effect_data.dataeng.io_connectors.registry import register_object_store_io
 
 # ============================================================================
 # Helpers

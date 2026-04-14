@@ -17,7 +17,7 @@ from di_effect_compat.map_backend import MapBackend
 from di_effect_compat.map_backend import MapBackendFactory
 from di_effect_compat.map_backend import map_backend
 from di_effect_core.exceptions.contract import ContractError
-from di_effect_core.keys.core import DepKey
+from di_effect_core.keys import DepKey
 from di_effect_core.keys.normalize import ensure_dep_key
 from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.scope import Scope

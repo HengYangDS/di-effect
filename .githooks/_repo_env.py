@@ -51,26 +51,7 @@ _FALLBACKS = SimpleNamespace(
 # ============================================================================
 
 
-def load_stdlib_text_module() -> ModuleType:
-    """Load canonical repo stdlib text helpers by path with conservative fallbacks."""
-    inserted = str(_STDLIB_SRC)
-    try:
-        if inserted not in sys.path:
-            sys.path.insert(0, inserted)
-        spec = importlib.util.spec_from_file_location(
-            '_repo_stdlib_text',
-            _STDLIB_SRC / 'di_effect_stdlib' / 'io' / 'text.py',
-        )
-        if spec is None or spec.loader is None:
-            raise ImportError('Could not resolve stdlib text helpers by path.')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        return module
-    except (AttributeError, FileNotFoundError, ImportError, OSError, ValueError) as exc:
-        raise ImportError(f'Failed to load stdlib text helpers from {_STDLIB_SRC}') from exc
-    finally:
-        while inserted in sys.path:
-            sys.path.remove(inserted)
+from _hook.repo_loaders import load_stdlib_text_module
 
 
 def load_tooling_commands_module() -> ModuleType:

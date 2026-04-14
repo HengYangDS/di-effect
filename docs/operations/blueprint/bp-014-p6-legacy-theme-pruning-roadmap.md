@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # P6 Document Governance: planning/02 Theme Pruning Roadmap
 
 - **Status**: Frozen

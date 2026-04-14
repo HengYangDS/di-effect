@@ -28,6 +28,7 @@ dependencies = [
   "di-effect-compat>=0.4.0",
   "di-effect-stdlib>=0.4.0",
   "di-effect-data>=0.4.0",
+  "di-effect-adapters>=0.4.0",
 
   # ---------------------------------------------------------------------------
   # Foundation (Type System + Metadata)
@@ -60,6 +61,14 @@ prefect = [
   "prefect>=2.0.0; python_version >= '3.10'",
 ]
 
+kafka = [
+  "kafka-python>=2.0.0",
+]
+
+postgres = [
+  "psycopg2-binary>=2.9.0",
+]
+
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
@@ -68,6 +77,8 @@ all = [
   "di-effect-orchestration[dagster]",
   "di-effect-orchestration[dolphinscheduler]",
   "di-effect-orchestration[prefect]",
+  "di-effect-orchestration[kafka]",
+  "di-effect-orchestration[postgres]",
 ]
 
 # ==============================================================================

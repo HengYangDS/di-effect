@@ -23,8 +23,8 @@ from di_effect_core.exceptions.config import ConfigError
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
 from di_effect_core.result.safe import attempt
-from di_effect_stdlib.casting.core import cast
-from di_effect_stdlib.casting.core import cast_result
+from di_effect_stdlib.casting import cast
+from di_effect_stdlib.casting import cast_result
 from di_effect_stdlib.constants.strings import DEFAULT_DELIMITER
 
 # ============================================================================

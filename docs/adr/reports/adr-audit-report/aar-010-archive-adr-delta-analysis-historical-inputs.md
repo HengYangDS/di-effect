@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR Audit Report: Archive ADR Delta Analysis (Historical Inputs)
 
 - **Status**: Active

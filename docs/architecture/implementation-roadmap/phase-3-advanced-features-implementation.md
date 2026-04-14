@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Phase 3: Advanced Features Implementation - 8 Days
 
 - **Status**: Active
@@ -94,7 +99,7 @@ plans.
 from typing import Any
 
 from di_effect_compat.attrs import frozen
-from di_effect_core.compiler.core import ExecutionPlan, compile_execution_plan
+from di_effect_core.compiler import ExecutionPlan, compile_execution_plan
 
 
 def _comp_key(comp) -> object:
@@ -229,7 +234,7 @@ class GlobalCache:
 
 ```python
 from di_effect_core.runtime.di import di
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 

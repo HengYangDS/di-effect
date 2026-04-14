@@ -17,10 +17,10 @@ from di_effect_core.exceptions.resource import CacheSizeExceededError
 from di_effect_core.exceptions.resource import FactoryTimeoutError
 from di_effect_core.exceptions.resource import GraphSizeExceededError
 from di_effect_core.exceptions.resource import ResolutionTimeoutError
-from di_effect_core.graph.core import DependencyGraph
+from di_effect_core.graph import DependencyGraph
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
-from di_effect_core.keys.core import TypeKey
+from di_effect_core.keys import TypeKey
 from di_effect_core.scope.manager import ScopeManager
 
 # ============================================================================
@@ -240,7 +240,7 @@ def test_resolution_depth_limit_with_mocked_stack():
     """Verify max_resolution_depth is checked during resolution."""
     from di_effect_core.exceptions.resource import ResolutionDepthExceededError
     from di_effect_core.injector.resolve_ops.resolve import resolve_registered
-    from di_effect_core.keys.core import TypeKey
+    from di_effect_core.keys import TypeKey
     from di_effect_core.registry.registration import Registration
     from di_effect_core.registry.scope import Scope
 

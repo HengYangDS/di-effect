@@ -14,10 +14,10 @@ from typing import Optional
 from typing import Set
 
 from di_effect_core.constants import DEFAULT_MAX_COLLECTION_SIZE
-from di_effect_core.hooks.core import get_global_hooks
-from di_effect_core.serde.core import _SAFE_ENCODE_EXCEPTIONS
-from di_effect_core.serde.core import SafeJSONEncoder
-from di_effect_core.serde.core import safe_encode
+from di_effect_core.hooks import get_global_hooks
+from di_effect_core.serde import _SAFE_ENCODE_EXCEPTIONS
+from di_effect_core.serde import SafeJSONEncoder
+from di_effect_core.serde import safe_encode
 
 # ============================================================================
 # Exports

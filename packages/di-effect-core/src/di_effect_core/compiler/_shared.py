@@ -18,8 +18,8 @@ from typing import Optional
 from typing import Tuple
 
 import di_effect_compat.attrs as attrs  # noqa: PLR0402
-from di_effect_core.computation.core import Computation
-from di_effect_core.keys.core import DepKey
+from di_effect_core.computation import Computation
+from di_effect_core.keys import DepKey
 from di_effect_core.keys.identity import key_id
 from di_effect_core.registry.registration import Registration
 

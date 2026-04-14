@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Iterable
 from typing import Mapping
 
-from di_effect_dataeng.csv_io import write_csv_rows
+from di_effect_data.dataeng.csv_io import write_csv_rows
 
 # ============================================================================
 # Helpers

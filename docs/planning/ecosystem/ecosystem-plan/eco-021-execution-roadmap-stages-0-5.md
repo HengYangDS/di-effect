@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Execution Roadmap (Stages 0-5)
 
 - **Status**: Active

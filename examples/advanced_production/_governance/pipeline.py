@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec import PipelineSpec
 from di_effect_data.pipeline.steps import pipeline
 from examples.advanced_production._governance.constants import ACCESS_ACTOR
 from examples.advanced_production._governance.constants import ACCESS_ENV

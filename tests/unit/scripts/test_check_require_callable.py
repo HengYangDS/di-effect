@@ -46,7 +46,7 @@ def test_main_emits_failure_report_when_callable_violations_exist(monkeypatch, t
     assert report == reporting_module.render_check_failure_report(
         'Require callable',
         issues=['packages/demo/plugins.py:3: if callable(plugin):'],
-        hint='use di_effect_core.optional.core.require_callable for callability checks',
+        hint='use di_effect_core.optional.require_callable for callability checks',
     )
     assert kwargs['level'] == 'error'
     assert kwargs['report_type'] == 'check_failure'

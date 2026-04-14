@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Core Components
 
 - **Status**: Active
@@ -24,7 +29,7 @@
 ```python
 ## DepKey = Union[TypeKey, NameKey] (ADR-030)
 from pyrsistent.typing import PMap, PSet
-from di_effect_core.keys.core import DepKey
+from di_effect_core.keys import DepKey
 
 
 class DependencyGraph:
@@ -45,7 +50,7 @@ from typing import List
 from graphlib import TopologicalSorter, CycleError
 
 from di_effect_core.exceptions.cycle import DependencyCycleError
-from di_effect_core.keys.core import DepKey
+from di_effect_core.keys import DepKey
 
 
 def topological_sort(self) -> List[DepKey]:
@@ -67,7 +72,7 @@ def topological_sort(self) -> List[DepKey]:
 ```python
 from typing import List
 from graphlib import TopologicalSorter, CycleError
-from di_effect_core.keys.core import DepKey
+from di_effect_core.keys import DepKey
 
 
 def detect_cycles(self) -> List[List[DepKey]]:
@@ -126,7 +131,7 @@ def to_mermaid(self) -> str:
 ```python
 ## Process-wide singleton
 ## Created once, cached until process ends
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -148,7 +153,7 @@ injector.register(Database, lambda: PostgresDB(), Scope.SINGLETON)
 ```python
 ## New instance per resolve
 ## No caching
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -282,7 +287,7 @@ class ScopeManager:
 
 ```python
 ## Session-level singleton (reused across requests, supports explicit clear_session)
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -306,8 +311,8 @@ from typing import Callable, Dict, Optional
 
 from cachetools import LRUCache
 
-from di_effect_core.computation.core import Computation
-from di_effect_core.compiler.core import compile_execution_plan
+from di_effect_core.computation import Computation
+from di_effect_core.compiler import compile_execution_plan
 from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 from di_effect_compat.attrs import frozen

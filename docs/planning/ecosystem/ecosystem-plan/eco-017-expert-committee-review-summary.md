@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Expert Committee Review (Summary)
 
 - **Status**: Active
@@ -31,4 +36,4 @@ Optimizations applied:
 
 Open review items:
 
-- None (HybridCache activation policy implemented in di-effect-perf).
+- None (HybridCache activation policy implemented in di-effect-core (dissolved)).

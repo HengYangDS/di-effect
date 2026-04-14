@@ -16,7 +16,7 @@ from typing import Tuple
 
 import di_effect_core.markers.kinds as kinds  # noqa: PLR0402
 from di_effect_compat.attrs import frozen
-from di_effect_core.keys.core import NameKey
+from di_effect_core.keys import NameKey
 from di_effect_core.markers.injection import Inject
 from di_effect_core.markers.injection import Param
 from di_effect_core.markers.values import ConfigKey

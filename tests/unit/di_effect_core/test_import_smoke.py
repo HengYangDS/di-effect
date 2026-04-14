@@ -17,13 +17,13 @@ import pytest
 
 MODULES = [
     'di_effect_core.config.env',
-    'di_effect_core.diagnostics.core',
+    'di_effect_core.diagnostics',
     'di_effect_core.exceptions.config',
     'di_effect_core.exceptions.optional',
-    'di_effect_core.keys.core',
+    'di_effect_core.keys',
     'di_effect_core.keys',
     'di_effect_core.normalize',
-    'di_effect_core.optional.core',
+    'di_effect_core.optional',
     'di_effect_core.optional.docs',
     'di_effect_core.optional',
     'di_effect_core.policy.strategies',

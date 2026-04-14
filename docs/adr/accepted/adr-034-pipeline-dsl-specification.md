@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-034: Pipeline DSL Extension Contract
 
 - **Decision Makers**: Architecture Committee | Tech Lead
@@ -15,8 +20,8 @@
 > only; core runtime semantics are unchanged and no orchestration runtime is added to core.
 >
 > **Ops Note**: Pipeline edges are distinct from DI dependencies; compilation targets core
-> [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py) and
-> [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py).
+> [`Computation`](../../../packages/di-effect-core/src/di_effect_core.computation.py) and
+> [`Injector`](../../../packages/di-effect-core/src/di_effect_core.injector.py).
 >
 > **Usage**: Treat the DSL as code-as-config; start from invariants, then constraints, then design.
 
@@ -77,14 +82,14 @@ execution and orchestrator export without changing core runtime semantics?
 - **Typed config boundary**: External config is typed and provided via
   [ADR-021](adr-021-config-dsl-syntax-sugar.md) adapters; no custom parser in core.
 - **Compile target**: Compilation targets core
-  [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py) and
-  [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) with explicit
+  [`Computation`](../../../packages/di-effect-core/src/di_effect_core.computation.py) and
+  [`Injector`](../../../packages/di-effect-core/src/di_effect_core.injector.py) with explicit
   boundaries.
 
 ### Assumptions
 
 - Steps are callables or
-  [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py) /
+  [`Computation`](../../../packages/di-effect-core/src/di_effect_core.computation.py) /
   [`Effect`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py) wrappers with
   DI dependencies declared via explicit markers in type annotations.
 - Orchestrators map pipeline edges; DI resolution remains inside step execution.
@@ -139,8 +144,8 @@ This ADR defines which budgets apply.
 
 **Selected Approach**: Define an immutable PipelineSpec and StepSpec contract with explicit metadata
 schema and graph separation, compiled to core
-[`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py) and
-[`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py).
+[`Computation`](../../../packages/di-effect-core/src/di_effect_core.computation.py) and
+[`Injector`](../../../packages/di-effect-core/src/di_effect_core.injector.py).
 
 ### Key Properties Coverage
 
@@ -169,10 +174,10 @@ schema and graph separation, compiled to core
 - Builder edge helpers accept step references (callables or StepSpec) and will register referenced
   steps to avoid duplication.
 - StepSpec `fn` may be a callable,
-  [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py), or
+  [`Computation`](../../../packages/di-effect-core/src/di_effect_core.computation.py), or
   [`Effect`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py); builders
   normalize to
-  [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py) for
+  [`Computation`](../../../packages/di-effect-core/src/di_effect_core.computation.py) for
   local execution.
 - Metadata validation is strict in CI; runtime warns and preserves unknown keys.
 
@@ -293,7 +298,7 @@ from typing import Callable, Tuple, Union
 from pyrsistent import pmap
 from pyrsistent.typing import PMap
 
-from di_effect_core.computation.core import Computation
+from di_effect_core.computation import Computation
 from di_effect_core.runtime.effect import Effect
 
 

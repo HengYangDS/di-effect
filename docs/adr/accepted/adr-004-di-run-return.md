@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-004: Injector.run Return Semantics
 
 - **Decision Makers**: Architecture Committee | Tech Lead

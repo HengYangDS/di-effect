@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-016: Cross-Injector Global Cache Strategy
 
 - **Decision Makers**: Architecture Committee | Tech Lead
@@ -125,7 +130,7 @@ disabled by default.
   [`GlobalCache`](../../../packages/di-effect-core/src/di_effect_core/injector/global_cache.py)
   is an optional overlay, not a replacement.
 - HybridCache (global + scoped) is optional and belongs in a performance extension (for example
-  [di-effect-perf](../../../packages/di-effect-perf/README.md)), not core.
+  [di-effect-core (dissolved)](../../../packages/di-effect-core (dissolved)/README.md)), not core.
 
 ---
 

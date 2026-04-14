@@ -29,6 +29,7 @@ __all__ = [
     'load_docker_exec_module',
     'load_execution_boundary_policy',
     'load_shadow_env_module',
+    'load_stdlib_text_module',
 ]
 
 # ============================================================================
@@ -37,6 +38,7 @@ __all__ = [
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _TOOLING_SRC = _REPO_ROOT / 'packages' / 'di-effect-tooling' / 'src'
+_STDLIB_SRC = _REPO_ROOT / 'packages' / 'di-effect-stdlib' / 'src'
 
 # ============================================================================
 # Public API
@@ -84,6 +86,14 @@ def load_shadow_env_module() -> ModuleType:
     return _load_repo_module(
         module_name='_hook_repo_shadow_env',
         module_path=_TOOLING_SRC / 'di_effect_tooling' / 'repo' / 'shadow_env.py',
+    )
+
+
+def load_stdlib_text_module() -> ModuleType:
+    """Return the current-worktree repo stdlib text helpers module."""
+    return _load_repo_module(
+        module_name='_hook_repo_stdlib_text',
+        module_path=_STDLIB_SRC / 'di_effect_stdlib' / 'io' / 'text.py',
     )
 
 

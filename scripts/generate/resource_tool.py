@@ -112,7 +112,7 @@ app = typer.Typer(help='Resource pack helper tooling.', add_completion=False)
 
 
 @app.command(name='lock')
-def _lock(
+def lock(
     ctx: typer.Context,
     packs_root: str = PACKS_ROOT_OPTION,
     registry: str = REGISTRY_OPTION,
@@ -139,7 +139,7 @@ def _lock(
 
 
 @app.command(name='check')
-def _check(
+def check(
     ctx: typer.Context,
     packs_root: str = PACKS_ROOT_OPTION,
     registry: str = REGISTRY_OPTION,

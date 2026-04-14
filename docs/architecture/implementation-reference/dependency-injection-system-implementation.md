@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Dependency Injection System Implementation
 
 - **Status**: Active
@@ -137,7 +142,7 @@ from typing import Optional
 from typing import Tuple
 
 import di_effect_compat.attrs as attrs
-from di_effect_core.keys.core import DepKey
+from di_effect_core.keys import DepKey
 
 
 @attrs.frozen
@@ -183,8 +188,8 @@ class GraphStatistics:
 ```python
 from typing import Optional
 
-from di_effect_core.graph.core import DependencyGraph
-from di_effect_core.hooks.core import HookManager
+from di_effect_core.graph import DependencyGraph
+from di_effect_core.hooks import HookManager
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.registry.registry import Registry
 
@@ -213,10 +218,10 @@ policy/config enforcement centralized.
 ```python
 from typing import Optional
 
-from di_effect_core.graph.core import DependencyGraph
-from di_effect_core.hooks.core import HookManager
+from di_effect_core.graph import DependencyGraph
+from di_effect_core.hooks import HookManager
 from di_effect_core.injector.config import DIConfig
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.registry import Registry
 
 
@@ -257,10 +262,10 @@ class AsyncInjector:
 
 Key module entrypoints:
 
-- [`graph/core.py`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py)
-- [`injector/core.py`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py)
+- [`graph/core.py`](../../../packages/di-effect-core/src/di_effect_core.graph.py)
+- [`injector/core.py`](../../../packages/di-effect-core/src/di_effect_core.injector.py)
 - [`registry/registration.py`](../../../packages/di-effect-core/src/di_effect_core/registry/registration.py)
-- [`compiler/core.py`](../../../packages/di-effect-core/src/di_effect_core/compiler/core.py)
+- [`compiler/core.py`](../../../packages/di-effect-core/src/di_effect_core.compiler.py)
 - [`scope/manager.py`](../../../packages/di-effect-core/src/di_effect_core/scope/manager.py)
 
 ```text

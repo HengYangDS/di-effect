@@ -63,7 +63,7 @@ Benchmarks are pytest tests using the `benchmark` fixture:
 
 ```python
 import pytest
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 
 @pytest.mark.benchmark(group="resolution")

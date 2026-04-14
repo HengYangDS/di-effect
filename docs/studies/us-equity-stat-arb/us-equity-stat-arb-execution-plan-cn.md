@@ -1,4 +1,14 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # 美国股票统计套利项目：内部执行计划（0-12 个月）
+
+- **Status**: Active
+- **Last Updated**: 2026-04-14
+- **Reference map**: [Docs Index](../../README.md)
+
 
 - **Last Updated**: 2026-03-24
 

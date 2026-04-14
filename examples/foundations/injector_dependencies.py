@@ -15,11 +15,11 @@ Run: python -m examples.foundations.injector_dependencies
 
 import functools
 
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.markers.injection import Inject
-from di_effect_db.sql_builder import append_where_clause
-from di_effect_db.sql_builder import build_select_sql
-from di_effect_db.sql_builder import build_where_equal
+from di_effect_adapters.db.sql_builder import append_where_clause
+from di_effect_adapters.db.sql_builder import build_select_sql
+from di_effect_adapters.db.sql_builder import build_where_equal
 from di_effect_stdlib.config.defaults import resolve_default_host
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.logging.output import ConsoleOutput

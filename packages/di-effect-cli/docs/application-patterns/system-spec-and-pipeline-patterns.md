@@ -32,7 +32,7 @@ from typing import Dict, List
 import hashlib
 import json
 from di_effect_compat.attrs import frozen
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -238,7 +238,7 @@ final_spec = merge_in_order([base, env, test])  # base -> env -> test
 ```python
 from typing import List, Tuple
 from di_effect_compat.attrs import frozen
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -341,7 +341,7 @@ injector = compile_spec(spec)
 ```python
 from typing import List, Tuple
 from di_effect_compat.attrs import frozen
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -491,7 +491,7 @@ from typing import Dict, List
 import hashlib
 import json
 from di_effect_compat.attrs import frozen
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 
 

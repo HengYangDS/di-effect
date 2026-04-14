@@ -6,7 +6,7 @@
 
 Current `dev` has compatibility regressions on legacy wrapper surfaces after helper ownership
 narrowed behind deeper modules. The logging compatibility proof can no longer import
-`FilteringBoundLogger` from `di_effect_stdlib.logging.core`, and explicit map-backend failure proofs
+`FilteringBoundLogger` from `di_effect_stdlib.logging`, and explicit map-backend failure proofs
 no longer observe `ImportError` deterministically because optional backend loading bypasses the
 standard import hook path. Repo-local runtime wrappers also stopped re-exposing a small set of
 constants that older callers still target.
@@ -17,7 +17,7 @@ constants that older callers still target.
 
 In scope:
 
-- restore compatibility exports on `di_effect_stdlib.logging.core` for `FilteringBoundLogger` and
+- restore compatibility exports on `di_effect_stdlib.logging` for `FilteringBoundLogger` and
   `Processor`
 - re-expose MCP config environment tokens from `di_effect_tooling.mcp.runtime.clients`
 - re-expose `QUALITY_INVENTORY_POLICY_MODES` from `scripts.run.run_policy`
@@ -53,7 +53,7 @@ None.
 - Affected code/tests:
 
   - `packages/di-effect-compat/src/di_effect_compat/map_backend.py`
-  - `packages/di-effect-stdlib/src/di_effect_stdlib/logging/core.py`
+  - `packages/di-effect-stdlib/src/di_effect_stdlib.logging.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/clients.py`
   - `scripts/run/run_policy.py`
   - `tests/unit/di_effect_compat/test_map_backend.py`

@@ -22,8 +22,8 @@ import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.concurrency.asyncio import get_event_loop_safe
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.exceptions.scope import InvalidScopeError
-from di_effect_core.keys.core import DepKey
-from di_effect_core.keys.core import NameKey
+from di_effect_core.keys import DepKey
+from di_effect_core.keys import NameKey
 from di_effect_core.keys.identity import key_id
 from di_effect_core.scope.context import SCOPE_MISSING
 from di_effect_core.scope.context import ScopeContext

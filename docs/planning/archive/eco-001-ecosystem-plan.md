@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Ecosystem Plan (Monorepo + Extensions)
 
 - **Document Series**: 00 Planning (Part 1/4)

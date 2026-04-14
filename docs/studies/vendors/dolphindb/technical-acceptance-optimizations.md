@@ -1,4 +1,14 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Implementation Delivery Readiness: Acceptance and Optimization
+
+- **Status**: Active
+- **Last Updated**: 2026-04-14
+- **Reference map**: [Docs Index](../../../README.md)
+
 
 ## DDB-06.08 Key Acceptance Metrics
 

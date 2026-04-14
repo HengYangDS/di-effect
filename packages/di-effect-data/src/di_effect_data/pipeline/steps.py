@@ -18,7 +18,7 @@ from typing import Tuple
 from typing import cast
 
 import di_effect_compat.attrs as attrs  # noqa: PLR0402
-from di_effect_core.computation.core import Computation
+from di_effect_core.computation import Computation
 from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.runtime.effect import Effect
@@ -34,7 +34,7 @@ from di_effect_data.runtime import RunContext
 
 if TYPE_CHECKING:
     from di_effect_data.pipeline.builder import PipelineBuilder
-    from di_effect_data.pipeline.spec.core import StepSpec
+    from di_effect_data.pipeline.spec import StepSpec
     from di_effect_data.pipeline.spec.normalization import Edge
     from di_effect_data.pipeline.spec.normalization import StepLike
 
@@ -94,7 +94,7 @@ def step(
     Returns:
         Callable[..., object]: Computed result.
     """
-    from di_effect_data.pipeline.spec.core import StepSpec
+    from di_effect_data.pipeline.spec import StepSpec
 
     normalized_inputs = _normalize_optional_names(inputs, field='step inputs')
     normalized_outputs = _normalize_optional_names(outputs, field='step outputs')
@@ -153,7 +153,7 @@ def extract_step(
         TypeError: If source is not a mapping.
         ValueError: If source metadata keys are not namespaced.
     """
-    from di_effect_data.pipeline.spec.core import StepSpec
+    from di_effect_data.pipeline.spec import StepSpec
 
     if not isinstance(source, Mapping):
         raise TypeError('source must be a mapping')
@@ -209,7 +209,7 @@ def load_step(
         TypeError: If sink is not a mapping.
         ValueError: If sink metadata keys are not namespaced.
     """
-    from di_effect_data.pipeline.spec.core import StepSpec
+    from di_effect_data.pipeline.spec import StepSpec
 
     if not isinstance(sink, Mapping):
         raise TypeError('sink must be a mapping')
@@ -271,7 +271,7 @@ def sql_step(  # noqa: PLR0913 - pipeline step parameters
         ValueError: If dialect is missing for non-resource URIs or conflicts with resource_uri.
         TypeError: If params is not a mapping.
     """
-    from di_effect_data.pipeline.spec.core import StepSpec
+    from di_effect_data.pipeline.spec import StepSpec
     from di_effect_stdlib.resources.resolver import is_resource_uri
     from di_effect_stdlib.resources.resolver import parse_resource_uri
 
@@ -351,7 +351,7 @@ def dolphindb_step(  # noqa: PLR0913 - pipeline step parameters
     Raises:
         TypeError: If params is not a mapping.
     """
-    from di_effect_data.pipeline.spec.core import StepSpec
+    from di_effect_data.pipeline.spec import StepSpec
 
     normalized_inputs = _normalize_optional_names(inputs, field='ddb inputs')
     normalized_outputs = _normalize_optional_names(outputs, field='ddb outputs')
@@ -460,7 +460,7 @@ def _resolve_step(step: 'StepLike') -> 'StepSpec':
     Raises:
         TypeError: Raised when the operation fails.
     """
-    from di_effect_data.pipeline.spec.core import StepSpec
+    from di_effect_data.pipeline.spec import StepSpec
 
     if isinstance(step, StepSpec):
         return step

@@ -26,7 +26,7 @@
 ```python
 from typing import Dict, List
 from di_effect_core.runtime.di import di
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
 
@@ -83,7 +83,7 @@ result = injector.run(notify_user, user_id=123)
 ```python
 from typing import List, Any
 from di_effect_core.runtime.di import di
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
@@ -150,7 +150,7 @@ result2 = injector.run(process_request)
   [Lifecycle and Diagnostics](../../architecture/lifecycle-and-diagnostics.md)
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject

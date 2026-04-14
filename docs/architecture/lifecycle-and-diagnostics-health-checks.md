@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Lifecycle and Diagnostics - Runtime Health Checks
 
 - **Status**: Active

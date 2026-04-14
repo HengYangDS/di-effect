@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Hooks and Plugin System
 
 - **Status**: Active
@@ -71,7 +76,7 @@ Continued (HookManager):
 ```python
 import pluggy
 from typing import Any, Callable, Optional
-from di_effect_core.hooks.core import HookSpecs
+from di_effect_core.hooks import HookSpecs
 from di_effect_core.events.envelope import EventEnvelope
 
 
@@ -190,7 +195,7 @@ def get_global_hooks() -> HookManager:
   tooling.
 - Observability plugins can still expose `manifest()` returning `PluginManifest` (capabilities +
   event coverage).
-- Contract helper: `di_effect_observability.contracts.assert_manifest(plugin)` (extension layer).
+- Contract helper: `di_effect_adapters.observability.contracts.assert_manifest(plugin)` (extension layer).
 
 Example:
 
@@ -223,7 +228,7 @@ class MyPlugin:
 ## plugins/opentelemetry.py - extension-only
 
 > **Location**:
-> [`packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py) (extension
+> [`packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py) (extension
 > package).
 >
 > **Section Goal**: Implement the OpenTelemetry plugin for distributed tracing (traces), metrics,
@@ -240,7 +245,7 @@ class MyPlugin:
 
 from typing import Any
 
-from di_effect_core.hooks.core import hookimpl
+from di_effect_core.hooks import hookimpl
 
 
 class OpenTelemetryPlugin:
@@ -255,8 +260,8 @@ class OpenTelemetryPlugin:
     ADR-015: Optional plugin, does not affect core runtime.
 
     Usage:
-        from di_effect_core.hooks.core import get_global_hooks
-        from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
+        from di_effect_core.hooks import get_global_hooks
+        from di_effect_adapters.observability.plugins.opentelemetry import OpenTelemetryPlugin
 
         plugin = OpenTelemetryPlugin(service_name='my-service', slow_threshold_ms=100)
         get_global_hooks().register(plugin)
@@ -293,8 +298,8 @@ class OpenTelemetryPlugin:
 Usage:
 
 ```python
-from di_effect_core.hooks.core import get_global_hooks
-from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
+from di_effect_core.hooks import get_global_hooks
+from di_effect_adapters.observability.plugins.opentelemetry import OpenTelemetryPlugin
 
 hooks = get_global_hooks()
 hooks.register(OpenTelemetryPlugin(service_name="my-service", slow_threshold_ms=100))
@@ -305,7 +310,7 @@ hooks.register(OpenTelemetryPlugin(service_name="my-service", slow_threshold_ms=
 - Implemented in `di-effect-observability` and loaded only when optional OpenTelemetry deps are
   present.
 - Handles events by name; see
-  [`packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py) for full
+  [`packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py) for full
   mapping.
 
 ---
@@ -314,15 +319,15 @@ hooks.register(OpenTelemetryPlugin(service_name="my-service", slow_threshold_ms=
 
 Key module entrypoints:
 
-- [`hooks/core.py`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py)
+- [`hooks.py`](../../../packages/di-effect-core/src/di_effect_core/hooks.py)
 - [`hooks/plugins.py`](../../../packages/di-effect-core/src/di_effect_core/hooks/plugins.py)
-- [`plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py)
+- [`plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py)
 
 ```text
 Module Path Purpose
-hooks/core.py Hook system (Pluggy)
+hooks.py Hook system (Pluggy)
 hooks/plugins.py Plugin helpers
-packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py OpenTelemetry integration (extension-only)
+packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py OpenTelemetry integration (extension-only)
 Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
 ```
 
@@ -344,7 +349,7 @@ flowchart TB
   class Tests,Unit,Core,TestHooks,TestPlugins,Obs,TestOtel,TestMetrics step
 ```
 
-Note: `di_effect_obs` maps to `di_effect_observability`; `test_otel.py` maps to
+Note: `di_effect_obs` maps to `di_effect_adapters.observability`; `test_otel.py` maps to
 `test_opentelemetry.py`.
 
 Coverage target: Line >=95%, Branch >=90% Critical paths: 100% Failure path coverage: >80%

@@ -22,7 +22,7 @@ from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
 from di_effect_core.policy.engine import PolicyEngine
-from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec import PipelineSpec
 from di_effect_data.runtime import AdapterContext
 
 # ============================================================================

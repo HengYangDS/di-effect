@@ -18,8 +18,8 @@ from di_effect_data.ir.runtime import emit_pipeline_ir
 from di_effect_data.metadata_registry.constants import LEVEL_ERROR
 from di_effect_data.metadata_registry.merge import merge_metadata
 from di_effect_data.metadata_registry.registry import MetadataRegistry
-from di_effect_data.pipeline.spec.core import PipelineSpec
-from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_data.pipeline.spec import PipelineSpec
+from di_effect_data.pipeline.spec import StepSpec
 from di_effect_data.policy.resolution import resolve_step_metadata
 from di_effect_data.runtime import AdapterContext
 

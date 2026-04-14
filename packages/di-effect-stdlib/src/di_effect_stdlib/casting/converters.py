@@ -33,8 +33,8 @@ from di_effect_core.config.parsing import strip_or_raise
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.constants import JSON_MAX_SIZE
 from di_effect_core.normalize.sequence import normalize_choice
-from di_effect_core.optional.core import optional
-from di_effect_core.optional.core import optional_available
+from di_effect_core.optional import optional
+from di_effect_core.optional import optional_available
 from di_effect_stdlib.constants.bools import STR_TO_BOOL
 from di_effect_stdlib.constants.limits import DEFAULT_LRU_CACHE_SIZE
 from di_effect_stdlib.constants.strings import DECIMAL_POINT

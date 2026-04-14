@@ -18,13 +18,13 @@ from typing import Optional
 from typing import Union
 
 import di_effect_core.injector.services.async_resolver as async_resolver  # noqa: PLR0402
-import di_effect_core.keys.core as keys
+import di_effect_core.keys as keys
 from di_effect_compat.map_backend import MapBackend
-from di_effect_core.computation.core import Computation
-from di_effect_core.graph.core import DependencyGraph
-from di_effect_core.hooks.core import HookManager
+from di_effect_core.computation import Computation
+from di_effect_core.graph import DependencyGraph
+from di_effect_core.hooks import HookManager
 from di_effect_core.injector.config import DIConfig
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.injector.services.async_executor import AsyncExecutor
 from di_effect_core.injector.services.async_registry import AsyncRegistryOps
 from di_effect_core.injector.services.async_scopes import AsyncScopes

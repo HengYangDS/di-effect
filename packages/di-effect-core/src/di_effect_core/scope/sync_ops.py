@@ -14,7 +14,7 @@ from typing import Any
 from typing import Callable
 from typing import Optional
 
-from di_effect_core.keys.core import DepKey
+from di_effect_core.keys import DepKey
 from di_effect_core.scope.context import SCOPE_MISSING
 from di_effect_core.scope.state import _require_scope
 

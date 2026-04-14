@@ -334,9 +334,9 @@ Platform scope and boundary:
 
 | Layer         | Service        | Responsibility                    | Extension                                          |
 | ------------- | -------------- | --------------------------------- | -------------------------------------------------- |
-| Ingestion     | connectors     | RDBMS, file, ftp, s3/oss, api     | `di-effect-db`, `di-effect-cloud`, `di-effect-api` |
+| Ingestion     | connectors     | RDBMS, file, ftp, s3/oss, api     | `di-effect-db`, `di-effect-cloud`, `di-effect-core (runtime.invocation.api)` |
 | Transform     | SQL/DolphinDB  | `.sql`/`.dos` execution           | `di-effect-db`                                     |
-| Compute       | distributed    | Dask/Ray execution                | `di-effect-distributed`                            |
+| Compute       | distributed    | Dask/Ray execution                | `di-effect-data (distributed)`                            |
 | Orchestration | adapters       | Airflow/Dagster/Prefect/DS        | `di-effect-orchestration`                          |
 | Quality       | validation     | Great Expectations, Soda, Pandera | `di-effect-governance`                             |
 | Catalog       | metadata       | DataHub, OpenMetadata             | `di-effect-governance`                             |

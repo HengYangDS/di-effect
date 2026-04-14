@@ -16,7 +16,7 @@ from typing import Sequence
 from typing import Tuple
 from typing import cast
 
-from di_effect_core.serde.core import safe_encode
+from di_effect_core.serde import safe_encode
 
 try:
     import di_effect_ir_canonicalizer  # type: ignore[import]

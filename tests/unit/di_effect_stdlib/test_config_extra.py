@@ -11,7 +11,7 @@ import pytest
 
 import di_effect_stdlib.config.base as config_base
 import di_effect_stdlib.config.env as config_env
-import di_effect_stdlib.config.loaders.core as loaders_core
+import di_effect_stdlib.config.loaders as loaders_core
 import di_effect_stdlib.config.loaders.files as loaders_files
 import di_effect_stdlib.config.loaders.registry as config_loaders
 from di_effect_core.exceptions.config import ConfigError

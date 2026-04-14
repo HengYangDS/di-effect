@@ -104,3 +104,4 @@ tools/datahub/.datahub/
 
 /.github/workflows/ci.yml
 /.gitlab-ci.yml
+test_results.log

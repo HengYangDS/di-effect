@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-002: Five-Layer Effect Architecture
 
 - **Decision Makers**: Architecture Committee | Tech Lead
@@ -329,10 +334,10 @@ class Computation:
 #### Layer Interaction Sketch - Illustrative Only
 
 ```python
-from di_effect_core.computation.core import Computation
+from di_effect_core.computation import Computation
 
 from di_effect_core.runtime.effect import Effect
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.result.base import Result
 
 

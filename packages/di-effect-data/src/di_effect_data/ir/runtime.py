@@ -17,7 +17,7 @@ from di_effect_data.ir.envelope import build_ir_envelope
 from di_effect_data.ir.pipeline import build_pipeline_ir
 from di_effect_data.ir.query import build_query_logical_ir
 from di_effect_data.metadata_registry.registry import MetadataRegistry
-from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec import PipelineSpec
 
 # ============================================================================
 # Exports

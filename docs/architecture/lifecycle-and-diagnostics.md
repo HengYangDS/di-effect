@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Lifecycle, Compilation, and Diagnostics
 
 - **Last Updated**: 2026-03-31
@@ -62,7 +67,7 @@ features are ADR-driven.
 
 ```python
 # Problem: run() repeats dependency analysis every time
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.result.base import Result
 
 
@@ -134,9 +139,9 @@ import time
 from di_effect_compat.attrs import frozen
 from typing import Any, Optional, Tuple
 
-from di_effect_core.computation.core import Computation
-from di_effect_core.injector.core import Injector
-from di_effect_core.keys.core import DepKey
+from di_effect_core.computation import Computation
+from di_effect_core.injector import Injector
+from di_effect_core.keys import DepKey
 from di_effect_core.registry.registration import Registration
 from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
@@ -381,7 +386,7 @@ from cachetools import TTLCache
 from di_effect_compat.attrs import frozen
 from typing import Any, Callable, Type
 
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 from di_effect_core.types import T
 

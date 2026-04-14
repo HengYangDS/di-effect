@@ -43,7 +43,7 @@ timestamp-based strategies, and integrate fusion with CDC/PIT workflows.
 # Install all data engineering dependencies
 pip install -e packages/di-effect-core
 pip install -e packages/di-effect-data
-pip install -e packages/di-effect-dataeng
+pip install -e packages/di-effect-data (dataeng)
 
 # Optional: For realistic vendor names
 pip install faker
@@ -729,7 +729,7 @@ ddb_path.read_text()  # {"database": "dfs://warehouse", "table": "...", "rows": 
 ```python
 # Replace mock connector with real DolphinDB connector
 from di_effect_dataeng.io_connectors.registry import register_dolphindb_io
-from di_effect_db.dolphindb.client import DolphinDbSession
+from di_effect_adapters.db.dolphindb.client import DolphinDbSession
 
 io_manager = IOManager()
 ddb_client = DolphinDbSession("localhost:8848", user="admin", password="123456")

@@ -9,7 +9,7 @@ Tests the core dependency resolution mechanism, including cycle detection and de
 
 import pytest
 
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.markers.injection import Inject
 
 # ============================================================================

@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-028: Exception vs Result Error Channel Policy
 
 - **Decision Makers**: Architecture Committee | Tech Lead
@@ -145,7 +150,7 @@ failures, with explicit conversion at defined boundaries only.
 
 **Notes**:
 
-- [`Injector.run`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) returns
+- [`Injector.run`](../../../packages/di-effect-core/src/di_effect_core.injector.py) returns
   `Result[E, T]` for business errors and raises framework exceptions
   ([ADR-004](adr-004-di-run-return.md)).
 - Framework exceptions must inherit from
@@ -277,7 +282,7 @@ exceptions by default.
 
 ```python
 from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.result.base import Result
 
 

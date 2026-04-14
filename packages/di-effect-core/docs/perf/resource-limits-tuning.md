@@ -33,7 +33,7 @@ Configure limits per injector instance:
 ```python
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 config = DIConfig(
     limits=ResourceLimits(
@@ -61,7 +61,7 @@ from di_effect_core.constants import MAX_RESOLUTION_DEPTH
 from di_effect_core.constants import MAX_SINGLETON_CACHE_SIZE
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 config = DIConfig(
     limits=ResourceLimits(
@@ -88,7 +88,7 @@ Disable enforcement by setting limits to `None` (not recommended in production):
 ```python
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 config = DIConfig(
     limits=ResourceLimits(
@@ -178,7 +178,7 @@ injector = Injector(config=config)
 **Symptom**: `FactoryTimeoutError` during dependency creation.
 
 **Note**: Core does not enforce factory timeouts; this error is raised by timeout wrappers in
-di-effect-perf or custom application guards.
+di-effect-core (dissolved) or custom application guards.
 
 **Analysis**:
 
@@ -210,7 +210,7 @@ Use `Injector.resolve_with_metrics()` to track resource utilization:
 import logging
 
 from di_effect_core.injector.config import DIConfig
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 logging.basicConfig(level="INFO", format="%(message)s")
 logger = logging.getLogger(__name__)
@@ -397,7 +397,7 @@ injector = Injector(config=config)
 ```python
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 # Create custom limits
 config = DIConfig(

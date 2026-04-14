@@ -356,8 +356,10 @@ class _LinkChecker:
         heading = heading.lower()
         # Remove non-word punctuation; keep underscores to match common markdown sluggers.
         heading = re.sub(r'[^\w\s-]', '', heading)
-        # Convert spaces to hyphens and keep leading hyphen when emoji/symbol prefixes are stripped.
-        return re.sub(r'\s+', '-', heading)
+        # Convert non-alphanumeric (except hyphens and underscores) to hyphens
+        heading = re.sub(r'[^a-z0-9_-]+', '-', heading)
+        # Trim leading/trailing hyphens
+        return heading.strip('-')
 
     def print_report(self) -> None:
         """Print link check report."""

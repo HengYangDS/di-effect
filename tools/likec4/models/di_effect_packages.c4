@@ -6,100 +6,73 @@ model {
   pkg_compat = pkg 'di-effect-compat'
   pkg_core = pkg 'di-effect-core'
   pkg_stdlib = pkg 'di-effect-stdlib'
+  pkg_contracts = pkg 'di-effect-contracts'
+  pkg_adapters = pkg 'di-effect-adapters'
 
-  pkg_fp = pkg 'di-effect-fp'
   pkg_data = pkg 'di-effect-data'
-  pkg_validators = pkg 'di-effect-validators'
-  pkg_perf = pkg 'di-effect-perf'
-  pkg_async = pkg 'di-effect-async'
   pkg_test = pkg 'di-effect-test'
   pkg_cli = pkg 'di-effect-cli'
-  pkg_text = pkg 'di-effect-text'
   pkg_security = pkg 'di-effect-security'
-  pkg_serialization = pkg 'di-effect-serialization'
-  pkg_system = pkg 'di-effect-system'
-  pkg_collections = pkg 'di-effect-collections'
 
-  pkg_web = pkg 'di-effect-web'
   pkg_db = pkg 'di-effect-db'
   pkg_cloud = pkg 'di-effect-cloud'
-  pkg_stream = pkg 'di-effect-stream'
 
-  pkg_distributed = pkg 'di-effect-distributed'
-  pkg_dataframe = pkg 'di-effect-dataframe'
-  pkg_reactive = pkg 'di-effect-reactive'
   pkg_observability = pkg 'di-effect-observability'
-  pkg_events = pkg 'di-effect-events'
-  pkg_saga = pkg 'di-effect-saga'
-
   pkg_orchestration = pkg 'di-effect-orchestration'
-  pkg_dataeng = pkg 'di-effect-dataeng'
   pkg_governance = pkg 'di-effect-governance'
   pkg_ai = pkg 'di-effect-ai'
-  pkg_api = pkg 'di-effect-api'
+  pkg_tooling = pkg 'di-effect-tooling'
+  pkg_ir_canonicalizer = pkg 'di-effect-ir-canonicalizer'
 
   pkg_core -> pkg_compat
   pkg_stdlib -> pkg_core
   pkg_stdlib -> pkg_compat
+  pkg_contracts -> pkg_compat
+  pkg_adapters -> pkg_core
+  pkg_adapters -> pkg_compat
 
-  pkg_fp -> pkg_core
-  pkg_fp -> pkg_compat
   pkg_data -> pkg_core
   pkg_data -> pkg_compat
-  pkg_validators -> pkg_core
-  pkg_perf -> pkg_core
-  pkg_perf -> pkg_compat
-  pkg_async -> pkg_core
-  pkg_async -> pkg_compat
+  pkg_data -> pkg_db
+  pkg_data -> pkg_stdlib
+  pkg_data -> pkg_ir_canonicalizer
+
   pkg_test -> pkg_core
   pkg_cli -> pkg_core
   pkg_cli -> pkg_compat
   pkg_cli -> pkg_stdlib
-  pkg_text -> pkg_core
-  pkg_security -> pkg_core
-  pkg_security -> pkg_compat
-  pkg_serialization -> pkg_core
-  pkg_serialization -> pkg_compat
-  pkg_system -> pkg_core
-  pkg_collections -> pkg_core
+  pkg_cli -> pkg_tooling
+  pkg_cli -> pkg_contracts
 
-  pkg_web -> pkg_core
-  pkg_web -> pkg_compat
-  pkg_web -> pkg_stdlib
+  pkg_security -> pkg_core
   pkg_db -> pkg_core
   pkg_db -> pkg_compat
+  pkg_db -> pkg_adapters
   pkg_cloud -> pkg_core
   pkg_cloud -> pkg_compat
-  pkg_stream -> pkg_core
-  pkg_stream -> pkg_compat
-  pkg_stream -> pkg_stdlib
+  pkg_cloud -> pkg_adapters
 
-  pkg_distributed -> pkg_core
-  pkg_dataframe -> pkg_core
-  pkg_reactive -> pkg_core
   pkg_observability -> pkg_core
   pkg_observability -> pkg_compat
   pkg_observability -> pkg_stdlib
-  pkg_events -> pkg_core
-  pkg_events -> pkg_compat
-  pkg_saga -> pkg_core
-  pkg_saga -> pkg_compat
 
   pkg_orchestration -> pkg_core
   pkg_orchestration -> pkg_compat
   pkg_orchestration -> pkg_data
-  pkg_dataeng -> pkg_core
-  pkg_dataeng -> pkg_compat
-  pkg_dataeng -> pkg_data
-  pkg_dataeng -> pkg_db
-  pkg_dataeng -> pkg_cloud
-  pkg_dataeng -> pkg_dataframe
+  pkg_orchestration -> pkg_stdlib
+
   pkg_governance -> pkg_core
   pkg_governance -> pkg_compat
+
   pkg_ai -> pkg_core
   pkg_ai -> pkg_compat
-  pkg_api -> pkg_core
-  pkg_api -> pkg_compat
+
+  pkg_tooling -> pkg_core
+  pkg_tooling -> pkg_compat
+  pkg_tooling -> pkg_stdlib
+  pkg_tooling -> pkg_contracts
+
+  pkg_ir_canonicalizer -> pkg_core
 }
 
 views {

@@ -44,7 +44,7 @@ For cross-links and navigation, use the section index above.
 ```python
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 
 class Databasee:
@@ -94,16 +94,16 @@ from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
 
 ## Computation
-from di_effect_core.computation.core import Computation
+from di_effect_core.computation import Computation
 
 ## Injector
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 from di_effect_core.injector.threading import ThreadSafeInjector
 from di_effect_core.injector.asyncio import AsyncInjector
 
 ## Dependency graph
-from di_effect_core.graph.core import DependencyGraph
+from di_effect_core.graph import DependencyGraph
 
 ## Lazy
 from di_effect_core.runtime.lazy import Lazy
@@ -226,7 +226,7 @@ if __name__ == "__main__":
 ## Register Dependencies
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -267,7 +267,7 @@ injector.register(TenantState, lambda: TenantState(), Scope.SESSION)
 
 ```python
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 
 class Databasee:
@@ -415,7 +415,7 @@ Preview: add `--dry-run` to `di-effect init` before writing; add `--force` to ov
 
 ```python
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 
 class Databasee:
@@ -436,7 +436,7 @@ def test_singleton() -> Any:
 
 ```python
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.markers.injection import Inject
 
 
@@ -467,7 +467,7 @@ def test_with_mock() -> Any:
 ```python
 from typing import Any
 import pytest
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 
 
@@ -537,7 +537,7 @@ Notes:
 ## Inspect Dependency Graph
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 ## Create an Injector
 injector = Injector()
@@ -554,7 +554,7 @@ graph_json = injector.dependency_graph.to_json(include_lazy=True)
 ### Detect Cycles
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 ## Create an Injector
 injector = Injector()
@@ -568,7 +568,7 @@ if cycles:
 ### Error Diagnostics
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 
 
@@ -629,7 +629,7 @@ class Computation:
 
 ```python
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 ## ADR-013: progressive compilation targets (see BENCHMARK_SPEC)
 injector = Injector(auto_compile=True)
@@ -698,7 +698,7 @@ async def run_request() -> Any:
 ## Single-threaded - default
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 injector = Injector()  # no locks, fastest
 ```

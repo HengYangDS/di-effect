@@ -6,7 +6,7 @@
 
 import pytest
 
-from di_effect_core.computation.core import Computation
+from di_effect_core.computation import Computation
 from di_effect_core.markers.injection import Inject
 from di_effect_core.markers.injection import Param
 from di_effect_core.result.base import Result
@@ -19,8 +19,8 @@ from di_effect_data.pipeline.plan import compile_pipeline
 from di_effect_data.pipeline.plan import export_mermaid
 from di_effect_data.pipeline.plan import run_pipeline_locally
 from di_effect_data.pipeline.plan import validate_spec
-from di_effect_data.pipeline.spec.core import PipelineSpec
-from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_data.pipeline.spec import PipelineSpec
+from di_effect_data.pipeline.spec import StepSpec
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import step
 

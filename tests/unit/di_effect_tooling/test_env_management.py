@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+from di_effect_tooling.repo import env_interpreter
+from di_effect_tooling.repo import env_lock
 from di_effect_tooling.repo import env_management
 from di_effect_tooling.repo.env_contract import HostEnvContract
 
@@ -62,14 +64,18 @@ def test_doctor_host_env_reports_forbidden_local_env_path(monkeypatch, tmp_path:
     (requirements_dir / 'requirements-dev.lock').write_text('lock\n', encoding='utf-8')
     monkeypatch.setattr(env_management, 'load_host_env_contract', lambda root=None: contract)
     monkeypatch.setattr(
-        env_management,
+        env_lock,
         '_host_env_lock_path',
         lambda _contract: tmp_path / '.locks' / 'host-env.lock',
     )
     monkeypatch.setattr(
         env_management, '_resolve_host_env_manager', lambda *_args, **_kwargs: 'conda'
     )
-    monkeypatch.setattr(env_management, '_query_env_python_path', lambda *_args, **_kwargs: '')
+    monkeypatch.setattr(
+        env_interpreter,
+        'resolve_host_env_python_state',
+        lambda *args, **kwargs: ('', '', []),
+    )
 
     status = env_management.doctor_host_env(tmp_path)
 
@@ -89,27 +95,28 @@ def test_apply_host_env_creates_missing_env_and_installs_requirements(monkeypatc
     python_paths = iter(('', python_path))
     monkeypatch.setattr(env_management, 'load_host_env_contract', lambda root=None: contract)
     monkeypatch.setattr(
-        env_management,
+        env_lock,
         '_host_env_lock_path',
         lambda _contract: tmp_path / '.locks' / 'host-env.lock',
     )
-    monkeypatch.setattr(env_management, '_host_env_state_root', lambda: tmp_path / '.state')
+    monkeypatch.setattr(env_lock, '_host_env_state_root', lambda: tmp_path / '.state')
     monkeypatch.setattr(
         env_management, '_resolve_host_env_manager', lambda *_args, **_kwargs: 'conda'
     )
     monkeypatch.setattr(
-        env_management,
-        '_query_env_python_path',
+        env_interpreter,
+        'query_env_python_path',
         lambda *_args, **_kwargs: next(python_paths),
     )
     monkeypatch.setattr(
-        env_management, '_query_python_version', lambda *_args, **_kwargs: '3.12.8'
+        env_interpreter, 'query_python_version', lambda *_args, **_kwargs: '3.12.8'
     )
-    monkeypatch.setattr(
-        env_management,
-        '_run_checked',
-        lambda command, cwd: commands.append(list(command)),
-    )
+
+    def _mock_run(command, cwd):
+        commands.append(list(command))
+
+    monkeypatch.setattr(env_management, 'run_checked', _mock_run)
+    monkeypatch.setattr(env_interpreter, 'run_checked', _mock_run)
 
     status = env_management.apply_host_env(tmp_path)
 
@@ -139,27 +146,28 @@ def test_ensure_host_env_python_creates_missing_env_without_syncing_requirements
     python_paths = iter(('', python_path))
     monkeypatch.setattr(env_management, 'load_host_env_contract', lambda root=None: contract)
     monkeypatch.setattr(
-        env_management,
+        env_lock,
         '_host_env_lock_path',
         lambda _contract: tmp_path / '.locks' / 'host-env.lock',
     )
-    monkeypatch.setattr(env_management, '_host_env_state_root', lambda: tmp_path / '.state')
+    monkeypatch.setattr(env_lock, '_host_env_state_root', lambda: tmp_path / '.state')
     monkeypatch.setattr(
         env_management, '_resolve_host_env_manager', lambda *_args, **_kwargs: 'conda'
     )
     monkeypatch.setattr(
-        env_management,
-        '_query_env_python_path',
+        env_interpreter,
+        'query_env_python_path',
         lambda *_args, **_kwargs: next(python_paths),
     )
     monkeypatch.setattr(
-        env_management, '_query_python_version', lambda *_args, **_kwargs: '3.12.8'
+        env_interpreter, 'query_python_version', lambda *_args, **_kwargs: '3.12.8'
     )
-    monkeypatch.setattr(
-        env_management,
-        '_run_checked',
-        lambda command, cwd: commands.append(list(command)),
-    )
+
+    def _mock_run(command, cwd):
+        commands.append(list(command))
+
+    monkeypatch.setattr(env_management, 'run_checked', _mock_run)
+    monkeypatch.setattr(env_interpreter, 'run_checked', _mock_run)
 
     status = env_management.ensure_host_env_python(tmp_path)
 
@@ -183,29 +191,30 @@ def test_ensure_host_env_python_repairs_python_without_syncing_requirements(
     python_versions = iter(('3.11.9', '3.12.8'))
     monkeypatch.setattr(env_management, 'load_host_env_contract', lambda root=None: contract)
     monkeypatch.setattr(
-        env_management,
+        env_lock,
         '_host_env_lock_path',
         lambda _contract: tmp_path / '.locks' / 'host-env.lock',
     )
-    monkeypatch.setattr(env_management, '_host_env_state_root', lambda: tmp_path / '.state')
+    monkeypatch.setattr(env_lock, '_host_env_state_root', lambda: tmp_path / '.state')
     monkeypatch.setattr(
         env_management, '_resolve_host_env_manager', lambda *_args, **_kwargs: 'conda'
     )
     monkeypatch.setattr(
-        env_management,
-        '_query_env_python_path',
+        env_interpreter,
+        'query_env_python_path',
         lambda *_args, **_kwargs: python_path,
     )
     monkeypatch.setattr(
-        env_management,
-        '_query_python_version',
+        env_interpreter,
+        'query_python_version',
         lambda *_args, **_kwargs: next(python_versions),
     )
-    monkeypatch.setattr(
-        env_management,
-        '_run_checked',
-        lambda command, cwd: commands.append(list(command)),
-    )
+
+    def _mock_run(command, cwd):
+        commands.append(list(command))
+
+    monkeypatch.setattr(env_management, 'run_checked', _mock_run)
+    monkeypatch.setattr(env_interpreter, 'run_checked', _mock_run)
 
     status = env_management.ensure_host_env_python(tmp_path)
 
@@ -237,21 +246,18 @@ def test_doctor_host_env_requires_current_requirements_sync_proof(
     python_path = _write_fake_python(tmp_path)
     monkeypatch.setattr(env_management, 'load_host_env_contract', lambda root=None: contract)
     monkeypatch.setattr(
-        env_management,
+        env_lock,
         '_host_env_lock_path',
         lambda _contract: tmp_path / '.locks' / 'host-env.lock',
     )
-    monkeypatch.setattr(env_management, '_host_env_state_root', lambda: tmp_path / '.state')
+    monkeypatch.setattr(env_lock, '_host_env_state_root', lambda: tmp_path / '.state')
     monkeypatch.setattr(
         env_management, '_resolve_host_env_manager', lambda *_args, **_kwargs: 'conda'
     )
     monkeypatch.setattr(
         env_management,
-        '_query_env_python_path',
-        lambda *_args, **_kwargs: python_path,
-    )
-    monkeypatch.setattr(
-        env_management, '_query_python_version', lambda *_args, **_kwargs: '3.12.8'
+        'resolve_host_env_python_state',
+        lambda *args, **kwargs: (python_path, '3.12.8', []),
     )
 
     status = env_management.doctor_host_env(tmp_path)
@@ -275,27 +281,28 @@ def test_doctor_host_env_accepts_shared_requirements_sync_proof(
     commands = []
     monkeypatch.setattr(env_management, 'load_host_env_contract', lambda root=None: contract)
     monkeypatch.setattr(
-        env_management,
+        env_lock,
         '_host_env_lock_path',
         lambda _contract: tmp_path / '.locks' / 'host-env.lock',
     )
-    monkeypatch.setattr(env_management, '_host_env_state_root', lambda: tmp_path / '.state')
+    monkeypatch.setattr(env_lock, '_host_env_state_root', lambda: tmp_path / '.state')
     monkeypatch.setattr(
         env_management, '_resolve_host_env_manager', lambda *_args, **_kwargs: 'conda'
     )
     monkeypatch.setattr(
-        env_management,
-        '_query_env_python_path',
+        env_interpreter,
+        'query_env_python_path',
         lambda *_args, **_kwargs: python_path,
     )
     monkeypatch.setattr(
-        env_management, '_query_python_version', lambda *_args, **_kwargs: '3.12.8'
+        env_interpreter, 'query_python_version', lambda *_args, **_kwargs: '3.12.8'
     )
-    monkeypatch.setattr(
-        env_management,
-        '_run_checked',
-        lambda command, cwd: commands.append(list(command)),
-    )
+
+    def _mock_run(command, cwd):
+        commands.append(list(command))
+
+    monkeypatch.setattr(env_management, 'run_checked', _mock_run)
+    monkeypatch.setattr(env_interpreter, 'run_checked', _mock_run)
 
     apply_status = env_management.apply_host_env(tmp_path)
     doctor_status = env_management.doctor_host_env(tmp_path)
@@ -321,9 +328,9 @@ def test_doctor_host_env_accepts_shared_requirements_sync_proof(
 def test_host_env_lock_is_reentrant_for_nested_doctor_calls(monkeypatch, tmp_path: Path) -> None:
     contract = _contract(tmp_path)
     lock_path = tmp_path / '.locks' / 'host-env.lock'
-    monkeypatch.setattr(env_management, '_host_env_lock_path', lambda _contract: lock_path)
+    monkeypatch.setattr(env_lock, '_host_env_lock_path', lambda _contract: lock_path)
 
-    with env_management._host_env_lock(contract), env_management._host_env_lock(contract):  # noqa: SLF001
+    with env_lock.host_env_lock(contract), env_lock.host_env_lock(contract):
         assert lock_path.exists()
 
     assert not lock_path.exists()

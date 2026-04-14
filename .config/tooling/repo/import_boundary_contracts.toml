@@ -50,38 +50,16 @@ path_prefix = "tests/"
 allowed_target_ids = [
   "pkg:di-effect-adapters",
   "pkg:di-effect-ai",
-  "pkg:di-effect-api",
-  "pkg:di-effect-async",
   "pkg:di-effect-cli",
-  "pkg:di-effect-cloud",
-  "pkg:di-effect-collections",
   "pkg:di-effect-compat",
   "pkg:di-effect-contracts",
   "pkg:di-effect-core",
   "pkg:di-effect-data",
-  "pkg:di-effect-dataeng",
-  "pkg:di-effect-dataframe",
-  "pkg:di-effect-db",
-  "pkg:di-effect-distributed",
-  "pkg:di-effect-events",
-  "pkg:di-effect-fp",
   "pkg:di-effect-governance",
-  "pkg:di-effect-observability",
   "pkg:di-effect-orchestration",
-  "pkg:di-effect-perf",
-  "pkg:di-effect-reactive",
-  "pkg:di-effect-saga",
-  "pkg:di-effect-security",
-  "pkg:di-effect-serialization",
   "pkg:di-effect-stdlib",
-  "pkg:di-effect-stream",
-  "pkg:di-effect-surface",
-  "pkg:di-effect-system",
   "pkg:di-effect-test",
-  "pkg:di-effect-text",
   "pkg:di-effect-tooling",
-  "pkg:di-effect-validators",
-  "pkg:di-effect-web",
 ]
 
 [[source_scope]]
@@ -90,16 +68,13 @@ source_asset_kind = "Narrative"
 source_surface_role = "reference_narratives"
 path_prefix = "examples/"
 allowed_target_ids = [
+  "pkg:di-effect-adapters",
   "pkg:di-effect-compat",
   "pkg:di-effect-core",
   "pkg:di-effect-data",
-  "pkg:di-effect-dataeng",
-  "pkg:di-effect-dataframe",
-  "pkg:di-effect-db",
   "pkg:di-effect-governance",
   "pkg:di-effect-orchestration",
   "pkg:di-effect-stdlib",
-  "pkg:di-effect-stream",
 ]
 
 [[source_scope]]
@@ -108,16 +83,14 @@ source_asset_kind = "Action"
 source_surface_role = "actions"
 path_prefix = "scripts/"
 allowed_target_ids = [
+  "pkg:di-effect-adapters",
   "pkg:di-effect-cli",
   "pkg:di-effect-compat",
   "pkg:di-effect-contracts",
   "pkg:di-effect-core",
   "pkg:di-effect-data",
-  "pkg:di-effect-dataframe",
-  "pkg:di-effect-db",
   "pkg:di-effect-orchestration",
   "pkg:di-effect-stdlib",
-  "pkg:di-effect-stream",
   "pkg:di-effect-tooling",
 ]
 

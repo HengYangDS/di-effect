@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-032: Compatibility Package Boundary
 
 - **Decision Makers**: Architecture Committee | Tech Lead

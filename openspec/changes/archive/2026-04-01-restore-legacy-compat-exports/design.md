@@ -6,7 +6,7 @@
 
 This change is a narrow compatibility repair across four existing wrapper surfaces:
 
-- `di_effect_stdlib.logging.core`
+- `di_effect_stdlib.logging`
 - `di_effect_tooling.mcp.runtime.clients`
 - `scripts.run.run_policy`
 - `di_effect_compat.map_backend`

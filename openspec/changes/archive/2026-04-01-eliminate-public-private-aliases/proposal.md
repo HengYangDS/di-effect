@@ -66,7 +66,7 @@ None.
   - [`packages/di-effect-compat/src/di_effect_compat/pydantic.py`](../../../../packages/di-effect-compat/src/di_effect_compat/pydantic.py)
   - [`packages/di-effect-compat/src/di_effect_compat/tenacity.py`](../../../../packages/di-effect-compat/src/di_effect_compat/tenacity.py)
   - [`packages/di-effect-core/src/di_effect_core/graph/_shared.py`](../../../../packages/di-effect-core/src/di_effect_core/graph/_shared.py)
-  - [`packages/di-effect-core/src/di_effect_core/graph/core.py`](../../../../packages/di-effect-core/src/di_effect_core/graph/core.py)
+  - [`packages/di-effect-core/src/di_effect_core.graph.py`](../../../../packages/di-effect-core/src/di_effect_core.graph.py)
   - [`packages/di-effect-core/src/di_effect_core/injector/asyncio.py`](../../../../packages/di-effect-core/src/di_effect_core/injector/asyncio.py)
   - [`packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py`](../../../../packages/di-effect-data/src/di_effect_data/pipeline/spec/core.py)
   - [`packages/di-effect-data/src/di_effect_data/pipeline/spec/normalization.py`](../../../../packages/di-effect-data/src/di_effect_data/pipeline/spec/normalization.py)

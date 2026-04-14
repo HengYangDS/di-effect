@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-003: Core Effect Type Standardization
 
 - **Decision Makers**: Architecture Committee | Tech Lead

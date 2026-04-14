@@ -348,7 +348,7 @@ ImportError: cannot import name 'Injector' from 'di_effect_core.injector'
 
 ```python
 # Correct import
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 
 # Wrong import
 from di_effect_core.injector import Injector  # Missing .core

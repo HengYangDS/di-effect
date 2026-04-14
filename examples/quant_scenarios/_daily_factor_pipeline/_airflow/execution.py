@@ -9,8 +9,8 @@ from typing import Dict
 from typing import List
 from typing import Mapping
 
-from di_effect_data.pipeline.spec.core import PipelineSpec
-from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_data.pipeline.spec import PipelineSpec
+from di_effect_data.pipeline.spec import StepSpec
 from di_effect_orchestration.airflow import AirflowAdapter
 from di_effect_orchestration.xcom import cleanup_external_payloads
 from di_effect_orchestration.xcom import externalize_payload

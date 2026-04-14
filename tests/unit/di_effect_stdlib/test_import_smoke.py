@@ -15,7 +15,6 @@ import pytest
 
 MODULES = [
     'di_effect_stdlib.casting.converters',
-    'di_effect_stdlib.casting.core',
     'di_effect_stdlib.casting.strategies',
     'di_effect_stdlib.config.env',
 ]

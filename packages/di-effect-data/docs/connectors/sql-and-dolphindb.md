@@ -52,9 +52,9 @@
 from di_effect_compat.attrs import frozen
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
-from di_effect_db.sql import SqlExecutor
-from di_effect_db.sqlalchemy.executor import SqlAlchemyExecutor
-from di_effect_db.sqlalchemy.engine import create_sqlalchemy_engine
+from di_effect_adapters.db.sql import SqlExecutor
+from di_effect_adapters.db.sqlalchemy.executor import SqlAlchemyExecutor
+from di_effect_adapters.db.sqlalchemy.engine import create_sqlalchemy_engine
 
 
 @frozen(slots=True)
@@ -71,13 +71,13 @@ def sql_executor(configuration: Inject[DbConfig]) -> SqlExecutor:
 Pooling (optional):
 
 ```python
-from di_effect_db.sqlalchemy.engine import create_sqlalchemy_engine
-from di_effect_db.sqlalchemy.engine import create_sqlalchemy_session_factory
-from di_effect_db.sqlalchemy.config import SqlAlchemyEngineConfig
-from di_effect_db.sqlalchemy.config import SqlAlchemySessionConfig
-from di_effect_db.sqlalchemy.providers import sqlalchemy_session_factory
-from di_effect_db.postgres import create_postgres_pool
-from di_effect_db.sessions.scope import connection_scope
+from di_effect_adapters.db.sqlalchemy.engine import create_sqlalchemy_engine
+from di_effect_adapters.db.sqlalchemy.engine import create_sqlalchemy_session_factory
+from di_effect_adapters.db.sqlalchemy.config import SqlAlchemyEngineConfig
+from di_effect_adapters.db.sqlalchemy.config import SqlAlchemySessionConfig
+from di_effect_adapters.db.sqlalchemy.providers import sqlalchemy_session_factory
+from di_effect_adapters.db.postgres import create_postgres_pool
+from di_effect_adapters.db.sessions.scope import connection_scope
 
 engine = create_sqlalchemy_engine("postgresql://admin:__SET_ME__@localhost/db")
 session_factory = create_sqlalchemy_session_factory(
@@ -402,7 +402,7 @@ Notes:
 
 - Connectors resolve by `source.type` and `sink.type` providers.
 - IO managers handle format conversion (csv/parquet/feather).
-- Connectors live in extensions (for example `di-effect-db`, `di-effect-cloud`, `di-effect-api`).
+- Connectors live in extensions (for example `di-effect-db`, `di-effect-cloud`, `di-effect-core (runtime.invocation.api)`).
 - Use `sql_step` + `dolphindb_step` for RDBMS -> DolphinDB ELT.
 
 ---
@@ -755,10 +755,10 @@ from typing import Mapping
 from di_effect_data.metadata_keys import RESOURCE_URI
 from di_effect_data.metadata_keys import SQL_MODE
 from di_effect_data.metadata_keys import SQL_PARAMS
-from di_effect_db.sql import SqlExecutor
-from di_effect_db.sql import build_sql_params
-from di_effect_db.sql import resolve_sql_mode
-from di_effect_db.sql import run_sql_step
+from di_effect_adapters.db.sql import SqlExecutor
+from di_effect_adapters.db.sql import build_sql_params
+from di_effect_adapters.db.sql import resolve_sql_mode
+from di_effect_adapters.db.sql import run_sql_step
 from di_effect_stdlib.resources.resolver import resolve_resource_path
 
 
@@ -914,8 +914,8 @@ Notes:
 Pooling (optional):
 
 ```python
-from di_effect_db.dolphindb.pool import DolphinDbSessionPool
-from di_effect_db.dolphindb.pool import DolphinDbPooledClient
+from di_effect_adapters.db.dolphindb.pool import DolphinDbSessionPool
+from di_effect_adapters.db.dolphindb.pool import DolphinDbPooledClient
 
 
 @frozen(slots=True)

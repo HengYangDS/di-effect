@@ -1,7 +1,7 @@
-name: di_effect_dbt
+name: di_effect_adapters.dbt
 version: 1.0.0
 config-version: 2
-profile: di_effect_dbt
+profile: di_effect_adapters.dbt
 
 model-paths: [models]
 seed-paths: [seeds]
@@ -13,5 +13,5 @@ clean-targets:
 - "{{ env_var('DI_EFFECT_DBT_VAR') }}/dbt_packages"
 
 models:
-  di_effect_dbt:
+  di_effect_adapters.dbt:
     +materialized: table

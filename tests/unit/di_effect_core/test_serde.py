@@ -5,13 +5,13 @@
 # ============================================================================
 
 import di_effect_core.optional.hooks as optional_hooks
-import di_effect_core.serde.core as serde_module
+import di_effect_core.serde as serde_module
 import di_effect_core.serde.hooks as serde_hooks
 from di_effect_core.events.envelope import EventEnvelope
-from di_effect_core.hooks.core import get_global_hooks
-from di_effect_core.hooks.core import hookimpl
+from di_effect_core.hooks import get_global_hooks
+from di_effect_core.hooks import hookimpl
 from di_effect_core.optional.hooks import optional_with_hooks
-from di_effect_core.serde.core import safe_encode
+from di_effect_core.serde import safe_encode
 from di_effect_core.serde.hooks import safe_encode_with_hooks
 
 # ============================================================================

@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Architecture Map and Progress Ledger
 
 - **Document Series**: 00 Planning (Part 4/4)

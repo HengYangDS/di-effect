@@ -8,13 +8,13 @@ import pytest
 
 from di_effect_compat.map_backend import map_backend
 from di_effect_core.compiler._shared import _DependencySnapshot
-from di_effect_core.compiler.core import ExecutionPlan
-from di_effect_core.compiler.core import compile_execution_plan
-from di_effect_core.computation.core import Computation
+from di_effect_core.compiler import ExecutionPlan
+from di_effect_core.compiler import compile_execution_plan
+from di_effect_core.computation import Computation
 from di_effect_core.exceptions.contract import ContractError
 from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.injector.core import Injector
-from di_effect_core.keys.core import TypeKey
+from di_effect_core.injector import Injector
+from di_effect_core.keys import TypeKey
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.lazy import Lazy

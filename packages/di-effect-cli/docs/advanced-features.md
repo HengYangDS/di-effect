@@ -128,7 +128,7 @@ async def run_async() -> Any:
   [ADR-006](../../adr/accepted/adr-006-constructor-injection.md)
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
@@ -178,8 +178,8 @@ result = injector.run(use_database)
 - **Document references**: [Core Type System Specification](../../architecture/type-system.md)
 
 ```python
-from di_effect_core.computation.core import Computation
-from di_effect_core.injector.core import Injector
+from di_effect_core.computation import Computation
+from di_effect_core.injector import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 
@@ -292,7 +292,7 @@ result_error = validate_age(-5).run({})
 
 ```python
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result

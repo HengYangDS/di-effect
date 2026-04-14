@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # W0 Baseline Freeze and Conflict Matrix (Quick Landing Version)
 
 - **Status**: Frozen

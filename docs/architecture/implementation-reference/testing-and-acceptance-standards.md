@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Testing and Acceptance Standards
 
 - **Status**: Active
@@ -69,7 +74,7 @@ from typing import Any
 import pytest
 
 from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 
@@ -234,7 +239,7 @@ import asyncio
 import pytest
 
 from di_effect_core.injector.asyncio import AsyncInjector
-from di_effect_core.keys.core import NameKey
+from di_effect_core.keys import NameKey
 from di_effect_core.registry.scope import Scope
 
 
@@ -348,7 +353,7 @@ async def test_async_partial_failure_rollback() -> Any:
 | 010 | AsyncInjector                 | injector/asyncio.py (asyncio.gather)                                                                                                                                                                    |
 | 012 | ThreadSafeInjector            | injector/threading.py (Scope writes locked)                                                                                                                                                             |
 | 013 | Progressive compilation       | compiler/core.py + injector/plan_ops                                                                                                                                                                    |
-| 015 | OpenTelemetry plugin          | hooks/core.py + [packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py](../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py) |
+| 015 | OpenTelemetry plugin          | hooks.py + [packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py](../../../packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py) |
 | 018 | Graph export + visualization  | graph/core.py (Mermaid/JSON/stats)                                                                                                                                                                      |
 | 023 | Result type definition        | result/base.py                                                                                                                                                                                          |
 | B-3 | Lazy[T] cycle breaking        | runtime/lazy.py (lazy-object-proxy)                                                                                                                                                                     |
@@ -358,9 +363,9 @@ async def test_async_partial_failure_rollback() -> Any:
 Key module entrypoints:
 
 - [`runtime/effect.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py)
-- [`computation/core.py`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py)
+- [`computation/core.py`](../../../packages/di-effect-core/src/di_effect_core.computation.py)
 - [`runtime/lazy.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/lazy.py)
-- [`plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py)
+- [`plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py)
 
 ```text
 Module Path Purpose
@@ -374,7 +379,7 @@ injector/ Core injector + thread/async variants
 scope/ Scope manager + helpers
 runtime/lazy.py Lazy[T] resolution
 hooks/ Hook system (Pluggy)
-packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py OpenTelemetry integration (extension-only)
+packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py OpenTelemetry integration (extension-only)
 Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
 ```
 

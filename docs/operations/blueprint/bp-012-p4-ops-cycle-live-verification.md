@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # P4 Ops-Cycle Live Verification
 
 - **Status**: Frozen

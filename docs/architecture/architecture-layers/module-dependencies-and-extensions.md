@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Module Dependencies and Extensions
 
 - **Status**: Active
@@ -105,7 +110,7 @@ Developers who need to understand the internal module layout and extension mecha
   **[`normalize/`](../../../packages/di-effect-core/src/di_effect_core/normalize/)**,
   **[`events/`](../../../packages/di-effect-core/src/di_effect_core/events/)**
 - **OpenTelemetry plugin** - extension-only
-  ([`packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py))
+  ([`packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py))
 
 #### Dependency graph
 
@@ -216,9 +221,9 @@ Users can extend functionality by implementing Protocols:
 ```python
 from typing import Any
 from typing_extensions import Protocol
-from di_effect_core.keys.core import DepKey
-from di_effect_core.computation.core import Computation
-from di_effect_core.compiler.core import ExecutionPlan
+from di_effect_core.keys import DepKey
+from di_effect_core.computation import Computation
+from di_effect_core.compiler import ExecutionPlan
 
 
 ## Custom scope strategy
@@ -251,7 +256,7 @@ class Resolver(Protocol):
 ## Reuse di_effect_core hook system
 from typing import Any
 from di_effect_core.events.envelope import EventEnvelope
-from di_effect_core.hooks.core import hookimpl
+from di_effect_core.hooks import hookimpl
 
 
 class TracingPlugin:

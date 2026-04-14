@@ -14,7 +14,7 @@ from typing import Optional
 from typing import Sequence
 
 from di_effect_data.memmap.spec import memmap_metadata
-from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_data.pipeline.spec import StepSpec
 from di_effect_data.pipeline.steps import extract_step
 from di_effect_data.pipeline.steps import load_step
 

@@ -2,7 +2,7 @@
 
 - **Version**: 0.1
 - **Last Updated**: 2026-03-01
-- **Scope**: di-effect-core / di-effect-fp / monad selection
+- **Scope**: di-effect-core / di-effect-core (collections.fp) / monad selection
 - **Audience**: architects, library designers, advanced users
 - **Status**: Active
 - **Reference map**: [FP Guides Index](README.md)
@@ -16,10 +16,10 @@
 | ------------------------ | ----------------- | ---------------- | -------------------------- |
 | Error/value channel      | `Result[E, T]`    | `di-effect-core` | Core error monad           |
 | DI + error + composition | `Effect[R, E, T]` | `di-effect-core` | Core runtime + composition |
-| Side effects without DI  | `IO[E, T]`        | `di-effect-fp`   | Compiles to Effect         |
-| Explicit state threading | `State[S, T]`     | `di-effect-fp`   | Pure state transitions     |
-| Dependency context only  | `Reader[R, T]`    | `di-effect-fp`   | Lightweight DI substitute  |
-| Log accumulation only    | `Writer[W, T]`    | `di-effect-fp`   | Pure log accumulation      |
+| Side effects without DI  | `IO[E, T]`        | `di-effect-core (collections.fp)`   | Compiles to Effect         |
+| Explicit state threading | `State[S, T]`     | `di-effect-core (collections.fp)`   | Pure state transitions     |
+| Dependency context only  | `Reader[R, T]`    | `di-effect-core (collections.fp)`   | Lightweight DI substitute  |
+| Log accumulation only    | `Writer[W, T]`    | `di-effect-core (collections.fp)`   | Pure log accumulation      |
 
 > **Note**: Effect already covers IO + Reader concerns when DI context and hooks are required.
 > IO/Reader are special-purpose only.
@@ -184,7 +184,7 @@ def inc(x: int) -> State[int, int]:
 - [ADR-023: Result Type Definition](../../adr/accepted/adr-023-result-type-definition.md)
 - [ADR-022: Operator Overloading and Monad Laws](../../adr/accepted/adr-022-operator-overloading.md)
 - [guides/reference/glossary.md](../reference/glossary.md) (Effect/Result definitions)
-- [packages/di-effect-fp/README.md](../../../packages/di-effect-fp/README.md) (IO/State/Reader/Writer implementations)
+- [packages/di-effect-core (collections.fp)/README.md](../../../packages/di-effect-core (collections.fp)/README.md) (IO/State/Reader/Writer implementations)
 
 ---
 

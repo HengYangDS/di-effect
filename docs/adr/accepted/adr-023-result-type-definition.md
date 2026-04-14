@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # ADR-023: Result Type Definition
 
 - **Decision Makers**: Architecture Committee | Tech Lead
@@ -15,7 +20,7 @@
 > observability semantics; user code and plugins are out of scope.
 >
 > **Ops Note**: Logging uses
-> [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core/serde/core.py)
+> [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core.serde.py)
 > ([ADR-026](adr-026-serialization-strategy.md)); if unavailable, fall back to safe string
 > rendering.
 >
@@ -147,7 +152,7 @@ This ADR defines which budgets apply.
   and naming conventions.
 - **Safe Encoder**: Safe encoding contract and adapters are SSOT in
   [ADR-026](adr-026-serialization-strategy.md); Result logging uses
-  [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core/serde/core.py).
+  [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core.serde.py).
 - **Result Representation**: Result is a closed hierarchy; typing.Union may be used locally for
   narrowing but is not the definition.
 
@@ -184,7 +189,7 @@ encoder contract.
 | Safe API    | [`di_effect_core.result.safe`](../../../packages/di-effect-core/src/di_effect_core/result/safe.py)                                                                                                                                                                    | Opt-in exception capture without polluting core |
 | Metadata    | Immutable tracing/audit context maps (PMap)                                                                                                                                                                                                                           | Observability with predictable merge semantics  |
 | Error Chain | Cause/context traversal                                                                                                                                                                                                                                               | Diagnostic fidelity with cycle guard            |
-| Log Encoder | [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core/serde/core.py)                                                                                                                                                               | Logging must never throw                        |
+| Log Encoder | [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core.serde.py)                                                                                                                                                               | Logging must never throw                        |
 
 **Notes**:
 
@@ -194,7 +199,7 @@ encoder contract.
 - Redaction applies to metadata only; value/error payloads are never redacted by the core.
 - Safe encoder contract is defined in [ADR-026](adr-026-serialization-strategy.md); Result logging
   delegates to
-  [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core/serde/core.py).
+  [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core.serde.py).
 - Naming convention is T for current value, U/V for mapped values, E for error, F for mapped error.
   A/B are reserved for theoretical laws only.
 - typing.Union is a convenience for local type narrowing, not a semantic definition.
@@ -229,7 +234,7 @@ encoder contract.
 - **Safe logging**: `to_log_dict(...)` in
   [`di_effect_core.result.logging`](../../../packages/di-effect-core/src/di_effect_core/result/logging.py),
   delegating to
-  [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core/serde/core.py)
+  [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core.serde.py)
   ([ADR-026](adr-026-serialization-strategy.md)).
 
 #### Metadata Merge Rules - SSOT

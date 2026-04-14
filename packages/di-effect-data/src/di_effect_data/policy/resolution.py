@@ -17,8 +17,8 @@ from typing import Union
 from typing import cast
 
 from di_effect_compat.map_backend import MapBackend
-from di_effect_core.collections.pmap import PMap
-from di_effect_core.collections.pmap import pmap
+from di_effect_compat.map_backend import MapBackend as PMap
+from di_effect_compat.map_backend import map_backend as pmap
 from di_effect_core.diagnostics.validation import issue
 from di_effect_data.metadata_registry.constants import LEVEL_ERROR
 from di_effect_data.metadata_registry.constants import LEVEL_WARNING

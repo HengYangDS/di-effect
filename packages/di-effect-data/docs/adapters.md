@@ -187,7 +187,7 @@ Key takeaways:
 from importlib import import_module
 from typing import Any, Dict
 
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_data.runtime import unwrap_result
 
 
@@ -415,7 +415,7 @@ Notes:
 from typing import Dict, List, Set
 from graphlib import CycleError, TopologicalSorter
 
-from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec import PipelineSpec
 
 try:
     import networkx as nx
@@ -616,16 +616,16 @@ Packaging map:
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
 | Core               | `di-effect-data`, `di-effect-orchestration`                                                                                          | core runtime |
 | Orchestrators      | `di-effect-orchestration` modules: airflow, dagster, prefect, dolphinscheduler                                                       | adapters     |
-| Compute/data       | `di-effect-dataframe` (Pandas/Polars/Arrow IO); `di-effect-distributed` (Dask/Ray); `di-effect-stream` (Kafka/RabbitMQ)              | compute      |
-| Storage/connectors | `di-effect-db` (PostgreSQL/MySQL/MSSQL/DolphinDB/Redis/DuckDB); `di-effect-cloud` (S3/OSS/Blob); `di-effect-stream` (Kafka/RabbitMQ) | connectors   |
-| Quality/metadata   | `di-effect-governance` (catalog/lineage/quality); `di-effect-dataeng` (ETL/quality/BI)                                               | governance   |
+| Compute/data       | `di-effect-data (dataframe)` (Pandas/Polars/Arrow IO); `di-effect-data (distributed)` (Dask/Ray); `di-effect-orchestration (streaming)` (Kafka/RabbitMQ)              | compute      |
+| Storage/connectors | `di-effect-db` (PostgreSQL/MySQL/MSSQL/DolphinDB/Redis/DuckDB); `di-effect-cloud` (S3/OSS/Blob); `di-effect-orchestration (streaming)` (Kafka/RabbitMQ) | connectors   |
+| Quality/metadata   | `di-effect-governance` (catalog/lineage/quality); `di-effect-data (dataeng)` (ETL/quality/BI)                                               | governance   |
 | Govern/ops         | `di-effect-observability`, `di-effect-governance`, `di-effect-orchestration`, `di-effect-ai` (optional)                              | ops          |
 
 Example (connector helpers):
 
 ```python
-from di_effect_db.postgres import create_postgres_connection
-from di_effect_db.redis import create_redis_client
+from di_effect_adapters.db.postgres import create_postgres_connection
+from di_effect_adapters.db.redis import create_redis_client
 from di_effect_stream.kafka import create_kafka_consumer
 
 pg = create_postgres_connection(
@@ -643,7 +643,7 @@ Notes:
   supported when used as drop-in replacements and metadata still uses `redis`.
 - The ecosystem plan treats io/sql/quality/catalog/lineage/sla/backfill/resource as future
   verticals.
-- Until a surface area justifies a package, keep them as modules inside `di-effect-dataeng`,
+- Until a surface area justifies a package, keep them as modules inside `di-effect-data (dataeng)`,
   `di-effect-governance`, or `di-effect-orchestration` (see
   [Ecosystem Plan (Monorepo + Extensions)](../../planning/ecosystem/eco-001-ecosystem-plan.md)).
 

@@ -9,9 +9,9 @@ from typing import List
 from typing import Mapping
 
 from di_effect_data.io_runtime import IOManager
-from di_effect_dataeng.io_connectors.registry import register_dolphindb_io
-from di_effect_dataeng.io_connectors.registry import register_file_io
-from di_effect_dataeng.io_connectors.registry import register_rdbms_io
+from di_effect_data.dataeng.io_connectors.registry import register_dolphindb_io
+from di_effect_data.dataeng.io_connectors.registry import register_file_io
+from di_effect_data.dataeng.io_connectors.registry import register_rdbms_io
 from examples.quant_scenarios._daily_factor_pipeline.dolphindb import _write_dolphindb
 from examples.quant_scenarios._daily_factor_pipeline.mysql import _MySQLExecutor
 from examples.quant_scenarios._daily_factor_pipeline.types import Row

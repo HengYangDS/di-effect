@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-05"
+updated = "2026-04-14"
 
 [limits]
 max_issues_per_file = 10
@@ -15,7 +15,7 @@ baseline_path = ""
 
 [tables]
 min_cols = 2
-max_cols = 7
+max_cols = 12
 ordered_list_subitem_indent = 3
 
 [code_fences]

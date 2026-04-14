@@ -7,46 +7,17 @@
 Package shape, package boundaries, and isolated dependency contracts.
 
 ---
-
 ## Requirements
-
 ### Requirement: Package Isolation
 
-Each package under [`packages/`](../../../packages/) MUST remain independently installable with explicit dependency
-declarations, repository architecture truth MUST treat packages as realization assemblies or modules
-rather than as the sole owner of repo-wide semantics, and package code imports MUST stay aligned
-with declared package metadata and canonical assembly dependency contracts.
+Each package MUST remain independently installable with explicit dependency declarations.
 
-#### Scenario: Standalone install still works
-
-- GIVEN a package such as `di-effect-core`
-- WHEN it is installed in an empty virtualenv via `pip install .`
-- THEN the installation MUST succeed without requiring undeclared sibling packages
-- AND package isolation MUST continue to be validated through explicit dependency declarations
-
-#### Scenario: Package code imports stay declared and contract-permitted
-
-- GIVEN package source code imports an internal sibling assembly
-- WHEN repository validation inspects the package source tree
-- THEN the imported assembly MUST be declared in the package metadata
-- AND the declared edge MUST remain permitted by the canonical assembly dependency contracts
-
-#### Scenario: Package-internal module edges stay contract-permitted
-
-- GIVEN package source code imports another module from the same governed assembly
-- WHEN repository validation inspects the assembly source tree
-- THEN the source and target MUST resolve through the owning assembly plus typed RepoOS `Module`
-  identities
-- AND the internal edge MUST remain permitted by the canonical module dependency contracts
-
-#### Scenario: Package reshaping preserves repo ontology
-
-- GIVEN maintainers split, merge, or rename a package to better fit the repo ontology
-- WHEN the control plane and proofs are updated
-- THEN the package path MAY change without redefining the canonical owner of the underlying
-  capability or asset
-- AND migration MUST be validated through declared assembly or module identities plus proof
-  contracts instead of path folklore alone
+#### Scenario: Package reshaping preserves repo ontology (Fold: collections & text)
+- GIVEN `di-effect-stdlib (collections.bidict)` (bidict) and `di-effect-stdlib (text)` (inflection, humanize) were thin shells.
+- WHEN their residue is fully absorbed into `di-effect-stdlib`.
+- THEN the original packages MUST be removed from the active package set.
+- AND `di-effect-stdlib` MUST declare the absorbed dependencies as optional capability extras.
+- AND internal dependency contracts MUST be updated to remove the erased assemblies.
 
 ### Requirement: Runtime Dependency Metadata Uses One Canonical Entry Per Requirement Name
 
@@ -111,3 +82,4 @@ compatibility surface.
 - WHEN maintainers update or validate the repo
 - THEN those active surfaces MUST refer to assembly dependency contracts instead of tier dependencies
 - AND deleted alias tests or modules MUST not remain in active lint baselines
+

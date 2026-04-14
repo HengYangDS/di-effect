@@ -18,7 +18,7 @@ import di_effect_data.runtime as runtime_module
 from di_effect_data.metadata_registry.constants import LEVEL_WARNING
 from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
 from di_effect_data.pipeline.plan import export_mermaid
-from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec import PipelineSpec
 from di_effect_data.pipeline.steps import pipeline
 from di_effect_data.pipeline.steps import step
 

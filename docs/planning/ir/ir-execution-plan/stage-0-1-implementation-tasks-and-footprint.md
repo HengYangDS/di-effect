@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Stage 0-1 Implementation Tasks and Footprint
 
 - **Status**: Active

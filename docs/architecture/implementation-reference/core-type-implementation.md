@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Core Type Implementation
 
 - **Status**: Active
@@ -123,7 +128,7 @@ from typing import Mapping
 from typing import Optional
 
 from di_effect_core.collections.pmap import pmap
-from di_effect_core.diagnostics.core import DiagnosticsReport
+from di_effect_core.diagnostics import DiagnosticsReport
 
 __all__ = ["Error"]
 
@@ -240,7 +245,7 @@ Moved to [Core Type Implementation Appendix](core-type-implementation-appendix.m
 > **Section Goal**: Provide a structured diagnostics payload for errors and validation.
 
 ```python
-from di_effect_core.diagnostics.core import DiagnosticsReport
+from di_effect_core.diagnostics import DiagnosticsReport
 
 report = DiagnosticsReport(
     code="DI-COMP-DEP", message="Marker coverage", payload={"coverage": 0.75}
@@ -273,10 +278,10 @@ assert report.ok is False
 Key module entrypoints:
 
 - [`runtime/effect.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py)
-- [`computation/core.py`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py)
+- [`computation/core.py`](../../../packages/di-effect-core/src/di_effect_core.computation.py)
 - [`diagnostics/core.py`](../../../packages/di-effect-core/src/di_effect_core/diagnostics/core.py)
 - [`diagnostics/validation.py`](../../../packages/di-effect-core/src/di_effect_core/diagnostics/validation.py)
-- [`serde/core.py`](../../../packages/di-effect-core/src/di_effect_core/serde/core.py)
+- [`serde/core.py`](../../../packages/di-effect-core/src/di_effect_core.serde.py)
 
 ```text
 Module Path Purpose

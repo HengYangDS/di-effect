@@ -6,12 +6,26 @@
 
 from copy import deepcopy
 from pathlib import Path
+import shutil
 
 import pytest
 
 import di_effect_tooling.repo.governance_kernel.api as module
 from di_effect_stdlib.config.loaders.files import write_toml_mapping
 from di_effect_tooling.repo.root import repo_root
+
+
+def _copy_governance_kernel_bootstrap(root: Path) -> None:
+    source_root = repo_root() / 'system'
+    target_root = root / 'system'
+    target_root.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(source_root / 'kernel.schema.json', target_root / 'kernel.schema.json')
+    shutil.copy2(source_root / 'pivots.toml', target_root / 'pivots.toml')
+    source_meta_root = repo_root() / '.config' / 'tooling' / 'repo' / 'meta'
+    target_meta_root = root / '.config' / 'tooling' / 'repo' / 'meta'
+    target_meta_root.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(source_meta_root / 'principles.toml', target_meta_root / 'principles.toml')
+    shutil.copy2(source_meta_root / 'vocabulary.toml', target_meta_root / 'vocabulary.toml')
 
 # ============================================================================
 # Tests
@@ -189,6 +203,94 @@ def test_validate_bootstrap_reports_unknown_proof_reference(monkeypatch) -> None
     issues = module.validate_governance_kernel_bootstrap(root)
 
     assert any('unknown proof set: missing-proof-set' in issue for issue in issues)
+
+
+def test_validate_bootstrap_reports_missing_inscription_truth_anchor(tmp_path: Path) -> None:
+    (tmp_path / 'system').mkdir(parents=True, exist_ok=True)
+    _copy_governance_kernel_bootstrap(tmp_path)
+    write_toml_mapping(
+        tmp_path / 'system' / 'inscription_ledger.toml',
+        {
+            'ledger': {
+                'version': 1,
+                'created_at': '2026-03-12',
+                'status': 'active',
+            },
+            'inscriptions': [],
+        },
+    )
+
+    issues = module.validate_governance_kernel_bootstrap(tmp_path)
+
+    assert any('truth.canonical_source is required' in issue for issue in issues)
+
+
+def test_validate_bootstrap_reports_missing_inscription_proof_reference(tmp_path: Path) -> None:
+    (tmp_path / 'system').mkdir(parents=True, exist_ok=True)
+    _copy_governance_kernel_bootstrap(tmp_path)
+    write_toml_mapping(
+        tmp_path / 'system' / 'inscription_ledger.toml',
+        {
+            'ledger': {
+                'version': 1,
+                'created_at': '2026-03-12',
+                'status': 'active',
+            },
+            'truth': {
+                'canonical_source': 'var/system/chronicle.jsonl',
+            },
+            'inscriptions': [
+                {
+                    'id': 'ins:test',
+                    'timestamp': '2026-04-14T15:30:00Z',
+                    'type': 'milestone',
+                    'label': 'Test milestone',
+                    'proof_reference': 'task/missing-branch',
+                    'digest': 'deadbeef',
+                }
+            ],
+        },
+    )
+
+    issues = module.validate_governance_kernel_bootstrap(tmp_path)
+
+    assert any('proof_reference does not exist: task/missing-branch' in issue for issue in issues)
+
+
+def test_validate_bootstrap_accepts_existing_inscription_proof_reference(tmp_path: Path) -> None:
+    (tmp_path / 'system').mkdir(parents=True, exist_ok=True)
+    (tmp_path / 'openspec' / 'changes' / 'archive' / '2026-04-14-example').mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+    _copy_governance_kernel_bootstrap(tmp_path)
+    write_toml_mapping(
+        tmp_path / 'system' / 'inscription_ledger.toml',
+        {
+            'ledger': {
+                'version': 1,
+                'created_at': '2026-03-12',
+                'status': 'active',
+            },
+            'truth': {
+                'canonical_source': 'var/system/chronicle.jsonl',
+            },
+            'inscriptions': [
+                {
+                    'id': 'ins:test',
+                    'timestamp': '2026-04-14T15:30:00Z',
+                    'type': 'milestone',
+                    'label': 'Test milestone',
+                    'proof_reference': 'openspec/changes/archive/2026-04-14-example',
+                    'digest': 'deadbeef',
+                }
+            ],
+        },
+    )
+
+    issues = module.validate_governance_kernel_bootstrap(tmp_path)
+
+    assert not any('inscription ledger validation failed' in issue for issue in issues)
 
 
 def test_load_governance_kernel_profile_requires_pivots_registry(tmp_path: Path) -> None:

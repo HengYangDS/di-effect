@@ -16,10 +16,10 @@ from typing import ContextManager
 from typing import Iterator
 from typing import Optional
 
-from di_effect_core.graph.core import DependencyGraph
-from di_effect_core.hooks.core import HookManager
+from di_effect_core.graph import DependencyGraph
+from di_effect_core.hooks import HookManager
 from di_effect_core.injector.config import DIConfig
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.injector.scopes import _scope_context_base
 from di_effect_core.registry.registry import Registry
 from di_effect_core.scope.manager import ScopeManager

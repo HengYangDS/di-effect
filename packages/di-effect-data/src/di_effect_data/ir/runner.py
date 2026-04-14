@@ -17,7 +17,7 @@ from typing_extensions import Protocol
 from di_effect_core.ir.audit import AuditEnvelope
 from di_effect_core.ir.base import PipelineIR
 from di_effect_data.ir.builder import translate_spec_to_ir
-from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec import PipelineSpec
 from di_effect_data.runtime import AdapterContext
 
 # ============================================================================

@@ -16,6 +16,7 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
+from di_effect_stdlib.config.loaders.files import load_toml_mapping
 from di_effect_tooling.repo.packages import package_src_paths
 from di_effect_tooling.repo.paths.strings import normalize_repo_path
 from di_effect_tooling.repo.root import repo_root
@@ -74,6 +75,12 @@ from .support import _utc_now
 from .support import _validate_exceptions_structure
 from .support import load_governance_kernel_exceptions
 from .support import load_governance_kernel_schema
+
+# ============================================================================
+# Constants
+# ============================================================================
+
+_INSCRIPTION_LEDGER_PATH = Path('system/inscription_ledger.toml')
 
 # ============================================================================
 # Exports
@@ -488,6 +495,7 @@ def _collect_bootstrap_validation_issues(
                 exceptions_payload,
             )
         )
+    issues.extend(_validate_inscription_ledger_surface(root))
     graph = _load_bootstrap_graph(issues, profile, exceptions_payload, principles_payload)
     if graph is None:
         return issues
@@ -512,6 +520,42 @@ def _load_bootstrap_graph(
     except Exception as exc:  # noqa: BLE001 - bootstrap validation should aggregate issues
         issues.append(f'kernel graph compilation failed: {exc}')
         return None
+
+
+def _validate_inscription_ledger_surface(root: Path) -> List[str]:
+    ledger_path = root / _INSCRIPTION_LEDGER_PATH
+    try:
+        payload = load_toml_mapping(ledger_path, encoding='utf-8')
+    except Exception as exc:  # noqa: BLE001 - bootstrap validation should aggregate issues
+        return [f'inscription ledger validation failed: {exc}']
+
+    issues: List[str] = []
+    raw_truth = payload.get('truth')
+    if raw_truth is None:
+        truth: Dict[str, object] = {}
+    else:
+        truth = _mapping(raw_truth, label='truth')
+    canonical_source = str(truth.get('canonical_source') or '').strip()
+    if not canonical_source:
+        issues.append('inscription ledger validation failed: truth.canonical_source is required')
+
+    inscriptions = payload.get('inscriptions')
+    if not isinstance(inscriptions, list):
+        return issues
+
+    for index, inscription in enumerate(inscriptions):
+        row = _mapping(inscription, label='inscription')
+        proof_reference = str(row.get('proof_reference') or '').strip()
+        if not proof_reference:
+            continue
+        proof_path = root / proof_reference
+        if proof_path.exists():
+            continue
+        issues.append(
+            'inscription ledger validation failed: '
+            f'inscriptions[{index}].proof_reference does not exist: {proof_reference}'
+        )
+    return issues
 
 
 def _validate_profile_structure(profile: Dict[str, object]) -> List[str]:

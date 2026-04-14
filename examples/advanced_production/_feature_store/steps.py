@@ -7,8 +7,8 @@
 from typing import List
 
 from di_effect_data.pipeline.steps import step
-from di_effect_dataeng.transforms.runner import run_transforms
-from di_effect_dataeng.transforms.step import TransformStep
+from di_effect_data.dataeng.transforms.runner import run_transforms
+from di_effect_data.dataeng.transforms.step import TransformStep
 from examples.advanced_production._feature_store.constants import FEATURE_DATASET
 from examples.advanced_production._feature_store.constants import FEATURE_RET
 from examples.advanced_production._feature_store.constants import FEATURE_TURNOVER

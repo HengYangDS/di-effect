@@ -20,15 +20,15 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_db.sql_builder import append_where_clause
-from di_effect_db.sql_builder import build_delete_all_sql
-from di_effect_db.sql_builder import build_select_sql
-from di_effect_db.sql_builder import build_where_equal
-from di_effect_db.sql_builder import build_where_in
-from di_effect_db.sql_builder import build_where_like
-from di_effect_db.sql_builder import normalize_identifier
-from di_effect_db.sqlite_pragmas import build_sqlite_pragma
-from di_effect_db.sqlite_pragmas import build_sqlite_table_info_sql
+from di_effect_adapters.db.sql_builder import append_where_clause
+from di_effect_adapters.db.sql_builder import build_delete_all_sql
+from di_effect_adapters.db.sql_builder import build_select_sql
+from di_effect_adapters.db.sql_builder import build_where_equal
+from di_effect_adapters.db.sql_builder import build_where_in
+from di_effect_adapters.db.sql_builder import build_where_like
+from di_effect_adapters.db.sql_builder import normalize_identifier
+from di_effect_adapters.db.sqlite_pragmas import build_sqlite_pragma
+from di_effect_adapters.db.sqlite_pragmas import build_sqlite_table_info_sql
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION

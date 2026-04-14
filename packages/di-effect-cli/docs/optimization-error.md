@@ -25,7 +25,7 @@
 
 ```python
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
@@ -116,7 +116,7 @@ sig3 = _cached_signature(expensive_signature_function)
 
 ```python
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.exceptions.missing import DependencyNotFoundError
 from di_effect_core.markers.injection import Inject
@@ -158,7 +158,7 @@ except DependencyNotFoundError as e:
 - **Document references**: [Lifecycle and Diagnostics](../../architecture/lifecycle-and-diagnostics.md)
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.exceptions.cycle import DependencyCycleError
 from di_effect_core.markers.injection import Inject
@@ -211,7 +211,7 @@ except DependencyCycleError as e:
 
 ```python
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result

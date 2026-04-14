@@ -11,9 +11,9 @@ Boundary: No runtime logic.
 
 from typing_extensions import Final
 
-from di_effect_db.sql_keys import SQL_DIALECT
-from di_effect_db.sql_keys import SQL_MODE
-from di_effect_db.sql_keys import SQL_PARAMS
+from di_effect_adapters.db.sql_keys import SQL_DIALECT
+from di_effect_adapters.db.sql_keys import SQL_MODE
+from di_effect_adapters.db.sql_keys import SQL_PARAMS
 
 # ============================================================================
 # Exports

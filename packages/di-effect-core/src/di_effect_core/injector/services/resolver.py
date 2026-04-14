@@ -21,7 +21,7 @@ from di_effect_compat.map_backend import MapBackend
 from di_effect_core.injector.config import ResolutionMetrics
 from di_effect_core.injector.protocols import InjectorContext
 from di_effect_core.injector.resolve_ops.factory import create_instance
-from di_effect_core.keys.core import DepKey
+from di_effect_core.keys import DepKey
 from di_effect_core.registry.registration import Registration
 
 # ============================================================================

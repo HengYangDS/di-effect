@@ -14,7 +14,7 @@ from typing import Sequence
 from typing import Tuple
 
 if TYPE_CHECKING:
-    from di_effect_data.pipeline.spec.core import StepSpec
+    from di_effect_data.pipeline.spec import StepSpec
 
 # ============================================================================
 # Exports

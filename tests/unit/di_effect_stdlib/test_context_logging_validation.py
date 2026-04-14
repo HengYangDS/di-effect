@@ -15,7 +15,7 @@ from typing import Any
 import pytest
 
 import di_effect_stdlib.context as context_module
-import di_effect_stdlib.logging.core as logging_module
+import di_effect_stdlib.logging as logging_module
 import di_effect_stdlib.logging.processors as logging_processors
 import di_effect_stdlib.logging.timer as logging_timer
 from tests._json import parse_json_mapping_text
@@ -292,7 +292,7 @@ def test_logging_auto_configure_defaults():
 
 def test_logging_typing_import_fallback(monkeypatch):
     _require_structlog()
-    module_name = 'di_effect_stdlib.logging.core'
+    module_name = 'di_effect_stdlib.logging'
     original = sys.modules.get(module_name)
     if original is None:
         original = importlib.import_module(module_name)

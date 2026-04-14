@@ -1,3 +1,8 @@
+---
+Status: stable
+Date: 2026-04-14
+---
+
 # Release Notes - di-effect v0.3.0
 
 - **Status**: Active
@@ -43,41 +48,41 @@ not add new runtime layers.
 
 #### **Tier 2 - Domain Extensions** (11 packages)
 
-- [`di-effect-fp`](../../../packages/di-effect-fp/README.md): FP adapters (IO/State/Reader/Writer)
+- [`di-effect-core (collections.fp)`](../../../packages/di-effect-core (collections.fp)/README.md): FP adapters (IO/State/Reader/Writer)
 - [`di-effect-data`](../../../packages/di-effect-data/README.md): Pipeline DSL + metadata policy
-- [`di-effect-perf`](../../../packages/di-effect-perf/README.md): Performance/resilience extensions
-- [`di-effect-async`](../../../packages/di-effect-async/README.md): Async helpers + scoped utilities
-- [`di-effect-validators`](../../../packages/di-effect-validators/README.md): Validation adapters
+- [`di-effect-core (dissolved)`](../../../packages/di-effect-core (dissolved)/README.md): Performance/resilience extensions
+- [`di-effect-core (runtime.async_)`](../../../packages/di-effect-core (runtime.async_)/README.md): Async helpers + scoped utilities
+- [`di-effect-stdlib (validators)`](../../../packages/di-effect-stdlib (validators)/README.md): Validation adapters
 - [`di-effect-test`](../../../packages/di-effect-test/README.md): Pytest fixtures
 - [`di-effect-cli`](../../../packages/di-effect-cli/README.md): CLI adapters (rich/typer/tqdm)
-- [`di-effect-text`](../../../packages/di-effect-text/README.md): Text helpers (inflection/humanize)
+- [`di-effect-stdlib (text)`](../../../packages/di-effect-stdlib (text)/README.md): Text helpers (inflection/humanize)
 - [`di-effect-security`](../../../packages/di-effect-security/README.md): Security helpers (bcrypt/pyjwt/cryptography)
-- [`di-effect-serialization`](../../../packages/di-effect-serialization/README.md): Serialization (orjson/msgpack)
-- [`di-effect-system`](../../../packages/di-effect-system/README.md): System helpers (filelock)
-- [`di-effect-collections`](../../../packages/di-effect-collections/README.md): Collection helpers (bidict)
+- [`di-effect-stdlib (serialization)`](../../../packages/di-effect-stdlib (serialization)/README.md): Serialization (orjson/msgpack)
+- [`di-effect-stdlib (sys_)`](../../../packages/di-effect-stdlib (sys_)/README.md): System helpers (filelock)
+- [`di-effect-stdlib (collections.bidict)`](../../../packages/di-effect-stdlib (collections.bidict)/README.md): Collection helpers (bidict)
 
 #### **Tier 3 - Integrations** (4 packages)
 
-- [`di-effect-web`](../../../packages/di-effect-web/README.md): Request scope + ASGI/WSGI helpers
+- [`di-effect-core (runtime.invocation.web)`](../../../packages/di-effect-core (runtime.invocation.web)/README.md): Request scope + ASGI/WSGI helpers
 - [`di-effect-db`](../../../packages/di-effect-db/README.md): Session scope + Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB
 - [`di-effect-cloud`](../../../packages/di-effect-cloud/README.md): boto3 helpers + credentials
-- [`di-effect-stream`](../../../packages/di-effect-stream/README.md): Message scope + Kafka/RabbitMQ
+- [`di-effect-orchestration (streaming)`](../../../packages/di-effect-orchestration (streaming)/README.md): Message scope + Kafka/RabbitMQ
 
 #### **Tier 4 - Advanced Extensions** (6 packages)
 
-- [`di-effect-distributed`](../../../packages/di-effect-distributed/README.md): Dask/Ray helpers
-- [`di-effect-dataframe`](../../../packages/di-effect-dataframe/README.md): Pandas/Polars/Arrow IO
-- [`di-effect-reactive`](../../../packages/di-effect-reactive/README.md): Observable adapters
-- [`di-effect-events`](../../../packages/di-effect-events/README.md): Event sourcing (CQRS/event store)
-- [`di-effect-saga`](../../../packages/di-effect-saga/README.md): Saga orchestration
+- [`di-effect-data (distributed)`](../../../packages/di-effect-data (distributed)/README.md): Dask/Ray helpers
+- [`di-effect-data (dataframe)`](../../../packages/di-effect-data (dataframe)/README.md): Pandas/Polars/Arrow IO
+- [`di-effect-orchestration (reactive)`](../../../packages/di-effect-orchestration (reactive)/README.md): Observable adapters
+- [`di-effect-orchestration (events)`](../../../packages/di-effect-orchestration (events)/README.md): Event sourcing (CQRS/event store)
+- [`di-effect-orchestration (saga)`](../../../packages/di-effect-orchestration (saga)/README.md): Saga orchestration
 - [`di-effect-observability`](../../../packages/di-effect-observability/README.md): OTel/Prometheus/structlog
 
 #### **Tier 5 - Enterprise Scenarios** (5 packages)
 
-- [`di-effect-dataeng`](../../../packages/di-effect-dataeng/README.md): Data assets + transforms + quality
+- [`di-effect-data (dataeng)`](../../../packages/di-effect-data (dataeng)/README.md): Data assets + transforms + quality
 - [`di-effect-governance`](../../../packages/di-effect-governance/README.md): Catalog/lineage (DataHub/OpenLineage)
 - [`di-effect-ai`](../../../packages/di-effect-ai/README.md): AI adapters (LangChain/LlamaIndex/MCP)
-- [`di-effect-api`](../../../packages/di-effect-api/README.md): gRPC helpers
+- [`di-effect-core (runtime.invocation.api)`](../../../packages/di-effect-core (runtime.invocation.api)/README.md): gRPC helpers
 - [`di-effect-orchestration`](../../../packages/di-effect-orchestration/README.md): Workflow engines (Airflow/Dagster/Prefect)
 
 ---
@@ -159,10 +164,10 @@ All packages use new structure. Update imports:
 from di_effect import Effect, Injector, Result
 
 # After (new structure)
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
-from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_data.pipeline.spec import StepSpec
 from di_effect_data.pipeline.steps import pipeline
 ```
 
@@ -180,7 +185,7 @@ class Service: ...
 
 
 # After (explicit binding)
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.runtime.di import di
 
 injector = Injector()
@@ -290,7 +295,7 @@ the release or deployment surface.
 
 ```python
 # Update all imports to new package structure
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
 from di_effect_data.pipeline.steps import pipeline
@@ -299,7 +304,7 @@ from di_effect_data.pipeline.steps import pipeline
 ### Update DI Binding
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.runtime.di import di
 
 injector = Injector()

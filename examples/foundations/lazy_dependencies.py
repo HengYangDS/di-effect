@@ -14,7 +14,7 @@ Run: python -m examples.foundations.lazy_dependencies
 
 import functools
 
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_stdlib.logging.output import ConsoleOutput

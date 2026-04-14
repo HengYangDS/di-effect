@@ -16,7 +16,7 @@ from typing import Union
 import pytest
 
 import di_effect_stdlib.casting.converters as converters_module
-import di_effect_stdlib.casting.core as casting_module
+import di_effect_stdlib.casting as casting_module
 import di_effect_stdlib.casting.strategies as strategies_module
 import di_effect_stdlib.typeguards.collections as tg_collections
 import di_effect_stdlib.typeguards.errors as tg_errors

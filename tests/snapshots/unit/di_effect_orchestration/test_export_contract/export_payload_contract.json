@@ -98,7 +98,16 @@
     },
     "query_logical": null
   },
-  "issues": [],
+  "issues": [
+    {
+      "code": null,
+      "key": "pipeline.ir.hash",
+      "level": "warning",
+      "message": "pipeline.ir.hash is required for audit consistency",
+      "meta": {},
+      "path": []
+    }
+  ],
   "name": "orders_daily",
   "order": [
     "extract",
