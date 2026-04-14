@@ -21,10 +21,10 @@ compatibility layer and is not required under the accepted breaking change.
 | `field/observe.py`  | Resolution order, cycle detection, scoped cache        | Injector + Cycle Policy + ScopedCache       | Absorb in core (ADR-033/005)                            |
 | `field/path.py`     | Path monoid and canonical names                        | NameKey + Path                              | Absorb in core (ADR-030)                                |
 | `field/scope.py`    | Scope enum + request/session/tenant context            | ScopeManager + contextvars                  | Absorb in core (ADR-005)                                |
-| `field/cache.py`    | HybridCache performance layer                          | di-effect-perf extension                    | Extension-only; optional and profiled (ADR-016)         |
-| `field/safe.py`     | SafeField Result wrapper                               | di-effect-stdlib or di-effect-fp            | Extension-only; core uses Result directly (ADR-023/028) |
-| `field/fluid.py`    | Operator DSL and fluent API                            | di-effect-fp or di-effect-data              | Extension-only; no new runtime semantics in core        |
-| `field/free.py`     | Free monad                                             | di-effect-fp                                | Extension-only; not part of core FP boundary            |
+| `field/cache.py`    | HybridCache performance layer                          | di-effect-core (dissolved) extension                    | Extension-only; optional and profiled (ADR-016)         |
+| `field/safe.py`     | SafeField Result wrapper                               | di-effect-stdlib or di-effect-core (collections.fp)            | Extension-only; core uses Result directly (ADR-023/028) |
+| `field/fluid.py`    | Operator DSL and fluent API                            | di-effect-core (collections.fp) or di-effect-data              | Extension-only; no new runtime semantics in core        |
+| `field/free.py`     | Free monad                                             | di-effect-core (collections.fp)                                | Extension-only; not part of core FP boundary            |
 
 Notes:
 

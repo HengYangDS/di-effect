@@ -43,7 +43,7 @@ timestamp-based strategies, and integrate fusion with CDC/PIT workflows.
 # Install all data engineering dependencies
 pip install -e packages/di-effect-core
 pip install -e packages/di-effect-data
-pip install -e packages/di-effect-dataeng
+pip install -e packages/di-effect-data (dataeng)
 
 # Optional: For realistic vendor names
 pip install faker

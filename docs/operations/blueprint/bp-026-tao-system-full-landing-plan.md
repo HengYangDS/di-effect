@@ -340,7 +340,7 @@ The accepted target package ontology is:
 - `di-effect-compat`: compatibility boundary only
 - `di-effect-stdlib`: generic utility substrate
 - `di-effect-contracts`: provider-neutral declarations, schemas, manifests, registries
-- `di-effect-surface`: shared invocation surfaces
+- `di-effect-core (runtime.invocation)`: shared invocation surfaces
 - `di-effect-adapters`: provider-specific bindings and backend integrations
 - `di-effect-test`: shared proof helpers
 

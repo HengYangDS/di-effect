@@ -180,7 +180,7 @@ execution path.
 - **Development cost**: Medium-high initial investment, reduced long-term drift.
 - **Maintenance cost**: Medium, driven by adapter updates and schema evolution.
 - **Impact scope**: [di-effect-data](../../../packages/di-effect-data/README.md),
-  [di-effect-dataeng](../../../packages/di-effect-dataeng/README.md),
+  [di-effect-data (dataeng)](../../../packages/di-effect-data (dataeng)/README.md),
   [di-effect-governance](../../../packages/di-effect-governance/README.md), adapters.
 
 ---

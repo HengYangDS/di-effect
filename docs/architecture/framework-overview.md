@@ -97,37 +97,37 @@ branch tip under review. For freshness signals and review obligations across doc
 | Package                   | Path                                                                                   |
 | ------------------------- | -------------------------------------------------------------------------------------- |
 | `di-effect-ai`            | [`packages/di-effect-ai`](../../packages/di-effect-ai/README.md)                       |
-| `di-effect-api`           | [`packages/di-effect-api`](../../packages/di-effect-api/README.md)                     |
-| `di-effect-async`         | [`packages/di-effect-async`](../../packages/di-effect-async/README.md)                 |
+| `di-effect-core (runtime.invocation.api)`           | [`packages/di-effect-core (runtime.invocation.api)`](../../packages/di-effect-core (runtime.invocation.api)/README.md)                     |
+| `di-effect-core (runtime.async_)`         | [`packages/di-effect-core (runtime.async_)`](../../packages/di-effect-core (runtime.async_)/README.md)                 |
 | `di-effect-cli`           | [`packages/di-effect-cli`](../../packages/di-effect-cli/README.md)                     |
 | `di-effect-cloud`         | [`packages/di-effect-cloud`](../../packages/di-effect-cloud/README.md)                 |
-| `di-effect-collections`   | [`packages/di-effect-collections`](../../packages/di-effect-collections/README.md)     |
+| `di-effect-stdlib (collections.bidict)`   | [`packages/di-effect-stdlib (collections.bidict)`](../../packages/di-effect-stdlib (collections.bidict)/README.md)     |
 | `di-effect-compat`        | [`packages/di-effect-compat`](../../packages/di-effect-compat/README.md)               |
 | `di-effect-contracts`     | [`packages/di-effect-contracts`](../../packages/di-effect-contracts/README.md)         |
 | `di-effect-core`          | [`packages/di-effect-core`](../../packages/di-effect-core/README.md)                   |
 | `di-effect-data`          | [`packages/di-effect-data`](../../packages/di-effect-data/README.md)                   |
-| `di-effect-dataeng`       | [`packages/di-effect-dataeng`](../../packages/di-effect-dataeng/README.md)             |
-| `di-effect-dataframe`     | [`packages/di-effect-dataframe`](../../packages/di-effect-dataframe/README.md)         |
+| `di-effect-data (dataeng)`       | [`packages/di-effect-data (dataeng)`](../../packages/di-effect-data (dataeng)/README.md)             |
+| `di-effect-data (dataframe)`     | [`packages/di-effect-data (dataframe)`](../../packages/di-effect-data (dataframe)/README.md)         |
 | `di-effect-db`            | [`packages/di-effect-db`](../../packages/di-effect-db/README.md)                       |
-| `di-effect-distributed`   | [`packages/di-effect-distributed`](../../packages/di-effect-distributed/README.md)     |
-| `di-effect-events`        | [`packages/di-effect-events`](../../packages/di-effect-events/README.md)               |
-| `di-effect-fp`            | [`packages/di-effect-fp`](../../packages/di-effect-fp/README.md)                       |
+| `di-effect-data (distributed)`   | [`packages/di-effect-data (distributed)`](../../packages/di-effect-data (distributed)/README.md)     |
+| `di-effect-orchestration (events)`        | [`packages/di-effect-orchestration (events)`](../../packages/di-effect-orchestration (events)/README.md)               |
+| `di-effect-core (collections.fp)`            | [`packages/di-effect-core (collections.fp)`](../../packages/di-effect-core (collections.fp)/README.md)                       |
 | `di-effect-governance`    | [`packages/di-effect-governance`](../../packages/di-effect-governance/README.md)       |
 | `di-effect-observability` | [`packages/di-effect-observability`](../../packages/di-effect-observability/README.md) |
 | `di-effect-orchestration` | [`packages/di-effect-orchestration`](../../packages/di-effect-orchestration/README.md) |
-| `di-effect-perf`          | [`packages/di-effect-perf`](../../packages/di-effect-perf/README.md)                   |
-| `di-effect-reactive`      | [`packages/di-effect-reactive`](../../packages/di-effect-reactive/README.md)           |
-| `di-effect-saga`          | [`packages/di-effect-saga`](../../packages/di-effect-saga/README.md)                   |
+| `di-effect-core (dissolved)`          | [`packages/di-effect-core (dissolved)`](../../packages/di-effect-core (dissolved)/README.md)                   |
+| `di-effect-orchestration (reactive)`      | [`packages/di-effect-orchestration (reactive)`](../../packages/di-effect-orchestration (reactive)/README.md)           |
+| `di-effect-orchestration (saga)`          | [`packages/di-effect-orchestration (saga)`](../../packages/di-effect-orchestration (saga)/README.md)                   |
 | `di-effect-security`      | [`packages/di-effect-security`](../../packages/di-effect-security/README.md)           |
-| `di-effect-serialization` | [`packages/di-effect-serialization`](../../packages/di-effect-serialization/README.md) |
+| `di-effect-stdlib (serialization)` | [`packages/di-effect-stdlib (serialization)`](../../packages/di-effect-stdlib (serialization)/README.md) |
 | `di-effect-stdlib`        | [`packages/di-effect-stdlib`](../../packages/di-effect-stdlib/README.md)               |
-| `di-effect-stream`        | [`packages/di-effect-stream`](../../packages/di-effect-stream/README.md)               |
-| `di-effect-system`        | [`packages/di-effect-system`](../../packages/di-effect-system/README.md)               |
+| `di-effect-orchestration (streaming)`        | [`packages/di-effect-orchestration (streaming)`](../../packages/di-effect-orchestration (streaming)/README.md)               |
+| `di-effect-stdlib (sys_)`        | [`packages/di-effect-stdlib (sys_)`](../../packages/di-effect-stdlib (sys_)/README.md)               |
 | `di-effect-test`          | [`packages/di-effect-test`](../../packages/di-effect-test/README.md)                   |
-| `di-effect-text`          | [`packages/di-effect-text`](../../packages/di-effect-text/README.md)                   |
+| `di-effect-stdlib (text)`          | [`packages/di-effect-stdlib (text)`](../../packages/di-effect-stdlib (text)/README.md)                   |
 | `di-effect-tooling`       | [`packages/di-effect-tooling`](../../packages/di-effect-tooling/README.md)             |
-| `di-effect-validators`    | [`packages/di-effect-validators`](../../packages/di-effect-validators/README.md)       |
-| `di-effect-web`           | [`packages/di-effect-web`](../../packages/di-effect-web/README.md)                     |
+| `di-effect-stdlib (validators)`    | [`packages/di-effect-stdlib (validators)`](../../packages/di-effect-stdlib (validators)/README.md)       |
+| `di-effect-core (runtime.invocation.web)`           | [`packages/di-effect-core (runtime.invocation.web)`](../../packages/di-effect-core (runtime.invocation.web)/README.md)                     |
 
 <!-- /DOC-AUTO -->
 

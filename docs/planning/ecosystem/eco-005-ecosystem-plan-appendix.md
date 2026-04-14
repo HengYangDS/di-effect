@@ -39,40 +39,40 @@ This roadmap is the executable subset approved for immediate delivery. Status is
 ### Stage 2: Core/Design Closure
 
 - [OK] Optional graph analysis path via networkx (extension-only import, core remains lean).
-- [OK] HybridCache policy gating (di-effect-perf).
+- [OK] HybridCache policy gating (di-effect-core (dissolved)).
 - [OK] Config adapter helpers (dynaconf/pydantic v1) as optional utilities.
 
 ### Stage 3: Tier-2 Extensions (Core-Adjacent)
 
-- [OK] di-effect-async package (async scope helpers + concurrency utilities).
+- [OK] di-effect-core (runtime.async_) package (async scope helpers + concurrency utilities).
 - [OK] di-effect-test package upgrade (law checks + fixtures).
-- [OK] di-effect-fp law checks (IO/Reader/State/Writer laws).
+- [OK] di-effect-core (collections.fp) law checks (IO/Reader/State/Writer laws).
 - [OK] di-effect-cli helpers (rich/typer/tqdm adapters).
-- [OK] di-effect-text helpers (inflection/humanize adapters).
+- [OK] di-effect-stdlib (text) helpers (inflection/humanize adapters).
 - [OK] di-effect-security helpers (bcrypt/pyjwt/cryptography adapters).
-- [OK] di-effect-serialization helpers (orjson/msgpack adapters).
-- [OK] di-effect-system helpers (filelock adapter).
-- [OK] di-effect-collections helpers (bidict adapter).
+- [OK] di-effect-stdlib (serialization) helpers (orjson/msgpack adapters).
+- [OK] di-effect-stdlib (sys_) helpers (filelock adapter).
+- [OK] di-effect-stdlib (collections.bidict) helpers (bidict adapter).
 
 ### Stage 4: Tier-3 Integrations (Baseline Helpers)
 
-- [OK] di-effect-web request scope + header/ASGI/WSGI context helpers + framework adapters.
+- [OK] di-effect-core (runtime.invocation.web) request scope + header/ASGI/WSGI context helpers + framework adapters.
 - [OK] di-effect-db session scope + transaction helpers +
   Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB connectors.
 - [OK] di-effect-cloud env credential + boto3 session/client/resource helpers.
-- [OK] di-effect-stream message scope + header/message context helpers + Kafka/RabbitMQ adapters.
+- [OK] di-effect-orchestration (streaming) message scope + header/message context helpers + Kafka/RabbitMQ adapters.
 
 ### Stage 5: Tier-4 Advanced Extensions (Foundational)
 
-- [OK] di-effect-distributed Dask/Ray helpers + lifecycle scopes.
-- [OK] di-effect-dataframe Pandas/Polars/Arrow helpers + CSV/Parquet/Feather IO.
-- [OK] di-effect-reactive observable adapters + backpressure utilities.
-- [OK] di-effect-events event envelopes + in-memory store + Kafka/Postgres adapters.
-- [OK] di-effect-saga saga execution + compensation flow.
+- [OK] di-effect-data (distributed) Dask/Ray helpers + lifecycle scopes.
+- [OK] di-effect-data (dataframe) Pandas/Polars/Arrow helpers + CSV/Parquet/Feather IO.
+- [OK] di-effect-orchestration (reactive) observable adapters + backpressure utilities.
+- [OK] di-effect-orchestration (events) event envelopes + in-memory store + Kafka/Postgres adapters.
+- [OK] di-effect-orchestration (saga) saga execution + compensation flow.
 
 ### Stage 6: Tier-5 Enterprise Scenarios
 
-- [OK] di-effect-dataeng data assets + transforms + quality checks + platform IO connectors.
+- [OK] di-effect-data (dataeng) data assets + transforms + quality checks + platform IO connectors.
 - [OK] di-effect-governance catalog + lineage primitives + DataHub/OpenLineage adapters.
 - [OK] di-effect-ai prompt/tools + OpenAI adapter.
-- [OK] di-effect-api gRPC context + channel helpers.
+- [OK] di-effect-core (runtime.invocation.api) gRPC context + channel helpers.

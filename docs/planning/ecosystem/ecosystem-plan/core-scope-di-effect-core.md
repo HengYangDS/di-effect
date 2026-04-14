@@ -44,7 +44,7 @@ Required additions to core:
 - Scoped cache
 
   - Default ScopedCache supports SINGLETON, REQUEST, SESSION.
-  - HybridCache is optional via di-effect-perf (enable after profiling).
+  - HybridCache is optional via di-effect-core (dissolved) (enable after profiling).
   - Capability absorption (no facade)
 
     - Named keying uses NameKey and Path; no implicit conversion from TypeKey.
@@ -91,7 +91,7 @@ Path normalization:
 - Computation is a policy wrapper over Effect, not an FP abstraction.
 - IO/State/Reader/Writer live in extensions as thin wrappers compiled to Effect.
 - Future: core may absorb IO/State/Reader if enterprise adoption and performance checks justify it;
-  otherwise keep in di-effect-fp.
+  otherwise keep in di-effect-core (collections.fp).
 - No HKT or typeclass machinery in core
   ([ADR-017](../../../adr/accepted/adr-017-hkt-simulation.md)); prefer explicit adapters.
 - Apply the Rule of Three before promoting an FP abstraction to a shared package.

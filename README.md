@@ -109,10 +109,10 @@ See [Code Examples](docs/guides/usage/code-examples.md) for more examples and pa
 - di-effect-core: Core runtime (Effect + DI).
 - di-effect-compat: Backports and compatibility boundary.
 - di-effect-stdlib: Optional utilities and helpers.
-- di-effect-validators: Validation primitives and adapters.
-- di-effect-fp: FP adapters (IO/State/Reader/Writer).
-- di-effect-perf: Performance/resilience extensions (caching, retry, optimization).
-- di-effect-async: Async helpers and scoped utilities.
+- di-effect-stdlib (validators): Validation primitives and adapters.
+- di-effect-core (collections.fp): FP adapters (IO/State/Reader/Writer).
+- di-effect-core (dissolved): Performance/resilience extensions (caching, retry, optimization).
+- di-effect-core (runtime.async_): Async helpers and scoped utilities.
 - di-effect-observability: Logging, metrics, tracing.
 - di-effect-test: Pytest fixtures and test helpers.
 
@@ -121,25 +121,25 @@ See [Code Examples](docs/guides/usage/code-examples.md) for more examples and pa
 - di-effect-data: Pipeline DSL and metadata validation.
 - di-effect-orchestration: Orchestration adapter contract.
 - di-effect-cli: CLI helpers (rich/typer/tqdm).
-- di-effect-text: Text helpers (inflection/humanize).
+- di-effect-stdlib (text): Text helpers (inflection/humanize).
 - di-effect-security: Security helpers (bcrypt/pyjwt/cryptography).
-- di-effect-serialization: Serialization helpers (orjson/msgpack).
-- di-effect-system: System helpers (filelock).
-- di-effect-collections: Collection helpers (bidict).
-- di-effect-web: Web integration helpers (request scope wrappers).
+- di-effect-stdlib (serialization): Serialization helpers (orjson/msgpack).
+- di-effect-stdlib (sys_): System helpers (filelock).
+- di-effect-stdlib (collections.bidict): Collection helpers (bidict).
+- di-effect-core (runtime.invocation.web): Web integration helpers (request scope wrappers).
 - di-effect-db: Database helpers (sessions + Postgres/MySQL/MSSQL/DolphinDB/Redis
   (protocol-compatible, e.g., Dragonfly)/DuckDB connectors).
 - di-effect-cloud: Cloud environment helpers (credentials and regions).
-- di-effect-stream: Streaming helpers (message scope + Kafka/RabbitMQ connectors).
-- di-effect-distributed: Distributed compute helpers (Dask/Ray).
-- di-effect-dataframe: Dataframe helpers (Pandas/Polars/Arrow IO).
-- di-effect-reactive: Reactive stream helpers (observables/backpressure).
-- di-effect-events: Event sourcing helpers (CQRS/event store).
-- di-effect-saga: Saga orchestration helpers (compensation).
-- di-effect-dataeng: Data engineering helpers (assets, transforms, quality).
+- di-effect-orchestration (streaming): Streaming helpers (message scope + Kafka/RabbitMQ connectors).
+- di-effect-data (distributed): Distributed compute helpers (Dask/Ray).
+- di-effect-data (dataframe): Dataframe helpers (Pandas/Polars/Arrow IO).
+- di-effect-orchestration (reactive): Reactive stream helpers (observables/backpressure).
+- di-effect-orchestration (events): Event sourcing helpers (CQRS/event store).
+- di-effect-orchestration (saga): Saga orchestration helpers (compensation).
+- di-effect-data (dataeng): Data engineering helpers (assets, transforms, quality).
 - di-effect-governance: Governance helpers (catalog/lineage).
 - di-effect-ai: AI adapter helpers (prompts/tools).
-- di-effect-api: API integration helpers (gRPC).
+- di-effect-core (runtime.invocation.api): API integration helpers (gRPC).
 
 See [docs/planning/archive/eco-001-ecosystem-plan.md](docs/planning/archive/eco-001-ecosystem-plan.md) for planned extension packages.
 

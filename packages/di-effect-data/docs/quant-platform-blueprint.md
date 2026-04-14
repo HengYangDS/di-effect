@@ -118,12 +118,12 @@ Package grouping (condensed):
 | Group            | Packages (examples)                                                 | Role                              | Assessment                                   |
 | ---------------- | ------------------------------------------------------------------- | --------------------------------- | -------------------------------------------- |
 | Kernel           | di-effect-core, di-effect-compat, di-effect-stdlib                  | deterministic runtime             | clear boundaries, good stability             |
-| Platform DSL     | di-effect-data, di-effect-dataeng                                   | spec + policy + data workflows    | reasonable split between DSL and engineering |
+| Platform DSL     | di-effect-data, di-effect-data (dataeng)                                   | spec + policy + data workflows    | reasonable split between DSL and engineering |
 | Orchestration    | di-effect-orchestration                                             | scheduler adapters                | correct isolation of schedulers              |
 | Governance + obs | di-effect-governance, di-effect-observability, di-effect-security   | audit, lineage, access control    | good separation, avoid cross-coupling        |
-| Integration      | di-effect-db, di-effect-cloud, di-effect-api, di-effect-stream      | IO, storage, messaging            | aligned to adapter model                     |
-| Compute          | di-effect-distributed, di-effect-dataframe                          | distributed compute, dataframe IO | optional by design                           |
-| Other            | di-effect-events, di-effect-reactive, di-effect-saga, di-effect-web | optional patterns                 | ok as long as kept optional                  |
+| Integration      | di-effect-db, di-effect-cloud, di-effect-core (runtime.invocation.api), di-effect-orchestration (streaming)      | IO, storage, messaging            | aligned to adapter model                     |
+| Compute          | di-effect-data (distributed), di-effect-data (dataframe)                          | distributed compute, dataframe IO | optional by design                           |
+| Other            | di-effect-orchestration (events), di-effect-orchestration (reactive), di-effect-orchestration (saga), di-effect-core (runtime.invocation.web) | optional patterns                 | ok as long as kept optional                  |
 
 Risks to watch:
 

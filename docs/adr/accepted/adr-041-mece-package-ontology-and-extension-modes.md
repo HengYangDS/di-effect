@@ -37,9 +37,9 @@ The second problem remains:
   unrelated systems stored under one name
 - [`di-effect-cli`](../../../packages/di-effect-cli/README.md) is too narrow in name for the actual
   local human and agent surface the repository needs
-- [`di-effect-perf`](../../../packages/di-effect-perf/README.md) is a cross-cutting residue bucket,
+- [`di-effect-core (dissolved)`](../../../packages/di-effect-core (dissolved)/README.md) is a cross-cutting residue bucket,
   not a clean ontology
-- [`di-effect-dataeng`](../../../packages/di-effect-dataeng/README.md) is an execution slice of the
+- [`di-effect-data (dataeng)`](../../../packages/di-effect-data (dataeng)/README.md) is an execution slice of the
   data domain, not an independent root
 - the package model still reads as one flattened list even though the repository is a self-hosting
   system plus the `di-effect` capability system under one kernel
@@ -187,7 +187,7 @@ The target canonical package array is therefore:
 | `shared`     | `foundation` | `di-effect-compat`        | version and runtime compatibility boundary                       |
 | `shared`     | `foundation` | `di-effect-stdlib`        | generic utility substrate                                        |
 | `shared`     | `contracts`  | `di-effect-contracts`     | provider-neutral declarations, schemas, registries, manifests    |
-| `shared`     | `surface`    | `di-effect-surface`       | CLI, MCP, API, web, and other invocation surfaces                |
+| `shared`     | `surface`    | `di-effect-core (runtime.invocation)`       | CLI, MCP, API, web, and other invocation surfaces                |
 | `shared`     | `adapter`    | `di-effect-adapters`      | provider-specific integrations and backend bindings              |
 | `shared`     | `proof`      | `di-effect-test`          | shared verification helpers and fixtures                         |
 | `system`     | `subject`    | `di-effect-governance`    | subject-transition-chronicle and repository governance semantics |
@@ -204,10 +204,10 @@ Those are staging shells or residue, not ontology anchors. `di-effect-cli` is tr
 its current substance is predominantly repository-system interaction, so it remains the canonical
 system surface instead of being misclassified as a shared invocation root.
 
-`di-effect-surface` and `di-effect-adapters` now exist physically and own the shared invocation and
+`di-effect-core (runtime.invocation)` and `di-effect-adapters` now exist physically and own the shared invocation and
 adapter substrates. During migration, the current physical hosts
-[`di-effect-api`](../../../packages/di-effect-api/README.md),
-[`di-effect-web`](../../../packages/di-effect-web/README.md),
+[`di-effect-core (runtime.invocation.api)`](../../../packages/di-effect-core (runtime.invocation.api)/README.md),
+[`di-effect-core (runtime.invocation.web)`](../../../packages/di-effect-core (runtime.invocation.web)/README.md),
 [`di-effect-db`](../../../packages/di-effect-db/README.md), and
 [`di-effect-cloud`](../../../packages/di-effect-cloud/README.md) may temporarily serve as staging
 hosts around transport-specific or provider-specific residue until the target packages fully absorb
@@ -378,13 +378,13 @@ That is the main reason large packages keep becoming junk drawers.
 
 It does **not** own runtime execution, provider clients, or command entrypoints.
 
-### `di-effect-dataeng` Must Fold Into `di-effect-data`
+### `di-effect-data (dataeng)` Must Fold Into `di-effect-data`
 
 Data engineering is not a separate ontology. It is one execution face of the data domain.
 `dataframes`, transforms, quality execution, connector orchestration, and distributed data
 execution belong under one data capability root once contracts are extracted.
 
-### `di-effect-perf` Must Dissolve
+### `di-effect-core (dissolved)` Must Dissolve
 
 `perf` is not one thing. It currently mixes:
 
@@ -427,7 +427,7 @@ It loses:
 - lineage/governed relationship models
 - repository self-correction loops and reflection facts
 
-### `di-effect-surface` Must Own Invocation
+### `di-effect-core (runtime.invocation)` Must Own Invocation
 
 All human-facing or agent-facing entry surfaces belong together:
 
@@ -460,7 +460,7 @@ shared shells:
 
 - governance meaning -> `di-effect-governance`
 - automation and operations -> `di-effect-tooling`
-- invocation surfaces -> `di-effect-surface`
+- invocation surfaces -> `di-effect-core (runtime.invocation)`
 - provider shells -> `di-effect-adapters`
 
 ---
@@ -568,26 +568,26 @@ rooted in anchors and intermediate structures, not in the historical package arr
 
 | Current package           | Target state                                                                                |
 | ------------------------- | ------------------------------------------------------------------------------------------- |
-| `di-effect-async`         | fold into `di-effect-core` or `di-effect-stdlib` by ontology                                |
-| `di-effect-collections`   | fold into `di-effect-stdlib`                                                                |
-| `di-effect-fp`            | fold into `di-effect-core`                                                                  |
-| `di-effect-dataeng`       | fold into `di-effect-data`                                                                  |
-| `di-effect-dataframe`     | fold into `di-effect-data`                                                                  |
-| `di-effect-distributed`   | fold into `di-effect-data`                                                                  |
-| `di-effect-events`        | split across `di-effect-orchestration`, `di-effect-contracts`, and `di-effect-adapters`     |
-| `di-effect-reactive`      | fold into `di-effect-orchestration`                                                         |
-| `di-effect-saga`          | fold into `di-effect-orchestration`                                                         |
-| `di-effect-stream`        | split across `di-effect-orchestration` and `di-effect-adapters`                             |
-| `di-effect-serialization` | fold into `di-effect-stdlib`                                                                |
-| `di-effect-system`        | fold into `di-effect-stdlib`                                                                |
-| `di-effect-text`          | fold into `di-effect-stdlib`                                                                |
-| `di-effect-validators`    | fold into `di-effect-stdlib` or `di-effect-contracts` by ownership                          |
-| `di-effect-perf`          | dissolve into `di-effect-core`, `di-effect-stdlib`, `di-effect-observability`, and adapters |
+| `di-effect-core (runtime.async_)`         | fold into `di-effect-core` or `di-effect-stdlib` by ontology                                |
+| `di-effect-stdlib (collections.bidict)`   | fold into `di-effect-stdlib`                                                                |
+| `di-effect-core (collections.fp)`            | fold into `di-effect-core`                                                                  |
+| `di-effect-data (dataeng)`       | fold into `di-effect-data`                                                                  |
+| `di-effect-data (dataframe)`     | fold into `di-effect-data`                                                                  |
+| `di-effect-data (distributed)`   | fold into `di-effect-data`                                                                  |
+| `di-effect-orchestration (events)`        | split across `di-effect-orchestration`, `di-effect-contracts`, and `di-effect-adapters`     |
+| `di-effect-orchestration (reactive)`      | fold into `di-effect-orchestration`                                                         |
+| `di-effect-orchestration (saga)`          | fold into `di-effect-orchestration`                                                         |
+| `di-effect-orchestration (streaming)`        | split across `di-effect-orchestration` and `di-effect-adapters`                             |
+| `di-effect-stdlib (serialization)` | fold into `di-effect-stdlib`                                                                |
+| `di-effect-stdlib (sys_)`        | fold into `di-effect-stdlib`                                                                |
+| `di-effect-stdlib (text)`          | fold into `di-effect-stdlib`                                                                |
+| `di-effect-stdlib (validators)`    | fold into `di-effect-stdlib` or `di-effect-contracts` by ownership                          |
+| `di-effect-core (dissolved)`          | dissolve into `di-effect-core`, `di-effect-stdlib`, `di-effect-observability`, and adapters |
 | `di-effect-db`            | dissolve staging host into `di-effect-adapters`                                             |
 | `di-effect-cloud`         | dissolve staging host into `di-effect-adapters`                                             |
-| `di-effect-cli`           | dissolve staging host into `di-effect-surface`                                              |
-| `di-effect-api`           | dissolve staging host into `di-effect-surface` or `di-effect-adapters` by ownership         |
-| `di-effect-web`           | dissolve staging host into `di-effect-surface` or `di-effect-adapters` by ownership         |
+| `di-effect-cli`           | dissolve staging host into `di-effect-core (runtime.invocation)`                                              |
+| `di-effect-core (runtime.invocation.api)`           | dissolve staging host into `di-effect-core (runtime.invocation)` or `di-effect-adapters` by ownership         |
+| `di-effect-core (runtime.invocation.web)`           | dissolve staging host into `di-effect-core (runtime.invocation)` or `di-effect-adapters` by ownership         |
 
 ---
 
@@ -683,7 +683,7 @@ Plugins are therefore the narrowest extension tool, not the default one.
 
 ### Wave 4 - Dissolve Perf Residue
 
-- remove `di-effect-perf` as a package
+- remove `di-effect-core (dissolved)` as a package
 - redistribute by ontology
 
 ### Wave 5 - Separate Governance, Operations, And Surface

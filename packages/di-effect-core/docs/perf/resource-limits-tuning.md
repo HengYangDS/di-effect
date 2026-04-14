@@ -178,7 +178,7 @@ injector = Injector(config=config)
 **Symptom**: `FactoryTimeoutError` during dependency creation.
 
 **Note**: Core does not enforce factory timeouts; this error is raised by timeout wrappers in
-di-effect-perf or custom application guards.
+di-effect-core (dissolved) or custom application guards.
 
 **Analysis**:
 

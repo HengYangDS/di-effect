@@ -402,7 +402,7 @@ Notes:
 
 - Connectors resolve by `source.type` and `sink.type` providers.
 - IO managers handle format conversion (csv/parquet/feather).
-- Connectors live in extensions (for example `di-effect-db`, `di-effect-cloud`, `di-effect-api`).
+- Connectors live in extensions (for example `di-effect-db`, `di-effect-cloud`, `di-effect-core (runtime.invocation.api)`).
 - Use `sql_step` + `dolphindb_step` for RDBMS -> DolphinDB ELT.
 
 ---

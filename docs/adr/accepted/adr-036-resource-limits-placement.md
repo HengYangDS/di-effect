@@ -72,7 +72,7 @@ This ADR resolves the placement question definitively.
 
 **Core Question**: Which safety mechanisms belong in
 [`di-effect-core`](../../../packages/di-effect-core/README.md) versus
-[`di-effect-perf`](../../../packages/di-effect-perf/README.md) (resilience) or
+[`di-effect-core (dissolved)`](../../../packages/di-effect-core (dissolved)/README.md) (resilience) or
 [`di-effect-observability`](../../../packages/di-effect-observability/README.md) (monitoring)?
 
 ### First-Principles Requirements - Invariants
@@ -109,7 +109,7 @@ This ADR resolves the placement question definitively.
 - Core depends on: compat, typing-extensions, packaging, pyrsistent, pluggy, lazy-object-proxy,
   cachetools
 - Extensions depend on core but not on each other
-- Users install extensions explicitly via extras (e.g., `pip install di-effect-perf[all]`)
+- Users install extensions explicitly via extras (e.g., `pip install di-effect-core (dissolved)[all]`)
 
 ### Non-Goals
 
@@ -143,7 +143,7 @@ patterns stay in perf.
 
 ### Package Responsibility Matrix - SSOT
 
-| Category                | Core ([`di-effect-core`](../../../packages/di-effect-core/README.md))                                                                                     | Perf ([`di-effect-perf`](../../../packages/di-effect-perf/README.md))         | Observability ([`di-effect-observability`](../../../packages/di-effect-observability/README.md)) |
+| Category                | Core ([`di-effect-core`](../../../packages/di-effect-core/README.md))                                                                                     | Perf ([`di-effect-core (dissolved)`](../../../packages/di-effect-core (dissolved)/README.md))         | Observability ([`di-effect-observability`](../../../packages/di-effect-observability/README.md)) |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | **DoS Prevention**      | Yes: MAX_RESOLUTION_DEPTH; MAX_DEPENDENCY_GRAPH_SIZE; stack overflow guards                                                                               | No                                                                            | Monitoring only                                                                                  |
 | **Contract Validation** | Yes: version checks; type validation; cycle detection                                                                                                     | No                                                                            | No                                                                                               |
@@ -173,9 +173,9 @@ MAX_SINGLETON_CACHE_SIZE: Final[int] = 10_000  # Enforced in ScopeManager
 - `MAX_DEPENDENCY_GRAPH_SIZE`: Prevents memory exhaustion from pathological graphs (enforced in
   [`graph/core.py`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py))
 - `DEFAULT_RESOLUTION_TIMEOUT_MS`: Guidance constant; actual timeout enforcement is in
-  [`timeout.py`](../../../packages/di-effect-perf/src/di_effect_perf/resilience/timeout.py)
+  [`timeout.py`](../../../packages/di-effect-core (dissolved)/src/di_effect_perf/resilience/timeout.py)
 - `MAX_FACTORY_EXECUTION_TIME_MS`: Guidance constant; actual enforcement is in
-  [`di-effect-perf`](../../../packages/di-effect-perf/README.md) or user code
+  [`di-effect-core (dissolved)`](../../../packages/di-effect-core (dissolved)/README.md) or user code
 - `MAX_SINGLETON_CACHE_SIZE`: Enforced in
   [`scope/manager.py`](../../../packages/di-effect-core/src/di_effect_core/scope/manager.py) to
   prevent unbounded cache growth
@@ -213,14 +213,14 @@ class CacheSizeExceededError(ResourceLimitError):
 
 Key resilience entrypoints:
 
-- [`circuit_breaker/core.py`](../../../packages/di-effect-perf/src/di_effect_perf/resilience/circuit_breaker/core.py)
-- [`retry.py`](../../../packages/di-effect-perf/src/di_effect_perf/resilience/retry.py)
-- [`timeout.py`](../../../packages/di-effect-perf/src/di_effect_perf/resilience/timeout.py)
-- [`bulkhead.py`](../../../packages/di-effect-perf/src/di_effect_perf/resilience/bulkhead.py)
-- [`guard.py`](../../../packages/di-effect-perf/src/di_effect_perf/resilience/guard.py)
+- [`circuit_breaker/core.py`](../../../packages/di-effect-core (dissolved)/src/di_effect_perf/resilience/circuit_breaker/core.py)
+- [`retry.py`](../../../packages/di-effect-core (dissolved)/src/di_effect_perf/resilience/retry.py)
+- [`timeout.py`](../../../packages/di-effect-core (dissolved)/src/di_effect_perf/resilience/timeout.py)
+- [`bulkhead.py`](../../../packages/di-effect-core (dissolved)/src/di_effect_perf/resilience/bulkhead.py)
+- [`guard.py`](../../../packages/di-effect-core (dissolved)/src/di_effect_perf/resilience/guard.py)
 
 ```text
-# packages/di-effect-perf/src/di_effect_perf/resilience/
+# packages/di-effect-core (dissolved)/src/di_effect_perf/resilience/
 circuit_breaker/     # Three-state circuit breaker (CLOSED/OPEN/HALF_OPEN)
 retry.py             # Retry with exponential backoff (tenacity integration)
 timeout.py           # Timeout wrapper for sync/async functions
@@ -294,7 +294,7 @@ Examples:
 
 ### When to Add Features to Perf
 
-Add to [`di-effect-perf`](../../../packages/di-effect-perf/README.md) when the feature:
+Add to [`di-effect-core (dissolved)`](../../../packages/di-effect-core (dissolved)/README.md) when the feature:
 
 - Handles operational failures (network timeouts, service degradation)
 - Requires external dependencies (Redis, tenacity)
@@ -400,7 +400,7 @@ operational resilience and monitoring via hooks.
   exceptions remain in core (unchanged)
 - [`DIConfig.limits`](../../../packages/di-effect-core/src/di_effect_core/injector/config.py)
   allows per-injector overrides; defaults remain the constants
-- Existing [`di-effect-perf`](../../../packages/di-effect-perf/README.md) resilience patterns remain
+- Existing [`di-effect-core (dissolved)`](../../../packages/di-effect-core (dissolved)/README.md) resilience patterns remain
   (unchanged)
 - Existing [`di-effect-observability`](../../../packages/di-effect-observability/README.md)
   monitoring remains (unchanged)
@@ -460,7 +460,7 @@ def _validate_resolution_depth(
 #### Perf Package Resilience Pattern
 
 ```python
-# packages/di-effect-perf/src/di_effect_perf/resilience/circuit_breaker/core.py
+# packages/di-effect-core (dissolved)/src/di_effect_perf/resilience/circuit_breaker/core.py
 class CircuitBreaker:
     """Circuit breaker pattern for operational resilience."""
 

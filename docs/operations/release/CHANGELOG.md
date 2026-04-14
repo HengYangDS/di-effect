@@ -130,9 +130,9 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - Shared orchestration export helpers for adapter implementations.
 - Orchestration optional availability helpers for Airflow/Dagster/Prefect/DolphinScheduler.
 - AI adapters for LangChain, LlamaIndex, and MCP tooling.
-- MCP client helper in di-effect-api.
+- MCP client helper in di-effect-core (runtime.invocation.api).
 - di-effect-data runtime helpers (`AdapterContext`, `unwrap_result`).
-- Built-in data quality check catalog in di-effect-dataeng (row_count/schema/drift).
+- Built-in data quality check catalog in di-effect-data (dataeng) (row_count/schema/drift).
 - Governance adapters for DataHub/OpenLineage (optional).
 - Event adapters for Kafka/Postgres (optional).
 - Minimal WSGI service example with di-effect web request scoping.
@@ -228,7 +228,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
 
 - Core normalization helper `normalize_str_sequence` (SSOT for string sequences).
 - Unified resilience guard chain in `di_effect_perf.resilience.guard`.
-- Tier 3 baseline packages: di-effect-web, di-effect-db, di-effect-cloud, di-effect-stream (scope
+- Tier 3 baseline packages: di-effect-core (runtime.invocation.web), di-effect-db, di-effect-cloud, di-effect-orchestration (streaming) (scope
   helpers).
 - Web request context builders for headers/ASGI/WSGI.
 - Stream context builders for headers/message objects.

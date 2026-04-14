@@ -31,4 +31,4 @@ Optimizations applied:
 
 Open review items:
 
-- None (HybridCache activation policy implemented in di-effect-perf).
+- None (HybridCache activation policy implemented in di-effect-core (dissolved)).

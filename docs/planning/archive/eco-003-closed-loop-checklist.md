@@ -89,7 +89,7 @@ Baseline boundaries (apply to all extension packages unless noted):
 | Package                                                          | Loop Scope         | Status   | Boundary                                             |
 | ---------------------------------------------------------------- | ------------------ | -------- | ---------------------------------------------------- |
 | [di-effect-compat](../../../packages/di-effect-compat/README.md) | Compatibility base | Complete | Backports only; no re-exports                        |
-| [di-effect-stdlib](../../../packages/di-effect-stdlib/README.md) | Utilities          | Complete | Utilities only; validators in `di-effect-validators` |
+| [di-effect-stdlib](../../../packages/di-effect-stdlib/README.md) | Utilities          | Complete | Utilities only; validators in `di-effect-stdlib (validators)` |
 
 ### Tier 1 - Core
 
@@ -101,48 +101,48 @@ Baseline boundaries (apply to all extension packages unless noted):
 
 | Package                                                                        | Loop Scope          | Status   | Boundary |
 | ------------------------------------------------------------------------------ | ------------------- | -------- | -------- |
-| [di-effect-fp](../../../packages/di-effect-fp/README.md)                       | FP adapters         | Complete | -        |
+| [di-effect-core (collections.fp)](../../../packages/di-effect-core (collections.fp)/README.md)                       | FP adapters         | Complete | -        |
 | [di-effect-data](../../../packages/di-effect-data/README.md)                   | Data pipeline DSL   | Complete | -        |
-| [di-effect-validators](../../../packages/di-effect-validators/README.md)       | Validation adapters | Complete | -        |
-| [di-effect-perf](../../../packages/di-effect-perf/README.md)                   | Perf + resilience   | Complete | -        |
-| [di-effect-async](../../../packages/di-effect-async/README.md)                 | Async helpers       | Complete | -        |
+| [di-effect-stdlib (validators)](../../../packages/di-effect-stdlib (validators)/README.md)       | Validation adapters | Complete | -        |
+| [di-effect-core (dissolved)](../../../packages/di-effect-core (dissolved)/README.md)                   | Perf + resilience   | Complete | -        |
+| [di-effect-core (runtime.async_)](../../../packages/di-effect-core (runtime.async_)/README.md)                 | Async helpers       | Complete | -        |
 | [di-effect-test](../../../packages/di-effect-test/README.md)                   | Test utilities      | Complete | -        |
 | [di-effect-cli](../../../packages/di-effect-cli/README.md)                     | CLI adapters        | Complete | -        |
-| [di-effect-text](../../../packages/di-effect-text/README.md)                   | Text adapters       | Complete | -        |
+| [di-effect-stdlib (text)](../../../packages/di-effect-stdlib (text)/README.md)                   | Text adapters       | Complete | -        |
 | [di-effect-security](../../../packages/di-effect-security/README.md)           | Security adapters   | Complete | -        |
-| [di-effect-serialization](../../../packages/di-effect-serialization/README.md) | Serde adapters      | Complete | -        |
-| [di-effect-system](../../../packages/di-effect-system/README.md)               | System adapters     | Complete | -        |
-| [di-effect-collections](../../../packages/di-effect-collections/README.md)     | Collection adapters | Complete | -        |
+| [di-effect-stdlib (serialization)](../../../packages/di-effect-stdlib (serialization)/README.md) | Serde adapters      | Complete | -        |
+| [di-effect-stdlib (sys_)](../../../packages/di-effect-stdlib (sys_)/README.md)               | System adapters     | Complete | -        |
+| [di-effect-stdlib (collections.bidict)](../../../packages/di-effect-stdlib (collections.bidict)/README.md)     | Collection adapters | Complete | -        |
 
 ### Tier 3 - Integrations
 
 | Package                                                          | Loop Scope      | Status   | Boundary |
 | ---------------------------------------------------------------- | --------------- | -------- | -------- |
-| [di-effect-web](../../../packages/di-effect-web/README.md)       | Web adapters    | Complete | -        |
+| [di-effect-core (runtime.invocation.web)](../../../packages/di-effect-core (runtime.invocation.web)/README.md)       | Web adapters    | Complete | -        |
 | [di-effect-db](../../../packages/di-effect-db/README.md)         | DB adapters     | Complete | -        |
 | [di-effect-cloud](../../../packages/di-effect-cloud/README.md)   | Cloud adapters  | Complete | -        |
-| [di-effect-stream](../../../packages/di-effect-stream/README.md) | Stream adapters | Complete | -        |
+| [di-effect-orchestration (streaming)](../../../packages/di-effect-orchestration (streaming)/README.md) | Stream adapters | Complete | -        |
 
 ### Tier 4 - Advanced Extensions
 
 | Package                                                                        | Loop Scope             | Status   | Boundary                                           |
 | ------------------------------------------------------------------------------ | ---------------------- | -------- | -------------------------------------------------- |
-| [di-effect-distributed](../../../packages/di-effect-distributed/README.md)     | Distributed compute    | Complete | -                                                  |
-| [di-effect-dataframe](../../../packages/di-effect-dataframe/README.md)         | Dataframe helpers      | Complete | -                                                  |
-| [di-effect-reactive](../../../packages/di-effect-reactive/README.md)           | Reactive adapters      | Complete | -                                                  |
+| [di-effect-data (distributed)](../../../packages/di-effect-data (distributed)/README.md)     | Distributed compute    | Complete | -                                                  |
+| [di-effect-data (dataframe)](../../../packages/di-effect-data (dataframe)/README.md)         | Dataframe helpers      | Complete | -                                                  |
+| [di-effect-orchestration (reactive)](../../../packages/di-effect-orchestration (reactive)/README.md)           | Reactive adapters      | Complete | -                                                  |
 | [di-effect-observability](../../../packages/di-effect-observability/README.md) | Observability adapters | Complete | -                                                  |
-| [di-effect-events](../../../packages/di-effect-events/README.md)               | Event primitives       | Complete | In-memory store + optional Kafka/Postgres adapters |
-| [di-effect-saga](../../../packages/di-effect-saga/README.md)                   | Saga orchestration     | Complete | -                                                  |
+| [di-effect-orchestration (events)](../../../packages/di-effect-orchestration (events)/README.md)               | Event primitives       | Complete | In-memory store + optional Kafka/Postgres adapters |
+| [di-effect-orchestration (saga)](../../../packages/di-effect-orchestration (saga)/README.md)                   | Saga orchestration     | Complete | -                                                  |
 
 ### Tier 5 - Enterprise Scenarios
 
 | Package                                                                        | Loop Scope             | Status   | Boundary                                                              |
 | ------------------------------------------------------------------------------ | ---------------------- | -------- | --------------------------------------------------------------------- |
 | [di-effect-orchestration](../../../packages/di-effect-orchestration/README.md) | Orchestration adapters | Complete | -                                                                     |
-| [di-effect-dataeng](../../../packages/di-effect-dataeng/README.md)             | Data engineering       | Complete | Predicate-based checks with built-in catalog (row_count/schema/drift) |
+| [di-effect-data (dataeng)](../../../packages/di-effect-data (dataeng)/README.md)             | Data engineering       | Complete | Predicate-based checks with built-in catalog (row_count/schema/drift) |
 | [di-effect-governance](../../../packages/di-effect-governance/README.md)       | Governance primitives  | Complete | Catalog/lineage connectors via optional DataHub/OpenLineage adapters  |
 | [di-effect-ai](../../../packages/di-effect-ai/README.md)                       | AI adapters            | Complete | OpenAI adapter limited to chat.completions                            |
-| [di-effect-api](../../../packages/di-effect-api/README.md)                     | API adapters           | Complete | -                                                                     |
+| [di-effect-core (runtime.invocation.api)](../../../packages/di-effect-core (runtime.invocation.api)/README.md)                     | API adapters           | Complete | -                                                                     |
 
 ---
 
@@ -151,7 +151,7 @@ Baseline boundaries (apply to all extension packages unless noted):
 > **Section Goal**: Identify optional expansions beyond the closed loop.
 
 1. Expand the quality catalog (null ratio, uniqueness, referential integrity) in
-   [`di-effect-dataeng`](../../../packages/di-effect-dataeng/README.md).
+   [`di-effect-data (dataeng)`](../../../packages/di-effect-data (dataeng)/README.md).
 1. Expand governance connectors beyond DataHub/OpenLineage when demand justifies it.
 1. Expand event adapters beyond Kafka/Postgres when demand justifies it.
 1. Expand AI adapters beyond chat completions when demand justifies it.

@@ -132,7 +132,7 @@ steps:
 | IPC/Feather | `polars.read_ipc`           | `df.write_ipc`                |
 | Arrow       | `pyarrow.Table.from_pandas` | `pyarrow.parquet.write_table` |
 
-### di-effect-dataframe IO Helpers
+### di-effect-data (dataframe) IO Helpers
 
 ```python
 from di_effect_dataframe.io import read_csv
@@ -162,8 +162,8 @@ def load_arrow(path: str) -> Any:
 
 Notes:
 
-- Dask/Ray adapters live in `di-effect-distributed`.
-- Polars/Arrow live in `di-effect-dataframe`.
+- Dask/Ray adapters live in `di-effect-data (distributed)`.
+- Polars/Arrow live in `di-effect-data (dataframe)`.
 - Use `schema.*` to validate Arrow table schemas.
 
 ---

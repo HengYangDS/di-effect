@@ -22,7 +22,7 @@
 - Lifecycle protocol is explicit: optional `__post_init__` and `__pre_destroy__` or context manager
   hooks are invoked deterministically.
 - ScopedCache is default; GlobalCache is optional and separate.
-- HybridCache is optional, gated by profiling, in `di-effect-perf`.
+- HybridCache is optional, gated by profiling, in `di-effect-core (dissolved)`.
 
 ### Field Capability Absorption - No Facade
 
@@ -45,7 +45,7 @@
 
 - Core exposes Result and Effect as the only FP abstractions.
 - Computation is a policy wrapper over Effect, not an FP abstraction.
-- IO/State/Reader/Writer live in extensions (di-effect-fp) and compile to Effect.
+- IO/State/Reader/Writer live in extensions (di-effect-core (collections.fp)) and compile to Effect.
 - No HKT or typeclass machinery in core; use explicit adapters.
 
 ### Concurrency and Thread Safety

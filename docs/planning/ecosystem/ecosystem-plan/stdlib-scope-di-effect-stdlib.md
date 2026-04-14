@@ -18,11 +18,11 @@ Recommended stdlib modules:
 - strategy registry lives in core (`di_effect_core.policy.strategies`)
 - ConfigError lives in core exceptions
   ([ADR-007](../../../adr/accepted/adr-007-exceptions-implementation.md))
-- validation primitives live in di-effect-validators (extension)
+- validation primitives live in di-effect-stdlib (validators) (extension)
 
 Serde stays in core ([ADR-026](../../../adr/accepted/adr-026-serialization-strategy.md)); stdlib
 logging and config helpers reuse core serde and Result utilities where needed.
 
 Optional dependency loader lives in core (`di_effect_core.optional.core`); stdlib stays focused on
 higher-level utilities. Optional extras include python-dateutil, structlog, python-dotenv, dynaconf,
-and pydantic\<2. Validation adapters (pydantic\<2, marshmallow) are in di-effect-validators.
+and pydantic\<2. Validation adapters (pydantic\<2, marshmallow) are in di-effect-stdlib (validators).
