@@ -1,0 +1,10 @@
+family = "ir"
+owner_object = "ir-structure-hashing"
+primary_invariant = "Bit-identical IR hashing and cross-language consistency."
+routing_question = "Does this change affect IR structure, canonicalization, or cross-language hashing?"
+decision_axes = ["lifecycle", "authority"]
+aliases = []
+
+[recommended_facets]
+lifecycle = ["validation", "runtime", "archive"]
+authority = ["repo-local"]

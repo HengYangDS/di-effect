@@ -154,6 +154,7 @@ addopts = """-ra
 --cov=di_effect_contracts
 --cov=di_effect_surface
 --cov=di_effect_adapters
+--cov=di_effect_ir_canonicalizer
 --cov-branch
 --cov-report=term-missing
 --cov-report=html
@@ -227,6 +228,7 @@ source = [
   "di_effect_contracts",
   "di_effect_surface",
   "di_effect_adapters",
+  "di_effect_ir_canonicalizer",
 ]
 parallel = true
 disable_warnings = ["module-not-imported", "module-not-measured", "no-data-collected"]
@@ -555,6 +557,7 @@ known-first-party = [
   "di_effect_contracts",
   "di_effect_surface",
   "di_effect_adapters",
+  "di_effect_ir_canonicalizer",
 ]
 
 [tool.ruff.lint.pylint]

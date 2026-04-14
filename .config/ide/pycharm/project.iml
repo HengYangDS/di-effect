@@ -20,6 +20,7 @@
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-events/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-fp/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-governance/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-ir-canonicalizer/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-observability/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-orchestration/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-perf/src" isTestSource="false" />
@@ -69,6 +70,7 @@
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-events/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-fp/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-governance/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-ir-canonicalizer/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-observability/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-orchestration/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-perf/dist" />

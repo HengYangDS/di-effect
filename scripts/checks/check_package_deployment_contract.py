@@ -30,13 +30,13 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 CHECK_TITLE = 'Package deployment contract'
 REQUIRED_BUILD_FRONTEND = 'build'
 TARGET_PATHS = (
-    'docs/guides/reference/runbook-registry.md',
+    'packages/di-effect-tooling/docs/runbook-registry.md',
     'docs/operations/release/README.md',
     'docs/operations/release/gitlab-release-guide.md',
     'docs/operations/release/release-notes-v030.md',
 )
 FORBIDDEN_PATTERNS_BY_PATH: Dict[str, Tuple[Tuple[Pattern[str], str], ...]] = {
-    'docs/guides/reference/runbook-registry.md': (
+    'packages/di-effect-tooling/docs/runbook-registry.md': (
         (re.compile(r'packages/.+/dist/'), 'legacy package dist/ artifact path'),
         (re.compile(r'git\+[^\s`]+#subdirectory=packages/'), 'git subdirectory package install'),
     ),
@@ -52,7 +52,7 @@ FORBIDDEN_PATTERNS_BY_PATH: Dict[str, Tuple[Tuple[Pattern[str], str], ...]] = {
     ),
 }
 REQUIRED_TOKENS_BY_PATH: Dict[str, Tuple[str, ...]] = {
-    'docs/guides/reference/runbook-registry.md': (
+    'packages/di-effect-tooling/docs/runbook-registry.md': (
         'python -m scripts.run.run_package_build',
         PACKAGE_ARTIFACTS_ROOT,
     ),

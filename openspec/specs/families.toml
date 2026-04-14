@@ -21,3 +21,9 @@ description = "Capabilities that govern runtime loading, readiness, and schedule
 
 [families.spec-governance]
 description = "Capabilities that govern OpenSpec lifecycle authority, topology, and validation."
+
+[families.data-platform]
+description = "Capabilities that govern data modeling, fusion, CDC, and consistency across sources."
+
+[families.ir]
+description = "Capabilities that govern Intermediate Representation structure, hashing, and cross-language consistency."

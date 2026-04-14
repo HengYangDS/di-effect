@@ -33,6 +33,7 @@ CHECK_TITLE = 'Package metadata consistency'
 
 
 CANONICAL_PACKAGE = PACKAGE_METADATA_CANONICAL_PACKAGE
+BUILD_SYSTEM_EXCEPTIONS = {'di-effect-ir-canonicalizer'}
 
 # ============================================================================
 # Helpers
@@ -159,7 +160,7 @@ def _project_mismatches(
         mismatches.append(
             f'{name}: authors {project.get("authors")!r} != {canonical.project.get("authors")!r}'
         )
-    if build_value != canonical.build_value:
+    if name not in BUILD_SYSTEM_EXCEPTIONS and build_value != canonical.build_value:
         mismatches.append(f'{name}: build-system {build_value!r} != {canonical.build_value!r}')
     return mismatches
 

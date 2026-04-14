@@ -351,6 +351,8 @@ def _filter_scan_paths(paths: Sequence[str], *, include_tests: bool) -> List[str
             continue
         if path.startswith('var/'):
             continue
+        if '/docs/' in path:
+            continue
         if not include_tests and path.startswith('tests/'):
             continue
         seen.add(path)

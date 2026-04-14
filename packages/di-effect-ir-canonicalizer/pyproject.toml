@@ -10,10 +10,10 @@ build-backend = "maturin"
 # ==============================================================================
 [project]
 name = "di-effect-ir-canonicalizer"
-version = "0.1.0"
+version = "0.4.0"
 description = "Rust canonicalizer for di-effect IR and Substrait subsets."
 readme = { file = "README.md", content-type = "text/markdown" }
-requires-python = ">=3.12"
+requires-python = ">=3.6,<3.14"
 license = { text = "Apache-2.0" }
 authors = [{ name = "di-effect contributors" }]
 

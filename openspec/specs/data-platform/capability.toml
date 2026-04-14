@@ -1,0 +1,10 @@
+family = "data-platform"
+owner_object = "data-domain-modeling"
+primary_invariant = "Stable data modeling and fusion consistency across sources."
+routing_question = "Does this change affect cross-source data fusion or PIT consistency?"
+decision_axes = ["lifecycle", "surface"]
+aliases = []
+
+[recommended_facets]
+lifecycle = ["authoring", "validation", "runtime"]
+surface = ["cli", "docs"]

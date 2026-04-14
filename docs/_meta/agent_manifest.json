@@ -206,7 +206,7 @@
         "doc-governance",
         "all-agents"
       ],
-      "exists": true,
+      "exists": false,
       "audience": "both",
       "freeze_level": "soft",
       "description": "Abstract DocOS mechanisms reusable across projects"
@@ -217,7 +217,7 @@
       "consumers": [
         "doc-governance"
       ],
-      "exists": true,
+      "exists": false,
       "audience": "both",
       "freeze_level": "soft",
       "description": "Formal adoption contract defining DocOS settlement boundary"

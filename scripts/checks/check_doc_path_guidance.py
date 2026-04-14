@@ -37,7 +37,7 @@ LINK_TARGETS: Tuple[str, ...] = (
     'docs/README.md',
     'docs/portal/README.md',
     'docs/guides/design/design-style-guide.md',
-    'docs/guides/reference/runbook-registry.md',
+    'packages/di-effect-tooling/docs/runbook-registry.md',
     'docs/operations/registry-guide.md',
     'docs/planning/ecosystem/eco-002-ssot-alignment-checklist.md',
     'docs/planning/ecosystem/eco-005-ecosystem-plan-appendix.md',
@@ -393,6 +393,7 @@ def _mask_command_like_legacy_code_spans(line: str) -> str:
     """Hide legacy-root mentions inside command examples before prose validation."""
 
     def replace(match: Match[str]) -> str:
+        """Regex replacement for masking."""
         token = str(match.group(1)).strip()
         if 'docs/ssot' in token and _is_command_like_code_span(token):
             return '`command`'

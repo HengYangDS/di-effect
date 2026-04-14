@@ -1,4 +1,9 @@
-"""Static policy step catalog for run_policy."""
+"""Static policy step catalog for run_policy.
+
+Responsibility: define the comprehensive list of policy enforcement steps.
+Usage: imported by run_policy to build the execution plan.
+Boundary: policy definitions and command mappings only.
+"""
 
 import sys
 from typing import List
@@ -480,6 +485,15 @@ def _build_base_steps(context: dict) -> List[dict]:
             [sys.executable, 'scripts/maintenance/generate_governance_reflection_report.py'],
             requires=['governance_reporting'],
             modes=[policy_constants.POLICY_MODE_FULL, policy_constants.POLICY_MODE_SCHEDULED],
+        ),
+        policy_shared._make_step(
+            'Run Meta-Thinking cycle',
+            [sys.executable, '-m', 'scripts.maintenance.run_meta_thinking_cycle'],
+            modes=[
+                policy_constants.POLICY_MODE_FAST,
+                policy_constants.POLICY_MODE_LOCAL,
+                policy_constants.POLICY_MODE_FULL,
+            ],
         ),
         policy_shared._make_step(
             'Generate governance scorecard',

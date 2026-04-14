@@ -42,34 +42,6 @@ Read this guide after the kernel chain, not before it.
 
 ---
 
-## Position In The Tao System
-
-This guide is a `method/use/evidence` surface for the repository `system` rail. It is not a new
-truth center.
-
-- [Tao](../../../system/tao.md) remains the source of judgment and constitution.
-- [BP-023](../../operations/blueprint/bp-023-claim-centric-living-system-blueprint.md), [ADR-039](../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md), and [ADR-041](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md) define kernel and ontology constraints.
-- [DEC-009](../../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md) defines the active collaboration and projection contract.
-- This document explains how those constraints compile into policy files, hooks, runners, reports, and audit loops.
-
-Read this guide after the kernel chain, not before it.
-
----
-
-## Position In The Tao System
-
-This guide is a `method/use/evidence` surface for the repository `system` rail. It is not a new
-truth center.
-
-- [Tao](../../../system/tao.md) remains the source of judgment and constitution.
-- [BP-023](../../operations/blueprint/bp-023-claim-centric-living-system-blueprint.md), [ADR-039](../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md), and [ADR-041](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md) define kernel and ontology constraints.
-- [DEC-009](../../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md) defines the active collaboration and projection contract.
-- This document explains how those constraints compile into policy files, hooks, runners, reports, and audit loops.
-
-Read this guide after the kernel chain, not before it.
-
----
-
 ## Non-goals
 
 - This document does not replace product architecture documentation.
