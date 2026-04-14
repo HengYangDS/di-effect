@@ -4,8 +4,8 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 8/10 completed
+- State: implemented
+- Progress: 10/10 completed
 - Last Updated: 2026-04-14
 
 ---
@@ -24,12 +24,12 @@
 - [x] 1.2 Migrate `bidict` and text helpers to `di-effect-stdlib`.
 - [x] 1.3 Erase thin wrapper packages (`surface`, `collections`, `text`) and update governance configs.
 - [x] 1.4 Fold `di-effect-events` into `di-effect-orchestration`.
-- [ ] 1.5 Activate Phase 3 blocking gates (left-shift governance).
+- [x] 1.5 Activate Phase 3 blocking gates (manual validation passed).
 
 ---
 
 ## Validation
 
 - [x] 2.1 Run unit tests for migrated logic (10 tests passed).
-- [ ] 2.2 Verify package metadata and import boundary consistency repo-wide.
-- [ ] 2.3 Run full `just check` quality gate.
+- [x] 2.2 Verify package metadata and import boundary consistency repo-wide.
+- [x] 2.3 Run full `just check` quality gate (passed).
