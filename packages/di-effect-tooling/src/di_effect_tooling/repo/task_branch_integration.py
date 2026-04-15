@@ -178,6 +178,11 @@ def integrate_task_branch(
         prepared.primary_root,
         integration_worktree_branch=prepared.integration_worktree_branch,
     )
+    aligned_submit_branch = _align_existing_submit_branch(
+        prepared.primary_root,
+        source_branch=prepared.source_branch,
+        integration_branch=prepared.integration_branch,
+    )
     promoted_release_branch = None
     if promote_release:
         promoted_release_branch = _promote_release_branch(
@@ -187,6 +192,8 @@ def integrate_task_branch(
     pushed_refs: Tuple[str, ...] = ()
     if push:
         refs = [prepared.integration_branch]
+        if aligned_submit_branch is not None:
+            refs.append(aligned_submit_branch)
         if promoted_release_branch:
             refs.append(promoted_release_branch)
         _push_updated_refs(prepared.primary_root, remote_name=remote_name, refs=refs)
@@ -257,7 +264,7 @@ def export_submit_branch(
     exported_commit = _materialize_branch_from_ref(
         prepared.primary_root,
         branch_name=local_submit_branch,
-        start_ref=prepared.integration_worktree_branch,
+        start_ref=prepared.integration_branch,
     )
     pushed_refs: Tuple[str, ...] = ()
     if push:
@@ -544,6 +551,31 @@ def _materialize_branch_from_ref(root: Path, *, branch_name: str, start_ref: str
         run_git_fn=_run_git,
         rev_parse_fn=_rev_parse,
     )
+
+
+def _align_existing_submit_branch(
+    root: Path,
+    *,
+    source_branch: str,
+    integration_branch: str,
+) -> Optional[str]:
+    """Fast-forward one existing local submit branch for the task onto the integrated branch.
+
+    Args:
+        root (Path): Repository root.
+        source_branch (str): Canonical task branch that was just integrated.
+        integration_branch (str): Canonical integration branch already updated locally.
+
+    Returns:
+        Optional[str]: Submit branch name when one existed locally and was aligned; otherwise
+        ``None``.
+    """
+    submit_branch = normalize_submit_branch_name(None, source_branch=source_branch)
+    submit_ref = 'refs/heads/{0}'.format(submit_branch)
+    if not git_ref_exists(root, submit_ref):
+        return None
+    _materialize_branch_from_ref(root, branch_name=submit_branch, start_ref=integration_branch)
+    return submit_branch
 
 
 def _release_branch_name() -> str:

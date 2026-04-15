@@ -33,6 +33,7 @@ from di_effect_tooling.repo.task_execution import execution_registry_lock_path
 from di_effect_tooling.repo.task_execution import execution_registry_path
 from di_effect_tooling.repo.task_execution import load_executions
 from di_effect_tooling.repo.task_execution import record_task_closeout
+from di_effect_tooling.repo.task_branch_integration import normalize_submit_branch_name
 from di_effect_tooling.repo.task_identity import task_id_from_task_branch
 from di_effect_tooling.repo.task_worktree_retirement import TaskWorktreeRetirementResult
 from di_effect_tooling.repo.task_worktree_retirement import retire_task_worktree
@@ -219,6 +220,7 @@ def closeout_task_branch(
             delete=delete,
         )
         final_status = archive_result.primary_status
+    _delete_local_submit_branch(primary_root, source_branch=normalized_branch)
     _record_integrated_execution_transition(
         primary_root,
         audit_entry=audit_entry,
@@ -238,6 +240,28 @@ class _TaskCloseoutAuditResult(NamedTuple):
 
     primary_status: PrimaryWorktreeStatus
     entries: Tuple[TaskCloseoutAuditEntry, ...]
+
+
+def _delete_local_submit_branch(root: Path, *, source_branch: str) -> None:
+    """Delete one local submit branch tied to the closing task when it exists."""
+    submit_branch = normalize_submit_branch_name(None, source_branch=source_branch)
+    submit_ref = 'refs/heads/{0}'.format(submit_branch)
+    if not git_ref_exists(root, submit_ref):
+        return
+    result = run_command(
+        ['git', 'branch', '-D', submit_branch],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        detail = str(result.stderr or result.stdout or '').strip()
+        message = 'Failed to delete local submit branch {0}: {1}'.format(
+            submit_branch,
+            detail or 'unknown branch deletion error',
+        )
+        raise RuntimeError(message)
 
 
 # ============================================================================
@@ -318,10 +342,10 @@ def _build_audit_entry(
     )
     if classification in ('ready_to_close', 'ready_to_retire', 'ready_to_archive_ref'):
         recommended_command = _recommended_closeout_command(branch_name)
-    manual_reason_codes = ()
+    manual_reason_codes: Tuple[str, ...] = ()
     if worktree_dirty is True:
         manual_reason_codes = ('manual_cleanup_required',)
-    closeout_review_reason_codes = ()
+    closeout_review_reason_codes: Tuple[str, ...] = ()
     if not landed_in_primary and worktree_dirty is False:
         closeout_review_reason_codes = _manual_closeout_review_reason_codes(
             branch_to_primary_unique_count=branch_to_primary_unique_count,

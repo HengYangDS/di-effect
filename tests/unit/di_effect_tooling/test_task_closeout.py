@@ -257,6 +257,34 @@ def test_closeout_task_branch_integrates_and_retires_clean_unlanded_worktree(
     assert deleted_ref.returncode != 0
 
 
+def test_closeout_task_branch_deletes_local_submit_branch(tmp_path: Path) -> None:
+    repo = _init_repo(tmp_path)
+    _create_task_branch(repo)
+    _run_git(repo, 'branch', 'submit/demo', 'task/demo')
+    task_worktree = _add_task_worktree(repo, tmp_path)
+    _run_git(repo, 'merge', '--ff-only', 'task/demo')
+    archive_root = tmp_path / 'archive'
+
+    result = module.closeout_task_branch(
+        repo,
+        branch_name='demo',
+        archive_root=archive_root,
+        delete=True,
+    )
+
+    assert result.integration_result is None
+    assert result.retirement_result is not None
+    assert not task_worktree.exists()
+    deleted_submit_ref = _run_git(
+        repo,
+        'rev-parse',
+        '--verify',
+        'refs/heads/submit/demo',
+        check=False,
+    )
+    assert deleted_submit_ref.returncode != 0
+
+
 def test_closeout_task_branch_archive_landed_ref_only_branch(tmp_path: Path) -> None:
     repo = _init_repo(tmp_path)
     _create_task_branch(repo)

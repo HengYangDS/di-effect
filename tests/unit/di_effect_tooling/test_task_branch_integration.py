@@ -174,6 +174,63 @@ def test_integrate_task_branch_replays_commits_promotes_release_and_pushes(
     assert run_command.call_args_list[10].args[0] == ['git', 'push', 'origin', 'dev', 'master']
 
 
+def test_integrate_task_branch_aligns_existing_submit_branch(tmp_path: Path) -> None:
+    primary = tmp_path / 'di-effect'
+    integration_root = tmp_path / 'di-effect-integration-dev'
+    bootstrap = _bootstrap(primary, integration_root)
+    commands = iter(
+        [
+            _completed(stdout='https://example.test/repo.git\n'),
+            _completed(),
+            _completed(stdout='base123\n'),
+            _completed(stdout=''),
+            _completed(stdout='c1\n'),
+            _completed(),
+            _completed(),
+            _completed(),
+            _completed(),
+            _completed(stdout='submitsha\n'),
+            _completed(),
+        ]
+    )
+
+    def _fake_ref_exists(_root: Path, ref: str) -> bool:
+        return ref in {'refs/heads/task/demo', 'refs/heads/submit/demo'}
+
+    with patch.object(module, 'ensure_integration_worktree', return_value=bootstrap), patch.object(
+        module,
+        'git_ref_exists',
+        side_effect=_fake_ref_exists,
+    ), patch.object(
+        module,
+        'git_is_dirty',
+        return_value=False,
+    ), patch.object(
+        module,
+        'resolve_authoritative_integration_ref',
+        return_value='origin/dev',
+    ), patch.object(
+        module,
+        'run_command',
+        side_effect=lambda *args, **kwargs: next(commands),
+    ) as run_command, patch.object(
+        module,
+        'evaluate_primary_worktree_branch',
+        return_value=_status(primary),
+    ):
+        result = module.integrate_task_branch(
+            primary,
+            source_branch='demo',
+            current_root=primary,
+            push=True,
+        )
+
+    assert result.pushed_refs == ('dev', 'submit/demo')
+    assert run_command.call_args_list[8].args[0] == ['git', 'branch', '-f', 'submit/demo', 'dev']
+    assert run_command.call_args_list[9].args[0] == ['git', 'rev-parse', 'submit/demo']
+    assert run_command.call_args_list[10].args[0] == ['git', 'push', 'origin', 'dev', 'submit/demo']
+
+
 def test_integrate_task_branch_rejects_dirty_integration_worktree(tmp_path: Path) -> None:
     primary = tmp_path / 'di-effect'
     integration_root = tmp_path / 'di-effect-integration-dev'
@@ -236,6 +293,7 @@ def test_integrate_task_branch_skips_optional_steps_for_empty_commit_range(
             _completed(stdout=''),
             _completed(stdout=''),
             _completed(),
+            _completed(stdout='submitsha\n'),
         ]
     )
 
@@ -264,7 +322,7 @@ def test_integrate_task_branch_skips_optional_steps_for_empty_commit_range(
         'primary_integration_branch',
         return_value='dev',
     ):
-        result = module.integrate_task_branch(
+        result = module.export_submit_branch(
             primary,
             source_branch='demo',
             current_root=primary,
@@ -272,7 +330,7 @@ def test_integrate_task_branch_skips_optional_steps_for_empty_commit_range(
         )
 
     assert result.replayed_commits == ()
-    assert result.promoted_release_branch is None
+    assert result.submit_branch == 'submit/demo'
     assert result.pushed_refs == ()
     commands = [call.args[0] for call in run_command.call_args_list]
     assert commands[:4] == [
@@ -281,7 +339,8 @@ def test_integrate_task_branch_skips_optional_steps_for_empty_commit_range(
         ['git', 'rev-list', '--merges', 'base123..task/demo'],
         ['git', 'rev-list', '--reverse', 'base123..task/demo'],
     ]
-    _assert_hook_isolated_command(commands[4], 'merge', '--ff-only', 'integration/dev')
+    assert commands[4] == ['git', 'branch', '-f', 'submit/demo', 'dev']
+    assert commands[5] == ['git', 'rev-parse', 'submit/demo']
 
 
 def test_assert_push_remote_exists_raises_when_remote_missing(tmp_path: Path) -> None:
@@ -551,7 +610,7 @@ def test_export_submit_branch_replays_commits_materializes_branch_and_pushes(
     ]
     assert commands_seen[5] == ['git', 'cherry', 'origin/dev', 'task/demo']
     _assert_hook_isolated_command(commands_seen[6], 'cherry-pick', 'c1', 'c2')
-    assert commands_seen[7] == ['git', 'branch', '-f', 'submit/demo', 'integration/dev']
+    assert commands_seen[7] == ['git', 'branch', '-f', 'submit/demo', 'dev']
     assert commands_seen[8] == ['git', 'rev-parse', 'submit/demo']
     assert commands_seen[9] == [
         'git',
