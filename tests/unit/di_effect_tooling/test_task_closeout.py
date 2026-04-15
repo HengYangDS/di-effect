@@ -38,6 +38,9 @@ def _init_repo(tmp_path: Path) -> Path:
     _run_git(repo, 'add', 'README.md')
     _run_git(repo, 'commit', '-m', 'init')
     _run_git(repo, 'branch', '-M', 'dev')
+    head = _run_git(repo, 'rev-parse', 'HEAD').stdout.strip()
+    _run_git(repo, 'branch', 'master', head)
+    _run_git(repo, 'branch', 'integration/dev', head)
     return repo
 
 
@@ -52,6 +55,12 @@ def _add_task_worktree(repo: Path, tmp_path: Path, *, branch_name: str = 'task/d
     task_worktree = tmp_path / 'di-effect-task-demo'
     _run_git(repo, 'worktree', 'add', str(task_worktree), branch_name)
     return task_worktree
+
+
+def _sync_promotion_path(repo: Path) -> None:
+    head = _run_git(repo, 'rev-parse', 'dev').stdout.strip()
+    _run_git(repo, 'branch', '-f', 'master', head)
+    _run_git(repo, 'branch', '-f', 'integration/dev', head)
 
 
 def _entry(result, branch_name: str):
@@ -189,6 +198,7 @@ def test_closeout_task_branch_retires_landed_clean_worktree(tmp_path: Path) -> N
     _create_task_branch(repo)
     task_worktree = _add_task_worktree(repo, tmp_path)
     _run_git(repo, 'merge', '--ff-only', 'task/demo')
+    _sync_promotion_path(repo)
     archive_root = tmp_path / 'archive'
 
     result = module.closeout_task_branch(
@@ -213,6 +223,7 @@ def test_closeout_task_branch_prunes_stale_worktree_metadata_before_archiving(
     _create_task_branch(repo)
     task_worktree = _add_task_worktree(repo, tmp_path)
     _run_git(repo, 'merge', '--ff-only', 'task/demo')
+    _sync_promotion_path(repo)
     archive_root = tmp_path / 'archive'
     shutil.rmtree(task_worktree)
 
@@ -263,6 +274,7 @@ def test_closeout_task_branch_deletes_local_submit_branch(tmp_path: Path) -> Non
     _run_git(repo, 'branch', 'submit/demo', 'task/demo')
     task_worktree = _add_task_worktree(repo, tmp_path)
     _run_git(repo, 'merge', '--ff-only', 'task/demo')
+    _sync_promotion_path(repo)
     archive_root = tmp_path / 'archive'
 
     result = module.closeout_task_branch(
@@ -290,6 +302,7 @@ def test_closeout_task_branch_archive_landed_ref_only_branch(tmp_path: Path) -> 
     _create_task_branch(repo)
     task_head = _run_git(repo, 'rev-parse', 'task/demo').stdout.strip()
     _run_git(repo, 'cherry-pick', task_head)
+    _sync_promotion_path(repo)
     archive_root = tmp_path / 'archive'
 
     result = module.closeout_task_branch(
@@ -311,6 +324,7 @@ def test_closeout_task_branch_rejects_current_target_worktree(tmp_path: Path) ->
     _create_task_branch(repo)
     task_worktree = _add_task_worktree(repo, tmp_path)
     _run_git(repo, 'merge', '--ff-only', 'task/demo')
+    _sync_promotion_path(repo)
 
     with pytest.raises(
         RuntimeError, match='must run from the primary checkout or another linked worktree'
@@ -336,3 +350,14 @@ def test_closeout_task_branch_rejects_manual_review_candidate(
             repo,
             branch_name='demo',
         )
+
+
+def test_closeout_task_branch_rejects_primary_promotion_drift(tmp_path: Path) -> None:
+    repo = _init_repo(tmp_path)
+    _run_git(repo, 'checkout', 'master')
+    (repo / 'README.md').write_text('master drift\n', encoding='utf-8')
+    _run_git(repo, 'commit', '-am', 'master drift')
+    _run_git(repo, 'checkout', 'dev')
+
+    with pytest.raises(RuntimeError, match='Primary promotion path must be aligned before export or closeout'):
+        module.closeout_task_branch(repo, branch_name='demo')

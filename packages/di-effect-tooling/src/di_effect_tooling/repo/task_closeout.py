@@ -24,6 +24,7 @@ from di_effect_tooling.repo.branch_replay_probe import probe_task_branch_replay
 from di_effect_tooling.repo.task_branch_archive import TaskBranchRefArchiveBatchResult
 from di_effect_tooling.repo.task_branch_archive import archive_task_branch_refs
 from di_effect_tooling.repo.task_branch_integration import TaskBranchIntegrationResult
+from di_effect_tooling.repo.task_branch_integration import assert_primary_promotion_path_aligned
 from di_effect_tooling.repo.task_branch_integration import integrate_task_branch
 from di_effect_tooling.repo.task_closeout_classification import audit_reason_codes
 from di_effect_tooling.repo.task_closeout_classification import classify_audit_entry
@@ -157,6 +158,11 @@ def closeout_task_branch(
 ) -> TaskBranchCloseoutResult:
     """Integrate and cleanly close out one local task branch."""
     normalized_branch = normalize_task_branch_name(branch_name)
+    assert_primary_promotion_path_aligned(
+        root,
+        current_root=current_root,
+        expected_primary_branch=expected_primary_branch,
+    )
     status = evaluate_primary_worktree_branch(
         root,
         current_root=current_root,

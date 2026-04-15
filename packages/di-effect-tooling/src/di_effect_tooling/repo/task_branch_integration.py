@@ -42,6 +42,7 @@ from di_effect_tooling.repo.worktree_runtime import primary_integration_branch
 __all__ = [
     'TaskBranchSubmitResult',
     'TaskBranchIntegrationResult',
+    'assert_primary_promotion_path_aligned',
     'export_submit_branch',
     'integrate_task_branch',
     'normalize_submit_branch_name',
@@ -245,6 +246,11 @@ def export_submit_branch(
     """
     if push:
         _assert_push_remote_exists(root, remote_name=remote_name)
+    assert_primary_promotion_path_aligned(
+        root,
+        current_root=current_root,
+        expected_primary_branch=expected_primary_branch,
+    )
     prepared = _prepare_task_branch_replay(
         root,
         source_branch=source_branch,
@@ -264,6 +270,10 @@ def export_submit_branch(
     exported_commit = _materialize_branch_from_ref(
         prepared.primary_root,
         branch_name=local_submit_branch,
+        start_ref=prepared.integration_branch,
+    )
+    _align_branch_to_ref(
+        prepared.integration_worktree_path,
         start_ref=prepared.integration_branch,
     )
     pushed_refs: Tuple[str, ...] = ()
@@ -317,6 +327,52 @@ class _PreparedTaskBranchReplay(NamedTuple):
     integration_worktree_path: Path
     primary_root: Path
     replayed_commits: Tuple[str, ...]
+
+
+def assert_primary_promotion_path_aligned(
+    root: Path,
+    *,
+    current_root: Optional[Path] = None,
+    expected_primary_branch: Optional[str] = None,
+) -> PrimaryWorktreeStatus:
+    """Require the local promotion path to agree before export or closeout.
+
+    The guarded baseline is limited to the primary promotion path:
+    ``dev`` (or the configured primary integration branch), ``master``, and
+    the local-only ``integration/<primary>`` worktree branch. ``submit/*`` is
+    intentionally excluded because it represents an MR/export lane rather than
+    a permanently aligned baseline ref.
+    """
+    status = evaluate_primary_worktree_branch(
+        root,
+        current_root=current_root,
+        expected_branch=expected_primary_branch,
+    )
+    primary_root = status.primary_worktree.path.resolve()
+    integration_branch = status.expected_branch
+    integration_branch_suffix = resolve_branch_role_suffix(
+        integration_branch,
+        prefix='integration/',
+        empty_message='Primary integration branch must be non-empty.',
+        missing_suffix_message='Primary integration branch must include a suffix after integration/.',
+        invalid_pattern_message='Primary integration worktree branch must use integration/* naming.',
+    )
+    integration_worktree_branch = 'integration/{0}'.format(integration_branch_suffix)
+    release_branch = _release_branch_name()
+    refs = (integration_branch, release_branch, integration_worktree_branch)
+    resolved = {ref: _rev_parse(primary_root, ref) for ref in refs}
+    missing = tuple(ref for ref, sha in resolved.items() if not sha)
+    if missing:
+        raise RuntimeError(
+            'Primary promotion path is incomplete; missing refs: {0}'.format(', '.join(missing))
+        )
+    unique_shas = {sha for sha in resolved.values() if sha}
+    if len(unique_shas) > 1:
+        detail = ', '.join('{0}={1}'.format(ref, resolved[ref]) for ref in refs)
+        raise RuntimeError(
+            'Primary promotion path must be aligned before export or closeout: {0}'.format(detail)
+        )
+    return status
 
 
 def _prepare_task_branch_replay(
@@ -550,6 +606,20 @@ def _materialize_branch_from_ref(root: Path, *, branch_name: str, start_ref: str
         start_ref=start_ref,
         run_git_fn=_run_git,
         rev_parse_fn=_rev_parse,
+    )
+
+
+def _align_branch_to_ref(root: Path, *, start_ref: str) -> None:
+    """Reset the current integration worktree branch to the specified start ref.
+
+    Args:
+        root (Path): Integration worktree root where the branch is currently checked out.
+        start_ref (str): Target ref that the checked out branch must point to.
+    """
+    _run_git(
+        root,
+        ['reset', '--hard', start_ref],
+        capture_output=False,
     )
 
 
