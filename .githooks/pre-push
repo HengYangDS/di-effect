@@ -52,6 +52,9 @@ from _pre_push.scope import _requires_ci_template_checks as _requires_ci_templat
 from _primary_worktree_guards import (
     run_primary_worktree_branch_guard as _shared_run_primary_worktree_branch_guard,
 )
+from _primary_worktree_guards import (
+    run_primary_worktree_mutation_guard as _shared_run_primary_worktree_mutation_guard,
+)
 from _repo_env import load_stdlib_text_module
 from _repo_env import resolve_tools_env_file
 from _tool_stack_defaults import AUTONOMY_COMPOSE_PROJECT_NAME
@@ -143,8 +146,14 @@ def _run_capture(
 
 
 def _run_primary_worktree_guard(repo_root: Path) -> int:
-    """Validate that the primary checkout stays pinned to the integration branch."""
-    return _shared_run_primary_worktree_branch_guard(
+    """Validate that the primary checkout stays pinned and remains mutation-free."""
+    branch_code = _shared_run_primary_worktree_branch_guard(
+        repo_root=repo_root,
+        run_command=_run,
+    )
+    if branch_code != 0:
+        return int(branch_code)
+    return _shared_run_primary_worktree_mutation_guard(
         repo_root=repo_root,
         run_command=_run,
     )

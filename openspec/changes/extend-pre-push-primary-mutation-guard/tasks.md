@@ -1,0 +1,3 @@
+- [x] Wire `pre-push` through the shared primary mutation guard after the branch guard
+- [x] Update `pre-push` hook regression coverage for guard order, short-circuiting, and mutation failures
+- [x] Run targeted hook guard tests for `pre-push`, `prepare-commit-msg`, and primary mutation guard behavior

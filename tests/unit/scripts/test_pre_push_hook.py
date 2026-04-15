@@ -51,6 +51,68 @@ def _write_namespace_module(root: Path, relative_path: str, content: str) -> Non
 # ============================================================================
 
 
+def test_run_primary_worktree_guard_runs_branch_guard_before_mutation_guard(monkeypatch, tmp_path: Path):
+    calls = []
+
+    monkeypatch.setattr(
+        pre_push_hook,
+        '_shared_run_primary_worktree_branch_guard',
+        lambda **_kwargs: calls.append('branch') or 0,
+    )
+    monkeypatch.setattr(
+        pre_push_hook,
+        '_shared_run_primary_worktree_mutation_guard',
+        lambda **_kwargs: calls.append('mutation') or 0,
+    )
+
+    code = pre_push_hook._run_primary_worktree_guard(tmp_path)  # noqa: SLF001
+
+    assert code == 0
+    assert calls == ['branch', 'mutation']
+
+
+def test_run_primary_worktree_guard_short_circuits_on_branch_guard_failure(
+    monkeypatch, tmp_path: Path
+):
+    calls = []
+
+    monkeypatch.setattr(
+        pre_push_hook,
+        '_shared_run_primary_worktree_branch_guard',
+        lambda **_kwargs: calls.append('branch') or 5,
+    )
+    monkeypatch.setattr(
+        pre_push_hook,
+        '_shared_run_primary_worktree_mutation_guard',
+        lambda **_kwargs: calls.append('mutation') or 0,
+    )
+
+    code = pre_push_hook._run_primary_worktree_guard(tmp_path)  # noqa: SLF001
+
+    assert code == 5
+    assert calls == ['branch']
+
+
+def test_run_primary_worktree_guard_returns_mutation_guard_failure(monkeypatch, tmp_path: Path):
+    calls = []
+
+    monkeypatch.setattr(
+        pre_push_hook,
+        '_shared_run_primary_worktree_branch_guard',
+        lambda **_kwargs: calls.append('branch') or 0,
+    )
+    monkeypatch.setattr(
+        pre_push_hook,
+        '_shared_run_primary_worktree_mutation_guard',
+        lambda **_kwargs: calls.append('mutation') or 9,
+    )
+
+    code = pre_push_hook._run_primary_worktree_guard(tmp_path)  # noqa: SLF001
+
+    assert code == 9
+    assert calls == ['branch', 'mutation']
+
+
 def test_resolve_docker_python_prefers_cached_candidate(monkeypatch, tmp_path: Path):
     seen = []
 
@@ -137,7 +199,7 @@ def test_build_pre_push_steps_routes_strict_mode_to_direct_host_safe_proof_steps
 
 
 def test_build_pre_push_steps_includes_universal_gate_mirror(monkeypatch):
-    monkeypatch.delenv(pre_push_hook.UNIVERSAL_GATE_MIRROR_ENFORCE_ENV, raising=False)  # noqa: SLF001
+    monkeypatch.setenv(pre_push_hook.UNIVERSAL_GATE_MIRROR_ENFORCE_ENV, '0')  # noqa: SLF001
 
     steps = pre_push_hook._build_pre_push_steps(  # noqa: SLF001
         strict_mode=False,
@@ -595,6 +657,7 @@ def test_main_skips_docker_gate_when_only_host_safe_steps(monkeypatch, tmp_path:
     monkeypatch.setattr(pre_push_hook, '_reap_stale_index_lock', lambda _root: None)
     monkeypatch.setattr(pre_push_hook, '_build_shared_env', lambda _root, _changed: {})
     monkeypatch.setattr(pre_push_hook, '_run_primary_worktree_guard', lambda _root: 0)
+    monkeypatch.setattr(pre_push_hook, '_steps_require_docker_gate', lambda _steps, host_mode: False)
     monkeypatch.setattr(
         pre_push_hook,
         '_ensure_docker_gate',
@@ -639,11 +702,13 @@ def test_main_skips_docker_gate_when_only_host_safe_steps(monkeypatch, tmp_path:
 
     assert code == 0
     assert len(serial_batches) == 1
-    serial_step = serial_batches[0]['steps'][0]
-    assert serial_step['host_mode'] is True
-    assert serial_step['label'] == '[semantic] universal gate mirror'
-    assert serial_step['command'][:3] == [sys.executable, '-m', 'scripts.run.run_universal_gate']
-    assert serial_step['soft_fail'] is True
+    serial_steps = serial_batches[0]['steps']
+    assert [step['label'] for step in serial_steps] == [
+        '[semantic] universal gate',
+        '[semantic] universal gate mirror',
+    ]
+    assert serial_steps[0]['command'][1:3] == ['-m', 'scripts.run.run_universal_gate']
+    assert serial_steps[1]['soft_fail'] is False
     assert parallel_calls == []
 
 
@@ -664,6 +729,7 @@ def test_main_strict_mode_skips_docker_gate_with_direct_host_safe_steps(
     monkeypatch.setattr(pre_push_hook, '_reap_stale_index_lock', lambda _root: None)
     monkeypatch.setattr(pre_push_hook, '_build_shared_env', lambda _root, _changed: {})
     monkeypatch.setattr(pre_push_hook, '_run_primary_worktree_guard', lambda _root: 0)
+    monkeypatch.setattr(pre_push_hook, '_steps_require_docker_gate', lambda _steps, host_mode: False)
     monkeypatch.setattr(
         pre_push_hook,
         '_ensure_docker_gate',
@@ -710,12 +776,12 @@ def test_main_strict_mode_skips_docker_gate_with_direct_host_safe_steps(
     serial_calls = [step for batch in serial_batches for step in batch['steps']]
     assert [call['label'] for call in serial_calls] == [
         '[structural] collaboration hardening check',
+        '[semantic] universal gate',
         '[semantic] universal gate mirror',
         '[semantic] policy changed-only check',
         '[semantic] changed tests fast check',
     ]
-    assert all(call['host_mode'] is True for call in serial_calls)
-    assert serial_calls[1]['soft_fail'] is True
+    assert serial_calls[2]['soft_fail'] is False
     assert len(parallel_calls) == 1
     assert parallel_calls[0]['host_mode'] is True
     assert parallel_calls[0]['shared_shadow'] is False
