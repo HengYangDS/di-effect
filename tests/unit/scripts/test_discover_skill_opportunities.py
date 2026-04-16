@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from types import SimpleNamespace
-
 from scripts.maintenance import discover_skill_opportunities
 from scripts.maintenance import skill_opportunity_runtime as opportunity_runtime
 from tests._json import write_json_document_file
@@ -457,10 +455,33 @@ def test_build_report_resolves_evidence_and_reports_from_primary_worktree(tmp_pa
 
     monkeypatch.setattr(
         discover_skill_opportunities,
-        'evaluate_primary_worktree_branch',
-        lambda *_args, **_kwargs: SimpleNamespace(
-            primary_worktree=SimpleNamespace(path=primary_root)
-        ),
+        'resolve_discovery_inputs',
+        lambda **kwargs: {
+            'assumptions_root': {
+                'configured_path': kwargs['evidence_root'],
+                'path': primary_root / 'var' / 'evidence',
+                'source': 'primary_worktree_evidence',
+                'fallback_used': True,
+            },
+            'chronicle': {
+                'configured_path': kwargs['chronicle_path'],
+                'path': chronicle_path,
+                'source': 'configured',
+                'fallback_used': False,
+            },
+            'tests_summary': {
+                'configured_path': kwargs['tests_summary_path'],
+                'path': primary_root / 'var' / 'reports' / 'tests' / 'summary.json',
+                'source': 'primary_report_root_configured_name',
+                'fallback_used': True,
+            },
+            'coverage_xml': {
+                'configured_path': kwargs['coverage_xml_path'],
+                'path': primary_root / 'var' / 'reports' / 'tests' / 'coverage.xml',
+                'source': 'tests_summary_peer',
+                'fallback_used': True,
+            },
+        },
     )
 
     payload = discover_skill_opportunities._build_report(  # noqa: SLF001
