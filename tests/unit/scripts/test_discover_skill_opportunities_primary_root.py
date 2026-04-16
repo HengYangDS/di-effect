@@ -7,6 +7,7 @@
 from scripts.maintenance import discover_skill_opportunities
 from tests._json import write_json_document_file
 from tests._json import write_jsonl_documents_file
+from tests._toml import write_toml_text_file
 
 # ============================================================================
 # Tests
@@ -19,9 +20,9 @@ def test_build_report_ignores_primary_report_history_for_nested_non_checkout_roo
     (checkout_root / '.git').mkdir(parents=True, exist_ok=True)
     (checkout_root / 'packages').mkdir(parents=True, exist_ok=True)
     (checkout_root / '.config' / 'tooling' / 'agents').mkdir(parents=True, exist_ok=True)
-    (checkout_root / 'pyproject.toml').write_text(
+    write_toml_text_file(
+        checkout_root / 'pyproject.toml',
         '[project]\nname = "di-effect"\n',
-        encoding='utf-8',
     )
 
     sibling_reports = checkout_root / 'var' / 'reports' / 'tests' / 'sibling'

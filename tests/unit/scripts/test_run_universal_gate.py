@@ -427,8 +427,8 @@ def test_run_execute_invokes_selected_proof_commands(tmp_path: Path, monkeypatch
         def __init__(self, returncode: int) -> None:
             self.returncode = returncode
 
-    def fake_run_command(command, *, cwd):  # noqa: ANN001
-        calls.append((list(command), cwd))
+    def fake_run_command(command, *, cwd, env=None):  # noqa: ANN001
+        calls.append((list(command), cwd, dict(env or {})))
         return DummyResult(returncode=0)
 
     monkeypatch.setattr(module, 'run_command', fake_run_command)
@@ -440,7 +440,7 @@ def test_run_execute_invokes_selected_proof_commands(tmp_path: Path, monkeypatch
     payload = load_json_mapping_file(plan_path)
     chronicle_entries = load_jsonl_documents(chronicle_path)
     assert payload['mode'] == 'execute'
-    assert calls == [
+    assert [call[:2] for call in calls] == [
         (
             ['python', '-m', 'scripts.checks.check_governance_kernel_bootstrap'],
             module.repo_root(),
@@ -454,6 +454,10 @@ def test_run_execute_invokes_selected_proof_commands(tmp_path: Path, monkeypatch
             module.repo_root(),
         ),
     ]
+    manifest_path = Path(calls[0][2]['DI_EFFECT_CHANGED_FILES_MANIFEST'])
+    assert manifest_path.is_file()
+    assert manifest_path.read_text(encoding='utf-8').splitlines() == ['system/pivots.toml']
+    assert all(call[2]['DI_EFFECT_CHANGED_FILES_MANIFEST'] == str(manifest_path) for call in calls)
     assert [item['entry_kind'] for item in chronicle_entries] == [
         'plan',
         'proof',

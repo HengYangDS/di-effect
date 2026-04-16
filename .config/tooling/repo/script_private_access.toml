@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-04-01"
+updated = "2026-04-16"
 
 [scan]
 roots = ["scripts"]
@@ -18,7 +18,12 @@ review_window_days = 30
 [rules]
 fail_on_stale_allowlist = true
 allowed_pairs = [
+  { pair = "scripts/generate/generate_quality_tool_inventory.py|scripts.generate._quality_tool_inventory_runtime", owner = "architecture-committee", reason = "Quality-tool inventory generation still shares focused script-local runtime bootstrap helpers before package imports stabilize.", expires_on = "2027-04-16" },
+  { pair = "scripts/maintenance/gitlab_ci_validation.py|scripts.maintenance._maintenance_runtime_bootstrap", owner = "architecture-committee", reason = "Maintenance entrypoints executed by path still rely on the shared maintenance bootstrap module to expose checkout-local package sources.", expires_on = "2027-04-16" },
+  { pair = "scripts/maintenance/hosted_ci_validation.py|scripts.maintenance._maintenance_runtime_bootstrap", owner = "architecture-committee", reason = "Hosted CI maintenance entrypoints still rely on the shared maintenance bootstrap module to expose checkout-local package sources.", expires_on = "2027-04-16" },
   { pair = "scripts/ops/bootstrap_agentic_team_workspace.py|scripts.ops.bootstrap_agentic_team_workspace_role_matrix._write_role_matrix", owner = "architecture-committee", reason = "Bootstrap workspace assembly still relies on the shared role-matrix writer during the current composition layout.", expires_on = "2027-04-01" },
+  { pair = "scripts/run/run_ci_pipeline.py|scripts.run._run_runtime_bootstrap", owner = "architecture-committee", reason = "Run entrypoints executed by path still rely on the shared run bootstrap module to expose checkout-local package sources.", expires_on = "2027-04-16" },
+  { pair = "scripts/run/run_quality_advisory_audits.py|scripts.run._run_runtime_bootstrap", owner = "architecture-committee", reason = "Advisory run entrypoints executed by path still rely on the shared run bootstrap module to expose checkout-local package sources.", expires_on = "2027-04-16" },
   { pair = "scripts/sync/sync_ide_settings.py|scripts.sync._ide_settings_lock", owner = "architecture-committee", reason = "IDE settings sync remains split across focused helper modules that still expose private lock coordination internals.", expires_on = "2027-04-01" },
   { pair = "scripts/sync/sync_ide_settings.py|scripts.sync._ide_settings_lock._ide_sync_lock", owner = "architecture-committee", reason = "IDE settings sync still shares the private IDE sync lock module across sibling helpers.", expires_on = "2027-04-01" },
   { pair = "scripts/sync/sync_ide_settings.py|scripts.sync._ide_settings_xml", owner = "architecture-committee", reason = "IDE settings sync still composes private XML helper routines across sibling modules while the surface stays script-local.", expires_on = "2027-04-01" },

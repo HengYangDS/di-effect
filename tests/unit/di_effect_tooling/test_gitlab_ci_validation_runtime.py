@@ -169,7 +169,18 @@ def test_glab_auth_usable_accepts_gitlab_host_remote_match(monkeypatch, tmp_path
     assert commands == [['/usr/bin/glab', 'auth', 'status']]
 
 
-def test_build_glab_validation_command_includes_official_flags(tmp_path: Path):
+def test_build_glab_validation_command_includes_official_flags(
+    monkeypatch,
+    tmp_path: Path,
+):
+    monkeypatch.setattr(
+        module.subprocess,
+        'run',
+        lambda *args, **kwargs: SimpleNamespace(
+            returncode=0,
+            stdout='origin\tgit@gitlab.example.com:group/project.git (fetch)\n',
+        ),
+    )
     command = module.build_gitlab_validation_command(
         root=tmp_path,
         validator='glab',
@@ -187,6 +198,8 @@ def test_build_glab_validation_command_includes_official_flags(tmp_path: Path):
         'ci',
         'lint',
         '.gitlab-ci.yml',
+        '-R',
+        'group/project',
         '--dry-run',
         '--include-jobs',
         '--ref',
@@ -194,6 +207,15 @@ def test_build_glab_validation_command_includes_official_flags(tmp_path: Path):
         '--format',
         'json',
     ]
+
+
+def test_extract_remote_repo_selector_supports_ssh_url_with_port():
+    assert (
+        module._extract_remote_repo_selector(  # noqa: SLF001
+            'ssh://git@gitlab.example.com:1122/group/project.git'
+        )
+        == 'group/project'
+    )
 
 
 def test_build_gitlab_ci_local_validation_command_uses_list_mode(tmp_path: Path):

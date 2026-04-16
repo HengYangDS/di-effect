@@ -32,3 +32,21 @@ universal-gate mirror enabled by default so local and remote proof stay behavior
 - THEN the universal gate MUST remain enabled unless the operator explicitly disables it through the
   tracked override surface
 - AND the local proof expectation MUST stay aligned with the hosted semantic gate contract
+
+#### Scenario: changed-scope proof commands inherit the compiled file manifest
+
+- GIVEN the universal gate compiles one changed-path proof plan
+- WHEN changed-scope proof commands execute from that plan
+- THEN the compiled changed-file manifest MUST be passed through to those proof commands
+- AND Python type proof MUST restrict package targets to directories that contain Python modules
+  instead of expanding to Rust-only `src/` trees
+
+#### Scenario: glab validation resolves the tracked repository explicitly
+
+- GIVEN GitLab CI validation runs through `glab ci lint`
+- AND the authenticated GitLab API host can differ from the SSH remote form by port or protocol
+  details
+- WHEN the validator builds the hosted lint command for the tracked repository
+- THEN it MUST pass an explicit repository selector to `glab`
+- AND validation MUST NOT fail solely because `GITLAB_HOST` and the git remote use different
+  host/port normalization forms for the same repository

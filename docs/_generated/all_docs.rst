@@ -143,10 +143,23 @@ All Docs
    ../dec/archive/dec-005-superseded-sdd-tooling-selection
    ../dec/templates/dec-template
    ../guides/README
+   ../guides/data-platform/README
+   ../guides/data-platform/appendix
    ../guides/data-platform/spec-plan-runner
+   ../guides/design/design-style-guide
    ../guides/reference/docker-first-runtime-governance-roadmap
    ../guides/reference/repo-governance-executive-brief
    ../guides/reference/repo-governance-operating-model
+   ../guides/reference/repo-layout
+   ../guides/reference/runbook-registry
+   ../guides/reference/spec-workflow
+   ../guides/reference/temporal-migration-playbook
+   ../guides/usage/README
+   ../guides/usage/application-patterns
+   ../guides/usage/application-patterns/system-spec-and-pipeline-patterns
+   ../guides/usage/code-examples
+   ../guides/usage/migration-guide
+   ../guides/usage/migration-guide/best-practices-and-troubleshooting
    ../onboarding/contributing
    ../onboarding/doc-structure
    ../onboarding/getting-started

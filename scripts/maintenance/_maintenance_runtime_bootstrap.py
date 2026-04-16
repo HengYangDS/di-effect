@@ -12,12 +12,13 @@ Boundary: Adjust Python import visibility only; no CLI execution or report gener
 import importlib
 import sys
 from pathlib import Path
+from typing import List
 
 # ============================================================================
 # Exports
 # ============================================================================
 
-__all__: list[str] = []
+__all__: List[str] = []
 
 # ============================================================================
 # Helpers

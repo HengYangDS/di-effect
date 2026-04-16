@@ -238,7 +238,18 @@ show_error_codes = true
 show_error_context = true
 disable_error_code = ["var-annotated", "call-arg", "attr-defined"]
 files = [
-  "packages/*/src",
+  "packages/di-effect-adapters/src",
+  "packages/di-effect-ai/src",
+  "packages/di-effect-cli/src",
+  "packages/di-effect-compat/src",
+  "packages/di-effect-contracts/src",
+  "packages/di-effect-core/src",
+  "packages/di-effect-data/src",
+  "packages/di-effect-governance/src",
+  "packages/di-effect-orchestration/src",
+  "packages/di-effect-stdlib/src",
+  "packages/di-effect-test/src",
+  "packages/di-effect-tooling/src",
 ]
 
 [[tool.mypy.overrides]]

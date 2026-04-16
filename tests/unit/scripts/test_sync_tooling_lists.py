@@ -61,10 +61,21 @@ def _seed_repo(tmp_path: Path) -> None:
         package_dir = tmp_path / 'packages' / package_name
         package_dir.mkdir(parents=True, exist_ok=True)
         (package_dir / 'src').mkdir(parents=True, exist_ok=True)
+        module_dir = package_dir / 'src' / package_name.replace('-', '_')
+        module_dir.mkdir(parents=True, exist_ok=True)
+        (module_dir / '__init__.py').write_text('VALUE = 1\n', encoding='utf-8')
         write_toml_mapping(
             package_dir / 'pyproject.toml',
             {'project': {'name': package_name}},
         )
+    rust_only_dir = tmp_path / 'packages' / 'di-effect-rusty'
+    rust_only_dir.mkdir(parents=True, exist_ok=True)
+    (rust_only_dir / 'src').mkdir(parents=True, exist_ok=True)
+    (rust_only_dir / 'src' / 'lib.rs').write_text('pub fn ready() {}\n', encoding='utf-8')
+    write_toml_mapping(
+        rust_only_dir / 'pyproject.toml',
+        {'project': {'name': 'di-effect-rusty'}},
+    )
 
 
 # ============================================================================
@@ -80,14 +91,22 @@ def test_run_updates_tool_targets_from_python_policy(monkeypatch, tmp_path):
 
     data = load_pyproject(tmp_path / 'pyproject.toml')
     tool = data['tool']
-    assert tool['coverage']['run']['source'] == ['di_effect_alpha', 'di_effect_zeta']
+    assert tool['coverage']['run']['source'] == [
+        'di_effect_alpha',
+        'di_effect_rusty',
+        'di_effect_zeta',
+    ]
     assert tool['mypy']['python_version'] == '3.9'
-    assert tool['mypy']['files'] == ['packages/*/src']
+    assert tool['mypy']['files'] == [
+        'packages/di-effect-alpha/src',
+        'packages/di-effect-zeta/src',
+    ]
     assert tool['ty']['environment']['python-version'] == '3.10'
     assert tool['ty']['environment']['extra-paths'] == ['./packages/legacy/src']
     assert tool['ruff']['target-version'] == 'py311'
     assert tool['ruff']['lint']['isort']['known-first-party'] == [
         'di_effect_alpha',
+        'di_effect_rusty',
         'di_effect_zeta',
     ]
 
@@ -100,7 +119,7 @@ def test_run_check_detects_mypy_files_drift(monkeypatch, tmp_path):
     pyproject_path = tmp_path / 'pyproject.toml'
     content = read_text(pyproject_path, encoding='utf-8')
     content = content.replace(
-        '"packages/*/src",',
+        '"packages/di-effect-alpha/src",',
         '"packages/legacy/src",',
         1,
     )

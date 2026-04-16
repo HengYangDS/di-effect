@@ -95,7 +95,8 @@ def read_hook_text_lines(
     try:
         return list(load_stdlib_text_module().read_lines(path, encoding=encoding, errors=errors))
     except ImportError:
-        return Path(path).read_text(encoding=encoding, errors=errors).splitlines()
+        with Path(path).open(encoding=encoding, errors=errors) as handle:
+            return [line.rstrip('\r\n') for line in handle]
 
 
 def resolve_tools_env_file(root: Path, env_file: Optional[str] = None) -> Optional[Path]:

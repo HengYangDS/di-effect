@@ -14,6 +14,7 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_stdlib.config.loaders.files import write_toml_text
+from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text_lines
 from di_effect_stdlib.text.sections import require_section
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -44,7 +45,6 @@ SECTION_MYPY = 'tool.mypy'
 SECTION_TY_ENV = 'tool.ty.environment'
 SECTION_RUFF = 'tool.ruff'
 SECTION_RUFF_ISORT = 'tool.ruff.lint.isort'
-MYPY_FILES_GLOB = 'packages/*/src'
 
 # ============================================================================
 # CLI
@@ -109,6 +109,23 @@ def _normalize_order(modules: List[str], preferred: Optional[List[str]]) -> List
         remaining = sorted(item for item in modules if item not in ordered)
         return ordered + remaining
     return sorted(modules)
+
+
+def _mypy_files(packages: Sequence[Tuple[str, str, str]], root: Path) -> List[str]:
+    """Return package src roots that actually contain Python sources."""
+    files: List[str] = []
+    seen = set()
+    for _, _, src_rel in packages:
+        src_path = root / src_rel
+        if not src_path.is_dir():
+            continue
+        if not any(iter_repo_paths_by_suffix(src_path, suffixes=['.py', '.pyi'])):
+            continue
+        if src_rel in seen:
+            continue
+        seen.add(src_rel)
+        files.append(src_rel)
+    return sorted(files)
 
 
 def _format_addopts(tokens: Sequence[str]) -> str:
@@ -301,6 +318,7 @@ def _run(args: SimpleNamespace) -> int:
 
     packages = list(_iter_packages(root))
     modules = [module for _, module, _ in packages]
+    mypy_files = _mypy_files(packages, root)
     ordered_modules = _normalize_order(modules, coverage_sources)
 
     pytest_addopts = test_runtime_policy.pytest_addopts
@@ -319,7 +337,7 @@ def _run(args: SimpleNamespace) -> int:
     _replace_scalar(lines, SECTION_TY_ENV, 'python-version', ty_python)
     _replace_scalar(lines, SECTION_RUFF, 'target-version', _to_ruff_target(ruff_python))
     _replace_list(lines, SECTION_COVERAGE, 'source', ordered_modules)
-    _replace_list(lines, SECTION_MYPY, 'files', [MYPY_FILES_GLOB])
+    _replace_list(lines, SECTION_MYPY, 'files', mypy_files)
     _replace_list(lines, SECTION_RUFF_ISORT, 'known-first-party', ordered_modules)
 
     updated = '\n'.join(lines)

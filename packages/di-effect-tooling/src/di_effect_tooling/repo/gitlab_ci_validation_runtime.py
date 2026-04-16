@@ -198,6 +198,9 @@ def build_gitlab_validation_command(
         if not executable:
             raise SystemExit(127)
         command = [executable, 'ci', 'lint', pipeline]
+        repo_selector = _resolve_glab_repo_selector(root)
+        if repo_selector:
+            command.extend(['-R', repo_selector])
         if dry_run:
             command.append('--dry-run')
         if include_jobs:
@@ -498,6 +501,38 @@ def _git_remote_hosts(root: Optional[Path]) -> Tuple[str, ...]:
     return tuple(hosts)
 
 
+def _resolve_glab_repo_selector(root: Optional[Path]) -> str:
+    """Return one GitLab repo selector suitable for ``glab --repo``.
+
+    Args:
+        root (Optional[Path]): Repository root for git remote inspection.
+
+    Returns:
+        str: Repo selector in ``group/project`` form or empty string when unavailable.
+    """
+    repo = root if root is not None else repo_root()
+    try:
+        result = subprocess.run(
+            ['/usr/bin/env', 'git', 'remote', '-v'],
+            cwd=str(repo),
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+    except OSError:
+        return ''
+    if int(result.returncode) != 0:
+        return ''
+    for line in result.stdout.splitlines():
+        parts = line.split()
+        if len(parts) < _GIT_REMOTE_MIN_PARTS:
+            continue
+        selector = _extract_remote_repo_selector(parts[1])
+        if selector:
+            return selector
+    return ''
+
+
 def _extract_remote_host(remote_url: str) -> str:
     """Extract one normalized host token from a git remote URL.
 
@@ -517,6 +552,38 @@ def _extract_remote_host(remote_url: str) -> str:
         value = value.split('@', 1)[1]
     host_part = value.split(':', 1)[0].split('/', 1)[0]
     return _normalize_gitlab_host(host_part)
+
+
+def _extract_remote_repo_selector(remote_url: str) -> str:
+    """Extract one repo selector from a git remote URL.
+
+    Args:
+        remote_url (str): Git remote URL.
+
+    Returns:
+        str: Repo selector in ``group/project`` form or empty string.
+    """
+    value = str(remote_url or '').strip()
+    if not value:
+        return ''
+    if '://' in value:
+        remainder = value.split('://', 1)[1]
+        if '/' not in remainder:
+            return ''
+        selector = remainder.split('/', 1)[1]
+    else:
+        if '@' in value:
+            value = value.split('@', 1)[1]
+        if ':' in value:
+            selector = value.split(':', 1)[1]
+        elif '/' in value:
+            selector = value.split('/', 1)[1]
+        else:
+            return ''
+    selector = selector.strip().strip('/')
+    if selector.endswith('.git'):
+        selector = selector[:-4]
+    return selector
 
 
 def _normalize_gitlab_host(host: str, *, drop_port: bool = False) -> str:

@@ -4,7 +4,9 @@
 # Imports
 # ============================================================================
 
+import os
 import shlex
+import time
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -14,6 +16,7 @@ from typing import Tuple
 
 from di_effect_stdlib.config.loaders.files import append_jsonl_mapping
 from di_effect_stdlib.config.loaders.files import write_json_mapping
+from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -50,6 +53,8 @@ SYSTEM_PIVOT_EXTRA_PROOF_IDS = (
     'principle-registry-validate',
 )
 _ORDERED_STAGES = ('scaffold', 'edit', 'commit', 'push', 'ci_fast', 'ci_full', 'scheduled')
+_CHANGED_FILES_MANIFEST_ENV = 'DI_EFFECT_CHANGED_FILES_MANIFEST'
+_PROOF_CHANGED_FILES_MANIFEST_DIR = Path('var') / 'tmp' / 'universal_gate'
 
 # ============================================================================
 # CLI
@@ -322,7 +327,9 @@ def _resolve_output_path(root: Path, override: Optional[str], configured: object
     return (root / candidate).resolve()
 
 
-def _resolve_chronicle_output_path(root: Path, *, override: Optional[str], configured: object) -> Path:
+def _resolve_chronicle_output_path(
+    root: Path, *, override: Optional[str], configured: object
+) -> Path:
     """Resolve one Chronicle output path with shared-worktree defaults."""
     if override:
         return _resolve_output_path(root, override, None)
@@ -448,6 +455,7 @@ def _execute_proof_sets(
     if not isinstance(proof_sets, list):
         return 0, ''
     stage = str(plan.get('stage') or '').strip()
+    proof_env = _proof_command_env(root, plan)
     for proof_set in proof_sets:
         if not isinstance(proof_set, dict):
             continue
@@ -465,7 +473,7 @@ def _execute_proof_sets(
                     command_text,
                 )
             )
-            result = run_command(_split_command(command_text), cwd=root)
+            result = run_command(_split_command(command_text), cwd=root, env=proof_env)
             return_code = int(getattr(result, 'returncode', 0) or 0)
             append_jsonl_mapping(
                 chronicle_path,
@@ -489,6 +497,43 @@ def _execute_proof_sets(
                 )
                 return return_code or 1, detail
     return 0, ''
+
+
+def _proof_command_env(root: Path, plan: Dict[str, object]) -> Dict[str, str]:
+    """Return execution env for proof commands, including changed-file scope."""
+    env = dict(os.environ)
+    manifest_path = _write_proof_changed_files_manifest(root, plan)
+    if manifest_path is None:
+        env.pop(_CHANGED_FILES_MANIFEST_ENV, None)
+        return env
+    env[_CHANGED_FILES_MANIFEST_ENV] = str(manifest_path)
+    return env
+
+
+def _write_proof_changed_files_manifest(root: Path, plan: Dict[str, object]) -> Optional[Path]:
+    """Write a changed-files manifest for proof commands when the plan has scoped paths."""
+    raw_paths = plan.get('paths')
+    if not isinstance(raw_paths, list):
+        return None
+    items: List[str] = []
+    seen = set()
+    for item in raw_paths:
+        token = str(item or '').strip().replace('\\', '/')
+        if not token or token in seen:
+            continue
+        seen.add(token)
+        items.append(token)
+    if not items:
+        return None
+    manifest_dir = root / _PROOF_CHANGED_FILES_MANIFEST_DIR
+    manifest_dir.mkdir(parents=True, exist_ok=True)
+    manifest_path = manifest_dir / 'changed-files-{0}-{1}.txt'.format(
+        os.getpid(),
+        int(time.time() * 1000000),
+    )
+    payload = '\n'.join(items) + '\n'
+    write_text(manifest_path, payload, encoding='utf-8', newline='\n')
+    return manifest_path
 
 
 def _split_command(command: str) -> List[str]:
