@@ -19,6 +19,7 @@ from typing import Sequence
 from typing import Set
 
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
+from di_effect_tooling.work_tracking.env_contract import YOUTRACK_MCP_ENV
 from di_effect_tooling.work_tracking.env_contract import resolve_youtrack_env_config
 
 # ============================================================================
@@ -154,7 +155,7 @@ def _service_is_configured_for_environment(
         return True
     if not _is_ci_environment(environ):
         return True
-    return bool(resolve_youtrack_env_config(environ).mcp_ready)
+    return bool(resolve_youtrack_env_config(_explicit_youtrack_mcp_env(environ)).mcp_ready)
 
 
 def _is_ci_environment(environ: Mapping[str, str]) -> bool:
@@ -171,3 +172,12 @@ def _is_ci_environment(environ: Mapping[str, str]) -> bool:
 def _string_env_map(environ: Mapping[str, str]) -> Dict[str, str]:
     """Return a normalized string-only environment mapping."""
     return {str(key): str(value) for key, value in environ.items()}
+
+
+def _explicit_youtrack_mcp_env(environ: Mapping[str, str]) -> Dict[str, str]:
+    """Return only explicit YouTrack MCP env values.
+
+    Hosted diff-aware smoke treats repo-local or derived YouTrack values as non-authoritative.
+    Only explicitly configured MCP env in CI should enable the hosted `youtrack` smoke path.
+    """
+    return {str(key): str(environ.get(key, '') or '') for key in YOUTRACK_MCP_ENV}

@@ -81,7 +81,9 @@ changes or separately classified change units before implementation.
   - `packages/di-effect-compat/pyproject.toml`
   - `packages/di-effect-compat/src/di_effect_compat/map_backend.py`
   - `packages/di-effect-compat/src/di_effect_compat/set_backend.py`
+  - `packages/di-effect-core/src/di_effect_core/result/combinators.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/skill_discovery/resolution.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/mcp_service_scope.py`
   - `scripts/checks/check_doc_anchors.py`
   - `scripts/checks/check_mermaid_render.py`
   - `scripts/generate/_quality_tool_inventory_runtime.py`
@@ -100,6 +102,7 @@ changes or separately classified change units before implementation.
   - `tests/unit/scripts/test_script_entrypoint_bootstrap.py`
   - `tests/unit/scripts/test_discover_skill_opportunities_primary_root.py`
   - `tests/unit/scripts/test_check_doc_anchors.py`
+  - `tests/unit/scripts/test_run_mcp_smoke.py`
   - `tests/unit/di_effect_compat/test_compat_imports.py`
   - `tests/unit/scripts/test_sync_local_mcp_config.py`
   - `tests/unit/scripts/test_update_doc_auto_blocks.py`

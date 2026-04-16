@@ -159,5 +159,18 @@ universal-gate mirror enabled by default so local and remote proof stay behavior
 - THEN diff-aware MCP smoke MUST NOT escalate the hosted profile to require `youtrack`
 - AND the runner MUST NOT probe the tracked repo-local localhost sample endpoint as if it were a
   hosted runtime
+- AND hosted CI MUST treat derived `DI_EFFECT_YOUTRACK_*` values without explicit
+  `YOUTRACK_MCP_*` variables as unconfigured for the `youtrack` smoke decision
 - AND provider-specific hosted smoke MAY still run when the corresponding hosted `YOUTRACK_MCP_*`
   env is explicitly configured
+
+#### Scenario: py36 result combinators keep sealed outcome narrowing type-only
+
+- GIVEN the Python 3.6 compatibility proof executes `Result` combinators on sealed `Success` and
+  `Failure` outcome types
+- WHEN combinators narrow the success/failure branches for `apply`, `zip`, `zip_with`, `swap`, and
+  `ensure`
+- THEN the runtime implementation MUST NOT subscript `Success[...]`, `Failure[...]`, or
+  `Result[...]` in a way that constructs new runtime generic specializations during those branches
+- AND the proof MUST keep treating those narrowings as type-only hints so sealed outcome handling
+  stays executable across the maintained Python 3.6-3.13 matrix

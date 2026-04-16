@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 from scripts.run import run_mcp_smoke as module
 
@@ -88,9 +89,39 @@ def test_run_skips_unconfigured_youtrack_diff_in_ci(
         lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError('run_command called')),
     )
     monkeypatch.setenv('CI', '1')
+    monkeypatch.setenv('DI_EFFECT_YOUTRACK_URL', 'http://youtrack.example.test')
+    monkeypatch.setenv('DI_EFFECT_YOUTRACK_TOKEN', 'token')
+    monkeypatch.setenv('DI_EFFECT_YOUTRACK_PROJECT', 'PRJ')
     monkeypatch.delenv('YOUTRACK_MCP_URL', raising=False)
     monkeypatch.delenv('YOUTRACK_MCP_AUTH_HEADER', raising=False)
 
     assert module._run(['--required-services-from-diff']) == 0  # noqa: SLF001
     captured = capsys.readouterr()
     assert captured.out.strip() == 'No MCP services required by diff; skipping smoke.'
+
+
+def test_run_keeps_explicit_youtrack_diff_in_ci(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr(module, 'SCRIPT_ROOT', tmp_path)
+    monkeypatch.setattr(
+        module,
+        'git_changed_files',
+        lambda *_args, **_kwargs: [
+            'packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime_probe.py'
+        ],
+    )
+    seen = {}
+
+    def _fake_run(command, **_kwargs):  # noqa: ANN001
+        seen['command'] = list(command)
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(module, 'run_command', _fake_run)
+    monkeypatch.setenv('CI', '1')
+    monkeypatch.setenv('DI_EFFECT_YOUTRACK_URL', 'http://youtrack.example.test')
+    monkeypatch.setenv('DI_EFFECT_YOUTRACK_TOKEN', 'token')
+    monkeypatch.setenv('DI_EFFECT_YOUTRACK_PROJECT', 'PRJ')
+    monkeypatch.setenv('YOUTRACK_MCP_URL', 'http://youtrack.example.test/mcp')
+    monkeypatch.setenv('YOUTRACK_MCP_AUTH_HEADER', 'Bearer token')
+
+    assert module._run(['--required-services-from-diff']) == 0  # noqa: SLF001
+    assert seen['command'][-2:] == ['--servers', 'youtrack']
