@@ -92,11 +92,14 @@ changes or separately classified change units before implementation.
   - `scripts/maintenance/update_doc_auto_blocks.py`
   - `scripts/run/_run_runtime_bootstrap.py`
   - `scripts/run/run_ci_pipeline.py`
+  - `scripts/run/run_mcp_smoke.py`
   - `scripts/run/run_quality_advisory_audits.py`
   - `scripts/run/run_youtrack_admin_recovery.py`
+  - `scripts/sync/sync_local_mcp_config.py`
   - `tests/unit/scripts/test_script_entrypoint_bootstrap.py`
   - `tests/unit/scripts/test_discover_skill_opportunities_primary_root.py`
   - `tests/unit/scripts/test_check_doc_anchors.py`
+  - `tests/unit/scripts/test_sync_local_mcp_config.py`
   - `tests/unit/scripts/test_update_doc_auto_blocks.py`
   - `docs/architecture/framework-overview.md`
   - `docs/_meta/catalog.json`

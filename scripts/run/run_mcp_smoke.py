@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import List
 from typing import Optional
 from typing import Sequence
+from typing import cast
 
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.process.commands import build_module_command
@@ -27,7 +28,7 @@ from di_effect_tooling.repo.pythonpath import apply_pythonpath
 # Config
 # ============================================================================
 
-SCRIPT_ROOT = bootstrap_script(Path(__file__))
+SCRIPT_ROOT = cast(Path, bootstrap_script(Path(__file__)))
 
 # ============================================================================
 # Helpers
@@ -167,7 +168,7 @@ def _resolve_diff_services(raw_args: Sequence[str], *, root: Path) -> List[str]:
 
     changed = git_changed_files(root, base=base, head=head, include_untracked=True) or []
     normalized = normalize_changed_paths(changed)
-    return resolve_configured_required_services(normalized)
+    return cast(List[str], resolve_configured_required_services(normalized))
 
 
 def _build_command(raw_args: Sequence[str]) -> List[str]:
@@ -179,7 +180,7 @@ def _build_command(raw_args: Sequence[str]) -> List[str]:
     remainder = _remove_repo_specific_args(_normalize_remainder(raw_args))
     if merged_servers:
         remainder.extend(['--servers', ','.join(merged_servers)])
-    return build_module_command('di_effect_tooling.mcp', 'smoke', *remainder)
+    return cast(List[str], build_module_command('di_effect_tooling.mcp', 'smoke', *remainder))
 
 
 def _run(raw_args: Sequence[str]) -> int:

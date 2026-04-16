@@ -13,6 +13,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Tuple
+from typing import cast
 
 import di_effect_tooling.mcp.cli as mcp_cli
 from di_effect_stdlib.config.loaders.files import dump_json_mapping
@@ -198,7 +199,10 @@ def _resolve_required_services_from_diff(
 ) -> List[str]:
     """Resolve required MCP services from the current diff scope."""
     changed = git_changed_files(root, base, head, include_untracked=True) or []
-    return resolve_configured_required_services(normalize_changed_paths(changed))
+    return cast(
+        List[str],
+        resolve_configured_required_services(normalize_changed_paths(changed)),
+    )
 
 
 def _profile_for_required_services(
@@ -208,9 +212,9 @@ def _profile_for_required_services(
 ) -> str:
     """Return the minimum compatible profile for one required service set."""
     if 'gitlab' in required_services:
-        return mcp_profile_for_provider('gitlab')
+        return cast(str, mcp_profile_for_provider('gitlab'))
     if 'youtrack' in required_services:
-        return mcp_profile_for_provider('youtrack')
+        return cast(str, mcp_profile_for_provider('youtrack'))
     return current_profile
 
 
@@ -474,12 +478,12 @@ def _render_local_payload(
         root=root,
         source='repo-local MCP payload',
     )
-    return merged
+    return cast(Dict[str, object], merged)
 
 
 def _serialize_payload(payload: Dict[str, object]) -> str:
     """Serialize one rendered MCP payload into stable JSON text."""
-    return dump_json_mapping(payload, indent=2) + '\n'
+    return cast(str, dump_json_mapping(payload, indent=2)) + '\n'
 
 
 # ============================================================================
@@ -489,7 +493,7 @@ def _serialize_payload(payload: Dict[str, object]) -> str:
 
 def main() -> int:
     """Run the CLI application."""
-    return run_app(app)
+    return cast(int, run_app(app))
 
 
 if __name__ == '__main__':

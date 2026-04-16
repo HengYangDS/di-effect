@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 9/10 completed
+- Progress: 10/11 completed
 - Last Updated: 2026-04-16
 
 ---
@@ -38,5 +38,7 @@
 
 - [x] 2.1 Run targeted entrypoint bootstrap and regression tests for the touched scripts.
 - [x] 2.2 Run the local fast CI path after the convergence changes.
-- [ ] 2.3 Re-run pre-commit/commit gates, push `dev`, and confirm the hosted GitLab pipeline for
+- [x] 2.3 Fix changed-scope `mypy` regressions in the repo-local MCP smoke/config wrappers and
+  their unit coverage so the hosted `policy` lane stays green on script-only diffs.
+- [ ] 2.4 Re-run pre-commit/commit gates, push `dev`, and confirm the hosted GitLab pipeline for
   the new head.

@@ -110,6 +110,8 @@ universal-gate mirror enabled by default so local and remote proof stay behavior
 - THEN it MUST skip transitive import following into unrelated package modules
 - AND the proof MUST report issues in the touched script/test targets without expanding into
   unrelated repository type debt
+- AND touched repo-local MCP smoke/config wrappers plus their unit tests MUST remain type-clean
+  under that script-only proof slice
 
 #### Scenario: hosted RepoOS proof heals ignored var artifacts without masking tracked docs drift
 

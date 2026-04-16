@@ -7,6 +7,9 @@
 import os
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Dict
+from typing import List
+from typing import cast
 
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
 from scripts.sync import sync_local_mcp_config
@@ -16,6 +19,18 @@ from tests._json import write_json_mapping_file
 
 def _expected_npx_command() -> str:
     return 'npx.cmd' if os.name == 'nt' else 'npx'
+
+
+def _mcp_servers(payload: Dict[str, object]) -> Dict[str, Dict[str, object]]:
+    return cast(Dict[str, Dict[str, object]], payload['mcpServers'])
+
+
+def _server_args(server: Dict[str, object]) -> List[str]:
+    return cast(List[str], server['args'])
+
+
+def _server_env(server: Dict[str, object]) -> Dict[str, str]:
+    return cast(Dict[str, str], server['env'])
 
 
 # ============================================================================
@@ -30,7 +45,7 @@ def test_resolve_repo_path_uses_repo_root_for_relative_targets(tmp_path: Path):
 
 def test_run_writes_repo_local_mcp_config(tmp_path: Path, monkeypatch):
     target = tmp_path / '.ai' / 'mcp' / 'mcp.json'
-    payload = {'mcpServers': {'di-effect-ssot': {'command': 'python'}}}
+    payload: Dict[str, object] = {'mcpServers': {'di-effect-ssot': {'command': 'python'}}}
 
     monkeypatch.setattr(sync_local_mcp_config, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
@@ -57,7 +72,7 @@ def test_run_writes_repo_local_mcp_config(tmp_path: Path, monkeypatch):
 
 
 def test_sanitize_local_payload_replaces_semantic_memory_and_preserves_desktop_commander():
-    payload = {
+    payload: Dict[str, object] = {
         'mcpServers': {
             'memory': {
                 'command': 'npx',
@@ -79,22 +94,24 @@ def test_sanitize_local_payload_replaces_semantic_memory_and_preserves_desktop_c
     }
 
     sanitized = sync_local_mcp_config._sanitize_local_payload(payload)  # noqa: SLF001
+    servers = _mcp_servers(sanitized)
 
-    assert sanitized['mcpServers']['memory']['args'] == [
+    assert _server_args(servers['memory']) == [
         '-y',
         '@modelcontextprotocol/server-memory@2026.1.26',
     ]
-    assert sanitized['mcpServers']['memory']['_meta'] == {
+    assert servers['memory']['_meta'] == {
         'description': 'Local-client fallback memory endpoint replacing semantic memory.',
         'priority': 'P1',
     }
-    assert 'env' not in sanitized['mcpServers']['memory']
-    assert sanitized['mcpServers']['desktop-commander']['args'] == [
+    assert 'env' not in servers['memory']
+    assert _server_args(servers['desktop-commander']) == [
         '-y',
         '@wonderwhy-er/desktop-commander@0.2.37',
     ]
-    assert 'desktop-commander' in payload['mcpServers']
-    assert payload['mcpServers']['memory']['args'] == ['-y', 'mcp-ai-memory@2.0.1']
+    original_servers = _mcp_servers(payload)
+    assert 'desktop-commander' in original_servers
+    assert _server_args(original_servers['memory']) == ['-y', 'mcp-ai-memory@2.0.1']
 
 
 def test_sanitize_local_payload_normalizes_repo_paths_and_redacts_env(tmp_path: Path):
@@ -124,7 +141,7 @@ def test_sanitize_local_payload_normalizes_repo_paths_and_redacts_env(tmp_path: 
             'C:/external/site-packages',
         )
     )
-    payload = {
+    payload: Dict[str, object] = {
         'mcpServers': {
             'filesystem': {
                 'command': 'npx',
@@ -194,32 +211,31 @@ def test_sanitize_local_payload_normalizes_repo_paths_and_redacts_env(tmp_path: 
         payload,
         root=repo_root,
     )
+    servers = _mcp_servers(sanitized)
 
-    assert sanitized['mcpServers']['filesystem']['command'] == _expected_npx_command()
-    assert sanitized['mcpServers']['filesystem']['args'][-1] == '.'
-    assert sanitized['mcpServers']['github']['env']['GITHUB_PERSONAL_ACCESS_TOKEN'] == '__SET_ME__'
-    assert sanitized['mcpServers']['context7']['env']['CONTEXT7_API_KEY'] == '__SET_ME__'
-    assert sanitized['mcpServers']['memory-local']['env']['MEMORY_DB_PATH'] == (
+    assert servers['filesystem']['command'] == _expected_npx_command()
+    assert _server_args(servers['filesystem'])[-1] == '.'
+    assert _server_env(servers['github'])['GITHUB_PERSONAL_ACCESS_TOKEN'] == '__SET_ME__'
+    assert _server_env(servers['context7'])['CONTEXT7_API_KEY'] == '__SET_ME__'
+    assert _server_env(servers['memory-local'])['MEMORY_DB_PATH'] == (
         'var/tools/mcp/memory/memory.db'
     )
-    assert sanitized['mcpServers']['memory-local']['env']['DATABASE_URL'] == (
+    assert _server_env(servers['memory-local'])['DATABASE_URL'] == (
         'sqlite:///var/tools/mcp/memory/memory.db'
     )
-    assert sanitized['mcpServers']['local-skills']['env']['SKILLS_DIR'] == 'skills'
-    assert 'env' not in sanitized['mcpServers']['youtrack']
-    assert sanitized['mcpServers']['docs-mcp-server']['args'][-1] == 'var/tools/mcp/docs'
-    assert (
-        sanitized['mcpServers']['di-effect-ssot']['command'] == 'var/venvs/mcp/Scripts/python.exe'
-    )
-    assert sanitized['mcpServers']['di-effect-ssot']['args'][-1] == '.'
-    assert sanitized['mcpServers']['di-effect-ssot']['env']['PYTHONPATH'] == (
+    assert _server_env(servers['local-skills'])['SKILLS_DIR'] == 'skills'
+    assert 'env' not in servers['youtrack']
+    assert _server_args(servers['docs-mcp-server'])[-1] == 'var/tools/mcp/docs'
+    assert servers['di-effect-ssot']['command'] == 'var/venvs/mcp/Scripts/python.exe'
+    assert _server_args(servers['di-effect-ssot'])[-1] == '.'
+    assert _server_env(servers['di-effect-ssot'])['PYTHONPATH'] == (
         '.;packages/di-effect-tooling/src;C:/external/site-packages'
     )
 
 
 def test_run_check_passes_when_repo_local_mcp_config_matches(tmp_path: Path, monkeypatch):
     target = tmp_path / '.ai' / 'mcp' / 'mcp.json'
-    payload = {'mcpServers': {'di-effect-ssot': {'command': 'python'}}}
+    payload: Dict[str, object] = {'mcpServers': {'di-effect-ssot': {'command': 'python'}}}
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(sync_local_mcp_config._serialize_payload(payload), encoding='utf-8')  # noqa: SLF001
 
@@ -350,8 +366,12 @@ def test_resolve_effective_profile_keeps_current_profile_for_unconfigured_youtra
 
 def test_run_uses_diff_aware_profile_when_requested(tmp_path: Path, monkeypatch):
     target = tmp_path / '.ai' / 'mcp' / 'mcp.json'
-    payload = {'mcpServers': {'youtrack': {'command': 'npx'}}}
-    render_calls = []
+    payload: Dict[str, object] = {'mcpServers': {'youtrack': {'command': 'npx'}}}
+    render_calls: List[str] = []
+
+    def _render_payload(**kwargs: object) -> Dict[str, object]:
+        render_calls.append(cast(str, kwargs['profile']))
+        return payload
 
     monkeypatch.setattr(sync_local_mcp_config, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
@@ -364,7 +384,7 @@ def test_run_uses_diff_aware_profile_when_requested(tmp_path: Path, monkeypatch)
     monkeypatch.setattr(
         sync_local_mcp_config,
         '_render_local_payload',
-        lambda **kwargs: render_calls.append(kwargs['profile']) or payload,
+        _render_payload,
     )
 
     code = sync_local_mcp_config._run(  # noqa: SLF001
