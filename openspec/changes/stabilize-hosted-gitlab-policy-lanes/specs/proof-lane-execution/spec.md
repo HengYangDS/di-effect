@@ -33,3 +33,25 @@ Hosted GitLab `policy`, `precommit`, and `gitleaks` proof lanes that run on clea
 - WHEN the scan encounters those exact approved fingerprints
 - THEN it MUST suppress only the tracked fingerprints
 - AND it MUST continue to fail on unapproved findings in the same commit range
+
+#### Scenario: hosted MCP smoke translates repo-local diff flags into generic server selection
+
+- GIVEN the hosted GitLab `policy` lane invokes `python -m scripts.run.run_mcp_smoke` with
+  `--required-services-from-diff` and optional `--base` / `--head` arguments
+- WHEN the wrapper resolves changed repository paths for the current proof slice
+- THEN it MUST translate repo-local diff-scope flags into the generic
+  `python -m di_effect_tooling.mcp smoke --servers ...` invocation surface
+- AND it MUST NOT forward unsupported repo-local flags directly into the generic MCP CLI
+- AND if the diff does not require any MCP-sensitive services, it MUST skip smoke successfully
+
+#### Scenario: hosted evidence scope keeps MCP-core config coverage while excluding local
+
+#### YouTrack wrapper-only helpers
+
+- GIVEN changed paths include normalized tracked MCP config paths such as
+  `config/tooling/mcp/runtime.toml`
+- WHEN hosted proof resolves required MCP services from the git diff
+- THEN it MUST require the `mcp-core` service expansion
+- AND GIVEN the diff only touches `scripts/run/run_youtrack_admin_recovery.py`
+- THEN hosted proof MUST NOT require live `youtrack` smoke solely because of that wrapper-only
+  helper edit

@@ -65,6 +65,7 @@ _SENSITIVE_RULES = (
         'service': 'mcp-core',
         'prefixes': (
             '.config/tooling/mcp/',
+            'config/tooling/mcp/',
             'packages/di-effect-tooling/src/di_effect_tooling/mcp/',
             'tools/mcp/',
         ),
@@ -73,7 +74,6 @@ _SENSITIVE_RULES = (
         'service': 'youtrack',
         'prefixes': (
             'tools/youtrack/',
-            'scripts/run/run_youtrack_',
             'scripts/run/run_work_tracking_',
             'scripts/checks/check_work_tracking_control_plane_lock.py',
             'packages/di-effect-tooling/src/di_effect_tooling/work_tracking/',

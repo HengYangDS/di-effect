@@ -40,3 +40,16 @@ def test_resolve_required_services_expands_mcp_core_alias():
         'di-effect-ssot',
         'openspec',
     ]
+
+
+def test_resolve_required_services_handles_normalized_dot_config_prefix():
+    services = mcp_service_scope.resolve_required_services(
+        mcp_service_scope.normalize_changed_paths(['.config/tooling/mcp/runtime.toml'])
+    )
+
+    assert services == [
+        'di-effect-agents',
+        'di-effect-runbook',
+        'di-effect-ssot',
+        'openspec',
+    ]

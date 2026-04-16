@@ -64,6 +64,40 @@ def test_main_passes_when_no_sensitive_scope_changes(monkeypatch, tmp_path: Path
     ]
 
 
+def test_main_treats_repo_mcp_config_changes_as_mcp_core_scope(monkeypatch, tmp_path: Path):
+    reports = []
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module,
+        'git_changed_files',
+        lambda *_args, **_kwargs: ['.config/tooling/mcp/runtime.toml'],
+    )
+    monkeypatch.setattr(
+        reporting_module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
+    )
+
+    assert module.main() == 1
+    assert len(reports) == 1
+    report, _kwargs = reports[0]
+    assert 'di-effect-agents, di-effect-runbook, di-effect-ssot, openspec' in report
+
+
+def test_main_skips_youtrack_wrapper_only_changes(monkeypatch, tmp_path: Path):
+    captured = []
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module,
+        'git_changed_files',
+        lambda *_args, **_kwargs: ['scripts/run/run_youtrack_admin_recovery.py'],
+    )
+    monkeypatch.setattr(reporting_module, 'emit_line', captured.append)
+
+    assert module.main() == 0
+    assert captured == [
+        'MCP/service invocation evidence skipped: no MCP-sensitive service changes.'
+    ]
+
+
 def test_main_skips_when_no_changed_files(monkeypatch, tmp_path: Path):
     captured = []
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
@@ -224,7 +258,9 @@ def test_main_allows_break_glass_bypass(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(
         module,
         'git_changed_files',
-        lambda *_args, **_kwargs: ['scripts/run/run_youtrack_channel_poc.py'],
+        lambda *_args, **_kwargs: [
+            'packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime_probe.py'
+        ],
     )
     monkeypatch.setenv(module.BYPASS_ENV, '1')
     monkeypatch.setenv(module.BYPASS_REASON_ENV, 'emergency-fallback-for-outage')
@@ -256,7 +292,9 @@ def test_main_rejects_break_glass_without_reason(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(
         module,
         'git_changed_files',
-        lambda *_args, **_kwargs: ['scripts/run/run_youtrack_channel_poc.py'],
+        lambda *_args, **_kwargs: [
+            'packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime_probe.py'
+        ],
     )
     monkeypatch.setenv(module.BYPASS_ENV, '1')
     monkeypatch.delenv(module.BYPASS_REASON_ENV, raising=False)
@@ -280,7 +318,9 @@ def test_main_emits_notice_when_bypass_audit_write_fails(monkeypatch, tmp_path: 
     monkeypatch.setattr(
         module,
         'git_changed_files',
-        lambda *_args, **_kwargs: ['scripts/run/run_youtrack_channel_poc.py'],
+        lambda *_args, **_kwargs: [
+            'packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime_probe.py'
+        ],
     )
     monkeypatch.setenv(module.BYPASS_ENV, '1')
     monkeypatch.setenv(module.BYPASS_REASON_ENV, 'emergency-fallback-for-outage')

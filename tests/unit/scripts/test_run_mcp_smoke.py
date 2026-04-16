@@ -4,61 +4,66 @@
 # Imports
 # ============================================================================
 
-from scripts.run import run_mcp_smoke
+from pathlib import Path
+
+from scripts.run import run_mcp_smoke as module
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_normalize_remainder_drops_run_and_separator():
-    assert run_mcp_smoke._normalize_remainder(['run', '--', '--use-ai-config']) == [  # noqa: SLF001
-        '--use-ai-config'
-    ]
+def test_build_command_translates_diff_scope_to_generic_servers(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr(module, 'SCRIPT_ROOT', tmp_path)
+    monkeypatch.setattr(
+        module,
+        'git_changed_files',
+        lambda *_args, **_kwargs: [
+            '.config/tooling/mcp/runtime.toml',
+            'scripts/run/run_youtrack_admin_recovery.py',
+            'openspec/changes/demo/proposal.md',
+        ],
+    )
 
+    command = module._build_command(  # noqa: SLF001
+        [
+            '--mcp-config',
+            '.ai/mcp/mcp.json',
+            '--ensure-venv',
+            '--required-services-from-diff',
+            '--base',
+            'BASE',
+            '--head',
+            'HEAD',
+        ]
+    )
 
-def test_build_command_targets_canonical_mcp_smoke_module():
-    command = run_mcp_smoke._build_command(['--servers', 'openspec'])  # noqa: SLF001
-    assert command == [
-        run_mcp_smoke.sys.executable,
-        '-m',
-        'di_effect_tooling.mcp',
-        'smoke',
+    assert '--required-services-from-diff' not in command
+    assert '--base' not in command
+    assert '--head' not in command
+    assert command[-2:] == [
         '--servers',
-        'openspec',
+        'di-effect-agents,di-effect-runbook,di-effect-ssot,openspec',
     ]
 
 
-def test_run_applies_repo_pythonpath_before_subprocess(monkeypatch):
-    captured = {}
+def test_run_skips_when_diff_does_not_require_any_services(
+    monkeypatch,
+    tmp_path: Path,
+    capsys,
+):
+    monkeypatch.setattr(module, 'SCRIPT_ROOT', tmp_path)
+    monkeypatch.setattr(
+        module,
+        'git_changed_files',
+        lambda *_args, **_kwargs: ['README.md'],
+    )
+    monkeypatch.setattr(
+        module,
+        'run_command',
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError('run_command called')),
+    )
 
-    def _fake_apply_pythonpath(*, root):  # noqa: ANN001
-        captured['root'] = root
-        return {'PYTHONPATH': 'repo'}
-
-    def _fake_run_command(command, *, cwd, env, check):  # noqa: ANN001
-        captured['command'] = list(command)
-        captured['cwd'] = cwd
-        captured['env'] = dict(env)
-        captured['check'] = check
-        return type('Result', (), {'returncode': 0})()
-
-    monkeypatch.setattr(run_mcp_smoke, 'apply_pythonpath', _fake_apply_pythonpath)
-    monkeypatch.setattr(run_mcp_smoke, 'run_command', _fake_run_command)
-
-    exit_code = run_mcp_smoke._run(['--use-ai-config', '--servers', 'openspec'])  # noqa: SLF001
-
-    assert exit_code == 0
-    assert captured['root'] == run_mcp_smoke.SCRIPT_ROOT
-    assert captured['cwd'] == run_mcp_smoke.SCRIPT_ROOT
-    assert captured['env'] == {'PYTHONPATH': 'repo'}
-    assert captured['check'] is False
-    assert captured['command'] == [
-        run_mcp_smoke.sys.executable,
-        '-m',
-        'di_effect_tooling.mcp',
-        'smoke',
-        '--use-ai-config',
-        '--servers',
-        'openspec',
-    ]
+    assert module._run(['--required-services-from-diff']) == 0  # noqa: SLF001
+    captured = capsys.readouterr()
+    assert captured.out.strip() == 'No MCP services required by diff; skipping smoke.'

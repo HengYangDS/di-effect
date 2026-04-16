@@ -11,6 +11,9 @@ local emulator signal:
 - MCP runtime bootstrap omitted one unpublished repo-local dependency
 - hosted `precommit` placed transient caches under repo-root `.cache/*`
 - hosted `gitleaks` lacked the approved false-positive fingerprints for policy registry keys
+- hosted MCP smoke forwarded repo-specific diff-scope flags into the generic CLI unchanged
+- MCP service-evidence scope overreached into local YouTrack wrapper helpers while missing
+  normalized `.config/tooling/mcp/*` paths after git diff normalization
 
 ---
 
@@ -63,6 +66,12 @@ local emulator signal:
   weakening the global gitleaks rule set or excluding the whole registry path.
 - Keep `run_youtrack_admin_recovery.py` on a private helper entrypoint and call it directly; do not
   use a public/private alias shim.
+- Make `scripts/run/run_mcp_smoke.py` consume `--required-services-from-diff`, `--base`, and
+  `--head` itself, derive the generic server list from changed paths, and only forward supported
+  arguments to `di_effect_tooling.mcp smoke`.
+- Keep MCP service-evidence scope focused on real MCP/runtime contract surfaces by recognizing the
+  normalized `config/tooling/mcp/*` path form and excluding local `run_youtrack_*` wrapper-only
+  helper scripts from hosted live-service requirements.
 
 ---
 
@@ -72,12 +81,15 @@ local emulator signal:
   fixes the live hosted surface first and leaves template parity as explicit follow-up residue.
 - Fingerprint ignores stay commit-specific. New false positives with different fingerprints will
   still require review instead of being silently suppressed.
+- Hosted proof no longer uses local YouTrack wrapper-only edits as a proxy for live provider smoke.
+  Direct provider/runtime surfaces under `tools/youtrack/`, `work_tracking/`, and generic
+  `run_work_tracking_*` entrypoints remain covered.
 
 ---
 
 ## Migration Plan
 
-- land the runtime, CI, allowlist, and helper-name fixes together
+- land the runtime, CI, allowlist, helper-name, and MCP diff-scope fixes together
 - validate locally with targeted MCP bootstrap, gitleaks, and fast pre-commit checks
 - publish the follow-up and confirm hosted GitLab `policy`, `precommit`, and `gitleaks` lanes pass
 - reconcile `.gitlab-ci.yml` template drift in a separate change if the live and generated surfaces
