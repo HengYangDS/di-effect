@@ -24,6 +24,8 @@ universal-gate mirror enabled by default so local and remote proof stay behavior
 - WHEN one intercepted parent-module import arrives without a populated `fromlist`
 - THEN the proof harness MUST treat that missing `fromlist` as empty instead of raising
   `TypeError`
+- AND the proof harness MUST also intercept missing-backport fallbacks resolved through
+  `importlib.import_module`
 - AND the matrix MUST keep asserting the intended missing-backport `ImportError` path
 
 #### Scenario: fast proof bootstrap uses the authoritative dev requirements manifest
