@@ -43,7 +43,7 @@ __all__ = [
 # ============================================================================
 
 _CHANGED_FILES_MANIFEST_ENV = 'DI_EFFECT_CHANGED_FILES_MANIFEST'
-_MANIFEST_CACHE: Tuple[str, Optional[float], Optional[List[str]]] = ('', None, None)
+_MANIFEST_CACHE = ('', None, None)  # type: Tuple[str, Optional[float], Optional[List[str]]]
 _GENERIC_DIFF_BASE_FALLBACK = ('HEAD~1', 'HEAD')
 
 # ============================================================================

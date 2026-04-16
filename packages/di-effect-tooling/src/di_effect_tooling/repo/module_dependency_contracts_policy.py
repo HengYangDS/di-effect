@@ -16,6 +16,7 @@ from typing import Tuple
 from typing import cast
 
 from di_effect_compat.attrs import frozen
+from di_effect_compat.map_backend import map_backend as pmap
 from di_effect_core.graph.kernel import GraphEdge
 from di_effect_core.graph.kernel import GraphKernel
 from di_effect_core.graph.kernel import GraphNode
@@ -53,12 +54,12 @@ MODULE_DEPENDENCY_CONTRACTS_POLICY_DEFAULT_PATH = Path(
 )
 MODULE_DEPENDENCY_CONTRACTS_POLICY_PATH = MODULE_DEPENDENCY_CONTRACTS_POLICY_DEFAULT_PATH.as_posix()
 
-MODULE_DEPENDENCY_CONTRACTS_MODULE_ASSET_KIND: object
-MODULE_DEPENDENCY_CONTRACTS_ASSEMBLY_ASSET_KIND: object
-MODULE_DEPENDENCY_SCOPE_ROWS: object
-MODULE_DEPENDENCY_ALLOWED_TARGET_IDS_BY_SCOPE_ID: object
-MODULE_DEPENDENCY_OWNED_PATHS_BY_SCOPE_ID: object
-MODULE_DEPENDENCY_SCOPE_IDS_BY_ASSEMBLY: object
+MODULE_DEPENDENCY_CONTRACTS_MODULE_ASSET_KIND = None  # type: object
+MODULE_DEPENDENCY_CONTRACTS_ASSEMBLY_ASSET_KIND = None  # type: object
+MODULE_DEPENDENCY_SCOPE_ROWS = None  # type: object
+MODULE_DEPENDENCY_ALLOWED_TARGET_IDS_BY_SCOPE_ID = None  # type: object
+MODULE_DEPENDENCY_OWNED_PATHS_BY_SCOPE_ID = None  # type: object
+MODULE_DEPENDENCY_SCOPE_IDS_BY_ASSEMBLY = None  # type: object
 _MODULE_ASSEMBLY_NODE_KIND = 'assembly_contract'
 _MODULE_SCOPE_CONTRACT_NODE_KIND = 'module_scope_contract'
 _MODULE_DEPENDENCY_RELATION = 'depends_on'
@@ -263,17 +264,19 @@ def _relation_graph(rows: Tuple[ModuleDependencyContract, ...]) -> GraphKernel:
             GraphNode(
                 row.assembly_id,
                 kind=_MODULE_ASSEMBLY_NODE_KIND,
-                attributes={'assembly': row.assembly},
+                attributes=pmap({'assembly': row.assembly}),
             )
         )
     module_nodes = (
         GraphNode(
             row.module_scope_id,
             kind=_MODULE_SCOPE_CONTRACT_NODE_KIND,
-            attributes={
-                'module_scope': row.module_scope,
-                'assembly_id': row.assembly_id,
-            },
+            attributes=pmap(
+                {
+                    'module_scope': row.module_scope,
+                    'assembly_id': row.assembly_id,
+                }
+            ),
         )
         for row in rows
     )

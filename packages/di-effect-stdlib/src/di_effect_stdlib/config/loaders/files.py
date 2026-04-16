@@ -17,6 +17,7 @@ from typing import Callable
 from typing import Dict
 from typing import Iterable
 from typing import Iterator
+from typing import List
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
@@ -120,7 +121,7 @@ def load_json_document(
     """Load one JSON file into one JSON document value.
 
     Args:
-        path (Union[str, Path]): File path to read.
+        path (Any): File path to read.
         encoding (str): Text encoding used to decode the file.
         errors (Optional[str]): Text decode error strategy.
 
@@ -144,7 +145,7 @@ def load_json_mapping(
     """Load one JSON file into a top-level mapping.
 
     Args:
-        path (Union[str, Path]): File path to read.
+        path (Any): File path to read.
         encoding (str): Text encoding used to decode the file.
         errors (Optional[str]): Text decode error strategy.
 
@@ -188,7 +189,7 @@ def parse_jsonl_documents(
     content: str,
     *,
     skip_invalid: bool = False,
-) -> list[Any]:
+) -> List[Any]:
     """Parse JSONL text into a list of JSON document values.
 
     Args:
@@ -214,7 +215,7 @@ def parse_jsonl_mappings(
     content: str,
     *,
     skip_invalid: bool = False,
-) -> list[Dict[str, Any]]:
+) -> List[Dict[str, Any]]:
     """Parse JSONL text into a list of top-level mappings.
 
     Args:
@@ -243,11 +244,11 @@ def load_jsonl_documents(
     encoding: str = 'utf-8',
     errors: Optional[str] = None,
     skip_invalid: bool = False,
-) -> list[Any]:
+) -> List[Any]:
     """Load one JSONL file into a list of JSON document values.
 
     Args:
-        path (Union[str, Path]): File path to read.
+        path (Any): File path to read.
         encoding (str): Text encoding used to decode the file.
         errors (Optional[str]): Text decode error strategy.
         skip_invalid (bool): Skip invalid JSON lines when ``True``.
@@ -275,11 +276,11 @@ def load_jsonl_mappings(
     encoding: str = 'utf-8',
     errors: Optional[str] = None,
     skip_invalid: bool = False,
-) -> list[Dict[str, Any]]:
+) -> List[Dict[str, Any]]:
     """Load one JSONL file into a list of top-level mappings.
 
     Args:
-        path (Union[str, Path]): File path to read.
+        path (Any): File path to read.
         encoding (str): Text encoding used to decode the file.
         errors (Optional[str]): Text decode error strategy.
         skip_invalid (bool): Skip invalid/non-mapping lines when ``True``.
@@ -308,7 +309,7 @@ def load_optional_jsonl_mappings(
     encoding: str = 'utf-8',
     errors: Optional[str] = None,
     skip_invalid: bool = False,
-) -> list[Dict[str, Any]]:
+) -> List[Dict[str, Any]]:
     """Load one JSONL file when present, otherwise return an empty list.
 
     Args:
@@ -634,7 +635,7 @@ def load_toml_mapping(
     """Load one TOML file into a top-level mapping.
 
     Args:
-        path (Union[str, Path]): File path to read.
+        path (Any): File path to read.
         encoding (str): Text encoding used to decode the file.
         errors (Optional[str]): Text decode error strategy.
 
@@ -743,7 +744,7 @@ def _require_mapping(payload: object, *, label: str) -> Dict[str, Any]:
     if not isinstance(payload, Mapping):
         message = '{0} must be a top-level object.'.format(label)
         raise TypeError(message)
-    return dict(payload)
+    return dict(cast(Mapping[str, Any], payload))
 
 
 def _write_text_file(

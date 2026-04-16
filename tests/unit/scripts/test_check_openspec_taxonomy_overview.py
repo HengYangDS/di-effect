@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import pytest
+
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
 from di_effect_tooling.docs.mdformat import format_markdown
@@ -68,6 +70,18 @@ def _write_readme(tmp_path: Path, body: str) -> None:
     )
 
 
+def _require_mdformat_runtime(tmp_path: Path) -> None:
+    probe = tmp_path / 'docs' / '_probe.md'
+    try:
+        format_markdown(
+            probe,
+            '# Probe\n',
+            config_dir=resolve_mdformat_config_dir(tmp_path),
+        )
+    except RuntimeError as exc:
+        pytest.skip('mdformat runtime unavailable: {0}'.format(exc))
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -89,7 +103,23 @@ def test_main_passes_when_overview_matches(tmp_path, monkeypatch):
     assert emitted == ['OpenSpec taxonomy overview passed.']
 
 
+def test_render_live_taxonomy_overview_falls_back_without_mdformat_runtime(tmp_path, monkeypatch):
+    _write_live_capability(tmp_path, 'change-lifecycle')
+    monkeypatch.setattr(
+        'di_effect_tooling.repo.openspec_taxonomy.format_markdown',
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            RuntimeError('mdformat runtime is unavailable in the current interpreter')
+        ),
+    )
+
+    rendered = render_live_taxonomy_overview(tmp_path)
+
+    assert '`change-lifecycle`' in rendered
+    assert '| Family            |' in rendered
+
+
 def test_collect_issues_accepts_mdformat_normalized_overview(tmp_path):
+    _require_mdformat_runtime(tmp_path)
     _write_live_capability(tmp_path, 'change-lifecycle')
     _write_readme(tmp_path, render_live_taxonomy_overview(tmp_path))
 

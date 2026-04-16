@@ -17,6 +17,7 @@ from contextlib import suppress
 from typing import Any
 from typing import Iterator
 from typing import Optional
+from typing import cast
 
 import di_effect_compat.attrs as attrs  # noqa: PLR0402
 from di_effect_core.concurrency.asyncio import get_event_loop_safe
@@ -156,7 +157,7 @@ def _enter_scope_context(
     token = current_var.set(scope_context)
     request_id_token = None
     if current_var is _current_request_scope:
-        request_id_token = _current_request_id.set(object())
+        request_id_token = cast(Any, _current_request_id).set(object())
     try:
         yield scope_context
     finally:
@@ -312,12 +313,6 @@ def _dispose_instances(scope_context: ScopeContext) -> None:
 # ============================================================================
 
 _logger = logging.getLogger(__name__)
-_current_request_scope: contextvars.ContextVar[Optional[ScopeContext]] = contextvars.ContextVar[
-    Optional[ScopeContext]
-]('_request_scope', default=None)
-_current_request_id: contextvars.ContextVar[Optional[object]] = contextvars.ContextVar[
-    Optional[object]
-]('_request_scope_id', default=None)
-_current_session_scope: contextvars.ContextVar[Optional[_SessionState]] = contextvars.ContextVar[
-    Optional[_SessionState]
-]('_session_scope', default=None)
+_current_request_scope = contextvars.ContextVar('_request_scope', default=None)  # type: contextvars.ContextVar[Optional[ScopeContext]]
+_current_request_id = contextvars.ContextVar('_request_scope_id', default=None)  # type: contextvars.ContextVar[Optional[object]]
+_current_session_scope = contextvars.ContextVar('_session_scope', default=None)  # type: contextvars.ContextVar[Optional[_SessionState]]

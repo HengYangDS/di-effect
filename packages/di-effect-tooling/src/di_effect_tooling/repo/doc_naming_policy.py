@@ -18,6 +18,7 @@ from typing import Mapping
 from typing import Tuple
 from typing import cast
 
+from di_effect_compat.datetime import date_fromisoformat
 from di_effect_tooling.repo.doc_naming_types import DOC_NAMING_POLICY_DEFAULT_PATH
 from di_effect_tooling.repo.doc_naming_types import DOC_NAMING_POLICY_ENV
 from di_effect_tooling.repo.doc_naming_types import DocNamingExceptionEntry
@@ -40,23 +41,23 @@ __all__ = [
 # ============================================================================
 
 _DIR_SEGMENT_RE = re.compile(r'[a-z0-9_][a-z0-9_-]*$')
-DOC_NAMING_GOVERNED_ROOT: str
-DOC_NAMING_GENERAL_PATTERN: str
-DOC_NAMING_ORDERED_PATTERN: str
-DOC_NAMING_ADR_PATTERN: str
-DOC_NAMING_FORBIDDEN_PATTERN: str
-DOC_NAMING_EXCEPTION_REVIEW_WINDOW_DAYS: int
-DOC_NAMING_DOCS_CONVENTION_FILE_EXCEPTIONS: Tuple['DocNamingExceptionEntry', ...]
-DOC_NAMING_REPO_CONVENTION_FILE_EXCEPTIONS: Tuple['DocNamingExceptionEntry', ...]
-DOC_NAMING_ROOT_ALLOW_FILE_EXCEPTIONS: Tuple['DocNamingExceptionEntry', ...]
-DOC_NAMING_ORDERED_DIR_EXCEPTIONS: Tuple['DocNamingExceptionEntry', ...]
-DOC_NAMING_EXEMPT_DIR_EXCEPTIONS: Tuple['DocNamingExceptionEntry', ...]
-DOC_NAMING_DOCS_CONVENTION_FILES: Tuple[str, ...]
-DOC_NAMING_REPO_CONVENTION_FILES: Tuple[str, ...]
-DOC_NAMING_EXEMPT_FILES: Tuple[str, ...]
-DOC_NAMING_ORDERED_DIRS: Tuple[str, ...]
-DOC_NAMING_EXEMPT_DIRS: Tuple[str, ...]
-DOC_NAMING_ROOT_ALLOW_FILES: Tuple[str, ...]
+DOC_NAMING_GOVERNED_ROOT = ''  # type: str
+DOC_NAMING_GENERAL_PATTERN = ''  # type: str
+DOC_NAMING_ORDERED_PATTERN = ''  # type: str
+DOC_NAMING_ADR_PATTERN = ''  # type: str
+DOC_NAMING_FORBIDDEN_PATTERN = ''  # type: str
+DOC_NAMING_EXCEPTION_REVIEW_WINDOW_DAYS = 0  # type: int
+DOC_NAMING_DOCS_CONVENTION_FILE_EXCEPTIONS = ()  # type: Tuple['DocNamingExceptionEntry', ...]
+DOC_NAMING_REPO_CONVENTION_FILE_EXCEPTIONS = ()  # type: Tuple['DocNamingExceptionEntry', ...]
+DOC_NAMING_ROOT_ALLOW_FILE_EXCEPTIONS = ()  # type: Tuple['DocNamingExceptionEntry', ...]
+DOC_NAMING_ORDERED_DIR_EXCEPTIONS = ()  # type: Tuple['DocNamingExceptionEntry', ...]
+DOC_NAMING_EXEMPT_DIR_EXCEPTIONS = ()  # type: Tuple['DocNamingExceptionEntry', ...]
+DOC_NAMING_DOCS_CONVENTION_FILES = ()  # type: Tuple[str, ...]
+DOC_NAMING_REPO_CONVENTION_FILES = ()  # type: Tuple[str, ...]
+DOC_NAMING_EXEMPT_FILES = ()  # type: Tuple[str, ...]
+DOC_NAMING_ORDERED_DIRS = ()  # type: Tuple[str, ...]
+DOC_NAMING_EXEMPT_DIRS = ()  # type: Tuple[str, ...]
+DOC_NAMING_ROOT_ALLOW_FILES = ()  # type: Tuple[str, ...]
 DOC_NAMING_NAME_PATTERN: str
 DOC_NAMING_DOUBLE_PREFIX_PATTERN: str
 DOC_NAMING_ADR_ALLOW_FILES: Tuple[str, ...]
@@ -85,7 +86,7 @@ def _as_pattern(raw: object, *, label: str) -> str:
 def _as_iso_date(raw: object, *, label: str) -> date:
     token = _as_string(raw, label=label)
     try:
-        return date.fromisoformat(token)
+        return date_fromisoformat(token)
     except ValueError as exc:
         raise ValueError(f'{label} must use YYYY-MM-DD: {token!r}') from exc
 

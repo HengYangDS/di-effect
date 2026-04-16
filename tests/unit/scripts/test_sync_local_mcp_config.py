@@ -273,3 +273,88 @@ def test_run_check_detects_repo_local_mcp_drift(tmp_path: Path, monkeypatch):
     )
 
     assert code == 1
+
+
+def test_resolve_effective_profile_escalates_for_youtrack_diff(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr(
+        sync_local_mcp_config,
+        'git_changed_files',
+        lambda *_args, **_kwargs: [
+            'packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime_probe.py'
+        ],
+    )
+
+    profile = sync_local_mcp_config._resolve_effective_profile(  # noqa: SLF001
+        root=tmp_path,
+        args=SimpleNamespace(
+            profile=sync_local_mcp_config.DEFAULT_PROFILE,
+            required_services_from_diff=True,
+            base='BASE',
+            head='HEAD',
+        ),
+    )
+
+    assert profile == 'agentic-team'
+
+
+def test_resolve_effective_profile_keeps_current_profile_without_sensitive_diff(
+    monkeypatch,
+    tmp_path: Path,
+):
+    monkeypatch.setattr(
+        sync_local_mcp_config,
+        'git_changed_files',
+        lambda *_args, **_kwargs: ['README.md'],
+    )
+
+    profile = sync_local_mcp_config._resolve_effective_profile(  # noqa: SLF001
+        root=tmp_path,
+        args=SimpleNamespace(
+            profile='agentic-memory',
+            required_services_from_diff=True,
+            base='BASE',
+            head='HEAD',
+        ),
+    )
+
+    assert profile == 'agentic-memory'
+
+
+def test_run_uses_diff_aware_profile_when_requested(tmp_path: Path, monkeypatch):
+    target = tmp_path / '.ai' / 'mcp' / 'mcp.json'
+    payload = {'mcpServers': {'youtrack': {'command': 'npx'}}}
+    render_calls = []
+
+    monkeypatch.setattr(sync_local_mcp_config, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        sync_local_mcp_config,
+        'git_changed_files',
+        lambda *_args, **_kwargs: [
+            'packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime_probe.py'
+        ],
+    )
+    monkeypatch.setattr(
+        sync_local_mcp_config,
+        '_render_local_payload',
+        lambda **kwargs: render_calls.append(kwargs['profile']) or payload,
+    )
+
+    code = sync_local_mcp_config._run(  # noqa: SLF001
+        SimpleNamespace(
+            check=False,
+            target='.ai/mcp/mcp.json',
+            profile=sync_local_mcp_config.DEFAULT_PROFILE,
+            python_cmd='python',
+            mcp_python=None,
+            ensure_venv_flag=False,
+            shared_config=None,
+            skip_shared=False,
+            required_services_from_diff=True,
+            base='BASE',
+            head='HEAD',
+        )
+    )
+
+    assert code == 0
+    assert render_calls == ['agentic-team']
+    assert load_json_mapping_file(target) == payload

@@ -7,7 +7,10 @@
 from pathlib import Path
 from typing import Mapping
 
-from fastapi import FastAPI
+try:
+    from fastapi import FastAPI
+except ImportError:  # pragma: no cover - exercised on py36 compatibility lanes
+    FastAPI = None
 
 # ============================================================================
 # Local Imports
@@ -25,7 +28,7 @@ from di_effect_tooling.repo.bootstrap import bootstrap_repo_paths
 REPO_ROOT = bootstrap_repo_paths(Path(__file__))
 DEFAULT_PATH = REPO_ROOT / 'var' / 'tools' / 'data_map' / 'data_map.json'
 
-app = FastAPI(title='di-effect data map')
+app = FastAPI(title='di-effect data map') if FastAPI is not None else None
 
 # ============================================================================
 # Helpers
@@ -40,7 +43,10 @@ def _load_snapshot() -> Mapping[str, object]:
     return load_json_mapping(path)
 
 
-@app.get('/data-map')
 def _get_data_map() -> Mapping[str, object]:
     """Get data map."""
     return _load_snapshot()
+
+
+if app is not None:
+    app.get('/data-map')(_get_data_map)

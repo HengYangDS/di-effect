@@ -21,9 +21,6 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 
-from pre_commit.commands import run as pre_commit_run
-from pre_commit.store import Store
-
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.config import LOG_JSON_OPTION
@@ -34,6 +31,31 @@ from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.root import repo_root
+
+_PRE_COMMIT_IMPORT_ERROR = None
+try:
+    from pre_commit.commands import run as pre_commit_run
+    from pre_commit.store import Store
+except ImportError as exc:  # pragma: no cover - exercised on py36 compatibility lanes
+    _PRE_COMMIT_IMPORT_ERROR = exc
+
+    class _MissingPreCommitRun(object):
+        @staticmethod
+        def _get_diff() -> bytes:
+            return b''
+
+        @staticmethod
+        def run(*_args, **_kwargs):  # noqa: ANN002, ANN003
+            raise _PRE_COMMIT_IMPORT_ERROR
+
+    class Store(object):  # type: ignore[no-redef]
+        """Placeholder pre-commit store that raises the captured import error."""
+
+        def __init__(self, *_args: object, **_kwargs: object) -> None:
+            """Raise when pre-commit is unavailable in the current interpreter."""
+            raise _PRE_COMMIT_IMPORT_ERROR
+
+    pre_commit_run = _MissingPreCommitRun()
 
 # ============================================================================
 # Config
@@ -290,12 +312,18 @@ def _run(parsed: SimpleNamespace) -> int:
         return 0
     config_file = _resolve_config_path(root, parsed.config)
     run_args = _build_run_args(parsed, scope_files)
-    return _run_scoped_pre_commit(
-        root=root,
-        config_file=config_file,
-        run_args=run_args,
-        scope_files=scope_files,
-    )
+    try:
+        return _run_scoped_pre_commit(
+            root=root,
+            config_file=config_file,
+            run_args=run_args,
+            scope_files=scope_files,
+        )
+    except ImportError:
+        if _PRE_COMMIT_IMPORT_ERROR is None:
+            raise
+        emit_line('Scoped pre-commit failed: pre-commit is not installed.')
+        return 2
 
 
 # ============================================================================

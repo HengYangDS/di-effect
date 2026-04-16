@@ -394,9 +394,14 @@ def _glob_pattern_to_regex(pattern: str) -> str:
     Returns:
         str: Anchored regex string matching the glob.
     """
+    globstar_dir = '__DI_EFFECT_GLOBSTAR_DIR__'
+    globstar_any = '__DI_EFFECT_GLOBSTAR_ANY__'
     escaped = re.escape(pattern)
-    escaped = escaped.replace(r'\*\*/', r'(?:[^/]+/)*')
-    escaped = escaped.replace(r'\*\*', r'.*')
+    escaped = escaped.replace(r'\*\*/', globstar_dir)
+    escaped = escaped.replace(r'\*\*\/', globstar_dir)
+    escaped = escaped.replace(r'\*\*', globstar_any)
     escaped = escaped.replace(r'\*', r'[^/]*')
     escaped = escaped.replace(r'\?', r'[^/]')
+    escaped = escaped.replace(globstar_dir, r'(?:[^/]+/)*')
+    escaped = escaped.replace(globstar_any, r'.*')
     return r'^{0}$'.format(escaped)

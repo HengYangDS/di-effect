@@ -151,7 +151,10 @@ def prune_stale_pulses(root: Optional[Path] = None) -> int:
 
         timestamp = int(payload.get('timestamp') or 0)
         if now - timestamp > STALE_AGENT_THRESHOLD_SECONDS:
-            path.unlink(missing_ok=True)
+            try:
+                path.unlink()
+            except FileNotFoundError:
+                continue
             pruned_count += 1
 
     return pruned_count

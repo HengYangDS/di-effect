@@ -36,9 +36,9 @@ CLI_FRAMEWORK_POLICY_ENV = 'DI_EFFECT_CLI_FRAMEWORK_POLICY_PATH'
 CLI_FRAMEWORK_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/cli_framework.toml')
 CLI_FRAMEWORK_POLICY_PATH = CLI_FRAMEWORK_POLICY_DEFAULT_PATH.as_posix()
 
-CLI_FRAMEWORK_DEFAULT_PATHS: object
-CLI_FRAMEWORK_ADAPTER_ENFORCED_PREFIXES: object
-CLI_FRAMEWORK_EXCLUDED_DIRS: object
+CLI_FRAMEWORK_DEFAULT_PATHS = None  # type: object
+CLI_FRAMEWORK_ADAPTER_ENFORCED_PREFIXES = None  # type: object
+CLI_FRAMEWORK_EXCLUDED_DIRS = None  # type: object
 
 # ============================================================================
 # Private Helpers

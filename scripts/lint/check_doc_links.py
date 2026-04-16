@@ -354,10 +354,10 @@ class _LinkChecker:
         heading = re.sub(r'[*`]', '', heading)
         # Convert to lowercase.
         heading = heading.lower()
-        # Remove non-word punctuation; keep underscores to match common markdown sluggers.
+        # Remove non-word punctuation while preserving hyphens/underscores already present.
         heading = re.sub(r'[^\w\s-]', '', heading)
-        # Convert non-alphanumeric (except hyphens and underscores) to hyphens
-        heading = re.sub(r'[^a-z0-9_-]+', '-', heading)
+        # Convert each whitespace character to a hyphen to match MyST-style slug spacing.
+        heading = re.sub(r'\s', '-', heading)
         # Trim leading/trailing hyphens
         return heading.strip('-')
 

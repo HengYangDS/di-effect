@@ -9,6 +9,8 @@ updated = "2026-04-16"
 
 [scan]
 exempt_paths = [
+  "packages/di-effect-core/src/di_effect_core/injector/__init__.py",
+  "packages/di-effect-core/src/di_effect_core/result/__init__.py",
   "packages/di-effect-core/src/di_effect_core/runtime/invocation/__init__.py",
 ]
 

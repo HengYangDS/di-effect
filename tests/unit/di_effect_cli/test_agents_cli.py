@@ -82,7 +82,7 @@ def test_build_app_callback_prepares_cli_args_and_sets_agent(monkeypatch) -> Non
         'log_json': False,
         'script_path': Path(cli_mod.__file__),
     }
-    assert mock.call_args.args[0].agent == 'bot-1'
+    assert getattr(calls['ctx'].obj, 'agent', None) == 'bot-1'
 
 
 def test_looks_like_checkout_root_accepts_repo_shape(tmp_path: Path) -> None:
@@ -172,23 +172,36 @@ def test_app_status_command_delegates_to_root_registration() -> None:
 
 def test_app_status_command_passes_json_flags() -> None:
     """Status forwards machine-readable output flags through root wiring."""
-    with patch.object(root_cli_mod, 'run_status', return_value=0) as mock:
+    captured = {}
+
+    def _capture(args: SimpleNamespace) -> int:
+        captured['args'] = args
+        return 0
+
+    with patch.object(root_cli_mod, 'run_status', side_effect=_capture) as mock:
         result = runner.invoke(cli_mod.app, ['status', '--json-lines'])
 
     assert mock.called
     assert result.exit_code == 0
-    assert mock.call_args.args[0].json_lines is True
-    assert mock.call_args.args[0].json is False
+    args = captured['args']
+    assert args.json_lines is True
+    assert args.json is False
 
 
 def test_app_project_command_delegates_to_root_registration() -> None:
     """Project delegates through cli_root_commands wiring."""
-    with patch.object(root_cli_mod, 'run_project', return_value=0) as mock:
+    captured = {}
+
+    def _capture(args: SimpleNamespace) -> int:
+        captured['args'] = args
+        return 0
+
+    with patch.object(root_cli_mod, 'run_project', side_effect=_capture) as mock:
         result = runner.invoke(cli_mod.app, ['project', '--apply'])
 
     assert mock.called
     assert result.exit_code == 0
-    assert mock.call_args.args[0].apply is True
+    assert captured['args'].apply is True
 
 
 def test_app_init_command_delegates_to_root_registration() -> None:
@@ -229,7 +242,13 @@ def test_app_autopilot_command_delegates_to_commit_registration() -> None:
 
 def test_app_task_add_command_delegates_to_task_registration() -> None:
     """Task add delegates through cli_task_commands wiring."""
-    with patch.object(task_cli_mod, 'run_task_add', return_value=0) as mock:
+    captured = {}
+
+    def _capture(args: SimpleNamespace) -> int:
+        captured['args'] = args
+        return 0
+
+    with patch.object(task_cli_mod, 'run_task_add', side_effect=_capture) as mock:
         result = runner.invoke(
             cli_mod.app,
             [
@@ -248,7 +267,7 @@ def test_app_task_add_command_delegates_to_task_registration() -> None:
 
     assert mock.called
     assert result.exit_code == 0
-    assert mock.call_args.args[0].reason == 'waiting on dependency'
+    assert captured['args'].reason == 'waiting on dependency'
 
 
 def test_app_task_handoff_command_delegates_to_task_registration() -> None:

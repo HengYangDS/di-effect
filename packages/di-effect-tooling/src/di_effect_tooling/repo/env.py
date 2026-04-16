@@ -9,6 +9,7 @@ Boundary: No network access; local filesystem I/O only.
 # Imports
 # ============================================================================
 
+import importlib
 import os
 from pathlib import Path
 from typing import Callable
@@ -439,11 +440,18 @@ def ensure_duckdb_path(env: Dict[str, str], root: Path) -> None:
     if duckdb_path.exists():
         return
     try:
-        import duckdb  # type: ignore
+        duckdb_module = importlib.import_module('duckdb')
     except ImportError:
         duckdb_path.touch()
         return
-    duckdb.connect(str(duckdb_path)).close()
+    connect = getattr(duckdb_module, 'connect', None)
+    if not callable(connect):
+        duckdb_path.touch()
+        return
+    connection = connect(str(duckdb_path))
+    close = getattr(connection, 'close', None)
+    if callable(close):
+        close()
 
 
 # ============================================================================

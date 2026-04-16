@@ -5,8 +5,10 @@
 # ============================================================================
 
 from pathlib import Path
+from typing import Any
+from typing import Dict
 
-from di_effect_tooling.repo import task_execution as execution_runtime
+import di_effect_tooling.repo.task_execution as execution_runtime
 from tests._json import load_json_mapping_file
 from tests._json import write_json_mapping_file
 
@@ -15,7 +17,7 @@ from tests._json import write_json_mapping_file
 # ============================================================================
 
 
-def _load_execution_record(path: Path, task_id: str) -> dict[str, object]:
+def _load_execution_record(path: Path, task_id: str) -> Dict[str, Any]:
     payload = load_json_mapping_file(path)
     for record in payload.get('executions', {}).values():
         if record.get('task_id') == task_id:

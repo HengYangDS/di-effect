@@ -57,6 +57,8 @@ def _extract_string(node: ast.AST) -> Optional[str]:
     """Return a stripped string literal value when present."""
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
         return str(node.value).strip()
+    if isinstance(node, ast.Str):
+        return str(node.s).strip()
     return None
 
 

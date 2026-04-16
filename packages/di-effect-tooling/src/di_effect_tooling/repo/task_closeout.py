@@ -26,6 +26,7 @@ from di_effect_tooling.repo.task_branch_archive import archive_task_branch_refs
 from di_effect_tooling.repo.task_branch_integration import TaskBranchIntegrationResult
 from di_effect_tooling.repo.task_branch_integration import assert_primary_promotion_path_aligned
 from di_effect_tooling.repo.task_branch_integration import integrate_task_branch
+from di_effect_tooling.repo.task_branch_integration import normalize_submit_branch_name
 from di_effect_tooling.repo.task_closeout_classification import audit_reason_codes
 from di_effect_tooling.repo.task_closeout_classification import classify_audit_entry
 from di_effect_tooling.repo.task_closeout_classification import integrated_replay_status
@@ -34,7 +35,6 @@ from di_effect_tooling.repo.task_execution import execution_registry_lock_path
 from di_effect_tooling.repo.task_execution import execution_registry_path
 from di_effect_tooling.repo.task_execution import load_executions
 from di_effect_tooling.repo.task_execution import record_task_closeout
-from di_effect_tooling.repo.task_branch_integration import normalize_submit_branch_name
 from di_effect_tooling.repo.task_identity import task_id_from_task_branch
 from di_effect_tooling.repo.task_worktree_retirement import TaskWorktreeRetirementResult
 from di_effect_tooling.repo.task_worktree_retirement import retire_task_worktree
@@ -289,6 +289,8 @@ def _build_audit_entry(
     branch_exists = git_ref_exists(root, 'refs/heads/{0}'.format(branch_name))
     branch_head = _branch_head(root, branch_name=branch_name) if branch_exists else None
     has_active_worktree, worktree_dirty = _resolve_worktree_state(worktree_path)
+    if worktree_path is not None and not has_active_worktree:
+        worktree_prunable = True
     active_change_count = _count_active_openspec_changes(worktree_path)
     landed_in_primary = bool(branch_exists) and _branch_is_landed_in_primary(
         root,
@@ -390,7 +392,12 @@ def _resolve_worktree_state(worktree_path: Optional[Path]) -> Tuple[bool, Option
     """Return whether a task worktree exists and whether it is dirty."""
     if worktree_path is None:
         return False, None
-    return True, git_is_dirty(worktree_path)
+    try:
+        if not worktree_path.is_dir():
+            return False, None
+        return True, git_is_dirty(worktree_path)
+    except FileNotFoundError:
+        return False, None
 
 
 def _count_active_openspec_changes(worktree_path: Optional[Path]) -> int:

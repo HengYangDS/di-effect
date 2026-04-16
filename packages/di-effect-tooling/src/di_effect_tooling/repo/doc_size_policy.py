@@ -37,11 +37,11 @@ DOC_SIZE_POLICY_ENV = 'DI_EFFECT_DOC_SIZE_POLICY_PATH'
 DOC_SIZE_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_size.toml')
 DOC_SIZE_POLICY_PATH = DOC_SIZE_POLICY_DEFAULT_PATH.as_posix()
 
-DOC_SIZE_SOFT_THRESHOLD: object
-DOC_SIZE_HARD_THRESHOLD: object
-DOC_SIZE_DEFAULT_MAX_JOBS: object
-DOC_SIZE_PATH_EXEMPTIONS_FILENAME: object
-DOC_SIZE_EXEMPT_FILENAMES: object
+DOC_SIZE_SOFT_THRESHOLD = None  # type: object
+DOC_SIZE_HARD_THRESHOLD = None  # type: object
+DOC_SIZE_DEFAULT_MAX_JOBS = None  # type: object
+DOC_SIZE_PATH_EXEMPTIONS_FILENAME = None  # type: object
+DOC_SIZE_EXEMPT_FILENAMES = None  # type: object
 
 # ============================================================================
 # Private Helpers

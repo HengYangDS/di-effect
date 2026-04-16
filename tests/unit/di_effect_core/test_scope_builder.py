@@ -4,12 +4,11 @@
 # Imports
 # ============================================================================
 
-import asyncio
-
 from di_effect_core.keys import NameKey
 from di_effect_core.scope.builder import ContextBuilder
 from di_effect_core.scope.builder import context_builder
 from di_effect_core.scope.manager import ScopeManager
+from tests._asyncio import run_async
 
 # ============================================================================
 # Tests
@@ -56,4 +55,4 @@ def test_context_builder_wraps_async_handler():
         return builder.get()
 
     wrapped = builder.wrap_async(handler, context_factory=lambda: 'async')
-    assert asyncio.run(wrapped()) == 'async'
+    assert run_async(wrapped()) == 'async'

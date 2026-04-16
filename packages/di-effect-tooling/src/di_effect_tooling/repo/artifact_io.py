@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import cast
 
 from di_effect_stdlib.config.loaders.files import load_optional_json_mapping
 from di_effect_stdlib.config.loaders.files import write_json_document
@@ -58,7 +59,7 @@ def load_artifact_rows(
     rows = payload.get(key)
     if not isinstance(rows, list):
         return []
-    return [item for item in rows if isinstance(item, dict)]
+    return [cast(Dict[str, object], item) for item in rows if isinstance(item, dict)]
 
 
 def write_history_snapshot(
@@ -66,7 +67,7 @@ def write_history_snapshot(
     payload: Dict[str, object],
     *,
     stem: str,
-    newline: str | None = None,
+    newline: str = '\n',
 ) -> Path:
     """Write one timestamped JSON history snapshot beside the latest report."""
     history_dir = report_path.parent / 'history'

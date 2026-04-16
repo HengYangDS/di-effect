@@ -20,6 +20,7 @@ from typing import Tuple
 from typing import cast
 
 from di_effect_compat.attrs import frozen
+from di_effect_compat.datetime import date_fromisoformat
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
@@ -53,17 +54,15 @@ COMPAT_CAPABILITY_AUTHORITY_POLICY_PATH = COMPAT_CAPABILITY_AUTHORITY_POLICY_DEF
 _AUTHORITY_KINDS = frozenset({'compat', 'local_shim', 'stdlib_same_name'})
 _OWNER_PATH_MIN_PARTS = 3
 
-COMPAT_CAPABILITY_AUTHORITY_SCAN_ROOTS: Tuple[str, ...]
-COMPAT_CAPABILITY_AUTHORITY_SCAN_SUFFIXES: Tuple[str, ...]
-COMPAT_CAPABILITY_AUTHORITY_EXCLUDE_PATHS: Tuple[str, ...]
+COMPAT_CAPABILITY_AUTHORITY_SCAN_ROOTS = ()  # type: Tuple[str, ...]
+COMPAT_CAPABILITY_AUTHORITY_SCAN_SUFFIXES = ()  # type: Tuple[str, ...]
+COMPAT_CAPABILITY_AUTHORITY_EXCLUDE_PATHS = ()  # type: Tuple[str, ...]
 COMPAT_CAPABILITY_AUTHORITY_EXCEPTION_REVIEW_WINDOW_DAYS = 30
 COMPAT_CAPABILITY_AUTHORITY_FAIL_ON_STALE_ALLOWLIST = True
-COMPAT_CAPABILITY_AUTHORITIES: 'Tuple[_CompatCapabilityAuthority, ...]'
-COMPAT_CAPABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP: 'Dict[str, Tuple[str, str]]'
-COMPAT_CAPABILITY_AUTHORITY_ALLOWED_WRAPPER_EXCEPTIONS: (
-    'Tuple[_CompatCapabilityAuthorityWrapperException, ...]'
-)
-COMPAT_CAPABILITY_AUTHORITY_ALLOWED_WRAPPER_FUNCTIONS: Tuple[str, ...]
+COMPAT_CAPABILITY_AUTHORITIES = ()  # type: 'Tuple[_CompatCapabilityAuthority, ...]'
+COMPAT_CAPABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP = {}  # type: 'Dict[str, Tuple[str, str]]'
+COMPAT_CAPABILITY_AUTHORITY_ALLOWED_WRAPPER_EXCEPTIONS = ()  # type: 'Tuple[_CompatCapabilityAuthorityWrapperException, ...]'
+COMPAT_CAPABILITY_AUTHORITY_ALLOWED_WRAPPER_FUNCTIONS = ()  # type: Tuple[str, ...]
 
 
 @frozen
@@ -181,7 +180,7 @@ def _as_string_tuple(
 def _as_iso_date(raw: object, *, field: str) -> date:
     value = _as_string(raw, field=field)
     try:
-        return date.fromisoformat(value)
+        return date_fromisoformat(value)
     except ValueError as exc:
         raise ValueError(f'{field} must use YYYY-MM-DD: {value!r}') from exc
 

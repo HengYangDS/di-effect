@@ -9,6 +9,7 @@ Boundary: Not async or thread-safe; use variants as needed.
 # Imports
 # ============================================================================
 
+import sys
 from typing import Any
 from typing import Callable
 from typing import Dict
@@ -18,10 +19,15 @@ from typing import Optional
 from typing import Tuple
 from typing import Type
 from typing import Union
+from typing import cast
 from typing import overload
 
-import di_effect_core.injector.config as injector_config
-import di_effect_core.injector.plan_cache as plan_cache_core
+import di_effect_core
+
+# Bind the subpackage on the parent package early so Python 3.6 absolute imports
+# inside injector descendants can resolve during package initialization.
+cast(Any, di_effect_core).injector = sys.modules[__name__]
+
 from di_effect_compat.map_backend import MapBackendSelection
 from di_effect_compat.map_backend import map_backend_info_for
 from di_effect_compat.map_backend import select_map_backend
@@ -40,6 +46,9 @@ from di_effect_core.registry.registry import Registry
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
 from di_effect_core.scope.manager import ScopeManager
+
+from . import config as injector_config
+from . import plan_cache as plan_cache_core
 
 # ============================================================================
 # Exports

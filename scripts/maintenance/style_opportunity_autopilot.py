@@ -20,6 +20,7 @@ from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import Pattern
 from typing import Sequence
 from typing import Set
 from typing import Tuple
@@ -474,7 +475,7 @@ def _parse_diagnostic_output(
     *,
     root: Path,
     scope_paths: Sequence[Path],
-    regex: re.Pattern,
+    regex: Pattern[str],
     kind: str,
     tool: str,
     auto_fix: Optional[str],

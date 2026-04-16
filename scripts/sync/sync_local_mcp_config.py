@@ -25,6 +25,7 @@ from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.mcp.runtime.config import load_repo_example_template_env_values
 from di_effect_tooling.mcp.runtime.config import normalize_mcp_payload_for_host
 from di_effect_tooling.mcp.runtime.config import sanitize_mcp_payload_for_target
@@ -35,9 +36,12 @@ from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_EXAMPLE
 from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_REPO_PATH_ENV_KEYS
 from di_effect_tooling.mcp.runtime.venv import resolve_mcp_python
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.mcp_service_scope import normalize_changed_paths
+from di_effect_tooling.repo.mcp_service_scope import resolve_required_services
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_DEFAULT_MCP_PROFILE
+from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider
 
 # ============================================================================
 # Config
@@ -98,6 +102,21 @@ def run(  # noqa: PLR0913
         '--skip-shared',
         help='Skip merging the shared MCP profile overlay.',
     ),
+    required_services_from_diff: bool = typer.Option(
+        False,
+        '--required-services-from-diff',
+        help='Escalate the repo-local MCP profile when the current diff requires provider-specific servers.',
+    ),
+    base: Optional[str] = typer.Option(
+        None,
+        '--base',
+        help='Base git ref used with --required-services-from-diff.',
+    ),
+    head: Optional[str] = typer.Option(
+        None,
+        '--head',
+        help='Head git ref used with --required-services-from-diff.',
+    ),
     config_path: Optional[str] = CONFIG_OPTION,
     config_section: Optional[str] = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -117,6 +136,9 @@ def run(  # noqa: PLR0913
         ensure_venv_flag=ensure_venv_flag,
         shared_config=shared_config,
         skip_shared=skip_shared,
+        required_services_from_diff=required_services_from_diff,
+        base=base,
+        head=head,
     )
     return _run(args)
 
@@ -130,6 +152,7 @@ def _run(args: SimpleNamespace) -> int:
     """Sync the repo-local MCP config file."""
     root = repo_root()
     target_path = resolve_repo_path(root, str(args.target))
+    resolved_profile = _resolve_effective_profile(root=root, args=args)
     rendered_payload = _render_local_payload(
         root=root,
         python_cmd=str(args.python_cmd),
@@ -137,7 +160,7 @@ def _run(args: SimpleNamespace) -> int:
         ensure_venv_flag=bool(args.ensure_venv_flag),
         shared_config=args.shared_config,
         skip_shared=bool(args.skip_shared),
-        profile=str(args.profile),
+        profile=resolved_profile,
     )
     payload = _sanitize_local_payload(rendered_payload, root=root)
     rendered = _serialize_payload(payload)
@@ -152,6 +175,43 @@ def _run(args: SimpleNamespace) -> int:
     write_text(target_path, rendered, encoding='utf-8', ensure_parent=True, newline='\n')
     emit_line('Updated repo-local MCP config:', str(target_path))
     return 0
+
+
+def _resolve_effective_profile(*, root: Path, args: SimpleNamespace) -> str:
+    """Resolve the MCP profile after optional diff-sensitive escalation."""
+    profile = str(getattr(args, 'profile', DEFAULT_PROFILE) or DEFAULT_PROFILE).strip()
+    if not bool(getattr(args, 'required_services_from_diff', False)):
+        return profile
+    required_services = _resolve_required_services_from_diff(
+        root,
+        base=getattr(args, 'base', None),
+        head=getattr(args, 'head', None),
+    )
+    return _profile_for_required_services(required_services, current_profile=profile)
+
+
+def _resolve_required_services_from_diff(
+    root: Path,
+    *,
+    base: Optional[str],
+    head: Optional[str],
+) -> List[str]:
+    """Resolve required MCP services from the current diff scope."""
+    changed = git_changed_files(root, base, head, include_untracked=True) or []
+    return resolve_required_services(normalize_changed_paths(changed))
+
+
+def _profile_for_required_services(
+    required_services: List[str],
+    *,
+    current_profile: str,
+) -> str:
+    """Return the minimum compatible profile for one required service set."""
+    if 'gitlab' in required_services:
+        return mcp_profile_for_provider('gitlab')
+    if 'youtrack' in required_services:
+        return mcp_profile_for_provider('youtrack')
+    return current_profile
 
 
 def _sanitize_local_payload(

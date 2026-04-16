@@ -96,6 +96,8 @@ def test_resolve_work_provider_runtime_probe_prefers_canonical_local_port(monkey
 
 
 def test_resolve_work_provider_runtime_probe_skips_non_local_youtrack(monkeypatch):
+    monkeypatch.setenv('DI_EFFECT_YOUTRACK_URL', 'http://localhost:8080')
+    monkeypatch.setenv('DI_EFFECT_YOUTRACK_PORT', '8080')
     monkeypatch.setattr(
         probe_module.socket,
         'create_connection',

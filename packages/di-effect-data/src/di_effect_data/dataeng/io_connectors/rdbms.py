@@ -18,14 +18,6 @@ from typing import Optional
 from typing import Sequence
 from typing import cast
 
-from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_core.optional import require_callable
-from di_effect_data.metadata_keys import RESOURCE_TYPE
-from di_effect_data.metadata_keys import RESOURCE_URI
-from di_effect_data.dataeng.io_connectors.base import _coerce_row_payload
-from di_effect_data.dataeng.io_connectors.base import _normalize_rows
-from di_effect_data.dataeng.io_connectors.base import _resolve_params
-from di_effect_data.dataeng.io_connectors.base import _sqlite_type
 from di_effect_adapters.db.sql import SQL_MODE_EXECUTE
 from di_effect_adapters.db.sql import SqlExecutor
 from di_effect_adapters.db.sql import build_sql_params
@@ -39,6 +31,14 @@ from di_effect_adapters.db.sql_builder import build_insert_sql
 from di_effect_adapters.db.sql_builder import build_select_sql
 from di_effect_adapters.db.sqlalchemy.engine import create_sqlalchemy_engine
 from di_effect_adapters.db.sqlalchemy.executor import create_sqlalchemy_executor
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.optional import require_callable
+from di_effect_data.dataeng.io_connectors.base import _coerce_row_payload
+from di_effect_data.dataeng.io_connectors.base import _normalize_rows
+from di_effect_data.dataeng.io_connectors.base import _resolve_params
+from di_effect_data.dataeng.io_connectors.base import _sqlite_type
+from di_effect_data.metadata_keys import RESOURCE_TYPE
+from di_effect_data.metadata_keys import RESOURCE_URI
 
 # ============================================================================
 # Exports
@@ -299,7 +299,7 @@ def _read_sqlite_rows(
     """
     if not database:
         raise ValueError('source.params.database is required for sqlite fallback')
-    conn = sqlite3.connect(database)
+    conn = sqlite3.connect(str(database))
     cursor = None
     try:
         conn.row_factory = sqlite3.Row
@@ -363,7 +363,7 @@ def _write_sqlite_rows(
         placeholder_style='qmark',
         quote_identifiers=True,
     )
-    conn = sqlite3.connect(database)
+    conn = sqlite3.connect(str(database))
     cursor = None
     try:
         cursor = conn.cursor()

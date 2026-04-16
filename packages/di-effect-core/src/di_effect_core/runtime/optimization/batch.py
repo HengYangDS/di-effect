@@ -116,7 +116,7 @@ class BatchExecutor:
                     value if is_result_instance(value) else Success(value),
                 )
             except DEFAULT_SAFE_EXCEPTIONS as exc:
-                result = cast(Result[Exception, Any], Result.failure(exc))
+                result = cast(Any, Result.failure(exc))
 
             if result.is_success():
                 self._stats['successful'] += 1
@@ -148,7 +148,7 @@ class BatchExecutor:
             return results
 
         coros = [self.execute_one(task) for task in tasks]
-        return cast(List[Result[Exception, Any]], await asyncio.gather(*coros))
+        return [cast(Result[Exception, Any], result) for result in await asyncio.gather(*coros)]
 
     def get_stats(self) -> dict:
         """Return a copy of execution statistics.

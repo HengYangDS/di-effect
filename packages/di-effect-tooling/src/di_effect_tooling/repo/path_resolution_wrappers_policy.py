@@ -19,6 +19,7 @@ from typing import Tuple
 from typing import cast
 
 from di_effect_compat.attrs import frozen
+from di_effect_compat.datetime import date_fromisoformat
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
@@ -50,15 +51,13 @@ PATH_RESOLUTION_WRAPPER_POLICY_DEFAULT_PATH = Path(
     '.config/tooling/repo/path_resolution_wrappers.toml'
 )
 PATH_RESOLUTION_WRAPPER_POLICY_PATH = PATH_RESOLUTION_WRAPPER_POLICY_DEFAULT_PATH.as_posix()
-PATH_RESOLUTION_WRAPPER_SCAN_ROOTS: Tuple[str, ...] = ()
-PATH_RESOLUTION_WRAPPER_SCAN_SUFFIXES: Tuple[str, ...] = ()
-PATH_RESOLUTION_WRAPPER_EXCLUDE_PATHS: Tuple[str, ...] = ()
-PATH_RESOLUTION_WRAPPER_RESOLVER_NAMES: Tuple[str, ...] = ()
+PATH_RESOLUTION_WRAPPER_SCAN_ROOTS = ()  # type: Tuple[str, ...]
+PATH_RESOLUTION_WRAPPER_SCAN_SUFFIXES = ()  # type: Tuple[str, ...]
+PATH_RESOLUTION_WRAPPER_EXCLUDE_PATHS = ()  # type: Tuple[str, ...]
+PATH_RESOLUTION_WRAPPER_RESOLVER_NAMES = ()  # type: Tuple[str, ...]
 PATH_RESOLUTION_WRAPPER_EXCEPTION_REVIEW_WINDOW_DAYS = 30
-PATH_RESOLUTION_WRAPPER_ALLOWED_WRAPPER_EXCEPTIONS: Tuple[
-    'PathResolutionWrapperException', ...
-] = ()
-PATH_RESOLUTION_WRAPPER_ALLOWED_WRAPPERS: Tuple[str, ...] = ()
+PATH_RESOLUTION_WRAPPER_ALLOWED_WRAPPER_EXCEPTIONS = ()  # type: Tuple[ 'PathResolutionWrapperException', ... ]
+PATH_RESOLUTION_WRAPPER_ALLOWED_WRAPPERS = ()  # type: Tuple[str, ...]
 PATH_RESOLUTION_WRAPPER_FAIL_ON_STALE_ALLOWLIST = True
 
 
@@ -129,7 +128,7 @@ def _as_string_tuple(raw: object, *, normalize_paths: bool = False) -> Tuple[str
 def _as_iso_date(raw: object, *, label: str) -> date:
     token = _as_string(raw, label=label)
     try:
-        return date.fromisoformat(token)
+        return date_fromisoformat(token)
     except ValueError as exc:
         raise ValueError(f'{label} must use YYYY-MM-DD: {token!r}') from exc
 

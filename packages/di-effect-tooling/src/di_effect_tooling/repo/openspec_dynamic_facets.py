@@ -18,6 +18,7 @@ from typing import Mapping
 from typing import Optional
 from typing import Set
 from typing import Tuple
+from typing import cast
 
 from di_effect_compat.attrs import frozen
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
@@ -231,7 +232,8 @@ def _normalize_axis_catalog(payload: object) -> Dict[str, DynamicFacetAxis]:
     """
     if not isinstance(payload, dict):
         raise TypeError('dynamic facet policy must be a TOML table')
-    raw_axes = payload.get('axes')
+    payload_mapping = cast(Dict[str, object], payload)
+    raw_axes = payload_mapping.get('axes')
     if not isinstance(raw_axes, dict):
         raise TypeError('dynamic facet policy must define an [axes] table')
     catalog: Dict[str, DynamicFacetAxis] = {}
@@ -240,13 +242,14 @@ def _normalize_axis_catalog(payload: object) -> Dict[str, DynamicFacetAxis]:
         if not isinstance(raw_spec, dict):
             message = 'dynamic facet axis `{0}` must be a TOML table'.format(axis)
             raise TypeError(message)
+        spec_mapping = cast(Dict[str, object], raw_spec)
         catalog[axis] = DynamicFacetAxis(
             axis=axis,
             description=_normalize_axis_description(
                 axis,
-                raw_spec.get('description'),
+                spec_mapping.get('description'),
             ),
-            values=_normalize_axis_values(axis, raw_spec),
+            values=_normalize_axis_values(axis, spec_mapping),
         )
     return catalog
 
@@ -289,7 +292,7 @@ def _normalize_axis_values(axis: str, raw_spec: object) -> Tuple[str, ...]:
     if not isinstance(raw_spec, dict):
         message = 'dynamic facet axis `{0}` must be a TOML table'.format(axis)
         raise TypeError(message)
-    raw_values = raw_spec.get('values')
+    raw_values = cast(Dict[str, object], raw_spec).get('values')
     if not isinstance(raw_values, list):
         message = 'dynamic facet axis `{0}` must define list field `values`'.format(axis)
         raise TypeError(message)
@@ -356,4 +359,4 @@ def _split_facet_values(raw: str) -> Tuple[str, ...]:
 # Module State
 # ============================================================================
 
-_DYNAMIC_FACET_CATALOG: Dict[str, DynamicFacetAxis] = {}
+_DYNAMIC_FACET_CATALOG = {}  # type: Dict[str, DynamicFacetAxis]

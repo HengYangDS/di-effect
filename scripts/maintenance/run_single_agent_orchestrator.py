@@ -1079,7 +1079,7 @@ def _record_memory_summary(
     memory_db_path.parent.mkdir(parents=True, exist_ok=True)
     memory_log_path.parent.mkdir(parents=True, exist_ok=True)
     payload_text = json.dumps(report, ensure_ascii=True)
-    with sqlite3.connect(memory_db_path) as conn:
+    with sqlite3.connect(str(memory_db_path)) as conn:
         conn.execute(
             'CREATE TABLE IF NOT EXISTS autonomy_memory ('
             'id INTEGER PRIMARY KEY AUTOINCREMENT, '

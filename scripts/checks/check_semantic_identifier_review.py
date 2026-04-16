@@ -386,9 +386,11 @@ def _collect_symbol_candidates(
 
 def _string_literal(node: ast.AST) -> Optional[str]:
     """Return one string literal value from an AST node."""
+    if isinstance(node, ast.Str):
+        return str(node.s)
     value = getattr(node, 'value', None)
     if isinstance(value, str):
-        return value
+        return str(value)
     return None
 
 

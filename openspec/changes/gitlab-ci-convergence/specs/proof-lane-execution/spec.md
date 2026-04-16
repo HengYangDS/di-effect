@@ -14,8 +14,8 @@ universal-gate mirror enabled by default so local and remote proof stay behavior
 
 - GIVEN the repository publishes hosted GitLab and local matrix proof lanes
 - WHEN those lanes declare their Python runtime coverage
-- THEN both surfaces MUST limit the maintained matrix to the supported Python 3.10-3.13 slice
-- AND unsupported older minors MUST NOT remain in the tracked matrix declarations
+- THEN both surfaces MUST cover the supported Python 3.6-3.13 slice
+- AND tracked supported older minors MUST NOT be omitted from the matrix declarations
 
 #### Scenario: fast proof bootstrap uses the authoritative dev requirements manifest
 

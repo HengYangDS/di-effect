@@ -110,6 +110,7 @@ def run(
 def _run(args: SimpleNamespace) -> int:
     """Execute the drill and write retained reports."""
     root = repo_root()
+    bridge_snapshot = spec_bridge_status()
     mcp_smoke_json = openspec_mcp_smoke_named_report_json('full_chain')
     container_mcp_smoke_json = openspec_mcp_smoke_named_report_json('full_chain_container')
     routing_json = openspec_routing_signals_named_report_json('full_chain')
@@ -119,6 +120,7 @@ def _run(args: SimpleNamespace) -> int:
 
     try:
         step_definitions = _steps(
+            bridge_snapshot=bridge_snapshot,
             routing_json=routing_json,
             routing_md=routing_md,
             mcp_smoke_json=mcp_smoke_json,
@@ -149,7 +151,6 @@ def _run(args: SimpleNamespace) -> int:
         ):
             break
 
-    bridge_snapshot = spec_bridge_status()
     activation_contract = _activation_contract_snapshot(root)
     required_failures = [step for step in steps if bool(step['required']) and not bool(step['ok'])]
     overall_ok = not required_failures and bool(activation_contract['ok'])
@@ -197,6 +198,7 @@ def _run(args: SimpleNamespace) -> int:
 
 def _steps(
     *,
+    bridge_snapshot: Dict[str, object],
     routing_json: str,
     routing_md: str,
     mcp_smoke_json: str,
@@ -205,7 +207,7 @@ def _steps(
     probe_json: str,
 ) -> List[Dict[str, object]]:
     """Return ordered drill steps."""
-    openspec_base = _resolve_openspec_command()
+    openspec_base = _resolve_openspec_command(bridge_snapshot=bridge_snapshot)
     return [
         {
             'label': 'openspec version',
@@ -371,21 +373,27 @@ def _run_step(
     capture_report_json: bool = False,
 ) -> Dict[str, object]:
     """Run one drill step."""
-    result = run_command(
-        list(command),
-        cwd=root,
-        capture_output=True,
-        check=False,
-        timeout=max(1, int(timeout_seconds)),
-    )
-    stdout = str(result.stdout or '')
-    stderr = str(result.stderr or '')
+    try:
+        result = run_command(
+            list(command),
+            cwd=root,
+            capture_output=True,
+            check=False,
+            timeout=max(1, int(timeout_seconds)),
+        )
+        exit_code = int(result.returncode)
+        stdout = str(result.stdout or '')
+        stderr = str(result.stderr or '')
+    except OSError as exc:
+        exit_code = 127
+        stdout = ''
+        stderr = str(exc)
     payload = {
         'label': label,
         'required': bool(required),
         'command': [str(part) for part in command],
-        'exit_code': int(result.returncode),
-        'ok': int(result.returncode) == 0,
+        'exit_code': exit_code,
+        'ok': exit_code == 0,
         'artifact_path': str(artifact_path or '').strip() or None,
         'stdout_tail': _tail(stdout),
         'stderr_tail': _tail(stderr),
@@ -413,9 +421,22 @@ def _activation_contract_snapshot(root: Path) -> Dict[str, object]:
     }
 
 
-def _resolve_openspec_command() -> List[str]:
+def _resolve_openspec_command(*, bridge_snapshot: Optional[Dict[str, object]] = None) -> List[str]:
     """Resolve the official OpenSpec CLI command for the current platform."""
-    return resolve_openspec_command(strict_powershell_host=True)
+    try:
+        return resolve_openspec_command(strict_powershell_host=True)
+    except RuntimeError as exc:
+        if 'OpenSpec CLI is not available' not in str(exc):
+            raise
+        executables = (
+            bridge_snapshot.get('executables', {}) if isinstance(bridge_snapshot, dict) else {}
+        )
+        if isinstance(executables, dict):
+            if bool(executables.get('openspec')):
+                return ['openspec']
+            if bool(executables.get('npx')):
+                return ['npx', '--yes', '@fission-ai/openspec']
+        return ['openspec']
 
 
 def _tail(text: str, *, limit: int = 1200) -> str:

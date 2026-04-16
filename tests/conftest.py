@@ -12,6 +12,7 @@ import sqlite3
 import sys
 import time
 import types
+import unittest.mock as unittest_mock
 import warnings
 from pathlib import Path
 from typing import Dict
@@ -93,6 +94,8 @@ sqlite_connect_source = sqlite3.connect
 
 def _track_sqlite_connect(*args, **kwargs):
     """Return track SQLite connect."""
+    if args and isinstance(args[0], os.PathLike):
+        args = (os.fspath(args[0]), *args[1:])
     conn = sqlite_connect_source(*args, **kwargs)
     _SQLITE_CONNECTIONS.append(conn)
     return conn
@@ -181,6 +184,17 @@ def _configure_hypothesis_database() -> None:
             return
 
 
+def _install_mock_call_compat() -> None:
+    """Backport Mock call args/kwargs properties for Python 3.6."""
+    if sys.version_info >= (3, 8):
+        return
+    call_type = getattr(unittest_mock, '_Call', None)
+    if call_type is None:
+        return
+    call_type.args = property(lambda self: self[0])
+    call_type.kwargs = property(lambda self: self[1])
+
+
 def _bootstrap_environment() -> None:
     """Bootstrap environment."""
     warnings.filterwarnings(
@@ -188,6 +202,7 @@ def _bootstrap_environment() -> None:
         category=DeprecationWarning,
         module=r'pytest_asyncio(\.|$)',
     )
+    _install_mock_call_compat()
     sqlite3.connect = _track_sqlite_connect
     sqlite3.dbapi2.connect = _track_sqlite_connect
     _install_dolphindb_stub()

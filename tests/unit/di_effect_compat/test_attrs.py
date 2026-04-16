@@ -134,6 +134,30 @@ def test_wrap_attrs_factory_passes_through_non_class():
     assert calls['kwargs'] == {'flag': True}
 
 
+def test_build_attrs_dataclass_transform_falls_back_without_field_specifiers(monkeypatch):
+    calls = []
+
+    def _fake_dataclass_transform(**kwargs):
+        calls.append(kwargs)
+        if 'field_specifiers' in kwargs:
+            raise TypeError('unsupported')
+
+        def _decorate(function):
+            return function
+
+        return _decorate
+
+    monkeypatch.setattr(compat_attrs, '_dataclass_transform', _fake_dataclass_transform)
+
+    decorator = compat_attrs._build_attrs_dataclass_transform()
+
+    def _sample():
+        return None
+
+    assert decorator(_sample) is _sample
+    assert calls == [{'field_specifiers': (compat_attrs.field,)}, {}]
+
+
 def test_define_decorator_path():
     decorator = compat_attrs.define()
 

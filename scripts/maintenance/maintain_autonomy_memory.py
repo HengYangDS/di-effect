@@ -187,7 +187,7 @@ def _maintain_db(
     cutoff_text = cutoff.strftime('%Y-%m-%dT%H:%M:%SZ')
     deleted = 0
     remaining = 0
-    with sqlite3.connect(db_path) as conn:
+    with sqlite3.connect(str(db_path)) as conn:
         _ensure_table(conn=conn, table=table)
         before = _table_count(conn=conn, table=table)
         conn.execute(
@@ -246,7 +246,7 @@ def _table_count(*, conn: sqlite3.Connection, table: str) -> int:
 
 def _vacuum_db(db_path: Path) -> None:
     """Run SQLite VACUUM outside any active transaction."""
-    with sqlite3.connect(db_path) as conn:
+    with sqlite3.connect(str(db_path)) as conn:
         conn.execute('VACUUM')
         conn.commit()
 

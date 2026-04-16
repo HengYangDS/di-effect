@@ -125,7 +125,14 @@ def _run_scoped_markdownlint(
         if isinstance(cached, dict) and cached.get('fingerprint') == fingerprint:
             emit_check_skip('Markdown lint', reason='cache hit')
             return 0
-    result = run_command(_build_direct_markdownlint_command(scoped_paths), cwd=root)
+    try:
+        result = run_command(_build_direct_markdownlint_command(scoped_paths), cwd=root)
+    except OSError as exc:
+        emit_check_error(
+            'Markdown lint',
+            reason='unable to launch markdownlint-cli2: {0}'.format(exc),
+        )
+        return 2
     if result.returncode == 0 and cache_enabled and cache_entries is not None and fingerprint:
         _update_cache(resolved_cache_path, cache_entries, config_path, fingerprint)
     return result.returncode
@@ -140,7 +147,10 @@ def _build_direct_markdownlint_command(paths: Sequence[str]) -> List[str]:
             'Install markdownlint-cli2 globally or ensure npx can fetch '
             f'{MARKDOWN_LINT_NPX_PACKAGE}.'
         ),
+        required=False,
     )
+    if command is None:
+        command = ['npx', '--yes', MARKDOWN_LINT_NPX_PACKAGE]
     return [
         *_wrap_shell_command(command),
         '--config',

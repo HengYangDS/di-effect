@@ -34,7 +34,7 @@ COMPAT_PUBLIC_API_POLICY_ENV = 'DI_EFFECT_COMPAT_PUBLIC_API_POLICY_PATH'
 COMPAT_PUBLIC_API_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/compat_public_api.toml')
 COMPAT_PUBLIC_API_POLICY_PATH = COMPAT_PUBLIC_API_POLICY_DEFAULT_PATH.as_posix()
 
-COMPAT_PUBLIC_API_TARGET_MODULES: object
+COMPAT_PUBLIC_API_TARGET_MODULES = None  # type: object
 
 # ============================================================================
 # Private Helpers

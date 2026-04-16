@@ -4,19 +4,40 @@
 # Imports
 # ============================================================================
 
+import importlib.util
 import os
 import subprocess
 import sys
+from importlib.machinery import SourceFileLoader
 from pathlib import Path
 
 from di_effect_compat.contextlib import nullcontext
 from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_REL
-from tests.unit.scripts._pre_commit_hook_support import pre_commit_hook
 
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def _load_pre_commit_module():
+    root = Path(__file__).resolve().parents[3]
+    hooks_dir = root / '.githooks'
+    script_path = hooks_dir / 'pre-commit'
+    sys.path.insert(0, str(hooks_dir))
+    try:
+        loader = SourceFileLoader('pre_commit_hook', str(script_path))
+        spec = importlib.util.spec_from_loader('pre_commit_hook', loader)
+        if spec is None or spec.loader is None:
+            raise RuntimeError(f'Unable to load pre-commit hook at {script_path}')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+    finally:
+        sys.path.pop(0)
+
+
+pre_commit_hook = _load_pre_commit_module()
 
 
 def _write_namespace_module(root: Path, relative_path: str, content: str) -> None:
@@ -48,8 +69,9 @@ def test_pre_commit_bootstraps_current_worktree_python_paths_before_imports(
         cwd=str(root),
         env=env,
         check=False,
-        capture_output=True,
-        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        universal_newlines=True,
     )
 
     assert '[pre-commit] execution order:' in result.stdout

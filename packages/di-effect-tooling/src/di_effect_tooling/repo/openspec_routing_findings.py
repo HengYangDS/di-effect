@@ -9,6 +9,7 @@ Boundary: Pure value modeling and deterministic entry-to-finding projection only
 # Imports
 # ============================================================================
 
+from typing import Dict
 from typing import Sequence
 from typing import Tuple
 
@@ -618,7 +619,7 @@ def _normalized_capability_text(entry: ChangeRoutingEntry) -> str:
 
 def _active_subject_groups(
     entries: Sequence[ChangeRoutingEntry],
-) -> dict[str, Tuple[ChangeRoutingEntry, ...]]:
+) -> Dict[str, Tuple[ChangeRoutingEntry, ...]]:
     """Return active routing entries grouped by normalized subject token."""
     grouped = {}
     for entry in entries:

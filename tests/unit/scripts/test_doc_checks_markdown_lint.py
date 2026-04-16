@@ -143,3 +143,51 @@ def test_run_scoped_markdownlint_only_persists_successful_results(monkeypatch, t
     )
     assert len(saved) == 1
     assert saved[0]['entries'][config_key] == {'fingerprint': 'abc'}
+
+
+def test_build_direct_markdownlint_command_falls_back_to_npx(monkeypatch):
+    monkeypatch.setattr(module, 'resolve_npx_command', lambda *args, **kwargs: None)
+
+    command = module._build_direct_markdownlint_command(['docs/guide.md'])  # noqa: SLF001
+
+    assert command == [
+        'npx',
+        '--yes',
+        module.MARKDOWN_LINT_NPX_PACKAGE,
+        '--config',
+        str(module.MARKDOWNLINT_CONFIG),
+        '--no-globs',
+        ':docs/guide.md',
+    ]
+
+
+def test_run_scoped_markdownlint_emits_error_when_command_is_missing(monkeypatch, tmp_path: Path):
+    errors = []
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'resolve_cache_enabled', lambda **kwargs: False)
+    monkeypatch.setattr(module, '_build_direct_markdownlint_command', lambda paths: ['npx', *paths])
+    monkeypatch.setattr(
+        module,
+        'run_command',
+        lambda *args, **kwargs: (_ for _ in ()).throw(OSError('missing executable')),
+    )
+    monkeypatch.setattr(
+        module,
+        'emit_check_error',
+        lambda label, *, reason: errors.append((label, reason)),
+    )
+
+    exit_code = module._run_scoped_markdownlint(  # noqa: SLF001
+        ['docs/guide.md'],
+        cache=None,
+        cache_path=None,
+    )
+
+    assert exit_code == 2
+    assert errors == [
+        (
+            'Markdown lint',
+            'unable to launch markdownlint-cli2: missing executable',
+        )
+    ]

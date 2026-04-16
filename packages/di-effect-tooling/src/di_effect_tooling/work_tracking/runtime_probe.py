@@ -70,9 +70,11 @@ def resolve_work_provider_runtime_probe(
         Dict[str, object]: Normalized runtime probe payload for the selected provider.
     """
     provider_name = resolve_work_provider_name(provider)
-    env_map = dict(os.environ)
-    if environ is not None:
-        env_map.update({str(key): str(value) for key, value in environ.items()})
+    env_map = (
+        dict(os.environ)
+        if environ is None
+        else {str(key): str(value) for key, value in environ.items()}
+    )
     if provider_name != 'youtrack':
         return _build_runtime_probe_payload(
             provider=provider_name,
@@ -253,7 +255,7 @@ def _resolve_youtrack_auth_runtime_probe(
     Returns:
         Dict[str, object]: Supplemental auth-runtime probe payload.
     """
-    payload = {
+    payload: Dict[str, object] = {
         'runtime_auth_check_required': False,
         'runtime_auth_checked': False,
         'runtime_auth_ready': True,

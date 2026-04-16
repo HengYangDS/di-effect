@@ -4,15 +4,15 @@
 # Imports
 # ============================================================================
 
-import io
 import importlib.util
+import io
 import sys
-from contextlib import nullcontext
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
 from types import ModuleType
 from types import SimpleNamespace
 
+from di_effect_compat.contextlib import nullcontext
 from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================

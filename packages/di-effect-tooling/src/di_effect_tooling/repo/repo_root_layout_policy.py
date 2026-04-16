@@ -35,8 +35,8 @@ REPO_ROOT_LAYOUT_POLICY_ENV = 'DI_EFFECT_REPO_ROOT_LAYOUT_POLICY_PATH'
 REPO_ROOT_LAYOUT_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/repo_root_layout.toml')
 REPO_ROOT_LAYOUT_POLICY_PATH = REPO_ROOT_LAYOUT_POLICY_DEFAULT_PATH.as_posix()
 
-REPO_ROOT_ALLOWED_DIRS: object
-REPO_ROOT_ALLOWED_FILES: object
+REPO_ROOT_ALLOWED_DIRS = None  # type: object
+REPO_ROOT_ALLOWED_FILES = None  # type: object
 
 # ============================================================================
 # Private Helpers

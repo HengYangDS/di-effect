@@ -235,7 +235,13 @@ def _encode_shapeable(obj: Any, serde_core: Any) -> Optional[str]:
         Optional[str]: Computed result.
     """
     shapeable = getattr(serde_core, 'Shapeable', None) if serde_core is not None else None
-    if shapeable is None or not isinstance(obj, shapeable):
+    if shapeable is None:
+        return None
+    try:
+        is_shapeable = isinstance(obj, shapeable)
+    except _EXTERNAL_ENCODE_EXCEPTIONS:
+        return None
+    if not is_shapeable:
         return None
     try:
         shape = obj.shape

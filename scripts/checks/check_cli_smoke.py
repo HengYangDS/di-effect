@@ -62,7 +62,7 @@ ENV_FINGERPRINT_SOURCES = (
     '.config/requirements/requirements-dev.txt',
     'pyproject.toml',
 )
-_ENV_FINGERPRINT: Optional[str] = None
+_ENV_FINGERPRINT = None  # type: Optional[str]
 _VERSION_FLAG_RE = re.compile(r'(?<![\w-])--version(?![\w-])')
 _NO_VERSION_FLAG_RE = re.compile(r'(?<![\w-])--no-version(?![\w-])')
 

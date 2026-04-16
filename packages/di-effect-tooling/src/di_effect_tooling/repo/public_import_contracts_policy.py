@@ -10,7 +10,9 @@ Boundary: Parse tracked policy only; no repository scanning here.
 # ============================================================================
 
 from pathlib import Path
+from typing import Dict
 from typing import Tuple
+from typing import cast
 
 from di_effect_compat.attrs import frozen
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
@@ -41,10 +43,10 @@ PUBLIC_IMPORT_CONTRACTS_POLICY_DEFAULT_PATH = Path(
 )
 PUBLIC_IMPORT_CONTRACTS_POLICY_PATH = PUBLIC_IMPORT_CONTRACTS_POLICY_DEFAULT_PATH.as_posix()
 
-PUBLIC_IMPORT_CONTRACTS_TARGETS: object
-PUBLIC_IMPORT_CONTRACTS_CODE_FENCE_LANGUAGES: object
-PUBLIC_IMPORT_CONTRACTS_ALLOW_CONTEXT_TOKENS: object
-PUBLIC_IMPORT_CONTRACTS_CONTRACTS: object
+PUBLIC_IMPORT_CONTRACTS_TARGETS = None  # type: object
+PUBLIC_IMPORT_CONTRACTS_CODE_FENCE_LANGUAGES = None  # type: object
+PUBLIC_IMPORT_CONTRACTS_ALLOW_CONTEXT_TOKENS = None  # type: object
+PUBLIC_IMPORT_CONTRACTS_CONTRACTS = None  # type: object
 
 
 @frozen
@@ -87,9 +89,10 @@ def _as_contracts(raw: object) -> Tuple[PublicImportContract, ...]:
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected list[dict], got {type(item).__name__}')
-        symbol = str(item.get('symbol', '')).strip()
-        canonical_import = str(item.get('canonical_import', '')).strip()
-        forbidden_from = _as_string_tuple(item.get('forbidden_from', []))
+        item_mapping = cast(Dict[str, object], item)
+        symbol = str(item_mapping.get('symbol', '')).strip()
+        canonical_import = str(item_mapping.get('canonical_import', '')).strip()
+        forbidden_from = _as_string_tuple(item_mapping.get('forbidden_from', []))
         if not symbol:
             raise ValueError('Each contract requires a non-empty symbol')
         if not canonical_import:

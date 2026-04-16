@@ -476,6 +476,11 @@ class _CompatImportVisitor(ast.NodeVisitor):
         if node.value == '-c':
             self.has_inline_python_command = True
 
+    def visit_Str(self, node: ast.Str) -> None:  # noqa: N802
+        """Track whether the source tree contains a literal ``-c`` token."""
+        if node.s == '-c':
+            self.has_inline_python_command = True
+
     def visit_Import(self, node: ast.Import) -> None:  # noqa: N802
         """Scan one ``import ...`` statement for direct compat violations."""
         lineno = _node_lineno(node)

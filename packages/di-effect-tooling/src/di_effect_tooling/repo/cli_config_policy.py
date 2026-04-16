@@ -41,14 +41,14 @@ CLI_CONFIG_POLICY_ENV = 'DI_EFFECT_CLI_CONFIG_POLICY_PATH'
 CLI_CONFIG_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/cli_config.toml')
 CLI_CONFIG_POLICY_PATH = CLI_CONFIG_POLICY_DEFAULT_PATH.as_posix()
 
-CLI_CONFIG_REQUIRED_TOKENS: object
-CLI_CONFIG_ENTRYPOINT_TOKENS: object
-CLI_CONFIG_SCRIPT_PATH_TOKEN: object
-CLI_CONFIG_DOC_PATH: object
-CLI_CONFIG_CACHE_ENABLE_ENV: object
-CLI_CONFIG_CACHE_PATH_ENV: object
-CLI_CONFIG_DEFAULT_CACHE_PATH: object
-CLI_CONFIG_CACHE_VERSION: object
+CLI_CONFIG_REQUIRED_TOKENS = None  # type: object
+CLI_CONFIG_ENTRYPOINT_TOKENS = None  # type: object
+CLI_CONFIG_SCRIPT_PATH_TOKEN = None  # type: object
+CLI_CONFIG_DOC_PATH = None  # type: object
+CLI_CONFIG_CACHE_ENABLE_ENV = None  # type: object
+CLI_CONFIG_CACHE_PATH_ENV = None  # type: object
+CLI_CONFIG_DEFAULT_CACHE_PATH = None  # type: object
+CLI_CONFIG_CACHE_VERSION = None  # type: object
 
 # ============================================================================
 # Private Helpers

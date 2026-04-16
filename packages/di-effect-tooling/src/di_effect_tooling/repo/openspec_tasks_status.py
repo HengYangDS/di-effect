@@ -11,6 +11,7 @@ Boundary: Local file reads and pure string parsing only.
 
 import re
 from pathlib import Path
+from typing import Match
 from typing import Optional
 
 from di_effect_compat.attrs import frozen
@@ -182,11 +183,11 @@ def read_openspec_tasks_status(tasks_path: Path) -> OpenSpecTasksStatus:
 # ============================================================================
 
 
-def _optional_group(match: Optional[re.Match], group: str) -> Optional[str]:
+def _optional_group(match: Optional[Match[str]], group: str) -> Optional[str]:
     """Return one stripped regex group when present.
 
     Args:
-        match (Optional[re.Match]): Value for `match`.
+        match (Optional[Match[str]]): Value for `match`.
         group (str): Value for `group`.
 
     Returns:
@@ -198,11 +199,11 @@ def _optional_group(match: Optional[re.Match], group: str) -> Optional[str]:
     return text or None
 
 
-def _optional_int(match: Optional[re.Match], group: str) -> Optional[int]:
+def _optional_int(match: Optional[Match[str]], group: str) -> Optional[int]:
     """Return one integer regex group when present.
 
     Args:
-        match (Optional[re.Match]): Value for `match`.
+        match (Optional[Match[str]]): Value for `match`.
         group (str): Value for `group`.
 
     Returns:

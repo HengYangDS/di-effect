@@ -149,13 +149,17 @@ def _parse_iso_with_format(base: str, tz_suffix: str, fmt: str) -> Optional[Any]
     Returns:
         Optional[Any]: Return value.
     """
+    if fmt == '%Y-%m-%d':
+        try:
+            year, month, day = (int(part) for part in base.split('-'))
+            return datetime.date(year, month, day)
+        except ValueError:
+            return None
     value = f'{base}{tz_suffix}'
     try:
         parsed = datetime.datetime.strptime(value, f'{fmt}%z')
     except ValueError:
         return None
-    if fmt == '%Y-%m-%d':
-        return parsed.date()
     return parsed
 
 
@@ -171,20 +175,7 @@ def _parse_iso_manual(value: str) -> Any:
     Raises:
         ValueError: Raised when the operation fails.
     """
-    base, tz_suffix = _split_iso_tz(value)
-    has_tz = tz_suffix is not None
-    tz_suffix = _normalize_tz_suffix(tz_suffix) if tz_suffix else TZ_DEFAULT_SUFFIX
-    for fmt in ISO_PARSE_FORMATS:
-        parsed = _parse_iso_with_format(base, tz_suffix, fmt)
-        if parsed is None:
-            continue
-        if not has_tz and getattr(parsed, 'tzinfo', None) is not None:
-            try:
-                return parsed.replace(tzinfo=None)
-            except TypeError:
-                return parsed
-        return parsed
-    raise ValueError(f'Invalid isoformat: {value!r}')
+    return parse_isoformat(value)
 
 
 def _stdlib_isoparse(value: str) -> Any:

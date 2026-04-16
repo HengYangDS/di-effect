@@ -109,7 +109,7 @@ def materialize_slice_branch(
             input_text=commit_message,
         )
     finally:
-        temp_index_path.unlink(missing_ok=True)
+        _unlink_if_exists(temp_index_path)
     _run_git_checked(
         root_path,
         ['branch', '-f', normalized_branch, commit_sha],
@@ -141,6 +141,14 @@ def _normalize_slice_branch_name(value: object) -> str:
     if branch_text == 'integration':
         raise ValueError('Slice branch must include a suffix after integration/.')
     return branch_text
+
+
+def _unlink_if_exists(path: Path) -> None:
+    """Remove one path when present."""
+    try:
+        path.unlink()
+    except FileNotFoundError:
+        return
 
 
 def _resolve_pathspec_file(value: object, *, root: Path) -> Path:

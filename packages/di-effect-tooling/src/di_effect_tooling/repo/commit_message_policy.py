@@ -37,10 +37,10 @@ COMMIT_MESSAGE_POLICY_ENV = 'DI_EFFECT_COMMIT_MESSAGE_POLICY_PATH'
 COMMIT_MESSAGE_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/commit_message.toml')
 COMMIT_MESSAGE_POLICY_PATH = COMMIT_MESSAGE_POLICY_DEFAULT_PATH.as_posix()
 
-COMMIT_TYPES: object
-COMMIT_SUBJECT_MAX: object
-MR_TITLE_DRAFT_PREFIXES: object
-PROJECT_OVERRIDE_FILE: object
+COMMIT_TYPES = None  # type: object
+COMMIT_SUBJECT_MAX = None  # type: object
+MR_TITLE_DRAFT_PREFIXES = None  # type: object
+PROJECT_OVERRIDE_FILE = None  # type: object
 
 # ============================================================================
 # Private Helpers

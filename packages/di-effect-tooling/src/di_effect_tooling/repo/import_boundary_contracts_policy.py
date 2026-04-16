@@ -16,6 +16,7 @@ from typing import Tuple
 from typing import cast
 
 from di_effect_compat.attrs import frozen
+from di_effect_compat.map_backend import map_backend as pmap
 from di_effect_core.graph.kernel import GraphEdge
 from di_effect_core.graph.kernel import GraphKernel
 from di_effect_core.graph.kernel import GraphNode
@@ -58,15 +59,15 @@ IMPORT_BOUNDARY_CONTRACTS_POLICY_DEFAULT_PATH = Path(
 )
 IMPORT_BOUNDARY_CONTRACTS_POLICY_PATH = IMPORT_BOUNDARY_CONTRACTS_POLICY_DEFAULT_PATH.as_posix()
 
-IMPORT_BOUNDARY_SCAN_ROOTS: object
-IMPORT_BOUNDARY_INTERNAL_MODULE_EXEMPT_PATH_PREFIXES: object
-IMPORT_BOUNDARY_FORBIDDEN_INTERNAL_MODULE_PREFIXES: object
-IMPORT_BOUNDARY_FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES: object
-IMPORT_BOUNDARY_CONTRACTS_TARGET_ASSET_KIND: object
-IMPORT_BOUNDARY_CONTRACTS_TARGET_SURFACE_ROLE: object
-IMPORT_BOUNDARY_SOURCE_SCOPE_ROWS: object
-IMPORT_BOUNDARY_ALLOWED_TARGET_IDS_BY_PATH_PREFIX: object
-IMPORT_BOUNDARY_ALLOWED_TARGET_PACKAGES_BY_PATH_PREFIX: object
+IMPORT_BOUNDARY_SCAN_ROOTS = None  # type: object
+IMPORT_BOUNDARY_INTERNAL_MODULE_EXEMPT_PATH_PREFIXES = None  # type: object
+IMPORT_BOUNDARY_FORBIDDEN_INTERNAL_MODULE_PREFIXES = None  # type: object
+IMPORT_BOUNDARY_FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES = None  # type: object
+IMPORT_BOUNDARY_CONTRACTS_TARGET_ASSET_KIND = None  # type: object
+IMPORT_BOUNDARY_CONTRACTS_TARGET_SURFACE_ROLE = None  # type: object
+IMPORT_BOUNDARY_SOURCE_SCOPE_ROWS = None  # type: object
+IMPORT_BOUNDARY_ALLOWED_TARGET_IDS_BY_PATH_PREFIX = None  # type: object
+IMPORT_BOUNDARY_ALLOWED_TARGET_PACKAGES_BY_PATH_PREFIX = None  # type: object
 _IMPORT_BOUNDARY_SOURCE_SCOPE_NODE_KIND = 'source_scope_contract'
 _IMPORT_BOUNDARY_TARGET_ASSET_NODE_KIND = 'target_asset'
 _IMPORT_BOUNDARY_ALLOWS_RELATION = 'allows'
@@ -211,7 +212,9 @@ def _relation_graph(rows: Tuple[ImportBoundarySourceScopeContract, ...]) -> Grap
         GraphNode(
             _source_scope_node_id(row.source_scope_id),
             kind=_IMPORT_BOUNDARY_SOURCE_SCOPE_NODE_KIND,
-            attributes={'source_scope_id': row.source_scope_id, 'path_prefix': row.path_prefix},
+            attributes=pmap(
+                {'source_scope_id': row.source_scope_id, 'path_prefix': row.path_prefix}
+            ),
         )
         for row in rows
     )
@@ -219,7 +222,7 @@ def _relation_graph(rows: Tuple[ImportBoundarySourceScopeContract, ...]) -> Grap
         GraphNode(
             _target_asset_node_id(target_id),
             kind=_IMPORT_BOUNDARY_TARGET_ASSET_NODE_KIND,
-            attributes={'target_asset_id': target_id},
+            attributes=pmap({'target_asset_id': target_id}),
         )
         for target_id in sorted({target_id for row in rows for target_id in row.allowed_target_ids})
     )

@@ -37,11 +37,11 @@ ROOT_ARTIFACTS_POLICY_ENV = 'DI_EFFECT_ROOT_ARTIFACTS_POLICY_PATH'
 ROOT_ARTIFACTS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/root_artifacts.toml')
 ROOT_ARTIFACTS_POLICY_PATH = ROOT_ARTIFACTS_POLICY_DEFAULT_PATH.as_posix()
 
-ROOT_ARTIFACTS: object
-ROOT_GLOBS: object
-ROOT_SQLITE_GLOBS: object
-ROOT_MEMORY_PLACEHOLDER_GLOBS: object
-ROOT_PRESERVE_FIRST_ARTIFACTS: object
+ROOT_ARTIFACTS = None  # type: object
+ROOT_GLOBS = None  # type: object
+ROOT_SQLITE_GLOBS = None  # type: object
+ROOT_MEMORY_PLACEHOLDER_GLOBS = None  # type: object
+ROOT_PRESERVE_FIRST_ARTIFACTS = None  # type: object
 
 # ============================================================================
 # Private Helpers

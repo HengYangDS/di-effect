@@ -9,9 +9,9 @@ Boundary: Row normalization only; no IO or reporting side effects.
 # Imports
 # ============================================================================
 
-from collections.abc import Sequence
 from typing import Dict
 from typing import List
+from typing import Sequence
 
 from di_effect_contracts.repo.task_kernel_metadata import TASK_KERNEL_METADATA_LIST_FIELDS
 from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_snapshot
@@ -75,7 +75,9 @@ def chronicle_string_tokens(value: object) -> List[str]:
 def chronicle_row_tokens(row: Dict[str, object], *, key: str) -> List[str]:
     """Return normalized token lists from one chronicle row with compatibility fallbacks."""
     if key in TASK_KERNEL_METADATA_LIST_FIELDS:
-        return list(chronicle_task_kernel_metadata_snapshot(row).get(key) or [])
+        return normalize_task_kernel_metadata_tokens(
+            chronicle_task_kernel_metadata_snapshot(row).get(key)
+        )
     values = row.get(key)
     if key == 'subject_ids' and not isinstance(values, (list, tuple)):
         values = row.get('pivot_ids')
@@ -91,7 +93,9 @@ def chronicle_row_tokens(row: Dict[str, object], *, key: str) -> List[str]:
 
 def chronicle_transition_reuse_decisions(row: Dict[str, object]) -> List[str]:
     """Return normalized reuse decisions for one chronicle row."""
-    return list(chronicle_task_kernel_metadata_snapshot(row).get('transition_reuse_decisions') or [])
+    return normalize_task_kernel_metadata_tokens(
+        chronicle_task_kernel_metadata_snapshot(row).get('transition_reuse_decisions')
+    )
 
 
 def chronicle_compaction_required(row: Dict[str, object]) -> bool:

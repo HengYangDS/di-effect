@@ -10,8 +10,10 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 from pathlib import Path
+from typing import Dict
 from typing import Optional
 from typing import Tuple
+from typing import cast
 
 from di_effect_compat.attrs import frozen
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
@@ -41,9 +43,9 @@ PACKAGE_METADATA_POLICY_ENV = 'DI_EFFECT_PACKAGE_METADATA_POLICY_PATH'
 PACKAGE_METADATA_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/package_metadata.toml')
 PACKAGE_METADATA_POLICY_PATH = PACKAGE_METADATA_POLICY_DEFAULT_PATH.as_posix()
 
-PACKAGE_METADATA_CANONICAL_PACKAGE: object
-PACKAGE_TOPOLOGY_ROWS: object
-PACKAGE_TOPOLOGY_BY_NAME: object
+PACKAGE_METADATA_CANONICAL_PACKAGE = None  # type: object
+PACKAGE_TOPOLOGY_ROWS = None  # type: object
+PACKAGE_TOPOLOGY_BY_NAME = None  # type: object
 
 PACKAGE_TOPOLOGY_TRACKS = (
     'shared',
@@ -131,6 +133,74 @@ def _optional_string(raw: object, *, field: str) -> Optional[str]:
     return token or None
 
 
+def _require_allowed_string(
+    raw: object,
+    *,
+    field: str,
+    allowed: Tuple[str, ...],
+) -> str:
+    """Return one required string constrained to an allowed value set."""
+    token = _require_non_empty_string(raw, field=field)
+    if token not in allowed:
+        raise ValueError(f'{field} must be one of: {", ".join(allowed)}')
+    return token
+
+
+def _validate_package_topology_target(
+    *,
+    name: str,
+    disposition: str,
+    target: Optional[str],
+) -> None:
+    """Validate one package topology target/disposition pairing."""
+    if disposition in {'keep', 'dissolve'} and target is not None:
+        raise ValueError('package.target must be empty when package.disposition is not "fold"')
+    if disposition != 'fold':
+        return
+    if target is None:
+        raise ValueError('package.target must be set when package.disposition = "fold"')
+    if target == name:
+        raise ValueError('package.target must differ from package.name when folding')
+
+
+def _parse_package_topology_row(item: object) -> PackageTopologyRecord:
+    """Return one parsed package topology row from the policy payload."""
+    if not isinstance(item, dict):
+        raise TypeError(f'Expected package list[dict], got {type(item).__name__}')
+    item_mapping = cast(Dict[str, object], item)
+    name = _require_non_empty_string(item_mapping.get('name'), field='package.name')
+    track = _require_allowed_string(
+        item_mapping.get('track'),
+        field='package.track',
+        allowed=PACKAGE_TOPOLOGY_TRACKS,
+    )
+    role = _require_allowed_string(
+        item_mapping.get('role'),
+        field='package.role',
+        allowed=PACKAGE_TOPOLOGY_ROLES,
+    )
+    disposition = _require_allowed_string(
+        item_mapping.get('disposition'),
+        field='package.disposition',
+        allowed=PACKAGE_TOPOLOGY_DISPOSITIONS,
+    )
+    reason = _require_non_empty_string(item_mapping.get('reason'), field='package.reason')
+    target = _optional_string(item_mapping.get('target'), field='package.target')
+    _validate_package_topology_target(
+        name=name,
+        disposition=disposition,
+        target=target,
+    )
+    return PackageTopologyRecord(
+        name=name,
+        track=track,
+        role=role,
+        disposition=disposition,
+        reason=reason,
+        target=target,
+    )
+
+
 def _parse_package_topology_rows(raw: object) -> Tuple[PackageTopologyRecord, ...]:
     """Return parsed package topology rows from policy TOML."""
     if raw is None:
@@ -140,46 +210,11 @@ def _parse_package_topology_rows(raw: object) -> Tuple[PackageTopologyRecord, ..
     rows = []
     seen_names = set()
     for item in raw:
-        if not isinstance(item, dict):
-            raise TypeError(f'Expected package list[dict], got {type(item).__name__}')
-        name = _require_non_empty_string(item.get('name'), field='package.name')
-        if name in seen_names:
-            raise ValueError(f'duplicate package topology row for {name!r}')
-        track = _require_non_empty_string(item.get('track'), field='package.track')
-        if track not in PACKAGE_TOPOLOGY_TRACKS:
-            allowed = ', '.join(PACKAGE_TOPOLOGY_TRACKS)
-            raise ValueError(f'package.track must be one of: {allowed}')
-        role = _require_non_empty_string(item.get('role'), field='package.role')
-        if role not in PACKAGE_TOPOLOGY_ROLES:
-            allowed = ', '.join(PACKAGE_TOPOLOGY_ROLES)
-            raise ValueError(f'package.role must be one of: {allowed}')
-        disposition = _require_non_empty_string(
-            item.get('disposition'),
-            field='package.disposition',
-        )
-        if disposition not in PACKAGE_TOPOLOGY_DISPOSITIONS:
-            allowed = ', '.join(PACKAGE_TOPOLOGY_DISPOSITIONS)
-            raise ValueError(f'package.disposition must be one of: {allowed}')
-        reason = _require_non_empty_string(item.get('reason'), field='package.reason')
-        target = _optional_string(item.get('target'), field='package.target')
-        if disposition in {'keep', 'dissolve'} and target is not None:
-            raise ValueError('package.target must be empty when package.disposition is not "fold"')
-        if disposition == 'fold':
-            if target is None:
-                raise ValueError('package.target must be set when package.disposition = "fold"')
-            if target == name:
-                raise ValueError('package.target must differ from package.name when folding')
-        rows.append(
-            PackageTopologyRecord(
-                name=name,
-                track=track,
-                role=role,
-                disposition=disposition,
-                reason=reason,
-                target=target,
-            )
-        )
-        seen_names.add(name)
+        row = _parse_package_topology_row(item)
+        if row.name in seen_names:
+            raise ValueError(f'duplicate package topology row for {row.name!r}')
+        rows.append(row)
+        seen_names.add(row.name)
     return tuple(rows)
 
 

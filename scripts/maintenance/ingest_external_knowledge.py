@@ -362,7 +362,7 @@ def _is_allowlisted(host: str, allowlist: Sequence[str]) -> bool:
 def _write_learning_memory(*, memory_db_path: Path, records: Sequence[Dict[str, object]]) -> None:
     """Persist ingest records into SQLite memory table."""
     memory_db_path.parent.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(memory_db_path) as conn:
+    with sqlite3.connect(str(memory_db_path)) as conn:
         conn.execute(
             'CREATE TABLE IF NOT EXISTS learning_memory ('
             'id INTEGER PRIMARY KEY AUTOINCREMENT, '

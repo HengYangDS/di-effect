@@ -36,10 +36,10 @@ BOM_POLICY_ENV = 'DI_EFFECT_BOM_POLICY_PATH'
 BOM_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/bom.toml')
 BOM_POLICY_PATH = BOM_POLICY_DEFAULT_PATH.as_posix()
 
-BOM_CACHE_ENABLE_ENV: object
-BOM_CACHE_PATH_ENV: object
-BOM_DEFAULT_CACHE_PATH: object
-BOM_CACHE_VERSION: object
+BOM_CACHE_ENABLE_ENV = None  # type: object
+BOM_CACHE_PATH_ENV = None  # type: object
+BOM_DEFAULT_CACHE_PATH = None  # type: object
+BOM_CACHE_VERSION = None  # type: object
 
 # ============================================================================
 # Private Helpers

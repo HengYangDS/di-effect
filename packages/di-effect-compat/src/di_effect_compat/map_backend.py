@@ -227,9 +227,6 @@ def map_backend(
     Notes:
         Auto mode selects the first available backend each call.
 
-
-
-
     Examples:
         >>> map_backend({'k': 'v'})
     """
@@ -257,9 +254,6 @@ def map_backend_info(
 
     Notes:
         Auto mode selects the first available backend.
-
-
-
 
     Examples:
         >>> map_backend_info()

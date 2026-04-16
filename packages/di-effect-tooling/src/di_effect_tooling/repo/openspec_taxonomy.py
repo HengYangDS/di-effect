@@ -379,7 +379,8 @@ def _normalize_taxonomy_overview_markdown(root: Path, content: str) -> str:
         str: Computed result.
 
     Raises:
-        ValueError: Raised when markdown normalization is unavailable.
+        ValueError: Raised when markdown normalization fails for reasons other than
+            missing mdformat runtime support.
     """
     path = root / OPENSPEC_TAXONOMY_README_PATH
     try:
@@ -388,10 +389,99 @@ def _normalize_taxonomy_overview_markdown(root: Path, content: str) -> str:
             content,
             config_dir=resolve_mdformat_config_dir(root),
         )
-    except (ModuleNotFoundError, RuntimeError) as exc:
-        message = 'Failed to normalize OpenSpec taxonomy overview markdown: {0}'.format(exc)
-        raise ValueError(message) from exc
+    except ModuleNotFoundError:
+        normalized = _fallback_taxonomy_overview_markdown(content)
+    except RuntimeError as exc:
+        if _is_missing_mdformat_runtime_error(exc):
+            normalized = _fallback_taxonomy_overview_markdown(content)
+        else:
+            message = 'Failed to normalize OpenSpec taxonomy overview markdown: {0}'.format(exc)
+            raise ValueError(message) from exc
     return normalized.rstrip('\n') + '\n'
+
+
+def _is_missing_mdformat_runtime_error(exc: RuntimeError) -> bool:
+    """Return whether one runtime error reflects missing mdformat support."""
+    return 'mdformat runtime is unavailable' in str(exc)
+
+
+def _fallback_taxonomy_overview_markdown(content: str) -> str:
+    """Return lightweight stable markdown for taxonomy overview tables."""
+    lines = content.rstrip('\n').splitlines()
+    normalized: List[str] = []
+    index = 0
+    while index < len(lines):
+        if _is_table_block_start(lines, index):
+            table_lines, index = _consume_table_block(lines, index)
+            normalized.extend(_format_table_block(table_lines))
+            continue
+        normalized.append(lines[index])
+        index += 1
+    return '\n'.join(normalized)
+
+
+def _is_table_block_start(lines: List[str], index: int) -> bool:
+    """Return whether one line starts a pipe-table block."""
+    if index + 1 >= len(lines):
+        return False
+    return _is_table_row(lines[index]) and _is_table_separator_row(lines[index + 1])
+
+
+def _consume_table_block(lines: List[str], index: int) -> Tuple[List[str], int]:
+    """Return one contiguous pipe-table block and the next scan index."""
+    table_lines: List[str] = []
+    while index < len(lines) and _is_table_row(lines[index]):
+        table_lines.append(lines[index])
+        index += 1
+    return table_lines, index
+
+
+def _is_table_row(line: str) -> bool:
+    """Return whether one line uses pipe-table syntax."""
+    stripped = line.strip()
+    return stripped.startswith('|') and stripped.endswith('|')
+
+
+def _is_table_separator_row(line: str) -> bool:
+    """Return whether one table row is the separator marker row."""
+    if not _is_table_row(line):
+        return False
+    cells = _split_table_row(line)
+    if not cells:
+        return False
+    return all(re.match(r'^:?-{3,}:?$', cell) for cell in cells)
+
+
+def _split_table_row(line: str) -> List[str]:
+    """Split one pipe-table row into stripped cells."""
+    stripped = line.strip().strip('|')
+    return [cell.strip() for cell in stripped.split('|')]
+
+
+def _format_table_block(lines: List[str]) -> List[str]:
+    """Format one pipe-table block with stable column widths."""
+    rows = [_split_table_row(line) for line in lines]
+    column_count = max(len(row) for row in rows) if rows else 0
+    padded_rows = [row + [''] * (column_count - len(row)) for row in rows]
+    content_rows = [
+        row for row in padded_rows if not all(re.match(r'^:?-{3,}:?$', cell) for cell in row)
+    ]
+    widths = [
+        max([3] + [len(row[column]) for row in content_rows]) for column in range(column_count)
+    ]
+    formatted: List[str] = []
+    for row_index, row in enumerate(padded_rows):
+        if row_index == 1 and _is_table_separator_row(lines[row_index]):
+            formatted.append(
+                '| ' + ' | '.join('-' * widths[column] for column in range(column_count)) + ' |'
+            )
+            continue
+        formatted.append(
+            '| '
+            + ' | '.join(row[column].ljust(widths[column]) for column in range(column_count))
+            + ' |'
+        )
+    return formatted
 
 
 def _family_lines(rows: Tuple[CapabilityOverview, ...]) -> List[str]:

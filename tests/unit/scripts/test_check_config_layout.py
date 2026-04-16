@@ -7,6 +7,7 @@
 import tempfile
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Dict
 
 import pytest
 
@@ -27,7 +28,7 @@ def _short_temp_root():
         yield Path(temp_dir)
 
 
-def _write_toml(path: Path, payload: dict[str, object], *, encoding: str = 'utf-8') -> None:
+def _write_toml(path: Path, payload: Dict[str, object], *, encoding: str = 'utf-8') -> None:
     write_toml_mapping(path, payload, encoding=encoding, ensure_parent=True)
 
 

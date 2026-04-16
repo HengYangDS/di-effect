@@ -10,7 +10,9 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 from pathlib import Path
+from typing import Dict
 from typing import Tuple
+from typing import cast
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
@@ -57,23 +59,23 @@ CROSS_PLATFORM_COMPAT_POLICY_SOURCE_PATH = resolve_policy_path(
     default_rel=CROSS_PLATFORM_COMPAT_POLICY_DEFAULT_PATH,
 ).as_posix()
 _FIX_PAIR_SIZE = 2
-CROSS_PLATFORM_COMPAT_SCAN_SUFFIXES: Tuple[str, ...] = ()
-CROSS_PLATFORM_COMPAT_ROOT_SCAN_GLOBS: Tuple[str, ...] = ()
-CROSS_PLATFORM_COMPAT_SCAN_IGNORE_PREFIXES: Tuple[str, ...] = ()
+CROSS_PLATFORM_COMPAT_SCAN_SUFFIXES = ()  # type: Tuple[str, ...]
+CROSS_PLATFORM_COMPAT_ROOT_SCAN_GLOBS = ()  # type: Tuple[str, ...]
+CROSS_PLATFORM_COMPAT_SCAN_IGNORE_PREFIXES = ()  # type: Tuple[str, ...]
 CROSS_PLATFORM_COMPAT_BASH_SHEBANG_REGEX = ''
-CROSS_PLATFORM_COMPAT_SHEBANG_GUARD_PREFIXES: Tuple[str, ...] = ()
-CROSS_PLATFORM_COMPAT_DISALLOWED_ABSOLUTE_PATH_PATTERNS: Tuple[str, ...] = ()
-CROSS_PLATFORM_COMPAT_DISALLOWED_ENVIRONMENT_REFERENCE_PATTERNS: Tuple[str, ...] = ()
-CROSS_PLATFORM_COMPAT_PATH_ALLOW_EXACT_PATHS: Tuple[str, ...] = ()
-CROSS_PLATFORM_COMPAT_LEGACY_FIX_PAIRS: Tuple[Tuple[str, str], ...] = ()
-CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_PREFIXES: Tuple[str, ...] = ()
-CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_EXACT_PATHS: Tuple[str, ...] = ()
-CROSS_PLATFORM_COMPAT_PLATFORM_AGNOSTIC_CI_PATTERNS: Tuple[str, ...] = ()
-CROSS_PLATFORM_COMPAT_DOC_FIX_ENTRIES: Tuple[Tuple[str, str], ...] = ()
+CROSS_PLATFORM_COMPAT_SHEBANG_GUARD_PREFIXES = ()  # type: Tuple[str, ...]
+CROSS_PLATFORM_COMPAT_DISALLOWED_ABSOLUTE_PATH_PATTERNS = ()  # type: Tuple[str, ...]
+CROSS_PLATFORM_COMPAT_DISALLOWED_ENVIRONMENT_REFERENCE_PATTERNS = ()  # type: Tuple[str, ...]
+CROSS_PLATFORM_COMPAT_PATH_ALLOW_EXACT_PATHS = ()  # type: Tuple[str, ...]
+CROSS_PLATFORM_COMPAT_LEGACY_FIX_PAIRS = ()  # type: Tuple[Tuple[str, str], ...]
+CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_PREFIXES = ()  # type: Tuple[str, ...]
+CROSS_PLATFORM_COMPAT_LEGACY_ALLOW_EXACT_PATHS = ()  # type: Tuple[str, ...]
+CROSS_PLATFORM_COMPAT_PLATFORM_AGNOSTIC_CI_PATTERNS = ()  # type: Tuple[str, ...]
+CROSS_PLATFORM_COMPAT_DOC_FIX_ENTRIES = ()  # type: Tuple[Tuple[str, str], ...]
 CROSS_PLATFORM_COMPAT_GITLEAKS_HINTS_REL_PATH = ''
-CROSS_PLATFORM_COMPAT_GITLEAKS_REQUIRED_TOKENS: Tuple[str, ...] = ()
+CROSS_PLATFORM_COMPAT_GITLEAKS_REQUIRED_TOKENS = ()  # type: Tuple[str, ...]
 CROSS_PLATFORM_COMPAT_JUSTFILE_REL_PATH = ''
-CROSS_PLATFORM_COMPAT_JUSTFILE_REQUIRED_TOKENS: Tuple[str, ...] = ()
+CROSS_PLATFORM_COMPAT_JUSTFILE_REQUIRED_TOKENS = ()  # type: Tuple[str, ...]
 CROSS_PLATFORM_COMPAT_DEFAULT_REPORT_PATH = ''
 
 # ============================================================================
@@ -181,8 +183,9 @@ def _as_doc_fix_entries(raw: object, *, label: str) -> Tuple[Tuple[str, str], ..
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected {label} list[dict], got {type(item).__name__}')
-        pattern = item.get('pattern')
-        replacement = item.get('replacement')
+        item_mapping = cast(Dict[str, object], item)
+        pattern = item_mapping.get('pattern')
+        replacement = item_mapping.get('replacement')
         if not isinstance(pattern, str) or not isinstance(replacement, str):
             raise TypeError(f'Expected {label} rows with pattern:str and replacement:str')
         pattern_text = pattern.strip()

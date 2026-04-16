@@ -15,6 +15,7 @@ from typing import Tuple
 from typing import cast
 
 from di_effect_compat.attrs import frozen
+from di_effect_compat.map_backend import map_backend as pmap
 from di_effect_core.graph.kernel import GraphKernel
 from di_effect_core.graph.kernel import GraphNode
 from di_effect_tooling.repo._repo_contract_common import name_from_prefixed_id
@@ -54,12 +55,12 @@ ASSEMBLY_DEPENDENCY_CONTRACTS_POLICY_PATH = (
     ASSEMBLY_DEPENDENCY_CONTRACTS_POLICY_DEFAULT_PATH.as_posix()
 )
 
-ASSEMBLY_DEPENDENCY_CONTRACTS_SOURCE_ASSET_KIND: object
-ASSEMBLY_DEPENDENCY_CONTRACTS_SOURCE_SURFACE_ROLE: object
-ASSEMBLY_DEPENDENCY_CONTRACTS_TARGET_ASSET_KIND: object
-ASSEMBLY_DEPENDENCY_CONTRACTS_TARGET_SURFACE_ROLE: object
-ASSEMBLY_DEPENDENCY_CONTRACT_ROWS: object
-ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES: object
+ASSEMBLY_DEPENDENCY_CONTRACTS_SOURCE_ASSET_KIND = None  # type: object
+ASSEMBLY_DEPENDENCY_CONTRACTS_SOURCE_SURFACE_ROLE = None  # type: object
+ASSEMBLY_DEPENDENCY_CONTRACTS_TARGET_ASSET_KIND = None  # type: object
+ASSEMBLY_DEPENDENCY_CONTRACTS_TARGET_SURFACE_ROLE = None  # type: object
+ASSEMBLY_DEPENDENCY_CONTRACT_ROWS = None  # type: object
+ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES = None  # type: object
 _ASSEMBLY_CONTRACT_NODE_KIND = 'assembly_contract'
 _ASSEMBLY_DEPENDENCY_RELATION = 'depends_on'
 
@@ -158,7 +159,7 @@ def _dependency_graph(rows: Tuple[AssemblyDependencyContract, ...]) -> GraphKern
         GraphNode(
             row.assembly_id,
             kind=_ASSEMBLY_CONTRACT_NODE_KIND,
-            attributes={'assembly': row.assembly},
+            attributes=pmap({'assembly': row.assembly}),
         )
         for row in rows
     )

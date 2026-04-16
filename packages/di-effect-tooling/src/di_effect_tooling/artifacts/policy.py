@@ -58,9 +58,9 @@ VAR_CANONICAL_DIRS = (
     VENV_DIRNAME,
 )
 
-VAR_ARTIFACT_SUBDIRS: object
-TOOLS_STATE_PATTERNS: object
-TOOLS_CACHE_PATTERNS: object
+VAR_ARTIFACT_SUBDIRS = None  # type: object
+TOOLS_STATE_PATTERNS = None  # type: object
+TOOLS_CACHE_PATTERNS = None  # type: object
 
 
 def _as_string_tuple(raw: object) -> Tuple[str, ...]:

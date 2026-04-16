@@ -18,8 +18,6 @@ from typing import Dict
 from typing import cast
 from typing import overload
 
-from typing_extensions import dataclass_transform
-
 attrs = cast(Any, importlib.import_module('attrs'))
 
 # ============================================================================
@@ -46,6 +44,43 @@ asdict = attrs.asdict
 has = attrs.has
 
 _ClassT = typing.TypeVar('_ClassT', bound=type)
+_DecoratorT = typing.TypeVar('_DecoratorT', bound=Callable[..., Any])
+
+
+if typing.TYPE_CHECKING:
+    from typing_extensions import dataclass_transform
+else:
+    try:
+        from typing_extensions import dataclass_transform as _runtime_dataclass_transform
+    except ImportError:  # pragma: no cover - typing_extensions is required in compat envs
+
+        def dataclass_transform(*args: Any, **kwargs: Any) -> Callable[[_DecoratorT], _DecoratorT]:
+            """Provide a no-op fallback when typing_extensions is unavailable."""
+            del args, kwargs
+
+            def _identity(function: _DecoratorT) -> _DecoratorT:
+                return function
+
+            return _identity
+
+    else:
+
+        def dataclass_transform(*args: Any, **kwargs: Any) -> Callable[[_DecoratorT], _DecoratorT]:
+            """Bridge older typing_extensions releases that lack field_specifiers."""
+            try:
+                return cast(
+                    Callable[[_DecoratorT], _DecoratorT],
+                    _runtime_dataclass_transform(*args, **kwargs),
+                )
+            except TypeError:
+
+                def _identity(function: _DecoratorT) -> _DecoratorT:
+                    return function
+
+                return cast(
+                    Callable[[_DecoratorT], _DecoratorT],
+                    _runtime_dataclass_transform(),
+                )
 
 
 @overload
@@ -178,6 +213,19 @@ def mutable(*args: Any, **kwargs: Any) -> Any:
         ...     value: int = field(default=0)
     """
     return _MUTABLE(*args, **kwargs)
+
+
+def _dataclass_transform(*args: Any, **kwargs: Any) -> Any:
+    """Preserve runtime access to the compatibility wrapper for tests and callers."""
+    return dataclass_transform(*args, **kwargs)
+
+
+def _build_attrs_dataclass_transform() -> Any:
+    """Build a dataclass_transform decorator compatible with older typing_extensions."""
+    try:
+        return _dataclass_transform(field_specifiers=(field,))
+    except TypeError:
+        return _dataclass_transform()
 
 
 # ============================================================================

@@ -153,6 +153,15 @@ PATHS_ARGUMENT = typer.Argument(
 # Helpers
 
 
+def _string_literal_value(node: ast.AST) -> Optional[str]:
+    """Return the literal string value for one AST node across Python versions."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return str(node.value)
+    if isinstance(node, ast.Str):
+        return str(node.s)
+    return None
+
+
 @app.command()
 def run(
     ctx: typer.Context,
@@ -688,9 +697,10 @@ def _all_entries(tree: ast.Module) -> Optional[List[str]]:
             return None
         entries: List[str] = []
         for elt in value.elts:
-            if not (isinstance(elt, ast.Constant) and isinstance(elt.value, str)):
+            literal = _string_literal_value(elt)
+            if literal is None:
                 return None
-            entries.append(elt.value)
+            entries.append(literal)
         return entries
     return None
 
@@ -1232,7 +1242,7 @@ def _is_main_guard(node: ast.AST) -> bool:
         return isinstance(expr, ast.Name) and expr.id == '__name__'
 
     def _is_main(expr: ast.AST) -> bool:
-        return isinstance(expr, ast.Constant) and expr.value == '__main__'
+        return _string_literal_value(expr) == '__main__'
 
     return (_is_name(left) and _is_main(right)) or (_is_name(right) and _is_main(left))
 
@@ -1704,7 +1714,7 @@ def _is_main_guard_test(test: ast.AST) -> bool:
     right = test.comparators[0]
     if not isinstance(left, ast.Name) or left.id != '__name__':
         return False
-    return isinstance(right, ast.Constant) and right.value == '__main__'
+    return _string_literal_value(right) == '__main__'
 
 
 def _main_guard_start(tree: ast.Module) -> Optional[int]:

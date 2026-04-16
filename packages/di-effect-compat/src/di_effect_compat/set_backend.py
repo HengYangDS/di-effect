@@ -9,10 +9,10 @@ Boundary: No business logic or persistence policy.
 # Imports
 # ============================================================================
 
-from collections.abc import Iterable
 from importlib import import_module
 from typing import AbstractSet
 from typing import Any
+from typing import Iterable
 from typing import Optional
 from typing import TypeVar
 from typing import cast

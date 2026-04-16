@@ -374,6 +374,15 @@ def _attribute_chain(node: ast.AST) -> str:
     return '{0}.{1}'.format(prefix, node.attr)
 
 
+def _string_literal_value(node: ast.AST) -> Optional[str]:
+    """Return the literal string value for one AST node across Python versions."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return str(node.value)
+    if isinstance(node, ast.Str):
+        return str(node.s)
+    return None
+
+
 def _function_body_without_docstring(node: ast.AST) -> List[ast.stmt]:
     """Return function body statements without one leading docstring literal."""
     if not isinstance(node, (ast.AsyncFunctionDef, ast.FunctionDef)):
@@ -384,8 +393,7 @@ def _function_body_without_docstring(node: ast.AST) -> List[ast.stmt]:
     first = body[0]
     if not isinstance(first, ast.Expr):
         return body
-    value = first.value
-    if not isinstance(value, ast.Constant) or not isinstance(value.value, str):
+    if _string_literal_value(first.value) is None:
         return body
     return body[1:]
 
@@ -808,18 +816,16 @@ def _call_mode_value(node: ast.Call) -> Optional[str]:
     position = 1
     if isinstance(func, ast.Attribute) and str(func.attr or '').strip() == 'open':
         position = 0
-    if len(node.args) > position and isinstance(node.args[position], ast.Constant):
-        value = node.args[position].value
-        if isinstance(value, str):
-            return str(value)
+    if len(node.args) > position:
+        value = _string_literal_value(node.args[position])
+        if value is not None:
+            return value
     for keyword in node.keywords:
         if str(keyword.arg or '').strip() != 'mode':
             continue
-        if not isinstance(keyword.value, ast.Constant):
-            continue
-        value = keyword.value.value
-        if isinstance(value, str):
-            return str(value)
+        value = _string_literal_value(keyword.value)
+        if value is not None:
+            return value
     return None
 
 
@@ -974,38 +980,46 @@ class _TextLineReadVisitor(ast.NodeVisitor):
                 self._current_tainted_names()[name] = issue_label
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:  # noqa: N802
+        """Track function scope while walking the AST."""
         self._push_scope()
         self.generic_visit(node)
         self._pop_scope()
 
     def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:  # noqa: N802
+        """Track async-function scope while walking the AST."""
         self._push_scope()
         self.generic_visit(node)
         self._pop_scope()
 
     def visit_ClassDef(self, node: ast.ClassDef) -> None:  # noqa: N802
+        """Track class scope while walking the AST."""
         self._push_scope()
         self.generic_visit(node)
         self._pop_scope()
 
     def visit_Assign(self, node: ast.Assign) -> None:  # noqa: N802
+        """Inspect assignment nodes within the current scope."""
         self._mark_targets(node.targets, node.value)
         self.generic_visit(node)
 
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:  # noqa: N802
+        """Inspect annotated assignments within the current scope."""
         if node.value is not None:
             self._mark_targets((node.target,), node.value)
         self.generic_visit(node)
 
     def visit_For(self, node: ast.For) -> None:  # noqa: N802
+        """Track loop scope while walking the AST."""
         self._mark_targets((node.target,), node.iter)
         self.generic_visit(node)
 
     def visit_AsyncFor(self, node: ast.AsyncFor) -> None:  # noqa: N802
+        """Track async-loop scope while walking the AST."""
         self._mark_targets((node.target,), node.iter)
         self.generic_visit(node)
 
     def visit_Call(self, node: ast.Call) -> None:  # noqa: N802
+        """Inspect call nodes within the current scope."""
         direct_issue_label = _is_direct_line_read_call(
             node,
             function_aliases=self._function_aliases,
@@ -1092,30 +1106,36 @@ class _DirectTextIoVisitor(ast.NodeVisitor):
         )
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:  # noqa: N802
+        """Track function scope while walking the AST."""
         self._push_scope()
         self.generic_visit(node)
         self._pop_scope()
 
     def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:  # noqa: N802
+        """Track async-function scope while walking the AST."""
         self._push_scope()
         self.generic_visit(node)
         self._pop_scope()
 
     def visit_ClassDef(self, node: ast.ClassDef) -> None:  # noqa: N802
+        """Track class scope while walking the AST."""
         self._push_scope()
         self.generic_visit(node)
         self._pop_scope()
 
     def visit_Assign(self, node: ast.Assign) -> None:  # noqa: N802
+        """Inspect assignment nodes within the current scope."""
         self._mark_targets(node.targets, node.value)
         self.generic_visit(node)
 
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:  # noqa: N802
+        """Inspect annotated assignments within the current scope."""
         if node.value is not None:
             self._mark_targets((node.target,), node.value)
         self.generic_visit(node)
 
     def visit_Call(self, node: ast.Call) -> None:  # noqa: N802
+        """Inspect call nodes within the current scope."""
         func = node.func
         if isinstance(func, ast.Attribute) and not self._is_canonical_text_module_expr(func.value):
             attr_name = str(func.attr or '').strip()
@@ -1139,6 +1159,7 @@ class _DirectTextHandleOpenVisitor(ast.NodeVisitor):
         return list(self._issues)
 
     def visit_Call(self, node: ast.Call) -> None:  # noqa: N802
+        """Inspect call nodes within the current scope."""
         issue_label = _direct_text_handle_open_issue_label(node)
         if issue_label is not None:
             self._issues.append(f'{self._rel_path}:{node.lineno}: {issue_label}')
@@ -1150,7 +1171,7 @@ def _call_uses_lossy_errors(node: ast.Call) -> bool:
     for keyword in node.keywords:
         if str(keyword.arg or '').strip() != 'errors':
             continue
-        if isinstance(keyword.value, ast.Constant) and keyword.value.value == 'replace':
+        if _string_literal_value(keyword.value) == 'replace':
             return True
     return False
 
@@ -1161,10 +1182,8 @@ def _decode_call_uses_lossy_errors(node: ast.Call) -> bool:
         return False
     if str(node.func.attr or '').strip() != 'decode':
         return False
-    if len(node.args) >= 2:
-        value = node.args[1]
-        if isinstance(value, ast.Constant) and value.value == 'replace':
-            return True
+    if len(node.args) >= 2 and _string_literal_value(node.args[1]) == 'replace':
+        return True
     return _call_uses_lossy_errors(node)
 
 
@@ -1181,6 +1200,7 @@ class _LossyExternalTextVisitor(ast.NodeVisitor):
         return list(self._issues)
 
     def visit_Call(self, node: ast.Call) -> None:  # noqa: N802
+        """Inspect call nodes within the current scope."""
         if _decode_call_uses_lossy_errors(node):
             self._issues.append(f'{self._rel_path}:{node.lineno}: {LOSSY_BYTES_DECODE_ISSUE}')
             self.generic_visit(node)
@@ -1410,21 +1430,25 @@ class _JsonFileWriteVisitor(ast.NodeVisitor):
         self._file_handle_scopes.pop()
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:  # noqa: N802
+        """Track function scope while walking the AST."""
         self._push_scope()
         self.generic_visit(node)
         self._pop_scope()
 
     def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:  # noqa: N802
+        """Track async-function scope while walking the AST."""
         self._push_scope()
         self.generic_visit(node)
         self._pop_scope()
 
     def visit_ClassDef(self, node: ast.ClassDef) -> None:  # noqa: N802
+        """Track class scope while walking the AST."""
         self._push_scope()
         self.generic_visit(node)
         self._pop_scope()
 
     def visit_With(self, node: ast.With) -> None:  # noqa: N802
+        """Track context-manager scope while walking the AST."""
         extra_handles: Set[str] = set()
         for item in node.items:
             if item.optional_vars is None or not _is_file_open_call(item.context_expr):
@@ -1442,6 +1466,7 @@ class _JsonFileWriteVisitor(ast.NodeVisitor):
         self._pop_scope()
 
     def visit_AsyncWith(self, node: ast.AsyncWith) -> None:  # noqa: N802
+        """Track async context-manager scope while walking the AST."""
         extra_handles: Set[str] = set()
         for item in node.items:
             if item.optional_vars is None or not _is_file_open_call(item.context_expr):
@@ -1459,15 +1484,18 @@ class _JsonFileWriteVisitor(ast.NodeVisitor):
         self._pop_scope()
 
     def visit_Assign(self, node: ast.Assign) -> None:  # noqa: N802
+        """Inspect assignment nodes within the current scope."""
         self._mark_targets(node.targets, node.value)
         self.generic_visit(node)
 
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:  # noqa: N802
+        """Inspect annotated assignments within the current scope."""
         if node.value is not None:
             self._mark_targets((node.target,), node.value)
         self.generic_visit(node)
 
     def visit_Call(self, node: ast.Call) -> None:  # noqa: N802
+        """Inspect call nodes within the current scope."""
         func = node.func
         if isinstance(func, ast.Attribute):
             attr_name = str(func.attr or '').strip()
@@ -1563,9 +1591,10 @@ class _JsonFileWriteVisitor(ast.NodeVisitor):
 def _contains_toml_path_literal(node: ast.AST) -> bool:
     """Return whether one expression contains a TOML path literal."""
     for child in ast.walk(node):
-        if not isinstance(child, ast.Constant) or not isinstance(child.value, str):
+        value = _string_literal_value(child)
+        if value is None:
             continue
-        value = str(child.value).strip()
+        value = value.strip()
         if value.endswith('.toml'):
             return True
     return False
@@ -1639,30 +1668,36 @@ class _TomlFileWriteVisitor(ast.NodeVisitor):
         return any(marker in window for marker in DIRECT_TOML_WRITE_ALLOW_MARKERS)
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:  # noqa: N802
+        """Track function scope while walking the AST."""
         self._push_scope()
         self.generic_visit(node)
         self._pop_scope()
 
     def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:  # noqa: N802
+        """Track async-function scope while walking the AST."""
         self._push_scope()
         self.generic_visit(node)
         self._pop_scope()
 
     def visit_ClassDef(self, node: ast.ClassDef) -> None:  # noqa: N802
+        """Track class scope while walking the AST."""
         self._push_scope()
         self.generic_visit(node)
         self._pop_scope()
 
     def visit_Assign(self, node: ast.Assign) -> None:  # noqa: N802
+        """Inspect assignment nodes within the current scope."""
         self._mark_targets(node.targets, node.value)
         self.generic_visit(node)
 
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:  # noqa: N802
+        """Inspect annotated assignments within the current scope."""
         if node.value is not None:
             self._mark_targets((node.target,), node.value)
         self.generic_visit(node)
 
     def visit_Call(self, node: ast.Call) -> None:  # noqa: N802
+        """Inspect call nodes within the current scope."""
         if self._is_allowed(node.lineno):
             self.generic_visit(node)
             return
@@ -1778,32 +1813,40 @@ class _BoundaryParseVisitor(ast.NodeVisitor):
         self._scopes.pop()
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:  # noqa: N802
+        """Track function scope while walking the AST."""
         self._with_new_scope(node)
 
     def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:  # noqa: N802
+        """Track async-function scope while walking the AST."""
         self._with_new_scope(node)
 
     def visit_ClassDef(self, node: ast.ClassDef) -> None:  # noqa: N802
+        """Track class scope while walking the AST."""
         self._with_new_scope(node)
 
     def visit_Assign(self, node: ast.Assign) -> None:  # noqa: N802
+        """Inspect assignment nodes within the current scope."""
         self._mark_targets_from_expr(node.targets, node.value)
         self.generic_visit(node)
 
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:  # noqa: N802
+        """Inspect annotated assignments within the current scope."""
         if node.value is not None:
             self._mark_targets_from_expr((node.target,), node.value)
         self.generic_visit(node)
 
     def visit_For(self, node: ast.For) -> None:  # noqa: N802
+        """Track loop scope while walking the AST."""
         self._mark_targets_from_expr((node.target,), node.iter)
         self.generic_visit(node)
 
     def visit_AsyncFor(self, node: ast.AsyncFor) -> None:  # noqa: N802
+        """Track async-loop scope while walking the AST."""
         self._mark_targets_from_expr((node.target,), node.iter)
         self.generic_visit(node)
 
     def visit_Call(self, node: ast.Call) -> None:  # noqa: N802
+        """Inspect call nodes within the current scope."""
         if (
             self._call_matcher(
                 node,

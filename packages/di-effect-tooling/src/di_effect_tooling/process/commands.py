@@ -331,19 +331,24 @@ def run_command(  # noqa: PLR0913
     if capture_output:
         stdout_value = subprocess.PIPE
         stderr_value = subprocess.PIPE
+    run_kwargs: Dict[str, Any] = {
+        'cwd': cwd_value,
+        'env': env,
+        'timeout': timeout,
+        'universal_newlines': text,
+        'encoding': encoding,
+        'errors': errors,
+        'stdout': stdout_value,
+        'stderr': stderr_value,
+    }
+    if stdin is not None:
+        run_kwargs['stdin'] = stdin
+    if input_text is not None:
+        run_kwargs['input'] = input_text
     return subprocess.run(  # noqa: S603
         list(command),
-        cwd=cwd_value,
-        env=env,
         check=check,
-        timeout=timeout,
-        universal_newlines=text,
-        encoding=encoding,
-        errors=errors,
-        stdin=stdin,
-        input=input_text,
-        stdout=stdout_value,
-        stderr=stderr_value,
+        **run_kwargs,
     )
 
 

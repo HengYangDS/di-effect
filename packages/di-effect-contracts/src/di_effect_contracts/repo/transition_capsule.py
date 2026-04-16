@@ -10,9 +10,10 @@ Boundary: Pure contract normalization only; no IO, rendering, or registry mutati
 # Imports
 # ============================================================================
 
-from collections.abc import Mapping
 from typing import Dict
 from typing import List
+from typing import Mapping
+from typing import cast
 
 # ============================================================================
 # Exports
@@ -230,7 +231,7 @@ def resolve_transition_capsule_snapshot(source: object) -> Dict[str, object]:
     payload = normalize_transition_capsule_snapshot(explicit_capsule or source)
     payload = _merge_transition_capsule_patch(payload, _legacy_task_handoff_patch(source))
     payload = _merge_transition_capsule_patch(payload, _legacy_checkpoint_patch(source))
-    if not list(payload.get('recovery_commands') or []):
+    if not normalize_transition_capsule_tokens(payload.get('recovery_commands')):
         next_action = str(payload.get('next_action') or '').strip()
         payload['recovery_commands'] = [next_action] if next_action else []
     return payload
@@ -252,7 +253,10 @@ def transition_capsule_has_handoff(source: object) -> bool:
 
 
 def _transition_capsule_defaults() -> Dict[str, object]:
-    payload = dict.fromkeys(TRANSITION_CAPSULE_TEXT_FIELDS, '')
+    payload = cast(
+        Dict[str, object],
+        dict.fromkeys(TRANSITION_CAPSULE_TEXT_FIELDS, ''),
+    )
     payload.update({field: [] for field in TRANSITION_CAPSULE_LIST_FIELDS})
     return payload
 
@@ -270,12 +274,12 @@ def _merge_transition_capsule_patch(
         if fallback:
             merged[field] = fallback
     for field in TRANSITION_CAPSULE_LIST_FIELDS:
-        values = list(merged.get(field) or [])
+        values = normalize_transition_capsule_tokens(merged.get(field))
         if values:
             continue
-        fallback = list(patch.get(field) or [])
-        if fallback:
-            merged[field] = fallback
+        fallback_values = normalize_transition_capsule_tokens(patch.get(field))
+        if fallback_values:
+            merged[field] = fallback_values
     return merged
 
 
@@ -353,72 +357,77 @@ def _legacy_checkpoint_patch(source: object) -> Dict[str, object]:
 
 
 def _source_value(source: object, key: str) -> object:
-    if isinstance(source, Mapping):
-        return _mapping_value(source, key)
+    source_mapping = _string_object_mapping(source)
+    if source_mapping:
+        return _mapping_value(source_mapping, key)
     direct = getattr(source, key, _MISSING)
     if direct is not _MISSING:
         return direct
-    capsule = getattr(source, 'transition_capsule', _MISSING)
-    if isinstance(capsule, Mapping):
+    capsule = _string_object_mapping(getattr(source, 'transition_capsule', _MISSING))
+    if capsule:
         return _mapping_value(capsule, key)
-    payload = getattr(source, 'payload', _MISSING)
-    if isinstance(payload, Mapping):
+    payload = _string_object_mapping(getattr(source, 'payload', _MISSING))
+    if payload:
         return _mapping_value(payload, key)
     return _MISSING
 
 
 def _source_field_present(source: object, key: str) -> bool:
-    if isinstance(source, Mapping):
-        if key in source:
+    source_mapping = _string_object_mapping(source)
+    if source_mapping:
+        if key in source_mapping:
             return True
-        payload = source.get('payload')
-        return isinstance(payload, Mapping) and key in payload
+        payload = _string_object_mapping(source_mapping.get('payload'))
+        return bool(payload) and key in payload
     if getattr(source, key, _MISSING) is not _MISSING:
         return True
-    payload = getattr(source, 'payload', _MISSING)
-    return isinstance(payload, Mapping) and key in payload
+    payload = _string_object_mapping(getattr(source, 'payload', _MISSING))
+    return bool(payload) and key in payload
 
 
 def _mapping_token_source(source: object, key: str) -> Mapping[str, object]:
-    if isinstance(source, Mapping):
-        value = source.get(key)
-        if isinstance(value, Mapping):
+    source_mapping = _string_object_mapping(source)
+    if source_mapping:
+        value = _string_object_mapping(source_mapping.get(key))
+        if value:
             return value
-        payload = source.get('payload')
-        if isinstance(payload, Mapping):
-            nested = payload.get(key)
-            if isinstance(nested, Mapping):
+        payload = _string_object_mapping(source_mapping.get('payload'))
+        if payload:
+            nested = _string_object_mapping(payload.get(key))
+            if nested:
                 return nested
         return {}
-    value = getattr(source, key, _MISSING)
-    if isinstance(value, Mapping):
-        return value
-    payload = getattr(source, 'payload', _MISSING)
-    if isinstance(payload, Mapping):
-        nested = payload.get(key)
-        if isinstance(nested, Mapping):
+    raw_value = getattr(source, key, None)
+    value_mapping = _string_object_mapping(raw_value)
+    if value_mapping:
+        return value_mapping
+    payload = _string_object_mapping(getattr(source, 'payload', None))
+    if payload:
+        nested = _string_object_mapping(payload.get(key))
+        if nested:
             return nested
     return {}
 
 
 def _explicit_transition_capsule_mapping(source: object) -> Mapping[str, object]:
-    if isinstance(source, Mapping):
-        capsule = source.get('transition_capsule')
-        if isinstance(capsule, Mapping):
+    source_mapping = _string_object_mapping(source)
+    if source_mapping:
+        capsule = _string_object_mapping(source_mapping.get('transition_capsule'))
+        if capsule:
             return capsule
-        payload = source.get('payload')
-        if isinstance(payload, Mapping):
-            nested = payload.get('transition_capsule')
-            if isinstance(nested, Mapping):
+        payload = _string_object_mapping(source_mapping.get('payload'))
+        if payload:
+            nested = _string_object_mapping(payload.get('transition_capsule'))
+            if nested:
                 return nested
         return {}
-    capsule = getattr(source, 'transition_capsule', _MISSING)
-    if isinstance(capsule, Mapping):
+    capsule = _string_object_mapping(getattr(source, 'transition_capsule', _MISSING))
+    if capsule:
         return capsule
-    payload = getattr(source, 'payload', _MISSING)
-    if isinstance(payload, Mapping):
-        nested = payload.get('transition_capsule')
-        if isinstance(nested, Mapping):
+    payload = _string_object_mapping(getattr(source, 'payload', _MISSING))
+    if payload:
+        nested = _string_object_mapping(payload.get('transition_capsule'))
+        if nested:
             return nested
     return {}
 
@@ -426,17 +435,24 @@ def _explicit_transition_capsule_mapping(source: object) -> Mapping[str, object]
 def _mapping_value(mapping: Mapping[str, object], key: str) -> object:
     if key in mapping:
         return mapping.get(key, _MISSING)
-    capsule = mapping.get('transition_capsule')
-    if isinstance(capsule, Mapping) and key in capsule:
+    capsule = _string_object_mapping(mapping.get('transition_capsule'))
+    if capsule and key in capsule:
         return capsule.get(key, _MISSING)
-    payload = mapping.get('payload')
-    if isinstance(payload, Mapping):
+    payload = _string_object_mapping(mapping.get('payload'))
+    if payload:
         if key in payload:
             return payload.get(key, _MISSING)
-        payload_capsule = payload.get('transition_capsule')
-        if isinstance(payload_capsule, Mapping) and key in payload_capsule:
+        payload_capsule = _string_object_mapping(payload.get('transition_capsule'))
+        if payload_capsule and key in payload_capsule:
             return payload_capsule.get(key, _MISSING)
     return _MISSING
+
+
+def _string_object_mapping(value: object) -> Mapping[str, object]:
+    """Return a typed string-key mapping view for dynamic nested payloads."""
+    if isinstance(value, Mapping):
+        return cast(Mapping[str, object], value)
+    return {}
 
 
 def _normalize_transition_capsule_field(field: str, value: object) -> object:

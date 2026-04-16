@@ -12,6 +12,7 @@ from types import SimpleNamespace
 from typing import Iterable
 from typing import List
 from typing import Optional
+from typing import Pattern
 from typing import Sequence
 from typing import Tuple
 
@@ -165,7 +166,7 @@ def _is_allowed(path: Path, allow_roots: Sequence[Path]) -> bool:
     return False
 
 
-def _iter_hits(path: Path, pattern: re.Pattern) -> List[Tuple[int, str, str]]:
+def _iter_hits(path: Path, pattern: Pattern[str]) -> List[Tuple[int, str, str]]:
     """Collect placeholder hits in a file outside code fences."""
     hits: List[Tuple[int, str, str]] = []
     in_fence = False

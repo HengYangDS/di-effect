@@ -685,6 +685,29 @@ def _run(  # noqa: C901, PLR0912, PLR0915
         primary = jobs[0]
         render_tasks.append((content_hash, primary, jobs[1:]))
 
+    if legacy_theme_issues:
+        emit_report(
+            _render_failure_report(
+                markdown_files=len(normalized_paths),
+                files_with_blocks=files_with_blocks,
+                total_blocks=total_blocks,
+                rendered_invocations=len(render_tasks),
+                skipped=skipped,
+                deduped=deduped,
+                render_failures=[],
+                legacy_theme_issues=legacy_theme_issues,
+            ),
+            level='error',
+        )
+        if cache_write_failures:
+            emit_check_notice(
+                'Mermaid render',
+                notice='failed to update {0} cache file(s); unchanged blocks may re-render on the next run'.format(
+                    cache_write_failures
+                ),
+            )
+        return 1
+
     if render_tasks:
         try:
             puppeteer_config_path = _ensure_root_safe_puppeteer_config(output_dir_path)

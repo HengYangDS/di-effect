@@ -19,6 +19,7 @@ from typing import Tuple
 from typing import cast
 
 from di_effect_compat.attrs import frozen
+from di_effect_compat.datetime import date_fromisoformat
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 
@@ -47,12 +48,12 @@ __all__ = [
 SCRIPT_PRIVATE_ACCESS_POLICY_ENV = 'DI_EFFECT_SCRIPT_PRIVATE_ACCESS_POLICY_PATH'
 SCRIPT_PRIVATE_ACCESS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/script_private_access.toml')
 SCRIPT_PRIVATE_ACCESS_POLICY_PATH = SCRIPT_PRIVATE_ACCESS_POLICY_DEFAULT_PATH.as_posix()
-SCRIPT_PRIVATE_ACCESS_SCAN_ROOTS: Tuple[str, ...] = ()
-SCRIPT_PRIVATE_ACCESS_SCAN_SUFFIXES: Tuple[str, ...] = ()
-SCRIPT_PRIVATE_ACCESS_EXCLUDE_PATHS: Tuple[str, ...] = ()
+SCRIPT_PRIVATE_ACCESS_SCAN_ROOTS = ()  # type: Tuple[str, ...]
+SCRIPT_PRIVATE_ACCESS_SCAN_SUFFIXES = ()  # type: Tuple[str, ...]
+SCRIPT_PRIVATE_ACCESS_EXCLUDE_PATHS = ()  # type: Tuple[str, ...]
 SCRIPT_PRIVATE_ACCESS_EXCEPTION_REVIEW_WINDOW_DAYS = 30
-SCRIPT_PRIVATE_ACCESS_ALLOWED_PAIR_EXCEPTIONS: Tuple['ScriptPrivateAccessException', ...] = ()
-SCRIPT_PRIVATE_ACCESS_ALLOWED_PAIRS: Tuple[str, ...] = ()
+SCRIPT_PRIVATE_ACCESS_ALLOWED_PAIR_EXCEPTIONS = ()  # type: Tuple['ScriptPrivateAccessException', ...]
+SCRIPT_PRIVATE_ACCESS_ALLOWED_PAIRS = ()  # type: Tuple[str, ...]
 SCRIPT_PRIVATE_ACCESS_FAIL_ON_STALE_ALLOWLIST = True
 
 
@@ -123,7 +124,7 @@ def _as_string_tuple(raw: object, *, normalize_paths: bool = False) -> Tuple[str
 def _as_iso_date(raw: object, *, label: str) -> date:
     token = _as_string(raw, label=label)
     try:
-        return date.fromisoformat(token)
+        return date_fromisoformat(token)
     except ValueError as exc:
         raise ValueError(f'{label} must use YYYY-MM-DD: {token!r}') from exc
 

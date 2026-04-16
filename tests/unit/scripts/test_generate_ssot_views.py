@@ -6,6 +6,7 @@
 
 from pathlib import Path
 from types import SimpleNamespace
+from typing import List
 
 from typer.testing import CliRunner
 
@@ -17,7 +18,7 @@ from scripts.docs import generate_ssot_views
 # ============================================================================
 
 
-def _write_taxonomy(path: Path, *, code: str, name: str, prefixes: list[str]) -> None:
+def _write_taxonomy(path: Path, *, code: str, name: str, prefixes: List[str]) -> None:
     write_toml_mapping(
         path,
         {'domains': [{'code': code, 'name': name, 'prefixes': prefixes}]},

@@ -12,10 +12,12 @@ Boundary: No event construction.
 import contextvars
 import uuid
 from contextlib import contextmanager
+from typing import Any
 from typing import Dict
 from typing import Iterator
 from typing import Mapping
 from typing import Optional
+from typing import cast
 
 # ============================================================================
 # Exports
@@ -65,15 +67,17 @@ def event_context(
     """
     tokens = []
     if correlation_id is not None:
-        tokens.append((_correlation_id, _correlation_id.set(_coerce_context_id(correlation_id))))
+        tokens.append(
+            (_correlation_id, cast(Any, _correlation_id).set(_coerce_context_id(correlation_id)))
+        )
     if run_id is not None:
-        tokens.append((_run_id, _run_id.set(_coerce_context_id(run_id))))
+        tokens.append((_run_id, cast(Any, _run_id).set(_coerce_context_id(run_id))))
     if scope_id is not None:
-        tokens.append((_scope_id, _scope_id.set(_coerce_context_id(scope_id))))
+        tokens.append((_scope_id, cast(Any, _scope_id).set(_coerce_context_id(scope_id))))
     if trace_id is not None:
-        tokens.append((_trace_id, _trace_id.set(_coerce_context_id(trace_id))))
+        tokens.append((_trace_id, cast(Any, _trace_id).set(_coerce_context_id(trace_id))))
     if span_id is not None:
-        tokens.append((_span_id, _span_id.set(_coerce_context_id(span_id))))
+        tokens.append((_span_id, cast(Any, _span_id).set(_coerce_context_id(span_id))))
     try:
         yield
     finally:
@@ -119,9 +123,10 @@ def event_context_map(context: Optional[Mapping[str, object]] = None) -> Dict[st
     if context is None:
         return current
     if isinstance(context, dict):
+        context_map = cast(Dict[str, object], context)
         for key, value in current.items():
-            context.setdefault(key, value)
-        return context
+            context_map.setdefault(key, value)
+        return context_map
     current.update(context)
     return current
 
@@ -150,23 +155,8 @@ def _coerce_context_id(value: Optional[object]) -> Optional[str]:
 # Module State
 # ============================================================================
 
-_correlation_id: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar[Optional[str]](
-    'di_effect_correlation_id',
-    default=None,
-)
-_run_id: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar[Optional[str]](
-    'di_effect_run_id',
-    default=None,
-)
-_scope_id: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar[Optional[str]](
-    'di_effect_scope_id',
-    default=None,
-)
-_trace_id: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar[Optional[str]](
-    'di_effect_trace_id',
-    default=None,
-)
-_span_id: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar[Optional[str]](
-    'di_effect_span_id',
-    default=None,
-)
+_correlation_id = contextvars.ContextVar('di_effect_correlation_id', default=None)  # type: contextvars.ContextVar[Optional[str]]
+_run_id = contextvars.ContextVar('di_effect_run_id', default=None)  # type: contextvars.ContextVar[Optional[str]]
+_scope_id = contextvars.ContextVar('di_effect_scope_id', default=None)  # type: contextvars.ContextVar[Optional[str]]
+_trace_id = contextvars.ContextVar('di_effect_trace_id', default=None)  # type: contextvars.ContextVar[Optional[str]]
+_span_id = contextvars.ContextVar('di_effect_span_id', default=None)  # type: contextvars.ContextVar[Optional[str]]

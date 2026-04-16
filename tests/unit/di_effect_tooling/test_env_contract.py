@@ -119,9 +119,10 @@ def test_import_does_not_require_stdlib_extension_modules() -> None:
     result = subprocess.run(
         [sys.executable, '-c', code],
         cwd=root,
-        capture_output=True,
-        text=True,
         check=False,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        universal_newlines=True,
     )
 
     assert result.returncode == 0, result.stderr

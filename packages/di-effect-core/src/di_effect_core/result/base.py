@@ -133,7 +133,7 @@ class Result(Generic[E, T]):
         _, failure_type = _resolve_outcomes()
         if not isinstance(self, failure_type):
             return []
-        error = self.error
+        error = cast(Any, self).error
         if not isinstance(error, Exception):
             return []
         chain: List[Exception] = []
@@ -183,16 +183,24 @@ class Result(Generic[E, T]):
             Result[E, U]: Mapped Result.
         """
         success_type, failure_type = _resolve_outcomes()
+        success_ctor = cast(Any, success_type)
+        failure_ctor = cast(Any, failure_type)
         if isinstance(self, success_type):
-            return success_type(
-                f(self.value),
+            return cast(
+                'Result[E, U]',
+                success_ctor(
+                    f(cast(Any, self).value),
+                    tracing_context=self.tracing_context,
+                    audit_metadata=self.audit_metadata,
+                ),
+            )
+        return cast(
+            'Result[E, U]',
+            failure_ctor(
+                cast(Any, self).error,
                 tracing_context=self.tracing_context,
                 audit_metadata=self.audit_metadata,
-            )
-        return failure_type(
-            self.error,
-            tracing_context=self.tracing_context,
-            audit_metadata=self.audit_metadata,
+            ),
         )
 
     def flat_map(self, f: Callable[[T], 'Result[E, U]']) -> 'Result[E, U]':
@@ -206,17 +214,21 @@ class Result(Generic[E, T]):
         """
         success_type, failure_type = _resolve_outcomes()
         if isinstance(self, success_type):
-            next_result = f(self.value)
+            next_result = f(cast(Any, self).value)
             tracing = _merge(self.tracing_context, next_result.tracing_context)
             audit = _merge(self.audit_metadata, next_result.audit_metadata)
             return cast(
                 'Result[E, U]',
                 attrs.evolve(next_result, tracing_context=tracing, audit_metadata=audit),
             )
-        return failure_type(
-            self.error,
-            tracing_context=self.tracing_context,
-            audit_metadata=self.audit_metadata,
+        failure_ctor = cast(Any, failure_type)
+        return cast(
+            'Result[E, U]',
+            failure_ctor(
+                cast(Any, self).error,
+                tracing_context=self.tracing_context,
+                audit_metadata=self.audit_metadata,
+            ),
         )
 
     def map_error(self, f: Callable[[E], E2]) -> 'Result[E2, T]':
@@ -229,16 +241,24 @@ class Result(Generic[E, T]):
             Result[E2, T]: Result with mapped error type.
         """
         success_type, failure_type = _resolve_outcomes()
+        success_ctor = cast(Any, success_type)
+        failure_ctor = cast(Any, failure_type)
         if isinstance(self, failure_type):
-            return failure_type(
-                f(self.error),
+            return cast(
+                'Result[E2, T]',
+                failure_ctor(
+                    f(cast(Any, self).error),
+                    tracing_context=self.tracing_context,
+                    audit_metadata=self.audit_metadata,
+                ),
+            )
+        return cast(
+            'Result[E2, T]',
+            success_ctor(
+                cast(Any, self).value,
                 tracing_context=self.tracing_context,
                 audit_metadata=self.audit_metadata,
-            )
-        return success_type(
-            self.value,
-            tracing_context=self.tracing_context,
-            audit_metadata=self.audit_metadata,
+            ),
         )
 
     def or_else(self, f: Callable[[E], 'Result[E2, T]']) -> 'Result[E2, T]':
@@ -252,17 +272,21 @@ class Result(Generic[E, T]):
         """
         success_type, failure_type = _resolve_outcomes()
         if isinstance(self, failure_type):
-            next_result = f(self.error)
+            next_result = f(cast(Any, self).error)
             tracing = _merge(self.tracing_context, next_result.tracing_context)
             audit = _merge(self.audit_metadata, next_result.audit_metadata)
             return cast(
                 'Result[E2, T]',
                 attrs.evolve(next_result, tracing_context=tracing, audit_metadata=audit),
             )
-        return success_type(
-            self.value,
-            tracing_context=self.tracing_context,
-            audit_metadata=self.audit_metadata,
+        success_ctor = cast(Any, success_type)
+        return cast(
+            'Result[E2, T]',
+            success_ctor(
+                cast(Any, self).value,
+                tracing_context=self.tracing_context,
+                audit_metadata=self.audit_metadata,
+            ),
         )
 
     def fold(self, on_failure: Callable[[E], U], on_success: Callable[[T], U]) -> U:
@@ -277,8 +301,8 @@ class Result(Generic[E, T]):
         """
         success_type, _ = _resolve_outcomes()
         if isinstance(self, success_type):
-            return on_success(self.value)
-        return on_failure(self.error)
+            return on_success(cast(Any, self).value)
+        return on_failure(cast(Any, self).error)
 
     def unwrap(self) -> T:
         """Return the success value or raise UnwrapError.
@@ -291,7 +315,7 @@ class Result(Generic[E, T]):
         """
         success_type, _ = _resolve_outcomes()
         if isinstance(self, success_type):
-            return cast(T, self.value)
+            return cast(T, cast(Any, self).value)
         raise UnwrapError(self)
 
     def expect(self, message: str) -> T:
@@ -308,7 +332,7 @@ class Result(Generic[E, T]):
         """
         success_type, _ = _resolve_outcomes()
         if isinstance(self, success_type):
-            return cast(T, self.value)
+            return cast(T, cast(Any, self).value)
         raise UnwrapError(self, message=message)
 
     @staticmethod
@@ -322,6 +346,8 @@ class Result(Generic[E, T]):
             Result[E, List[T]]: Success with list of values or first Failure.
         """
         success_type, failure_type = _resolve_outcomes()
+        success_ctor = cast(Any, success_type)
+        failure_ctor = cast(Any, failure_type)
         values: List[T] = []
         tracing = pmap()
         audit = pmap()
@@ -329,13 +355,19 @@ class Result(Generic[E, T]):
             tracing = _merge(tracing, result.tracing_context)
             audit = _merge(audit, result.audit_metadata)
             if isinstance(result, failure_type):
-                return failure_type(
-                    cast(Any, result).error,
-                    tracing_context=tracing,
-                    audit_metadata=audit,
+                return cast(
+                    'Result[E, List[T]]',
+                    failure_ctor(
+                        cast(Any, result).error,
+                        tracing_context=tracing,
+                        audit_metadata=audit,
+                    ),
                 )
             values.append(cast(T, cast(Any, result).value))
-        return success_type(values, tracing_context=tracing, audit_metadata=audit)
+        return cast(
+            'Result[E, List[T]]',
+            success_ctor(values, tracing_context=tracing, audit_metadata=audit),
+        )
 
     @staticmethod
     def traverse(items: Iterable[U], f: Callable[[U], 'Result[E, T]']) -> 'Result[E, List[T]]':
@@ -369,10 +401,14 @@ class Result(Generic[E, T]):
             Result[E, T]: Success Result instance.
         """
         success_type, _ = _resolve_outcomes()
-        return success_type(
-            value,
-            tracing_context=pmap(tracing or {}),
-            audit_metadata=pmap(audit or {}),
+        success_ctor = cast(Any, success_type)
+        return cast(
+            'Result[E, T]',
+            success_ctor(
+                value,
+                tracing_context=pmap(tracing or {}),
+                audit_metadata=pmap(audit or {}),
+            ),
         )
 
     @classmethod
@@ -394,10 +430,14 @@ class Result(Generic[E, T]):
             Result[E, T]: Failure Result instance.
         """
         _, failure_type = _resolve_outcomes()
-        return failure_type(
-            error,
-            tracing_context=pmap(tracing or {}),
-            audit_metadata=pmap(audit or {}),
+        failure_ctor = cast(Any, failure_type)
+        return cast(
+            'Result[E, T]',
+            failure_ctor(
+                error,
+                tracing_context=pmap(tracing or {}),
+                audit_metadata=pmap(audit or {}),
+            ),
         )
 
 
@@ -417,7 +457,7 @@ def _resolve_outcomes() -> Tuple[Type['Result[Any, Any]'], Type['Result[Any, Any
     """
     global _cached_outcomes  # noqa: PLW0603 - deliberate hot-path cache
     cached = _cached_outcomes
-    import di_effect_core.result.outcomes as outcomes  # noqa: PLR0402
+    from . import outcomes
 
     if cached is not None:
         cached_success, cached_failure = cached
@@ -466,4 +506,4 @@ def _next_error(error: Exception) -> Optional[Exception]:
 # Module State
 # ============================================================================
 
-_cached_outcomes: Optional[Tuple[Type['Result[Any, Any]'], Type['Result[Any, Any]']]] = None
+_cached_outcomes = None  # type: Optional[Tuple[Type['Result[Any, Any]'], Type['Result[Any, Any]']]]

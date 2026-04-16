@@ -452,7 +452,9 @@ def _resolve_task_worktree_handoff_branch(
 
 def _handoff_branch_suffix(source_branch: str) -> str:
     """Return the stable base suffix used for auto-generated handoff branches."""
-    source_suffix = str(source_branch).removeprefix('task/')
+    source_suffix = str(source_branch)
+    if source_suffix.startswith('task/'):
+        source_suffix = source_suffix[len('task/') :]
     collapsed = _HANDOFF_SUFFIX_PATTERN.sub('', source_suffix)
     return _safe_branch_suffix(collapsed)
 
@@ -557,7 +559,7 @@ def _drop_scope_from_checkout(root: Path, *, scope: DirtyWorktreeScope) -> None:
             failure_prefix='Failed to reset tracked primary changes',
         )
     for rel_path in sorted(scope.untracked_paths, key=len, reverse=True):
-        target = root / rel_path
+        target = root / str(rel_path)
         if not target.exists():
             continue
         if target.is_dir():

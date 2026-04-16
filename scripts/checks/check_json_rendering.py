@@ -153,9 +153,20 @@ def _is_allowed(path: Path, root: Path) -> bool:
     return rel in ALLOWED_PATHS
 
 
+def _constant_value(node: ast.AST):
+    """Return the literal value for legacy and modern constant nodes."""
+    if isinstance(node, ast.Constant):
+        return node.value
+    if isinstance(node, ast.NameConstant):
+        return node.value
+    if isinstance(node, ast.Str):
+        return node.s
+    return None
+
+
 def _is_forbidden_bool_constant(node: ast.AST) -> bool:
     """Return whether AST node is the forbidden boolean literal."""
-    return isinstance(node, ast.Constant) and node.value is FORBIDDEN_BOOL
+    return _constant_value(node) is FORBIDDEN_BOOL
 
 
 def _is_json_dumps_call(node: ast.AST) -> bool:
@@ -185,7 +196,7 @@ def _is_json_render_expr(node: ast.AST) -> bool:
 
 def _is_newline_constant(node: ast.AST) -> bool:
     """Return whether one node is the explicit newline string literal."""
-    return isinstance(node, ast.Constant) and node.value == '\n'
+    return _constant_value(node) == '\n'
 
 
 def _is_raw_newline_json_render(node: ast.AST) -> bool:
@@ -197,8 +208,8 @@ def _is_raw_newline_json_render(node: ast.AST) -> bool:
     if not isinstance(node, ast.JoinedStr):
         return False
     has_newline = any(
-        isinstance(value, ast.Constant) and isinstance(value.value, str) and '\n' in value.value
-        for value in node.values
+        isinstance(constant, str) and '\n' in constant
+        for constant in (_constant_value(value) for value in node.values)
     )
     return has_newline and _is_json_render_expr(node)
 

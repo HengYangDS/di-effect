@@ -42,14 +42,13 @@ PY36_COMPAT_POLICY_ENV = 'DI_EFFECT_PY36_COMPAT_POLICY_PATH'
 PY36_COMPAT_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/py36_compat.toml')
 PY36_COMPAT_POLICY_PATH = PY36_COMPAT_POLICY_DEFAULT_PATH.as_posix()
 
-PY36_COMPAT_EXTRA_ROOTS: Tuple[str, ...]
-PY36_COMPAT_EXCLUDE_GLOBS: Tuple[str, ...]
-PY36_COMPAT_DEFAULT_BASE: str
-PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS: Tuple[str, ...]
-PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS: Tuple[Tuple[str, str], ...]
-PY36_COMPAT_DISALLOWED_METHOD_CALLS: Tuple[Tuple[str, str], ...]
-PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS: Tuple[Tuple[str, str], ...]
-PY36_COMPAT_TYPING_BACKPORT_POLICY: '_Py36CompatTypingBackportPolicy'
+PY36_COMPAT_EXTRA_ROOTS = ()  # type: Tuple[str, ...]
+PY36_COMPAT_EXCLUDE_GLOBS = ()  # type: Tuple[str, ...]
+PY36_COMPAT_DEFAULT_BASE = ''  # type: str
+PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS = ()  # type: Tuple[str, ...]
+PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS = ()  # type: Tuple[Tuple[str, str], ...]
+PY36_COMPAT_DISALLOWED_METHOD_CALLS = ()  # type: Tuple[Tuple[str, str], ...]
+PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS = ()  # type: Tuple[Tuple[str, str], ...]
 
 
 @frozen
@@ -66,6 +65,9 @@ class _Py36CompatTypingBackportPolicy:
     canonical_module: str
     disallowed_stdlib_symbols: Tuple[str, ...]
     required_dependency: str
+
+
+PY36_COMPAT_TYPING_BACKPORT_POLICY = _Py36CompatTypingBackportPolicy('', (), '')  # type: _Py36CompatTypingBackportPolicy
 
 
 # ============================================================================

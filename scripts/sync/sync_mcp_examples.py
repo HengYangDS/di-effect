@@ -9,6 +9,7 @@ import re
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
+from typing import Match
 from typing import Optional
 from typing import Sequence
 
@@ -243,7 +244,7 @@ def _replace_placeholders(value: object, sample_values: Dict[str, str]) -> objec
 def _replace_placeholder_string(text: str, sample_values: Dict[str, str]) -> str:
     """Replace placeholders inside one string value."""
 
-    def _replace(match: re.Match) -> str:
+    def _replace(match: Match[str]) -> str:
         key = match.group(1)
         return sample_values.get(key, match.group(0))
 

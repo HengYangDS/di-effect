@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Iterable
 from typing import List
 from typing import Optional
+from typing import Pattern
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_lines
@@ -46,7 +47,7 @@ _CACHE_INPUT_PATHS = (
         'packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_artifact_paths_runtime.py'
     ),
 )
-_LEGACY_PATH_PATTERNS: Tuple[Tuple[str, re.Pattern[str]], ...] = (
+_LEGACY_PATH_PATTERNS: Tuple[Tuple[str, Pattern[str]], ...] = (
     (
         'artifacts/spec_toolchain_probe.live.json',
         re.compile(r'artifacts/spec_toolchain_probe\.live\.json'),

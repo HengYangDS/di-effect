@@ -4,15 +4,37 @@
 # Imports
 # ============================================================================
 
+import importlib.util
 import subprocess
+import sys
+from importlib.machinery import SourceFileLoader
 from pathlib import Path
 
 from di_effect_compat.contextlib import nullcontext
-from tests.unit.scripts._pre_commit_hook_support import pre_commit_hook
 
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def _load_pre_commit_module():
+    root = Path(__file__).resolve().parents[3]
+    hooks_dir = root / '.githooks'
+    script_path = hooks_dir / 'pre-commit'
+    sys.path.insert(0, str(hooks_dir))
+    try:
+        loader = SourceFileLoader('pre_commit_hook', str(script_path))
+        spec = importlib.util.spec_from_loader('pre_commit_hook', loader)
+        if spec is None or spec.loader is None:
+            raise RuntimeError(f'Unable to load pre-commit hook at {script_path}')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+    finally:
+        sys.path.pop(0)
+
+
+pre_commit_hook = _load_pre_commit_module()
 
 
 def test_run_pre_commit_result_uses_fast_config_for_docker_scope(monkeypatch, tmp_path: Path):

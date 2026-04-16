@@ -10,7 +10,9 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 from pathlib import Path
+from typing import Dict
 from typing import Tuple
+from typing import cast
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 
@@ -38,10 +40,10 @@ PIPELINE_SPECS_POLICY_PATH = PIPELINE_SPECS_POLICY_DEFAULT_PATH.as_posix()
 
 _ALLOWED_BUILDER_MODES = ('base_dir', 'base_dir_db_csv', 'no_args')
 
-PIPELINE_SPECS_VALIDATION_STRICT: object
-PIPELINE_SPECS_VALIDATION_PROFILE: object
-PIPELINE_SPECS_IGNORED_ISSUE_KEYS: object
-PIPELINE_SPECS_BUILDERS: object
+PIPELINE_SPECS_VALIDATION_STRICT = None  # type: object
+PIPELINE_SPECS_VALIDATION_PROFILE = None  # type: object
+PIPELINE_SPECS_IGNORED_ISSUE_KEYS = None  # type: object
+PIPELINE_SPECS_BUILDERS = None  # type: object
 
 # ============================================================================
 # Private Helpers
@@ -80,10 +82,11 @@ def _parse_builders(raw: object) -> Tuple[Tuple[str, str, str, str], ...]:
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected list[dict], got {type(item).__name__}')
-        label = item['label']
-        module = item['module']
-        callable_name = item['callable']
-        mode = item['mode']
+        item_mapping = cast(Dict[str, object], item)
+        label = item_mapping['label']
+        module = item_mapping['module']
+        callable_name = item_mapping['callable']
+        mode = item_mapping['mode']
         if (
             not isinstance(label, str)
             or not isinstance(module, str)

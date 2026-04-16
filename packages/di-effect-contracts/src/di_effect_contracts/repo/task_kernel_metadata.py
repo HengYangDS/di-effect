@@ -11,9 +11,10 @@ Boundary: Pure metadata normalization only; no IO, scoring, or markdown renderin
 # Imports
 # ============================================================================
 
-from collections.abc import Mapping
 from typing import Dict
 from typing import List
+from typing import Mapping
+from typing import cast
 
 # ============================================================================
 # Exports
@@ -82,7 +83,10 @@ def merge_task_kernel_metadata_snapshots(*sources: object) -> Dict[str, object]:
             payload[field] = bool(payload.get(field)) or bool(snapshot.get(field))
         for field in TASK_KERNEL_METADATA_LIST_FIELDS:
             payload[field] = normalize_task_kernel_metadata_tokens(
-                [*list(payload.get(field) or []), *list(snapshot.get(field) or [])]
+                [
+                    *normalize_task_kernel_metadata_tokens(payload.get(field)),
+                    *normalize_task_kernel_metadata_tokens(snapshot.get(field)),
+                ]
             )
     return payload
 
@@ -141,14 +145,22 @@ def _task_kernel_metadata_defaults() -> Dict[str, object]:
 
 
 def _source_value(source: object, key: str) -> object:
-    if isinstance(source, Mapping):
-        if key in source:
-            return source.get(key, _MISSING)
-        payload = source.get('payload')
-        if isinstance(payload, Mapping):
+    source_mapping = _string_object_mapping(source)
+    if source_mapping:
+        if key in source_mapping:
+            return source_mapping.get(key, _MISSING)
+        payload = _string_object_mapping(source_mapping.get('payload'))
+        if payload:
             return payload.get(key, _MISSING)
         return _MISSING
     return getattr(source, key, _MISSING)
+
+
+def _string_object_mapping(value: object) -> Mapping[str, object]:
+    """Return a typed string-key mapping view for dynamic payload access."""
+    if isinstance(value, Mapping):
+        return cast(Mapping[str, object], value)
+    return {}
 
 
 def _normalize_task_kernel_metadata_field(field: str, value: object) -> object:

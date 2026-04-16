@@ -56,20 +56,20 @@ __all__ = [
 FORMAT_SELECTION_POLICY_ENV = 'DI_EFFECT_FORMAT_SELECTION_POLICY_PATH'
 FORMAT_SELECTION_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/format_selection.toml')
 FORMAT_SELECTION_POLICY_PATH = FORMAT_SELECTION_POLICY_DEFAULT_PATH.as_posix()
-ROOT_ALLOWED_FILES: Set[str]
-YAML_PREFIXES: Set[str]
-XML_PREFIXES: Set[str]
-INI_PREFIXES: Set[str]
-TOOL_PREFIXES: Set[str]
-LOG_PREFIXES: Set[str]
-JSONL_PREFIXES: Set[str]
-TXT_PREFIXES: Set[str]
-TXT_ALLOWED_FILES: Set[str]
-DISALLOWED_EXTENSIONS: Set[str]
-DISALLOWED_JSON: Dict[str, str]
-JSON_ALLOWED_FILES: Set[str]
-JSON_ALLOWED_PREFIXES: Set[str]
-EXT_ALLOWLIST: Dict[str, Set[str]]
+ROOT_ALLOWED_FILES = set()  # type: Set[str]
+YAML_PREFIXES = set()  # type: Set[str]
+XML_PREFIXES = set()  # type: Set[str]
+INI_PREFIXES = set()  # type: Set[str]
+TOOL_PREFIXES = set()  # type: Set[str]
+LOG_PREFIXES = set()  # type: Set[str]
+JSONL_PREFIXES = set()  # type: Set[str]
+TXT_PREFIXES = set()  # type: Set[str]
+TXT_ALLOWED_FILES = set()  # type: Set[str]
+DISALLOWED_EXTENSIONS = set()  # type: Set[str]
+DISALLOWED_JSON = {}  # type: Dict[str, str]
+JSON_ALLOWED_FILES = set()  # type: Set[str]
+JSON_ALLOWED_PREFIXES = set()  # type: Set[str]
+EXT_ALLOWLIST = {}  # type: Dict[str, Set[str]]
 
 # ============================================================================
 # Public API

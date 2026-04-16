@@ -17,6 +17,7 @@ from typing import Mapping
 from typing import Optional
 from typing import Set
 from typing import Tuple
+from typing import cast
 
 from di_effect_compat.attrs import field
 from di_effect_compat.attrs import frozen
@@ -496,7 +497,7 @@ def _require_toml_table(value: object, *, label: str) -> Dict[str, object]:
     if not isinstance(value, dict):
         message = f'OpenSpec history normalization {label} must be a TOML table'
         raise TypeError(message)
-    return value
+    return cast(Dict[str, object], value)
 
 
 def _optional_token(value: object, *, label: str) -> Optional[str]:
@@ -806,7 +807,7 @@ def _validate_facet_value_rules(
 # Module State
 # ============================================================================
 
-_ROUTE_RULES: Tuple[HistoricalRouteRule, ...] = ()
-_ROUTE_RULE_LOOKUP: Dict[Tuple[str, Optional[str]], HistoricalRouteRule] = {}
-_FACET_AXIS_ALIASES: Dict[str, str] = {}
-_FACET_VALUE_RULES: Dict[Tuple[str, str], HistoricalFacetRule] = {}
+_ROUTE_RULES = ()  # type: Tuple[HistoricalRouteRule, ...]
+_ROUTE_RULE_LOOKUP = {}  # type: Dict[Tuple[str, Optional[str]], HistoricalRouteRule]
+_FACET_AXIS_ALIASES = {}  # type: Dict[str, str]
+_FACET_VALUE_RULES = {}  # type: Dict[Tuple[str, str], HistoricalFacetRule]

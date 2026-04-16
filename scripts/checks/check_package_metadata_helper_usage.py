@@ -8,6 +8,7 @@ import ast
 from pathlib import Path
 from typing import Iterable
 from typing import List
+from typing import Set
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
@@ -112,9 +113,9 @@ def _direct_call_name(node: ast.AST) -> str:
     return str(func.id or '').strip()
 
 
-def _disallowed_imported_helper_names(tree: ast.AST) -> set[str]:
+def _disallowed_imported_helper_names(tree: ast.AST) -> Set[str]:
     """Return local helper names already covered by direct import findings."""
-    imported_names: set[str] = set()
+    imported_names = set()  # type: Set[str]
     for node in ast.walk(tree):
         if not isinstance(node, ast.ImportFrom):
             continue

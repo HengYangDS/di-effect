@@ -49,8 +49,8 @@ hook mirrors, package compatibility surfaces, and script entrypoint bootstrap be
 
 ## Decisions
 
-- Decision: narrow hosted and local matrices to Python 3.10-3.13 because the touched compat and
-  typing surfaces already assume newer runtime behavior.
+- Decision: keep hosted and local matrices aligned to the tracked Python 3.6-3.13 compatibility
+  contract because the repository already governs runtime support across that full window.
 - Decision: use `requirements-dev.txt` as the authoritative CI install source because the tracked
   dev lockfile currently omits required direct packages for this slice.
 - Decision: restore universal-gate default enforcement in the pre-push mirror so local proof keeps
@@ -70,9 +70,10 @@ hook mirrors, package compatibility surfaces, and script entrypoint bootstrap be
   tracked package metadata.
 - Risk: helper bootstrap modules can become another residue surface.
   Mitigation: keep them path-only, private, and reusable across the touched script families.
-- Risk: narrowing the matrix could hide unsupported-runtime regressions.
-  Mitigation: the repo already fails on those minors; convergence makes the maintained support
-  contract explicit instead of implicit.
+- Risk: restoring the full compatibility matrix increases hosted proof time and can expose latent
+  older-runtime regressions.
+  Mitigation: keep the fast-lane scope and local emulator surfaces aligned with the same tracked
+  contract so failures stay reproducible and are fixed instead of hidden.
 
 ---
 

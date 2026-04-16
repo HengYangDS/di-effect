@@ -30,11 +30,12 @@ def test_direct_script_entrypoints_load_with_help() -> None:
     for rel_path in ENTRYPOINTS:
         completed = subprocess.run(
             [sys.executable, rel_path, '--help'],
-            capture_output=True,
             check=False,
             cwd=REPO_ROOT,
-            text=True,
             timeout=20,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
         )
         assert completed.returncode == 0, (
             'direct script entrypoint failed for {0}:\nstdout:\n{1}\nstderr:\n{2}'.format(

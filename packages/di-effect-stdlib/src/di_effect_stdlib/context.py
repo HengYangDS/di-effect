@@ -135,7 +135,7 @@ class ScopedContextVar(Generic[T]):
 
 # Single contextvar holding a dictionary of scoped settings.
 # Use None as default to avoid mutable default issues (B039).
-_GLOBAL_CONTEXT: ContextVar[Optional[Dict[str, Any]]] = ContextVar[Optional[Dict[str, Any]]](
+_GLOBAL_CONTEXT: ContextVar[Optional[Dict[str, Any]]] = ContextVar(
     'global_context',
     default=None,
 )

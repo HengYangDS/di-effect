@@ -8,9 +8,10 @@ from datetime import datetime
 from datetime import timezone
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Dict
 
+import di_effect_tooling.repo.chronicle_runtime as chronicle
 from di_effect_stdlib.config.loaders.files import write_toml_mapping
-from di_effect_tooling.repo import chronicle_runtime as chronicle
 from tests._json import write_jsonl_documents_file
 
 # ============================================================================
@@ -18,7 +19,7 @@ from tests._json import write_jsonl_documents_file
 # ============================================================================
 
 
-def _sample_governance_plan() -> dict[str, object]:
+def _sample_governance_plan() -> Dict[str, object]:
     return {
         'stage': 'commit',
         'mode': 'observe',
@@ -279,7 +280,14 @@ def test_resolve_runtime_fact_rows_prefers_chronicle_over_fallback(tmp_path):
     # Write fallback data (different content)
     write_jsonl_documents_file(
         fallback_path,
-        [{'type': 'kernel.chronicle', 'entry_kind': 'run', 'runtime': 'temporal', 'workflow_id': 'wf-fallback'}],
+        [
+            {
+                'type': 'kernel.chronicle',
+                'entry_kind': 'run',
+                'runtime': 'temporal',
+                'workflow_id': 'wf-fallback',
+            }
+        ],
         ensure_parent=True,
     )
 

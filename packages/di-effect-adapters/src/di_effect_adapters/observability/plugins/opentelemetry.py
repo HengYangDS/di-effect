@@ -15,12 +15,13 @@ from typing import Any
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
+from typing import cast
 
+from di_effect_adapters.observability.manifest import PluginManifest
 from di_effect_core.exceptions.optional import DependencyError
 from di_effect_core.hooks import hookimpl
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
-from di_effect_adapters.observability.manifest import PluginManifest
 
 # ============================================================================
 # Dependency Guard
@@ -43,7 +44,7 @@ __all__ = [
 
 _OtelState = Tuple[Optional[Any], Optional[Any], Optional[Any], Optional[Any]]
 
-_OTEL_STATE: Optional[_OtelState] = None
+_OTEL_STATE = None  # type: Optional[_OtelState]
 
 # ============================================================================
 # Public API
@@ -306,7 +307,7 @@ class OpenTelemetryPlugin:
         attributes.update(_context_attributes(context))
         span = tracer.start_span(f'di.scope.{scope_name}', attributes=attributes)
         stack = _scope_span_stack.get()
-        _scope_span_stack.set((*stack, span))
+        cast(Any, _scope_span_stack).set((*stack, span))
 
     def _handle_scope_exit(self, event: Any) -> None:
         """Handle scope-exit events.
@@ -416,7 +417,4 @@ def _context_attributes(context: Mapping[str, object]) -> dict:
 # Module State
 # ============================================================================
 
-_scope_span_stack: contextvars.ContextVar[tuple] = contextvars.ContextVar[tuple](
-    'di_effect_scope_span_stack',
-    default=(),
-)
+_scope_span_stack = contextvars.ContextVar('di_effect_scope_span_stack', default=())  # type: contextvars.ContextVar[Tuple[Any, ...]]

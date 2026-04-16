@@ -20,6 +20,7 @@ from typing import NamedTuple
 from typing import Tuple
 from typing import cast
 
+from di_effect_compat.datetime import date_fromisoformat
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 
 # ============================================================================
@@ -168,7 +169,7 @@ def _as_iso_date(raw: object, *, label: str) -> date:
     if not token:
         raise ValueError(f'{label} must be non-empty')
     try:
-        return date.fromisoformat(token)
+        return date_fromisoformat(token)
     except ValueError as exc:
         raise ValueError(f'{label} must use YYYY-MM-DD: {token!r}') from exc
 
@@ -393,17 +394,17 @@ def _apply_payload(payload: dict) -> None:
 # Module State
 # ============================================================================
 
-SEMANTIC_NAMING_SCAN_MARKDOWN_ROOTS: Tuple[str, ...] = ()
-SEMANTIC_NAMING_SCAN_CODE_ROOTS: Tuple[str, ...] = ()
-SEMANTIC_NAMING_SCAN_CHANGE_ROOTS: Tuple[str, ...] = ()
-SEMANTIC_NAMING_SKIP_PREFIXES: Tuple[str, ...] = ()
-SEMANTIC_NAMING_SKIP_SEGMENTS: Tuple[str, ...] = ()
+SEMANTIC_NAMING_SCAN_MARKDOWN_ROOTS = ()  # type: Tuple[str, ...]
+SEMANTIC_NAMING_SCAN_CODE_ROOTS = ()  # type: Tuple[str, ...]
+SEMANTIC_NAMING_SCAN_CHANGE_ROOTS = ()  # type: Tuple[str, ...]
+SEMANTIC_NAMING_SKIP_PREFIXES = ()  # type: Tuple[str, ...]
+SEMANTIC_NAMING_SKIP_SEGMENTS = ()  # type: Tuple[str, ...]
 SEMANTIC_NAMING_EXCEPTION_REVIEW_WINDOW_DAYS = 30
-SEMANTIC_NAMING_FORBIDDEN_TOKENS: Tuple[str, ...] = ()
-SEMANTIC_NAMING_FORBIDDEN_PATTERNS: Tuple[SemanticNamingPattern, ...] = ()
+SEMANTIC_NAMING_FORBIDDEN_TOKENS = ()  # type: Tuple[str, ...]
+SEMANTIC_NAMING_FORBIDDEN_PATTERNS = ()  # type: Tuple[SemanticNamingPattern, ...]
 SEMANTIC_NAMING_SERIES_PREFIX_PATTERN = ''
-SEMANTIC_NAMING_REGISTERED_SERIES_PREFIXES: Tuple[SemanticNamingSeriesPrefix, ...] = ()
-SEMANTIC_NAMING_EXCEPTIONS: Tuple[SemanticNamingException, ...] = ()
+SEMANTIC_NAMING_REGISTERED_SERIES_PREFIXES = ()  # type: Tuple[SemanticNamingSeriesPrefix, ...]
+SEMANTIC_NAMING_EXCEPTIONS = ()  # type: Tuple[SemanticNamingException, ...]
 
 _POLICY_PAYLOAD = load_toml_policy_strict(
     env_key=SEMANTIC_NAMING_POLICY_ENV,

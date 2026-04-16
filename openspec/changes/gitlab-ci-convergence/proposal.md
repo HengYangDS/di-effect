@@ -20,7 +20,7 @@ inventory entrypoints, so CI recovery requires both proof-lane and runtime-loadi
 
 In scope:
 
-- converge GitLab and local CI matrices on the supported Python 3.10-3.13 surface
+- converge GitLab and local CI matrices on the supported Python 3.6-3.13 surface
 - make hosted and local fast-lane bootstrap install the authoritative dev requirements manifest
 - restore default universal-gate enforcement in the pre-push mirror path
 - add the missing tracked runtime dependencies and compatibility fixes required by the converged CI
@@ -34,7 +34,7 @@ In scope:
 Out of scope:
 
 - redesigning the broader GitLab pipeline topology beyond the failing convergence slice
-- reviving Python 3.6-3.9 support in hosted or local proof lanes
+- broadening hosted or local proof lanes beyond the tracked Python 3.6-3.13 support window
 - changing GitHub Actions proof surfaces
 - introducing script-private business logic instead of package-owned runtime helpers
 

@@ -29,6 +29,7 @@ from typing import cast
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_stdlib.io.text import read_text as read_text_file
 from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.runbook_registry_inventory import resolve_runbook_registry
 
 # ============================================================================
 # Exports
@@ -152,7 +153,7 @@ def build_repo_paths(root: Optional[Path] = None) -> RepoPaths:
         root=root_path,
         docs_root=root_path / 'docs',
         rules_root=root_path / 'rules',
-        runbook_registry=root_path / 'docs' / 'guides' / 'reference' / 'runbook-registry.md',
+        runbook_registry=resolve_runbook_registry(root_path),
     )
 
 

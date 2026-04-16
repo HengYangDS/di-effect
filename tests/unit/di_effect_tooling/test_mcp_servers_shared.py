@@ -62,6 +62,15 @@ def test_build_repo_paths_returns_repo_paths():
     assert rp.docs_root.exists()
 
 
+def test_build_repo_paths_uses_resolved_runbook_registry(monkeypatch, tmp_path):
+    target = tmp_path / 'packages' / 'di-effect-tooling' / 'docs' / 'runbook-registry.md'
+    monkeypatch.setattr(mod, 'resolve_runbook_registry', lambda root: target)  # noqa: SLF001
+
+    rp = mod.build_repo_paths(tmp_path)
+
+    assert rp.runbook_registry == target
+
+
 # ============================================================================
 # safe_join
 # ============================================================================

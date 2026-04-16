@@ -10,7 +10,9 @@ Boundary: Parse tracked policy only; no repository scanning here.
 # ============================================================================
 
 from pathlib import Path
+from typing import Dict
 from typing import Tuple
+from typing import cast
 
 from di_effect_compat.attrs import frozen
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
@@ -51,7 +53,7 @@ TOOL_STACK_POLICY_ALLOWED_LAUNCHERS = (
 TOOL_STACK_POLICY_ALLOWED_TIERS = ('primary', 'extended', 'exploratory')
 TOOL_STACK_POLICY_ALLOWED_PROOF_LANES = ('default', 'scheduled', 'manual')
 
-TOOL_STACK_REGISTRY: object
+TOOL_STACK_REGISTRY = None  # type: object
 
 
 @frozen
@@ -293,37 +295,39 @@ def _as_launcher_profiles(
         profile_field = '{0}[{1}]'.format(field, index)
         if not isinstance(item, dict):
             raise TypeError(f'Expected {field} list[dict], got {type(item).__name__}')
+        profile_mapping = cast(Dict[str, object], item)
         target = _as_string(
-            item.get('target', ''),
+            profile_mapping.get('target', ''),
             field='{0}.target'.format(profile_field),
             normalize_paths=normalize_target_paths,
         )
         variant = _as_string(
-            item.get('variant', ''),
+            profile_mapping.get('variant', ''),
             field='{0}.variant'.format(profile_field),
             allow_empty=True,
         )
         actions = _as_string_tuple(
-            item.get('actions', []), field='{0}.actions'.format(profile_field)
+            profile_mapping.get('actions', []),
+            field='{0}.actions'.format(profile_field),
         )
         action_aliases = _as_action_alias_pairs(
-            item.get('action_aliases', []),
+            profile_mapping.get('action_aliases', []),
             field='{0}.action_aliases'.format(profile_field),
         )
         default_args = _as_string_tuple(
-            item.get('default_args', []),
+            profile_mapping.get('default_args', []),
             field='{0}.default_args'.format(profile_field),
         )
         example_actions = _as_string_tuple(
-            item.get('example_actions', []),
+            profile_mapping.get('example_actions', []),
             field='{0}.example_actions'.format(profile_field),
         )
         passthrough_actions = _as_bool(
-            item.get('passthrough_actions', False),
+            profile_mapping.get('passthrough_actions', False),
             field='{0}.passthrough_actions'.format(profile_field),
         )
         forward_action = _as_bool(
-            item.get('forward_action', True),
+            profile_mapping.get('forward_action', True),
             field='{0}.forward_action'.format(profile_field),
         )
         profiles.append(
@@ -575,44 +579,45 @@ def _as_entries(raw: object) -> Tuple[ToolStackRegistryEntry, ...]:
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected stack list[dict], got {type(item).__name__}')
-        name = _as_string(item.get('name', ''), field='stack.name')
+        entry_mapping = cast(Dict[str, object], item)
+        name = _as_string(entry_mapping.get('name', ''), field='stack.name')
         if name in seen_names:
             raise ValueError(f'Duplicate tool stack `{name}`')
         seen_names.add(name)
-        area = _as_string(item.get('area', ''), field=f'stack[{name}].area')
-        tier = _as_string(item.get('tier', ''), field=f'stack[{name}].tier')
+        area = _as_string(entry_mapping.get('area', ''), field=f'stack[{name}].area')
+        tier = _as_string(entry_mapping.get('tier', ''), field=f'stack[{name}].tier')
         if tier not in TOOL_STACK_POLICY_ALLOWED_TIERS:
             allowed = ', '.join(TOOL_STACK_POLICY_ALLOWED_TIERS)
             raise ValueError(f'stack `{name}` tier must be one of: {allowed}')
         proof_lane = _as_string(
-            item.get('proof_lane', ''),
+            entry_mapping.get('proof_lane', ''),
             field=f'stack[{name}].proof_lane',
         )
         if proof_lane not in TOOL_STACK_POLICY_ALLOWED_PROOF_LANES:
             allowed = ', '.join(TOOL_STACK_POLICY_ALLOWED_PROOF_LANES)
             raise ValueError(f'stack `{name}` proof_lane must be one of: {allowed}')
-        default_enabled = item.get('default_enabled')
+        default_enabled = entry_mapping.get('default_enabled')
         if not isinstance(default_enabled, bool):
             raise TypeError(
                 f'stack `{name}` default_enabled must be bool, got {type(default_enabled).__name__}'
             )
         readme = _as_string(
-            item.get('readme', ''),
+            entry_mapping.get('readme', ''),
             field=f'stack[{name}].readme',
             allow_empty=True,
             normalize_paths=True,
         )
         compose = _as_string_tuple(
-            item.get('compose', []),
+            entry_mapping.get('compose', []),
             field=f'stack[{name}].compose',
             normalize_paths=True,
         )
-        launcher = _as_string(item.get('launcher', ''), field=f'stack[{name}].launcher')
+        launcher = _as_string(entry_mapping.get('launcher', ''), field=f'stack[{name}].launcher')
         if launcher not in TOOL_STACK_POLICY_ALLOWED_LAUNCHERS:
             allowed = ', '.join(TOOL_STACK_POLICY_ALLOWED_LAUNCHERS)
             raise ValueError(f'stack `{name}` launcher must be one of: {allowed}')
         launcher_profiles = _as_launcher_profiles(
-            item.get('launcher_profile', []),
+            entry_mapping.get('launcher_profile', []),
             launcher=launcher,
             field=f'stack[{name}].launcher_profile',
         )

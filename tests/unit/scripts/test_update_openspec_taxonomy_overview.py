@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from di_effect_tooling.docs.mdformat import format_markdown
 from di_effect_tooling.docs.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.repo.openspec_taxonomy import OPENSPEC_TAXONOMY_OVERVIEW_BEGIN
@@ -53,6 +55,18 @@ def _write_live_capability(tmp_path: Path, capability: str) -> None:
     )
 
 
+def _require_mdformat_runtime(tmp_path: Path) -> None:
+    probe = tmp_path / 'docs' / '_probe.md'
+    try:
+        format_markdown(
+            probe,
+            '# Probe\n',
+            config_dir=resolve_mdformat_config_dir(tmp_path),
+        )
+    except RuntimeError as exc:
+        pytest.skip('mdformat runtime unavailable: {0}'.format(exc))
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -86,6 +100,7 @@ def test_main_updates_generated_overview_block(tmp_path, monkeypatch):
 
 
 def test_main_writes_mdformat_stable_overview(tmp_path, monkeypatch):
+    _require_mdformat_runtime(tmp_path)
     _write_live_capability(tmp_path, 'change-lifecycle')
     _write(
         tmp_path / OPENSPEC_TAXONOMY_README_PATH,

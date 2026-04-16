@@ -5,6 +5,7 @@
 # ============================================================================
 
 import io
+from typing import Optional
 
 import pytest
 
@@ -76,7 +77,7 @@ def test_read_text_supports_text_resource_objects():
 def test_read_text_supports_text_resource_open_fallback():
     class _Resource:
         @staticmethod
-        def open(mode: str, *, encoding: str, errors: str | None = None):
+        def open(mode: str, *, encoding: str, errors: Optional[str] = None):
             assert mode == 'r'
             assert encoding == 'utf-8'
             assert errors == 'ignore'

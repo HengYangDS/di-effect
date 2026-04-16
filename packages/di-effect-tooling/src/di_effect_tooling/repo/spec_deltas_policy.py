@@ -36,9 +36,9 @@ SPEC_DELTAS_POLICY_ENV = 'DI_EFFECT_SPEC_DELTAS_POLICY_PATH'
 SPEC_DELTAS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/spec_deltas.toml')
 SPEC_DELTAS_POLICY_PATH = SPEC_DELTAS_POLICY_DEFAULT_PATH.as_posix()
 
-SPEC_PREFIXES: Tuple[str, ...]
-CODE_PREFIXES: Tuple[str, ...]
-IGNORED_PREFIXES: Tuple[str, ...]
+SPEC_PREFIXES = ()  # type: Tuple[str, ...]
+CODE_PREFIXES = ()  # type: Tuple[str, ...]
+IGNORED_PREFIXES = ()  # type: Tuple[str, ...]
 
 # ============================================================================
 # Private Helpers

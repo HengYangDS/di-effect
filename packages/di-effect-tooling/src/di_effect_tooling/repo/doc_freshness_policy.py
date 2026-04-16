@@ -35,9 +35,9 @@ DOC_FRESHNESS_POLICY_ENV = 'DI_EFFECT_DOC_FRESHNESS_POLICY_PATH'
 DOC_FRESHNESS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_freshness.toml')
 DOC_FRESHNESS_POLICY_PATH = DOC_FRESHNESS_POLICY_DEFAULT_PATH.as_posix()
 
-DOC_FRESHNESS_DEFAULT_GOVERNANCE_CONFIG: object
-DOC_FRESHNESS_DEFAULT_CHANGED_ONLY: object
-DOC_FRESHNESS_DATE_PREFIX_LEN: object
+DOC_FRESHNESS_DEFAULT_GOVERNANCE_CONFIG = None  # type: object
+DOC_FRESHNESS_DEFAULT_CHANGED_ONLY = None  # type: object
+DOC_FRESHNESS_DATE_PREFIX_LEN = None  # type: object
 
 # ============================================================================
 # Private Helpers

@@ -4,32 +4,13 @@
 # Imports
 # ============================================================================
 
-import asyncio
-
 import pytest
 
 import di_effect_core.runtime.caching.kernel as kernel_module
 from di_effect_core.runtime.caching.kernel import build_async_cache_decorator
 from di_effect_core.runtime.caching.kernel import build_async_cached_wrapper
 from di_effect_core.runtime.caching.kernel import is_cache_hit_not_none
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def _run(coro):
-    """Run."""
-    if hasattr(asyncio, 'run'):
-        return asyncio.run(coro)
-    loop = asyncio.new_event_loop()
-    try:
-        asyncio.set_event_loop(loop)
-        return loop.run_until_complete(coro)
-    finally:
-        loop.close()
-        asyncio.set_event_loop(None)
-
+from tests._asyncio import run_async
 
 # ============================================================================
 # Tests
@@ -68,7 +49,7 @@ def test_build_async_cached_wrapper_caches_result():
         second = await wrapper(3)
         return first, second
 
-    first, second = _run(_exercise())
+    first, second = run_async(_exercise())
 
     assert first == 6
     assert second == 6
@@ -107,7 +88,7 @@ def test_build_async_cache_decorator_caches_result():
         second = await wrapper(4)
         return first, second
 
-    first, second = _run(_exercise())
+    first, second = run_async(_exercise())
     assert first == 5
     assert second == 5
     assert calls == [4]

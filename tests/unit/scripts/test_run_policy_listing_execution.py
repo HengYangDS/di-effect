@@ -13,11 +13,31 @@ import di_effect_tooling.repo.policy.preflight_cache as policy_preflight_cache
 from di_effect_stdlib.config.loaders.files import write_toml_mapping
 from tests._json import load_jsonl_documents
 from tests._json import parse_json_mapping_text
-from tests.unit.scripts._run_policy_support import _FakeEvidence
 
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+class _FakeEvidence:
+    def __init__(self, evidence_dir=None):
+        self.lines = []
+        self.evidence_dir = evidence_dir
+        self.latest = []
+        self.closed = []
+
+    def emit(self, line):  # noqa: ANN001
+        self.lines.append(str(line))
+
+    def run_command(self, _command, env=None, cwd=None):  # noqa: ANN001
+        _ = (env, cwd)
+        return 0
+
+    def record_latest(self, name, extra=None):  # noqa: ANN001
+        self.latest.append((name, extra))
+
+    def close(self, status, exit_code):  # noqa: ANN001
+        self.closed.append((status, exit_code))
 
 
 def test_policy_list_compact_output_shows_summary_and_runnable_steps_only(monkeypatch):

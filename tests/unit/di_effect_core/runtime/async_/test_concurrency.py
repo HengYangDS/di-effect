@@ -8,11 +8,11 @@ import asyncio
 
 import pytest
 
+from di_effect_core.keys import NameKey
 from di_effect_core.runtime.async_.concurrency import gather_with_limit
 from di_effect_core.runtime.async_.concurrency import map_async
 from di_effect_core.runtime.async_.scopes import request_scope
 from di_effect_core.runtime.async_.scopes import session_scope
-from di_effect_core.keys import NameKey
 from di_effect_core.scope.manager import ScopeManager
 
 # ============================================================================
@@ -65,7 +65,7 @@ async def test_gather_with_limit_rejects_invalid_limit():
 
 @pytest.mark.asyncio
 async def test_gather_with_limit_accepts_future():
-    loop = asyncio.get_running_loop()
+    loop = asyncio.get_event_loop()
     future = loop.create_future()
     future.set_result(42)
     results = await gather_with_limit([future], limit=1)

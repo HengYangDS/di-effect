@@ -4,11 +4,10 @@
 # Imports
 # ============================================================================
 
-import asyncio
-
 from di_effect_core.injector.asyncio import AsyncInjector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
+from tests._asyncio import run_async
 
 # ============================================================================
 # Helpers
@@ -39,13 +38,4 @@ async def _run_async_flow():
 
 
 def test_async_flow():
-    if hasattr(asyncio, 'run'):
-        asyncio.run(_run_async_flow())
-        return
-    loop = asyncio.new_event_loop()
-    try:
-        asyncio.set_event_loop(loop)
-        loop.run_until_complete(_run_async_flow())
-    finally:
-        loop.close()
-        asyncio.set_event_loop(None)
+    run_async(_run_async_flow())

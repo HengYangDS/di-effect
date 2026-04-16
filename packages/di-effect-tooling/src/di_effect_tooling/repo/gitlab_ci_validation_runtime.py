@@ -481,8 +481,9 @@ def _git_remote_hosts(root: Optional[Path]) -> Tuple[str, ...]:
             ['/usr/bin/env', 'git', 'remote', '-v'],
             cwd=str(repo),
             check=False,
-            capture_output=True,
-            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
         )
     except OSError:
         return ()
@@ -516,8 +517,9 @@ def _resolve_glab_repo_selector(root: Optional[Path]) -> str:
             ['/usr/bin/env', 'git', 'remote', '-v'],
             cwd=str(repo),
             check=False,
-            capture_output=True,
-            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
         )
     except OSError:
         return ''

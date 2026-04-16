@@ -81,6 +81,7 @@ def test_resolve_tool_calls_applies_runtime_override():
     calls = _resolve_tool_calls(spec)
     assert calls['di-effect-ssot'] == ('custom_ping', {'quick': True})
     assert calls['di-effect-runbook'][0] == 'runbook_get'
+    assert calls['di-effect-runbook'][1] == {'command': '`python -m di_effect_tooling.mcp`'}
 
 
 def test_is_ignorable_stdio_shutdown_error_accepts_broken_resource_group(monkeypatch):

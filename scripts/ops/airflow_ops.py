@@ -316,7 +316,7 @@ def _ensure_db(path: Path) -> sqlite3.Connection:
     """Ensure db."""
     if not path.exists():
         raise FileNotFoundError(f'Airflow db not found: {path}')
-    conn = sqlite3.connect(path)
+    conn = sqlite3.connect(str(path))
     conn.execute(_SQLITE_PRAGMA_FOREIGN_KEYS)
     conn.execute(_SQLITE_PRAGMA_BUSY_TIMEOUT)
     return conn

@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from typing import Dict
 
 import di_effect_tooling.cli.check_rendering as rendering_module
 import di_effect_tooling.cli.check_reporting as reporting_module
@@ -16,7 +17,7 @@ from scripts.checks import check_execution_boundary as module
 # ============================================================================
 
 
-def _write_toml(path: Path, payload: dict[str, object]) -> None:
+def _write_toml(path: Path, payload: Dict[str, object]) -> None:
     write_toml_mapping(path, payload, ensure_parent=True)
 
 

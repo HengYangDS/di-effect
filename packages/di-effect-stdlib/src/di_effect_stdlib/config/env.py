@@ -21,7 +21,6 @@ from typing import Optional
 import di_effect_core.config.env as env_module
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_core.result.outcomes import Failure
-from di_effect_core.result.outcomes import Success
 from di_effect_core.result.safe import attempt
 from di_effect_stdlib.casting import cast
 from di_effect_stdlib.casting import cast_result
@@ -563,14 +562,17 @@ def _cast_env_value(
 
     if isinstance(result, Failure):
         resolved_target = _resolve_env_target_type(target_type, default)
+        error = (
+            result.error if isinstance(result.error, Exception) else Exception(str(result.error))
+        )
         _raise_env_cast_error(
             key=key,
             value=raw,
             target_type=resolved_target,
-            exc=result.error,
+            exc=error,
         )
 
-    success = typing.cast(Success[Exception, Any], result)
+    success = typing.cast(Any, result)
     return success.value
 
 

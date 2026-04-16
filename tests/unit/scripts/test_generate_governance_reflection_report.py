@@ -6,6 +6,7 @@
 
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Optional
 
 from scripts.maintenance import generate_governance_reflection_report as module
 from tests._json import load_json_mapping_file
@@ -27,12 +28,12 @@ def _routing_entry(
     change_name: str = 'demo-change',
     section: str = 'Modified Capabilities',
     capability: str = 'quality',
-    normalized_capability: str | None = 'quality',
+    normalized_capability: Optional[str] = 'quality',
     subject: str = 'proof-runtime',
     reuse: str = 'extend',
-    primary_invariant: str | None = None,
-    change: str | None = 'demo requirement update',
-    reason: str | None = None,
+    primary_invariant: Optional[str] = None,
+    change: Optional[str] = 'demo requirement update',
+    reason: Optional[str] = None,
 ) -> module.ChangeRoutingEntry:
     return module.ChangeRoutingEntry(
         change_name=change_name,

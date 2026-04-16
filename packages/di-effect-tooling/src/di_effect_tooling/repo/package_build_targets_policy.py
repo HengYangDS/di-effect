@@ -34,8 +34,8 @@ __all__ = [
 PACKAGE_BUILD_TARGETS_POLICY_ENV = 'DI_EFFECT_PACKAGE_BUILD_TARGETS_POLICY_PATH'
 PACKAGE_BUILD_TARGETS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/package_build_targets.toml')
 PACKAGE_BUILD_TARGETS_POLICY_PATH = PACKAGE_BUILD_TARGETS_POLICY_DEFAULT_PATH.as_posix()
-PACKAGE_BUILD_TARGETS_EXPECTED_FORCE_INCLUDE: Tuple[Tuple[str, str], ...] = ()
-PACKAGE_BUILD_TARGETS_EXPECTED_SOURCES: Tuple[str, ...] = ()
+PACKAGE_BUILD_TARGETS_EXPECTED_FORCE_INCLUDE = ()  # type: Tuple[Tuple[str, str], ...]
+PACKAGE_BUILD_TARGETS_EXPECTED_SOURCES = ()  # type: Tuple[str, ...]
 PACKAGE_BUILD_TARGETS_EXPECTED_INCLUDE_PREFIX = ''
 
 # ============================================================================

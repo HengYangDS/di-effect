@@ -11,7 +11,9 @@ Boundary: Parse policy file with strict validation.
 
 import re
 from pathlib import Path
+from typing import Dict
 from typing import Tuple
+from typing import cast
 
 from di_effect_tooling.repo.policy_loader import load_toml_policy_strict
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
@@ -43,15 +45,15 @@ DOC_REGISTRY_POLICY_ENV = 'DI_EFFECT_DOC_REGISTRY_POLICY_PATH'
 DOC_REGISTRY_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_registry.toml')
 DOC_REGISTRY_POLICY_PATH = DOC_REGISTRY_POLICY_DEFAULT_PATH.as_posix()
 
-DOC_REGISTRY_DEFAULT_ROOT: object
-DOC_REGISTRY_DEFAULT_REGISTRY: object
-DOC_REGISTRY_DOC_ID_PATTERN: object
-DOC_REGISTRY_DOC_ID_RE: object
-DOC_REGISTRY_ALLOWED_STATUS: object
-DOC_REGISTRY_DOMAIN_MAP_COLS: object
-DOC_REGISTRY_REGISTRY_COLS: object
-DOC_REGISTRY_COVERAGE_EXCLUDE_DIRS: object
-DOC_REGISTRY_DEFAULT_DOMAIN_MAP: object
+DOC_REGISTRY_DEFAULT_ROOT = None  # type: object
+DOC_REGISTRY_DEFAULT_REGISTRY = None  # type: object
+DOC_REGISTRY_DOC_ID_PATTERN = None  # type: object
+DOC_REGISTRY_DOC_ID_RE = None  # type: object
+DOC_REGISTRY_ALLOWED_STATUS = None  # type: object
+DOC_REGISTRY_DOMAIN_MAP_COLS = None  # type: object
+DOC_REGISTRY_REGISTRY_COLS = None  # type: object
+DOC_REGISTRY_COVERAGE_EXCLUDE_DIRS = None  # type: object
+DOC_REGISTRY_DEFAULT_DOMAIN_MAP = None  # type: object
 
 # ============================================================================
 # Private Helpers
@@ -149,8 +151,9 @@ def _parse_domain_map(raw: object) -> Tuple[Tuple[str, str], ...]:
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected list[dict], got {type(item).__name__}')
-        prefix = item['prefix']
-        code = item['code']
+        item_mapping = cast(Dict[str, object], item)
+        prefix = item_mapping['prefix']
+        code = item_mapping['code']
         if not isinstance(prefix, str) or not isinstance(code, str):
             raise TypeError('domain_map rows require prefix:str and code:str')
         rows.append((normalize_rel_path(prefix), code.strip()))
