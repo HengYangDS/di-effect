@@ -32,7 +32,29 @@ SCRIPT_ROOT = bootstrap_script(Path(__file__))
 
 def _apply_cli_options(ctx: typer.Context, args: SimpleNamespace) -> SimpleNamespace:
     """Apply global CLI options to the parsed args (Compatibility helper)."""
-    return prepare_cli_args(ctx, args)
+    values = dict(vars(args))
+    config_path = values.pop('config_path', None)
+    config_section = values.pop('config_section', None)
+    log_json = bool(values.pop('log_json', False))
+    return prepare_cli_args(
+        ctx,
+        config_path=config_path,
+        config_section=config_section,
+        log_json=log_json,
+        script_path=Path(__file__),
+        **values,
+    )
+
+
+apply_cli_options = _apply_cli_options
+
+
+def _normalize_option_value(value: object, default: object) -> object:
+    """Return direct-call values with Typer OptionInfo placeholders collapsed."""
+    option_info_type = getattr(getattr(typer, 'models', None), 'OptionInfo', None)
+    if option_info_type is not None and isinstance(value, option_info_type):
+        return default
+    return value
 
 
 app = typer.Typer(
@@ -114,26 +136,36 @@ def run(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run local YouTrack admin recovery or dry-run reporting."""
-    args = prepare_cli_args(
-        ctx,
-        config_path=config_path,
-        config_section=config_section,
-        log_json=log_json,
-        script_path=Path(__file__),
-        target_login=target_login,
-        display_name=display_name,
-        user_id=user_id,
-        password=password,
-        password_env=password_env,
-        clear_profile_email=clear_profile_email,
-        prune_extra_details=prune_extra_details,
-        apply=apply,
-        timeout_seconds=timeout_seconds,
-        env_file=env_file,
-        no_env_file=no_env_file,
-        output_json=output_json,
-        use_mcp_auth_token_fallback=use_mcp_auth_token_fallback,
+    args = SimpleNamespace(
+        target_login=_normalize_option_value(
+            target_login, recovery_module.DEFAULT_TARGET_LOGIN
+        ),
+        display_name=_normalize_option_value(display_name, recovery_module.DEFAULT_DISPLAY_NAME),
+        user_id=_normalize_option_value(user_id, ''),
+        password=_normalize_option_value(password, ''),
+        password_env=_normalize_option_value(password_env, recovery_module.DEFAULT_PASSWORD_ENV),
+        clear_profile_email=_normalize_option_value(clear_profile_email, True),
+        prune_extra_details=_normalize_option_value(prune_extra_details, True),
+        apply=_normalize_option_value(apply, False),
+        timeout_seconds=_normalize_option_value(
+            timeout_seconds, recovery_module.DEFAULT_TIMEOUT_SECONDS
+        ),
+        env_file=_normalize_option_value(env_file, recovery_module.DEFAULT_ENV_FILE),
+        no_env_file=_normalize_option_value(no_env_file, False),
+        output_json=_normalize_option_value(output_json, recovery_module.DEFAULT_OUTPUT),
+        use_mcp_auth_token_fallback=_normalize_option_value(
+            use_mcp_auth_token_fallback, True
+        ),
+        config_path=_normalize_option_value(config_path, None),
+        config_section=_normalize_option_value(config_section, None),
+        log_json=_normalize_option_value(log_json, False),
     )
+    prepared_args = apply_cli_options(
+        ctx,
+        args,
+    )
+    if prepared_args is not None:
+        args = prepared_args
     return _run(args)
 
 
