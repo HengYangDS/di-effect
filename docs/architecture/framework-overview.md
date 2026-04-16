@@ -229,6 +229,7 @@ tests/
   unit/
   __init__.py
   _allure.py
+  _asyncio.py
   _connector_test_support.py
   _factories.py
   _json.py
