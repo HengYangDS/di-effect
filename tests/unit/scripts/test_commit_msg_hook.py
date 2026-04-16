@@ -4,10 +4,13 @@
 # Imports
 # ============================================================================
 
+import io
 import importlib.util
 import sys
+from contextlib import nullcontext
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
+from types import ModuleType
 from types import SimpleNamespace
 
 from tests._toml import write_toml_mapping_text_file
@@ -53,11 +56,34 @@ def test_load_config_uses_canonical_toml_mapping_loader(monkeypatch, tmp_path: P
             'commit_subject_max': 88,
         }
 
-    monkeypatch.setattr(
-        commit_msg_hook,
-        'load_stdlib_loader_files_module',
-        lambda: SimpleNamespace(load_toml_mapping=_fake_load_toml_mapping),
-    )
+    config_module = ModuleType('di_effect_core.exceptions.config')
+    config_module.ConfigError = ValueError
+    exceptions_module = ModuleType('di_effect_core.exceptions')
+    exceptions_module.__path__ = []
+    exceptions_module.config = config_module
+    core_module = ModuleType('di_effect_core')
+    core_module.__path__ = []
+    core_module.exceptions = exceptions_module
+
+    files_module = ModuleType('di_effect_stdlib.config.loaders.files')
+    files_module.load_toml_mapping = _fake_load_toml_mapping
+    loaders_module = ModuleType('di_effect_stdlib.config.loaders')
+    loaders_module.__path__ = []
+    loaders_module.files = files_module
+    config_pkg_module = ModuleType('di_effect_stdlib.config')
+    config_pkg_module.__path__ = []
+    config_pkg_module.loaders = loaders_module
+    stdlib_module = ModuleType('di_effect_stdlib')
+    stdlib_module.__path__ = []
+    stdlib_module.config = config_pkg_module
+
+    monkeypatch.setitem(sys.modules, 'di_effect_core', core_module)
+    monkeypatch.setitem(sys.modules, 'di_effect_core.exceptions', exceptions_module)
+    monkeypatch.setitem(sys.modules, 'di_effect_core.exceptions.config', config_module)
+    monkeypatch.setitem(sys.modules, 'di_effect_stdlib', stdlib_module)
+    monkeypatch.setitem(sys.modules, 'di_effect_stdlib.config', config_pkg_module)
+    monkeypatch.setitem(sys.modules, 'di_effect_stdlib.config.loaders', loaders_module)
+    monkeypatch.setitem(sys.modules, 'di_effect_stdlib.config.loaders.files', files_module)
 
     types, subject_max = commit_msg_hook._load_config(tmp_path)  # noqa: SLF001
 
@@ -71,22 +97,27 @@ def test_main_reads_subject_via_canonical_text_module(monkeypatch, tmp_path: Pat
     message_path.write_text('ignored\n', encoding='utf-8')
     captured = {}
 
-    def _fake_read_lines(path, **kwargs):  # noqa: ANN001
+    def _fake_open_text(path, **kwargs):  # noqa: ANN001
         captured['path'] = path
         captured['kwargs'] = kwargs
-        return ['feat: task | subject']
+        return nullcontext(io.StringIO('feat: task | subject\n'))
 
     monkeypatch.setattr(commit_msg_hook, '_REPO_ROOT', tmp_path)
-    monkeypatch.setattr(commit_msg_hook, 'read_hook_text_lines', _fake_read_lines)
     monkeypatch.setattr(
         commit_msg_hook,
-        'load_stdlib_loader_files_module',
-        lambda: SimpleNamespace(load_toml_mapping=lambda _path: {}),
+        'load_stdlib_text_module',
+        lambda: SimpleNamespace(open_text=_fake_open_text),
     )
+    monkeypatch.setattr(
+        commit_msg_hook,
+        'load_tooling_commands_module',
+        lambda: SimpleNamespace(EXTERNAL_TEXT_ERRORS='strict'),
+    )
+    monkeypatch.setattr(commit_msg_hook, '_load_config', lambda _root: (['feat'], 72))
     monkeypatch.setattr(commit_msg_hook.sys, 'argv', ['commit-msg', str(message_path)])
 
     code = commit_msg_hook.main()
 
     assert code == 0
     assert captured['path'] == message_path
-    assert captured['kwargs'] == {'encoding': 'utf-8'}
+    assert captured['kwargs'] == {'errors': 'strict'}
