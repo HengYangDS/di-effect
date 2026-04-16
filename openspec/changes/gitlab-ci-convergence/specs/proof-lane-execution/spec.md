@@ -69,3 +69,13 @@ universal-gate mirror enabled by default so local and remote proof stay behavior
 - AND that root-safe Puppeteer config MUST be emitted through the repository's canonical JSON file
   boundary helpers so local and hosted proof consume the same document shape
 - AND non-root developer sessions MUST NOT receive that override by default
+
+#### Scenario: local mypy proof ignores optional dependency stubs above the maintained baseline
+
+- GIVEN local mypy proof runs against the maintained Python 3.6 baseline
+- AND a developer workstation has optional third-party packages installed with newer-stub syntax
+- WHEN repository modules import those optional namespaces only as runtime integration boundaries
+- THEN local type proof MUST skip those third-party stub modules instead of parsing unsupported
+  syntax from the local site-packages tree
+- AND local proof MUST stay aligned with hosted CI rather than failing solely because the
+  workstation has extra optional dependencies installed

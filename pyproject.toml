@@ -297,6 +297,10 @@ module = [
   "annotated_doc.*",
   "anyio",
   "anyio.*",
+  "duckdb",
+  "duckdb.*",
+  "_duckdb_stubs",
+  "_duckdb_stubs.*",
   "tenacity",
   "tenacity.*",
   "tomllib",
@@ -314,6 +318,10 @@ module = [
 ]
 ignore_missing_imports = true
 follow_imports = "skip"
+
+[[tool.mypy.overrides]]
+module = "di_effect_tooling.repo.env"
+warn_unused_ignores = false
 
 # ------------------------------------------------------------------------------
 # Ty
