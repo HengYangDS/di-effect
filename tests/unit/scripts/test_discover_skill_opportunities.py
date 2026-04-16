@@ -155,8 +155,38 @@ def test_build_report_emits_create_and_update_with_trends(tmp_path):
     assert diagnostics['input_health']['coverage_xml']['status'] == 'recent'
 
 
-def test_build_report_emits_no_recent_signal_diagnostics_when_empty(tmp_path):
+def test_build_report_emits_no_recent_signal_diagnostics_when_empty(tmp_path, monkeypatch):
     root = tmp_path
+    monkeypatch.setattr(
+        discover_skill_opportunities,
+        'resolve_discovery_inputs',
+        lambda **kwargs: {
+            'assumptions_root': {
+                'configured_path': kwargs['evidence_root'],
+                'path': kwargs['evidence_root'],
+                'source': 'configured',
+                'fallback_used': False,
+            },
+            'chronicle': {
+                'configured_path': kwargs['chronicle_path'],
+                'path': kwargs['chronicle_path'],
+                'source': 'configured',
+                'fallback_used': False,
+            },
+            'tests_summary': {
+                'configured_path': kwargs['tests_summary_path'],
+                'path': kwargs['tests_summary_path'],
+                'source': 'configured',
+                'fallback_used': False,
+            },
+            'coverage_xml': {
+                'configured_path': kwargs['coverage_xml_path'],
+                'path': kwargs['coverage_xml_path'],
+                'source': 'configured',
+                'fallback_used': False,
+            },
+        },
+    )
     payload = discover_skill_opportunities._build_report(  # noqa: SLF001
         root=root,
         skills_root=root / 'skills',
@@ -187,7 +217,10 @@ def test_build_report_emits_no_recent_signal_diagnostics_when_empty(tmp_path):
     assert 'no_recent_signals' in markdown
 
 
-def test_build_report_resolves_autonomy_events_when_control_plane_log_missing(tmp_path):
+def test_build_report_resolves_autonomy_events_when_control_plane_log_missing(
+    tmp_path,
+    monkeypatch,
+):
     root = tmp_path
     autonomy_events = root / 'var' / 'artifacts' / 'autonomy' / 'events.jsonl'
     autonomy_events.parent.mkdir(parents=True, exist_ok=True)
@@ -199,6 +232,36 @@ def test_build_report_resolves_autonomy_events_when_control_plane_log_missing(tm
                 'final_changed_files': ['scripts/run/run_tests.py', 'tests/unit/test_demo.py'],
             }
         ],
+    )
+    monkeypatch.setattr(
+        discover_skill_opportunities,
+        'resolve_discovery_inputs',
+        lambda **kwargs: {
+            'assumptions_root': {
+                'configured_path': kwargs['evidence_root'],
+                'path': kwargs['evidence_root'],
+                'source': 'configured',
+                'fallback_used': False,
+            },
+            'chronicle': {
+                'configured_path': kwargs['chronicle_path'],
+                'path': autonomy_events,
+                'source': 'autonomy_cycle',
+                'fallback_used': True,
+            },
+            'tests_summary': {
+                'configured_path': kwargs['tests_summary_path'],
+                'path': kwargs['tests_summary_path'],
+                'source': 'configured',
+                'fallback_used': False,
+            },
+            'coverage_xml': {
+                'configured_path': kwargs['coverage_xml_path'],
+                'path': kwargs['coverage_xml_path'],
+                'source': 'configured',
+                'fallback_used': False,
+            },
+        },
     )
 
     payload = discover_skill_opportunities._build_report(  # noqa: SLF001
