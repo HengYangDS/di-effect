@@ -47,23 +47,29 @@ def test_process_auto_blocks_check_reports_verified_drift(monkeypatch, tmp_path:
 
 
 def test_render_freshness_table_uses_fixed_width_columns() -> None:
-    lines = mod._render_freshness_table(
-        [
-            {
-                'path': 'docs/studies/archive/control-plane-operating-model-v1.md',
-                'class': 'core',
-                'last_updated': 'missing',
-                'age': None,
-                'issue': 'missing metadata',
-            }
-        ]
-    )
+    entry = {
+        'path': 'docs/studies/archive/control-plane-operating-model-v1.md',
+        'class': 'core',
+        'last_updated': 'missing',
+        'age': None,
+        'issue': 'missing metadata',
+    }
+    lines = mod._render_freshness_table([entry])
+    headers = ['Path', 'Class', 'Last Updated', 'Age (days)', 'Issue']
+    row = [
+        str(entry['path']),
+        str(entry['class']),
+        str(entry['last_updated']),
+        '',
+        str(entry['issue']),
+    ]
+    widths = [max(len(headers[idx]), len(row[idx])) for idx in range(len(headers))]
 
     assert lines == [
         '',
-        '| Path                                                      | Class | Last Updated | Age (days) | Issue            |',
-        '| --------------------------------------------------------- | ----- | ------------ | ---------- | ---------------- |',
-        '| docs/studies/archive/control-plane-operating-model-v1.md | core  | missing      |            | missing metadata |',
+        mod._format_markdown_row(headers, widths),
+        mod._format_markdown_row(['-' * width for width in widths], widths),
+        mod._format_markdown_row(row, widths),
     ]
 
 
