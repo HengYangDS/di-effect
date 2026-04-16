@@ -1,9 +1,5 @@
 """Run CI gates with Docker-gate enforcement for local execution."""
 
-# ============================================================================
-# Imports
-# ============================================================================
-
 import os
 import sys
 from pathlib import Path
@@ -11,6 +7,11 @@ from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
+
+try:
+    import _run_runtime_bootstrap  # noqa: F401
+except ModuleNotFoundError:  # pragma: no cover - package import path
+    from scripts.run import _run_runtime_bootstrap  # noqa: F401
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
@@ -20,6 +21,7 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.policy.constants import POLICY_SKIP_HOSTED_CI_ENV
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_CI_GATE_SERVICE
@@ -32,7 +34,6 @@ from di_effect_tooling.workflow.steps import run_labeled_steps_with_records
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
-from di_effect_tooling.repo.policy.constants import POLICY_SKIP_HOSTED_CI_ENV  # noqa: E402
 
 VALID_MODES = {'full', 'fast'}
 CROSS_PLATFORM_REPORT_PATH = 'var/reports/compliance/cross-platform-compat.json'

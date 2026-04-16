@@ -345,8 +345,7 @@ def _load_pyrsistent() -> Any:
         ImportError: If pyrsistent is not installed.
     """
     try:
-        import pyrsistent
-        return pyrsistent
+        return cast(Any, __import__('pyrsistent'))
     except ImportError as exc:
         raise ImportError(
             'pyrsistent is required by di_effect_compat.map_backend; '
@@ -413,7 +412,7 @@ def _empty_pyrsistent_map() -> MapData:
 
 
 @attrs.frozen
-class _MapBackend(MappingABC[KMap, V]):
+class _MapBackend(MappingABC, Generic[KMap, V]):
     """Persistent map wrapper to keep backend selection out of call sites."""
 
     _data: MapData = attrs.field(factory=_empty_pyrsistent_map)
@@ -574,9 +573,13 @@ def _select_backend(
     version = None
     try:
         from importlib import metadata
-        version = metadata.version('pyrsistent')
-    except (ImportError, Exception):
+    except ImportError:
         version = getattr(_PYRSISTENT, '__version__', None)
+    else:
+        try:
+            version = metadata.version('pyrsistent')
+        except metadata.PackageNotFoundError:
+            version = getattr(_PYRSISTENT, '__version__', None)
 
     info = _build_backend_info(
         mode=mode,

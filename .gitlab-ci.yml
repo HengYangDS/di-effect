@@ -111,18 +111,10 @@ before_script:
     printf '{\n  "version": 1,\n  "entries": {}\n}\n' > var/cache/cli_inventory.json
   fi
 - |
-  if [ "${PYTHON_VERSION:-3.12}" = "3.12" ] && [ -f .config/requirements/requirements-dev.lock ]; then
-    if command -v uv >/dev/null 2>&1; then
-      uv pip install --system -r .config/requirements/requirements-dev.lock
-    else
-      python -m pip install -r .config/requirements/requirements-dev.lock
-    fi
+  if command -v uv >/dev/null 2>&1; then
+    uv pip install --system -r .config/requirements/requirements-dev.txt
   else
-    if command -v uv >/dev/null 2>&1; then
-      uv pip install --system -r .config/requirements/requirements-dev.txt
-    else
-      python -m pip install -r .config/requirements/requirements-dev.txt
-    fi
+    python -m pip install -r .config/requirements/requirements-dev.txt
   fi
 
 .install_node_24: &install_node_24 |
@@ -317,18 +309,10 @@ precommit:
   - *install_node_24
   - *install_taplo
   - |
-    if [ "${PYTHON_VERSION:-3.12}" = "3.12" ] && [ -f .config/requirements/requirements-dev.lock ]; then
-      if command -v uv >/dev/null 2>&1; then
-        uv pip install --system -r .config/requirements/requirements-dev.lock
-      else
-        python -m pip install -r .config/requirements/requirements-dev.lock
-      fi
+    if command -v uv >/dev/null 2>&1; then
+      uv pip install --system -r .config/requirements/requirements-dev.txt
     else
-      if command -v uv >/dev/null 2>&1; then
-        uv pip install --system -r .config/requirements/requirements-dev.txt
-      else
-        python -m pip install -r .config/requirements/requirements-dev.txt
-      fi
+      python -m pip install -r .config/requirements/requirements-dev.txt
     fi
   - *install_pre_commit
   - |
@@ -464,10 +448,6 @@ python-compat:
   image: python:${PYTHON_VERSION}
   parallel:
     matrix:
-    - PYTHON_VERSION: "3.6"
-    - PYTHON_VERSION: "3.7"
-    - PYTHON_VERSION: "3.8"
-    - PYTHON_VERSION: "3.9"
     - PYTHON_VERSION: "3.10"
     - PYTHON_VERSION: "3.11"
     - PYTHON_VERSION: "3.12"

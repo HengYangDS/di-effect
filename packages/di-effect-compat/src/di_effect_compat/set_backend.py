@@ -9,10 +9,9 @@ Boundary: No business logic or persistence policy.
 # Imports
 # ============================================================================
 
-import typing
 from collections.abc import Iterable
-from collections.abc import Set as AbstractSet
 from importlib import import_module
+from typing import AbstractSet
 from typing import Any
 from typing import Optional
 from typing import TypeVar
@@ -25,6 +24,7 @@ from typing import cast
 __all__ = [
     'PSet',
     'pset',
+    'to_pset',
 ]
 
 # ============================================================================
@@ -51,6 +51,18 @@ def pset(value: Optional[Iterable[TSet]] = None) -> PSet[TSet]:
     if value is None:
         return cast(PSet[TSet], _pset())
     return cast(PSet[TSet], _pset(value))
+
+
+def to_pset(value: Optional[Iterable[TSet]] = None) -> PSet[TSet]:
+    """Return ``value`` as a persistent set.
+
+    Args:
+        value (Optional[Iterable[TSet]]): Optional iterable to convert.
+
+    Returns:
+        PSet[TSet]: Persistent set with the provided contents.
+    """
+    return pset(value)
 
 
 # ============================================================================

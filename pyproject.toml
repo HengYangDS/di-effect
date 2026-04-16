@@ -70,11 +70,11 @@ base = [
   "mdformat-gfm==0.4.1",
   "mdformat-frontmatter==2.0.10",
   "mdformat-black==0.1.1",
-  "pre-commit==4.5.1",
   "codespell==2.4.1",
   "myst-parser==2.0.0",
 ]
 "python_version >= '3.10'" = [
+  "pre-commit==4.5.1",
   "pydoclint==0.8.3",
   "import-linter==2.10",
   "deptry==0.25.1",

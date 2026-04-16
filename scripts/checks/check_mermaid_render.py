@@ -528,7 +528,6 @@ def _run(  # noqa: C901, PLR0912, PLR0915
         emit_check_skip('Mermaid render', reason='no Markdown files to scan')
         return 0
 
-    cmd = _select_command(repo)
     render_failures: List[str] = []
     legacy_theme_issues: List[str] = []
     cache_write_failures = 0
@@ -658,6 +657,7 @@ def _run(  # noqa: C901, PLR0912, PLR0915
         render_tasks.append((content_hash, primary, jobs[1:]))
 
     if render_tasks:
+        cmd = _select_command(repo)
         jobs_count = _resolve_jobs(args.jobs, len(render_tasks))
         with ThreadPoolExecutor(max_workers=jobs_count) as executor:
             future_map = {

@@ -37,10 +37,6 @@ ci_fast:
   - |
     mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache
   - |
-    if [ -f .config/requirements/requirements-dev.lock ]; then
-      python -m uv pip install --system -r .config/requirements/requirements-dev.lock
-    else
-      python -m uv pip install --system -r .config/requirements/requirements-dev.txt
-    fi
+    python -m uv pip install --system -r .config/requirements/requirements-dev.txt
   script:
   - python -m scripts.run.run_ci_pipeline --mode fast --skip-hosted-ci-lint --skip-pre-commit

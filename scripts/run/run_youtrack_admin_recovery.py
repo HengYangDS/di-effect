@@ -153,6 +153,10 @@ def run(
         config_section=_normalize_option_value(config_section, None),
         log_json=_normalize_option_value(log_json, False),
     )
+    if int(args.timeout_seconds) < 1:
+        raise typer.BadParameter('timeout-seconds must be >= 1')
+    if not str(args.target_login or '').strip():
+        raise typer.BadParameter('target-login must not be empty')
     prepared_args = _apply_cli_options(
         ctx,
         args,

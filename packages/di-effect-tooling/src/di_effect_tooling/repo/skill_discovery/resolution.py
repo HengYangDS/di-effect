@@ -63,8 +63,8 @@ def resolve_discovery_inputs(
     Returns:
         Dict[str, Dict[str, object]]: Resolved input descriptors.
     """
-    primary_root = resolve_primary_worktree_root(
-        root,
+    primary_root = _resolve_discovery_primary_root(
+        root=root,
         primary_worktree_resolver=primary_worktree_resolver,
     )
     assumptions_root = _resolve_evidence_root(
@@ -144,6 +144,29 @@ def _resolve_evidence_root(
         configured_path=configured_path,
         candidates=candidates,
         validator=lambda path: path.is_dir(),
+    )
+
+
+def _resolve_discovery_primary_root(
+    *,
+    root: Path,
+    primary_worktree_resolver: Optional[Callable[..., object]] = None,
+) -> Optional[Path]:
+    """Return the primary worktree root only for real checkout roots.
+
+    Args:
+        root (Path): Candidate discovery root.
+        primary_worktree_resolver (Optional[Callable[..., object]]): Optional linked-worktree
+            resolver override.
+
+    Returns:
+        Optional[Path]: Primary worktree root when the input root is a checkout, otherwise None.
+    """
+    if not root.is_dir() or not (root / '.git').exists():
+        return None
+    return resolve_primary_worktree_root(
+        root,
+        primary_worktree_resolver=primary_worktree_resolver,
     )
 
 

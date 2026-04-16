@@ -5,15 +5,16 @@ Usage: Generate/update JSON and Markdown inventory artifacts; supports --check d
 Boundary: Read repository metadata and command plans; does not execute quality gates.
 """
 
-# ============================================================================
-# Imports
-# ============================================================================
-
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
+
+try:
+    import _quality_tool_inventory_runtime  # noqa: F401
+except ModuleNotFoundError:  # pragma: no cover - package import path
+    from scripts.generate import _quality_tool_inventory_runtime  # noqa: F401
 
 from di_effect_stdlib.config.loaders.files import dump_json_document
 from di_effect_stdlib.config.loaders.files import load_json_mapping

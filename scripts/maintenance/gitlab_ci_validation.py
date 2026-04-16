@@ -1,15 +1,16 @@
 """Validate GitLab CI definitions with shared runtime helpers."""
 
-# ============================================================================
-# Imports
-# ============================================================================
-
 import os
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
 from typing import Sequence
+
+try:
+    import _maintenance_runtime_bootstrap  # noqa: F401
+except ModuleNotFoundError:  # pragma: no cover - package import path
+    from scripts.maintenance import _maintenance_runtime_bootstrap  # noqa: F401
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION

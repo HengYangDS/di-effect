@@ -1,7 +1,7 @@
 """Bootstrap checkout-local runtime visibility for quality inventory entrypoints.
 
 Responsibility: Make tracked repo root and package sources visible before package helper imports.
-Usage: Import `_bootstrap_repo_runtime` from quality inventory script entrypoints.
+Usage: Import this module first from quality inventory script entrypoints executed by path.
 Boundary: Adjust Python import visibility only; no CLI execution or report generation.
 """
 
@@ -73,3 +73,6 @@ def _bootstrap_repo_runtime(script_path: Path) -> Path:
     from di_effect_tooling.repo.bootstrap import bootstrap_script
 
     return bootstrap_script(script_path)
+
+
+_BOOTSTRAP_READY = _bootstrap_import_paths(Path(__file__))

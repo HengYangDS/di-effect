@@ -1,14 +1,15 @@
 """Run advisory quality audits for gaps outside primary policy chain."""
 
-# ============================================================================
-# Imports
-# ============================================================================
-
 import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
 from typing import Optional
+
+try:
+    import _run_runtime_bootstrap  # noqa: F401
+except ModuleNotFoundError:  # pragma: no cover - package import path
+    from scripts.run import _run_runtime_bootstrap  # noqa: F401
 
 from di_effect_tooling.cli.config import CONFIG_OPTION
 from di_effect_tooling.cli.config import CONFIG_SECTION_OPTION
