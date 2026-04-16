@@ -122,3 +122,53 @@ def test_run_emits_success_when_all_anchor_references_resolve(monkeypatch, tmp_p
 
     assert exit_code == 0
     assert messages == ['Doc anchors passed.']
+
+
+def test_run_falls_back_from_legacy_ssot_root_to_current_domain_root(monkeypatch, tmp_path: Path):
+    messages = []
+    captured = {}
+    architecture_root = tmp_path / 'docs' / 'architecture'
+    redirects_path = tmp_path / 'docs' / '_meta' / 'redirects.toml'
+    doc_path = architecture_root / 'framework-overview.md'
+    architecture_root.mkdir(parents=True, exist_ok=True)
+    redirects_path.parent.mkdir(parents=True, exist_ok=True)
+    write_toml_text_file(redirects_path, '')
+    doc_path.write_text('# Framework Overview\n', encoding='utf-8')
+    _install_fake_myst_slugify(monkeypatch)
+
+    def _resolve_docs_root(raw, repo_root=None):  # noqa: ANN001
+        candidate = Path(raw)
+        return candidate if candidate.is_absolute() else (tmp_path / candidate)
+
+    def _capture_iter_md_files(root, *args, **kwargs):  # noqa: ANN001
+        captured['root'] = root
+        return [doc_path]
+
+    monkeypatch.setattr(module, 'resolve_docs_root', _resolve_docs_root)  # noqa: SLF001
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(module, 'resolve_ssot_roots', lambda repo_root=None: (architecture_root,))  # noqa: SLF001
+    monkeypatch.setattr(module, 'load_redirect_entries', lambda _path: [])  # noqa: SLF001
+    monkeypatch.setattr(module, '_iter_md_files', _capture_iter_md_files)  # noqa: SLF001
+    monkeypatch.setattr(module, '_build_heading_slugs', lambda _md_files, _slugify: {})  # noqa: SLF001
+    monkeypatch.setattr(module, '_find_broken_links', lambda *args, **kwargs: [])  # noqa: SLF001
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_line',
+        lambda message, **kwargs: messages.append(message),
+    )
+
+    exit_code = module._run(  # noqa: SLF001
+        SimpleNamespace(
+            root='docs/ssot',
+            include_archive=False,
+            include_translation_backup=False,
+            exclude_dirs='',
+            only_readmes=False,
+            redirects='docs/_meta/redirects.toml',
+            paths=[Path('docs/architecture/framework-overview.md')],
+        )
+    )
+
+    assert exit_code == 0
+    assert captured['root'] == architecture_root
+    assert messages == ['Doc anchors passed.']

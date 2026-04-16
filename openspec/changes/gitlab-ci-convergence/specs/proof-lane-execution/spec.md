@@ -62,6 +62,16 @@ universal-gate mirror enabled by default so local and remote proof stay behavior
 - AND repeated renders in different worktrees or hosts MUST keep the tracked auto block content
   stable
 
+#### Scenario: hosted SSOT anchor proof falls back from legacy ssot root to the current layout
+
+- GIVEN hosted or local docs proof still invokes anchor checks with the legacy `docs/ssot` root
+- AND the repository now routes governed SSOT docs through the current domain-root layout under
+  `docs/architecture`, `docs/guides`, `docs/adr`, `docs/dec`, and `docs/planning`
+- WHEN anchor proof resolves a path-limited SSOT target or a broader current-layout scan
+- THEN it MUST fall back to the owning current domain root when one root covers the selected path
+- AND it MUST fall back to `docs` when the scan spans multiple current-layout roots
+- AND the proof MUST NOT fail solely because the legacy `docs/ssot` directory is absent
+
 #### Scenario: hosted Mermaid render injects root-safe browser flags only in root CI
 
 - GIVEN the Mermaid render proof runs inside a hosted CI container as the root user

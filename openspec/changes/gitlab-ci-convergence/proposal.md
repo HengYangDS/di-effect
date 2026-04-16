@@ -80,6 +80,7 @@ changes or separately classified change units before implementation.
   - `packages/di-effect-compat/src/di_effect_compat/map_backend.py`
   - `packages/di-effect-compat/src/di_effect_compat/set_backend.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/skill_discovery/resolution.py`
+  - `scripts/checks/check_doc_anchors.py`
   - `scripts/checks/check_mermaid_render.py`
   - `scripts/generate/_quality_tool_inventory_runtime.py`
   - `scripts/generate/generate_quality_tool_inventory.py`
@@ -93,6 +94,7 @@ changes or separately classified change units before implementation.
   - `scripts/run/run_youtrack_admin_recovery.py`
   - `tests/unit/scripts/test_script_entrypoint_bootstrap.py`
   - `tests/unit/scripts/test_discover_skill_opportunities_primary_root.py`
+  - `tests/unit/scripts/test_check_doc_anchors.py`
   - `tests/unit/scripts/test_update_doc_auto_blocks.py`
   - `docs/architecture/framework-overview.md`
   - `docs/_meta/catalog.json`

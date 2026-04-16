@@ -22,6 +22,7 @@ from typing import List
 from typing import Optional
 from typing import Set
 from typing import Tuple
+from typing import cast
 
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.text import read_lines
@@ -37,9 +38,12 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.docs.control_plane import load_redirect_entries
 from di_effect_tooling.docs.control_plane import resolve_redirect_target
+from di_effect_tooling.docs.paths import DOCS_DIRNAME
+from di_effect_tooling.docs.paths import SSOT_DIRNAME
 from di_effect_tooling.docs.paths import is_translation_backup
 from di_effect_tooling.docs.paths import resolve_doc_paths
 from di_effect_tooling.docs.paths import resolve_docs_root
+from di_effect_tooling.docs.paths import resolve_ssot_roots
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.doc_anchors_policy import DOC_ANCHORS_CODE_FENCE_RE
 from di_effect_tooling.repo.doc_anchors_policy import DOC_ANCHORS_DEFAULT_EXCLUDE_DIRS
@@ -146,7 +150,7 @@ def run(
 
 def _strip_code_fences(text: str) -> str:
     """Remove fenced code blocks from markdown text."""
-    return CODE_FENCE_RE.sub('', text)
+    return cast(str, CODE_FENCE_RE.sub('', text))
 
 
 def _slugify_heading(text: str, slugify: Callable[[str], str]) -> str:
@@ -234,6 +238,33 @@ def _is_under_root(path: Path, root: Path) -> bool:
     except ValueError:
         return False
     return True
+
+
+def _resolve_repo_scan_path(path: Path, repo: Path) -> Path:
+    """Resolve one CLI path against the repository root when needed."""
+    return path.resolve() if path.is_absolute() else (repo / path).resolve()
+
+
+def _resolve_missing_root_fallback(
+    root_value: str, *, paths: List[Path], repo: Path
+) -> Optional[Path]:
+    """Return a current-layout fallback when the legacy SSOT root is absent."""
+    requested_root = str(root_value).strip().replace('\\', '/').lstrip('./')
+    legacy_root = '{0}/{1}'.format(DOCS_DIRNAME, SSOT_DIRNAME)
+    if requested_root != legacy_root:
+        return None
+    docs_root = resolve_docs_root(DOCS_DIRNAME, repo_root=repo)
+    if not docs_root.exists():
+        return None
+    if not paths:
+        return cast(Optional[Path], docs_root)
+    selected = []
+    for scan_root in resolve_ssot_roots(repo_root=repo):
+        if any(_is_under_root(_resolve_repo_scan_path(path, repo), scan_root) for path in paths):
+            selected.append(scan_root)
+    if len(selected) == 1:
+        return cast(Optional[Path], selected[0])
+    return cast(Optional[Path], docs_root)
 
 
 def _is_anchor_target_allowed(
@@ -411,10 +442,14 @@ def _resolve_redirected_target(
 
 def _run(args) -> int:
     """Run."""
-    root = resolve_docs_root(args.root)
+    repo = repo_root()
+    root = resolve_docs_root(args.root, repo_root=repo)
     if not root.exists():
-        emit_check_error('Doc anchors', reason='root not found: {0}'.format(root))
-        return 2
+        fallback_root = _resolve_missing_root_fallback(args.root, paths=args.paths, repo=repo)
+        if fallback_root is None:
+            emit_check_error('Doc anchors', reason='root not found: {0}'.format(root))
+            return 2
+        root = fallback_root
     try:
         from myst_parser.mdit_to_docutils.base import default_slugify
     except ImportError:
@@ -423,7 +458,6 @@ def _run(args) -> int:
     slugify = default_slugify
 
     exclude_dirs = _normalize_exclude_dirs(args.exclude_dirs)
-    repo = repo_root()
     redirects_path = resolve_docs_root(args.redirects, repo_root=repo)
     redirects = load_redirect_entries(redirects_path)
 
@@ -481,7 +515,7 @@ def _run(args) -> int:
 
 def main() -> int:
     """CLI entrypoint."""
-    return run_app(app)
+    return int(run_app(app))
 
 
 if __name__ == '__main__':
