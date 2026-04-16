@@ -26,6 +26,7 @@ universal-gate mirror enabled by default so local and remote proof stay behavior
   `TypeError`
 - AND the proof harness MUST also intercept missing-backport fallbacks resolved through
   `importlib.import_module`
+- AND reload-based compat coverage probes MUST honor the same missing-backport interception path
 - AND the matrix MUST keep asserting the intended missing-backport `ImportError` path
 
 #### Scenario: fast proof bootstrap uses the authoritative dev requirements manifest

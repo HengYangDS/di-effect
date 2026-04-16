@@ -18,6 +18,7 @@ import pytest
 
 def _block_imports(monkeypatch, blocked):
     original_import = builtins.__import__
+    original_import_module = importlib.import_module
 
     def _import(name, globals=None, locals=None, fromlist=(), level=0):
         if name in blocked:
@@ -25,7 +26,14 @@ def _block_imports(monkeypatch, blocked):
             raise ImportError(message)
         return original_import(name, globals, locals, fromlist, level)
 
+    def _import_module(name, package=None):
+        if name in blocked:
+            message = 'missing {}'.format(name)
+            raise ImportError(message)
+        return original_import_module(name, package)
+
     monkeypatch.setattr(builtins, '__import__', _import)
+    monkeypatch.setattr(importlib, 'import_module', _import_module)
 
 
 # ============================================================================
