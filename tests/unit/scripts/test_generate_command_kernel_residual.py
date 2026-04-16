@@ -145,7 +145,7 @@ GENERATE_CASES = (
 RESOURCE_LOCAL_CASES = (
     (
         resource_tool.add,
-        '_run_add',
+        'run_resource_add',
         {
             'name': 'positions_snapshot',
             'resource_type': 'sql',
@@ -183,7 +183,7 @@ RESOURCE_LOCAL_CASES = (
     ),
     (
         resource_tool.init_pack,
-        '_run_init_pack',
+        'run_resource_init_pack',
         {
             'name': 'demo-pack',
             'org': 'di-effect',
@@ -215,7 +215,7 @@ RESOURCE_LOCAL_CASES = (
     ),
     (
         resource_tool.metadata,
-        '_run_metadata',
+        'run_resource_metadata',
         {
             'uri': 'sql://examples/analytics/positions_snapshot.sql',
             'pack': 'examples',
@@ -239,13 +239,13 @@ RESOURCE_LOCAL_CASES = (
     ),
     (
         resource_tool.sources_list,
-        '_run_sources_list',
+        'run_resource_sources_list',
         {'path': 'resources/pack-sources.toml'},
         {'path': 'resources/pack-sources.toml'},
     ),
     (
         resource_tool.sources_add,
-        '_run_sources_add',
+        'run_resource_sources_add',
         {
             'root': 'resources/packs/custom',
             'name': 'custom',
@@ -267,7 +267,7 @@ RESOURCE_LOCAL_CASES = (
     ),
     (
         resource_tool.audit,
-        '_run_audit',
+        'run_resource_audit',
         {
             'path': 'var/audit/resource_audit.jsonl',
             'group_by': 'pack',
@@ -521,7 +521,7 @@ def test_resource_tool_health_prepares_cli_args_before_dispatch_residual(monkeyp
         return SimpleNamespace(**kwargs)
 
     monkeypatch.setattr(resource_tool, 'prepare_cli_args', _fake_prepare_cli_args)
-    monkeypatch.setattr(resource_tool, '_run_health', lambda: 43)
+    monkeypatch.setattr(resource_tool, 'run_resource_health', lambda args: 43)
 
     code = resource_tool.health(
         ctx=ctx,
