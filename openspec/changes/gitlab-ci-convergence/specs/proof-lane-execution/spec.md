@@ -45,6 +45,15 @@ universal-gate mirror enabled by default so local and remote proof stay behavior
   tracked override surface
 - AND the local proof expectation MUST stay aligned with the hosted semantic gate contract
 
+#### Scenario: hosted CI unit proof isolates default universal-gate step semantics from env overrides
+
+- GIVEN hosted CI can export `DI_EFFECT_UNIVERSAL_GATE_MIRROR_ENFORCE=1` to validate blocking
+  universal-gate behavior
+- WHEN unit tests assert the default `scripts.run.run_ci_pipeline._build_steps()` layout
+- THEN those default-layout tests MUST clear the enforcement env so they keep asserting the
+  observe-only baseline semantics
+- AND explicit enforcement behavior MUST remain covered by a dedicated env-driven test
+
 #### Scenario: changed-scope proof commands inherit the compiled file manifest
 
 - GIVEN the universal gate compiles one changed-path proof plan

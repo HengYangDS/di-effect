@@ -15,6 +15,11 @@ from scripts.run import run_ci_pipeline
 # ============================================================================
 
 
+@pytest.fixture(autouse=True)
+def _clear_universal_gate_enforce_env(monkeypatch):
+    monkeypatch.delenv(run_ci_pipeline.UNIVERSAL_GATE_MIRROR_ENFORCE_ENV, raising=False)
+
+
 def test_build_steps_full_mode():
     steps = run_ci_pipeline._build_steps('full')  # noqa: SLF001
     assert [step['name'] for step in steps] == [
