@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import json
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -239,3 +240,115 @@ def test_run_emits_failure_report_for_legacy_theme_violations(monkeypatch, tmp_p
             {'level': 'error'},
         )
     ]
+
+
+def test_render_block_includes_puppeteer_config_when_provided(monkeypatch, tmp_path: Path):
+    calls = {}
+    config_path = tmp_path / 'mermaid.json'
+    input_path = tmp_path / 'diagram.mmd'
+    output_path = tmp_path / 'diagram.svg'
+    puppeteer_config_path = tmp_path / 'puppeteer.json'
+
+    def _fake_run_command(cmd, cwd=None, capture_output=False):
+        calls['cmd'] = list(cmd)
+        calls['cwd'] = cwd
+        calls['capture_output'] = capture_output
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(check_mermaid_render, 'run_command', _fake_run_command)
+
+    exit_code = check_mermaid_render._render_block(  # noqa: SLF001
+        ['mmdc'],
+        config_path,
+        input_path,
+        output_path,
+        tmp_path,
+        puppeteer_config_path,
+    )
+
+    assert exit_code == 0
+    assert calls['cwd'] == tmp_path
+    assert calls['capture_output'] is False
+    assert calls['cmd'] == [
+        'mmdc',
+        '-i',
+        str(input_path),
+        '-o',
+        str(output_path),
+        '--quiet',
+        '--configFile',
+        str(config_path),
+        '--puppeteerConfigFile',
+        str(puppeteer_config_path),
+    ]
+
+
+def test_run_writes_root_safe_puppeteer_config_for_root(monkeypatch, tmp_path: Path):
+    notices = []
+    captured = {}
+    config_path = tmp_path / 'mermaid.json'
+    docs_dir = tmp_path / 'docs'
+    doc_path = docs_dir / 'guide.md'
+    output_dir = tmp_path / 'artifacts'
+    write_json_mapping_file(config_path, {}, indent=None)
+    docs_dir.mkdir(parents=True, exist_ok=True)
+    doc_path.write_text('# Guide\n', encoding='utf-8')
+
+    monkeypatch.setattr(check_mermaid_render, '_expand_paths', lambda paths, repo: [doc_path])
+    monkeypatch.setattr(
+        check_mermaid_render,
+        '_extract_blocks',
+        lambda _path: [(6, 'flowchart LR\nA --> B')],
+    )
+    monkeypatch.setattr(
+        check_mermaid_render,
+        '_needs_root_safe_puppeteer_config',
+        lambda: True,
+    )
+    monkeypatch.setattr(check_mermaid_render, '_select_command', lambda repo: ['mmdc'])
+    monkeypatch.setattr(check_mermaid_render, '_resolve_jobs', lambda jobs, total_jobs: 1)
+    monkeypatch.setattr(
+        check_mermaid_render,
+        'emit_check_notice',
+        lambda _label, notice: notices.append(notice),
+    )
+
+    def _fake_render_block(
+        cmd,
+        config_path,
+        input_path,
+        output_path,
+        root,
+        puppeteer_config_path=None,
+    ):
+        captured['cmd'] = list(cmd)
+        captured['root'] = root
+        captured['puppeteer_config_path'] = puppeteer_config_path
+        output_path.write_text('<svg/>\n', encoding='utf-8')
+        return 0
+
+    monkeypatch.setattr(check_mermaid_render, '_render_block', _fake_render_block)
+
+    exit_code = check_mermaid_render._run(  # noqa: SLF001
+        SimpleNamespace(
+            paths=[Path('docs')],
+            strip_default_renderer=False,
+            forbid_legacy_neutral_theme=False,
+            cache=True,
+            jobs=0,
+        ),
+        tmp_path,
+        docs_dir,
+        config_path,
+        output_dir,
+    )
+
+    expected_path = output_dir / check_mermaid_render.DEFAULT_ROOT_PUPPETEER_CONFIG  # noqa: SLF001
+    assert exit_code == 0
+    assert captured['cmd'] == ['mmdc']
+    assert captured['root'] == tmp_path
+    assert captured['puppeteer_config_path'] == expected_path
+    assert notices == ['running as root; auto-injecting Puppeteer no-sandbox config']
+    assert json.loads(expected_path.read_text(encoding='utf-8')) == {
+        'args': ['--no-sandbox', '--disable-setuid-sandbox']
+    }

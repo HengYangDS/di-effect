@@ -59,3 +59,11 @@ universal-gate mirror enabled by default so local and remote proof stay behavior
 - THEN it MUST render the end marker as `unknown` instead of copying a local execution timestamp
 - AND repeated renders in different worktrees or hosts MUST keep the tracked auto block content
   stable
+
+#### Scenario: hosted Mermaid render injects root-safe browser flags only in root CI
+
+- GIVEN the Mermaid render proof runs inside a hosted CI container as the root user
+- WHEN the proof launches `mermaid-cli` to render tracked diagrams
+- THEN it MUST pass a Puppeteer config that disables Chromium sandbox flags required by root
+  containers
+- AND non-root developer sessions MUST NOT receive that override by default
