@@ -5,7 +5,7 @@
 ## Status
 
 - State: in-progress
-- Progress: 10/11 completed
+- Progress: 11/12 completed
 - Last Updated: 2026-04-16
 
 ---
@@ -40,5 +40,7 @@
 - [x] 2.2 Run the local fast CI path after the convergence changes.
 - [x] 2.3 Fix changed-scope `mypy` regressions in the repo-local MCP smoke/config wrappers and
   their unit coverage so the hosted `policy` lane stays green on script-only diffs.
-- [ ] 2.4 Re-run pre-commit/commit gates, push `dev`, and confirm the hosted GitLab pipeline for
+- [x] 2.4 Heal the compat import-fallback proof harness so Python 3.6-3.13 matrix jobs keep
+  asserting missing-backport behavior instead of failing inside the test shim itself.
+- [ ] 2.5 Re-run pre-commit/commit gates, push `dev`, and confirm the hosted GitLab pipeline for
   the new head.

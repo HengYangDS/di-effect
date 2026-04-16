@@ -99,6 +99,7 @@ changes or separately classified change units before implementation.
   - `tests/unit/scripts/test_script_entrypoint_bootstrap.py`
   - `tests/unit/scripts/test_discover_skill_opportunities_primary_root.py`
   - `tests/unit/scripts/test_check_doc_anchors.py`
+  - `tests/unit/di_effect_compat/test_compat_imports.py`
   - `tests/unit/scripts/test_sync_local_mcp_config.py`
   - `tests/unit/scripts/test_update_doc_auto_blocks.py`
   - `docs/architecture/framework-overview.md`

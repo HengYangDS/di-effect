@@ -19,11 +19,12 @@ def _block_imports(monkeypatch, blocked, blocked_fromlist=None):
     blocked_fromlist = blocked_fromlist or {}
 
     def _import(name, globals=None, locals=None, fromlist=(), level=0):
+        requested_fromlist = tuple(fromlist or ())
         if name in blocked:
             msg = 'missing {}'.format(name)
             raise ImportError(msg)
         for parent, items in blocked_fromlist.items():
-            if name == parent and any(item in fromlist for item in items):
+            if name == parent and any(item in requested_fromlist for item in items):
                 msg = 'missing {}.{}'.format(parent, next(iter(items)))
                 raise ImportError(msg)
         return original_import(name, globals, locals, fromlist, level)

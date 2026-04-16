@@ -17,6 +17,15 @@ universal-gate mirror enabled by default so local and remote proof stay behavior
 - THEN both surfaces MUST cover the supported Python 3.6-3.13 slice
 - AND tracked supported older minors MUST NOT be omitted from the matrix declarations
 
+#### Scenario: compat backport-missing probes tolerate parent imports without fromlist payloads
+
+- GIVEN the compatibility proof lane simulates missing stdlib backports across the supported Python
+  3.6-3.13 matrix
+- WHEN one intercepted parent-module import arrives without a populated `fromlist`
+- THEN the proof harness MUST treat that missing `fromlist` as empty instead of raising
+  `TypeError`
+- AND the matrix MUST keep asserting the intended missing-backport `ImportError` path
+
 #### Scenario: fast proof bootstrap uses the authoritative dev requirements manifest
 
 - GIVEN a hosted GitLab or local fast proof lane provisions Python dependencies for the changed
