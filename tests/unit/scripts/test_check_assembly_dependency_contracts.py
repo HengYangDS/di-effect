@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import di_effect_tooling.cli.check_reporting as reporting_module
 from di_effect_tooling.repo.package_catalog import PackageRecord
@@ -178,7 +179,7 @@ def test_run_emits_failure_for_keep_package_dependency_on_folded_residue(
     monkeypatch.setattr(
         module,
         '_allowed_dependency_map',
-        lambda: {'di-effect-cli': {'di-effect-core'}},
+        lambda: {'di-effect-cli': {'di-effect-collections'}},
     )
     monkeypatch.setattr(
         module,
@@ -189,6 +190,17 @@ def test_run_emits_failure_for_keep_package_dependency_on_folded_residue(
         module,
         '_raw_compat_provider_dependencies',
         lambda package, source_label='project': [],  # noqa: ARG005
+    )
+    monkeypatch.setattr(
+        module,
+        'PACKAGE_TOPOLOGY_BY_NAME',
+        {
+            'di-effect-cli': SimpleNamespace(disposition='keep', target=None),
+            'di-effect-collections': SimpleNamespace(
+                disposition='fold',
+                target='di-effect-stdlib',
+            ),
+        },
     )
     monkeypatch.setattr(
         module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
