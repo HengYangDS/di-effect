@@ -15,7 +15,9 @@ from tests._toml import write_toml_mapping_text_file
 
 
 def test_defaults_are_loaded():
-    assert package_init_boundaries_policy.PACKAGE_INIT_BOUNDARIES_EXEMPT_PATHS == ()
+    assert package_init_boundaries_policy.PACKAGE_INIT_BOUNDARIES_EXEMPT_PATHS == (
+        'packages/di-effect-core/src/di_effect_core/runtime/invocation/__init__.py',
+    )
     assert (
         package_init_boundaries_policy.PACKAGE_INIT_BOUNDARIES_FORBID_SAME_PACKAGE_IMPORTS is True
     )
