@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -349,6 +348,6 @@ def test_run_writes_root_safe_puppeteer_config_for_root(monkeypatch, tmp_path: P
     assert captured['root'] == tmp_path
     assert captured['puppeteer_config_path'] == expected_path
     assert notices == ['running as root; auto-injecting Puppeteer no-sandbox config']
-    assert json.loads(expected_path.read_text(encoding='utf-8')) == {
+    assert load_json_mapping_file(expected_path) == {
         'args': ['--no-sandbox', '--disable-setuid-sandbox']
     }

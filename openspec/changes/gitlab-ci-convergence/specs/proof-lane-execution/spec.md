@@ -66,4 +66,6 @@ universal-gate mirror enabled by default so local and remote proof stay behavior
 - WHEN the proof launches `mermaid-cli` to render tracked diagrams
 - THEN it MUST pass a Puppeteer config that disables Chromium sandbox flags required by root
   containers
+- AND that root-safe Puppeteer config MUST be emitted through the repository's canonical JSON file
+  boundary helpers so local and hosted proof consume the same document shape
 - AND non-root developer sessions MUST NOT receive that override by default

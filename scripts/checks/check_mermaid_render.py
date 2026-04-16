@@ -418,11 +418,12 @@ def _ensure_root_safe_puppeteer_config(output_dir: Path) -> Optional[Path]:
     if not _needs_root_safe_puppeteer_config():
         return None
     config_path = output_dir / DEFAULT_ROOT_PUPPETEER_CONFIG
-    payload = json.dumps(
+    write_json_mapping(
+        config_path,
         {'args': ['--no-sandbox', '--disable-setuid-sandbox']},
         indent=2,
+        sort_keys=False,
     )
-    write_text(config_path, payload + '\n', encoding='utf-8', newline='\n')
     return config_path
 
 
