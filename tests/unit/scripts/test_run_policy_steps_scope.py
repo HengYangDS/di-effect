@@ -66,7 +66,8 @@ def test_policy_steps_local_mode_skips_full_blocking_format_selection(tmp_path):
     )
 
 
-def test_policy_steps_define_refined_requires_for_fast_mode(tmp_path):
+def test_policy_steps_define_refined_requires_for_fast_mode(monkeypatch, tmp_path):
+    monkeypatch.delenv(run_policy.policy_constants.POLICY_SKIP_HOSTED_CI_ENV, raising=False)
     docs_file = tmp_path / 'docs' / 'guide.md'
     docs_file.parent.mkdir(parents=True, exist_ok=True)
     docs_file.write_text('# guide\n', encoding='utf-8')
@@ -384,7 +385,8 @@ def test_policy_steps_skip_quality_inventory_and_governance_without_relevant_cha
     )
 
 
-def test_policy_steps_run_hosted_ci_validation_when_relevant_inputs_change(tmp_path):
+def test_policy_steps_run_hosted_ci_validation_when_relevant_inputs_change(monkeypatch, tmp_path):
+    monkeypatch.delenv(run_policy.policy_constants.POLICY_SKIP_HOSTED_CI_ENV, raising=False)
     workflow_path = tmp_path / '.github' / 'workflows' / 'ci.yml'
     workflow_path.parent.mkdir(parents=True, exist_ok=True)
     workflow_path.write_text('name: ci\n', encoding='utf-8')
