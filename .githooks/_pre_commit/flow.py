@@ -208,12 +208,9 @@ def _build_pre_commit_steps(
     if not has_staged_paths:
         semantic_detail = 'no staged files'
         mirror_detail = 'no staged files'
-    elif not config_exists:
-        semantic_detail = 'missing .pre-commit-config.yaml'
-        mirror_detail = 'authoritative semantic routing'
     else:
-        semantic_detail = 'staged scope present'
-        mirror_detail = 'authoritative semantic routing'
+        semantic_detail = 'missing .pre-commit-config.yaml' if not config_exists else 'staged scope present'
+        mirror_detail = 'observe-only semantic routing'
     return [
         build_hook_step(
             step_id='root_artifact_heal',
@@ -234,12 +231,12 @@ def _build_pre_commit_steps(
             stage_key='root_artifact',
         ),
         build_hook_step(
-            step_id='universal_gate',
+            step_id='universal_gate_mirror',
             label='universal gate mirror',
             group='semantic',
             enabled=has_staged_paths,
             detail=mirror_detail,
-            host_safe=_host_safe('universal_gate'),
+            host_safe=_host_safe('universal_gate_mirror'),
             shared_shadow_safe=True,
             stage_key='hook_stage',
         ),

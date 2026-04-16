@@ -527,6 +527,7 @@ def _run_universal_gate(
     *,
     host_mode: bool,
     stage: str,
+    execute: bool = False,
     manifest_rel_path: Optional[str] = None,
     shadow_root: Optional[str] = None,
     reuse_shadow_root: bool = False,
@@ -541,24 +542,27 @@ def _run_universal_gate(
         stage,
         '--source',
         'hook_pre_commit',
-        '--execute',
     ]
+    if execute:
+        command.append('--execute')
     if host_mode:
         result = _run(command, cwd=repo_root, env=env, capture=False)
         return int(result.returncode)
+    docker_command = [
+        'python',
+        '-m',
+        'scripts.run.run_universal_gate',
+        '--stage',
+        stage,
+        '--source',
+        'hook_pre_commit',
+    ]
+    if execute:
+        docker_command.append('--execute')
     return int(
         _run_docker_shadow_result(
             repo_root,
-            command=[
-                'python',
-                '-m',
-                'scripts.run.run_universal_gate',
-                '--stage',
-                stage,
-                '--source',
-                'hook_pre_commit',
-                '--execute',
-            ],
+            command=docker_command,
             service=DOCKER_GATE_SERVICE,
             env=env,
             sync_back='none',
@@ -582,6 +586,7 @@ def _run_universal_gate_mirror(
         repo_root,
         host_mode=host_mode,
         stage=stage,
+        execute=False,
         manifest_rel_path=manifest_rel_path,
         shadow_root=shadow_root,
         reuse_shadow_root=reuse_shadow_root,

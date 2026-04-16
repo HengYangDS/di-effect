@@ -55,10 +55,11 @@ _FALLBACKS = SimpleNamespace(
 
 def load_tooling_commands_module() -> ModuleType:
     """Load canonical repo tooling command helpers by path with conservative fallbacks."""
-    inserted = str(_TOOLING_SRC)
+    inserted = _repo_import_paths()
     try:
-        if inserted not in sys.path:
-            sys.path.insert(0, inserted)
+        for path in reversed(inserted):
+            if path not in sys.path:
+                sys.path.insert(0, path)
         spec = importlib.util.spec_from_file_location(
             '_repo_tooling_commands',
             _TOOLING_SRC / 'di_effect_tooling' / 'process' / 'commands.py',
@@ -71,8 +72,9 @@ def load_tooling_commands_module() -> ModuleType:
     except (AttributeError, FileNotFoundError, ImportError, OSError, ValueError) as exc:
         raise ImportError(f'Failed to load tooling command helpers from {_TOOLING_SRC}') from exc
     finally:
-        while inserted in sys.path:
-            sys.path.remove(inserted)
+        for path in inserted:
+            while path in sys.path:
+                sys.path.remove(path)
 
 
 def load_env_file(path: Path) -> Dict[str, str]:
@@ -94,9 +96,7 @@ def resolve_tools_env_file(root: Path, env_file: Optional[str] = None) -> Option
 
 def _load_env_module() -> Union[ModuleType, SimpleNamespace]:
     """Load canonical repo env helpers by path with conservative fallbacks."""
-    inserted: Tuple[str, ...] = tuple(
-        str(path) for path in (_TOOLING_SRC, _STDLIB_SRC) if path.is_dir()
-    )
+    inserted = _repo_import_paths()
     try:
         for path in reversed(inserted):
             if path not in sys.path:
@@ -116,6 +116,19 @@ def _load_env_module() -> Union[ModuleType, SimpleNamespace]:
         for path in inserted:
             while path in sys.path:
                 sys.path.remove(path)
+
+
+def _repo_import_paths() -> Tuple[str, ...]:
+    """Return canonical current-worktree import roots for hook-side repo loading."""
+    paths = [str(_REPO_ROOT)]
+    packages_dir = _REPO_ROOT / 'packages'
+    if not packages_dir.is_dir():
+        return tuple(paths)
+    for entry in sorted(packages_dir.iterdir()):
+        src = entry / 'src'
+        if src.is_dir():
+            paths.append(str(src))
+    return tuple(paths)
 
 
 def _fallback_load_env_file(path: Path) -> Dict[str, str]:
