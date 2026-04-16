@@ -372,7 +372,7 @@ def test_import_boundary_contracts_preflight_skip_emits_cache_hit(tmp_path, monk
 
 
 def test_compat_imports_preflight_cache_hit_prefers_repo_state(tmp_path, monkeypatch):
-    from scripts.checks import check_compat_imports as compat_imports
+    compat_imports = policy_preflight_cache.compat_imports_logic
 
     target = tmp_path / 'packages' / 'pkg-demo' / 'src' / 'pkg_demo' / 'protocols.py'
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -380,21 +380,21 @@ def test_compat_imports_preflight_cache_hit_prefers_repo_state(tmp_path, monkeyp
 
     monkeypatch.setattr(
         compat_imports,
-        '_compute_repo_state',
+        'compute_compat_repo_state',
         lambda *args, **kwargs: {'head': 'abc', 'dirty': 'def'},
     )
     monkeypatch.setattr(
         compat_imports,
-        '_compute_fingerprint',
+        'compute_fingerprint',
         lambda *args, **kwargs: (_ for _ in ()).throw(
-            AssertionError('_compute_fingerprint should not run on repo-state cache hit')
+            AssertionError('compute_fingerprint should not run on repo-state cache hit')
         ),
     )
     monkeypatch.setattr(
         policy_preflight_cache,
         'load_cache_entries',
         lambda *args, **kwargs: {
-            compat_imports._cache_key([target.resolve()]): {
+            compat_imports.cache_key([target.resolve()]): {
                 'fingerprint': 'stale',
                 'repo_state': {'head': 'abc', 'dirty': 'def'},
             }
@@ -408,7 +408,7 @@ def test_compat_imports_preflight_cache_hit_prefers_repo_state(tmp_path, monkeyp
             'packages/pkg-demo/src/pkg_demo/protocols.py',
         ],
     }
-    step_env = {compat_imports.CACHE_ENV: '1'}
+    step_env = {policy_preflight_cache.compat_imports_state.CACHE_ENV: '1'}
 
     assert (
         policy_preflight_cache._compat_imports_preflight_cache_hit(tmp_path, step, step_env) is True
