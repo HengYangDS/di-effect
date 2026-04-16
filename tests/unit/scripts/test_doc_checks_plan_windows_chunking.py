@@ -15,6 +15,7 @@ def test_build_doc_check_steps_batches_windows_scope_without_expanding(monkeypat
     monkeypatch.setattr(doc_checks_plan.os, 'name', 'nt', raising=False)
     monkeypatch.setattr(doc_checks_plan, '_has_codespell', lambda: False)
     monkeypatch.setattr(doc_checks_plan, '_has_vale', lambda: False)
+    monkeypatch.setattr(doc_checks_plan, 'require_executable', lambda *_args, **_kwargs: None)
 
     paths = [
         'docs/studies/vendors/dolphindb/file-{0:03d}.md'.format(index)
@@ -51,9 +52,9 @@ def test_build_doc_check_steps_batches_windows_scope_without_expanding(monkeypat
     assert len(markdown_link_steps) == 2
     assert len(mermaid_steps) == 2
 
-    assert '--cache' in markdown_lint_steps[0]['command']
-    assert paths[0] in markdown_lint_steps[0]['command']
-    assert paths[-1] in markdown_lint_steps[-1]['command']
+    assert '--no-globs' in markdown_lint_steps[0]['command']
+    assert ':{0}'.format(paths[0]) in markdown_lint_steps[0]['command']
+    assert ':{0}'.format(paths[-1]) in markdown_lint_steps[-1]['command']
     assert paths[0] in markdown_link_steps[0]['command']
     assert paths[-1] in markdown_link_steps[-1]['command']
     assert '--forbid-legacy-neutral-theme' in mermaid_steps[0]['command']
