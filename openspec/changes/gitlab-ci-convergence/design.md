@@ -53,6 +53,9 @@ hook mirrors, package compatibility surfaces, and script entrypoint bootstrap be
   contract because the repository already governs runtime support across that full window.
 - Decision: use `requirements-dev.txt` as the authoritative CI install source because the tracked
   dev lockfile currently omits required direct packages for this slice.
+- Decision: in hosted CI, diff-aware MCP smoke only escalates provider-specific services when the
+  corresponding provider runtime env is explicitly configured; template localhost samples are not
+  treated as hosted runtime authority.
 - Decision: restore universal-gate default enforcement in the pre-push mirror so local proof keeps
   the same semantic gate expectation as the hosted lane.
 - Decision: keep direct-entrypoint fixes in small runtime-bootstrap helpers that only expose tracked

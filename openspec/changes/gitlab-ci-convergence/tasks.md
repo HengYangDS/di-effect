@@ -23,8 +23,8 @@
 
 ## Implementation
 
-- [x] 1.1 Converge hosted and local CI matrices, bootstrap dependency selection, and universal-gate
-  defaults on the maintained proof slice.
+- [x] 1.1 Converge hosted and local CI matrices, bootstrap dependency selection, hosted diff-aware
+  MCP provider escalation, and universal-gate defaults on the maintained proof slice.
 - [x] 1.2 Add the missing tracked runtime dependencies and compatibility fixes required by the
   converged CI slice.
 - [x] 1.3 Restore direct `python scripts/...` bootstrap behavior for the touched generate,

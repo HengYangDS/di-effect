@@ -127,3 +127,14 @@ universal-gate mirror enabled by default so local and remote proof stay behavior
 - THEN the proof MUST regenerate that ignored contract artifact before validation
 - AND validation MUST still fail if the regenerated contract does not satisfy the tracked schema
   and batch integrity rules
+
+#### Scenario: hosted diff-aware MCP smoke skips unconfigured YouTrack compatibility runtime
+
+- GIVEN hosted GitLab CI resolves diff-required MCP services for the changed proof slice
+- AND the diff touches the compatibility YouTrack work-tracking surface
+- WHEN the hosted runner has not configured `YOUTRACK_MCP_URL` and `YOUTRACK_MCP_AUTH_HEADER`
+- THEN diff-aware MCP smoke MUST NOT escalate the hosted profile to require `youtrack`
+- AND the runner MUST NOT probe the tracked repo-local localhost sample endpoint as if it were a
+  hosted runtime
+- AND provider-specific hosted smoke MAY still run when the corresponding hosted `YOUTRACK_MCP_*`
+  env is explicitly configured

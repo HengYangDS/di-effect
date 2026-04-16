@@ -67,3 +67,30 @@ def test_run_skips_when_diff_does_not_require_any_services(
     assert module._run(['--required-services-from-diff']) == 0  # noqa: SLF001
     captured = capsys.readouterr()
     assert captured.out.strip() == 'No MCP services required by diff; skipping smoke.'
+
+
+def test_run_skips_unconfigured_youtrack_diff_in_ci(
+    monkeypatch,
+    tmp_path: Path,
+    capsys,
+):
+    monkeypatch.setattr(module, 'SCRIPT_ROOT', tmp_path)
+    monkeypatch.setattr(
+        module,
+        'git_changed_files',
+        lambda *_args, **_kwargs: [
+            'packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime_probe.py'
+        ],
+    )
+    monkeypatch.setattr(
+        module,
+        'run_command',
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError('run_command called')),
+    )
+    monkeypatch.setenv('CI', '1')
+    monkeypatch.delenv('YOUTRACK_MCP_URL', raising=False)
+    monkeypatch.delenv('YOUTRACK_MCP_AUTH_HEADER', raising=False)
+
+    assert module._run(['--required-services-from-diff']) == 0  # noqa: SLF001
+    captured = capsys.readouterr()
+    assert captured.out.strip() == 'No MCP services required by diff; skipping smoke.'

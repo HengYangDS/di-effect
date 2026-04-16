@@ -22,6 +22,8 @@ In scope:
 
 - converge GitLab and local CI matrices on the supported Python 3.6-3.13 surface
 - make hosted and local fast-lane bootstrap install the authoritative dev requirements manifest
+- make hosted diff-aware MCP smoke escalate provider-specific services only when the corresponding
+  hosted runtime env is explicitly configured
 - restore default universal-gate enforcement in the pre-push mirror path
 - add the missing tracked runtime dependencies and compatibility fixes required by the converged CI
   surface
@@ -103,6 +105,8 @@ changes or separately classified change units before implementation.
 
   - hosted GitLab runners now install from `requirements-dev.txt` instead of preferring an
     incomplete dev lockfile on Python 3.12
+  - hosted diff-aware MCP smoke no longer treats the tracked repo-local YouTrack localhost sample
+    as a mandatory runtime when `YOUTRACK_MCP_*` is not configured in CI
   - direct `python scripts/... --help` execution becomes part of the maintained runtime contract for
     the touched validation entrypoints
   - nested temp report roots stop inheriting sibling coverage or summary artifacts from a parent

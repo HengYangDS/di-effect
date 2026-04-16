@@ -320,6 +320,34 @@ def test_resolve_effective_profile_keeps_current_profile_without_sensitive_diff(
     assert profile == 'agentic-memory'
 
 
+def test_resolve_effective_profile_keeps_current_profile_for_unconfigured_youtrack_in_ci(
+    monkeypatch,
+    tmp_path: Path,
+):
+    monkeypatch.setattr(
+        sync_local_mcp_config,
+        'git_changed_files',
+        lambda *_args, **_kwargs: [
+            'packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime_probe.py'
+        ],
+    )
+    monkeypatch.setenv('CI', '1')
+    monkeypatch.delenv('YOUTRACK_MCP_URL', raising=False)
+    monkeypatch.delenv('YOUTRACK_MCP_AUTH_HEADER', raising=False)
+
+    profile = sync_local_mcp_config._resolve_effective_profile(  # noqa: SLF001
+        root=tmp_path,
+        args=SimpleNamespace(
+            profile='agentic-memory',
+            required_services_from_diff=True,
+            base='BASE',
+            head='HEAD',
+        ),
+    )
+
+    assert profile == 'agentic-memory'
+
+
 def test_run_uses_diff_aware_profile_when_requested(tmp_path: Path, monkeypatch):
     target = tmp_path / '.ai' / 'mcp' / 'mcp.json'
     payload = {'mcpServers': {'youtrack': {'command': 'npx'}}}

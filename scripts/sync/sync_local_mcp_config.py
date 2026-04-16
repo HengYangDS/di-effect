@@ -37,7 +37,7 @@ from di_effect_tooling.mcp.runtime.template_contract import MCP_TEMPLATE_REPO_PA
 from di_effect_tooling.mcp.runtime.venv import resolve_mcp_python
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.mcp_service_scope import normalize_changed_paths
-from di_effect_tooling.repo.mcp_service_scope import resolve_required_services
+from di_effect_tooling.repo.mcp_service_scope import resolve_configured_required_services
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.work_tracking_policy import WORK_TRACKING_DEFAULT_MCP_PROFILE
@@ -198,7 +198,7 @@ def _resolve_required_services_from_diff(
 ) -> List[str]:
     """Resolve required MCP services from the current diff scope."""
     changed = git_changed_files(root, base, head, include_untracked=True) or []
-    return resolve_required_services(normalize_changed_paths(changed))
+    return resolve_configured_required_services(normalize_changed_paths(changed))
 
 
 def _profile_for_required_services(

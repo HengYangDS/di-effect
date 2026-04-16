@@ -20,7 +20,7 @@ from di_effect_tooling.process.commands import build_module_command
 from di_effect_tooling.process.commands import run_command
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.mcp_service_scope import normalize_changed_paths
-from di_effect_tooling.repo.mcp_service_scope import resolve_required_services
+from di_effect_tooling.repo.mcp_service_scope import resolve_configured_required_services
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
 
 # ============================================================================
@@ -167,7 +167,7 @@ def _resolve_diff_services(raw_args: Sequence[str], *, root: Path) -> List[str]:
 
     changed = git_changed_files(root, base=base, head=head, include_untracked=True) or []
     normalized = normalize_changed_paths(changed)
-    return resolve_required_services(normalized)
+    return resolve_configured_required_services(normalized)
 
 
 def _build_command(raw_args: Sequence[str]) -> List[str]:
