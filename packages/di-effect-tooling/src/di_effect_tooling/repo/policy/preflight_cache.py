@@ -184,8 +184,29 @@ def _package_import_contracts_preflight_cache_hit(
 
     from di_effect_tooling.cli.package_metadata_runtime import collect_package_records_or_raise
     try:
-        package_records = collect_package_records_or_raise(root, command[2:])
-        package_dirs = [package.directory for package in package_records]
+        package_records = collect_package_records_or_raise(root)
+        if not command[2:]:
+            package_dirs = [package.directory for package in package_records]
+        else:
+            package_dirs = []
+            seen = set()
+            for raw_path in command[2:]:
+                candidate = Path(raw_path)
+                if not candidate.is_absolute():
+                    candidate = root / candidate
+                if not candidate.exists():
+                    continue
+                resolved = candidate.resolve()
+                for package in package_records:
+                    package_dir = package.directory.resolve()
+                    try:
+                        resolved.relative_to(package_dir)
+                    except ValueError:
+                        continue
+                    if package_dir not in seen:
+                        seen.add(package_dir)
+                        package_dirs.append(package.directory)
+                    break
     except (SystemExit, Exception):
         return False
 

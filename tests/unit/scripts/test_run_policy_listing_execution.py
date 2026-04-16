@@ -588,7 +588,7 @@ def test_docstring_coverage_preflight_cache_hit_uses_scoped_key(tmp_path, monkey
 
 
 def test_package_import_contracts_preflight_cache_hit(tmp_path, monkeypatch):
-    from scripts.checks import check_package_import_contracts as package_import_contracts
+    package_import_contracts = policy_preflight_cache.package_import_contracts_logic
 
     package_dir = tmp_path / 'packages' / 'di-effect-cli'
     src_file = package_dir / 'src' / 'di_effect_cli' / '__init__.py'
@@ -605,12 +605,21 @@ def test_package_import_contracts_preflight_cache_hit(tmp_path, monkeypatch):
         },
     )
 
-    fingerprint = package_import_contracts._compute_fingerprint(tmp_path, [package_dir])  # noqa: SLF001
+    script_path = tmp_path / 'scripts/checks/check_package_import_contracts.py'
+    script_path.parent.mkdir(parents=True, exist_ok=True)
+    script_path.write_text('# test script\n', encoding='utf-8')
+
+    fingerprint = package_import_contracts.compute_fingerprint(
+        tmp_path,
+        [package_dir],
+        input_paths=policy_preflight_cache.package_import_contracts_state.PACKAGE_IMPORT_CONTRACTS_CACHE_INPUT_PATHS,
+        script_path=script_path,
+    )
     monkeypatch.setattr(
         policy_preflight_cache,
         'load_cache_entries',
         lambda *args, **kwargs: {
-            package_import_contracts._cache_key([package_dir]): {'fingerprint': fingerprint}  # noqa: SLF001
+            package_import_contracts.cache_key([package_dir]): {'fingerprint': fingerprint}
         },
     )
 
@@ -621,7 +630,7 @@ def test_package_import_contracts_preflight_cache_hit(tmp_path, monkeypatch):
             'packages/di-effect-cli/src/di_effect_cli/__init__.py',
         ],
     }
-    step_env = {package_import_contracts.CACHE_ENV: '1'}
+    step_env = {policy_preflight_cache.package_import_contracts_state.CACHE_ENV: '1'}
 
     assert (
         policy_preflight_cache._package_import_contracts_preflight_cache_hit(  # noqa: SLF001
