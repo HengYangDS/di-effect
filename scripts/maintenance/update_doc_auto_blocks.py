@@ -601,9 +601,12 @@ def _format_test_evidence(
 ) -> str:
     """Render commit-stable test evidence metadata for tracked docs."""
     status = summary.get('status') or 'unknown'
-    ended = summary.get('end') or summary.get('start') or junit_timestamp or 'unknown'
     report_commit = summary.get('report_commit') or 'unknown'
     report_dirty = summary.get('report_dirty') or 'unknown'
+    if report_commit == 'unknown' or report_dirty == 'unknown':
+        ended = 'unknown'
+    else:
+        ended = summary.get('end') or summary.get('start') or junit_timestamp or 'unknown'
     return '{0}, end {1}, report commit {2}, report dirty {3}'.format(
         status,
         ended,

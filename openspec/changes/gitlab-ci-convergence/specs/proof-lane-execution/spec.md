@@ -50,3 +50,12 @@ universal-gate mirror enabled by default so local and remote proof stay behavior
 - THEN it MUST pass an explicit repository selector to `glab`
 - AND validation MUST NOT fail solely because `GITLAB_HOST` and the git remote use different
   host/port normalization forms for the same repository
+
+#### Scenario: doc auto blocks stay commit-stable without report identity
+
+- GIVEN tracked documentation renders test-evidence auto blocks from a report summary
+- AND the summary does not provide a stable report commit or dirty marker
+- WHEN the formatter emits commit-tracked metadata into repository docs
+- THEN it MUST render the end marker as `unknown` instead of copying a local execution timestamp
+- AND repeated renders in different worktrees or hosts MUST keep the tracked auto block content
+  stable

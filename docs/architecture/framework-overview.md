@@ -53,7 +53,7 @@ branch tip under review. For freshness signals and review obligations across doc
 - ADRs: 40 total (40 Accepted, 0 Draft, 0 Superseded)
 - Packages: 13 under packages/
 - Python support: 3.6 - 3.13 (default 3.12)
-- Test evidence: unknown, end 2026-04-16T17:57:00.558309+08:00, report commit unknown, report dirty unknown
+- Test evidence: unknown, end unknown, report commit unknown, report dirty unknown
 
 <!-- /DOC-AUTO -->
 
