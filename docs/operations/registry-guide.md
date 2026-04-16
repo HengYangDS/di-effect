@@ -50,24 +50,24 @@ Rules:
 
 > **Section Goal**: Provide a single SSOT map from path prefixes to domains.
 
-| Code     | Path Prefix           | Example                                                                                   |
-| -------- | --------------------- | ----------------------------------------------------------------------------------------- |
-| ROOT     | (root)                | [`README.md`](../README.md)                                                               |
-| ARCH     | architecture/         | [`architecture/README.md`](../architecture/README.md)                                     |
-| ADR      | adr/                  | [`adr/README.md`](../adr/README.md)                                                       |
-| DEC      | dec/                  | [`dec/README.md`](../dec/README.md)                                                       |
-| GUIDE    | guides/               | [`guides/README.md`](../guides/README.md)                                                 |
-| DATA     | guides/data-platform/ | [`guides/data-platform/spec-plan-runner.md`](../guides/data-platform/spec-plan-runner.md) |
-| PLAN     | planning/             | [`planning/README.md`](../planning/README.md)                                             |
-| OPS      | operations/           | [`operations/agentic-workspace.md`](../operations/agentic-workspace.md)                   |
-| ONBOARD  | onboarding/           | [`onboarding/contributing.md`](../onboarding/contributing.md)                             |
-| RESEARCH | studies/              | [`studies/README.md`](../studies/README.md)                                               |
-| PORTAL   | portal/               | [`portal/README.md`](../portal/README.md)                                                 |
-| API      | api/                  |                                                                                           |
-| RULES    | rules/                |                                                                                           |
-| SKILLS   | skills/               |                                                                                           |
-| OPENSPEC | openspec/             |                                                                                           |
-| PKG      | packages/             |                                                                                           |
+| Code     | Path Prefix           | Example                                                                 |
+| -------- | --------------------- | ----------------------------------------------------------------------- |
+| ROOT     | (root)                | [`README.md`](../README.md)                                             |
+| ARCH     | architecture/         | [`architecture/README.md`](../architecture/README.md)                   |
+| ADR      | adr/                  | [`adr/README.md`](../adr/README.md)                                     |
+| DEC      | dec/                  | [`dec/README.md`](../dec/README.md)                                     |
+| GUIDE    | guides/               | [`guides/README.md`](../guides/README.md)                               |
+| DATA     | guides/data-platform/ | [`guides/data-platform/README.md`](../guides/data-platform/README.md)   |
+| PLAN     | planning/             | [`planning/README.md`](../planning/README.md)                           |
+| OPS      | operations/           | [`operations/agentic-workspace.md`](../operations/agentic-workspace.md) |
+| ONBOARD  | onboarding/           | [`onboarding/contributing.md`](../onboarding/contributing.md)           |
+| RESEARCH | studies/              | [`studies/README.md`](../studies/README.md)                             |
+| PORTAL   | portal/               | [`portal/README.md`](../portal/README.md)                               |
+| API      | api/                  |                                                                         |
+| RULES    | rules/                |                                                                         |
+| SKILLS   | skills/               |                                                                         |
+| OPENSPEC | openspec/             |                                                                         |
+| PKG      | packages/             |                                                                         |
 
 Rules:
 
@@ -247,18 +247,31 @@ Rules:
 
 ### Guides
 
-| Doc ID        | Path                                                                                                                            | Role  | Status | Notes |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----- | ------ | ----- |
-| DOC-GUIDE-011 | [`guides/README.md`](../guides/README.md)                                                                                       | Index | Active |       |
-| DOC-GUIDE-012 | [`guides/reference/docker-first-runtime-governance-roadmap.md`](../guides/reference/docker-first-runtime-governance-roadmap.md) | Spec  | Active |       |
-| DOC-GUIDE-013 | [`guides/reference/repo-governance-executive-brief.md`](../guides/reference/repo-governance-executive-brief.md)                 | Spec  | Active |       |
-| DOC-GUIDE-014 | [`guides/reference/repo-governance-operating-model.md`](../guides/reference/repo-governance-operating-model.md)                 | Spec  | Active |       |
+| Doc ID        | Path                                                                                                                                                  | Role  | Status | Notes |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ------ | ----- |
+| DOC-GUIDE-011 | [`guides/README.md`](../guides/README.md)                                                                                                             | Index | Active |       |
+| DOC-GUIDE-015 | [`guides/design/design-style-guide.md`](../guides/design/design-style-guide.md)                                                                       | Spec  | Active |       |
+| DOC-GUIDE-012 | [`guides/reference/docker-first-runtime-governance-roadmap.md`](../guides/reference/docker-first-runtime-governance-roadmap.md)                       | Spec  | Active |       |
+| DOC-GUIDE-013 | [`guides/reference/repo-governance-executive-brief.md`](../guides/reference/repo-governance-executive-brief.md)                                       | Spec  | Active |       |
+| DOC-GUIDE-014 | [`guides/reference/repo-governance-operating-model.md`](../guides/reference/repo-governance-operating-model.md)                                       | Spec  | Active |       |
+| DOC-GUIDE-018 | [`guides/reference/repo-layout.md`](../guides/reference/repo-layout.md)                                                                               | Spec  | Active |       |
+| DOC-GUIDE-016 | [`guides/reference/runbook-registry.md`](../guides/reference/runbook-registry.md)                                                                     | Spec  | Active |       |
+| DOC-GUIDE-019 | [`guides/reference/spec-workflow.md`](../guides/reference/spec-workflow.md)                                                                           | Spec  | Active |       |
+| DOC-GUIDE-017 | [`guides/reference/temporal-migration-playbook.md`](../guides/reference/temporal-migration-playbook.md)                                               | Spec  | Active |       |
+| DOC-GUIDE-020 | [`guides/usage/README.md`](../guides/usage/README.md)                                                                                                 | Index | Active |       |
+| DOC-GUIDE-022 | [`guides/usage/application-patterns.md`](../guides/usage/application-patterns.md)                                                                     | Spec  | Active |       |
+| DOC-GUIDE-023 | [`guides/usage/application-patterns/system-spec-and-pipeline-patterns.md`](../guides/usage/application-patterns/system-spec-and-pipeline-patterns.md) | Spec  | Active |       |
+| DOC-GUIDE-021 | [`guides/usage/code-examples.md`](../guides/usage/code-examples.md)                                                                                   | Spec  | Active |       |
+| DOC-GUIDE-024 | [`guides/usage/migration-guide.md`](../guides/usage/migration-guide.md)                                                                               | Spec  | Active |       |
+| DOC-GUIDE-025 | [`guides/usage/migration-guide/best-practices-and-troubleshooting.md`](../guides/usage/migration-guide/best-practices-and-troubleshooting.md)         | Spec  | Active |       |
 
 ### Data Platform Guides
 
-| Doc ID       | Path                                                                                      | Role | Status | Notes |
-| ------------ | ----------------------------------------------------------------------------------------- | ---- | ------ | ----- |
-| DOC-DATA-001 | [`guides/data-platform/spec-plan-runner.md`](../guides/data-platform/spec-plan-runner.md) | Spec | Active |       |
+| Doc ID       | Path                                                                                      | Role  | Status | Notes |
+| ------------ | ----------------------------------------------------------------------------------------- | ----- | ------ | ----- |
+| DOC-DATA-002 | [`guides/data-platform/README.md`](../guides/data-platform/README.md)                     | Index | Active |       |
+| DOC-DATA-003 | [`guides/data-platform/appendix.md`](../guides/data-platform/appendix.md)                 | Spec  | Active |       |
+| DOC-DATA-001 | [`guides/data-platform/spec-plan-runner.md`](../guides/data-platform/spec-plan-runner.md) | Spec  | Active |       |
 
 ### Planning
 

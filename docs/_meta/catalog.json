@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 499,
+  "entry_count": 512,
   "collections": [
     {
       "id": "getting-started",
@@ -1071,10 +1071,31 @@
       "type": "index"
     },
     {
+      "path": "guides/data-platform/README.md",
+      "zone": "DATA",
+      "exists": true,
+      "size_bytes": 819,
+      "type": "index"
+    },
+    {
+      "path": "guides/data-platform/appendix.md",
+      "zone": "DATA",
+      "exists": true,
+      "size_bytes": 731,
+      "type": "spec"
+    },
+    {
       "path": "guides/data-platform/spec-plan-runner.md",
       "zone": "DATA",
       "exists": true,
       "size_bytes": 648,
+      "type": "spec"
+    },
+    {
+      "path": "guides/design/design-style-guide.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 790,
       "type": "spec"
     },
     {
@@ -1096,6 +1117,76 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 641,
+      "type": "spec"
+    },
+    {
+      "path": "guides/reference/repo-layout.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 695,
+      "type": "spec"
+    },
+    {
+      "path": "guides/reference/runbook-registry.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 730,
+      "type": "spec"
+    },
+    {
+      "path": "guides/reference/spec-workflow.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 782,
+      "type": "spec"
+    },
+    {
+      "path": "guides/reference/temporal-migration-playbook.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 753,
+      "type": "spec"
+    },
+    {
+      "path": "guides/usage/README.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 760,
+      "type": "index"
+    },
+    {
+      "path": "guides/usage/application-patterns.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 820,
+      "type": "spec"
+    },
+    {
+      "path": "guides/usage/application-patterns/system-spec-and-pipeline-patterns.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 960,
+      "type": "spec"
+    },
+    {
+      "path": "guides/usage/code-examples.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 786,
+      "type": "spec"
+    },
+    {
+      "path": "guides/usage/migration-guide.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 788,
+      "type": "spec"
+    },
+    {
+      "path": "guides/usage/migration-guide/best-practices-and-troubleshooting.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 906,
       "type": "spec"
     },
     {
@@ -1368,7 +1459,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 128754,
+      "size_bytes": 130978,
       "type": "spec"
     },
     {

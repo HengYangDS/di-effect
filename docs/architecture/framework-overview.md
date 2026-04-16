@@ -20,7 +20,7 @@ This report summarizes freshness compliance for governed documentation. Rules ar
 
 <!-- DOC-AUTO: doc_freshness_audit -->
 
-- Governed docs: 267
+- Governed docs: 280
 - Stale (age): 0
 - Missing metadata: 0
 - All governed docs are within freshness windows.
@@ -47,13 +47,13 @@ branch tip under review. For freshness signals and review obligations across doc
 
 <!-- DOC-AUTO: status_metrics -->
 
-- Tests (latest junit): 28 total, 0 failed, 0 errors, 0 skipped
-- Test collection: selected 28, deselected 0, collection total 28
-- Coverage (line-rate): 2.37% vs fail-under 95.00% (below threshold)
+- Tests (latest junit): unknown total, unknown failed, unknown errors, unknown skipped
+- Test collection: collection summary unavailable
+- Coverage (line-rate): unknown vs fail-under 95.00% (threshold unknown)
 - ADRs: 40 total (40 Accepted, 0 Draft, 0 Superseded)
 - Packages: 13 under packages/
 - Python support: 3.6 - 3.13 (default 3.12)
-- Test evidence: passed, end 2026-04-15T10:44:46Z, report commit 69f25c62b, report dirty true
+- Test evidence: unknown, end unknown, report commit unknown, report dirty unknown
 
 <!-- /DOC-AUTO -->
 

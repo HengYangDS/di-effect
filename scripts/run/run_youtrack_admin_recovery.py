@@ -46,9 +46,6 @@ def _apply_cli_options(ctx: typer.Context, args: SimpleNamespace) -> SimpleNames
     )
 
 
-apply_cli_options = _apply_cli_options
-
-
 def _normalize_option_value(value: object, default: object) -> object:
     """Return direct-call values with Typer OptionInfo placeholders collapsed."""
     option_info_type = getattr(getattr(typer, 'models', None), 'OptionInfo', None)
@@ -137,9 +134,7 @@ def run(
 ) -> int:
     """Run local YouTrack admin recovery or dry-run reporting."""
     args = SimpleNamespace(
-        target_login=_normalize_option_value(
-            target_login, recovery_module.DEFAULT_TARGET_LOGIN
-        ),
+        target_login=_normalize_option_value(target_login, recovery_module.DEFAULT_TARGET_LOGIN),
         display_name=_normalize_option_value(display_name, recovery_module.DEFAULT_DISPLAY_NAME),
         user_id=_normalize_option_value(user_id, ''),
         password=_normalize_option_value(password, ''),
@@ -153,14 +148,12 @@ def run(
         env_file=_normalize_option_value(env_file, recovery_module.DEFAULT_ENV_FILE),
         no_env_file=_normalize_option_value(no_env_file, False),
         output_json=_normalize_option_value(output_json, recovery_module.DEFAULT_OUTPUT),
-        use_mcp_auth_token_fallback=_normalize_option_value(
-            use_mcp_auth_token_fallback, True
-        ),
+        use_mcp_auth_token_fallback=_normalize_option_value(use_mcp_auth_token_fallback, True),
         config_path=_normalize_option_value(config_path, None),
         config_section=_normalize_option_value(config_section, None),
         log_json=_normalize_option_value(log_json, False),
     )
-    prepared_args = apply_cli_options(
+    prepared_args = _apply_cli_options(
         ctx,
         args,
     )

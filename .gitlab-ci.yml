@@ -22,8 +22,8 @@ variables:
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
   PIP_NO_PYTHON_VERSION_WARNING: "1"
   PIP_ROOT_USER_ACTION: "ignore"
-  PIP_CACHE_DIR: ".cache/pip"
-  UV_CACHE_DIR: ".cache/uv"
+  PIP_CACHE_DIR: "var/cache/pip"
+  UV_CACHE_DIR: "var/cache/uv"
   DI_EFFECT_CLI_SMOKE_JOBS: "8"
   DI_EFFECT_MERMAID_CACHE: "1"
   DI_EFFECT_MERMAID_JOBS: "8"
@@ -52,8 +52,8 @@ cache:
     - pyproject.toml
     prefix: policy-cache
   paths:
-  - .cache/pip
-  - .cache/uv
+  - var/cache/pip
+  - var/cache/uv
   - var/cache/cli_smoke.json
   - var/cache/cli_scripts.json
   - var/cache/cli_docstrings.json

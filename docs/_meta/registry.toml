@@ -1718,6 +1718,30 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-DATA-002"
+path = "guides/data-platform/README.md"
+title = "Data Platform Guide"
+type = "index"
+domain = "DATA"
+status = "active"
+owner = "data-platform-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-DATA-003"
+path = "guides/data-platform/appendix.md"
+title = "Data Platform - Appendix"
+type = "spec"
+domain = "DATA"
+status = "active"
+owner = "data-platform-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-DATA-001"
 path = "guides/data-platform/spec-plan-runner.md"
 title = "Spec Plan Runner"
@@ -1725,6 +1749,18 @@ type = "spec"
 domain = "DATA"
 status = "active"
 owner = "data-platform-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-015"
+path = "guides/design/design-style-guide.md"
+title = "Design Document Style Guide"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
 review_after = "2026-12-31"
 source_of_truth = true
 notes = ""
@@ -1757,6 +1793,126 @@ notes = ""
 doc_id = "DOC-GUIDE-014"
 path = "guides/reference/repo-governance-operating-model.md"
 title = "Repo Governance Operating Model"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-018"
+path = "guides/reference/repo-layout.md"
+title = "Repo Layout and Artifact Policy"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-016"
+path = "guides/reference/runbook-registry.md"
+title = "Runbook Registry"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-019"
+path = "guides/reference/spec-workflow.md"
+title = "Spec Workflow (OpenSpec)"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-017"
+path = "guides/reference/temporal-migration-playbook.md"
+title = "Temporal Runtime Playbook"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-020"
+path = "guides/usage/README.md"
+title = "Guides - Usage"
+type = "index"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-022"
+path = "guides/usage/application-patterns.md"
+title = "Core Code Examples - Application Patterns"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-023"
+path = "guides/usage/application-patterns/system-spec-and-pipeline-patterns.md"
+title = "Core Code Examples - Application Patterns - SystemSpec and Pipeline Patterns"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-021"
+path = "guides/usage/code-examples.md"
+title = "Core Code Examples - Index"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-024"
+path = "guides/usage/migration-guide.md"
+title = "DI+Effect Framework Migration Guide"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-025"
+path = "guides/usage/migration-guide/best-practices-and-troubleshooting.md"
+title = "DI+Effect Migration Guide - Best Practices and Troubleshooting"
 type = "spec"
 domain = "GUIDE"
 status = "active"
