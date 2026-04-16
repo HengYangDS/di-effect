@@ -13,7 +13,9 @@ import di_effect_tooling.repo.policy.targets as policy_targets
 
 
 def test_should_inline_targets_rejects_large_argument_vectors() -> None:
-    targets = ['packages/' + ('x' * 1000) + '.py' for _ in range(7)]
+    target = 'packages/' + ('x' * 1000) + '.py'
+    repeat = (policy_targets.MAX_INLINE_TARGETS_LEN // (len(target) + 2)) + 1
+    targets = [target] * repeat
 
     assert policy_targets._should_inline_targets(targets) is False  # noqa: SLF001
 
