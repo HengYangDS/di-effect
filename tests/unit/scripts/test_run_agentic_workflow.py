@@ -666,9 +666,10 @@ def test_select_control_plane_task_id_uses_focus_json_lines(monkeypatch, tmp_pat
     assert calls[0][1]['env'] == {'AGENTS_DIR': 'C:/agents'}
 
 
-def test_resolve_control_plane_task_branch_reads_shared_chronicle(tmp_path):
+def test_resolve_control_plane_task_branch_reads_shared_chronicle(monkeypatch, tmp_path):
     chronicle_path = tmp_path / 'var' / 'system' / 'chronicle.jsonl'
     chronicle_path.parent.mkdir(parents=True)
+    monkeypatch.setattr(task_worktree_helpers, 'resolve_shared_chronicle_file', lambda _root: chronicle_path)
     write_jsonl_documents_file(
         chronicle_path,
         [
