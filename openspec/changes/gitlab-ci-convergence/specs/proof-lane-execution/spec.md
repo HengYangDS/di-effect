@@ -164,6 +164,17 @@ universal-gate mirror enabled by default so local and remote proof stay behavior
 - AND provider-specific hosted smoke MAY still run when the corresponding hosted `YOUTRACK_MCP_*`
   env is explicitly configured
 
+#### Scenario: diff-aware repo-local MCP profile escalation mirrors explicit hosted YouTrack gating
+
+- GIVEN repo-local MCP config sync escalates profiles from diff-required services
+- AND the diff touches the compatibility YouTrack work-tracking surface in hosted CI
+- WHEN the runner only provides derived `DI_EFFECT_YOUTRACK_*` values without explicit
+  `YOUTRACK_MCP_*`
+- THEN diff-aware profile selection MUST keep the current profile instead of forcing the
+  `agentic-team` YouTrack profile
+- AND explicit hosted `YOUTRACK_MCP_*` env MAY still escalate profile selection to
+  `agentic-team`
+
 #### Scenario: py36 result combinators keep sealed outcome narrowing type-only
 
 - GIVEN the Python 3.6 compatibility proof executes `Result` combinators on sealed `Success` and

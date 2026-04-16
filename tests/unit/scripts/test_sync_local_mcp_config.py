@@ -292,6 +292,9 @@ def test_run_check_detects_repo_local_mcp_drift(tmp_path: Path, monkeypatch):
 
 
 def test_resolve_effective_profile_escalates_for_youtrack_diff(monkeypatch, tmp_path: Path):
+    monkeypatch.delenv('CI', raising=False)
+    monkeypatch.delenv('GITLAB_CI', raising=False)
+    monkeypatch.delenv('GITHUB_ACTIONS', raising=False)
     monkeypatch.setattr(
         sync_local_mcp_config,
         'git_changed_files',
@@ -348,6 +351,9 @@ def test_resolve_effective_profile_keeps_current_profile_for_unconfigured_youtra
         ],
     )
     monkeypatch.setenv('CI', '1')
+    monkeypatch.setenv('DI_EFFECT_YOUTRACK_URL', 'http://youtrack.example.test')
+    monkeypatch.setenv('DI_EFFECT_YOUTRACK_TOKEN', 'token')
+    monkeypatch.setenv('DI_EFFECT_YOUTRACK_PROJECT', 'PRJ')
     monkeypatch.delenv('YOUTRACK_MCP_URL', raising=False)
     monkeypatch.delenv('YOUTRACK_MCP_AUTH_HEADER', raising=False)
 
@@ -362,6 +368,37 @@ def test_resolve_effective_profile_keeps_current_profile_for_unconfigured_youtra
     )
 
     assert profile == 'agentic-memory'
+
+
+def test_resolve_effective_profile_escalates_for_explicit_youtrack_mcp_in_ci(
+    monkeypatch,
+    tmp_path: Path,
+):
+    monkeypatch.setattr(
+        sync_local_mcp_config,
+        'git_changed_files',
+        lambda *_args, **_kwargs: [
+            'packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime_probe.py'
+        ],
+    )
+    monkeypatch.setenv('CI', '1')
+    monkeypatch.setenv('DI_EFFECT_YOUTRACK_URL', 'http://youtrack.example.test')
+    monkeypatch.setenv('DI_EFFECT_YOUTRACK_TOKEN', 'token')
+    monkeypatch.setenv('DI_EFFECT_YOUTRACK_PROJECT', 'PRJ')
+    monkeypatch.setenv('YOUTRACK_MCP_URL', 'http://youtrack.example.test/mcp')
+    monkeypatch.setenv('YOUTRACK_MCP_AUTH_HEADER', 'Bearer token')
+
+    profile = sync_local_mcp_config._resolve_effective_profile(  # noqa: SLF001
+        root=tmp_path,
+        args=SimpleNamespace(
+            profile='agentic-memory',
+            required_services_from_diff=True,
+            base='BASE',
+            head='HEAD',
+        ),
+    )
+
+    assert profile == 'agentic-team'
 
 
 def test_run_uses_diff_aware_profile_when_requested(tmp_path: Path, monkeypatch):
