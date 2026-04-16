@@ -65,7 +65,13 @@ def test_summarize_runtime_facts_ignores_static_schedule_payload_without_submiss
 def test_read_runtime_rows_prefers_temporal_chronicle(monkeypatch, tmp_path) -> None:
     chronicle_path = tmp_path / 'var' / 'system' / 'chronicle.jsonl'
     runtime_fact_path = tmp_path / 'runtime_facts.jsonl'
+    resolve_runtime_fact_rows = module.chronicle_runtime.resolve_runtime_fact_rows
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module.chronicle_runtime,
+        'resolve_runtime_fact_rows',
+        lambda **kwargs: resolve_runtime_fact_rows(**kwargs, primary_root=tmp_path),
+    )
     write_jsonl_documents_file(
         chronicle_path,
         [

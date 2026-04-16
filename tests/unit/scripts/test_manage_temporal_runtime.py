@@ -17,6 +17,17 @@ from tests._toml import write_toml_mapping_text_file
 # ============================================================================
 
 
+def _isolate_runtime_fact_resolution(monkeypatch, tmp_path: Path) -> None:
+    """Keep runtime fact tests scoped to the synthetic tmp repo."""
+    resolve_runtime_fact_rows = module.chronicle_runtime.resolve_runtime_fact_rows
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module.chronicle_runtime,
+        'resolve_runtime_fact_rows',
+        lambda **kwargs: resolve_runtime_fact_rows(**kwargs, primary_root=tmp_path),
+    )
+
+
 def test_resolve_required_services_includes_defaults() -> None:
     services = module._resolve_required_services(raw='temporal,custom')  # noqa: SLF001
     assert services[0] == 'temporal'
@@ -210,7 +221,7 @@ def test_run_returns_nonzero_when_doctor_report_unhealthy(monkeypatch, tmp_path:
 
 
 def test_collect_runtime_fact_summary_handles_missing_report(monkeypatch, tmp_path: Path) -> None:
-    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    _isolate_runtime_fact_resolution(monkeypatch, tmp_path)
     summary = module._collect_runtime_fact_summary(  # noqa: SLF001
         compose_file=tmp_path / 'docker-compose.yml',
         env_file=None,
@@ -228,7 +239,7 @@ def test_collect_runtime_fact_summary_handles_missing_report(monkeypatch, tmp_pa
 
 
 def test_collect_runtime_fact_summary_counts_submission_and_status(monkeypatch, tmp_path: Path) -> None:
-    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    _isolate_runtime_fact_resolution(monkeypatch, tmp_path)
     report = tmp_path / 'runtime_facts.jsonl'
     report.write_text(
         '\n'.join(
@@ -276,7 +287,7 @@ def test_collect_runtime_fact_summary_counts_submission_and_status(monkeypatch, 
 
 
 def test_collect_runtime_fact_summary_filters_stale_rows(monkeypatch, tmp_path: Path) -> None:
-    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    _isolate_runtime_fact_resolution(monkeypatch, tmp_path)
     report = tmp_path / 'runtime_facts.jsonl'
     report.write_text(
         '\n'.join(
@@ -322,7 +333,7 @@ def test_collect_runtime_fact_summary_filters_stale_rows(monkeypatch, tmp_path: 
 def test_collect_runtime_fact_summary_accepts_top_level_schedule_payload_shape(
     monkeypatch, tmp_path: Path
 ) -> None:
-    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    _isolate_runtime_fact_resolution(monkeypatch, tmp_path)
     report = tmp_path / 'runtime_facts.jsonl'
     report.write_text(
         '\n'.join(
@@ -367,7 +378,7 @@ def test_collect_runtime_fact_summary_accepts_top_level_schedule_payload_shape(
 def test_collect_runtime_fact_summary_does_not_treat_static_schedule_payload_as_submitted(
     monkeypatch, tmp_path: Path
 ) -> None:
-    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    _isolate_runtime_fact_resolution(monkeypatch, tmp_path)
     report = tmp_path / 'runtime_facts.jsonl'
     report.write_text(
         '\n'.join(
@@ -415,7 +426,7 @@ def test_collect_runtime_fact_summary_prefers_temporal_chronicle(
 ) -> None:
     chronicle_path = tmp_path / 'var' / 'system' / 'chronicle.jsonl'
     runtime_fact_path = tmp_path / 'runtime_facts.jsonl'
-    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    _isolate_runtime_fact_resolution(monkeypatch, tmp_path)
     write_jsonl_documents_file(
         chronicle_path,
         [
