@@ -81,7 +81,7 @@ def test_scan_markdown_flags_multiple_package_root_symbol_forwarding() -> None:
     assert len(issues) == 2
     assert all('README.md:2:' in issue for issue in issues)
     assert any(
-        'from di_effect_data.pipeline.spec import StepSpec' in issue for issue in issues
+        'from di_effect_data.pipeline.spec.core import StepSpec' in issue for issue in issues
     )
     assert any('from di_effect_data.pipeline.steps import pipeline' in issue for issue in issues)
 
