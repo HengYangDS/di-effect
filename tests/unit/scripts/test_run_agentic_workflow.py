@@ -698,7 +698,7 @@ def test_resolve_control_plane_task_branch_reads_shared_chronicle(monkeypatch, t
     assert branch == 'task/custom-branch'
 
 
-def test_write_weekly_metrics_uses_events_and_steps(tmp_path):
+def test_write_weekly_metrics_uses_events_and_steps(monkeypatch, tmp_path):
     now = datetime.now(timezone.utc)
     week_start = (now - timedelta(days=now.weekday())).replace(
         hour=0,
@@ -711,6 +711,7 @@ def test_write_weekly_metrics_uses_events_and_steps(tmp_path):
     root = tmp_path
     chronicle_path = root / 'var' / 'system' / 'chronicle.jsonl'
     chronicle_path.parent.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(run_agentic_workflow, 'resolve_shared_chronicle_file', lambda _root: chronicle_path)
     write_jsonl_documents_file(
         chronicle_path,
         [
