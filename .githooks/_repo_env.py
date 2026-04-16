@@ -16,6 +16,7 @@ from pathlib import Path
 from types import ModuleType
 from types import SimpleNamespace
 from typing import Dict
+from typing import List
 from typing import Optional
 from typing import Tuple
 from typing import Union
@@ -32,6 +33,7 @@ __all__ = [
     'load_env_file',
     'load_stdlib_text_module',
     'load_tooling_commands_module',
+    'read_hook_text_lines',
     'resolve_tools_env_file',
 ]
 
@@ -81,6 +83,19 @@ def load_env_file(path: Path) -> Dict[str, str]:
     """Load one dotenv-like file through canonical helpers with safe fallbacks."""
     loader = getattr(_ENV_HELPERS, 'load_env_file', _fallback_load_env_file)
     return loader(path)
+
+
+def read_hook_text_lines(
+    path: Path,
+    *,
+    encoding: str = 'utf-8',
+    errors: str = 'strict',
+) -> List[str]:
+    """Read hook-side text lines through canonical helpers with local fallback."""
+    try:
+        return list(load_stdlib_text_module().read_lines(path, encoding=encoding, errors=errors))
+    except ImportError:
+        return Path(path).read_text(encoding=encoding, errors=errors).splitlines()
 
 
 def resolve_tools_env_file(root: Path, env_file: Optional[str] = None) -> Optional[Path]:
