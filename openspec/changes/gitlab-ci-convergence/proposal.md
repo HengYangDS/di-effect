@@ -86,12 +86,16 @@ changes or separately classified change units before implementation.
   - `scripts/maintenance/_maintenance_runtime_bootstrap.py`
   - `scripts/maintenance/gitlab_ci_validation.py`
   - `scripts/maintenance/hosted_ci_validation.py`
+  - `scripts/maintenance/update_doc_auto_blocks.py`
   - `scripts/run/_run_runtime_bootstrap.py`
   - `scripts/run/run_ci_pipeline.py`
   - `scripts/run/run_quality_advisory_audits.py`
   - `scripts/run/run_youtrack_admin_recovery.py`
   - `tests/unit/scripts/test_script_entrypoint_bootstrap.py`
   - `tests/unit/scripts/test_discover_skill_opportunities_primary_root.py`
+  - `tests/unit/scripts/test_update_doc_auto_blocks.py`
+  - `docs/architecture/framework-overview.md`
+  - `docs/_meta/catalog.json`
 
 - Interfaces, migrations, or operational risks:
 

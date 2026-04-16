@@ -56,7 +56,9 @@ universal-gate mirror enabled by default so local and remote proof stay behavior
 - GIVEN tracked documentation renders test-evidence auto blocks from a report summary
 - AND the summary does not provide a stable report commit or dirty marker
 - WHEN the formatter emits commit-tracked metadata into repository docs
-- THEN it MUST render the end marker as `unknown` instead of copying a local execution timestamp
+- THEN it MUST render junit totals, coverage line-rate, and the end marker as `unknown`
+  instead of copying local retained-report values or execution timestamps
+- AND report commit and dirty markers MUST remain `unknown` until stable report identity exists
 - AND repeated renders in different worktrees or hosts MUST keep the tracked auto block content
   stable
 

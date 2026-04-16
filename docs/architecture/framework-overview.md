@@ -47,7 +47,7 @@ branch tip under review. For freshness signals and review obligations across doc
 
 <!-- DOC-AUTO: status_metrics -->
 
-- Tests (latest junit): 7148 total, 0 failed, 0 errors, 5 skipped
+- Tests (latest junit): unknown total, unknown failed, unknown errors, unknown skipped
 - Test collection: collection summary unavailable
 - Coverage (line-rate): unknown vs fail-under 95.00% (threshold unknown)
 - ADRs: 40 total (40 Accepted, 0 Draft, 0 Superseded)

@@ -18,6 +18,7 @@ from typing import List
 from typing import Optional
 from typing import Set
 from typing import Tuple
+from typing import cast
 from xml.etree import ElementTree
 
 from di_effect_compat.attrs import frozen
@@ -105,10 +106,10 @@ def run(
         script_path=Path(__file__),
     )
     root = repo_root()
-    config_path = _resolve_governance_path(root, args.config)
-    if config_path is None:
+    resolved_config_path = _resolve_governance_path(root, args.config)
+    if resolved_config_path is None:
         return 2
-    payload = _load_toml(config_path)
+    payload = _load_toml(resolved_config_path)
     auto_blocks = _select_auto_blocks(payload, args.block_id)
     return _process_auto_blocks(root, payload, auto_blocks, check=args.check)
 
@@ -120,7 +121,7 @@ def run(
 
 def _load_toml(path: Path) -> dict:
     """Load a TOML file as a mapping."""
-    return load_toml_mapping(path)
+    return cast(dict, load_toml_mapping(path))
 
 
 def _resolve_governance_path(root: Path, config_value: str) -> Optional[Path]:
@@ -129,7 +130,7 @@ def _resolve_governance_path(root: Path, config_value: str) -> Optional[Path]:
     if not config_path.exists():
         emit_line(f'Governance config not found: {config_path}', file=sys.stderr)
         return None
-    return config_path
+    return cast(Optional[Path], config_path)
 
 
 def _select_auto_blocks(payload: dict, block_id: Optional[str]) -> List[Tuple[str, Path]]:
@@ -306,6 +307,10 @@ def _render_status_metrics(root: Path) -> str:
     packages = _count_packages(root / 'packages')
     python_policy = _read_python_policy(root / 'pyproject.toml')
     summary = _read_summary(root / 'var/reports/tests/summary.json')
+    if not _has_retained_test_evidence(summary):
+        junit = _stabilize_unattributed_junit(junit)
+        coverage = None
+        summary = _stabilize_unattributed_summary(summary)
 
     lines = [
         '- Tests (latest junit): {0} total, {1} failed, {2} errors, {3} skipped'.format(
@@ -335,6 +340,46 @@ def _render_status_metrics(root: Path) -> str:
         '- Test evidence: {0}'.format(_format_test_evidence(summary, junit['timestamp'])),
     ]
     return '\n'.join(lines)
+
+
+def _has_retained_test_evidence(summary: Dict[str, str]) -> bool:
+    """Return whether the retained test summary can be attributed to repository state."""
+    report_commit = str(summary.get('report_commit', '') or '').strip()
+    report_dirty = str(summary.get('report_dirty', '') or '').strip()
+    return report_commit not in {'', 'unknown'} and report_dirty not in {'', 'unknown'}
+
+
+def _stabilize_unattributed_junit(junit: Dict[str, str]) -> Dict[str, str]:
+    """Return a commit-stable junit summary when retained report identity is unavailable."""
+    stabilized = dict(junit)
+    stabilized.update(
+        {
+            'tests': 'unknown',
+            'failures': 'unknown',
+            'errors': 'unknown',
+            'skipped': 'unknown',
+            'timestamp': '',
+        }
+    )
+    return stabilized
+
+
+def _stabilize_unattributed_summary(summary: Dict[str, str]) -> Dict[str, str]:
+    """Return a commit-stable summary when retained report identity is unavailable."""
+    stabilized = dict(summary)
+    stabilized.update(
+        {
+            'status': 'unknown',
+            'start': '',
+            'end': '',
+            'report_commit': '',
+            'report_dirty': '',
+            'selected': '',
+            'deselected': '',
+            'total': '',
+        }
+    )
+    return stabilized
 
 
 def _render_package_inventory(root: Path, *, doc_path: Optional[Path] = None) -> str:
@@ -498,7 +543,7 @@ def _read_coverage_fail_under(path: Path) -> Optional[float]:
     value = load_test_runtime_policy(path.parent).coverage_fail_under
     if value is None:
         return None
-    return value / 100.0 if value > 1.0 else value
+    return float(value / 100.0 if value > 1.0 else value)
 
 
 def _read_adr_counts(path: Path) -> Dict[str, int]:
@@ -840,7 +885,7 @@ def _parse_date(value: str) -> Optional[date]:
     if len(token) >= DATE_PREFIX_LEN:
         token = token[:DATE_PREFIX_LEN]
     try:
-        return date_fromisoformat(token)
+        return cast(Optional[date], date_fromisoformat(token))
     except ValueError:
         return None
 
@@ -856,7 +901,7 @@ def main() -> int:
     Returns:
         int: Exit code.
     """
-    return run_app(app)
+    return int(run_app(app))
 
 
 if __name__ == '__main__':

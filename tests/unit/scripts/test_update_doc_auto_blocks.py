@@ -257,6 +257,62 @@ def test_render_status_metrics_reports_threshold_and_report_identity(
     ) in rendered
 
 
+def test_render_status_metrics_suppresses_ephemeral_test_reports_without_identity(
+    monkeypatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(
+        mod,
+        '_read_junit',
+        lambda _path: {
+            'tests': '7148',
+            'failures': '0',
+            'errors': '0',
+            'skipped': '5',
+            'timestamp': '2026-04-16T09:57:00.558309+00:00',
+        },
+    )
+    monkeypatch.setattr(mod, '_read_coverage', lambda _path: 0.9725)
+    monkeypatch.setattr(mod, '_read_coverage_fail_under', lambda _path: 0.95)
+    monkeypatch.setattr(
+        mod,
+        '_read_adr_counts',
+        lambda _path: {'total': 40, 'Accepted': 40, 'Draft': 0, 'Superseded': 0},
+    )
+    monkeypatch.setattr(mod, '_count_packages', lambda _path: 13)
+    monkeypatch.setattr(
+        mod,
+        '_read_python_policy',
+        lambda _path: {'min': '3.6', 'max': '3.13', 'default': '3.12'},
+    )
+    monkeypatch.setattr(
+        mod,
+        '_read_summary',
+        lambda _path: {
+            'status': 'passed',
+            'start': '2026-04-16T09:50:00.000000+00:00',
+            'end': '2026-04-16T09:57:00.558309+00:00',
+            'report_commit': '',
+            'report_dirty': '',
+            'selected': '7148',
+            'deselected': '0',
+            'total': '7148',
+        },
+    )
+
+    rendered = mod._render_status_metrics(tmp_path)  # noqa: SLF001
+
+    assert (
+        '- Tests (latest junit): unknown total, unknown failed, unknown errors, unknown skipped'
+        in rendered
+    )
+    assert '- Test collection: collection summary unavailable' in rendered
+    assert '- Coverage (line-rate): unknown vs fail-under 95.00% (threshold unknown)' in rendered
+    assert (
+        '- Test evidence: unknown, end unknown, report commit unknown, report dirty unknown'
+        in rendered
+    )
+
+
 def test_render_package_inventory_links_to_package_readmes(tmp_path: Path) -> None:
     package_dir = tmp_path / 'packages' / 'di-effect-demo'
     package_dir.mkdir(parents=True)
