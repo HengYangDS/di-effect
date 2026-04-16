@@ -33,7 +33,7 @@ def _write_contract_root(tmp_path: Path, *, include_build: bool = True) -> None:
     )
 
     docs = {
-        'docs/guides/reference/runbook-registry.md': (
+        'packages/di-effect-tooling/docs/runbook-registry.md': (
             'python -m scripts.run.run_package_build\n'
             'var/artifacts/packages/\n'
             'python -m pip install -e packages/di-effect-core\n'
