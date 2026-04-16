@@ -12,10 +12,13 @@ Exit codes:
 
 import posixpath
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import cast
 
+from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.config.loaders.files import load_json_mapping
 from di_effect_tooling.cli.check_reporting import emit_check_failure_report
 from di_effect_tooling.cli.check_reporting import emit_check_success
@@ -24,6 +27,7 @@ from di_effect_tooling.repo.collaboration_artifact_defaults import HANDOFF_RECOV
 from di_effect_tooling.repo.collaboration_artifact_defaults import SESSION_HANDOFF_REPORTS_ROOT
 from di_effect_tooling.repo.policy_loader import normalize_rel_path
 from di_effect_tooling.repo.root import repo_root
+from scripts.maintenance import generate_handoff_recovery_contract as generate_contract_module
 
 # ============================================================================
 # Config
@@ -47,7 +51,36 @@ def _load_contract(path: Path) -> Optional[Dict[str, object]]:
         payload = load_json_mapping(path)
     except (OSError, TypeError, UnicodeDecodeError, ValueError):
         return None
-    return payload
+    return cast(Optional[Dict[str, object]], payload)
+
+
+def _is_var_artifact_path(path: Path, *, root: Path) -> bool:
+    """Return whether a path resolves under the ignored var artifact root."""
+    absolute = path if path.is_absolute() else (root / path)
+    try:
+        relative = absolute.relative_to(root)
+    except ValueError:
+        return False
+    return bool(relative.parts) and relative.parts[0] == 'var'
+
+
+def _should_heal_in_ci(path: Path, *, root: Path) -> bool:
+    """Return whether CI should regenerate an ignored artifact before validating it."""
+    return get_env_bool('CI', default=False) and _is_var_artifact_path(path, root=root)
+
+
+def _generate_contract(root: Path) -> Optional[Dict[str, object]]:
+    """Generate the contract artifact and reload it from disk."""
+    result = generate_contract_module._run(  # noqa: SLF001
+        SimpleNamespace(
+            handoff_root=DEFAULT_HANDOFF_ROOT,
+            batch_id='',
+            output=CONTRACT_PATH,
+        )
+    )
+    if result != 0:
+        return None
+    return _load_contract(root / CONTRACT_PATH)
 
 
 def _resolve_batch_dir(payload: Dict[str, object], *, root: Path) -> Optional[Path]:
@@ -98,7 +131,7 @@ def _expect_string_list(
 
 def _normalize_evidence_ref(ref: str) -> str:
     """Return one normalized batch-relative evidence reference."""
-    token = normalize_rel_path(ref)
+    token = cast(str, normalize_rel_path(ref))
     if not token:
         return ''
     token = posixpath.normpath(token)
@@ -357,6 +390,8 @@ def main() -> int:
     root = repo_root()
     contract_path = root / CONTRACT_PATH
     payload = _load_contract(contract_path)
+    if payload is None and _should_heal_in_ci(CONTRACT_PATH, root=root):
+        payload = _generate_contract(root)
     if payload is None:
         emit_check_failure_report(
             'Handoff Recovery Contract',
@@ -367,7 +402,12 @@ def main() -> int:
         )
         return 1
     issues = _collect_issues(payload, root=root)
+    if issues and _should_heal_in_ci(CONTRACT_PATH, root=root):
+        payload = _generate_contract(root)
+        if payload is not None:
+            issues = _collect_issues(payload, root=root)
     if issues:
+        assert payload is not None
         batch = payload.get('batch')
         batch_id = str(batch.get('id', '')).strip() if isinstance(batch, dict) else ''
         rows = [('Path', CONTRACT_PATH.as_posix())]

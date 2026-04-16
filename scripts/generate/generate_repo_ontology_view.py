@@ -10,7 +10,9 @@ from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import cast
 
+from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.config.loaders.files import dump_json_document
 from di_effect_stdlib.config.loaders.files import write_json_document
 from di_effect_stdlib.io.text import read_text
@@ -94,7 +96,7 @@ def run(
 def _build_payload(root: Path) -> Dict[str, object]:
     """Build one compiled RepoOS payload."""
     ontology = load_repo_ontology_strict(root)
-    payload = compile_repo_ontology_view(ontology)
+    payload = cast(Dict[str, object], compile_repo_ontology_view(ontology))
     payload['generated_at_utc'] = utc_now()
     payload['generator'] = 'scripts.generate.generate_repo_ontology_view'
     return payload
@@ -102,7 +104,7 @@ def _build_payload(root: Path) -> Dict[str, object]:
 
 def _render_markdown(payload: Dict[str, object]) -> str:
     """Render one markdown summary from the compiled payload."""
-    return render_repo_ontology_summary(payload)
+    return cast(str, render_repo_ontology_summary(payload))
 
 
 def _ensure_parent(path: Path, *, root: Path) -> Path:
@@ -110,6 +112,38 @@ def _ensure_parent(path: Path, *, root: Path) -> Path:
     absolute = path if path.is_absolute() else (root / path)
     absolute.parent.mkdir(parents=True, exist_ok=True)
     return absolute
+
+
+def _is_var_artifact_path(path: Path, *, root: Path) -> bool:
+    """Return whether a path resolves under the ignored var artifact root."""
+    absolute = path if path.is_absolute() else (root / path)
+    try:
+        relative = absolute.relative_to(root)
+    except ValueError:
+        return False
+    return bool(relative.parts) and relative.parts[0] == 'var'
+
+
+def _should_heal_in_ci(path: Path, *, root: Path) -> bool:
+    """Return whether CI should regenerate an ignored artifact instead of failing."""
+    return get_env_bool('CI', default=False) and _is_var_artifact_path(path, root=root)
+
+
+def _write_json_artifact(*, payload: Dict[str, object], output_json: Path, root: Path) -> None:
+    """Write the compiled RepoOS JSON artifact."""
+    json_path = _ensure_parent(output_json, root=root)
+    write_json_document(
+        json_path,
+        payload,
+        indent=2,
+        sort_keys=True,
+        encoding='utf-8',
+    )
+
+
+def _write_markdown_artifact(*, markdown: str, output_md: Path, root: Path) -> None:
+    """Write the compiled RepoOS markdown summary."""
+    write_text(_ensure_parent(output_md, root=root), markdown, encoding='utf-8')
 
 
 def _write_artifacts(
@@ -121,16 +155,8 @@ def _write_artifacts(
     root: Path,
 ) -> None:
     """Write RepoOS artifacts."""
-    json_path = _ensure_parent(output_json, root=root)
-    md_path = _ensure_parent(output_md, root=root)
-    write_json_document(
-        json_path,
-        payload,
-        indent=2,
-        sort_keys=True,
-        encoding='utf-8',
-    )
-    write_text(md_path, markdown, encoding='utf-8')
+    _write_json_artifact(payload=payload, output_json=output_json, root=root)
+    _write_markdown_artifact(markdown=markdown, output_md=output_md, root=root)
 
 
 def _normalize_json_for_compare(content: str) -> str:
@@ -144,7 +170,7 @@ def _normalize_json_for_compare(content: str) -> str:
     if not isinstance(payload, dict):
         return ''
     payload.pop('generated_at_utc', None)
-    return dump_json_document(payload, indent=2, sort_keys=True) + '\n'
+    return cast(str, dump_json_document(payload, indent=2, sort_keys=True)) + '\n'
 
 
 def _normalize_markdown_for_compare(content: str) -> str:
@@ -181,9 +207,17 @@ def _check_artifacts(
     )
     mismatches = []
     if current_json != expected_json:
-        mismatches.append(json_path.as_posix())
+        if _should_heal_in_ci(json_path, root=root):
+            _write_json_artifact(payload=payload, output_json=json_path, root=root)
+            emit_line('Refreshed CI-only RepoOS artifact: {0}'.format(json_path.as_posix()))
+        else:
+            mismatches.append(json_path.as_posix())
     if current_md != expected_md:
-        mismatches.append(md_path.as_posix())
+        if _should_heal_in_ci(md_path, root=root):
+            _write_markdown_artifact(markdown=markdown, output_md=md_path, root=root)
+            emit_line('Refreshed CI-only RepoOS artifact: {0}'.format(md_path.as_posix()))
+        else:
+            mismatches.append(md_path.as_posix())
     if mismatches:
         emit_line('RepoOS ontology artifacts are out of date:')
         for path in mismatches:
@@ -197,7 +231,7 @@ def _format_markdown_output(markdown: str, *, root: Path, output_md: Path) -> st
     """Format generated markdown with the repository mdformat profile."""
     config_dir = resolve_mdformat_config_dir(root)
     path = output_md if output_md.is_absolute() else (root / output_md)
-    return format_markdown(path, markdown, config_dir=config_dir)
+    return cast(str, format_markdown(path, markdown, config_dir=config_dir))
 
 
 def _run(args: SimpleNamespace) -> int:
@@ -235,7 +269,7 @@ def _run(args: SimpleNamespace) -> int:
 
 def main() -> int:
     """Run CLI entrypoint."""
-    return run_app(app)
+    return int(run_app(app))
 
 
 if __name__ == '__main__':

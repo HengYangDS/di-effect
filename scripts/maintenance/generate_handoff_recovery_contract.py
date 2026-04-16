@@ -248,7 +248,8 @@ def _tier_from_manifest_entry(entry: Dict[str, object]) -> str:
     if status in _MANIFEST_TIER_FROM_STATUS:
         return _MANIFEST_TIER_FROM_STATUS[status]
     if status == 'error_seen_but_session_not_in_workspace':
-        message_count = int(entry.get('user_message_count', 0) or 0)
+        message_count_raw = entry.get('user_message_count', 0)
+        message_count = int(message_count_raw) if isinstance(message_count_raw, (int, str)) else 0
         return 'B' if message_count > 0 else 'C'
     return 'unknown'
 
@@ -563,7 +564,8 @@ def _run(args: SimpleNamespace) -> int:
         payload = _empty_contract(root=root, handoff_root=handoff_root)
     else:
         payload = _batch_contract(root=root, handoff_root=handoff_root, batch_dir=batch_dir)
-    output_path = ensure_output_file(Path(args.output))
+    output = Path(args.output)
+    output_path = ensure_output_file(output if output.is_absolute() else (root / output))
     write_json_document(
         output_path,
         payload,
@@ -592,7 +594,7 @@ def _run(args: SimpleNamespace) -> int:
 
 def main() -> int:
     """CLI entrypoint."""
-    return run_app(app)
+    return int(run_app(app))
 
 
 if __name__ == '__main__':

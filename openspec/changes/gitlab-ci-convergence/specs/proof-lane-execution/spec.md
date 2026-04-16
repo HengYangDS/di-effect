@@ -98,3 +98,20 @@ universal-gate mirror enabled by default so local and remote proof stay behavior
 - THEN it MUST skip transitive import following into unrelated package modules
 - AND the proof MUST report issues in the touched script/test targets without expanding into
   unrelated repository type debt
+
+#### Scenario: hosted RepoOS proof heals ignored var artifacts without masking tracked docs drift
+
+- GIVEN hosted CI checks the RepoOS compiled view with JSON output under ignored `var/artifacts`
+- AND the markdown summary remains a tracked repository document
+- WHEN the hosted proof finds the ignored JSON artifact missing or stale in runner state
+- THEN it MUST regenerate that ignored JSON artifact instead of failing solely on clean-runner or
+  residue state
+- AND it MUST continue failing if the tracked markdown summary drifts from the canonical render
+
+#### Scenario: hosted handoff recovery proof regenerates ignored contract artifacts before validate
+
+- GIVEN hosted CI validates the handoff recovery contract under ignored `var/artifacts/handoffs`
+- WHEN the contract artifact is missing or stale in the runner workspace
+- THEN the proof MUST regenerate that ignored contract artifact before validation
+- AND validation MUST still fail if the regenerated contract does not satisfy the tracked schema
+  and batch integrity rules

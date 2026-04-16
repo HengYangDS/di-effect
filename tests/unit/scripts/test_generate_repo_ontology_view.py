@@ -6,6 +6,7 @@
 
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Dict
 
 import di_effect_tooling.repo.repo_ontology.constants as repo_ontology_constants
 from scripts.generate import generate_repo_ontology_view as module
@@ -214,10 +215,13 @@ def test_build_payload_counts_repo_ontology_sections(tmp_path: Path) -> None:
     _write_repo_meta_fixture(tmp_path)
 
     payload = module._build_payload(tmp_path)  # noqa: SLF001
+    summary = payload['summary']
 
-    assert payload['summary']['surface_count'] == 6
-    assert payload['summary']['projection_count'] == 1
-    assert payload['summary']['authority_count'] == 1
+    assert isinstance(summary, dict)
+    assert summary['surface_count'] == 6
+    assert summary['projection_count'] == 1
+    assert summary['authority_count'] == 1
+
     assert payload['generator'] == 'scripts.generate.generate_repo_ontology_view'
 
 
@@ -267,7 +271,7 @@ def test_check_artifacts_rejects_legacy_generated_timestamp_line(tmp_path: Path)
 
 def test_format_markdown_output_uses_repo_profile(monkeypatch) -> None:
     root = Path('/repo')
-    captured = {}
+    captured: Dict[str, object] = {}
 
     def _resolve(path: Path):  # noqa: ANN202
         captured['resolve'] = path
@@ -318,3 +322,43 @@ def test_run_writes_repo_ontology_artifacts(monkeypatch, tmp_path: Path) -> None
     assert result == 0
     assert (tmp_path / 'var/artifacts/repo/repo_ontology.json').is_file()
     assert (tmp_path / 'docs/_generated/repo_ontology_summary.md').is_file()
+
+
+def test_check_mode_in_ci_heals_ignored_repo_json(monkeypatch, tmp_path: Path) -> None:
+    _write_repo_meta_fixture(tmp_path)
+    monkeypatch.setenv('CI', '1')
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'format_markdown', lambda path, content, *, config_dir: content)
+    monkeypatch.setattr(
+        module,
+        'resolve_mdformat_config_dir',
+        lambda root: root / '.config/lint/markdown',
+    )
+
+    payload = module._build_payload(tmp_path)  # noqa: SLF001
+    markdown = module._render_markdown(payload)  # noqa: SLF001
+    module._write_markdown_artifact(  # noqa: SLF001
+        markdown=markdown,
+        output_md=Path('docs/_generated/repo_ontology_summary.md'),
+        root=tmp_path,
+    )
+    (tmp_path / 'var' / 'artifacts' / 'repo').mkdir(parents=True, exist_ok=True)
+    (tmp_path / 'var' / 'artifacts' / 'repo' / 'repo_ontology.json').write_text(
+        '{}\n',
+        encoding='utf-8',
+    )
+
+    result = module._run(  # noqa: SLF001
+        SimpleNamespace(
+            output=Path('var/artifacts/repo/repo_ontology.json'),
+            output_md=Path('docs/_generated/repo_ontology_summary.md'),
+            check=True,
+        )
+    )
+
+    assert result == 0
+    assert module._normalize_json_for_compare(  # noqa: SLF001
+        (tmp_path / 'var' / 'artifacts' / 'repo' / 'repo_ontology.json').read_text(encoding='utf-8')
+    ) == module._normalize_json_for_compare(  # noqa: SLF001
+        module.dump_json_document(payload, indent=2, sort_keys=True) + '\n'
+    )

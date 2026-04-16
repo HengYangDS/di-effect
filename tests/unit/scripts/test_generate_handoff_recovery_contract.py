@@ -127,14 +127,19 @@ def test_batch_contract_builds_consistent_tier_counts(tmp_path: Path):
         handoff_root=tmp_path / 'var' / 'reports' / 'agent_session_handoffs',
         batch_dir=batch,
     )
+    integrity = payload['integrity']
+    manifest = payload['manifest']
+
+    assert isinstance(integrity, dict)
+    assert isinstance(manifest, dict)
     assert payload['schema_version'] == 2
-    assert payload['integrity']['all_required_files_present'] is True
-    assert payload['integrity']['status_values_valid'] is True
-    assert payload['integrity']['manifest_entries_resolve'] is True
-    assert payload['integrity']['manifest_matches_session_file_count'] is True
-    assert payload['integrity']['tier_counts_consistent'] is True
-    assert payload['manifest']['session_count'] == 4
-    assert payload['manifest']['tier_counts'] == {'A': 2, 'B': 1, 'C': 1, 'unknown': 0}
+    assert integrity['all_required_files_present'] is True
+    assert integrity['status_values_valid'] is True
+    assert integrity['manifest_entries_resolve'] is True
+    assert integrity['manifest_matches_session_file_count'] is True
+    assert integrity['tier_counts_consistent'] is True
+    assert manifest['session_count'] == 4
+    assert manifest['tier_counts'] == {'A': 2, 'B': 1, 'C': 1, 'unknown': 0}
     assert payload['evidence_refs'] == [
         'CONTEXT_SYNTHESIS.md',
         'SESSION_INTENT_ABSTRACTION.md',
@@ -206,3 +211,18 @@ def test_run_writes_empty_contract_when_no_batches_exist(tmp_path: Path, monkeyp
     assert payload['next_steps'] == [
         'Generate a handoff batch under var/reports/agent_session_handoffs before relying on the recovery contract.'
     ]
+
+
+def test_run_resolves_relative_output_from_repo_root(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+
+    exit_code = module._run(  # noqa: SLF001
+        SimpleNamespace(
+            handoff_root=Path('var/reports/agent_session_handoffs'),
+            batch_id='',
+            output=Path('var/artifacts/handoffs/recovery_contract.json'),
+        )
+    )
+
+    assert exit_code == 0
+    assert (tmp_path / 'var' / 'artifacts' / 'handoffs' / 'recovery_contract.json').is_file()

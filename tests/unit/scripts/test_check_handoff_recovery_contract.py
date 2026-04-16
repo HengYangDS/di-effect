@@ -178,3 +178,16 @@ def test_main_emits_missing_contract_report(monkeypatch, tmp_path: Path, capsys)
     assert 'Contract JSON missing or invalid.' in output
     assert 'Hint' in output
     assert 'generate_handoff_recovery_contract' in output
+
+
+def test_main_heals_missing_contract_in_ci(monkeypatch, tmp_path: Path, capsys):
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setenv('CI', '1')
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module.generate_contract_module, 'repo_root', lambda: tmp_path)
+
+    exit_code = module.main()
+    capsys.readouterr()
+
+    assert exit_code == 0
+    assert (tmp_path / module.CONTRACT_PATH).is_file()
