@@ -90,7 +90,7 @@ def test_collect_extras_uses_package_catalog_records(monkeypatch, tmp_path: Path
 
 def test_is_relevant_changed_path_matches_doc_and_package_pyproject():
     assert sync_package_metadata_policy._is_relevant_changed_path(  # noqa: SLF001
-        'docs/guides/reference/package-metadata-policy.md'
+        sync_package_metadata_policy.DOC_PATH.as_posix()
     )
     assert sync_package_metadata_policy._is_relevant_changed_path(  # noqa: SLF001
         'packages/di-effect-core/pyproject.toml'
