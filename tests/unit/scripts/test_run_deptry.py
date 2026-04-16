@@ -127,7 +127,9 @@ def test_build_deptry_command_includes_shared_and_package_specific_args(tmp_path
     assert '--package-module-name-map' in command
     assert 'pyyaml=yaml' in ' '.join(command)
     assert '--per-rule-ignores' in command
-    assert 'DEP001=duckdb' in command
+    per_rule_ignores = command[command.index('--per-rule-ignores') + 1]
+    for rule, modules in run_deptry.deptry_rule_ignores_for_package('di-effect-tooling').items():
+        assert '{0}={1}'.format(rule, '|'.join(modules)) in per_rule_ignores
 
 
 def test_load_findings_formats_repo_relative_messages(tmp_path):
@@ -215,7 +217,8 @@ def test_audit_package_uses_canonical_package_name_for_directory_alias(monkeypat
     assert runtime_error == 'di-effect-compat: deptry crashed'
     assert len(commands) == 1
     assert '--per-rule-ignores' in commands[0][0]
-    assert 'DEP001=duckdb' in commands[0][0]
+    per_rule_ignores = commands[0][0][commands[0][0].index('--per-rule-ignores') + 1]
+    assert per_rule_ignores == 'DEP001=duckdb'
     assert commands[0][1]['cwd'] == package.directory
 
 
