@@ -48,13 +48,8 @@ def test_defaults_are_loaded():
     )
     assert 'packages' in policy_module.COMPAT_CAPABILITY_AUTHORITY_SCAN_ROOTS
     assert 'tools' in policy_module.COMPAT_CAPABILITY_AUTHORITY_SCAN_ROOTS
-    assert (
-        'packages/di-effect-core/src/di_effect_compat.map_backend.py:pmap'
-        in policy_module.COMPAT_CAPABILITY_AUTHORITY_ALLOWED_WRAPPER_FUNCTIONS
-    )
-    assert by_name['compat.map_backend'].allowed_wrapper_exceptions[0].owner == (
-        'architecture-committee'
-    )
+    assert policy_module.COMPAT_CAPABILITY_AUTHORITY_ALLOWED_WRAPPER_FUNCTIONS == ()
+    assert by_name['compat.map_backend'].allowed_wrapper_exceptions == ()
 
 
 def test_policy_can_load_external_toml(monkeypatch, tmp_path):
