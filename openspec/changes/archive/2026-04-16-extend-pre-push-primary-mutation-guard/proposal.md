@@ -1,3 +1,5 @@
+# Proposal: Extend Pre-push Primary Mutation Guard
+
 ## Why
 
 `pre-push` still enforced only the primary-branch invariant while `pre-commit` and

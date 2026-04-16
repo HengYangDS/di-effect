@@ -14,7 +14,7 @@
   },
   "format_template_schema": {
     "error_count": 0,
-    "generated_at": "2026-04-16T08:15:25Z",
+    "generated_at": "2026-04-16T08:41:09Z",
     "invalid_templates": 0,
     "missing_templates": 0,
     "schema_errors": [],
@@ -28,7 +28,7 @@
     ],
     "total_templates": 1
   },
-  "generated_at": "2026-04-16T08:15:25Z",
+  "generated_at": "2026-04-16T08:41:09Z",
   "ir_runtime": {
     "query_logical_emission": true,
     "query_module_exists": true,
@@ -42,7 +42,7 @@
     "resource_count": 19
   },
   "script_literals": {
-    "scan_total": 4589,
+    "scan_total": 4590,
     "violations": [
       "packages/di-effect-tooling/docs/documentation-style-guide.md:185 contains hard-coded 'bare python mdformat entrypoint'",
       "packages/di-effect-tooling/docs/documentation-style-guide.md:273 contains hard-coded 'bare mdformat cli'"
