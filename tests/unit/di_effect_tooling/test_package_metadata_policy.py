@@ -43,9 +43,8 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
                 'name = "di-effect-bar"',
                 'track = "shared"',
                 'role = "foundation"',
-                'disposition = "fold"',
-                'target = "di-effect-foo"',
-                'reason = "fold to foo"',
+                'disposition = "keep"',
+                'reason = "independent keep package"',
                 '',
             ]
         ),
@@ -54,7 +53,7 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
     module = importlib.reload(package_metadata_policy)
     try:
         assert module.PACKAGE_METADATA_CANONICAL_PACKAGE == 'di-effect-foo'
-        assert module.PACKAGE_TOPOLOGY_BY_NAME['di-effect-bar'].target == 'di-effect-foo'
+        assert module.PACKAGE_TOPOLOGY_BY_NAME['di-effect-bar'].disposition == 'keep'
     finally:
         monkeypatch.delenv('DI_EFFECT_PACKAGE_METADATA_POLICY_PATH', raising=False)
         importlib.reload(module)
@@ -91,40 +90,27 @@ def test_policy_rejects_fold_without_target(monkeypatch, tmp_path):
         importlib.reload(package_metadata_policy)
 
 
-def test_policy_rejects_target_for_dissolve(monkeypatch, tmp_path):
-    policy_path = tmp_path / 'package_metadata.toml'
-    write_toml_text_file(
-        policy_path,
-        '\n'.join(
+def test_parse_package_topology_rows_rejects_target_for_dissolve():
+    with pytest.raises(
+        ValueError,
+        match='package.target must be empty when package.disposition is not "fold"',
+    ):
+        package_metadata_policy._parse_package_topology_rows(  # noqa: SLF001
             [
-                '[defaults]',
-                'canonical_package = "di-effect-core"',
-                '',
-                '[[package]]',
-                'name = "di-effect-core"',
-                'track = "shared"',
-                'role = "kernel"',
-                'disposition = "keep"',
-                'reason = "canonical"',
-                '',
-                '[[package]]',
-                'name = "di-effect-perf"',
-                'track = "shared"',
-                'role = "subject"',
-                'disposition = "dissolve"',
-                'target = "di-effect-core"',
-                'reason = "invalid dissolve target"',
-                '',
+                {
+                    'name': 'di-effect-core',
+                    'track': 'shared',
+                    'role': 'kernel',
+                    'disposition': 'keep',
+                    'reason': 'canonical',
+                },
+                {
+                    'name': 'di-effect-perf',
+                    'track': 'shared',
+                    'role': 'subject',
+                    'disposition': 'dissolve',
+                    'target': 'di-effect-core',
+                    'reason': 'invalid dissolve target',
+                },
             ]
-        ),
-    )
-    monkeypatch.setenv('DI_EFFECT_PACKAGE_METADATA_POLICY_PATH', str(policy_path))
-    try:
-        with pytest.raises(
-            ValueError,
-            match='package.target must be empty when package.disposition is not "fold"',
-        ):
-            importlib.reload(package_metadata_policy)
-    finally:
-        monkeypatch.delenv('DI_EFFECT_PACKAGE_METADATA_POLICY_PATH', raising=False)
-        importlib.reload(package_metadata_policy)
+        )
