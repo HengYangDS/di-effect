@@ -55,7 +55,7 @@ def test_get_logger_prefers_stdlib(monkeypatch):
 
     stub_stdlib = StubStdlib()
     stub_struct = StubStructlog()
-    monkeypatch.setattr(logging_module, '_STDLIB_LOGGING', stub_stdlib)
+    monkeypatch.setattr(logging_module, '_load_stdlib_logging', lambda: stub_stdlib)
     monkeypatch.setattr(logging_module, '_STRUCTLOG', stub_struct)
     assert logging_module.get_logger('demo') is sentinel
 
@@ -76,7 +76,7 @@ def test_get_logger_skips_stdlib_without_structlog(monkeypatch):
 
     stub_stdlib = StubStdlib()
     stub_struct = StubStructlog()
-    monkeypatch.setattr(logging_module, '_STDLIB_LOGGING', stub_stdlib)
+    monkeypatch.setattr(logging_module, '_load_stdlib_logging', lambda: stub_stdlib)
     monkeypatch.setattr(logging_module, '_STRUCTLOG', stub_struct)
     logger = logging_module.get_logger('demo')
     assert isinstance(logger, stdlib_logging.Logger)
@@ -85,9 +85,6 @@ def test_get_logger_skips_stdlib_without_structlog(monkeypatch):
 
 def test_get_logger_falls_back_to_structlog(monkeypatch):
     sentinel = object()
-
-    class StubStdlib:
-        available = False
 
     class StubStructlog:
         available = True
@@ -99,9 +96,8 @@ def test_get_logger_falls_back_to_structlog(monkeypatch):
         def require(self, _feature):
             return self
 
-    stub_stdlib = StubStdlib()
     stub_struct = StubStructlog()
-    monkeypatch.setattr(logging_module, '_STDLIB_LOGGING', stub_stdlib)
+    monkeypatch.setattr(logging_module, '_load_stdlib_logging', lambda: None)
     monkeypatch.setattr(logging_module, '_STRUCTLOG', stub_struct)
     assert logging_module.get_logger('demo') is sentinel
 
@@ -125,21 +121,18 @@ def test_get_logger_handles_stdlib_error(monkeypatch):
         def require(self, _feature):
             return self
 
-    monkeypatch.setattr(logging_module, '_STDLIB_LOGGING', StubStdlib())
+    stub_stdlib = StubStdlib()
+    monkeypatch.setattr(logging_module, '_load_stdlib_logging', lambda: stub_stdlib)
     monkeypatch.setattr(logging_module, '_STRUCTLOG', StubStructlog())
     assert logging_module.get_logger('demo') is sentinel
 
 
 def test_get_logger_falls_back_to_stdlib(monkeypatch):
-    class StubStdlib:
-        available = False
-
     class StubStructlog:
         available = False
 
-    stub_stdlib = StubStdlib()
     stub_struct = StubStructlog()
-    monkeypatch.setattr(logging_module, '_STDLIB_LOGGING', stub_stdlib)
+    monkeypatch.setattr(logging_module, '_load_stdlib_logging', lambda: None)
     monkeypatch.setattr(logging_module, '_STRUCTLOG', stub_struct)
     logger = logging_module.get_logger('demo')
     assert isinstance(logger, stdlib_logging.Logger)
