@@ -172,6 +172,8 @@ universal-gate mirror enabled by default so local and remote proof stay behavior
   `YOUTRACK_MCP_*`
 - THEN diff-aware profile selection MUST keep the current profile instead of forcing the
   `agentic-team` YouTrack profile
+- AND the repo-local MCP sync entrypoint MUST render that unchanged current profile for the same
+  hosted diff-aware input
 - AND explicit hosted `YOUTRACK_MCP_*` env MAY still escalate profile selection to
   `agentic-team`
 

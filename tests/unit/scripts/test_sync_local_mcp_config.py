@@ -410,6 +410,9 @@ def test_run_uses_diff_aware_profile_when_requested(tmp_path: Path, monkeypatch)
         render_calls.append(cast(str, kwargs['profile']))
         return payload
 
+    monkeypatch.delenv('CI', raising=False)
+    monkeypatch.delenv('GITLAB_CI', raising=False)
+    monkeypatch.delenv('GITHUB_ACTIONS', raising=False)
     monkeypatch.setattr(sync_local_mcp_config, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         sync_local_mcp_config,
@@ -442,4 +445,57 @@ def test_run_uses_diff_aware_profile_when_requested(tmp_path: Path, monkeypatch)
 
     assert code == 0
     assert render_calls == ['agentic-team']
+    assert load_json_mapping_file(target) == payload
+
+
+def test_run_keeps_current_profile_for_unconfigured_youtrack_in_ci(
+    tmp_path: Path,
+    monkeypatch,
+):
+    target = tmp_path / '.ai' / 'mcp' / 'mcp.json'
+    payload: Dict[str, object] = {'mcpServers': {'di-effect-ssot': {'command': 'python'}}}
+    render_calls: List[str] = []
+
+    def _render_payload(**kwargs: object) -> Dict[str, object]:
+        render_calls.append(cast(str, kwargs['profile']))
+        return payload
+
+    monkeypatch.setenv('CI', '1')
+    monkeypatch.setenv('DI_EFFECT_YOUTRACK_URL', 'http://youtrack.example.test')
+    monkeypatch.setenv('DI_EFFECT_YOUTRACK_TOKEN', 'token')
+    monkeypatch.setenv('DI_EFFECT_YOUTRACK_PROJECT', 'PRJ')
+    monkeypatch.delenv('YOUTRACK_MCP_URL', raising=False)
+    monkeypatch.delenv('YOUTRACK_MCP_AUTH_HEADER', raising=False)
+    monkeypatch.setattr(sync_local_mcp_config, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        sync_local_mcp_config,
+        'git_changed_files',
+        lambda *_args, **_kwargs: [
+            'packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime_probe.py'
+        ],
+    )
+    monkeypatch.setattr(
+        sync_local_mcp_config,
+        '_render_local_payload',
+        _render_payload,
+    )
+
+    code = sync_local_mcp_config._run(  # noqa: SLF001
+        SimpleNamespace(
+            check=False,
+            target='.ai/mcp/mcp.json',
+            profile=sync_local_mcp_config.DEFAULT_PROFILE,
+            python_cmd='python',
+            mcp_python=None,
+            ensure_venv_flag=False,
+            shared_config=None,
+            skip_shared=False,
+            required_services_from_diff=True,
+            base='BASE',
+            head='HEAD',
+        )
+    )
+
+    assert code == 0
+    assert render_calls == [sync_local_mcp_config.DEFAULT_PROFILE]
     assert load_json_mapping_file(target) == payload
