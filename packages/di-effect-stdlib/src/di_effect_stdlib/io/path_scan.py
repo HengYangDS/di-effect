@@ -44,6 +44,7 @@ __all__ = [
 DEFAULT_SKIP_ROOTS: FrozenSet[str] = frozenset(
     {
         '.git',
+        '.gitlab-ci-local',
         '.tox',
         '.venv',
         'venv',
@@ -58,6 +59,7 @@ DEFAULT_SKIP_PARTS: FrozenSet[str] = frozenset(
     {
         '.codex',
         '.git',
+        '.gitlab-ci-local',
         '.hypothesis',
         '.idea',
         '.import_linter_cache',

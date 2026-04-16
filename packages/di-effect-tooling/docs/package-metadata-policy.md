@@ -205,16 +205,14 @@ Auto-generated table. Run [RUN-65](runbook-registry.md) to refresh.
 
 <!-- extras-shared:start -->
 
-| Extra    | Packages                                           | Notes                                                         |
-| -------- | -------------------------------------------------- | ------------------------------------------------------------- |
-| kafka    | di-effect-data, di-effect-orchestration (events), di-effect-orchestration (streaming) | Streaming clients and adapters.                               |
-| logging  | di-effect-observability, di-effect-stdlib          | Structured logging helpers.                                   |
-| mcp      | di-effect-ai, di-effect-core (runtime.invocation.api)                        | MCP adapters.                                                 |
-| orjson   | di-effect-core, di-effect-stdlib (serialization)            | Fast JSON serialization.                                      |
-| pandas   | di-effect-data (dataeng), di-effect-data (dataframe)             | Dataframe adapters.                                           |
-| postgres | di-effect-db, di-effect-orchestration (events)                     | Postgres connectors.                                          |
-| pydantic | di-effect-compat, di-effect-stdlib (validators)             | Pydantic validation helpers.                                  |
-| redis    | di-effect-db, di-effect-core (dissolved)                       | Redis protocol connectors and caching (Dragonfly compatible). |
+| Extra    | Packages                                    | Notes                                                         |
+| -------- | ------------------------------------------- | ------------------------------------------------------------- |
+| kafka    | di-effect-data, di-effect-orchestration     | Streaming clients and adapters.                               |
+| logging  | di-effect-adapters, di-effect-stdlib        | Structured logging helpers.                                   |
+| mcp      | di-effect-ai, di-effect-core                | MCP adapters.                                                 |
+| orjson   | di-effect-core, di-effect-stdlib            | Fast JSON serialization.                                      |
+| postgres | di-effect-adapters, di-effect-orchestration | Postgres connectors.                                          |
+| redis    | di-effect-adapters, di-effect-core          | Redis protocol connectors and caching (Dragonfly compatible). |
 
 <!-- extras-shared:end -->
 
@@ -232,43 +230,21 @@ Auto-generated table. Run [RUN-65](runbook-registry.md) to refresh.
 
 <!-- extras-per-package:start -->
 
-| Package                    | Shared extras   | Unique extras                                     |
-| -------------------------- | --------------- | ------------------------------------------------- |
-| di-effect-adapters         | none            | none                                              |
-| di-effect-ai               | mcp             | langchain, llama-index, openai                    |
-| di-effect-core (runtime.invocation.api)              | mcp             | grpc                                              |
-| di-effect-core (runtime.async_)            | none            | none                                              |
-| di-effect-cli              | none            | rich, tqdm                                        |
-| di-effect-cloud            | none            | boto3, oss                                        |
-| di-effect-stdlib (collections.bidict)      | none            | bidict                                            |
-| di-effect-compat           | pydantic        | immutables                                        |
-| di-effect-contracts        | none            | none                                              |
-| di-effect-core             | orjson          | docs, graph, makefun, wrapt                       |
-| di-effect-data             | kafka           | croniter, memmap                                  |
-| di-effect-data (dataeng)          | pandas          | great_expectations, soda                          |
-| di-effect-data (dataframe)        | pandas          | delta, fsspec, polars, pyarrow                    |
-| di-effect-db               | postgres, redis | adbc, dolphindb, duckdb, mssql, mysql, sqlalchemy |
-| di-effect-data (distributed)      | none            | dask, ray                                         |
-| di-effect-orchestration (events)           | kafka, postgres | none                                              |
-| di-effect-core (collections.fp)               | none            | none                                              |
-| di-effect-governance       | none            | datahub, openlineage                              |
-| di-effect-ir-canonicalizer | none            | none                                              |
-| di-effect-observability    | logging         | metrics, otel, resources, stdlib                  |
-| di-effect-orchestration    | none            | airflow, dagster, dolphinscheduler, prefect       |
-| di-effect-core (dissolved)             | redis           | parallel                                          |
-| di-effect-orchestration (reactive)         | none            | rx                                                |
-| di-effect-orchestration (saga)             | none            | none                                              |
-| di-effect-security         | none            | bcrypt, cryptography, pyjwt                       |
-| di-effect-stdlib (serialization)    | orjson          | msgpack, msgspec                                  |
-| di-effect-stdlib           | logging         | config, datetime                                  |
-| di-effect-orchestration (streaming)           | kafka           | rabbitmq                                          |
-| di-effect-core (runtime.invocation)          | none            | none                                              |
-| di-effect-stdlib (sys_)           | none            | filelock                                          |
-| di-effect-test             | none            | none                                              |
-| di-effect-stdlib (text)             | none            | humanize, inflection                              |
-| di-effect-tooling          | none            | none                                              |
-| di-effect-stdlib (validators)       | pydantic        | marshmallow                                       |
-| di-effect-core (runtime.invocation.web)              | none            | none                                              |
+| Package                    | Shared extras            | Unique extras                                                                                 |
+| -------------------------- | ------------------------ | --------------------------------------------------------------------------------------------- |
+| di-effect-adapters         | logging, postgres, redis | adbc, boto3, dolphindb, duckdb, metrics, mssql, mysql, oss, otel, resources, sqlalchemy       |
+| di-effect-ai               | mcp                      | langchain, llama-index, openai                                                                |
+| di-effect-cli              | none                     | rich, tqdm                                                                                    |
+| di-effect-compat           | none                     | immutables, pydantic                                                                          |
+| di-effect-contracts        | none                     | none                                                                                          |
+| di-effect-core             | mcp, orjson, redis       | bcrypt, cryptography, docs, graph, grpc, makefun, parallel, pyjwt, wrapt                      |
+| di-effect-data             | kafka                    | croniter, dask, delta, fsspec, great_expectations, memmap, pandas, polars, pyarrow, ray, soda |
+| di-effect-governance       | none                     | datahub, openlineage                                                                          |
+| di-effect-ir-canonicalizer | none                     | none                                                                                          |
+| di-effect-orchestration    | kafka, postgres          | airflow, dagster, dolphinscheduler, prefect, rabbitmq, rx                                     |
+| di-effect-stdlib           | logging, orjson          | collections, config, datetime, filelock, marshmallow, msgpack, msgspec, text                  |
+| di-effect-test             | none                     | none                                                                                          |
+| di-effect-tooling          | none                     | none                                                                                          |
 
 <!-- extras-per-package:end -->
 

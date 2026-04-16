@@ -86,7 +86,22 @@ def _to_tuple(value: Optional[Sequence[T]]) -> Tuple[T, ...]:
 
 
 def _to_metadata(value: Optional[Mapping[str, object]]) -> PMap[str, object]:
-    return pmap(value)
+    """Convert metadata to a persistent mapping.
+
+    Args:
+        value (Optional[Mapping[str, object]]): Metadata mapping.
+
+    Returns:
+        PMap[str, object]: Persistent metadata mapping.
+
+    Raises:
+        TypeError: Raised when metadata is not a mapping.
+    """
+    if value is None:
+        return pmap()
+    if not isinstance(value, Mapping):
+        raise TypeError('metadata must be a mapping')
+    return pmap(dict(value.items()))
 
 
 def _to_edges(value: Sequence[Edge]) -> Tuple[Edge, ...]:
@@ -283,6 +298,7 @@ def _step_computation(fn: StepCallable) -> Computation:
     if not callable(fn):
         raise TypeError('Step fn must be callable, Effect, or Computation')
     callable_fn: Callable[..., object] = fn
+    result_fn = cast(Callable[..., Result], callable_fn)
 
     def _run(ctx: Mapping[str, object]) -> Result:
         value = callable_fn(**ctx)
@@ -290,4 +306,4 @@ def _step_computation(fn: StepCallable) -> Computation:
             return cast(Result, value)
         return Result.success(value)
 
-    return Computation(callable_fn, Effect(_run))
+    return Computation(result_fn, Effect(_run))

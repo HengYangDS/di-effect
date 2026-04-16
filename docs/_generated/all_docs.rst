@@ -143,6 +143,10 @@ All Docs
    ../dec/archive/dec-005-superseded-sdd-tooling-selection
    ../dec/templates/dec-template
    ../guides/README
+   ../guides/data-platform/spec-plan-runner
+   ../guides/reference/docker-first-runtime-governance-roadmap
+   ../guides/reference/repo-governance-executive-brief
+   ../guides/reference/repo-governance-operating-model
    ../onboarding/contributing
    ../onboarding/doc-structure
    ../onboarding/getting-started
@@ -208,6 +212,7 @@ All Docs
    ../planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint
    ../planning/ecosystem/archive/enterprise-agentic-master-execution-plan
    ../planning/ecosystem/archive/information-architecture-canonicalization-plan
+   ../planning/ecosystem/eco-004-architecture-map-and-progress-ledger
    ../planning/ecosystem/eco-005-ecosystem-plan-appendix
    ../planning/ecosystem/eco-006-modern-tooling-replacement-matrix
    ../planning/ecosystem/ecosystem-plan/core-architecture-overview
@@ -231,6 +236,7 @@ All Docs
    ../planning/ecosystem/ecosystem-plan/goals
    ../planning/ecosystem/ecosystem-plan/non-goals
    ../planning/ecosystem/ecosystem-plan/stdlib-scope-di-effect-stdlib
+   ../planning/ir/ir-001-execution-plan
    ../planning/ir/ir-execution-plan/cross-agent-coordination
    ../planning/ir/ir-execution-plan/data-platform-scenario-mapping
    ../planning/ir/ir-execution-plan/effort-risk-decisions-and-references

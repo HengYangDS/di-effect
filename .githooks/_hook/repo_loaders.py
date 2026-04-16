@@ -117,7 +117,7 @@ def _load_repo_module(*, module_name: str, module_path: Path) -> ModuleType:
 
 @contextmanager
 def _repo_import_scope() -> Iterator[None]:
-    """Temporarily prepend the current worktree repo root and package ``src`` paths to ``sys.path``."""
+    """Prepend current worktree repo root and package ``src`` paths to ``sys.path``."""
     inserted: List[str] = []
     for path in reversed(_repo_import_paths()):
         if path not in sys.path:

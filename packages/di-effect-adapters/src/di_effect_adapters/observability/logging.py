@@ -9,23 +9,22 @@ Boundary: Does not configure logging handlers.
 # Imports
 # ============================================================================
 
+import importlib
 import logging
 from typing import Any
 from typing import Mapping
 from typing import Optional
 
-from di_effect_core.exceptions.optional import DependencyError
+from di_effect_adapters.observability.manifest import PluginManifest
 from di_effect_core.hooks import hookimpl
 from di_effect_core.optional import optional
 from di_effect_core.optional import optional_available
 from di_effect_core.serde import safe_encode
-from di_effect_adapters.observability.manifest import PluginManifest
 
 # ============================================================================
 # Dependency Guard
 # ============================================================================
 
-_STDLIB_LOGGING = optional('di-effect-stdlib', import_path='di_effect_stdlib.logging')
 _STRUCTLOG = optional('structlog')
 
 # ============================================================================
@@ -51,12 +50,19 @@ def get_logger(name: str = 'di-effect') -> Any:
     Returns:
         Any: Logger instance.
     """
-    if optional_available(_STDLIB_LOGGING) and optional_available(_STRUCTLOG):
-        try:
-            stdlib_logging = _STDLIB_LOGGING.require('StructuredLoggingPlugin')
-            return stdlib_logging.get_logger(name)
-        except (DependencyError, RuntimeError):
-            pass
+    if optional_available(_STRUCTLOG):
+        stdlib_logging = _load_stdlib_logging()
+        if stdlib_logging is not None:
+            get_logger_fn = getattr(stdlib_logging, 'get_logger', None)
+            if not callable(get_logger_fn):
+                get_logger_fn = None
+        else:
+            get_logger_fn = None
+        if get_logger_fn is not None:
+            try:
+                return get_logger_fn(name)
+            except RuntimeError:
+                pass
     if optional_available(_STRUCTLOG):
         structlog = _STRUCTLOG.require('StructuredLoggingPlugin')
         return structlog.get_logger(name)
@@ -127,3 +133,15 @@ def _safe_encode_mapping(values: Mapping[str, Any]) -> dict:
         dict: Mapping with encoded values.
     """
     return {key: safe_encode(value) for key, value in values.items()}
+
+
+def _load_stdlib_logging() -> Optional[object]:
+    """Return the tracked stdlib logging module when importable.
+
+    Returns:
+        Optional[object]: Imported module handle when available, else None.
+    """
+    try:
+        return importlib.import_module('di_effect_stdlib.logging')
+    except ImportError:
+        return None

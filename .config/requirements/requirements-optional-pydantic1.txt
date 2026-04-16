@@ -9,7 +9,7 @@ adbc-driver-postgresql>=0.10.0; python_version >= '3.8'
 adbc-driver-sqlite>=0.10.0; python_version >= '3.8'
 apache-dolphinscheduler>=3.1.0; python_version >= '3.9'
 bcrypt>=3.2.0
-bidict>=0.21.4
+bidict>=0.22.0
 boto3==1.23.10; python_version < '3.7'
 boto3>=1.26.0; python_version >= '3.7'
 croniter>=1.0
@@ -23,10 +23,10 @@ filelock>=3.0.0
 fsspec>=2023.10.0; python_version >= '3.8'
 great-expectations>=0.15.0,<1.0; python_version >= '3.8'
 grpcio>=1.48.0; python_version >= '3.7'
-humanize>=3.0.0
+humanize>=4.0.0
 immutables==0.19; python_version < '3.8'
 immutables>=0.20; python_version >= '3.8'
-inflection>=0.5.0
+inflection>=0.5.1
 joblib>=1.0.0
 kafka-python>=2.0.0
 makefun>=1.15.0

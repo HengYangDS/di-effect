@@ -4,5 +4,43 @@ stages:
 ci_fast:
   stage: ci
   image: python:3.12-slim
+  variables:
+    PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    PIP_NO_PYTHON_VERSION_WARNING: "1"
+    PIP_ROOT_USER_ACTION: "ignore"
+    PIP_CACHE_DIR: "var/cache/pip"
+    UV_CACHE_DIR: "var/cache/uv"
+  before_script:
+  - |
+    missing_packages=""
+    if ! command -v git >/dev/null 2>&1; then
+      missing_packages="${missing_packages} git"
+    fi
+    if [ ! -f /etc/ssl/certs/ca-certificates.crt ]; then
+      missing_packages="${missing_packages} ca-certificates"
+    fi
+    if [ -n "${missing_packages}" ]; then
+      export DEBIAN_FRONTEND=noninteractive
+      apt-get update
+      apt-get install -y --no-install-recommends ${missing_packages}
+    fi
+    if ! command -v git >/dev/null 2>&1; then
+      echo "git is required but could not be installed." >&2
+      exit 1
+    fi
+    if [ ! -f /etc/ssl/certs/ca-certificates.crt ]; then
+      echo "CA certificates are required but could not be installed." >&2
+      exit 1
+    fi
+  - |
+    python -m pip install --upgrade pip uv
+  - |
+    mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache
+  - |
+    if [ -f .config/requirements/requirements-dev.lock ]; then
+      python -m uv pip install --system -r .config/requirements/requirements-dev.lock
+    else
+      python -m uv pip install --system -r .config/requirements/requirements-dev.txt
+    fi
   script:
-  - python -m scripts.run.run_ci_pipeline --mode fast
+  - python -m scripts.run.run_ci_pipeline --mode fast --skip-hosted-ci-lint --skip-pre-commit

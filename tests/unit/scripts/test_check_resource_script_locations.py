@@ -192,3 +192,31 @@ def test_main_emits_success_when_resource_scripts_are_registered(monkeypatch, tm
 
     assert exit_code == 0
     assert messages == ['Resource script location passed.']
+
+
+def test_main_ignores_gitlab_ci_local_transient_build_tree(monkeypatch, tmp_path: Path):
+    messages = []
+    _write_registry(tmp_path)
+    _write(
+        tmp_path
+        / '.gitlab-ci-local'
+        / 'builds'
+        / '.docker'
+        / 'resources'
+        / 'packs'
+        / 'examples'
+        / 'sql'
+        / 'common'
+        / 'examples'
+        / 'orders'
+        / 'orders_extract.sql',
+        '-- transient copy\n',
+    )
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    exit_code = module.main()
+
+    assert exit_code == 0
+    assert messages == ['Resource script location passed.']

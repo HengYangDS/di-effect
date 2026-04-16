@@ -55,10 +55,31 @@ datetime = [
   "python-dateutil>=2.8.0",
 ]
 
+filelock = [
+  "filelock>=3.0.0",
+]
+
 logging = [
   "structlog>=20.1,<23; python_version < '3.8'",
   "structlog>=21.1; python_version >= '3.8'",
   "rich>=10.0.0",
+]
+
+marshmallow = [
+  "marshmallow==3.14.1; python_version < '3.7'",
+  "marshmallow>=3.18,<4; python_version >= '3.7'",
+]
+
+msgpack = [
+  "msgpack>=1.0.0",
+]
+
+msgspec = [
+  "msgspec>=0.18.0; python_version >= '3.7'",
+]
+
+orjson = [
+  "orjson>=3.7.0; python_version >= '3.7'",
 ]
 
 collections = [
@@ -76,7 +97,12 @@ text = [
 all = [
   "di-effect-stdlib[config]",
   "di-effect-stdlib[datetime]",
+  "di-effect-stdlib[filelock]",
   "di-effect-stdlib[logging]",
+  "di-effect-stdlib[marshmallow]",
+  "di-effect-stdlib[msgpack]",
+  "di-effect-stdlib[msgspec]",
+  "di-effect-stdlib[orjson]",
   "di-effect-stdlib[collections]",
   "di-effect-stdlib[text]",
 ]

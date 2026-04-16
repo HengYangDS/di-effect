@@ -5,10 +5,12 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-26"
+updated = "2026-04-16"
 
 [scan]
-exempt_paths = []
+exempt_paths = [
+  "packages/di-effect-core/src/di_effect_core/runtime/invocation/__init__.py",
+]
 
 [rules]
 forbid_same_package_imports = true

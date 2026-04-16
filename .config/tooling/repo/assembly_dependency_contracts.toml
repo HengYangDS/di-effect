@@ -72,8 +72,6 @@ assembly_id = "pkg:di-effect-ir-canonicalizer"
 assembly = "di-effect-ir-canonicalizer"
 allowed_dependency_ids = []
 
-
-
 [[assembly]]
 assembly_id = "pkg:di-effect-governance"
 assembly = "di-effect-governance"

@@ -68,7 +68,7 @@ def _budget_violations(budget_checks: Sequence[Tuple[str, float, float]]) -> Lis
     return violations
 
 
-def _finalize_hook(  # noqa: PLR0913 - explicit hook telemetry payload inputs
+def _finalize_hook(  # noqa: PLR0913 - explicit telemetry inputs
     root: Path,
     *,
     event: str,

@@ -66,7 +66,7 @@ def pid_is_alive(pid: Optional[int]) -> bool:
     if pid is None or pid <= 0:
         return False
     if os.name == 'nt':
-        result = subprocess.run(  # noqa: S603
+        result = subprocess.run(  # noqa: S603 - fixed Windows tasklist invocation
             ['tasklist', '/FI', 'PID eq {0}'.format(pid), '/FO', 'CSV', '/NH'],  # noqa: S607
             check=False,
             universal_newlines=True,

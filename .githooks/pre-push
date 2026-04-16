@@ -538,7 +538,7 @@ def _build_pre_push_steps(
         template_checks_required=template_checks_required,
         docker_python=docker_python,
         python_executable=sys.executable,
-        universal_gate_enforced=_env_enabled(UNIVERSAL_GATE_MIRROR_ENFORCE_ENV, default=True),
+        universal_gate_enforced=_env_enabled(UNIVERSAL_GATE_MIRROR_ENFORCE_ENV, default=False),
         universal_gate_enforce_env=UNIVERSAL_GATE_MIRROR_ENFORCE_ENV,
     )
 

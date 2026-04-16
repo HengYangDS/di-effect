@@ -1,7 +1,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-04-01"
+updated = "2026-04-16"
 
 [scan]
 python_roots = ["packages", "scripts"]
@@ -85,7 +85,6 @@ key = "owner"
 decision = "retain"
 reason = "owner remains a deprecated compatibility alias while task contracts migrate to responsible_agent_id."
 
-
 [[structured_key_entries]]
 path = "packages/di-effect-cli/src/di_effect_cli/agents/commands/projection.py"
 key = "owner"
@@ -147,7 +146,7 @@ decision = "retain"
 reason = "current identifies the active runtime event context accessor."
 
 [[symbol_entries]]
-path = "packages/di-effect-core/src/di_effect_core/hooks/core.py"
+path = "packages/di-effect-core/src/di_effect_core/hooks/__init__.py"
 symbol = "HookManager"
 decision = "retain"
 reason = "Manager names the orchestration object that owns hook registration and dispatch."
@@ -295,7 +294,6 @@ path = "scripts/maintenance/diff_compliance_report.py"
 symbol = "DEFAULT_CURRENT"
 decision = "retain"
 reason = "current names the active compliance report input paired against a baseline."
-
 
 [[symbol_entries]]
 path = "scripts/run/run_ty.py"

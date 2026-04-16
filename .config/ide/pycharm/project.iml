@@ -4,39 +4,17 @@
     <content url="file://$MODULE_DIR$">
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-adapters/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-ai/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-api/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-async/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-cli/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-cloud/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-collections/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-compat/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-contracts/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-core/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-data/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-dataeng/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-dataframe/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-db/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-distributed/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-events/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-fp/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-governance/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-ir-canonicalizer/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-observability/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-orchestration/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-perf/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-reactive/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-saga/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-security/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-serialization/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-stdlib/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-stream/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-surface/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-system/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-test/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-text/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-tooling/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-validators/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-web/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/scripts" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/examples" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/tools" isTestSource="false" />
@@ -54,39 +32,17 @@
       <excludeFolder url="file://$MODULE_DIR$/venv" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-adapters/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-ai/dist" />
-      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-api/dist" />
-      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-async/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-cli/dist" />
-      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-cloud/dist" />
-      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-collections/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-compat/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-contracts/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-core/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-data/dist" />
-      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-dataeng/dist" />
-      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-dataframe/dist" />
-      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-db/dist" />
-      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-distributed/dist" />
-      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-events/dist" />
-      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-fp/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-governance/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-ir-canonicalizer/dist" />
-      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-observability/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-orchestration/dist" />
-      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-perf/dist" />
-      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-reactive/dist" />
-      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-saga/dist" />
-      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-security/dist" />
-      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-serialization/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-stdlib/dist" />
-      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-stream/dist" />
-      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-surface/dist" />
-      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-system/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-test/dist" />
-      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-text/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-tooling/dist" />
-      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-validators/dist" />
-      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-web/dist" />
       </content>
     <orderEntry type="jdk" jdkName="Python 3.12 (di-effect)" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />

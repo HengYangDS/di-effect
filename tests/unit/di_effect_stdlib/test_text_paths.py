@@ -23,9 +23,15 @@ def test_iter_repo_paths_by_suffix_skips_roots(tmp_path):
     skip_dir.mkdir()
     (skip_dir / 'skip.md').write_text('no', encoding='utf-8')
 
+    gitlab_local_dir = tmp_path / '.gitlab-ci-local'
+    gitlab_local_dir.mkdir()
+    transient_path = gitlab_local_dir / 'transient.md'
+    transient_path.write_text('no', encoding='utf-8')
+
     results = paths.iter_repo_paths_by_suffix(tmp_path, suffixes=('.md',))
     assert doc_path in results
     assert all(path.name != 'skip.md' for path in results)
+    assert transient_path not in results
 
 
 def test_iter_repo_paths_by_suffix_expands_relative(tmp_path):

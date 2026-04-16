@@ -74,6 +74,11 @@ def test_iter_repo_paths_by_suffix_uses_defaults(tmp_path):
     skip_path = skip_root / 'skip.md'
     skip_path.write_text('no', encoding='utf-8')
 
+    gitlab_local_root = tmp_path / '.gitlab-ci-local'
+    gitlab_local_root.mkdir()
+    gitlab_local_path = gitlab_local_root / 'skip.md'
+    gitlab_local_path.write_text('no', encoding='utf-8')
+
     cache_dir = tmp_path / '__pycache__'
     cache_dir.mkdir()
     cache_path = cache_dir / 'cache.md'
@@ -82,6 +87,7 @@ def test_iter_repo_paths_by_suffix_uses_defaults(tmp_path):
     results = path_scan.iter_repo_paths_by_suffix(tmp_path, suffixes=['.md'])
     assert doc_path in results
     assert skip_path not in results
+    assert gitlab_local_path not in results
     assert cache_path not in results
 
     override_results = path_scan.iter_repo_paths_by_suffix(
@@ -91,6 +97,7 @@ def test_iter_repo_paths_by_suffix_uses_defaults(tmp_path):
         skip_parts=set(),
     )
     assert skip_path in override_results
+    assert gitlab_local_path in override_results
     assert cache_path in override_results
 
 

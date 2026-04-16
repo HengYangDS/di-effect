@@ -63,12 +63,29 @@ graph = [
   "networkx>=3.0; python_version >= '3.8'",
 ]
 
+grpc = [
+  "grpcio>=1.48.0; python_version >= '3.7'",
+]
+
 makefun = [
   "makefun>=1.15.0",
 ]
 
+mcp = [
+  "mcp>=1.0.0; python_version >= '3.10'",
+]
+
 orjson = [
   "orjson>=3.7.0; python_version >= '3.7'",
+]
+
+parallel = [
+  "joblib>=1.0.0",
+]
+
+redis = [
+  "redis>=3.5.0; python_version < '3.7'",
+  "redis>=4.5.0; python_version >= '3.7'",
 ]
 
 wrapt = [
@@ -76,9 +93,6 @@ wrapt = [
   "wrapt>=1.15,<2; python_version >= '3.8'",
 ]
 
-# ---------------------------------------------------------------------------
-# Security Capability Extras
-# ---------------------------------------------------------------------------
 bcrypt = [
   "bcrypt>=3.2.0",
 ]
@@ -102,8 +116,12 @@ docs = [
 # ---------------------------------------------------------------------------
 all = [
   "di-effect-core[graph]",
+  "di-effect-core[grpc]",
   "di-effect-core[makefun]",
+  "di-effect-core[mcp]",
   "di-effect-core[orjson]",
+  "di-effect-core[parallel]",
+  "di-effect-core[redis]",
   "di-effect-core[wrapt]",
   "di-effect-core[bcrypt]",
   "di-effect-core[cryptography]",

@@ -52,6 +52,7 @@ __all__ = [
 # ============================================================================
 
 _REPO_AUTHORITIES = ('canonical', 'derived')
+_REPO_ROOT_MARKER = '.'
 _SOURCE_FILES = {
     'asset_kinds': REPO_ASSET_KINDS_PATH.as_posix(),
     'relation_types': REPO_RELATION_TYPES_PATH.as_posix(),
@@ -104,7 +105,7 @@ def compile_repo_ontology_view(
 
     return {
         'meta': {
-            'root': resolved.root,
+            'root': _REPO_ROOT_MARKER,
             'meta_root': REPO_META_ROOT.as_posix(),
             'planes': list(REPO_PLANES),
             'authorities': list(_REPO_AUTHORITIES),
@@ -250,11 +251,12 @@ def _repo_ontology_plane_lines(planes: object) -> List[str]:
     for row in planes:
         if not isinstance(row, dict):
             continue
+        resolved_row = cast(Mapping[str, object], row)
         lines.append(
             '| `{0}` | {1} | {2} |'.format(
-                _table_cell(_safe_string_from_mapping(row, 'name')),
-                _table_cell(_render_backticked_list(row.get('asset_kinds'))),
-                _table_cell(_render_backticked_list(row.get('surfaces'))),
+                _table_cell(_safe_string_from_mapping(resolved_row, 'name')),
+                _table_cell(_render_backticked_list(resolved_row.get('asset_kinds'))),
+                _table_cell(_render_backticked_list(resolved_row.get('surfaces'))),
             )
         )
     return lines
@@ -279,13 +281,14 @@ def _repo_ontology_asset_kind_lines(asset_kinds: object) -> List[str]:
     for row in asset_kinds:
         if not isinstance(row, dict):
             continue
+        resolved_row = cast(Mapping[str, object], row)
         lines.append(
             '| `{0}` | `{1}` | `{2}` | `{3}` | {4} |'.format(
-                _table_cell(_safe_string_from_mapping(row, 'name')),
-                _table_cell(_safe_string_from_mapping(row, 'id_prefix')),
-                _table_cell(_safe_string_from_mapping(row, 'default_plane')),
-                _table_cell(_safe_string_from_mapping(row, 'default_authority')),
-                _table_cell(_render_backticked_list(row.get('canonical_roots'))),
+                _table_cell(_safe_string_from_mapping(resolved_row, 'name')),
+                _table_cell(_safe_string_from_mapping(resolved_row, 'id_prefix')),
+                _table_cell(_safe_string_from_mapping(resolved_row, 'default_plane')),
+                _table_cell(_safe_string_from_mapping(resolved_row, 'default_authority')),
+                _table_cell(_render_backticked_list(resolved_row.get('canonical_roots'))),
             )
         )
     return lines
@@ -310,12 +313,13 @@ def _repo_ontology_surface_role_lines(surface_roles: object) -> List[str]:
     for row in surface_roles:
         if not isinstance(row, dict):
             continue
+        resolved_row = cast(Mapping[str, object], row)
         lines.append(
             '| `{0}` | `{1}` | `{2}` | `{3}` |'.format(
-                _table_cell(_safe_string_from_mapping(row, 'path')),
-                _table_cell(_safe_string_from_mapping(row, 'plane')),
-                _table_cell(_safe_string_from_mapping(row, 'role')),
-                _table_cell(_safe_string_from_mapping(row, 'primary_asset_kind')),
+                _table_cell(_safe_string_from_mapping(resolved_row, 'path')),
+                _table_cell(_safe_string_from_mapping(resolved_row, 'plane')),
+                _table_cell(_safe_string_from_mapping(resolved_row, 'role')),
+                _table_cell(_safe_string_from_mapping(resolved_row, 'primary_asset_kind')),
             )
         )
     return lines
@@ -340,12 +344,13 @@ def _repo_ontology_projection_contract_lines(projection_contracts: object) -> Li
     for row in projection_contracts:
         if not isinstance(row, dict):
             continue
+        resolved_row = cast(Mapping[str, object], row)
         lines.append(
             '| `{0}` | `{1}` | {2} | {3} |'.format(
-                _table_cell(_safe_string_from_mapping(row, 'name')),
-                _table_cell(_safe_string_from_mapping(row, 'authority')),
-                _table_cell(_render_projection_paths(row.get('canonical_inputs'))),
-                _table_cell(_render_projection_paths(row.get('outputs'))),
+                _table_cell(_safe_string_from_mapping(resolved_row, 'name')),
+                _table_cell(_safe_string_from_mapping(resolved_row, 'authority')),
+                _table_cell(_render_projection_paths(resolved_row.get('canonical_inputs'))),
+                _table_cell(_render_projection_paths(resolved_row.get('outputs'))),
             )
         )
     return lines
@@ -370,13 +375,14 @@ def _repo_ontology_authority_contract_lines(authority_contracts: object) -> List
     for row in authority_contracts:
         if not isinstance(row, dict):
             continue
+        resolved_row = cast(Mapping[str, object], row)
         lines.append(
             '| `{0}` | {1} | {2} | {3} | `{4}` |'.format(
-                _table_cell(_safe_string_from_mapping(row, 'name')),
-                _table_cell(_render_path_entry(row.get('owner_path'))),
-                _table_cell(_render_projection_paths(row.get('realization_paths'))),
-                _table_cell(_render_projection_paths(row.get('derived_paths'))),
-                _table_cell(_safe_string_from_mapping(row, 'exception_policy')),
+                _table_cell(_safe_string_from_mapping(resolved_row, 'name')),
+                _table_cell(_render_path_entry(resolved_row.get('owner_path'))),
+                _table_cell(_render_projection_paths(resolved_row.get('realization_paths'))),
+                _table_cell(_render_projection_paths(resolved_row.get('derived_paths'))),
+                _table_cell(_safe_string_from_mapping(resolved_row, 'exception_policy')),
             )
         )
     return lines

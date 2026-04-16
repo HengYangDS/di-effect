@@ -47,9 +47,54 @@ def test_render_completion_executes_shell_complete_under_lock(monkeypatch):
         _fake_shell_complete,
     )
 
-    rendered = generate_completions._render_completion(object(), 'bash', 'demo')  # noqa: SLF001
+    rendered = generate_completions._render_completion(object(), 'fish', 'demo')  # noqa: SLF001
     assert observed['inside_lock'] is True
-    assert rendered == 'demo:bash_source\n'
+    assert rendered == 'demo:fish_source\n'
+
+
+def test_render_completion_normalizes_bash_source(monkeypatch):
+    def _fake_shell_complete(command, ctx_args, prog_name, complete_var, instruction):  # noqa: ANN001
+        print(f'{prog_name}:{instruction}')  # noqa: T201
+
+    monkeypatch.setattr(generate_completions, 'get_command', lambda app: 'cmd')
+    monkeypatch.setattr(
+        generate_completions.click.shell_completion,
+        'shell_complete',
+        _fake_shell_complete,
+    )
+
+    rendered = generate_completions._render_completion(  # noqa: SLF001
+        object(),
+        'bash',
+        'demo-tool',
+    )
+
+    assert 'COMP_CWORD="${COMP_CWORD}"' in rendered
+    assert 'IFS=\',\' read -r type value <<<"$completion"' in rendered
+    assert 'COMPREPLY+=("$value")' in rendered
+    assert 'complete -o nosort -F _demo_tool_completion demo-tool' in rendered
+
+
+def test_render_completion_normalizes_zsh_source(monkeypatch):
+    def _fake_shell_complete(command, ctx_args, prog_name, complete_var, instruction):  # noqa: ANN001
+        print(f'{prog_name}:{instruction}')  # noqa: T201
+
+    monkeypatch.setattr(generate_completions, 'get_command', lambda app: 'cmd')
+    monkeypatch.setattr(
+        generate_completions.click.shell_completion,
+        'shell_complete',
+        _fake_shell_complete,
+    )
+
+    rendered = generate_completions._render_completion(  # noqa: SLF001
+        object(),
+        'zsh',
+        'demo-tool',
+    )
+
+    assert rendered.startswith('# shellcheck shell=bash disable=SC2154\n#compdef demo-tool\n')
+    assert 'while IFS= read -r type && IFS= read -r key && IFS= read -r descr; do' in rendered
+    assert 'compdef _demo_tool_completion demo-tool' in rendered
 
 
 def test_load_script_app_supports_dataclass_annotations(tmp_path):

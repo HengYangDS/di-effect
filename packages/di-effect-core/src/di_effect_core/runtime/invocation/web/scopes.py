@@ -17,8 +17,6 @@ from typing import Mapping
 from typing import Optional
 from typing import cast
 
-from di_effect_stdlib.headers import header_mapping_from
-from di_effect_stdlib.headers import normalize_header_name
 from di_effect_core.runtime.invocation import DEFAULT_INVOCATION_KEY
 from di_effect_core.runtime.invocation import DEFAULT_REQUEST_ID_KEY
 from di_effect_core.runtime.invocation import DEFAULT_TRACE_ID_KEY
@@ -27,6 +25,8 @@ from di_effect_core.runtime.invocation import InvocationContext
 from di_effect_core.runtime.invocation import get_invocation_context
 from di_effect_core.runtime.invocation import invocation_context_from_mapping
 from di_effect_core.runtime.invocation import invocation_context_scope
+from di_effect_core.runtime.invocation._headers import header_mapping_from
+from di_effect_core.runtime.invocation._headers import normalize_header_name
 
 # ============================================================================
 # Exports
@@ -82,15 +82,12 @@ def request_context_from_headers(
     Returns:
         RequestContext: Computed result.
     """
-    return cast(
-        RequestContext,
-        invocation_context_from_mapping(
-            headers,
-            request_id_key=request_id_header,
-            user_id_key=user_id_header,
-            trace_id_key=trace_id_header,
-            metadata=metadata,
-        ),
+    return invocation_context_from_mapping(
+        headers,
+        request_id_key=request_id_header,
+        user_id_key=user_id_header,
+        trace_id_key=trace_id_header,
+        metadata=metadata,
     )
 
 
@@ -202,7 +199,7 @@ def get_request_context(key: str = DEFAULT_REQUEST_KEY) -> Optional['RequestCont
     Returns:
         Optional['RequestContext']: Computed result.
     """
-    return cast(Optional[RequestContext], get_invocation_context(key))
+    return get_invocation_context(key)
 
 
 def wrap_wsgi_app(

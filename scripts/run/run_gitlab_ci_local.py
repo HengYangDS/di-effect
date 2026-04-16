@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import os
+import shutil
 from pathlib import Path
 from types import SimpleNamespace
 from typing import List
@@ -28,6 +30,10 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_DOCKER_GATE_MARKER_ENV = 'DI_EFFECT_IN_DOCKER_GATE'
+_FORCE_SHELL_EXECUTOR_ARG = '--force-shell-executor'
+_FORCE_SHELL_EXECUTOR_NEGATION_ARG = '--no-force-shell-executor'
+_TRANSIENT_BUILDS_REL = Path('.gitlab-ci-local') / 'builds'
 _DEFAULTS = SimpleNamespace(
     pipeline_file='.config/ci/gitlab-ci.local.yml',
     job='',
@@ -136,25 +142,30 @@ def run(  # noqa: PLR0913
 def _run(args: SimpleNamespace) -> int:
     """Execute gitlab-ci-local command."""
     root = repo_root()
-    validate_backend = str(getattr(args, 'validate_backend', 'none') or 'none')
-    if validate_backend != 'none':
-        try:
-            validate_code = run_gitlab_validation(
-                root=root,
-                validator=validate_backend,
-                pipeline_file=str(args.pipeline_file),
-                dry_run=bool(getattr(args, 'validate_dry_run', False)),
-                include_jobs=bool(getattr(args, 'validate_include_jobs', False)),
-                ref=str(getattr(args, 'validate_ref', '') or ''),
-                extra_args=list(getattr(args, 'validate_extra_args', []) or []),
-            )
-        except ValueError as exc:
-            raise typer.BadParameter(str(exc)) from exc
-        if validate_code != 0:
-            return validate_code
-    command = _build_command(root=root, args=args)
-    result = run_command(command, cwd=root, check=False)
-    return int(result.returncode)
+    _cleanup_transient_builds(root)
+    try:
+        validate_backend = str(getattr(args, 'validate_backend', 'none') or 'none')
+        if validate_backend != 'none':
+            try:
+                validate_code = run_gitlab_validation(
+                    root=root,
+                    validator=validate_backend,
+                    pipeline_file=str(args.pipeline_file),
+                    dry_run=bool(getattr(args, 'validate_dry_run', False)),
+                    include_jobs=bool(getattr(args, 'validate_include_jobs', False)),
+                    ref=str(getattr(args, 'validate_ref', '') or ''),
+                    extra_args=list(getattr(args, 'validate_extra_args', []) or []),
+                )
+            except ValueError as exc:
+                raise typer.BadParameter(str(exc)) from exc
+            if validate_code != 0:
+                return validate_code
+        command = _build_command(root=root, args=args)
+        result = run_command(command, cwd=root, check=False)
+        return int(result.returncode)
+    finally:
+        # Keep local gitlab-ci-local build residue out of repo layout/policy scans.
+        _cleanup_transient_builds(root)
 
 
 def _build_command(*, root: Path, args: SimpleNamespace) -> List[str]:
@@ -172,11 +183,34 @@ def _build_command(*, root: Path, args: SimpleNamespace) -> List[str]:
     job = str(args.job).strip()
     if job:
         command.append(job)
+    if _should_force_shell_executor(args.extra_args):
+        command.append(_FORCE_SHELL_EXECUTOR_ARG)
     for item in list(args.extra_args or []):
         token = str(item).strip()
         if token:
             command.append(token)
     return command
+
+
+def _cleanup_transient_builds(root: Path) -> None:
+    """Remove gitlab-ci-local transient build state from the repository."""
+    shutil.rmtree(root / _TRANSIENT_BUILDS_REL, ignore_errors=True)
+
+
+def _should_force_shell_executor(extra_args: Optional[Sequence[object]]) -> bool:
+    """Return whether docker-gate execution should force gitlab-ci-local shell mode."""
+    if not _in_docker_gate():
+        return False
+    tokens = {str(item or '').strip() for item in list(extra_args or []) if str(item or '').strip()}
+    return (
+        _FORCE_SHELL_EXECUTOR_ARG not in tokens and _FORCE_SHELL_EXECUTOR_NEGATION_ARG not in tokens
+    )
+
+
+def _in_docker_gate() -> bool:
+    """Return whether the current process runs inside the repo Docker gate."""
+    token = str(os.environ.get(_DOCKER_GATE_MARKER_ENV, '') or '').strip().lower()
+    return token not in {'', '0', 'false', 'no', 'off'}
 
 
 def _resolve_executable() -> Sequence[str]:

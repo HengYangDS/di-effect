@@ -70,12 +70,12 @@ def pytest_configure(config: pytest.Config) -> None:
 def patch_metadata_validation(request: pytest.FixtureRequest):
     """Bypass strict metadata validation for orchestration and adapter tests.
 
-    This prevents failures in legacy test data during the Tao system convergence
-    while maintaining strictness for di-effect-data's own semantic tests and
-    allowing explicit validation failures to surface.
+    This prevents failures in legacy test data during the Tao system convergence while maintaining
+    strictness for di-effect-data's own semantic tests and allowing explicit validation failures to
+    surface.
     """
     node_id = request.node.nodeid
-    target_tests = ("di_effect_orchestration", "di_effect_adapters")
+    target_tests = ('di_effect_orchestration', 'di_effect_adapters')
     if any(p in node_id for p in target_tests):
         try:
             import di_effect_data.metadata_validation as mv
@@ -88,7 +88,8 @@ def patch_metadata_validation(request: pytest.FixtureRequest):
                 # Filter out resource validation errors caused by cross-test
                 # registry pollution during the transition.
                 return [
-                    i for i in issues
+                    i
+                    for i in issues
                     if 'resource.uri' not in i.message
                     and 'resource.type' not in i.message
                     and 'ddb.target.table' not in i.message

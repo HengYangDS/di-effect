@@ -234,7 +234,140 @@ def _render_completion(app: object, shell: str, prog_name: str) -> str:
                 f'{shell}_source',
             )
         wrapper.flush()
-        return buf.getvalue().decode('utf-8')
+        rendered = buf.getvalue().decode('utf-8')
+    return _normalize_completion_source(
+        shell=shell,
+        prog_name=prog_name,
+        complete_var=complete_var,
+        rendered=rendered,
+    )
+
+
+def _normalize_completion_source(
+    *,
+    shell: str,
+    prog_name: str,
+    complete_var: str,
+    rendered: str,
+) -> str:
+    """Return shellcheck-safe completion wrappers for supported shells."""
+    if shell == 'bash':
+        return _render_bash_completion_source(
+            prog_name=prog_name,
+            complete_var=complete_var,
+        )
+    if shell == 'zsh':
+        return _render_zsh_completion_source(
+            prog_name=prog_name,
+            complete_var=complete_var,
+        )
+    return rendered
+
+
+def _completion_function_name(prog_name: str) -> str:
+    """Return the shell completion function name for one program."""
+    return '_' + prog_name.replace('-', '_') + '_completion'
+
+
+def _render_bash_completion_source(*, prog_name: str, complete_var: str) -> str:
+    """Render a shellcheck-safe Bash completion wrapper."""
+    function_name = _completion_function_name(prog_name)
+    setup_name = function_name + '_setup'
+    lines = [
+        function_name + '() {',
+        "    local IFS=$'\\n'",
+        "    local response=''",
+        "    local completion=''",
+        "    local type=''",
+        "    local value=''",
+        '',
+        '    response="$(',
+        '        env \\',
+        '            COMP_WORDS="${COMP_WORDS[*]}" \\',
+        '            COMP_CWORD="${COMP_CWORD}" \\',
+        '            {0}=bash_complete \\'.format(complete_var),
+        '            "$1"',
+        '    )"',
+        '',
+        '    for completion in $response; do',
+        '        IFS=\',\' read -r type value <<<"$completion"',
+        '',
+        '        if [[ "$type" == \'dir\' ]]; then',
+        '            COMPREPLY=()',
+        '            compopt -o dirnames',
+        '        elif [[ "$type" == \'file\' ]]; then',
+        '            COMPREPLY=()',
+        '            compopt -o default',
+        '        elif [[ "$type" == \'plain\' ]]; then',
+        '            COMPREPLY+=("$value")',
+        '        fi',
+        '    done',
+        '',
+        '    return 0',
+        '}',
+        '',
+        setup_name + '() {',
+        '    complete -o nosort -F {0} {1}'.format(function_name, prog_name),
+        '}',
+        '',
+        setup_name,
+        '',
+    ]
+    return '\n'.join(lines)
+
+
+def _render_zsh_completion_source(*, prog_name: str, complete_var: str) -> str:
+    """Render a shellcheck-safe Zsh completion wrapper."""
+    function_name = _completion_function_name(prog_name)
+    lines = [
+        '# shellcheck shell=bash disable=SC2154',
+        '#compdef {0}'.format(prog_name),
+        '',
+        function_name + '() {',
+        '    local -a completions',
+        '    local -a completions_with_descriptions',
+        "    local response=''",
+        "    local type=''",
+        "    local key=''",
+        "    local descr=''",
+        '',
+        '    response="$(',
+        '        env \\',
+        '            COMP_WORDS="${words[*]}" \\',
+        '            COMP_CWORD="$((CURRENT - 1))" \\',
+        '            {0}=zsh_complete \\'.format(complete_var),
+        '            {0}'.format(prog_name),
+        '    )"',
+        '',
+        '    while IFS= read -r type && IFS= read -r key && IFS= read -r descr; do',
+        '        if [[ "$type" == \'plain\' ]]; then',
+        '            if [[ "$descr" == \'_\' ]]; then',
+        '                completions+=("$key")',
+        '            else',
+        '                completions_with_descriptions+=("$key:$descr")',
+        '            fi',
+        '        elif [[ "$type" == \'dir\' ]]; then',
+        '            _path_files -/',
+        '        elif [[ "$type" == \'file\' ]]; then',
+        '            _path_files -f',
+        '        fi',
+        '    done <<<"$response"',
+        '',
+        '    if [[ "${#completions_with_descriptions[@]}" -gt 0 ]]; then',
+        '        _describe -V unsorted completions_with_descriptions -U',
+        '    fi',
+        '',
+        '    if [[ "${#completions[@]}" -gt 0 ]]; then',
+        '        compadd -U -V unsorted -a completions',
+        '    fi',
+        '}',
+        '',
+        'if command -v compdef >/dev/null 2>&1; then',
+        '    compdef {0} {1}'.format(function_name, prog_name),
+        'fi',
+        '',
+    ]
+    return '\n'.join(lines)
 
 
 def _ensure_sys_path(root: Path) -> None:

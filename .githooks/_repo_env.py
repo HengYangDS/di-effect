@@ -20,6 +20,8 @@ from typing import Optional
 from typing import Tuple
 from typing import Union
 
+from _hook.repo_loaders import load_stdlib_text_module
+
 # ============================================================================
 # Exports
 # ============================================================================
@@ -49,9 +51,6 @@ _FALLBACKS = SimpleNamespace(
 # ============================================================================
 # Public API
 # ============================================================================
-
-
-from _hook.repo_loaders import load_stdlib_text_module
 
 
 def load_tooling_commands_module() -> ModuleType:

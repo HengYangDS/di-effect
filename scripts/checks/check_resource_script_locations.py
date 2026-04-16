@@ -9,6 +9,7 @@ from typing import List
 from typing import Set
 from typing import Tuple
 
+from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.resources.registry import ResourceRegistry
 from di_effect_tooling.cli.check_reporting import emit_check_error
@@ -27,6 +28,7 @@ from di_effect_tooling.repo.root import repo_root
 # ============================================================================
 
 SCRIPT_ROOT = bootstrap_script(Path(__file__))
+_TRANSIENT_SKIP_ROOTS = frozenset({'.gitlab-ci-local'})
 
 # ============================================================================
 # Helpers
@@ -55,7 +57,11 @@ def _is_allowed_non_pack(rel: str) -> bool:
 def _iter_scripts(root: Path) -> List[Path]:
     """Iterate scripts."""
     return sorted(
-        iter_repo_paths_by_suffix(root, suffixes=RESOURCE_SCRIPT_SUFFIXES),
+        iter_repo_paths_by_suffix(
+            root,
+            suffixes=RESOURCE_SCRIPT_SUFFIXES,
+            skip_roots=set(DEFAULT_SKIP_ROOTS) | set(_TRANSIENT_SKIP_ROOTS),
+        ),
         key=lambda path: path.as_posix(),
     )
 

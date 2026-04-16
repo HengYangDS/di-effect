@@ -1,11 +1,6 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # REGISTRY - Document Registry (SSOT)
 
-- **Last Updated**: 2026-04-14
+- **Last Updated**: 2026-04-16
 - **Status**: Active
 - **Role**: SSOT registry view
 - **Owner**: Architecture Committee
@@ -55,24 +50,24 @@ Rules:
 
 > **Section Goal**: Provide a single SSOT map from path prefixes to domains.
 
-| Code     | Path Prefix           | Example                                                                 |
-| -------- | --------------------- | ----------------------------------------------------------------------- |
-| ROOT     | (root)                | [`README.md`](../README.md)                                             |
-| ARCH     | architecture/         | [`architecture/README.md`](../architecture/README.md)                   |
-| ADR      | adr/                  | [`adr/README.md`](../adr/README.md)                                     |
-| DEC      | dec/                  | [`dec/README.md`](../dec/README.md)                                     |
-| GUIDE    | guides/               | [`guides/README.md`](../guides/README.md)                               |
-| DATA     | guides/data-platform/ |                                                                         |
-| PLAN     | planning/             | [`planning/README.md`](../planning/README.md)                           |
-| OPS      | operations/           | [`operations/agentic-workspace.md`](../operations/agentic-workspace.md) |
-| ONBOARD  | onboarding/           | [`onboarding/contributing.md`](../onboarding/contributing.md)           |
-| RESEARCH | studies/              | [`studies/README.md`](../studies/README.md)                             |
-| PORTAL   | portal/               | [`portal/README.md`](../portal/README.md)                               |
-| API      | api/                  |                                                                         |
-| RULES    | rules/                |                                                                         |
-| SKILLS   | skills/               |                                                                         |
-| OPENSPEC | openspec/             |                                                                         |
-| PKG      | packages/             |                                                                         |
+| Code     | Path Prefix           | Example                                                                                   |
+| -------- | --------------------- | ----------------------------------------------------------------------------------------- |
+| ROOT     | (root)                | [`README.md`](../README.md)                                                               |
+| ARCH     | architecture/         | [`architecture/README.md`](../architecture/README.md)                                     |
+| ADR      | adr/                  | [`adr/README.md`](../adr/README.md)                                                       |
+| DEC      | dec/                  | [`dec/README.md`](../dec/README.md)                                                       |
+| GUIDE    | guides/               | [`guides/README.md`](../guides/README.md)                                                 |
+| DATA     | guides/data-platform/ | [`guides/data-platform/spec-plan-runner.md`](../guides/data-platform/spec-plan-runner.md) |
+| PLAN     | planning/             | [`planning/README.md`](../planning/README.md)                                             |
+| OPS      | operations/           | [`operations/agentic-workspace.md`](../operations/agentic-workspace.md)                   |
+| ONBOARD  | onboarding/           | [`onboarding/contributing.md`](../onboarding/contributing.md)                             |
+| RESEARCH | studies/              | [`studies/README.md`](../studies/README.md)                                               |
+| PORTAL   | portal/               | [`portal/README.md`](../portal/README.md)                                                 |
+| API      | api/                  |                                                                                           |
+| RULES    | rules/                |                                                                                           |
+| SKILLS   | skills/               |                                                                                           |
+| OPENSPEC | openspec/             |                                                                                           |
+| PKG      | packages/             |                                                                                           |
 
 Rules:
 
@@ -252,9 +247,18 @@ Rules:
 
 ### Guides
 
-| Doc ID        | Path                                      | Role  | Status | Notes |
-| ------------- | ----------------------------------------- | ----- | ------ | ----- |
-| DOC-GUIDE-011 | [`guides/README.md`](../guides/README.md) | Index | Active |       |
+| Doc ID        | Path                                                                                                                            | Role  | Status | Notes |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----- | ------ | ----- |
+| DOC-GUIDE-011 | [`guides/README.md`](../guides/README.md)                                                                                       | Index | Active |       |
+| DOC-GUIDE-012 | [`guides/reference/docker-first-runtime-governance-roadmap.md`](../guides/reference/docker-first-runtime-governance-roadmap.md) | Spec  | Active |       |
+| DOC-GUIDE-013 | [`guides/reference/repo-governance-executive-brief.md`](../guides/reference/repo-governance-executive-brief.md)                 | Spec  | Active |       |
+| DOC-GUIDE-014 | [`guides/reference/repo-governance-operating-model.md`](../guides/reference/repo-governance-operating-model.md)                 | Spec  | Active |       |
+
+### Data Platform Guides
+
+| Doc ID       | Path                                                                                      | Role | Status | Notes |
+| ------------ | ----------------------------------------------------------------------------------------- | ---- | ------ | ----- |
+| DOC-DATA-001 | [`guides/data-platform/spec-plan-runner.md`](../guides/data-platform/spec-plan-runner.md) | Spec | Active |       |
 
 ### Planning
 
@@ -282,6 +286,7 @@ Rules:
 | DOC-PLAN-060 | [`planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint.md`](../planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint.md)                 | Spec     | Active |                                                           |
 | DOC-PLAN-061 | [`planning/ecosystem/archive/enterprise-agentic-master-execution-plan.md`](../planning/ecosystem/archive/enterprise-agentic-master-execution-plan.md)                   | Spec     | Active |                                                           |
 | DOC-PLAN-062 | [`planning/ecosystem/archive/information-architecture-canonicalization-plan.md`](../planning/ecosystem/archive/information-architecture-canonicalization-plan.md)       | Spec     | Active |                                                           |
+| DOC-PLAN-094 | [`planning/ecosystem/eco-004-architecture-map-and-progress-ledger.md`](../planning/ecosystem/eco-004-architecture-map-and-progress-ledger.md)                           | Spec     | Active |                                                           |
 | DOC-PLAN-006 | [`planning/ecosystem/eco-005-ecosystem-plan-appendix.md`](../planning/ecosystem/eco-005-ecosystem-plan-appendix.md)                                                     | Appendix | Active | Ecosystem plan appendix                                   |
 | DOC-PLAN-093 | [`planning/ecosystem/eco-006-modern-tooling-replacement-matrix.md`](../planning/ecosystem/eco-006-modern-tooling-replacement-matrix.md)                                 | Spec     | Active |                                                           |
 | DOC-PLAN-064 | [`planning/ecosystem/ecosystem-plan/core-architecture-overview.md`](../planning/ecosystem/ecosystem-plan/core-architecture-overview.md)                                 | Spec     | Active |                                                           |
@@ -305,6 +310,7 @@ Rules:
 | DOC-PLAN-069 | [`planning/ecosystem/ecosystem-plan/goals.md`](../planning/ecosystem/ecosystem-plan/goals.md)                                                                           | Spec     | Active |                                                           |
 | DOC-PLAN-070 | [`planning/ecosystem/ecosystem-plan/non-goals.md`](../planning/ecosystem/ecosystem-plan/non-goals.md)                                                                   | Spec     | Active |                                                           |
 | DOC-PLAN-071 | [`planning/ecosystem/ecosystem-plan/stdlib-scope-di-effect-stdlib.md`](../planning/ecosystem/ecosystem-plan/stdlib-scope-di-effect-stdlib.md)                           | Spec     | Active |                                                           |
+| DOC-PLAN-095 | [`planning/ir/ir-001-execution-plan.md`](../planning/ir/ir-001-execution-plan.md)                                                                                       | Spec     | Active |                                                           |
 | DOC-PLAN-072 | [`planning/ir/ir-execution-plan/cross-agent-coordination.md`](../planning/ir/ir-execution-plan/cross-agent-coordination.md)                                             | Spec     | Active |                                                           |
 | DOC-PLAN-073 | [`planning/ir/ir-execution-plan/data-platform-scenario-mapping.md`](../planning/ir/ir-execution-plan/data-platform-scenario-mapping.md)                                 | Spec     | Active |                                                           |
 | DOC-PLAN-074 | [`planning/ir/ir-execution-plan/effort-risk-decisions-and-references.md`](../planning/ir/ir-execution-plan/effort-risk-decisions-and-references.md)                     | Spec     | Active |                                                           |
@@ -643,4 +649,4 @@ Rules:
 
 | Version | Date       | Summary                                                                                                                         |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| 1.0     | 2026-04-14 | Regenerated from [`docs/_meta/registry.toml`](../_meta/registry.toml) and [`docs/_meta/taxonomy.toml`](../_meta/taxonomy.toml). |
+| 1.0     | 2026-04-16 | Regenerated from [`docs/_meta/registry.toml`](../_meta/registry.toml) and [`docs/_meta/taxonomy.toml`](../_meta/taxonomy.toml). |

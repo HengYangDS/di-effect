@@ -1,11 +1,25 @@
+"""Repair missing SSOT metadata blocks in markdown docs."""
+
 import os
 import re
+from datetime import datetime
+from datetime import timezone
 from pathlib import Path
-from datetime import date
 
-def repair_file(path: Path):
-    with open(path, 'r', encoding='utf-8') as f:
-        content = f.read()
+from di_effect_stdlib.io.text import read_text_lines
+from di_effect_stdlib.io.text import write_text
+
+
+def repair_file(path: Path) -> bool:
+    """Insert the standard metadata block after the first H1 when missing.
+
+    Args:
+        path (Path): Markdown file to repair.
+
+    Returns:
+        bool: True when the file was modified, else False.
+    """
+    content, lines = read_text_lines(path, encoding='utf-8')
 
     # Check if Status already exists in the standard format
     if re.search(r'^\s*-\s*\*\*Status\*\*:', content, re.MULTILINE | re.IGNORECASE):
@@ -20,17 +34,16 @@ def repair_file(path: Path):
     rel_depth = len(path.relative_to(Path('docs')).parts) - 1
     rel_path = '../' * rel_depth + 'README.md'
 
-    today = date.today().isoformat()
+    today = datetime.now(timezone.utc).date().isoformat()
     metadata = [
-        "",
-        f"- **Status**: Active",
-        f"- **Last Updated**: {today}",
-        f"- **Reference map**: [Docs Index]({rel_path})",
-        ""
+        '',
+        '- **Status**: Active',
+        f'- **Last Updated**: {today}',
+        f'- **Reference map**: [Docs Index]({rel_path})',
+        '',
     ]
 
     # Insert after H1
-    lines = content.splitlines()
     h1_line_idx = -1
     for i, line in enumerate(lines):
         if line.startswith('# '):
@@ -43,12 +56,13 @@ def repair_file(path: Path):
         new_lines = lines[:insertion_point] + metadata + lines[insertion_point:]
         new_content = '\n'.join(new_lines)
 
-        with open(path, 'w', encoding='utf-8') as f:
-            f.write(new_content)
+        write_text(path, new_content, encoding='utf-8', newline='\n')
         return True
     return False
 
-def main():
+
+def main() -> None:
+    """Repair tracked markdown docs under the docs tree in place."""
     docs_root = Path('docs')
     repaired_count = 0
     for root, dirs, files in os.walk(docs_root):
@@ -62,9 +76,10 @@ def main():
                 path = Path(root) / file
                 if repair_file(path):
                     repaired_count += 1
-                    print(f"Repaired: {path}")
+                    print(f'Repaired: {path}')
 
-    print(f"Total files repaired: {repaired_count}")
+    print(f'Total files repaired: {repaired_count}')
+
 
 if __name__ == '__main__':
     main()

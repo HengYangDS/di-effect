@@ -235,7 +235,7 @@ def _build_pre_commit_steps(
         ),
         build_hook_step(
             step_id='universal_gate',
-            label='universal gate',
+            label='universal gate mirror',
             group='semantic',
             enabled=has_staged_paths,
             detail=mirror_detail,

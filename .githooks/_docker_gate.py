@@ -167,7 +167,7 @@ def _prune_dangling_gate_images(
     return int(code)
 
 
-def _ensure_docker_gate(  # noqa: PLR0913 - explicit docker gate orchestration inputs
+def _ensure_docker_gate(  # noqa: PLR0913 - explicit gate dependencies
     root: Path,
     *,
     allow_host_gates_env: str,

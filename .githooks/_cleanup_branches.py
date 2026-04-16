@@ -52,7 +52,7 @@ def _run_git(
     git_executable = shutil.which('git')
     if not git_executable:
         raise OSError('git executable not found on PATH')
-    return subprocess.run(  # noqa: S603
+    return subprocess.run(  # noqa: S603 - git executable is resolved via shutil.which
         [git_executable, *args],
         cwd=str(REPO_ROOT),
         check=check,

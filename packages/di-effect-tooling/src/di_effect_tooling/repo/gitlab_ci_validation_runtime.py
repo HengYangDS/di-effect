@@ -10,6 +10,7 @@ Boundary: Read local tool availability and run validator commands; no CLI surfac
 # ============================================================================
 
 import os
+import subprocess
 from pathlib import Path
 from typing import Callable
 from typing import List
@@ -43,6 +44,7 @@ __all__ = [
 LOCAL_GITLAB_VALIDATOR = 'gitlab-ci-local'
 GITLAB_VALIDATOR_TOOL_NAMES = ('glab',)
 VALID_GITLAB_VALIDATORS = frozenset({'auto', 'glab', LOCAL_GITLAB_VALIDATOR, 'none'})
+_GIT_REMOTE_MIN_PARTS = 2
 
 # ============================================================================
 # Public API
@@ -313,11 +315,14 @@ def _glab_auth_usable(
             Optional executable resolver override.
 
     Returns:
-        bool: True when ``glab auth status`` succeeds.
+        bool: True when ``glab auth status`` succeeds and the configured host
+            matches one of the repository remotes.
     """
     resolve = find_executable if resolver is None else resolver
     executable = resolve('glab')
     if not executable:
+        return False
+    if not _glab_host_matches_repo_remote(root):
         return False
     result = run_command(
         [executable, 'auth', 'status'],
@@ -435,6 +440,109 @@ def _gitlab_ci_local_auto_usable(
         capture_output=True,
     )
     return int(result.returncode) == 0
+
+
+def _glab_host_matches_repo_remote(root: Optional[Path]) -> bool:
+    """Return whether `GITLAB_HOST` is compatible with a configured repo remote.
+
+    Args:
+        root (Optional[Path]): Repository root for git remote inspection.
+
+    Returns:
+        bool: True when no `GITLAB_HOST` override is set or when the configured
+            host matches one of the repository remotes after normalization.
+    """
+    configured_host = str(os.environ.get('GITLAB_HOST', '') or '').strip()
+    if not configured_host:
+        return True
+    normalized_host = _normalize_gitlab_host(configured_host)
+    normalized_host_without_port = _normalize_gitlab_host(configured_host, drop_port=True)
+    remotes = _git_remote_hosts(root)
+    if not remotes:
+        return True
+    return normalized_host in remotes or normalized_host_without_port in remotes
+
+
+def _git_remote_hosts(root: Optional[Path]) -> Tuple[str, ...]:
+    """Return normalized hosts extracted from configured git remotes.
+
+    Args:
+        root (Optional[Path]): Repository root path.
+
+    Returns:
+        Tuple[str, ...]: Normalized remote host tokens.
+    """
+    repo = root if root is not None else repo_root()
+    try:
+        result = subprocess.run(
+            ['/usr/bin/env', 'git', 'remote', '-v'],
+            cwd=str(repo),
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+    except OSError:
+        return ()
+    if int(result.returncode) != 0:
+        return ()
+    hosts = []
+    seen = set()
+    for line in result.stdout.splitlines():
+        parts = line.split()
+        if len(parts) < _GIT_REMOTE_MIN_PARTS:
+            continue
+        host = _extract_remote_host(parts[1])
+        if host and host not in seen:
+            seen.add(host)
+            hosts.append(host)
+    return tuple(hosts)
+
+
+def _extract_remote_host(remote_url: str) -> str:
+    """Extract one normalized host token from a git remote URL.
+
+    Args:
+        remote_url (str): Git remote URL.
+
+    Returns:
+        str: Normalized remote host token or empty string.
+    """
+    value = str(remote_url or '').strip()
+    if not value:
+        return ''
+    if '://' in value:
+        host_part = value.split('://', 1)[1].split('/', 1)[0]
+        return _normalize_gitlab_host(host_part)
+    if '@' in value:
+        value = value.split('@', 1)[1]
+    host_part = value.split(':', 1)[0].split('/', 1)[0]
+    return _normalize_gitlab_host(host_part)
+
+
+def _normalize_gitlab_host(host: str, *, drop_port: bool = False) -> str:
+    """Normalize a GitLab host token by dropping scheme and port.
+
+    Args:
+        host (str): Raw host token.
+        drop_port (bool): Whether to remove any explicit port from the host token.
+
+    Returns:
+        str: Lower-cased host without scheme and, when requested, without port.
+    """
+    value = str(host or '').strip().lower()
+    if not value:
+        return ''
+    if '://' in value:
+        value = value.split('://', 1)[1]
+    if '@' in value:
+        value = value.split('@', 1)[1]
+    value = value.strip('/').split('/', 1)[0]
+    if drop_port:
+        if value.startswith('[') and ']' in value:
+            value = value[1 : value.index(']')]
+        elif ':' in value:
+            value = value.split(':', 1)[0]
+    return value
 
 
 def _is_hosted_ci_environment() -> bool:

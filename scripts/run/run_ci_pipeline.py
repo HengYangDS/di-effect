@@ -21,6 +21,7 @@ from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.repo.bootstrap import bootstrap_script
 from di_effect_tooling.repo.pythonpath import apply_pythonpath
+from di_effect_tooling.repo.root import repo_root
 from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_CI_GATE_SERVICE
 from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_PROJECT_NAME
 from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_REL
@@ -455,7 +456,7 @@ def _run_selected_steps(steps: List[Dict[str, object]], *, env: Dict[str, str]) 
     """Run selected CI steps while preserving observe-only optional behavior."""
     records, failure_code = run_labeled_steps_with_records(
         steps,
-        cwd=SCRIPT_ROOT,
+        cwd=repo_root(),
         env=env,
         continue_on_failure=False,
     )

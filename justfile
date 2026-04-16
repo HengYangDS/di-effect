@@ -9,15 +9,15 @@ export PYTHONPATH := "."
 pixi_cmd := `if command -v pixi > /dev/null 2>&1; then echo "pixi run "; else echo ""; fi`
 
 python_default := pixi_cmd + "python -m di_effect_tooling.python.print_default"
-work_tracking_mcp_profile := `python -c "from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider, single_master_provider; print(mcp_profile_for_provider(single_master_provider()))"`
+work_tracking_mcp_profile := `python -c "from pathlib import Path; from repo_path_bootstrap import bootstrap_repo_paths; bootstrap_repo_paths(Path('.').resolve()); from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider, single_master_provider; print(mcp_profile_for_provider(single_master_provider()))"`
 python_dataeng_lock := env_var_or_default('PYTHON_DATAENG_LOCK', python_default)
 dag_id := env_var_or_default('DAG_ID', '')
 run_id := env_var_or_default('RUN_ID', '')
 states := env_var_or_default('STATES', 'failed,queued')
-docker_gate_compose_file := `python -m di_effect_tooling.repo.print_tool_stack_default autonomy.compose_rel`
-docker_gate_project_name := `python -m di_effect_tooling.repo.print_tool_stack_default autonomy.project_name`
-docker_gate_runtime_image := `python -m di_effect_tooling.repo.print_tool_stack_default autonomy.gate_image`
-docker_gate_runtime_service := `python -m di_effect_tooling.repo.print_tool_stack_default autonomy.runtime_service`
+docker_gate_compose_file := `python -c "from pathlib import Path; from repo_path_bootstrap import bootstrap_repo_paths; bootstrap_repo_paths(Path('.').resolve()); from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_REL; print(AUTONOMY_COMPOSE_REL)"`
+docker_gate_project_name := `python -c "from pathlib import Path; from repo_path_bootstrap import bootstrap_repo_paths; bootstrap_repo_paths(Path('.').resolve()); from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_PROJECT_NAME; print(AUTONOMY_COMPOSE_PROJECT_NAME)"`
+docker_gate_runtime_image := `python -c "from pathlib import Path; from repo_path_bootstrap import bootstrap_repo_paths; bootstrap_repo_paths(Path('.').resolve()); from di_effect_tooling.repo.tool_stack.compose_metadata import autonomy_gate_image; print(autonomy_gate_image())"`
+docker_gate_runtime_service := `python -c "from pathlib import Path; from repo_path_bootstrap import bootstrap_repo_paths; bootstrap_repo_paths(Path('.').resolve()); from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_RUNTIME_SERVICE; print(AUTONOMY_RUNTIME_SERVICE)"`
 
 _default:
     @just --list --unsorted
@@ -34,7 +34,7 @@ help:
 check: policy lint test
 
 docker-gate-up service='gate-dev':
-    @python -c "import subprocess; base=['docker','compose','--project-name','{{ docker_gate_project_name }}','-f','{{ docker_gate_compose_file }}']; svc='{{ service }}'; ps=subprocess.run([*base,'ps','--status','running','--services'],check=False,text=True,capture_output=True); running={line.strip() for line in (ps.stdout or '').splitlines() if line.strip()} if ps.returncode==0 else set(); raise SystemExit(0 if svc in running else subprocess.call([*base,'up','-d',svc]))"
+    @python -c "import subprocess; from pathlib import Path; from di_effect_tooling.repo.autonomy_worktree_compose_override import prepare_linked_worktree_compose_override; base=['docker','compose','--project-name','{{ docker_gate_project_name }}','-f','{{ docker_gate_compose_file }}']; override=prepare_linked_worktree_compose_override(Path('.'), Path('var/tools/autonomy/runtime/docker-compose.autonomy-worktree.override.yml')); base = [*base, '-f', override.as_posix()] if override is not None else base; svc='{{ service }}'; ps=subprocess.run([*base,'ps','--status','running','--services'],check=False,text=True,capture_output=True); running={line.strip() for line in (ps.stdout or '').splitlines() if line.strip()} if ps.returncode==0 else set(); raise SystemExit(0 if svc in running else subprocess.call([*base,'up','-d',svc]))"
     @python -m scripts.maintenance.prune_autonomy_dangling_images --mode prune --project-name "{{ docker_gate_project_name }}" --runtime-image "{{ docker_gate_runtime_image }}"
 
 docker-gate-exec service='gate-dev' args='':

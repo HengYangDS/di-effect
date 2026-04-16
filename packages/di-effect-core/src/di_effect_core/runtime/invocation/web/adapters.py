@@ -13,7 +13,7 @@ from typing import Any
 from typing import Mapping
 from typing import Optional
 
-from di_effect_stdlib.headers import header_mapping_from
+from di_effect_core.runtime.invocation._headers import header_mapping_from
 from di_effect_core.runtime.invocation.web.scopes import DEFAULT_REQUEST_ID_HEADER
 from di_effect_core.runtime.invocation.web.scopes import DEFAULT_TRACE_ID_HEADER
 from di_effect_core.runtime.invocation.web.scopes import DEFAULT_USER_ID_HEADER

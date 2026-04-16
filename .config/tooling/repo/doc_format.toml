@@ -25,6 +25,7 @@ allowed_languages = [
   "groovy",
   "ini",
   "json",
+  "math",
   "markdown",
   "mermaid",
   "powershell",

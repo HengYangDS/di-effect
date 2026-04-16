@@ -1,0 +1,9 @@
+change: fix-gitlab-ci-fast-gates
+status: active
+owners:
+- junie
+created: 2026-04-14
+areas:
+- ci-contract
+- runtime-shells
+- repoos-governance

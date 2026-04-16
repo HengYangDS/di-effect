@@ -335,6 +335,7 @@ repos:
     entry: python -m scripts.maintenance.normalize_markdown_thematic_breaks
     language: system
     files: \.md$
+    exclude: ^openspec/specs/.*\.md$
 
       # ------------------------------------------------------------------------
       # Documentation Formatting and Linting

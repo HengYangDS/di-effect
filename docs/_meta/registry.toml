@@ -2,7 +2,7 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-04-14"
+updated = "2026-04-16"
 source = "docos"
 
 [[domains]]
@@ -1718,6 +1718,54 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-DATA-001"
+path = "guides/data-platform/spec-plan-runner.md"
+title = "Spec Plan Runner"
+type = "spec"
+domain = "DATA"
+status = "active"
+owner = "data-platform-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-012"
+path = "guides/reference/docker-first-runtime-governance-roadmap.md"
+title = "Docker-First Runtime Governance Roadmap"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-013"
+path = "guides/reference/repo-governance-executive-brief.md"
+title = "Repo Governance Executive Brief"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-014"
+path = "guides/reference/repo-governance-operating-model.md"
+title = "Repo Governance Operating Model"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-ONBOARD-001"
 path = "onboarding/contributing.md"
 title = "Contributing"
@@ -2498,6 +2546,18 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-PLAN-094"
+path = "planning/ecosystem/eco-004-architecture-map-and-progress-ledger.md"
+title = "ECO-004 Architecture Map and Progress Ledger"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-PLAN-006"
 path = "planning/ecosystem/eco-005-ecosystem-plan-appendix.md"
 title = "Ecosystem Plan Appendix"
@@ -2765,6 +2825,18 @@ notes = ""
 doc_id = "DOC-PLAN-071"
 path = "planning/ecosystem/ecosystem-plan/stdlib-scope-di-effect-stdlib.md"
 title = "Stdlib Scope (di-effect-stdlib)"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-PLAN-095"
+path = "planning/ir/ir-001-execution-plan.md"
+title = "IR-001 Execution Plan"
 type = "spec"
 domain = "PLAN"
 status = "active"

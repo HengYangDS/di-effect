@@ -46,3 +46,11 @@ regex = "(?<![A-Za-z0-9_])sql[\\\\/][^\\s\"'`]+\\.sql"
 [[patterns.path]]
 label = "ddb script path"
 regex = "(?<![A-Za-z0-9_])ddb[\\\\/][^\\s\"'`]+\\.dos"
+
+[[patterns.path]]
+label = "bare python mdformat entrypoint"
+regex = "(?<!scripts\\.run\\.run_)python\\s+-m\\s+mdformat\\b"
+
+[[patterns.path]]
+label = "bare mdformat cli"
+regex = "(?<![A-Za-z0-9_./-])mdformat\\s+(--|[^\n]*\\.md\\b)"

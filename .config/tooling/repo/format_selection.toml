@@ -96,6 +96,8 @@ disallowed = [
 allowed_files = [
   "docs/_meta/agent_manifest.json",
   "docs/_meta/catalog.json",
+  "var/reports/compliance/format-compliance.json",
+  "var/reports/governance/governance-mapping.json",
   ".ai/mcp/mcp.json",
   ".config/tooling/agents/team/role-matrix.template.json",
   ".config/lint/markdown/mermaid.json",

@@ -64,17 +64,12 @@ role = "subject"
 disposition = "keep"
 reason = "Canonical capability host for governance-aware data modeling and quality."
 
-
-
 [[package]]
 name = "di-effect-orchestration"
 track = "capability"
 role = "subject"
 disposition = "keep"
 reason = "Canonical capability host for evented orchestration and workflow execution."
-
-
-
 
 [[package]]
 name = "di-effect-governance"

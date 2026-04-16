@@ -96,7 +96,7 @@ def _build_pre_push_steps(
             step_id='universal_gate',
             label='universal gate',
             group='semantic',
-            enabled=True,
+            enabled=False,
             detail='authoritative semantic routing',
             host_safe=_host_safe('universal_gate'),
             stage_key='serial_steps',

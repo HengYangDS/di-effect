@@ -121,7 +121,7 @@ def _terminate_process(proc: subprocess.Popen) -> int:
         return int(proc.wait(timeout=5.0))
 
 
-def _handle_idle_stream(  # noqa: PLR0913 - explicit streamed process state
+def _handle_idle_stream(  # noqa: PLR0913 - explicit heartbeat state
     command: Sequence[str],
     *,
     proc: subprocess.Popen,
@@ -184,7 +184,7 @@ def _stream_command_with_heartbeat(
     timeout_exit_code: int,
 ) -> subprocess.CompletedProcess:
     """Run one command with live output, silence heartbeats, and optional timeout."""
-    proc = subprocess.Popen(  # noqa: S603
+    proc = subprocess.Popen(  # noqa: S603 - hook builds the command vector explicitly
         list(command),
         cwd=str(cwd),
         env=env,

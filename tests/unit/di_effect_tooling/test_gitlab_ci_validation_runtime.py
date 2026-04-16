@@ -108,6 +108,60 @@ def test_auto_backend_uses_gitlab_ci_local_in_hosted_ci_when_docker_ready(
     ]
 
 
+def test_glab_auth_usable_rejects_gitlab_host_remote_mismatch(monkeypatch, tmp_path: Path):
+    monkeypatch.setenv('GITLAB_HOST', 'gitlab.example.com')
+    monkeypatch.setattr(
+        module.subprocess,
+        'run',
+        lambda *args, **kwargs: SimpleNamespace(
+            returncode=0,
+            stdout='origin\tssh://git@gitlab-alt.example.com/group/project.git (fetch)\n',
+        ),
+    )
+    called = []
+
+    def fake_run_command(*_args, **_kwargs):
+        called.append(True)
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(module, 'run_command', fake_run_command)
+
+    usable = module._glab_auth_usable(  # noqa: SLF001
+        tmp_path,
+        resolver=lambda name: '/usr/bin/glab' if name == 'glab' else None,
+    )
+
+    assert usable is False
+    assert called == []
+
+
+def test_glab_auth_usable_accepts_gitlab_host_remote_match(monkeypatch, tmp_path: Path):
+    monkeypatch.setenv('GITLAB_HOST', 'https://gitlab.example.com')
+    monkeypatch.setattr(
+        module.subprocess,
+        'run',
+        lambda *args, **kwargs: SimpleNamespace(
+            returncode=0,
+            stdout='origin\tgit@gitlab.example.com:group/project.git (fetch)\n',
+        ),
+    )
+    commands = []
+
+    def fake_run_command(command, **_kwargs):
+        commands.append(command)
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(module, 'run_command', fake_run_command)
+
+    usable = module._glab_auth_usable(  # noqa: SLF001
+        tmp_path,
+        resolver=lambda name: '/usr/bin/glab' if name == 'glab' else None,
+    )
+
+    assert usable is True
+    assert commands == [['/usr/bin/glab', 'auth', 'status']]
+
+
 def test_build_glab_validation_command_includes_official_flags(tmp_path: Path):
     command = module.build_gitlab_validation_command(
         root=tmp_path,

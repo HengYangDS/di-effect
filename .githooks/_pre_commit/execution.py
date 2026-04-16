@@ -62,7 +62,7 @@ def _add_stage_seconds(stage_seconds: Dict[str, float], stage_key: str, elapsed:
     stage_seconds[stage_key] = float(stage_seconds.get(stage_key, 0.0)) + float(elapsed)
 
 
-def _run_pre_commit_step_groups(  # noqa: C901, PLR0913
+def _run_pre_commit_step_groups(  # noqa: C901, PLR0913 - explicit hook flow
     repo_root: Path,
     *,
     runnable_steps: Dict[str, Sequence[dict]],
@@ -131,7 +131,7 @@ def _run_pre_commit_step_groups(  # noqa: C901, PLR0913
                     code = run_root_artifact_heal(repo_root, host_mode=step_host_mode)
                 elif label == 'root artifact policy':
                     code = run_root_artifact_policy(repo_root, host_mode=step_host_mode)
-                elif label == 'universal gate':
+                elif label in {'universal gate', 'universal gate mirror'}:
                     code = run_universal_gate(
                         repo_root,
                         host_mode=step_host_mode,
@@ -203,7 +203,7 @@ def _run_pre_commit_step_groups(  # noqa: C901, PLR0913
     return 0
 
 
-def _run_pre_commit_result(  # noqa: PLR0913 - explicit pre-commit execution wiring
+def _run_pre_commit_result(  # noqa: PLR0913 - explicit hook runner deps
     repo_root: Path,
     *,
     host_mode: bool,
@@ -306,7 +306,7 @@ def _run_pre_commit_result(  # noqa: PLR0913 - explicit pre-commit execution wir
     )
 
 
-def _run_pre_commit_with_autofix(  # noqa: PLR0913 - explicit autofix retry wiring
+def _run_pre_commit_with_autofix(  # noqa: PLR0913 - explicit retry deps
     repo_root: Path,
     *,
     host_mode: bool,

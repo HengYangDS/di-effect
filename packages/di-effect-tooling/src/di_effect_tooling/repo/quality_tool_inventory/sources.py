@@ -9,16 +9,22 @@ Boundary: Read repository config and command-plan payloads only; no artifact wri
 # Imports
 # ============================================================================
 
+import importlib
 import json
 import re
 import shlex
 import subprocess
 import sys
+from collections.abc import Iterable
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Sequence
+from typing import Set
+from typing import cast
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.external_quality_tool_catalog import external_quality_tool_catalog
@@ -27,6 +33,14 @@ from .common import normalize_command_tokens
 from .common import normalize_script_token
 from .common import safe_string
 from .common import string_list
+
+_yaml_module: object = None
+try:
+    _yaml_module = importlib.import_module('yaml')
+except (
+    ImportError
+):  # pragma: no cover - optional typing/runtime dependency is validated by callers.
+    _yaml_module = None
 
 # ============================================================================
 # Types and Constants
@@ -85,13 +99,75 @@ _QUALITY_COMMAND_TOKENS = (
     'glab ci lint',
 )
 
+
+def _sorted_strings(values: object) -> List[str]:
+    """Return one sorted unique string list from an arbitrary iterable-like value.
+
+    Args:
+        values (object): Candidate iterable payload.
+
+    Returns:
+        List[str]: Sorted unique non-empty string values.
+    """
+    if not isinstance(values, Iterable) or isinstance(values, (str, bytes)):
+        return []
+    return sorted({safe_string(value) for value in values if safe_string(value)})
+
+
+def _mapping_command_items(item: object) -> List[object]:
+    """Return normalized command item payloads from one recipe entry.
+
+    Args:
+        item (object): Recipe payload candidate.
+
+    Returns:
+        List[object]: Command item payload list.
+    """
+    if not isinstance(item, Mapping):
+        return []
+    mapping = cast(Mapping[str, object], item)
+    commands = mapping.get('commands')
+    return list(commands) if isinstance(commands, list) else []
+
+
+def _object_to_int(value: object) -> int:
+    """Coerce one arbitrary scalar to int with safe fallback.
+
+    Args:
+        value (object): Candidate scalar value.
+
+    Returns:
+        int: Parsed integer, or `0` when coercion fails.
+    """
+    try:
+        scalar: object = 0 if value in (None, '') else value
+        if isinstance(scalar, bool):
+            return int(scalar)
+        if isinstance(scalar, int):
+            return scalar
+        if isinstance(scalar, float):
+            return int(scalar)
+        if isinstance(scalar, (str, bytes, bytearray)):
+            return int(scalar)
+        return int(str(scalar))
+    except (TypeError, ValueError):
+        return 0
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
 def _extract_tool_token(command: Sequence[str]) -> str:
-    """Extract a tool token from a command sequence."""
+    """Extract a tool token from a command sequence.
+
+    Args:
+        command (Sequence[str]): Tokenized command line.
+
+    Returns:
+        str: Representative tool token.
+    """
     if not command:
         return ''
     if _is_python_module_command(command):
@@ -102,7 +178,14 @@ def _extract_tool_token(command: Sequence[str]) -> str:
 
 
 def _command_to_script_paths(command: Sequence[str]) -> List[str]:
-    """Extract referenced repository script paths from a command."""
+    """Extract referenced repository script paths from a command.
+
+    Args:
+        command (Sequence[str]): Tokenized command line.
+
+    Returns:
+        List[str]: Sorted unique repo script paths referenced by the command.
+    """
     paths: List[str] = []
     for token in command:
         normalized = normalize_script_token(token)
@@ -116,24 +199,52 @@ def _command_to_script_paths(command: Sequence[str]) -> List[str]:
 
 
 def _is_python_module_command(command: Sequence[str]) -> bool:
-    """Return whether one command uses python -m semantics."""
+    """Return whether one command uses `python -m` semantics.
+
+    Args:
+        command (Sequence[str]): Tokenized command line.
+
+    Returns:
+        bool: True when the command uses module execution semantics.
+    """
     return len(command) >= _MODULE_COMMAND_MIN_LEN and command[_PYTHON_SCRIPT_TOKEN_INDEX] == '-m'
 
 
 def _is_python_script_command(command: Sequence[str]) -> bool:
-    """Return whether one command invokes a Python script path directly."""
+    """Return whether one command invokes a Python script path directly.
+
+    Args:
+        command (Sequence[str]): Tokenized command line.
+
+    Returns:
+        bool: True when the command directly invokes one repo Python script.
+    """
     return len(command) >= _SCRIPT_COMMAND_MIN_LEN and command[_PYTHON_SCRIPT_TOKEN_INDEX].endswith(
         _REPO_SCRIPT_SUFFIX
     )
 
 
 def _is_repo_script_path(path: str) -> bool:
-    """Return whether one normalized path points at a repo script."""
+    """Return whether one normalized path points at a repo script.
+
+    Args:
+        path (str): Normalized path candidate.
+
+    Returns:
+        bool: True when the path points at one repo script.
+    """
     return path.startswith(_REPO_SCRIPT_PREFIX) and path.endswith(_REPO_SCRIPT_SUFFIX)
 
 
 def _split_shell_like_command(command: str) -> List[str]:
-    """Split one shell-like command string from config surfaces."""
+    """Split one shell-like command string from config surfaces.
+
+    Args:
+        command (str): Raw shell-like command text.
+
+    Returns:
+        List[str]: Tokenized command line.
+    """
     text = safe_string(command)
     if not text:
         return []
@@ -144,7 +255,19 @@ def _split_shell_like_command(command: str) -> List[str]:
 
 
 def _run_policy_list(root: Path, mode: str) -> dict:
-    """Run run_policy --list --json for a specific mode."""
+    """Run `run_policy --list --json` for one policy mode.
+
+    Args:
+        root (Path): Repository root.
+        mode (str): Policy mode to inspect.
+
+    Returns:
+        dict: Parsed policy-list JSON payload.
+
+    Raises:
+        RuntimeError: If the subprocess exits unsuccessfully.
+        TypeError: If the subprocess output is not one JSON object.
+    """
     command = [
         sys.executable,
         '-m',
@@ -158,7 +281,7 @@ def _run_policy_list(root: Path, mode: str) -> dict:
         '--head',
         'HEAD',
     ]
-    completed = subprocess.run(  # noqa: S603 - repo-controlled argv, no shell expansion
+    completed = subprocess.run(  # noqa: S603 - trusted repo-local policy listing command
         command,
         cwd=str(root),
         stdout=subprocess.PIPE,
@@ -176,7 +299,18 @@ def _run_policy_list(root: Path, mode: str) -> dict:
 
 
 def _parse_json_payload(raw: str) -> object:
-    """Parse JSON payload, tolerating surrounding log lines."""
+    """Parse one JSON payload while tolerating surrounding log lines.
+
+    Args:
+        raw (str): Raw command output.
+
+    Returns:
+        object: Parsed JSON value.
+
+    Raises:
+        ValueError: If the payload is empty.
+        json.JSONDecodeError: If no recoverable JSON object can be parsed.
+    """
     text = raw.strip()
     if not text:
         raise ValueError('empty JSON payload')
@@ -191,7 +325,14 @@ def _parse_json_payload(raw: str) -> object:
 
 
 def _collect_policy_inventory(root: Path) -> Dict[str, object]:
-    """Collect policy gate inventory across canonical modes."""
+    """Collect policy gate inventory across canonical modes.
+
+    Args:
+        root (Path): Repository root.
+
+    Returns:
+        Dict[str, object]: Inventory summary for canonical policy gate modes.
+    """
     entries_by_key: Dict[str, Dict[str, object]] = {}
     mode_summaries: List[Dict[str, object]] = []
     for mode in _POLICY_MODES:
@@ -216,20 +357,23 @@ def _collect_policy_inventory(root: Path) -> Dict[str, object]:
             key = json.dumps({'label': label, 'command': command}, sort_keys=True)
             item = entries_by_key.get(key)
             if item is None:
-                item = {
-                    'label': label,
-                    'command': command,
-                    'requires': sorted(set(string_list(step.get('requires')))),
-                    'modes_defined': sorted(set(string_list(step.get('modes')))),
-                    'modes_listed': set(),
-                    'modes_will_run': set(),
-                    'tool': _extract_tool_token(command),
-                    'script_paths': _command_to_script_paths(command),
-                }
+                item = cast(
+                    Dict[str, object],
+                    {
+                        'label': label,
+                        'command': command,
+                        'requires': _sorted_strings(string_list(step.get('requires'))),
+                        'modes_defined': _sorted_strings(string_list(step.get('modes'))),
+                        'modes_listed': set(),
+                        'modes_will_run': set(),
+                        'tool': _extract_tool_token(command),
+                        'script_paths': _command_to_script_paths(command),
+                    },
+                )
                 entries_by_key[key] = item
-            item['modes_listed'].add(mode)
+            cast(Set[str], item['modes_listed']).add(mode)
             if bool(step.get('will_run')):
-                item['modes_will_run'].add(mode)
+                cast(Set[str], item['modes_will_run']).add(mode)
     entries: List[Dict[str, object]] = []
     for item in entries_by_key.values():
         entries.append(
@@ -238,13 +382,18 @@ def _collect_policy_inventory(root: Path) -> Dict[str, object]:
                 'command': item['command'],
                 'requires': item['requires'],
                 'modes_defined': item['modes_defined'],
-                'modes_listed': sorted(item['modes_listed']),
-                'modes_will_run': sorted(item['modes_will_run']),
+                'modes_listed': _sorted_strings(item.get('modes_listed')),
+                'modes_will_run': _sorted_strings(item.get('modes_will_run')),
                 'tool': item['tool'],
                 'script_paths': item['script_paths'],
             }
         )
-    entries.sort(key=lambda row: (str(row['label']), ' '.join(row['command'])))
+    entries.sort(
+        key=lambda row: (
+            str(row.get('label', '')),
+            ' '.join(string_list(row.get('command'))),
+        )
+    )
     tools = sorted({str(item['tool']) for item in entries if str(item['tool'])})
     return {
         'modes': list(_POLICY_MODES),
@@ -257,20 +406,40 @@ def _collect_policy_inventory(root: Path) -> Dict[str, object]:
 
 
 def _load_pre_commit_payload(root: Path) -> dict:
-    """Load pre-commit YAML payload."""
+    """Load pre-commit YAML payload.
+
+    Args:
+        root (Path): Repository root.
+
+    Returns:
+        dict: Parsed pre-commit YAML mapping.
+
+    Raises:
+        RuntimeError: If PyYAML is unavailable or the pre-commit config cannot be parsed.
+    """
     path = root / _PRE_COMMIT_PATH
     if not path.exists():
         return {}
+    if _yaml_module is None:
+        raise RuntimeError(
+            'PyYAML is required to parse .pre-commit-config.yaml: module not installed'
+        )
     try:
-        import yaml  # type: ignore[import-untyped]
+        payload = cast(Any, _yaml_module).safe_load(read_text(path, encoding='utf-8'))
     except Exception as exc:
         raise RuntimeError(f'PyYAML is required to parse .pre-commit-config.yaml: {exc}') from exc
-    payload = yaml.safe_load(read_text(path, encoding='utf-8'))
     return payload if isinstance(payload, dict) else {}
 
 
 def _hook_tool_token(hook: Dict[str, object]) -> str:
-    """Return a representative tool token for a pre-commit hook."""
+    """Return a representative tool token for a pre-commit hook.
+
+    Args:
+        hook (Dict[str, object]): Pre-commit hook mapping.
+
+    Returns:
+        str: Representative tool token for the hook.
+    """
     hook_id = safe_string(hook.get('id'))
     entry = safe_string(hook.get('entry'))
     if entry:
@@ -288,7 +457,14 @@ def _hook_tool_token(hook: Dict[str, object]) -> str:
 
 
 def _collect_pre_commit_inventory(root: Path) -> Dict[str, object]:
-    """Collect pre-commit hook inventory."""
+    """Collect pre-commit hook inventory.
+
+    Args:
+        root (Path): Repository root.
+
+    Returns:
+        Dict[str, object]: Inventory summary for configured pre-commit hooks.
+    """
     payload = _load_pre_commit_payload(root)
     hooks_payload: List[Dict[str, object]] = []
     repos = payload.get('repos')
@@ -321,8 +497,16 @@ def _collect_pre_commit_inventory(root: Path) -> Dict[str, object]:
                         'tool': _hook_tool_token(hook_item),
                     }
                 )
-    hooks_payload.sort(key=lambda item: (item['repo'], item['id'], item['entry']))
-    tools = sorted({item['tool'] for item in hooks_payload if item.get('tool')})
+    hooks_payload.sort(
+        key=lambda item: (
+            str(item.get('repo', '')),
+            str(item.get('id', '')),
+            str(item.get('entry', '')),
+        )
+    )
+    tools = sorted(
+        {str(item.get('tool', '')) for item in hooks_payload if str(item.get('tool', '')).strip()}
+    )
     return {
         'hook_count': len(hooks_payload),
         'tool_count': len(tools),
@@ -332,7 +516,14 @@ def _collect_pre_commit_inventory(root: Path) -> Dict[str, object]:
 
 
 def _parse_justfile_recipes(content: str) -> Dict[str, List[str]]:
-    """Parse recipe->command mapping from justfile content."""
+    """Parse recipe->command mapping from justfile content.
+
+    Args:
+        content (str): Raw justfile text.
+
+    Returns:
+        Dict[str, List[str]]: Recipe names mapped to command lines.
+    """
     recipes: Dict[str, List[str]] = {}
     current: Optional[str] = None
     for raw in content.splitlines():
@@ -359,7 +550,15 @@ def _parse_justfile_recipes(content: str) -> Dict[str, List[str]]:
 
 
 def _is_quality_recipe(name: str, commands: Sequence[str]) -> bool:
-    """Return True when a just recipe is quality-oriented."""
+    """Return True when a just recipe is quality-oriented.
+
+    Args:
+        name (str): Just recipe name.
+        commands (Sequence[str]): Command lines bound to the recipe.
+
+    Returns:
+        bool: Whether the recipe targets quality tooling.
+    """
     lowered_name = name.lower()
     if any(token in lowered_name for token in _QUALITY_RECIPE_TOKENS):
         return True
@@ -368,7 +567,14 @@ def _is_quality_recipe(name: str, commands: Sequence[str]) -> bool:
 
 
 def _command_tool_token(command: str) -> str:
-    """Extract a representative tool token from a shell command line."""
+    """Extract a representative tool token from a shell command line.
+
+    Args:
+        command (str): Shell command line.
+
+    Returns:
+        str: Representative tool token extracted from the command.
+    """
     module_match = re.search(r'python\s+-m\s+([A-Za-z0-9_\.]+)', command)
     if module_match:
         return module_match.group(1)
@@ -380,7 +586,14 @@ def _command_tool_token(command: str) -> str:
 
 
 def _collect_justfile_inventory(root: Path) -> Dict[str, object]:
-    """Collect quality-relevant justfile recipes and commands."""
+    """Collect quality-relevant justfile recipes and commands.
+
+    Args:
+        root (Path): Repository root.
+
+    Returns:
+        Dict[str, object]: Inventory summary for quality-oriented just recipes.
+    """
     path = root / _JUSTFILE_PATH
     if not path.exists():
         return {'recipe_count': 0, 'command_count': 0, 'tools': [], 'recipes': []}
@@ -400,19 +613,28 @@ def _collect_justfile_inventory(root: Path) -> Dict[str, object]:
         recipes.append({'name': name, 'commands': command_items})
     return {
         'recipe_count': len(recipes),
-        'command_count': sum(len(item['commands']) for item in recipes),
+        'command_count': sum(len(_mapping_command_items(item)) for item in recipes),
         'tools': sorted(tools),
         'recipes': recipes,
     }
 
 
 def _collect_external_quality_tool_inventory(root: Path) -> Dict[str, object]:
-    """Collect external quality tool catalog coverage for inventory artifacts."""
+    """Collect external quality tool catalog coverage for inventory artifacts.
+
+    Args:
+        root (Path): Repository root.
+
+    Returns:
+        Dict[str, object]: Coverage summary for external quality tools.
+    """
     tools = external_quality_tool_catalog(root)
     return {
         'tool_count': len(tools),
-        'targeted_tool_count': sum(1 for item in tools if int(item.get('target_count', 0)) > 0),
-        'target_count': sum(int(item.get('target_count', 0)) for item in tools),
+        'targeted_tool_count': sum(
+            bool(_object_to_int(item.get('target_count', 0)) > 0) for item in tools
+        ),
+        'target_count': sum(_object_to_int(item.get('target_count', 0)) for item in tools),
         'runtime_probe_count': sum(1 for item in tools if bool(item.get('runtime_probe'))),
         'auto_fix_count': sum(1 for item in tools if bool(item.get('auto_fix'))),
         'tools': tools,

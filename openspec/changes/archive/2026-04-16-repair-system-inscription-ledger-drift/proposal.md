@@ -1,3 +1,5 @@
+# Proposal: Repair System Inscription Ledger Drift
+
 ## Why
 
 `system/inscription_ledger.toml` has drifted away from the current governance-kernel design.
@@ -6,6 +8,7 @@ canonical truth anchor consumed by governance reflection flows. The present boot
 do not catch this class of drift.
 
 ---
+
 ## What Changes
 
 - restore the `truth.canonical_source` anchor in `system/inscription_ledger.toml`
@@ -14,6 +17,7 @@ do not catch this class of drift.
 - add targeted tests that fail when the truth anchor is missing or a proof reference is broken
 
 ---
+
 ## Impact
 
 - prevents silent drift in `system/` truth artifacts

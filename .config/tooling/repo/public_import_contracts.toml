@@ -33,7 +33,7 @@ allow_context_tokens = [
 [[contract]]
 symbol = "Injector"
 canonical_import = "from di_effect_core.injector import Injector"
-forbidden_from = ["di_effect_core", "di_effect_core.injector"]
+forbidden_from = ["di_effect_core"]
 
 [[contract]]
 symbol = "Result"
@@ -53,7 +53,7 @@ forbidden_from = ["di_effect_core", "di_effect_core.runtime"]
 [[contract]]
 symbol = "Computation"
 canonical_import = "from di_effect_core.computation import Computation"
-forbidden_from = ["di_effect_core", "di_effect_core.computation"]
+forbidden_from = ["di_effect_core"]
 
 [[contract]]
 symbol = "Scope"

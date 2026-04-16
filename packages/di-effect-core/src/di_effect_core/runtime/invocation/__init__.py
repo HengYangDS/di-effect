@@ -23,9 +23,9 @@ from di_effect_compat.map_backend import MapBackend as PMap
 from di_effect_compat.map_backend import map_backend as pmap
 from di_effect_core.events.context import event_context
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.runtime.invocation._headers import coerce_header_value
+from di_effect_core.runtime.invocation._headers import find_header_value
 from di_effect_core.scope.builder import context_builder
-from di_effect_stdlib.headers import coerce_header_value
-from di_effect_stdlib.headers import find_header_value
 
 # ============================================================================
 # Exports
@@ -121,7 +121,7 @@ def invocation_context_from_mapping(
         request_id=request_id,
         user_id=user_id,
         trace_id=trace_id,
-        metadata=metadata or {},
+        metadata=pmap(metadata or {}),
     )
 
 
@@ -142,7 +142,7 @@ def invocation_context_scope(
         bindings (Optional[Mapping[str, object]]): Additional bindings merged into the scope.
 
     Yields:
-        Optional[InvocationContext]: The bound context.
+        InvocationContext: The bound context, or None when no context is active.
     """
     merged = dict(bindings or {})
     for alias_key in _normalize_alias_keys(alias_keys):
@@ -178,7 +178,14 @@ def get_invocation_context(key: str = DEFAULT_INVOCATION_KEY) -> Optional[Invoca
 
 
 def _normalize_alias_keys(alias_keys: Optional[Sequence[str]]) -> Tuple[str, ...]:
-    """Normalize alias keys passed to invocation_context_scope."""
+    """Normalize alias keys passed to invocation_context_scope.
+
+    Args:
+        alias_keys (Optional[Sequence[str]]): Alias keys requested for the same context binding.
+
+    Returns:
+        Tuple[str, ...]: Normalized alias keys in declaration order.
+    """
     if alias_keys is None:
         return ()
     return tuple(normalize_non_empty_str(alias_key, field='alias_key') for alias_key in alias_keys)

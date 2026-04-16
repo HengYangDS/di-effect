@@ -385,6 +385,7 @@ def test_compile_repo_ontology_view_resolves_projection_surfaces(tmp_path: Path)
     ontology = module.load_repo_ontology_strict(tmp_path)
     view = module.compile_repo_ontology_view(ontology)
 
+    assert view['meta']['root'] == '.'
     assert view['summary']['asset_kind_count'] == 6
     assert view['planes'][2]['name'] == 'realization'
     assert view['surface_roles'][3]['primary_asset_kind_prefix'] == 'view'

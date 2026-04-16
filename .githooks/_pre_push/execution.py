@@ -86,7 +86,7 @@ def _run_parallel_worker(
     return index, label, elapsed, code, stdout, stderr
 
 
-def _run_named_step(  # noqa: PLR0913 - explicit pre-push step orchestration inputs
+def _run_named_step(  # noqa: PLR0913 - explicit stage inputs
     root: Path,
     *,
     host_mode: bool,
@@ -291,7 +291,7 @@ def _run_serial_named_steps(
     return 0, stage_seconds
 
 
-def _run_parallel_named_steps(  # noqa: PLR0913 - explicit parallel pre-push wiring
+def _run_parallel_named_steps(  # noqa: PLR0913 - explicit parallel inputs
     root: Path,
     *,
     host_mode: bool,
