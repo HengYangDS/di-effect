@@ -78,6 +78,7 @@ def test_cli_completions_delegates_to_run_generation(monkeypatch, tmp_path: Path
     observed = {}
     monkeypatch.setattr(check_cli_completions, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(check_cli_completions, '_has_outputs', lambda path: True)
+    monkeypatch.setattr(check_cli_completions, 'get_env_bool', lambda name, default=False: default)
     monkeypatch.setattr(check_cli_completions, '_resolve_cache_enabled', lambda value: False)
 
     def _fake_run_generation(*, output_dir, shells, check, paths, jobs=None):
@@ -114,6 +115,47 @@ def test_cli_completions_delegates_to_run_generation(monkeypatch, tmp_path: Path
     }
 
 
+def test_cli_completions_regenerates_in_ci_even_when_outputs_exist(monkeypatch, tmp_path: Path):
+    observed = {}
+    monkeypatch.setattr(check_cli_completions, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(check_cli_completions, '_has_outputs', lambda path: True)
+    monkeypatch.setattr(check_cli_completions, 'get_env_bool', lambda name, default=False: True)
+    monkeypatch.setattr(check_cli_completions, '_resolve_cache_enabled', lambda value: False)
+
+    def _fake_run_generation(*, output_dir, shells, check, paths, jobs=None):
+        observed['output_dir'] = output_dir
+        observed['shells'] = shells
+        observed['check'] = check
+        observed['paths'] = paths
+        observed['jobs'] = jobs
+        return 0
+
+    monkeypatch.setattr(
+        check_cli_completions.generate_completions_module,
+        '_run_generation',
+        _fake_run_generation,
+    )
+
+    exit_code = check_cli_completions._run(  # noqa: SLF001
+        SimpleNamespace(
+            output_dir='var/completions',
+            shells=['bash'],
+            paths=[Path('scripts/checks/demo.py')],
+            cache=False,
+            cache_path=None,
+        )
+    )
+
+    assert exit_code == 0
+    assert observed == {
+        'output_dir': 'var/completions',
+        'shells': ['bash'],
+        'check': False,
+        'paths': [Path('scripts/checks/demo.py')],
+        'jobs': None,
+    }
+
+
 def test_doc_modules_emits_skip_when_no_markdown_files(monkeypatch, tmp_path: Path):
     messages = []
     monkeypatch.setattr(
@@ -125,7 +167,7 @@ def test_doc_modules_emits_skip_when_no_markdown_files(monkeypatch, tmp_path: Pa
     monkeypatch.setattr(check_doc_modules, 'resolve_doc_paths', lambda *args, **kwargs: [])
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 
-    exit_code = check_doc_modules.run(  # type: ignore[misc]
+    exit_code = check_doc_modules.run(
         None,
         paths=['docs'],
         config_path=None,
@@ -148,7 +190,7 @@ def test_doc_native_markdown_emits_skip_when_no_markdown_files(monkeypatch, tmp_
     monkeypatch.setattr(check_doc_native_markdown, 'resolve_doc_paths', lambda *args, **kwargs: [])
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 
-    exit_code = check_doc_native_markdown.run(  # type: ignore[misc]
+    exit_code = check_doc_native_markdown.run(
         None,
         paths=[Path('docs')],
         config_path=None,
@@ -212,7 +254,7 @@ def test_doc_freshness_emits_skip_when_no_doc_classes_configured(monkeypatch, tm
     monkeypatch.setattr(check_doc_freshness, '_load_doc_classes', lambda policy: [])
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 
-    exit_code = check_doc_freshness.run(  # type: ignore[misc]
+    exit_code = check_doc_freshness.run(
         None,
         governance_config='policy.toml',
         changed_only=True,
@@ -245,7 +287,7 @@ def test_doc_freshness_emits_skip_when_no_documents_selected(monkeypatch, tmp_pa
     )
     monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
 
-    exit_code = check_doc_freshness.run(  # type: ignore[misc]
+    exit_code = check_doc_freshness.run(
         None,
         governance_config='policy.toml',
         changed_only=True,

@@ -79,3 +79,22 @@ universal-gate mirror enabled by default so local and remote proof stay behavior
   syntax from the local site-packages tree
 - AND local proof MUST stay aligned with hosted CI rather than failing solely because the
   workstation has extra optional dependencies installed
+
+#### Scenario: hosted CLI completion proof heals stale ignored runner residue
+
+- GIVEN hosted CI checks CLI completion freshness under ignored `var/artifacts/completions`
+  outputs
+- AND the runner workspace can retain stale ignored completion files between job executions
+- WHEN completion proof evaluates changed CLI targets in hosted CI
+- THEN it MUST regenerate those ignored outputs instead of entering check-only mode against stale
+  runner residue
+- AND local non-CI sessions MAY continue using check-only mode when existing outputs are
+  intentionally managed
+
+#### Scenario: changed-scope mypy keeps script-only proof scoped to the touched files
+
+- GIVEN changed-scope mypy proof targets only repository scripts or tests outside `packages/`
+- WHEN it type-checks those targets
+- THEN it MUST skip transitive import following into unrelated package modules
+- AND the proof MUST report issues in the touched script/test targets without expanding into
+  unrelated repository type debt

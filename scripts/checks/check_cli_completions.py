@@ -8,7 +8,9 @@ import hashlib
 from pathlib import Path
 from typing import List
 from typing import Optional
+from typing import cast
 
+from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_tooling.cli.check_reporting import emit_check_skip
@@ -114,7 +116,7 @@ def _run(args) -> int:
     """Run."""
     root = repo_root()
     output_root = Path(args.output_dir)
-    use_check = _has_outputs(output_root)
+    use_check = _should_check_existing_outputs(output_root)
     cache_enabled = _resolve_cache_enabled(args.cache)
     cache_path = _resolve_cache_path(root, args.cache_path) if cache_enabled else None
     cache_entries = _load_cache(cache_path) if cache_enabled and cache_path else None
@@ -135,7 +137,7 @@ def _run(args) -> int:
     )
     if cache_enabled and cache_entries is not None and fingerprint and result == 0:
         _update_cache(cache_path, cache_entries, fingerprint)
-    return result
+    return int(result)
 
 
 def _has_outputs(path: Path) -> bool:
@@ -145,18 +147,30 @@ def _has_outputs(path: Path) -> bool:
     return bool(iter_paths_by_glob(path, ['*'], limit=1))
 
 
+def _should_check_existing_outputs(path: Path) -> bool:
+    """Return whether completion freshness should compare against existing outputs."""
+    if not _has_outputs(path):
+        return False
+    return not get_env_bool('CI', default=False)
+
+
 def _resolve_cache_enabled(value: Optional[bool]) -> bool:
     """Resolve cache enablement from CLI/env defaults."""
-    return resolve_cache_enabled(value=value, env_name=CLI_COMPLETIONS_CACHE_ENV, default=False)
+    return bool(
+        resolve_cache_enabled(value=value, env_name=CLI_COMPLETIONS_CACHE_ENV, default=False)
+    )
 
 
 def _resolve_cache_path(root: Path, value: Optional[str]) -> Path:
     """Resolve the cache path from CLI/env defaults."""
-    return resolve_cache_path(
-        root=root,
-        value=value,
-        env_name=CLI_COMPLETIONS_CACHE_PATH_ENV,
-        default_path=CLI_COMPLETIONS_CACHE_DEFAULT,
+    return cast(
+        Path,
+        resolve_cache_path(
+            root=root,
+            value=value,
+            env_name=CLI_COMPLETIONS_CACHE_PATH_ENV,
+            default_path=CLI_COMPLETIONS_CACHE_DEFAULT,
+        ),
     )
 
 
@@ -167,7 +181,7 @@ def _cache_key() -> str:
 
 def _load_cache(path: Path) -> dict:
     """Load cache entries from disk."""
-    return load_cache_entries(path)
+    return cast(dict, load_cache_entries(path))
 
 
 def _save_cache(path: Path, entries: dict) -> None:
@@ -280,7 +294,7 @@ def _update_cache(cache_path: Optional[Path], cache_entries: dict, fingerprint: 
 
 def main() -> int:
     """CLI entrypoint."""
-    return run_app(app)
+    return int(run_app(app))
 
 
 if __name__ == '__main__':
