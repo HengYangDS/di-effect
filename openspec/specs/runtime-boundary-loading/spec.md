@@ -7,7 +7,9 @@
 Approved runtime loading patterns used to preserve static architecture boundaries.
 
 ---
+
 ## Requirements
+
 ### Requirement: Temporal Maintenance Scripts Respect Layer Boundaries
 
 Temporal maintenance entrypoints MUST avoid static imports that violate the repository's enforced layer direction.
