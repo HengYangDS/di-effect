@@ -33,6 +33,8 @@ from di_effect_tooling.cli.check_reporting import emit_check_skip
 from di_effect_tooling.cli.check_reporting import emit_check_success
 from di_effect_tooling.git.commands import git_changed_files
 from di_effect_tooling.repo.bootstrap import bootstrap_script
+from di_effect_tooling.repo.mcp_service_scope import resolve_configured_required_services
+from di_effect_tooling.repo.mcp_service_scope import resolve_required_services
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
 from di_effect_tooling.repo.root import repo_root
 
@@ -298,9 +300,16 @@ def main() -> int:
         return 0
 
     normalized = _normalize_paths(changed)
-    required = _required_services(normalized)
-    if not required:
+    requested = resolve_required_services(normalized)
+    if not requested:
         emit_check_skip(title, reason='no MCP-sensitive service changes')
+        return 0
+    required = resolve_configured_required_services(normalized)
+    if not required:
+        emit_check_skip(
+            title,
+            reason='no configured MCP-sensitive services for current environment',
+        )
         return 0
 
     max_age = _resolve_max_age_hours()

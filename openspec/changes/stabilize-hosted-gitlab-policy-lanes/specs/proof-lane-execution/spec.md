@@ -44,9 +44,7 @@ Hosted GitLab `policy`, `precommit`, and `gitleaks` proof lanes that run on clea
 - AND it MUST NOT forward unsupported repo-local flags directly into the generic MCP CLI
 - AND if the diff does not require any MCP-sensitive services, it MUST skip smoke successfully
 
-#### Scenario: hosted evidence scope keeps MCP-core config coverage while excluding local
-
-#### YouTrack wrapper-only helpers
+#### Scenario: hosted evidence scope keeps MCP-core config coverage while excluding unconfigured YouTrack runtimes
 
 - GIVEN changed paths include normalized tracked MCP config paths such as
   `config/tooling/mcp/runtime.toml`
@@ -55,3 +53,9 @@ Hosted GitLab `policy`, `precommit`, and `gitleaks` proof lanes that run on clea
 - AND GIVEN the diff only touches `scripts/run/run_youtrack_admin_recovery.py`
 - THEN hosted proof MUST NOT require live `youtrack` smoke solely because of that wrapper-only
   helper edit
+- AND GIVEN hosted CI changed paths include tracked `youtrack` work-tracking surfaces
+- AND the hosted environment does not provide explicit `YOUTRACK_MCP_URL` and
+  `YOUTRACK_MCP_AUTH_HEADER`
+- THEN hosted proof MUST skip live `youtrack` smoke and evidence requirements for that slice
+- AND GIVEN the hosted environment does provide those explicit MCP env values
+- THEN hosted proof MUST require recent `youtrack` evidence for the same changed scope

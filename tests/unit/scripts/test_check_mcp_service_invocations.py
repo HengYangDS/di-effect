@@ -98,6 +98,57 @@ def test_main_skips_youtrack_wrapper_only_changes(monkeypatch, tmp_path: Path):
     ]
 
 
+def test_main_skips_unconfigured_youtrack_scope_in_ci(monkeypatch, tmp_path: Path):
+    captured = []
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module,
+        'git_changed_files',
+        lambda *_args, **_kwargs: [
+            'packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime_probe.py'
+        ],
+    )
+    monkeypatch.setenv('GITLAB_CI', '1')
+    monkeypatch.delenv('YOUTRACK_MCP_URL', raising=False)
+    monkeypatch.delenv('YOUTRACK_MCP_AUTH_HEADER', raising=False)
+    monkeypatch.setattr(reporting_module, 'emit_line', captured.append)
+
+    assert module.main() == 0
+    assert captured == [
+        'MCP/service invocation evidence skipped: '
+        'no configured MCP-sensitive services for current environment.'
+    ]
+
+
+def test_main_requires_youtrack_scope_in_ci_when_explicit_mcp_env_exists(
+    monkeypatch,
+    tmp_path: Path,
+):
+    reports = []
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module,
+        'git_changed_files',
+        lambda *_args, **_kwargs: [
+            'packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime_probe.py'
+        ],
+    )
+    monkeypatch.setenv('GITLAB_CI', '1')
+    monkeypatch.setenv('YOUTRACK_MCP_URL', 'https://youtrack.internal/mcp')
+    monkeypatch.setenv('YOUTRACK_MCP_AUTH_HEADER', 'Bearer explicit-token')
+    monkeypatch.setattr(
+        reporting_module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
+    )
+
+    assert module.main() == 1
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    assert 'Required services' in report
+    assert 'youtrack' in report
+    assert 'youtrack: no recent evidence found' in report
+    assert kwargs['report_title'] == 'MCP/service invocation evidence'
+
+
 def test_main_skips_when_no_changed_files(monkeypatch, tmp_path: Path):
     captured = []
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)

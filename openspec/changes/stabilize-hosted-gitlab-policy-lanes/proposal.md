@@ -36,8 +36,9 @@ In scope:
 - translate hosted MCP diff-scope flags inside `scripts/run/run_mcp_smoke.py` into generic
   `--servers` arguments before calling `di_effect_tooling.mcp smoke`
 - align MCP service-evidence scope so normalized `.config/tooling/mcp/*` changes still require
-  `mcp-core` proof, while local `run_youtrack_*` helper-wrapper edits do not force hosted
-  live-`youtrack` smoke
+  `mcp-core` proof, while hosted CI only requires live-`youtrack` smoke when explicit
+  `YOUTRACK_MCP_*` env is configured and local `run_youtrack_*` helper-wrapper edits do not force
+  it otherwise
 
 Out of scope:
 
