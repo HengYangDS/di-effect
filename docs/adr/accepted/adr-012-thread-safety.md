@@ -119,7 +119,7 @@ This ADR defines which budgets apply.
 
 **Selected Approach**: Provide an explicit
 [`ThreadSafeInjector`](../../../packages/di-effect-core/src/di_effect_core/injector/threading.py);
-default [`Injector`](../../../packages/di-effect-core/src/di_effect_core.injector.py)
+default [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/__init__.py)
 remains non-thread-safe.
 
 **Notes**:

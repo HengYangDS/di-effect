@@ -11,6 +11,8 @@ The `check_pipeline_specs` entrypoint also imports repo-local reporting helpers 
 time, before its bootstrap logic can seed the repository Python path. Direct file-path execution in
 isolated interpreters therefore fails before the check can establish its own runtime.
 
+---
+
 ## What Changes
 
 In scope:
@@ -25,6 +27,8 @@ Out of scope:
 - changing the repository pre-commit hook set or gitleaks policy
 - changing pipeline-spec validation semantics beyond bootstrap ordering and job prerequisites
 
+---
+
 ## Capabilities
 
 ### New Capabilities
@@ -37,6 +41,8 @@ None.
   install `pre-commit` explicitly, and the pipeline-spec validation entrypoint MUST finish repo
   bootstrap before importing repo-local reporting helpers; facet:lifecycle=validation,runtime;
   facet:surface=ci,cli; facet:consumer=agent,hybrid; facet:authority=repo-local
+
+---
 
 ## Impact
 

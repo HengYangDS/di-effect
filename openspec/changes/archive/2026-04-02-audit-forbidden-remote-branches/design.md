@@ -12,6 +12,8 @@ That model is enforced on new publication through the shared evaluator and pre-p
 missing surface is historical audit: once a forbidden branch role already exists in locally tracked
 remote refs, contributors need a local-first way to identify it and clean it up.
 
+---
+
 ## Decisions
 
 ### 1. Put branch-role residue classification in the package layer
@@ -39,6 +41,8 @@ canonical cleanup command for the operator to run explicitly.
 `python -m scripts.git.audit_forbidden_remote_branches` is only responsible for CLI options, JSON
 serialization, summary rendering, and `--strict` exit semantics. All branch-role decisions stay in
 the package layer.
+
+---
 
 ## Consequences
 

@@ -84,7 +84,7 @@ flowchart LR
 
 #### Week 1: Five-Layer Architecture Core - L0-L2
 
-##### Day 1-2: Effect (ADR-003)
+#### Day 1-2: Effect (ADR-003)
 
 **Purpose**: Implement the Effect monad for pure function composition with context and Result
 handling.
@@ -122,7 +122,7 @@ class Effect(Generic[R, E, T]):
 - [OK] Type signatures correct with generic parameters
 - [OK] Integration with Result[E, T] works correctly
 
-##### Day 3-4: Computation (ADR-002)
+#### Day 3-4: Computation (ADR-002)
 
 **Purpose**: Policy wrapper over Effect that carries dependency metadata and extension hooks.
 
@@ -199,7 +199,7 @@ class Computation(Generic[R, E, T]):
 - [OK] Metadata preserved through composition
 - [OK] Integration with Effect layer complete
 
-##### Day 5: AsyncInjector (ADR-010)
+#### Day 5: AsyncInjector (ADR-010)
 
 **Purpose**: Extend Injector with async resolution and parallel dependency gathering.
 
@@ -241,7 +241,7 @@ class AsyncInjector(Injector):
 
 #### Week 2: Concurrency Support
 
-##### Day 6-8: ThreadSafeInjector (ADR-012)
+#### Day 6-8: ThreadSafeInjector (ADR-012)
 
 **Purpose**: Ensure thread-safe operations with proper locking.
 
@@ -315,7 +315,7 @@ def test_thread_safety() -> Any:
 - [OK] No race conditions detected
 - [OK] Singleton scope maintains identity across threads
 
-##### Day 9-10: REQUEST/SESSION Scopes (ADR-005)
+#### Day 9-10: REQUEST/SESSION Scopes (ADR-005)
 
 **Purpose**: Implement web-friendly scoping with context isolation.
 

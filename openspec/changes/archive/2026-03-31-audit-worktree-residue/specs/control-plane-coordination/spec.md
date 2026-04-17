@@ -1,3 +1,7 @@
+# Delta for control-plane-coordination
+
+---
+
 ## MODIFIED Requirements
 
 ### Requirement: Worktree Residue Audit Classifies Cleanup Candidates Conservatively

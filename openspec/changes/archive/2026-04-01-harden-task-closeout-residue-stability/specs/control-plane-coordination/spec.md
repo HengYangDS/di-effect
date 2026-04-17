@@ -1,3 +1,7 @@
+# Delta for control-plane-coordination
+
+---
+
 ## MODIFIED Requirements
 
 ### Requirement: Task Worktree Bootstrap Preserves Primary IDE Separation

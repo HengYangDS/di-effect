@@ -1730,9 +1730,189 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-DATA-004"
+path = "guides/data-platform/adapters.md"
+title = "Data Platform - Orchestration Adapters"
+type = "spec"
+domain = "DATA"
+status = "active"
+owner = "data-platform-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-DATA-003"
 path = "guides/data-platform/appendix.md"
 title = "Data Platform - Appendix"
+type = "spec"
+domain = "DATA"
+status = "active"
+owner = "data-platform-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-DATA-008"
+path = "guides/data-platform/connectors.md"
+title = "Data Platform - Connectors and IO"
+type = "spec"
+domain = "DATA"
+status = "active"
+owner = "data-platform-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-DATA-005"
+path = "guides/data-platform/connectors/quant-daily-e2e.md"
+title = "Data Platform - Quant Daily E2E"
+type = "spec"
+domain = "DATA"
+status = "active"
+owner = "data-platform-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-DATA-006"
+path = "guides/data-platform/connectors/rdbms-to-dolphindb.md"
+title = "Data Platform - RDBMS to DolphinDB PoC"
+type = "spec"
+domain = "DATA"
+status = "active"
+owner = "data-platform-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-DATA-007"
+path = "guides/data-platform/connectors/sql-and-dolphindb.md"
+title = "Data Platform - Connectors and IO - SQL and DolphinDB"
+type = "spec"
+domain = "DATA"
+status = "active"
+owner = "data-platform-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-DATA-009"
+path = "guides/data-platform/data-platform-overview.md"
+title = "Data Platform - Overview"
+type = "spec"
+domain = "DATA"
+status = "active"
+owner = "data-platform-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-DATA-010"
+path = "guides/data-platform/dsl.md"
+title = "Data Platform - DSL Core"
+type = "spec"
+domain = "DATA"
+status = "active"
+owner = "data-platform-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-DATA-011"
+path = "guides/data-platform/governance-observability.md"
+title = "Data Platform - Governance and Observability"
+type = "spec"
+domain = "DATA"
+status = "active"
+owner = "data-platform-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-DATA-012"
+path = "guides/data-platform/ir-execution-architecture.md"
+title = "Data Platform - IR Execution Architecture"
+type = "spec"
+domain = "DATA"
+status = "active"
+owner = "data-platform-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-DATA-016"
+path = "guides/data-platform/operations.md"
+title = "Data Platform - Operations"
+type = "spec"
+domain = "DATA"
+status = "active"
+owner = "data-platform-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-DATA-013"
+path = "guides/data-platform/operations/governance-and-compliance.md"
+title = "Data Platform - Operations Runbook - Governance and Compliance"
+type = "spec"
+domain = "DATA"
+status = "active"
+owner = "data-platform-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-DATA-014"
+path = "guides/data-platform/operations/hot-path-sla-5s.md"
+title = "Data Platform - Operations Runbook - Hot Path SLA (5s)"
+type = "spec"
+domain = "DATA"
+status = "active"
+owner = "data-platform-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-DATA-015"
+path = "guides/data-platform/operations/incident-template.md"
+title = "Data Platform - Operations Runbook - Incident Template (Minimal)"
+type = "spec"
+domain = "DATA"
+status = "active"
+owner = "data-platform-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-DATA-017"
+path = "guides/data-platform/pit-cdc/foundations.md"
+title = "Data Platform - PIT and CDC Foundations"
+type = "spec"
+domain = "DATA"
+status = "active"
+owner = "data-platform-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-DATA-018"
+path = "guides/data-platform/quant-platform-blueprint.md"
+title = "Data Platform - Quant Blueprint (Centralized, Non-Colo)"
 type = "spec"
 domain = "DATA"
 status = "active"
@@ -1766,9 +1946,201 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-GUIDE-026"
+path = "guides/fp/README.md"
+title = "Functional Patterns"
+type = "index"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-027"
+path = "guides/perf/README.md"
+title = "Performance Tuning Guide"
+type = "index"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-028"
+path = "guides/perf/benchmarks.md"
+title = "Benchmark Guide"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-029"
+path = "guides/perf/resource-limits-tuning.md"
+title = "Resource Limits Tuning"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-030"
+path = "guides/perf/troubleshooting.md"
+title = "Performance Troubleshooting"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-031"
+path = "guides/reference/README.md"
+title = "Reference Guides Index"
+type = "index"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-032"
+path = "guides/reference/archive/control-plane-unified-operating-baseline.md"
+title = "Archive: Control-Plane Unified Operating Baseline"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-033"
+path = "guides/reference/autonomous-execution.md"
+title = "Autonomous Execution"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-034"
+path = "guides/reference/developer-cheatsheet.md"
+title = "Developer Cheatsheet"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-GUIDE-012"
 path = "guides/reference/docker-first-runtime-governance-roadmap.md"
 title = "Docker-First Runtime Governance Roadmap"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-035"
+path = "guides/reference/documentation-operating-model.md"
+title = "Documentation Operating Model"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-036"
+path = "guides/reference/documentation-style-guide.md"
+title = "Documentation Style Guide"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-037"
+path = "guides/reference/documentation-system-adoption.md"
+title = "Documentation System Adoption Contract"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-038"
+path = "guides/reference/glossary.md"
+title = "Glossary"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-039"
+path = "guides/reference/ide-tooling.md"
+title = "IDE Tooling"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-043"
+path = "guides/reference/package-metadata-policy.md"
+title = "Package Metadata Policy"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-040"
+path = "guides/reference/quick-reference.md"
+title = "DI+Effect Framework - Quick Reference"
 type = "spec"
 domain = "GUIDE"
 status = "active"
@@ -1850,6 +2222,18 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-GUIDE-041"
+path = "guides/reference/testing-strategy.md"
+title = "Testing Strategy"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-GUIDE-020"
 path = "guides/usage/README.md"
 title = "Guides - Usage"
@@ -1889,6 +2273,18 @@ notes = ""
 doc_id = "DOC-GUIDE-021"
 path = "guides/usage/code-examples.md"
 title = "Core Code Examples - Index"
+type = "spec"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-GUIDE-042"
+path = "guides/usage/enterprise-positioning.md"
+title = "Enterprise Positioning and Infinite Extensibility - Matured View"
 type = "spec"
 domain = "GUIDE"
 status = "active"
@@ -2705,6 +3101,18 @@ notes = ""
 doc_id = "DOC-PLAN-062"
 path = "planning/ecosystem/archive/information-architecture-canonicalization-plan.md"
 title = "Information Architecture Canonicalization Plan"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-PLAN-096"
+path = "planning/ecosystem/eco-001-ecosystem-plan.md"
+title = "Ecosystem Plan (Compatibility Alias)"
 type = "spec"
 domain = "PLAN"
 status = "active"

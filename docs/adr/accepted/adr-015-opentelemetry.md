@@ -12,7 +12,7 @@ Date: 2026-04-14
 - **Decision Date**: 2026-01-21
 - **Updated**: 2026-01-26
 - **Latest Version**: 2.3
-- **Scope**: [di-effect-observability](../../../packages/di-effect-observability/README.md) / Module / observability extensions
+- **Scope**: [di-effect-observability](../../../packages/di-effect-adapters/src/di_effect_adapters/observability/__init__.py) / Module / observability extensions
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
@@ -255,7 +255,7 @@ Notes:
 - Plugin is optional; if tracing is not configured, it becomes a no-op.
 - Core runtime path does not import OpenTelemetry; only the plugin module does.
 - Plugin import path:
-  [`di_effect_adapters.observability.plugins.opentelemetry`](../../../packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py).
+  [`di_effect_adapters.observability.plugins.opentelemetry`](../../../packages/di-effect-adapters/src/di_effect_adapters/observability/plugins/opentelemetry.py).
 
 #### Span Naming and Attributes - Illustrative Only
 

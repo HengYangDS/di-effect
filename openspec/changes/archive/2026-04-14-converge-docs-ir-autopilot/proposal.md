@@ -9,6 +9,8 @@
 
 This change delivers the remaining phases of the Tao System Full Landing Plan (BP-026), specifically the documentation convergence by topic ownership and the installation of the meta-thinking self-repair loop. It also advances the IR Execution Plan (ADR-037) to deliver stable cross-language canonicalization and Substrait-based logical adapters, and moves the Multi-Agent Coordination roadmap toward full autopilot maturity.
 
+---
+
 ## What Changes
 
 - Migrate all `docs/guides/` documentation to topic-owned `packages/*/docs/` locations.
@@ -19,9 +21,13 @@ This change delivers the remaining phases of the Tao System Full Landing Plan (B
 - Operationalize the meta-thinking loop as a mandatory repository policy gate.
 - Standardize Coordination roadmap Phases 7-9 for autonomous repairs and routing.
 
+---
+
 ## New Capabilities
 
 None.
+
+---
 
 ## Modified Capabilities
 
@@ -31,9 +37,11 @@ None.
 - `data-platform`: subject=fusion; reuse=extend; change=Support for generic multi-source CDC fusion.
 - `proof-lane-execution`: subject=governance; reuse=extend; change=Policy gates now include meta-thinking signals.
 
+---
+
 ## Impact
 
 - Repository becomes structurally simpler and more self-healing.
 - IR hashes match exactly across Python and Rust runtimes.
-- Documentation ownership is clearly bound to implementation packages.
+- Documentation ownership is bound to implementation packages.
 - Coordination plane supports unattended multi-agent execution.

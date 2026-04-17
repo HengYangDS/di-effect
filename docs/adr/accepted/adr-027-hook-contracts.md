@@ -21,7 +21,7 @@ Date: 2026-04-14
 > configuration.
 >
 > **Ops Note**: Hook contracts and event taxonomy are SSOT here; implementations live in
-> [`di_effect_core.hooks`](../../../packages/di-effect-core/src/di_effect_core/hooks.py).
+> [`di_effect_core.hooks`](../../../packages/di-effect-core/src/di_effect_core/hooks/__init__.py).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -85,7 +85,7 @@ minimizes overhead, and supports long-term extensibility?
 ### Assumptions
 
 - **Pluggy**: Hooks are implemented via pluggy in
-  [`di_effect_core.hooks`](../../../packages/di-effect-core/src/di_effect_core/hooks.py).
+  [`di_effect_core.hooks`](../../../packages/di-effect-core/src/di_effect_core/hooks/__init__.py).
 - **Optionality**: Hooks are no-op when no plugins are registered.
 
 ### Non-Goals
@@ -134,10 +134,10 @@ emissions.
 
 ### Key Properties Coverage
 
-| Invariant            | How the design guarantees it                                                                                                      |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Stable taxonomy      | Single hook list in this ADR and [`di_effect_core.hooks`](../../../packages/di-effect-core/src/di_effect_core/hooks.py) |
-| No-raise hook safety | Emission wrapper suppresses plugin exceptions                                                                                     |
+| Invariant            | How the design guarantees it                                                                                                     |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Stable taxonomy      | Single hook list in this ADR and [`di_effect_core.hooks`](../../../packages/di-effect-core/src/di_effect_core/hooks/__init__.py) |
+| No-raise hook safety | Emission wrapper suppresses plugin exceptions                                                                                    |
 
 ### Hook Interface - SSOT
 
@@ -283,7 +283,7 @@ flowchart LR
 **Acceptance**: Implementation stage only.
 
 1. Hook specs in
-   [`di_effect_core.hooks`](../../../packages/di-effect-core/src/di_effect_core/hooks.py)
+   [`di_effect_core.hooks`](../../../packages/di-effect-core/src/di_effect_core/hooks/__init__.py)
    expose `on_event` and `encode`, and event taxonomy matches this ADR.
 1. Hook emission is wrapped and never raises.
 1. Payload schemas are covered by unit tests.

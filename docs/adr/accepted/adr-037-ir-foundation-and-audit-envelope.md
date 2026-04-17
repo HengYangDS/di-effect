@@ -20,8 +20,8 @@ Date: 2026-04-14
 > the core runtime semantics
 > ([`Result`](../../../packages/di-effect-core/src/di_effect_core/result/base.py) /
 > [`Effect`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py) /
-> [`Computation`](../../../packages/di-effect-core/src/di_effect_core.computation.py) /
-> [`Injector`](../../../packages/di-effect-core/src/di_effect_core.injector.py)) remain
+> [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/__init__.py) /
+> [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/__init__.py)) remain
 > unchanged.
 >
 > **Ops Note**: Dual-path execution has been retired; IR emission is mandatory.
@@ -104,8 +104,8 @@ duplicate target values here.
 - **Core boundary**: No changes to
   [`Result`](../../../packages/di-effect-core/src/di_effect_core/result/base.py) /
   [`Effect`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py) /
-  [`Computation`](../../../packages/di-effect-core/src/di_effect_core.computation.py) /
-  [`Injector`](../../../packages/di-effect-core/src/di_effect_core.injector.py) semantics.
+  [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/__init__.py) /
+  [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/__init__.py) semantics.
 - **Optional deps**: Heavy dependencies must remain in extensions or extras.
 - **SSOT**: Policy keys are owned by [`di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml) and
   [Policy DSL - Metadata Keys](../../guides/data-platform/appendix.md#policy-dsl---metadata-keys).
@@ -185,7 +185,7 @@ execution path.
 - **Development cost**: Medium-high initial investment, reduced long-term drift.
 - **Maintenance cost**: Medium, driven by adapter updates and schema evolution.
 - **Impact scope**: [di-effect-data](../../../packages/di-effect-data/README.md),
-  [di-effect-data (dataeng)](../../../packages/di-effect-data (dataeng)/README.md),
+  [di-effect-data (dataeng)](../../../packages/di-effect-data/src/di_effect_data/dataeng/__init__.py),
   [di-effect-governance](../../../packages/di-effect-governance/README.md), adapters.
 
 ---

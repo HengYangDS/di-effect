@@ -228,7 +228,7 @@ class MyPlugin:
 ## plugins/opentelemetry.py - extension-only
 
 > **Location**:
-> [`packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py) (extension
+> [`packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py`](../../../packages/di-effect-adapters/src/di_effect_adapters/observability/plugins/opentelemetry.py) (extension
 > package).
 >
 > **Section Goal**: Implement the OpenTelemetry plugin for distributed tracing (traces), metrics,
@@ -310,7 +310,7 @@ hooks.register(OpenTelemetryPlugin(service_name="my-service", slow_threshold_ms=
 - Implemented in `di-effect-observability` and loaded only when optional OpenTelemetry deps are
   present.
 - Handles events by name; see
-  [`packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py) for full
+  [`packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py`](../../../packages/di-effect-adapters/src/di_effect_adapters/observability/plugins/opentelemetry.py) for full
   mapping.
 
 ---
@@ -319,9 +319,9 @@ hooks.register(OpenTelemetryPlugin(service_name="my-service", slow_threshold_ms=
 
 Key module entrypoints:
 
-- [`hooks.py`](../../../packages/di-effect-core/src/di_effect_core/hooks.py)
+- [`hooks.py`](../../../packages/di-effect-core/src/di_effect_core/hooks/__init__.py)
 - [`hooks/plugins.py`](../../../packages/di-effect-core/src/di_effect_core/hooks/plugins.py)
-- [`plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py)
+- [`plugins/opentelemetry.py`](../../../packages/di-effect-adapters/src/di_effect_adapters/observability/plugins/opentelemetry.py)
 
 ```text
 Module Path Purpose

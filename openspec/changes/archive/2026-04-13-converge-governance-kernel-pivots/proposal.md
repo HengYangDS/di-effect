@@ -12,6 +12,8 @@ The governance kernel currently maintains multiple overlapping source-of-truth f
 
 Maintaining these files manually leads to synchronization drift and architectural confusion. The code has already transitioned to using `pivots.toml` as the primary truth, making the other files redundant.
 
+---
+
 ## What Changes
 
 Converge all governance kernel truth into `system/pivots.toml` and implement dynamic projection for legacy consumers:

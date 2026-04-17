@@ -2,6 +2,8 @@
 
 ## Capability: `ir-governance`
 
+---
+
 ## ADDED Requirements
 
 ### Requirement: Bit-Identical Recursive Sorted Hashing

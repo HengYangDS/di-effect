@@ -127,7 +127,7 @@ from typing import Dict
 from typing import Mapping
 from typing import Optional
 
-from di_effect_core.collections.pmap import pmap
+from di_effect_compat.map_backend import map_backend as pmap
 from di_effect_core.diagnostics import DiagnosticsReport
 
 __all__ = ["Error"]
@@ -278,10 +278,10 @@ assert report.ok is False
 Key module entrypoints:
 
 - [`runtime/effect.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py)
-- [`computation/core.py`](../../../packages/di-effect-core/src/di_effect_core.computation.py)
-- [`diagnostics/core.py`](../../../packages/di-effect-core/src/di_effect_core/diagnostics/core.py)
+- [`computation/core.py`](../../../packages/di-effect-core/src/di_effect_core/computation/__init__.py)
+- [`diagnostics/__init__.py`](../../../packages/di-effect-core/src/di_effect_core/diagnostics/__init__.py)
 - [`diagnostics/validation.py`](../../../packages/di-effect-core/src/di_effect_core/diagnostics/validation.py)
-- [`serde/core.py`](../../../packages/di-effect-core/src/di_effect_core.serde.py)
+- [`serde/__init__.py`](../../../packages/di-effect-core/src/di_effect_core/serde/__init__.py)
 
 ```text
 Module Path Purpose

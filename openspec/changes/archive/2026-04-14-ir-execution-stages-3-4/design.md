@@ -6,12 +6,16 @@
 
 This change implements audit-compliant governance and a cross-language Rust bridge for IR-first execution.
 
+---
+
 ## Architecture
 
 1. Structural hashing of IR payloads using SHA-256.
-2. An audit envelope system that wraps execution results with governance metadata.
-3. A Rust crate (`di-effect-ir-canonicalizer`) providing high-performance canonical hashing.
-4. Python FFI bridge to call the Rust canonicalizer.
+1. An audit envelope system that wraps execution results with governance metadata.
+1. A Rust crate (`di-effect-ir-canonicalizer`) providing high-performance canonical hashing.
+1. Python FFI bridge to call the Rust canonicalizer.
+
+---
 
 ## Implementation Details
 

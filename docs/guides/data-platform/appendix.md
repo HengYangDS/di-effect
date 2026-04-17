@@ -21,3 +21,12 @@ policy gates.
 
 - Keep this file as a stable appendix alias until the opaque-stage target list is updated.
 - Prefer the canonical successors above for live appendix sections and data-map extensions.
+
+---
+
+## Policy DSL - Metadata Keys
+
+This historical anchor is preserved for existing ADR, audit-report, and operations links.
+
+See [`packages/di-effect-data/docs/appendix.md#policy-dsl---metadata-keys`](../../../packages/di-effect-data/docs/appendix.md#policy-dsl---metadata-keys)
+for the live mirror generated from the policy registry SSOT.

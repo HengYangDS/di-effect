@@ -27,11 +27,15 @@ links:
 - `YouTrack` is retired from the canonical active workflow.
 - Fixed seat counts are not canonical architecture.
 
+---
+
 ## Context
 
 The repository needs strong local-first parallelism and durable remote collaboration, but the
 historical `YouTrack + fixed seat` model overfit one coordination shape and introduced avoidable
 semantic residue.
+
+---
 
 ## Decision
 
@@ -42,11 +46,15 @@ semantic residue.
 - `YouTrack` may remain temporarily as compatibility residue only; it is no longer canonical.
 - Worker specialization remains useful, but worker counts are dynamic and not fixed by architecture.
 
+---
+
 ## Consequences
 
 - Local parallelism remains strong while the semantic kernel becomes simpler.
 - Remote collaboration and disaster rebuild remain available.
 - Historical `YouTrack` and fixed-seat assumptions must be pruned from active docs and tooling.
+
+---
 
 ## Alternatives Considered
 

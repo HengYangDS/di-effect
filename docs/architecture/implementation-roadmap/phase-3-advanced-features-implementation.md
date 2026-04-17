@@ -88,7 +88,7 @@ flowchart LR
 
 #### Track 1: Performance Optimization (3 days)
 
-##### Day 1-2: Progressive Compilation (ADR-013)
+#### Day 1-2: Progressive Compilation (ADR-013)
 
 **Purpose**: Automatically compile frequently-used computations for faster execution.
 
@@ -164,7 +164,7 @@ class Injector:
 - [OK] Speedup meets performance targets
 - [OK] Memory overhead acceptable (\<10% for typical workloads)
 
-##### Day 3: GlobalCache (ADR-016)
+#### Day 3: GlobalCache (ADR-016)
 
 **Purpose**: Share compiled plans across injector instances (optional optimization).
 
@@ -226,7 +226,7 @@ class GlobalCache:
 
 #### Track 2: Developer Experience (5 days)
 
-##### Day 4: Constructor Injection (ADR-006)
+#### Day 4: Constructor Injection (ADR-006)
 
 **Purpose**: Enable automatic dependency injection from constructor type hints.
 
@@ -283,7 +283,7 @@ class OrderService:
 - [OK] Clear error messages for missing dependencies
 - [OK] Integration with existing registration system
 
-##### Day 5-6: Lazy[T] (ADR-033)
+#### Day 5-6: Lazy[T] (ADR-033)
 
 **Purpose**: Break circular dependencies with lazy resolution.
 
@@ -357,7 +357,7 @@ class HeavyService:
 - [OK] Clear debugging (resolved status visible)
 - [OK] Integration with Inject[T] markers
 
-##### Day 7-8: Lifecycle Hooks + Diagnostics (ADR-005, Bonus ADRs B-5, B-6)
+#### Day 7-8: Lifecycle Hooks + Diagnostics (ADR-005, Bonus ADRs B-5, B-6)
 
 **Purpose**: Manage object lifecycle and provide debugging support.
 

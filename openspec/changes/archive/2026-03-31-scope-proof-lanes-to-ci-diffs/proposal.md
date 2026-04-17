@@ -10,6 +10,8 @@ The repository already scopes hosted documentation proof to the CI diff and alre
 provider base/head refs in policy lanes. The same diff boundary should govern hook-backed
 pre-commit proof and raw gitleaks scans.
 
+---
+
 ## What Changes
 
 In scope:
@@ -26,6 +28,8 @@ Out of scope:
 - changing the hosted OpenSpec MCP smoke bootstrap path
 - changing repository-local hook behavior outside hosted CI proof lanes
 
+---
+
 ## Capabilities
 
 ### New Capabilities
@@ -38,6 +42,8 @@ None.
   base/head refs and stay within the changed diff instead of scanning the whole repository;
   facet:lifecycle=validation,runtime; facet:surface=ci; facet:consumer=agent,hybrid;
   facet:authority=repo-local
+
+---
 
 ## Impact
 

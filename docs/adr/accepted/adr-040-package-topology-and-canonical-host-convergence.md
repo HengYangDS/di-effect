@@ -12,7 +12,7 @@ Date: 2026-04-14
 - **Updated**: 2026-04-11
 - **Latest Version**: 1.2
 - **Scope**: [di-effect](../../../README.md) / Global / Package Topology
-- **Constraints**: See [Constraints](#constraints)
+- **Constraints**: Package-topology rules and host-boundary constraints are defined inline below.
 - **Last Updated**: 2026-04-11
 - **Reference map**: [ADR Index](../adr-index.md)
 

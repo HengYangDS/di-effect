@@ -2,6 +2,8 @@
 
 ## Capability: `control-plane-coordination`
 
+---
+
 ## ADDED Requirements
 
 ### Requirement: Autopilot Maturity and Cross-Worktree Integration

@@ -134,10 +134,10 @@ plugins.
 
 ### Key Object Mapping - SSOT
 
-| Component      | Mechanism                                                                                                                                              | Rationale                 |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------- |
-| Event emission | [`di_effect_core.hooks`](../../../packages/di-effect-core/src/di_effect_core/hooks.py)                                                       | Decouples core from sinks |
-| Log payload    | [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core.serde.py) ([ADR-026](adr-026-serialization-strategy.md)) | Prevents logging failures |
+| Component      | Mechanism                                                                                                                                                  | Rationale                 |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| Event emission | [`di_effect_core.hooks`](../../../packages/di-effect-core/src/di_effect_core/hooks/__init__.py)                                                            | Decouples core from sinks |
+| Log payload    | [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core/serde/__init__.py) ([ADR-026](adr-026-serialization-strategy.md)) | Prevents logging failures |
 
 ---
 

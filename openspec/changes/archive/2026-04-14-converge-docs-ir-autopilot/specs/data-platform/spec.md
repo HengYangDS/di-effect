@@ -2,6 +2,8 @@
 
 ## Capability: `data-platform`
 
+---
+
 ## ADDED Requirements
 
 ### Requirement: Generic Multi-Source Fusion and Substrait Support

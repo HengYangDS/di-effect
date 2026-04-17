@@ -23,6 +23,8 @@ collaboration, Docker-first runtime, and evolution feedback into one readable ke
 
 `Tao + Subject + Transition + Chronicle`
 
+---
+
 ## Kernel Compression
 
 ### Tao
@@ -74,6 +76,8 @@ projections of Chronicle or of canonical owner surfaces.
 1. repeated late failures must move left, and
 1. repeated parallel expression must compact.
 
+---
+
 ## Kernel Constitution
 
 ### One Subject One Owner
@@ -112,6 +116,8 @@ surface is residue.
 
 The only execution truth stream.
 
+---
+
 ## Planes Derived From The Kernel
 
 | Plane           | Meaning                                       | Canonical examples                                                        |
@@ -127,6 +133,8 @@ The only execution truth stream.
 planes.
 
 ### Chronicle Wins
+
+---
 
 ## Full Tao System
 
@@ -170,6 +178,8 @@ proof closure. It must not become a parallel ontology.
 A role label such as `spec`, `build`, or `verify` is useful only when it sharpens subject routing or
 proof closure. It must not become a parallel ontology.
 
+---
+
 ## Runtime And Persistence Model
 
 1. Temporal remains the durable transition executor.
@@ -185,6 +195,8 @@ For this repository, the canonical local PostgreSQL example is the Temporal back
    runtime, and proof surfaces; and
 1. the `di-effect` capability system rail: the business and technical capability packages that
    ultimately serve real use cases.
+
+---
 
 ## Two Rails Under One Kernel
 

@@ -65,6 +65,8 @@ skip/convergence outcomes before unattended execution is reported.
 - AND the learning/runtime helper that interprets the sync report MUST preserve the same
   breakdown for downstream schedule and operator surfaces
 
+---
+
 ## ADDED Requirements
 
 ### Requirement: Opportunity Sync Reuses Existing Open Tasks Safely

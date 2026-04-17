@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 513,
+  "entry_count": 547,
   "collections": [
     {
       "id": "getting-started",
@@ -213,7 +213,7 @@
       "path": "adr/accepted/adr-007-exceptions-implementation.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 13056,
+      "size_bytes": 13061,
       "type": "decision"
     },
     {
@@ -241,14 +241,14 @@
       "path": "adr/accepted/adr-011-observability-strategy.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 9629,
+      "size_bytes": 9660,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-012-thread-safety.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 9100,
+      "size_bytes": 9109,
       "type": "decision"
     },
     {
@@ -269,14 +269,14 @@
       "path": "adr/accepted/adr-015-opentelemetry.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 9081,
+      "size_bytes": 9110,
       "type": "spec"
     },
     {
       "path": "adr/accepted/adr-016-global-cache.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 8484,
+      "size_bytes": 8512,
       "type": "decision"
     },
     {
@@ -290,21 +290,21 @@
       "path": "adr/accepted/adr-018-graph-persistence.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 12083,
+      "size_bytes": 12159,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-020-enterprise-architecture.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 18565,
+      "size_bytes": 19143,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-021-config-dsl-syntax-sugar.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 12014,
+      "size_bytes": 12072,
       "type": "decision"
     },
     {
@@ -332,7 +332,7 @@
       "path": "adr/accepted/adr-025-optional-dependencies.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 17723,
+      "size_bytes": 17759,
       "type": "spec"
     },
     {
@@ -346,14 +346,14 @@
       "path": "adr/accepted/adr-027-hook-contracts.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 14486,
+      "size_bytes": 14519,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-028-error-channel-policy.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 12458,
+      "size_bytes": 12467,
       "type": "decision"
     },
     {
@@ -381,7 +381,7 @@
       "path": "adr/accepted/adr-031-field-capability-absorption.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 12231,
+      "size_bytes": 12386,
       "type": "decision"
     },
     {
@@ -402,28 +402,28 @@
       "path": "adr/accepted/adr-034-pipeline-dsl-specification.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 15078,
+      "size_bytes": 15159,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-035-orchestration-adapter-contract.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 16472,
+      "size_bytes": 16497,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-036-resource-limits-placement.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 22717,
+      "size_bytes": 23578,
       "type": "decision"
     },
     {
       "path": "adr/accepted/adr-037-ir-foundation-and-audit-envelope.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 9483,
+      "size_bytes": 9538,
       "type": "decision"
     },
     {
@@ -444,14 +444,14 @@
       "path": "adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 910,
+      "size_bytes": 957,
       "type": "spec"
     },
     {
       "path": "adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 33733,
+      "size_bytes": 34353,
       "type": "spec"
     },
     {
@@ -794,7 +794,7 @@
       "path": "architecture/architecture-layers/module-dependencies-and-extensions.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 17069,
+      "size_bytes": 17064,
       "type": "spec"
     },
     {
@@ -843,28 +843,28 @@
       "path": "architecture/implementation-reference/core-type-implementation.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 10476,
+      "size_bytes": 10518,
       "type": "spec"
     },
     {
       "path": "architecture/implementation-reference/dependency-injection-system-implementation.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 9964,
+      "size_bytes": 9995,
       "type": "spec"
     },
     {
       "path": "architecture/implementation-reference/hooks-and-plugin-system.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 11202,
+      "size_bytes": 11196,
       "type": "spec"
     },
     {
       "path": "architecture/implementation-reference/testing-and-acceptance-standards.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 15348,
+      "size_bytes": 15459,
       "type": "spec"
     },
     {
@@ -885,7 +885,7 @@
       "path": "architecture/implementation-roadmap/observability-implementation-guide.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 5066,
+      "size_bytes": 5063,
       "type": "spec"
     },
     {
@@ -899,14 +899,14 @@
       "path": "architecture/implementation-roadmap/phase-2-core-features-implementation.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 15146,
+      "size_bytes": 15141,
       "type": "spec"
     },
     {
       "path": "architecture/implementation-roadmap/phase-3-advanced-features-implementation.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 14505,
+      "size_bytes": 14500,
       "type": "spec"
     },
     {
@@ -969,14 +969,14 @@
       "path": "architecture/type-system/computation-injector-and-supporting-types.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 27592,
+      "size_bytes": 27585,
       "type": "spec"
     },
     {
       "path": "architecture/type-system/core-spec-and-generic-constraints.md",
       "zone": "ARCH",
       "exists": true,
-      "size_bytes": 14355,
+      "size_bytes": 14348,
       "type": "spec"
     },
     {
@@ -1046,7 +1046,7 @@
       "path": "dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md",
       "zone": "DEC",
       "exists": true,
-      "size_bytes": 2226,
+      "size_bytes": 2246,
       "type": "spec"
     },
     {
@@ -1074,14 +1074,119 @@
       "path": "guides/data-platform/README.md",
       "zone": "DATA",
       "exists": true,
-      "size_bytes": 819,
+      "size_bytes": 1241,
       "type": "index"
+    },
+    {
+      "path": "guides/data-platform/adapters.md",
+      "zone": "DATA",
+      "exists": true,
+      "size_bytes": 1054,
+      "type": "spec"
     },
     {
       "path": "guides/data-platform/appendix.md",
       "zone": "DATA",
       "exists": true,
-      "size_bytes": 731,
+      "size_bytes": 1074,
+      "type": "spec"
+    },
+    {
+      "path": "guides/data-platform/connectors.md",
+      "zone": "DATA",
+      "exists": true,
+      "size_bytes": 732,
+      "type": "spec"
+    },
+    {
+      "path": "guides/data-platform/connectors/quant-daily-e2e.md",
+      "zone": "DATA",
+      "exists": true,
+      "size_bytes": 641,
+      "type": "spec"
+    },
+    {
+      "path": "guides/data-platform/connectors/rdbms-to-dolphindb.md",
+      "zone": "DATA",
+      "exists": true,
+      "size_bytes": 661,
+      "type": "spec"
+    },
+    {
+      "path": "guides/data-platform/connectors/sql-and-dolphindb.md",
+      "zone": "DATA",
+      "exists": true,
+      "size_bytes": 1364,
+      "type": "spec"
+    },
+    {
+      "path": "guides/data-platform/data-platform-overview.md",
+      "zone": "DATA",
+      "exists": true,
+      "size_bytes": 733,
+      "type": "spec"
+    },
+    {
+      "path": "guides/data-platform/dsl.md",
+      "zone": "DATA",
+      "exists": true,
+      "size_bytes": 693,
+      "type": "spec"
+    },
+    {
+      "path": "guides/data-platform/governance-observability.md",
+      "zone": "DATA",
+      "exists": true,
+      "size_bytes": 659,
+      "type": "spec"
+    },
+    {
+      "path": "guides/data-platform/ir-execution-architecture.md",
+      "zone": "DATA",
+      "exists": true,
+      "size_bytes": 644,
+      "type": "spec"
+    },
+    {
+      "path": "guides/data-platform/operations.md",
+      "zone": "DATA",
+      "exists": true,
+      "size_bytes": 743,
+      "type": "spec"
+    },
+    {
+      "path": "guides/data-platform/operations/governance-and-compliance.md",
+      "zone": "DATA",
+      "exists": true,
+      "size_bytes": 710,
+      "type": "spec"
+    },
+    {
+      "path": "guides/data-platform/operations/hot-path-sla-5s.md",
+      "zone": "DATA",
+      "exists": true,
+      "size_bytes": 654,
+      "type": "spec"
+    },
+    {
+      "path": "guides/data-platform/operations/incident-template.md",
+      "zone": "DATA",
+      "exists": true,
+      "size_bytes": 672,
+      "type": "spec"
+    },
+    {
+      "path": "guides/data-platform/pit-cdc/foundations.md",
+      "zone": "DATA",
+      "exists": true,
+      "size_bytes": 734,
+      "type": "spec"
+    },
+    {
+      "path": "guides/data-platform/quant-platform-blueprint.md",
+      "zone": "DATA",
+      "exists": true,
+      "size_bytes": 660,
       "type": "spec"
     },
     {
@@ -1099,10 +1204,122 @@
       "type": "spec"
     },
     {
+      "path": "guides/fp/README.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 699,
+      "type": "index"
+    },
+    {
+      "path": "guides/perf/README.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 732,
+      "type": "index"
+    },
+    {
+      "path": "guides/perf/benchmarks.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 694,
+      "type": "spec"
+    },
+    {
+      "path": "guides/perf/resource-limits-tuning.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 623,
+      "type": "spec"
+    },
+    {
+      "path": "guides/perf/troubleshooting.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 728,
+      "type": "spec"
+    },
+    {
+      "path": "guides/reference/README.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 656,
+      "type": "index"
+    },
+    {
+      "path": "guides/reference/archive/control-plane-unified-operating-baseline.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 896,
+      "type": "spec"
+    },
+    {
+      "path": "guides/reference/autonomous-execution.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 614,
+      "type": "spec"
+    },
+    {
+      "path": "guides/reference/developer-cheatsheet.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 747,
+      "type": "spec"
+    },
+    {
       "path": "guides/reference/docker-first-runtime-governance-roadmap.md",
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 687,
+      "type": "spec"
+    },
+    {
+      "path": "guides/reference/documentation-operating-model.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 809,
+      "type": "spec"
+    },
+    {
+      "path": "guides/reference/documentation-style-guide.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 636,
+      "type": "spec"
+    },
+    {
+      "path": "guides/reference/documentation-system-adoption.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 809,
+      "type": "spec"
+    },
+    {
+      "path": "guides/reference/glossary.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 557,
+      "type": "spec"
+    },
+    {
+      "path": "guides/reference/ide-tooling.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 567,
+      "type": "spec"
+    },
+    {
+      "path": "guides/reference/package-metadata-policy.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 735,
+      "type": "spec"
+    },
+    {
+      "path": "guides/reference/quick-reference.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 614,
       "type": "spec"
     },
     {
@@ -1130,7 +1347,7 @@
       "path": "guides/reference/runbook-registry.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 730,
+      "size_bytes": 2475,
       "type": "spec"
     },
     {
@@ -1145,6 +1362,13 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 753,
+      "type": "spec"
+    },
+    {
+      "path": "guides/reference/testing-strategy.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 594,
       "type": "spec"
     },
     {
@@ -1173,6 +1397,13 @@
       "zone": "GUIDE",
       "exists": true,
       "size_bytes": 786,
+      "type": "spec"
+    },
+    {
+      "path": "guides/usage/enterprise-positioning.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 1280,
       "type": "spec"
     },
     {
@@ -1403,7 +1634,7 @@
       "path": "operations/blueprint/bp-023-claim-centric-living-system-blueprint.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 15438,
+      "size_bytes": 15468,
       "type": "spec"
     },
     {
@@ -1466,7 +1697,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 131201,
+      "size_bytes": 137788,
       "type": "spec"
     },
     {
@@ -1571,14 +1802,14 @@
       "path": "planning/archive/eco-002-ssot-alignment-checklist.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 21787,
+      "size_bytes": 23116,
       "type": "spec"
     },
     {
       "path": "planning/archive/eco-003-closed-loop-checklist.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 13283,
+      "size_bytes": 14596,
       "type": "spec"
     },
     {
@@ -1599,7 +1830,7 @@
       "path": "planning/cutover/README.md",
       "zone": "PLAN",
       "exists": true,
-      "size_bytes": 5363,
+      "size_bytes": 5147,
       "type": "index"
     },
     {
@@ -1649,6 +1880,13 @@
       "zone": "PLAN",
       "exists": true,
       "size_bytes": 9674,
+      "type": "spec"
+    },
+    {
+      "path": "planning/ecosystem/eco-001-ecosystem-plan.md",
+      "zone": "PLAN",
+      "exists": true,
+      "size_bytes": 700,
       "type": "spec"
     },
     {

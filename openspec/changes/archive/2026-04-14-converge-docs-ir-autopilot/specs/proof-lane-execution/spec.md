@@ -2,6 +2,8 @@
 
 ## Capability: `proof-lane-execution`
 
+---
+
 ## ADDED Requirements
 
 ### Requirement: Mandatory Meta-Thinking Self-Repair Cycle

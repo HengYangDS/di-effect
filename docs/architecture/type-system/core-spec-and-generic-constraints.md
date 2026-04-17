@@ -87,7 +87,7 @@ TypeVars = (R, E, T)
 > **Design standard**: This section defines the type variable management standard for
 > implementation.
 
-##### Single Source Principle
+#### Single Source Principle
 
 **Requirement**: All modules must import type variables from the single source; do not redefine
 locally. **Allowed usage**:
@@ -120,7 +120,7 @@ R = TypeVar("R")
 R = TypeVar("R", covariant=True)  # incorrect variance
 ```
 
-##### Type Variable Registry
+#### Type Variable Registry
 
 **Core type variables** (implemented in [`packages/di-effect-core/src/di_effect_core/types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py)):
 
@@ -135,7 +135,7 @@ R = TypeVar("R", covariant=True)  # incorrect variance
 **Note**: A/B are only used for theory and law explanation; they do not appear in public API or the
 registry ([ADR-009](../../adr/accepted/adr-009-type-variable-management.md)).
 
-##### [`types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py) Design Standard
+#### [`types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py) Design Standard
 
 **File location**: [`packages/di-effect-core/src/di_effect_core/types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py)
 
@@ -222,7 +222,7 @@ Doc reference: 02.02 Section 5.2
 **Export strategy (SSOT)**: Do not re-export type variables in `__init__.py`. Always import via
 `di_effect_core.types` to avoid dual entry points and type drift.
 
-##### Naming Rules Summary
+#### Naming Rules Summary
 
 | Suffix    | Meaning       | Example                | Use case                                     |
 | --------- | ------------- | ---------------------- | -------------------------------------------- |
@@ -230,7 +230,7 @@ Doc reference: 02.02 Section 5.2
 | `_contra` | contravariant | `E_contra`, `T_contra` | parameter-only types (callbacks)             |
 | none      | invariant     | `R`, `E`, `T`          | default for public type params               |
 
-##### Variance Selection Decision Tree
+#### Variance Selection Decision Tree
 
 ```mermaid
 %%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
@@ -246,7 +246,7 @@ flowchart LR
  class Covariant,Contravariant,Invariant layer2
 ```
 
-##### Conservative Strategy
+#### Conservative Strategy
 
 **Design principle**: The framework adopts a **conservative variance strategy**.
 
@@ -278,7 +278,7 @@ DataConsumer = Callable[[T_contra], None]
 EventListener = Callable[[T_contra], None]
 ```
 
-##### Implementation Checks
+#### Implementation Checks
 
 **Automated checks** (configure during implementation):
 

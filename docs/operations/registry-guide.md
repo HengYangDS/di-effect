@@ -251,27 +251,60 @@ Rules:
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ------ | ----- |
 | DOC-GUIDE-011 | [`guides/README.md`](../guides/README.md)                                                                                                             | Index | Active |       |
 | DOC-GUIDE-015 | [`guides/design/design-style-guide.md`](../guides/design/design-style-guide.md)                                                                       | Spec  | Active |       |
+| DOC-GUIDE-026 | [`guides/fp/README.md`](../guides/fp/README.md)                                                                                                       | Index | Active |       |
+| DOC-GUIDE-027 | [`guides/perf/README.md`](../guides/perf/README.md)                                                                                                   | Index | Active |       |
+| DOC-GUIDE-028 | [`guides/perf/benchmarks.md`](../guides/perf/benchmarks.md)                                                                                           | Spec  | Active |       |
+| DOC-GUIDE-029 | [`guides/perf/resource-limits-tuning.md`](../guides/perf/resource-limits-tuning.md)                                                                   | Spec  | Active |       |
+| DOC-GUIDE-030 | [`guides/perf/troubleshooting.md`](../guides/perf/troubleshooting.md)                                                                                 | Spec  | Active |       |
+| DOC-GUIDE-031 | [`guides/reference/README.md`](../guides/reference/README.md)                                                                                         | Index | Active |       |
+| DOC-GUIDE-032 | [`guides/reference/archive/control-plane-unified-operating-baseline.md`](../guides/reference/archive/control-plane-unified-operating-baseline.md)     | Spec  | Active |       |
+| DOC-GUIDE-033 | [`guides/reference/autonomous-execution.md`](../guides/reference/autonomous-execution.md)                                                             | Spec  | Active |       |
+| DOC-GUIDE-034 | [`guides/reference/developer-cheatsheet.md`](../guides/reference/developer-cheatsheet.md)                                                             | Spec  | Active |       |
 | DOC-GUIDE-012 | [`guides/reference/docker-first-runtime-governance-roadmap.md`](../guides/reference/docker-first-runtime-governance-roadmap.md)                       | Spec  | Active |       |
+| DOC-GUIDE-035 | [`guides/reference/documentation-operating-model.md`](../guides/reference/documentation-operating-model.md)                                           | Spec  | Active |       |
+| DOC-GUIDE-036 | [`guides/reference/documentation-style-guide.md`](../guides/reference/documentation-style-guide.md)                                                   | Spec  | Active |       |
+| DOC-GUIDE-037 | [`guides/reference/documentation-system-adoption.md`](../guides/reference/documentation-system-adoption.md)                                           | Spec  | Active |       |
+| DOC-GUIDE-038 | [`guides/reference/glossary.md`](../guides/reference/glossary.md)                                                                                     | Spec  | Active |       |
+| DOC-GUIDE-039 | [`guides/reference/ide-tooling.md`](../guides/reference/ide-tooling.md)                                                                               | Spec  | Active |       |
+| DOC-GUIDE-043 | [`guides/reference/package-metadata-policy.md`](../guides/reference/package-metadata-policy.md)                                                       | Spec  | Active |       |
+| DOC-GUIDE-040 | [`guides/reference/quick-reference.md`](../guides/reference/quick-reference.md)                                                                       | Spec  | Active |       |
 | DOC-GUIDE-013 | [`guides/reference/repo-governance-executive-brief.md`](../guides/reference/repo-governance-executive-brief.md)                                       | Spec  | Active |       |
 | DOC-GUIDE-014 | [`guides/reference/repo-governance-operating-model.md`](../guides/reference/repo-governance-operating-model.md)                                       | Spec  | Active |       |
 | DOC-GUIDE-018 | [`guides/reference/repo-layout.md`](../guides/reference/repo-layout.md)                                                                               | Spec  | Active |       |
 | DOC-GUIDE-016 | [`guides/reference/runbook-registry.md`](../guides/reference/runbook-registry.md)                                                                     | Spec  | Active |       |
 | DOC-GUIDE-019 | [`guides/reference/spec-workflow.md`](../guides/reference/spec-workflow.md)                                                                           | Spec  | Active |       |
 | DOC-GUIDE-017 | [`guides/reference/temporal-migration-playbook.md`](../guides/reference/temporal-migration-playbook.md)                                               | Spec  | Active |       |
+| DOC-GUIDE-041 | [`guides/reference/testing-strategy.md`](../guides/reference/testing-strategy.md)                                                                     | Spec  | Active |       |
 | DOC-GUIDE-020 | [`guides/usage/README.md`](../guides/usage/README.md)                                                                                                 | Index | Active |       |
 | DOC-GUIDE-022 | [`guides/usage/application-patterns.md`](../guides/usage/application-patterns.md)                                                                     | Spec  | Active |       |
 | DOC-GUIDE-023 | [`guides/usage/application-patterns/system-spec-and-pipeline-patterns.md`](../guides/usage/application-patterns/system-spec-and-pipeline-patterns.md) | Spec  | Active |       |
 | DOC-GUIDE-021 | [`guides/usage/code-examples.md`](../guides/usage/code-examples.md)                                                                                   | Spec  | Active |       |
+| DOC-GUIDE-042 | [`guides/usage/enterprise-positioning.md`](../guides/usage/enterprise-positioning.md)                                                                 | Spec  | Active |       |
 | DOC-GUIDE-024 | [`guides/usage/migration-guide.md`](../guides/usage/migration-guide.md)                                                                               | Spec  | Active |       |
 | DOC-GUIDE-025 | [`guides/usage/migration-guide/best-practices-and-troubleshooting.md`](../guides/usage/migration-guide/best-practices-and-troubleshooting.md)         | Spec  | Active |       |
 
 ### Data Platform Guides
 
-| Doc ID       | Path                                                                                      | Role  | Status | Notes |
-| ------------ | ----------------------------------------------------------------------------------------- | ----- | ------ | ----- |
-| DOC-DATA-002 | [`guides/data-platform/README.md`](../guides/data-platform/README.md)                     | Index | Active |       |
-| DOC-DATA-003 | [`guides/data-platform/appendix.md`](../guides/data-platform/appendix.md)                 | Spec  | Active |       |
-| DOC-DATA-001 | [`guides/data-platform/spec-plan-runner.md`](../guides/data-platform/spec-plan-runner.md) | Spec  | Active |       |
+| Doc ID       | Path                                                                                                                              | Role  | Status | Notes |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------- | ----- | ------ | ----- |
+| DOC-DATA-002 | [`guides/data-platform/README.md`](../guides/data-platform/README.md)                                                             | Index | Active |       |
+| DOC-DATA-004 | [`guides/data-platform/adapters.md`](../guides/data-platform/adapters.md)                                                         | Spec  | Active |       |
+| DOC-DATA-003 | [`guides/data-platform/appendix.md`](../guides/data-platform/appendix.md)                                                         | Spec  | Active |       |
+| DOC-DATA-008 | [`guides/data-platform/connectors.md`](../guides/data-platform/connectors.md)                                                     | Spec  | Active |       |
+| DOC-DATA-005 | [`guides/data-platform/connectors/quant-daily-e2e.md`](../guides/data-platform/connectors/quant-daily-e2e.md)                     | Spec  | Active |       |
+| DOC-DATA-006 | [`guides/data-platform/connectors/rdbms-to-dolphindb.md`](../guides/data-platform/connectors/rdbms-to-dolphindb.md)               | Spec  | Active |       |
+| DOC-DATA-007 | [`guides/data-platform/connectors/sql-and-dolphindb.md`](../guides/data-platform/connectors/sql-and-dolphindb.md)                 | Spec  | Active |       |
+| DOC-DATA-009 | [`guides/data-platform/data-platform-overview.md`](../guides/data-platform/data-platform-overview.md)                             | Spec  | Active |       |
+| DOC-DATA-010 | [`guides/data-platform/dsl.md`](../guides/data-platform/dsl.md)                                                                   | Spec  | Active |       |
+| DOC-DATA-011 | [`guides/data-platform/governance-observability.md`](../guides/data-platform/governance-observability.md)                         | Spec  | Active |       |
+| DOC-DATA-012 | [`guides/data-platform/ir-execution-architecture.md`](../guides/data-platform/ir-execution-architecture.md)                       | Spec  | Active |       |
+| DOC-DATA-016 | [`guides/data-platform/operations.md`](../guides/data-platform/operations.md)                                                     | Spec  | Active |       |
+| DOC-DATA-013 | [`guides/data-platform/operations/governance-and-compliance.md`](../guides/data-platform/operations/governance-and-compliance.md) | Spec  | Active |       |
+| DOC-DATA-014 | [`guides/data-platform/operations/hot-path-sla-5s.md`](../guides/data-platform/operations/hot-path-sla-5s.md)                     | Spec  | Active |       |
+| DOC-DATA-015 | [`guides/data-platform/operations/incident-template.md`](../guides/data-platform/operations/incident-template.md)                 | Spec  | Active |       |
+| DOC-DATA-017 | [`guides/data-platform/pit-cdc/foundations.md`](../guides/data-platform/pit-cdc/foundations.md)                                   | Spec  | Active |       |
+| DOC-DATA-018 | [`guides/data-platform/quant-platform-blueprint.md`](../guides/data-platform/quant-platform-blueprint.md)                         | Spec  | Active |       |
+| DOC-DATA-001 | [`guides/data-platform/spec-plan-runner.md`](../guides/data-platform/spec-plan-runner.md)                                         | Spec  | Active |       |
 
 ### Planning
 
@@ -299,6 +332,7 @@ Rules:
 | DOC-PLAN-060 | [`planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint.md`](../planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint.md)                 | Spec     | Active |                                                           |
 | DOC-PLAN-061 | [`planning/ecosystem/archive/enterprise-agentic-master-execution-plan.md`](../planning/ecosystem/archive/enterprise-agentic-master-execution-plan.md)                   | Spec     | Active |                                                           |
 | DOC-PLAN-062 | [`planning/ecosystem/archive/information-architecture-canonicalization-plan.md`](../planning/ecosystem/archive/information-architecture-canonicalization-plan.md)       | Spec     | Active |                                                           |
+| DOC-PLAN-096 | [`planning/ecosystem/eco-001-ecosystem-plan.md`](../planning/ecosystem/eco-001-ecosystem-plan.md)                                                                       | Spec     | Active |                                                           |
 | DOC-PLAN-094 | [`planning/ecosystem/eco-004-architecture-map-and-progress-ledger.md`](../planning/ecosystem/eco-004-architecture-map-and-progress-ledger.md)                           | Spec     | Active |                                                           |
 | DOC-PLAN-006 | [`planning/ecosystem/eco-005-ecosystem-plan-appendix.md`](../planning/ecosystem/eco-005-ecosystem-plan-appendix.md)                                                     | Appendix | Active | Ecosystem plan appendix                                   |
 | DOC-PLAN-093 | [`planning/ecosystem/eco-006-modern-tooling-replacement-matrix.md`](../planning/ecosystem/eco-006-modern-tooling-replacement-matrix.md)                                 | Spec     | Active |                                                           |

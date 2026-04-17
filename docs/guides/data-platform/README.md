@@ -21,3 +21,14 @@ policy gates.
 
 - Keep this file as a stable data-platform alias until the opaque-stage target list is updated.
 - Prefer the canonical successors above for the live ordered guide and overview entrypoints.
+
+---
+
+## Data Platform - Overview
+
+This historical anchor is preserved for existing guide, ADR, and planning links.
+
+See [`packages/di-effect-data/docs/README.md#data-platform---overview`](../../../packages/di-effect-data/docs/README.md#data-platform---overview)
+and
+[`packages/di-effect-data/docs/data-platform-overview.md`](../../../packages/di-effect-data/docs/data-platform-overview.md)
+for the live overview surface.

@@ -15,6 +15,8 @@ declarations:
 - `repo.runbook_registry_inventory` is a real repo-owned helper, but the contract table does not
   classify it under any module scope.
 
+---
+
 ## Decision
 
 1. Keep `cli.mcp_report_sections` presentation-only by passing pre-resolved config paths from
@@ -25,6 +27,8 @@ declarations:
    scope to depend on the work-tracking runtime probe helper.
 1. Register `repo.runbook_registry_inventory` under the existing `repo.policy` scope because it
    reads a tracked governance inventory rather than providing generic path/bootstrap support.
+
+---
 
 ## Consequences
 

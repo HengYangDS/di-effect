@@ -18,6 +18,8 @@ The fix therefore stays at the entry-contract layer:
 1. The agent-guide contract check must validate semantic marker presence without coupling the rule
    to one exact line-wrap layout.
 
+---
+
 ## Consequences
 
 - Agents and host adapters receive a single authoritative answer at the point where they decide how

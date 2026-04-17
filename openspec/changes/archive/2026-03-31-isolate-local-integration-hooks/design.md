@@ -5,6 +5,8 @@
 Use process-local git configuration for integration plumbing instead of mutating repository config or
 disabling hooks globally.
 
+---
+
 ## Rationale
 
 - The local-first contract in `control-plane-coordination` requires deterministic replay through a
@@ -13,6 +15,8 @@ disabling hooks globally.
   would weaken the wrong surface.
 - Linked worktrees expose `.git` as an indirection file, so the helper must resolve the concrete git
   directory before creating a private empty hooks directory.
+
+---
 
 ## Mechanism
 
@@ -23,6 +27,8 @@ disabling hooks globally.
 
 - Create one empty `no-hooks` directory inside the resolved git directory.
 - Prefix only replay and fast-forward git commands with `-c core.hooksPath=<empty-dir>`.
+
+---
 
 ## Non-Goals
 

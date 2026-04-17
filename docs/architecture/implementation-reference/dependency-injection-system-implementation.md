@@ -262,10 +262,10 @@ class AsyncInjector:
 
 Key module entrypoints:
 
-- [`graph/core.py`](../../../packages/di-effect-core/src/di_effect_core.graph.py)
-- [`injector/core.py`](../../../packages/di-effect-core/src/di_effect_core.injector.py)
+- [`graph/core.py`](../../../packages/di-effect-core/src/di_effect_core/graph/__init__.py)
+- [`injector/core.py`](../../../packages/di-effect-core/src/di_effect_core/injector/__init__.py)
 - [`registry/registration.py`](../../../packages/di-effect-core/src/di_effect_core/registry/registration.py)
-- [`compiler/core.py`](../../../packages/di-effect-core/src/di_effect_core.compiler.py)
+- [`compiler/__init__.py`](../../../packages/di-effect-core/src/di_effect_core/compiler/__init__.py)
 - [`scope/manager.py`](../../../packages/di-effect-core/src/di_effect_core/scope/manager.py)
 
 ```text

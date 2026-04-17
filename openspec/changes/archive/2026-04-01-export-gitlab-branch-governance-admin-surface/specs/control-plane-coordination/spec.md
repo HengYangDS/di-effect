@@ -1,3 +1,7 @@
+# Delta for control-plane-coordination
+
+---
+
 ## MODIFIED Requirements
 
 ### Requirement: GitLab Branch Governance Baseline Is Tracked Locally

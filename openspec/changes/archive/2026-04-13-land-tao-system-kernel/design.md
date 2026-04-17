@@ -23,6 +23,8 @@ current active OpenSpec changes.
 This change exists to restore one explicit program boundary before the repository continues deeper
 destructive convergence.
 
+---
+
 ## Goals / Non-Goals
 
 ### Goals
@@ -38,6 +40,8 @@ destructive convergence.
 - fully implement every detached slice in this single OpenSpec increment
 - redefine official OpenSpec lifecycle semantics
 - introduce new truth centers for policy, eventing, or runtime orchestration
+
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -55,6 +59,8 @@ Repo-local layers remain additive only:
 1. package and docs compaction tooling.
 
 This change therefore reuses official OpenSpec semantics and adds no second lifecycle dialect.
+
+---
 
 ## Decisions
 
@@ -115,6 +121,8 @@ This means:
 1. doc compaction must reduce topic duplication,
 1. new owners must not be added until reuse or extraction has been judged explicitly.
 
+---
+
 ## Risks / Trade-offs
 
 ### Risk: umbrella change becomes another vague bucket
@@ -139,6 +147,8 @@ Mitigation:
 - enforce changed-scope proof first
 - reserve repo-wide proof for slice boundaries that truly need it
 
+---
+
 ## Migration Plan
 
 1. publish the full landing plan and fracture plan
@@ -153,6 +163,8 @@ Mitigation:
 1. land constitutional, proof, runtime, docs, and package slices in that order unless evidence
    forces reprioritization
 1. archive the change only after the branch is no longer a mixed mega-batch
+
+---
 
 ## Open Questions
 

@@ -130,13 +130,13 @@ This ADR defines which budgets apply.
 
 ### Key Object Mapping - SSOT
 
-| Component      | Data Structure                                                                                                                                                | Rationale                             |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| Mermaid export | [`DependencyGraph.to_mermaid`](../../../packages/di-effect-core/src/di_effect_core.graph.py)                                                             | Human review in Markdown              |
-| JSON export    | [`DependencyGraph.to_json`](../../../packages/di-effect-core/src/di_effect_core.graph.py)                                                                | CI analysis and tooling               |
-| Metadata       | node_count, edge_count                                                                                                                                        | Stable diagnostics                    |
-| Statistics     | [`GraphStatistics`](../../../packages/di-effect-core/src/di_effect_core/graph/models.py)                                                                      | Monitoring and debugging              |
-| Key metadata   | [`NameKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) / [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) | Preserve DepKey type and canonical ID |
+| Component      | Data Structure                                                                                                                                                        | Rationale                             |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Mermaid export | [`DependencyGraph.to_mermaid`](../../../packages/di-effect-core/src/di_effect_core/graph/__init__.py)                                                                 | Human review in Markdown              |
+| JSON export    | [`DependencyGraph.to_json`](../../../packages/di-effect-core/src/di_effect_core/graph/__init__.py)                                                                    | CI analysis and tooling               |
+| Metadata       | node_count, edge_count                                                                                                                                                | Stable diagnostics                    |
+| Statistics     | [`GraphStatistics`](../../../packages/di-effect-core/src/di_effect_core/graph/models.py)                                                                              | Monitoring and debugging              |
+| Key metadata   | [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/__init__.py) / [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/__init__.py) | Preserve DepKey type and canonical ID |
 
 ### Export Semantics - SSOT
 

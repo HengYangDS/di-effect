@@ -57,24 +57,29 @@ The migration-window pointer files have been removed from `planning/02`; only ar
 
 - Required execution companions:
 
-  - [Unattended Execution Full Roadmap](co-005-unattended-execution-full-roadmap.md)
-  - [Cutover Stage Orchestration Protocol](co-009-cutover-stage-orchestration-protocol.md)
-  - [Agentic Toolchain Runtime Stack](co-006-agentic-toolchain-runtime-stack.md)
+  - [Blueprint Index](../../operations/blueprint/README.md)
+  - [Spec Workflow](../../guides/reference/spec-workflow.md)
+  - [Kernel Convergence and Residue Erasure](../../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md)
   - [Archive: Information Architecture Canonicalization Plan](../ecosystem/archive/information-architecture-canonicalization-plan.md)
 
-Full document set:
+Tracked local document set:
 
-- [Enterprise Agentic Platform Cutover Playbook](co-001-enterprise-agentic-platform-cutover-playbook.md)
 - [Cross-Dialog Continuity Protocol](co-002-cross-dialog-continuity-protocol.md)
 - [Execution Checkpoint Log Template](co-003-execution-checkpoint-log-template.md)
-- [Toolchain Integration and Replacement Matrix](co-004-toolchain-integration-and-replacement-matrix.md)
-- [Unattended Execution Full Roadmap](co-005-unattended-execution-full-roadmap.md)
-- [Agentic Toolchain Runtime Stack](co-006-agentic-toolchain-runtime-stack.md)
-- [Provider Readiness Boundary Productionization Plan](co-007-provider-readiness-boundary-productionization-plan.md)
-- [Provider-Authority Acceptance Gate Catalog](co-008-provider-authority-acceptance-gate-catalog.md)
-- [Cutover Stage Orchestration Protocol](co-009-cutover-stage-orchestration-protocol.md)
-- [OpenSpec Inventory and Cutover Matrix](co-010-openspec-inventory-and-cutover-matrix.md)
 - [Operational Closeout Pilot Checklist And Dry-Run](co-011-operational-closeout-pilot-checklist-and-dry-run.md)
+
+Retired pointer set:
+
+- `co-001-enterprise-agentic-platform-cutover-playbook.md`
+- `co-004-toolchain-integration-and-replacement-matrix.md`
+- `co-005-unattended-execution-full-roadmap.md`
+- `co-006-agentic-toolchain-runtime-stack.md`
+- `co-007-provider-readiness-boundary-productionization-plan.md`
+- `co-008-provider-authority-acceptance-gate-catalog.md`
+- `co-009-cutover-stage-orchestration-protocol.md`
+- `co-010-openspec-inventory-and-cutover-matrix.md`
+
+Use the current authority mapping and blueprint sources above instead of the retired pointer set.
 
 Archived full-content copies (finalized):
 

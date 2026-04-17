@@ -11,6 +11,8 @@ This change reuses that same diff boundary for two remaining whole-repository va
 The slice intentionally leaves the current OpenSpec MCP smoke bootstrap path unchanged so it stays
 compatible with the live `proof-lane-execution` requirement already accepted on `dev`.
 
+---
+
 ## Decisions
 
 ### Generate a changed-files manifest for hosted pre-commit lanes
@@ -46,6 +48,8 @@ Why:
 
 - current live specs on `dev` still require that exact bootstrap path
 - switching MCP smoke commands would mix two independent behavior changes into one slice
+
+---
 
 ## Validation Plan
 

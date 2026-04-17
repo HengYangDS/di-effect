@@ -342,30 +342,30 @@ async def test_async_partial_failure_rollback() -> Any:
 
 ### ADR implementation checklist
 
-| ADR | Decision                      | Location                                                                                                                                                                                                |
-| --- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 001 | Immutability                  | di_effect_compat.attrs.frozen + collections/pmap.py (result/, graph/)                                                                                                                                   |
-| 002 | Five-layer architecture       | result/ + runtime/effect.py + computation/core.py + registry/ + injector/                                                                                                                               |
-| 004 | Injector.run() returns Result | injector/core.py                                                                                                                                                                                        |
-| 005 | Scope abstraction             | scope/manager.py + scope/state.py                                                                                                                                                                       |
-| 007 | Exception system              | exceptions/ (base.py + subclasses)                                                                                                                                                                      |
-| 008 | Backports integration         | computation/core.py, injector/asyncio.py                                                                                                                                                                |
-| 010 | AsyncInjector                 | injector/asyncio.py (asyncio.gather)                                                                                                                                                                    |
-| 012 | ThreadSafeInjector            | injector/threading.py (Scope writes locked)                                                                                                                                                             |
-| 013 | Progressive compilation       | compiler/core.py + injector/plan_ops                                                                                                                                                                    |
-| 015 | OpenTelemetry plugin          | hooks.py + [packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py](../../../packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py) |
-| 018 | Graph export + visualization  | graph/core.py (Mermaid/JSON/stats)                                                                                                                                                                      |
-| 023 | Result type definition        | result/base.py                                                                                                                                                                                          |
-| B-3 | Lazy[T] cycle breaking        | runtime/lazy.py (lazy-object-proxy)                                                                                                                                                                     |
+| ADR | Decision                      | Location                                                                                                                                                                                                        |
+| --- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 001 | Immutability                  | di_effect_compat.attrs.frozen + collections/pmap.py (result/, graph/)                                                                                                                                           |
+| 002 | Five-layer architecture       | result/ + runtime/effect.py + computation/core.py + registry/ + injector/                                                                                                                                       |
+| 004 | Injector.run() returns Result | injector/core.py                                                                                                                                                                                                |
+| 005 | Scope abstraction             | scope/manager.py + scope/state.py                                                                                                                                                                               |
+| 007 | Exception system              | exceptions/ (base.py + subclasses)                                                                                                                                                                              |
+| 008 | Backports integration         | computation/core.py, injector/asyncio.py                                                                                                                                                                        |
+| 010 | AsyncInjector                 | injector/asyncio.py (asyncio.gather)                                                                                                                                                                            |
+| 012 | ThreadSafeInjector            | injector/threading.py (Scope writes locked)                                                                                                                                                                     |
+| 013 | Progressive compilation       | compiler/core.py + injector/plan_ops                                                                                                                                                                            |
+| 015 | OpenTelemetry plugin          | hooks.py + [packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py](../../../packages/di-effect-adapters/src/di_effect_adapters/observability/plugins/opentelemetry.py) |
+| 018 | Graph export + visualization  | graph/core.py (Mermaid/JSON/stats)                                                                                                                                                                              |
+| 023 | Result type definition        | result/base.py                                                                                                                                                                                                  |
+| B-3 | Lazy[T] cycle breaking        | runtime/lazy.py (lazy-object-proxy)                                                                                                                                                                             |
 
 ### Code statistics
 
 Key module entrypoints:
 
 - [`runtime/effect.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py)
-- [`computation/core.py`](../../../packages/di-effect-core/src/di_effect_core.computation.py)
+- [`computation/core.py`](../../../packages/di-effect-core/src/di_effect_core/computation/__init__.py)
 - [`runtime/lazy.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/lazy.py)
-- [`plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py)
+- [`plugins/opentelemetry.py`](../../../packages/di-effect-adapters/src/di_effect_adapters/observability/plugins/opentelemetry.py)
 
 ```text
 Module Path Purpose

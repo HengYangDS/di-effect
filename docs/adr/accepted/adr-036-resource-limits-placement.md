@@ -77,8 +77,8 @@ This ADR resolves the placement question definitively.
 
 **Core Question**: Which safety mechanisms belong in
 [`di-effect-core`](../../../packages/di-effect-core/README.md) versus
-[`di-effect-core (dissolved)`](../../../packages/di-effect-core (dissolved)/README.md) (resilience) or
-[`di-effect-observability`](../../../packages/di-effect-observability/README.md) (monitoring)?
+[`di-effect-core (dissolved)`](../../../packages/di-effect-core/src/di_effect_core/runtime/resilience/__init__.py) (resilience) or
+[`di-effect-observability`](../../../packages/di-effect-adapters/src/di_effect_adapters/observability/__init__.py) (monitoring)?
 
 ### First-Principles Requirements - Invariants
 
@@ -148,15 +148,15 @@ patterns stay in perf.
 
 ### Package Responsibility Matrix - SSOT
 
-| Category                | Core ([`di-effect-core`](../../../packages/di-effect-core/README.md))                                                                                     | Perf ([`di-effect-core (dissolved)`](../../../packages/di-effect-core (dissolved)/README.md))         | Observability ([`di-effect-observability`](../../../packages/di-effect-observability/README.md)) |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| **DoS Prevention**      | Yes: MAX_RESOLUTION_DEPTH; MAX_DEPENDENCY_GRAPH_SIZE; stack overflow guards                                                                               | No                                                                            | Monitoring only                                                                                  |
-| **Contract Validation** | Yes: version checks; type validation; cycle detection                                                                                                     | No                                                                            | No                                                                                               |
-| **Resource Limits**     | Yes: graph size caps; resolution depth limits; singleton cache bounds                                                                                     | Yes: timeout policies; concurrency limits (bulkhead)                          | Yes: resource monitoring (psutil)                                                                |
-| **Resilience Patterns** | No                                                                                                                                                        | Yes: circuit breaker; retry with backoff; timeout wrapper; bulkhead isolation | No                                                                                               |
-| **Performance**         | Yes: basic caching (cachetools); lazy evaluation                                                                                                          | Yes: advanced caching (Redis); batching; parallel execution; query fusion     | No                                                                                               |
-| **Metrics/Tracing**     | Yes: basic hooks ([ADR-027](adr-027-hook-contracts.md)); audit metadata on [`Result`](../../../packages/di-effect-core/src/di_effect_core/result/base.py) | No                                                                            | Yes: Prometheus metrics; OpenTelemetry spans; structured logging                                 |
-| **Exceptions**          | Yes: DependencyError; ResolutionError; InvalidScopeError; ContractError; ResourceLimitError                                                               | Yes: CircuitBreakerOpenError; TimeoutError (wrapper); BulkheadFullError       | No                                                                                               |
+| Category                | Core ([`di-effect-core`](../../../packages/di-effect-core/README.md))                                                                                     | Perf ([`di-effect-core (dissolved)`](../../../packages/di-effect-core/src/di_effect_core/runtime/resilience/__init__.py)) | Observability ([`di-effect-observability`](../../../packages/di-effect-adapters/src/di_effect_adapters/observability/__init__.py)) |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **DoS Prevention**      | Yes: MAX_RESOLUTION_DEPTH; MAX_DEPENDENCY_GRAPH_SIZE; stack overflow guards                                                                               | No                                                                                                                        | Monitoring only                                                                                                                    |
+| **Contract Validation** | Yes: version checks; type validation; cycle detection                                                                                                     | No                                                                                                                        | No                                                                                                                                 |
+| **Resource Limits**     | Yes: graph size caps; resolution depth limits; singleton cache bounds                                                                                     | Yes: timeout policies; concurrency limits (bulkhead)                                                                      | Yes: resource monitoring (psutil)                                                                                                  |
+| **Resilience Patterns** | No                                                                                                                                                        | Yes: circuit breaker; retry with backoff; timeout wrapper; bulkhead isolation                                             | No                                                                                                                                 |
+| **Performance**         | Yes: basic caching (cachetools); lazy evaluation                                                                                                          | Yes: advanced caching (Redis); batching; parallel execution; query fusion                                                 | No                                                                                                                                 |
+| **Metrics/Tracing**     | Yes: basic hooks ([ADR-027](adr-027-hook-contracts.md)); audit metadata on [`Result`](../../../packages/di-effect-core/src/di_effect_core/result/base.py) | No                                                                                                                        | Yes: Prometheus metrics; OpenTelemetry spans; structured logging                                                                   |
+| **Exceptions**          | Yes: DependencyError; ResolutionError; InvalidScopeError; ContractError; ResourceLimitError                                                               | Yes: CircuitBreakerOpenError; TimeoutError (wrapper); BulkheadFullError                                                   | No                                                                                                                                 |
 
 ### Core Resource Limits (Existing in [constants.py](../../../packages/di-effect-core/src/di_effect_core/constants.py))
 
@@ -176,11 +176,11 @@ MAX_SINGLETON_CACHE_SIZE: Final[int] = 10_000  # Enforced in ScopeManager
 - `MAX_RESOLUTION_DEPTH`: Prevents unbounded recursion in dependency resolution (enforced in
   [`injector/resolve_ops/resolve.py`](../../../packages/di-effect-core/src/di_effect_core/injector/resolve_ops/resolve.py))
 - `MAX_DEPENDENCY_GRAPH_SIZE`: Prevents memory exhaustion from pathological graphs (enforced in
-  [`graph/core.py`](../../../packages/di-effect-core/src/di_effect_core.graph.py))
+  [`graph/core.py`](../../../packages/di-effect-core/src/di_effect_core/graph/__init__.py))
 - `DEFAULT_RESOLUTION_TIMEOUT_MS`: Guidance constant; actual timeout enforcement is in
-  [`timeout.py`](../../../packages/di-effect-core (dissolved)/src/di_effect_perf/resilience/timeout.py)
+  [`timeout.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/resilience/timeout.py)
 - `MAX_FACTORY_EXECUTION_TIME_MS`: Guidance constant; actual enforcement is in
-  [`di-effect-core (dissolved)`](../../../packages/di-effect-core (dissolved)/README.md) or user code
+  [`di-effect-core (dissolved)`](../../../packages/di-effect-core/src/di_effect_core/runtime/resilience/__init__.py) or user code
 - `MAX_SINGLETON_CACHE_SIZE`: Enforced in
   [`scope/manager.py`](../../../packages/di-effect-core/src/di_effect_core/scope/manager.py) to
   prevent unbounded cache growth
@@ -218,11 +218,11 @@ class CacheSizeExceededError(ResourceLimitError):
 
 Key resilience entrypoints:
 
-- [`circuit_breaker/core.py`](../../../packages/di-effect-core (dissolved)/src/di_effect_perf/resilience/circuit_breaker/core.py)
-- [`retry.py`](../../../packages/di-effect-core (dissolved)/src/di_effect_perf/resilience/retry.py)
-- [`timeout.py`](../../../packages/di-effect-core (dissolved)/src/di_effect_perf/resilience/timeout.py)
-- [`bulkhead.py`](../../../packages/di-effect-core (dissolved)/src/di_effect_perf/resilience/bulkhead.py)
-- [`guard.py`](../../../packages/di-effect-core (dissolved)/src/di_effect_perf/resilience/guard.py)
+- [`circuit_breaker/core.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/resilience/circuit_breaker/__init__.py)
+- [`retry.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/resilience/retry.py)
+- [`timeout.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/resilience/timeout.py)
+- [`bulkhead.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/resilience/bulkhead.py)
+- [`guard.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/resilience/guard.py)
 
 ```text
 # packages/di-effect-core (dissolved)/src/di_effect_perf/resilience/
@@ -237,10 +237,10 @@ guard.py             # Combined resilience guards
 
 Key observability entrypoints:
 
-- [`metrics.py`](../../../packages/di-effect-observability/src/di_effect_adapters.observability/metrics.py)
-- [`plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py)
-- [`logging.py`](../../../packages/di-effect-observability/src/di_effect_adapters.observability/logging.py)
-- [`resources.py`](../../../packages/di-effect-observability/src/di_effect_adapters.observability/resources.py)
+- [`metrics.py`](../../../packages/di-effect-adapters/src/di_effect_adapters/observability/metrics.py)
+- [`plugins/opentelemetry.py`](../../../packages/di-effect-adapters/src/di_effect_adapters/observability/plugins/opentelemetry.py)
+- [`logging.py`](../../../packages/di-effect-adapters/src/di_effect_adapters/observability/logging.py)
+- [`resources.py`](../../../packages/di-effect-adapters/src/di_effect_adapters/observability/resources.py)
 
 ```text
 # packages/di-effect-observability/src/di_effect_adapters.observability/
@@ -299,7 +299,7 @@ Examples:
 
 ### When to Add Features to Perf
 
-Add to [`di-effect-core (dissolved)`](../../../packages/di-effect-core (dissolved)/README.md) when the feature:
+Add to [`di-effect-core (dissolved)`](../../../packages/di-effect-core/src/di_effect_core/runtime/resilience/__init__.py) when the feature:
 
 - Handles operational failures (network timeouts, service degradation)
 - Requires external dependencies (Redis, tenacity)
@@ -314,7 +314,7 @@ Examples:
 
 ### When to Add Features to Observability
 
-Add to [`di-effect-observability`](../../../packages/di-effect-observability/README.md) when the
+Add to [`di-effect-observability`](../../../packages/di-effect-adapters/src/di_effect_adapters/observability/__init__.py) when the
 feature:
 
 - Collects metrics or traces for monitoring
@@ -405,9 +405,9 @@ operational resilience and monitoring via hooks.
   exceptions remain in core (unchanged)
 - [`DIConfig.limits`](../../../packages/di-effect-core/src/di_effect_core/injector/config.py)
   allows per-injector overrides; defaults remain the constants
-- Existing [`di-effect-core (dissolved)`](../../../packages/di-effect-core (dissolved)/README.md) resilience patterns remain
+- Existing [`di-effect-core (dissolved)`](../../../packages/di-effect-core/src/di_effect_core/runtime/resilience/__init__.py) resilience patterns remain
   (unchanged)
-- Existing [`di-effect-observability`](../../../packages/di-effect-observability/README.md)
+- Existing [`di-effect-observability`](../../../packages/di-effect-adapters/src/di_effect_adapters/observability/__init__.py)
   monitoring remains (unchanged)
 - Breaking change: remove global resource limit helpers in favor of per-injector
   [`DIConfig.limits`](../../../packages/di-effect-core/src/di_effect_core/injector/config.py)

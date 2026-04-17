@@ -110,7 +110,7 @@ Developers who need to understand the internal module layout and extension mecha
   **[`normalize/`](../../../packages/di-effect-core/src/di_effect_core/normalize/)**,
   **[`events/`](../../../packages/di-effect-core/src/di_effect_core/events/)**
 - **OpenTelemetry plugin** - extension-only
-  ([`packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py))
+  ([`packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py`](../../../packages/di-effect-adapters/src/di_effect_adapters/observability/plugins/opentelemetry.py))
 
 #### Dependency graph
 

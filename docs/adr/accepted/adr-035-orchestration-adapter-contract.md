@@ -154,11 +154,11 @@ artifacts with deterministic ordering, explicit policy precedence, and parity te
 
 ### Key Properties Coverage
 
-| Invariant      | How the design guarantees it                                                                                                    |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Determinism    | Stable ordering and deterministic export identifiers                                                                            |
-| Parity         | Adapter parity tests against local [`Injector`](../../../packages/di-effect-core/src/di_effect_core.injector.py) execution |
-| Extension-only | Adapters live in extensions; core remains unchanged                                                                             |
+| Invariant      | How the design guarantees it                                                                                                        |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Determinism    | Stable ordering and deterministic export identifiers                                                                                |
+| Parity         | Adapter parity tests against local [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/__init__.py) execution |
+| Extension-only | Adapters live in extensions; core remains unchanged                                                                                 |
 
 ### Key Object Mapping - SSOT
 

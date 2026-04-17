@@ -12,6 +12,8 @@ convergence:
 The change must stay cross-platform. Project-owned scripts remain Python-based, while the GitLab
 template keeps Linux-specific shell only inside the hosted Linux runner surface.
 
+---
+
 ## Decisions
 
 ### Install `pre-commit` explicitly in hook-backed hosted jobs
@@ -35,12 +37,16 @@ Why:
 - direct file-path module loading no longer fails before repository Python paths are seeded
 - the change is minimal and does not alter validation behavior or reporting semantics
 
+---
+
 ## Rejected Alternatives
 
 - Add `pre-commit` permanently to every shared bootstrap path: rejected because only two hosted jobs
   need the command and wider installation increases CI churn.
 - Wrap `check_pipeline_specs.py` in a shell launcher: rejected because it would move a Python import
   ordering problem into another execution surface without fixing the module itself.
+
+---
 
 ## Validation Plan
 

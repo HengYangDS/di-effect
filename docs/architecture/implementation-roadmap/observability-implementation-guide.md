@@ -29,7 +29,7 @@ flowchart LR
 
 #### Implementation Patterns
 
-##### Pattern 1: Development/Debug - Simple Formatting
+#### Pattern 1: Development/Debug - Simple Formatting
 
 ```python
 from di_effect_core.injector import Injector
@@ -50,7 +50,7 @@ stats = graph.get_statistics()
 formatted = format_statistics_text(stats)
 ```
 
-##### Pattern 2: Production - Structured Logging
+#### Pattern 2: Production - Structured Logging
 
 ```python
 import structlog
@@ -63,7 +63,7 @@ stats = graph.get_statistics()
 logger.info("graph_statistics", **stats.to_dict())
 ```
 
-##### Pattern 3: Monitoring/APM Integration - extension-only
+#### Pattern 3: Monitoring/APM Integration - extension-only
 
 ```python
 ## extension-only: di-effect-observability

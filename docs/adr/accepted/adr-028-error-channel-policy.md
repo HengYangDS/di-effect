@@ -150,7 +150,7 @@ failures, with explicit conversion at defined boundaries only.
 
 **Notes**:
 
-- [`Injector.run`](../../../packages/di-effect-core/src/di_effect_core.injector.py) returns
+- [`Injector.run`](../../../packages/di-effect-core/src/di_effect_core/injector/__init__.py) returns
   `Result[E, T]` for business errors and raises framework exceptions
   ([ADR-004](adr-004-di-run-return.md)).
 - Framework exceptions must inherit from

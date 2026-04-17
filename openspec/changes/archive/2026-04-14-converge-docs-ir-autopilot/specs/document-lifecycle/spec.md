@@ -2,6 +2,8 @@
 
 ## Capability: `document-lifecycle`
 
+---
+
 ## ADDED Requirements
 
 ### Requirement: Package-Owned Documentation Truth Sources

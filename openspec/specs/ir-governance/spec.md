@@ -1,12 +1,20 @@
 # ir-governance Specification
 
 ## Purpose
-TBD - created by archiving change ir-execution-stages-3-4. Update Purpose after archive.
+
+TBD: created by archiving change `ir-execution-stages-3-4`. Update this Purpose section
+after archive review completes.
+
+---
+
 ## Requirements
+
 ### Requirement: REQ-IR-002
+
 The system MUST support Rust-backed IR hashing.
 
 #### Scenario: rust-backed-canonical-hash
+
 - When `di-effect-ir-canonicalizer` is installed.
 - Then `canonicalize_ir` MUST delegate to the Rust engine for performance and consistency.
 - And the result MUST match the expected deterministic SHA-256 hash.
@@ -21,4 +29,3 @@ IR canonicalization MUST use a recursive sorted key strategy for JSON stability.
 - WHEN canonicalized by the Rust engine and Python engine
 - THEN the output strings MUST have all keys at all levels sorted alphabetically
 - AND both SHA-256 digests MUST be identical
-

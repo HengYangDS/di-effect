@@ -42,9 +42,9 @@ The second problem remains:
   unrelated systems stored under one name
 - [`di-effect-cli`](../../../packages/di-effect-cli/README.md) is too narrow in name for the actual
   local human and agent surface the repository needs
-- [`di-effect-core (dissolved)`](../../../packages/di-effect-core (dissolved)/README.md) is a cross-cutting residue bucket,
+- [`di-effect-core (dissolved)`](../../../packages/di-effect-core/src/di_effect_core/runtime/resilience/__init__.py) is a cross-cutting residue bucket,
   not a clean ontology
-- [`di-effect-data (dataeng)`](../../../packages/di-effect-data (dataeng)/README.md) is an execution slice of the
+- [`di-effect-data (dataeng)`](../../../packages/di-effect-data/src/di_effect_data/dataeng/__init__.py) is an execution slice of the
   data domain, not an independent root
 - the package model still reads as one flattened list even though the repository is a self-hosting
   system plus the `di-effect` capability system under one kernel
@@ -186,23 +186,23 @@ Within those tracks, package roles stay minimal:
 
 The target canonical package array is therefore:
 
-| Track        | Role         | Canonical package         | Meaning                                                          |
-| ------------ | ------------ | ------------------------- | ---------------------------------------------------------------- |
-| `shared`     | `kernel`     | `di-effect-core`          | pure kernel semantics                                            |
-| `shared`     | `foundation` | `di-effect-compat`        | version and runtime compatibility boundary                       |
-| `shared`     | `foundation` | `di-effect-stdlib`        | generic utility substrate                                        |
-| `shared`     | `contracts`  | `di-effect-contracts`     | provider-neutral declarations, schemas, registries, manifests    |
-| `shared`     | `surface`    | `di-effect-core (runtime.invocation)`       | CLI, MCP, API, web, and other invocation surfaces                |
-| `shared`     | `adapter`    | `di-effect-adapters`      | provider-specific integrations and backend bindings              |
-| `shared`     | `proof`      | `di-effect-test`          | shared verification helpers and fixtures                         |
-| `system`     | `subject`    | `di-effect-governance`    | subject-transition-chronicle and repository governance semantics |
-| `system`     | `surface`    | `di-effect-cli`           | local human and agent interaction shell for the repository       |
-| `system`     | `operations` | `di-effect-tooling`       | build, sync, generation, packaging, docsops, quality automation  |
-| `capability` | `subject`    | `di-effect-ai`            | provider-neutral agent and model semantics                       |
-| `capability` | `subject`    | `di-effect-data`          | data-domain runtime and transforms                               |
-| `capability` | `subject`    | `di-effect-orchestration` | provider-neutral orchestration semantics                         |
-| `capability` | `subject`    | `di-effect-observability` | provider-neutral observation semantics                           |
-| `capability` | `subject`    | `di-effect-security`      | provider-neutral security semantics                              |
+| Track        | Role         | Canonical package                     | Meaning                                                          |
+| ------------ | ------------ | ------------------------------------- | ---------------------------------------------------------------- |
+| `shared`     | `kernel`     | `di-effect-core`                      | pure kernel semantics                                            |
+| `shared`     | `foundation` | `di-effect-compat`                    | version and runtime compatibility boundary                       |
+| `shared`     | `foundation` | `di-effect-stdlib`                    | generic utility substrate                                        |
+| `shared`     | `contracts`  | `di-effect-contracts`                 | provider-neutral declarations, schemas, registries, manifests    |
+| `shared`     | `surface`    | `di-effect-core (runtime.invocation)` | CLI, MCP, API, web, and other invocation surfaces                |
+| `shared`     | `adapter`    | `di-effect-adapters`                  | provider-specific integrations and backend bindings              |
+| `shared`     | `proof`      | `di-effect-test`                      | shared verification helpers and fixtures                         |
+| `system`     | `subject`    | `di-effect-governance`                | subject-transition-chronicle and repository governance semantics |
+| `system`     | `surface`    | `di-effect-cli`                       | local human and agent interaction shell for the repository       |
+| `system`     | `operations` | `di-effect-tooling`                   | build, sync, generation, packaging, docsops, quality automation  |
+| `capability` | `subject`    | `di-effect-ai`                        | provider-neutral agent and model semantics                       |
+| `capability` | `subject`    | `di-effect-data`                      | data-domain runtime and transforms                               |
+| `capability` | `subject`    | `di-effect-orchestration`             | provider-neutral orchestration semantics                         |
+| `capability` | `subject`    | `di-effect-observability`             | provider-neutral observation semantics                           |
+| `capability` | `subject`    | `di-effect-security`                  | provider-neutral security semantics                              |
 
 There is intentionally no target-state root package for `db`, `cloud`, `api`, `web`, or `perf`.
 Those are staging shells or residue, not ontology anchors. `di-effect-cli` is treated differently:
@@ -211,10 +211,10 @@ system surface instead of being misclassified as a shared invocation root.
 
 `di-effect-core (runtime.invocation)` and `di-effect-adapters` now exist physically and own the shared invocation and
 adapter substrates. During migration, the current physical hosts
-[`di-effect-core (runtime.invocation.api)`](../../../packages/di-effect-core (runtime.invocation.api)/README.md),
-[`di-effect-core (runtime.invocation.web)`](../../../packages/di-effect-core (runtime.invocation.web)/README.md),
-[`di-effect-db`](../../../packages/di-effect-db/README.md), and
-[`di-effect-cloud`](../../../packages/di-effect-cloud/README.md) may temporarily serve as staging
+[`di-effect-core (runtime.invocation.api)`](../../../packages/di-effect-core/src/di_effect_core/runtime/invocation/api/__init__.py),
+[`di-effect-core (runtime.invocation.web)`](../../../packages/di-effect-core/src/di_effect_core/runtime/invocation/web/__init__.py),
+[`di-effect-db`](../../../packages/di-effect-adapters/src/di_effect_adapters/db/__init__.py), and
+[`di-effect-cloud`](../../../packages/di-effect-adapters/src/di_effect_adapters/cloud/__init__.py) may temporarily serve as staging
 hosts around transport-specific or provider-specific residue until the target packages fully absorb
 their shared concerns.
 
@@ -571,28 +571,28 @@ rooted in anchors and intermediate structures, not in the historical package arr
 
 ## Target Fold Map
 
-| Current package           | Target state                                                                                |
-| ------------------------- | ------------------------------------------------------------------------------------------- |
-| `di-effect-core (runtime.async_)`         | fold into `di-effect-core` or `di-effect-stdlib` by ontology                                |
-| `di-effect-stdlib (collections.bidict)`   | fold into `di-effect-stdlib`                                                                |
-| `di-effect-core (collections.fp)`            | fold into `di-effect-core`                                                                  |
-| `di-effect-data (dataeng)`       | fold into `di-effect-data`                                                                  |
-| `di-effect-data (dataframe)`     | fold into `di-effect-data`                                                                  |
-| `di-effect-data (distributed)`   | fold into `di-effect-data`                                                                  |
-| `di-effect-orchestration (events)`        | split across `di-effect-orchestration`, `di-effect-contracts`, and `di-effect-adapters`     |
-| `di-effect-orchestration (reactive)`      | fold into `di-effect-orchestration`                                                         |
-| `di-effect-orchestration (saga)`          | fold into `di-effect-orchestration`                                                         |
-| `di-effect-orchestration (streaming)`        | split across `di-effect-orchestration` and `di-effect-adapters`                             |
-| `di-effect-stdlib (serialization)` | fold into `di-effect-stdlib`                                                                |
-| `di-effect-stdlib (sys_)`        | fold into `di-effect-stdlib`                                                                |
-| `di-effect-stdlib (text)`          | fold into `di-effect-stdlib`                                                                |
-| `di-effect-stdlib (validators)`    | fold into `di-effect-stdlib` or `di-effect-contracts` by ownership                          |
-| `di-effect-core (dissolved)`          | dissolve into `di-effect-core`, `di-effect-stdlib`, `di-effect-observability`, and adapters |
-| `di-effect-db`            | dissolve staging host into `di-effect-adapters`                                             |
-| `di-effect-cloud`         | dissolve staging host into `di-effect-adapters`                                             |
-| `di-effect-cli`           | dissolve staging host into `di-effect-core (runtime.invocation)`                                              |
-| `di-effect-core (runtime.invocation.api)`           | dissolve staging host into `di-effect-core (runtime.invocation)` or `di-effect-adapters` by ownership         |
-| `di-effect-core (runtime.invocation.web)`           | dissolve staging host into `di-effect-core (runtime.invocation)` or `di-effect-adapters` by ownership         |
+| Current package                           | Target state                                                                                          |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `di-effect-core (runtime.async_)`         | fold into `di-effect-core` or `di-effect-stdlib` by ontology                                          |
+| `di-effect-stdlib (collections.bidict)`   | fold into `di-effect-stdlib`                                                                          |
+| `di-effect-core (collections.fp)`         | fold into `di-effect-core`                                                                            |
+| `di-effect-data (dataeng)`                | fold into `di-effect-data`                                                                            |
+| `di-effect-data (dataframe)`              | fold into `di-effect-data`                                                                            |
+| `di-effect-data (distributed)`            | fold into `di-effect-data`                                                                            |
+| `di-effect-orchestration (events)`        | split across `di-effect-orchestration`, `di-effect-contracts`, and `di-effect-adapters`               |
+| `di-effect-orchestration (reactive)`      | fold into `di-effect-orchestration`                                                                   |
+| `di-effect-orchestration (saga)`          | fold into `di-effect-orchestration`                                                                   |
+| `di-effect-orchestration (streaming)`     | split across `di-effect-orchestration` and `di-effect-adapters`                                       |
+| `di-effect-stdlib (serialization)`        | fold into `di-effect-stdlib`                                                                          |
+| `di-effect-stdlib (sys_)`                 | fold into `di-effect-stdlib`                                                                          |
+| `di-effect-stdlib (text)`                 | fold into `di-effect-stdlib`                                                                          |
+| `di-effect-stdlib (validators)`           | fold into `di-effect-stdlib` or `di-effect-contracts` by ownership                                    |
+| `di-effect-core (dissolved)`              | dissolve into `di-effect-core`, `di-effect-stdlib`, `di-effect-observability`, and adapters           |
+| `di-effect-db`                            | dissolve staging host into `di-effect-adapters`                                                       |
+| `di-effect-cloud`                         | dissolve staging host into `di-effect-adapters`                                                       |
+| `di-effect-cli`                           | dissolve staging host into `di-effect-core (runtime.invocation)`                                      |
+| `di-effect-core (runtime.invocation.api)` | dissolve staging host into `di-effect-core (runtime.invocation)` or `di-effect-adapters` by ownership |
+| `di-effect-core (runtime.invocation.web)` | dissolve staging host into `di-effect-core (runtime.invocation)` or `di-effect-adapters` by ownership |
 
 ---
 

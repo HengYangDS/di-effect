@@ -260,7 +260,7 @@ flowchart LR
  class Thread,Async highlight
 ```
 
-##### Diagram Highlights (Continued 3)
+#### Diagram Highlights (Continued 3)
 
 1. **Clear execution flow**: User computation -> resolve dependencies -> run -> return Result[E, T].
 1. **Component separation**: Layer 3 manages registration and lifecycle, Layer 4 orchestrates and
@@ -282,7 +282,7 @@ flowchart LR
 
 #### Core types
 
-##### Scope Enum - ADR-005
+#### Scope Enum - ADR-005
 
 **Scope types**:
 
@@ -316,7 +316,7 @@ class Registration:
     scope: Scope
 ```
 
-##### DependencyGraph - ADR-001
+#### DependencyGraph - ADR-001
 
 **Design constraint**: Immutable persistent graph (pyrsistent); updates return new instances.
 
@@ -373,7 +373,7 @@ class DependencyGraph:
 
 > **Tip**: The full implementation includes detect_cycles and to_mermaid. See the source.
 
-##### Injector - ADR-003, ADR-005
+#### Injector - ADR-003, ADR-005
 
 **Core responsibilities**:
 
@@ -464,7 +464,7 @@ class Injector:
 
 > **Tip**: The full implementation includes resolve_all and error suggestions. See the source.
 
-##### ThreadSafeInjector - ADR-012
+#### ThreadSafeInjector - ADR-012
 
 **Use cases**: Flask/Django multithreading, worker thread pools
 
@@ -499,7 +499,7 @@ class ThreadSafeInjector(Injector):
         )
 ```
 
-##### AsyncInjector - ADR-010
+#### AsyncInjector - ADR-010
 
 **Use cases**: FastAPI, aiohttp, async orchestration
 
@@ -655,7 +655,7 @@ flowchart LR
  class A,B layer1
 ```
 
-##### Diagram Highlights (Continued 4)
+#### Diagram Highlights (Continued 4)
 
 1. **Break cycles**: ClassA directly depends on B, B lazily depends on A.
 1. **Dependency distinction**: solid edge is direct, dashed edge is Lazy.
