@@ -7,7 +7,9 @@
 How proof lanes execute safely, batch work, and verify end-to-end operational flows.
 
 ---
+
 ## Requirements
+
 ### Requirement: Pre-commit Uses a Safe File-Scoped Fast Path
 
 The repository pre-commit hook MUST prefer explicit file-scoped execution only when staged
@@ -1608,4 +1610,3 @@ Hosted GitLab `policy`, `precommit`, and `gitleaks` proof lanes that run on clea
 - AND `DI_EFFECT_ALLOW_MCP_SERVICE_BYPASS=1` with a non-empty bypass reason is set
 - THEN the proof MAY emit the tracked bypass audit event and succeed for the missing `youtrack`
   evidence
-
