@@ -14,7 +14,10 @@ from tests._toml import write_toml_text_file
 # ============================================================================
 
 
-def test_build_report_ignores_primary_report_history_for_nested_non_checkout_root(tmp_path):
+def test_build_report_ignores_primary_report_history_for_nested_non_checkout_root(
+    tmp_path,
+    monkeypatch,
+):
     checkout_root = tmp_path / 'checkout'
     checkout_root.mkdir(parents=True, exist_ok=True)
     (checkout_root / '.git').mkdir(parents=True, exist_ok=True)
@@ -51,6 +54,34 @@ def test_build_report_ignores_primary_report_history_for_nested_non_checkout_roo
         ),
         encoding='utf-8',
     )
+    runtime_reports = checkout_root / 'var' / 'reports' / 'tests' / 'runtime'
+    runtime_reports.mkdir(parents=True, exist_ok=True)
+    write_json_document_file(
+        runtime_reports / 'summary.json',
+        {'status': 'failed', 'exit_code': 1, 'outcomes': {'failed': 1}},
+        indent=None,
+        ensure_ascii=True,
+    )
+    (runtime_reports / 'coverage.xml').write_text(
+        '\n'.join(
+            [
+                '<coverage line-rate="0.80">',
+                '  <packages>',
+                '    <package name="pkg">',
+                '      <classes>',
+                '        <class filename="packages/a.py">',
+                '          <lines><line number="1" hits="0"/></lines>',
+                '        </class>',
+                '      </classes>',
+                '    </package>',
+                '  </packages>',
+                '</coverage>',
+            ]
+        ),
+        encoding='utf-8',
+    )
+    monkeypatch.setenv('DI_EFFECT_TEST_REPORT_DIR', str(runtime_reports))
+    monkeypatch.setenv('DI_EFFECT_COVERAGE_XML', str(runtime_reports / 'coverage.xml'))
 
     root = checkout_root / 'var' / 'reports' / 'tests' / 'pytest-temp' / 'case'
     chronicle_path = root / 'var' / 'system' / 'chronicle.jsonl'

@@ -40,3 +40,5 @@ marker as non-checkout roots, even when those directories live under a real chec
 - THEN it MUST treat the nested root as a non-checkout root
 - AND it MUST NOT resolve sibling worktree reports or coverage files as if they belonged to the
   configured root
+- AND it MUST ignore surrounding `DI_EFFECT_TEST_REPORT_DIR` and `DI_EFFECT_COVERAGE_XML` runtime
+  env when those env values point outside the non-checkout root

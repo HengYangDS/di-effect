@@ -118,6 +118,11 @@ def serialize_input_resolution(resolution: Dict[str, object]) -> Dict[str, objec
 # ============================================================================
 
 
+def _is_checkout_root(root: Path) -> bool:
+    """Return whether one discovery root is a real checkout root."""
+    return root.is_dir() and (root / '.git').exists()
+
+
 def _resolve_evidence_root(
     *,
     root: Path,
@@ -134,10 +139,11 @@ def _resolve_evidence_root(
     Returns:
         Dict[str, object]: Resolution payload.
     """
-    runtime_evidence_root = resolve_runtime_evidence_dir(root, None, None)
     candidates = [('configured', configured_path)]
-    if runtime_evidence_root is not None:
-        candidates.append(('runtime_evidence', runtime_evidence_root))
+    if _is_checkout_root(root):
+        runtime_evidence_root = resolve_runtime_evidence_dir(root, None, None)
+        if runtime_evidence_root is not None:
+            candidates.append(('runtime_evidence', runtime_evidence_root))
     if primary_root is not None:
         candidates.append(('primary_worktree_evidence', primary_root / 'var' / 'evidence'))
     return _select_input_resolution(
@@ -162,7 +168,7 @@ def _resolve_discovery_primary_root(
     Returns:
         Optional[Path]: Primary worktree root when the input root is a checkout, otherwise None.
     """
-    if not root.is_dir() or not (root / '.git').exists():
+    if not _is_checkout_root(root):
         return None
     return resolve_primary_worktree_root(
         root,
@@ -262,12 +268,13 @@ def _resolve_coverage_xml_input(
         primary_root=primary_root,
     )
     candidates = [('configured', configured_path)]
-    raw_env_path = str(os.environ.get(_COVERAGE_XML_ENV) or '').strip()
-    if raw_env_path:
-        env_path = Path(raw_env_path)
-        if not env_path.is_absolute():
-            env_path = (root / env_path).resolve()
-        candidates.append(('runtime_env', env_path))
+    if _is_checkout_root(root):
+        raw_env_path = str(os.environ.get(_COVERAGE_XML_ENV) or '').strip()
+        if raw_env_path:
+            env_path = Path(raw_env_path)
+            if not env_path.is_absolute():
+                env_path = (root / env_path).resolve()
+            candidates.append(('runtime_env', env_path))
     candidates.append(('tests_summary_peer', tests_summary_path.parent / configured_path.name))
     for label, report_root in report_roots:
         candidates.append((f'{label}_configured_name', report_root / configured_path.name))
@@ -299,12 +306,13 @@ def _candidate_test_report_roots(
         List[Tuple[str, Path]]: Ordered report-root candidates.
     """
     candidates: List[Tuple[str, Path]] = [('configured_report_root', configured_root)]
-    raw_report_dir = str(os.environ.get(_TEST_REPORT_DIR_ENV) or '').strip()
-    if raw_report_dir:
-        report_dir = Path(raw_report_dir)
-        if not report_dir.is_absolute():
-            report_dir = (root / report_dir).resolve()
-        candidates.append(('runtime_report_root', report_dir))
+    if _is_checkout_root(root):
+        raw_report_dir = str(os.environ.get(_TEST_REPORT_DIR_ENV) or '').strip()
+        if raw_report_dir:
+            report_dir = Path(raw_report_dir)
+            if not report_dir.is_absolute():
+                report_dir = (root / report_dir).resolve()
+            candidates.append(('runtime_report_root', report_dir))
     if primary_root is not None:
         candidates.append(('primary_report_root', primary_root / 'var' / 'reports' / 'tests'))
     candidates.append(('default_report_root', root / 'var' / 'reports' / 'tests'))
