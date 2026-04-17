@@ -107,6 +107,22 @@ def test_repo_gitlab_template_bootstraps_actionlint_for_github_ci_targets():
     assert '\\\\.github/workflows/.*' in content
 
 
+def test_repo_gitlab_template_pins_duckdb_for_arm64_legacy_compat_lanes():
+    gitlab_rel = checker.TEMPLATE_PATHS['gitlab']  # noqa: SLF001
+    content = (checker.repo_root() / gitlab_rel).read_text(encoding='utf-8')
+
+    assert 'requirements-gitlab-python-compat-aarch64.txt' in content
+    assert '3.7|3.8)' in content
+    assert (
+        'uv pip install --system -c "${compat_constraints}" -r .config/requirements/requirements-dev.txt'
+        in content
+    )
+    assert (
+        'python -m pip install -c "${compat_constraints}" -r .config/requirements/requirements-dev.txt'
+        in content
+    )
+
+
 def test_repo_templates_scope_precommit_and_raw_gitleaks_to_diff():
     for rel_path in checker.TEMPLATE_PATHS.values():  # noqa: SLF001
         content = (checker.repo_root() / rel_path).read_text(encoding='utf-8')

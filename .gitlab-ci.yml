@@ -111,10 +111,28 @@ before_script:
     printf '{\n  "version": 1,\n  "entries": {}\n}\n' > var/cache/cli_inventory.json
   fi
 - |
+  compat_constraints=""
+  case "$(uname -m)" in
+    aarch64|arm64)
+      case "${PYTHON_VERSION:-}" in
+        3.7|3.8)
+          compat_constraints=".config/requirements/requirements-gitlab-python-compat-aarch64.txt"
+          ;;
+      esac
+      ;;
+  esac
   if command -v uv >/dev/null 2>&1; then
-    uv pip install --system -r .config/requirements/requirements-dev.txt
+    if [ -n "${compat_constraints}" ]; then
+      uv pip install --system -c "${compat_constraints}" -r .config/requirements/requirements-dev.txt
+    else
+      uv pip install --system -r .config/requirements/requirements-dev.txt
+    fi
   else
-    python -m pip install -r .config/requirements/requirements-dev.txt
+    if [ -n "${compat_constraints}" ]; then
+      python -m pip install -c "${compat_constraints}" -r .config/requirements/requirements-dev.txt
+    else
+      python -m pip install -r .config/requirements/requirements-dev.txt
+    fi
   fi
 
 .install_node_24: &install_node_24 |

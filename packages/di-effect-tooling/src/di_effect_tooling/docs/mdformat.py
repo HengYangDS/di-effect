@@ -42,6 +42,7 @@ def override_thematic_break_renderer() -> None:
     renderer = cast(Any, importlib.import_module('mdformat.renderer'))
 
     def hr(_node, _context) -> str:
+        """Render thematic breaks with the repo's canonical marker."""
         return '---'
 
     renderer.DEFAULT_RENDERERS = MappingProxyType(
@@ -106,7 +107,8 @@ def format_markdown(path: Path, content: str, *, config_dir: Optional[Path]) -> 
         if opts.get('codeformatters') is None
         else list(opts['codeformatters'])
     )
-    protected_content, protected_math_blocks = _protect_math_blocks(content)
+    protected_content, protected_frontmatter_blocks = _protect_frontmatter(content)
+    protected_content, protected_math_blocks = _protect_math_blocks(protected_content)
 
     try:
         formatted = cast(
@@ -122,6 +124,7 @@ def format_markdown(path: Path, content: str, *, config_dir: Optional[Path]) -> 
     except ModuleNotFoundError as exc:
         raise _build_mdformat_runtime_error(exc) from exc
     restored = _restore_math_blocks(formatted, protected_math_blocks)
+    restored = _restore_frontmatter(restored, protected_frontmatter_blocks)
     normalized = _collapse_extra_blank_lines(restored)
     stabilized = _restore_required_blank_lines(normalized)
     newline = detect_newline_type(content, opts['end_of_line'])
@@ -156,11 +159,38 @@ def _protect_math_blocks(markdown: str) -> Tuple[str, List[str]]:
     return protected, blocks
 
 
+def _protect_frontmatter(markdown: str) -> Tuple[str, List[str]]:
+    """Protect one leading YAML frontmatter block from mdformat parsing."""
+    lines = markdown.splitlines(keepends=True)
+    if not lines or lines[0].rstrip('\r\n') != '---':
+        return markdown, []
+
+    closing_idx = None
+    for idx in range(1, len(lines)):
+        if lines[idx].rstrip('\r\n') == '---':
+            closing_idx = idx
+            break
+    if closing_idx is None:
+        return markdown, []
+
+    block = ''.join(lines[: closing_idx + 1])
+    remainder = ''.join(lines[closing_idx + 1 :])
+    return '@@DI_EFFECT_FRONTMATTER_BLOCK_0@@{0}'.format(remainder), [block]
+
+
 def _restore_math_blocks(markdown: str, blocks: List[str]) -> str:
     """Restore protected $$...$$ math blocks after formatting."""
     restored = markdown
     for idx, block in enumerate(blocks):
         restored = restored.replace('@@DI_EFFECT_MATH_BLOCK_{0}@@'.format(idx), block)
+    return restored
+
+
+def _restore_frontmatter(markdown: str, blocks: List[str]) -> str:
+    """Restore protected frontmatter blocks after formatting."""
+    restored = markdown
+    for idx, block in enumerate(blocks):
+        restored = restored.replace('@@DI_EFFECT_FRONTMATTER_BLOCK_{0}@@'.format(idx), block)
     return restored
 
 

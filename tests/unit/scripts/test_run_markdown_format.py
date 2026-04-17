@@ -4,6 +4,9 @@
 # Imports
 # ============================================================================
 
+from pathlib import Path
+from types import SimpleNamespace
+
 import di_effect_tooling.docs.mdformat as mdformat_utils  # noqa: PLR0402
 
 # ============================================================================
@@ -43,6 +46,73 @@ def test_restore_math_blocks_after_external_rewrite_keeps_math_unchanged():
 
     assert '$$T_{\\mathrm{T2O}}=T_{\\mathrm{md}}+T_{\\mathrm{gw}}$$' in restored
     assert 'line A updated' in restored
+
+
+def test_protect_frontmatter_roundtrip_preserves_bytes():
+    source = '---\nStatus: stable\nDate: 2026-04-14\n---\n\n# Title\n'
+
+    protected, blocks = mdformat_utils._protect_frontmatter(source)  # noqa: SLF001
+    restored = mdformat_utils._restore_frontmatter(protected, blocks)  # noqa: SLF001
+
+    assert blocks == ['---\nStatus: stable\nDate: 2026-04-14\n---\n']
+    assert protected == '@@DI_EFFECT_FRONTMATTER_BLOCK_0@@\n# Title\n'
+    assert restored == source
+
+
+def test_protect_frontmatter_ignores_missing_closing_marker():
+    source = '---\n# Title\n'
+
+    protected, blocks = mdformat_utils._protect_frontmatter(source)  # noqa: SLF001
+
+    assert protected == source
+    assert blocks == []
+
+
+def test_format_markdown_restores_frontmatter_after_mdformat_rewrite(monkeypatch):
+    calls = []
+
+    def _fake_text(markdown, **_kwargs):
+        calls.append(markdown)
+        if markdown.startswith('---'):
+            return '---\n\n## Status: stable Date: 2026-04-14\n\n# Title\n'
+        return markdown.replace('Body line.', 'Body line formatted.')
+
+    class _InvalidConfError(Exception):
+        pass
+
+    def _fake_import_module(name):
+        if name == 'mdformat.plugins':
+            return SimpleNamespace(PARSER_EXTENSIONS=(), CODEFORMATTERS=())
+        if name == 'mdformat._api':
+            return SimpleNamespace(text=_fake_text)
+        if name == 'mdformat._conf':
+            return SimpleNamespace(
+                DEFAULT_OPTS={
+                    'extensions': None,
+                    'codeformatters': None,
+                    'end_of_line': 'lf',
+                },
+                InvalidConfError=_InvalidConfError,
+                read_toml_opts=lambda _path: ({}, None),
+            )
+        if name == 'mdformat._util':
+            return SimpleNamespace(detect_newline_type=lambda _content, _mode: '\n')
+        if name == 'mdformat.renderer':
+            return SimpleNamespace(DEFAULT_RENDERERS={})
+        raise ModuleNotFoundError(name)
+
+    monkeypatch.setattr(mdformat_utils.importlib, 'import_module', _fake_import_module)
+
+    result = mdformat_utils.format_markdown(
+        Path('docs/guide.md'),
+        '---\nStatus: stable\nDate: 2026-04-14\n---\n\n# Title\n\nBody line.\n',
+        config_dir=None,
+    )
+
+    assert calls == ['@@DI_EFFECT_FRONTMATTER_BLOCK_0@@\n# Title\n\nBody line.\n']
+    assert (
+        result == '---\nStatus: stable\nDate: 2026-04-14\n---\n\n# Title\n\nBody line formatted.\n'
+    )
 
 
 def test_collapse_extra_blank_lines_removes_redundant_body_spacing():
