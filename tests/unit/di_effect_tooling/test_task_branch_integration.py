@@ -650,7 +650,9 @@ def test_export_submit_branch_rejects_primary_promotion_drift(tmp_path: Path) ->
     with patch.object(
         module,
         'assert_primary_promotion_path_aligned',
-        side_effect=RuntimeError('Primary promotion path must be aligned before export or closeout'),
+        side_effect=RuntimeError(
+            'Primary promotion path must be aligned before export or closeout'
+        ),
     ), pytest.raises(RuntimeError, match='Primary promotion path must be aligned'):
         module.export_submit_branch(primary, source_branch='demo')
 

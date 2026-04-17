@@ -7,6 +7,8 @@
 from pathlib import Path
 from typing import Dict
 from typing import List
+from typing import Optional
+from typing import cast
 
 import di_effect_tooling.repo.compat_import_policy_state as compat_imports_state
 import di_effect_tooling.repo.module_dependency_policy_state as module_dependency_contracts_state
@@ -17,6 +19,14 @@ import di_effect_tooling.repo.policy.package_import_contracts as package_import_
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.repo.packages import package_src_paths
 from di_effect_tooling.workflow.cache import load_cache_entries
+
+# ============================================================================
+# Constants
+# ============================================================================
+
+_COMMAND_SCRIPT_INDEX = 1
+_COMMAND_FLAG_INDEX = 2
+_COMMAND_VALUE_INDEX = 3
 
 # ============================================================================
 # Helpers
@@ -64,6 +74,68 @@ def _resolve_cache_path_from_env(
     return (root / default_path).resolve()
 
 
+def _command_matches(
+    command: List[str], *, expected: str, index: int = _COMMAND_SCRIPT_INDEX
+) -> bool:
+    """Return whether one command contains the expected token at one fixed index."""
+    return len(command) > index and command[index] == expected
+
+
+def _command_slice_matches(
+    command: List[str],
+    *,
+    expected: List[str],
+    start_index: int = _COMMAND_SCRIPT_INDEX,
+) -> bool:
+    """Return whether one command matches an expected token slice."""
+    stop_index = start_index + len(expected)
+    return command[start_index:stop_index] == expected
+
+
+def _resolve_existing_command_path(root: Path, raw_path: str) -> Optional[Path]:
+    """Return one existing command path resolved relative to the repo root."""
+    candidate = Path(raw_path)
+    if not candidate.is_absolute():
+        candidate = root / candidate
+    if not candidate.exists():
+        return None
+    return candidate.resolve()
+
+
+def _cache_entry_mapping(value: object) -> Dict[str, object]:
+    """Return one string-key cache entry mapping when the loaded value is a dict."""
+    if isinstance(value, dict):
+        return cast(Dict[str, object], value)
+    return {}
+
+
+def _resolve_package_import_contract_dirs(root: Path, raw_paths: List[str]) -> List[Path]:
+    """Return package directories selected by one package-import-contract command."""
+    from di_effect_tooling.cli.package_metadata_runtime import collect_package_records_or_raise
+
+    package_records = collect_package_records_or_raise(root)
+    if not raw_paths:
+        return [package.directory for package in package_records]
+
+    package_dirs: List[Path] = []
+    seen = set()
+    for raw_path in raw_paths:
+        resolved = _resolve_existing_command_path(root, raw_path)
+        if resolved is None:
+            continue
+        for package in package_records:
+            package_dir = package.directory.resolve()
+            try:
+                resolved.relative_to(package_dir)
+            except ValueError:
+                continue
+            if package_dir not in seen:
+                seen.add(package_dir)
+                package_dirs.append(package.directory)
+            break
+    return package_dirs
+
+
 def _compat_imports_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, str]) -> bool:
     """Return whether compat-import cache can skip this step before spawning a process.
 
@@ -78,9 +150,9 @@ def _compat_imports_preflight_cache_hit(root: Path, step: dict, step_env: Dict[s
     if not _env_mapping_enabled(step_env, compat_imports_state.CACHE_ENV, default=False):
         return False
     command = [str(part) for part in step.get('command', [])]
-    if len(command) < 2 or command[1] != 'scripts/checks/check_compat_imports.py':
+    if not _command_matches(command, expected='scripts/checks/check_compat_imports.py'):
         return False
-    requested_paths = [Path(item) for item in command[2:]]
+    requested_paths = [Path(item) for item in command[_COMMAND_FLAG_INDEX:]]
     package_targets = [(src.resolve(), src.parent.resolve()) for src in package_src_paths(root)]
     targets = compat_imports_logic.resolve_scan_targets(root, requested_paths or None)
     cache_path = _resolve_cache_path_from_env(
@@ -89,9 +161,11 @@ def _compat_imports_preflight_cache_hit(root: Path, step: dict, step_env: Dict[s
         env_name=compat_imports_state.CACHE_PATH_ENV,
         default_path=compat_imports_state.DEFAULT_CACHE_PATH,
     )
-    cache_entries = load_cache_entries(cache_path, expected_version=compat_imports_state.CACHE_VERSION)
-    cached = cache_entries.get(compat_imports_logic.cache_key(targets), {})
-    if isinstance(cached, dict) and cached:
+    cache_entries = load_cache_entries(
+        cache_path, expected_version=compat_imports_state.CACHE_VERSION
+    )
+    cached = _cache_entry_mapping(cache_entries.get(compat_imports_logic.cache_key(targets), {}))
+    if cached:
         repo_state = compat_imports_logic.compute_compat_repo_state(
             root,
             targets,
@@ -109,7 +183,7 @@ def _compat_imports_preflight_cache_hit(root: Path, step: dict, step_env: Dict[s
     )
     if not fingerprint:
         return False
-    return isinstance(cached, dict) and cached.get('fingerprint') == fingerprint
+    return cached.get('fingerprint') == fingerprint
 
 
 def _module_dependency_contracts_preflight_cache_hit(
@@ -127,12 +201,16 @@ def _module_dependency_contracts_preflight_cache_hit(
     Returns:
         bool: True if cache hit.
     """
-    if not _env_mapping_enabled(step_env, module_dependency_contracts_state.CACHE_ENV, default=False):
+    if not _env_mapping_enabled(
+        step_env, module_dependency_contracts_state.CACHE_ENV, default=False
+    ):
         return False
     command = [str(part) for part in step.get('command', [])]
-    if len(command) < 2 or command[1] != 'scripts/checks/check_module_dependency_contracts.py':
+    if not _command_matches(
+        command, expected='scripts/checks/check_module_dependency_contracts.py'
+    ):
         return False
-    requested_paths = [Path(item) for item in command[2:]]
+    requested_paths = [Path(item) for item in command[_COMMAND_FLAG_INDEX:]]
     governed_files = list(
         module_dependency_contracts_logic.iter_governed_python_files(
             root,
@@ -157,8 +235,10 @@ def _module_dependency_contracts_preflight_cache_hit(
     )
     if not fingerprint:
         return False
-    cached = cache_entries.get(module_dependency_contracts_logic.cache_key(governed_files), {})
-    return isinstance(cached, dict) and cached.get('fingerprint') == fingerprint
+    cached = _cache_entry_mapping(
+        cache_entries.get(module_dependency_contracts_logic.cache_key(governed_files), {})
+    )
+    return cached.get('fingerprint') == fingerprint
 
 
 def _package_import_contracts_preflight_cache_hit(
@@ -179,35 +259,12 @@ def _package_import_contracts_preflight_cache_hit(
     if not _env_mapping_enabled(step_env, package_import_contracts_state.CACHE_ENV, default=False):
         return False
     command = [str(part) for part in step.get('command', [])]
-    if len(command) < 2 or command[1] != 'scripts/checks/check_package_import_contracts.py':
+    if not _command_matches(command, expected='scripts/checks/check_package_import_contracts.py'):
         return False
 
-    from di_effect_tooling.cli.package_metadata_runtime import collect_package_records_or_raise
     try:
-        package_records = collect_package_records_or_raise(root)
-        if not command[2:]:
-            package_dirs = [package.directory for package in package_records]
-        else:
-            package_dirs = []
-            seen = set()
-            for raw_path in command[2:]:
-                candidate = Path(raw_path)
-                if not candidate.is_absolute():
-                    candidate = root / candidate
-                if not candidate.exists():
-                    continue
-                resolved = candidate.resolve()
-                for package in package_records:
-                    package_dir = package.directory.resolve()
-                    try:
-                        resolved.relative_to(package_dir)
-                    except ValueError:
-                        continue
-                    if package_dir not in seen:
-                        seen.add(package_dir)
-                        package_dirs.append(package.directory)
-                    break
-    except (SystemExit, Exception):
+        package_dirs = _resolve_package_import_contract_dirs(root, command[_COMMAND_FLAG_INDEX:])
+    except (OSError, TypeError, ValueError):
         return False
 
     cache_path = _resolve_cache_path_from_env(
@@ -228,8 +285,10 @@ def _package_import_contracts_preflight_cache_hit(
     )
     if not fingerprint:
         return False
-    cached = cache_entries.get(package_import_contracts_logic.cache_key(package_dirs), {})
-    return isinstance(cached, dict) and cached.get('fingerprint') == fingerprint
+    cached = _cache_entry_mapping(
+        cache_entries.get(package_import_contracts_logic.cache_key(package_dirs), {})
+    )
+    return cached.get('fingerprint') == fingerprint
 
 
 def _import_boundary_contracts_preflight_cache_hit(
@@ -252,7 +311,7 @@ def _import_boundary_contracts_preflight_cache_hit(
     if not _env_mapping_enabled(step_env, import_boundary_contracts.CACHE_ENV, default=False):
         return False
     command = [str(part) for part in step.get('command', [])]
-    if len(command) < 2 or command[1] != 'scripts/checks/check_import_boundary_contracts.py':
+    if not _command_matches(command, expected='scripts/checks/check_import_boundary_contracts.py'):
         return False
     boundary_files = import_boundary_contracts._resolve_boundary_files(
         root,
@@ -271,8 +330,10 @@ def _import_boundary_contracts_preflight_cache_hit(
     fingerprint = import_boundary_contracts._compute_fingerprint(root, boundary_files)
     if not fingerprint:
         return False
-    cached = cache_entries.get(import_boundary_contracts._cache_key(boundary_files), {})
-    return isinstance(cached, dict) and cached.get('fingerprint') == fingerprint
+    cached = _cache_entry_mapping(
+        cache_entries.get(import_boundary_contracts._cache_key(boundary_files), {})
+    )
+    return cached.get('fingerprint') == fingerprint
 
 
 def _pydoclint_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, str]) -> bool:
@@ -291,9 +352,9 @@ def _pydoclint_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, s
     if not _env_mapping_enabled(step_env, run_pydoclint.CACHE_ENV, default=False):
         return False
     command = [str(part) for part in step.get('command', [])]
-    if len(command) < 2 or command[1] != 'scripts/run/run_pydoclint.py':
+    if not _command_matches(command, expected='scripts/run/run_pydoclint.py'):
         return False
-    targets = list(command[2:])
+    targets = list(command[_COMMAND_FLAG_INDEX:])
     if not run_pydoclint._can_cache_targets(root, targets):
         return False
     cache_path = _resolve_cache_path_from_env(
@@ -324,9 +385,9 @@ def _mypy_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, str]) 
     if run_mypy.MYPY_ENV_OVERRIDE in step_env or run_mypy.MYPY_CONDA_ENVS_ENV in step_env:
         return False
     command = [str(part) for part in step.get('command', [])]
-    if len(command) < 2 or command[1] != 'scripts/run/run_mypy.py':
+    if not _command_matches(command, expected='scripts/run/run_mypy.py'):
         return False
-    targets = list(command[2:])
+    targets = list(command[_COMMAND_FLAG_INDEX:])
     if not run_mypy._can_cache_targets(root, targets):
         return False
     target = run_mypy._parse_python_version(run_mypy._load_target(root))
@@ -393,15 +454,19 @@ def _docstring_coverage_preflight_cache_hit(
     ):
         return False
     command = [str(part) for part in step.get('command', [])]
-    if len(command) < 4 or command[1] != 'scripts/run/run_docstr_coverage.py':
+    has_docstr_config = (
+        _command_matches(command, expected='scripts/run/run_docstr_coverage.py')
+        and len(command) > _COMMAND_VALUE_INDEX
+        and command[_COMMAND_FLAG_INDEX] == '--docstr-config'
+    )
+    if not has_docstr_config:
         return False
-    if command[2] != '--docstr-config':
-        return False
-    config_file = run_docstr_coverage.resolve_config_path(Path(command[3]), root=root)
-    if not config_file:
-        return False
-    paths = [Path(item) for item in command[4:]]
-    if not paths:
+    config_file = run_docstr_coverage.resolve_config_path(
+        Path(command[_COMMAND_VALUE_INDEX]),
+        root=root,
+    )
+    paths = [Path(item) for item in command[_COMMAND_VALUE_INDEX + 1 :]] if config_file else []
+    if not config_file or not paths:
         return False
     cache_path = _resolve_cache_path_from_env(
         root,
@@ -418,15 +483,15 @@ def _docstring_coverage_preflight_cache_hit(
         paths,
         run_docstr_coverage.SCRIPT_ROOT,
     )
-    if not fingerprint:
-        return False
     output_path = run_docstr_coverage.ensure_output_file(run_docstr_coverage.DEFAULT_OUTPUT)
-    if not output_path.exists():
-        return False
-    cached = cache_entries.get(run_docstr_coverage._cache_key(config_file, paths), {})
+    cached = _cache_entry_mapping(
+        cache_entries.get(run_docstr_coverage._cache_key(config_file, paths), {})
+    )
     if not cached:
-        cached = cache_entries.get(run_docstr_coverage._cache_key(config_file), {})
-    return isinstance(cached, dict) and cached.get('fingerprint') == fingerprint
+        cached = _cache_entry_mapping(
+            cache_entries.get(run_docstr_coverage._cache_key(config_file), {})
+        )
+    return bool(fingerprint) and output_path.exists() and cached.get('fingerprint') == fingerprint
 
 
 def _openspec_artifact_paths_preflight_cache_hit(
@@ -449,7 +514,7 @@ def _openspec_artifact_paths_preflight_cache_hit(
     if not _env_mapping_enabled(step_env, openspec_artifact_paths.CACHE_ENV, default=False):
         return False
     command = [str(part) for part in step.get('command', [])]
-    if len(command) < 2 or command[1] != 'scripts/checks/check_openspec_artifact_paths.py':
+    if not _command_matches(command, expected='scripts/checks/check_openspec_artifact_paths.py'):
         return False
     cache_path = _resolve_cache_path_from_env(
         root,
@@ -464,8 +529,8 @@ def _openspec_artifact_paths_preflight_cache_hit(
     fingerprint = openspec_artifact_paths._compute_fingerprint(root)
     if not fingerprint:
         return False
-    cached = cache_entries.get(openspec_artifact_paths._CACHE_KEY, {})
-    return isinstance(cached, dict) and cached.get('fingerprint') == fingerprint
+    cached = _cache_entry_mapping(cache_entries.get(openspec_artifact_paths._CACHE_KEY, {}))
+    return cached.get('fingerprint') == fingerprint
 
 
 def _governance_mapping_preflight_cache_hit(
@@ -488,21 +553,21 @@ def _governance_mapping_preflight_cache_hit(
     if not _env_mapping_enabled(step_env, generate_governance_mapping.CACHE_ENV, default=False):
         return False
     command = [str(part) for part in step.get('command', [])]
-    if len(command) < 3 or command[1] != 'scripts/generate/generate_governance_mapping.py':
+    if not _command_matches(command, expected='scripts/generate/generate_governance_mapping.py'):
         return False
-    if '--check' not in command[2:]:
+    if '--check' not in command[_COMMAND_FLAG_INDEX:]:
         return False
     output_json = generate_governance_mapping._abs_output_path(
         root,
-        Path(generate_governance_mapping.GOVERNANCE_MAPPING_OUTPUT_JSON_PATH),
+        Path(str(generate_governance_mapping.GOVERNANCE_MAPPING_OUTPUT_JSON_PATH)),
     )
     output_md = generate_governance_mapping._abs_output_path(
         root,
-        Path(generate_governance_mapping.GOVERNANCE_MAPPING_OUTPUT_MD_PATH),
+        Path(str(generate_governance_mapping.GOVERNANCE_MAPPING_OUTPUT_MD_PATH)),
     )
     docs_output = generate_governance_mapping._abs_output_path(
         root,
-        Path(generate_governance_mapping.GOVERNANCE_MAPPING_DOCS_OUTPUT_PATH),
+        Path(str(generate_governance_mapping.GOVERNANCE_MAPPING_DOCS_OUTPUT_PATH)),
     )
     cache_path = _resolve_cache_path_from_env(
         root,
@@ -520,15 +585,13 @@ def _governance_mapping_preflight_cache_hit(
     )
     if not fingerprint or output_fingerprints is None:
         return False
-    cached = cache_entries.get(
-        generate_governance_mapping._cache_key(output_json, output_md, docs_output),
-        {},
+    cached = _cache_entry_mapping(
+        cache_entries.get(
+            generate_governance_mapping._cache_key(output_json, output_md, docs_output),
+            {},
+        )
     )
-    return (
-        isinstance(cached, dict)
-        and cached.get('fingerprint') == fingerprint
-        and cached.get('outputs') == output_fingerprints
-    )
+    return cached.get('fingerprint') == fingerprint and cached.get('outputs') == output_fingerprints
 
 
 def _doc_registry_sync_preflight_cache_hit(
@@ -546,21 +609,24 @@ def _doc_registry_sync_preflight_cache_hit(
     Returns:
         bool: True if cache hit.
     """
-    from di_effect_tooling.docs import registry_sync_cache
+    import di_effect_tooling.docs.registry_sync_cache as docs_registry_sync_cache
     from scripts.docs import generate_ssot_views
 
     if not _env_mapping_enabled(
         step_env,
-        registry_sync_cache.DOC_REGISTRY_SYNC_CACHE_ENV,
+        docs_registry_sync_cache.DOC_REGISTRY_SYNC_CACHE_ENV,
         default=False,
     ):
         return False
     command = [str(part) for part in step.get('command', [])]
-    if len(command) < 4 or command[1] != '-m' or command[2] != 'scripts.docs.generate_ssot_views':
+    if not _command_slice_matches(
+        command,
+        expected=['-m', 'scripts.docs.generate_ssot_views'],
+    ):
         return False
-    if '--check' not in command[3:]:
+    if '--check' not in command[_COMMAND_VALUE_INDEX:]:
         return False
-    targets = [Path(item) for item in command[4:]]
+    targets = [Path(item) for item in command[_COMMAND_VALUE_INDEX + 1 :]]
     ssot_root = generate_ssot_views.resolve_repo_path(root, generate_ssot_views.DEFAULT_SSOT_ROOT)
     taxonomy_path = generate_ssot_views.resolve_repo_path(
         root, generate_ssot_views.DEFAULT_TAXONOMY
@@ -592,8 +658,8 @@ def _doc_registry_sync_preflight_cache_hit(
         env_name='DI_EFFECT_DOC_REGISTRY_SYNC_CACHE_PATH',
         default_path=Path('var/cache/docs/doc_registry_sync.json'),
     )
-    cache_entries = registry_sync_cache.load_entries(cache_path)
-    fingerprint = registry_sync_cache.compute_fingerprint(
+    cache_entries = docs_registry_sync_cache.load_entries(cache_path)
+    fingerprint = docs_registry_sync_cache.compute_fingerprint(
         root,
         current_paths=current_paths,
         scope_rel_paths=scope_rel_paths,
@@ -604,26 +670,24 @@ def _doc_registry_sync_preflight_cache_hit(
         source='filesystem',
         prune=True,
     )
-    output_fingerprints = registry_sync_cache.compute_output_fingerprints(
+    output_fingerprints = docs_registry_sync_cache.compute_output_fingerprints(
         [registry_path, registry_md_path]
     )
     if not fingerprint or output_fingerprints is None:
         return False
-    cached = cache_entries.get(
-        registry_sync_cache.cache_key(
-            registry_path=registry_path,
-            registry_md_path=registry_md_path,
-            source='filesystem',
-            prune=True,
-            scope_rel_paths=scope_rel_paths,
-        ),
-        {},
+    cached = _cache_entry_mapping(
+        cache_entries.get(
+            docs_registry_sync_cache.cache_key(
+                registry_path=registry_path,
+                registry_md_path=registry_md_path,
+                source='filesystem',
+                prune=True,
+                scope_rel_paths=scope_rel_paths,
+            ),
+            {},
+        )
     )
-    return (
-        isinstance(cached, dict)
-        and cached.get('fingerprint') == fingerprint
-        and cached.get('outputs') == output_fingerprints
-    )
+    return cached.get('fingerprint') == fingerprint and cached.get('outputs') == output_fingerprints
 
 
 def _maybe_emit_preflight_cache_skip(
@@ -646,54 +710,67 @@ def _maybe_emit_preflight_cache_skip(
     Returns:
         bool: True if cache skip was emitted.
     """
-    if label == 'Check compat imports' and _compat_imports_preflight_cache_hit(
-        root, step, step_env
-    ):
-        evidence.emit('Compat import check skipped: cache hit.')
-        return True
-    if (
-        label == 'Check module dependency contracts'
-        and _module_dependency_contracts_preflight_cache_hit(root, step, step_env)
-    ):
-        evidence.emit('Module dependency contracts skipped: cache hit.')
-        return True
-    if label == 'Check package import contracts' and _package_import_contracts_preflight_cache_hit(
-        root, step, step_env
-    ):
-        evidence.emit('Package import contract skipped: cache hit.')
-        return True
-    if (
-        label == 'Check import boundary contracts'
-        and _import_boundary_contracts_preflight_cache_hit(root, step, step_env)
-    ):
-        evidence.emit('Import boundary contracts skipped: cache hit.')
-        return True
-    if label == 'Check pydoclint' and _pydoclint_preflight_cache_hit(root, step, step_env):
-        evidence.emit('Pydoclint skipped: cache hit.')
-        return True
-    if label == 'Check mypy' and _mypy_preflight_cache_hit(root, step, step_env):
-        evidence.emit('Mypy skipped: cache hit.')
-        return True
-    if label == 'Check docstring coverage' and _docstring_coverage_preflight_cache_hit(
-        root, step, step_env
-    ):
-        evidence.emit('Docstring coverage skipped: cache hit.')
-        evidence.emit('Output: var/reports/quality/docstr-coverage.txt')
-        return True
-    if (
-        label == 'Check OpenSpec artifact path contract'
-        and _openspec_artifact_paths_preflight_cache_hit(root, step, step_env)
-    ):
-        evidence.emit('OpenSpec artifact path contract skipped: cache hit.')
-        return True
-    if label == 'Check governance mapping' and _governance_mapping_preflight_cache_hit(
-        root, step, step_env
-    ):
-        evidence.emit('Governance mapping skipped: cache hit.')
-        return True
-    if label == 'Check doc registry sync' and _doc_registry_sync_preflight_cache_hit(
-        root, step, step_env
-    ):
-        evidence.emit('DocOS registry sync skipped: cache hit.')
+    handlers = (
+        (
+            'Check compat imports',
+            _compat_imports_preflight_cache_hit,
+            ('Compat import check skipped: cache hit.',),
+        ),
+        (
+            'Check module dependency contracts',
+            _module_dependency_contracts_preflight_cache_hit,
+            ('Module dependency contracts skipped: cache hit.',),
+        ),
+        (
+            'Check package import contracts',
+            _package_import_contracts_preflight_cache_hit,
+            ('Package import contract skipped: cache hit.',),
+        ),
+        (
+            'Check import boundary contracts',
+            _import_boundary_contracts_preflight_cache_hit,
+            ('Import boundary contracts skipped: cache hit.',),
+        ),
+        (
+            'Check pydoclint',
+            _pydoclint_preflight_cache_hit,
+            ('Pydoclint skipped: cache hit.',),
+        ),
+        (
+            'Check mypy',
+            _mypy_preflight_cache_hit,
+            ('Mypy skipped: cache hit.',),
+        ),
+        (
+            'Check docstring coverage',
+            _docstring_coverage_preflight_cache_hit,
+            (
+                'Docstring coverage skipped: cache hit.',
+                'Output: var/reports/quality/docstr-coverage.txt',
+            ),
+        ),
+        (
+            'Check OpenSpec artifact path contract',
+            _openspec_artifact_paths_preflight_cache_hit,
+            ('OpenSpec artifact path contract skipped: cache hit.',),
+        ),
+        (
+            'Check governance mapping',
+            _governance_mapping_preflight_cache_hit,
+            ('Governance mapping skipped: cache hit.',),
+        ),
+        (
+            'Check doc registry sync',
+            _doc_registry_sync_preflight_cache_hit,
+            ('DocOS registry sync skipped: cache hit.',),
+        ),
+    )
+    for expected_label, checker, messages in handlers:
+        if label != expected_label:
+            continue
+        if not checker(root, step, step_env):
+            return False
+        for message in messages:
+            evidence.emit(message)
         return True
     return False

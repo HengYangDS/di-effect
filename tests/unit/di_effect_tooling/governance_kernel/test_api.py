@@ -4,9 +4,9 @@
 # Imports
 # ============================================================================
 
+import shutil
 from copy import deepcopy
 from pathlib import Path
-import shutil
 
 import pytest
 
@@ -26,6 +26,7 @@ def _copy_governance_kernel_bootstrap(root: Path) -> None:
     target_meta_root.mkdir(parents=True, exist_ok=True)
     shutil.copy2(source_meta_root / 'principles.toml', target_meta_root / 'principles.toml')
     shutil.copy2(source_meta_root / 'vocabulary.toml', target_meta_root / 'vocabulary.toml')
+
 
 # ============================================================================
 # Tests

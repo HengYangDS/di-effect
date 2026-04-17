@@ -434,7 +434,8 @@ def build_schedule_memo(  # noqa: PLR0913
         command_parts = []
     normalized_command = [str(part).strip() for part in command_parts if str(part).strip()]
     command_preview = ' '.join(normalized_command[:6])
-    return {
+    retry_mapping = _string_object_mapping(temporal_contract.get('retry'))
+    memo: Dict[str, Any] = {
         'managed_by': 'scripts.maintenance.manage_temporal_schedules',
         'job_name': str(job_name).strip(),
         'schedule_id': str(schedule_id).strip(),
@@ -457,9 +458,10 @@ def build_schedule_memo(  # noqa: PLR0913
             'activity_name': str(
                 temporal_contract.get('activity_name') or 'di-effect.run_shell_command'
             ),
-            'retry': dict(temporal_contract.get('retry') or {}),  # type: ignore[call-overload]
+            'retry': dict(retry_mapping),
         },
     }
+    return memo
 
 
 def build_static_summary(
@@ -571,7 +573,7 @@ def build_execution_record(
     """
     normalized_command = _normalize_command(command)
     failed = bool(timed_out) or int(exit_code) != 0 or not normalized_command
-    record = {
+    record: Dict[str, object] = {
         'status': 'failed' if failed else 'success',
         'judgment': 'failed' if failed else 'success',
         'reason': _execution_reason(
@@ -617,9 +619,11 @@ def build_execution_report(
     """
     normalized_records = [dict(row) for row in records if isinstance(row, Mapping)]
     failed = [
-        row for row in normalized_records if str(row.get('status') or '').strip().lower() != 'success'
+        row
+        for row in normalized_records
+        if str(row.get('status') or '').strip().lower() != 'success'
     ]
-    payload = {
+    payload: Dict[str, object] = {
         'generated_at': str(generated_at or '').strip(),
         'profile': str(profile or '').strip().lower(),
         'status': 'failed' if failed else 'success',
@@ -734,7 +738,7 @@ def build_runtime_fact_record(
         'finished_at': str(result_mapping.get('finished_at') or '').strip(),
         'status': str(result_mapping.get('status') or '').strip(),
         'reason': str(result_mapping.get('reason') or '').strip(),
-        'exit_code': int(result_mapping.get('exit_code', 0) or 0),
+        'exit_code': _object_int_value(result_mapping.get('exit_code', 0)),
         'runtime_fact_submitted': runtime_fact_submitted,
         'runtime_fact_reason': runtime_fact_reason,
         'runtime_fact_submitted_at': runtime_fact_submitted_at,
@@ -896,6 +900,32 @@ def _normalize_command(command: object) -> List[str]:
     return rows
 
 
+def _string_object_mapping(value: object) -> Mapping[str, object]:
+    """Return one string-key mapping view for dynamic payload access."""
+    if isinstance(value, Mapping):
+        return cast(Mapping[str, object], value)
+    return {}
+
+
+def _object_int_value(value: object) -> int:
+    """Normalize one loosely typed integer-like field."""
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    if isinstance(value, str):
+        token = value.strip()
+        if not token:
+            return 0
+        try:
+            return int(token)
+        except ValueError:
+            return 0
+    return 0
+
+
 def _execution_reason(*, command: List[str], exit_code: int, timed_out: bool) -> str:
     """Resolve the canonical execution failure reason."""
     if not command:
@@ -966,8 +996,8 @@ def _is_temporal_chronicle_execution_row(payload: Mapping[str, object]) -> bool:
     runtime = str(payload.get('runtime') or '').strip()
     if runtime:
         return runtime == 'temporal'
-    nested_payload = payload.get('payload')
-    if not isinstance(nested_payload, Mapping):
+    nested_payload = _string_object_mapping(payload.get('payload'))
+    if not nested_payload:
         return False
     return str(nested_payload.get('runtime') or '').strip() == 'temporal'
 
@@ -976,10 +1006,9 @@ def _normalize_temporal_chronicle_runtime_fact_row(
     payload: Mapping[str, object],
 ) -> Dict[str, object]:
     """Normalize one Temporal chronicle run event into runtime fact shape."""
-    nested_payload = payload.get('payload')
-    payload_mapping = dict(nested_payload) if isinstance(nested_payload, Mapping) else {}
+    payload_mapping = dict(_string_object_mapping(payload.get('payload')))
     runtime_fact = payload_mapping.get('runtime_fact')
-    runtime_fact_payload = dict(runtime_fact) if isinstance(runtime_fact, Mapping) else {}
+    runtime_fact_payload = dict(_string_object_mapping(runtime_fact))
     workflow_id = str(
         payload.get('workflow_id') or payload_mapping.get('workflow_id') or ''
     ).strip()

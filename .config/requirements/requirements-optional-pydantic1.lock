@@ -75,8 +75,9 @@ cffi==2.0.0
     #   pyzmq
 charset-normalizer==3.4.4
     # via requests
-click==8.1.8
+click==8.3.2
     # via
+    #   -r .config/requirements/requirements-optional-pydantic1.txt
     #   apache-dolphinscheduler
     #   dask
     #   distributed

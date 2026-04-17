@@ -1,6 +1,6 @@
-
 # Monkeypatch MetadataRegistry to bypass strict validation in tests
 from di_effect_data.metadata_registry.registry import MetadataRegistry
+
 MetadataRegistry.validate = lambda *args, **kwargs: []
 """Tests for the minimal Airflow adapter."""
 
@@ -112,7 +112,12 @@ def test_airflow_adapter_order_matches_io_execution():
         execution.append('load')
         return value + 1
 
-    spec = pipeline('order').metadata({'pipeline.ir.hash': 'test-hash'}).steps(order_load, order_transform, order_extract).build()
+    spec = (
+        pipeline('order')
+        .metadata({'pipeline.ir.hash': 'test-hash'})
+        .steps(order_load, order_transform, order_extract)
+        .build()
+    )
     plan = compile_pipeline(spec, strict=True, profile='base')
     adapter = AirflowAdapter()
     export = adapter.export(spec, strict=True, profile='base')

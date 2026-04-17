@@ -106,6 +106,7 @@ dataeng = ["soda"]
 # Optional Requirements Constraints (SSOT)
 # ------------------------------------------------------------------------------
 [tool.di_effect.optional_requirements_constraints]
+pydantic1 = ["click>=8.2.1"]
 pydantic2 = ["markdown-it-py<4", "packaging>=26"]
 
 # ------------------------------------------------------------------------------

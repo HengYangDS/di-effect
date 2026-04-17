@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import cast
 
 from di_effect_contracts.repo.chronicle_rows import chronicle_entry_kind
 from di_effect_contracts.repo.chronicle_rows import chronicle_is_event
@@ -30,7 +31,9 @@ def load_kernel_chronicle_rows(path: Path) -> List[Dict[str, object]]:
 
 def load_transition_chronicle_rows(path: Path) -> List[Dict[str, object]]:
     """Load Chronicle rows filtered to transition entries."""
-    return [row for row in load_kernel_chronicle_rows(path) if chronicle_entry_kind(row) == 'transition']
+    return [
+        row for row in load_kernel_chronicle_rows(path) if chronicle_entry_kind(row) == 'transition'
+    ]
 
 
 def load_runtime_chronicle_rows(
@@ -46,7 +49,8 @@ def load_runtime_chronicle_rows(
     rows = [
         row
         for row in load_kernel_chronicle_rows(path)
-        if chronicle_entry_kind(row) == entry_kind_token and _chronicle_runtime_matches(row, runtime_token)
+        if chronicle_entry_kind(row) == entry_kind_token
+        and _chronicle_runtime_matches(row, runtime_token)
     ]
     if max_rows is None or int(max_rows) <= 0 or len(rows) <= int(max_rows):
         return rows
@@ -66,7 +70,14 @@ def _chronicle_runtime_matches(row: Dict[str, object], runtime: str) -> bool:
     top_level_runtime = str(row.get('runtime') or '').strip()
     if top_level_runtime == runtime_token:
         return True
-    payload = row.get('payload')
-    if not isinstance(payload, dict):
+    payload = _string_object_dict(row.get('payload'))
+    if not payload:
         return False
     return str(payload.get('runtime') or '').strip() == runtime_token
+
+
+def _string_object_dict(value: object) -> Dict[str, object]:
+    """Return one string-key dict view for Chronicle payload access."""
+    if isinstance(value, dict):
+        return cast(Dict[str, object], value)
+    return {}

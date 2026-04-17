@@ -8,6 +8,7 @@ from typing import Any
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import cast
 
 from di_effect_contracts.repo.chronicle_rows import chronicle_entry_kind
 from di_effect_contracts.repo.chronicle_rows import chronicle_is_event
@@ -165,8 +166,8 @@ def _transition_event_field(
     if field not in _TRANSITION_CAPSULE_FIELD_SET:
         return value
     for mapping in (event, payload):
-        capsule = mapping.get('transition_capsule')
-        if not isinstance(capsule, dict):
+        capsule = _string_object_dict(mapping.get('transition_capsule'))
+        if not capsule:
             continue
         nested = capsule.get(field)
         if nested not in (None, '', [], {}):
@@ -181,7 +182,9 @@ def _loaded_transition_has_capsule(
 ) -> bool:
     """Return whether one loaded transition row carries continuity capsule semantics."""
     for mapping in (normalized, payload_dict, row):
-        if isinstance(mapping.get('transition_capsule'), dict) and mapping.get('transition_capsule'):
+        if isinstance(mapping.get('transition_capsule'), dict) and mapping.get(
+            'transition_capsule'
+        ):
             return True
     if transition_capsule_has_handoff({**row, **payload_dict, **normalized}):
         return True
@@ -215,8 +218,6 @@ def _extract_transition_inscription_refs(
     refs: List[str] = []
     seen = set()
     for mapping in (event, payload):
-        if not isinstance(mapping, dict):
-            continue
         for field in ('files', 'changed_files', 'final_changed_files', 'paths', 'inscription_refs'):
             value = mapping.get(field)
             if isinstance(value, str):
@@ -232,3 +233,10 @@ def _extract_transition_inscription_refs(
                 seen.add(token)
                 refs.append(token)
     return refs
+
+
+def _string_object_dict(value: object) -> Dict[str, object]:
+    """Return one string-key dict view for dynamic transition payload access."""
+    if isinstance(value, dict):
+        return cast(Dict[str, object], value)
+    return {}

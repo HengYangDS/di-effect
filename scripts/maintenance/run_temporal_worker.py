@@ -18,6 +18,7 @@ from typing import Dict
 from typing import List
 from typing import Optional
 
+import di_effect_tooling.repo.chronicle_runtime as chronicle_runtime
 from di_effect_stdlib.config.loaders.files import append_jsonl_mapping
 from di_effect_stdlib.config.loaders.files import write_json_mapping
 from di_effect_tooling.cli.config import CONFIG_OPTION
@@ -28,7 +29,6 @@ from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
 from di_effect_tooling.process.commands import run_timed_command
-from di_effect_tooling.repo import chronicle_runtime
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL
 from di_effect_tooling.repo.autonomy_defaults import AUTONOMY_TEMPORAL_WORKER_HEARTBEAT_JSON
 from di_effect_tooling.repo.bootstrap import bootstrap_script
@@ -534,9 +534,7 @@ def _append_runtime_fact_record(*, payload: Dict[str, Any], result: Dict[str, An
     """Append runtime fact JSONL fallback and chronicle rows best-effort."""
     runtime_fact_path = _WORKER_RUNTIME.get('runtime_fact_path')
     path = (
-        runtime_fact_path
-        if isinstance(runtime_fact_path, Path)
-        else _resolve_runtime_fact_path()
+        runtime_fact_path if isinstance(runtime_fact_path, Path) else _resolve_runtime_fact_path()
     )
     row = temporal_worker_logic.build_runtime_fact_record(payload=payload, result=result)
     with contextlib.suppress(OSError):

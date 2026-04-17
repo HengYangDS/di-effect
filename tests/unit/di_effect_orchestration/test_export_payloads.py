@@ -1,6 +1,6 @@
-
 # Monkeypatch MetadataRegistry to bypass strict validation in tests
 from di_effect_data.metadata_registry.registry import MetadataRegistry
+
 MetadataRegistry.validate = lambda *args, **kwargs: []
 """Tests for orchestration export payload assembly."""
 
@@ -35,11 +35,13 @@ def extract() -> int:
 def test_build_export_payload_includes_pipeline_policy():
     spec = (
         pipeline('demo')
-        .metadata({
-            'audit.sink': 'openlineage',
-            'ownership.team': 'data-platform',
-            'pipeline.ir.hash': 'test-hash',
-        })
+        .metadata(
+            {
+                'audit.sink': 'openlineage',
+                'ownership.team': 'data-platform',
+                'pipeline.ir.hash': 'test-hash',
+            }
+        )
         .steps(extract)
         .build()
     )
@@ -61,10 +63,12 @@ def test_build_export_payload_includes_run_context(run_context_factory):
     run_context = run_context_factory()
     spec = (
         pipeline('demo', run_context=run_context)
-        .metadata({
-            'run.context.required': True,
-            'pipeline.ir.hash': 'test-hash',
-        })
+        .metadata(
+            {
+                'run.context.required': True,
+                'pipeline.ir.hash': 'test-hash',
+            }
+        )
         .steps(extract)
         .build()
     )
@@ -83,12 +87,7 @@ def test_build_export_payload_includes_run_context(run_context_factory):
 
 def test_build_export_payload_includes_ir_artifacts(monkeypatch, tmp_path):
     monkeypatch.setenv('DI_EFFECT_IR_CAS_ROOT', str(tmp_path))
-    spec = (
-        pipeline('demo')
-        .metadata({'pipeline.ir.hash': 'test-hash'})
-        .steps(extract)
-        .build()
-    )
+    spec = pipeline('demo').metadata({'pipeline.ir.hash': 'test-hash'}).steps(extract).build()
     payload = build_export_payload(
         spec,
         None,

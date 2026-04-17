@@ -187,3 +187,14 @@ universal-gate mirror enabled by default so local and remote proof stay behavior
   `Result[...]` in a way that constructs new runtime generic specializations during those branches
 - AND the proof MUST keep treating those narrowings as type-only hints so sealed outcome handling
   stays executable across the maintained Python 3.6-3.13 matrix
+
+#### Scenario: hosted pydantic1 proof keeps shared CLI runtime deps compatible with dev tooling
+
+- GIVEN the hosted `tests-pydantic1` proof installs `.config/requirements/requirements-dev.txt`
+  before overlaying `.config/requirements/requirements-optional-pydantic1.lock`
+- WHEN the optional pydantic1 lock resolves shared CLI runtime dependencies used by
+  `scripts.run.run_tests`
+- THEN that lock MUST preserve a `click` version compatible with the tracked `typer` runtime
+  imported by the dev tooling slice
+- AND the proof MUST NOT fail before pytest starts solely because the optional overlay downgraded
+  shared CLI runtime packages below the maintained tooling compatibility floor

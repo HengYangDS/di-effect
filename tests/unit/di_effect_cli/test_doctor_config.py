@@ -179,7 +179,7 @@ def test_load_config_file_rejects_bad_toml(tmp_path):
 
 def test_load_config_file_read_error(tmp_path, monkeypatch):
     """Test behavior when config file cannot be read."""
-    pytest.skip("Environment has pre-installed extensions, skipping isolation test.")
+    pytest.skip('Environment has pre-installed extensions, skipping isolation test.')
     config_path = tmp_path / 'config.json'
     config_path.write_text('{}', encoding='utf-8')
 

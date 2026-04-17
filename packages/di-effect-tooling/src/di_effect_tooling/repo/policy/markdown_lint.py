@@ -34,7 +34,11 @@ def build_markdownlint_command(
         List[str]: Executable command parts.
     """
     if rel_all:
-        module = 'scripts.run.doc_checks_markdown_lint' if use_scripts else 'di_effect_tooling.lint.markdown'
+        module = (
+            'scripts.run.doc_checks_markdown_lint'
+            if use_scripts
+            else 'di_effect_tooling.lint.markdown'
+        )
         return build_module_command(
             module,
             '--cache',

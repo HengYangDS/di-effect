@@ -82,7 +82,9 @@ def test_doctor_env_python_ensure_uses_lightweight_helper(monkeypatch, tmp_path)
     calls = {'apply_called': False}
 
     monkeypatch.setattr(bootstrap_commands, 'prepare_cli_args', lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(env_contract_module, 'resolve_repo_root', lambda *_args, **_kwargs: tmp_path)
+    monkeypatch.setattr(
+        env_contract_module, 'resolve_repo_root', lambda *_args, **_kwargs: tmp_path
+    )
 
     def _fake_ensure(root, manager_override=''):
         calls['root'] = root

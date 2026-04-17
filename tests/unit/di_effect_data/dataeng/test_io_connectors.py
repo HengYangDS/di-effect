@@ -12,18 +12,13 @@ from urllib.error import HTTPError
 
 import pytest
 
-from di_effect_data.io_runtime import IOManager
-from di_effect_data.metadata_keys import DDB_DATABASE
-from di_effect_data.metadata_keys import DDB_PARAMS
-from di_effect_data.metadata_keys import DDB_PLUGIN_NAME
-from di_effect_data.metadata_keys import DDB_TABLE_OPTIONS
-from di_effect_data.metadata_keys import DDB_TABLE_PARTITION
-from di_effect_data.metadata_keys import DDB_TABLE_TYPE
-from di_effect_data.metadata_keys import DDB_TARGET_TABLE
-from di_effect_data.metadata_keys import RESOURCE_TYPE
-from di_effect_data.metadata_keys import RESOURCE_URI
-from di_effect_data.metadata_keys import SQL_MODE
-from di_effect_data.metadata_keys import SQL_PARAMS
+from di_effect_adapters.db.sql_builder import append_where_clause
+from di_effect_adapters.db.sql_builder import build_create_table_sql
+from di_effect_adapters.db.sql_builder import build_delete_all_sql
+from di_effect_adapters.db.sql_builder import build_insert_sql
+from di_effect_adapters.db.sql_builder import build_select_literal_sql
+from di_effect_adapters.db.sql_builder import build_select_sql
+from di_effect_adapters.db.sql_builder import build_where_comparison
 from di_effect_data.dataeng.io_connectors.api import read_api_source
 from di_effect_data.dataeng.io_connectors.binlog import read_binlog_source
 from di_effect_data.dataeng.io_connectors.dolphindb import read_dolphindb_source
@@ -39,13 +34,18 @@ from di_effect_data.dataeng.io_connectors.registry import register_file_io
 from di_effect_data.dataeng.io_connectors.registry import register_object_store_io
 from di_effect_data.dataeng.io_connectors.registry import register_rdbms_io
 from di_effect_data.dataeng.io_connectors.registry import register_redis_snapshot_io
-from di_effect_adapters.db.sql_builder import append_where_clause
-from di_effect_adapters.db.sql_builder import build_create_table_sql
-from di_effect_adapters.db.sql_builder import build_delete_all_sql
-from di_effect_adapters.db.sql_builder import build_insert_sql
-from di_effect_adapters.db.sql_builder import build_select_literal_sql
-from di_effect_adapters.db.sql_builder import build_select_sql
-from di_effect_adapters.db.sql_builder import build_where_comparison
+from di_effect_data.io_runtime import IOManager
+from di_effect_data.metadata_keys import DDB_DATABASE
+from di_effect_data.metadata_keys import DDB_PARAMS
+from di_effect_data.metadata_keys import DDB_PLUGIN_NAME
+from di_effect_data.metadata_keys import DDB_TABLE_OPTIONS
+from di_effect_data.metadata_keys import DDB_TABLE_PARTITION
+from di_effect_data.metadata_keys import DDB_TABLE_TYPE
+from di_effect_data.metadata_keys import DDB_TARGET_TABLE
+from di_effect_data.metadata_keys import RESOURCE_TYPE
+from di_effect_data.metadata_keys import RESOURCE_URI
+from di_effect_data.metadata_keys import SQL_MODE
+from di_effect_data.metadata_keys import SQL_PARAMS
 from tests._json import write_json_document_file
 from tests._json import write_jsonl_documents_file
 
@@ -769,7 +769,8 @@ def test_duckdb_roundtrip_with_sqlite_stub(tmp_path, monkeypatch):
         return sqlite3.connect(path, isolation_level=None)
 
     monkeypatch.setattr(
-        'di_effect_data.dataeng.io_connectors.duckdb.create_duckdb_connection', _fake_duckdb_connection
+        'di_effect_data.dataeng.io_connectors.duckdb.create_duckdb_connection',
+        _fake_duckdb_connection,
     )
     db_path = tmp_path / 'duck.db'
     rows = [{'order_id': 1, 'amount': 10.0}, {'order_id': 2, 'amount': 12.5}]

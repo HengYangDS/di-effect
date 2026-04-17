@@ -11,8 +11,10 @@ Boundary: Writes only task-scoped handoff artifacts under the local control-plan
 
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 from typing import Dict
 from typing import List
+from typing import cast
 
 from di_effect_cli.agents.core.constants import AGENT_ID_REQUIRED_MESSAGE
 from di_effect_cli.agents.core.identity import get_agent_id
@@ -114,7 +116,7 @@ def run_task_handoff(args: SimpleNamespace) -> int:
         args.task_id,
         agent_id=agent_id,
         handoff_json_ref=handoff_json_ref,
-        transition_capsule=payload['transition_capsule'],
+        transition_capsule=cast(Dict[str, Any], payload.get('transition_capsule') or {}),
         task_branch=str(payload.get('task_branch') or ''),
         checkout_root=str(payload.get('checkout_root') or ''),
         checkout_branch=str(payload.get('checkout_branch') or ''),
@@ -216,9 +218,9 @@ def _build_handoff_payload(
         'expected_checkout_root': str(transition_capsule.get('expected_checkout_root') or ''),
         'last_step': str(transition_capsule.get('last_step') or ''),
         'next_action': str(transition_capsule.get('next_action') or ''),
-        'blockers': list(transition_capsule.get('blockers') or []),
-        'evidence_refs': list(transition_capsule.get('evidence_refs') or []),
-        'spec_refs': list(transition_capsule.get('spec_refs') or []),
+        'blockers': _normalize_list(transition_capsule.get('blockers')),
+        'evidence_refs': _normalize_list(transition_capsule.get('evidence_refs')),
+        'spec_refs': _normalize_list(transition_capsule.get('spec_refs')),
         'rollback_hint': str(transition_capsule.get('rollback_hint') or ''),
         'transition_capsule': transition_capsule,
     }
@@ -350,11 +352,13 @@ def _handoff_execution_convergence_error(
 
 def _render_handoff_markdown(payload: Dict[str, object]) -> str:
     capsule = resolve_transition_capsule_snapshot(payload)
-    blockers = list(capsule.get('blockers') or [])
-    evidence_refs = list(capsule.get('evidence_refs') or [])
-    spec_refs = list(capsule.get('spec_refs') or [])
+    blockers = _normalize_list(capsule.get('blockers'))
+    evidence_refs = _normalize_list(capsule.get('evidence_refs'))
+    spec_refs = _normalize_list(capsule.get('spec_refs'))
     lines = [
-        '# Task Handoff: {0}'.format(capsule.get('subject_id') or payload.get('task_id', 'unknown')),
+        '# Task Handoff: {0}'.format(
+            capsule.get('subject_id') or payload.get('task_id', 'unknown')
+        ),
         '',
         '- **Updated**: {0}'.format(capsule.get('updated', '')),
         '- **Agent**: {0}'.format(capsule.get('actor_id') or payload.get('agent_id', '')),

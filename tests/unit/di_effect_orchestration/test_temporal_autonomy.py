@@ -113,7 +113,9 @@ def test_build_execution_report_collects_failed_rows() -> None:
     assert payload['reason'] == 'stage_failed'
     assert payload['ok'] is False
     assert payload['fail_fast'] is True
-    assert payload['failed'] == [{'status': 'failed', 'label': 'broken', 'reason': 'command_failed'}]
+    assert payload['failed'] == [
+        {'status': 'failed', 'label': 'broken', 'reason': 'command_failed'}
+    ]
 
 
 def test_normalize_runtime_fact_row_accepts_top_level_schedule_payload() -> None:

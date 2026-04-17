@@ -4,6 +4,9 @@
 # Internal di-effect packages are excluded by default.
 # Group: optional-pydantic1
 
+# Constraints (from pyproject.toml tool.di_effect.optional_requirements_constraints)
+click>=8.2.1
+
 adbc-driver-manager>=0.10.0; python_version >= '3.8'
 adbc-driver-postgresql>=0.10.0; python_version >= '3.8'
 adbc-driver-sqlite>=0.10.0; python_version >= '3.8'

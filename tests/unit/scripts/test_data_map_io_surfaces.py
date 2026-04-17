@@ -48,7 +48,9 @@ def test_generate_health_overrides_main_writes_json_mapping(monkeypatch, tmp_pat
     assert payload['ds://beta']['health_score'] == 77
 
 
-def test_generate_snapshot_load_health_overrides_uses_json_mapping(monkeypatch, tmp_path: Path) -> None:
+def test_generate_snapshot_load_health_overrides_uses_json_mapping(
+    monkeypatch, tmp_path: Path
+) -> None:
     overrides_path = tmp_path / 'health_overrides.json'
     write_json_mapping_file(
         overrides_path,

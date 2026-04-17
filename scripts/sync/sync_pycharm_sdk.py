@@ -157,11 +157,7 @@ def _sync_canonical_pycharm_sdk(
     contract = load_host_env_contract(root)
     resolved_python = str(python_path or '').strip()
     if not resolved_python:
-        status = (
-            doctor_host_env(root)
-            if check
-            else apply_host_env(root)
-        )
+        status = doctor_host_env(root) if check else apply_host_env(root)
         if not status.ready:
             return SyncResult(
                 config_root=Path('.'),

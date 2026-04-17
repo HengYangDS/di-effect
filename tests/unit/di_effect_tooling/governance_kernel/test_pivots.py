@@ -24,14 +24,12 @@ def test_load_governance_kernel_pivots_reads_required_top_level_fields() -> None
     assert 'pivots' in payload
 
 
-
 def test_load_governance_kernel_pivot_schema_reads_required_contract() -> None:
     payload = module.load_governance_kernel_pivot_schema(repo_root())
 
     assert payload['title'] == 'di-effect governance pivot registry'
     assert 'pivots' in payload['required']
     assert 'resolver' in payload['properties']
-
 
 
 def test_plan_pivot_ids_prefers_explicit_pivot_rows() -> None:
@@ -47,7 +45,6 @@ def test_plan_pivot_ids_prefers_explicit_pivot_rows() -> None:
     assert module.plan_pivot_ids(plan) == ['repo.docs', 'repo.runtime']
 
 
-
 def test_plan_pivot_ids_falls_back_to_subject_rows() -> None:
     plan = {
         'subjects': [
@@ -57,7 +54,6 @@ def test_plan_pivot_ids_falls_back_to_subject_rows() -> None:
     }
 
     assert module.plan_pivot_ids(plan) == ['repo.mcp', 'repo.runtime']
-
 
 
 def test_validate_governance_kernel_pivot_surface_reports_unknown_default_pivot() -> None:
@@ -70,7 +66,6 @@ def test_validate_governance_kernel_pivot_surface_reports_unknown_default_pivot(
     assert 'pivot registry resolver.default_pivot references unknown pivot: repo.unknown' in issues
 
 
-
 def test_validate_governance_kernel_pivot_surface_reports_missing_required_field() -> None:
     payload = deepcopy(module.load_governance_kernel_pivots(repo_root()))
     schema = module.load_governance_kernel_pivot_schema(repo_root())
@@ -80,7 +75,6 @@ def test_validate_governance_kernel_pivot_surface_reports_missing_required_field
 
     assert 'pivot registry missing required field: registry' in issues
     assert 'pivot registry field `registry` must be a mapping.' in issues
-
 
 
 def test_validate_governance_kernel_bootstrap_reports_missing_pivot_schema(monkeypatch) -> None:

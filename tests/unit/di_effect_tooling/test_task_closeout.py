@@ -359,5 +359,7 @@ def test_closeout_task_branch_rejects_primary_promotion_drift(tmp_path: Path) ->
     _run_git(repo, 'commit', '-am', 'master drift')
     _run_git(repo, 'checkout', 'dev')
 
-    with pytest.raises(RuntimeError, match='Primary promotion path must be aligned before export or closeout'):
+    with pytest.raises(
+        RuntimeError, match='Primary promotion path must be aligned before export or closeout'
+    ):
         module.closeout_task_branch(repo, branch_name='demo')

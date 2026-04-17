@@ -238,7 +238,9 @@ def test_collect_runtime_fact_summary_handles_missing_report(monkeypatch, tmp_pa
     assert summary['workflow_status_counts'] == {}
 
 
-def test_collect_runtime_fact_summary_counts_submission_and_status(monkeypatch, tmp_path: Path) -> None:
+def test_collect_runtime_fact_summary_counts_submission_and_status(
+    monkeypatch, tmp_path: Path
+) -> None:
     _isolate_runtime_fact_resolution(monkeypatch, tmp_path)
     report = tmp_path / 'runtime_facts.jsonl'
     report.write_text(
@@ -962,7 +964,9 @@ def test_module_defaults_can_load_profile_override(monkeypatch, tmp_path):
         assert reloaded._DEFAULTS.project_name == reloaded.TEMPORAL_COMPOSE_PROJECT_NAME  # noqa: SLF001
         assert reloaded._DEFAULTS.required_services == ','.join(reloaded.TEMPORAL_REQUIRED_SERVICES)  # noqa: SLF001
         assert reloaded._DEFAULTS.report_path == reloaded.AUTONOMY_TEMPORAL_RUNTIME_REPORT_JSON  # noqa: SLF001
-        assert reloaded._DEFAULTS.runtime_fact_path == reloaded.AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL  # noqa: SLF001
+        assert (
+            reloaded._DEFAULTS.runtime_fact_path == reloaded.AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL
+        )  # noqa: SLF001
         assert reloaded._DEFAULTS.max_runtime_fact_rows == 75  # noqa: SLF001
         assert reloaded._DEFAULTS.max_runtime_fact_age_hours == 12  # noqa: SLF001
         assert reloaded._DEFAULTS.max_running_workflows == 8  # noqa: SLF001

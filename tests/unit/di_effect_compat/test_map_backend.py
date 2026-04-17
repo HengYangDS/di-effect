@@ -275,8 +275,9 @@ def test_map_backend_auto_falls_back_when_immutables_missing(monkeypatch):
 
 def test_map_backend_import_without_pyrsistent_typing(monkeypatch):
     """Test map_backend behavior when pyrsistent/typing-extensions are missing."""
-    pytest.skip("Environment has pre-installed extensions, skipping isolation test.")
+    pytest.skip('Environment has pre-installed extensions, skipping isolation test.')
     import sys
+
     monkeypatch.setitem(sys.modules, 'pyrsistent', None)
     monkeypatch.setitem(sys.modules, 'typing_extensions', None)
     _force_import_error(monkeypatch, 'pyrsistent.typing')

@@ -66,14 +66,18 @@ def test_materialize_slice_branch_creates_local_integration_branch_without_touch
 
     assert result.branch_name == 'integration/kernel-convergence-slice-alpha'
     assert (
-        _run_git(repo, 'rev-parse', '--verify', result.branch_name).stdout.strip() == result.commit_sha
+        _run_git(repo, 'rev-parse', '--verify', result.branch_name).stdout.strip()
+        == result.commit_sha
     )
     assert _run_git(repo, 'diff', '--cached', '--name-only').stdout.strip() == ''
     assert sorted(_run_git(repo, 'diff', '--name-only').stdout.strip().splitlines()) == [
         'alpha.txt',
         'beta.txt',
     ]
-    assert _run_git(repo, 'diff', '--name-only', 'HEAD', result.branch_name).stdout.strip() == 'alpha.txt'
+    assert (
+        _run_git(repo, 'diff', '--name-only', 'HEAD', result.branch_name).stdout.strip()
+        == 'alpha.txt'
+    )
     commit_text = _run_git(repo, 'show', '--format=%B', '--no-patch', result.commit_sha).stdout
     assert 'materialize alpha slice' in commit_text
     assert 'Body line' in commit_text
@@ -92,7 +96,11 @@ def test_materialize_slice_branch_supports_deleted_paths(tmp_path: Path) -> None
         message='materialize delete slice',
     )
 
-    diff_lines = _run_git(repo, 'diff', '--name-status', 'HEAD', result.branch_name).stdout.strip().splitlines()
+    diff_lines = (
+        _run_git(repo, 'diff', '--name-status', 'HEAD', result.branch_name)
+        .stdout.strip()
+        .splitlines()
+    )
     assert diff_lines == ['D\tgamma.txt']
     assert _run_git(repo, 'diff', '--cached', '--name-only').stdout.strip() == ''
 

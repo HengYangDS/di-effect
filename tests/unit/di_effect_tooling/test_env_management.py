@@ -6,9 +6,9 @@
 
 from pathlib import Path
 
-from di_effect_tooling.repo import env_interpreter
-from di_effect_tooling.repo import env_lock
-from di_effect_tooling.repo import env_management
+import di_effect_tooling.repo.env_interpreter as env_interpreter
+import di_effect_tooling.repo.env_lock as env_lock
+import di_effect_tooling.repo.env_management as env_management
 from di_effect_tooling.repo.env_contract import HostEnvContract
 
 # ============================================================================
@@ -108,9 +108,7 @@ def test_apply_host_env_creates_missing_env_and_installs_requirements(monkeypatc
         'query_env_python_path',
         lambda *_args, **_kwargs: next(python_paths),
     )
-    monkeypatch.setattr(
-        env_interpreter, 'query_python_version', lambda *_args, **_kwargs: '3.12.8'
-    )
+    monkeypatch.setattr(env_interpreter, 'query_python_version', lambda *_args, **_kwargs: '3.12.8')
 
     def _mock_run(command, cwd):
         commands.append(list(command))
@@ -159,9 +157,7 @@ def test_ensure_host_env_python_creates_missing_env_without_syncing_requirements
         'query_env_python_path',
         lambda *_args, **_kwargs: next(python_paths),
     )
-    monkeypatch.setattr(
-        env_interpreter, 'query_python_version', lambda *_args, **_kwargs: '3.12.8'
-    )
+    monkeypatch.setattr(env_interpreter, 'query_python_version', lambda *_args, **_kwargs: '3.12.8')
 
     def _mock_run(command, cwd):
         commands.append(list(command))
@@ -173,7 +169,18 @@ def test_ensure_host_env_python_creates_missing_env_without_syncing_requirements
 
     assert status.ready is True
     assert status.requirements_synced is False
-    assert commands == [['conda', 'env', 'create', '--yes', '--name', 'di-effect', '--file', str(contract.environment_file)]]
+    assert commands == [
+        [
+            'conda',
+            'env',
+            'create',
+            '--yes',
+            '--name',
+            'di-effect',
+            '--file',
+            str(contract.environment_file),
+        ]
+    ]
 
 
 def test_ensure_host_env_python_repairs_python_without_syncing_requirements(
@@ -294,9 +301,7 @@ def test_doctor_host_env_accepts_shared_requirements_sync_proof(
         'query_env_python_path',
         lambda *_args, **_kwargs: python_path,
     )
-    monkeypatch.setattr(
-        env_interpreter, 'query_python_version', lambda *_args, **_kwargs: '3.12.8'
-    )
+    monkeypatch.setattr(env_interpreter, 'query_python_version', lambda *_args, **_kwargs: '3.12.8')
 
     def _mock_run(command, cwd):
         commands.append(list(command))

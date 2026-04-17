@@ -11,6 +11,7 @@ from typing import Iterable
 from typing import List
 from typing import Mapping
 from typing import Optional
+from typing import cast
 
 from di_effect_contracts.repo.chronicle_rows import chronicle_string_tokens
 from di_effect_contracts.repo.task_kernel_metadata import normalize_task_kernel_metadata_snapshot
@@ -36,8 +37,7 @@ def project_transition_chronicle_event(
     source: str = 'control_plane',
 ) -> Dict[str, object]:
     """Project one transition event into the canonical chronicle envelope."""
-    payload = event.get('payload')
-    payload_dict = dict(payload) if isinstance(payload, dict) else {}
+    payload_dict = _string_object_dict(event.get('payload'))
     event_type_token = str(event.get('type') or payload_dict.get('type') or '').strip()
     status = str(event.get('status') or payload_dict.get('status') or '').strip()
     if not status and event_type_token == _CLAIM_TRANSITION_TYPE:
@@ -49,7 +49,7 @@ def project_transition_chronicle_event(
         or payload_dict.get('ts')
         or ''
     ).strip()
-    chronicle = {
+    chronicle: Dict[str, object] = {
         'type': 'kernel.chronicle',
         'entry_kind': 'transition',
         'event_type': event_type_token,
@@ -106,7 +106,8 @@ def project_plan_chronicle_event(
     recorded_at = str(plan.get('generated_at_utc') or _utc_now()).strip()
     event['recorded_at_utc'] = recorded_at
     event['generated_at_utc'] = str(plan.get('generated_at_utc') or '').strip()
-    event['transitions'] = list(plan.get('transitions') or [])
+    transitions = plan.get('transitions')
+    event['transitions'] = list(transitions) if isinstance(transitions, list) else []
     event['inscription_refs'] = _plan_inscription_refs(plan)
     event['judgment'] = 'compiled'
     event['returned_to_deep'] = False
@@ -155,7 +156,9 @@ def project_run_chronicle_event(
             'principle_count': _plan_summary_value(plan, 'principle_count') if plan else 0,
             'proof_set_count': _plan_summary_value(plan, 'proof_set_count') if plan else 0,
             'projection_count': _plan_summary_value(plan, 'projection_count') if plan else 0,
-            'construction_set_count': _plan_summary_value(plan, 'construction_set_count') if plan else 0,
+            'construction_set_count': _plan_summary_value(plan, 'construction_set_count')
+            if plan
+            else 0,
         }
     )
     event['stage'] = str(stage or '').strip()
@@ -180,12 +183,15 @@ def project_execution_chronicle_event(
         dict(nested_runtime_fact) if isinstance(nested_runtime_fact, dict) else {}
     )
     runtime_token = str(runtime or '').strip() or 'runtime'
-    stage = str(
-        payload_mapping.get('cycle_stage')
-        or payload_mapping.get('stage')
-        or runtime_fact_mapping.get('cycle_stage')
+    stage = (
+        str(
+            payload_mapping.get('cycle_stage')
+            or payload_mapping.get('stage')
+            or runtime_fact_mapping.get('cycle_stage')
+            or 'runtime'
+        ).strip()
         or 'runtime'
-    ).strip() or 'runtime'
+    )
     judgment = str(result_mapping.get('judgment') or result_mapping.get('status') or '').strip()
     if not judgment:
         judgment = 'success'
@@ -301,9 +307,9 @@ def project_execution_chronicle_event(
                 'profile': str(payload_mapping.get('profile') or '').strip().lower(),
                 'cycle_stage': str(payload_mapping.get('cycle_stage') or '').strip().lower(),
                 'verify_mode': str(payload_mapping.get('verify_mode') or '').strip().lower(),
-                'cycle_executor_mode': str(
-                    payload_mapping.get('cycle_executor_mode') or ''
-                ).strip().lower(),
+                'cycle_executor_mode': str(payload_mapping.get('cycle_executor_mode') or '')
+                .strip()
+                .lower(),
                 'runtime_fact': {
                     'submitted': bool(runtime_fact_submitted),
                     'submitted_at': runtime_fact_submitted_at,
@@ -315,7 +321,9 @@ def project_execution_chronicle_event(
     )
     elapsed_seconds = result_mapping.get('elapsed_seconds')
     if elapsed_seconds not in (None, ''):
-        event['elapsed_seconds'] = float(elapsed_seconds)
+        normalized_elapsed_seconds = _execution_float_value(elapsed_seconds)
+        if normalized_elapsed_seconds is not None:
+            event['elapsed_seconds'] = normalized_elapsed_seconds
     timeout_seconds = result_mapping.get('activity_timeout_seconds')
     if timeout_seconds not in (None, ''):
         event['activity_timeout_seconds'] = _execution_int_value(timeout_seconds)
@@ -402,7 +410,7 @@ def _kernel_chronicle_base_event(
     construction_set_ids = _plan_row_ids(plan, 'construction_sets')
     pivot_ids = _plan_row_ids(plan, 'pivots')
     stage = str(plan.get('stage') or '').strip() if isinstance(plan, dict) else ''
-    payload = {
+    payload: Dict[str, object] = {
         'type': 'kernel.chronicle',
         'entry_kind': str(entry_kind or '').strip(),
         'recorded_at_utc': _utc_now(),
@@ -449,9 +457,10 @@ def _plan_row_ids(plan: Optional[Dict[str, object]], key: str) -> List[str]:
         return []
     values = []
     for item in rows:
-        if not isinstance(item, dict):
+        item_dict = _string_object_dict(item)
+        if not item_dict:
             continue
-        token = str(item.get('id') or '').strip()
+        token = str(item_dict.get('id') or '').strip()
         if token:
             values.append(token)
     return values
@@ -467,9 +476,10 @@ def _plan_transition_values(plan: Optional[Dict[str, object]], key: str) -> List
     values = []
     seen = set()
     for item in rows:
-        if not isinstance(item, dict):
+        item_dict = _string_object_dict(item)
+        if not item_dict:
             continue
-        value = item.get(key)
+        value = item_dict.get(key)
         if isinstance(value, list):
             for raw in value:
                 token = str(raw or '').strip()
@@ -493,7 +503,11 @@ def _plan_compaction_required(plan: Optional[Dict[str, object]]) -> bool:
     rows = plan.get('transitions')
     if not isinstance(rows, list):
         return False
-    return any(isinstance(item, dict) and bool(item.get('compaction_required')) for item in rows)
+    for item in rows:
+        item_dict = _string_object_dict(item)
+        if item_dict and bool(item_dict.get('compaction_required')):
+            return True
+    return False
 
 
 def _plan_inscription_refs(plan: Optional[Dict[str, object]]) -> List[str]:
@@ -507,11 +521,8 @@ def _plan_summary_value(plan: Optional[Dict[str, object]], key: str) -> int:
     """Return one integer summary value from a plan payload."""
     if not isinstance(plan, dict):
         return 0
-    summary = plan.get('summary', {}) if isinstance(plan.get('summary'), dict) else {}
-    try:
-        return int(summary.get(key, 0))
-    except (TypeError, ValueError):
-        return 0
+    summary = _string_object_dict(plan.get('summary'))
+    return _execution_int_value(summary.get(key, 0))
 
 
 def _compose_chronicle_notes(*, reason: str, detail: str) -> str:
@@ -553,10 +564,45 @@ def _execution_event_id(
 
 def _execution_int_value(value: object) -> int:
     """Return one int-like execution field with a zero fallback."""
-    try:
+    if isinstance(value, bool):
         return int(value)
-    except (TypeError, ValueError):
-        return 0
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    if isinstance(value, str):
+        token = value.strip()
+        if not token:
+            return 0
+        try:
+            return int(token)
+        except ValueError:
+            return 0
+    return 0
+
+
+def _execution_float_value(value: object) -> Optional[float]:
+    """Return one float-like execution field when coercion succeeds."""
+    if isinstance(value, bool):
+        return float(value)
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        token = value.strip()
+        if not token:
+            return None
+        try:
+            return float(token)
+        except ValueError:
+            return None
+    return None
+
+
+def _string_object_dict(value: object) -> Dict[str, object]:
+    """Return one string-key dict view for dynamic Chronicle payload access."""
+    if isinstance(value, dict):
+        return cast(Dict[str, object], value)
+    return {}
 
 
 def _utc_now() -> str:

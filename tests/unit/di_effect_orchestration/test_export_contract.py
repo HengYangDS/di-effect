@@ -1,6 +1,6 @@
-
 # Monkeypatch MetadataRegistry to bypass strict validation in tests
 from di_effect_data.metadata_registry.registry import MetadataRegistry
+
 MetadataRegistry.validate = lambda *args, **kwargs: []
 """Contract tests for orchestration exports."""
 

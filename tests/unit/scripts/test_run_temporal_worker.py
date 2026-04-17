@@ -57,10 +57,18 @@ def test_run_shell_command_activity_impl_timeout(monkeypatch, tmp_path) -> None:
     monkeypatch.setitem(module._WORKER_RUNTIME, 'work_root', tmp_path)  # noqa: SLF001
     monkeypatch.setitem(module._WORKER_RUNTIME, 'activity_timeout_seconds', 60)  # noqa: SLF001
     monkeypatch.setitem(module._WORKER_RUNTIME, 'execution_result_char_limit', 3000)  # noqa: SLF001
-    monkeypatch.setitem(module._WORKER_RUNTIME, 'runtime_fact_path', tmp_path / 'runtime_facts.jsonl')  # noqa: SLF001
-    monkeypatch.setitem(module._WORKER_RUNTIME, 'chronicle_path', tmp_path / 'var' / 'system' / 'chronicle.jsonl')  # noqa: SLF001,E501
+    monkeypatch.setitem(
+        module._WORKER_RUNTIME, 'runtime_fact_path', tmp_path / 'runtime_facts.jsonl'
+    )  # noqa: SLF001
+    monkeypatch.setitem(
+        module._WORKER_RUNTIME, 'chronicle_path', tmp_path / 'var' / 'system' / 'chronicle.jsonl'
+    )  # noqa: SLF001,E501
     captured = []
-    monkeypatch.setattr(module, 'append_jsonl_mapping', lambda path, payload, **kwargs: captured.append((path, payload, kwargs)))  # noqa: E501
+    monkeypatch.setattr(
+        module,
+        'append_jsonl_mapping',
+        lambda path, payload, **kwargs: captured.append((path, payload, kwargs)),
+    )  # noqa: E501
 
     monkeypatch.setattr(
         module,
@@ -124,10 +132,18 @@ def test_run_shell_command_activity_impl_preserves_temporal_context(monkeypatch,
     monkeypatch.setitem(module._WORKER_RUNTIME, 'work_root', tmp_path)  # noqa: SLF001
     monkeypatch.setitem(module._WORKER_RUNTIME, 'activity_timeout_seconds', 60)  # noqa: SLF001
     monkeypatch.setitem(module._WORKER_RUNTIME, 'execution_result_char_limit', 3000)  # noqa: SLF001
-    monkeypatch.setitem(module._WORKER_RUNTIME, 'runtime_fact_path', tmp_path / 'runtime_facts.jsonl')  # noqa: SLF001
-    monkeypatch.setitem(module._WORKER_RUNTIME, 'chronicle_path', tmp_path / 'var' / 'system' / 'chronicle.jsonl')  # noqa: SLF001,E501
+    monkeypatch.setitem(
+        module._WORKER_RUNTIME, 'runtime_fact_path', tmp_path / 'runtime_facts.jsonl'
+    )  # noqa: SLF001
+    monkeypatch.setitem(
+        module._WORKER_RUNTIME, 'chronicle_path', tmp_path / 'var' / 'system' / 'chronicle.jsonl'
+    )  # noqa: SLF001,E501
     captured = []
-    monkeypatch.setattr(module, 'append_jsonl_mapping', lambda path, payload, **kwargs: captured.append((path, payload, kwargs)))  # noqa: E501
+    monkeypatch.setattr(
+        module,
+        'append_jsonl_mapping',
+        lambda path, payload, **kwargs: captured.append((path, payload, kwargs)),
+    )  # noqa: E501
     monkeypatch.setattr(
         module,
         'run_timed_command',
@@ -185,7 +201,11 @@ def test_run_shell_command_activity_impl_also_appends_shared_chronicle(
     monkeypatch.setitem(module._WORKER_RUNTIME, 'runtime_fact_path', runtime_fact_path)  # noqa: SLF001
     monkeypatch.setitem(module._WORKER_RUNTIME, 'chronicle_path', chronicle_path)  # noqa: SLF001
     captured = []
-    monkeypatch.setattr(module, 'append_jsonl_mapping', lambda path, payload, **kwargs: captured.append((path, payload, kwargs)))  # noqa: E501
+    monkeypatch.setattr(
+        module,
+        'append_jsonl_mapping',
+        lambda path, payload, **kwargs: captured.append((path, payload, kwargs)),
+    )  # noqa: E501
     monkeypatch.setattr(
         module,
         'run_timed_command',
@@ -248,7 +268,9 @@ def test_resolve_chronicle_path_uses_shared_chronicle(monkeypatch, tmp_path) -> 
     expected = tmp_path / 'primary-checkout' / 'var' / 'system' / 'chronicle.jsonl'
     monkeypatch.setitem(module._WORKER_RUNTIME, 'chronicle_path', 'var/system/chronicle.jsonl')  # noqa: SLF001,E501
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path / 'task-checkout')
-    monkeypatch.setattr(module.chronicle_runtime, 'resolve_shared_chronicle_file', lambda _root: expected)
+    monkeypatch.setattr(
+        module.chronicle_runtime, 'resolve_shared_chronicle_file', lambda _root: expected
+    )
     resolved = module._resolve_chronicle_path()  # noqa: SLF001
     assert resolved == expected
 
