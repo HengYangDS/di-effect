@@ -8,7 +8,7 @@ set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 export PYTHONPATH := "."
 pixi_cmd := `if command -v pixi > /dev/null 2>&1; then echo "pixi run "; else echo ""; fi`
 
-python_default := pixi_cmd + "python -m di_effect_tooling.python.print_default"
+python_default := `python -c "from pathlib import Path; from repo_path_bootstrap import bootstrap_repo_paths; root=Path('.').resolve(); bootstrap_repo_paths(root); from di_effect_tooling.python.policy import get_python_default; print(get_python_default(root))"`
 work_tracking_mcp_profile := `python -c "from pathlib import Path; from repo_path_bootstrap import bootstrap_repo_paths; bootstrap_repo_paths(Path('.').resolve()); from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider, single_master_provider; print(mcp_profile_for_provider(single_master_provider()))"`
 python_dataeng_lock := env_var_or_default('PYTHON_DATAENG_LOCK', python_default)
 dag_id := env_var_or_default('DAG_ID', '')
