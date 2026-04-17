@@ -6,7 +6,7 @@ Date: 2026-04-14
 # Release Notes - di-effect v0.3.0
 
 - **Status**: Active
-- **Last Updated**: 2026-04-08
+- **Last Updated**: 2026-04-17
 - **Release Date**: 2026-02-20
 - **Git Tag**: v0.3.0
 - **Merge Commit**: caa78c5
@@ -48,41 +48,41 @@ not add new runtime layers.
 
 #### **Tier 2 - Domain Extensions** (11 packages)
 
-- [`di-effect-core (collections.fp)`](../../../packages/di-effect-core (collections.fp)/README.md): FP adapters (IO/State/Reader/Writer)
+- [`di-effect-core (collections.fp)`](../../../packages/di-effect-core/src/di_effect_core/collections/fp/__init__.py): FP adapters (IO/State/Reader/Writer)
 - [`di-effect-data`](../../../packages/di-effect-data/README.md): Pipeline DSL + metadata policy
-- [`di-effect-core (dissolved)`](../../../packages/di-effect-core (dissolved)/README.md): Performance/resilience extensions
-- [`di-effect-core (runtime.async_)`](../../../packages/di-effect-core (runtime.async_)/README.md): Async helpers + scoped utilities
-- [`di-effect-stdlib (validators)`](../../../packages/di-effect-stdlib (validators)/README.md): Validation adapters
+- [`di-effect-core (dissolved)`](../../../packages/di-effect-core/src/di_effect_core/runtime/resilience/__init__.py): Performance/resilience extensions
+- [`di-effect-core (runtime.async_)`](../../../packages/di-effect-core/src/di_effect_core/runtime/async_/__init__.py): Async helpers + scoped utilities
+- [`di-effect-stdlib (validators)`](../../../packages/di-effect-stdlib/src/di_effect_stdlib/validators/__init__.py): Validation adapters
 - [`di-effect-test`](../../../packages/di-effect-test/README.md): Pytest fixtures
 - [`di-effect-cli`](../../../packages/di-effect-cli/README.md): CLI adapters (rich/typer/tqdm)
-- [`di-effect-stdlib (text)`](../../../packages/di-effect-stdlib (text)/README.md): Text helpers (inflection/humanize)
-- [`di-effect-security`](../../../packages/di-effect-security/README.md): Security helpers (bcrypt/pyjwt/cryptography)
-- [`di-effect-stdlib (serialization)`](../../../packages/di-effect-stdlib (serialization)/README.md): Serialization (orjson/msgpack)
-- [`di-effect-stdlib (sys_)`](../../../packages/di-effect-stdlib (sys_)/README.md): System helpers (filelock)
-- [`di-effect-stdlib (collections.bidict)`](../../../packages/di-effect-stdlib (collections.bidict)/README.md): Collection helpers (bidict)
+- [`di-effect-stdlib (text)`](../../../packages/di-effect-stdlib/src/di_effect_stdlib/text/__init__.py): Text helpers (inflection/humanize)
+- `di-effect-security` (historical package in v0.3.0): Security helpers (bcrypt/pyjwt/cryptography)
+- [`di-effect-stdlib (serialization)`](../../../packages/di-effect-stdlib/src/di_effect_stdlib/serialization/__init__.py): Serialization (orjson/msgpack)
+- [`di-effect-stdlib (sys_)`](../../../packages/di-effect-stdlib/src/di_effect_stdlib/sys_/__init__.py): System helpers (filelock)
+- [`di-effect-stdlib (collections.bidict)`](../../../packages/di-effect-stdlib/src/di_effect_stdlib/collections/__init__.py): Collection helpers (bidict)
 
 #### **Tier 3 - Integrations** (4 packages)
 
-- [`di-effect-core (runtime.invocation.web)`](../../../packages/di-effect-core (runtime.invocation.web)/README.md): Request scope + ASGI/WSGI helpers
-- [`di-effect-db`](../../../packages/di-effect-db/README.md): Session scope + Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB
-- [`di-effect-cloud`](../../../packages/di-effect-cloud/README.md): boto3 helpers + credentials
-- [`di-effect-orchestration (streaming)`](../../../packages/di-effect-orchestration (streaming)/README.md): Message scope + Kafka/RabbitMQ
+- [`di-effect-core (runtime.invocation.web)`](../../../packages/di-effect-core/src/di_effect_core/runtime/invocation/web/__init__.py): Request scope + ASGI/WSGI helpers
+- [`di-effect-db`](../../../packages/di-effect-adapters/src/di_effect_adapters/db/__init__.py): Session scope + Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB
+- [`di-effect-cloud`](../../../packages/di-effect-adapters/src/di_effect_adapters/cloud/__init__.py): boto3 helpers + credentials
+- [`di-effect-orchestration (streaming)`](../../../packages/di-effect-orchestration/src/di_effect_orchestration/streaming/__init__.py): Message scope + Kafka/RabbitMQ
 
 #### **Tier 4 - Advanced Extensions** (6 packages)
 
-- [`di-effect-data (distributed)`](../../../packages/di-effect-data (distributed)/README.md): Dask/Ray helpers
-- [`di-effect-data (dataframe)`](../../../packages/di-effect-data (dataframe)/README.md): Pandas/Polars/Arrow IO
-- [`di-effect-orchestration (reactive)`](../../../packages/di-effect-orchestration (reactive)/README.md): Observable adapters
-- [`di-effect-orchestration (events)`](../../../packages/di-effect-orchestration (events)/README.md): Event sourcing (CQRS/event store)
-- [`di-effect-orchestration (saga)`](../../../packages/di-effect-orchestration (saga)/README.md): Saga orchestration
-- [`di-effect-observability`](../../../packages/di-effect-observability/README.md): OTel/Prometheus/structlog
+- [`di-effect-data (distributed)`](../../../packages/di-effect-data/src/di_effect_data/distributed/__init__.py): Dask/Ray helpers
+- [`di-effect-data (dataframe)`](../../../packages/di-effect-data/src/di_effect_data/dataframe/__init__.py): Pandas/Polars/Arrow IO
+- [`di-effect-orchestration (reactive)`](../../../packages/di-effect-orchestration/src/di_effect_orchestration/reactive/__init__.py): Observable adapters
+- [`di-effect-orchestration (events)`](../../../packages/di-effect-orchestration/src/di_effect_orchestration/events/__init__.py): Event sourcing (CQRS/event store)
+- [`di-effect-orchestration (saga)`](../../../packages/di-effect-orchestration/src/di_effect_orchestration/saga/__init__.py): Saga orchestration
+- [`di-effect-observability`](../../../packages/di-effect-adapters/src/di_effect_adapters/observability/__init__.py): OTel/Prometheus/structlog
 
 #### **Tier 5 - Enterprise Scenarios** (5 packages)
 
-- [`di-effect-data (dataeng)`](../../../packages/di-effect-data (dataeng)/README.md): Data assets + transforms + quality
+- [`di-effect-data (dataeng)`](../../../packages/di-effect-data/src/di_effect_data/dataeng/__init__.py): Data assets + transforms + quality
 - [`di-effect-governance`](../../../packages/di-effect-governance/README.md): Catalog/lineage (DataHub/OpenLineage)
 - [`di-effect-ai`](../../../packages/di-effect-ai/README.md): AI adapters (LangChain/LlamaIndex/MCP)
-- [`di-effect-core (runtime.invocation.api)`](../../../packages/di-effect-core (runtime.invocation.api)/README.md): gRPC helpers
+- [`di-effect-core (runtime.invocation.api)`](../../../packages/di-effect-core/src/di_effect_core/runtime/invocation/api/__init__.py): gRPC helpers
 - [`di-effect-orchestration`](../../../packages/di-effect-orchestration/README.md): Workflow engines (Airflow/Dagster/Prefect)
 
 ---
@@ -116,7 +116,7 @@ not add new runtime layers.
 
 - ✅ **157 SSOT markdown files** with complete alignment
 - ✅ Code quality report:
-  [`docs/guides/reference/code-quality-report.md`](../../guides/reference/code-quality-report.md)
+  [`packages/di-effect-tooling/docs/code-quality-report.md`](../../../packages/di-effect-tooling/docs/code-quality-report.md)
 - ✅ Benchmark guide: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
 - ✅ Migration guide: [`docs/guides/usage/migration-guide.md`](../../guides/usage/migration-guide.md)
 
@@ -255,7 +255,8 @@ Root artifact check prevents `.benchmarks/` in project root.
 - **Quick Start**: [`docs/architecture/framework-overview.md`](../../architecture/framework-overview.md)
 - **Architecture**: [`docs/architecture/README.md`](../../architecture/README.md)
 - **Migration**: [`docs/guides/usage/migration-guide.md`](../../guides/usage/migration-guide.md)
-- **Code Quality**: [`docs/guides/reference/code-quality-report.md`](../../guides/reference/code-quality-report.md)
+- **Code Quality**:
+  [`packages/di-effect-tooling/docs/code-quality-report.md`](../../../packages/di-effect-tooling/docs/code-quality-report.md)
 - **Data Platform**: [`docs/guides/data-platform/README.md`](../../guides/data-platform/README.md) (15+ guides)
 
 ---
