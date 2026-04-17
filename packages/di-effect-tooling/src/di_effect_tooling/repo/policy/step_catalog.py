@@ -86,6 +86,7 @@ def _build_base_steps(context: dict) -> List[dict]:
     script_literals_command = context['script_literals_command']
     cross_platform_compat_command = context['cross_platform_compat_command']
     hosted_ci_validation_enabled = context['hosted_ci_validation_enabled']
+    hosted_ci_validation_command = context['hosted_ci_validation_command']
     steps = [
         policy_shared._make_step(
             'Validate policy registry',
@@ -518,13 +519,7 @@ def _build_base_steps(context: dict) -> List[dict]:
             [
                 policy_shared._make_step(
                     'Check hosted CI definitions',
-                    [
-                        sys.executable,
-                        '-m',
-                        'scripts.maintenance.hosted_ci_validation',
-                        '--gitlab-dry-run',
-                        '--gitlab-include-jobs',
-                    ],
+                    hosted_ci_validation_command,
                     requires=['hosted_ci'],
                 )
             ]

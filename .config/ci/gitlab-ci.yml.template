@@ -184,7 +184,7 @@ before_script:
   install_actionlint="0"
   if [ "${policy_mode}" != "fast" ] || [ -z "${base}" ]; then
     install_actionlint="1"
-  elif git diff --name-only --diff-filter=ACMRT "${base}" "${head}" | grep -E '^(\\.github/workflows/|scripts/maintenance/hosted_ci_validation\\.py|scripts/maintenance/external_quality_tools\\.py)$' >/dev/null 2>&1; then
+  elif git diff --name-only --diff-filter=ACMRT "${base}" "${head}" | grep -E '^(\\.github/workflows/.*|\\.config/ci/github-actions\\.yml\\.template|scripts/maintenance/hosted_ci_validation\\.py|scripts/maintenance/external_quality_tools\\.py)$' >/dev/null 2>&1; then
     install_actionlint="1"
   fi
   if [ "${install_actionlint}" != "1" ]; then

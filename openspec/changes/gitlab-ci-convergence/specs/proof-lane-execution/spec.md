@@ -72,6 +72,19 @@ universal-gate mirror enabled by default so local and remote proof stay behavior
 - AND validation MUST NOT fail solely because `GITLAB_HOST` and the git remote use different
   host/port normalization forms for the same repository
 
+#### Scenario: hosted policy scopes shared hosted-CI validation to the changed providers
+
+- GIVEN hosted GitLab `policy` proof runs a changed-only hosted-CI validation slice
+- AND the changed files can touch GitHub workflow surfaces, GitLab pipeline surfaces, or shared
+  hosted-CI runtime helpers
+- WHEN the policy step materializes the shared `scripts.maintenance.hosted_ci_validation` command
+- THEN it MUST scope `--target` to `github`, `gitlab`, or `all` according to the changed provider
+  set instead of always forcing both providers
+- AND GitHub-only bootstrap such as `actionlint` MUST run only when the selected provider set
+  includes GitHub
+- AND GitLab-only diffs MUST NOT fail solely because GitHub workflow tooling stayed intentionally
+  out of scope
+
 #### Scenario: doc auto blocks stay commit-stable without report identity
 
 - GIVEN tracked documentation renders test-evidence auto blocks from a report summary

@@ -1,4 +1,9 @@
-"""Policy step builder helpers for run_policy."""
+"""Policy step builder helpers for run_policy.
+
+Responsibility: Assemble policy step commands and diff-scoped execution inputs.
+Usage: Imported by run_policy to materialize the current policy plan.
+Boundary: Command shaping and target scoping only; no direct subprocess execution.
+"""
 
 # ============================================================================
 # Imports
@@ -29,7 +34,7 @@ from di_effect_tooling.repo.docs_artifact_defaults import (
 from di_effect_tooling.repo.layout import DOCS_DIRNAME
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -65,7 +70,86 @@ def _append_changed_scope(command: List[str], *, base: Optional[str], head: Opti
     _append_diff_window(command, base=base, head=head)
 
 
-def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
+def _is_github_hosted_ci_path(path: str) -> bool:
+    """Return whether one changed path targets GitHub-hosted CI surfaces."""
+    normalized = str(path or '').strip().replace('\\', '/')
+    return normalized.startswith('.github/workflows/') or normalized == (
+        '.config/ci/github-actions.yml.template'
+    )
+
+
+def _is_gitlab_hosted_ci_path(path: str) -> bool:
+    """Return whether one changed path targets GitLab-hosted CI surfaces."""
+    normalized = str(path or '').strip().replace('\\', '/')
+    return normalized.startswith('.gitlab/') or normalized in {
+        '.config/ci/gitlab-ci.yml.template',
+        '.gitlab-ci.yml',
+    }
+
+
+def _resolve_hosted_ci_validation_target(changed_files: Optional[List[str]]) -> str:
+    """Resolve the hosted-CI provider slice required by the current diff."""
+    if not changed_files:
+        return 'all'
+    github_changed = False
+    gitlab_changed = False
+    for raw_path in changed_files:
+        normalized = str(raw_path or '').strip().replace('\\', '/')
+        if not normalized:
+            continue
+        if normalized in {
+            'scripts/maintenance/hosted_ci_validation.py',
+            'scripts/maintenance/external_quality_tools.py',
+        }:
+            github_changed = True
+            gitlab_changed = True
+            continue
+        if normalized in {
+            'scripts/maintenance/gitlab_ci_validation.py',
+            'packages/di-effect-tooling/src/di_effect_tooling/repo/gitlab_ci_validation_runtime.py',
+        }:
+            gitlab_changed = True
+        github_changed = github_changed or _is_github_hosted_ci_path(normalized)
+        gitlab_changed = gitlab_changed or _is_gitlab_hosted_ci_path(normalized)
+    if github_changed and gitlab_changed:
+        return 'all'
+    if github_changed:
+        return 'github'
+    if gitlab_changed:
+        return 'gitlab'
+    return 'all'
+
+
+def _build_hosted_ci_validation_command(changed_files: Optional[List[str]]) -> List[str]:
+    """Build the hosted-CI validation command for the current diff slice."""
+    target = _resolve_hosted_ci_validation_target(changed_files)
+    return [
+        sys.executable,
+        '-m',
+        'scripts.maintenance.hosted_ci_validation',
+        '--target',
+        target,
+        '--gitlab-dry-run',
+        '--gitlab-include-jobs',
+    ]
+
+
+def _append_section_governance_trend_baseline(command: List[str], stage: str) -> None:
+    """Append section-governance trend baseline flags for full-mode proof."""
+    if (
+        stage == policy_constants.SECTION_GOVERNANCE_STAGE_FULL
+        and policy_constants.SECTION_GOVERNANCE_TREND_BASELINE
+    ):
+        command.extend(  # type: ignore[unreachable]
+            [
+                '--trend-baseline',
+                policy_constants.SECTION_GOVERNANCE_TREND_BASELINE,
+                '--fail-on-regression',
+            ]
+        )
+
+
+def _policy_steps(  # noqa: PLR0913, PLR0912, PLR0915, C901 - policy step builder
     changed_only: bool,
     base: Optional[str],
     head: Optional[str],
@@ -179,7 +263,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         else [sys.executable, 'scripts/checks/check_cli_completions.py']
     )
     compat_imports_command = [sys.executable, 'scripts/checks/check_compat_imports.py']
-    package_import_contracts_command: Optional[List[str]] = [
+    package_import_contracts_command: List[str] = [
         sys.executable,
         'scripts/checks/check_package_import_contracts.py',
     ]
@@ -399,17 +483,10 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
         section_governance_command.append('--warn-only')
     elif section_governance_stage == policy_constants.SECTION_GOVERNANCE_STAGE_CHANGED:
         _append_changed_scope(section_governance_command, base=base, head=head)
-    elif (
-        section_governance_stage == policy_constants.SECTION_GOVERNANCE_STAGE_FULL
-        and policy_constants.SECTION_GOVERNANCE_TREND_BASELINE
-    ):
-        section_governance_command.extend(
-            [
-                '--trend-baseline',
-                policy_constants.SECTION_GOVERNANCE_TREND_BASELINE,
-                '--fail-on-regression',
-            ]
-        )
+    _append_section_governance_trend_baseline(
+        section_governance_command,
+        section_governance_stage,
+    )
     no_shims_command = [
         sys.executable,
         'scripts/checks/check_no_shims_or_deprecated.py',
@@ -428,6 +505,7 @@ def _policy_steps(  # noqa: PLR0913, PLR0912, C901 - policy step builder
     hosted_ci_validation_enabled = not env_get_bool(
         policy_constants.POLICY_SKIP_HOSTED_CI_ENV, default=False
     )
+    hosted_ci_validation_command = _build_hosted_ci_validation_command(changed_files)
     py36_step = policy_python_steps._build_py36_step(
         root,
         changed_only=changed_only,
@@ -534,7 +612,10 @@ def _apply_local_overrides(steps: List[dict]) -> None:
         'Check config layout': ['config'],
     }
     for step in steps:
-        requires = overrides.get(step.get('label'))
+        label = step.get('label')
+        if not isinstance(label, str):
+            continue
+        requires = overrides.get(label)
         if not requires:
             continue
         step['requires'] = requires

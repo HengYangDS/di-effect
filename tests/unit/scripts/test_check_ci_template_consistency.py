@@ -99,6 +99,14 @@ def test_repo_gitlab_template_bootstraps_git_for_slim_images():
     assert 'microdnf install -y ${missing_packages}' in content
 
 
+def test_repo_gitlab_template_bootstraps_actionlint_for_github_ci_targets():
+    gitlab_rel = checker.TEMPLATE_PATHS['gitlab']  # noqa: SLF001
+    content = (checker.repo_root() / gitlab_rel).read_text(encoding='utf-8')
+
+    assert '\\\\.config/ci/github-actions\\\\.yml\\\\.template' in content
+    assert '\\\\.github/workflows/.*' in content
+
+
 def test_repo_templates_scope_precommit_and_raw_gitleaks_to_diff():
     for rel_path in checker.TEMPLATE_PATHS.values():  # noqa: SLF001
         content = (checker.repo_root() / rel_path).read_text(encoding='utf-8')
