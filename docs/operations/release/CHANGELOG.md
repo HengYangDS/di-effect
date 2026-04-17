@@ -6,7 +6,7 @@ Date: 2026-04-14
 # Changelog
 
 - **Status**: Active
-- **Last Updated**: 2026-04-02
+- **Last Updated**: 2026-04-17
 
 All notable changes to the di-effect monorepo will be documented in this file.
 
@@ -76,6 +76,14 @@ All notable changes to the di-effect monorepo will be documented in this file.
   and `check_layered_defaults.py`; use the canonical action-profile and import-boundary contract
   surfaces only.
 
+### Fixed
+
+- Markdown formatting now preserves valid leading YAML frontmatter before invoking `mdformat` and
+  restores it afterward, preventing frontmatter corruption in the document lifecycle tooling.
+- GitLab arm64 compatibility lanes for Python 3.7 and 3.8 now apply an aarch64-only constraints
+  file that pins `duckdb==1.2.2`, avoiding fallback source builds and restoring deterministic
+  legacy CI execution.
+
 ---
 
 ## [0.3.0] - 2026-02-20
@@ -119,7 +127,8 @@ di-effect ecosystem with 30 packages across 5 tiers.
 ### Documentation
 
 - **157 SSOT markdown files** with complete alignment
-- Code quality report: [`docs/guides/reference/code-quality-report.md`](../../guides/reference/code-quality-report.md)
+- Code quality report:
+  [`packages/di-effect-tooling/docs/code-quality-report.md`](../../../packages/di-effect-tooling/docs/code-quality-report.md)
 - Benchmark guide: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
 - Migration guide: [`docs/guides/usage/migration-guide.md`](../../guides/usage/migration-guide.md)
 
