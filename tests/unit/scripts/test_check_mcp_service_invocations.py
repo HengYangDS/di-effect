@@ -31,6 +31,17 @@ def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _clear_ci_env(monkeypatch) -> None:
+    monkeypatch.delenv('CI', raising=False)
+    monkeypatch.delenv('GITLAB_CI', raising=False)
+    monkeypatch.delenv('GITHUB_ACTIONS', raising=False)
+
+
+def _set_explicit_youtrack_mcp_env(monkeypatch) -> None:
+    monkeypatch.setenv('YOUTRACK_MCP_URL', 'https://youtrack.internal/mcp')
+    monkeypatch.setenv('YOUTRACK_MCP_AUTH_HEADER', 'Bearer explicit-token')
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -134,8 +145,7 @@ def test_main_requires_youtrack_scope_in_ci_when_explicit_mcp_env_exists(
         ],
     )
     monkeypatch.setenv('GITLAB_CI', '1')
-    monkeypatch.setenv('YOUTRACK_MCP_URL', 'https://youtrack.internal/mcp')
-    monkeypatch.setenv('YOUTRACK_MCP_AUTH_HEADER', 'Bearer explicit-token')
+    _set_explicit_youtrack_mcp_env(monkeypatch)
     monkeypatch.setattr(
         reporting_module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
     )
@@ -305,6 +315,7 @@ def test_main_respects_event_age_window(monkeypatch, tmp_path: Path):
 
 def test_main_allows_break_glass_bypass(monkeypatch, tmp_path: Path):
     messages = []
+    _clear_ci_env(monkeypatch)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         module,
@@ -333,12 +344,41 @@ def test_main_allows_break_glass_bypass(monkeypatch, tmp_path: Path):
     assert any(row.get('event') == 'mcp_evidence_bypass' for row in rows)
 
 
+def test_main_allows_break_glass_bypass_in_ci_when_explicit_mcp_env_exists(
+    monkeypatch,
+    tmp_path: Path,
+):
+    messages = []
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module,
+        'git_changed_files',
+        lambda *_args, **_kwargs: [
+            'packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime_probe.py'
+        ],
+    )
+    monkeypatch.setenv('GITLAB_CI', '1')
+    _set_explicit_youtrack_mcp_env(monkeypatch)
+    monkeypatch.setenv(module.BYPASS_ENV, '1')
+    monkeypatch.setenv(module.BYPASS_REASON_ENV, 'emergency-fallback-for-outage')
+    monkeypatch.setattr(reporting_module, 'emit_line', messages.append)
+
+    assert module.main() == 0
+    assert messages == [
+        'MCP/service invocation evidence notice: '
+        'break-glass bypass enabled for missing services youtrack; '
+        'audit event appended to var/tools/mcp/events.jsonl; '
+        'reason: emergency-fallback-for-outage.'
+    ]
+
+
 def test_main_rejects_break_glass_without_reason(monkeypatch, tmp_path: Path):
     messages = []
 
     def _capture(message, **kwargs):  # noqa: ARG001
         messages.append(message)
 
+    _clear_ci_env(monkeypatch)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         module,
@@ -365,6 +405,7 @@ def test_main_emits_notice_when_bypass_audit_write_fails(monkeypatch, tmp_path: 
     def _capture(message, **kwargs):  # noqa: ARG001
         messages.append(message)
 
+    _clear_ci_env(monkeypatch)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         module,

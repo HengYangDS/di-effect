@@ -41,6 +41,8 @@ In scope:
   it otherwise
 - keep `scripts/checks/check_mcp_service_invocations.py` type-fast clean so hosted policy proof can
   re-run changed-file `mypy` without implicit `Any` leakage from timestamp normalization
+- keep hosted break-glass evidence bypass tests aligned with the same provider-gating contract so
+  CI only exercises bypass once explicit `YOUTRACK_MCP_*` config is present
 
 Out of scope:
 

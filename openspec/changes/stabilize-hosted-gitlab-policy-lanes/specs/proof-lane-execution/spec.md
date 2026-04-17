@@ -67,3 +67,15 @@ Hosted GitLab `policy`, `precommit`, and `gitleaks` proof lanes that run on clea
 - WHEN `_parse_timestamp` normalizes MCP event timestamps through the compatibility datetime helper
 - THEN the implementation MUST preserve an explicit `datetime` type through UTC normalization
 - AND it MUST NOT rely on implicit `Any` propagation that would fail hosted `type-fast` proof
+
+#### Scenario: hosted break-glass bypass only activates after explicit YouTrack MCP config
+
+- GIVEN the hosted GitLab `policy` lane runs under CI provider env such as `GITLAB_CI=1`
+- AND the changed scope only requires `youtrack`
+- WHEN the environment does not provide explicit `YOUTRACK_MCP_URL` and
+  `YOUTRACK_MCP_AUTH_HEADER`
+- THEN hosted proof MUST skip before break-glass bypass handling for that slice
+- AND GIVEN the same hosted proof does provide those explicit MCP env values
+- AND `DI_EFFECT_ALLOW_MCP_SERVICE_BYPASS=1` with a non-empty bypass reason is set
+- THEN the proof MAY emit the tracked bypass audit event and succeed for the missing `youtrack`
+  evidence
