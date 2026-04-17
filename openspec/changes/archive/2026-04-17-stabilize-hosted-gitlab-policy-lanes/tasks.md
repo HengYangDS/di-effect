@@ -4,9 +4,13 @@
 
 ## Status
 
-- State: complete
+- State: archived
 - Progress: 16/16 completed
 - Last Updated: 2026-04-17
+
+---
+
+## Completed Work
 
 ---
 
