@@ -82,7 +82,7 @@
     "scripts/checks/check_package_metadata_helper_usage.py: Entrypoints/scripts/tools/examples/tests must use \"Helpers\"; \"Private Helpers\" is reserved for library modules",
     "scripts/checks/check_package_metadata_helper_usage.py: Unknown section \"Private Helpers\" for context \"script\"",
     "scripts/checks/check_semantic_identifier_review.py: Module exceeds public class split trigger for script: 3 > 2",
-    "scripts/maintenance/manage_temporal_runtime.py: Module exceeds hard size threshold for script: 1910 > 1200 non-empty lines",
+    "scripts/maintenance/manage_temporal_runtime.py: Module exceeds hard size threshold for script: 1959 > 1200 non-empty lines",
     "scripts/maintenance/run_single_agent_orchestrator.py: Module exceeds soft size threshold for script: 1056 > 800 non-empty lines",
     "tests/conftest.py: Module exceeds soft size threshold for test: 872 > 800 non-empty lines",
     "tests/integration/di_effect_cli/agents/test_coordination.py: Missing module docstring",

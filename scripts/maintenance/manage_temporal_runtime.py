@@ -16,9 +16,11 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
 from typing import List
+from typing import Mapping
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
+from typing import cast
 
 import di_effect_tooling.repo.chronicle_runtime as chronicle_runtime
 from di_effect_stdlib.config.loaders.files import load_toml_mapping
@@ -446,6 +448,47 @@ def run(
 # ============================================================================
 
 
+def _int_from_object(value: object, default: int = 0) -> int:
+    """Convert one object to int with a safe default."""
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    if isinstance(value, str):
+        text = value.strip()
+        if not text:
+            return default
+        try:
+            return int(text)
+        except ValueError:
+            return default
+    return default
+
+
+def _string_list_from_object(value: object) -> List[str]:
+    """Normalize one object to a list of non-empty strings."""
+    if isinstance(value, str):
+        text = value.strip()
+        return [text] if text else []
+    if not isinstance(value, (list, tuple, set)):
+        return []
+    items: List[str] = []
+    for item in value:
+        token = str(item).strip()
+        if token:
+            items.append(token)
+    return items
+
+
+def _mapping_from_object(value: object) -> Dict[str, object]:
+    """Normalize one mapping-like object to a string-keyed dict."""
+    if not isinstance(value, Mapping):
+        return {}
+    return {str(key): cast(object, item) for key, item in value.items()}
+
+
 def _run(args: SimpleNamespace) -> int:
     """Run selected action and write report."""
     action = str(args.action).strip().lower()
@@ -566,8 +609,8 @@ def _run(args: SimpleNamespace) -> int:
             temporal_namespace_owner_email=temporal_namespace_owner_email,
             temporal_namespace_data=temporal_namespace_data,
         )
-        exit_code = int(details.get('exit_code', 1))
-        issues.extend(list(details.get('issues') or []))
+        exit_code = _int_from_object(details.get('exit_code', 1), 1)
+        issues.extend(_string_list_from_object(details.get('issues')))
     if namespace_violation and action == 'doctor':
         issues.append('temporal_namespace_policy_violation')
         exit_code = max(exit_code, 1)
@@ -645,18 +688,20 @@ def _run(args: SimpleNamespace) -> int:
             status_counts = (
                 workflow_status_counts if isinstance(workflow_status_counts, dict) else {}
             )
-            running_workflows = int(status_counts.get('Running', 0) or 0)
+            running_workflows = _int_from_object(status_counts.get('Running', 0), 0)
             if running_workflows > max_running_workflows:
                 issues.append('temporal_running_workflows_exceeded')
                 exit_code = max(exit_code, 1)
-            timed_out_workflows = int(runtime_fact_summary.get('timed_out_count', 0) or 0)
+            timed_out_workflows = _int_from_object(
+                runtime_fact_summary.get('timed_out_count', 0), 0
+            )
             if timed_out_workflows > max_timed_out_workflows:
                 issues.append('temporal_timed_out_workflows_exceeded')
                 exit_code = max(exit_code, 1)
 
-            submitted_count = int(runtime_fact_summary.get('submitted_count', 0) or 0)
-            submission_failure_count = int(
-                runtime_fact_summary.get('submission_failure_count', 0) or 0
+            submitted_count = _int_from_object(runtime_fact_summary.get('submitted_count', 0), 0)
+            submission_failure_count = _int_from_object(
+                runtime_fact_summary.get('submission_failure_count', 0), 0
             )
             submission_attempt_count = submitted_count + submission_failure_count
             submission_failure_rate = (
@@ -735,11 +780,16 @@ def _run(args: SimpleNamespace) -> int:
             bool(status.get('all_required_healthy')),
             bool(cluster_health.get('checked')),
             bool(cluster_health.get('healthy')),
-            int(runtime_fact_summary.get('rows_analyzed', 0) or 0),
-            int(runtime_fact_summary.get('workflow_status_counts', {}).get('Running', 0) or 0),
-            int(runtime_fact_summary.get('timed_out_count', 0) or 0),
-            int(poller_summary.get('workflow_poller_count', 0) or 0),
-            int(poller_summary.get('activity_poller_count', 0) or 0),
+            _int_from_object(runtime_fact_summary.get('rows_analyzed', 0), 0),
+            _int_from_object(
+                _mapping_from_object(runtime_fact_summary.get('workflow_status_counts')).get(
+                    'Running', 0
+                ),
+                0,
+            ),
+            _int_from_object(runtime_fact_summary.get('timed_out_count', 0), 0),
+            _int_from_object(poller_summary.get('workflow_poller_count', 0), 0),
+            _int_from_object(poller_summary.get('activity_poller_count', 0), 0),
         )
     )
     return int(exit_code)
@@ -771,7 +821,7 @@ def _dispatch_action(  # noqa: PLR0913
             service_names=required_services,
             timeout_seconds=timeout_seconds,
         )
-        if int(up.get('exit_code', 1)) != 0:
+        if _int_from_object(up.get('exit_code', 1), 1) != 0:
             return up
         ready = _wait_for_ready(
             compose_file=compose_file,
@@ -800,7 +850,7 @@ def _dispatch_action(  # noqa: PLR0913
             namespace_data=temporal_namespace_data,
             create_if_missing=True,
         )
-        if int(namespace_sync.get('exit_code', 1)) != 0:
+        if _int_from_object(namespace_sync.get('exit_code', 1), 1) != 0:
             return {
                 'exit_code': 1,
                 'issues': ['temporal_namespace_ensure_failed'],
@@ -829,7 +879,7 @@ def _dispatch_action(  # noqa: PLR0913
             project_name=project_name,
             timeout_seconds=timeout_seconds,
         )
-        if int(down.get('exit_code', 1)) != 0:
+        if _int_from_object(down.get('exit_code', 1), 1) != 0:
             return {
                 'exit_code': 1,
                 'issues': ['temporal_restart_down_failed'],
@@ -843,7 +893,7 @@ def _dispatch_action(  # noqa: PLR0913
             service_names=required_services,
             timeout_seconds=timeout_seconds,
         )
-        if int(up.get('exit_code', 1)) != 0:
+        if _int_from_object(up.get('exit_code', 1), 1) != 0:
             return {'exit_code': 1, 'issues': ['temporal_restart_up_failed'], 'details': up}
         ready = _wait_for_ready(
             compose_file=compose_file,
@@ -872,7 +922,7 @@ def _dispatch_action(  # noqa: PLR0913
             namespace_data=temporal_namespace_data,
             create_if_missing=True,
         )
-        if int(namespace_sync.get('exit_code', 1)) != 0:
+        if _int_from_object(namespace_sync.get('exit_code', 1), 1) != 0:
             return {
                 'exit_code': 1,
                 'issues': ['temporal_namespace_ensure_failed'],
@@ -892,7 +942,7 @@ def _dispatch_action(  # noqa: PLR0913
             project_name=project_name,
             timeout_seconds=timeout_seconds,
         )
-        if int(down.get('exit_code', 1)) != 0:
+        if _int_from_object(down.get('exit_code', 1), 1) != 0:
             return {
                 'exit_code': 1,
                 'issues': ['temporal_recover_down_failed'],
@@ -906,7 +956,7 @@ def _dispatch_action(  # noqa: PLR0913
             service_names=required_services,
             timeout_seconds=timeout_seconds,
         )
-        if int(up.get('exit_code', 1)) != 0:
+        if _int_from_object(up.get('exit_code', 1), 1) != 0:
             return {'exit_code': 1, 'issues': ['temporal_recover_up_failed'], 'details': up}
         ready = _wait_for_ready(
             compose_file=compose_file,
@@ -935,7 +985,7 @@ def _dispatch_action(  # noqa: PLR0913
             namespace_data=temporal_namespace_data,
             create_if_missing=True,
         )
-        if int(namespace_sync.get('exit_code', 1)) != 0:
+        if _int_from_object(namespace_sync.get('exit_code', 1), 1) != 0:
             return {
                 'exit_code': 1,
                 'issues': ['temporal_namespace_ensure_failed'],
@@ -975,7 +1025,7 @@ def _dispatch_action(  # noqa: PLR0913
             create_if_missing=False,
         )
         details['namespace'] = namespace_probe
-        if int(namespace_probe.get('exit_code', 1)) != 0:
+        if _int_from_object(namespace_probe.get('exit_code', 1), 1) != 0:
             code = 1
             issues.append('temporal_namespace_unavailable')
     return {'exit_code': code, 'issues': _dedupe_items(issues), 'details': details}
@@ -1020,7 +1070,7 @@ def _ensure_temporal_namespace(  # noqa: PLR0913
         'describe',
     ]
     describe = _safe_run_command(describe_command, timeout_seconds=timeout_seconds)
-    describe_code = int(describe.get('returncode', 1))
+    describe_code = _int_from_object(describe.get('returncode', 1), 1)
     describe_stdout = str(describe.get('stdout') or '').strip()
     describe_stderr = str(describe.get('stderr') or '').strip()
     describe_text = '{0}\n{1}'.format(describe_stdout, describe_stderr)
@@ -1045,7 +1095,7 @@ def _ensure_temporal_namespace(  # noqa: PLR0913
             *metadata_args,
         ]
         update = _safe_run_command(update_command, timeout_seconds=timeout_seconds)
-        update_code = int(update.get('returncode', 1))
+        update_code = _int_from_object(update.get('returncode', 1), 1)
         if update_code == 0:
             return {
                 'exit_code': 0,
@@ -1114,7 +1164,7 @@ def _ensure_temporal_namespace(  # noqa: PLR0913
         *metadata_args,
     ]
     register = _safe_run_command(register_command, timeout_seconds=timeout_seconds)
-    register_code = int(register.get('returncode', 1))
+    register_code = _int_from_object(register.get('returncode', 1), 1)
     if register_code == 0:
         return {
             'exit_code': 0,
@@ -1222,8 +1272,8 @@ def _probe_default_namespace_isolation(  # noqa: PLR0913
     schedule_stderr = str(schedule_result.get('stderr') or '').strip()
     workflow_stdout = str(workflow_result.get('stdout') or '').strip()
     workflow_stderr = str(workflow_result.get('stderr') or '').strip()
-    schedule_code = int(schedule_result.get('returncode', 1))
-    workflow_code = int(workflow_result.get('returncode', 1))
+    schedule_code = _int_from_object(schedule_result.get('returncode', 1), 1)
+    workflow_code = _int_from_object(workflow_result.get('returncode', 1), 1)
     schedule_ids = (
         temporal_governance.parse_schedule_list_ids(schedule_stdout) if schedule_code == 0 else []
     )
@@ -1319,7 +1369,7 @@ def _collect_service_status(  # noqa: PLR0913
         ],
         timeout_seconds=timeout_seconds,
     )
-    if int(probe.get('returncode', 1)) != 0:
+    if _int_from_object(probe.get('returncode', 1), 1) != 0:
         return status
     container_ids = [
         line.strip() for line in str(probe.get('stdout') or '').splitlines() if line.strip()
@@ -1333,14 +1383,14 @@ def _collect_service_status(  # noqa: PLR0913
         ['docker', 'inspect', container_id, '--format', '{{.Name}}'],
         timeout_seconds=timeout_seconds,
     )
-    if int(name_probe.get('returncode', 1)) == 0:
+    if _int_from_object(name_probe.get('returncode', 1), 1) == 0:
         status['container_name'] = str(name_probe.get('stdout') or '').strip().lstrip('/')
 
     inspect = _safe_run_command(
         ['docker', 'inspect', container_id, '--format', '{{json .State}}'],
         timeout_seconds=timeout_seconds,
     )
-    if int(inspect.get('returncode', 1)) != 0:
+    if _int_from_object(inspect.get('returncode', 1), 1) != 0:
         return status
     raw = str(inspect.get('stdout') or '').strip()
     try:
@@ -1388,7 +1438,7 @@ def _probe_cluster_health(  # noqa: PLR0913
     stdout = str(result.get('stdout') or '').strip()
     stderr = str(result.get('stderr') or '').strip()
     combined = '{0}\n{1}'.format(stdout, stderr).lower()
-    code = int(result.get('returncode', 1))
+    code = _int_from_object(result.get('returncode', 1), 1)
     if code == 0:
         return {
             'checked': True,
@@ -1486,8 +1536,8 @@ def _probe_task_queue_pollers(  # noqa: PLR0913
     workflow_stderr = str(workflow_result.get('stderr') or '').strip()
     activity_stdout = str(activity_result.get('stdout') or '').strip()
     activity_stderr = str(activity_result.get('stderr') or '').strip()
-    workflow_code = int(workflow_result.get('returncode', 1))
-    activity_code = int(activity_result.get('returncode', 1))
+    workflow_code = _int_from_object(workflow_result.get('returncode', 1), 1)
+    activity_code = _int_from_object(activity_result.get('returncode', 1), 1)
     checked = workflow_code == 0 and activity_code == 0
     workflow_count = _count_task_queue_pollers(workflow_stdout) if workflow_code == 0 else 0
     activity_count = _count_task_queue_pollers(activity_stdout) if activity_code == 0 else 0
@@ -1692,7 +1742,7 @@ def _collect_runtime_fact_summary(  # noqa: PLR0913
 
 def _extract_runtime_fact_row_timestamp(row: Dict[str, object]) -> Optional[datetime]:
     """Return UTC timestamp for one runtime fact row when available."""
-    return temporal_domain.runtime_fact_row_timestamp(row)
+    return cast(Optional[datetime], temporal_domain.runtime_fact_row_timestamp(row))
 
 
 def _parse_utc_timestamp(raw: object) -> Optional[datetime]:
@@ -1723,8 +1773,6 @@ def _is_timed_out_status(status: str) -> bool:
 
 def _workflow_duration_seconds(workflow: Dict[str, object]) -> Optional[float]:
     """Return workflow duration seconds when both start/close timestamps exist."""
-    if not isinstance(workflow, dict):
-        return None
     started_at = _parse_utc_timestamp(workflow.get('start_time'))
     closed_at = _parse_utc_timestamp(workflow.get('close_time'))
     if started_at is None or closed_at is None:
@@ -1762,22 +1810,28 @@ def _load_runtime_rows(
     max_rows: int,
 ) -> Tuple[List[Dict[str, object]], Dict[str, object]]:
     """Load Temporal runtime facts from chronicle first, then runtime fact fallback."""
-    return chronicle_runtime.resolve_runtime_fact_rows(
-        root=repo_root(),
-        runtime='temporal',
-        fallback_path=path,
-        max_rows=max_rows,
-        fallback_loader=_load_runtime_fact_fallback_rows,
-        fallback_source='runtime_fact',
+    return cast(
+        Tuple[List[Dict[str, object]], Dict[str, object]],
+        chronicle_runtime.resolve_runtime_fact_rows(
+            root=repo_root(),
+            runtime='temporal',
+            fallback_path=path,
+            max_rows=max_rows,
+            fallback_loader=_load_runtime_fact_fallback_rows,
+            fallback_source='runtime_fact',
+        ),
     )
 
 
 def _load_runtime_fact_fallback_rows(path: Path, max_rows: int) -> List[Dict[str, object]]:
     """Load legacy runtime fact rows from JSONL fallback."""
-    return temporal_domain.load_runtime_fact_rows(
-        path=path,
-        max_rows=max_rows,
-        read_lines_fn=read_lines,
+    return cast(
+        List[Dict[str, object]],
+        temporal_domain.load_runtime_fact_rows(
+            path=path,
+            max_rows=max_rows,
+            read_lines_fn=read_lines,
+        ),
     )
 
 
@@ -1812,7 +1866,7 @@ def _probe_workflow_execution(  # noqa: PLR0913
         str(workflow_id),
     ]
     result = _safe_run_command(command, timeout_seconds=timeout_seconds)
-    code = int(result.get('returncode', 1))
+    code = _int_from_object(result.get('returncode', 1), 1)
     stdout = str(result.get('stdout') or '').strip()
     stderr = str(result.get('stderr') or '').strip()
     if code != 0:
@@ -1896,7 +1950,7 @@ def _docker_up(  # noqa: PLR0913
         *services,
     ]
     result = _safe_run_command(command, cwd=root, timeout_seconds=timeout_seconds)
-    code = int(result.get('returncode', 1))
+    code = _int_from_object(result.get('returncode', 1), 1)
     return {
         'exit_code': code,
         'issues': [] if code == 0 else ['temporal_compose_up_failed'],
@@ -1923,7 +1977,7 @@ def _docker_down(
         '--remove-orphans',
     ]
     result = _safe_run_command(command, cwd=root, timeout_seconds=timeout_seconds)
-    code = int(result.get('returncode', 1))
+    code = _int_from_object(result.get('returncode', 1), 1)
     return {
         'exit_code': code,
         'issues': [] if code == 0 else ['temporal_compose_down_failed'],
@@ -1940,8 +1994,8 @@ def _probe_docker(*, timeout_seconds: int) -> Dict[str, object]:
         return {'available': False, 'compose_available': False, 'reason': 'docker_not_found'}
     compose = _safe_run_command(['docker', 'compose', 'version'], timeout_seconds=timeout_seconds)
     info = _safe_run_command(['docker', 'info'], timeout_seconds=timeout_seconds)
-    compose_available = int(compose.get('returncode', 1)) == 0
-    daemon_ready = int(info.get('returncode', 1)) == 0
+    compose_available = _int_from_object(compose.get('returncode', 1), 1) == 0
+    daemon_ready = _int_from_object(info.get('returncode', 1), 1) == 0
     return {
         'available': compose_available and daemon_ready,
         'compose_available': compose_available,
@@ -2012,7 +2066,7 @@ def _safe_run_command(
 
 def _dedupe_items(items: Sequence[str]) -> List[str]:
     """Return stable deduplicated list."""
-    return dedupe_preserve_order(items)
+    return cast(List[str], dedupe_preserve_order(items))
 
 
 def _utc_now() -> str:
@@ -2027,7 +2081,7 @@ def _utc_now() -> str:
 
 def main() -> int:
     """Run CLI app."""
-    return run_app(app)
+    return cast(int, run_app(app))
 
 
 if __name__ == '__main__':

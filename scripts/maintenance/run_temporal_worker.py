@@ -14,9 +14,13 @@ from importlib import import_module
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
+from typing import Callable
+from typing import Coroutine
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import TypeVar
+from typing import cast
 
 import di_effect_tooling.repo.chronicle_runtime as chronicle_runtime
 from di_effect_stdlib.config.loaders.files import append_jsonl_mapping
@@ -36,14 +40,16 @@ from di_effect_tooling.repo.env import load_repo_env_values
 from di_effect_tooling.repo.root import repo_root
 
 try:  # pragma: no cover - import availability is runtime-dependent
-    from temporalio import activity as _temporal_activity
+    from temporalio import activity as _temporal_activity  # type: ignore[import]
     from temporalio import workflow as _temporal_workflow
 except Exception:  # pragma: no cover - import availability is runtime-dependent
     _temporal_activity = None
     _temporal_workflow = None
 
 try:  # pragma: no cover - import availability is runtime-dependent
-    from temporalio.exceptions import ApplicationError as _TemporalApplicationError
+    from temporalio.exceptions import (  # type: ignore[import]
+        ApplicationError as _TemporalApplicationError,
+    )
 except Exception:  # pragma: no cover - import availability is runtime-dependent
     _TemporalApplicationError = None
 
@@ -71,6 +77,7 @@ _DEFAULT_WORKER_TASK_QUEUE = 'di-effect-command'
 _DEFAULT_ACTIVITY_TIMEOUT_SECONDS = 3600
 _DEFAULT_EXECUTION_RESULT_CHAR_LIMIT = 3000
 _DEFAULT_HEARTBEAT_SECONDS = 15
+_T = TypeVar('_T')
 
 
 def _optional_text(value: object) -> Optional[str]:
@@ -234,7 +241,7 @@ def _run_shell_command_activity_impl(payload: Dict[str, Any]) -> Dict[str, Any]:
             context=payload,
         )
         _append_runtime_fact_record(payload=payload, result=record)
-        return record
+        return cast(Dict[str, Any], record)
     work_root = _WORKER_RUNTIME.get('work_root')
     cwd = work_root if isinstance(work_root, Path) else repo_root()
     configured_timeout = _int_value(_WORKER_RUNTIME.get('activity_timeout_seconds')) or 3600
@@ -261,7 +268,7 @@ def _run_shell_command_activity_impl(payload: Dict[str, Any]) -> Dict[str, Any]:
         context=payload,
     )
     _append_runtime_fact_record(payload=payload, result=record)
-    return record
+    return cast(Dict[str, Any], record)
 
 
 if _temporal_activity is not None:  # pragma: no branch - availability switch
@@ -293,10 +300,11 @@ if _temporal_workflow is not None:  # pragma: no branch - availability switch
             start_to_close_timeout=timedelta(seconds=timeout_seconds),
             schedule_to_close_timeout=timedelta(seconds=timeout_seconds),
         )
-        retryable_exc = _build_retryable_failure_exception(result)
+        result_payload = cast(Dict[str, Any], result)
+        retryable_exc = _build_retryable_failure_exception(result_payload)
         if retryable_exc is not None:
             raise retryable_exc
-        return result
+        return result_payload
 
     @_temporal_workflow.defn(name='di-effect.command')
     class CommandWorkflow:
@@ -363,7 +371,7 @@ if _temporal_workflow is not None:  # pragma: no branch - availability switch
 
 else:
 
-    class CommandWorkflow:
+    class _FallbackCommandWorkflow:
         """Fallback workflow when Temporal SDK is unavailable."""
 
         async def run(self, payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -371,7 +379,7 @@ else:
             _ = payload
             raise ImportError('temporalio is required for CommandWorkflow')
 
-    _WORKFLOW_DEFINITIONS = [CommandWorkflow]
+    _WORKFLOW_DEFINITIONS = [_FallbackCommandWorkflow]
 
 
 def _run(args: SimpleNamespace) -> int:
@@ -411,8 +419,8 @@ async def _run_worker_async(  # noqa: PLR0913
     if _temporal_activity is None or _temporal_workflow is None:
         raise ImportError('temporalio is required to run Temporal worker')
 
-    from temporalio.client import Client
-    from temporalio.worker import UnsandboxedWorkflowRunner
+    from temporalio.client import Client  # type: ignore[import]
+    from temporalio.worker import UnsandboxedWorkflowRunner  # type: ignore[import]
     from temporalio.worker import Worker
 
     _WORKER_RUNTIME['work_root'] = repo_root()
@@ -495,12 +503,12 @@ def _resolve_heartbeat_path(raw: str) -> Path:
     candidate = Path(str(raw or '').strip() or str(_DEFAULTS.heartbeat_path))
     if candidate.is_absolute():
         return candidate
-    return repo_root() / candidate
+    return cast(Path, repo_root()) / candidate
 
 
 def _resolve_runtime_fact_path() -> Path:
     """Resolve the canonical runtime fact stream path as absolute path."""
-    return repo_root() / AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL
+    return cast(Path, repo_root()) / Path(str(AUTONOMY_TEMPORAL_RUNTIME_FACTS_JSONL))
 
 
 def _resolve_chronicle_path() -> Path:
@@ -508,7 +516,7 @@ def _resolve_chronicle_path() -> Path:
     chronicle_path = _WORKER_RUNTIME.get('chronicle_path')
     if isinstance(chronicle_path, Path) and chronicle_path.is_absolute():
         return chronicle_path
-    return chronicle_runtime.resolve_shared_chronicle_file(repo_root())
+    return cast(Path, chronicle_runtime.resolve_shared_chronicle_file(cast(Path, repo_root())))
 
 
 def _write_worker_heartbeat(  # noqa: PLR0913
@@ -587,17 +595,31 @@ def _truncate(text: str, *, limit: int) -> str:
 
 def _int_value(raw: object) -> Optional[int]:
     """Convert value to int when possible."""
-    try:
+    if isinstance(raw, bool):
         return int(raw)
-    except (TypeError, ValueError):
-        return None
+    if isinstance(raw, int):
+        return raw
+    if isinstance(raw, float):
+        return int(raw)
+    if isinstance(raw, str):
+        text = raw.strip()
+        if not text:
+            return None
+        try:
+            return int(text)
+        except ValueError:
+            return None
+    return None
 
 
 def _build_retryable_failure_exception(result: object) -> Optional[BaseException]:
     """Build retryable workflow exception for transient command failures."""
-    return temporal_worker_logic.build_retryable_failure_exception(
-        result=result,
-        application_error_cls=_TemporalApplicationError,
+    return cast(
+        Optional[BaseException],
+        temporal_worker_logic.build_retryable_failure_exception(
+            result=result,
+            application_error_cls=_TemporalApplicationError,
+        ),
     )
 
 
@@ -620,11 +642,11 @@ def _workflow_runtime_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
     return enriched
 
 
-def _run_async(coro):  # type: ignore[no-untyped-def]
+def _run_async(coro: Coroutine[Any, Any, _T]) -> _T:
     """Run coroutine with Python 3.6+ compatibility."""
     runner = getattr(asyncio, 'run', None)
     if callable(runner):
-        return runner(coro)
+        return cast(_T, runner(coro))
     loop = asyncio.new_event_loop()
     try:
         return loop.run_until_complete(coro)
@@ -632,13 +654,13 @@ def _run_async(coro):  # type: ignore[no-untyped-def]
         loop.close()
 
 
-async def _run_in_thread(func, *args, **kwargs):  # type: ignore[no-untyped-def]
+async def _run_in_thread(func: Callable[..., _T], *args: Any, **kwargs: Any) -> _T:
     """Run blocking callable in thread with Python 3.6+ compatibility."""
     to_thread = getattr(asyncio, 'to_thread', None)
     if callable(to_thread):
-        return await to_thread(func, *args, **kwargs)
+        return cast(_T, await to_thread(func, *args, **kwargs))
     loop = asyncio.get_event_loop()
-    return await loop.run_in_executor(None, lambda: func(*args, **kwargs))
+    return cast(_T, await loop.run_in_executor(None, lambda: func(*args, **kwargs)))
 
 
 def _utc_now() -> str:
@@ -653,7 +675,7 @@ def _utc_now() -> str:
 
 def main() -> int:
     """Run the CLI app."""
-    return run_app(app)
+    return cast(int, run_app(app))
 
 
 if __name__ == '__main__':

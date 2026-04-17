@@ -11,8 +11,10 @@ import time
 from pathlib import Path
 from typing import Dict
 from typing import List
+from typing import Mapping
 from typing import Optional
 from typing import Sequence
+from typing import cast
 
 from di_effect_core.exceptions.config import ConfigError
 from di_effect_stdlib.io.text import read_lines
@@ -285,7 +287,7 @@ def run(  # noqa: PLR0913
     provider_status = resolve_work_provider_status(work_provider, environ=provider_environ)
     resolved_work_provider = str(provider_status['provider'])
     resolved_work_server = _resolve_work_tracking_server(resolved_work_provider)
-    missing_env = list(provider_status.get('missing_env', []))
+    missing_env = _string_list(provider_status.get('missing_env'))
     emit_line(
         'Work provider: {0} (ready={1})'.format(
             resolved_work_provider,
@@ -528,9 +530,8 @@ def _resolve_role_matrix_output_path(root: Path, raw_path: str) -> Path:
     token = str(raw_path or '').strip()
     default_token = str(DEFAULT_ROLE_MATRIX_OUTPUT)
     if not token or token == default_token:
-        return (
-            resolve_agents_runtime_dir(root=root, current_root=root) / 'team' / 'role-matrix.json'
-        )
+        runtime_dir = cast(Path, resolve_agents_runtime_dir(root=root, current_root=root))
+        return runtime_dir / 'team' / 'role-matrix.json'
     return _resolve_relative_path(root, token)
 
 
@@ -590,7 +591,7 @@ def _resolve_mcp_profile(raw_profile: Optional[str], *, root: Path) -> str:
         )
     try:
         assembly = load_mcp_assembly(root=root)
-        return assembly.canonical_profile(candidate)
+        return cast(str, assembly.canonical_profile(candidate))
     except ConfigError as exc:
         raise typer.BadParameter(str(exc)) from exc
 
@@ -662,7 +663,21 @@ def _resolve_work_tracking_server(provider: str) -> str:
     return ''
 
 
-def _apply_resolved_youtrack_env(env_values: Dict[str, str], *, source_env: Dict[str, str]) -> None:
+def _string_list(value: object) -> List[str]:
+    """Normalize one object to a list of non-empty strings."""
+    if not isinstance(value, (list, tuple, set)):
+        return []
+    items: List[str] = []
+    for item in value:
+        token = str(item).strip()
+        if token:
+            items.append(token)
+    return items
+
+
+def _apply_resolved_youtrack_env(
+    env_values: Dict[str, str], *, source_env: Mapping[str, str]
+) -> None:
     """Apply canonical YouTrack env values without introducing empty synthetic keys."""
     resolved = resolve_youtrack_env_config(
         env_values,
@@ -826,7 +841,7 @@ def _resolve_skill_install_root(
 
 def main() -> int:
     """CLI entrypoint."""
-    return run_app(app)
+    return cast(int, run_app(app))
 
 
 if __name__ == '__main__':

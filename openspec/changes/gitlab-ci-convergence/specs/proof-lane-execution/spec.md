@@ -134,6 +134,17 @@ universal-gate mirror enabled by default so local and remote proof stay behavior
 - AND touched repo-local MCP smoke/config wrappers plus their unit tests MUST remain type-clean
   under that script-only proof slice
 
+#### Scenario: changed-scope type-fast proof keeps repo-local bootstrap and Temporal scripts typed
+
+- GIVEN hosted `policy` or local fast proof compiles a changed-only `type-fast` slice for repo-local
+  scripts
+- AND the diff touches bootstrap or Temporal maintenance entrypoints outside `packages/`
+- WHEN the proof type-checks those touched scripts on the maintained Python 3.6 baseline
+- THEN payloads typed as `Dict[str, object]` MUST be narrowed before integer, list, or mapping
+  operations consume their nested values
+- AND optional Temporal SDK imports plus their fallback workflow shells MUST remain type-clean
+  without requiring the SDK to be installed in the proof environment
+
 #### Scenario: hosted RepoOS proof heals ignored var artifacts without masking tracked docs drift
 
 - GIVEN hosted CI checks the RepoOS compiled view with JSON output under ignored `var/artifacts`
