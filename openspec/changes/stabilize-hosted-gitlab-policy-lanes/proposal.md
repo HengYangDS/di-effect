@@ -39,6 +39,8 @@ In scope:
   `mcp-core` proof, while hosted CI only requires live-`youtrack` smoke when explicit
   `YOUTRACK_MCP_*` env is configured and local `run_youtrack_*` helper-wrapper edits do not force
   it otherwise
+- keep `scripts/checks/check_mcp_service_invocations.py` type-fast clean so hosted policy proof can
+  re-run changed-file `mypy` without implicit `Any` leakage from timestamp normalization
 
 Out of scope:
 

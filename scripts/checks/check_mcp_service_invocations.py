@@ -129,7 +129,7 @@ def _parse_timestamp(raw: object) -> Optional[datetime]:
     if text.endswith('Z'):
         text = text[:-1] + '+00:00'
     try:
-        parsed = datetime_fromisoformat(text)
+        parsed: datetime = datetime_fromisoformat(text)
     except ValueError:
         return None
     if parsed.tzinfo is None:

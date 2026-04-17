@@ -5,8 +5,8 @@
 ## Status
 
 - State: in-progress
-- Progress: 13/14 completed
-- Last Updated: 2026-04-16
+- Progress: 14/15 completed
+- Last Updated: 2026-04-17
 
 ---
 
@@ -28,6 +28,8 @@
 - [x] 1.4 Remove the alias-shim residue from `scripts/run/run_youtrack_admin_recovery.py`.
 - [x] 1.5 Align hosted MCP smoke diff-scope handling and evidence-service mapping with the current
   hosted GitLab proof surface.
+- [x] 1.6 Keep `scripts/checks/check_mcp_service_invocations.py` type-fast clean for hosted changed-file
+  mypy proof.
 
 ---
 

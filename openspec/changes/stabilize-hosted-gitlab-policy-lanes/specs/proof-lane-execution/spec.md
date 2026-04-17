@@ -59,3 +59,11 @@ Hosted GitLab `policy`, `precommit`, and `gitleaks` proof lanes that run on clea
 - THEN hosted proof MUST skip live `youtrack` smoke and evidence requirements for that slice
 - AND GIVEN the hosted environment does provide those explicit MCP env values
 - THEN hosted proof MUST require recent `youtrack` evidence for the same changed scope
+
+#### Scenario: hosted MCP evidence checker stays type-fast clean for changed-file proof
+
+- GIVEN the hosted GitLab `policy` lane runs changed-file `python -m scripts.run.run_mypy`
+- AND the changed scope includes `scripts/checks/check_mcp_service_invocations.py`
+- WHEN `_parse_timestamp` normalizes MCP event timestamps through the compatibility datetime helper
+- THEN the implementation MUST preserve an explicit `datetime` type through UTC normalization
+- AND it MUST NOT rely on implicit `Any` propagation that would fail hosted `type-fast` proof
