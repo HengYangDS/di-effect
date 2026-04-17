@@ -175,6 +175,18 @@ universal-gate mirror enabled by default so local and remote proof stay behavior
 - AND provider-specific hosted smoke MAY still run when the corresponding hosted `YOUTRACK_MCP_*`
   env is explicitly configured
 
+#### Scenario: hosted openspec MCP smoke keeps enough cold-start budget for clean runners
+
+- GIVEN hosted GitLab CI strengthens MCP smoke by executing the tracked `openspec` MCP tool
+  against `list --json` instead of only bridge-status metadata
+- AND a clean runner may need to bootstrap the `openspec` server plus a first-run
+  `npx @fission-ai/openspec` fallback before that tool returns
+- WHEN repo-local MCP runtime overrides define the hosted smoke timeout budget
+- THEN the default per-server smoke timeout MUST leave headroom for clean-runner startup and tool
+  execution instead of inheriting the thinner packaged bridge-status budget
+- AND the `openspec` smoke tool call timeout MUST stay aligned with that larger hosted budget so
+  the command does not fail solely because clean runners need one cold-start fetch
+
 #### Scenario: diff-aware repo-local MCP profile escalation mirrors explicit hosted YouTrack gating
 
 - GIVEN repo-local MCP config sync escalates profiles from diff-required services
