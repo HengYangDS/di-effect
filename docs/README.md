@@ -1,20 +1,11 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # DI+Effect Documentation
 
 - **Status**: Active
-- **Last Updated**: 2026-04-14
+- **Last Updated**: 2026-04-17
 - **Reference map**: [Docs Index](README.md)
-
 
 This repository now reads kernel-first. The shortest complete path starts from the Tao
 system and only then expands into architecture, package shells, operations, and studies.
-
-- **Last Updated**: 2026-04-11
-- **Reference map**: This document
 
 ---
 
@@ -148,6 +139,7 @@ Full validation and publishing obligations: [NOTICE.md](operations/notice.md).
 
 - CI contract: [operations/ci-contract.md](operations/ci-contract.md)
 - CI execution checklist: [operations/ci-checklist.md](operations/ci-checklist.md)
+- GitLab CI failure triage: [operations/gitlab-ci-failure-triage.md](operations/gitlab-ci-failure-triage.md)
 - Document Registry: [Registry Guide](operations/registry-guide.md)
 - SSOT Notice: [NOTICE.md](operations/notice.md)
 - Runbook Registry: [Runbook Registry](guides/reference/runbook-registry.md)

@@ -2366,6 +2366,18 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-OPS-039"
+path = "operations/gitlab-ci-failure-triage.md"
+title = "GitLab CI Failure Triage"
+type = "spec"
+domain = "OPS"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-OPS-033"
 path = "operations/notice.md"
 title = "SSOT Notice"

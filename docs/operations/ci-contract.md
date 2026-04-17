@@ -1,12 +1,7 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # CI Contract
 
 - **Status**: Active
-- **Last Updated**: 2026-03-23
+- **Last Updated**: 2026-04-17
 - **Reference map**: [Docs Index](../README.md)
 
 ## Goal
@@ -132,6 +127,9 @@ If you move to tracked hosted CI mode later:
 - Keep naming and stage intent consistent across GitHub and GitLab templates.
 - Any new gate must land first in local pipeline, then templates.
 - Changes to CI behavior require updating this document and runbook references.
+- Hosted GitLab failure handling follows
+  [GitLab CI Failure Triage](gitlab-ci-failure-triage.md);
+  compare the ref SHA before treating a `dev`/`master` mismatch as branch-specific behavior.
 
 ---
 

@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 512,
+  "entry_count": 513,
   "collections": [
     {
       "id": "getting-started",
@@ -122,7 +122,7 @@
       "path": "README.md",
       "zone": "ROOT",
       "exists": true,
-      "size_bytes": 10935,
+      "size_bytes": 10936,
       "type": "index"
     },
     {
@@ -1431,14 +1431,14 @@
       "path": "operations/ci-checklist.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 4045,
+      "size_bytes": 4532,
       "type": "spec"
     },
     {
       "path": "operations/ci-contract.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 4953,
+      "size_bytes": 5105,
       "type": "spec"
     },
     {
@@ -1446,6 +1446,13 @@
       "zone": "OPS",
       "exists": true,
       "size_bytes": 9717,
+      "type": "spec"
+    },
+    {
+      "path": "operations/gitlab-ci-failure-triage.md",
+      "zone": "OPS",
+      "exists": true,
+      "size_bytes": 8256,
       "type": "spec"
     },
     {
@@ -1459,7 +1466,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 130978,
+      "size_bytes": 131201,
       "type": "spec"
     },
     {

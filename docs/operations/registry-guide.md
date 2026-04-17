@@ -370,6 +370,7 @@ Rules:
 | DOC-OPS-030 | [`operations/ci-checklist.md`](../operations/ci-checklist.md)                                                                                                                       | Spec  | Active |       |
 | DOC-OPS-031 | [`operations/ci-contract.md`](../operations/ci-contract.md)                                                                                                                         | Spec  | Active |       |
 | DOC-OPS-032 | [`operations/deployment-checklist.md`](../operations/deployment-checklist.md)                                                                                                       | Spec  | Active |       |
+| DOC-OPS-039 | [`operations/gitlab-ci-failure-triage.md`](../operations/gitlab-ci-failure-triage.md)                                                                                               | Spec  | Active |       |
 | DOC-OPS-033 | [`operations/notice.md`](../operations/notice.md)                                                                                                                                   | Spec  | Active |       |
 | DOC-OPS-034 | [`operations/registry-guide.md`](../operations/registry-guide.md)                                                                                                                   | Spec  | Active |       |
 | DOC-OPS-003 | [`operations/release/CHANGELOG.md`](../operations/release/CHANGELOG.md)                                                                                                             | Spec  | Active |       |

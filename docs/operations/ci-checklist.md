@@ -1,12 +1,7 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # CI Execution Checklist
 
 - **Status**: Active
-- **Last Updated**: 2026-03-23
+- **Last Updated**: 2026-04-17
 - **Reference map**: [CI Contract](ci-contract.md)
 
 ## Scope
@@ -113,6 +108,24 @@ Use when a CI template change causes unexpected failures.
 1. Re-run strict template check.
 1. Re-run strict Docker gate.
 1. Re-open platform run and confirm recovery.
+
+---
+
+## Hosted GitLab Failure Triage
+
+When a hosted GitLab pipeline fails after a local green run, or when `dev` and `master` disagree,
+use [GitLab CI Failure Triage](gitlab-ci-failure-triage.md)
+before editing code.
+
+Required first step:
+
+1. Confirm the latest `dev` and `master` pipelines are running on the same SHA.
+
+Only after the SHA check should you decide whether the failure is:
+
+1. a repository correctness issue,
+1. an OpenSpec lifecycle/formatting issue, or
+1. a hosted infrastructure flake that should be retried.
 
 ---
 

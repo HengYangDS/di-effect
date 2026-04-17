@@ -197,6 +197,7 @@ All Docs
    ../operations/ci-checklist
    ../operations/ci-contract
    ../operations/deployment-checklist
+   ../operations/gitlab-ci-failure-triage
    ../operations/notice
    ../operations/registry-guide
    ../operations/release/CHANGELOG
