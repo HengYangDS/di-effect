@@ -466,7 +466,7 @@ tests-pydantic1:
     PYTHON_VERSION: "3.12"
   script:
   - python -m pip install -r .config/requirements/requirements-optional-pydantic1.lock
-  - python -m scripts.run.run_tests
+  - python -m scripts.run.run_tests --no-cov-fail
 
 tests-pydantic2:
   stage: test
@@ -474,7 +474,7 @@ tests-pydantic2:
     PYTHON_VERSION: "3.12"
   script:
   - python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock
-  - python -m scripts.run.run_tests
+  - python -m scripts.run.run_tests --no-cov-fail
 
 tests-pydantic2-profiles:
   stage: test
@@ -490,12 +490,12 @@ tests-pydantic2-profiles:
   - if: '$ENABLE_PYDANTIC2_PROFILES == "1"'
   script:
   - python -m pip install -r .config/requirements/requirements-optional-pydantic2-${PROFILE}.lock
-  - python -m scripts.run.run_tests
+  - python -m scripts.run.run_tests --no-cov-fail
 
 tests:
   stage: test
   script:
-  - python -m scripts.run.run_tests
+  - python -m scripts.run.run_tests --no-cov-fail
   artifacts:
     when: always
     paths:

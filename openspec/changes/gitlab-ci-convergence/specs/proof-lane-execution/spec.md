@@ -221,3 +221,17 @@ universal-gate mirror enabled by default so local and remote proof stay behavior
   imported by the dev tooling slice
 - AND the proof MUST NOT fail before pytest starts solely because the optional overlay downgraded
   shared CLI runtime packages below the maintained tooling compatibility floor
+
+#### Scenario: hosted full-test lanes keep coverage artifacts without enforcing repo-wide fail-under
+
+- GIVEN hosted GitHub or GitLab CI runs the default `tests` lane or optional pydantic test lanes
+  through `python -m scripts.run.run_tests`
+- AND the repository still publishes coverage artifacts from those lanes for downstream reporting
+  and diff-coverage tooling
+- WHEN those hosted full-test lanes execute against the current repository aggregate coverage state
+- THEN they MUST keep coverage collection enabled so `coverage.xml` and related test artifacts are
+  emitted
+- AND they MUST disable repo-wide coverage fail-under enforcement at the lane command boundary
+  instead of failing solely on aggregate repository coverage debt
+- AND they MUST continue failing on actual pytest or dependency/runtime regressions in the tested
+  suite

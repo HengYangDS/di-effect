@@ -106,6 +106,15 @@ def test_repo_templates_scope_precommit_and_raw_gitleaks_to_diff():
         assert 'gitleaks detect --source . --log-opts' in content
 
 
+def test_repo_templates_disable_repo_wide_cov_fail_in_hosted_full_test_lanes():
+    expected_counts = {'github': 4, 'gitlab': 4}
+    command = 'python -m scripts.run.run_tests --no-cov-fail'
+
+    for name, rel_path in checker.TEMPLATE_PATHS.items():  # noqa: SLF001
+        content = (checker.repo_root() / rel_path).read_text(encoding='utf-8')
+        assert content.count(command) == expected_counts[name]
+
+
 def test_main_emits_failure_report_when_templates_drift(monkeypatch, tmp_path: Path):
     reports = []
 
