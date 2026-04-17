@@ -4,8 +4,8 @@
 
 ## Status
 
-- State: in-progress
-- Progress: 15/16 completed
+- State: complete
+- Progress: 16/16 completed
 - Last Updated: 2026-04-17
 
 ---
@@ -42,5 +42,5 @@
 - [x] 2.5 Run targeted MCP diff-scope and evidence-service regression tests.
 - [x] 2.6 Align hosted-CI break-glass bypass regression tests with explicit `YOUTRACK_MCP_*`
   provider gating.
-- [ ] 2.7 Publish the follow-up and confirm hosted GitLab `policy`, `precommit`, and `gitleaks`
+- [x] 2.7 Publish the follow-up and confirm hosted GitLab `policy`, `precommit`, and `gitleaks`
   lanes pass.
