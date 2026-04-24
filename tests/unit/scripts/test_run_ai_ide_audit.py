@@ -442,7 +442,9 @@ def test_collect_local_user_advisories_reads_detected_settings(monkeypatch, tmp_
     assert by_name['PyCharm user config root'] == str(user_root)
     assert by_name['Junie user model'] == 'Neutral Model 4.6'
     assert by_name['AI Assistant MCP auto-enable'] == 'enabled'
-    enabled_preview = ', '.join(sorted(('desktop-commander',) + PROFILE_REQUIRED_MCP_SERVERS))
+    enabled_preview = ', '.join(
+        sorted(('desktop-commander', *PROFILE_REQUIRED_MCP_SERVERS))
+    )
     assert by_name['PyCharm enabled MCP commands'] == (
         f'{PROFILE_REQUIRED_MCP_LABEL} enabled '
         f'({1 + len(PROFILE_REQUIRED_MCP_SERVERS)} enabled: {enabled_preview})'
