@@ -157,8 +157,21 @@ Report findings first.
                 _write(
                     run_dir / name,
                     f"""<component name="ProjectRunConfigurationManager">
-  <configuration name="python -m di_effect_tooling.mcp install --clients ai --profile {WORK_TRACKING_PROFILE} --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
+  <configuration name="python -m scripts.run.run_mcp_cli install --clients ai --profile {WORK_TRACKING_PROFILE} --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
+    <option name="SCRIPT_NAME" value="scripts.run.run_mcp_cli" />
     <option name="PARAMETERS" value="install --clients ai --profile {WORK_TRACKING_PROFILE} --skip-pycharm" />
+  </configuration>
+</component>
+""",
+                )
+                continue
+            if name == 'run_mcp_ai_smoke.xml':
+                _write(
+                    run_dir / name,
+                    """<component name="ProjectRunConfigurationManager">
+  <configuration name="python -m scripts.run.run_mcp_smoke --use-ai-config" type="PythonConfigurationType" factoryName="Python">
+    <option name="SCRIPT_NAME" value="scripts.run.run_mcp_smoke" />
+    <option name="PARAMETERS" value="--use-ai-config" />
   </configuration>
 </component>
 """,
@@ -168,8 +181,33 @@ Report findings first.
                 _write(
                     run_dir / name,
                     f"""<component name="ProjectRunConfigurationManager">
-  <configuration name="python -m di_effect_tooling.mcp install --clients junie --profile {WORK_TRACKING_PROFILE} --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
+  <configuration name="python -m scripts.run.run_mcp_cli install --clients junie --profile {WORK_TRACKING_PROFILE} --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
+    <option name="SCRIPT_NAME" value="scripts.run.run_mcp_cli" />
     <option name="PARAMETERS" value="install --clients junie --profile {WORK_TRACKING_PROFILE} --skip-pycharm" />
+  </configuration>
+</component>
+""",
+                )
+                continue
+            if name == 'run_mcp_junie_smoke.xml':
+                _write(
+                    run_dir / name,
+                    """<component name="ProjectRunConfigurationManager">
+  <configuration name="python -m scripts.run.run_mcp_smoke --use-junie-config" type="PythonConfigurationType" factoryName="Python">
+    <option name="SCRIPT_NAME" value="scripts.run.run_mcp_smoke" />
+    <option name="PARAMETERS" value="--use-junie-config" />
+  </configuration>
+</component>
+""",
+                )
+                continue
+            if name == 'run_mcp_doctor.xml':
+                _write(
+                    run_dir / name,
+                    """<component name="ProjectRunConfigurationManager">
+  <configuration name="python -m scripts.run.run_mcp_cli doctor" type="PythonConfigurationType" factoryName="Python">
+    <option name="SCRIPT_NAME" value="scripts.run.run_mcp_cli" />
+    <option name="PARAMETERS" value="doctor" />
   </configuration>
 </component>
 """,
@@ -290,7 +328,8 @@ def test_collect_auto_checks_reports_mcp_install_profile_drift(tmp_path: Path):
     _write(
         tmp_path / '.config' / 'ide' / 'pycharm' / 'runConfigurations' / 'run_mcp_ai_install.xml',
         """<component name="ProjectRunConfigurationManager">
-  <configuration name="python -m di_effect_tooling.mcp install --clients ai --profile stale-profile --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
+  <configuration name="python -m scripts.run.run_mcp_cli install --clients ai --profile stale-profile --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
+    <option name="SCRIPT_NAME" value="scripts.run.run_mcp_cli" />
     <option name="PARAMETERS" value="install --clients ai --profile stale-profile --skip-pycharm" />
   </configuration>
 </component>
@@ -673,7 +712,7 @@ def test_emit_report_prints_mcp_refresh_commands(monkeypatch):
     assert code == 1
     assert 'Suggested MCP refresh commands:' in emitted
     assert (
-        f'- python -m di_effect_tooling.mcp install --clients ai --profile {WORK_TRACKING_PROFILE} --skip-pycharm'
+        f'- just mcp-ai-install profile={WORK_TRACKING_PROFILE}'
         in emitted
     )
     assert (

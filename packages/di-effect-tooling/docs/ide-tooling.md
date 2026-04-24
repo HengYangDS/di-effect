@@ -113,11 +113,11 @@ create a dedicated inspection profile:
   `python -m scripts.run.run_mypy --no-daemon`,
   `python -m scripts.run.run_tests --fast`,
   `python -m scripts.run.run_changed_tests --working-tree-scope`,
-  `python -m di_effect_tooling.mcp install --clients ai --profile agentic-memory --skip-pycharm`,
-  `python -m di_effect_tooling.mcp smoke --use-ai-config`,
-  `python -m di_effect_tooling.mcp install --clients junie --profile agentic-memory --skip-pycharm`,
-  `python -m di_effect_tooling.mcp smoke --use-junie-config`,
-  `python -m di_effect_tooling.mcp doctor`,
+  `python -m scripts.run.run_mcp_cli install --clients ai --profile agentic-memory --skip-pycharm`,
+  `python -m scripts.run.run_mcp_smoke --use-ai-config`,
+  `python -m scripts.run.run_mcp_cli install --clients junie --profile agentic-memory --skip-pycharm`,
+  `python -m scripts.run.run_mcp_smoke --use-junie-config`,
+  `python -m scripts.run.run_mcp_cli doctor`,
   `python -m scripts.run.run_ty`,
   `python -m ruff check ...`, and `python -m ruff format --check ...`.
 - Concrete entrypoints behind these shared configs include
@@ -392,8 +392,8 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
   the repo-local MCP doctor/probe reports stale MCP configs, refresh in this order:
 - `just ai-ide-refresh profile=agentic-memory`
 - If the all-in-one refresh still fails or you need a narrower repair path, run the granular steps:
-  `python -m di_effect_tooling.mcp install --clients ai --profile agentic-memory --skip-pycharm`
-  `python -m di_effect_tooling.mcp install --clients junie --profile agentic-memory --skip-pycharm`
+  `just mcp-ai-install profile=agentic-memory`
+  `just mcp-junie-install profile=agentic-memory`
   [`scripts/sync/sync_local_mcp_config.py`](../../../scripts/sync/sync_local_mcp_config.py)
   with `--profile agentic-memory`
   then re-run `just _mcp args="doctor --profile agentic-memory --json"`
