@@ -79,9 +79,25 @@ _REQUIRED_TEMPLATE_RUN_CONFIGS = (
     'run_mcp_junie_smoke.xml',
 )
 _REQUIRED_RUN_CONFIG_SNIPPETS = {
-    'run_mcp_ai_install.xml': (f'--clients ai --profile {_WORK_TRACKING_PROFILE} --skip-pycharm'),
+    'run_mcp_ai_install.xml': (
+        'scripts.run.run_mcp_cli',
+        f'install --clients ai --profile {_WORK_TRACKING_PROFILE} --skip-pycharm',
+    ),
+    'run_mcp_ai_smoke.xml': (
+        'scripts.run.run_mcp_smoke',
+        '--use-ai-config',
+    ),
+    'run_mcp_doctor.xml': (
+        'scripts.run.run_mcp_cli',
+        'doctor',
+    ),
     'run_mcp_junie_install.xml': (
-        f'--clients junie --profile {_WORK_TRACKING_PROFILE} --skip-pycharm'
+        'scripts.run.run_mcp_cli',
+        f'install --clients junie --profile {_WORK_TRACKING_PROFILE} --skip-pycharm',
+    ),
+    'run_mcp_junie_smoke.xml': (
+        'scripts.run.run_mcp_smoke',
+        '--use-junie-config',
     ),
 }
 _MANUAL_CHECKS = (
@@ -113,8 +129,8 @@ _MCP_RUNTIME_CHECK_NAMES = frozenset(
 )
 _MCP_REFRESH_COMMANDS = (
     f'just ai-ide-refresh profile={_WORK_TRACKING_PROFILE}',
-    f'python -m di_effect_tooling.mcp install --clients ai --profile {_WORK_TRACKING_PROFILE} --skip-pycharm',
-    f'python -m di_effect_tooling.mcp install --clients junie --profile {_WORK_TRACKING_PROFILE} --skip-pycharm',
+    f'just mcp-ai-install profile={_WORK_TRACKING_PROFILE}',
+    f'just mcp-junie-install profile={_WORK_TRACKING_PROFILE}',
     f'python -m scripts.sync.sync_local_mcp_config --profile {_WORK_TRACKING_PROFILE}',
     f'just _mcp args="doctor --profile {_WORK_TRACKING_PROFILE} --json"',
     'python -m scripts.run.run_work_tracking_provider '
@@ -416,10 +432,16 @@ def _check_run_configs(path: Path, *, name: str) -> AuditCheck:
             'missing files: {0}'.format(', '.join(sorted(missing))),
         )
     drifted = []
-    for config_name, expected_snippet in _REQUIRED_RUN_CONFIG_SNIPPETS.items():
+    for config_name, expected_snippets in _REQUIRED_RUN_CONFIG_SNIPPETS.items():
         text = read_text(path / config_name, encoding='utf-8')
-        if expected_snippet not in text:
-            drifted.append('{0} must include {1}'.format(config_name, expected_snippet))
+        missing_snippets = [snippet for snippet in expected_snippets if snippet not in text]
+        if missing_snippets:
+            drifted.append(
+                '{0} must include {1}'.format(
+                    config_name,
+                    ', '.join(missing_snippets),
+                )
+            )
     if drifted:
         return AuditCheck(
             name,

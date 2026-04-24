@@ -427,11 +427,11 @@ def test_run_updates_local_module_declared_in_modules_xml(monkeypatch, request):
         template_dir / 'runConfigurations' / 'run_mcp_ai_install.xml',
         """<?xml version="1.0" encoding="UTF-8"?>
 <component name="ProjectRunConfigurationManager">
-  <configuration name="python -m di_effect_tooling.mcp install --clients ai --profile agentic-team --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
+  <configuration name="python -m scripts.run.run_mcp_cli install --clients ai --profile agentic-memory --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
     <module name="di-effect" />
     <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
-    <option name="SCRIPT_NAME" value="di_effect_tooling.mcp" />
-    <option name="PARAMETERS" value="install --clients ai --profile agentic-team --skip-pycharm" />
+    <option name="SCRIPT_NAME" value="scripts.run.run_mcp_cli" />
+    <option name="PARAMETERS" value="install --clients ai --profile agentic-memory --skip-pycharm" />
     <option name="MODULE_MODE" value="true" />
     <method v="2" />
   </configuration>
@@ -442,11 +442,11 @@ def test_run_updates_local_module_declared_in_modules_xml(monkeypatch, request):
         template_dir / 'runConfigurations' / 'run_mcp_ai_smoke.xml',
         """<?xml version="1.0" encoding="UTF-8"?>
 <component name="ProjectRunConfigurationManager">
-  <configuration name="python -m di_effect_tooling.mcp smoke --use-ai-config" type="PythonConfigurationType" factoryName="Python">
+  <configuration name="python -m scripts.run.run_mcp_smoke --use-ai-config" type="PythonConfigurationType" factoryName="Python">
     <module name="di-effect" />
     <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
-    <option name="SCRIPT_NAME" value="di_effect_tooling.mcp" />
-    <option name="PARAMETERS" value="smoke --use-ai-config" />
+    <option name="SCRIPT_NAME" value="scripts.run.run_mcp_smoke" />
+    <option name="PARAMETERS" value="--use-ai-config" />
     <option name="MODULE_MODE" value="true" />
     <method v="2" />
   </configuration>
@@ -457,11 +457,11 @@ def test_run_updates_local_module_declared_in_modules_xml(monkeypatch, request):
         template_dir / 'runConfigurations' / 'run_mcp_junie_install.xml',
         """<?xml version="1.0" encoding="UTF-8"?>
 <component name="ProjectRunConfigurationManager">
-  <configuration name="python -m di_effect_tooling.mcp install --clients junie --profile agentic-team --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
+  <configuration name="python -m scripts.run.run_mcp_cli install --clients junie --profile agentic-memory --skip-pycharm" type="PythonConfigurationType" factoryName="Python">
     <module name="di-effect" />
     <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
-    <option name="SCRIPT_NAME" value="di_effect_tooling.mcp" />
-    <option name="PARAMETERS" value="install --clients junie --profile agentic-team --skip-pycharm" />
+    <option name="SCRIPT_NAME" value="scripts.run.run_mcp_cli" />
+    <option name="PARAMETERS" value="install --clients junie --profile agentic-memory --skip-pycharm" />
     <option name="MODULE_MODE" value="true" />
     <method v="2" />
   </configuration>
@@ -472,11 +472,11 @@ def test_run_updates_local_module_declared_in_modules_xml(monkeypatch, request):
         template_dir / 'runConfigurations' / 'run_mcp_junie_smoke.xml',
         """<?xml version="1.0" encoding="UTF-8"?>
 <component name="ProjectRunConfigurationManager">
-  <configuration name="python -m di_effect_tooling.mcp smoke --use-junie-config" type="PythonConfigurationType" factoryName="Python">
+  <configuration name="python -m scripts.run.run_mcp_smoke --use-junie-config" type="PythonConfigurationType" factoryName="Python">
     <module name="di-effect" />
     <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
-    <option name="SCRIPT_NAME" value="di_effect_tooling.mcp" />
-    <option name="PARAMETERS" value="smoke --use-junie-config" />
+    <option name="SCRIPT_NAME" value="scripts.run.run_mcp_smoke" />
+    <option name="PARAMETERS" value="--use-junie-config" />
     <option name="MODULE_MODE" value="true" />
     <method v="2" />
   </configuration>
@@ -487,10 +487,10 @@ def test_run_updates_local_module_declared_in_modules_xml(monkeypatch, request):
         template_dir / 'runConfigurations' / 'run_mcp_doctor.xml',
         """<?xml version="1.0" encoding="UTF-8"?>
 <component name="ProjectRunConfigurationManager">
-  <configuration name="python -m di_effect_tooling.mcp doctor" type="PythonConfigurationType" factoryName="Python">
+  <configuration name="python -m scripts.run.run_mcp_cli doctor" type="PythonConfigurationType" factoryName="Python">
     <module name="di-effect" />
     <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
-    <option name="SCRIPT_NAME" value="di_effect_tooling.mcp" />
+    <option name="SCRIPT_NAME" value="scripts.run.run_mcp_cli" />
     <option name="PARAMETERS" value="doctor" />
     <option name="MODULE_MODE" value="true" />
     <method v="2" />
@@ -721,11 +721,15 @@ def test_run_updates_local_module_declared_in_modules_xml(monkeypatch, request):
     assert 'scripts.run.run_changed_tests' in changed_tests_run_config
     assert '--working-tree-scope' in changed_tests_run_config
     assert 'scripts.run.run_ty' in ty_run_config
-    assert 'di_effect_tooling.mcp' in mcp_ai_install_config
-    assert '--clients ai --profile agentic-team --skip-pycharm' in mcp_ai_install_config
-    assert 'smoke --use-ai-config' in mcp_ai_smoke_config
-    assert '--clients junie --profile agentic-team --skip-pycharm' in mcp_junie_install_config
-    assert 'smoke --use-junie-config' in mcp_junie_smoke_config
+    assert 'scripts.run.run_mcp_cli' in mcp_ai_install_config
+    assert '--clients ai --profile agentic-memory --skip-pycharm' in mcp_ai_install_config
+    assert 'scripts.run.run_mcp_smoke' in mcp_ai_smoke_config
+    assert '--use-ai-config' in mcp_ai_smoke_config
+    assert 'scripts.run.run_mcp_cli' in mcp_junie_install_config
+    assert '--clients junie --profile agentic-memory --skip-pycharm' in mcp_junie_install_config
+    assert 'scripts.run.run_mcp_smoke' in mcp_junie_smoke_config
+    assert '--use-junie-config' in mcp_junie_smoke_config
+    assert 'scripts.run.run_mcp_cli' in mcp_doctor_config
     assert 'doctor' in mcp_doctor_config
     assert 'staleRuff' not in ruff_settings
     assert 'Local Drift' not in inspection_profile
