@@ -23,6 +23,7 @@ from di_effect_tooling.cli.config import prepare_cli_args
 from di_effect_tooling.cli.output import emit_line
 from di_effect_tooling.cli.runtime import run_app
 from di_effect_tooling.cli.runtime import typer
+from di_effect_tooling.mcp.runtime.assembly import load_mcp_assembly
 from di_effect_tooling.mcp.runtime.clients import default_ai_path
 from di_effect_tooling.mcp.runtime.clients import default_junie_path
 from di_effect_tooling.mcp.runtime.pycharm import resolve_pycharm_root
@@ -44,6 +45,26 @@ _WORK_TRACKING_PROVIDER_LABEL = {
     'gitlab': 'GitLab',
     'youtrack': 'YouTrack',
 }.get(_WORK_TRACKING_PROVIDER, _WORK_TRACKING_PROVIDER)
+_MCP_ASSEMBLY = load_mcp_assembly()
+_PROFILE_PROVIDER_SELECTION = _MCP_ASSEMBLY.profile_provider_selection(_WORK_TRACKING_PROFILE)
+_PROFILE_WORK_TRACKING_PROVIDER = str(_PROFILE_PROVIDER_SELECTION.get('work_tracking', 'none'))
+_PROFILE_WORK_TRACKING_PROVIDER_LABEL = {
+    'gitlab': 'GitLab',
+    'youtrack': 'YouTrack',
+}.get(_PROFILE_WORK_TRACKING_PROVIDER, _PROFILE_WORK_TRACKING_PROVIDER)
+_PROFILE_REQUIRED_MCP_SERVERS = (
+    ('di-effect-agents',)
+    if _PROFILE_WORK_TRACKING_PROVIDER == 'none'
+    else ('di-effect-agents', _PROFILE_WORK_TRACKING_PROVIDER)
+)
+_PROFILE_REQUIRED_MCP_LABEL = (
+    '{0} baseline (di-effect-agents)'.format(_WORK_TRACKING_PROFILE)
+    if _PROFILE_WORK_TRACKING_PROVIDER == 'none'
+    else '{0} baseline + {1}'.format(
+        _WORK_TRACKING_PROFILE,
+        _PROFILE_WORK_TRACKING_PROVIDER_LABEL,
+    )
+)
 
 
 _DEFAULTS = SimpleNamespace(
@@ -93,11 +114,9 @@ _MANUAL_CHECKS = (
     'AI Assistant: attach .aiassistant/rules/mcp-tooling.md by file patterns = .config/tooling/mcp/**, tools/mcp/**, .ai/mcp/**, packages/di-effect-tooling/src/di_effect_tooling/mcp/**.',
     'AI Assistant: enable usage restrictions from .aiignore and keep Codebase mode on for repo-wide work.',
     'AI Assistant MCP: keep repo MCP servers at Project level, auto-enable new/changed servers, '
-    f'and keep {_WORK_TRACKING_PROVIDER_LABEL} available through the shared '
-    f'{_WORK_TRACKING_PROFILE} profile.',
+    f'and keep the shared {_PROFILE_REQUIRED_MCP_LABEL} enabled.',
     'Junie: prefer AI Chat entrypoint, keep guidelines path at AGENTS.md, keep Python enabled, '
-    f'and keep {_WORK_TRACKING_PROVIDER_LABEL} available through the shared '
-    f'{_WORK_TRACKING_PROFILE} profile unless work tracking is intentionally disabled.',
+    f'and keep the shared {_PROFILE_REQUIRED_MCP_LABEL} enabled.',
     'Junie: use Ask for analysis, Code for implementation, and keep the default question rate unless low interruption matters more.',
     'Junie: prefer Action Allowlist before Brave mode and enable semantic indexing for large-repo work.',
     'Models: keep JetBrains AI active for full feature coverage, keep Junie on the default recommended model unless you have a measured reason to pin one, and enable tool calling for OpenAI-compatible providers.',
@@ -513,7 +532,7 @@ def _describe_junie_question_frequency(path: Path) -> str:
 
 
 def _describe_work_tracking_mcp_config(path: Path) -> str:
-    """Describe whether one MCP config payload exposes the selected work-tracking provider."""
+    """Describe whether one MCP config payload exposes the selected MCP baseline."""
     if not path.exists():
         return 'not rendered'
     try:
@@ -525,19 +544,14 @@ def _describe_work_tracking_mcp_config(path: Path) -> str:
     servers = payload.get('mcpServers')
     if not isinstance(servers, dict):
         return 'invalid payload'
-    if _WORK_TRACKING_PROVIDER in servers:
-        return '{0} enabled ({1} server(s))'.format(
-            _WORK_TRACKING_PROVIDER_LABEL,
-            len(servers),
-        )
-    return 'missing {0} ({1} server(s))'.format(
-        _WORK_TRACKING_PROVIDER_LABEL,
-        len(servers),
-    )
+    missing = [name for name in _PROFILE_REQUIRED_MCP_SERVERS if name not in servers]
+    if not missing:
+        return '{0} enabled ({1} server(s))'.format(_PROFILE_REQUIRED_MCP_LABEL, len(servers))
+    return 'missing {0} ({1} server(s))'.format(', '.join(missing), len(servers))
 
 
 def _describe_pycharm_enabled_mcp_commands(path: Path) -> str:
-    """Describe whether PyCharm currently enables the selected work-tracking MCP command."""
+    """Describe whether PyCharm currently enables the selected MCP baseline commands."""
     enabled_names = _load_enabled_pycharm_mcp_commands(path)
     if enabled_names is None:
         return 'unknown'
@@ -546,14 +560,15 @@ def _describe_pycharm_enabled_mcp_commands(path: Path) -> str:
     preview = ', '.join(enabled_names[:5])
     if len(enabled_names) > 5:
         preview = '{0}, ...'.format(preview)
-    if _WORK_TRACKING_PROVIDER in enabled_names:
+    missing = [name for name in _PROFILE_REQUIRED_MCP_SERVERS if name not in enabled_names]
+    if not missing:
         return '{0} enabled ({1} enabled: {2})'.format(
-            _WORK_TRACKING_PROVIDER_LABEL,
+            _PROFILE_REQUIRED_MCP_LABEL,
             len(enabled_names),
             preview,
         )
     return 'missing {0} ({1} enabled: {2})'.format(
-        _WORK_TRACKING_PROVIDER_LABEL,
+        ', '.join(missing),
         len(enabled_names),
         preview,
     )

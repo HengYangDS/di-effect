@@ -13,6 +13,8 @@ from scripts.run import run_ai_ide_audit
 WORK_TRACKING_PROVIDER = run_ai_ide_audit._WORK_TRACKING_PROVIDER
 WORK_TRACKING_PROFILE = run_ai_ide_audit._WORK_TRACKING_PROFILE
 WORK_TRACKING_PROVIDER_LABEL = run_ai_ide_audit._WORK_TRACKING_PROVIDER_LABEL
+PROFILE_REQUIRED_MCP_SERVERS = run_ai_ide_audit._PROFILE_REQUIRED_MCP_SERVERS
+PROFILE_REQUIRED_MCP_LABEL = run_ai_ide_audit._PROFILE_REQUIRED_MCP_LABEL
 
 # ============================================================================
 # Helpers
@@ -22,6 +24,38 @@ WORK_TRACKING_PROVIDER_LABEL = run_ai_ide_audit._WORK_TRACKING_PROVIDER_LABEL
 def _write(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding='utf-8')
+
+
+def _render_mcp_config(*server_names: str) -> str:
+    entries = ',\n'.join(
+        f'''    "{name}": {{
+      "command": "npx"
+    }}'''
+        for name in server_names
+    )
+    return '{\n  "mcpServers": {\n' + entries + '\n  }\n}\n'
+
+
+def _render_enabled_mcp_commands(*server_names: str) -> str:
+    entries = '\n'.join(
+        f'''      <McpServerConfigurationProperties>
+        <option name="enabled" value="true" />
+        <option name="name" value="{name}" />
+      </McpServerConfigurationProperties>'''
+        for name in server_names
+    )
+    return f"""<application>
+  <component name="McpApplicationServerCommands" autoEnableExternalChanges="true">
+    <commands>
+{entries}
+      <McpServerConfigurationProperties>
+        <option name="enabled" value="false" />
+        <option name="name" value="memory" />
+      </McpServerConfigurationProperties>
+    </commands>
+  </component>
+</application>
+"""
 
 
 def _create_recommended_layout(root: Path) -> None:
@@ -67,17 +101,7 @@ Report findings first.
     _write(root / '.aiassistant' / 'rules' / 'mcp-tooling.md', '# MCP\n')
     _write(
         root / '.ai' / 'mcp' / 'mcp.json',
-        f"""{{
-  "mcpServers": {{
-    "di-effect-ssot": {{
-      "command": "python"
-    }},
-    "{WORK_TRACKING_PROVIDER}": {{
-      "command": "npx"
-    }}
-  }}
-}}
-""",
+        _render_mcp_config('di-effect-ssot', *PROFILE_REQUIRED_MCP_SERVERS),
     )
     _write(
         root / '.config' / 'ide' / 'pycharm' / 'junie.xml',
@@ -294,17 +318,7 @@ def test_collect_local_user_advisories_reads_detected_settings(monkeypatch, tmp_
     options_dir = user_root / 'options'
     _write(
         ai_home_config,
-        f"""{{
-  "mcpServers": {{
-    "desktop-commander": {{
-      "command": "python"
-    }},
-    "{WORK_TRACKING_PROVIDER}": {{
-      "command": "npx"
-    }}
-  }}
-}}
-""",
+        _render_mcp_config('desktop-commander', *PROFILE_REQUIRED_MCP_SERVERS),
     )
     _write(
         junie_home_config,
@@ -328,25 +342,7 @@ def test_collect_local_user_advisories_reads_detected_settings(monkeypatch, tmp_
     )
     _write(
         options_dir / 'llm.mcpServers.xml',
-        f"""<application>
-  <component name="McpApplicationServerCommands" autoEnableExternalChanges="true">
-    <commands>
-      <McpServerConfigurationProperties>
-        <option name="enabled" value="true" />
-        <option name="name" value="desktop-commander" />
-      </McpServerConfigurationProperties>
-      <McpServerConfigurationProperties>
-        <option name="enabled" value="true" />
-        <option name="name" value="{WORK_TRACKING_PROVIDER}" />
-      </McpServerConfigurationProperties>
-      <McpServerConfigurationProperties>
-        <option name="enabled" value="false" />
-        <option name="name" value="memory" />
-      </McpServerConfigurationProperties>
-    </commands>
-  </component>
-</application>
-""",
+        _render_enabled_mcp_commands('desktop-commander', *PROFILE_REQUIRED_MCP_SERVERS),
     )
     _write(
         options_dir / 'mcpServer.xml',
@@ -397,22 +393,20 @@ def test_collect_local_user_advisories_reads_detected_settings(monkeypatch, tmp_
     by_name = {item.name: item.detail for item in advisories}
 
     assert by_name['Junie project question frequency'] == 'AskWhenNeeded'
-    assert (
-        by_name['Repo-local project MCP'] == f'{WORK_TRACKING_PROVIDER_LABEL} enabled (2 server(s))'
-    )
+    assert by_name['Repo-local project MCP'] == f'{PROFILE_REQUIRED_MCP_LABEL} enabled (2 server(s))'
+    expected_home_count = 1 + len(PROFILE_REQUIRED_MCP_SERVERS)
     assert (
         by_name['AI Assistant home MCP config']
-        == f'{WORK_TRACKING_PROVIDER_LABEL} enabled (2 server(s))'
+        == f'{PROFILE_REQUIRED_MCP_LABEL} enabled ({expected_home_count} server(s))'
     )
-    assert (
-        by_name['Junie home MCP config'] == f'missing {WORK_TRACKING_PROVIDER_LABEL} (1 server(s))'
-    )
+    assert by_name['Junie home MCP config'] == f'missing {", ".join(PROFILE_REQUIRED_MCP_SERVERS)} (1 server(s))'
     assert by_name['PyCharm user config root'] == str(user_root)
     assert by_name['Junie user model'] == 'Neutral Model 4.6'
     assert by_name['AI Assistant MCP auto-enable'] == 'enabled'
+    enabled_preview = ', '.join(sorted(('desktop-commander',) + PROFILE_REQUIRED_MCP_SERVERS))
     assert by_name['PyCharm enabled MCP commands'] == (
-        f'{WORK_TRACKING_PROVIDER_LABEL} enabled '
-        f'(2 enabled: {", ".join(sorted(("desktop-commander", WORK_TRACKING_PROVIDER)))})'
+        f'{PROFILE_REQUIRED_MCP_LABEL} enabled '
+        f'({1 + len(PROFILE_REQUIRED_MCP_SERVERS)} enabled: {enabled_preview})'
     )
     assert by_name['PyCharm MCP server'] == 'server enabled, Brave mode disabled'
     assert by_name['AI Assistant custom prompts'] == '1 custom prompt(s)'
@@ -424,14 +418,7 @@ def test_collect_local_user_advisories_handles_missing_user_root(monkeypatch, tm
     junie_home_config = tmp_path / '.home' / 'junie' / 'mcp.json'
     _write(
         ai_home_config,
-        f"""{{
-  "mcpServers": {{
-    "{WORK_TRACKING_PROVIDER}": {{
-      "command": "npx"
-    }}
-  }}
-}}
-""",
+        _render_mcp_config(*PROFILE_REQUIRED_MCP_SERVERS),
     )
     _write(
         junie_home_config,
@@ -459,16 +446,12 @@ def test_collect_local_user_advisories_handles_missing_user_root(monkeypatch, tm
     by_name = {item.name: item.detail for item in advisories}
 
     assert by_name['Junie project question frequency'] == 'AskWhenNeeded'
-    assert (
-        by_name['Repo-local project MCP'] == f'{WORK_TRACKING_PROVIDER_LABEL} enabled (2 server(s))'
-    )
+    assert by_name['Repo-local project MCP'] == f'{PROFILE_REQUIRED_MCP_LABEL} enabled (2 server(s))'
     assert (
         by_name['AI Assistant home MCP config']
-        == f'{WORK_TRACKING_PROVIDER_LABEL} enabled (1 server(s))'
+        == f'{PROFILE_REQUIRED_MCP_LABEL} enabled ({len(PROFILE_REQUIRED_MCP_SERVERS)} server(s))'
     )
-    assert (
-        by_name['Junie home MCP config'] == f'missing {WORK_TRACKING_PROVIDER_LABEL} (1 server(s))'
-    )
+    assert by_name['Junie home MCP config'] == f'missing {", ".join(PROFILE_REQUIRED_MCP_SERVERS)} (1 server(s))'
     assert (
         'unavailable: no installed PyCharm config directory' in by_name['PyCharm user config root']
     )

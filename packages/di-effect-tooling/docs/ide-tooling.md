@@ -271,7 +271,8 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
   settings it can read safely from repo-local `.ai/mcp/mcp.json`, the home AI / Junie MCP configs,
   `options/junie.xml`, `options/llm.mcpServers.xml`, `options/mcpServer.xml`, and
   `options/AIAssistantPromptLibraryStorage.xml`.
-- The audit now reports whether `YouTrack` is actually enabled or missing in each readable MCP
+- The audit now reports whether the shared profile baseline (`di-effect-agents`) and any
+  profile-selected work-tracking overlay are actually enabled or missing in each readable MCP
   surface (repo-local project config, home AI config, home Junie config, and PyCharm enabled MCP
   commands), so local AI Chat drift is visible without opening multiple JSON/XML files manually.
 - `--with-mcp` extends the audit with `python -m di_effect_tooling.mcp doctor --profile agentic-memory`,
