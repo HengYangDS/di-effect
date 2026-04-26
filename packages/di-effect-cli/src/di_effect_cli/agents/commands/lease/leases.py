@@ -187,9 +187,12 @@ def acquire_task_lease(  # noqa: C901, PLR0911
         return fail(binding_error)
     coordination_error = lease_coordination_error(
         task_id=task_id,
+        task=task,
         tasks=tasks,
         leases=leases,
+        task_executions=snapshot.task_executions,
         binding=binding,
+        force=force,
     )
     if coordination_error:
         return fail(coordination_error)

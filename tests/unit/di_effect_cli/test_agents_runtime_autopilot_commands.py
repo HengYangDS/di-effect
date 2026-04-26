@@ -418,6 +418,104 @@ def test_runtime_autopilot_reports_start_contract_gap_without_leasing(monkeypatc
     out = capsys.readouterr().out
     assert 'Autopilot Start Gate' in out
     assert 'start gaps: owner_surface, proof_closure' in out
+
+
+def test_runtime_autopilot_reports_owner_wip_gate_without_leasing(monkeypatch, capsys):
+    paths = make_agents_paths(Path('/tmp/unused'))
+    leased = []
+
+    monkeypatch.setattr(runtime_cmd, 'get_agent_id', lambda args: 'agent-1')
+    patch_checkout_single_writer(monkeypatch, runtime_cmd)
+    monkeypatch.setattr(runtime_cmd, '_autopilot_checkout_error', lambda **kwargs: '')
+    monkeypatch.setattr(
+        runtime_cmd,
+        'resolve_control_plane_snapshot',
+        lambda *, paths=None, expected_paths=paths: make_control_plane_snapshot(
+            paths or expected_paths,
+            tasks={'t1': {'id': 't1'}, 't2': {'id': 't2'}},
+            leases={},
+            heartbeats=[
+                {
+                    'agent_id': 'agent-1',
+                    'coordination_task_ids': ['t1'],
+                    'observed_ts': '2026-04-21T10:05:00Z',
+                    'age_seconds': 10,
+                }
+            ],
+            derive_awareness=True,
+        ),
+    )
+    monkeypatch.setattr(runtime_cmd, 'leases_for_agent', lambda agent, leases: [])
+    monkeypatch.setattr(runtime_cmd, 'load_score_config', lambda path: {})
+    monkeypatch.setattr(
+        runtime_cmd,
+        'select_candidate',
+        lambda *args, **kwargs: {'task_id': 't1', 'stale': False},
+    )
+    monkeypatch.setattr(runtime_cmd, 'project_agent_awareness', lambda *args, **kwargs: {})
+    monkeypatch.setattr(
+        runtime_cmd,
+        'prioritize_focus_candidate',
+        lambda candidate, **kwargs: {
+            **candidate,
+            'start_ready': True,
+            'start_gap_fields': [],
+            'start_contract': {
+                'file_manifest': ['packages/t1.py'],
+            },
+            'owner_surface_wip': {
+                'owner_surface': 'packages/demo/**',
+                'wip_blocking_task_ids': ['t2'],
+                'wip_cap_ready': False,
+            },
+            'owner_wip_blocking_task_ids': ['t2'],
+            'owner_wip_ready': False,
+        },
+    )
+    monkeypatch.setattr(
+        runtime_cmd,
+        'resolve_agent_observation_gate',
+        lambda *args, **kwargs: {'awareness': {}, 'agent_view': {}, 'error': ''},
+    )
+    monkeypatch.setattr(runtime_cmd, 'run_lease_acquire', lambda args: leased.append(args) or 0)
+    monkeypatch.setattr(runtime_cmd, '_pulse_agent', lambda *args, **kwargs: 0)
+    monkeypatch.setattr(runtime_cmd, 'load_git_config', lambda path: {'enabled': False})
+    monkeypatch.setattr(runtime_cmd, 'git_status_entries', lambda **kwargs: [])
+    monkeypatch.setattr(runtime_cmd, 'git_is_clean', lambda *args, **kwargs: True)
+    monkeypatch.setattr(runtime_cmd, 'run_files', lambda args: 0)
+    monkeypatch.setattr(runtime_cmd, 'run_commit', lambda args: 0)
+    monkeypatch.setattr(runtime_cmd, 'analyze_state', lambda tasks, leases: {'warnings': []})
+    monkeypatch.setattr(runtime_cmd, 'time', SimpleNamespace(sleep=lambda _v: None))
+
+    args = SimpleNamespace(
+        interval=1,
+        agent='agent-1',
+        max_leases=1,
+        quiet=True,
+        json_lines=False,
+        include_stale=False,
+        avoid_overlap=False,
+        score_config=None,
+        force=False,
+        ttl_minutes=1,
+        sync_files=False,
+        auto_release_idle=False,
+        release_after_min=5,
+        release_status='keep',
+        auto_commit=False,
+        auto_commit_plan=False,
+        auto_push=False,
+        git_config=None,
+        json_tag='',
+        max_cycles=1,
+    )
+
+    assert runtime_cmd.run_autopilot(args) == 0
+    assert leased == []
+    out = capsys.readouterr().out
+    assert 'Autopilot Owner WIP Gate' in out
+    assert 'packages/demo/**' in out
+    assert 'blocking tasks: t2' in out
     assert 'files: packages/t1.py' in out
 
 

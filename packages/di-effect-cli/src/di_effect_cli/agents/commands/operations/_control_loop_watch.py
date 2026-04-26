@@ -244,6 +244,14 @@ def _run_watch_focus_lease(
     if start_gap_fields:
         _emit_watch_start_gate_report(candidate, start_gap_fields=start_gap_fields, deps=deps)
         return None
+    owner_wip_blocking_task_ids = _owner_wip_blocking_task_ids(candidate)
+    if owner_wip_blocking_task_ids and not bool(getattr(args, 'force', False)):
+        _emit_watch_owner_wip_gate_report(
+            candidate,
+            owner_wip_blocking_task_ids=owner_wip_blocking_task_ids,
+            deps=deps,
+        )
+        return None
     if candidate['stale'] and not args.force:
         return deps.fail('Recommended task has a stale lease. Use --force to take over.')
     if not agent_id:
@@ -274,6 +282,27 @@ def _start_contract_gap_fields(candidate: Dict[str, object]) -> List[str]:
     ]
 
 
+def _owner_wip_blocking_task_ids(candidate: Dict[str, object]) -> List[str]:
+    """Return normalized owner-surface WIP blockers for one runtime candidate."""
+    owner_surface_wip = candidate.get('owner_surface_wip')
+    owner_surface_wip = owner_surface_wip if isinstance(owner_surface_wip, dict) else {}
+    blocking_task_ids = owner_surface_wip.get('wip_blocking_task_ids')
+    if not isinstance(blocking_task_ids, list):
+        blocking_task_ids = candidate.get('owner_wip_blocking_task_ids') or []
+    return [str(task_id).strip() for task_id in blocking_task_ids if str(task_id).strip()]
+
+
+def _start_contract_file_manifest(candidate: Dict[str, object]) -> List[str]:
+    """Return normalized file-manifest entries from one candidate start contract."""
+    start_contract = candidate.get('start_contract')
+    start_contract = start_contract if isinstance(start_contract, dict) else {}
+    return [
+        str(path).strip()
+        for path in list(start_contract.get('file_manifest') or [])
+        if str(path).strip()
+    ]
+
+
 def _emit_watch_start_gate_report(
     candidate: Dict[str, object],
     *,
@@ -297,6 +326,27 @@ def _emit_watch_start_gate_report(
         body.append('files: {0}'.format(', '.join(file_manifest[:4])))
     body.append('Skipped lease acquisition until the task start contract is complete.')
     deps._emit_runtime_report('Watch Start Gate', rows=rows, body=body)
+
+
+def _emit_watch_owner_wip_gate_report(
+    candidate: Dict[str, object],
+    *,
+    owner_wip_blocking_task_ids: List[str],
+    deps: object,
+) -> None:
+    """Emit one quiet-mode owner-surface WIP gate report for watch lease attempts."""
+    owner_surface_wip = candidate.get('owner_surface_wip')
+    owner_surface_wip = owner_surface_wip if isinstance(owner_surface_wip, dict) else {}
+    rows = [('Task', str(candidate.get('task_id') or '').strip()), ('Owner WIP ready', False)]
+    owner_surface = str(owner_surface_wip.get('owner_surface') or '').strip()
+    if owner_surface:
+        rows.append(('Owner surface', owner_surface))
+    body = ['blocking tasks: {0}'.format(', '.join(owner_wip_blocking_task_ids))]
+    file_manifest = _start_contract_file_manifest(candidate)
+    if file_manifest:
+        body.append('files: {0}'.format(', '.join(file_manifest[:4])))
+    body.append('Close or replay the live slice before opening new scope.')
+    deps._emit_runtime_report('Watch Owner WIP Gate', rows=rows, body=body)
 
 
 def _run_watch_board(

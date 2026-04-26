@@ -112,6 +112,77 @@ def test_select_candidate_prefers_start_ready_task_over_higher_scored_start_gap(
     assert candidate['start_gap_fields'] == []
 
 
+def test_select_candidate_prefers_owner_wip_ready_task_over_higher_scored_blocked_owner():
+    tasks = {
+        't-live': {
+            'id': 't-live',
+            'title': 'Live owner slice',
+            'status': 'next',
+            'task_branch': 'task/t-live',
+            'files': ['packages/demo/live.py'],
+            'updated': time_mod.now_ts(),
+            'transitions': [
+                {
+                    'owner_surfaces': ['packages/demo/**'],
+                    'proof_set_ids': ['tests.unit.demo.live'],
+                }
+            ],
+        },
+        't-blocked': {
+            'id': 't-blocked',
+            'title': 'Blocked by owner WIP',
+            'status': 'next',
+            'task_branch': 'task/t-blocked',
+            'files': ['packages/demo/next.py'],
+            'priority': 10,
+            'updated': time_mod.now_ts(),
+            'transitions': [
+                {
+                    'owner_surfaces': ['packages/demo/**'],
+                    'proof_set_ids': ['tests.unit.demo.next'],
+                }
+            ],
+        },
+        't-free': {
+            'id': 't-free',
+            'title': 'Independent owner slice',
+            'status': 'next',
+            'task_branch': 'task/t-free',
+            'files': ['packages/other/task.py'],
+            'priority': 0,
+            'updated': time_mod.now_ts(),
+            'transitions': [
+                {
+                    'owner_surfaces': ['packages/other/**'],
+                    'proof_set_ids': ['tests.unit.other.task'],
+                }
+            ],
+        },
+    }
+
+    candidate = score_mod.select_candidate(
+        tasks,
+        leases={},
+        include_stale=False,
+        avoid_overlap=False,
+        score_config={
+            'status_weight': {'next': 1},
+            'unleased_bonus': 1,
+            'priority_weight': 10,
+        },
+        task_executions={
+            't-live': {
+                'task_id': 't-live',
+                'disposition': 'handoff',
+            }
+        },
+    )
+
+    assert candidate
+    assert candidate['task_id'] == 't-free'
+    assert candidate['owner_wip_ready'] is True
+
+
 def test_coordination_state_tracks_shared_owner_and_blocked_overlap():
     tasks = {
         't1': {

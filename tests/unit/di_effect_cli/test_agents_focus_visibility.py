@@ -162,6 +162,77 @@ def test_diagnostics_focus_human_surfaces_start_contract_gap(monkeypatch, capsys
     assert 'File manifest: packages/t1.py' in out
 
 
+def test_diagnostics_focus_human_surfaces_owner_wip_gate(monkeypatch, capsys):
+    monkeypatch.setattr(
+        diagnostics_cmd,
+        'resolve_control_plane_snapshot',
+        lambda: make_control_plane_snapshot(
+            make_agents_paths(Path('/tmp/unused'), include_execution_store=True),
+            tasks={
+                't1': {
+                    'id': 't1',
+                    'status': 'next',
+                    'task_branch': 'task/t1',
+                    'files': ['packages/demo/t1.py'],
+                    'transitions': [
+                        {
+                            'owner_surfaces': ['packages/demo/**'],
+                            'proof_set_ids': ['tests.unit.demo.t1'],
+                        }
+                    ],
+                },
+                't2': {
+                    'id': 't2',
+                    'status': 'now',
+                    'task_branch': 'task/t2',
+                    'files': ['packages/demo/t2.py'],
+                    'transitions': [
+                        {
+                            'owner_surfaces': ['packages/demo/**'],
+                            'proof_set_ids': ['tests.unit.demo.t2'],
+                        }
+                    ],
+                },
+            },
+            leases={'t2': {'task_id': 't2', 'agent': 'agent-2', 'stale': False}},
+        ),
+    )
+    monkeypatch.setattr(diagnostics_cmd, 'load_score_config', lambda path: {})
+    monkeypatch.setattr(
+        diagnostics_cmd,
+        'select_candidate',
+        lambda *args, **kwargs: {
+            'task_id': 't1',
+            'score': 3,
+            'reasons': ['status next'],
+            'stale': False,
+            'overlap': [],
+            'blocked_overlap': [],
+            'shared_overlap': [],
+        },
+    )
+
+    args = SimpleNamespace(
+        include_stale=False,
+        avoid_overlap=False,
+        json=False,
+        json_lines=False,
+        explain=False,
+        score_config=None,
+        lease=False,
+        force=False,
+        ttl_minutes=5,
+        agent='agent-1',
+    )
+
+    assert diagnostics_cmd.run_focus(args) == 0
+    out = capsys.readouterr().out
+    assert 'Owner WIP' in out
+    assert 'packages/demo/**' in out
+    assert 'Live unreplayed tasks already occupy this owner surface: t2' in out
+    assert 'Close or replay the live slice before opening new scope.' in out
+
+
 def test_diagnostics_focus_json_lines_emits_structured_no_candidate(
     monkeypatch,
     capsys,

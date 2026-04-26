@@ -340,6 +340,72 @@ def test_runtime_watch_quiet_focus_lease_uses_prioritized_candidate(monkeypatch)
     assert leased[0].task_id == 't1'
 
 
+def test_runtime_watch_reports_owner_wip_gate_without_leasing(monkeypatch, capsys):
+    paths = make_agents_paths(Path('/tmp/unused'))
+    leased = []
+
+    patch_checkout_single_writer(monkeypatch, runtime_cmd)
+    monkeypatch.setattr(
+        runtime_cmd,
+        'resolve_control_plane_snapshot',
+        lambda *, paths=None, expected_paths=paths: make_control_plane_snapshot(
+            paths or expected_paths,
+            tasks={'t1': {'id': 't1'}, 't2': {'id': 't2'}},
+            leases={},
+        ),
+    )
+    monkeypatch.setattr(runtime_cmd, 'load_score_config', lambda path: {})
+    monkeypatch.setattr(
+        runtime_cmd,
+        'select_candidate',
+        lambda *args, **kwargs: {'task_id': 't1', 'stale': False},
+    )
+    monkeypatch.setattr(runtime_cmd, 'project_agent_awareness', lambda *args, **kwargs: {})
+    monkeypatch.setattr(
+        runtime_cmd,
+        'prioritize_focus_candidate',
+        lambda candidate, **kwargs: {
+            **candidate,
+            'start_ready': True,
+            'start_gap_fields': [],
+            'owner_surface_wip': {
+                'owner_surface': 'packages/demo/**',
+                'wip_blocking_task_ids': ['t2'],
+                'wip_cap_ready': False,
+            },
+            'owner_wip_blocking_task_ids': ['t2'],
+            'owner_wip_ready': False,
+        },
+    )
+    monkeypatch.setattr(runtime_cmd, 'run_lease_acquire', lambda args: leased.append(args) or 0)
+    monkeypatch.setattr(runtime_cmd, 'time', SimpleNamespace(sleep=lambda _v: None))
+
+    args = SimpleNamespace(
+        interval=1,
+        agent='agent-1',
+        quiet=True,
+        daemon=False,
+        pulse=False,
+        doctor=False,
+        focus=True,
+        board=False,
+        focus_lease=True,
+        include_stale=False,
+        avoid_overlap=False,
+        score_config=None,
+        force=False,
+        ttl_minutes=1,
+        max_cycles=1,
+    )
+
+    assert runtime_cmd.run_watch(args) == 0
+    assert leased == []
+    out = capsys.readouterr().out
+    assert 'Watch Owner WIP Gate' in out
+    assert 'packages/demo/**' in out
+    assert 'blocking tasks: t2' in out
+
+
 def test_runtime_watch_quiet_focus_lease_propagates_lease_block_failure(monkeypatch):
     paths = make_agents_paths(Path('/tmp/unused'))
     leased = []
@@ -632,263 +698,3 @@ def test_runtime_watch_rejects_force_focus_lease_without_force_note(monkeypatch,
         'Watch lease acquisition with --force requires --force-note explaining why this '
         'break-glass takeover is necessary now.'
     )
-
-
-def test_runtime_watch_quiet_reports_claimed_coordination_context(monkeypatch, capsys):
-    paths = make_agents_paths(Path('/tmp/unused'))
-
-    patch_checkout_single_writer(monkeypatch, runtime_cmd)
-    monkeypatch.setattr(
-        runtime_cmd,
-        'resolve_control_plane_snapshot',
-        lambda *, paths=None, expected_paths=paths: make_control_plane_snapshot(
-            paths or expected_paths,
-            tasks={'t1': {'id': 't1'}},
-            leases={},
-        ),
-    )
-    monkeypatch.setattr(runtime_cmd, 'load_score_config', lambda path: {})
-    monkeypatch.setattr(
-        runtime_cmd,
-        'select_candidate',
-        lambda *args, **kwargs: {'task_id': 't1', 'stale': False},
-    )
-    monkeypatch.setattr(
-        runtime_cmd,
-        'project_agent_awareness',
-        lambda *args, **kwargs: {
-            'coordination_actions': [
-                {
-                    'agent_ids': ['agent-1', 'agent-2'],
-                    'task_ids': ['t1'],
-                    'kind': 'pending-observation-gap',
-                    'severity': 'action',
-                    'pending_observation_agent_ids': ['agent-1'],
-                    'claimed': True,
-                    'claimed_by_agent_id': 'agent-1',
-                    'escalated': True,
-                    'coordination_cycle': 2,
-                }
-            ]
-        },
-    )
-    monkeypatch.setattr(
-        runtime_cmd,
-        'prioritize_focus_candidate',
-        lambda candidate, **kwargs: {**candidate, 'coordination_priority_override': True},
-    )
-    monkeypatch.setattr(runtime_cmd, 'time', SimpleNamespace(sleep=lambda _v: None))
-
-    args = SimpleNamespace(
-        interval=1,
-        agent='agent-1',
-        quiet=True,
-        daemon=False,
-        pulse=False,
-        doctor=False,
-        focus=True,
-        board=False,
-        focus_lease=False,
-        include_stale=False,
-        avoid_overlap=False,
-        score_config=None,
-        force=False,
-        ttl_minutes=1,
-        max_cycles=1,
-    )
-
-    assert runtime_cmd.run_watch(args) == 0
-    out = capsys.readouterr().out
-    assert 'Watch Coordination' in out
-    assert 'Claimed by' in out
-    assert 'agent-1' in out
-    assert 'pending-observation-gap: claimed by agent-1; escalated; cycle 2' in out
-
-
-def test_runtime_watch_quiet_reports_stuck_coordination_owner(monkeypatch, capsys):
-    paths = make_agents_paths(Path('/tmp/unused'))
-
-    patch_checkout_single_writer(monkeypatch, runtime_cmd)
-    monkeypatch.setattr(
-        runtime_cmd,
-        'resolve_control_plane_snapshot',
-        lambda *, paths=None, expected_paths=paths: make_control_plane_snapshot(
-            paths or expected_paths,
-            tasks={'t1': {'id': 't1'}},
-            leases={},
-        ),
-    )
-    monkeypatch.setattr(runtime_cmd, 'load_score_config', lambda path: {})
-    monkeypatch.setattr(
-        runtime_cmd,
-        'select_candidate',
-        lambda *args, **kwargs: {'task_id': 't1', 'stale': False},
-    )
-    monkeypatch.setattr(
-        runtime_cmd,
-        'project_agent_awareness',
-        lambda *args, **kwargs: {
-            'coordination_actions': [
-                {
-                    'agent_ids': ['agent-1', 'agent-2'],
-                    'task_ids': ['t1'],
-                    'kind': 'handoff-sync',
-                    'severity': 'blocking',
-                    'claimed': True,
-                    'claimed_by_agent_id': 'agent-2',
-                    'claim_state': 'stuck-owner',
-                    'claimed_reclaimable': True,
-                    'claim_takeover_now': True,
-                    'claim_takeover_overdue_seconds': 12,
-                    'blocking_escalation_in_seconds': 30,
-                }
-            ]
-        },
-    )
-    monkeypatch.setattr(
-        runtime_cmd,
-        'prioritize_focus_candidate',
-        lambda candidate, **kwargs: {**candidate, 'coordination_priority_override': True},
-    )
-    monkeypatch.setattr(runtime_cmd, 'time', SimpleNamespace(sleep=lambda _v: None))
-
-    args = SimpleNamespace(
-        interval=1,
-        agent='agent-1',
-        quiet=True,
-        daemon=False,
-        pulse=False,
-        doctor=False,
-        focus=True,
-        board=False,
-        focus_lease=False,
-        include_stale=False,
-        avoid_overlap=False,
-        score_config=None,
-        force=False,
-        ttl_minutes=1,
-        max_cycles=1,
-    )
-
-    assert runtime_cmd.run_watch(args) == 0
-    out = capsys.readouterr().out
-    assert 'Watch Coordination' in out
-    assert (
-        'handoff-sync: claimed by agent-2; owner stuck; takeover now; overdue 12s; escalates in 30s'
-        in out
-    )
-
-
-def test_runtime_watch_quiet_reports_observation_state_when_agent_is_blind(
-    monkeypatch,
-    capsys,
-):
-    paths = make_agents_paths(Path('/tmp/unused'))
-
-    patch_checkout_single_writer(monkeypatch, runtime_cmd)
-    monkeypatch.setattr(
-        runtime_cmd,
-        'resolve_control_plane_snapshot',
-        lambda *, paths=None, expected_paths=paths: make_control_plane_snapshot(
-            paths or expected_paths,
-            tasks={'t1': {'id': 't1'}},
-            leases={},
-        ),
-    )
-    monkeypatch.setattr(runtime_cmd, 'load_score_config', lambda path: {})
-    monkeypatch.setattr(
-        runtime_cmd,
-        'select_candidate',
-        lambda *args, **kwargs: {'task_id': 't1', 'stale': False},
-    )
-    monkeypatch.setattr(
-        runtime_cmd,
-        'project_agent_awareness',
-        lambda *args, **kwargs: {
-            'agents': {
-                'agent-1': {
-                    'agent_id': 'agent-1',
-                    'heartbeat_present': False,
-                    'unread_count': 2,
-                    'sync_targets': [],
-                    'inbox': [],
-                }
-            },
-            'coordination_actions': [
-                {
-                    'agent_ids': ['agent-1', 'agent-2'],
-                    'task_ids': ['t1'],
-                    'kind': 'pending-observation-gap',
-                    'severity': 'action',
-                    'pending_observation_agent_ids': ['agent-1'],
-                }
-            ],
-        },
-    )
-    monkeypatch.setattr(
-        runtime_cmd,
-        'prioritize_focus_candidate',
-        lambda candidate, **kwargs: {**candidate, 'coordination_priority_override': True},
-    )
-    monkeypatch.setattr(runtime_cmd, 'time', SimpleNamespace(sleep=lambda _v: None))
-
-    args = SimpleNamespace(
-        interval=1,
-        agent='agent-1',
-        quiet=True,
-        daemon=False,
-        pulse=False,
-        doctor=False,
-        focus=True,
-        board=False,
-        focus_lease=False,
-        include_stale=False,
-        avoid_overlap=False,
-        score_config=None,
-        force=False,
-        ttl_minutes=1,
-        max_cycles=1,
-    )
-
-    assert runtime_cmd.run_watch(args) == 0
-    out = capsys.readouterr().out
-    assert 'Watch Coordination' in out
-    assert 'observation: missing heartbeat; this agent may be operating on stale memory' in out
-
-
-def test_candidate_coordination_line_surfaces_force_required_for_peer_claim():
-    line = runtime_cmd._candidate_coordination_line(  # noqa: SLF001
-        {
-            'kind': 'handoff-sync',
-            'claimed_by_agent_id': 'agent-2',
-            'claim_state': 'active',
-            'claim_takeover_requires_force': True,
-            'claim_takeover_in_seconds': 30,
-        },
-        agent_id='agent-1',
-    )
-
-    assert line == 'handoff-sync: claimed by agent-2; force required; takeover in 30s'
-
-
-def test_runtime_pulse_no_leases_human(monkeypatch, capsys):
-    monkeypatch.setattr(
-        runtime_cmd, 'refresh_agent_presence', lambda agent_id, snapshot, **kwargs: None
-    )
-    monkeypatch.setattr(
-        runtime_cmd,
-        'resolve_control_plane_snapshot',
-        lambda *, paths=None: make_control_plane_snapshot(
-            paths or make_agents_paths(Path('/tmp/unused')),
-            tasks={},
-            leases={},
-        ),
-    )
-    monkeypatch.setattr(runtime_cmd, 'load_leases', lambda *, paths=None: {})
-    monkeypatch.setattr(runtime_cmd, 'sync_control_plane_views', lambda *args, **kwargs: None)
-
-    assert runtime_cmd._pulse_agent('agent-1', silent=False, quiet=False) == 0
-    out = capsys.readouterr().out
-    assert 'Agent Pulse' in out
-    assert 'agent-1' in out
-    assert 'No leases found.' in out

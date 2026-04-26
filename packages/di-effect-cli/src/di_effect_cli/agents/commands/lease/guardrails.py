@@ -13,10 +13,12 @@ import time
 from pathlib import Path
 from typing import Dict
 from typing import List
+from typing import Optional
 
 from di_effect_cli.agents.core.constants import DEFAULT_LEASE_TTL_MIN
 from di_effect_cli.agents.core.worktree import checkout_single_writer_error
 from di_effect_cli.agents.io.json import read_json
+from di_effect_cli.agents.state.analysis.closeout_contract import resolve_task_owner_surface_wip
 from di_effect_cli.agents.state.analysis.coordination import build_coordination_state
 from di_effect_cli.agents.state.analysis.closeout_contract import resolve_task_start_contract
 from di_effect_tooling.repo.task_execution.store.paths import TaskExecutionStorePaths
@@ -31,6 +33,7 @@ __all__ = [
     'lease_convergence_error',
     'lease_coordination_error',
     'lease_dependency_error',
+    'lease_owner_surface_wip_error',
     'lease_start_contract_error',
     'lease_takeover_error',
 ]
@@ -129,9 +132,12 @@ def lease_takeover_error(*, lease_path: Path, force: bool) -> str:
 def lease_coordination_error(
     *,
     task_id: str,
+    task: Dict,
     tasks: Dict[str, Dict],
     leases: Dict[str, Dict],
+    task_executions: Optional[Dict[str, Dict]] = None,
     binding: object,
+    force: bool = False,
 ) -> str:
     """Return coordination failures that must block a new lease acquisition."""
     checkout_conflicts = _active_checkout_conflict_task_ids(
@@ -145,6 +151,16 @@ def lease_coordination_error(
             'Checkout {0} already has active leases for tasks: {1}. '
             'Acquire task leases from isolated linked task worktrees.'
         ).format(checkout_root or '(unknown)', ', '.join(checkout_conflicts))
+    owner_surface_wip_error = lease_owner_surface_wip_error(
+        task_id=task_id,
+        task=task,
+        tasks=tasks,
+        leases=leases,
+        task_executions=task_executions,
+        force=force,
+    )
+    if owner_surface_wip_error:
+        return owner_surface_wip_error
     coordination = build_coordination_state(tasks, leases)
     task_reports = coordination.get('tasks')
     report = task_reports.get(task_id) if isinstance(task_reports, dict) else {}
@@ -166,6 +182,36 @@ def lease_coordination_error(
             ', '.join(invalid_files),
         )
     return ''
+
+
+def lease_owner_surface_wip_error(
+    *,
+    task_id: str,
+    task: Dict,
+    tasks: Dict[str, Dict],
+    leases: Dict[str, Dict],
+    task_executions: Optional[Dict[str, Dict]] = None,
+    force: bool = False,
+) -> str:
+    """Return owner-surface WIP-cap failures for one lease-acquire attempt."""
+    if force:
+        return ''
+    owner_surface_wip = resolve_task_owner_surface_wip(
+        task_id=task_id,
+        task=task,
+        tasks=tasks,
+        leases=leases,
+        task_executions=task_executions,
+    )
+    blocking_task_ids = _normalized_task_ids(owner_surface_wip.get('wip_blocking_task_ids'))
+    if not blocking_task_ids:
+        return ''
+    owner_surface = str(owner_surface_wip.get('owner_surface') or '').strip()
+    owner_surface_label = owner_surface or '(unresolved owner surface)'
+    return (
+        'Task {0} cannot open new scope on owner surface {1} while live unreplayed tasks remain: '
+        '{2}. Close or replay the live slice first. Use --force to override.'
+    ).format(task_id, owner_surface_label, ', '.join(blocking_task_ids))
 
 
 def lease_convergence_error(
@@ -255,6 +301,18 @@ def _normalized_report_list(report: object, key: str) -> List[str]:
         return []
     normalized: List[str] = []
     for item in raw:
+        value = str(item or '').strip()
+        if value and value not in normalized:
+            normalized.append(value)
+    return normalized
+
+
+def _normalized_task_ids(values: object) -> List[str]:
+    """Return one ordered unique task-id list."""
+    if not isinstance(values, list):
+        return []
+    normalized: List[str] = []
+    for item in values:
         value = str(item or '').strip()
         if value and value not in normalized:
             normalized.append(value)

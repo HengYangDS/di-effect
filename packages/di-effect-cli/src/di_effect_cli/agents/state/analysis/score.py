@@ -21,6 +21,9 @@ from typing import TypedDict
 from di_effect_cli.agents.core.time import parse_ts
 from di_effect_cli.agents.core.worktree import canonical_checkout_metadata
 from di_effect_cli.agents.core.worktree_roots import same_worktree_root
+from di_effect_cli.agents.state.analysis.closeout_contract import (
+    resolve_task_owner_surface_wip,
+)
 from di_effect_cli.agents.state.analysis.closeout_contract import resolve_task_start_contract
 from di_effect_cli.agents.state.analysis.coordination import build_coordination_state
 from di_effect_cli.agents.state.storage.tasks import unresolved_dependency_entries
@@ -91,6 +94,8 @@ def select_candidate(
     include_stale: bool,
     avoid_overlap: bool,
     score_config: Dict[str, Any],
+    *,
+    task_executions: Optional[Dict[str, Dict]] = None,
 ) -> Optional[Dict]:
     """Select the highest scoring candidate task.
 
@@ -121,7 +126,10 @@ def select_candidate(
         unresolved_dependencies = unresolved_dependency_entries(task, tasks)
         scored = _score_task(
             task=task,
+            tasks=tasks,
+            leases=leases,
             lease=leases.get(task['id']),
+            task_executions=task_executions,
             include_stale=include_stale,
             avoid_overlap=avoid_overlap,
             active_files=active_files,
@@ -138,6 +146,7 @@ def select_candidate(
     candidates.sort(
         key=lambda item: (
             0 if bool(item.get('start_ready')) else 1,
+            0 if bool(item.get('owner_wip_ready', True)) else 1,
             -item['score'],
             item['task_id'],
         )
@@ -286,7 +295,10 @@ def _lease_analysis_lines(
 def _score_task(
     *,
     task: Dict[str, Any],
+    tasks: Dict[str, Dict],
+    leases: Dict[str, Dict],
     lease: Optional[Dict[str, Any]],
+    task_executions: Optional[Dict[str, Dict]],
     include_stale: bool,
     avoid_overlap: bool,
     active_files: set,
@@ -304,6 +316,13 @@ def _score_task(
         transition_capsule=task.get('transition_capsule'),
     )
     start_gap_fields = list(start_contract.get('start_gap_fields') or [])
+    owner_surface_wip = resolve_task_owner_surface_wip(
+        task_id=str(task.get('id') or '').strip(),
+        task=task,
+        tasks=tasks,
+        leases=leases,
+        task_executions=task_executions,
+    )
     blocked_overlap_files, shared_overlap_files = _collect_overlap_files(
         task=task,
         task_coordination=task_coordination,
@@ -323,6 +342,9 @@ def _score_task(
     score = _apply_age_bonus(score, reasons, task, now, score_config)
     if start_gap_fields:
         reasons.append('start contract gap')
+    owner_wip_blocking_task_ids = list(owner_surface_wip.get('wip_blocking_task_ids') or [])
+    if owner_wip_blocking_task_ids:
+        reasons.append('owner-surface WIP cap')
     return {
         'task_id': task['id'],
         'score': round(score, 2),
@@ -335,6 +357,9 @@ def _score_task(
         'start_contract': start_contract,
         'start_gap_fields': start_gap_fields,
         'start_ready': bool(start_contract.get('start_ready')),
+        'owner_surface_wip': owner_surface_wip,
+        'owner_wip_blocking_task_ids': owner_wip_blocking_task_ids,
+        'owner_wip_ready': bool(owner_surface_wip.get('wip_cap_ready', True)),
     }
 
 

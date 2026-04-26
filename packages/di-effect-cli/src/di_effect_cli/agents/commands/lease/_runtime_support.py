@@ -30,6 +30,7 @@ from di_effect_cli.agents.commands.lease._coordination_support import (
 from di_effect_cli.agents.commands.lease._coordination_support import (
     _lease_coordination_priority_prefix,
 )
+from di_effect_cli.agents.state.analysis.closeout_contract import resolve_task_owner_surface_wip
 from di_effect_cli.agents.state.analysis.closeout_priority import agent_tail_close_priority_entries
 
 # ============================================================================
@@ -205,6 +206,19 @@ def _lease_force_override_reasons(
         'closeout-gap' in list(entry.get('priority_kinds') or []) for entry in tail_close_entries
     ):
         reasons.append('closeout-debt-override')
+    tasks = getattr(snapshot, 'tasks', {}) if snapshot is not None else {}
+    leases = getattr(snapshot, 'leases', {}) if snapshot is not None else {}
+    task_executions = getattr(snapshot, 'task_executions', {}) if snapshot is not None else {}
+    task = dict(tasks.get(task_id) or {}) if isinstance(tasks, dict) else {}
+    owner_surface_wip = resolve_task_owner_surface_wip(
+        task_id=task_id,
+        task=task,
+        tasks=tasks if isinstance(tasks, dict) else {},
+        leases=leases if isinstance(leases, dict) else {},
+        task_executions=task_executions if isinstance(task_executions, dict) else {},
+    )
+    if list(owner_surface_wip.get('wip_blocking_task_ids') or []):
+        reasons.append('owner-surface-wip-override')
     return reasons
 
 

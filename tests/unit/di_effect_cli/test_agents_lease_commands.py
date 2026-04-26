@@ -429,6 +429,151 @@ def test_acquire_task_lease_rejects_missing_start_contract(monkeypatch, tmp_path
     assert not (paths.leases_dir / 'task-1.lock').exists()
 
 
+def test_acquire_task_lease_rejects_owner_surface_live_wip(monkeypatch, tmp_path):
+    paths = make_agents_paths(tmp_path, include_execution_store=True)
+    _ensure_paths_layout(paths)
+    errors = []
+
+    patch_checkout_single_writer(monkeypatch, leases_cmd)
+    monkeypatch.setattr(leases_cmd, 'get_paths', lambda: paths)
+    monkeypatch.setattr(
+        leases_cmd,
+        'ensure_layout',
+        lambda *args, **kwargs: _ensure_paths_layout(paths),
+    )
+    monkeypatch.setattr(leases_cmd, 'sync_active_directive', lambda *, paths=paths: {})
+    monkeypatch.setattr(leases_cmd, 'sync_control_plane_views', lambda *args, **kwargs: None)
+    monkeypatch.setattr(leases_cmd, 'append_event', lambda event, **kwargs: None)
+    monkeypatch.setattr(
+        leases_cmd,
+        'resolve_control_plane_snapshot',
+        lambda *, paths=paths: make_control_plane_snapshot(
+            paths,
+            tasks={
+                'task-1': _ready_task(),
+                'task-2': _ready_task(
+                    task_id='task-2',
+                    task_branch='task/task-2',
+                    status='now',
+                    files=['packages/demo_live.py'],
+                ),
+            },
+            leases={
+                'task-2': {
+                    'task_id': 'task-2',
+                    'agent': 'agent-2',
+                    'stale': False,
+                    'checkout_root': '/tmp/other-checkout',
+                }
+            },
+        ),
+    )
+    monkeypatch.setattr(
+        leases_cmd,
+        'describe_task_worktree_binding',
+        lambda *args, **kwargs: SimpleNamespace(
+            current_root=paths.root,
+            current_branch='task/task-1',
+            current_checkout_kind='linked',
+            primary_root=paths.root,
+            primary_expected_branch='dev',
+            primary_matches_expected=True,
+            task_branch='task/task-1',
+            expected_task_worktree_path=paths.root,
+        ),
+    )
+    monkeypatch.setattr(
+        leases_cmd,
+        'fail',
+        lambda message, code=1: errors.append(message) or code,
+    )
+
+    assert leases_cmd.acquire_task_lease('task-1', 'agent-1', 1, False, paths=paths) == 1
+    assert errors == [
+        'Task task-1 cannot open new scope on owner surface packages/** while live unreplayed '
+        'tasks remain: task-2. Close or replay the live slice first. Use --force to override.'
+    ]
+    assert not (paths.leases_dir / 'task-1.lock').exists()
+
+
+def test_acquire_task_lease_force_records_owner_surface_wip_override(monkeypatch, tmp_path):
+    paths = make_agents_paths(tmp_path, include_execution_store=True)
+    _ensure_paths_layout(paths)
+    recorded = []
+
+    patch_checkout_single_writer(monkeypatch, leases_cmd)
+    monkeypatch.setattr(leases_cmd, 'get_paths', lambda: paths)
+    monkeypatch.setattr(
+        leases_cmd,
+        'ensure_layout',
+        lambda *args, **kwargs: _ensure_paths_layout(paths),
+    )
+    monkeypatch.setattr(leases_cmd, 'sync_active_directive', lambda *, paths=paths: {})
+    monkeypatch.setattr(leases_cmd, 'sync_control_plane_views', lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        leases_cmd,
+        'append_event',
+        lambda event, **kwargs: recorded.append(event),
+    )
+    monkeypatch.setattr(
+        leases_cmd,
+        'resolve_control_plane_snapshot',
+        lambda *, paths=paths: make_control_plane_snapshot(
+            paths,
+            tasks={
+                'task-1': _ready_task(),
+                'task-2': _ready_task(
+                    task_id='task-2',
+                    task_branch='task/task-2',
+                    status='now',
+                    files=['packages/demo_live.py'],
+                ),
+            },
+            leases={
+                'task-2': {
+                    'task_id': 'task-2',
+                    'agent': 'agent-2',
+                    'stale': False,
+                    'checkout_root': '/tmp/other-checkout',
+                }
+            },
+        ),
+    )
+    monkeypatch.setattr(
+        leases_cmd,
+        'describe_task_worktree_binding',
+        lambda *args, **kwargs: SimpleNamespace(
+            current_root=paths.root,
+            current_branch='task/task-1',
+            current_checkout_kind='linked',
+            primary_root=paths.root,
+            primary_expected_branch='dev',
+            primary_matches_expected=True,
+            task_branch='task/task-1',
+            expected_task_worktree_path=paths.root,
+        ),
+    )
+
+    assert (
+        leases_cmd.acquire_task_lease(
+            'task-1',
+            'agent-1',
+            1,
+            True,
+            paths=paths,
+            force_note='Resume the live owner lane before expanding scope.',
+        )
+        == 0
+    )
+
+    lease = load_json_mapping_file(paths.leases_dir / 'task-1.lock')
+    assert lease['forced'] is True
+    assert 'owner-surface-wip-override' in lease['force_override_reasons']
+    assert lease['force_note'] == 'Resume the live owner lane before expanding scope.'
+    assert recorded[-1]['type'] == LEASE_ACQUIRE_EVENT_TYPE
+    assert 'owner-surface-wip-override' in recorded[-1]['force_override_reasons']
+
+
 def test_run_lease_acquire_rejects_force_without_force_note(monkeypatch, tmp_path):
     paths = make_agents_paths(tmp_path, include_execution_store=True)
     errors = []

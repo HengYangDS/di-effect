@@ -9,6 +9,8 @@ Boundary: Pure selection logic only; no CLI output, observation gating, or mutat
 # Imports
 # ============================================================================
 
+from inspect import Parameter
+from inspect import signature
 from typing import Dict
 from typing import List
 from typing import Optional
@@ -16,6 +18,7 @@ from typing import Optional
 from di_effect_cli.agents.state.analysis.awareness.model import (
     coordination_action_is_actionable_for_agent,
 )
+from di_effect_cli.agents.state.analysis.closeout_contract import resolve_task_owner_surface_wip
 from di_effect_cli.agents.state.analysis.closeout_contract import resolve_task_start_contract
 from di_effect_cli.agents.state.analysis.closeout_plan import resolve_task_closeout_plan
 from di_effect_cli.agents.state.analysis.closeout_priority import agent_tail_close_priority_entries
@@ -60,6 +63,7 @@ def _prioritize_focus_candidate(
     select_candidate_fn,
 ) -> Dict[str, object]:
     """Return one focus candidate after coordination-priority overrides are applied."""
+    task_executions = getattr(snapshot, 'task_executions', {}) if snapshot is not None else {}
     priority_actions = _focus_coordination_actions(awareness, agent_id=agent_id)
     priority_task_ids = _focus_priority_task_ids(priority_actions, agent_id=agent_id)
     payload = dict(candidate)
@@ -75,6 +79,7 @@ def _prioritize_focus_candidate(
         ),
         tasks=tasks,
         leases=leases,
+        task_executions=task_executions,
         include_stale=include_stale,
         avoid_overlap=avoid_overlap,
         score_config=score_config,
@@ -107,6 +112,7 @@ def _prioritize_focus_candidate(
         ),
         tasks=tasks,
         leases=leases,
+        task_executions=task_executions,
         include_stale=include_stale,
         avoid_overlap=avoid_overlap,
         score_config=score_config,
@@ -230,6 +236,7 @@ def _priority_subset_candidate(
     priority_kinds: List[str],
     tasks: Dict[str, Dict[str, object]],
     leases: Dict[str, Dict[str, object]],
+    task_executions: Optional[Dict[str, Dict[str, object]]],
     include_stale: bool,
     avoid_overlap: bool,
     score_config: Dict[str, object],
@@ -254,9 +261,11 @@ def _priority_subset_candidate(
     }
     if not priority_tasks:
         return payload
-    priority_candidate = select_candidate_fn(
+    priority_candidate = _select_candidate_with_task_executions(
+        select_candidate_fn,
         priority_tasks,
         leases,
+        task_executions=task_executions,
         include_stale=include_stale,
         avoid_overlap=avoid_overlap,
         score_config=score_config,
@@ -288,6 +297,8 @@ def _attach_closeout_plan(
     if not task_id:
         return payload
     tasks = getattr(snapshot, 'tasks', {}) if snapshot is not None else {}
+    leases = getattr(snapshot, 'leases', {}) if snapshot is not None else {}
+    task_executions = getattr(snapshot, 'task_executions', {}) if snapshot is not None else {}
     task = dict(tasks.get(task_id) or {}) if isinstance(tasks, dict) else {}
     if task:
         start_contract = resolve_task_start_contract(
@@ -297,6 +308,18 @@ def _attach_closeout_plan(
         payload['start_contract'] = start_contract
         payload['start_gap_fields'] = list(start_contract.get('start_gap_fields') or [])
         payload['start_ready'] = bool(start_contract.get('start_ready'))
+        owner_surface_wip = resolve_task_owner_surface_wip(
+            task_id=task_id,
+            task=task,
+            tasks=tasks if isinstance(tasks, dict) else {},
+            leases=leases if isinstance(leases, dict) else {},
+            task_executions=task_executions if isinstance(task_executions, dict) else {},
+        )
+        payload['owner_surface_wip'] = owner_surface_wip
+        payload['owner_wip_blocking_task_ids'] = list(
+            owner_surface_wip.get('wip_blocking_task_ids') or []
+        )
+        payload['owner_wip_ready'] = bool(owner_surface_wip.get('wip_cap_ready', True))
     closeout_plan = resolve_task_closeout_plan(
         snapshot,
         task_id=task_id,
@@ -326,3 +349,35 @@ def _merge_unique_tokens(*values: object) -> List[str]:
             tokens.append(token)
             seen.add(token)
     return tokens
+
+
+def _select_candidate_with_task_executions(
+    select_candidate_fn,
+    tasks: Dict[str, Dict[str, object]],
+    leases: Dict[str, Dict[str, object]],
+    *,
+    task_executions: Optional[Dict[str, Dict[str, object]]],
+    include_stale: bool,
+    avoid_overlap: bool,
+    score_config: Dict[str, object],
+) -> Optional[Dict[str, object]]:
+    """Call the injected selector with execution facts only when it supports them."""
+    kwargs = {
+        'include_stale': include_stale,
+        'avoid_overlap': avoid_overlap,
+        'score_config': score_config,
+    }
+    if _supports_task_execution_kwarg(select_candidate_fn) and isinstance(task_executions, dict):
+        kwargs['task_executions'] = task_executions
+    return select_candidate_fn(tasks, leases, **kwargs)
+
+
+def _supports_task_execution_kwarg(select_candidate_fn) -> bool:
+    """Return whether one candidate selector accepts ``task_executions``."""
+    try:
+        params = signature(select_candidate_fn).parameters
+    except (TypeError, ValueError):
+        return False
+    if 'task_executions' in params:
+        return True
+    return any(param.kind == Parameter.VAR_KEYWORD for param in params.values())

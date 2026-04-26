@@ -334,6 +334,9 @@ def _focus_report_sections(
     start_section = _focus_start_contract_section(candidate)
     if start_section:
         sections.append(start_section)
+    owner_wip_section = _focus_owner_wip_section(candidate)
+    if owner_wip_section:
+        sections.append(owner_wip_section)
     closeout_section = _focus_closeout_plan_section(candidate)
     if closeout_section:
         sections.append(closeout_section)
@@ -401,6 +404,28 @@ def _focus_start_contract_section(candidate: Dict[str, object]) -> Optional[dict
     if file_manifest:
         bullets.append('File manifest: {0}'.format(', '.join(file_manifest[:_COMMAND_PREVIEW_LIMIT])))
     return section_payload('Start Contract', rows=rows, bullets=bullets)
+
+
+def _focus_owner_wip_section(candidate: Dict[str, object]) -> Optional[dict]:
+    """Return one human-readable owner-surface WIP section for the selected candidate."""
+    owner_surface_wip = candidate.get('owner_surface_wip')
+    owner_surface_wip = owner_surface_wip if isinstance(owner_surface_wip, dict) else {}
+    blocking_task_ids = _focus_closeout_tokens(
+        owner_surface_wip.get('wip_blocking_task_ids') or candidate.get('owner_wip_blocking_task_ids')
+    )
+    if not blocking_task_ids:
+        return None
+    owner_surface = str(owner_surface_wip.get('owner_surface') or '').strip()
+    rows = [('Ready', 'no')]
+    if owner_surface:
+        rows.append(('Owner surface', owner_surface))
+    bullets = [
+        'Live unreplayed tasks already occupy this owner surface: {0}'.format(
+            ', '.join(blocking_task_ids)
+        ),
+        'Close or replay the live slice before opening new scope.',
+    ]
+    return section_payload('Owner WIP', rows=rows, bullets=bullets)
 def _focus_closeout_plan_section(candidate: Dict[str, object]) -> Optional[dict]:
     """Return one human-readable closeout plan section for the selected focus candidate."""
     closeout_plan = candidate.get('closeout_plan')

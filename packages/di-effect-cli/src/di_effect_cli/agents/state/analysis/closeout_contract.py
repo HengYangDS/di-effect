@@ -23,6 +23,7 @@ from di_effect_contracts.repo.transitions.capsule.normalization import (
 # ============================================================================
 
 __all__ = [
+    'resolve_task_owner_surface_wip',
     'resolve_task_start_contract',
     'resolve_transition_capsule_closeout_contract',
     'task_start_contract_gaps',
@@ -47,6 +48,9 @@ _TASK_START_TEXT_FIELDS = (
 )
 _TASK_START_LIST_FIELDS = ('file_manifest',)
 _TASK_START_REQUIRED_FIELDS = (*_TASK_START_TEXT_FIELDS, *_TASK_START_LIST_FIELDS)
+_LIVE_UNREPLAYED_EXECUTION_DISPOSITIONS = frozenset(
+    ('active', 'handoff', 'preserved', 'replay_conflicted')
+)
 _COMMAND_PREFIXES = (
     'bash ',
     'di-effect ',
@@ -134,6 +138,61 @@ def resolve_task_start_contract(
     )
     contract['start_ready'] = not contract['start_gap_fields']
     return contract
+
+
+def resolve_task_owner_surface_wip(
+    *,
+    task_id: str = '',
+    task: Optional[Dict[str, object]] = None,
+    tasks: Optional[Dict[str, Dict[str, object]]] = None,
+    leases: Optional[Dict[str, Dict[str, object]]] = None,
+    task_executions: Optional[Dict[str, Dict[str, object]]] = None,
+) -> Dict[str, object]:
+    """Return one owner-surface WIP-cap projection for a task candidate."""
+    task_map = tasks if isinstance(tasks, dict) else {}
+    lease_map = leases if isinstance(leases, dict) else {}
+    execution_map = task_executions if isinstance(task_executions, dict) else {}
+    resolved_task = dict(task) if isinstance(task, dict) else {}
+    task_token = _normalized_text(task_id) or _normalized_text(
+        resolved_task.get('id') or resolved_task.get('task_id')
+    )
+    if not resolved_task and task_token and isinstance(task_map.get(task_token), dict):
+        resolved_task = dict(task_map.get(task_token) or {})
+    owner_surface = _normalized_text(
+        resolve_task_start_contract(
+            task=resolved_task,
+            transition_capsule=resolved_task.get('transition_capsule'),
+        ).get('owner_surface')
+    )
+    blocking_task_ids: List[str] = []
+    if owner_surface:
+        for raw_other_task_id, raw_other_task in sorted(task_map.items()):
+            other_task = raw_other_task if isinstance(raw_other_task, dict) else {}
+            other_task_id = _normalized_text(raw_other_task_id) or _normalized_text(
+                other_task.get('id') or other_task.get('task_id')
+            )
+            if not other_task_id or other_task_id == task_token:
+                continue
+            other_owner_surface = _normalized_text(
+                resolve_task_start_contract(
+                    task=other_task,
+                    transition_capsule=other_task.get('transition_capsule'),
+                ).get('owner_surface')
+            )
+            if other_owner_surface != owner_surface:
+                continue
+            if not _task_is_live_unreplayed(
+                task=other_task,
+                lease=lease_map.get(other_task_id),
+                execution=execution_map.get(other_task_id),
+            ):
+                continue
+            blocking_task_ids.append(other_task_id)
+    return {
+        'owner_surface': owner_surface,
+        'wip_blocking_task_ids': blocking_task_ids,
+        'wip_cap_ready': not blocking_task_ids,
+    }
 
 
 def task_start_contract_gaps(
@@ -345,6 +404,25 @@ def _merge_unique_tokens(*groups: object) -> List[str]:
             seen.add(token)
             merged.append(token)
     return merged
+
+
+def _task_is_live_unreplayed(
+    *,
+    task: Optional[Dict[str, object]],
+    lease: Optional[Dict[str, object]],
+    execution: Optional[Dict[str, object]],
+) -> bool:
+    resolved_task = task if isinstance(task, dict) else {}
+    resolved_lease = lease if isinstance(lease, dict) else {}
+    resolved_execution = execution if isinstance(execution, dict) else {}
+    if resolved_lease and not bool(resolved_lease.get('stale')):
+        return True
+    if (
+        _normalized_text(resolved_execution.get('disposition'))
+        in _LIVE_UNREPLAYED_EXECUTION_DISPOSITIONS
+    ):
+        return True
+    return _normalized_text(resolved_task.get('status')) == 'now'
 
 
 def _kernel_convergence_defaults_needed(
