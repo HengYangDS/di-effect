@@ -12,6 +12,7 @@ Boundary: pure in-memory derivation only; no control-plane mutation or filesyste
 from typing import Dict
 from typing import List
 from typing import Optional
+from typing import Tuple
 
 from di_effect_contracts.repo.transitions.capsule.normalization import (
     resolve_transition_capsule_snapshot,
@@ -21,7 +22,12 @@ from di_effect_contracts.repo.transitions.capsule.normalization import (
 # Exports
 # ============================================================================
 
-__all__ = ['resolve_transition_capsule_closeout_contract']
+__all__ = [
+    'resolve_task_start_contract',
+    'resolve_transition_capsule_closeout_contract',
+    'task_start_contract_gaps',
+    'task_start_contract_ready',
+]
 
 # ============================================================================
 # Constants
@@ -32,6 +38,15 @@ _DEFAULT_PROJECTION_POLICY = 'source-before-projection'
 _KERNEL_CONVERGENCE_CLOSE_FIRST_COMMAND = (
     'di-effect test run --kernel-convergence-close-first'
 )
+_TASK_START_TEXT_FIELDS = (
+    'owner_surface',
+    'proof_closure',
+    'integration_destination',
+    'projection_policy',
+    'rollback_boundary',
+)
+_TASK_START_LIST_FIELDS = ('file_manifest',)
+_TASK_START_REQUIRED_FIELDS = (*_TASK_START_TEXT_FIELDS, *_TASK_START_LIST_FIELDS)
 _COMMAND_PREFIXES = (
     'bash ',
     'di-effect ',
@@ -77,69 +92,73 @@ def resolve_transition_capsule_closeout_contract(
     payload = dict(capsule)
     next_action = _normalized_text(payload.get('next_action'))
     task_branch = _resolved_task_branch(resolved_task, payload)
-    owner_surface = _normalized_text(payload.get('owner_surface')) or _single_transition_token(
-        resolved_task,
-        field='owner_surfaces',
-    )
-    if owner_surface:
-        payload['owner_surface'] = owner_surface
-    proof_closure = _normalized_text(payload.get('proof_closure')) or _single_transition_token(
-        resolved_task,
-        field='proof_set_ids',
-    )
-    if proof_closure:
-        payload['proof_closure'] = proof_closure
-    integration_destination = _normalized_text(
-        payload.get('integration_destination')
-    ) or _normalized_text(payload.get('primary_expected_branch'))
-    if not integration_destination:
-        integration_destination = _DEFAULT_INTEGRATION_DESTINATION
-    payload['integration_destination'] = integration_destination
-    payload['projection_policy'] = _normalized_text(
-        payload.get('projection_policy')
-    ) or _DEFAULT_PROJECTION_POLICY
-    rollback_boundary = _normalized_text(payload.get('rollback_boundary')) or _default_rollback_boundary(
-        task_branch
-    )
-    if rollback_boundary:
-        payload['rollback_boundary'] = rollback_boundary
-    file_manifest = _normalized_list(payload.get('file_manifest')) or _merge_unique_tokens(
-        resolved_task.get('files'),
-        resolved_task.get('shared_files'),
-    )
-    if file_manifest:
-        payload['file_manifest'] = file_manifest
-    recovery_commands = _normalized_list(payload.get('recovery_commands'))
-    if not recovery_commands and next_action:
-        recovery_commands = [next_action]
-    proof_commands = _normalized_list(payload.get('proof_commands'))
-    if not proof_commands:
-        proof_commands = list(recovery_commands)
-    if _kernel_convergence_defaults_needed(
+    _apply_transition_identity_defaults(payload, resolved_task)
+    _apply_transition_branch_defaults(payload, task_branch=task_branch)
+    _apply_file_manifest_defaults(payload, resolved_task)
+    recovery_commands, proof_commands = _resolve_transition_commands(
         task=resolved_task,
         transition_capsule=payload,
-        proof_commands=proof_commands,
-        recovery_commands=recovery_commands,
         next_action=next_action,
-    ):
-        proof_commands = [_KERNEL_CONVERGENCE_CLOSE_FIRST_COMMAND]
-        if not recovery_commands or _commands_mirror_next_action(recovery_commands, next_action):
-            recovery_commands = list(proof_commands)
+    )
     if recovery_commands:
         payload['recovery_commands'] = recovery_commands
     if proof_commands:
         payload['proof_commands'] = proof_commands
-    closeout_commands = _normalized_list(payload.get('closeout_commands'))
-    if not closeout_commands:
-        closeout_commands = _default_closeout_commands(task_branch)
+    closeout_commands = _normalized_list(payload.get('closeout_commands')) or _default_closeout_commands(
+        task_branch
+    )
     if closeout_commands:
         payload['closeout_commands'] = closeout_commands
-    spec_refs = _normalized_list(payload.get('spec_refs')) or _normalized_list(
-        resolved_task.get('context_refs')
-    )
-    if spec_refs:
-        payload['spec_refs'] = spec_refs
+    _apply_spec_ref_defaults(payload, resolved_task)
     return resolve_transition_capsule_snapshot(payload)
+
+
+def resolve_task_start_contract(
+    *,
+    task: Optional[Dict[str, object]] = None,
+    transition_capsule: Optional[Dict[str, object]] = None,
+) -> Dict[str, object]:
+    """Return one derived task start contract with readiness and gap state."""
+    payload = resolve_transition_capsule_closeout_contract(
+        task=task,
+        transition_capsule=transition_capsule,
+    )
+    contract = {
+        field: _normalized_text(payload.get(field)) for field in _TASK_START_TEXT_FIELDS
+    }
+    contract['file_manifest'] = _normalized_list(payload.get('file_manifest'))
+    contract['start_gap_fields'] = _required_field_gaps(
+        contract,
+        text_fields=_TASK_START_TEXT_FIELDS,
+        list_fields=_TASK_START_LIST_FIELDS,
+    )
+    contract['start_ready'] = not contract['start_gap_fields']
+    return contract
+
+
+def task_start_contract_gaps(
+    *,
+    task: Optional[Dict[str, object]] = None,
+    transition_capsule: Optional[Dict[str, object]] = None,
+) -> List[str]:
+    """Return missing start-contract fields for one task."""
+    contract = resolve_task_start_contract(
+        task=task,
+        transition_capsule=transition_capsule,
+    )
+    return list(contract.get('start_gap_fields') or [])
+
+
+def task_start_contract_ready(
+    *,
+    task: Optional[Dict[str, object]] = None,
+    transition_capsule: Optional[Dict[str, object]] = None,
+) -> bool:
+    """Return whether one task carries a complete start contract."""
+    return not task_start_contract_gaps(
+        task=task,
+        transition_capsule=transition_capsule,
+    )
 
 
 # ============================================================================
@@ -154,16 +173,31 @@ def _normalized_text(value: object) -> str:
 def _normalized_list(value: object) -> List[str]:
     if value is None:
         return []
-    if isinstance(value, (list, tuple)):
-        raw_items = value
-    else:
-        raw_items = [value]
+    raw_items = value if isinstance(value, (list, tuple)) else [value]
     items = []
     for raw in raw_items:
         token = str(raw or '').strip()
         if token and token not in items:
             items.append(token)
     return items
+
+
+def _required_field_gaps(
+    payload: Dict[str, object],
+    *,
+    text_fields: Tuple[str, ...],
+    list_fields: Tuple[str, ...],
+) -> List[str]:
+    gaps: List[str] = []
+    for field in text_fields:
+        if _normalized_text(payload.get(field)):
+            continue
+        gaps.append(field)
+    for field in list_fields:
+        if _normalized_list(payload.get(field)):
+            continue
+        gaps.append(field)
+    return gaps
 
 
 def _resolved_task_branch(task: Dict[str, object], transition_capsule: Dict[str, object]) -> str:
@@ -190,6 +224,93 @@ def _default_closeout_commands(task_branch: str) -> List[str]:
     if not branch:
         return []
     return ['di-effect repo task-branch closeout {0} [--delete]'.format(branch)]
+
+
+def _apply_transition_identity_defaults(
+    payload: Dict[str, object],
+    task: Dict[str, object],
+) -> None:
+    owner_surface = _normalized_text(payload.get('owner_surface')) or _single_transition_token(
+        task,
+        field='owner_surfaces',
+    )
+    if owner_surface:
+        payload['owner_surface'] = owner_surface
+    proof_closure = _normalized_text(payload.get('proof_closure')) or _single_transition_token(
+        task,
+        field='proof_set_ids',
+    )
+    if proof_closure:
+        payload['proof_closure'] = proof_closure
+
+
+def _apply_transition_branch_defaults(
+    payload: Dict[str, object],
+    *,
+    task_branch: str,
+) -> None:
+    integration_destination = _normalized_text(
+        payload.get('integration_destination')
+    ) or _normalized_text(payload.get('primary_expected_branch'))
+    payload['integration_destination'] = (
+        integration_destination or _DEFAULT_INTEGRATION_DESTINATION
+    )
+    payload['projection_policy'] = _normalized_text(
+        payload.get('projection_policy')
+    ) or _DEFAULT_PROJECTION_POLICY
+    rollback_boundary = _normalized_text(payload.get('rollback_boundary')) or _default_rollback_boundary(
+        task_branch
+    )
+    if rollback_boundary:
+        payload['rollback_boundary'] = rollback_boundary
+
+
+def _apply_file_manifest_defaults(
+    payload: Dict[str, object],
+    task: Dict[str, object],
+) -> None:
+    file_manifest = _normalized_list(payload.get('file_manifest')) or _merge_unique_tokens(
+        task.get('files'),
+        task.get('shared_files'),
+    )
+    if file_manifest:
+        payload['file_manifest'] = file_manifest
+
+
+def _resolve_transition_commands(
+    *,
+    task: Dict[str, object],
+    transition_capsule: Dict[str, object],
+    next_action: str,
+) -> Tuple[List[str], List[str]]:
+    recovery_commands = _normalized_list(transition_capsule.get('recovery_commands'))
+    if not recovery_commands and next_action:
+        recovery_commands = [next_action]
+    proof_commands = _normalized_list(transition_capsule.get('proof_commands')) or list(
+        recovery_commands
+    )
+    if _kernel_convergence_defaults_needed(
+        task=task,
+        transition_capsule=transition_capsule,
+        proof_commands=proof_commands,
+        recovery_commands=recovery_commands,
+        next_action=next_action,
+    ):
+        proof_commands = [_KERNEL_CONVERGENCE_CLOSE_FIRST_COMMAND]
+        if not recovery_commands or _commands_mirror_next_action(recovery_commands, next_action):
+            recovery_commands = list(proof_commands)
+    return recovery_commands, proof_commands
+
+
+def _apply_spec_ref_defaults(
+    payload: Dict[str, object],
+    task: Dict[str, object],
+) -> None:
+    spec_refs = _normalized_list(payload.get('spec_refs')) or _normalized_list(
+        task.get('context_refs')
+    )
+    if spec_refs:
+        payload['spec_refs'] = spec_refs
 
 
 def _single_transition_token(task: Dict[str, object], *, field: str) -> str:
