@@ -24,8 +24,8 @@ workflows, and ETL processes with type-safe composition and automatic optimizati
 
 ## Prerequisites
 
-- **Foundations**: Complete [`../foundations/injector_basics.py`](../foundations/injector_basics.py) and
-  [`../foundations/result_basics.py`](../foundations/result_basics.py)
+- **Foundations**: Complete [`../foundations/dependency_injection/injector_basics.py`][ref-1] and
+  [`../foundations/results/result_basics.py`](../foundations/results/result_basics.py)
 - **Concepts**: Understand dependency injection and Result monad patterns
 - **Time**: 2-3 hours to complete all examples in order
 
@@ -45,7 +45,7 @@ Learn**:
 - Execute pipeline and get results
 
 **Quant Use Case**: Calculate simple momentum factor from stock price data **Run**:
-`python -m examples.dsl_and_pipelines.pipeline_hello_world`
+`di-effect repo workflow examples`
 
 **Key Code**:
 
@@ -72,7 +72,7 @@ def calculate_momentum(ohlcv: Dict) -> float:
 - Error handling in pipelines
 
 **Quant Use Case**: Multi-factor calculation pipeline with data quality checks **Run**:
-`python -m examples.dsl_and_pipelines.pipeline`
+`di-effect repo workflow examples`
 
 **Key Features**:
 
@@ -92,7 +92,7 @@ def calculate_momentum(ohlcv: Dict) -> float:
 - Conditional step execution
 
 **Quant Use Case**: Flexible factor calculation with configurable parameters **Run**:
-`python -m examples.dsl_and_pipelines.pipeline_steps`
+`di-effect repo workflow examples`
 
 **Key Patterns**:
 
@@ -114,7 +114,7 @@ def validate_data(df: DataFrame, threshold: float = 0.95) -> Result[str, DataFra
 - Plan inspection and optimization
 
 **Quant Use Case**: Optimize complex multi-stage factor pipelines for production **Run**:
-`python -m examples.dsl_and_pipelines.spec_plan_runner`
+`di-effect repo workflow examples`
 
 **Advanced Topics**:
 
@@ -153,7 +153,7 @@ If you're experienced with pipeline frameworks (Airflow, Luigi, Prefect):
 
 1. Read [`pipeline_hello_world.py`](pipeline_hello_world.py) (5min skim)
 1. Study [`spec_plan_runner.py`](spec_plan_runner.py) (25min deep dive)
-1. Skip to [`../quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py) (real-world example)
+1. Skip to [`../quant_scenarios/daily_factor_pipeline.py`][ref-2] (real-world example)
 
 ---
 
@@ -161,20 +161,22 @@ If you're experienced with pipeline frameworks (Airflow, Luigi, Prefect):
 
 ### From Foundations:
 
-- [`../foundations/result_patterns.py`](../foundations/result_patterns.py) - Error handling in pipeline steps
-- [`../foundations/injector_scopes.py`](../foundations/injector_scopes.py) - DI in pipeline runners
+- [`../foundations/results/result_patterns.py`][ref-3] - Error handling in pipeline steps
+- [`../foundations/dependency_injection/injector_scopes.py`][ref-4] - DI in pipeline runners
 
 ### To Data Engineering:
 
 - [`data_ingestion/`](../data_ingestion/README.md) - Use connectors in pipeline steps
 - [`../cdc_and_pit/cdc_to_pit.py`](../cdc_and_pit/cdc_to_pit.py) - Build CDC processing pipelines
-- [`../data_fusion/multi_source_fusion.py`](../data_fusion/multi_source_fusion.py) - Combine multiple data sources
+- [`../data_fusion/multi_source_fusion.py`](../data_fusion/multi_source_fusion.py) - Combine
+  multiple data sources
 
 ### To Production:
 
-- [`../quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py) - Complete production pipeline
-- [`../advanced_production/monitoring.py`](../advanced_production/monitoring.py) - Add observability to pipelines
-- [`../notebooks/quickstart/production_patterns.ipynb`](../notebooks/quickstart/production_patterns.ipynb) - Production-ready patterns
+- [`../quant_scenarios/daily_factor_pipeline.py`][ref-5] - Complete production pipeline
+- [`../advanced_production/monitoring.py`](../advanced_production/monitoring.py) - Add observability
+  to pipelines
+- [`../notebooks/quickstart/production_patterns.ipynb`][ref-6] - Production-ready patterns
 
 ---
 
@@ -196,7 +198,7 @@ pipeline("factor_calculation").steps(
 )
 ```
 
-**See**: [`../quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py)
+**See**: [`../quant_scenarios/daily_factor_pipeline.py`][ref-7]
 
 ### Data Ingestion Workflows
 
@@ -212,7 +214,7 @@ pipeline("data_ingestion").steps(
 )
 ```
 
-**See**: [`../data_ingestion/database.py`](../data_ingestion/database.py),
+**See**: [`../data_ingestion/connectors/database.py`](../data_ingestion/connectors/database.py),
 [`../data_fusion/multi_source_fusion.py`](../data_fusion/multi_source_fusion.py)
 
 ### Real-Time Market Data Processing
@@ -271,8 +273,7 @@ def merge(prices: Dict, fundamentals: Dict) -> Dict:
 ```
 
 **Speedup**: 2-3x for I/O-bound operations **See**:
-[`../notebooks/quickstart/first_pipeline.ipynb`](../notebooks/quickstart/first_pipeline.ipynb)
-(Example 3)
+[`../notebooks/quickstart/first_pipeline.ipynb`][ref-8] (Example 3)
 
 ### Pattern 2: Error Propagation with Result
 
@@ -313,8 +314,7 @@ spec_60d = pipeline("momentum_60d").steps(
 ```
 
 **Benefit**: Reusable steps with different configurations **See**:
-[`../quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py)
-(configure_pipeline)
+[`../quant_scenarios/daily_factor_pipeline.py`][ref-9] (configure_pipeline)
 
 ---
 
@@ -390,13 +390,14 @@ via DI
 
 ### Interactive Learning:
 
-- [`../notebooks/quickstart/first_pipeline.ipynb`](../notebooks/quickstart/first_pipeline.ipynb) - Build pipelines interactively
-- [`../notebooks/quickstart/production_patterns.ipynb`](../notebooks/quickstart/production_patterns.ipynb) - Production deployment patterns
+- [`../notebooks/quickstart/first_pipeline.ipynb`][ref-10] - Build pipelines interactively
+- [`../notebooks/quickstart/production_patterns.ipynb`][ref-11] - Production deployment patterns
 
 ### Production Examples:
 
-- [`../quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py) - Complete E2E pipeline (1942 lines)
-- [`../orchestration/factor_scheduler.py`](../orchestration/factor_scheduler.py) - Orchestration with DI
+- [`../quant_scenarios/daily_factor_pipeline.py`][ref-12] - Complete E2E pipeline (1942 lines)
+- [`../orchestration/factor_scheduler.py`](../orchestration/factor_scheduler.py) - Orchestration
+  with DI
 
 ### Documentation:
 
@@ -432,3 +433,16 @@ techniques.
 - **Time Investment**: 80 minutes for complete mastery
 - **Next Steps**: Apply to [`quant_scenarios/`](../quant_scenarios/README.md) for real-world
   quantitative pipelines
+
+[ref-1]: ../foundations/dependency_injection/injector_basics.py
+[ref-10]: ../notebooks/quickstart/first_pipeline.ipynb
+[ref-11]: ../notebooks/quickstart/production_patterns.ipynb
+[ref-12]: ../quant_scenarios/daily_factor_pipeline.py
+[ref-2]: ../quant_scenarios/daily_factor_pipeline.py
+[ref-3]: ../foundations/results/result_patterns.py
+[ref-4]: ../foundations/dependency_injection/injector_scopes.py
+[ref-5]: ../quant_scenarios/daily_factor_pipeline.py
+[ref-6]: ../notebooks/quickstart/production_patterns.ipynb
+[ref-7]: ../quant_scenarios/daily_factor_pipeline.py
+[ref-8]: ../notebooks/quickstart/first_pipeline.ipynb
+[ref-9]: ../quant_scenarios/daily_factor_pipeline.py

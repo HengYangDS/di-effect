@@ -1,0 +1,1 @@
+"""Native Markdown package boundary."""

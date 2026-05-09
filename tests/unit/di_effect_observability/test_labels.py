@@ -13,7 +13,7 @@ from di_effect_core.keys.core import TypeKey
 # ============================================================================
 
 
-def test_dep_label_uses_key_display_and_fallback():
+def test_dep_label_uses_key_display_and_fallback() -> None:
     class Example:
         pass
 
@@ -26,9 +26,9 @@ def test_dep_label_uses_key_display_and_fallback():
     assert dep_label(instance) == str(instance)
 
 
-def test_comp_label_prefers_wrapped_fn_and_fallback():
+def test_comp_label_prefers_wrapped_fn_and_fallback() -> None:
     class Wrapper:
-        def __init__(self):
+        def __init__(self) -> None:
             self._fn = lambda: None
 
     assert comp_label(Wrapper()) == '<lambda>'

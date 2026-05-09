@@ -18,7 +18,7 @@ from di_effect_core.events.payloads import dependency_event
 # ============================================================================
 
 
-def test_event_envelope_to_dict():
+def test_event_envelope_to_dict() -> None:
     event = EventEnvelope(
         name='demo',
         timestamp=1.25,
@@ -37,7 +37,7 @@ def test_event_envelope_to_dict():
     assert payload['tags'] == ['t1', 't2']
 
 
-def test_computation_event_label_fallback():
+def test_computation_event_label_fallback() -> None:
     class NoName:
         pass
 
@@ -45,7 +45,7 @@ def test_computation_event_label_fallback():
     assert event.payload['computation'] == 'NoName'
 
 
-def test_dependency_event_includes_error_code():
+def test_dependency_event_includes_error_code() -> None:
     class CustomError(Exception):
         code = 'DI-TEST-001'
 
@@ -59,14 +59,14 @@ def test_dependency_event_includes_error_code():
     assert event.payload['error_code'] == 'DI-TEST-001'
 
 
-def test_event_context_binds_values():
+def test_event_context_binds_values() -> None:
     with event_context(correlation_id='corr-1', run_id='run-2'):
         event = computation_event('di.computation.start', object(), {})
     assert event.context['correlation_id'] == 'corr-1'
     assert event.context['run_id'] == 'run-2'
 
 
-def test_event_context_map_reuses_dict():
+def test_event_context_map_reuses_dict() -> None:
     context = {'custom': 'value'}
     with event_context(correlation_id='corr-1'):
         mapped = event_context_map(context)

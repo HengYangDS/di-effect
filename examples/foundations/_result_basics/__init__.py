@@ -1,1 +1,1 @@
-"""Internal modules for the result basics example."""
+"""Result Basics package boundary."""

@@ -1,0 +1,147 @@
+"""Loaded format-selection policy state.
+
+Responsibility: load and validate canonical format-policy data from TOML into module state.
+Usage: import policy constants from this module when a caller needs authoritative selection data.
+Boundary: strict policy loading and parsing only; no path classification or selection decisions.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+from typing import Dict
+from typing import Set
+
+from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
+from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_FORMAT_SELECTION_POLICY_ENV = 'DI_EFFECT_FORMAT_SELECTION_POLICY_PATH'
+_FORMAT_SELECTION_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/format_selection.toml')
+_FORMAT_SELECTION_POLICY_PATH = _FORMAT_SELECTION_POLICY_DEFAULT_PATH.as_posix()
+ROOT_ALLOWED_FILES: Set[str]
+_YAML_PREFIXES: Set[str]
+_XML_PREFIXES: Set[str]
+_INI_PREFIXES: Set[str]
+TOOL_PREFIXES: Set[str]
+_LOG_PREFIXES: Set[str]
+_JSONL_PREFIXES: Set[str]
+TXT_PREFIXES: Set[str]
+TXT_ALLOWED_FILES: Set[str]
+DISALLOWED_EXTENSIONS: Set[str]
+DISALLOWED_JSON: Dict[str, str]
+JSON_ALLOWED_FILES: Set[str]
+JSON_ALLOWED_PREFIXES: Set[str]
+EXT_ALLOWLIST: Dict[str, Set[str]]
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _normalize_prefix(value: str) -> str:
+    return value.replace('\\', '/').strip()
+
+
+def _as_string_set(raw: object, *, normalize_paths: bool = False) -> Set[str]:
+    if not isinstance(raw, list):
+        raise TypeError(f'Expected list, got {type(raw).__name__}')
+    values: Set[str] = set()
+    for item in raw:
+        if not isinstance(item, str):
+            raise TypeError(f'Expected list[str], got {type(item).__name__}')
+        token = normalize_rel_path(item) if normalize_paths else _normalize_prefix(item)
+        if token:
+            values.add(token)
+    return values
+
+
+def _parse_disallowed_json(table: object) -> Dict[str, str]:
+    if not isinstance(table, dict):
+        raise TypeError(f'Expected dict, got {type(table).__name__}')
+    parsed: Dict[str, str] = {}
+    for raw_path, raw_reason in table.items():
+        if not isinstance(raw_path, str) or not isinstance(raw_reason, str):
+            raise TypeError('json.disallowed keys and values must be strings')
+        path = normalize_rel_path(raw_path)
+        reason = raw_reason.strip()
+        if not path or not reason:
+            raise ValueError('json.disallowed entries must have non-empty path and reason')
+        parsed[path] = reason
+    return parsed
+
+
+def _parse_extension_allowlist(table: object) -> Dict[str, Set[str]]:
+    if not isinstance(table, dict):
+        raise TypeError(f'Expected dict, got {type(table).__name__}')
+    parsed: Dict[str, Set[str]] = {}
+    for raw_ext, raw_prefixes in table.items():
+        if not isinstance(raw_ext, str):
+            raise TypeError('extension_allowlist keys must be strings')
+        ext = raw_ext.strip().lower()
+        if not ext:
+            raise ValueError('extension_allowlist keys must be non-empty')
+        if not ext.startswith('.'):
+            ext = '.' + ext
+        parsed[ext] = _as_string_set(raw_prefixes)
+    return parsed
+
+
+def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
+    root_table = payload['root']
+    namespace['ROOT_ALLOWED_FILES'] = _as_string_set(
+        root_table['allowed_files'],
+        normalize_paths=True,
+    )
+
+    yaml_table = payload['yaml']
+    namespace['_YAML_PREFIXES'] = _as_string_set(yaml_table['prefixes'])
+
+    xml_table = payload['xml']
+    namespace['_XML_PREFIXES'] = _as_string_set(xml_table['prefixes'])
+
+    ini_table = payload['ini']
+    namespace['_INI_PREFIXES'] = _as_string_set(ini_table['prefixes'])
+
+    tool_table = payload['tool']
+    namespace['TOOL_PREFIXES'] = _as_string_set(tool_table['prefixes'])
+
+    runtime_table = payload['runtime']
+    namespace['_LOG_PREFIXES'] = _as_string_set(runtime_table['log_prefixes'])
+    namespace['_JSONL_PREFIXES'] = _as_string_set(runtime_table['jsonl_prefixes'])
+
+    txt_table = payload['txt']
+    namespace['TXT_PREFIXES'] = _as_string_set(txt_table['prefixes'])
+    namespace['TXT_ALLOWED_FILES'] = _as_string_set(
+        txt_table['allowed_files'],
+        normalize_paths=True,
+    )
+
+    extensions_table = payload['extensions']
+    namespace['DISALLOWED_EXTENSIONS'] = _as_string_set(extensions_table['disallowed'])
+
+    json_table = payload['json']
+    namespace['JSON_ALLOWED_FILES'] = _as_string_set(
+        json_table['allowed_files'],
+        normalize_paths=True,
+    )
+    namespace['JSON_ALLOWED_PREFIXES'] = _as_string_set(json_table['allowed_prefixes'])
+    namespace['DISALLOWED_JSON'] = _parse_disallowed_json(json_table['disallowed'])
+
+    ext_allowlist = _parse_extension_allowlist(payload['extension_allowlist'])
+    namespace['EXT_ALLOWLIST'] = {ext: set(prefixes) for ext, prefixes in ext_allowlist.items()}
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=_FORMAT_SELECTION_POLICY_ENV,
+    default_rel=_FORMAT_SELECTION_POLICY_DEFAULT_PATH,
+)
+_POLICY_APPLY_RESULT = _apply_payload(globals(), _POLICY_PAYLOAD)

@@ -1,7 +1,7 @@
 # DocOS Health Report
 
-- **Catalog source**: `docs\_meta\catalog.json`
-- **Manifest source**: `docs\_meta\agent_manifest.json`
+- **Catalog source**: `docs/_meta/catalog.json`
+- **Manifest source**: `docs/_meta/agent_manifest.json`
 
 ---
 
@@ -9,13 +9,13 @@
 
 | Metric                   | Value               |
 | ------------------------ | ------------------- |
-| Total documents          | 593                 |
-| Exists on disk           | 593 (100.0%)        |
+| Total documents          | 604                 |
+| Exists on disk           | 604 (100.0%)        |
 | Missing                  | 0                   |
 | Extended fields complete | 0 (0.0%)            |
-| Human documents          | 593                 |
+| Human documents          | 604                 |
 | Machine documents        | 0                   |
-| Stable paths             | 31 (31 exist, 100%) |
+| Stable paths             | 33 (33 exist, 100%) |
 | Machine docs (manifest)  | 0                   |
 | Collections              | 10                  |
 
@@ -26,13 +26,13 @@
 | Zone     | Count |
 | -------- | ----- |
 | RESEARCH | 257   |
-| ADR      | 81    |
-| GUIDE    | 55    |
-| PLAN     | 54    |
+| ADR      | 84    |
+| GUIDE    | 56    |
+| PLAN     | 55    |
 | DATA     | 53    |
+| OPS      | 38    |
 | ARCH     | 35    |
-| OPS      | 35    |
-| DEC      | 10    |
+| DEC      | 13    |
 | ROOT     | 6     |
 | ONBOARD  | 6     |
 | PORTAL   | 1     |
@@ -43,7 +43,7 @@
 
 | Authority | Count |
 | --------- | ----- |
-| unset     | 593   |
+| unset     | 604   |
 
 ---
 
@@ -51,4 +51,4 @@
 
 | Class | Count |
 | ----- | ----- |
-| unset | 593   |
+| unset | 604   |

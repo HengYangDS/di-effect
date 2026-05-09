@@ -1,0 +1,382 @@
+"""Package-owned content-surface documentation checks.
+
+Responsibility: expose the canonical CLI family for Markdown/content/tooling checks.
+Usage: invoke via ``di-effect docs check content <command>``.
+Boundary: CLI option binding plus small local helpers; core validation stays in sibling packages.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+from typing import List
+from typing import Optional
+
+import di_effect_tooling.docs.content.markdown.anchors.validation as doc_anchor_validation
+import di_effect_tooling.docs.content.markdown.format.validation as doc_format_validation
+import di_effect_tooling.docs.content.markdown.heading_numbering.validation as heading_numbering_validation
+import di_effect_tooling.docs.content.markdown.line_breaks.validation as markdown_line_break_validation
+import di_effect_tooling.docs.content.markdown.math_formulas.validation as markdown_math_formula_validation
+import di_effect_tooling.docs.content.markdown.native_markdown.validation as native_markdown_validation
+import di_effect_tooling.docs.content.markdown.structure.validation as markdown_structure_validation
+import di_effect_tooling.docs.content.mermaid.label_length.validation as label_length_validation
+import di_effect_tooling.docs.content.python.commands.validation as doc_module_command_validation
+import di_effect_tooling.docs.content.python.imports.validation as doc_import_validation
+import di_effect_tooling.docs.content.sidecars.validation as sidecar_validation
+from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
+from di_effect_tooling.cli.runtime_support.cache import CACHE_PATH_OPTION
+from di_effect_tooling.cli.runtime_support.cache import cache_option
+from di_effect_tooling.cli.runtime_support.command import run_prepared_command
+from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime_support.config import param_uses_default
+from di_effect_tooling.cli.runtime_support.config import prepare_cli_args
+from di_effect_tooling.cli.runtime_support.contracts.targets import TARGETS_FILE_OPTION
+from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.repo.policy.checks.surfaces.boundaries.docs_toml_helper_usage import (
+    DOCS_TOML_HELPER_CHECK_TITLE,
+)
+from di_effect_tooling.repo.policy.checks.surfaces.boundaries.docs_toml_helper_usage import (
+    DOCS_TOML_HELPER_HINT,
+)
+from di_effect_tooling.repo.policy.checks.surfaces.boundaries.docs_toml_helper_usage import (
+    collect_docs_toml_helper_usage_issues,
+)
+from di_effect_tooling.repo.python.target_files import apply_scoped_target_paths
+from di_effect_tooling.repo.python.target_files import apply_scoped_target_strings
+from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
+from di_effect_tooling.repo.runtime.paths.root import repo_root
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_DOC_ANCHOR_DEFAULTS = RuntimeNamespace(
+    root=doc_anchor_validation.DEFAULT_ROOT,
+    include_archive=doc_anchor_validation.DEFAULT_INCLUDE_ARCHIVE,
+    include_translation_backup=doc_anchor_validation.DEFAULT_INCLUDE_TRANSLATION_BACKUP,
+    exclude_dirs=doc_anchor_validation.DEFAULT_EXCLUDE_DIRS,
+    only_readmes=doc_anchor_validation.DEFAULT_ONLY_READMES,
+    redirects=doc_anchor_validation.DEFAULT_REDIRECTS,
+)
+DOCS_TOML_HELPER_CHECK = RootIssueCheck(
+    DOCS_TOML_HELPER_CHECK_TITLE,
+    collect_issues=collect_docs_toml_helper_usage_issues,
+    hint=DOCS_TOML_HELPER_HINT,
+    resolve_root=repo_root,
+)
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Run package-owned documentation content checks.', add_completion=False)
+
+_COMMON_PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Files or directories to scan.',
+)
+
+_FORMAT_PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Files or directories to check (defaults to docs).',
+)
+
+_IMPORT_PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Markdown files or command-surface roots to scan.',
+)
+
+_LABEL_LENGTH_PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Files or directories to scan (defaults to root/*.md).',
+)
+
+_DOC_FORMAT_BASELINE_OPTION = typer.Option(
+    None
+    if doc_format_validation.DEFAULT_BASELINE is None
+    else str(doc_format_validation.DEFAULT_BASELINE),
+    '--baseline',
+    help='Baseline file with known issues to ignore.',
+)
+
+_DOC_FORMAT_UPDATE_BASELINE_OPTION = typer.Option(
+    False,
+    '--update-baseline',
+    help='Write current issues to the baseline file and exit.',
+)
+
+_DOC_FORMAT_NO_BASELINE_OPTION = typer.Option(
+    False,
+    '--no-baseline',
+    help='Ignore baseline file even if it exists.',
+)
+
+_DOC_FORMAT_WARN_ONLY_OPTION = typer.Option(
+    False,
+    '--warn-only',
+    help='Exit with 0 even if issues are found.',
+)
+
+_DOC_FORMAT_JOBS_OPTION = typer.Option(
+    0,
+    '--jobs',
+    '-j',
+    help='Number of parallel workers (0 = auto).',
+)
+
+_HEADING_NUMBERING_ROOT_OPTION = typer.Option(
+    '.',
+    '--root',
+    help='Repository root directory.',
+)
+
+_SIDECAR_REGISTRY_OPTION = typer.Option(
+    sidecar_validation.DEFAULT_REGISTRY.as_posix(),
+    '--registry',
+    help='Path to registry.toml.',
+)
+
+
+@app.command(name='doc-format')
+def _doc_format(  # noqa: PLR0913
+    ctx: typer.Context,
+    baseline: Optional[str] = _DOC_FORMAT_BASELINE_OPTION,
+    update_baseline: bool = _DOC_FORMAT_UPDATE_BASELINE_OPTION,
+    no_baseline: bool = _DOC_FORMAT_NO_BASELINE_OPTION,
+    warn_only: bool = _DOC_FORMAT_WARN_ONLY_OPTION,
+    jobs: int = _DOC_FORMAT_JOBS_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    paths: List[Path] = _FORMAT_PATHS_ARGUMENT,
+) -> int:
+    baseline_is_default = param_uses_default(ctx, 'baseline')
+    return run_prepared_command(
+        locals(),
+        post_prepare=_prepare_doc_format_args,
+        runner=doc_format_validation.run,
+    )
+
+
+@app.command(name='markdown-line-breaks')
+def _markdown_line_breaks(
+    ctx: typer.Context,
+    paths: List[Path] = _COMMON_PATHS_ARGUMENT,
+    cache: Optional[bool] = cache_option(
+        'Use cache to skip markdown line-break checks when inputs are unchanged.',
+    ),
+    cache_path: Optional[str] = CACHE_PATH_OPTION,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(
+        locals(),
+        post_prepare=apply_scoped_target_paths,
+        runner=markdown_line_break_validation.run,
+    )
+
+
+@app.command(name='markdown-math-formulas')
+def _markdown_math_formulas(
+    ctx: typer.Context,
+    paths: List[Path] = _COMMON_PATHS_ARGUMENT,
+    cache: Optional[bool] = cache_option(
+        'Use cache to skip markdown math checks when inputs are unchanged.',
+    ),
+    cache_path: Optional[str] = CACHE_PATH_OPTION,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(
+        locals(),
+        post_prepare=apply_scoped_target_paths,
+        runner=markdown_math_formula_validation.run,
+    )
+
+
+@app.command(name='native-markdown')
+def _native_markdown(
+    ctx: typer.Context,
+    paths: List[Path] = _COMMON_PATHS_ARGUMENT,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(
+        locals(),
+        post_prepare=apply_scoped_target_paths,
+        runner=native_markdown_validation.run,
+    )
+
+
+@app.command(name='doc-anchors')
+def _doc_anchors(  # noqa: PLR0913
+    ctx: typer.Context,
+    root: str = typer.Option(_DOC_ANCHOR_DEFAULTS.root, '--root', help='Docs root to scan.'),
+    include_archive: bool = typer.Option(
+        _DOC_ANCHOR_DEFAULTS.include_archive,
+        '--include-archive',
+        help='Include docs archives in scan.',
+    ),
+    include_translation_backup: bool = typer.Option(
+        _DOC_ANCHOR_DEFAULTS.include_translation_backup,
+        '--include-translation-backup',
+        help='Include translation backup folders.',
+    ),
+    exclude_dirs: str = typer.Option(
+        _DOC_ANCHOR_DEFAULTS.exclude_dirs,
+        '--exclude-dirs',
+        help='Comma-separated directory names to exclude.',
+    ),
+    only_readmes: bool = typer.Option(
+        _DOC_ANCHOR_DEFAULTS.only_readmes,
+        '--only-readmes',
+        help='Scan only README.md files under root.',
+    ),
+    redirects: str = typer.Option(
+        _DOC_ANCHOR_DEFAULTS.redirects,
+        '--redirects',
+        help='Redirect map TOML path for migrated docs.',
+    ),
+    paths: List[Path] = _COMMON_PATHS_ARGUMENT,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(
+        locals(),
+        post_prepare=apply_scoped_target_paths,
+        runner=doc_anchor_validation.run,
+    )
+
+
+@app.command(name='heading-numbering')
+def _heading_numbering(
+    ctx: typer.Context,
+    root: str = _HEADING_NUMBERING_ROOT_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=heading_numbering_validation.run)
+
+
+@app.command(name='doc-sidecars')
+def _doc_sidecars(
+    ctx: typer.Context,
+    registry: str = _SIDECAR_REGISTRY_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=sidecar_validation.run)
+
+
+@app.command(name='markdown-structure')
+def _markdown_structure(
+    ctx: typer.Context,
+    paths: List[Path] = _COMMON_PATHS_ARGUMENT,
+    cache: Optional[bool] = cache_option(
+        'Use cache to skip markdown structure checks when inputs are unchanged.',
+    ),
+    cache_path: Optional[str] = CACHE_PATH_OPTION,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(
+        locals(),
+        post_prepare=apply_scoped_target_paths,
+        runner=markdown_structure_validation.run,
+    )
+
+
+@app.command(name='mermaid-label-length')
+def _mermaid_label_length(
+    ctx: typer.Context,
+    root: str = typer.Option('.', '--root', help='Root directory to scan.'),
+    max_len: int = typer.Option(18, '--max-len', help='Max label length.'),
+    paths: List[Path] = _LABEL_LENGTH_PATHS_ARGUMENT,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(
+        locals(),
+        prepare_args=prepare_cli_args,
+        post_prepare=apply_scoped_target_paths,
+        runner=label_length_validation.run,
+    )
+
+
+@app.command(name='doc-imports')
+def _doc_imports(
+    ctx: typer.Context,
+    paths: Optional[List[str]] = _IMPORT_PATHS_ARGUMENT,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(
+        locals(),
+        post_prepare=apply_scoped_target_strings,
+        runner=doc_import_validation.run,
+    )
+
+
+@app.command(name='doc-modules')
+def _doc_modules(
+    ctx: typer.Context,
+    paths: Optional[List[str]] = _IMPORT_PATHS_ARGUMENT,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(
+        locals(),
+        post_prepare=apply_scoped_target_strings,
+        runner=doc_module_command_validation.run,
+    )
+
+
+@app.command(name='toml-helper-usage')
+def _toml_helper_usage() -> int:
+    return DOCS_TOML_HELPER_CHECK.run(argv=())
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _mark_non_default_baseline(args: DynamicValue) -> None:
+    if 'baseline' in getattr(args, 'applied_sources', {}):
+        args.baseline_is_default = False
+
+
+def _prepare_doc_format_args(args: DynamicValue) -> object:
+    _mark_non_default_baseline(args)
+    return apply_scoped_target_paths(args)
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+main = typer_app_main(app)

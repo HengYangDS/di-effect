@@ -10,34 +10,21 @@ Boundary: No format parsing or validation.
 # ============================================================================
 
 from pathlib import Path
+from types import TracebackType
 from typing import IO
-from typing import Any
 from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Tuple
+from typing import Type
 from typing import Union
 from typing import cast
 
 from di_effect_core.constants import DEFAULT_ENCODING
-from di_effect_stdlib.io._windows_long_path import normalize_windows_long_path
+from di_effect_stdlib.io.windows_paths import normalize_windows_long_path
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'open_text',
-    'read_lines',
-    'read_text',
-    'read_text_lines',
-    'read_text_optional',
-    'reject_utf8_bom',
-    'write_text',
-]
-
-# ============================================================================
-# Constants
+# Types and Constants
 # ============================================================================
 
 _UTF8_BOM = '\ufeff'
@@ -57,56 +44,35 @@ def open_text(
     newline: Optional[str] = None,
     ensure_parent: bool = False,
 ) -> IO[str]:
-    """Open a text file with consistent path normalization and defaults.
-
-    Args:
-        path (Union[str, Path]): File path to open.
-        mode (str): Text file mode.
-        encoding (str): Text encoding to use.
-        errors (Optional[str]): Error handling strategy for decoding/encoding.
-        newline (Optional[str]): Newline mode passed to ``Path.open``.
-        ensure_parent (bool): Create parent directories when True.
-
-    Returns:
-        IO[str]: Open text handle.
-
-    Raises:
-        ValueError: If a binary mode is provided.
-    """
+    """Open a text file with consistent path normalization and defaults."""
     normalized_mode = str(mode or '').strip() or 'r'
     if 'b' in normalized_mode:
         raise ValueError('open_text only supports text modes.')
     file_path = Path(path)
     if ensure_parent:
         file_path.parent.mkdir(parents=True, exist_ok=True)
-    normalized = _normalize_long_path(file_path)
-    kwargs = {'encoding': encoding}
-    if errors is not None:
-        kwargs['errors'] = errors
-    if newline is not None:
-        kwargs['newline'] = newline
-    handle = cast(IO[str], normalized.open(normalized_mode, **kwargs))
+    normalized = normalize_windows_long_path(file_path)
+    handle = cast(
+        IO[str],
+        normalized.open(
+            normalized_mode,
+            encoding=encoding,
+            errors=errors,
+            newline=newline,
+        ),
+    )
     if _should_guard_utf8_bom(encoding):
         return cast(IO[str], _Utf8BomGuardTextHandle(handle, source=str(file_path)))
     return handle
 
 
 def read_text(
-    source: Any,
+    source: object,
     *,
     encoding: str = DEFAULT_ENCODING,
     errors: Optional[str] = None,
 ) -> str:
-    """Read text from one filesystem path or readable text resource.
-
-    Args:
-        source (Any): File path or readable text resource.
-        encoding (str): Text encoding to use.
-        errors (Optional[str]): Error handling strategy for decoding.
-
-    Returns:
-        str: Text content.
-    """
+    """Read text from one filesystem path or readable text resource."""
     if isinstance(source, (str, Path)):
         with open_text(source, encoding=encoding, errors=errors) as handle:
             return handle.read()
@@ -114,44 +80,24 @@ def read_text(
 
 
 def read_lines(
-    source: Any,
+    source: object,
     *,
     encoding: str = DEFAULT_ENCODING,
     errors: Optional[str] = None,
     keepends: bool = False,
 ) -> List[str]:
-    """Read text from path and split it into lines.
-
-    Args:
-        source (Any): File path or readable text resource.
-        encoding (str): Text encoding to use.
-        errors (Optional[str]): Error handling strategy for decoding.
-        keepends (bool): Preserve line endings when True.
-
-    Returns:
-        List[str]: File content split into lines.
-    """
+    """Read text from path and split it into lines."""
     return read_text_lines(source, encoding=encoding, errors=errors, keepends=keepends)[1]
 
 
 def read_text_lines(
-    source: Any,
+    source: object,
     *,
     encoding: str = DEFAULT_ENCODING,
     errors: Optional[str] = None,
     keepends: bool = False,
 ) -> Tuple[str, List[str]]:
-    """Read text from path and return both the content and split lines.
-
-    Args:
-        source (Any): File path or readable text resource.
-        encoding (str): Text encoding to use.
-        errors (Optional[str]): Error handling strategy for decoding.
-        keepends (bool): Preserve line endings when True.
-
-    Returns:
-        Tuple[str, List[str]]: File content and split line view.
-    """
+    """Read text from path and return both the content and split lines."""
     content = read_text(source, encoding=encoding, errors=errors)
     return content, content.splitlines(keepends)
 
@@ -163,18 +109,8 @@ def read_text_optional(
     errors: Optional[str] = None,
     default: str = '',
 ) -> str:
-    """Read text or return default when missing.
-
-    Args:
-        path (Path): File path to read.
-        encoding (str): Text encoding to use.
-        errors (Optional[str]): Error handling strategy for decoding.
-        default (str): Value to return when the file does not exist.
-
-    Returns:
-        str: File contents or default value.
-    """
-    normalized = _normalize_long_path(path)
+    """Read text or return default when missing."""
+    normalized = normalize_windows_long_path(path)
     if not normalized.exists():
         return default
     return read_text(normalized, encoding=encoding, errors=errors)
@@ -186,19 +122,7 @@ def reject_utf8_bom(
     encoding: str = DEFAULT_ENCODING,
     source: Optional[object] = None,
 ) -> str:
-    """Reject a leading UTF-8 BOM marker for canonical UTF-8 text.
-
-    Args:
-        content (str): Text payload to validate.
-        encoding (str): Declared text encoding.
-        source (Optional[object]): Optional source label for error reporting.
-
-    Returns:
-        str: Original text payload when valid.
-
-    Raises:
-        UnicodeDecodeError: If a UTF-8 BOM marker is present.
-    """
+    """Reject a leading UTF-8 BOM marker for canonical UTF-8 text."""
     if _should_guard_utf8_bom(encoding) and str(content or '').startswith(_UTF8_BOM):
         _raise_utf8_bom_error(source)
     return content
@@ -212,15 +136,7 @@ def write_text(
     newline: str = '\n',
     ensure_parent: bool = False,
 ) -> None:
-    """Write text to path.
-
-    Args:
-        path (Path): File path to write.
-        content (str): Text to write.
-        encoding (str): Text encoding to use.
-        newline (str): Newline to use when writing.
-        ensure_parent (bool): Create parent directories when True.
-    """
+    """Write text to path."""
     with open_text(
         path,
         mode='w',
@@ -239,7 +155,7 @@ def write_text(
 class _Utf8BomGuardTextHandle:
     """Proxy a text handle while rejecting leading UTF-8 BOM markers."""
 
-    def __init__(self, handle: IO[str], *, source: str):
+    def __init__(self, handle: IO[str], *, source: str) -> None:
         self._handle = handle
         self._source = source
         self._validated_input = False
@@ -248,8 +164,13 @@ class _Utf8BomGuardTextHandle:
         self._handle.__enter__()
         return self
 
-    def __exit__(self, *args: object) -> object:
-        return self._handle.__exit__(*args)
+    def __exit__(
+        self,
+        exc_type: Optional[Type[BaseException]],
+        exc: Optional[BaseException],
+        traceback: Optional[TracebackType],
+    ) -> Optional[bool]:
+        return self._handle.__exit__(exc_type, exc, traceback)
 
     def __iter__(self) -> '_Utf8BomGuardTextHandle':
         return self
@@ -281,7 +202,7 @@ class _Utf8BomGuardTextHandle:
             self._validated_input = False
         return position
 
-    def __getattr__(self, name: str) -> Any:
+    def __getattr__(self, name: str) -> object:
         return getattr(self._handle, name)
 
     def _validate_input_chunk(self, chunk: str) -> str:
@@ -315,12 +236,8 @@ class _Utf8BomGuardTextHandle:
             break
 
 
-def _normalize_long_path(path: Path) -> Path:
-    return normalize_windows_long_path(path)
-
-
 def _read_resource_text(
-    source: Any,
+    source: object,
     *,
     encoding: str,
     errors: Optional[str],
@@ -355,5 +272,5 @@ def _should_guard_utf8_bom(encoding: str) -> bool:
 def _raise_utf8_bom_error(source: Optional[object]) -> None:
     reason = 'UTF-8 BOM is not allowed'
     if source is not None:
-        reason = '{0}: {1}'.format(source, reason)
+        reason = f'{source}: {reason}'
     raise UnicodeDecodeError('utf-8', _UTF8_BOM_BYTES, 0, len(_UTF8_BOM_BYTES), reason)

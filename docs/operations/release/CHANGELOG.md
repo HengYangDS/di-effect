@@ -1,21 +1,53 @@
 # Changelog
 
 - **Status**: Active
-- **Last Updated**: 2026-04-02
+- **Last Updated**: 2026-04-18
 
 All notable changes to the di-effect monorepo will be documented in this file.
 
 - **Reference map**: [Release Index](README.md)
 
+## How to read this file
+
+- Package roots do not keep local release-history-like files (`CHANGELOG.md`, `HISTORY.md`,
+  `NEWS.md`, `RELEASE_HISTORY.md`, and similar); every package README points here.
+- Start with the `Package impact summary` block in `Unreleased` or a tagged release when you want
+  package-scoped release context first.
+- The detailed sections below remain grouped by change type (`Breaking`, `Changed`, `Fixed`, and so
+  on) so release notes stay compact without reopening package-local histories.
+
+---
+
 ## [Unreleased]
+
+- No unreleased entries yet.
+
+---
+
+## [0.3.1] - 2026-04-18
+
+### Package impact summary
+
+- [`di-effect-tooling`](../../../packages/di-effect-tooling/README.md) and
+  [`di-effect-cli`](../../../packages/di-effect-cli/README.md): major operator-facing convergence
+  around work-tracking env parsing, host-env bootstrap, command surfaces, and policy surfaces.
+- [`di-effect-data`](../../../packages/di-effect-data/README.md): major runtime contract tightening;
+  IR emission is now always on for pipeline compile/export flows.
+- [`di-effect-core`](../../../packages/di-effect-core/README.md): breaking DSL/runtime alias
+  cleanup; callers must move to canonical `di.pure`, `di.use`, and `flat_map` surfaces.
+- [`di-effect-surface`](../../../packages/di-effect-surface/README.md),
+  [`di-effect-adapters`](../../../packages/di-effect-adapters/README.md), and
+  [`di-effect-orchestration`](../../../packages/di-effect-orchestration/README.md): transport,
+  session, and source naming is tightened around canonical `api_source`, session scope, and `module`
+  semantics.
+- Repo operator surface: bootstrap-safe local environment setup now converges on
+  `di-effect env apply`, `di-effect env install`, and `di-effect env python --ensure`; repo-local
+  `uv` / Poetry style setup is no longer a primary documented path.
 
 ### Breaking
 
-- Removed public YouTrack env helper APIs `canonicalize_youtrack_env`,
-  `apply_youtrack_mcp_fallbacks`, `derive_youtrack_base_url_from_mcp_url`, and
-  `derive_youtrack_mcp_url_from_base_url`; use
-  `di_effect_tooling.work_tracking.env_contract.resolve_youtrack_env_config()` as the only
-  supported public YouTrack env parser.
+- Removed public historical work-tracking env helper APIs and the public historical-provider env
+  parser surface; no public second-authority env parser remains supported.
 - IR emission is mandatory; removed `DI_EFFECT_IR_MODE`, IR mode switching, and `ir.mode` envelope
   field. IR artifacts always attach to pipeline compile/export.
 - Removed session alias APIs: `tenant_scope`, `enter_session_scope`, and `enter_tenant_scope`
@@ -25,74 +57,96 @@ All notable changes to the di-effect monorepo will be documented in this file.
 - Removed IO spec alias `http_source`; use `api_source`.
 - Removed perf alias `fuse_maps_async`; use `fuse_maps_sync`.
 - Removed DolphinDB `dolphindb_module` parameter; use `module`.
-- Removed deprecated matrix runner; use `run_matrix_tests --envlist py36,py37`.
+- Removed deprecated matrix runner; use `di-effect test matrix --envlist py36,py37`.
 - Removed test matrix gating in the test harness.
 - Renamed non-canonical artifact path lint to `check_noncanonical_artifact_paths.py`; cache envs are
   now `DI_EFFECT_ARTIFACT_PATHS_CACHE` / `DI_EFFECT_ARTIFACT_PATHS_CACHE_PATH`.
-- control-plane agent configs are TOML-only; JSON config loading removed (convert JSON configs to TOML
-  manually).
-- Removed `DI_EFFECT_SCRIPTS_ROOTS` alias for resource roots; use `DI_EFFECT_RESOURCE_ROOTS`.
+- control-plane agent configs are TOML-only; JSON config loading removed (convert JSON configs to
+  TOML manually).
+- Removed the retired resource-root alias; use `DI_EFFECT_RESOURCE_ROOTS`.
 - Integration bootstrap envs renamed to `MYSQL_BOOTSTRAP_USERS` and `DOLPHINDB_BOOTSTRAP_PASSWORDS`.
 - Default IR CAS root moved to `var/artifacts/ir-cas` (override with `DI_EFFECT_IR_CAS_ROOT`).
-- Removed compatibility import alias `di_effect_dataeng.csv_utils`; use `di_effect_dataeng.csv_io`.
-- Removed compatibility import alias `di_effect_perf.async_utils`; use `di_effect_perf.loop_resources`.
-- Removed legacy bootstrap recipe printer `python -m scripts.env.bootstrap_env`; use
-  `python -m scripts.env.manage_host_env` plus `python -m di_effect_cli.doctor env install` as the
-  canonical local environment surfaces.
+- Removed the retired bootstrap recipe printer; use `di-effect env apply` for full host-env
+  convergence and `di-effect env install` when only requirements installation is needed.
 
 ### Changed
 
-- YouTrack runtime readiness, bootstrap env normalization, MCP template rendering, repo-local env
-  overlay loading, and tools env alias generation now share one typed config resolution path via
-  `resolve_youtrack_env_config()`.
-- `python -m scripts.env.install_requirements` is now a stdlib-only entrypoint shell over the
-  canonical requirements-management logic, so clean interpreters can resolve lockfile-backed
-  installs without loading the shared CLI runtime first.
-- Script entrypoint shells no longer keep compatibility-only private helper aliases once tracked
+- Historical work-tracking runtime readiness, bootstrap env normalization, MCP template rendering,
+  repo-local env overlay loading, and tools env alias generation now share one typed internal config
+  resolution path.
+- `di-effect env install` now rides the same canonical requirements-management logic, so clean
+  interpreters can resolve lockfile-backed installs without loading the shared CLI runtime first.
+- Command-surface shells no longer keep compatibility-only private helper aliases once tracked
   callers have moved; package owners now hold the real helper coverage.
-- The canonical host-env substrate now self-hosts from `di_effect_tooling.repo.env_contract` and
-  `di_effect_tooling.repo.env_management`; `scripts.env.manage_host_env` is a thin stdlib wrapper
-  and `just env-help` no longer points at retired bootstrap tool aliases.
-- `python -m scripts.env.manage_host_env python --ensure` and
-  `python -m di_effect_cli.doctor env python --ensure` now ensure interpreter availability only;
-  full dependency convergence remains explicit through `env apply`.
-- The tracked host-env substrate no longer installs `requirements-dev.txt` implicitly from
-  `environment.yml`; `env apply` now writes a shared requirements-sync proof that `env doctor`
-  validates for the current lock/interpreter.
-- Removed compatibility-only `scripts.env.host_env_contract`; tracked code and tests now import the
-  package-owned host-env contract helpers directly.
+- The canonical host-env substrate now self-hosts from `di_effect_tooling.repo.host_env.contract`
+  and `di_effect_tooling.repo.host_env.runtime.reconciliation`; the public surface is
+  `di-effect env ...`, and `just env-help` no longer points at retired bootstrap tool aliases.
+- `di-effect env python --ensure` now ensures interpreter availability only; full dependency
+  convergence remains explicit through `di-effect env apply`.
+- The tracked host-env substrate no longer installs `requirements-dev.txt` implicitly from a
+  repo-local env file; `env apply` now materializes the canonical `pixi` environment, writes a
+  shared requirements-sync proof, and `env doctor` validates that proof for the current
+  lock/interpreter.
+- Removed compatibility-only `di_effect_tooling.repo.commands.env.host_env_contract`; tracked code
+  and tests now import the package-owned host-env contract helpers directly.
 - Public onboarding, runbook, and README environment surfaces now converge on the tracked canonical
   host env; repo-local `uv` / `pip + venv` / Poetry dev bootstrap flows are no longer documented as
   primary development setup.
-- `di_effect_tooling.cli.runtime` now defers `click` and `typer` imports until CLI-only paths
-  actually touch them, so repo-local validation helpers can load without pulling CLI frameworks
-  into minimal proof environments.
-- Removed repo policy alias residue `layered_defaults_policy.py`, `internal_imports_policy.py`,
-  and `check_layered_defaults.py`; use the canonical action-profile and import-boundary contract
+- `di_effect_tooling.cli.runtime_support.entrypoint` now defers `click` and `typer` imports until
+  CLI-only paths actually touch them, so repo-local validation helpers can load without pulling CLI
+  frameworks into minimal proof environments.
+- Removed repo policy alias residue `layered_defaults_policy.py`, `internal_imports_policy.py`, and
+  `check_layered_defaults.py`; use the canonical action-profile and import-boundary contract
   surfaces only.
 
 ---
 
 ## [0.3.0] - 2026-02-20
 
+### Package impact summary
+
+- [`di-effect-core`](../../../packages/di-effect-core/README.md): the runtime, DI, computation, and
+  graph foundation was reset around the new package structure and explicit binding model.
+- [`di-effect-compat`](../../../packages/di-effect-compat/README.md) and
+  [`di-effect-stdlib`](../../../packages/di-effect-stdlib/README.md): compatibility/backport and
+  optional utility surfaces were narrowed into explicit capability modules.
+- [`di-effect-data`](../../../packages/di-effect-data/README.md): pipeline DSL, runtime IO, data
+  quality catalog, graph projection, and runtime helper surfaces became first-class release
+  subjects.
+- [`di-effect-surface`](../../../packages/di-effect-surface/README.md),
+  [`di-effect-adapters`](../../../packages/di-effect-adapters/README.md), and
+  [`di-effect-orchestration`](../../../packages/di-effect-orchestration/README.md): these became the
+  canonical integration hosts for transport, data access, and workflow/stream execution.
+- [`di-effect-observability`](../../../packages/di-effect-observability/README.md),
+  [`di-effect-governance`](../../../packages/di-effect-governance/README.md), and
+  [`di-effect-ai`](../../../packages/di-effect-ai/README.md): higher-tier observability, governance,
+  and AI adapters joined the same release train.
+- [`di-effect-cli`](../../../packages/di-effect-cli/README.md),
+  [`di-effect-tooling`](../../../packages/di-effect-tooling/README.md),
+  [`di-effect-test`](../../../packages/di-effect-test/README.md),
+  [`di-effect-security`](../../../packages/di-effect-security/README.md), and
+  [`di-effect-contracts`](../../../packages/di-effect-contracts/README.md): supporting CLI,
+  automation, proof, security, and provider-neutral contract surfaces were aligned to the same
+  architectural reset.
+
 ### Architecture
 
 This release represents a **complete architectural refactor** establishing the production-ready
 di-effect ecosystem with 30 packages across 5 tiers.
 
-#### Core Principles (Dao -> Fa -> Shu -> Yong)
+#### Core Principles (Tao -> Contracts -> Tools -> Applications)
 
-- **Dao**: First principles and invariants (SSOT, MECE, DRY, SOLID)
-- **Fa**: Runtime contracts (Result/Effect/Computation, DI graph, scope)
-- **Shu**: Composition tools (specs, adapters, utilities)
-- **Yong**: Solution verticals (data platform, ML, AI, governance)
+- **Tao**: First principles and invariants (SSOT, MECE, DRY, SOLID)
+- **Contracts**: Runtime contracts (Result/Effect/Computation, DI graph, scope)
+- **Tools**: Composition tools (specs, adapters, utilities)
+- **Applications**: Solution verticals (data platform, ML, AI, governance)
 
 #### Ecosystem Structure
 
 - **Tier 1 (Core)**: di-effect-core - runtime engine
-- **Tier 2 (Domain)**: 11 packages
-  (fp/data/perf/async/validators/test/cli/text/security/serialization/system/collections)
-- **Tier 3 (Integration)**: 4 packages (web/db/cloud/stream)
+- **Tier 2 (Domain)**: 11 packages (fp, data, perf, async, validators, test, cli, text, security,
+  serialization, system, collections)
+- **Tier 3 (Integration)**: 3 canonical packages (surface/adapters/orchestration)
 - **Tier 4 (Advanced)**: 6 packages (distributed/dataframe/reactive/events/saga/observability)
 - **Tier 5 (Enterprise)**: 5 packages (dataeng/governance/ai/api/orchestration)
 
@@ -114,7 +168,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
 ### Documentation
 
 - **157 SSOT markdown files** with complete alignment
-- Code quality report: [`docs/guides/reference/code-quality-report.md`](../../guides/reference/code-quality-report.md)
+- Code quality report: [`docs/guides/reference/code-quality-report.md`][ref-1]
 - Benchmark guide: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
 - Migration guide: [`docs/guides/usage/migration-guide.md`](../../guides/usage/migration-guide.md)
 
@@ -122,7 +176,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
 
 - Core helper `context_builder` for scope bindings.
 - Core parsing helpers for shared string/JSON parsing.
-- Core helper `pmap_utils.to_pmap` for shared PMap conversion.
+- Core helper for shared map-backend conversion.
 - Root artifact guard for non-canonical cache/report outputs (SSOT-23).
 - Tools state guard to keep [`tools/`](../../../tools/README.md) config-only (SSOT-24).
 - Tools state normalization helper for moving runtime data into `var/tools/` (RUN-52).
@@ -130,9 +184,9 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - Shared orchestration export helpers for adapter implementations.
 - Orchestration optional availability helpers for Airflow/Dagster/Prefect/DolphinScheduler.
 - AI adapters for LangChain, LlamaIndex, and MCP tooling.
-- MCP client helper in di-effect-api.
+- MCP client helper in di-effect-surface.
 - di-effect-data runtime helpers (`AdapterContext`, `unwrap_result`).
-- Built-in data quality check catalog in di-effect-dataeng (row_count/schema/drift).
+- Built-in data quality check catalog in di-effect-data (row_count/schema/drift).
 - Governance adapters for DataHub/OpenLineage (optional).
 - Event adapters for Kafka/Postgres (optional).
 - Minimal WSGI service example with di-effect web request scoping.
@@ -143,12 +197,13 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - Optional dependency gate now scans require_optional usage.
 - Policy runner script consolidates SSOT and dependency gates.
 - Coverage cases for dict casting edge paths (empty iterable + invalid pairs).
-- Doc validation scripts for SSOT docs (anchors, version history, CJK scan, counts, architecture).
+- Doc validation scripts for SSOT docs (anchors, version history, language-boundary scan, counts,
+  architecture).
 
 ### Changed
 
 - Web/stream/db scope helpers now use `context_builder`.
-- PMap conversion is centralized via `di_effect_core.collections.pmap`.
+- Persistent map conversion is centralized via `di_effect_compat.runtime.map_backend`.
 - Airflow adapter export now uses shared orchestration helpers.
 - Airflow adapter now uses the shared orchestration optional loader.
 - Optional dependency import error handling is centralized via
@@ -161,7 +216,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - Perf caching now uses a shared cache-hit resolver for consistent behavior.
 - compat patch imports now use explicit submodule paths (no package-level import indirection).
 - package imports now use explicit submodule paths to avoid package-level aggregation.
-- stdlib parsing helpers now live in `di_effect_core.config.parsing` (no stdlib re-export).
+- stdlib parsing helpers now live in `di_effect_core.config.parse` (no stdlib re-export).
 - PipelineSpec/Builder now infer edges from step `inputs/outputs`, merging with explicit edges
   before falling back to linear chaining.
 - PipelineBuilder edges/connect/fanout accept step references (callables or StepSpec) to reduce name
@@ -177,8 +232,8 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - Cycle detection measurement now excludes import overhead for steadier timing.
 - Policy runner now regenerates the policy appendix from the in-repo registry.
 - SSOT docs are maintained in-repo; upstream tooling and flags removed.
-- Policy runner now enforces SSOT doc checks (anchors, version history, CJK scan, counts,
-  architecture).
+- Policy runner now enforces SSOT doc checks (anchors, version history, language-boundary scan,
+  counts, architecture).
 - Env bootstrap and layout now route virtualenvs under `var/venvs` (root `.venv`/`venv` guarded).
 - Policy registry JSON export now skips rewrites when unchanged.
 - Computation now carries `map_backend_selection` and rebuilds metadata/dep maps with explicit
@@ -211,8 +266,10 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - Separate execution from normal tests (resolves xdist conflict)
 - Comprehensive documentation: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
 - Baseline management scripts:
-  [`scripts/benchmarks/baseline.py`](../../../scripts/benchmarks/baseline.py),
-  [`scripts/benchmarks/compare.py`](../../../scripts/benchmarks/compare.py)
+  `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py`
+  ([source][ref-2]),
+  `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py`
+  ([source][ref-3])
 
 ### Python Compatibility
 
@@ -227,8 +284,8 @@ di-effect ecosystem with 30 packages across 5 tiers.
 ### Added
 
 - Core normalization helper `normalize_str_sequence` (SSOT for string sequences).
-- Unified resilience guard chain in `di_effect_perf.resilience.guard`.
-- Tier 3 baseline packages: di-effect-web, di-effect-db, di-effect-cloud, di-effect-stream (scope
+- Unified resilience guard chain in `di_effect_core.runtime.resilience.guard`.
+- Tier 3 baseline packages: di-effect-surface, di-effect-adapters, di-effect-orchestration (scope
   helpers).
 - Web request context builders for headers/ASGI/WSGI.
 - Stream context builders for headers/message objects.
@@ -272,3 +329,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
 ### Fixed
 
 - N/A (initial release).
+
+[ref-1]: ../../guides/reference/code-quality-report.md
+[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py
+[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py

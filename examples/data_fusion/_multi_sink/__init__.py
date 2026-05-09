@@ -1,1 +1,1 @@
-"""Internal modules for the multi-sink example."""
+"""Multi Sink package boundary."""

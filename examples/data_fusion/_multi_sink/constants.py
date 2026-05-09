@@ -1,7 +1,7 @@
 """Constants for the multi-sink example."""
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 PIPELINE_NAME = 'a_share_daily_multi_sink'

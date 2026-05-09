@@ -20,20 +20,21 @@ owning `Assembly` IDs so intra-assembly structure stays typed when paths or pack
 
 - GIVEN maintainers move files between governed directories inside one assembly
 - WHEN they keep the same module-scope identity and update owned paths
-- THEN the repository MUST treat that as internal storage relocation instead of semantic
-  replacement
+- THEN the repository MUST treat that as internal storage relocation instead of semantic replacement
 - AND downstream proofs MUST continue to resolve the contract through the stable typed IDs
 
 #### Scenario: MCP entrypoints consume repo helpers through declared module scopes
 
-- GIVEN [`mcp/cli.py`](../../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py)
-  or [`mcp/__main__.py`](../../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/__main__.py)
-  need repo-root, PYTHONPATH, or local work-provider runtime probe helpers
+- GIVEN [`mcp/cli/__init__.py`][ref-1] or [`mcp/__main__.py`][ref-2] need repo-root, PYTHONPATH, or
+  local work-provider runtime probe helpers
 - WHEN maintainers wire those helpers into MCP entrypoints
 - THEN the entrypoints MUST consume them through declared MCP runtime adapter modules instead of
   undeclared direct imports from repo-support or work-tracking helpers
-- AND [`module_dependency_contracts.toml`](../../../../../.config/tooling/repo/module_dependency_contracts.toml)
-  MUST classify repo-owned inventory loaders such as
+- AND [`module_dependency_contracts.toml`][ref-3] MUST classify repo-owned inventory loaders such as
   `di_effect_tooling.repo.runbook_registry_inventory` under a declared typed module scope
 - AND the module dependency contract check MUST pass without undefined same-assembly target scopes
   for those MCP surfaces
+
+[ref-1]: ../../../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/cli/__init__.py
+[ref-2]: ../../../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/__main__.py
+[ref-3]: ../../../../../../.config/tooling/repo/module_dependency_contracts.toml

@@ -1,0 +1,179 @@
+"""Tests for agent guide contract policy helpers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import importlib
+from pathlib import Path
+
+import pytest
+
+import di_effect_tooling.repo.policy.checks.governance.agent_guide as agent_guide_contract_policy
+from tests._toml import write_toml_mapping_text_file
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_defaults_are_loaded() -> None:
+    policy = agent_guide_contract_policy.load_agent_guide_contract_policy()
+    assert 'Canonical Surfaces' in policy.ROOT_AGENTS_REQUIRED_SECTIONS
+    assert 'system/tao.md' in policy.ROOT_AGENTS_CANONICAL_SURFACES
+    assert 'rules/agents/agents.md' in policy.ROOT_AGENTS_CANONICAL_SURFACES
+    assert 'Rule Kernel' in policy.RULES_ROOT_REQUIRED_SECTIONS
+    assert 'Coverage Contract' in policy.RULES_ROOT_REQUIRED_SECTIONS
+    assert 'Header Grammar' in policy.RULES_ROOT_REQUIRED_SECTIONS
+    assert (
+        'tao -> subject -> contract -> ir -> transition -> inscription -> chronicle -> evolve'
+        in policy.RULES_ROOT_TAO_ALIGNMENT_MARKERS
+    )
+    assert policy.RULES_ROOT_RULE_KERNEL_FIELDS == (
+        'Authority',
+        'Trigger',
+        'Action',
+        'Evidence',
+        'Stop',
+    )
+    assert policy.RULES_ROOT_COVERAGE_AXES == (
+        'Subject',
+        'Contract',
+        'Transition',
+        'Evidence',
+        'Stop',
+    )
+    assert policy.RULES_ROOT_COVERAGE_TABLE_HEADERS == (
+        'Surface',
+        'Subject',
+        'Contract',
+        'Transition',
+        'Evidence',
+        'Stop',
+    )
+    assert 'var/system/chronicle.jsonl' in policy.RULES_ROOT_COVERAGE_SURFACE_MARKERS
+    assert policy.RULE_SURFACE_CONTRACTS
+    assert policy.RULE_SURFACE_CONTRACTS[0].path == 'rules/agents/agents.md'
+    assert 'Contract' in policy.RULE_SURFACE_CONTRACTS[0].sections
+    assert policy.RULE_SURFACE_CONTRACTS[0].max_heading_level == 2
+    assert policy.RULE_CONTRACT_PATH_GLOBS == (
+        'rules/guidelines/*.md',
+        'rules/guidelines/appendices/*.md',
+    )
+    assert policy.RULE_CONTRACT_REFERENCE_PATH_GLOBS == ('rules/guidelines/appendices/*.md',)
+    assert policy.RULE_CONTRACT_MAX_HEADING_LEVEL == 3
+    assert policy.RULE_CONTRACT_ALL_RULES_MAX_HEADING_LEVEL == 3
+    assert policy.RULE_CONTRACT_DISALLOWED_PATH_PREFIXES == ('rules/lint/baselines/',)
+    assert policy.RULE_CONTRACT_FIELDS == (
+        'Authority',
+        'Trigger',
+        'Action',
+        'Evidence',
+        'Stop',
+    )
+    assert policy.RULE_CONTRACT_REFERENCE_MARKERS == ('reference-only',)
+    assert (
+        'Do not add executable-surface alias shells such as `from x import y as main` or '
+        '`main = run_y`; import and call the canonical callable directly.'
+        in policy.ROOT_AGENTS_OPERATING_RULE_MARKERS
+    )
+    assert (
+        'Public `di-effect ...` changed-scope workflows auto-frontload working-tree governance '
+        'facts, active skills, and phase obligations, including untracked files. Outside that '
+        'command plane, resolve them explicitly with `di-effect control-plane check skill-activation '
+        '--working-tree-scope` or `di-effect control-plane check skill-activation [<paths> ...]`; when '
+        'a contract matches, follow its pre-read, in-flight, and closeout requirements.'
+        in policy.AGENT_GUIDE_EXECUTION_MARKERS
+    )
+    assert 'system/tao.md' in policy.AGENT_GUIDE_AUTHORITY_ORDER
+    assert 'system/tao.md' in policy.AGENT_GUIDE_REQUIRED_READING
+    assert 'rules/README.md' in policy.AGENT_GUIDE_REQUIRED_READING
+    assert policy.AGENT_PROTOCOL_SURFACE_EXACT_PATHS == (
+        'AGENTS.md',
+        'docs/_meta/agent_manifest.json',
+    )
+    assert policy.AGENT_PROTOCOL_SURFACE_PREFIX_PATHS == (
+        'rules/agents/',
+        'docs/_meta/agent_directives/',
+    )
+    assert policy.AGENT_PROTOCOL_SURFACE_GLOB_PATHS == (
+        'skills/*/agents/interface.yaml',
+        'skills/*/agents/interface.yaml.meta.toml',
+    )
+
+
+def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    policy_path = tmp_path / 'agent_guide_contract.toml'
+    write_toml_mapping_text_file(
+        policy_path,
+        '\n'.join(
+            [
+                '[root_agents]',
+                'sections = ["Canonical Surfaces"]',
+                'canonical_surfaces = ["rules/agents/agents.md"]',
+                'operating_rule_markers = ["linked `task/*` worktree"]',
+                '',
+                '[rules_root]',
+                'sections = ["Authority Order", "Rule Kernel", "Coverage Contract"]',
+                'tao_alignment_markers = ["tao -> subject"]',
+                'authority_order = ["docs/README.md"]',
+                'rule_kernel_fields = ["Authority"]',
+                'coverage_axes = ["Subject"]',
+                'coverage_table_headers = ["Surface", "Subject"]',
+                'coverage_surface_markers = ["docs/"]',
+                'entry_points = ["AGENTS.md"]',
+                '',
+                '[agent_guide]',
+                'sections = ["Authority Order"]',
+                'authority_order = ["docs/README.md"]',
+                'required_reading = ["rules/README.md"]',
+                'execution_markers = ["Evidence required"]',
+                'reporting_markers = ["Next Steps section"]',
+                '',
+                '[agent_protocol_surfaces]',
+                'exact_paths = ["AGENTS.md"]',
+                'prefix_paths = ["rules/agents/"]',
+                'glob_paths = ["skills/*/agents/interface.yaml"]',
+                '',
+                '[[rule_surfaces]]',
+                'path = "rules/agents/agents.md"',
+                'sections = ["Contract"]',
+                'max_heading_level = 2',
+                'markers = ["Resolve"]',
+            ]
+        )
+        + '\n',
+    )
+
+    monkeypatch.setenv('DI_EFFECT_AGENT_GUIDE_CONTRACT_POLICY_PATH', str(policy_path))
+    agent_guide_contract_policy.load_agent_guide_contract_policy.cache_clear()
+    module = importlib.reload(agent_guide_contract_policy)
+    try:
+        policy = module.load_agent_guide_contract_policy()
+        assert policy.ROOT_AGENTS_REQUIRED_SECTIONS == ('Canonical Surfaces',)
+        assert policy.ROOT_AGENTS_CANONICAL_SURFACES == ('rules/agents/agents.md',)
+        assert policy.RULES_ROOT_REQUIRED_SECTIONS == (
+            'Authority Order',
+            'Rule Kernel',
+            'Coverage Contract',
+        )
+        assert policy.RULES_ROOT_TAO_ALIGNMENT_MARKERS == ('tao -> subject',)
+        assert policy.RULES_ROOT_RULE_KERNEL_FIELDS == ('Authority',)
+        assert policy.RULES_ROOT_COVERAGE_AXES == ('Subject',)
+        assert policy.RULES_ROOT_COVERAGE_TABLE_HEADERS == ('Surface', 'Subject')
+        assert policy.RULES_ROOT_COVERAGE_SURFACE_MARKERS == ('docs/',)
+        assert policy.RULES_ROOT_ENTRY_POINTS == ('AGENTS.md',)
+        assert policy.AGENT_GUIDE_REQUIRED_READING == ('rules/README.md',)
+        assert policy.AGENT_PROTOCOL_SURFACE_EXACT_PATHS == ('AGENTS.md',)
+        assert policy.AGENT_PROTOCOL_SURFACE_PREFIX_PATHS == ('rules/agents/',)
+        assert policy.AGENT_PROTOCOL_SURFACE_GLOB_PATHS == ('skills/*/agents/interface.yaml',)
+        assert policy.RULE_CONTRACT_ALL_RULES_MAX_HEADING_LEVEL == 3
+        assert policy.RULE_CONTRACT_DISALLOWED_PATH_PREFIXES == ('rules/lint/baselines/',)
+        assert len(policy.RULE_SURFACE_CONTRACTS) == 1
+        assert policy.RULE_SURFACE_CONTRACTS[0].path == 'rules/agents/agents.md'
+        assert policy.RULE_SURFACE_CONTRACTS[0].sections == ('Contract',)
+        assert policy.RULE_SURFACE_CONTRACTS[0].markers == ('Resolve',)
+    finally:
+        monkeypatch.delenv('DI_EFFECT_AGENT_GUIDE_CONTRACT_POLICY_PATH', raising=False)
+        module.load_agent_guide_contract_policy.cache_clear()
+        importlib.reload(module)

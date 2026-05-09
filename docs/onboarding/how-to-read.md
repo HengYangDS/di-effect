@@ -25,13 +25,13 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 ### 30 Minutes
 
 1. [Quick Reference](../guides/reference/quick-reference.md) (5 min)
-1. [Quick Start Guide](../architecture/framework-overview-quick-start-and-examples.md#quick-start-guide) (20 min)
+1. [Quick Start Guide][ref-1] (20 min)
 1. [Code Examples](../guides/usage/code-examples.md) - browse (5 min)
 
 ### 2 Hours (Foundation)
 
 1. [Project Status](../architecture/framework-overview.md) (15 min)
-1. [Quick Start Guide](../architecture/framework-overview-quick-start-and-examples.md#quick-start-guide) (30 min)
+1. [Quick Start Guide][ref-2] (30 min)
 1. [Layers & DSL](../architecture/architecture-layers.md) (40 min)
 1. [Core Types](../architecture/type-system.md) (35 min)
 
@@ -43,18 +43,17 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 
 **Week 1 Learning Path**:
 
-- **Day 1**: [Quick Reference](../guides/reference/quick-reference.md) ->
-  [Quick Start Guide](../architecture/framework-overview-quick-start-and-examples.md#quick-start-guide) ->
-  [Developer Cheatsheet](../guides/reference/developer-cheatsheet.md)
+- **Day 1**: [Quick Reference](../guides/reference/quick-reference.md) -> [Quick Start Guide][ref-3]
+  -> [Developer Cheatsheet](../guides/reference/developer-cheatsheet.md)
 - **Day 2-3**: [Layers & DSL](../architecture/architecture-layers.md) ->
   [Core Types](../architecture/type-system.md) -> [Code Examples](../guides/usage/code-examples.md)
 - **Day 4-5**: [Implementation Guide](../architecture/implementation-roadmap.md) (selective) ->
-  [Testing Strategy](../architecture/implementation-reference/testing-and-acceptance-standards.md)
+  [Testing Strategy][ref-4]
 
 **Essential Docs**:
 
 1. [Quick Reference](../guides/reference/quick-reference.md) (5 min)
-1. [Quick Start Guide](../architecture/framework-overview-quick-start-and-examples.md#quick-start-guide) (30 min)
+1. [Quick Start Guide][ref-5] (30 min)
 1. [Code Examples](../guides/usage/code-examples.md) (browse)
 1. [Developer Cheatsheet](../guides/reference/developer-cheatsheet.md) (reference)
 
@@ -64,7 +63,7 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 
 1. [Project Status](../architecture/framework-overview.md) (15 min)
 1. [Layers & DSL](../architecture/architecture-layers.md) (40 min)
-1. [Concurrency & Graph](../architecture/architecture-layers/module-dependencies-and-extensions.md) (20 min)
+1. [Concurrency & Graph][ref-6] (20 min)
 1. [Core Types](../architecture/type-system.md) (40 min)
 
 **Key ADRs (3h)**:
@@ -73,7 +72,7 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
   [ADR-002: Five-Layer Architecture](../adr/accepted/adr-002-effect-five-layer.md),
   [ADR-023: Result Type Definition](../adr/accepted/adr-023-result-type-definition.md)
 - [ADR-005: Scope Abstraction](../adr/accepted/adr-005-scope-abstraction.md),
-  [ADR-013: Progressive Compilation](../adr/accepted/adr-013-progressive-compilation.md),
+  [ADR-013: Progressive Compilation][ref-7],
   [ADR-029: MapBackend Strategy](../adr/accepted/adr-029-mapbackend-strategy.md)
 
 ### Data Engineer
@@ -103,19 +102,19 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 1. [Project Status](../architecture/framework-overview.md) (15 min)
 1. [Layers & DSL](../architecture/architecture-layers.md) (40 min)
 1. [ADR-002: Five-Layer Architecture](../adr/accepted/adr-002-effect-five-layer.md) (20 min)
-1. [Concurrency & Graph](../architecture/architecture-layers/module-dependencies-and-extensions.md) (20 min)
+1. [Concurrency & Graph][ref-8] (20 min)
 
 ### "Implement Feature"
 
 1. [Implementation Guide](../architecture/implementation-roadmap.md) (90 min, selective)
 1. [Core Types](../architecture/type-system.md) (40 min, reference)
-1. [DI System](../architecture/implementation-reference/dependency-injection-system-implementation.md) (50 min, reference)
-1. [Testing Strategy](../architecture/implementation-reference/testing-and-acceptance-standards.md) (35 min)
+1. [DI System][ref-9] (50 min, reference)
+1. [Testing Strategy][ref-10] (35 min)
 
 ### "Optimize Performance"
 
 1. [Performance Benchmarks](../guides/perf/benchmarks.md) (20 min)
-1. [Optimization Strategy](../architecture/implementation-roadmap/unified-optimization-strategy.md) (30 min)
+1. [Optimization Strategy][ref-11] (30 min)
 1. [Performance Tuning Guide](../guides/perf/resource-limits-tuning.md) (40 min)
 1. [Troubleshooting](../guides/perf/troubleshooting.md) (20 min)
 
@@ -124,7 +123,7 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 1. [Data Platform Overview](../guides/data-platform/README.md#data-platform---overview) (30 min)
 1. [Connectors Overview](../guides/data-platform/connectors.md) (40 min)
 1. [PIT Foundations](../guides/data-platform/pit-cdc/foundations.md) (50 min)
-1. [ADR-034: Pipeline DSL Specification](../adr/accepted/adr-034-pipeline-dsl-specification.md) (30 min)
+1. [ADR-034: Pipeline DSL Specification][ref-12] (30 min)
 
 ---
 
@@ -136,11 +135,11 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 1. **Use jump links** in tables of contents for navigation
 1. **Read selectively** - focus on sections relevant to your current task
 1. **Keep reference docs open**: Glossary, Cheatsheet, Quick Reference
-1. **Follow cross-references** only when needed (avoid rabbit holes)
+1. **Follow cross-references** only when the relevant scope requires it (avoid rabbit holes)
 
 ### When Stuck
 
-1. Check [FAQ](../architecture/framework-overview-quick-start-and-examples.md#examples-and-faq)
+1. Check [FAQ][ref-13]
 1. Search [Glossary](../guides/reference/glossary.md)
 1. Review [Code Examples](../guides/usage/code-examples.md)
 1. Check [Troubleshooting Guide](../guides/perf/troubleshooting.md)
@@ -150,3 +149,17 @@ Navigate and read SSOT documentation efficiently based on your role, time, and g
 - **Concepts**: Use Glossary → Core docs → ADRs
 - **Implementation**: Use Implementation Guide → Code Examples
 - **Debugging**: Use Troubleshooting → Runbooks → Operations guides
+
+[ref-1]: ../architecture/framework-overview-quick-start-and-examples.md#quick-start-guide
+[ref-10]: ../architecture/implementation-reference/testing-and-acceptance-standards.md
+[ref-11]: ../architecture/implementation-roadmap/unified-optimization-strategy.md
+[ref-12]: ../adr/accepted/adr-034-pipeline-dsl-specification.md
+[ref-13]: ../architecture/framework-overview-quick-start-and-examples.md#examples-and-faq
+[ref-2]: ../architecture/framework-overview-quick-start-and-examples.md#quick-start-guide
+[ref-3]: ../architecture/framework-overview-quick-start-and-examples.md#quick-start-guide
+[ref-4]: ../architecture/implementation-reference/testing-and-acceptance-standards.md
+[ref-5]: ../architecture/framework-overview-quick-start-and-examples.md#quick-start-guide
+[ref-6]: ../architecture/architecture-layers/module-dependencies-and-extensions.md
+[ref-7]: ../adr/accepted/adr-013-progressive-compilation.md
+[ref-8]: ../architecture/architecture-layers/module-dependencies-and-extensions.md
+[ref-9]: ../architecture/implementation-reference/dependency-injection-system-implementation.md

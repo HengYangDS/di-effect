@@ -1,4 +1,4 @@
-"""Tests for observability decorators."""
+"""Tests for di_effect_observability.runtime.decorators."""
 
 # ============================================================================
 # Imports
@@ -6,18 +6,24 @@
 
 import pytest
 
-from di_effect_observability.decorators import timed
+from di_effect_observability.runtime.decorators import timed
 
 # ============================================================================
-# Helpers
+# Fakes
 # ============================================================================
 
 
 class DummyCollector:
-    def __init__(self):
+    def __init__(self) -> None:
         self.calls = []
 
-    def record_duration(self, name, duration_ms, tags=None, documentation=''):
+    def record_duration(
+        self,
+        name: object,
+        duration_ms: object,
+        tags: object = None,
+        documentation: object = '',
+    ) -> None:
         self.calls.append((name, duration_ms))
 
 
@@ -26,16 +32,16 @@ class DummyCollector:
 # ============================================================================
 
 
-def test_timed_records_duration_sync():
+def test_timed_records_duration_sync() -> None:
     collector = DummyCollector()
     logged = []
 
     class DummyLogger:
-        def info(self, name, **kwargs):
+        def info(self, name: object, **kwargs: object) -> None:
             logged.append((name, kwargs))
 
     @timed('work', collector=collector, logger=DummyLogger())
-    def work():
+    def work() -> int:
         return 3
 
     assert work() == 3
@@ -44,11 +50,11 @@ def test_timed_records_duration_sync():
     assert logged
 
 
-def test_timed_records_without_logger():
+def test_timed_records_without_logger() -> None:
     collector = DummyCollector()
 
     @timed('work_no_logger', collector=collector, logger=None)
-    def work():
+    def work() -> str:
         return 'ok'
 
     assert work() == 'ok'
@@ -56,16 +62,16 @@ def test_timed_records_without_logger():
 
 
 @pytest.mark.asyncio
-async def test_timed_records_duration_async():
+async def test_timed_records_duration_async() -> None:
     collector = DummyCollector()
     logged = []
 
     class DummyLogger:
-        def info(self, name, **kwargs):
+        def info(self, name: object, **kwargs: object) -> None:
             logged.append((name, kwargs))
 
     @timed('work_async', collector=collector, logger=DummyLogger())
-    async def work_async():
+    async def work_async() -> int:
         return 5
 
     result = await work_async()

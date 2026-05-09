@@ -8,9 +8,10 @@
 
   - [`rules/agents/coordination.md`](../../../rules/agents/coordination.md)
   - [`rules/agents/autonomy.md`](../../../rules/agents/autonomy.md)
-  - [`docs/guides/reference/autonomous-execution.md`](../../guides/reference/autonomous-execution.md)
-  - [`docs/guides/reference/runbook-registry.md`](../../guides/reference/runbook-registry.md)
-  - [`docs/guides/reference/runbook-registry.md#runbook-index` (Policy + SSOT Gates)](../../guides/reference/runbook-registry.md#runbook-index)
+  - [`docs/guides/reference/autonomous-execution.md`][ref-1]
+  - [`docs/guides/reference/runbook-registry.md`][ref-2]
+  - `docs/guides/reference/runbook-registry.md#runbook-index` (Policy + SSOT Gates)
+    ([source][ref-3])
 
 ---
 
@@ -23,8 +24,7 @@ Define a single operating model that unifies:
 - Policy controls (SSOT, quality gates, safety constraints)
 - Evidence and telemetry (events, assumptions, artifacts, metrics)
 
-Target outcome: autonomous-by-default execution with bounded risk
-and full traceability.
+Target outcome: autonomous-by-default execution with bounded risk and full traceability.
 
 ---
 
@@ -40,7 +40,7 @@ and full traceability.
 
 ## Control Plane Architecture
 
-The legacy control-plane model is organized into six planes:
+The historical control-plane model is organized into six planes:
 
 1. Governance Plane: SSOT/ADR/rules/policy profiles.
 1. Planning Plane: task intake, decomposition, scoring, dependencies.
@@ -51,10 +51,10 @@ The legacy control-plane model is organized into six planes:
 
 Current repo assets already cover most of this:
 
-- Coordination + lock model: control-plane (`var/tools/agents/*`)
+- Coordination + lock model: control-plane (`var/tools/control_plane/*`)
 - Command registry: runbook MCP
 - Spec lookup: SSOT MCP
-- Automation entrypoints: `agents` CLI + `scripts.run.*`
+- Automation entrypoints: `agents` CLI + `di_effect_tooling.repo.commands.run.*`
 
 ---
 
@@ -64,9 +64,9 @@ Define per-mode policy files instead of a single global toggle.
 
 Proposed config layout:
 
-- [`.config/tooling/agents/profiles/interactive.toml`](../../../.config/tooling/agents/profiles/interactive.toml)
-- [`.config/tooling/agents/profiles/supervised.toml`](../../../.config/tooling/agents/profiles/supervised.toml)
-- [`.config/tooling/agents/profiles/unattended.toml`](../../../.config/tooling/agents/profiles/unattended.toml)
+- [`.config/tooling/control_plane/profiles/interactive.toml`][ref-4]
+- [`.config/tooling/control_plane/profiles/supervised.toml`][ref-5]
+- [`.config/tooling/control_plane/profiles/unattended.toml`][ref-6]
 
 Profile intent:
 
@@ -140,7 +140,7 @@ Historical mapping:
 
 ```json
 {
-  "tag": "legacy_cp_20260303_x1",
+  "tag": "historical_cp_20260303_x1",
   "assumptions_path": "var/evidence/<tag>/assumptions.json",
   "logs": ["policy.log", "tests.log"],
   "artifacts": ["metrics.json", "summary.txt"],
@@ -161,9 +161,9 @@ Keep the historical transition log append-only JSONL. Extend it with stable enve
   "trace_id": "agentic-<session-id>",
   "actor": {
     "kind": "human|agent|system",
-    "id": "codex-a1",
-    "provider": "codex",
-    "model": "gpt-5-codex"
+    "id": "agent-a1",
+    "provider": "agent-host",
+    "model": "host-model"
   },
   "type": "task.add|claim|validate.fast|commit.plan|commit.execute|release|assumption.log",
   "task_id": "task/<id>",
@@ -245,30 +245,30 @@ Operator-facing protocol (logical):
 
 Concrete mapping (current repo):
 
-1. `python -m di_effect_cli.agents.cli task add <task_id> "<title>" --scope <scope>`
+1. `di-effect control-plane task add <task_id> "<title>" --scope <scope>`
    `--goal "<goal>" --acceptance "<criterion-1>" --acceptance "<criterion-2>"`
-   `--risk-budget <low|medium|high> --owner <agent_id>`
-1. `python -m di_effect_cli.agents.cli claim <task_id> --sync-files`
-1. `python -m scripts.run.run_policy --mode fast`
-1. `python -m scripts.run.run_changed_tests --fast`
-1. `python -m scripts.run.run_doc_checks_fast`
-1. `python -m di_effect_cli.agents.cli commit --plan --json`
-1. `python -m di_effect_cli.agents.cli commit --json`
-1. `python -m di_effect_cli.agents.cli release <task_id> --status done`
+   `--risk-budget <low|medium|high> --responsible-agent-id <agent_id>`
+1. `di-effect control-plane lease-acquire <task_id> --sync-files`
+1. `di-effect policy run --mode fast --working-tree-scope`
+1. `di-effect test changed --working-tree-scope --fast`
+1. `di-effect docs check fast`
+1. `di-effect control-plane commit --plan --json`
+1. `di-effect control-plane commit --json`
+1. `di-effect control-plane lease-release <task_id> --status done`
 
 Current live contract note:
 
-- `--owner <agent_id>` is legacy control-plane syntax retained here for traceability.
+- `--owner <agent_id>` is historical control-plane syntax retained here for traceability.
 - Current live CLI guidance prefers `--responsible-agent-id <agent_id>`.
 
 For unattended cycles:
 
-1. `python -m di_effect_cli.agents.cli autopilot --json-lines`
-   `--git-config <profile>`
-1. `python -m scripts.maintenance.autonomous_evolve --profile daily`
-   `--evidence-tag <tag> --fail-on-revisit`
-1. `python -m scripts.maintenance.summarize_assumptions --path var/evidence`
-   `--fail-on-revisit`
+1. `di-effect control-plane --agent "$AGENT_ID" autopilot --max-cycles 1`
+   `--max-leases 1 --json-lines --git-config <profile>`
+1. `di-effect repo autonomy single-agent --profile daily`
+   `--stage full --invocation-trigger scheduled --invocation-reason auto_daily`
+   `--enable-opportunity-discovery --verify-mode fast`
+1. `di-effect control-plane check handoff-recovery`
 
 ---
 
@@ -332,7 +332,7 @@ Phase 2 (Week 5-8):
 Phase 3 (Week 9-10):
 
 - Enable unattended mode for low-risk maintenance lanes.
-- Gate on `fail-on-revisit`.
+- Gate on reported revisit items in autonomy cycle artifacts and handoff-recovery output.
 
 Phase 4 (Week 11-12):
 
@@ -341,10 +341,17 @@ Phase 4 (Week 11-12):
 
 ---
 
-## Definition of Done for Legacy Control-Plane v1
+## Definition of Done for Historical Control-Plane v1
 
 1. No contradictory autonomy rules across docs/config.
 1. All agent runs carry contract + trace_id + evidence tag.
 1. All commits pass through `commit --plan` stage.
 1. Human approvals only at the three defined gates.
 1. Weekly metrics report generated from event stream.
+
+[ref-1]: ../../guides/reference/autonomous-execution.md
+[ref-2]: ../../guides/reference/runbook-registry.md
+[ref-3]: ../../guides/reference/runbook-registry.md#runbook-index
+[ref-4]: ../../../.config/tooling/control_plane/profiles/interactive.toml
+[ref-5]: ../../../.config/tooling/control_plane/profiles/supervised.toml
+[ref-6]: ../../../.config/tooling/control_plane/profiles/unattended.toml

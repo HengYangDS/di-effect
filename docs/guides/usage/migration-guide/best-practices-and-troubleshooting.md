@@ -25,7 +25,7 @@
 
 ```python
 ## Best practices around registration
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -54,7 +54,7 @@ di.register(Database, create_database, scope=Scope.SINGLETON)
 
 ```python
 ## Not recommended (hard-coded)
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 
 class Database:
@@ -87,7 +87,7 @@ di.register(
 ## Not recommended (manual resolve)
 from typing import Any
 from di_effect_core.computation.core import Computation
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
 
@@ -154,7 +154,7 @@ result = di.run(get_user_auto, user_id=123)
 ```python
 ## Write tests first
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 
 class Database:
@@ -207,7 +207,7 @@ def test_user_service() -> Any:
 
 ```python
 ## Error
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 
 class UserService:

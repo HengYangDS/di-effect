@@ -4,11 +4,11 @@
 
 ## Context
 
-The repo-local YouTrack stack is intentionally local-first and currently generates a shared
-`mcp-remote` bridge with `--allow-http` so trusted Docker-local hostnames can reach the repo-owned
-HTTP runtime. The smoke diagnostic parser already translates a few YouTrack stderr signatures into
-actionable hints, but it leaves the non-HTTPS rejection path as raw stderr even though that path is
-common during local Docker or host bridging.
+The repo-local YouTrack stack is intentionally local-first and generates a shared `mcp-remote`
+bridge with `--allow-http` so trusted Docker-local hostnames can reach the repo-owned HTTP runtime.
+The smoke diagnostic parser already translates a few YouTrack stderr signatures into actionable
+hints, but it leaves the non-HTTPS rejection path as raw stderr even though that path is common
+during local Docker or host bridging.
 
 ---
 
@@ -72,8 +72,8 @@ common during local Docker or host bridging.
 
 - update the smoke diagnostic parser and the narrow unit tests in the task worktree
 - validate the targeted smoke unit suite and OpenSpec completeness/validation gates
-- if the upstream rejection string changes later, adjust the parser and test together without
-  changing transport policy
+- if the upstream rejection string changes in a follow-up release, adjust the parser and test
+  together without changing transport policy
 
 ---
 

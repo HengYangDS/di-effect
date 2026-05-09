@@ -20,7 +20,8 @@ as incomplete, and Git still claims the checkout is clean.
 
 **Goals:**
 
-- provide one repo-root maintenance command that reports and optionally removes fileless active-change shells
+- provide one repo-root maintenance command that reports and optionally removes fileless
+  active-change shells
 - keep cleanup conservative so file-backed active changes remain untouched
 - document the residue pattern as additive repo-local governance rather than a new lifecycle dialect
 
@@ -43,20 +44,25 @@ as incomplete, and Git still claims the checkout is clean.
 - Repo-local extensions retained:
 
   - `check_openspec_change_completeness` for workspace-local artifact validation
-  - `cleanup_openspec_workspace_residue` for fileless-shell detection and cleanup in the current checkout
+  - `cleanup_openspec_workspace_residue` for fileless-shell detection and cleanup in the current
+    checkout
 
 - Rejected parallel workflow:
 
-  - teaching archive closeout to silently delete unrelated workspace shells, because that would hide local residue behind a lifecycle command that is supposed to operate on one explicit change slug
+  - teaching archive closeout to silently delete unrelated workspace shells, because that would hide
+    local residue behind a lifecycle command that is supposed to operate on one explicit change slug
 
 ---
 
 ## Decisions
 
-- decision: add a dedicated maintenance command anchored to `repo_root()` so cleanup does not depend on ambient MCP or editor cwd state.
+- decision: add a dedicated maintenance command anchored to `repo_root()` so cleanup does not depend
+  on ambient MCP or editor cwd state.
 - decision: classify only fileless active-change directories as removable residue.
-- decision: keep cleanup opt-in behind `--apply`; check mode writes a JSON report and can fail in `--strict` mode.
-- decision: document the residue pattern in the OpenSpec change workflow README instead of inventing a second lifecycle status.
+- decision: keep cleanup opt-in behind `--apply`; check mode writes a JSON report and can fail in
+  `--strict` mode.
+- decision: document the residue pattern in the OpenSpec change workflow README instead of inventing
+  a second lifecycle status.
 
 ---
 

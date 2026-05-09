@@ -14,40 +14,30 @@ This document is split into focused sections:
 - [Contents](#contents)
 - [Scope and Inputs](#scope-and-inputs)
 - [Architecture Assessment](#architecture-assessment)
-- [Core Value and Design
-  Highlights](#core-value-and-design-highlights)
+- [Core Value and Design Highlights](#core-value-and-design-highlights)
 - [Enterprise Value](#enterprise-value)
-- [Quant Scenario Fit (Pros and
-  Cons)](#quant-scenario-fit-pros-and-cons)
+- [Quant Scenario Fit (Pros and Cons)](#quant-scenario-fit-pros-and-cons)
 - [Target Architecture](#target-architecture)
 - [Data Flow and Storage](#data-flow-and-storage)
-- [Serving Strategy and Consumer
-  SLAs](#serving-strategy-and-consumer-slas)
+- [Serving Strategy and Consumer SLAs](#serving-strategy-and-consumer-slas)
 - [Data Tiering and Retention](#data-tiering-and-retention)
 - [Dataset Scale Plan (200 -> 1000)](#dataset-scale-plan-200---1000)
 - [Retention and Cost Envelope](#retention-and-cost-envelope)
-- [Hot Path (5s) and Patch
-  Semantics](#hot-path-5s-and-patch-semantics)
+- [Hot Path (5s) and Patch Semantics](#hot-path-5s-and-patch-semantics)
 - [Hot Path Metadata Template](#hot-path-metadata-template)
 - [Layer 2 and 3 Metadata Templates](#layer-2-and-3-metadata-templates)
 - [PIT Backfill Run Template](#pit-backfill-run-template)
 - [PIT Backfill Acceptance Gates](#pit-backfill-acceptance-gates)
 - [DolphinDB DDL (Hot Path)](#dolphindb-ddl-hot-path)
-- [Orchestration Skeletons (Hot and
-  Cold)](#orchestration-skeletons-hot-and-cold)
-- [Governance, Lineage, Data Map
-  (Definitions)](#governance-lineage-data-map-definitions)
-- [Multi-Tenancy and Access
-  Control](#multi-tenancy-and-access-control)
+- [Orchestration Skeletons (Hot and Cold)](#orchestration-skeletons-hot-and-cold)
+- [Governance, Lineage, Data Map (Definitions)][ref-1]
+- [Multi-Tenancy and Access Control](#multi-tenancy-and-access-control)
 - [Field-Level Redaction Matrix](#field-level-redaction-matrix)
 - [SLA Runbook and Degradation](#sla-runbook-and-degradation)
-- [Concrete Examples (Framework in
-  Action)](#concrete-examples-framework-in-action)
+- [Concrete Examples (Framework in Action)](#concrete-examples-framework-in-action)
 - [Team Plan (12 to 15, No Leader)](#team-plan-12-to-15-no-leader)
-- [Team With Agents and Frontier
-  Tech](#team-with-agents-and-frontier-tech)
-- [Cost Model (First-Tier, Top
-  Quant)](#cost-model-first-tier-top-quant)
+- [Team With Agents and Frontier Tech](#team-with-agents-and-frontier-tech)
+- [Cost Model (First-Tier, Top Quant)](#cost-model-first-tier-top-quant)
 - [Next Steps](#next-steps)
 
 For cross-links and navigation, use the section index above.
@@ -56,8 +46,8 @@ For cross-links and navigation, use the section index above.
 
 ## Contents
 
-Use the section index above for detailed navigation. The blueprint stays on one page as
-the stable entry point for centralized quant-platform decisions.
+Use the section index above for detailed navigation. The blueprint stays on one page as the stable
+entry point for centralized quant-platform decisions.
 
 - [Scope and Inputs](#scope-and-inputs)
 - [Target Architecture](#target-architecture)
@@ -71,8 +61,8 @@ the stable entry point for centralized quant-platform decisions.
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Capture the centralized (non-colo) quant data platform assumptions and constraints.
 
@@ -80,7 +70,7 @@ Inputs (confirmed):
 
 - Data domains: tick, snapshot, minute, daily, fundamentals, analyst, supply chain, industry, news,
   virtual positions.
-- Data scale: ~200 datasets today, growing to ~1000.
+- Data scale: ~200 datasets in the documented baseline, growing to ~1000.
 - Upstream sources: MySQL sync, FTP, object storage, API, files, intraday transfer, colo backhaul.
 - Core storage: DolphinDB as the unified warehouse with PIT; object storage and file storage for
   cold.
@@ -101,8 +91,8 @@ feeds the centralized hot path.
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Evaluate the architecture and the extension package layout.
 
@@ -115,15 +105,15 @@ Key points:
 
 Package grouping (condensed):
 
-| Group            | Packages (examples)                                                 | Role                              | Assessment                                   |
-| ---------------- | ------------------------------------------------------------------- | --------------------------------- | -------------------------------------------- |
-| Kernel           | di-effect-core, di-effect-compat, di-effect-stdlib                  | deterministic runtime             | clear boundaries, good stability             |
-| Platform DSL     | di-effect-data, di-effect-dataeng                                   | spec + policy + data workflows    | reasonable split between DSL and engineering |
-| Orchestration    | di-effect-orchestration                                             | scheduler adapters                | correct isolation of schedulers              |
-| Governance + obs | di-effect-governance, di-effect-observability, di-effect-security   | audit, lineage, access control    | good separation, avoid cross-coupling        |
-| Integration      | di-effect-db, di-effect-cloud, di-effect-api, di-effect-stream      | IO, storage, messaging            | aligned to adapter model                     |
-| Compute          | di-effect-distributed, di-effect-dataframe                          | distributed compute, dataframe IO | optional by design                           |
-| Other            | di-effect-events, di-effect-reactive, di-effect-saga, di-effect-web | optional patterns                 | ok as long as kept optional                  |
+| Group            | Packages (examples)                                               | Role                                   | Assessment                            |
+| ---------------- | ----------------------------------------------------------------- | -------------------------------------- | ------------------------------------- |
+| Kernel           | di-effect-core, di-effect-compat, di-effect-stdlib                | deterministic runtime                  | clear boundaries, good stability      |
+| Platform DSL     | di-effect-data                                                    | spec + policy + data workflows         | canonical host is di-effect-data      |
+| Orchestration    | di-effect-orchestration                                           | workflow + messaging coordination      | canonical host is correct             |
+| Governance + obs | di-effect-governance, di-effect-observability, di-effect-security | audit, lineage, access control         | good separation, avoid cross-coupling |
+| Integration      | di-effect-adapters, di-effect-surface                             | IO, storage, transport adapters        | aligned to shared adapter model       |
+| Compute          | di-effect-data                                                    | distributed compute, dataframe IO      | optional by design                    |
+| Other            | di-effect-surface                                                 | optional web and transport integration | ok as long as kept optional           |
 
 Risks to watch:
 
@@ -137,8 +127,8 @@ Risks to watch:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Summarize why this architecture is valuable.
 
@@ -163,8 +153,8 @@ Design highlights:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Explain the real value in enterprise use.
 
@@ -182,15 +172,15 @@ Enterprise outcomes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Evaluate fit for the stated quant platform constraints.
 
 Pros:
 
 - PIT correctness aligns with backtest and audit requirements.
-- Hot path patching matches strict latency with later correction.
+- Hot path patching matches strict latency with subsequent correction.
 - DolphinDB in-db compute fits factor and time-series workloads.
 - Orchestrator neutrality aligns with Airflow + Dagster mixed usage.
 
@@ -209,8 +199,8 @@ Cons and mitigations:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Provide a concrete target for the centralized platform.
 
@@ -241,8 +231,8 @@ L1 is fast and minimal. L2/L3 enforce full quality and finalize PIT.
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Align storage tiers and data flow with PIT and SLA.
 
@@ -266,8 +256,8 @@ Data flow:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Align serving surfaces with consumer needs and SLA tiers.
 
@@ -310,8 +300,8 @@ Serving rules:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Provide baseline retention and storage classes for quant datasets.
 
@@ -344,8 +334,8 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Expand dataset count with automation and guardrails.
 
@@ -390,8 +380,8 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Provide a domain-level retention and cost control baseline.
 
@@ -429,8 +419,8 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Keep L1 under 5s without sacrificing correctness.
 
@@ -457,8 +447,8 @@ Rules:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Provide a minimal, policy-aligned metadata starter for L1.
 
@@ -519,8 +509,8 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Provide metadata defaults for intraday enrich (L2) and PIT finalize (L3).
 
@@ -599,8 +589,8 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Provide a minimal, auditable backfill run template for PIT datasets.
 
@@ -662,8 +652,8 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Define minimal pass/fail checks for PIT backfills.
 
@@ -695,12 +685,12 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Provide a consistent hot path schema baseline.
 
-DDL sketch (example, adjust partitioning and column sets as needed):
+DDL sketch (example, adjust partitioning and column sets under the relevant scope):
 
 ```text
 dbDate = database("", RANGE, 2020.01.01..2030.12.31)
@@ -757,76 +747,44 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Show minimal orchestration layouts for L1 and L3.
 
 Dagster (L1 hot path, micro-batch):
 
 ```python
-from dagster import asset, Definitions
+from di_effect_orchestration.platforms.dagster import DagsterAdapter
+from di_effect_orchestration.runtime.compilation import compile_orchestration_source
+from examples.solutions.data_platform.hot_path import build_hot_path_l1_skeleton_spec
 
-
-@asset
-def ingest_tick_events(context):
-    context.log.info("Read tick stream, write tick_ods")
-
-
-@asset
-def minute_base_v0(ingest_tick_events):
-    return "minute_base written"
-
-
-@asset
-def minute_patch(minute_base_v0):
-    return "minute_patch written"
-
-
-@asset
-def hot_sla_monitor(minute_base_v0):
-    return {"hot.e2e_latency_ms": 0}
-
-
-defs = Definitions(
-    assets=[ingest_tick_events, minute_base_v0, minute_patch, hot_sla_monitor]
-)
+spec = build_hot_path_l1_skeleton_spec()
+compiled = compile_orchestration_source(spec, None)
+defs = DagsterAdapter(export_format="definitions").export(compiled)
 ```
 
 Airflow (L3 nightly reconcile and PIT final):
 
 ```python
-from airflow import DAG
-from airflow.operators.python import PythonOperator
-from datetime import datetime
+from di_effect_orchestration.platforms.airflow import AirflowAdapter
+from di_effect_orchestration.runtime.compilation import compile_orchestration_source
+from examples.solutions.data_platform.hot_path import build_hot_path_reconcile_spec
 
-
-def reconcile_minute_patch():
-    pass
-
-
-def pit_finalize():
-    pass
-
-
-with DAG(
-    "hot_path_reconcile", start_date=datetime(2026, 1, 1), schedule="0 3 * * *"
-) as dag:
-    t1 = PythonOperator(
-        task_id="reconcile_minute_patch", python_callable=reconcile_minute_patch
-    )
-    t2 = PythonOperator(task_id="pit_finalize", python_callable=pit_finalize)
-    t1 >> t2
+spec = build_hot_path_reconcile_spec()
+compiled = compile_orchestration_source(spec, None)
+dag = AirflowAdapter(export_format="dag").export(compiled)
 ```
 
 Notes:
 
+- Both projections start from canonical `PipelineSpec` builders, compile once into the shared
+  orchestration surface, and only then materialize provider-native topology.
 - L1 uses dedicated queues and resource caps (`resource.queue=hot_path`).
 - L3 runs during low-traffic windows; backfills are gated by PIT checks.
-- [tools/dagster/flows/repo.py](../../../tools/dagster/flows/repo.py) - hot path L1 skeleton
-  job.
-- [tools/airflow/dags/hot_path_reconcile_dag.py](../../../tools/airflow/dags/hot_path_reconcile_dag.py)
-  \- L3 reconcile + PIT finalize DAG.
+- [di_effect_tooling.tools.dagster.workflows.repository][ref-2] - hot path L1 skeleton job.
+- [di_effect_tooling.tools.airflow.workflows.hot_path_reconcile.dag][ref-3] - L3 reconcile + PIT
+  finalize DAG.
 
 ---
 
@@ -834,8 +792,8 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Clarify the three platform governance surfaces.
 
@@ -863,8 +821,8 @@ Data map:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Ensure tenant isolation without over-fragmenting storage.
 
@@ -919,8 +877,8 @@ where tenant_id = $tenant_id
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Standardize column visibility by classification.
 
@@ -975,8 +933,8 @@ Implementation notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Keep the 5s SLA stable under load.
 
@@ -1002,9 +960,7 @@ Degradation ladder (ordered):
 1. Defer non-critical L2 enrich until L1 stabilizes.
 1. Trigger L3 backfill and reconcile.
 
-Operational detail:
-[Data Platform - Operations Runbook - Hot Path SLA
-(5s)](operations.md#data-platform---operations-runbook---hot-path-sla-5s).
+Operational detail: [Data Platform - Operations Runbook - Hot Path SLA (5s)][ref-4].
 
 ---
 
@@ -1012,8 +968,8 @@ Operational detail:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Show how the framework executes real pipelines.
 
@@ -1021,18 +977,18 @@ Example A: tick to minute to memmap (L1 + export)
 
 - Ingest tick -> minute aggregation -> publish minute_base + patch -> export memmap.
 - The same PipelineSpec runs locally and exports to Dagster for production.
-- Evidence: [`examples/advanced_production/streaming.py`](../../../examples/advanced_production/streaming.py).
+- Evidence: [`examples/advanced_production/streaming.py`][ref-5].
 
 Example B: fundamentals PIT + daily factors (L3)
 
 - Snapshot + CDC -> ODS zipper -> PIT query -> factor calculation -> export.
 - Ensures as-of correctness for backtests and audits.
-- Evidence: [`examples/advanced_production/monitoring.py`](../../../examples/advanced_production/monitoring.py).
+- Evidence: [`examples/advanced_production/monitoring.py`][ref-6].
 
 Example C: intraday news and analyst notes (L2 patch)
 
 - Ingest news -> enrich -> attach to symbol/time -> patch minute metadata table.
-- L1 stays fast; L2 delivers context and is corrected by PIT later.
+- L1 stays fast; L2 delivers context and PIT corrects it after capture.
 
 ---
 
@@ -1040,8 +996,8 @@ Example C: intraday news and analyst notes (L2 patch)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Provide a phased organization plan that scales to 15.
 
@@ -1081,8 +1037,8 @@ Ops responsibility:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Estimate staffing impact when using strong automation.
 
@@ -1103,8 +1059,8 @@ Suggested range:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Provide an all-in cost estimate (cash + bonus + benefits).
 
@@ -1141,8 +1097,8 @@ Leader compensation (top quant, first-tier):
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Quant Blueprint (Centralized,
-  Non-Colo)](quant-platform-blueprint.md)
+- **Reference map**:
+  [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md)
 
 > **Goal**: Turn the blueprint into an execution plan.
 
@@ -1163,3 +1119,10 @@ Quarter (90-180 days):
 - Expand to 1000 dataset scale with automated data map.
 - Harden multi-tenant access control and audit.
 - Publish stable APIs and memmap exports for research.
+
+[ref-1]: #governance-lineage-data-map-definitions
+[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tools/dagster/workflows/repository.py
+[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tools/airflow/workflows/hot_path_reconcile/dag.py
+[ref-4]: operations.md#data-platform---operations-runbook---hot-path-sla-5s
+[ref-5]: ../../../examples/advanced_production/streaming.py
+[ref-6]: ../../../examples/advanced_production/monitoring.py

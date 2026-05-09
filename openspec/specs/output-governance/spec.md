@@ -20,8 +20,8 @@ screen output and agent-facing metadata stay aligned.
 
 - GIVEN a check helper builds a failure or usage report
 - WHEN it renders human-facing text and emits the governed report
-- THEN it MUST derive the human report from the same ordered section payload it passes to the
-  output transport
+- THEN it MUST derive the human report from the same ordered section payload it passes to the output
+  transport
 - AND the section payload MUST preserve section titles plus structured rows, body lines, or bullets
 
 #### Scenario: command surfaces do not build a second agent projection
@@ -60,7 +60,7 @@ mode and MUST add structured report metadata only as additive fields when JSON l
 - WHEN the transport includes required additive metadata for the emitted report
 - THEN the proof MUST assert required fields such as `report_type`, `report_title`,
   `report_sections`, and `level`
-- AND the proof MUST NOT require the keyword-argument mapping to equal a smaller legacy subset
+- AND the proof MUST NOT require the keyword-argument mapping to equal a smaller outdated subset
 
 #### Scenario: representative output proofs target the current execution surface
 

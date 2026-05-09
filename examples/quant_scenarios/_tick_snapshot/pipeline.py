@@ -6,12 +6,12 @@
 
 from pathlib import Path
 
-from di_effect_data.io_spec.files import file_sink
-from di_effect_data.io_spec.files import file_source
+from di_effect_data.io.spec.file import file_sink
+from di_effect_data.io.spec.file import file_source
+from di_effect_data.pipeline.dsl.steps import extract_step
+from di_effect_data.pipeline.dsl.steps import load_step
+from di_effect_data.pipeline.dsl.steps import pipeline
 from di_effect_data.pipeline.spec.core import PipelineSpec
-from di_effect_data.pipeline.steps import extract_step
-from di_effect_data.pipeline.steps import load_step
-from di_effect_data.pipeline.steps import pipeline
 from examples.quant_scenarios._tick_snapshot.constants import DEFAULT_TRADE_DATE
 from examples.quant_scenarios._tick_snapshot.constants import FEATURES_FILENAME
 from examples.quant_scenarios._tick_snapshot.constants import OUTPUT_DIRNAME

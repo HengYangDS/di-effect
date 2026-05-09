@@ -12,40 +12,42 @@ Boundary: Delegates resolution to stdlib helpers.
 import json
 import sys
 from pathlib import Path
-from typing import Any
 from typing import List
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_stdlib.resources.resolver import ResolvedResource
+import di_effect_tooling.repo.resource.cli.locations as resource_locations_check
+import di_effect_tooling.repo.resource.cli.plugin_manifest_schema as plugin_manifest_schema_check
+import di_effect_tooling.repo.resource.cli.schema.control as resource_schema_check
+import di_effect_tooling.repo.resource.cli.tool.control as resource_tool
+import di_effect_tooling.repo.resource.cli.uris.control as resource_uri_check
+from di_effect_stdlib.resources.resolved import ResolvedResource
 from di_effect_stdlib.resources.resolver import ResourceResolver
 from di_effect_stdlib.resources.resolver import ResourceResolverConfig
-from di_effect_tooling.cli.output import emit_line
-from di_effect_tooling.cli.output import emit_report
-from di_effect_tooling.cli.presentation import render_report_payload
-from di_effect_tooling.cli.presentation import section_payload
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'register_resources_command',
-]
+from di_effect_tooling.cli.reporting.output import emit_line
+from di_effect_tooling.cli.reporting.output import emit_report
+from di_effect_tooling.cli.reporting.presentation import render_report_payload
+from di_effect_tooling.cli.reporting.presentation import section_payload
+from di_effect_tooling.cli.runtime_support.contracts.surface import json_option
+from di_effect_tooling.cli.runtime_support.entrypoint import typer as runtime_typer
+from di_effect_tooling.cli.runtime_support.typing.typer import TyperApp
+from di_effect_tooling.cli.runtime_support.typing.typer import TyperModule
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def register_resources_command(app: Any, typer: Any) -> None:
-    """Register the resources command group.
+def register_resources_command(app: TyperApp, typer: TyperModule) -> TyperApp:
+    """Register the resources command group on one parent app."""
+    resources = build_resources_command_group(typer)
+    app.add_typer(resources, name='resources')
+    return resources
 
-    Args:
-        app (Any): Typer app to register commands on.
-        typer (Any): Typer module for CLI options.
-    """
+
+def build_resources_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
+    """Build the resources command group from the canonical resource CLI owners."""
     resources = typer.Typer(help='Resource pack helpers.')
 
     value_arg = typer.Argument(..., help='Resource URI or path to resolve.')
@@ -79,10 +81,9 @@ def register_resources_command(app: Any, typer: Any) -> None:
         '--verify/--no-verify',
         help='Verify registry content hashes when available.',
     )
-    json_opt = typer.Option(
-        False,
-        '--json',
-        help='Emit resolved metadata as JSON.',
+    json_opt = json_option(
+        typer_module=typer,
+        help_text='Emit resolved metadata as JSON.',
     )
 
     @resources.command('resolve')
@@ -96,30 +97,34 @@ def register_resources_command(app: Any, typer: Any) -> None:
         verify: bool = verify_opt,
         json_output: bool = json_opt,
     ) -> None:
-        """Resolve a resource identifier.
-
-        Args:
-            value (str): Resource URI or path to resolve.
-            resource_type (Optional[str]): Type hint for relative resolution.
-            registry (Optional[str]): Override registry JSON path.
-            packs_root (Optional[str]): Override packs root directory.
-            root (Optional[List[str]]): Additional search root(s).
-            strict (bool): Require registry entries for resource URIs.
-            verify (bool): Verify registry content hashes when available.
-            json_output (bool): Emit resolved metadata as JSON.
-        """
-        config = _resolve_config(
-            packs_root=packs_root,
-            registry=registry,
-            roots=root,
-            strict=strict,
-            verify=verify,
+        """Resolve a resource identifier."""
+        resolver = ResourceResolver(
+            config=ResourceResolverConfig(
+                packs_root=_resolve_path(packs_root),
+                registry_path=_resolve_path(registry),
+                roots=_resolve_paths(root),
+                strict=strict,
+                verify=verify,
+            )
         )
-        resolver = ResourceResolver(config=config)
         resolved = resolver.resolve(value, resource_type=resource_type)
         if json_output:
             emit_line(
-                json.dumps(_serialize_resolved(resolved), indent=2, sort_keys=True),
+                json.dumps(
+                    {
+                        'value': resolved.value,
+                        'path': str(resolved.path),
+                        'source': resolved.source,
+                        'uri': resolved.uri,
+                        'cid': resolved.cid,
+                        'pack': resolved.pack,
+                        'type': resolved.type,
+                        'version': resolved.version,
+                        'dialect': resolved.dialect,
+                    },
+                    indent=2,
+                    sort_keys=True,
+                ),
                 stream=sys.stdout,
             )
         else:
@@ -131,29 +136,48 @@ def register_resources_command(app: Any, typer: Any) -> None:
                 report_sections=sections,
             )
 
-    app.add_typer(resources, name='resources')
+    @resources.command('schema')
+    def schema_command() -> None:
+        """Validate resource manifests, metadata, registry, lock, and pack sources schemas."""
+        code = resource_schema_check.main()
+        if code != 0:
+            raise typer.Exit(code)
+
+    @resources.command('uris')
+    def uris_command(
+        paths: Optional[List[Path]] = typer.Argument(  # noqa: B008
+            None,
+            help='Optional files or directories to scan instead of the default repo scope.',
+        ),
+    ) -> None:
+        """Validate resource URIs referenced in repo files."""
+        argv = [path.as_posix() for path in paths or []]
+        code = resource_uri_check.main(argv)
+        if code != 0:
+            raise typer.Exit(code)
+
+    @resources.command('locations')
+    def locations_command() -> None:
+        """Validate resource placement and registry coverage."""
+        code = resource_locations_check.main()
+        if code != 0:
+            raise typer.Exit(code)
+
+    @resources.command('plugin-manifest-schema')
+    def plugin_manifest_schema_command() -> None:
+        """Check plugin manifest schema consistency."""
+        code = plugin_manifest_schema_check.main()
+        if code != 0:
+            raise typer.Exit(code)
+
+    resource_tool.register_resource_tool_commands(resources)
+
+    return resources
 
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _resolve_config(
-    *,
-    packs_root: Optional[str],
-    registry: Optional[str],
-    roots: Optional[Sequence[str]],
-    strict: bool,
-    verify: bool,
-) -> ResourceResolverConfig:
-    return ResourceResolverConfig(
-        packs_root=_resolve_path(packs_root),
-        registry_path=_resolve_path(registry),
-        roots=_resolve_paths(roots),
-        strict=strict,
-        verify=verify,
-    )
 
 
 def _resolve_path(value: Optional[str]) -> Optional[Path]:
@@ -177,24 +201,6 @@ def _resolve_paths(values: Optional[Sequence[str]]) -> Tuple[Path, ...]:
     return tuple(resolved)
 
 
-def _serialize_resolved(resolved: ResolvedResource) -> dict:
-    return {
-        'value': resolved.value,
-        'path': str(resolved.path),
-        'source': resolved.source,
-        'uri': resolved.uri,
-        'cid': resolved.cid,
-        'pack': resolved.pack,
-        'type': resolved.type,
-        'version': resolved.version,
-        'dialect': resolved.dialect,
-    }
-
-
-def _render_resolved_resource(resolved: ResolvedResource) -> str:
-    return render_report_payload('Resolved Resource', _resolved_resource_sections(resolved))
-
-
 def _resolved_resource_sections(resolved: ResolvedResource) -> List[dict]:
     summary_rows = [
         ('Input', resolved.value),
@@ -216,3 +222,10 @@ def _resolved_resource_sections(resolved: ResolvedResource) -> List[dict]:
     if metadata_rows:
         sections.append(section_payload('Metadata', rows=metadata_rows))
     return sections
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+app = build_resources_command_group(runtime_typer)

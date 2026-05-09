@@ -136,8 +136,8 @@ and should remain extension-level or future ADR topics:
 - Injector configuration serialization: distributed execution should serialize Computation/graphs;
   injector config serialization belongs to extensions.
 - Batch or bulk resolution APIs: sync path stays deterministic per
-  [ADR-014](../../adr/accepted/adr-014-parallel-resolution.md); batching belongs in
-  AsyncInjector wrappers or domain extensions.
+  [ADR-014](../../adr/accepted/adr-014-parallel-resolution.md); batching belongs in AsyncInjector
+  wrappers or domain extensions.
 
 These items guide ecosystem planning without changing core semantics.
 
@@ -239,9 +239,7 @@ Non-negotiables:
 - Constraints: GlobalCache optional; HybridCache lives in extensions.
 - ADR links: [ADR-013](../../adr/accepted/adr-013-progressive-compilation.md),
   [ADR-016](../../adr/accepted/adr-016-global-cache.md).
-- Example:
-  [Compilation Optimization and Caching](../../architecture/lifecycle-and-diagnostics.md#compilation-optimization-and-caching)
-  (compilation/cache; no app code required).
+- Example: [Compilation Optimization and Caching][ref-1] (compilation/cache; no app code required).
 
 ### Extension Adapters - Optional Integrations
 
@@ -287,7 +285,7 @@ Non-negotiables:
 - ADR links: [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md),
   [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md),
   [ADR-008](../../adr/accepted/adr-008-backports-integration.md).
-- Example: [APP-REUSE-001](application-patterns.md#package-capability-reuse---curated-dependencies).
+- Example: [APP-REUSE-001][ref-2].
 
 ### Provider Manifest - Data-Driven Registration
 
@@ -297,7 +295,7 @@ Non-negotiables:
 - ADR links: [ADR-006](../../adr/accepted/adr-006-constructor-injection.md),
   [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md),
   [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md).
-- Example: [APP-MANIFEST-001](application-patterns.md#provider-manifest---data-driven-registration).
+- Example: [APP-MANIFEST-001][ref-3].
 
 ### Hook Packs - Single Registration
 
@@ -331,8 +329,7 @@ Non-negotiables:
   [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md),
   [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md),
   [ADR-027](../../adr/accepted/adr-027-hook-contracts.md).
-- Example:
-  [APP-SPEC-001](application-patterns/system-spec-and-pipeline-patterns.md#declarative-systemspec---composition-root).
+- Example: [APP-SPEC-001][ref-4].
 
 ### Spec Validation and Diagnostics - Deterministic Checks
 
@@ -354,9 +351,7 @@ Non-negotiables:
 
 - Codes: `spec.*` stable for CI; SpecIssue {code, message} recommended; extra fields allowed but
   must not change code semantics.
-- Diagnostics:
-  [APP-SPEC-ISSUE-001](application-patterns/system-spec-and-pipeline-patterns.md#specissue-filter-and-format---minimal-example)
-  (filter/format).
+- Diagnostics: [APP-SPEC-ISSUE-001][ref-5] (filter/format).
 
 ### Spec Packs - Pure Data Composition
 
@@ -367,19 +362,17 @@ Non-negotiables:
   [ADR-013](../../adr/accepted/adr-013-progressive-compilation.md),
   [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md),
   [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md).
-- Example:
-  [APP-SPEC-PACK-001](application-patterns/system-spec-and-pipeline-patterns.md#spec-pack-builder---pure-data).
+- Example: [APP-SPEC-PACK-001][ref-6].
 
 ### Spec Composition Order - Base -> Env -> Test
 
-- Mechanism: explicit merge order; later specs override earlier ones.
+- Mechanism: explicit merge order; subsequent specs override earlier ones.
 - Reuse: tiny env/test overlays; deterministic assembly.
 - Constraints: order is explicit and documented; no implicit precedence.
 - ADR links: [ADR-013](../../adr/accepted/adr-013-progressive-compilation.md),
   [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md),
   [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md).
-- Example:
-  [APP-SPEC-MERGE-001](application-patterns/system-spec-and-pipeline-patterns.md#spec-composition-order---base---env---test).
+- Example: [APP-SPEC-MERGE-001][ref-7].
 
 ### Spec Fingerprint + Injector Cache
 
@@ -389,5 +382,13 @@ Non-negotiables:
   explicit spec version token; invalidate on spec change.
 - ADR links: [ADR-013](../../adr/accepted/adr-013-progressive-compilation.md),
   [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md).
-- Example:
-  [APP-SPEC-HASH-001](application-patterns/system-spec-and-pipeline-patterns.md#spec-fingerprint-and-injector-cache---minimal-example).
+- Example: [APP-SPEC-HASH-001][ref-8].
+
+[ref-1]: ../../architecture/lifecycle-and-diagnostics.md#compilation-optimization-and-caching
+[ref-2]: application-patterns.md#package-capability-reuse---curated-dependencies
+[ref-3]: application-patterns.md#provider-manifest---data-driven-registration
+[ref-4]: application-patterns/system-spec-and-pipeline-patterns.md#declarative-systemspec---composition-root
+[ref-5]: application-patterns/system-spec-and-pipeline-patterns.md#specissue-filter-and-format---minimal-example
+[ref-6]: application-patterns/system-spec-and-pipeline-patterns.md#spec-pack-builder---pure-data
+[ref-7]: application-patterns/system-spec-and-pipeline-patterns.md#spec-composition-order---base---env---test
+[ref-8]: application-patterns/system-spec-and-pipeline-patterns.md#spec-fingerprint-and-injector-cache---minimal-example

@@ -1,5 +1,0 @@
-[defaults]
-mode = "prune"
-project_name = ""
-runtime_image = ""
-fail_on_error = false

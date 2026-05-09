@@ -27,7 +27,7 @@ links:
 - Adopt Pydeps and Pyan for dependency and call graph exports (DOT-based).
 - Adopt Bandit and pip-audit for security and dependency audits (dev-only).
 - Adopt docstr-coverage for docstring coverage (replacing interrogate to avoid `py`).
-- Keep tooling dev-only and run via repo scripts.
+- Keep tooling dev-only and run via `di-effect ...` command-plane entries.
 
 ---
 
@@ -47,7 +47,7 @@ links:
 - Adopt Pydeps and Pyan for dependency and call graph exports (DOT-based).
 - Adopt Bandit and pip-audit for security and dependency audits (dev-only).
 - Adopt docstr-coverage for docstring coverage (replacing interrogate to avoid `py`).
-- Keep tooling dev-only and run via repo scripts.
+- Keep tooling dev-only and run via package-owned `di-effect ...` command-plane entries.
 
 ---
 
@@ -61,8 +61,9 @@ links:
 
 - Import contracts are enforced when running the architecture check.
 - Diagram generation becomes reproducible and compatible with existing Mermaid rules.
-- Import graphs can be exported for deeper dependency analysis when needed.
-- Security and dependency audits are available via repo run scripts.
+- Import graphs can be exported for deeper dependency analysis when the relevant scope requires it.
+- Security and dependency audits are available through package-owned
+  `di-effect repo check quality ...` entries.
 - Docstring coverage is available via a repo run script.
 
 ---
@@ -76,7 +77,8 @@ links:
 ## Evidence
 
 - Import Linter: <https://github.com/seddonym/import-linter>
-- Layer direction spec:
-  [`openspec/specs/layer-direction/spec.md`](../../../openspec/specs/layer-direction/spec.md)
-- Package isolation spec:
-  [`openspec/specs/package-isolation/spec.md`](../../../openspec/specs/package-isolation/spec.md)
+- Layer direction spec: [`openspec/specs/layer-direction/spec.md`][ref-1]
+- Package isolation spec: [`openspec/specs/package-isolation/spec.md`][ref-2]
+
+[ref-1]: ../../../openspec/specs/layer-direction/spec.md
+[ref-2]: ../../../openspec/specs/package-isolation/spec.md

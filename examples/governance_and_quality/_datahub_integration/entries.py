@@ -6,8 +6,8 @@
 
 from typing import List
 
-from di_effect_governance.assets import DataAssetRef
-from di_effect_governance.catalog import CatalogEntry
+from di_effect_governance.catalog.assets import DataAssetRef
+from di_effect_governance.catalog.core import CatalogEntry
 from examples.governance_and_quality._datahub_integration.constants import DATASETS
 
 # ============================================================================

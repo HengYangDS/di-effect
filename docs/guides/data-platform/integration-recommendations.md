@@ -13,8 +13,7 @@
 - [Adapter Contract Quick Map](#adapter-contract-quick-map)
 - [Recommended Stacks by Capability](#recommended-stacks-by-capability)
 - [Selection Matrix (Quick)](#selection-matrix-quick)
-- [Redis vs Dragonfly (Cache and Checkpoint
-  Stores)](#redis-vs-dragonfly-cache-and-checkpoint-stores)
+- [Redis vs Dragonfly (Cache and Checkpoint Stores)][ref-1]
 - [Landing Paths (Minimum Viable)](#landing-paths-minimum-viable)
 - [Landing Checklist (Minimum)](#landing-checklist-minimum)
 - [Evaluation Matrix (Minimum)](#evaluation-matrix-minimum)
@@ -113,20 +112,20 @@ Key takeaways:
 
 Notes:
 
-- Create the shared network once if needed ([RUN-27](../reference/runbook-registry.md)).
+- Create the shared network once if the relevant scope requires it
+  ([RUN-27](../reference/runbook-registry.md)).
 - Run the integration stack first if you want DB dependencies
-  ([RUN-40](../reference/runbook-registry.md); add `--profile heavy` for
-  MSSQL/DolphinDB).
+  ([RUN-40](../reference/runbook-registry.md); add `--profile heavy` for MSSQL/DolphinDB).
 - Tool state is persisted under `var/tools/<tool>` for local stacks (Integration:
   `var/tools/integration/*`, DataHub: `var/tools/datahub/*`, Prefect: `var/tools/prefect`, Marquez:
   `var/tools/lineage/marquez-db`, Monitoring: `var/tools/monitoring/*`).
 - DolphinScheduler includes a `dolphinscheduler-bootstrap` service that runs
-  [`tools/dolphinscheduler/scripts/bootstrap_admin.py`](../../../tools/dolphinscheduler/scripts/bootstrap_admin.py) to switch the admin password to
-  `__SET_ME__`. Override with `DOLPHINSCHEDULER_*` env vars as needed.
+  `di-effect tools dolphinscheduler bootstrap-admin` to switch the admin password to `__SET_ME__`.
+  Override with `DOLPHINSCHEDULER_*` env vars under the relevant scope.
 - DataHub quickstart uses its own `di_effect_datahub_network` and internal Kafka/MySQL/Elasticsearch
   with port offsets.
-- Marquez uses [`tools/lineage/marquez.yml`](../../../tools/lineage/marquez.yml) for DB
-  credentials and can be customized as needed.
+- Marquez uses [`tools/lineage/marquez.yml`](../../../tools/lineage/marquez.yml) for DB credentials
+  and can be customized under the relevant scope.
 - DataHub/Marquez compose files use mirror images to avoid Docker Hub connectivity issues; replace
   image prefixes if your environment has direct access.
 - Default images are mirrored (swr.cn-north-4.myhuaweicloud.com); override `DATAHUB_*_IMAGE` vars to
@@ -156,9 +155,9 @@ Notes:
 
 > **Goal**: Make the cache/checkpoint store decision explicit for data platform workloads.
 
-Both Redis and Dragonfly speak the Redis protocol and can be used with the same `di-effect-db` Redis
-connector. Treat Dragonfly as a drop-in option only when your usage stays within core Redis commands
-(strings, hashes, sets, streams).
+Both Redis and Dragonfly speak the Redis protocol and can be used with the same `di-effect-adapters`
+Redis connector. Treat Dragonfly as a drop-in option only when your usage stays within core Redis
+commands (strings, hashes, sets, streams).
 
 | Dimension              | Redis                                            | Dragonfly                                      | Implication for di-effect                                     |
 | ---------------------- | ------------------------------------------------ | ---------------------------------------------- | ------------------------------------------------------------- |
@@ -169,16 +168,16 @@ connector. Treat Dragonfly as a drop-in option only when your usage stays within
 | Memory efficiency      | Solid, but capacity scales via cluster           | High memory efficiency per node                | Dragonfly is attractive for large in-memory datasets.         |
 | HA/replication         | Sentinel/cluster + widespread support            | Replication available, fewer managed offerings | Redis for multi-region or managed HA needs.                   |
 
-Decision lens (Dao -> Fa -> Shu -> Yong):
+Decision lens (Tao -> Contracts -> Tools -> Applications):
 
-- Dao (invariants): keep the protocol surface portable, failures isolated, and semantics
+- Tao (invariants): keep the protocol surface portable, failures isolated, and semantics
   deterministic.
-- Fa (contracts): checkpoints must be idempotent; TTL/eviction cannot violate plan determinism or
-  replay safety.
-- Shu (tooling): stick to core commands (`get/set`, hash, stream, sorted set); avoid modules for
+- Contracts (runtime boundary): checkpoints must be idempotent; TTL/eviction cannot violate plan
+  determinism or replay safety.
+- Tools (tooling): stick to core commands (`get/set`, hash, stream, sorted set); avoid modules for
   drop-in parity.
-- Yong (scenarios): optimize for ops maturity in shared platforms, throughput in single-node hot
-  paths.
+- Applications (scenarios): optimize for ops maturity in shared platforms, throughput in single-node
+  hot paths.
 
 Scenario defaults (reference guidance):
 
@@ -234,22 +233,19 @@ Notes:
 
 - Keep the first landing minimal; expand only after usage is proven.
 - Use the same dataset ids across catalog, lineage, and BI.
-- The canonical acceptance list is [Integration Acceptance Checklist
-  (Minimum)](appendix.md#integration-acceptance-checklist-minimum).
-- Use [Canary and Rollback Template
-  (Minimal)](appendix.md#canary-and-rollback-template-minimal) for canary/rollback template.
-- Use [Signal Dictionary (Minimal)](appendix.md#signal-dictionary-minimal) for minimal signal
-  names.
+- The canonical acceptance list is [Integration Acceptance Checklist (Minimum)][ref-2].
+- Use [Canary and Rollback Template (Minimal)][ref-3] for canary/rollback template.
+- Use [Signal Dictionary (Minimal)](appendix.md#signal-dictionary-minimal) for minimal signal names.
 - Use [Default Thresholds (Minimal)](appendix.md#default-thresholds-minimal) for default threshold
   hints.
-- Use [Tier-to-Threshold Matrix
-  (Minimal)](appendix.md#tier-to-threshold-matrix-minimal) for tier-to-threshold mapping.
+- Use [Tier-to-Threshold Matrix (Minimal)](appendix.md#tier-to-threshold-matrix-minimal) for
+  tier-to-threshold mapping.
 
 **Continued**:
 
-- Align tier-specific acceptance with [Tier-to-Threshold Matrix
-  (Minimal)](appendix.md#tier-to-threshold-matrix-minimal) when landing Gold/Silver/Bronze
-  datasets.
+- Align tier-specific acceptance with
+  [Tier-to-Threshold Matrix (Minimal)](appendix.md#tier-to-threshold-matrix-minimal) when landing
+  Gold/Silver/Bronze datasets.
 
 ---
 
@@ -267,10 +263,8 @@ Notes:
 
 Notes:
 
-- Use [Canary and Rollback Template
-  (Minimal)](appendix.md#canary-and-rollback-template-minimal) for canary and rollback templates.
-- Store validation evidence alongside PoC runs (see
-  [RUN-21](../reference/runbook-registry.md)).
+- Use [Canary and Rollback Template (Minimal)][ref-4] for canary and rollback templates.
+- Store validation evidence alongside PoC runs (see [RUN-21](../reference/runbook-registry.md)).
 
 ---
 
@@ -294,8 +288,8 @@ pipeline:
 
 Notes:
 
-- Tiered acceptance gates follow [Tier-to-Threshold Matrix
-  (Minimal)](appendix.md#tier-to-threshold-matrix-minimal).
+- Tiered acceptance gates follow
+  [Tier-to-Threshold Matrix (Minimal)](appendix.md#tier-to-threshold-matrix-minimal).
 
 BI + semantic layer:
 
@@ -381,12 +375,10 @@ Notes:
 
 Notes:
 
-- Use [Integration Acceptance Checklist
-  (Minimum)](appendix.md#integration-acceptance-checklist-minimum) and [Tier-to-Threshold Matrix
-  (Minimal)](appendix.md#tier-to-threshold-matrix-minimal) for tier gate guidance.
-- Use [Template-to-Acceptance Mapping
-  (Minimal)](appendix.md#template-to-acceptance-mapping-minimal) for template-to-acceptance
-  mapping.
+- Use [Integration Acceptance Checklist (Minimum)][ref-5] and
+  [Tier-to-Threshold Matrix (Minimal)](appendix.md#tier-to-threshold-matrix-minimal) for tier gate
+  guidance.
+- Use [Template-to-Acceptance Mapping (Minimal)][ref-6] for template-to-acceptance mapping.
 - Failover evidence is required only when `source.candidates` is present.
 - Evidence should be stored as CI artifacts.
 
@@ -405,3 +397,10 @@ Notes:
 
 - Vendor-specific deployment architectures.
 - Proprietary UI/BI workflow conventions.
+
+[ref-1]: #redis-vs-dragonfly-cache-and-checkpoint-stores
+[ref-2]: appendix.md#integration-acceptance-checklist-minimum
+[ref-3]: appendix.md#canary-and-rollback-template-minimal
+[ref-4]: appendix.md#canary-and-rollback-template-minimal
+[ref-5]: appendix.md#integration-acceptance-checklist-minimum
+[ref-6]: appendix.md#template-to-acceptance-mapping-minimal

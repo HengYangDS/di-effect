@@ -10,7 +10,7 @@ build-backend = "hatchling.build"
 # ==============================================================================
 [project]
 name = "di-effect-security"
-version = "0.3.0"
+version = "0.3.1"
 description = "Security helpers for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
@@ -24,7 +24,8 @@ dependencies = [
   # ---------------------------------------------------------------------------
   # Internal Dependencies
   # ---------------------------------------------------------------------------
-  "di-effect-core>=0.3.0",
+  "di-effect-core>=0.3.1",
+  "di-effect-compat>=0.3.1",
 ]
 
 # ==============================================================================
@@ -36,15 +37,20 @@ dependencies = [
 # Capability Extras
 # ---------------------------------------------------------------------------
 bcrypt = [
-  "bcrypt>=3.2.0",
+  "bcrypt>=3.2.0; python_version < '3.8'",
+  "bcrypt>=5.0.0; python_version >= '3.8'",
 ]
 
 cryptography = [
-  "cryptography>=3.4.0",
+  "cryptography>=3.4.0; python_version < '3.9'",
+  "cryptography>=3.4.0; python_full_version == '3.9.0'",
+  "cryptography>=3.4.0; python_full_version == '3.9.1'",
+  "cryptography>=48.0.0; python_version >= '3.9' and python_full_version != '3.9.0' and python_full_version != '3.9.1'",
 ]
 
 pyjwt = [
-  "pyjwt>=2.3.0",
+  "pyjwt>=2.3.0; python_version < '3.9'",
+  "pyjwt>=2.12.1; python_version >= '3.9'",
 ]
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,102 @@
+"""Module-layout cache fingerprint helpers.
+
+Responsibility: Define module-layout cache identity and compute module-layout fingerprints.
+Usage: Import from module-layout entrypoints that need cache identity or fingerprints.
+Boundary: Fingerprint inputs only; generic cache lifecycle stays in the check-result owner.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+from typing import Dict
+from typing import List
+from typing import Mapping
+from typing import Optional
+from typing import Sequence
+
+from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
+from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
+from di_effect_core.runtime.fingerprints.filesystem import path_stat_token
+from di_effect_tooling.repo.runtime.changed_scope.repo_state import compute_globbed_repo_state
+from di_effect_tooling.runtime.shape import mapping_or_empty
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+CACHE_ENV = 'DI_EFFECT_MODULE_LAYOUT_CACHE'
+CACHE_PATH_ENV = 'DI_EFFECT_MODULE_LAYOUT_CACHE_PATH'
+CACHE_VERSION = 2
+DEFAULT_CACHE_PATH = Path('var/cache/module_layout.json')
+CACHE_KEY = 'module_layout'
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def compute_fingerprint(
+    target_files: List[Path],
+    schema: dict,
+    *,
+    command_path: Path,
+    schema_path: Path,
+    policy_paths: Sequence[Path] = (),
+) -> Optional[str]:
+    """Return a stable fingerprint for one module-layout target set."""
+    tokens = [f'version:{CACHE_VERSION}']
+    command_token = path_stat_token(command_path)
+    if command_token:
+        tokens.append(f'command:{command_token}')
+    if policy_paths and not append_path_stat_tokens(
+        tokens,
+        sorted(path.resolve() for path in policy_paths),
+        label='policy',
+    ):
+        return None
+    if schema_path.exists() and not append_path_stat_tokens(tokens, [schema_path]):
+        return None
+    if schema:
+        tokens.append('schema:loaded')
+    if not append_path_stat_tokens(tokens, sorted(path.resolve() for path in target_files)):
+        return None
+    return fingerprint_tokens(tokens)
+
+
+def compute_repo_state(
+    root: Path,
+    schema: Mapping[str, object],
+    *,
+    command_path: Path,
+    schema_path: Path,
+    policy_paths: Sequence[Path] = (),
+    env: Optional[Mapping[str, str]] = None,
+) -> Optional[Dict[str, str]]:
+    """Return a cheap repo-state summary for full module-layout cache hits."""
+    return compute_globbed_repo_state(
+        root,
+        path_globs=_schema_target_globs(schema),
+        static_paths=(*tuple(policy_paths), command_path, schema_path),
+        env=env,
+    )
+
+
+def _schema_target_globs(schema: Mapping[str, object]) -> Sequence[str]:
+    targets = schema.get('targets', ())
+    if not isinstance(targets, list):
+        return ()
+    globs = []
+    for target in targets:
+        target_mapping = mapping_or_empty(target)
+        if not target_mapping:
+            continue
+        raw_paths = target_mapping.get('paths', ())
+        if not isinstance(raw_paths, list):
+            continue
+        for raw_path in raw_paths:
+            token = str(raw_path or '').strip()
+            if token:
+                globs.append(token)
+    return tuple(globs)

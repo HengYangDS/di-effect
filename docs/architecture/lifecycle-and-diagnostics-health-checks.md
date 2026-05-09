@@ -4,7 +4,8 @@
 - **Last Updated**: 2026-03-31
 - **Reference map**: [Lifecycle and Diagnostics](lifecycle-and-diagnostics-runtime.md)
 - **Parent**: [Lifecycle and Diagnostics](lifecycle-and-diagnostics-runtime.md)
-- **Purpose**: Runtime health-state guidance and appendix navigation extracted from the main lifecycle guide.
+- **Purpose**: Runtime health-state guidance and appendix navigation extracted from the main
+  lifecycle guide.
 
 ---
 

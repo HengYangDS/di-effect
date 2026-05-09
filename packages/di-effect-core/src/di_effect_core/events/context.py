@@ -16,17 +16,7 @@ from typing import Dict
 from typing import Iterator
 from typing import Mapping
 from typing import Optional
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'current_event_context',
-    'event_context',
-    'event_context_map',
-    'new_scope_id',
-]
+from typing import cast
 
 # ============================================================================
 # Public API
@@ -34,11 +24,7 @@ __all__ = [
 
 
 def new_scope_id() -> str:
-    """Generate a new scope identifier.
-
-    Returns:
-        str: New scope identifier.
-    """
+    """Generate a new scope identifier."""
     return uuid.uuid4().hex
 
 
@@ -51,18 +37,7 @@ def event_context(
     trace_id: Optional[object] = None,
     span_id: Optional[object] = None,
 ) -> Iterator[None]:
-    """Bind event context values for emitted envelopes.
-
-    Args:
-        correlation_id (Optional[object]): Correlation identifier to bind.
-        run_id (Optional[object]): Run identifier to bind.
-        scope_id (Optional[object]): Scope identifier to bind.
-        trace_id (Optional[object]): Trace identifier to bind.
-        span_id (Optional[object]): Span identifier to bind.
-
-    Yields:
-        None: Context manager scope with bound event identifiers.
-    """
+    """Bind event context values for emitted envelopes."""
     tokens = []
     if correlation_id is not None:
         tokens.append((_correlation_id, _correlation_id.set(_coerce_context_id(correlation_id))))
@@ -82,11 +57,7 @@ def event_context(
 
 
 def current_event_context() -> Dict[str, object]:
-    """Return the currently bound event context values.
-
-    Returns:
-        Dict[str, object]: Mapping of context keys to values currently bound.
-    """
+    """Return the currently bound event context values."""
     context: Dict[str, object] = {}
     correlation = _correlation_id.get()
     if correlation is not None:
@@ -107,21 +78,15 @@ def current_event_context() -> Dict[str, object]:
 
 
 def event_context_map(context: Optional[Mapping[str, object]] = None) -> Dict[str, object]:
-    """Return a mutable event context with current bindings merged.
-
-    Args:
-        context (Optional[Mapping[str, object]]): Optional base mapping to merge into.
-
-    Returns:
-        Dict[str, object]: Mutable dictionary including current event bindings.
-    """
+    """Return a mutable event context with current bindings merged."""
     current = current_event_context()
     if context is None:
         return current
     if isinstance(context, dict):
+        mutable_context = cast(Dict[str, object], context)
         for key, value in current.items():
-            context.setdefault(key, value)
-        return context
+            mutable_context.setdefault(key, value)
+        return mutable_context
     current.update(context)
     return current
 
@@ -132,14 +97,7 @@ def event_context_map(context: Optional[Mapping[str, object]] = None) -> Dict[st
 
 
 def _coerce_context_id(value: Optional[object]) -> Optional[str]:
-    """Helper for normalizing context identifiers.
-
-    Args:
-        value (Optional[object]): Candidate context identifier.
-
-    Returns:
-        Optional[str]: Normalized context identifier.
-    """
+    """Helper for normalizing context identifiers."""
     if value is None:
         return None
     text = value.strip() if isinstance(value, str) else str(value).strip()

@@ -1,9 +1,17 @@
-"""Tests for di_effect_tooling.repo.layout_config."""
+"""Tests for di_effect_tooling.repo.layout.config."""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 import pytest
 
-import di_effect_tooling.repo.layout_config as module
-from di_effect_core.exceptions.config import ConfigError
+import di_effect_tooling.repo.layout.config as module
+from di_effect_core.exceptions.configuration.config import ConfigError
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_coerce_layout_mapping_ignores_meta_table() -> None:

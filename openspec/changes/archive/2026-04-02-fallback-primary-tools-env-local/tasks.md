@@ -18,7 +18,8 @@
 
 - [x] 0.1 Confirm proposal scope and out-of-scope boundaries.
 - [x] 0.2 Confirm capability routing metadata and delta spec coverage.
-- [x] 0.3 Confirm the design choice to keep fallback logic inside `di_effect_tooling.repo.env`.
+- [x] 0.3 Confirm the design choice to keep fallback logic inside
+  `di_effect_tooling.repo.support.env`.
 
 ---
 

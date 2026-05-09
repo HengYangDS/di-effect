@@ -6,13 +6,16 @@
 
 import importlib
 import logging
+from typing import NoReturn
+
+import pytest
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_stdlib_init_reload():
+def test_stdlib_init_reload() -> None:
     import di_effect_stdlib as stdlib_pkg
     import di_effect_stdlib.casting as casting_pkg
     import di_effect_stdlib.config as config_pkg
@@ -29,14 +32,14 @@ def test_stdlib_init_reload():
         typeguards_pkg,
     ):
         reloaded = importlib.reload(module)
-        assert reloaded.__all__ == []
+        assert '__all__' not in vars(reloaded)
 
 
-def test_stdlib_constants_reload():
+def test_stdlib_constants_reload() -> None:
     import di_effect_stdlib.constants.bools as bool_constants
+    import di_effect_stdlib.constants.groups as type_constants
     import di_effect_stdlib.constants.limits as limit_constants
     import di_effect_stdlib.constants.strings as string_constants
-    import di_effect_stdlib.constants.types as type_constants
 
     bool_constants = importlib.reload(bool_constants)
     limit_constants = importlib.reload(limit_constants)
@@ -51,23 +54,26 @@ def test_stdlib_constants_reload():
     assert type_constants.DICT_TYPE_ARGS == 2
 
 
-def test_stdlib_typeguards_reload():
-    import di_effect_stdlib.typeguards._shared as shared_guards
+def test_stdlib_typeguards_reload() -> None:
     import di_effect_stdlib.typeguards.collections as collections_guards
     import di_effect_stdlib.typeguards.errors as error_guards
     import di_effect_stdlib.typeguards.lists as list_guards
+    import di_effect_stdlib.typeguards.messages as message_helpers
     import di_effect_stdlib.typeguards.numbers as number_guards
+    import di_effect_stdlib.typeguards.predicates as predicate_helpers
     import di_effect_stdlib.typeguards.typing as typing_guards
 
-    shared_guards = importlib.reload(shared_guards)
     collections_guards = importlib.reload(collections_guards)
     error_guards = importlib.reload(error_guards)
     list_guards = importlib.reload(list_guards)
+    message_helpers = importlib.reload(message_helpers)
     number_guards = importlib.reload(number_guards)
+    predicate_helpers = importlib.reload(predicate_helpers)
     typing_guards = importlib.reload(typing_guards)
 
-    assert shared_guards._is_non_bool_instance(1, int) is True
-    assert shared_guards._is_non_bool_instance(True, int) is False
+    assert predicate_helpers.is_non_bool_instance(1, int) is True
+    assert predicate_helpers.is_non_bool_instance(True, int) is False
+    assert 'int' in message_helpers.format_cast_message('x', 'int', use_type_name=False)
     assert collections_guards.is_mapping({'alpha': 1}) is True
     assert collections_guards.is_iterable_not_string([1]) is True
     assert collections_guards.is_iterable_not_string('hi') is False
@@ -79,21 +85,23 @@ def test_stdlib_typeguards_reload():
     assert typing_guards.has_type_args((int,)) is True
 
 
-def test_stdlib_logging_shared_reload(monkeypatch):
-    import di_effect_stdlib.logging._shared as logging_shared
+def test_stdlib_logging_shared_reload(monkeypatch: pytest.MonkeyPatch) -> None:
+    import di_effect_stdlib.logging.runtime.identity as logging_identity
+    import di_effect_stdlib.logging.runtime.levels as logging_levels
 
-    logging_shared = importlib.reload(logging_shared)
-    assert logging_shared._level_to_int('info') == logging.INFO
+    logging_identity = importlib.reload(logging_identity)
+    logging_levels = importlib.reload(logging_levels)
+    assert logging_levels.level_to_int('info') == logging.INFO
 
-    pid = logging_shared._get_current_pid()
-    thread_id, thread_name = logging_shared._get_thread_info()
+    pid = logging_identity.get_process_id()
+    thread_id, thread_name = logging_identity.get_thread_info()
     assert isinstance(pid, int)
     assert isinstance(thread_id, int)
     assert isinstance(thread_name, str)
 
-    def raise_oserror():
+    def raise_oserror() -> NoReturn:
         raise OSError('boom')
 
-    monkeypatch.setattr(logging_shared.platform, 'node', raise_oserror)
-    logging_shared._get_node_name.cache_clear()
-    assert logging_shared._get_node_name() == 'unknown'
+    monkeypatch.setattr(logging_identity.platform, 'node', raise_oserror)
+    logging_identity.get_node_name.cache_clear()
+    assert logging_identity.get_node_name() == 'unknown'

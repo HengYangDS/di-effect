@@ -6,7 +6,6 @@
 
 import json
 from contextlib import contextmanager
-from typing import Any
 from typing import Callable
 from typing import Iterator
 from typing import Mapping
@@ -14,7 +13,7 @@ from typing import Optional
 from typing import Sequence
 
 # ============================================================================
-# Helpers
+# Test Data
 # ============================================================================
 
 try:
@@ -22,80 +21,44 @@ try:
 except ImportError:  # pragma: no cover - optional dependency
     _allure = None
 
-__all__ = [
-    'attach_csv',
-    'attach_csv_rows',
-    'attach_json',
-    'attach_markdown',
-    'attach_text',
-    'dynamic_epic',
-    'dynamic_feature',
-    'dynamic_label',
-    'dynamic_parent_suite',
-    'dynamic_story',
-    'dynamic_sub_suite',
-    'dynamic_suite',
-    'dynamic_tag',
-    'epic',
-    'feature',
-    'label',
-    'link',
-    'parent_suite',
-    'severity',
-    'step',
-    'story',
-    'sub_suite',
-    'suite',
-    'tag',
-]
+# ============================================================================
+# Public API
+# ============================================================================
 
 
-def _decorator(
-    value: Callable[[Callable[..., Any]], Callable[..., Any]],
-) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    """Return decorator."""
-    if _allure is None:
-
-        def no_op(func: Callable[..., Any]) -> Callable[..., Any]:
-            return func
-
-        return no_op
-    return value
-
-
-def feature(name: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+def feature(name: str) -> Callable[[Callable[..., object]], Callable[..., object]]:
     return _decorator(_allure.feature(name)) if _allure else _decorator(lambda func: func)
 
 
-def story(name: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+def story(name: str) -> Callable[[Callable[..., object]], Callable[..., object]]:
     return _decorator(_allure.story(name)) if _allure else _decorator(lambda func: func)
 
 
-def severity(level: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+def severity(level: str) -> Callable[[Callable[..., object]], Callable[..., object]]:
     return _decorator(_allure.severity(level)) if _allure else _decorator(lambda func: func)
 
 
-def epic(name: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+def epic(name: str) -> Callable[[Callable[..., object]], Callable[..., object]]:
     return _decorator(_allure.epic(name)) if _allure else _decorator(lambda func: func)
 
 
-def suite(name: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+def suite(name: str) -> Callable[[Callable[..., object]], Callable[..., object]]:
     return _decorator(_allure.suite(name)) if _allure else _decorator(lambda func: func)
 
 
-def parent_suite(name: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+def parent_suite(name: str) -> Callable[[Callable[..., object]], Callable[..., object]]:
     return _decorator(_allure.parent_suite(name)) if _allure else _decorator(lambda func: func)
 
 
-def sub_suite(name: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+def sub_suite(name: str) -> Callable[[Callable[..., object]], Callable[..., object]]:
     return _decorator(_allure.sub_suite(name)) if _allure else _decorator(lambda func: func)
 
 
-def tag(name: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+def tag(name: str) -> Callable[[Callable[..., object]], Callable[..., object]]:
     return _decorator(_allure.tag(name)) if _allure else _decorator(lambda func: func)
 
 
-def label(name: str, value: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+def label(name: str, value: str) -> Callable[[Callable[..., object]], Callable[..., object]]:
     if _allure is None:
         return _decorator(lambda func: func)
     return _decorator(_allure.label(name, value))
@@ -103,7 +66,7 @@ def label(name: str, value: str) -> Callable[[Callable[..., Any]], Callable[...,
 
 def link(
     url: str, name: Optional[str] = None, link_type: Optional[str] = None
-) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+) -> Callable[[Callable[..., object]], Callable[..., object]]:
     if _allure is None:
         return _decorator(lambda func: func)
     return _decorator(_allure.link(url, name=name, link_type=link_type))
@@ -118,7 +81,7 @@ def step(title: str) -> Iterator[None]:
         yield
 
 
-def attach_json(name: str, payload: Any) -> None:
+def attach_json(name: str, payload: object) -> None:
     if _allure is None:
         return
     _allure.attach(
@@ -152,19 +115,7 @@ def attach_csv(name: str, text: str) -> None:
     _allure.attach(text, name, attachment_type)
 
 
-def _format_csv_rows(rows: Sequence[Mapping[str, Any]]) -> str:
-    """Format csv rows."""
-    if not rows:
-        return ''
-    columns = list(rows[0].keys())
-    lines = [','.join(columns)]
-    for row in rows:
-        values = [str(row.get(column, '')) for column in columns]
-        lines.append(','.join(values))
-    return '\n'.join(lines)
-
-
-def attach_csv_rows(name: str, rows: Sequence[Mapping[str, Any]]) -> None:
+def attach_csv_rows(name: str, rows: Sequence[Mapping[str, object]]) -> None:
     text = _format_csv_rows(rows)
     if not text:
         return
@@ -217,3 +168,33 @@ def dynamic_tag(name: str) -> None:
     if _allure is None:
         return
     _allure.dynamic.tag(name)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _decorator(
+    value: Callable[[Callable[..., object]], Callable[..., object]],
+) -> Callable[[Callable[..., object]], Callable[..., object]]:
+    """Return decorator."""
+    if _allure is None:
+
+        def no_op(func: Callable[..., object]) -> Callable[..., object]:
+            return func
+
+        return no_op
+    return value
+
+
+def _format_csv_rows(rows: Sequence[Mapping[str, object]]) -> str:
+    """Format csv rows."""
+    if not rows:
+        return ''
+    columns = list(rows[0].keys())
+    lines = [','.join(columns)]
+    for row in rows:
+        values = [str(row.get(column, '')) for column in columns]
+        lines.append(','.join(values))
+    return '\n'.join(lines)

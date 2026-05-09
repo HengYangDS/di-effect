@@ -1,1 +1,1 @@
-"""Internal modules for the injector providers example."""
+"""Injector Providers package boundary."""

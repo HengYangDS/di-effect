@@ -10,8 +10,8 @@ build-backend = "hatchling.build"
 # ==============================================================================
 [project]
 name = "di-effect-adapters"
-version = "0.3.0"
-description = "Provider-neutral adapter lifecycle primitives for di-effect"
+version = "0.3.1"
+description = "Canonical shared adapter substrate for provider-specific backends in di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
 license = { text = "Apache-2.0" }
@@ -24,7 +24,110 @@ dependencies = [
   # ---------------------------------------------------------------------------
   # Internal Dependencies
   # ---------------------------------------------------------------------------
-  "di-effect-core>=0.3.0",
+  "di-effect-core>=0.3.1",
+  "di-effect-compat>=0.3.1",
+  "di-effect-stdlib>=0.3.1",
+  "di-effect-contracts>=0.3.1",
+
+  # ---------------------------------------------------------------------------
+  # Foundation (Type System + Metadata)
+  # ---------------------------------------------------------------------------
+  "typing-extensions>=4.0",
+
+  # ---------------------------------------------------------------------------
+  # Caching/Resilience
+  # ---------------------------------------------------------------------------
+  "cachetools>=4.2.0",
+
+  # ---------------------------------------------------------------------------
+  # Other
+  # ---------------------------------------------------------------------------
+  "duckdb>=0.9.0; python_version >= '3.7' and python_version < '3.10'",
+  "duckdb>=1.5.2; python_version >= '3.10'",
+]
+
+# ==============================================================================
+# Optional Dependencies - Capability Groups
+# ==============================================================================
+[project.optional-dependencies]
+
+# ---------------------------------------------------------------------------
+# Capability Extras
+# ---------------------------------------------------------------------------
+kafka = [
+  "kafka-python>=2.3.1",
+]
+
+boto3 = [
+  "boto3==1.23.10; python_version < '3.7'",
+  "boto3>=1.26.0; python_version >= '3.7' and python_version < '3.10'",
+  "boto3>=1.43.4; python_version >= '3.10'",
+]
+
+dolphindb = [
+  "dolphindb>=3.0.4.2; python_version >= '3.8'",
+]
+
+duckdb = [
+  "duckdb>=0.9.0; python_version >= '3.7' and python_version < '3.10'",
+  "duckdb>=1.5.2; python_version >= '3.10'",
+]
+
+adbc = [
+  "adbc-driver-manager>=0.10.0; python_version >= '3.8' and python_version < '3.10'",
+  "adbc-driver-manager>=1.11.0; python_version >= '3.10'",
+  "adbc-driver-postgresql>=0.10.0; python_version >= '3.8' and python_version < '3.10'",
+  "adbc-driver-postgresql>=1.11.0; python_version >= '3.10'",
+  "adbc-driver-sqlite>=0.10.0; python_version >= '3.8' and python_version < '3.10'",
+  "adbc-driver-sqlite>=1.11.0; python_version >= '3.10'",
+]
+
+sqlalchemy = [
+  "sqlalchemy>=1.4,<2.0; python_version < '3.8'",
+  "sqlalchemy>=1.4; python_version >= '3.8' and python_version < '3.10'",
+  "sqlalchemy>=2.0.49; python_version >= '3.10'",
+]
+
+mssql = [
+  "pyodbc>=4.0.0; python_version < '3.9'",
+  "pyodbc>=5.3.0; python_version >= '3.9'",
+]
+
+mysql = [
+  "pymysql>=1.0.0; python_version < '3.9'",
+  "pymysql>=1.1.3; python_version >= '3.9'",
+]
+
+oss = [
+  "oss2>=2.19.1",
+]
+
+postgres = [
+  "psycopg2-binary>=2.9.0; python_version < '3.9'",
+  "psycopg2-binary>=2.9.12; python_version >= '3.9'",
+]
+
+redis = [
+  "redis>=3.5.0; python_version < '3.7'",
+  "redis>=4.5.0; python_version >= '3.7' and python_version < '3.10'",
+  "redis>=7.4.0; python_version >= '3.10'",
+]
+
+# ---------------------------------------------------------------------------
+# Combined Installation Profiles
+# ---------------------------------------------------------------------------
+all = [
+  "di-effect-adapters[kafka]",
+  "di-effect-adapters[boto3]",
+  "di-effect-adapters[dolphindb]",
+  "di-effect-adapters[duckdb]",
+  "di-effect-adapters[adbc]",
+  "di-effect-adapters[sqlalchemy]",
+  "di-effect-adapters[mssql]",
+  "di-effect-adapters[mysql]",
+  "di-effect-adapters[oss]",
+  "di-effect-adapters[postgres]",
+  "di-effect-adapters[redis]",
 ]
 
 # ==============================================================================

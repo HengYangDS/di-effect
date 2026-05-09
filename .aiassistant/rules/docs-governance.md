@@ -11,9 +11,11 @@ Use this rule for `docs/**` and `rules/**`.
 ## Canonical sources
 
 - Read [`AGENTS.md`](../../AGENTS.md) first.
-- Treat [`docs/README.md`](../../docs/README.md), [`docs/adr/adr-index.md`](../../docs/adr/adr-index.md),
-  and [`rules/README.md`](../../rules/README.md) as the authority order described there.
-- Use [`docs/guides/reference/repo-layout.md`](../../docs/guides/reference/repo-layout.md) for path and artifact policy.
+- Treat [`docs/README.md`](../../docs/README.md),
+  [`docs/adr/adr-index.md`](../../docs/adr/adr-index.md), and
+  [`rules/README.md`](../../rules/README.md) as the authority order described there.
+- Use [`docs/guides/reference/repo-layout.md`](../../docs/guides/reference/repo-layout.md) for path
+  and artifact policy.
 
 ---
 

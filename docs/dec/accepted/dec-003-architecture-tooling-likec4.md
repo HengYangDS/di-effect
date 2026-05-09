@@ -71,5 +71,6 @@ links:
 ## Evidence
 
 - LikeC4 reference: <https://likec4.dev>
-- Architecture modeling spec:
-  [`openspec/specs/architecture-modeling/spec.md`](../../../openspec/specs/architecture-modeling/spec.md)
+- Architecture modeling spec: [`openspec/specs/architecture-modeling/spec.md`][ref-1]
+
+[ref-1]: ../../../openspec/specs/architecture-modeling/spec.md

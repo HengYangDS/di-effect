@@ -4,7 +4,8 @@
 - **Status**: Active
 - **Reference map**: [Core Documents Index](README.md)
 
-Core type system specification, layer-by-layer type definitions, advanced types, constraints, and generics.
+Core type system specification, layer-by-layer type definitions, advanced types, constraints, and
+generics.
 
 ## Prerequisites
 
@@ -29,13 +30,15 @@ This document defines the complete DI + Effect type system based on all ADR deci
 - ADR-008: Backports Integration
 - ADR-023: Result Type Definition
 
-**Implementation note**: Use `di_effect_compat.attrs.frozen` in code to keep slots safe across
-Python 3.6-3.13; examples may show `@frozen` for brevity.
+**Implementation note**: Use `di_effect_compat.runtime.attrs.frozen` in code to keep slots safe
+across Python 3.6-3.13; examples may show `@frozen` for brevity.
 
 ---
 
 ## Section Index
 
 - [Effect and Monad Laws](type-system/effect-and-monad-laws.md)
-- [Computation, Injector, and Supporting Types](type-system/computation-injector-and-supporting-types.md)
+- [Computation, Injector, and Supporting Types][ref-1]
 - [Core Spec and Generic Constraints](type-system/core-spec-and-generic-constraints.md)
+
+[ref-1]: type-system/computation-injector-and-supporting-types.md

@@ -1,1 +1,1 @@
-"""Shared invocation surface contracts for di-effect."""
+"""Di Effect Surface package boundary."""

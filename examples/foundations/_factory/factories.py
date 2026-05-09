@@ -6,20 +6,20 @@
 
 from typing import Type
 
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
-from examples.foundations._factory.implementations import MySQLConfig
-from examples.foundations._factory.implementations import MySQLDatabase
-from examples.foundations._factory.implementations import PostgresConfig
-from examples.foundations._factory.implementations import PostgresDatabase
 from examples.foundations._factory.interfaces import ConfigT
 from examples.foundations._factory.interfaces import Database
 from examples.foundations._factory.interfaces import DatabaseT
+from examples.foundations._factory.mysql import MySQLConfig
+from examples.foundations._factory.mysql import MySQLDatabase
+from examples.foundations._factory.postgres import PostgresConfig
+from examples.foundations._factory.postgres import PostgresDatabase
 from examples.foundations._factory.services import DataService
 
 # ============================================================================
-# Public API
+# Private Helpers
 # ============================================================================
 
 
@@ -39,10 +39,8 @@ def _create_database_injector(
 ) -> Injector:
     """Factory helper to create injector with specific database implementation.
 
-    This eliminates code duplication and demonstrates clean configuration patterns.
-
-    Returns:
-        Injector: Injector configured with the requested database implementation.
+    Notes:
+        This eliminates code duplication and demonstrates clean configuration patterns.
     """
     injector = (
         Injector()

@@ -30,7 +30,7 @@ Register the plugin:
 
 ```python
 from di_effect_core.hooks.core import get_global_hooks
-from di_effect_observability.metrics import MetricsPlugin
+from di_effect_observability.plugins.metrics import MetricsPlugin
 
 hooks = get_global_hooks()
 hooks.register(MetricsPlugin())
@@ -105,7 +105,7 @@ Register:
 
 ```python
 from di_effect_core.hooks.core import get_global_hooks
-from di_effect_observability.logging import StructuredLoggingPlugin
+from di_effect_observability.plugins.logging import StructuredLoggingPlugin
 
 hooks = get_global_hooks()
 hooks.register(StructuredLoggingPlugin())
@@ -120,7 +120,8 @@ Example panels:
 - Dependency latency (P50/P95/P99):
   `histogram_quantile(0.99, rate(di_dependency_duration_ms_bucket[5m]))`
 - Dependency error rate:
-  `sum(rate(di_dependency_calls_total{status="error"}[5m])) / sum(rate(di_dependency_calls_total{status=~"success|error"}[5m]))`
+  `sum(rate(di_dependency_calls_total{status="error"}[5m])) /
+  sum(rate(di_dependency_calls_total{status=~"success|error"}[5m]))`
 - Computation latency: `histogram_quantile(0.95, rate(di_computation_duration_ms_bucket[5m]))`
 
 ---
@@ -156,7 +157,7 @@ groups:
 
 - Prefer hook plugins over ad-hoc metrics in business code.
 - Keep labels low-cardinality (dependency/computation names can be high-cardinality; consider
-  sampling or grouping when needed).
+  sampling or grouping when the relevant scope requires it).
 - Treat observability as optional: hooks must never raise.
 
 ---

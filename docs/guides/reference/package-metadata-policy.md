@@ -1,10 +1,11 @@
 # Package Metadata Policy (pyproject.toml)
 
 - **Goal**: Keep package metadata SSOT, MECE, and DRY across the monorepo.
-- **Scope**: `packages/*/pyproject.toml` (PEP 621). Root [`pyproject.toml`](../../../pyproject.toml) is tooling SSOT.
+- **Scope**: `packages/*/pyproject.toml` (PEP 621). Root [`pyproject.toml`](../../../pyproject.toml)
+  is tooling SSOT.
 - **Owner**: Architecture Committee
 - **Status**: Active
-- **Last Updated**: 2026-04-11
+- **Last Updated**: 2026-04-26
 - **Reference map**: [Reference Guides Index](README.md)
 
 ---
@@ -13,6 +14,17 @@
 
 - Each package declares its direct dependencies only; transitive deps are not a contract.
 - Version, `requires-python`, license, authors, and readme are consistent across packages.
+- Root [`pyproject.toml`](../../../pyproject.toml) remains tooling SSOT. Use
+  `di-effect docs release bump <version-or-part>` to align one release train end to end: package
+  `project.version` fields, internal `di-effect-*>=X.Y.Z` dependency floors, and affected
+  `packages/*/requirements.txt` outputs. By default it also mirrors the chosen version into the
+  repo-root tooling surface; package release authority still lives in `packages/*/pyproject.toml`
+  with `di-effect-core` as the canonical metadata source.
+- Package roots do not own release history; do not add `packages/*/CHANGELOG.md` or forwarding
+  stubs. Every `packages/*/README.md` must link to
+  [`docs/operations/release/README.md`](../../operations/release/README.md) and
+  [`docs/operations/release/CHANGELOG.md`](../../operations/release/CHANGELOG.md). The changelog is
+  the single release-history surface; the release hub is the canonical navigation entrypoint.
 - Package names are the distribution names; module names live under `src/`.
 
 ---
@@ -23,9 +35,9 @@
   [`package_metadata.toml`](../../../.config/tooling/repo/package_metadata.toml).
 - Every package must declare one topology row with `track`, `role`, `disposition`, `reason`, and
   `target` when folded.
-- [`assembly_dependency_contracts.toml`](../../../.config/tooling/repo/assembly_dependency_contracts.toml)
-  is a derived enforcement surface. It must admit the internal dependencies that topology requires
-  and must not silently contradict package topology truth.
+- [`assembly_dependency_contracts.toml`][ref-1] is a derived enforcement surface. It must admit the
+  internal dependencies that topology requires and must not silently contradict package topology
+  truth.
 - `track` expresses whether the package belongs to the shared substrate/boundary layer, the
   repository self-hosting system, or the `di-effect` capability system: `shared`, `system`, or
   `capability`.
@@ -33,86 +45,22 @@
   `subject`, `surface`, `adapter`, `operations`, or `proof`.
 - `disposition = "keep"` means the package is an active top-level host on the current physical
   surface. A kept package may still be a staging shell instead of a target-state canonical root.
-- `disposition = "fold"` means the package is migration residue and must converge into its
-  canonical host.
-- `disposition = "dissolve"` means the package is residue that must disappear through
-  redistribution rather than by folding into one host.
+- `disposition = "fold"` means the package is migration residue and must converge into its canonical
+  host.
+- `disposition = "dissolve"` means the package is residue that must disappear through redistribution
+  rather than by folding into one host.
 - A package may still exist physically while marked `fold`; during that period it is not
   architecture truth, only migration residue.
 - A package with `disposition = "keep"` must not add direct internal dependencies on packages marked
   `fold` or `dissolve`; route through the canonical keep host instead.
-- Use [ADR-040](../../adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md) as
-  the current-state package-boundary rationale and this policy file as the machine-executable
-  contract.
+- Derived enforcement surfaces such as [`assembly_dependency_contracts.toml`][ref-2] and
+  [`import_boundary_contracts.toml`][ref-3] must reference only topology-declared packages and must
+  not reopen retired entities.
+- Use [ADR-040][ref-4] as the current-state package-boundary rationale and this policy file as the
+  machine-executable contract.
 - Use [ADR-041](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md) for the
-  target-state dual-track package ontology after destructive host narrowing and package retirement
-  waves.
-
----
-
-## Package Topology (Required)
-
-- Machine SSOT lives in
-  [`package_metadata.toml`](../../../.config/tooling/repo/package_metadata.toml).
-- Every package must declare one topology row with `track`, `role`, `disposition`, `reason`, and
-  `target` when folded.
-- [`assembly_dependency_contracts.toml`](../../../.config/tooling/repo/assembly_dependency_contracts.toml)
-  is a derived enforcement surface. It must admit the internal dependencies that topology requires
-  and must not silently contradict package topology truth.
-- `track` expresses whether the package belongs to the shared substrate/boundary layer, the
-  repository self-hosting system, or the `di-effect` capability system: `shared`, `system`, or
-  `capability`.
-- `role` expresses the package function inside that track: `kernel`, `foundation`, `contracts`,
-  `subject`, `surface`, `adapter`, `operations`, or `proof`.
-- `disposition = "keep"` means the package is an active top-level host on the current physical
-  surface. A kept package may still be a staging shell instead of a target-state canonical root.
-- `disposition = "fold"` means the package is migration residue and must converge into its
-  canonical host.
-- `disposition = "dissolve"` means the package is residue that must disappear through
-  redistribution rather than by folding into one host.
-- A package may still exist physically while marked `fold`; during that period it is not
-  architecture truth, only migration residue.
-- A package with `disposition = "keep"` must not add direct internal dependencies on packages marked
-  `fold` or `dissolve`; route through the canonical keep host instead.
-- Use [ADR-040](../../adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md) as
-  the current-state package-boundary rationale and this policy file as the machine-executable
-  contract.
-- Use [ADR-041](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md) for the
-  target-state dual-track package ontology after destructive host narrowing and package retirement
-  waves.
-
----
-
-## Package Topology (Required)
-
-- Machine SSOT lives in
-  [`package_metadata.toml`](../../../.config/tooling/repo/package_metadata.toml).
-- Every package must declare one topology row with `track`, `role`, `disposition`, `reason`, and
-  `target` when folded.
-- [`assembly_dependency_contracts.toml`](../../../.config/tooling/repo/assembly_dependency_contracts.toml)
-  is a derived enforcement surface. It must admit the internal dependencies that topology requires
-  and must not silently contradict package topology truth.
-- `track` expresses whether the package belongs to the shared substrate/boundary layer, the
-  repository self-hosting system, or the `di-effect` capability system: `shared`, `system`, or
-  `capability`.
-- `role` expresses the package function inside that track: `kernel`, `foundation`, `contracts`,
-  `subject`, `surface`, `adapter`, `operations`, or `proof`.
-- `disposition = "keep"` means the package is an active top-level host on the current physical
-  surface. A kept package may still be a staging shell instead of a target-state canonical root.
-- `disposition = "fold"` means the package is migration residue and must converge into its
-  canonical host.
-- `disposition = "dissolve"` means the package is residue that must disappear through
-  redistribution rather than by folding into one host.
-- A package may still exist physically while marked `fold`; during that period it is not
-  architecture truth, only migration residue.
-- A package with `disposition = "keep"` must not add direct internal dependencies on packages marked
-  `fold` or `dissolve`; route through the canonical keep host instead.
-- Use [ADR-040](../../adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md) as
-  the current-state package-boundary rationale and this policy file as the machine-executable
-  contract.
-- Use [ADR-041](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md) for the
-  target-state dual-track package ontology after destructive host narrowing and package retirement
-  waves.
+  target-state system/capability package ontology after destructive host narrowing and package
+  retirement waves.
 
 ---
 
@@ -154,14 +102,13 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 
 - **Internal deps first**: list all `di-effect-*` dependencies before third-party deps.
 - **Internal order**: follow the ecosystem tiers from
-  [`eco-001-ecosystem-plan.md`](../../planning/ecosystem/eco-001-ecosystem-plan.md) (core → compat
-  → stdlib
-  → tiered packages in tier order).
+  [`eco-001-ecosystem-plan.md`](../../planning/archive/eco-001-ecosystem-plan.md) (core → compat →
+  stdlib → tiered packages in tier order).
 - **Third-party groups**: use functional groups and omit empty ones: Foundation (type system +
   metadata), Immutable Data, Plugin/Runtime, Caching/Resilience, CLI Runtime, Test Runtime, Other.
-- **Compatibility packages** (`di-effect-compat`): group by compat capability (foundation,
-  immutables, async/context, decorators/dispatch, importlib metadata/resources, graph/timezone,
-  toml), not by Python version ordering.
+- **Compatibility packages** (`di-effect-compat`): group by python portability capability
+  (foundation, immutables, async/context, decorators/dispatch, importlib metadata/resources,
+  graph/timezone, toml), not by Python version ordering.
 - **Within a group**: sort by package name; for version-split entries, list the baseline (smaller
   Python) constraint first and the modern constraint second; keep variants adjacent.
 - **Version ranges**: always write bounds in ascending order (`>=min,<max`); never reverse. Apply
@@ -176,11 +123,10 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 
 ### Layout Automation (Required)
 
-- Regenerate canonical layouts: `python -m scripts.generate.generate_pyproject_layout`
-- Check layouts without rewriting: `python -m scripts.generate.generate_pyproject_layout --check`
-- Narrow to a package:
-  `python -m scripts.generate.generate_pyproject_layout --package di-effect-compat`
-- Policy gate (layout): `python -m scripts.checks.check_pyproject_layout`
+- Regenerate canonical layouts: `di-effect repo package layout pyproject`
+- Check layouts without rewriting: `di-effect repo check layout package-pyproject`
+- Narrow to a package: `di-effect repo check layout package-pyproject --package di-effect-compat`
+- Policy gate (layout): `di-effect repo check layout package-pyproject`
 
 ---
 
@@ -203,7 +149,8 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 - `project.urls`, `project.keywords`, and `project.classifiers` are intentionally omitted unless
   defined across all packages.
 - If added, they must be identical for every package and synced via
-  [`scripts/sync/sync_package_metadata.py`](../../../scripts/sync/sync_package_metadata.py).
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency`
+  `sync_metadata.py` ([source][ref-5]).
 - Keep package-specific positioning in the package README instead of per-package keywords.
 
 ---
@@ -226,6 +173,8 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 - `di-effect-core` is the base runtime dependency for extension packages.
 - `di-effect-compat` provides backports and compatibility shims; use it when a package imports
   compat helpers.
+- Internal `di-effect-*` dependencies must declare the current release-train lower bound
+  (`>=<monorepo release version>`) in both `dependencies` and `optional-dependencies`.
 - Use explicit environment markers for Python version splits (py36 pins, py37+ ranges).
 - Third-party dependencies (including optional extras) must declare a minimum version.
 - Dependency marker sets must be consistent across packages; do not mix marker variants for the same
@@ -233,7 +182,8 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 - Within a package, a dependency must use the same marker set across dependency groups (dependencies
   vs extras).
 - Align optional dependency markers with upstream `requires_python` to avoid unsupported installs.
-- Keep third-party minimums aligned with [`pyproject.toml`](../../../pyproject.toml) SSOT (ADR-008/032).
+- Keep third-party minimums aligned with [`pyproject.toml`](../../../pyproject.toml) SSOT
+  (ADR-008/032).
 
 ### New Dependency Evaluation (py36+)
 
@@ -245,8 +195,8 @@ Before adding a new third-party dependency, all criteria below must hold:
   removing existing helpers to offset added surface area.
 - **No hot-path regressions**: Do not add runtime overhead to core hot paths; optional extras are
   required for heavy or optional features.
-- **Boundary fit**: Compatibility/backport behavior must live behind the compat boundary and follow
-  fail-fast rules for required deps.
+- **Boundary fit**: Compatibility/backport behavior must live behind the Python-portability boundary
+  and follow fail-fast rules for required deps.
 - **MECE/SSOT alignment**: Dependencies must fit the existing grouping and marker rules; do not
   introduce overlapping capabilities or duplicate sources of truth.
 
@@ -271,21 +221,18 @@ Auto-generated table. Run [RUN-65](runbook-registry.md) to refresh.
 
 <!-- extras-shared:start -->
 
-| Extra    | Packages                                           | Notes                                                         |
-| -------- | -------------------------------------------------- | ------------------------------------------------------------- |
-| kafka    | di-effect-data, di-effect-events, di-effect-stream | Streaming clients and adapters.                               |
-| logging  | di-effect-observability, di-effect-stdlib          | Structured logging helpers.                                   |
-| mcp      | di-effect-ai, di-effect-api                        | MCP adapters.                                                 |
-| orjson   | di-effect-core, di-effect-serialization            | Fast JSON serialization.                                      |
-| pandas   | di-effect-dataeng, di-effect-dataframe             | Dataframe adapters.                                           |
-| postgres | di-effect-db, di-effect-events                     | Postgres connectors.                                          |
-| pydantic | di-effect-compat, di-effect-validators             | Pydantic validation helpers.                                  |
-| redis    | di-effect-db, di-effect-perf                       | Redis protocol connectors and caching (Dragonfly compatible). |
+| Extra   | Packages                                                    | Notes                           |
+| ------- | ----------------------------------------------------------- | ------------------------------- |
+| kafka   | di-effect-adapters, di-effect-data, di-effect-orchestration | Streaming clients and adapters. |
+| logging | di-effect-observability, di-effect-stdlib                   | Structured logging helpers.     |
+| mcp     | di-effect-ai, di-effect-surface                             | MCP adapters.                   |
+| orjson  | di-effect-core, di-effect-stdlib                            | Fast JSON serialization.        |
 
 <!-- extras-shared:end -->
 
 When a new extra becomes multi-package, add its note in
-[`scripts/sync/sync_package_metadata_policy.py`](../../../scripts/sync/sync_package_metadata_policy.py) and rerun [RUN-65](runbook-registry.md).
+`packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency`
+`sync_policy.py` ([source][ref-6]) and rerun [RUN-65](runbook-registry.md).
 
 ---
 
@@ -298,42 +245,23 @@ Auto-generated table. Run [RUN-65](runbook-registry.md) to refresh.
 
 <!-- extras-per-package:start -->
 
-| Package                 | Shared extras   | Unique extras                                     |
-| ----------------------- | --------------- | ------------------------------------------------- |
-| di-effect-adapters      | none            | none                                              |
-| di-effect-ai            | mcp             | langchain, llama-index, openai                    |
-| di-effect-api           | mcp             | grpc                                              |
-| di-effect-async         | none            | none                                              |
-| di-effect-cli           | none            | rich, tqdm                                        |
-| di-effect-cloud         | none            | boto3, oss                                        |
-| di-effect-collections   | none            | bidict                                            |
-| di-effect-compat        | pydantic        | immutables                                        |
-| di-effect-contracts     | none            | none                                              |
-| di-effect-core          | orjson          | docs, graph, makefun, wrapt                       |
-| di-effect-data          | kafka           | croniter, memmap                                  |
-| di-effect-dataeng       | pandas          | great_expectations, soda                          |
-| di-effect-dataframe     | pandas          | delta, fsspec, polars, pyarrow                    |
-| di-effect-db            | postgres, redis | adbc, dolphindb, duckdb, mssql, mysql, sqlalchemy |
-| di-effect-distributed   | none            | dask, ray                                         |
-| di-effect-events        | kafka, postgres | none                                              |
-| di-effect-fp            | none            | none                                              |
-| di-effect-governance    | none            | datahub, openlineage                              |
-| di-effect-observability | logging         | metrics, otel, resources, stdlib                  |
-| di-effect-orchestration | none            | airflow, dagster, dolphinscheduler, prefect       |
-| di-effect-perf          | redis           | parallel                                          |
-| di-effect-reactive      | none            | rx                                                |
-| di-effect-saga          | none            | none                                              |
-| di-effect-security      | none            | bcrypt, cryptography, pyjwt                       |
-| di-effect-serialization | orjson          | msgpack, msgspec                                  |
-| di-effect-stdlib        | logging         | config, datetime                                  |
-| di-effect-stream        | kafka           | rabbitmq                                          |
-| di-effect-surface       | none            | none                                              |
-| di-effect-system        | none            | filelock                                          |
-| di-effect-test          | none            | none                                              |
-| di-effect-text          | none            | humanize, inflection                              |
-| di-effect-tooling       | none            | none                                              |
-| di-effect-validators    | pydantic        | marshmallow                                       |
-| di-effect-web           | none            | none                                              |
+| Package                 | Shared extras   | Unique extras                                                                                                           |
+| ----------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| di-effect-adapters      | kafka           | adbc, boto3, dolphindb, duckdb, mssql, mysql, oss, postgres, redis, sqlalchemy                                          |
+| di-effect-ai            | mcp             | langchain, llama-index, openai                                                                                          |
+| di-effect-cli           | none            | rich, tqdm                                                                                                              |
+| di-effect-compat        | none            | immutables                                                                                                              |
+| di-effect-contracts     | none            | none                                                                                                                    |
+| di-effect-core          | orjson          | docs, graph, makefun, resilience, wrapt                                                                                 |
+| di-effect-data          | kafka           | api, croniter, dask, dbt, delta, fsspec, great_expectations, memmap, pandas, polars, pyarrow, ray, sftp, soda           |
+| di-effect-governance    | none            | datahub, openlineage, openmetadata                                                                                      |
+| di-effect-observability | logging         | metrics, otel, resources, stdlib                                                                                        |
+| di-effect-orchestration | kafka           | airflow, dagster, dolphinscheduler, prefect, rabbitmq, rx, temporal                                                     |
+| di-effect-security      | none            | bcrypt, cryptography, pyjwt                                                                                             |
+| di-effect-stdlib        | logging, orjson | bidict, config, datetime, filelock, humanize, inflection, marshmallow, msgpack, msgspec, parallel, pydantic, validation |
+| di-effect-surface       | mcp             | grpc                                                                                                                    |
+| di-effect-test          | none            | none                                                                                                                    |
+| di-effect-tooling       | none            | none                                                                                                                    |
 
 <!-- extras-per-package:end -->
 
@@ -376,3 +304,10 @@ Checks passing:
   (version/requires-python/license/readme/authors/build-system).
 - [RUN-67](runbook-registry.md): sync package build targets (Hatch wheel include/sources).
 - [RUN-69](runbook-registry.md): generate canonical pyproject layouts.
+
+[ref-1]: ../../../.config/tooling/repo/assembly_dependency_contracts.toml
+[ref-2]: ../../../.config/tooling/repo/assembly_dependency_contracts.toml
+[ref-3]: ../../../.config/tooling/repo/import_boundary_contracts.toml
+[ref-4]: ../../adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md
+[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency/sync_metadata.py
+[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency/sync_policy.py

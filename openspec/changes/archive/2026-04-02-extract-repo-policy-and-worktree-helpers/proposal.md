@@ -4,8 +4,7 @@
 
 ## Why
 
-Repo-local tooling currently duplicates two helper clusters that already need to stay behaviorally
-aligned:
+Repo-local tooling duplicates two helper clusters that already need to stay behaviorally aligned:
 
 - RepoOS-aware policy loaders repeat normalized string parsing, typed asset-kind binding, and
   prefixed-id validation across action-profile, assembly-dependency, and import-boundary contracts.
@@ -13,7 +12,7 @@ aligned:
   accidental integration-upstream clearing logic.
 
 The local WIP in this worktree has already started extracting those helpers, but it is not yet
-formalized as an OpenSpec change package. That makes the scope easy to misread and leaves the
+formalized as an OpenSpec change package. That makes the scope ambiguous and leaves the
 implementation without an explicit capability route.
 
 ---
@@ -53,8 +52,8 @@ None.
   canonical helper layer for normalized strings, typed asset-kind binding, and prefixed-id
   validation
 - `control-plane-coordination`: change=require task and integration worktree bootstrap surfaces to
-  reuse one canonical path and upstream helper layer while preserving current linked-worktree
-  safety semantics
+  reuse one canonical path and upstream helper layer while preserving current linked-worktree safety
+  semantics
 
 If one work item diverges into separate semantic changes for RepoOS policy contracts and worktree
 bootstrap semantics, split it before implementation continues.
@@ -65,14 +64,18 @@ bootstrap semantics, split it before implementation continues.
 
 - Affected code/tests:
 
-  - [packages/di-effect-tooling/src/di_effect_tooling/repo/policy_loader.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy_loader.py)
-  - [packages/di-effect-tooling/src/di_effect_tooling/repo/\_repo_contract_common.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/_repo_contract_common.py)
-  - [packages/di-effect-tooling/src/di_effect_tooling/repo/action_profile_contracts_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/action_profile_contracts_policy.py)
-  - [packages/di-effect-tooling/src/di_effect_tooling/repo/assembly_dependency_contracts_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/assembly_dependency_contracts_policy.py)
-  - [packages/di-effect-tooling/src/di_effect_tooling/repo/import_boundary_contracts_policy.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/import_boundary_contracts_policy.py)
-  - [packages/di-effect-tooling/src/di_effect_tooling/repo/\_worktree_common.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/_worktree_common.py)
-  - [packages/di-effect-tooling/src/di_effect_tooling/repo/integration_worktree.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/integration_worktree.py)
-  - [packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree.py)
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/policy/runtime][ref-1]
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/policy/contracts][ref-2]
+  - packages/di-effect-tooling/src/di_effect_tooling/repo/policy/contracts action_profiles.py
+    ([source][ref-3])
+  - packages/di-effect-tooling/src/di_effect_tooling/repo/policy/contracts/dependencies assembly.py
+    ([source][ref-4])
+  - packages/di-effect-tooling/src/di_effect_tooling/repo/policy/contracts/imports boundary
+    ([source][ref-5])
+  - [packages/di-effect-tooling/src/di_effect_tooling/repo/\_worktree_common.py][ref-6]
+  - packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/integration
+    ([source][ref-7])
+  - packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/bootstrap ([source][ref-8])
   - `tests/unit/di_effect_tooling/test_*policy*.py`
   - `tests/unit/di_effect_tooling/test_*worktree*.py`
 
@@ -82,3 +85,12 @@ bootstrap semantics, split it before implementation continues.
     extraction.
   - Worktree helpers must preserve existing cross-platform path comparison and branch-upstream
     clearing behavior.
+
+[ref-1]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/runtime
+[ref-2]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/contracts
+[ref-3]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/contracts/action_profiles.py
+[ref-4]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/contracts/dependencies/assembly.py
+[ref-5]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/contracts/imports/boundary/
+[ref-6]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/support
+[ref-7]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/integration
+[ref-8]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/bootstrap

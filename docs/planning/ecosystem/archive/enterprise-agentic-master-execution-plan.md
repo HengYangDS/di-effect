@@ -1,10 +1,14 @@
 # Enterprise Agentic Master Execution Plan
 
-- **Status**: Transitional
+- **Status**: Archived
 - **Last Updated**: 2026-03-19
-- **Status Note**: Archived source retained for migration-window pointer; see current authority below.
-- **Current Authority**: [BP-002 Local-First Pluggable Architecture](../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md); [BP-004 Implementation Program and Legacy Erasure](../../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md); [BP-008 Execution Wave Status and Next Batch](../../../operations/blueprint/bp-008-execution-wave-status-and-next-batch.md)
-- **Archive Candidate**: Yes. Archived source for migration-window pointer retained at `planning/02/07`.
+- **Status Note**: Archived source retained for migration-window pointer; see current authority
+  below.
+- **Current Authority**: [BP-002 Local-First Pluggable Architecture][ref-1];
+  [BP-004 Implementation Program and Residue Erasure][ref-2];
+  [BP-008 Execution Wave Status and Next Batch][ref-3]
+- **Archive Candidate**: Yes. Archived source for migration-window pointer retained at
+  `planning/02/07`.
 - **Reference map**: [Planning Index](../../README.md)
 - **Back**: [Enterprise Cutover Planning](../../cutover/README.md)
 - **Owner**: Architecture Committee
@@ -21,19 +25,18 @@ Docker-first runtime enforcement.
 
 This file contains migration-era detail. For current execution and cleanup authority, prioritize:
 
-- [BP-002 Local-First Pluggable Architecture](../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md)
-- [BP-004 Implementation Program and Legacy Erasure](../../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
-- [BP-007 W0 Baseline Freeze Conflict Matrix](../../../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md)
+- [BP-002 Local-First Pluggable Architecture][ref-4]
+- [BP-004 Implementation Program and Residue Erasure][ref-5]
+- [BP-007 W0 Baseline Freeze Conflict Matrix][ref-6]
 
-Legacy runtime brand terms in this file are historical planning residue only.
+Historical runtime brand terms in this file are historical planning residue only.
 
 ---
 
 ## Scope
 
 - End-to-end delivery model from requirement intake to operational closeout.
-- Tool boundary model across OpenSpec, SpecFact, scripted execution adapters, and
-  provider adapters.
+- Tool boundary model across OpenSpec, SpecFact, scripted execution adapters, and provider adapters.
 - IDE-neutral collaboration contract (JetBrains and VSCode parity through MCP/provider boundary).
 - Evidence, checkpoint, rollback, and continuity requirements for unattended execution.
 
@@ -45,7 +48,8 @@ Legacy runtime brand terms in this file are historical planning residue only.
 - Default authority stack:
 
   - source control and work control: GitLab-first;
-  - design governance: OpenSpec ([`openspec/specs/`](../../../../openspec/specs/README.md), `openspec/decisions/`, [`openspec/changes/`](../../../../openspec/changes/README.md));
+  - design governance: OpenSpec ([`openspec/specs/`](../../../../openspec/specs/README.md),
+    `openspec/decisions/`, [`openspec/changes/`](../../../../openspec/changes/README.md));
   - runtime governance: Docker-first for gate-critical and release-critical execution.
 
 - GitHub, YouTrack, and IDE-specific workflows are adapters, not control-plane authorities.
@@ -56,7 +60,8 @@ Legacy runtime brand terms in this file are historical planning residue only.
 
 - One design truth: behavior-changing work must be represented in OpenSpec artifacts.
 - One control-plane truth: at any time there is exactly one primary work-tracking authority.
-- One runtime truth for critical lanes: release-critical execution must run in Docker-governed paths.
+- One runtime truth for critical lanes: release-critical execution must run in Docker-governed
+  paths.
 - One recovery contract: every stage transition emits checkpoint and handoff artifacts.
 - No hidden compatibility residue: accepted replacements remove superseded paths instead of layering
   shims.
@@ -78,7 +83,7 @@ Map full-dialog constraints to enforceable rules so planning cannot drift into l
 | Docker-first critical execution         | Gate-critical and release-critical lanes must execute in Docker-governed paths       | execution boundary policy + host rejection sentinel                  |
 | Mature-tool reuse, no wheel reinvention | Prefer OpenSpec/SpecFact and provider-native APIs before custom orchestration        | replacement matrix + change evidence + architecture review           |
 | No opaque phase naming                  | Operator-facing planning must use semantic stage IDs                                 | stage ledger docs + opaque marker checks                             |
-| No compatibility residue                | Remove superseded wrappers, shims, re-exports after acceptance                       | no-shims policy checks + legacy residue checks                       |
+| No compatibility residue                | Remove superseded wrappers, shims, re-exports after acceptance                       | no-shims policy checks + historical residue checks                   |
 | Explicit compatibility exception        | `di-effect-compat` and py36+ guards remain only as documented constraints            | scoped policy allowlist + compatibility checks                       |
 | Docs-first and recovery-first execution | Every stage transition must emit replayable checkpoint and handoff artifacts         | continuity protocol + checkpoint tooling + rollout evidence contract |
 
@@ -108,7 +113,7 @@ Map full-dialog constraints to enforceable rules so planning cannot drift into l
 | `runtime_enforcement`  | Enforce Docker-first on critical lanes       | execution boundary green, host gate rejection sentinel behaves as expected              |
 | `docs_governance`      | Stabilize documentation quality system       | DocOS checks green for active scope, policy inventory updated, contract backlog bounded |
 | `drift_control`        | Close code/spec drift loop                   | drift pipeline runs on cadence, remediation loop automated with accountable owners      |
-| `legacy_erasure`       | Remove superseded legacy residues            | legacy marker and residue sentinels green, no unresolved blocked residues               |
+| `historical_erasure`   | Remove superseded historical residues        | historical marker and residue sentinels green, no unresolved blocked residues           |
 | `operational_closeout` | Demonstrate full pilot closure               | one complete end-to-end pilot closed with evidence and recovery proof                   |
 
 ---
@@ -139,7 +144,7 @@ Batch validity rule:
 | -------------------------- | -------------------------- | ------------------------------------------ | ---------------------------------------- |
 | Design governance          | OpenSpec                   | local spec authoring templates             | OpenSpec required for behavior deltas    |
 | Task/control authority     | GitLab-first provider      | YouTrack provider adapter                  | no dual-master truth                     |
-| Decomposition automation   | TaskMaster AI              | legacy local control-plane workflow        | deterministic replay required            |
+| Decomposition automation   | TaskMaster AI              | historical local control-plane workflow    | deterministic replay required            |
 | Goal synthesis             | GSD                        | TaskMaster planning templates              | optional adapter, no control-plane truth |
 | Parallel execution         | Git worktree orchestration | scripted worktree orchestration            | package isolation required               |
 | Drift detection            | SpecFact                   | targeted local audit scripts               | measurable precision/recall floor        |
@@ -200,7 +205,7 @@ Release window:
 
 1. Verify Docker-first critical lane evidence.
 1. Confirm OpenSpec linkage completeness.
-1. Enforce no unresolved legacy residue findings.
+1. Enforce no unresolved historical residue findings.
 
 ---
 
@@ -244,7 +249,7 @@ Rule:
 | Provider correctness | provider readiness/authority lock gate pass rate        | 100% on release branches |
 | Runtime governance   | critical-lane Docker-first compliance                   | 100%                     |
 | Continuity           | stage transitions with checkpoint + handoff             | 100%                     |
-| Legacy cleanup       | unresolved legacy sentinel findings                     | 0                        |
+| Historical cleanup   | unresolved historical sentinel findings                 | 0                        |
 | Drift control        | high-severity drift items without owner                 | 0                        |
 | Docs governance      | active-scope docs fast checks                           | green                    |
 
@@ -252,13 +257,14 @@ Rule:
 
 ## Portfolio Replication Template (Multi-Repo)
 
-Replicate this operating model across internal repositories by parameterization rather than redesign.
+Replicate this operating model across internal repositories by parameterization rather than
+redesign.
 
 | Parameter               | Meaning                              | Example                            |
 | ----------------------- | ------------------------------------ | ---------------------------------- |
 | `WORK_CONTROL_PRIMARY`  | Primary lifecycle authority          | `gitlab`                           |
 | `WORK_CONTROL_ADAPTERS` | Optional adapters                    | `youtrack`                         |
-| `MCP_PROFILE_PRIMARY`   | Default MCP profile                  | `gitlab-first`                     |
+| `MCP_PROFILE_PRIMARY`   | Default MCP profile                  | `agentic-team`                     |
 | `RUNTIME_CRITICAL_MODE` | Critical-lane runtime policy         | `docker-first`                     |
 | `SPEC_SURFACE_ROOT`     | Design-governance root               | `openspec/specs/changes/decisions` |
 | `EVIDENCE_ROOT`         | Checkpoint and handoff artifact root | `var/evidence/rollout`             |
@@ -306,7 +312,7 @@ This preserves current enterprise efficiency without creating future migration d
 
 - Introducing a second control-plane authority in parallel with GitLab-first.
 - Coupling process truth to any single IDE product surface.
-- Preserving superseded legacy commands or wrapper layers after acceptance.
+- Preserving superseded historical commands or wrapper layers after acceptance.
 
 ---
 
@@ -316,12 +322,22 @@ This plan is complete only when:
 
 - all canonical stages are closed with evidence;
 - the pilot closeout confirms end-to-end recoverability and governance compliance;
-- no unresolved legacy residue remains in active governance surfaces.
+- no unresolved historical residue remains in active governance surfaces.
 
 ---
 
 ## Archive Candidate Exit Conditions
 
-1. `planning/02` has a single retained historical index entry and all other thematic files are mapped to authoritative blueprint docs.
-1. Operator runbooks and gate scripts point to blueprint docs as first entry, with this file only as historical context.
-1. Migration reviewers confirm this document is no longer needed as navigation root for active execution.
+1. `planning/02` has a single retained historical index entry and all other thematic files are
+   mapped to authoritative blueprint docs.
+1. Operator runbooks and gate scripts point to blueprint docs as first entry, with this file only as
+   historical context.
+1. Migration reviewers confirm this document is no longer needed as navigation root for active
+   execution.
+
+[ref-1]: ../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
+[ref-2]: ../../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
+[ref-3]: ../../../operations/blueprint/bp-008-execution-wave-status-and-next-batch.md
+[ref-4]: ../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
+[ref-5]: ../../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
+[ref-6]: ../../../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md

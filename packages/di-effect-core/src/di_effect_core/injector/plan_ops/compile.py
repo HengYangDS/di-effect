@@ -23,16 +23,7 @@ from di_effect_core.injector.plan_ops.hooks import emit_plan_event
 from di_effect_core.injector.plan_ops.markers import prepare_computation
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'compile_plan',
-    'compile_spec',
-]
-
-# ============================================================================
-# Types and Constants
+# Type Checking
 # ============================================================================
 
 if TYPE_CHECKING:
@@ -47,18 +38,7 @@ def compile_spec(
     injector: 'InjectorContext',
     computation: Union[Computation, Callable[..., Any]],
 ) -> ExecutionPlan:
-    """Compile a computation spec into an execution plan for deterministic execution.
-
-    Args:
-        injector (InjectorContext): Injector providing registry and graph context.
-        computation (Union[Computation, Callable[..., Any]]): Computation or callable to compile.
-
-    Returns:
-        ExecutionPlan: Execution plan for the computation.
-
-    Examples:
-        >>> plan = compile_spec(injector, computation)
-    """
+    """Compile a computation spec into an execution plan for deterministic execution."""
     computation = prepare_computation(injector, computation)
     plan, _compile_ms = compile_plan(injector, computation)
     return plan
@@ -68,18 +48,7 @@ def compile_plan(
     injector: 'InjectorContext',
     computation: Computation,
 ) -> Tuple[ExecutionPlan, float]:
-    """Compile a computation into an execution plan and capture timing.
-
-    Args:
-        injector (InjectorContext): Injector providing registry and graph context.
-        computation (Computation): Computation to compile.
-
-    Returns:
-        Tuple[ExecutionPlan, float]: Tuple of (ExecutionPlan, compilation_time_ms).
-
-    Examples:
-        >>> plan, duration_ms = compile_plan(injector, computation)
-    """
+    """Compile a computation into an execution plan and capture timing."""
     start = time.perf_counter()
     plan = compile_execution_plan(
         computation,

@@ -1,78 +1,82 @@
-# Layer 5: Quality Assurance
+# Quality Assurance
+
+Closeout gate for design, code, docs, and rules changes. Failed items block closeout unless the
+variance is represented in governed policy data.
 
 ---
 
-## Guidance
+## Contract
 
-### Consolidated Self-Check Questions
+| Field     | Resolution                                                                                                                     |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Authority | [rules/guidelines.md](../guidelines.md), [runbook registry](../../docs/guides/reference/runbook-registry.md), and SSOT gates.  |
+| Trigger   | Merge, handoff, refactor closeout, rule-surface change, public API change, or proof claim.                                     |
+| Action    | Prove each affected surface with the narrowest sufficient gate, then record evidence and unresolved risks explicitly.          |
+| Evidence  | Gate output, coverage/lint/type results, bundle/link checks for rules, and machine-followable evidence paths.                  |
+| Stop      | Missing proof closure, policy variance outside governed data, recreated debt baselines, untested critical path, or stale docs. |
 
-#### Purpose
+---
 
-Use this checklist before merge and before refactors. If any item fails, fix it or document an
-explicit exception.
+## Closeout Gate
 
-#### Design Phase
+### Usage
 
-- [ ] Each component has a one-sentence responsibility line (\<= 120 chars, no "and/or").
-- [ ] Abstractions are used in >= 3 call sites (Rule of Three).
-- [ ] Public APIs have type hints + Result/Effect contracts + DI markers at boundaries.
-- [ ] Compatibility and dependency boundaries are explicit; avoid shim modules that only re-export
-  stdlib.
-- [ ] Performance/throughput requirements are stated or marked N/A.
+Use this gate before merge, handoff, or refactor closeout. Fix failed items before claiming closure.
 
-#### Architecture Maturity
+### Design
 
-- [ ] Data flow is documented in SSOT as \<= 5 ordered steps or a single diagram.
-- [ ] Change locality: a feature change modifies \<= 2 modules; otherwise add a refactor plan.
-- [ ] Module boundaries match the Module Split Strategy; no module exceeds soft threshold without a
-  split.
+- [ ] The changed surface has one semantic owner.
+- [ ] New abstractions have at least three real call sites or remove a current duplicated owner.
+- [ ] Public APIs have explicit typing, Result/Effect contracts where applicable, and DI markers at
+  boundaries.
+- [ ] Compatibility behavior lives only in approved compatibility boundaries.
+- [ ] Performance work has profiling evidence and a trigger.
 
-#### Testing Quality
+### Architecture
 
-- [ ] Unit tests run without external services or shared state.
-- [ ] Coverage >= 95% (line) and >= 90% (branch) on business logic.
+- [ ] Data flow is documented in SSOT as at most five ordered steps or one diagram.
+- [ ] A feature change touches no more than two semantic modules, or the same change includes a
+  split/refactor plan.
+- [ ] Module boundaries match
+  [Module Split Strategy](context_rationale.md#module-split-strategy-cohesion-first).
+- [ ] No package-root shim, alias shell, or forwarding layer remains as closure debt.
+
+### Testing
+
+- [ ] Unit tests are deterministic and do not require external services.
+- [ ] Coverage is >= 95% line and >= 90% branch for business logic.
 - [ ] Critical paths are 100% covered.
 - [ ] Mocks/stubs are limited to external boundaries.
-- [ ] Each test name or docstring states the behavior under test.
+- [ ] Test names or docstrings state the behavior under test.
 
-#### Code Quality Audit
+### Code Quality
 
 - [ ] [RUN-95](../../docs/guides/reference/runbook-registry.md#code-quality-local) layout check
-  passes or exception is documented.
-- [ ] CCN \<= 10 for all touched functions or refactor/justify.
-- [ ] No import-time side effects in library modules.
+  passes.
+- [ ] CCN \<= 10 for touched functions.
+- [ ] Library modules have no import-time side effects.
 - [ ] Public APIs meet docstring requirements.
-- [ ] Module size is below hard threshold or split applied.
+- [ ] Modules over the soft threshold are split or actively being split in the same change.
 
-#### Refactoring Readiness
+### Rule Surface
 
-- [ ] Complexity drivers list includes >= 3 objective triggers (e.g., CCN > 10, module size > soft
-  threshold, import depth > 4, dependency count > 3).
-- [ ] Proposed refactor reduces LOC or CCN by >= 20% and reduces dependency count by >= 1.
-- [ ] Risk classification set (low/medium/high) and matching test scope planned.
+- [ ] New or changed rules name authority, trigger, action, evidence, and stop condition.
+- [ ] Rule changes link to machine owners instead of copying their payloads.
+- [ ] Deleted baselines/allowlists/exemptions are not recreated.
+- [ ] Offline guideline bundle and guideline link checks are run when guideline content changes.
 
-### Progressive Enhancement Strategy
+---
 
-#### Architectural maturity stages
+## Maturity Path
 
-1. **Foundation** (Rapid validation)
+### Stages
 
-- Goal: Validate ideas quickly
-- Approach: Convention over configuration, declarative over imperative
-- Success metric: Data flow explainable in 5 minutes
+1. Foundation: validate behavior quickly with concrete code and clear tests.
+1. Robustness: split by semantic owner when duplication or coupling appears.
+1. Scalability: add registries, manifests, and automated gates only when they remove real
+   coordination or validation cost.
 
-1. **Robustness** (Managing growth)
+### Migration Trigger
 
-- Goal: Handle increasing complexity gracefully
-- Approach: Domain-driven decomposition, composition over inheritance
-- Success metric: Changes localized to single modules
-
-1. **Scalability** (Long-term sustainability)
-
-- Goal: Maintain comprehensibility at scale
-- Approach: Observability, immutable infrastructure, versioning
-- Success metric: New developers productive within one day
-
-#### Migration trigger
-
-Move to next stage when current approach creates more friction than value.
+Move to the next stage when current friction appears in gates, repeated manual fixes, or more than
+two semantic owners for one concern.

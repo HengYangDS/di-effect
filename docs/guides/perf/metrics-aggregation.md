@@ -491,7 +491,7 @@ def check_anomalies(summary, baseline):
 
 ```python
 import pytest
-from di_effect_core.injector.config import ResolutionMetrics
+from di_effect_core.injector.resolution_metrics import ResolutionMetrics
 from di_effect_core.injector.metrics import MetricsAggregator
 
 
@@ -576,7 +576,9 @@ aggregator = MetricsAggregator()
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Metrics Aggregation Guide](metrics-aggregation.md)
 - [Resource Limits Tuning Guide](resource-limits-tuning.md)
-- ResolutionMetrics API:
-  [`packages/di-effect-core/src/di_effect_core/injector/config.py`](../../../packages/di-effect-core/src/di_effect_core/injector/config.py)
+- ResolutionMetrics API: [`packages/di-effect-core/src/di_effect_core/injector/config.py`][ref-1]
 - MetricsAggregator implementation:
-  [`packages/di-effect-core/src/di_effect_core/injector/metrics.py`](../../../packages/di-effect-core/src/di_effect_core/injector/metrics.py)
+  [`packages/di-effect-core/src/di_effect_core/injector/metrics.py`][ref-2]
+
+[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/injector/config.py
+[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/injector/metrics.py

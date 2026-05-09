@@ -9,8 +9,7 @@
 ## Design Prototypes - Representative Examples
 
 **Notes**: Registry, ExecutionPlan, Scope, DependencyGraph, and Registration/Computation use
-[`MapBackend`](../../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py) as the
-map abstraction; selection and semantics are defined in
+[`MapBackend`][ref-1] as the map abstraction; selection and semantics are defined in
 [ADR-029](../adr-029-mapbackend-strategy.md). Prototypes are illustrative only and do not override
 ADR requirements.
 
@@ -19,7 +18,7 @@ ADR requirements.
 ```python
 from typing import Any, Callable, Type
 
-from di_effect_compat.map_backend import (
+from di_effect_compat.runtime.map_backend import (
     MapBackend,
     MapBackendSelection,
     map_backend,
@@ -46,7 +45,7 @@ class Registry:
 
 ```python
 from typing import Tuple
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import frozen
 
 
 @frozen(slots=True)
@@ -73,7 +72,7 @@ mappings, and free of mutable objects. Normalization is owned by the ExecutionPl
 from threading import Lock
 from typing import Any, Callable, Type
 
-from di_effect_compat.map_backend import MapBackend, map_backend
+from di_effect_compat.runtime.map_backend import MapBackend, map_backend
 
 
 class Scope:
@@ -93,19 +92,20 @@ class Scope:
             return instance
 ```
 
-#### DependencyGraph - attrs + pmap/pset
+#### DependencyGraph - attrs + map_backend/pset
 
 ```python
-from pyrsistent import pmap, pset
+from di_effect_compat.runtime.map_backend import map_backend
+from pyrsistent import pset
 from typing import Type
 
-from di_effect_compat.attrs import frozen, field
+from di_effect_compat.runtime.attrs import frozen, field
 
 
 @frozen(slots=True)
 class DependencyGraph:
     nodes = field(factory=pset)
-    edges = field(factory=pmap)
+    edges = field(factory=map_backend)
 
     def add_edge(self, from_type: Type, to_type: Type) -> "DependencyGraph":
         current = self.edges.get(from_type, pset())
@@ -120,8 +120,8 @@ class DependencyGraph:
 ```python
 from typing import Any, Callable, Tuple
 
-from di_effect_compat.attrs import frozen, field
-from di_effect_compat.map_backend import MapBackend, map_backend
+from di_effect_compat.runtime.attrs import frozen, field
+from di_effect_compat.runtime.map_backend import MapBackend, map_backend
 from di_effect_core.types import T
 
 
@@ -144,10 +144,10 @@ class Computation:
     hooks: Tuple[Any, ...] = ()
 ```
 
-#### Simple value objects - [`di_effect_compat.attrs.frozen`](../../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+#### Simple value objects - [`di_effect_compat.runtime.attrs.frozen`](../../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py)
 
 ```python
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import frozen
 
 
 @frozen
@@ -194,7 +194,7 @@ Backend diagnostics payload is defined in [ADR-029](../adr-029-mapbackend-strate
 #### Retention Configuration Sketch - Enterprise
 
 ```python
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import frozen
 
 
 @frozen(slots=True)
@@ -215,3 +215,5 @@ Notes:
 
 MapBackend microbench results are defined in [ADR-029](../adr-029-mapbackend-strategy.md).
 System-level targets remain in "Performance and Stability Targets".
+
+[ref-1]: ../../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py

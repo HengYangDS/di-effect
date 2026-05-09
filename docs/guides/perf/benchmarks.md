@@ -16,9 +16,10 @@ benchmarks use pytest + pytest-benchmark for consistency and standard tooling.
 1. **Standard Tooling**: Use pytest-benchmark (no custom runners)
 1. **Clear Separation**: Tests in
    [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md), tools in
-   [`scripts/benchmarks/baseline.py`](../../../scripts/benchmarks/baseline.py) and
-   [`scripts/benchmarks/compare.py`](../../../scripts/benchmarks/compare.py), data in
-   `var/benchmarks/`
+   `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py`
+   ([source][ref-1]) and
+   `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py`
+   ([source][ref-2]), data in `var/benchmarks/`
 1. **Regression Detection**: Compare against versioned baselines
 
 ---
@@ -30,7 +31,7 @@ benchmarks use pytest + pytest-benchmark for consistency and standard tooling.
 flowchart TB
   Root["di-effect/"]
   Root --> Tests["tests/benchmarks"]
-  Root --> Scripts["scripts/benchmarks"]
+  Root --> Commands["di-effect test benchmark"]
   Root --> Var["var/benchmarks"]
 
   Tests --> Conftest["conftest.py"]
@@ -63,7 +64,7 @@ Benchmarks are pytest tests using the `benchmark` fixture:
 
 ```python
 import pytest
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 
 @pytest.mark.benchmark(group="resolution")
@@ -97,7 +98,8 @@ Use `@pytest.mark.benchmark(group="...")` to organize benchmarks:
 
 ### Fixtures
 
-Use shared fixtures from [`tests/benchmarks/conftest.py`](../../../tests/benchmarks/conftest.py) for common setup:
+Use shared fixtures from [`tests/benchmarks/conftest.py`](../../../tests/benchmarks/conftest.py) for
+common setup:
 
 ```python
 # tests/benchmarks/conftest.py
@@ -121,39 +123,39 @@ def simple_services():
 
 ```bash
 # Run all benchmarks
-pytest tests/benchmarks/ -v
+di-effect test benchmarks -- -v
 
 # Run specific group
-pytest tests/benchmarks/ -v -m "benchmark" --benchmark-group=compilation
+di-effect test benchmarks -- -v -m benchmark --benchmark-group=compilation
 
 # Run specific file
-pytest tests/benchmarks/test_cache.py -v
+di-effect test benchmarks -- tests/benchmarks/test_cache.py -v
 ```
 
 ### Save Results
 
 ```bash
 # Save results as JSON for comparison
-pytest tests/benchmarks/ --benchmark-json=var/benchmarks/latest.json
+di-effect test benchmarks
 
 # Disable pytest output, show only benchmark table
-pytest tests/benchmarks/ --benchmark-only
+di-effect test benchmarks --no-benchmark-only -- --benchmark-only
 ```
 
 ### Benchmark Options
 
 ```bash
 # More rounds for accuracy
-pytest tests/benchmarks/ --benchmark-min-rounds=200
+di-effect test benchmarks -- --benchmark-min-rounds=200
 
 # Warmup rounds
-pytest tests/benchmarks/ --benchmark-warmup=on
+di-effect test benchmarks -- --benchmark-warmup=on
 
 # Compare with previous run
-pytest tests/benchmarks/ --benchmark-compare
+di-effect test benchmarks -- --benchmark-compare
 
 # Histogram
-pytest tests/benchmarks/ --benchmark-histogram=var/benchmarks/histogram
+di-effect test benchmarks -- --benchmark-histogram=var/benchmarks/histogram
 ```
 
 ---
@@ -166,10 +168,10 @@ After running benchmarks, save results as a baseline:
 
 ```bash
 # Run benchmarks
-pytest tests/benchmarks/ --benchmark-json=var/benchmarks/latest.json
+di-effect test benchmarks
 
 # Save as baseline
-python -m scripts.benchmarks.baseline save initial
+di-effect test benchmark baseline save initial
 ```
 
 This creates a versioned snapshot: `var/benchmarks/.baseline/0001_initial_YYYYMMDD.json`
@@ -177,7 +179,7 @@ This creates a versioned snapshot: `var/benchmarks/.baseline/0001_initial_YYYYMM
 ### List Baselines
 
 ```bash
-python -m scripts.benchmarks.baseline list
+di-effect test benchmark baseline list
 ```
 
 Output:
@@ -193,7 +195,7 @@ Available baselines:
 
 ```bash
 # Set baseline #1 as current
-python -m scripts.benchmarks.baseline set 1
+di-effect test benchmark baseline set 1
 ```
 
 ---
@@ -204,7 +206,7 @@ python -m scripts.benchmarks.baseline set 1
 
 ```bash
 # Compare latest results against current baseline
-python -m scripts.benchmarks.compare
+di-effect test benchmark compare
 ```
 
 Output:
@@ -235,10 +237,10 @@ Fail build on regressions:
 
 ```bash
 # Exit code 1 if any regressions found
-python -m scripts.benchmarks.compare --fail
+di-effect test benchmark compare --fail
 
 # Allow up to 15% regression
-python -m scripts.benchmarks.compare --threshold 0.15 --fail
+di-effect test benchmark compare --threshold 0.15 --fail
 ```
 
 ---
@@ -281,7 +283,7 @@ python -m scripts.benchmarks.compare --threshold 0.15 --fail
 
 ```bash
 # Increase rounds for more stable median
-pytest tests/benchmarks/ --benchmark-min-rounds=500
+di-effect test benchmarks -- --benchmark-min-rounds=500
 
 # Disable other processes
 # Close browser, IDE, etc.
@@ -295,10 +297,10 @@ pytest tests/benchmarks/ --benchmark-min-rounds=500
 
 ```bash
 # Run benchmarks
-pytest tests/benchmarks/ --benchmark-json=var/benchmarks/latest.json
+di-effect test benchmarks
 
 # Create initial baseline
-python -m scripts.benchmarks.baseline save initial
+di-effect test benchmark baseline save initial
 ```
 
 ### Issue: All tests show regression
@@ -309,8 +311,8 @@ python -m scripts.benchmarks.baseline save initial
 
 ```bash
 # Create new baseline for this environment
-pytest tests/benchmarks/ --benchmark-json=var/benchmarks/latest.json
-python -m scripts.benchmarks.baseline save ci_py311
+di-effect test benchmarks
+di-effect test benchmark baseline save ci_py311
 ```
 
 ---
@@ -385,3 +387,6 @@ def test_registry_cache(benchmark): ...
 - [pytest-benchmark documentation](https://pytest-benchmark.readthedocs.io/en/latest/)
 - [Resource Limits Tuning](resource-limits-tuning.md)
 - [Metrics Aggregation](metrics-aggregation.md)
+
+[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py
+[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py

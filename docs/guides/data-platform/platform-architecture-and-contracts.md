@@ -6,7 +6,8 @@
 - **Status**: Active
 - **Last Updated**: 2026-03-31
 - **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
-- **Purpose**: Architecture boundary, extensibility, and contract detail extracted from the guide index.
+- **Purpose**: Architecture boundary, extensibility, and contract detail extracted from the guide
+  index.
 
 ---
 
@@ -31,7 +32,7 @@ graph LR
 
  subgraph P["Platform"]
  direction LR
- S["Script Registry"]
+ S["Code Artifact Registry"]
  DSL["Pipeline DSL"]
  POL["Policy Meta"]
  AD["Adapters"]
@@ -114,10 +115,10 @@ graph LR
 
  subgraph Orch["Orchestrators"]
  direction LR
- AF["Airflow DAG"]
- DG["Dagster Job Assets"]
- PF["Prefect Flow"]
- DS["DolphinScheduler"]
+ AF["Airflow Projection"]
+ DG["Dagster Projection"]
+ PF["Prefect Projection"]
+ DS["DolphinScheduler Projection"]
  end
 
  DSL --> Spec
@@ -215,16 +216,16 @@ Notes:
 >
 > **App-layer minimization SSOT**:
 >
-> - [Application-Layer Minimization Patterns - SSOT](../usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
->   (patterns).
+> - [Application-Layer Minimization Patterns - SSOT][ref-1] (patterns).
 > - [Core Code Examples - Application Patterns](../usage/application-patterns.md) (examples).
 >
 > **Metadata keys**:
 >
-> - SSOT: [packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml) (policy registry).
+> - SSOT: [packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][ref-2] (policy
+>   registry).
 > - Policy DSL - Metadata Keys in
->   [Policy DSL - Metadata Keys](appendix.md#policy-dsl---metadata-keys)
->   is the documentation mirror.
+>   [Policy DSL - Metadata Keys](appendix.md#policy-dsl---metadata-keys) is the documentation
+>   mirror.
 > - CI enforces policy registry lint in strict mode; runtime warns and preserves unknown keys.
 > - Governance-sensitive deployments should include `audit.sink` and `ownership.team`
 >   (`ownership.contact` recommended).
@@ -251,19 +252,16 @@ This document is split into focused sections:
 - [Terminology Alignment](data-platform-overview.md#terminology-alignment)
 - [Runtime Semantics Alignment](data-platform-overview.md#runtime-semantics-alignment)
 - [First Principles](data-platform-overview.md#first-principles)
-- [Dao -> Fa -> Shu -> Yong Map](data-platform-overview.md#dao---fa---shu---yong-map)
+- [Tao -> Contracts -> Tools -> Applications Map][ref-3]
 - [Foundations and Constraints](data-platform-overview.md#foundations-and-constraints)
-- [Optimal Balance - Under Constraints](data-platform-overview.md#optimal-balance---under-constraints)
+- [Optimal Balance - Under Constraints][ref-4]
 - [Integration Strategy](data-platform-overview.md#integration-strategy)
 - [Data Platform Positioning](data-platform-overview.md#data-platform-positioning)
-- [Cross-Scenario Convergence (Dao -> Fa -> Shu ->
-  Yong)](data-platform-overview.md#cross-scenario-convergence-dao---fa---shu---yong)
-- [Unified Substrate (Shared Contracts)](data-platform-overview.md#unified-substrate-shared-contracts)
-- [Ultimate Form - End-State Architecture](data-platform-overview.md#ultimate-form---end-state-architecture)
-- [Evolution Path - From Data Platform to Multi-Scenario
-  Fabric](data-platform-overview.md#evolution-path---from-data-platform-to-multi-scenario-fabric)
-- [Execution Roadmap - Quant Platform (Batch First, PIT
-  Required)](data-platform-overview.md#execution-roadmap---quant-platform-batch-first-pit-required)
+- [Cross-Scenario Convergence (Tao -> Contracts -> Tools -> Applications)][ref-5]
+- [Unified Substrate (Shared Contracts)][ref-6]
+- [Ultimate Form - End-State Architecture][ref-7]
+- [Evolution Path - From Data Platform to Multi-Scenario Fabric][ref-8]
+- [Execution Roadmap - Quant Platform (Batch First, PIT Required)][ref-9]
 - [BI and Consumption](data-platform-overview.md#bi-and-consumption)
 - [Capability Coverage (Minimum)](data-platform-overview.md#capability-coverage-minimum)
 - [Capability Map (Full)](data-platform-overview.md#capability-map-full)
@@ -273,3 +271,13 @@ This document is split into focused sections:
 - [Resolved Questions - Logic](#resolved-questions---logic)
 
 For cross-links and navigation, use the section index above.
+
+[ref-1]: ../usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
+[ref-2]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[ref-3]: data-platform-overview.md#tao---contracts---tools---applications-map
+[ref-4]: data-platform-overview.md#optimal-balance---under-constraints
+[ref-5]: data-platform-overview.md#cross-scenario-convergence-tao---contracts---tools---applications
+[ref-6]: data-platform-overview.md#unified-substrate-shared-contracts
+[ref-7]: data-platform-overview.md#ultimate-form---end-state-architecture
+[ref-8]: data-platform-overview.md#evolution-path---from-data-platform-to-multi-scenario-fabric
+[ref-9]: data-platform-overview.md#execution-roadmap---quant-platform-batch-first-pit-required

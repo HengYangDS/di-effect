@@ -1,17 +1,25 @@
-"""Tests for di_effect_tooling.repo.pythonpath."""
+"""Tests for di_effect_tooling.repo.runtime.paths.pythonpath."""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 import os
 import sys
 from pathlib import Path
 from unittest.mock import patch
 
-from di_effect_tooling.repo.pythonpath import apply_pythonpath
-from di_effect_tooling.repo.pythonpath import apply_sys_path
-from di_effect_tooling.repo.pythonpath import build_mapped_pythonpath
-from di_effect_tooling.repo.pythonpath import build_pythonpath
+import pytest
+
+import di_effect_tooling.repo.runtime.paths.pythonpath as module
+from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
+from di_effect_tooling.repo.runtime.paths.pythonpath import apply_sys_path
+from di_effect_tooling.repo.runtime.paths.pythonpath import build_mapped_pythonpath
+from di_effect_tooling.repo.runtime.paths.pythonpath import build_pythonpath
+from di_effect_tooling.repo.runtime.paths.pythonpath import needs_hypothesis_storage_override
 
 # ============================================================================
-# build_pythonpath
+# Tests
 # ============================================================================
 
 
@@ -26,11 +34,6 @@ class TestBuildPythonpath:
         result = build_pythonpath(tmp_path, include_root=False)
         parts = result.split(os.pathsep)
         assert str(tmp_path) not in parts or all(p != str(tmp_path) for p in parts)
-
-
-# ============================================================================
-# apply_sys_path
-# ============================================================================
 
 
 class TestApplySysPath:
@@ -53,11 +56,6 @@ class TestApplySysPath:
             assert count == 1
         finally:
             sys.path[:] = original
-
-
-# ============================================================================
-# build_mapped_pythonpath
-# ============================================================================
 
 
 class TestBuildMappedPythonpath:
@@ -84,11 +82,6 @@ class TestBuildMappedPythonpath:
         assert result == '/shadow/repo/packages/demo-a/src'
 
 
-# ============================================================================
-# apply_pythonpath
-# ============================================================================
-
-
 class TestApplyPythonpath:
     def test_sets_pythonpath(self, tmp_path: Path) -> None:
         (tmp_path / 'packages').mkdir()
@@ -97,10 +90,43 @@ class TestApplyPythonpath:
         assert 'PYTHONPATH' in env
         assert str(tmp_path) in env['PYTHONPATH']
 
+    def test_prepends_repo_root_to_path(self, tmp_path: Path) -> None:
+        (tmp_path / 'packages').mkdir()
+
+        env = apply_pythonpath(env={'PATH': '/usr/bin'}, root=tmp_path)
+
+        assert env['PATH'].split(os.pathsep)[:2] == [str(tmp_path), '/usr/bin']
+
+    def test_sets_di_effect_python_to_current_interpreter(self, tmp_path: Path) -> None:
+        (tmp_path / 'packages').mkdir()
+
+        env = apply_pythonpath(env={}, root=tmp_path)
+
+        assert env['DI_EFFECT_PYTHON'] == sys.executable
+
+    def test_preserves_existing_di_effect_python(self, tmp_path: Path) -> None:
+        (tmp_path / 'packages').mkdir()
+
+        env = apply_pythonpath(env={'DI_EFFECT_PYTHON': '/custom/python'}, root=tmp_path)
+
+        assert env['DI_EFFECT_PYTHON'] == '/custom/python'
+
     def test_sets_pycache_prefix(self, tmp_path: Path) -> None:
         (tmp_path / 'packages').mkdir()
         env = apply_pythonpath(env={}, root=tmp_path)
         assert 'PYTHONPYCACHEPREFIX' in env
+
+    def test_uses_configured_pycache_root(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        (tmp_path / 'packages').mkdir()
+        custom = tmp_path / 'var' / 'cache' / 'custom-pycache'
+        monkeypatch.setattr(module, 'configure_pycache_prefix', lambda root, layout=None: custom)
+
+        env = apply_pythonpath(env={'BASE': '1'}, root=tmp_path)
+
+        assert env['PYTHONPYCACHEPREFIX'] == str(custom)
+        assert custom.is_dir()
 
     def test_sets_hypothesis_dir(self, tmp_path: Path) -> None:
         (tmp_path / 'packages').mkdir()
@@ -111,6 +137,18 @@ class TestApplyPythonpath:
         (tmp_path / 'packages').mkdir()
         env = apply_pythonpath(env={'MY_VAR': 'hello'}, root=tmp_path)
         assert env['MY_VAR'] == 'hello'
+
+    def test_empty_env_does_not_inherit_process_environment(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path,
+    ) -> None:
+        (tmp_path / 'packages').mkdir()
+        monkeypatch.setenv('INHERITED_ONLY', 'should-not-leak')
+
+        env = apply_pythonpath(env={}, root=tmp_path)
+
+        assert 'INHERITED_ONLY' not in env
 
     def test_does_not_override_existing_dontwritebytecode(self, tmp_path: Path) -> None:
         (tmp_path / 'packages').mkdir()
@@ -139,62 +177,46 @@ class TestApplyPythonpath:
         assert env['HYPOTHESIS_STORAGE_DIRECTORY'] == custom
 
 
-# ============================================================================
-# _needs_hypothesis_override (tested via apply_pythonpath)
-# ============================================================================
-
-
 class TestNeedsHypothesisOverride:
     def test_dotdir_needs_override(self) -> None:
-        from di_effect_tooling.repo.pythonpath import _needs_hypothesis_override
-
-        assert _needs_hypothesis_override('/var/lib/.hypothesis')
+        assert needs_hypothesis_storage_override('/var/lib/.hypothesis')
 
     def test_nested_dotdir_needs_override(self) -> None:
-        from di_effect_tooling.repo.pythonpath import _needs_hypothesis_override
-
-        assert _needs_hypothesis_override('D:\\cache\\.hypothesis\\db')
+        assert needs_hypothesis_storage_override('D:\\cache\\.hypothesis\\db')
 
     def test_custom_path_no_override(self) -> None:
-        from di_effect_tooling.repo.pythonpath import _needs_hypothesis_override
-
-        assert not _needs_hypothesis_override('/tmp/my_hypo_storage')
-
-
-# ============================================================================
-# _add_warning_filter
-# ============================================================================
+        assert not needs_hypothesis_storage_override('/tmp/my_hypo_storage')
 
 
 class TestAddWarningFilter:
     def test_no_op_below_314(self) -> None:
-        from di_effect_tooling.repo.pythonpath import _add_warning_filter
+        from di_effect_tooling.repo.runtime.paths.pythonpath import _add_warning_filter
 
         env: dict = {}
         with patch(
-            'di_effect_tooling.repo.pythonpath.is_python_at_least',
+            'di_effect_tooling.repo.runtime.paths.pythonpath.is_python_at_least',
             return_value=False,
         ):
             _add_warning_filter(env)
         assert 'PYTHONWARNINGS' not in env
 
     def test_adds_filter_on_314(self) -> None:
-        from di_effect_tooling.repo.pythonpath import _add_warning_filter
+        from di_effect_tooling.repo.runtime.paths.pythonpath import _add_warning_filter
 
         env: dict = {}
         with patch(
-            'di_effect_tooling.repo.pythonpath.is_python_at_least',
+            'di_effect_tooling.repo.runtime.paths.pythonpath.is_python_at_least',
             return_value=True,
         ):
             _add_warning_filter(env)
         assert 'ignore::SyntaxWarning' in env.get('PYTHONWARNINGS', '')
 
     def test_appends_to_existing(self) -> None:
-        from di_effect_tooling.repo.pythonpath import _add_warning_filter
+        from di_effect_tooling.repo.runtime.paths.pythonpath import _add_warning_filter
 
         env = {'PYTHONWARNINGS': 'default::DeprecationWarning'}
         with patch(
-            'di_effect_tooling.repo.pythonpath.is_python_at_least',
+            'di_effect_tooling.repo.runtime.paths.pythonpath.is_python_at_least',
             return_value=True,
         ):
             _add_warning_filter(env)
@@ -202,11 +224,11 @@ class TestAddWarningFilter:
         assert 'default::DeprecationWarning' in env['PYTHONWARNINGS']
 
     def test_no_duplicate_if_already_present(self) -> None:
-        from di_effect_tooling.repo.pythonpath import _add_warning_filter
+        from di_effect_tooling.repo.runtime.paths.pythonpath import _add_warning_filter
 
         env = {'PYTHONWARNINGS': 'ignore::SyntaxWarning'}
         with patch(
-            'di_effect_tooling.repo.pythonpath.is_python_at_least',
+            'di_effect_tooling.repo.runtime.paths.pythonpath.is_python_at_least',
             return_value=True,
         ):
             _add_warning_filter(env)

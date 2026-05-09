@@ -10,7 +10,6 @@ Boundary: No application-specific defaults.
 # ============================================================================
 
 import typing
-from typing import Any
 from typing import ClassVar
 from typing import Dict
 from typing import Optional
@@ -18,28 +17,20 @@ from typing import Type
 from typing import TypeVar
 
 import di_effect_stdlib.config.sources.core as sources_module
-from di_effect_core.exceptions.config import ConfigError
+from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_core.policy.strategies import StrategyRegistry
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
 from di_effect_core.typing.type_hints import get_type_hints_cached
 from di_effect_stdlib.casting.core import cast_result
-from di_effect_stdlib.config.sources.candidates import ConfigCandidate
-from di_effect_stdlib.config.sources.protocols import ConfigSource
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'BaseConfig',
-]
+from di_effect_stdlib.config.sources.contracts.candidates import ConfigCandidate
+from di_effect_stdlib.config.sources.contracts.protocols import ConfigSource
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-C = TypeVar('C', bound='BaseConfig')
+_C = TypeVar('_C', bound='BaseConfig')
 
 # ============================================================================
 # Public API
@@ -56,43 +47,21 @@ class BaseConfig:
     Invalid casts raise ConfigError.
 
 
-    Examples:
-        >>> from typing import Optional
-        >>> class AppConfig(BaseConfig):
-        ...     PORT: int = 8080
-        ...     DEBUG: bool = False
-        ...     API_KEY: Optional[str] = None
-        >>> config = AppConfig(DEBUG=True)
-        >>> config.PORT
-        8080
     """
 
     def __init__(
-        self, _sources: Optional[StrategyRegistry[ConfigSource]] = None, **overrides: Any
+        self, _sources: Optional[StrategyRegistry[ConfigSource]] = None, **overrides: object
     ) -> None:
-        """Initialize configuration from sources and overrides.
-
-        Args:
-            _sources (Optional[StrategyRegistry[ConfigSource]]): Optional config source registry override.
-            **overrides (Any): Explicit field overrides.
-        """
+        """Initialize configuration from sources and overrides."""
         self._populate(overrides, sources=_sources)
 
     def _populate(
         self,
-        overrides: Dict[str, Any],
+        overrides: Dict[str, object],
         *,
         sources: Optional[StrategyRegistry[ConfigSource]] = None,
     ) -> None:
-        """Populate instance fields using centralized environment logic.
-
-        Args:
-            overrides (Dict[str, Any]): Override values.
-            sources (Optional[StrategyRegistry[ConfigSource]]): Input sources.
-
-        Raises:
-            error: Raised when the operation fails.
-        """
+        """Populate instance fields using centralized environment logic."""
         hints = get_type_hints_cached(self.__class__)
         registry = sources_module.build_config_sources() if sources is None else sources
 
@@ -112,7 +81,7 @@ class BaseConfig:
             result = cast_result(candidate.value, hint)
             if isinstance(result, Failure):
                 error = ConfigError(
-                    "Failed to cast configuration field '{0}' to {1}".format(name, hint),
+                    f"Failed to cast configuration field '{name}' to {hint}",
                     field=name,
                     value=candidate.value,
                     expected=str(hint),
@@ -120,19 +89,12 @@ class BaseConfig:
                 )
                 raise error from typing.cast(Exception, result.error)
 
-            success = typing.cast(Success[Exception, Any], result)
+            success = typing.cast(Success[Exception, object], result)
             setattr(self, name, success.value)
 
     @classmethod
-    def from_dict(cls: Type[C], data: Dict[str, Any]) -> C:
-        """Factory to create config from a dictionary.
-
-        Args:
-            data (Dict[str, Any]): Mapping of field names to values.
-
-        Returns:
-            C: Config instance built from the data (defaults applied, env excluded).
-        """
+    def from_dict(cls: Type[_C], data: Dict[str, object]) -> _C:
+        """Factory to create config from a dictionary."""
         sources = sources_module.build_config_sources(
             include_env=False,
             include_defaults=True,
@@ -140,12 +102,8 @@ class BaseConfig:
         return cls(_sources=sources, **data)
 
     @classmethod
-    def from_env(cls: Type[C]) -> C:
-        """Factory to create config purely from environment variables.
-
-        Returns:
-            C: Config instance resolved from environment sources.
-        """
+    def from_env(cls: Type[_C]) -> _C:
+        """Factory to create config purely from environment variables."""
         sources = sources_module.build_config_sources(
             include_overrides=False,
             include_env=True,
@@ -153,12 +111,8 @@ class BaseConfig:
         )
         return cls(_sources=sources)
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Convert configuration to a dictionary.
-
-        Returns:
-            Dict[str, Any]: Computed result.
-        """
+    def to_dict(self) -> Dict[str, object]:
+        """Convert configuration to a dictionary."""
         hints = get_type_hints_cached(self.__class__)
         return {
             name: getattr(self, name)
@@ -167,13 +121,9 @@ class BaseConfig:
         }
 
     def __repr__(self) -> str:
-        """Return a string representation.
-
-        Returns:
-            str: Computed result.
-        """
-        fields = ', '.join('{0}={1!r}'.format(k, v) for k, v in self.to_dict().items())
-        return '{0}({1})'.format(self.__class__.__name__, fields)
+        """Return a string representation."""
+        fields = ', '.join(f'{k}={v!r}' for k, v in self.to_dict().items())
+        return f'{self.__class__.__name__}({fields})'
 
 
 # ============================================================================
@@ -183,21 +133,11 @@ class BaseConfig:
 
 def _resolve_config_value(
     name: str,
-    owner: Type[Any],
-    overrides: Dict[str, Any],
+    owner: type,
+    overrides: Dict[str, object],
     sources: StrategyRegistry[ConfigSource],
 ) -> Optional[ConfigCandidate]:
-    """Resolve a config value from sources.
-
-    Args:
-        name (str): Item name.
-        owner (Type[Any]): Input owner.
-        overrides (Dict[str, Any]): Override values.
-        sources (StrategyRegistry[ConfigSource]): Input sources.
-
-    Returns:
-        Optional[ConfigCandidate]: Computed result.
-    """
+    """Resolve a config value from sources."""
     for source in sources:
         candidate = source.get(name, owner, overrides)
         if candidate is not None:
@@ -205,15 +145,8 @@ def _resolve_config_value(
     return None
 
 
-def _is_classvar(hint: Any) -> bool:
-    """Return whether hint is a ClassVar.
-
-    Args:
-        hint (Any): Input hint.
-
-    Returns:
-        bool: Computed result.
-    """
+def _is_classvar(hint: object) -> bool:
+    """Return whether hint is a ClassVar."""
     origin = getattr(hint, '__origin__', None)
     if origin is ClassVar:
         return True

@@ -22,8 +22,8 @@ methodology prevents look-ahead bias. PIT semantics are industry standard for co
 
 ## Prerequisites
 
-- **Foundations**: Complete [`foundations/result_basics.py`](../foundations/result_basics.py)
-  (error handling)
+- **Foundations**: Complete
+  [`foundations/results/result_basics.py`](../foundations/results/result_basics.py) (error handling)
 - **Pipelines**: Complete [`dsl_and_pipelines/pipeline.py`](../dsl_and_pipelines/pipeline.py)
   (pipeline DSL)
 - **Knowledge**: Understand SQL, database triggers, event sourcing concepts
@@ -114,7 +114,7 @@ def backtest_2023():
 
 **Quant Use Case**: Convert stock fundamental updates (earnings, revenue) to PIT table for backtest
 
-**Run**: `python -m examples.cdc_and_pit.cdc_to_pit`
+**Run**: `di-effect repo workflow examples --example examples.cdc_and_pit.cdc_to_pit`
 
 **Algorithm Overview**:
 
@@ -226,7 +226,7 @@ Result: {'symbol': 'AAPL', 'pe_ratio': 25.3, 'roe': 0.35}
 **Quant Use Case**: Real-time replication of stock fundamental database for low-latency factor
 calculation
 
-**Run**: `python -m examples.cdc_and_pit.binlog_realtime`
+**Run**: `di-effect repo workflow examples --example examples.cdc_and_pit.binlog_realtime`
 
 **Architecture**:
 
@@ -311,7 +311,7 @@ def normalize_binlog_event(event, row) -> CDCEvent:
 **Checkpoint Management**:
 
 ```python
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import frozen
 
 
 @frozen
@@ -376,7 +376,7 @@ def load_checkpoint() -> BinlogPosition:
 
 **Quant Use Case**: Build value factors (P/E, P/B, ROE) using PIT fundamentals for backtest
 
-**Run**: `python -m examples.quant_scenarios.fundamental_pit`
+**Run**: `di-effect repo workflow data-platform examples`
 
 **Schema Design**:
 
@@ -530,15 +530,14 @@ Learning focus:
 
 ### From Foundations:
 
-- [`foundations/result_patterns.py`](../foundations/result_patterns.py) - Error handling for CDC
-  parsing failures
+- [`foundations/results/result_patterns.py`](../foundations/results/result_patterns.py) - Error
+  handling for CDC parsing failures
 - [`dsl_and_pipelines/pipeline.py`](../dsl_and_pipelines/pipeline.py) - Build CDC processing
   pipelines
 
 ### To Production:
 
-- [`quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py) -
-  Use PIT fundamentals in production
+- [`quant_scenarios/daily_factor_pipeline.py`][ref-1] - Use PIT fundamentals in production
 - [`data_fusion/multi_source_pit.py`](../data_fusion/multi_source_pit.py) - Combine multiple PIT
   sources
 - [`advanced_production/streaming.py`](../advanced_production/streaming.py) - Real-time CDC
@@ -771,12 +770,11 @@ except Exception as e:
 
 ### Related Examples:
 
-- [`quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py) -
-  Use PIT data in production
+- [`quant_scenarios/daily_factor_pipeline.py`][ref-2] - Use PIT data in production
 - [`data_fusion/multi_source_pit.py`](../data_fusion/multi_source_pit.py) - Combine multiple PIT
   sources
-- [`data_ingestion/dolphindb_timeseries.py`](../data_ingestion/dolphindb_timeseries.py) -
-  Store PIT data in time-series DB
+- [`data_ingestion/connectors/dolphindb.py`](../data_ingestion/connectors/dolphindb.py) - Store PIT
+  data in time-series DB
 
 ### External Resources:
 
@@ -786,5 +784,8 @@ except Exception as e:
 - **Total Examples**: 3 files (~800 lines)
 - **Time Investment**: 1.5 hours for complete mastery
 - **Critical Skill**: Preventing look-ahead bias is mandatory for institutional quant funds
-- **Next Steps**: Apply PIT semantics to
-  [`quant_scenarios/`](../quant_scenarios/README.md) production pipelines
+- **Next Steps**: Apply PIT semantics to [`quant_scenarios/`](../quant_scenarios/README.md)
+  production pipelines
+
+[ref-1]: ../quant_scenarios/daily_factor_pipeline.py
+[ref-2]: ../quant_scenarios/daily_factor_pipeline.py

@@ -1,9 +1,9 @@
 # Toolchain Integration and Replacement Matrix
 
-- **Status**: Transitional
+- **Status**: Archived
 - **Last Updated**: 2026-03-27
 - **Reference map**: [Planning Index](../README.md)
-- **Back**: [Enterprise Cutover Planning](README.md)
+- **Back**: [Enterprise Cutover Planning](../cutover/README.md)
 - **Owner**: Architecture Committee
 
 ## Purpose
@@ -17,8 +17,8 @@ without creating project-local wheel reinvention.
 
 This file is a migration snapshot. Current target-state authority is:
 
-- [`bp-002-local-first-pluggable-architecture.md`](../../operations/blueprint/bp-002-local-first-pluggable-architecture.md)
-- [`bp-006-tool-capability-contract-openspec.md`](../../operations/blueprint/bp-006-tool-capability-contract-openspec.md)
+- [`bp-002-local-first-pluggable-architecture.md`][ref-1]
+- [`bp-006-tool-capability-contract-openspec.md`][ref-2]
 
 ---
 
@@ -83,4 +83,8 @@ This file is a migration snapshot. Current target-state authority is:
 - No capability remains in ambiguous ownership across two primary tools.
 
 Runtime implementation details for external tool images and compose surfaces are defined in
-[`co-006-agentic-toolchain-runtime-stack.md`](co-006-agentic-toolchain-runtime-stack.md).
+[`co-006-agentic-toolchain-runtime-stack.md`][ref-3].
+
+[ref-1]: ../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
+[ref-2]: ../../operations/blueprint/bp-006-tool-capability-contract-openspec.md
+[ref-3]: co-006-agentic-toolchain-runtime-stack.md

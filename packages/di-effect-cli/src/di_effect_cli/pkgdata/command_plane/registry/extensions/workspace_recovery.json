@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/workspace_recovery.json",
+  "commands": [
+    {
+      "path": [
+        "repo",
+        "governance",
+        "report",
+        "handoff-recovery"
+      ],
+      "module": "di_effect_tooling.repo.control_plane.reports.handoff_recovery",
+      "help": "Generate the handoff recovery contract artifact.",
+      "kind": "typer_app",
+      "load_module": "",
+      "prefix": [
+        "run"
+      ],
+      "app_attr": "app",
+      "callable_attr": "main",
+      "doc_module": "",
+      "tool_id": "repo.governance.report.handoff-recovery",
+      "example": "di-effect repo governance report handoff-recovery",
+      "changed_scope_guidance": null,
+      "bound_module_aliases": []
+    },
+    {
+      "path": [
+        "repo",
+        "workspace",
+        "recover-ide-shelf"
+      ],
+      "module": "di_effect_tooling.repo.workspace.cli.recover_ide_shelf",
+      "help": "Recover hidden JetBrains shelf state into explicit task-worktree changes.",
+      "kind": "typer_app",
+      "load_module": "",
+      "prefix": [
+        "run"
+      ],
+      "app_attr": "app",
+      "callable_attr": "main",
+      "doc_module": "",
+      "tool_id": "repo.workspace.recover-ide-shelf",
+      "example": "di-effect repo workspace recover-ide-shelf",
+      "changed_scope_guidance": null,
+      "bound_module_aliases": []
+    }
+  ]
+}

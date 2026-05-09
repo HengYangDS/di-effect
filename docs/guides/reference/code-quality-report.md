@@ -30,16 +30,15 @@ Coverage: 96.31%
 
 ### Package Breakdown
 
-| Package                                                          | Coverage | Status             |
-| ---------------------------------------------------------------- | -------- | ------------------ |
-| [di-effect-core](../../../packages/di-effect-core/README.md)     | 88.09%   | ✅ Excellent       |
-| [di-effect-stdlib](../../../packages/di-effect-stdlib/README.md) | 95%+     | ✅ Excellent       |
-| [di-effect-data](../../../packages/di-effect-data/README.md)     | 95%+     | ✅ Excellent       |
-| [di-effect-compat](../../../packages/di-effect-compat/README.md) | ~50%     | ⚠️ Needs attention |
-| [di-effect-ai](../../../packages/di-effect-ai/README.md)         | 100%     | ✅ Perfect         |
-| [di-effect-api](../../../packages/di-effect-api/README.md)       | 100%     | ✅ Perfect         |
-| [di-effect-cli](../../../packages/di-effect-cli/README.md)       | 100%     | ✅ Perfect         |
-| [di-effect-web](../../../packages/di-effect-web/README.md)       | 100%     | ✅ Perfect         |
+| Package                                                            | Coverage | Status             |
+| ------------------------------------------------------------------ | -------- | ------------------ |
+| [di-effect-core](../../../packages/di-effect-core/README.md)       | 88.09%   | ✅ Excellent       |
+| [di-effect-stdlib](../../../packages/di-effect-stdlib/README.md)   | 95%+     | ✅ Excellent       |
+| [di-effect-data](../../../packages/di-effect-data/README.md)       | 95%+     | ✅ Excellent       |
+| [di-effect-compat](../../../packages/di-effect-compat/README.md)   | ~50%     | ⚠️ Needs attention |
+| [di-effect-ai](../../../packages/di-effect-ai/README.md)           | 100%     | ✅ Perfect         |
+| [di-effect-surface](../../../packages/di-effect-surface/README.md) | 100%     | ✅ Perfect         |
+| [di-effect-cli](../../../packages/di-effect-cli/README.md)         | 100%     | ✅ Perfect         |
 
 ### Low Coverage Areas
 
@@ -47,14 +46,14 @@ Coverage: 96.31%
 
 **Purpose**: Python version compatibility shims
 
-| File                                                                                 | Coverage | Reason                    |
-| ------------------------------------------------------------------------------------ | -------- | ------------------------- |
-| [dispatch.py](../../../packages/di-effect-compat/src/di_effect_compat/dispatch.py)   | 0%       | Import fallbacks untested |
-| [resources.py](../../../packages/di-effect-compat/src/di_effect_compat/resources.py) | 0%       | Import fallbacks untested |
-| [toml.py](../../../packages/di-effect-compat/src/di_effect_compat/toml.py)           | 0%       | Import fallbacks untested |
-| [zoneinfo.py](../../../packages/di-effect-compat/src/di_effect_compat/zoneinfo.py)   | 0%       | Import fallbacks untested |
-| [cache.py](../../../packages/di-effect-compat/src/di_effect_compat/cache.py)         | 46%      | Partial coverage          |
-| [metadata.py](../../../packages/di-effect-compat/src/di_effect_compat/metadata.py)   | 47%      | Partial coverage          |
+| File                                                                                             | Coverage | Reason                    |
+| ------------------------------------------------------------------------------------------------ | -------- | ------------------------- |
+| [dispatch.py](../../../packages/di-effect-compat/src/di_effect_compat/runtime/dispatch.py)       | 0%       | Import fallbacks untested |
+| [resources.py](../../../packages/di-effect-compat/src/di_effect_compat/packaging/resources.py)   | 0%       | Import fallbacks untested |
+| [toml.py](../../../packages/di-effect-compat/src/di_effect_compat/packaging/toml.py)             | 0%       | Import fallbacks untested |
+| [zoneinfo.py](../../../packages/di-effect-compat/src/di_effect_compat/stdlib/zoneinfo.py)        | 0%       | Import fallbacks untested |
+| [cache.py](../../../packages/di-effect-compat/src/di_effect_compat/runtime/cache.py)             | 46%      | Partial coverage          |
+| [metadata.py](../../../packages/di-effect-compat/src/di_effect_compat/packaging/distribution.py) | 47%      | Partial coverage          |
 
 **Analysis**: These files contain version-specific import logic. Low coverage is expected when
 running on Python 3.13 where all modern imports succeed. The `pragma: no cover` markers are
@@ -71,13 +70,13 @@ multi-version CI testing if critical.
 
 ```bash
 # Ruff (linter)
-python -m ruff check packages/
+di-effect repo check quality ruff check packages/
 
 # Mypy (type checker)
-python -m scripts.run.run_mypy
+di-effect repo check quality mypy
 
 # Complexity (C901)
-python -m ruff check packages/ --select C901
+di-effect repo check quality ruff check packages/ --select C901
 ```
 
 Example output:
@@ -92,12 +91,12 @@ Complexity: All checks passed! ✅
 
 Files over 400 lines requiring periodic review:
 
-| File                                                                                                             | Lines | Complexity | Status             |
-| ---------------------------------------------------------------------------------------------------------------- | ----- | ---------- | ------------------ |
-| [scope/manager.py](../../../packages/di-effect-core/src/di_effect_core/scope/manager.py)                         | 665   | ✅ Pass    | Well-structured    |
-| [doctor/config.py](../../../packages/di-effect-cli/src/di_effect_cli/doctor/config.py)                           | 499   | ✅ Pass    | CLI config         |
-| [injector/core.py](../../../packages/di-effect-core/src/di_effect_core/injector/core.py)                         | 431   | ✅ Pass    | Core injector      |
-| [io_connectors/registry.py](../../../packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/registry.py) | 423   | ✅ Pass    | Connector registry |
+| File                                                                                                        | Lines | Complexity | Status             |
+| ----------------------------------------------------------------------------------------------------------- | ----- | ---------- | ------------------ |
+| [scope/manager.py](../../../packages/di-effect-core/src/di_effect_core/scope/manager.py)                    | 665   | ✅ Pass    | Well-structured    |
+| [doctor/config.py](../../../packages/di-effect-cli/src/di_effect_cli/doctor/runtime/config.py)              | 499   | ✅ Pass    | CLI config         |
+| [injector/core.py](../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py)           | 431   | ✅ Pass    | Core injector      |
+| [io_connectors/registry.py](../../../packages/di-effect-data/src/di_effect_data/io/connectors/registration) | 451   | ✅ Pass    | Connector registry |
 
 **Analysis**: All large files pass complexity checks. The scope manager (665 lines) is
 well-organized with 35 methods and 10 test cases.
@@ -118,9 +117,7 @@ well-organized with 35 methods and 10 test cases.
 ### Benchmark Infrastructure
 
 - ✅ 9 performance tests (resolution, cache, compilation)
-- ✅ Baseline management tools
-  ([baseline.py](../../../scripts/benchmarks/baseline.py),
-  [compare.py](../../../scripts/benchmarks/compare.py))
+- ✅ Baseline management tools ([baseline.py][ref-1], [compare.py][ref-2])
 - ✅ Regression detection (20% threshold)
 - ✅ Results stored in `var/benchmarks/`
 
@@ -198,7 +195,7 @@ Current quality metrics **exceed all targets**. No critical improvements needed.
 
 ### Priority 2: Optional Enhancements
 
-1. **Multi-version testing for compat package**
+1. **Multi-version testing for python portability package**
 
 - Set up CI matrix for Python 3.6-3.13
 - Test fallback import paths
@@ -262,7 +259,7 @@ All passing:
 
 ### Quality Trend Tracking
 
-- `python -m scripts.maintenance.record_quality_trends` records lint/doc/layout gate outcomes.
+- `di-effect repo governance report quality-trends` records lint/doc/layout gate outcomes.
 - Outputs: `var/reports/quality/quality-trends.jsonl`, `var/artifacts/docs/metrics.json`.
 - CI stores these outputs as artifacts for historical trend review.
 
@@ -302,3 +299,6 @@ The di-effect codebase maintains **exceptional quality standards** that far exce
 
 *Last validated*: 2026-02-20 *Next review*: 2026-03-20 (monthly) *Automation*: Consider scheduled
 quality reports
+
+[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py
+[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py

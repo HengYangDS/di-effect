@@ -13,19 +13,15 @@ from typing import Mapping
 from typing import Optional
 from typing import Sequence
 
-from di_effect_data.memmap.spec import memmap_metadata
+from di_effect_data.io.connectors.semantics import CONNECTOR_MEMMAP
+from di_effect_data.io.connectors.semantics import SINK_PATH_KEY
+from di_effect_data.io.connectors.semantics import SINK_TYPE_KEY
+from di_effect_data.io.connectors.semantics import SOURCE_PATH_KEY
+from di_effect_data.io.connectors.semantics import SOURCE_TYPE_KEY
+from di_effect_data.memmap.spec.payload import build_memmap_metadata
+from di_effect_data.pipeline.dsl.steps import extract_step
+from di_effect_data.pipeline.dsl.steps import load_step
 from di_effect_data.pipeline.spec.core import StepSpec
-from di_effect_data.pipeline.steps import extract_step
-from di_effect_data.pipeline.steps import load_step
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'memmap_sink_step',
-    'memmap_source_step',
-]
 
 # ============================================================================
 # Public API
@@ -48,31 +44,12 @@ def memmap_source_step(  # noqa: PLR0913
     files: Optional[Sequence[str]] = None,
     metadata: Optional[Mapping[str, object]] = None,
 ) -> StepSpec:
-    """Build a memmap source step specification.
-
-    Args:
-        name (str): Step name.
-        path (str): Memmap path.
-        dtype (str): Data type.
-        shape (Sequence[int]): Memmap shape.
-        outputs (Optional[Sequence[str]]): Optional output names.
-        mode (str): Memmap mode.
-        order (str): Memory order.
-        offset (int): Byte offset.
-        layout (Optional[str]): Optional layout identifier.
-        manifest (Optional[str]): Optional manifest filename.
-        shard_rows (Optional[int]): Optional shard rows count.
-        files (Optional[Sequence[str]]): Optional list of filenames.
-        metadata (Optional[Mapping[str, object]]): Optional extra metadata.
-
-    Returns:
-        StepSpec: Step specification.
-    """
+    """Build a memmap source step specification."""
     source = {
-        'source.type': 'memmap',
-        'source.path': path,
+        SOURCE_TYPE_KEY: CONNECTOR_MEMMAP,
+        SOURCE_PATH_KEY: path,
     }
-    mem_meta = memmap_metadata(
+    mem_meta = build_memmap_metadata(
         dtype=dtype,
         shape=shape,
         mode=mode,
@@ -110,31 +87,12 @@ def memmap_sink_step(  # noqa: PLR0913
     files: Optional[Sequence[str]] = None,
     metadata: Optional[Mapping[str, object]] = None,
 ) -> StepSpec:
-    """Build a memmap sink step specification.
-
-    Args:
-        name (str): Step name.
-        path (str): Memmap path.
-        dtype (str): Data type.
-        shape (Sequence[int]): Memmap shape.
-        inputs (Optional[Sequence[str]]): Optional input names.
-        mode (str): Memmap mode.
-        order (str): Memory order.
-        offset (int): Byte offset.
-        layout (Optional[str]): Optional layout identifier.
-        manifest (Optional[str]): Optional manifest filename.
-        shard_rows (Optional[int]): Optional shard rows count.
-        files (Optional[Sequence[str]]): Optional list of filenames.
-        metadata (Optional[Mapping[str, object]]): Optional extra metadata.
-
-    Returns:
-        StepSpec: Step specification.
-    """
+    """Build a memmap sink step specification."""
     sink = {
-        'sink.type': 'memmap',
-        'sink.path': path,
+        SINK_TYPE_KEY: CONNECTOR_MEMMAP,
+        SINK_PATH_KEY: path,
     }
-    mem_meta = memmap_metadata(
+    mem_meta = build_memmap_metadata(
         dtype=dtype,
         shape=shape,
         mode=mode,

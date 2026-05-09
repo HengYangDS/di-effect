@@ -4,13 +4,13 @@
 - **Last Updated**: 2026-03-31
 - **Reference map**: [Lifecycle, Compilation, and Diagnostics](lifecycle-and-diagnostics.md)
 - **Parent**: [Lifecycle, Compilation, and Diagnostics](lifecycle-and-diagnostics.md)
-- **Previous**: [Compilation Optimization and Caching](lifecycle-and-diagnostics.md#compilation-optimization-and-caching)
+- **Previous**: [Compilation Optimization and Caching][ref-1]
 - **Appendix**: [Runtime Health Checks](lifecycle-and-diagnostics-health-checks.md)
 - **Next**: [Implementation Roadmap and Optimization](implementation-roadmap.md)
 - **Reading Time**: 25 minutes
 
-Constructor injection, `Lazy[T]` cycle handling, lifecycle protocol, error diagnostics,
-completeness checks, and runtime-health routing.
+Constructor injection, `Lazy[T]` cycle handling, lifecycle protocol, error diagnostics, completeness
+checks, and runtime-health routing.
 
 ---
 
@@ -36,7 +36,7 @@ completeness checks, and runtime-health routing.
 
 ```python
 ## Manual registration example
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 
 class Databasee:
@@ -102,7 +102,7 @@ flowchart LR
  class S1,S2,S3 layer3
 ```
 
-##### Diagram highlights
+#### Diagram highlights
 
 1. **Three-phase flow**: decorate analysis -> register factory -> resolve dependencies
 1. **Automated injection**: analyze ****init**** signature and generate factory automatically
@@ -176,7 +176,7 @@ class Injector:
 
 ```python
 ## Automatic constructor injection
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 
@@ -216,7 +216,7 @@ user_service = injector.resolve(UserService)  # db and cache injected automatica
 
 ```python
 ## Circular dependency
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 
@@ -277,7 +277,7 @@ flowchart LR
  class R1,R2,R3 layer3
 ```
 
-##### Diagram highlights (continued)
+#### Diagram highlights (continued)
 
 1. **Deferred resolution**: create Lazy proxy during init, resolve on first access.
 1. **Cycle breaking**: UserService init does not trigger OrderService resolution.
@@ -324,7 +324,7 @@ class Lazy(Generic[T]):
 ```python
 ## Break cycles
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 
@@ -394,7 +394,7 @@ flowchart LR
  class D1,D2,D3 layer3
 ```
 
-##### Diagram highlights (continued 3)
+#### Diagram highlights (continued 3)
 
 1. **Three phases**: create -> use -> destroy.
 1. **Hook timing**: ****post_init**** after injection; ****pre_destroy**** before teardown.
@@ -435,8 +435,8 @@ class Lifecycle(Protocol):
 
 from typing import Type, TypeVar, Any
 
-from di_effect_core.exceptions.injection import InjectionError
-from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.exceptions.resolution.injection import InjectionError
+from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
 from di_effect_core.registry.scope import Scope
 
 T = TypeVar("T")
@@ -473,7 +473,7 @@ class Injector:
 
 ```python
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 injector = Injector()
 
@@ -577,8 +577,8 @@ flowchart LR
 
 ```python
 ## Example error
-from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.injector.core import Injector
+from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
+from di_effect_core.injector.variants.core import Injector
 
 
 class Database:
@@ -635,7 +635,7 @@ Fix suggestions:
 
 ```python
 from di_effect_core.diagnostics.core import DiagnosticsReport
-from di_effect_core.exceptions.contract import ContractError
+from di_effect_core.exceptions.configuration.violation import ContractError
 
 report = DiagnosticsReport(
     code="DI-COMP-DEP", message="Marker coverage", payload={"coverage": 0.75}
@@ -647,7 +647,7 @@ raise ContractError("Marker validation failed", diagnostics=report)
 
 ```python
 from di_effect_core.injector.config import DIConfig
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 injector = Injector(
     config=DIConfig(diagnostics_level="debug", plan_cache_auto_prune=True)
@@ -691,4 +691,7 @@ plan_snapshot = injector.plan_cache_snapshot()
 ## Health checks - Runtime tiers
 
 Detailed runtime health-state guidance moved to
-[Lifecycle and Diagnostics - Runtime Health Checks](lifecycle-and-diagnostics-health-checks.md).
+[Lifecycle and Diagnostics - Runtime Health Checks][ref-2].
+
+[ref-1]: lifecycle-and-diagnostics.md#compilation-optimization-and-caching
+[ref-2]: lifecycle-and-diagnostics-health-checks.md

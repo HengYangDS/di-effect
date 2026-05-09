@@ -5,7 +5,6 @@ All Docs
    :maxdepth: 1
 
    ../README
-   ../_meta/health-report
    ../adr/README
    ../adr/accepted/adr-001-immutability
    ../adr/accepted/adr-001-immutability/appendix
@@ -39,7 +38,7 @@ All Docs
    ../adr/accepted/adr-029-mapbackend-strategy/appendix
    ../adr/accepted/adr-030-dependency-key-policy
    ../adr/accepted/adr-031-field-capability-absorption
-   ../adr/accepted/adr-032-compatibility-base-boundary
+   ../adr/accepted/adr-032-python-portability-boundary
    ../adr/accepted/adr-033-dependency-cycle-policy
    ../adr/accepted/adr-034-pipeline-dsl-specification
    ../adr/accepted/adr-035-orchestration-adapter-contract
@@ -140,6 +139,8 @@ All Docs
    ../dec/accepted/dec-007-provider-boundary-and-single-master-enforcement
    ../dec/accepted/dec-008-openspec-only-sdd-toolchain
    ../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection
+   ../dec/accepted/dec-010-whole-repo-structural-compression-and-reuse-first-execution
+   ../dec/accepted/dec-011-single-command-plane-and-directive-driven-convergence
    ../dec/archive/dec-005-superseded-sdd-tooling-selection
    ../dec/templates/dec-template
    ../guides/README
@@ -166,6 +167,7 @@ All Docs
    ../guides/data-platform/data-platform-overview
    ../guides/data-platform/domain-modeling
    ../guides/data-platform/dsl
+   ../guides/data-platform/ecosystem-integration-mechanisms
    ../guides/data-platform/feature-store-ml
    ../guides/data-platform/governance-observability
    ../guides/data-platform/integration-recommendations
@@ -262,7 +264,7 @@ All Docs
    ../operations/blueprint/bp-001-repository-mechanism-landscape
    ../operations/blueprint/bp-002-local-first-pluggable-architecture
    ../operations/blueprint/bp-003-docos-design
-   ../operations/blueprint/bp-004-implementation-program-and-legacy-erasure
+   ../operations/blueprint/bp-004-implementation-program-and-residue-erasure
    ../operations/blueprint/bp-005-ide-adapter-strategy-pycharm-vscode
    ../operations/blueprint/bp-006-tool-capability-contract-openspec
    ../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix
@@ -272,8 +274,8 @@ All Docs
    ../operations/blueprint/bp-011-p4-master-switch-snapshot-runbook
    ../operations/blueprint/bp-012-p4-ops-cycle-live-verification
    ../operations/blueprint/bp-013-active-scope-guard-and-provider-contract-decoupling
-   ../operations/blueprint/bp-014-p6-legacy-theme-pruning-roadmap
-   ../operations/blueprint/bp-015-p6-legacy-archive-candidate-queue
+   ../operations/blueprint/bp-014-p6-residue-theme-pruning-roadmap
+   ../operations/blueprint/bp-015-p6-residue-archive-candidate-queue
    ../operations/blueprint/bp-016-acceptance-closeout-and-baseline-freeze
    ../operations/blueprint/bp-017-run-mode-operations-and-slo
    ../operations/blueprint/bp-018-weekly-run-mode-report-template
@@ -281,19 +283,22 @@ All Docs
    ../operations/blueprint/bp-020-blueprint-authority-and-historical-entry-map
    ../operations/blueprint/bp-021-problem-triggered-execution-and-handoff-hardening-plan
    ../operations/blueprint/bp-022-repo-ontology-and-repoos-control-plane
-   ../operations/blueprint/bp-023-claim-centric-living-system-blueprint
+   ../operations/blueprint/bp-023-subject-transition-kernel-blueprint
    ../operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map
    ../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure
    ../operations/blueprint/bp-026-tao-system-full-landing-plan
+   ../operations/blueprint/bp-032-convergence-velocity-and-close-first-execution-protocol
    ../operations/ci-checklist
    ../operations/ci-contract
+   ../operations/closeout/kernel-convergence-closeout
    ../operations/deployment-checklist
    ../operations/notice
    ../operations/registry-guide
    ../operations/release/CHANGELOG
    ../operations/release/README
    ../operations/release/gitlab-release-guide
-   ../operations/release/release-notes-v030
+   ../operations/release/release-notes-v0.3.0
+   ../operations/release/release-notes-v0.3.1
    ../planning/README
    ../planning/archive/co-001-enterprise-agentic-platform-cutover-playbook
    ../planning/archive/co-004-toolchain-integration-and-replacement-matrix
@@ -380,7 +385,7 @@ All Docs
    ../studies/platform/governance/advanced-retirement
    ../studies/platform/governance/advanced-retirement-notice-windows
    ../studies/platform/governance/audit-accountability-access
-   ../studies/platform/governance/audit-api-compat-retention
+   ../studies/platform/governance/audit-api-version-retention
    ../studies/platform/governance/audit-data-map-export
    ../studies/platform/governance/audit-error-budget-lineage
    ../studies/platform/governance/audit-masking-sampling
@@ -456,11 +461,6 @@ All Docs
    ../studies/platform/governance/sla-trading-sessions
    ../studies/platform/governance/sla-vendor-failover
    ../studies/platform/index
-   ../studies/us-equity-stat-arb/data-subproject/us-equity-stat-arb-data-subproject-cn
-   ../studies/us-equity-stat-arb/us-equity-stat-arb-execution-plan-cn
-   ../studies/us-equity-stat-arb/us-equity-stat-arb-master-doc-cn
-   ../studies/us-equity-stat-arb/us-equity-stat-arb-planning-brief-cn
-   ../studies/us-equity-stat-arb/us-equity-stat-arb-report-cn
    ../studies/vendors/dolphindb/README
    ../studies/vendors/dolphindb/diagnostics-capacity
    ../studies/vendors/dolphindb/diagnostics-import-throughput
@@ -477,12 +477,12 @@ All Docs
    ../studies/vendors/dolphindb/export-training-data
    ../studies/vendors/dolphindb/fit-assessment-assessment
    ../studies/vendors/dolphindb/fit-assessment-capabilities
-   ../studies/vendors/dolphindb/fit-assessment-compatibility-risks
    ../studies/vendors/dolphindb/fit-assessment-overview
    ../studies/vendors/dolphindb/fit-assessment-readme
    ../studies/vendors/dolphindb/fit-assessment-release-highlights
    ../studies/vendors/dolphindb/fit-assessment-sdk-plugins
    ../studies/vendors/dolphindb/fit-assessment-streaming-batch
+   ../studies/vendors/dolphindb/fit-assessment-upgrade-risks
    ../studies/vendors/dolphindb/fit-assessment-version-facts
    ../studies/vendors/dolphindb/integration-alignment-di-effect
    ../studies/vendors/dolphindb/integration-architecture

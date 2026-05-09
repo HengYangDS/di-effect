@@ -7,32 +7,25 @@
 import contextlib
 import importlib
 import sys
-import types
 
-# ============================================================================
-# Helpers
-# ============================================================================
+import pytest
 
-
-def _reload_module(name):
-    """Return reload module."""
-    sys.modules.pop(name, None)
-    return importlib.import_module(name)
-
+from tests._factories import reload_module
+from tests._namespace import module_double
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_contextlib_prefers_stdlib(monkeypatch):
-    module_name = 'di_effect_compat.contextlib'
+def test_contextlib_prefers_stdlib(monkeypatch: pytest.MonkeyPatch) -> None:
+    module_name = 'di_effect_compat.stdlib.contextlib'
 
-    def _asynccontextmanager(func):
+    def _asynccontextmanager(func: object) -> object:
         return func
 
     @contextlib.contextmanager
-    def _nullcontext(enter_result=None):
+    def _nullcontext(enter_result: object = None) -> None:
         yield enter_result
 
     with monkeypatch.context() as patch:
@@ -41,15 +34,20 @@ def test_contextlib_prefers_stdlib(monkeypatch):
         sys.modules.pop(module_name, None)
 
         module = importlib.import_module(module_name)
-        assert module.asynccontextmanager is contextlib.asynccontextmanager
-        assert module.nullcontext is contextlib.nullcontext
 
-    _reload_module(module_name)
+        def _sample() -> None:
+            return None
+
+        assert module.asynccontextmanager(_sample) is contextlib.asynccontextmanager(_sample)
+        with module.nullcontext(42) as value:
+            assert value == 42
+
+    reload_module(module_name)
 
 
-def test_contextlib_fallbacks_when_missing(monkeypatch):
-    module_name = 'di_effect_compat.contextlib'
-    async_gen_mod = types.ModuleType('async_generator')
+def test_contextlib_fallbacks_when_missing(monkeypatch: pytest.MonkeyPatch) -> None:
+    module_name = 'di_effect_compat.stdlib.contextlib'
+    async_gen_mod = module_double('async_generator')
     async_gen_mod.asynccontextmanager = lambda fn: fn
 
     with monkeypatch.context() as patch:
@@ -59,9 +57,13 @@ def test_contextlib_fallbacks_when_missing(monkeypatch):
         sys.modules.pop(module_name, None)
 
         module = importlib.import_module(module_name)
-        assert module.asynccontextmanager is async_gen_mod.asynccontextmanager
+
+        def _sample() -> None:
+            return None
+
+        assert module.asynccontextmanager(_sample) is async_gen_mod.asynccontextmanager(_sample)
 
         with module.nullcontext(123) as value:
             assert value == 123
 
-    _reload_module(module_name)
+    reload_module(module_name)

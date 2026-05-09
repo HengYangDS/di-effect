@@ -4,14 +4,12 @@
 # Imports
 # ============================================================================
 
-import functools
-
-import di_effect_data.runtime as runtime_module
+import di_effect_data.runtime.context as runtime_module
+from di_effect_data.pipeline.dsl.steps import pipeline
 from di_effect_data.pipeline.plan import compile_spec
-from di_effect_data.pipeline.plan import export_mermaid
 from di_effect_data.pipeline.plan import run_plan
-from di_effect_data.pipeline.steps import pipeline
-from di_effect_stdlib.logging.output import ConsoleOutput
+from di_effect_data.pipeline.plan.render import export_mermaid
+from examples._runtime.output import example_output
 from examples.dsl_and_pipelines._spec_plan_runner.steps import extract_data
 from examples.dsl_and_pipelines._spec_plan_runner.steps import filter_category
 from examples.dsl_and_pipelines._spec_plan_runner.steps import load_data
@@ -22,7 +20,7 @@ from examples.dsl_and_pipelines._spec_plan_runner.steps import transform_data
 # ============================================================================
 
 
-def build_etl_spec():
+def build_etl_spec() -> object:
     """Build a declarative ETL pipeline spec."""
     return (
         pipeline('etl_pipeline')
@@ -43,9 +41,9 @@ def build_etl_spec():
     )
 
 
-def demonstrate_plan_compilation(spec):
+def demonstrate_plan_compilation(spec: object) -> object:
     """Demonstrate compiling spec to execution plan."""
-    output = _output()
+    output = example_output('di-effect.examples.spec_plan_runner')
     output.section('Plan Compilation')
 
     plan = compile_spec(spec)
@@ -57,15 +55,15 @@ def demonstrate_plan_compilation(spec):
 
     output.info('Execution order:')
     for i, step_plan in enumerate(plan.steps, 1):
-        output.info('{0}. {1}'.format(i, step_plan.name))
+        output.info(f'{i}. {step_plan.name}')
     output.blank()
 
     return plan
 
 
-def demonstrate_visualization(spec):
+def demonstrate_visualization(spec: object) -> None:
     """Generate visual representation of the pipeline."""
-    output = _output()
+    output = example_output('di-effect.examples.spec_plan_runner')
     output.section('Visualization')
 
     mermaid = export_mermaid(spec)
@@ -77,9 +75,9 @@ def demonstrate_visualization(spec):
     output.blank()
 
 
-def demonstrate_direct_execution(spec):
+def demonstrate_direct_execution(spec: object) -> None:
     """Execute using high-level runtime (Spec -> Result)."""
-    output = _output()
+    output = example_output('di-effect.examples.spec_plan_runner')
     output.section('Direct Execution (runtime.run)')
 
     result = runtime_module.run(
@@ -89,13 +87,13 @@ def demonstrate_direct_execution(spec):
         destination='output.csv',
     )
 
-    output.info('Final result: {0} records loaded'.format(result))
+    output.info(f'Final result: {result} records loaded')
     output.blank()
 
 
-def demonstrate_plan_execution(plan):
+def demonstrate_plan_execution(plan: object) -> None:
     """Execute using low-level runner (Plan -> Result)."""
-    output = _output()
+    output = example_output('di-effect.examples.spec_plan_runner')
     output.section('Plan Execution (run_plan)')
 
     result = run_plan(
@@ -107,16 +105,5 @@ def demonstrate_plan_execution(plan):
         },
     )
 
-    output.info('Final result: {0} records loaded'.format(result))
+    output.info(f'Final result: {result} records loaded')
     output.blank()
-
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-@functools.lru_cache(maxsize=1)
-def _output() -> ConsoleOutput:
-    """Return shared output emitter."""
-    return ConsoleOutput('di-effect.examples.spec_plan_runner')

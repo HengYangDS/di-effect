@@ -5,8 +5,9 @@
 - **Next**: -
 - **Reading Time**: 20 minutes
 - **Last Updated**: 2026-03-24
-- **Status**: Stalled
-- **Status Notes**: ADR-037 accepted; foundation stages planned but not yet implemented. Stalled since 2026-03-01. Requires prioritization decision.
+- **Status**: Archived
+- **Status Notes**: ADR-037 accepted; foundation stages planned but not yet implemented. Stalled
+  since 2026-03-01. Requires prioritization decision.
 - **Version**: 0.5
 - **Decision Date**: 2026-02-26
 - **Scope**: IR foundation, Substrait logical IR, audit envelope, IR execution enforcement
@@ -17,15 +18,18 @@
 
 This document is split into focused sections:
 
-- [Executive Summary and Goals](ir-execution-plan/executive-summary-and-goals.md)
-- [Stage Plan (Month 1)](ir-execution-plan/stage-plan-month-1.md)
-- [Stage 0-1 Implementation Tasks and
-  Footprint](ir-execution-plan/stage-0-1-implementation-tasks-and-footprint.md)
-- [Cross-Agent Coordination](ir-execution-plan/cross-agent-coordination.md)
-- [Stage 2-6 Detailed Plan](ir-execution-plan/stage-2-6-detailed-plan.md)
-- [Stage 2-6 Execution Breakdown](ir-execution-plan/stage-2-6-execution-breakdown.md)
-- [Data Platform Scenario Mapping](ir-execution-plan/data-platform-scenario-mapping.md)
-- [Effort, Risk, Decisions, and
-  References](ir-execution-plan/effort-risk-decisions-and-references.md)
+- [Executive Summary and Goals](../ir/ir-execution-plan/executive-summary-and-goals.md)
+- [Stage Plan (Month 1)](../ir/ir-execution-plan/stage-plan-month-1.md)
+- [Stage 0-1 Implementation Tasks and Footprint][ref-1]
+- [Cross-Agent Coordination](../ir/ir-execution-plan/cross-agent-coordination.md)
+- [Stage 2-6 Detailed Plan](../ir/ir-execution-plan/stage-2-6-detailed-plan.md)
+- [Stage 2-6 Execution Breakdown][ref-2]
+- [Data Platform Scenario Mapping][ref-3]
+- [Effort, Risk, Decisions, and References][ref-4]
 
 For cross-links and navigation, use the section index above.
+
+[ref-1]: ../ir/ir-execution-plan/stage-0-1-implementation-tasks-and-footprint.md
+[ref-2]: ../ir/ir-execution-plan/stage-2-6-execution-breakdown.md
+[ref-3]: ../ir/ir-execution-plan/data-platform-scenario-mapping.md
+[ref-4]: ../ir/ir-execution-plan/effort-risk-decisions-and-references.md

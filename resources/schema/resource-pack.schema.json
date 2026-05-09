@@ -42,9 +42,6 @@
         "minLength": 1
       }
     },
-    "scripts_root": {
-      "type": "string"
-    },
     "owners": {
       "type": "array",
       "items": {

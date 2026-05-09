@@ -4,9 +4,9 @@
 
 ## Context
 
-The previous convergence design still preserved two active policy surfaces: one authority catalog and
-one duplicate compat-import rule list. The proof gate could detect drift, but the repository still
-had to maintain the drift-prone shape.
+The previous convergence design still preserved two active policy surfaces: one authority catalog
+and one duplicate compat-import rule list. The proof gate could detect drift, but the repository
+still had to maintain the drift-prone shape.
 
 This change removes the duplicate surface entirely. The proof gate becomes a projection over the
 real authorities instead of a reconciler between parallel catalogs.
@@ -46,9 +46,9 @@ real authorities instead of a reconciler between parallel catalogs.
 
 - This is a breaking change for any local tooling that overrides or parses `compat_imports`.
   Mitigation: the replacement authorities are explicit and already canonical in repo governance.
-- `py36_compat` now owns some rules that are enforced by `check_compat_imports`.
-  Mitigation: those rules are still python-version compatibility concerns, and the proof gate is only
-  consuming the canonical policy rather than redefining it.
+- `py36_compat` now owns some rules that are enforced by `check_compat_imports`. Mitigation: those
+  rules are still python-version compatibility concerns, and the proof gate is only consuming the
+  canonical policy rather than redefining it.
 
 ---
 

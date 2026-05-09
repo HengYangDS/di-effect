@@ -10,15 +10,10 @@ Boundary: No filesystem mutation or I/O.
 # ============================================================================
 
 from pathlib import Path
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'format_path',
-    'normalize_path',
-]
+from typing import Iterable
+from typing import List
+from typing import Optional
+from typing import Tuple
 
 # ============================================================================
 # Public API
@@ -26,32 +21,69 @@ __all__ = [
 
 
 def normalize_path(path: Path, base: Path) -> Path:
-    """Return absolute path under base when relative.
-
-    Args:
-        path (Path): Input path.
-        base (Path): Base directory for relative paths.
-
-    Returns:
-        Path: Expanded path.
-    """
+    """Return absolute path under base when relative."""
     expanded = path.expanduser()
     if expanded.is_absolute():
         return expanded
     return base / expanded
 
 
-def format_path(path: Path, root: Path) -> str:
-    """Return path relative to root when possible.
-
-    Args:
-        path (Path): Path to format.
-        root (Path): Root path for relative formatting.
-
-    Returns:
-        str: Relative path string when under root; absolute otherwise.
-    """
+def safe_resolve(path: Path) -> Path:
+    """Resolve one path without failing on filesystem errors."""
     try:
-        return path.relative_to(root).as_posix()
+        return path.resolve()
+    except OSError:
+        return path
+
+
+def stable_paths(paths: Iterable[Path], *, resolve: bool = True) -> List[Path]:
+    """Return unique paths in stable POSIX order."""
+    unique = {safe_resolve(path) if resolve else path for path in paths}
+    return sorted(unique, key=lambda path: path.as_posix())
+
+
+def existing_files(paths: Iterable[Path]) -> Tuple[Path, ...]:
+    """Return unique existing files in stable POSIX order."""
+    return tuple(path for path in stable_paths(paths) if path.is_file())
+
+
+def relative_path(
+    path: Path,
+    root: Path,
+    *,
+    resolve: bool = False,
+    fallback_unresolved: bool = False,
+) -> Optional[str]:
+    """Return path relative to root when possible."""
+    candidate = safe_resolve(path) if resolve else path
+    base = safe_resolve(root) if resolve else root
+    try:
+        return candidate.relative_to(base).as_posix()
     except ValueError:
-        return str(path)
+        if resolve and fallback_unresolved:
+            try:
+                return path.relative_to(root).as_posix()
+            except ValueError:
+                return None
+        return None
+
+
+def format_path(
+    path: Path,
+    root: Path,
+    *,
+    resolve: bool = False,
+    fallback_unresolved: bool = False,
+) -> str:
+    """Return path relative to root when possible."""
+    relative = relative_path(
+        path,
+        root,
+        resolve=resolve,
+        fallback_unresolved=fallback_unresolved,
+    )
+    if relative is not None:
+        return relative
+    if resolve and not fallback_unresolved:
+        return safe_resolve(path).as_posix()
+    return path.as_posix()

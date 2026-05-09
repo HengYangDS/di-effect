@@ -1,7 +1,7 @@
 """Constants for the CDC-to-PIT example."""
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 PIPELINE_NAME = 'a_share_daily_cdc_pit'

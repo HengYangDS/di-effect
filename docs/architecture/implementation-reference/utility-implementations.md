@@ -5,7 +5,7 @@
 - **Reference map**: [Implementation Reference](../implementation-reference.md)
 - **Back**: [Implementation Reference](../implementation-reference.md)
 - **Document Series**: 03 Implementation Guide (Part 3/5)
-- **Previous**: [Dependency Injection System Implementation](dependency-injection-system-implementation.md)
+- **Previous**: [Dependency Injection System Implementation][ref-1]
 - **Next**: [Hooks and Plugin System](hooks-and-plugin-system.md)
 - **Reading Time**: 20 minutes
 
@@ -18,7 +18,7 @@ This document is Part 3 of the 03 series and focuses on **supporting utilities**
 - **Lazy[T]**: lazy proxy (breaks cycles)
 - **Registry**: dependency registry (versioning + progressive compilation)
 - **Normalize**: canonicalization helpers (SSOT for string and path normalization)
-- **PMap helpers**: shared persistent map helpers (SSOT for optional mapping -> pmap)
+- **MapBackend helpers**: shared persistent map helpers (SSOT for optional mapping -> map_backend)
 
 **Key ADRs applied**:
 
@@ -34,7 +34,7 @@ This document is Part 3 of the 03 series and focuses on **supporting utilities**
 1. [runtime/lazy.py](#runtimelazypy) - Lazy[T] (B-3)
 1. [registry/registry.py](#registryregistrypy) - registry (ADR-013)
 1. [normalize/\*](#normalize) - canonicalization helpers (SSOT)
-1. [collections/pmap.py](#collectionspmappy) - pmap conversion helper (SSOT)
+1. [runtime/map_backend.py](#runtimemap_backendpy) - map backend helper (SSOT)
 
 ---
 
@@ -48,10 +48,10 @@ This document is Part 3 of the 03 series and focuses on **supporting utilities**
 ```python
 from typing import Optional
 
-import di_effect_compat.attrs as attrs
+import di_effect_compat.runtime.attrs as attrs
 from di_effect_core.scope.context import ScopeContext
-from di_effect_core.scope.state import _current_request_scope
-from di_effect_core.scope.state import _current_session_scope
+from di_effect_core.scope.runtime.active import REQUEST_SCOPE_CONTEXT_VAR
+from di_effect_core.scope.runtime.active import SESSION_SCOPE_BINDING_VAR
 
 
 @attrs.frozen
@@ -68,11 +68,11 @@ class ScopeManager:
 
     @staticmethod
     def current() -> Optional[ScopeContext]:
-        return _current_request_scope.get()
+        return REQUEST_SCOPE_CONTEXT_VAR.get()
 
     @staticmethod
     def current_session() -> Optional[ScopeContext]:
-        state = _current_session_scope.get()
+        state = SESSION_SCOPE_BINDING_VAR.get()
         if state is None:
             return None
         return state.scope
@@ -100,7 +100,7 @@ from typing import Callable
 from typing import Generic
 from typing import Optional
 
-from di_effect_core.exceptions.contract import ContractError
+from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.keys.core import DepKey
 from di_effect_core.types import T
 
@@ -172,15 +172,15 @@ path = normalize_path(["data", "raw"], field="path")
 
 ---
 
-## collections/pmap.py
+## runtime/map_backend.py
 
-> **Section Goal**: Provide a shared helper for optional mapping -> PMap conversion.
+> **Section Goal**: Provide the canonical map backend helper for optional mapping conversion.
 
 ```python
-from di_effect_core.collections.pmap import pmap
+from di_effect_compat.runtime.map_backend import map_backend
 
-metadata = pmap({"owner": "data-platform"})
-empty = pmap(None)
+metadata = map_backend({"owner": "data-platform"})
+empty = map_backend(None)
 ```
 
 ---
@@ -189,8 +189,8 @@ empty = pmap(None)
 
 Key module entrypoints:
 
-- [`runtime/lazy.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/lazy.py)
-- [`collections/pmap.py`](../../../packages/di-effect-core/src/di_effect_core/collections/pmap.py)
+- [`runtime/lazy.py`][ref-2]
+- [`runtime/map_backend.py`][ref-3]
 
 ```text
 Module Path Purpose
@@ -198,8 +198,8 @@ scope/ Scope management (contextvars, session tokens)
 runtime/lazy.py Lazy[T] resolution helpers
 registry/ Registry + versioning (ADR-013)
 normalize/ Canonicalization helpers
-collections/pmap.py Persistent map helpers
-Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
+runtime/map_backend.py Canonical persistent map helpers
+Line counts are tracked via `di-effect docs check quality doc-metrics`.
 ```
 
 ---
@@ -231,3 +231,7 @@ Read [Hooks and Plugin System](hooks-and-plugin-system.md) for:
 
 - Hooks/plugin system (Pluggy-based)
 - OpenTelemetry integration plugin (extension-only)
+
+[ref-1]: dependency-injection-system-implementation.md
+[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/runtime/lazy.py
+[ref-3]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py

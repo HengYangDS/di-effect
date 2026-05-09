@@ -9,14 +9,14 @@ from typing import List
 from typing import Mapping
 from typing import Tuple
 
-from di_effect_core.exceptions.optional import DependencyError
-from di_effect_data.cdc.checkpoint import build_checkpoint
-from di_effect_data.cdc.checkpoint import build_watermark
-from di_effect_data.cdc.zipper import merge_cdc_events
-from di_effect_data.io_runtime import IOManager
-from di_effect_data.monitoring import build_monitoring_snapshot
-from di_effect_data.streaming import register_kafka_io
+from di_effect_core.exceptions.resolution.optional import DependencyError
+from di_effect_data.artifacts.snapshots.monitoring import build_monitoring_snapshot
+from di_effect_data.cdc.state.checkpoint import build_checkpoint
+from di_effect_data.cdc.state.checkpoint import build_watermark
+from di_effect_data.cdc.state.zipper import merge_cdc_events
+from di_effect_data.io.streaming.kafka.registration import register_kafka_io
 from di_effect_stdlib.config.env import get_env
+from examples._runtime.io import build_io_manager
 from examples.advanced_production._streaming.constants import CHECKPOINT_TABLE
 from examples.advanced_production._streaming.constants import KAFKA_BOOTSTRAP_ENV
 from examples.advanced_production._streaming.constants import KAFKA_MAX_MESSAGES
@@ -33,7 +33,7 @@ from examples.advanced_production._streaming.pipeline import build_stage3_stream
 from examples.advanced_production._streaming.types import Event
 
 # ============================================================================
-# Public API
+# Private Helpers
 # ============================================================================
 
 
@@ -86,11 +86,6 @@ def _build_stage3_streaming_payload_summary() -> Dict[str, object]:
     payload = _build_stage3_streaming_payload()
     payload['stage'] = 'stage3'
     return payload
-
-
-# ============================================================================
-# Helpers
-# ============================================================================
 
 
 def _sample_events() -> List[Event]:
@@ -147,8 +142,7 @@ def _load_stream_events() -> Tuple[List[Event], bool]:
         },
     }
     try:
-        io_manager = IOManager()
-        register_kafka_io(io_manager)
+        io_manager = build_io_manager(register_kafka_io)
         events = io_manager.read(meta)
         if not events:
             return _sample_events(), False

@@ -32,7 +32,8 @@
 
 ## Change Preparation
 
-- [x] 0.1 Confirm the dependency-governance drift is an authority-model problem, not another package-specific special case.
+- [x] 0.1 Confirm the dependency-governance drift is an authority-model problem, not another
+  package-specific special case.
 - [x] 0.2 Route the change to `layer-direction` and `proof-baseline`.
 
 ---
@@ -40,7 +41,8 @@
 ## Implementation
 
 - [x] 1.1 Extend `compat_capability_authority` with raw external dependency ownership metadata.
-- [x] 1.2 Derive assembly dependency proof from the authority registry and retire the old core-only rule.
+- [x] 1.2 Derive assembly dependency proof from the authority registry and retire the old core-only
+  rule.
 - [x] 1.3 Update targeted tests and live capability specs.
 
 ---
@@ -56,4 +58,5 @@
 
 ## Closeout
 
-- [x] 3.1 Archive the change after local-first validation passes and the branch is integrated into `dev`.
+- [x] 3.1 Archive the change after local-first validation passes and the branch is integrated into
+  `dev`.

@@ -4,7 +4,8 @@
 - **Status**: Active
 - **Reference map**: [Core Documents Index](README.md)
 
-Five-layer architecture, DSL design, concurrency model, core components, data flow, and module dependencies.
+Five-layer architecture, DSL design, concurrency model, core components, data flow, and module
+dependencies.
 
 ## Prerequisites
 
@@ -32,11 +33,14 @@ This document defines the complete DI + Effect framework architecture based on a
 
 ## Section Index
 
-This entry point keeps stable anchors and links to focused section files under the same-named section folder.
+This entry point keeps stable anchors and links to focused section files under the same-named
+section folder.
 
 - [Architecture Overview](architecture-layers/architecture-overview.md)
 - [Five-Layer Architecture](architecture-layers/five-layer-architecture.md)
 - [Concurrency Model](architecture-layers/concurrency-model.md)
 - [Core Components](architecture-layers/core-components.md)
 - [Data Flow and DSL](architecture-layers/data-flow-and-dsl.md)
-- [Module Dependencies and Extensions](architecture-layers/module-dependencies-and-extensions.md)
+- [Module Dependencies and Extensions][ref-1]
+
+[ref-1]: architecture-layers/module-dependencies-and-extensions.md

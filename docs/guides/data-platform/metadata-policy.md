@@ -14,17 +14,15 @@
 - [Resource URI Enforcement Checklist](#resource-uri-enforcement-checklist)
 - [Config Overrides and Validation Order](#config-overrides-and-validation-order)
 - [Runtime Policy Evaluation Order](#runtime-policy-evaluation-order)
-- [Caching, Resources, SLA, Schema, Retention,
-  Governance](#caching-resources-sla-schema-retention-governance)
+- [Caching, Resources, SLA, Schema, Retention, Governance][ref-1]
 - [Config, YAML Overrides, Secrets](#config-yaml-overrides-secrets)
 
 Notes:
 
 - Policy keys are defined by the policy registry
-  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) (SSOT);
-  [Policy DSL - Metadata
-  Keys](appendix.md#policy-dsl---metadata-keys)
-  is the documentation mirror; CI lints strictly and runtime preserves unknown keys.
+  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][ref-2]) (SSOT);
+  [Policy DSL - Metadata Keys](appendix.md#policy-dsl---metadata-keys) is the documentation mirror;
+  CI lints strictly and runtime preserves unknown keys.
 - When `inputs/outputs` include `ds://` datasets, `dataset.id` + `release.version` are required;
   `dataset.*` mirrors `catalog.*` + `governance.*` ([SSOT-21](../reference/runbook-registry.md)).
 - `ds://` is a logical dataset identifier for metadata and lineage; use `dfs://` only for DolphinDB
@@ -43,11 +41,12 @@ Key takeaways:
 - Metadata keys are validated against the policy registry (SSOT); unknown keys warn at runtime and
   are preserved.
 - Signals (metrics/events) are emitted by adapters and hooks; they are not metadata keys.
-- `script.hash` is a script registry/audit field, not a policy metadata key.
+- `code.hash` is a code artifact registry/audit field, not a policy metadata key.
 - Use policy keys for thresholds (`obs.*`, `sla.*`) and signals for observation (`quality.pass`,
   `data.freshness.s`).
-- The signal dictionary lives in [Signal Dictionary
-  (Minimal)](appendix.md#signal-dictionary-minimal); keep names stable and adapter-emitted.
+- The signal dictionary lives in
+  [Signal Dictionary (Minimal)](appendix.md#signal-dictionary-minimal); keep names stable and
+  adapter-emitted.
 
 ---
 
@@ -78,24 +77,25 @@ Rules:
 
 ## Resource URI Enforcement Checklist
 
-> **Goal**: Enforce `resource.uri`-only scripts and remove deprecated path keys without breaking
-> runs.
+> **Goal**: Enforce `resource.uri`-only scripts and remove obsolete path keys without breaking runs.
 
-1. Inventory pipelines using deprecated script path metadata keys (CI gate `check_script_literals`
+1. Inventory pipelines using obsolete command path metadata keys (CI gate `check_command_literals`
    fails).
-1. Register scripts in resource packs and add `resource.uri` (use `res://<pack>/<path>@<version>`).
-1. Set `resource.type=sql` or `resource.type=ddb` and remove deprecated keys.
+1. Register code artifacts in resource packs and add `resource.uri` (use
+   `res://<pack>/<path>@<version>`).
+1. Set `resource.type=sql` or `resource.type=ddb` and remove obsolete keys.
 1. Update YAML overrides and runtime metadata to pass `resource.uri`; keep
    `sql.params`/`ddb.params`.
-1. Run `python -m scripts.checks.check_script_literals` and `python -m scripts.run.run_policy`
-   via [scripts/checks/check_script_literals.py](../../../scripts/checks/check_script_literals.py)
-   and [scripts/run/run_policy.py](../../../scripts/run/run_policy.py).
+1. Run `di-effect repo check policy command-literals` and `di-effect policy run` via
+   packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli
+   command_surfaces/literals.py ([source][ref-3]) and
+   [packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py][ref-4].
 1. Verify strict resource resolution is enabled by default; pack-relative fallbacks are removed.
 1. Canary a run and verify `di-effect resources resolve` points at the expected file.
-1. Remove deprecated file paths from tracked example scripts and
-   [`docs/guides/usage/code-examples.md`](../usage/code-examples.md), then update script
-   registry references.
-1. Confirm no deprecated script path keys remain in pipelines, overrides, or docs.
+1. Remove obsolete file paths from tracked example modules and
+   [`docs/guides/usage/code-examples.md`](../usage/code-examples.md), then update command registry
+   references.
+1. Confirm no obsolete command path keys remain in pipelines, overrides, or docs.
 
 ---
 
@@ -270,8 +270,9 @@ Precedence:
 | 2     | YAML overrides    | Environment-specific `source.*`/`sink.*`/metadata |
 | 3     | Runtime overrides | Orchestrator context and per-run values           |
 
-Note: Policy conflict precedence is centralized in [Policy Conflict
-Resolution](appendix.md#policy-conflict-resolution); avoid ad-hoc rules in adapters.
+Note: Policy conflict precedence is centralized in
+[Policy Conflict Resolution](appendix.md#policy-conflict-resolution); avoid ad-hoc rules in
+adapters.
 
 Notes:
 
@@ -281,5 +282,10 @@ Notes:
 - Keep secrets in env or secret managers, not YAML.
 - Secrets should be injected via providers and never stored in `PipelineSpec.metadata` or logs.
 - Rotate credentials and audit access outside the pipeline.
-- Source resilience patterns: see
-  [Data Platform - Source Resilience Cheatsheet](connectors.md#data-platform---source-resilience-cheatsheet).
+- Source resilience patterns: see [Data Platform - Source Resilience Cheatsheet][ref-5].
+
+[ref-1]: #caching-resources-sla-schema-retention-governance
+[ref-2]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/command_surfaces/literals.py
+[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py
+[ref-5]: connectors.md#data-platform---source-resilience-cheatsheet

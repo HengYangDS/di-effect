@@ -15,6 +15,6 @@ recoverable history before optional local ref deletion.
 - AND one earlier cleanup run in the same second already populated the default timestamped archive
   root under `preservation-<repo>`
 - WHEN the next cleanup run starts
-- THEN the runtime MUST allocate a distinct off-repo preservation batch root for the later run
+- THEN the runtime MUST allocate a distinct off-repo preservation batch root for the subsequent run
 - AND it MUST preserve the earlier archive payload instead of failing because the first batch root
   already exists

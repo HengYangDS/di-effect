@@ -23,7 +23,7 @@ In scope:
 - add one explicit local task-closeout audit surface that classifies `task/*` worktrees and local
   task refs by closeout state and recommends the canonical next command
 - add one explicit local task-closeout command that composes integration with guarded worktree
-  retirement or ref-only archival as appropriate
+  retirement or ref-only archival according to the stated branch condition
 - update operator docs to make the new closeout flow the default local/offline finish path while
   retaining the lower-level helper commands
 
@@ -48,8 +48,8 @@ None.
   reuse the existing local integration and cleanup helpers without hidden remote writes;
   facet:lifecycle=closeout; facet:surface=git-scripts,docs
 
-If one work item spans multiple independent live capability invariants, split it into
-separate changes or separately classified change units before implementation.
+If one work item spans multiple independent live capability invariants, split it into separate
+changes or separately classified change units before implementation.
 
 ---
 
@@ -57,16 +57,28 @@ separate changes or separately classified change units before implementation.
 
 - Affected code/tests:
 
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/task_closeout.py`
-  - `scripts/git/audit_task_closeout.py`
-  - `scripts/git/closeout_task_branch.py`
-  - `tests/unit/di_effect_tooling/test_task_closeout.py`
-  - `tests/unit/scripts/test_audit_task_closeout.py`
-  - `tests/unit/scripts/test_closeout_task_branch.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/task_closeout/audit.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/task_closeout/closeout.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/task_closeout/cli/audit_task_closeout.py
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/task_closeout/cli/closeout_task_branch.py
+    ```
+
+  - `tests/unit/di_effect_tooling/repo/task_closeout/test_audit.py`
+  - `tests/unit/di_effect_tooling/repo/task_closeout/test_closeout.py`
+  - `tests/unit/di_effect_tooling/repo/task_closeout/cli/test_audit_task_closeout.py`
+  - `tests/unit/di_effect_tooling/repo/task_closeout/cli/test_closeout_task_branch.py`
   - `docs/onboarding/contributing.md`
   - `docs/guides/reference/ide-tooling.md`
   - `docs/guides/reference/runbook-registry.md`
-  - `scripts/README.md`
+  - `docs/guides/reference/runbook-registry.md`
 
 - Interfaces, migrations, or operational risks:
 

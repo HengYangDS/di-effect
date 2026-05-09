@@ -10,34 +10,98 @@ Boundary: local file reads and in-memory parsing only; no compiled-view renderin
 # ============================================================================
 
 from pathlib import Path
+from typing import Callable
 from typing import Dict
 from typing import Optional
 from typing import Tuple
 
-from di_effect_stdlib.config.loaders.files import load_toml_mapping
-from di_effect_tooling.repo.policy_loader import normalize_rel_path
-from di_effect_tooling.repo.repo_ontology.catalog import RepoAssetKind
-from di_effect_tooling.repo.repo_ontology.catalog import RepoRelationType
-from di_effect_tooling.repo.repo_ontology.constants import REPO_ASSET_KINDS_PATH
-from di_effect_tooling.repo.repo_ontology.constants import REPO_AUTHORITY_CONTRACTS_PATH
-from di_effect_tooling.repo.repo_ontology.constants import REPO_PROJECTION_CONTRACTS_PATH
-from di_effect_tooling.repo.repo_ontology.constants import REPO_RELATION_TYPES_PATH
-from di_effect_tooling.repo.repo_ontology.constants import REPO_SURFACE_ROLES_PATH
-from di_effect_tooling.repo.repo_ontology.contracts import RepoAuthorityContract
-from di_effect_tooling.repo.repo_ontology.contracts import RepoOntology
-from di_effect_tooling.repo.repo_ontology.surfaces import RepoProjectionContract
-from di_effect_tooling.repo.repo_ontology.surfaces import RepoSurfaceRole
-from di_effect_tooling.repo.repo_ontology.validation import validate_repo_ontology
-from di_effect_tooling.repo.root import repo_root
+from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
+from di_effect_tooling.repo.repo_ontology.model.authority import RepoAuthorityContract
+from di_effect_tooling.repo.repo_ontology.model.catalog import RepoAssetKind
+from di_effect_tooling.repo.repo_ontology.model.catalog import RepoRelationType
+from di_effect_tooling.repo.repo_ontology.model.constants import REPO_ASSET_KINDS_PATH
+from di_effect_tooling.repo.repo_ontology.model.constants import REPO_AUTHORITY_CONTRACTS_PATH
+from di_effect_tooling.repo.repo_ontology.model.constants import REPO_PROJECTION_CONTRACTS_PATH
+from di_effect_tooling.repo.repo_ontology.model.constants import REPO_RELATION_TYPES_PATH
+from di_effect_tooling.repo.repo_ontology.model.constants import REPO_SURFACE_ROLES_PATH
+from di_effect_tooling.repo.repo_ontology.model.coverage import RepoCoverageTaxonomy
+from di_effect_tooling.repo.repo_ontology.model.ontology import RepoOntology
+from di_effect_tooling.repo.repo_ontology.model.projections import RepoProjectionContract
+from di_effect_tooling.repo.repo_ontology.model.surfaces import RepoSurfaceCoverage
+from di_effect_tooling.repo.repo_ontology.model.surfaces import RepoSurfaceRole
+from di_effect_tooling.repo.repo_ontology.validation.core import validate_repo_ontology
+from di_effect_tooling.repo.runtime.paths.root import repo_root
+from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
 
 # ============================================================================
-# Exports
+# Types and Constants
 # ============================================================================
 
-__all__ = [
-    'load_repo_ontology',
-    'load_repo_ontology_strict',
-]
+_TRANSITION_KIND_BY_PLANE = {
+    'proof': 'proof_transition',
+    'realization': 'realization_transition',
+    'rule': 'rule_transition',
+    'state': 'state_transition',
+    'truth': 'truth_transition',
+}
+_CONTRACT_KIND_BY_EXACT_PATH = {
+    '.config/tooling/repo/action_profile_contracts.toml': 'action_policy',
+    '.config/tooling/repo/artifacts.toml': 'projection_policy',
+    '.config/tooling/repo/command_literals.toml': 'command_policy',
+    '.gitlab-ci.yml': 'ci_policy',
+    'README.md': 'docs_control',
+    'docs/README.md': 'docs_control',
+    'docs/guides/reference/autonomous-execution.md': 'runbook',
+    'docs/guides/reference/runbook-registry.md': 'runbook',
+    'examples/README.md': 'package_policy',
+    'system/routing.toml': 'routing_policy',
+}
+_CONTRACT_KIND_BY_PREFIX = (
+    (('system',), 'kernel_authority'),
+    (('openspec/specs',), 'capability_truth'),
+    (('openspec',), 'lifecycle_policy'),
+    (('docs/adr', 'docs/dec'), 'decision_truth'),
+    (('docs/_meta',), 'docs_control'),
+    (('docs/_generated', 'var/artifacts'), 'projection_policy'),
+    (('.config/tooling/repo/meta',), 'repo_meta'),
+    (('.config/ci',), 'ci_policy'),
+    (('.github', '.gitlab'), 'remote_policy'),
+    (('.config',), 'machine_policy'),
+    (('packages',), 'package_policy'),
+    (('resources',), 'resource_policy'),
+    (('tools', '.githooks'), 'runtime_policy'),
+    (('AGENTS.md', 'rules'), 'agent_entrypoint'),
+    (('skills',), 'skill_policy'),
+    (('tests',), 'proof_policy'),
+    (('var',), 'state_record'),
+)
+_COMMAND_EVIDENCE_PREFIXES = (
+    './di-effect ',
+    'di-effect ',
+    'git ',
+    'mypy ',
+    'openspec ',
+    'pyright ',
+    'pytest ',
+    'python ',
+    'python3 ',
+    'ruff ',
+    'ty ',
+    'uv ',
+)
+_STOP_KIND_BY_KEYWORDS = (
+    (('activation', 'skill'), 'activation_gap'),
+    (('conflict',), 'authority_conflict'),
+    (('boundary', 'leak', 'private'), 'boundary_breach'),
+    (('command',), 'command_drift'),
+    (('lifecycle', 'archive'), 'lifecycle_drift'),
+    (('unowned', 'unregistered', 'duplicate'), 'ownership_drift'),
+    (('publish', 'remote'), 'publication_breach'),
+    (('runtime', 'schedule'), 'runtime_drift'),
+    (('schema', 'malformed', 'invalid'), 'schema_drift'),
+    (('state', 'manual'), 'state_truth_leak'),
+    (('drift', 'stale', 'mismatch'), 'projection_drift'),
+)
 
 # ============================================================================
 # Public API
@@ -45,42 +109,31 @@ __all__ = [
 
 
 def load_repo_ontology(root: Optional[Path] = None) -> RepoOntology:
-    """Load canonical RepoOS records from tracked RepoOS inputs.
-
-    Args:
-        root (Optional[Path]): Repository root override.
-
-    Returns:
-        RepoOntology: Loaded RepoOS records.
-    """
+    """Load canonical RepoOS records from tracked RepoOS inputs."""
     resolved_root = (root or repo_root()).resolve()
     asset_payload = _load_toml_table(resolved_root / REPO_ASSET_KINDS_PATH)
     relation_payload = _load_toml_table(resolved_root / REPO_RELATION_TYPES_PATH)
     surface_payload = _load_toml_table(resolved_root / REPO_SURFACE_ROLES_PATH)
     projection_payload = _load_toml_table(resolved_root / REPO_PROJECTION_CONTRACTS_PATH)
     authority_payload = _load_toml_table(resolved_root / REPO_AUTHORITY_CONTRACTS_PATH)
+    surface_roles = _load_surface_roles(surface_payload.get('surface', []))
     return RepoOntology(
         root=resolved_root.as_posix(),
         asset_kinds=_load_asset_kinds(asset_payload.get('kind', [])),
         relation_types=_load_relation_types(relation_payload.get('relation', [])),
-        surface_roles=_load_surface_roles(surface_payload.get('surface', [])),
+        surface_roles=surface_roles,
         projection_contracts=_load_projection_contracts(projection_payload.get('projection', [])),
         authority_contracts=_load_authority_contracts(authority_payload.get('authority', [])),
+        coverage_taxonomy=_load_coverage_taxonomy(surface_payload.get('coverage_taxonomy', {})),
+        surface_coverages=_load_surface_coverages(
+            surface_payload.get('coverage', []),
+            surface_roles=surface_roles,
+        ),
     )
 
 
 def load_repo_ontology_strict(root: Optional[Path] = None) -> RepoOntology:
-    """Load RepoOS records and raise when semantic validation fails.
-
-    Args:
-        root (Optional[Path]): Repository root override.
-
-    Returns:
-        RepoOntology: Loaded and validated RepoOS records.
-
-    Raises:
-        ValueError: If validation issues are found.
-    """
+    """Load RepoOS records and raise when semantic validation fails."""
     ontology = load_repo_ontology(root)
     issues = validate_repo_ontology(ontology)
     if issues:
@@ -94,19 +147,7 @@ def load_repo_ontology_strict(root: Optional[Path] = None) -> RepoOntology:
 
 
 def _load_toml_table(path: Path) -> Dict[str, object]:
-    """Load one TOML file as a table payload.
-
-    Args:
-        path (Path): Filesystem path.
-
-    Returns:
-        Dict[str, object]: Computed result.
-
-    Raises:
-        FileNotFoundError: Raised when the operation fails.
-        ValueError: Raised when the operation fails.
-        TypeError: Raised when the operation fails.
-    """
+    """Load one TOML file as a table payload."""
     try:
         return load_toml_mapping(path, encoding='utf-8')
     except FileNotFoundError:
@@ -118,18 +159,7 @@ def _load_toml_table(path: Path) -> Dict[str, object]:
 
 
 def _table_rows(raw: object, *, field: str) -> Tuple[Dict[str, object], ...]:
-    """Return one tuple of TOML table rows.
-
-    Args:
-        raw (object): Input raw.
-        field (str): Input field.
-
-    Returns:
-        Tuple[Dict[str, object], ...]: Computed result.
-
-    Raises:
-        TypeError: Raised when the operation fails.
-    """
+    """Return one tuple of TOML table rows."""
     if not isinstance(raw, list):
         raise TypeError(f'RepoOS field `{field}` must be a list[table]')
     rows = []
@@ -141,19 +171,7 @@ def _table_rows(raw: object, *, field: str) -> Tuple[Dict[str, object], ...]:
 
 
 def _required_string(raw: object, *, field: str) -> str:
-    """Return one required normalized string.
-
-    Args:
-        raw (object): Input raw.
-        field (str): Input field.
-
-    Returns:
-        str: Computed result.
-
-    Raises:
-        TypeError: Raised when the operation fails.
-        ValueError: Raised when the operation fails.
-    """
+    """Return one required normalized string."""
     if not isinstance(raw, str):
         raise TypeError(f'RepoOS field `{field}` must be a string')
     value = raw.strip()
@@ -163,15 +181,6 @@ def _required_string(raw: object, *, field: str) -> str:
 
 
 def _path_string(raw: object, *, field: str) -> str:
-    """Return one normalized relative path string.
-
-    Args:
-        raw (object): Input raw.
-        field (str): Input field.
-
-    Returns:
-        str: Computed result.
-    """
     return normalize_rel_path(_required_string(raw, field=field))
 
 
@@ -181,19 +190,7 @@ def _string_tuple(
     field: str,
     normalize_paths: bool = False,
 ) -> Tuple[str, ...]:
-    """Return one normalized tuple of strings.
-
-    Args:
-        raw (object): Input raw.
-        field (str): Input field.
-        normalize_paths (bool): Input normalize paths.
-
-    Returns:
-        Tuple[str, ...]: Computed result.
-
-    Raises:
-        TypeError: Raised when the operation fails.
-    """
+    """Return one normalized tuple of strings."""
     if not isinstance(raw, list):
         raise TypeError(f'RepoOS field `{field}` must be a list[str]')
     values = []
@@ -206,15 +203,84 @@ def _string_tuple(
     return tuple(values)
 
 
+def _optional_string(raw: object, *, field: str) -> str:
+    if raw in (None, ''):
+        return ''
+    return _required_string(raw, field=field)
+
+
+def _coverage_kinds(
+    raw: object,
+    *,
+    field: str,
+    values: Tuple[str, ...],
+    infer_kind: Callable[[str], str],
+) -> Tuple[str, ...]:
+    kinds = _string_tuple(raw, field=field)
+    if kinds:
+        return kinds
+    return tuple(infer_kind(value) for value in values)
+
+
+def _kind_from_prefix(value: str, default: str) -> str:
+    for prefixes, kind in _CONTRACT_KIND_BY_PREFIX:
+        if value.startswith(prefixes):
+            return kind
+    return default
+
+
+def _kind_from_keywords(value: str, default: str) -> str:
+    for keywords, kind in _STOP_KIND_BY_KEYWORDS:
+        if any(keyword in value for keyword in keywords):
+            return kind
+    return default
+
+
+def _infer_contract_kind(path: str) -> str:
+    normalized_path = normalize_rel_path(path)
+    exact_kind = _CONTRACT_KIND_BY_EXACT_PATH.get(normalized_path)
+    if exact_kind:
+        return exact_kind
+    return _kind_from_prefix(normalized_path, 'machine_policy')
+
+
+def _infer_evidence_kind(value: str) -> str:
+    evidence_ref = str(value or '').strip()
+    if evidence_ref.startswith('var/'):
+        return 'file_record' if Path(evidence_ref).suffix else 'directory_record'
+    if evidence_ref.endswith('/'):
+        return 'directory_record'
+    if evidence_ref.startswith(_COMMAND_EVIDENCE_PREFIXES):
+        return 'command_gate'
+    return 'artifact_gate'
+
+
+def _infer_transition_kind(role: Optional[RepoSurfaceRole]) -> str:
+    if role is None:
+        return 'projection_transition'
+    if role.role == 'generated_views' or role.primary_asset_kind == 'GeneratedView':
+        return 'projection_transition'
+    return _TRANSITION_KIND_BY_PLANE.get(role.plane, 'projection_transition')
+
+
+def _infer_stop_kind(value: str) -> str:
+    message = str(value or '').lower()
+    return _kind_from_keywords(message, 'evidence_gap')
+
+
+def _string_keyed_table(raw: object, *, field: str) -> Dict[str, object]:
+    """Return one string-keyed TOML table."""
+    if not isinstance(raw, dict):
+        raise TypeError(f'RepoOS field `{field}` must be a table')
+    values: Dict[str, object] = {}
+    for key, value in raw.items():
+        if not isinstance(key, str):
+            raise TypeError(f'RepoOS field `{field}` must use string keys')
+        values[key] = value
+    return values
+
+
 def _load_asset_kinds(raw: object) -> Tuple[RepoAssetKind, ...]:
-    """Return loaded asset-kind rows.
-
-    Args:
-        raw (object): Input raw.
-
-    Returns:
-        Tuple[RepoAssetKind, ...]: Computed result.
-    """
     rows = _table_rows(raw, field='kind')
     return tuple(
         RepoAssetKind(
@@ -240,14 +306,6 @@ def _load_asset_kinds(raw: object) -> Tuple[RepoAssetKind, ...]:
 
 
 def _load_relation_types(raw: object) -> Tuple[RepoRelationType, ...]:
-    """Return loaded relation-type rows.
-
-    Args:
-        raw (object): Input raw.
-
-    Returns:
-        Tuple[RepoRelationType, ...]: Computed result.
-    """
     rows = _table_rows(raw, field='relation')
     return tuple(
         RepoRelationType(
@@ -259,14 +317,6 @@ def _load_relation_types(raw: object) -> Tuple[RepoRelationType, ...]:
 
 
 def _load_surface_roles(raw: object) -> Tuple[RepoSurfaceRole, ...]:
-    """Return loaded surface-role rows.
-
-    Args:
-        raw (object): Input raw.
-
-    Returns:
-        Tuple[RepoSurfaceRole, ...]: Computed result.
-    """
     rows = _table_rows(raw, field='surface')
     return tuple(
         RepoSurfaceRole(
@@ -283,15 +333,95 @@ def _load_surface_roles(raw: object) -> Tuple[RepoSurfaceRole, ...]:
     )
 
 
+def _load_coverage_taxonomy(raw: object) -> RepoCoverageTaxonomy:
+    table = _string_keyed_table(raw, field='coverage_taxonomy')
+    return RepoCoverageTaxonomy(
+        contract_kinds=_string_tuple(
+            table.get('contract_kinds', []),
+            field='coverage_taxonomy.contract_kinds',
+        ),
+        evidence_kinds=_string_tuple(
+            table.get('evidence_kinds', []),
+            field='coverage_taxonomy.evidence_kinds',
+        ),
+        transition_kinds=_string_tuple(
+            table.get('transition_kinds', []),
+            field='coverage_taxonomy.transition_kinds',
+        ),
+        stop_kinds=_string_tuple(
+            table.get('stop_kinds', []),
+            field='coverage_taxonomy.stop_kinds',
+        ),
+    )
+
+
+def _load_surface_coverages(
+    raw: object,
+    *,
+    surface_roles: Tuple[RepoSurfaceRole, ...],
+) -> Tuple[RepoSurfaceCoverage, ...]:
+    rows = _table_rows(raw, field='coverage')
+    roles_by_path = {role.path: role for role in surface_roles}
+    coverages = []
+    for item in rows:
+        surface_path = _path_string(item.get('surface_path', ''), field='coverage.surface_path')
+        coverages.append(
+            _load_surface_coverage(
+                item,
+                surface_path=surface_path,
+                surface_role=roles_by_path.get(surface_path),
+            )
+        )
+    return tuple(coverages)
+
+
+def _load_surface_coverage(
+    item: Dict[str, object],
+    *,
+    surface_path: str,
+    surface_role: Optional[RepoSurfaceRole],
+) -> RepoSurfaceCoverage:
+    contracts = _string_tuple(
+        item.get('contracts', []),
+        field='coverage.contracts',
+        normalize_paths=True,
+    )
+    evidence = _string_tuple(item.get('evidence', []), field='coverage.evidence')
+    transition = _required_string(
+        item.get('transition', ''),
+        field='coverage.transition',
+    )
+    stop = _required_string(item.get('stop', ''), field='coverage.stop')
+    return RepoSurfaceCoverage(
+        surface_path=surface_path,
+        subject=_required_string(item.get('subject', ''), field='coverage.subject'),
+        contracts=contracts,
+        contract_kinds=_coverage_kinds(
+            item.get('contract_kinds', []),
+            field='coverage.contract_kinds',
+            values=contracts,
+            infer_kind=_infer_contract_kind,
+        ),
+        transition=transition,
+        transition_kind=_optional_string(
+            item.get('transition_kind', ''),
+            field='coverage.transition_kind',
+        )
+        or _infer_transition_kind(surface_role),
+        evidence=evidence,
+        evidence_kinds=_coverage_kinds(
+            item.get('evidence_kinds', []),
+            field='coverage.evidence_kinds',
+            values=evidence,
+            infer_kind=_infer_evidence_kind,
+        ),
+        stop=stop,
+        stop_kind=_optional_string(item.get('stop_kind', ''), field='coverage.stop_kind')
+        or _infer_stop_kind(stop),
+    )
+
+
 def _load_projection_contracts(raw: object) -> Tuple[RepoProjectionContract, ...]:
-    """Return loaded projection-contract rows.
-
-    Args:
-        raw (object): Input raw.
-
-    Returns:
-        Tuple[RepoProjectionContract, ...]: Computed result.
-    """
     rows = _table_rows(raw, field='projection')
     return tuple(
         RepoProjectionContract(
@@ -315,14 +445,6 @@ def _load_projection_contracts(raw: object) -> Tuple[RepoProjectionContract, ...
 
 
 def _load_authority_contracts(raw: object) -> Tuple[RepoAuthorityContract, ...]:
-    """Return loaded authority-contract rows.
-
-    Args:
-        raw (object): Input raw.
-
-    Returns:
-        Tuple[RepoAuthorityContract, ...]: Computed result.
-    """
     rows = _table_rows(raw, field='authority')
     return tuple(
         RepoAuthorityContract(

@@ -6,8 +6,8 @@
 
 ### Requirement: YouTrack Runtime Readiness Uses One Canonical Env Resolver
 
-Local YouTrack runtime readiness, env overlay loading, and proof scripts MUST resolve canonical
-base URL, MCP URL, auth header, and runtime endpoint details through one shared typed YouTrack env
+Local YouTrack runtime readiness, env overlay loading, and proof scripts MUST resolve canonical base
+URL, MCP URL, auth header, and runtime endpoint details through one shared typed YouTrack env
 resolver.
 
 #### Scenario: local loopback drift normalizes to the canonical tracked port
@@ -20,8 +20,7 @@ resolver.
 
 #### Scenario: runtime probes consume typed YouTrack runtime details
 
-- GIVEN a runtime probe, bootstrap path, or proof script needs the effective local YouTrack
-  endpoint
+- GIVEN a runtime probe, bootstrap path, or proof script needs the effective local YouTrack endpoint
 - WHEN it resolves YouTrack runtime details
 - THEN it MUST consume the shared typed YouTrack env config
 - AND it MUST NOT reconstruct the endpoint contract through a separate script-local parser

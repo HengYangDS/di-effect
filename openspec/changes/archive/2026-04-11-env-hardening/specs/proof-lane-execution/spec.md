@@ -27,8 +27,8 @@ standalone CLI apps.
 
 ### Requirement: Governed Typer Conversions Preserve Shared CLI Config Semantics
 
-Governed Typer-based script entrypoints used by proof surfaces MUST preserve the shared CLI config
-contract after migration from ad hoc script CLIs.
+Governed Typer-based outer command surfaces used by proof surfaces MUST preserve the shared CLI
+config contract after migration from ad hoc script CLIs.
 
 #### Scenario: converted Typer scripts keep the shared config surface
 

@@ -59,18 +59,18 @@ reflection report is the place where those active decisions remain visible after
 
 ## Decisions
 
-- DECISION: keep `subject + reuse` as the minimal planning kernel. RATIONALE: `subject` answers
-  what semantic object is changing; `reuse` answers whether the repository should reuse, extend,
-  extract, or create an owner. Together they frontload both ownership and compaction intent.
+- DECISION: keep `subject + reuse` as the minimal planning kernel. RATIONALE: `subject` answers what
+  semantic object is changing; `reuse` answers whether the repository should reuse, extend, extract,
+  or create an owner. Together they frontload both ownership and compaction intent.
 - DECISION: keep official OpenSpec CLI semantics primary and extend them through tracked schema,
-  skills, and validators only. RATIONALE: this preserves one lifecycle authority and avoids a
-  second workflow dialect.
+  skills, and validators only. RATIONALE: this preserves one lifecycle authority and avoids a second
+  workflow dialect.
 - DECISION: treat `reuse=extract` as a topology move that requires `design.md`. RATIONALE: extract
   decisions are exactly where duplicate implementations and owner drift get smuggled in unless the
   current owner-absorption argument is made explicit.
-- DECISION: project active routing kernel signals through the existing governance reflection
-  report. RATIONALE: the feedback loop should reuse the current report plane instead of inventing a
-  second meta report.
+- DECISION: project active routing kernel signals through the existing governance reflection report.
+  RATIONALE: the feedback loop should reuse the current report plane instead of inventing a second
+  meta report.
 - DECISION: retire residue through compaction, not compatibility shells. RATIONALE: when a change
   chooses `extract` or `new`, the design must name which duplicate or residual surfaces will be
   consolidated or removed rather than allowing long-lived overlap.
@@ -94,13 +94,13 @@ reflection report is the place where those active decisions remain visible after
 - Keep shared propose/workflow entrypoints aligned with the same preflight.
 - Keep completeness and surface aggregates enforcing `design.md` for `reuse=extract`.
 - Use governance reflection output as the current review surface for active subject/reuse drift.
-- Later archive this change into live specs once broader convergence work is ready to fold in.
+- Subsequent archive this change into live specs once broader convergence work is ready to fold in.
 
 ---
 
 ## Open Questions
 
-- Should a later change require structured no-reuse rationale for `reuse=new` in addition to the
+- Should a follow-up change require structured no-reuse rationale for `reuse=new` in addition to the
   current new-capability evidence?
 - Should governance reflection eventually project unresolved residue-retirement items as a separate
   compaction backlog, or is the existing report sufficient?

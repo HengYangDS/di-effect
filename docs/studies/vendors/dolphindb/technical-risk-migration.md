@@ -39,4 +39,4 @@
 ### DDB-05.06.03 Rollback strategy
 
 - Roll back within compatibility constraints.
-- Use replay to repair data if needed.
+- Use replay to repair data if the relevant scope requires it.

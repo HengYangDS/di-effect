@@ -4,11 +4,9 @@
 # Imports
 # ============================================================================
 
-import functools
-
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
-from di_effect_stdlib.logging.output import ConsoleOutput
+from examples._runtime.output import example_output
 from examples.orchestration._factor_scheduler.calculator import FactorCalculator
 from examples.orchestration._factor_scheduler.constants import DEFAULT_FACTORS
 from examples.orchestration._factor_scheduler.constants import DEFAULT_LOOKBACK_DAYS
@@ -16,9 +14,9 @@ from examples.orchestration._factor_scheduler.constants import DEFAULT_TARGET_DA
 from examples.orchestration._factor_scheduler.constants import DEFAULT_UNIVERSE
 from examples.orchestration._factor_scheduler.constants import PRINT_WIDTH
 from examples.orchestration._factor_scheduler.scheduler import FactorScheduler
-from examples.orchestration._factor_scheduler.services import CacheService
-from examples.orchestration._factor_scheduler.services import DatabaseConnection
-from examples.orchestration._factor_scheduler.services import StorageService
+from examples.orchestration._factor_scheduler.services.cache import CacheService
+from examples.orchestration._factor_scheduler.services.database import DatabaseConnection
+from examples.orchestration._factor_scheduler.services.storage import StorageService
 from examples.orchestration._factor_scheduler.types import FactorConfig
 
 # ============================================================================
@@ -40,7 +38,7 @@ def run_factor_scheduler_demo() -> int:
         - SINGLETON scope for shared infrastructure (DB, Cache, Storage)
         - Result monad for explicit error handling (no exceptions)
         - Separation of concerns (Infrastructure vs Business Logic)
-        - Easy testing (swap real services with mocks via DI)
+        - Focused testing (swap real services with mocks via DI)
 
     Production Considerations:
         - Replace simulated services with real implementations
@@ -49,10 +47,10 @@ def run_factor_scheduler_demo() -> int:
         - Add observability (metrics, tracing, structured logging)
         - Use async/await for concurrent factor calculation
 
-    Returns:
+    Result:
         int: Exit code for CLI execution.
     """
-    output = _output()
+    output = example_output('di-effect.examples.factor_scheduler')
     output.section(
         'Factor Calculation Scheduler - Quantitative Platform Orchestration', width=PRINT_WIDTH
     )
@@ -98,21 +96,16 @@ def run_factor_scheduler_demo() -> int:
 
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
 def _related_examples() -> None:
     """Related examples for learning progression.
 
-    Previous: examples/quant_scenarios/daily_factor_pipeline.py - Pipeline DSL approach
-    Alternative: examples/dsl_and_pipelines/pipeline.py - Compare with pipeline pattern
-    See also: examples/advanced_production/monitoring.py - Add observability
-    Pattern: Service orchestration with DI - real-world quantitative platform scenario
+    Notes:
+        Previous: examples/quant_scenarios/daily_factor_pipeline.py - Pipeline DSL approach
+        Alternative: examples/dsl_and_pipelines/pipeline.py - Compare with pipeline pattern
+        See also: examples/advanced_production/monitoring.py - Add observability
+        Pattern: Service orchestration with DI - real-world quantitative platform scenario
     """
-
-
-@functools.lru_cache(maxsize=1)
-def _output() -> ConsoleOutput:
-    """Return shared output emitter."""
-    return ConsoleOutput('di-effect.examples.factor_scheduler')

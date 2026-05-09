@@ -4,18 +4,21 @@
 # Imports
 # ============================================================================
 
-from di_effect_data.io_runtime import IOManager
-from di_effect_data.memmap.io import register_memmap_io
-from di_effect_dataeng.io_connectors.registry import register_dolphindb_io
+from di_effect_data.io.connectors.registration.database.dolphindb.register import (
+    register_dolphindb_io,
+)
+from di_effect_data.io.runtime.manager import IOManager
+from di_effect_data.memmap.runtime.io import register_memmap_io
+from examples._runtime.io import build_io_manager
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
-def _build_io_manager(reader, np) -> IOManager:
+def _build_io_manager(reader: object, np: object) -> IOManager:
     """Build io manager."""
-    manager = IOManager()
-    register_dolphindb_io(manager, reader=reader)
-    register_memmap_io(manager, module=np)
-    return manager
+    return build_io_manager(
+        lambda manager: register_dolphindb_io(manager, reader=reader),
+        lambda manager: register_memmap_io(manager, module=np),
+    )

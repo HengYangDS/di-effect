@@ -17,14 +17,11 @@ This blueprint answers one question: if a mechanism exists, where does it belong
 
 1. [BP-001 Repository Mechanism Landscape](./bp-001-repository-mechanism-landscape.md) records the
    current as-is surface area.
-1. [BP-002 Local-First Pluggable Architecture](./bp-002-local-first-pluggable-architecture.md)
-   records the architectural direction for local-first governance and reusable capability layers.
-1. [BP-022 Repo Ontology and RepoOS Control Plane](./bp-022-repo-ontology-and-repoos-control-plane.md)
-   captures repository-wide ontology inputs.
-1. [BP-023 Subject-Transition Kernel Blueprint](./bp-023-claim-centric-living-system-blueprint.md)
-   defines the semantic kernel.
-1. [BP-025 Kernel Convergence and Residue Erasure](./bp-025-kernel-convergence-and-residue-erasure.md)
-   defines destructive migration waves.
+1. [BP-002 Local-First Pluggable Architecture][ref-1] records the architectural direction for
+   local-first governance and reusable capability layers.
+1. [BP-022 Repo Ontology and RepoOS Control Plane][ref-2] captures repository-wide ontology inputs.
+1. [BP-023 Subject-Transition Kernel Blueprint][ref-3] defines the semantic kernel.
+1. [BP-025 Kernel Convergence and Residue Erasure][ref-4] defines destructive migration waves.
 
 ---
 
@@ -58,27 +55,27 @@ prevented from re-promoting themselves into active authority.
 
 ## Convergence Matrix
 
-| Mechanism family                            | Kernel plane                   | Canonical owner or anchor                            | Disposition                     |
-| ------------------------------------------- | ------------------------------ | ---------------------------------------------------- | ------------------------------- |
-| `system/tao.md`                             | `tao`                          | `system/tao.md`                                      | keep                            |
-| `system/pivots.toml`                        | `transition`                   | `system/pivots.toml`                                 | keep                            |
-| OpenSpec capabilities and changes           | `owner` + `transition`         | `openspec/specs/`, `openspec/changes/`               | keep                            |
-| ADR, DEC, active blueprints                 | `owner`                        | `docs/adr/`, `docs/dec/`, active blueprint chain     | keep                            |
-| DocOS registries and stable paths           | `owner`                        | `docs/_meta/**`                                      | keep                            |
-| RepoOS policy registries                    | `owner`                        | `.config/tooling/repo/**`                            | keep                            |
-| MCP assembly and target export rules        | `owner`                        | `.config/tooling/mcp/**`                             | keep                            |
-| task worktrees, leases, local control plane | `transition`                   | repo-local collaboration runtime                     | keep                            |
-| GitLab review, CI, branch publication       | `projection`                   | GitLab                                               | keep as remote projection       |
-| Temporal workflows and workers              | `transition`                   | `tools/autonomy/**` and runtime managers             | keep                            |
-| repo-owned local PostgreSQL stacks          | `transition` runtime substrate | Docker Compose + `var/tools/<stack>/`                | keep as Docker-first            |
-| package code and shared primitives          | `owner` realization            | `packages/**`                                        | keep and compact                |
-| check scripts, tests, run orchestrators     | `transition` proof fabric      | `scripts/**`, `tests/**`                             | keep                            |
-| opportunity discovery and tuning loops      | `transition` + `chronicle`     | Chronicle-first evidence signals + task sync reports | keep and converge               |
-| generated docs, scorecards, dashboards      | `projection`                   | generated outputs                                    | keep as derived only            |
-| archived bootstrap-registry artifacts       | `compatibility`                | historical carry-over only                           | keep in archive only            |
-| `var/tools/agents/**`                       | `projection`                   | local coordination leases, board, and locks          | keep as runtime projection only |
-| `YouTrack`                                  | `compatibility` projection     | optional legacy provider                             | demote then retire              |
-| fixed-seat language and seat numerology     | `compatibility` ontology       | historical collaboration residue                     | demote then retire              |
+| Mechanism family                            | Kernel plane                   | Canonical owner or anchor                                                       | Disposition                     |
+| ------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------- | ------------------------------- |
+| `system/tao.md`                             | `tao`                          | `system/tao.md`                                                                 | keep                            |
+| `system/routing.toml`                       | `transition`                   | `system/routing.toml`                                                           | keep                            |
+| OpenSpec capabilities and changes           | `owner` + `transition`         | `openspec/specs/`, `openspec/changes/`                                          | keep                            |
+| ADR, DEC, active blueprints                 | `owner`                        | `docs/adr/`, `docs/dec/`, active blueprint chain                                | keep                            |
+| DocOS registries and stable paths           | `owner`                        | `docs/_meta/**`                                                                 | keep                            |
+| RepoOS policy registries                    | `owner`                        | `.config/tooling/repo/**`                                                       | keep                            |
+| MCP assembly and target export rules        | `owner`                        | `.config/tooling/mcp/**`                                                        | keep                            |
+| task worktrees, leases, local control plane | `transition`                   | repo-local collaboration runtime                                                | keep                            |
+| GitLab review, CI, branch publication       | `projection`                   | GitLab                                                                          | keep as remote projection       |
+| Temporal workflows and workers              | `transition`                   | `tools/autonomy/**` and runtime managers                                        | keep                            |
+| repo-owned local PostgreSQL stacks          | `transition` runtime substrate | Docker Compose + `var/tools/<stack>/`                                           | keep as Docker-first            |
+| package code and shared primitives          | `owner` realization            | `packages/**`                                                                   | keep and compact                |
+| command checks, tests, run orchestrators    | `transition` proof fabric      | `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/**`, `tests/**` | keep                            |
+| opportunity discovery and tuning loops      | `transition` + `chronicle`     | Chronicle-first evidence signals + task sync reports                            | keep and converge               |
+| generated docs, scorecards, dashboards      | `projection`                   | generated outputs                                                               | keep as derived only            |
+| archived bootstrap-registry artifacts       | `compatibility`                | historical carry-over only                                                      | keep in archive only            |
+| `var/tools/control_plane/**`                | `projection`                   | local coordination leases, board, and locks                                     | keep as runtime projection only |
+| historical second-authority residue         | `compatibility` projection     | noncanonical second authority                                                   | delete                          |
+| fixed-seat language and seat numerology     | `compatibility` ontology       | historical collaboration residue                                                | demote then retire              |
 
 ---
 
@@ -86,7 +83,7 @@ prevented from re-promoting themselves into active authority.
 
 ### Governance And Design
 
-- `system/**` defines laws, routing pivots, and machine-readable guardrails.
+- `system/**` defines Tao source text, routing, and machine-readable guardrails.
 - `openspec/**` remains normative behavior and change truth.
 - `docs/adr/**`, `docs/dec/**`, and the active blueprint chain remain decision truth.
 - `.config/tooling/repo/**` remains the repo policy and ontology input family.
@@ -138,9 +135,14 @@ prevented from re-promoting themselves into active authority.
 ## Acceptance Criteria
 
 1. Every active mechanism family can be located in one row of this map.
-1. No active mechanism still requires `YouTrack`, fixed seats, or the archived bootstrap-registry
-   snapshot to remain the semantic center.
+1. No active mechanism still requires historical second-authority residue, fixed seats, or the
+   archived bootstrap-registry snapshot to remain the semantic center.
 1. New automation can determine whether it is mutating an owner, executing a transition, or merely
    creating a projection.
 1. The repository can keep reducing duplicate code, duplicate docs, and late-stage drift without
    adding more governance islands.
+
+[ref-1]: ./bp-002-local-first-pluggable-architecture.md
+[ref-2]: ./bp-022-repo-ontology-and-repoos-control-plane.md
+[ref-3]: ./bp-023-subject-transition-kernel-blueprint.md
+[ref-4]: ./bp-025-kernel-convergence-and-residue-erasure.md

@@ -21,9 +21,9 @@ Current split entry points: [`application-patterns.md`](application-patterns.md)
 - [Core Code Examples - Conventions & Types](conventions-types.md): conventions and type system
   examples.
 - [Core Code Examples - Application Patterns](application-patterns.md): application patterns and
-  minimization
-  examples.
+  minimization examples.
 - [DI+Effect Framework Migration Guide](migration-guide.md): migration guide.
-- [Enterprise Positioning and Infinite Extensibility - Matured View](enterprise-positioning.md):
-  enterprise positioning and
-  extensibility.
+- [Enterprise Positioning and Infinite Extensibility - Matured View][ref-1]: enterprise positioning
+  and extensibility.
+
+[ref-1]: enterprise-positioning.md

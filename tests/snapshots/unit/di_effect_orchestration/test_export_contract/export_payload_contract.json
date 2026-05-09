@@ -2,25 +2,36 @@
   "context": {
     "attempt": 2,
     "run_id": "run_adapter_001",
+    "run_key": null,
     "schedule_time": "2026-02-05T00:00:00Z",
     "task_id": "task_001",
     "upstream_tasks": [
       "extract"
     ]
   },
+  "description": null,
   "edges": [
     [
       "extract",
       "load"
     ]
   ],
+  "governance": {
+    "audit.sink": null,
+    "mode": "batch",
+    "owner": null,
+    "ownership.contact": null,
+    "ownership.team": null,
+    "release.version": null,
+    "tags": []
+  },
   "ir": {
     "cas": {
-      "hash": "sha256:64082fc5acfcb5ae4262e3f45330c22a2af3782cbbd25ed412df396b183bb662",
-      "path": "var/artifacts/ir-cas/pipeline-ir/64082fc5acfcb5ae4262e3f45330c22a2af3782cbbd25ed412df396b183bb662.json"
+      "hash": "sha256:4b751c099bbbec0e15fc865b4e1ac47bbab80ee0b163563ca700aada7a3282ed",
+      "path": "var/artifacts/ir-cas/pipeline-ir/4b751c099bbbec0e15fc865b4e1ac47bbab80ee0b163563ca700aada7a3282ed.json"
     },
     "envelope": {
-      "pipeline.ir.hash": "sha256:64082fc5acfcb5ae4262e3f45330c22a2af3782cbbd25ed412df396b183bb662",
+      "pipeline.ir.hash": "sha256:4b751c099bbbec0e15fc865b4e1ac47bbab80ee0b163563ca700aada7a3282ed",
       "policy.profile": "base",
       "policy.registry.version": "1.0.0",
       "run_id": "run_20260205_001"
@@ -42,6 +53,9 @@
         "load"
       ],
       "owner": null,
+      "roots": [
+        "extract"
+      ],
       "run_context": {
         "as_of": "2024-12-31T00:00:00+00:00",
         "asset_class": "equity",
@@ -99,6 +113,46 @@
     "query_logical": null
   },
   "issues": [],
+  "lineage": {
+    "assets": [
+      {
+        "key": [
+          "raw"
+        ],
+        "kind": "value",
+        "name": "raw"
+      }
+    ],
+    "datasets": [],
+    "tasks": [
+      {
+        "inputs": [],
+        "outputs": [
+          {
+            "key": [
+              "raw"
+            ],
+            "kind": "value",
+            "name": "raw"
+          }
+        ],
+        "task_id": "extract"
+      },
+      {
+        "inputs": [
+          {
+            "key": [
+              "raw"
+            ],
+            "kind": "value",
+            "name": "raw"
+          }
+        ],
+        "outputs": [],
+        "task_id": "load"
+      }
+    ]
+  },
   "name": "orders_daily",
   "order": [
     "extract",
@@ -107,6 +161,9 @@
   "pipeline_metadata": {
     "catalog.name": "orders"
   },
+  "roots": [
+    "extract"
+  ],
   "run_context": {
     "as_of": "2024-12-31T00:00:00+00:00",
     "asset_class": "equity",
@@ -120,10 +177,27 @@
     "symbology_id": "INTERNAL_V1",
     "universe_id": "CSI300"
   },
+  "schedule": null,
   "tasks": [
     {
-      "callable": "test_export_contract._extract",
+      "assets": {
+        "inputs": [],
+        "outputs": [
+          {
+            "key": [
+              "raw"
+            ],
+            "kind": "value",
+            "name": "raw"
+          }
+        ]
+      },
+      "callable": "tests.unit.di_effect_orchestration.test_export_contract._extract",
+      "downstream_tasks": [
+        "load"
+      ],
       "inputs": [],
+      "io_kind": "compute",
       "metadata": {
         "catalog.name": "orders"
       },
@@ -146,22 +220,66 @@
       },
       "tags": [],
       "task_id": "extract",
-      "timeout_s": null
+      "timeout_s": null,
+      "upstream_tasks": []
     },
     {
-      "callable": "test_export_contract._load",
+      "assets": {
+        "inputs": [
+          {
+            "key": [
+              "raw"
+            ],
+            "kind": "value",
+            "name": "raw"
+          }
+        ],
+        "outputs": []
+      },
+      "callable": "tests.unit.di_effect_orchestration.test_export_contract._load",
+      "downstream_tasks": [],
       "inputs": [
         "raw"
       ],
+      "io_kind": "compute",
       "metadata": {
         "catalog.name": "orders"
       },
       "outputs": [],
       "retries": 0,
-      "run_context": null,
+      "run_context": {
+        "as_of": "2024-12-31T00:00:00+00:00",
+        "asset_class": "equity",
+        "calendar_id": "SSE",
+        "dataset_version": null,
+        "frequency": "1d",
+        "market": "CN-A",
+        "mode": "backfill",
+        "run_id": "run_20260205_001",
+        "session_id": null,
+        "symbology_id": "INTERNAL_V1",
+        "universe_id": "CSI300"
+      },
       "tags": [],
       "task_id": "load",
-      "timeout_s": null
+      "timeout_s": null,
+      "upstream_tasks": [
+        "extract"
+      ]
     }
-  ]
+  ],
+  "trigger": {
+    "backfill_event_window": null,
+    "backfill_window": null,
+    "dedup_key": null,
+    "event": null,
+    "kind": "manual",
+    "late_policy": null,
+    "partition_granularity": null,
+    "partition_key": null,
+    "partition_timezone": null,
+    "run_key": null,
+    "schedule": null,
+    "source": null
+  }
 }

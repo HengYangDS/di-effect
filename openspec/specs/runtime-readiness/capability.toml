@@ -3,7 +3,6 @@ owner_object = "tool-runtime-readiness"
 primary_invariant = "runtime health and readiness controls"
 routing_question = "Is the change about Docker-first runtime assumptions, doctor checks, probes, or readiness gating?"
 decision_axes = ["lifecycle", "surface", "execution", "consumer", "authority"]
-aliases = []
 
 [recommended_facets]
 lifecycle = ["runtime", "validation"]

@@ -11,10 +11,11 @@ from typing import Mapping
 
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.spec.core import StepSpec
-from di_effect_orchestration.airflow import AirflowAdapter
-from di_effect_orchestration.xcom import cleanup_external_payloads
-from di_effect_orchestration.xcom import externalize_payload
-from di_effect_orchestration.xcom import materialize_payload
+from di_effect_orchestration.platforms.airflow import build_airflow_projection_bundle
+from di_effect_orchestration.platforms.xcom import cleanup_external_payloads
+from di_effect_orchestration.platforms.xcom import externalize_payload
+from di_effect_orchestration.platforms.xcom import materialize_payload
+from di_effect_orchestration.runtime.compilation import compile_orchestration_source
 from examples.quant_scenarios._daily_factor_pipeline._airflow.context import _AirflowStepContext
 from examples.quant_scenarios._daily_factor_pipeline._airflow.context import (
     _build_airflow_step_context,
@@ -22,28 +23,32 @@ from examples.quant_scenarios._daily_factor_pipeline._airflow.context import (
 from examples.quant_scenarios._daily_factor_pipeline._airflow.pipeline import (
     _build_quant_daily_airflow_pipeline,
 )
+from examples.quant_scenarios._daily_factor_pipeline._pipeline.io import _build_io_manager
 from examples.quant_scenarios._daily_factor_pipeline.dolphindb import _connect_dolphindb_from_env
 from examples.quant_scenarios._daily_factor_pipeline.mysql import _connect_mysql_from_env
-from examples.quant_scenarios._daily_factor_pipeline.pipeline import _build_io_manager
 
 # ============================================================================
-# Public API
+# Private Helpers
 # ============================================================================
 
 
 def _export_airflow_payload(spec: PipelineSpec) -> Dict[str, object]:
     """Build export airflow payload."""
-    adapter = AirflowAdapter()
-    return dict(adapter.export(spec))
+    compiled = compile_orchestration_source(spec, None)
+    bundle = build_airflow_projection_bundle(compiled, include_dag=False)
+    return dict(bundle.projection('payload'))
 
 
-def _run_quant_daily_airflow_step(*, step_name: str, **context) -> object:
+def _run_quant_daily_airflow_step(*, step_name: str, **context: object) -> object:
     """Run a named Airflow step with the quant daily factor pipeline."""
-    spec = _build_quant_daily_airflow_pipeline()
+    step_ctx = _build_airflow_step_context(context)
+    spec = _build_quant_daily_airflow_pipeline(
+        checkpoint_path=step_ctx.base_dir / 'snapshot_checkpoint.json',
+        trade_date=step_ctx.trade_date,
+    )
     dataset_producers = _build_dataset_producers(spec)
     step = spec.step(step_name)
     meta = step.metadata or {}
-    step_ctx = _build_airflow_step_context(context)
 
     if step.name == 'cleanup_xcom':
         return _run_airflow_cleanup(step_ctx)
@@ -61,11 +66,6 @@ def _run_quant_daily_airflow_step(*, step_name: str, **context) -> object:
         context=context,
         step_ctx=step_ctx,
     )
-
-
-# ============================================================================
-# Helpers
-# ============================================================================
 
 
 def _step_output_key(step: StepSpec) -> str:

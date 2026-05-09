@@ -9,16 +9,16 @@ from typing import Dict
 from typing import Mapping
 from typing import Optional
 
-from di_effect_data.io_spec.dolphindb import dolphindb_sink
-from di_effect_data.io_spec.files import file_sink
-from di_effect_data.io_spec.rdbms import rdbms_source
-from di_effect_data.metadata_keys import RESOURCE_URI as RESOURCE_URI_KEY
-from di_effect_data.metadata_keys import SQL_DIALECT as SQL_DIALECT_KEY
+from di_effect_adapters.database.sql.keys import SQL_DIALECT as SQL_DIALECT_KEY
+from di_effect_data.io.spec.database.dolphindb.sink import dolphindb_sink
+from di_effect_data.io.spec.database.rdbms.source import rdbms_source
+from di_effect_data.io.spec.file import file_sink
+from di_effect_data.metadata.keys.resource import RESOURCE_URI as RESOURCE_URI_KEY
+from di_effect_data.pipeline.dsl.steps import extract_step
+from di_effect_data.pipeline.dsl.steps import load_step
+from di_effect_data.pipeline.dsl.steps import pipeline
 from di_effect_data.pipeline.spec.core import PipelineSpec
-from di_effect_data.pipeline.steps import extract_step
-from di_effect_data.pipeline.steps import load_step
-from di_effect_data.pipeline.steps import pipeline
-from di_effect_data.runtime import RunContext
+from di_effect_data.runtime.context import RunContext
 from examples.quant_scenarios._daily_factor_pipeline._pipeline.sources import (
     _build_quant_daily_extract_step,
 )
@@ -59,7 +59,7 @@ from examples.quant_scenarios._daily_factor_pipeline.constants import TABLE_NAME
 from examples.solutions.data_platform._shared._run_context import build_run_context
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 

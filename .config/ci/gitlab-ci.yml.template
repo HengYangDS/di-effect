@@ -12,7 +12,7 @@ stages:
 - policy
 - docs
 - architecture
-- compat
+- portability
 - test
 
 # ==============================================================================
@@ -50,7 +50,7 @@ cache:
   paths:
   - .cache/pip
   - var/cache/cli_smoke.json
-  - var/cache/cli_scripts.json
+  - var/cache/cli_commands.json
   - var/cache/cli_docstrings.json
   - var/cache/cli_inventory.json
 
@@ -93,7 +93,7 @@ before_script:
     # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.txt
     # python -m pip install -r .config/requirements/requirements-optional-pydantic1.txt
   fi
-- python -m scripts.checks.check_dev_toolchain_runtime
+- di-effect repo check runtime dev-toolchain
 
 .install_node_24: &install_node_24 |
   set -e
@@ -137,13 +137,13 @@ policy:
   - mkdir -p var/artifacts/likec4 var/reports/compliance
   - printf 'placeholder\n' > var/artifacts/likec4/placeholder.txt
   - printf 'placeholder\n' > var/reports/compliance/placeholder.txt
-  - python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
+  - di-effect workspace ide sync --check --ide-dir .config/ide/pycharm
   - *install_node_24
   - *install_actionlint
   - |
     if [ "${DI_EFFECT_LIKEC4:-0}" = "1" ]; then
       if command -v npm >/dev/null 2>&1; then
-        python -m di_effect_tooling.tools.likec4 -- gen mermaid --cwd tools/likec4/models
+        di-effect tools likec4 -- gen mermaid --cwd tools/likec4/models
       else
         echo "npm not found; LikeC4 generation skipped."
         if [ "${DI_EFFECT_LIKEC4_REQUIRED:-0}" = "1" ]; then
@@ -175,18 +175,42 @@ policy:
     if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
       base=""
     fi
-    if [ -n "${base}" ] && git diff --name-only --diff-filter=ACMRT "${base}" "${head}" | grep -E '^(openspec/|scripts/run/run_spec_toolchain_probe\.py|packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native\.py|docs/guides/reference/spec-workflow\.md)' >/dev/null 2>&1; then
-      python -m scripts.sync.sync_local_mcp_config --ensure-venv
-      python -m scripts.run.run_mcp_smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --servers openspec
+    if [ -n "${base}" ] && git diff --name-only --diff-filter=ACMRT "${base}" "${head}" | grep -E '^(openspec/|packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/toolchain_probe\.py|packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native\.py|docs/guides/reference/spec-workflow\.md)' >/dev/null 2>&1; then
+      di-effect workspace mcp sync-local-clients --ensure-venv
+      di-effect repo openspec check container-mcp-smoke --service openspec
     fi
     if [ "${policy_mode}" = "fast" ]; then
       if [ -n "${base}" ]; then
-        python -m scripts.run.run_policy --mode "${policy_mode}" --base "${base}" --head "${head}"
+        di-effect policy run --mode "${policy_mode}" --base "${base}" --head "${head}"
       else
-        python -m scripts.run.run_policy --mode "${policy_mode}"
+        di-effect policy run --mode "${policy_mode}"
       fi
     else
-      python -m scripts.run.run_policy --mode "${policy_mode}"
+      di-effect policy run --mode "${policy_mode}"
+    fi
+  - |
+    set -euo pipefail
+    base=""
+    head="${CI_COMMIT_SHA:-HEAD}"
+    if [ -n "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA:-}" ] && [ "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}" != "0000000000000000000000000000000000000000" ]; then
+      base="${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}"
+    elif [ -n "${CI_COMMIT_BEFORE_SHA:-}" ] && [ "${CI_COMMIT_BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]; then
+      base="${CI_COMMIT_BEFORE_SHA}"
+    fi
+    if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+      base=""
+    fi
+    di-effect repo check layout governed-python
+    di-effect repo check layout python-blank-lines
+    DI_EFFECT_MODULE_LAYOUT_FULL=1 di-effect repo check layout module-layout --no-cache
+    di-effect repo check governance public-api-registry
+    di-effect repo check boundaries private-symbol-access
+    di-effect repo check governance public-private-alias-boundary
+    di-effect repo check boundaries execution
+    if [ -n "${base}" ]; then
+      di-effect repo check governance exception-budget --base "${base}" --head "${head}"
+    else
+      di-effect repo check governance exception-budget --base HEAD
     fi
   artifacts:
     when: always
@@ -208,23 +232,20 @@ precommit:
   - |
     base=""
     head="${CI_COMMIT_SHA:-HEAD}"
-    manifest="var/tmp/precommit/changed-files.txt"
+    governance_manifest="var/tmp/precommit/governance-facts.json"
     if [ -n "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA:-}" ] && [ "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}" != "0000000000000000000000000000000000000000" ]; then
       base="${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}"
     elif [ -n "${CI_COMMIT_BEFORE_SHA:-}" ] && [ "${CI_COMMIT_BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]; then
       base="${CI_COMMIT_BEFORE_SHA}"
     fi
-    if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
-      base=""
-    fi
-    mkdir -p "$(dirname "${manifest}")"
     if [ -n "${base}" ]; then
-      git diff --name-only --diff-filter=ACMRT "${base}" "${head}" > "${manifest}"
+      di-effect repo changed-scope materialize-governance-facts --base "${base}" --head "${head}" --output "${governance_manifest}"
     else
-      git diff-tree --root --no-commit-id --name-only --diff-filter=ACMRT -r "${head}" > "${manifest}"
+      di-effect repo changed-scope materialize-governance-facts --head "${head}" --output "${governance_manifest}"
     fi
-    export DI_EFFECT_CHANGED_FILES_MANIFEST="${manifest}"
-    python -m scripts.run.run_scoped_pre_commit --pre-commit-config .pre-commit-fast.yaml --hook-stage manual --color
+    export DI_EFFECT_GOVERNANCE_FACTS_MANIFEST="${governance_manifest}"
+    export DI_EFFECT_CHANGED_SCOPE_AUTHORITY=governance_facts
+    di-effect repo pre-commit run --pre-commit-config .pre-commit-fast.yaml --hook-stage manual --color
 
 gitleaks:
   stage: policy
@@ -238,7 +259,7 @@ gitleaks:
     export PATH="$(pwd)/.bin:${PATH}"
   - mkdir -p var/reports/gitleaks
   - set -o pipefail
-  - python -m pre_commit run gitleaks --all-files --hook-stage manual --color always | tee var/reports/gitleaks/gitleaks.log
+  - di-effect repo pre-commit run --hook gitleaks --all-files --hook-stage manual --color | tee var/reports/gitleaks/gitleaks.log
   - |
     set -euo pipefail
     base=""
@@ -267,7 +288,7 @@ docs:
   - *install_node_24
   - |
     if [ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]; then
-      python -m scripts.run.run_doc_checks
+      di-effect docs check run
     else
       base=""
       head="${CI_COMMIT_SHA:-HEAD}"
@@ -285,12 +306,12 @@ docs:
         doc_paths="$(git diff-tree --root --no-commit-id --name-only --diff-filter=ACMRT -r "${head}" | grep -E '\.(md|rst)$' || true)"
       fi
       if [ -n "${doc_paths}" ]; then
-        python -m scripts.run.run_doc_checks --skip-docs-linkcheck ${doc_paths}
+        di-effect docs check run --skip-docs-linkcheck ${doc_paths}
       else
         echo "No documentation files changed; skipping repository doc checks."
       fi
     fi
-  - python -m scripts.checks.check_doc_metrics
+  - di-effect docs check quality doc-metrics
   artifacts:
     when: always
     paths:
@@ -301,7 +322,7 @@ architecture:
   script:
   - |
     if [ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]; then
-      python -m scripts.run.run_architecture_graphs --skip-likec4
+      di-effect repo architecture graphs --skip-likec4
     else
       base=""
       head=""
@@ -313,9 +334,9 @@ architecture:
         head="${CI_COMMIT_SHA}"
       fi
       if [ -n "${base}" ]; then
-        python -m scripts.run.run_architecture_graphs --changed-only --base "${base}" --head "${head}" --skip-likec4
+        di-effect repo architecture graphs --changed-only --base "${base}" --head "${head}" --skip-likec4
       else
-        python -m scripts.run.run_architecture_graphs --changed-only --skip-likec4
+        di-effect repo architecture graphs --changed-only --skip-likec4
       fi
     fi
   artifacts:
@@ -324,8 +345,8 @@ architecture:
     - var/artifacts/diagrams/
     - var/reports/architecture/
 
-python-compat:
-  stage: compat
+python-portability:
+  stage: portability
   image: python:${PYTHON_VERSION}
   parallel:
     matrix:
@@ -338,7 +359,7 @@ python-compat:
     - PYTHON_VERSION: "3.12"
     - PYTHON_VERSION: "3.13"
   script:
-  - python -m scripts.run.run_tests --fast --no-coverage --no-cov-fail
+  - di-effect test run --fast --no-coverage --no-cov-fail
 
 tests-pydantic1:
   stage: test
@@ -346,7 +367,7 @@ tests-pydantic1:
     PYTHON_VERSION: "3.12"
   script:
   - python -m pip install -r .config/requirements/requirements-optional-pydantic1.lock
-  - python -m scripts.run.run_tests
+  - di-effect test run
 
 tests-pydantic2:
   stage: test
@@ -354,7 +375,7 @@ tests-pydantic2:
     PYTHON_VERSION: "3.12"
   script:
   - python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock
-  - python -m scripts.run.run_tests
+  - di-effect test run
 
 tests-pydantic2-profiles:
   stage: test
@@ -370,12 +391,12 @@ tests-pydantic2-profiles:
   - if: '$ENABLE_PYDANTIC2_PROFILES == "1"'
   script:
   - python -m pip install -r .config/requirements/requirements-optional-pydantic2-${PROFILE}.lock
-  - python -m scripts.run.run_tests
+  - di-effect test run
 
 tests:
   stage: test
   script:
-  - python -m scripts.run.run_tests
+  - di-effect test run
   artifacts:
     when: always
     paths:
@@ -386,20 +407,20 @@ tests:
         coverage_format: cobertura
         path: var/reports/tests/coverage.xml
 
-refactor-opportunity-discovery:
+refactor-opportunity-scan:
   stage: test
   rules:
   - if: '$CI_PIPELINE_SOURCE == "schedule"'
   script:
-  - python -m scripts.checks.check_cross_platform_compat --report-path var/reports/compliance/cross-platform-compat.json
-  - python -m scripts.maintenance.discover_refactor_opportunities
-  - python -m scripts.maintenance.discover_skill_opportunities
+  - di-effect repo check portability cross-platform --report-path var/reports/compliance/cross-platform-portability.json
+  - di-effect repo opportunity refactor-scan
+  - di-effect repo opportunity skill-scan
   artifacts:
     when: always
     paths:
     - var/artifacts/refactor/
     - var/artifacts/skills/
-    - var/reports/compliance/cross-platform-compat.json
+    - var/reports/compliance/cross-platform-portability.json
 
 benchmarks:
   stage: test
@@ -410,10 +431,10 @@ benchmarks:
     paths:
     - var/benchmarks/.baseline/
   script:
-  - python -m scripts.run.run_benchmarks
+  - di-effect test benchmarks
   - |
     if [ -f var/benchmarks/.baseline/current.json ]; then
-      python -m scripts.benchmarks.compare --fail
+      di-effect test benchmark compare --fail
       python -c "from pathlib import Path; import shutil; Path('var/benchmarks/.baseline').mkdir(parents=True, exist_ok=True); shutil.copy2('var/benchmarks/latest.json', 'var/benchmarks/.baseline/current.json')"
     else
       echo "No baseline found; seeding baseline from latest."

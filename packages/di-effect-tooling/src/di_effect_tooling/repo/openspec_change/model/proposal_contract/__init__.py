@@ -1,0 +1,1 @@
+"""Proposal Contract package boundary."""

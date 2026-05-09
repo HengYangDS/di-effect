@@ -1,1 +1,1 @@
-"""Internal modules for the multi-source PIT example."""
+"""Multi Source Pit package boundary."""

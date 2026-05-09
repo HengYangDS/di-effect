@@ -22,8 +22,8 @@ adapter carries machine-readable fields.
 - GIVEN a check script emits a failure report through `emit_check_failure_report(...)`
 - WHEN the report is built from validation issues or remediation hints
 - THEN the rendered human-facing text MUST come from the shared section payload contract
-- AND the emitted report metadata MUST include `level = "error"`, `report_type = "check_failure"`,
-  a stable report title, and structured section payloads
+- AND the emitted report metadata MUST include `level = "error"`, `report_type = "check_failure"`, a
+  stable report title, and structured section payloads
 
 #### Scenario: MCP and resource reports reuse the same section payload contract
 

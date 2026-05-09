@@ -9,17 +9,17 @@ import pytest
 from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.core import NameKey
 from di_effect_core.keys.core import TypeKey
+from di_effect_core.keys.description import key_metadata
 from di_effect_core.keys.identity import key_canonical
 from di_effect_core.keys.identity import key_display
 from di_effect_core.keys.identity import key_id
 from di_effect_core.keys.identity import key_kind
-from di_effect_core.keys.metadata import key_metadata
 from di_effect_core.keys.normalize import ensure_dep_key
 from di_effect_core.keys.normalize import name_key_from_path
 from di_effect_core.keys.normalize import normalize_path
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -32,7 +32,7 @@ class _Dep:
 # ============================================================================
 
 
-def test_name_key_normalizes_and_defaults_display():
+def test_name_key_normalizes_and_defaults_display() -> None:
     key = NameKey('  service.core  ')
     assert key.canonical == 'service.core'
     assert key.display == 'service.core'
@@ -40,14 +40,14 @@ def test_name_key_normalizes_and_defaults_display():
     assert str(key) == 'service.core'
 
 
-def test_name_key_rejects_invalid_values():
+def test_name_key_rejects_invalid_values() -> None:
     with pytest.raises(TypeError):
         NameKey(123)  # type: ignore[arg-type]
     with pytest.raises(ValueError):
         NameKey('   ')
 
 
-def test_normalize_path_trims_and_validates():
+def test_normalize_path_trims_and_validates() -> None:
     assert normalize_path([' service ', '', 'core']) == 'service.core'
     with pytest.raises(TypeError):
         normalize_path([1])  # type: ignore[list-item]
@@ -55,14 +55,14 @@ def test_normalize_path_trims_and_validates():
         normalize_path(['', ' '])
 
 
-def test_ensure_dep_key_accepts_only_known_types():
+def test_ensure_dep_key_accepts_only_known_types() -> None:
     key = TypeKey(_Dep)
     assert ensure_dep_key(key) is key
     with pytest.raises(TypeError):
         ensure_dep_key('bad')  # type: ignore[arg-type]
 
 
-def test_key_helpers_and_metadata():
+def test_key_helpers_and_metadata() -> None:
     type_key = TypeKey(_Dep)
     name_key = NameKey('service.core', display='svc')
 
@@ -82,7 +82,7 @@ def test_key_helpers_and_metadata():
     assert meta_name['display'] == 'svc'
 
 
-def test_key_helpers_reject_invalid_key_type():
+def test_key_helpers_reject_invalid_key_type() -> None:
     bad: DepKey = 'bad'  # type: ignore[assignment]
     with pytest.raises(TypeError):
         key_kind(bad)
@@ -94,6 +94,6 @@ def test_key_helpers_reject_invalid_key_type():
         key_metadata(bad)
 
 
-def test_name_key_from_path_builds_canonical():
+def test_name_key_from_path_builds_canonical() -> None:
     key = name_key_from_path([' service ', 'core'])
     assert key.canonical == 'service.core'

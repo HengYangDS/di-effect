@@ -2,7 +2,7 @@ name: di-effect-prefect
 
 services:
   prefect-server:
-    image: prefecthq/prefect:3.6.23-python3.12
+    image: prefecthq/prefect:3.6.29-python3.12
     container_name: di-effect-prefect-prefect-server
     restart: unless-stopped
     environment:
@@ -21,14 +21,18 @@ services:
     volumes:
     - ../../:/opt/prefect/di-effect
     - ../../var/tools/prefect:/opt/prefect/var
+    working_dir: /opt/prefect/di-effect
     entrypoint:
-    - /bin/bash
-    - /opt/prefect/di-effect/tools/prefect/scripts/run_prefect_server.sh
+    - /opt/prefect/di-effect/di-effect
+    command:
+    - tools
+    - prefect
+    - server
     networks:
     - tools_default
 
   prefect-worker:
-    image: prefecthq/prefect:3.6.23-python3.12
+    image: prefecthq/prefect:3.6.29-python3.12
     container_name: di-effect-prefect-prefect-worker
     restart: unless-stopped
     depends_on:
@@ -54,9 +58,13 @@ services:
     volumes:
     - ../../:/opt/prefect/di-effect
     - ../../var/tools/prefect:/opt/prefect/var
+    working_dir: /opt/prefect/di-effect
     entrypoint:
-    - /bin/bash
-    - /opt/prefect/di-effect/tools/prefect/scripts/run_prefect_worker.sh
+    - /opt/prefect/di-effect/di-effect
+    command:
+    - tools
+    - prefect
+    - worker
     networks:
     - tools_default
 

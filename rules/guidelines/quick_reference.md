@@ -1,78 +1,114 @@
-# Quick Reference Card
+# Quick Reference
 
-> Summary-only: use this section as a checklist; details live in the layers and appendices.
+Decision-speed surface. Open the linked owner when a decision is ambiguous.
 
 ---
 
-## Checklist
+## Contract
 
-### Core Principles
+| Field     | Resolution                                                                                                                            |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Authority | [rules/guidelines.md](../guidelines.md), [system/tao.md](../../system/tao.md), SSOT owners, and linked appendix owner maps.           |
+| Trigger   | A common implementation, worktree, gate, threshold, or agent decision needs the shortest safe rule.                                   |
+| Action    | Apply only the non-negotiable rule, then jump to the linked owner for detail or exception handling.                                   |
+| Evidence  | The linked owner gate, changed-scope checks, and `di-effect docs bundle-guidelines --check` after edits.                              |
+| Stop      | Ambiguous owner, threshold dispute, public contract change, missing gate evidence, or any need to copy appendix facts into this page. |
+
+---
+
+## Kernel
 
 ```text
-SSOT + MECE + DRY = Single source, no overlap, no redundancy
-SOLID = Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation,
-Dependency Inversion
-Evidence-first optimization = Profile before optimize; do not add hot-path abstractions without data
+Tao: source of judgment, compression, boundary, and evidence interpretation.
+Chain: tao -> subject -> contract -> ir -> transition -> inscription -> chronicle -> evolve.
+SSOT: one owner for each fact.
+MECE: one home for each concern.
+DRY: one edit point for each pattern.
+SOLID: small contracts, explicit dependencies, replaceable implementations.
+Evidence-first optimization: profile before optimizing.
 ```
 
-### Non-Negotiables
+---
 
-- Keep the repo root clean; all generated output must live under the artifact root
+## Non-Negotiables
+
+- Resolve the governed subject owner before creating or moving a surface.
+- Work from a linked `task/*` worktree for tracked repo mutation.
+- Keep generated output under `var/`; never add root artifacts
   ([Artifact Paths](appendices/artifact_paths.md)).
-- No import-time side effects in library modules.
-- Explicit exports (`__all__`), no top-level package-root re-exports.
-- Module layout headers are schema-bound; unknown headers are violations for library, script, test,
-  and example modules.
-- Public modules/dirs use names without `_`; private modules/dirs start with `_` and must not be
-  imported across package boundaries.
-- Compatibility boundary only; no direct backport imports or call-site version checks.
-- Rule of Three before abstraction; composition over inheritance.
-
-### Contracts and Compatibility
-
-```text
-Python 3.6-3.13 supported; do not use `from __future__ import annotations`
-Result[E, T] only; Effect/Injector return Result; handlers return Result
-DI markers required: Inject/Param/Value/ConfigKey
-```
-
-### Defaults and Gates
-
-- Run the policy + test gates; canonical commands live in the
-  [runbook registry](../../docs/guides/reference/runbook-registry.md) and
-  [SSOT Reference Map](appendices/ssot_reference_map.md).
-- Zero-skip rule for the default test matrix; opt-in suites are deselected, not skipped.
-- Use diff coverage when gating changes ([SSOT Reference Map](appendices/ssot_reference_map.md)).
-
-### Autonomous Execution (Agents)
-
-- See [`rules/agents/autonomy.md`](../agents/autonomy.md) for defaults and
-  [`docs/guides/reference/autonomous-execution.md`](../../docs/guides/reference/autonomous-execution.md)
-  for the SSOT protocol.
-
-### Key Thresholds (Quick Scan)
-
-| Topic                                     | Threshold                                                                                   |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Module size (prod/tests/scripts+examples) | 600/900, 800/1200, 800/1200                                                                 |
-| Module split trigger                      | LOC > soft threshold OR `len(__all__) > 12` OR public classes > 2 OR public functions > 8   |
-| Section dividers                          | required when a module has >= 2 content sections (excluding imports); line count irrelevant |
-| Class group headers                       | class >200 LOC                                                                              |
-| Coverage                                  | line 95%, branch 90%, critical paths 100%                                                   |
-| Complexity                                | CCN \<=10; inheritance depth \<=3                                                           |
-| Optimize trigger                          | >10ms & >100 calls/s OR user latency >100ms OR memory >100MB & growing unbounded            |
-
-Details: see [Layer 3: Context and Rationale](context_rationale.md) and the
-[appendices](appendices/README.md).
+- Use `di-effect ...` for new public command guidance; do not add root command aliases or direct
+  module invocation guidance.
+- Use canonical concrete modules. Do not add package-root forwarding imports, re-export-only shells,
+  alias shims, `retired_*`, or `deprecated_*` surfaces.
+- Boundary-only package roots are docstring-only unless policy-approved package state is required.
+  Do not add empty `__all__ = []`.
+- Concrete modules outside approved compatibility boundaries omit `__all__` and Exports sections
+  entirely.
+- Public-looking top-level symbols must be intentional by name, section placement, and registry
+  ownership. Otherwise make them private.
+- Import symbols with `from package.module import Symbol`; bind modules with
+  `import package.module as local_name`; do not project modules through package roots.
+- Public modules/directories use names without `_`; private modules/directories start with `_` and
+  are not imported across package boundaries.
+- Python-portability is centralized. Do not add direct backport imports or call-site version checks.
+- Module layout headers, thresholds, import-time call allowances, and governed paths are
+  schema-bound in [rules/lint/module_layout.schema.json](../lint/module_layout.schema.json).
 
 ---
 
-## Non-negotiable
+## Runtime Contracts
 
-- Branch name must be `task/<task-id>`; commits on other branches are rejected.
-- Staged paths must be a strict subset of `task.files` and `task.files` must be non-empty;
-  untracked paths outside `task.files` are rejected.
-- Auto-include is forbidden (`auto_include_unrelated=false`, `auto_include_untracked=false`).
-- Shared files must declare a single `shared_file_owner_task_id`; only that task may commit those files.
-- Task branches run scoped checks only; full CI required at merge into `dev`/MR.
-- `master` accepts promotions from `dev` only; hosted CI rejects direct task/feature branches.
+```text
+Python 3.6-3.13 supported; no `from __future__ import annotations`.
+Use typing.List/Dict/Tuple forms for parsed Python 3.6 code.
+Result[E, T] is the business failure channel.
+Effect/Injector handlers return Result.
+DI markers are explicit: Inject, Param, Value, ConfigKey.
+```
+
+---
+
+## Worktree And Scope Stops
+
+- Branch must be `task/<task-id>` for task mutation.
+- Staged paths must be a strict subset of non-empty `task.files`.
+- Untracked or renamed paths outside `task.files` block commit.
+- Shared files require one `shared_file_owner_task_id`; only that task commits them.
+- Task branches run scoped checks; full CI gates merge/review.
+- `master` accepts promotions from `dev` only.
+
+---
+
+## Gates
+
+- Canonical commands live in the [runbook registry](../../docs/guides/reference/runbook-registry.md)
+  and [SSOT Reference Map](appendices/ssot_reference_map.md).
+- Default test matrix has zero skips; opt-in suites are deselected, not skipped.
+- Use changed-scope gates for iteration and full gates for integration.
+- Missing default baselines mean zero debt; do not recreate baseline files to pass a gate.
+
+---
+
+## Thresholds
+
+| Topic               | Stop                                                                                                |
+| ------------------- | --------------------------------------------------------------------------------------------------- |
+| Module size         | Soft threshold fails as split-required; hard threshold blocks same change                           |
+| Split trigger       | LOC > soft threshold OR public classes > 2 OR public functions > 8                                  |
+| Flat directory      | Governed sibling modules at one level >= 8 require semantic subpackages                             |
+| Section dividers    | Required when a module has >= 2 content sections excluding imports                                  |
+| Class group headers | Required for class bodies > 200 LOC                                                                 |
+| Coverage            | line >= 95%, branch >= 90%, critical paths 100%                                                     |
+| Complexity          | CCN \<= 10, inheritance depth \<= 3, first-party import chain \<= 4                                 |
+| Optimization        | profile evidence plus >10 ms and >100 calls/s, or >100 ms user latency, or unbounded >100 MB memory |
+
+Details: [Context and Rationale](context_rationale.md).
+
+---
+
+## Agents
+
+- Execution protocol: [rules/agents/agents.md](../agents/agents.md)
+- Autonomy defaults: [rules/agents/autonomy.md](../agents/autonomy.md)
+- Coordination: [rules/agents/coordination.md](../agents/coordination.md)
+- Active directive: [rules/agents/directives.md](../agents/directives.md)

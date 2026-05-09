@@ -39,7 +39,7 @@ Restore flow (compact):
 
 Minimal restore checklist:
 
-- Record `release.version` and the script registry hash (`script.hash`) for the restore run.
+- Record `release.version` and the code artifact registry hash (`code.hash`) for the restore run.
 - Re-run `pit.gap.count` checks and `quality.pass`.
 - Keep old partitions for N hours before delete.
 
@@ -223,7 +223,8 @@ Rules:
 - `backfill.event_window` is the only source of late-event coverage.
 - `checkpoint.reset=true` is allowed only in maintenance window.
 - `partition.key/value` must map to the same partition selection.
-- Recovery runs must be tagged with `release.version` and the script registry hash (`script.hash`).
+- Recovery runs must be tagged with `release.version` and the code artifact registry hash
+  (`code.hash`).
 - Retry policy for recovery is stricter (lower retry count).
 
 ### Recovery Consistency Test Checklist
@@ -236,7 +237,7 @@ Checklist:
 - `checkpoint.reset=true` is blocked outside maintenance window.
 - `partition.key/value` filters the same dataset slice.
 - Recovery retries are lower than normal retries.
-- `release.version` + script registry hash (`script.hash`) present on recovery runs.
+- `release.version` + code artifact registry hash (`code.hash`) present on recovery runs.
 - `pit.gap.count` > 0 triggers compaction freeze consistently.
 
 ### Lineage Gap Replay Consistency - Validation Flow
@@ -251,14 +252,14 @@ Key takeaways:
 
 Validation steps (minimal):
 
-| Step | Action                                  | Artifact                                                 | Pass criteria                                |
-| ---- | --------------------------------------- | -------------------------------------------------------- | -------------------------------------------- |
-| 1    | capture pre-run lineage snapshot        | lineage snapshot (before)                                | snapshot stored                              |
-| 2    | run replay with pinned version + hashes | replay run logs                                          | `release.version` + `script.hash` (registry) |
-| 3    | compare expected vs emitted lineage     | lineage diff report                                      | no unexpected edge loss                      |
-| 4    | generate impact report                  | impact analysis report (Impact Analysis Report Template) | approvals captured                           |
-| 5    | validate data/quality                   | checksum + `quality.pass`                                | pass                                         |
-| 6    | publish updated data map snapshot       | lineage snapshot (after)                                 | staleness \<= SLA                            |
+| Step | Action                                  | Artifact                                                 | Pass criteria                              |
+| ---- | --------------------------------------- | -------------------------------------------------------- | ------------------------------------------ |
+| 1    | capture pre-run lineage snapshot        | lineage snapshot (before)                                | snapshot stored                            |
+| 2    | run replay with pinned version + hashes | replay run logs                                          | `release.version` + `code.hash` (registry) |
+| 3    | compare expected vs emitted lineage     | lineage diff report                                      | no unexpected edge loss                    |
+| 4    | generate impact report                  | impact analysis report (Impact Analysis Report Template) | approvals captured                         |
+| 5    | validate data/quality                   | checksum + `quality.pass`                                | pass                                       |
+| 6    | publish updated data map snapshot       | lineage snapshot (after)                                 | staleness \<= SLA                          |
 
 Notes:
 
@@ -317,16 +318,16 @@ Acceptance criteria:
 
 > **Goal**: Standardize audit fields for PIT recovery runs.
 
-| Field             | Type | Example                 | Notes                     |
-| ----------------- | ---- | ----------------------- | ------------------------- |
-| `event`           | str  | `pit.recovery`          | fixed name                |
-| `release.version` | str  | `2.1.0`                 | pipeline version          |
-| `run_id`          | str  | `run_20240101_001`      | orchestrator id           |
-| `window`          | str  | `2024-01-01/2024-01-02` | `backfill.window`         |
-| `event_window`    | str  | `PT6H`                  | `backfill.event_window`   |
-| `script.hash`     | str  | `sha256:...`            | script registry integrity |
-| `ownership.team`  | str  | `data-platform`         | owner                     |
-| `result`          | str  | `success`               | `success`/`fail`          |
+| Field             | Type | Example                 | Notes                            |
+| ----------------- | ---- | ----------------------- | -------------------------------- |
+| `event`           | str  | `pit.recovery`          | fixed name                       |
+| `release.version` | str  | `2.1.0`                 | pipeline version                 |
+| `run_id`          | str  | `run_20240101_001`      | orchestrator id                  |
+| `window`          | str  | `2024-01-01/2024-01-02` | `backfill.window`                |
+| `event_window`    | str  | `PT6H`                  | `backfill.event_window`          |
+| `code.hash`       | str  | `sha256:...`            | code artifact registry integrity |
+| `ownership.team`  | str  | `data-platform`         | owner                            |
+| `result`          | str  | `success`               | `success`/`fail`                 |
 
 Notes:
 
@@ -356,7 +357,7 @@ Title: PIT Recovery Completed - {pipeline_name}
 Window: {backfill.window} (event window {backfill.event_window})
 Impact: {datasets} affected; {rows} rows reprocessed
 Result: {success/fail}; invariants={pass/fail}; checksum={pass/fail}
-Version: release={release.version}, script={script.hash} (registry)
+Version: release={release.version}, script={code.hash} (registry)
 Owner: {ownership.team}; Incident: {incident_id}
 ```
 

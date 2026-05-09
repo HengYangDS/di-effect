@@ -1,17 +1,29 @@
-"""Tests for run_policy CLI listing."""
+"""Tests run_policy listing and early module-entrypoint checks."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
 import sys
-from types import SimpleNamespace
+from pathlib import Path
+from typing import NoReturn
 
 import pytest
 
-import di_effect_tooling.repo.policy.changes as policy_changes
-from di_effect_tooling.lint.gate_policy import QUALITY_INVENTORY_POLICY_MODES
-from scripts.run import run_policy as run_policy_module
+import di_effect_tooling.repo.policy.cli.run as run_policy_module
+import di_effect_tooling.repo.policy.scope.change_flags as policy_change_flags
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_command,
+)
+from di_effect_tooling.repo.runtime.commands.checks.docs.commands import (
+    build_docs_governance_check_command,
+)
+from di_effect_tooling.repo.runtime.commands.checks.governance.repo import (
+    build_repo_governance_check_command,
+)
+from di_effect_tooling.repo.runtime.commands.checks.repo.boundaries import (
+    build_repo_boundary_check_command,
+)
 from tests._json import parse_json_mapping_text
 
 # ============================================================================
@@ -19,7 +31,7 @@ from tests._json import parse_json_mapping_text
 # ============================================================================
 
 
-def test_run_policy_list_json():
+def test_run_policy_list_json() -> None:
     from typer.testing import CliRunner
 
     result = CliRunner().invoke(run_policy_module.app, ['--list', '--json'])
@@ -30,7 +42,34 @@ def test_run_policy_list_json():
     assert 'Check ADR code links' in labels
 
 
-def test_policy_steps_include_no_shims_check(tmp_path):
+def test_run_policy_list_json_bypasses_implicit_frontloaded_scope_resolution(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from typer.testing import CliRunner
+
+    monkeypatch.setattr(
+        run_policy_module.policy_changes,
+        '_resolve_requested_scope_source',
+        lambda _args: 'frontloaded_scope',
+    )
+
+    def _unexpected_resolution(*args: object, **kwargs: object) -> NoReturn:  # noqa: ANN002, ANN003
+        raise AssertionError('list mode should not resolve implicit changed scope')
+
+    monkeypatch.setattr(
+        run_policy_module.policy_changes,
+        '_resolve_changed',
+        _unexpected_resolution,
+    )
+
+    result = CliRunner().invoke(run_policy_module.app, ['--list', '--json'])
+
+    assert result.exit_code == 0
+    payload = parse_json_mapping_text(result.output)
+    assert payload['steps']
+
+
+def test_policy_steps_include_residue_boundary_check(tmp_path: Path) -> None:
     steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
         changed_only=True,
         base='origin/main',
@@ -47,383 +86,109 @@ def test_policy_steps_include_no_shims_check(tmp_path):
         mermaid_cache=None,
         mermaid_config=None,
     )
-    target = next(
-        step for step in steps if step.get('label') == 'Check compatibility-marker keywords'
-    )
+    target = next(step for step in steps if step.get('label') == 'Check residue boundary')
     command = target['command']
-    assert 'scripts/checks/check_no_shims_or_deprecated.py' in command
-    assert '--changed-only' in command
+    assert command == build_repo_governance_check_command(
+        'residue-boundary',
+        '--changed-only',
+        '--base',
+        'origin/main',
+        '--head',
+        'HEAD',
+    )
 
 
-def test_policy_steps_include_process_lifecycle_audit(tmp_path):
+def test_policy_steps_drop_removed_governance_report_sync_surfaces(tmp_path: Path) -> None:
     steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
         changed_only=True,
         base='origin/main',
         head='HEAD',
         root=tmp_path,
-        changed_files=['scripts/maintenance/manage_temporal_schedules.py'],
+        changed_files=[],
         docs_scoped_files=[],
         docs_changed_only=True,
         mypy_changed_only=True,
         cli_changed_only=True,
-        flags={'text': True},
-        policy_mode='fast',
-        mermaid_jobs=None,
-        mermaid_cache=None,
-        mermaid_config=None,
-    )
-    target = next(
-        step for step in steps if step.get('label') == 'Audit process lifecycle governance'
-    )
-    command = target['command']
-    assert 'scripts/maintenance/audit_process_lifecycle.py' in command
-    assert '--strict' in command
-
-
-def test_policy_steps_include_temporal_runtime_governance_check(tmp_path):
-    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
-        changed_only=True,
-        base='origin/main',
-        head='HEAD',
-        root=tmp_path,
-        changed_files=['scripts/maintenance/manage_temporal_schedules.py'],
-        docs_scoped_files=[],
-        docs_changed_only=True,
-        mypy_changed_only=True,
-        cli_changed_only=True,
-        flags={'text': True},
-        policy_mode='fast',
-        mermaid_jobs=None,
-        mermaid_cache=None,
-        mermaid_config=None,
-    )
-    target = next(
-        step for step in steps if step.get('label') == 'Check Temporal runtime governance'
-    )
-    command = target['command']
-    assert command == [
-        sys.executable,
-        'scripts/checks/check_temporal_runtime_governance.py',
-    ]
-
-
-def test_policy_steps_include_temporal_domain_boundaries_check(tmp_path):
-    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
-        changed_only=True,
-        base='origin/main',
-        head='HEAD',
-        root=tmp_path,
-        changed_files=['scripts/maintenance/manage_temporal_runtime.py'],
-        docs_scoped_files=[],
-        docs_changed_only=True,
-        mypy_changed_only=True,
-        cli_changed_only=True,
-        flags={'text': True},
-        policy_mode='fast',
-        mermaid_jobs=None,
-        mermaid_cache=None,
-        mermaid_config=None,
-    )
-    target = next(step for step in steps if step.get('label') == 'Check Temporal domain boundaries')
-    command = target['command']
-    assert command == [
-        sys.executable,
-        'scripts/checks/check_temporal_domain_boundaries.py',
-    ]
-
-
-def test_policy_steps_include_path_resolution_wrapper_check(tmp_path):
-    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
-        changed_only=True,
-        base='origin/main',
-        head='HEAD',
-        root=tmp_path,
-        changed_files=['scripts/maintenance/manage_temporal_schedules.py'],
-        docs_scoped_files=[],
-        docs_changed_only=True,
-        mypy_changed_only=True,
-        cli_changed_only=True,
-        flags={'scripts': True},
-        policy_mode='fast',
-        mermaid_jobs=None,
-        mermaid_cache=None,
-        mermaid_config=None,
-    )
-    target = next(step for step in steps if step.get('label') == 'Check path-resolution wrappers')
-    assert target['command'] == [
-        sys.executable,
-        'scripts/checks/check_path_resolution_wrappers.py',
-    ]
-
-
-def test_policy_steps_include_compat_capability_authority_check(tmp_path):
-    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
-        changed_only=True,
-        base='origin/main',
-        head='HEAD',
-        root=tmp_path,
-        changed_files=[
-            'packages/di-effect-core/src/di_effect_core/injector/services/async_resolver.py'
-        ],
-        docs_scoped_files=[],
-        docs_changed_only=True,
-        mypy_changed_only=True,
-        cli_changed_only=True,
-        flags={'packages': True},
-        policy_mode='fast',
-        mermaid_jobs=None,
-        mermaid_cache=None,
-        mermaid_config=None,
-    )
-    target = next(
-        step for step in steps if step.get('label') == 'Check compat capability authority'
-    )
-    assert target['command'] == [
-        sys.executable,
-        'scripts/checks/check_compat_capability_authority.py',
-    ]
-
-
-def test_policy_steps_include_artifact_path_defaults_check(tmp_path):
-    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
-        changed_only=True,
-        base='origin/main',
-        head='HEAD',
-        root=tmp_path,
-        changed_files=['scripts/maintenance/manage_temporal_runtime.py'],
-        docs_scoped_files=[],
-        docs_changed_only=True,
-        mypy_changed_only=True,
-        cli_changed_only=True,
-        flags={'scripts': True},
-        policy_mode='fast',
-        mermaid_jobs=None,
-        mermaid_cache=None,
-        mermaid_config=None,
-    )
-    target = next(step for step in steps if step.get('label') == 'Check artifact path defaults')
-    assert target['command'] == [
-        sys.executable,
-        'scripts/checks/check_artifact_path_defaults.py',
-    ]
-
-
-def test_policy_steps_include_script_private_access_check(tmp_path):
-    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
-        changed_only=True,
-        base='origin/main',
-        head='HEAD',
-        root=tmp_path,
-        changed_files=['scripts/maintenance/manage_temporal_schedules.py'],
-        docs_scoped_files=[],
-        docs_changed_only=True,
-        mypy_changed_only=True,
-        cli_changed_only=True,
-        flags={'scripts': True},
-        policy_mode='fast',
-        mermaid_jobs=None,
-        mermaid_cache=None,
-        mermaid_config=None,
-    )
-    target = next(step for step in steps if step.get('label') == 'Check script private-access')
-    assert target['command'] == [
-        sys.executable,
-        'scripts/checks/check_script_private_access.py',
-        'scripts/maintenance/manage_temporal_schedules.py',
-    ]
-
-
-def test_policy_steps_include_public_private_alias_shim_check(tmp_path):
-    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
-        changed_only=True,
-        base='origin/main',
-        head='HEAD',
-        root=tmp_path,
-        changed_files=['packages/di-effect-tooling/src/di_effect_tooling/repo/policy_loader.py'],
-        docs_scoped_files=[],
-        docs_changed_only=True,
-        mypy_changed_only=True,
-        cli_changed_only=True,
-        flags={'python': True},
-        policy_mode='fast',
-        mermaid_jobs=None,
-        mermaid_cache=None,
-        mermaid_config=None,
-    )
-    target = next(step for step in steps if step.get('label') == 'Check public/private alias shims')
-    assert target['command'] == [
-        sys.executable,
-        'scripts/checks/check_public_private_alias_shims.py',
-    ]
-
-
-def test_policy_steps_include_quality_inventory_check(tmp_path):
-    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
-        changed_only=False,
-        base=None,
-        head=None,
-        root=tmp_path,
-        changed_files=None,
-        docs_scoped_files=None,
-        docs_changed_only=False,
-        mypy_changed_only=False,
-        cli_changed_only=False,
         flags={},
-        policy_mode='full',
+        policy_mode='fast',
         mermaid_jobs=None,
         mermaid_cache=None,
         mermaid_config=None,
     )
-    target = next(step for step in steps if step.get('label') == 'Check quality tooling inventory')
-    assert target['command'] == [
-        sys.executable,
-        'scripts/generate/generate_quality_tool_inventory.py',
-        '--check',
-    ]
-    assert target['modes'] == list(QUALITY_INVENTORY_POLICY_MODES)
+    labels = {step.get('label') for step in steps}
+
+    assert 'Export policy registry JSON' not in labels
+    assert 'Generate policy appendix' not in labels
 
 
-def test_policy_steps_include_repo_ontology_and_docos_artifact_checks(tmp_path):
+def test_policy_steps_use_public_command_plane_for_scope_bound_checks(tmp_path: Path) -> None:
+    readme = tmp_path / 'README.md'
+    cli_file = tmp_path / 'packages' / 'di-effect-cli' / 'src' / 'di_effect_cli' / 'doctor.py'
+    readme.write_text('# repo\n', encoding='utf-8')
+    cli_file.parent.mkdir(parents=True, exist_ok=True)
+    cli_file.write_text('def app():\n    return 1\n', encoding='utf-8')
+    changed_files = ['README.md', 'packages/di-effect-cli/src/di_effect_cli/doctor.py']
+    flags = policy_change_flags._build_change_flags(changed_files)  # noqa: SLF001
+    flags.update(policy_change_flags._resolve_cli_change_flags(tmp_path, changed_files))  # noqa: SLF001
     steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
-        changed_only=False,
-        base=None,
-        head=None,
+        changed_only=True,
+        base='origin/main',
+        head='HEAD',
         root=tmp_path,
-        changed_files=None,
-        docs_scoped_files=None,
-        docs_changed_only=False,
-        mypy_changed_only=False,
-        cli_changed_only=False,
-        flags={},
-        policy_mode='full',
+        changed_files=changed_files,
+        docs_scoped_files=changed_files,
+        docs_changed_only=True,
+        mypy_changed_only=True,
+        cli_changed_only=True,
+        flags=flags,
+        policy_mode='fast',
         mermaid_jobs=None,
         mermaid_cache=None,
         mermaid_config=None,
     )
     by_label = {step['label']: step for step in steps}
 
-    assert by_label['Check Repo ontology compiled view']['command'] == [
-        sys.executable,
-        'scripts/generate/generate_repo_ontology_view.py',
-        '--check',
+    assert by_label['Check package init boundaries']['command'] == [
+        *build_command_plane_tool_command(
+            'repo.check.boundaries.package-init',
+            python_executable=sys.executable,
+        ),
+        '--changed-only',
+        '--base',
+        'origin/main',
+        '--head',
+        'HEAD',
     ]
-    assert by_label['Check DocOS artifacts']['command'] == [
-        sys.executable,
-        '-m',
-        'scripts.docs.generate_docos_artifacts',
-        '--check',
-    ]
-
-
-def test_policy_steps_section_governance_warn_stage(monkeypatch, tmp_path):
-    monkeypatch.setenv('DI_EFFECT_SECTION_GOVERNANCE_STAGE', 'warn')
-    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
-        changed_only=True,
-        base='origin/main',
-        head='HEAD',
-        root=tmp_path,
-        changed_files=[],
-        docs_scoped_files=[],
-        docs_changed_only=True,
-        mypy_changed_only=True,
-        cli_changed_only=True,
-        flags={},
-        policy_mode='fast',
-        mermaid_jobs=None,
-        mermaid_cache=None,
-        mermaid_config=None,
+    assert by_label['Check private import boundaries'][
+        'command'
+    ] == build_repo_boundary_check_command(
+        'private-imports',
+        '--changed-only',
+        '--base',
+        'origin/main',
+        '--head',
+        'HEAD',
     )
-    target = next(step for step in steps if step.get('label') == 'Check section governance')
-    assert '--warn-only' in target['command']
-    assert '--changed-only' not in target['command']
-
-
-def test_policy_steps_section_governance_full_stage(monkeypatch, tmp_path):
-    monkeypatch.setenv('DI_EFFECT_SECTION_GOVERNANCE_STAGE', 'full')
-    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
-        changed_only=True,
-        base='origin/main',
-        head='HEAD',
-        root=tmp_path,
-        changed_files=[],
-        docs_scoped_files=[],
-        docs_changed_only=True,
-        mypy_changed_only=True,
-        cli_changed_only=True,
-        flags={},
-        policy_mode='full',
-        mermaid_jobs=None,
-        mermaid_cache=None,
-        mermaid_config=None,
+    assert by_label['Check CLI smoke']['command'] == build_command_plane_tool_command(
+        'repo.check.cli.smoke',
+        '--cache',
+        'packages/di-effect-cli',
+        python_executable=sys.executable,
     )
-    target = next(step for step in steps if step.get('label') == 'Check section governance')
-    assert '--trend-baseline' not in target['command']
-    assert '--fail-on-regression' not in target['command']
-
-
-def test_policy_steps_include_ty_gate_when_supported(tmp_path):
-    if sys.version_info < (3, 8):
-        pytest.skip('ty gate requires Python 3.8+')
-    target = tmp_path / 'packages' / 'demo' / 'src' / 'demo.py'
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text('x = 1\n', encoding='utf-8')
-    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
-        changed_only=True,
-        base='origin/main',
-        head='HEAD',
-        root=tmp_path,
-        changed_files=['packages/demo/src/demo.py'],
-        docs_scoped_files=[],
-        docs_changed_only=True,
-        mypy_changed_only=True,
-        cli_changed_only=False,
-        flags={},
-        policy_mode='fast',
-        mermaid_jobs=None,
-        mermaid_cache=None,
-        mermaid_config=None,
+    assert by_label['Check CLI completions']['command'] == build_command_plane_tool_command(
+        'repo.check.cli.completions',
+        'packages/di-effect-cli',
+        python_executable=sys.executable,
     )
-    labels = {step['label'] for step in steps}
-    assert 'Check ty' in labels
-
-
-def test_handle_changed_only_fallback_passes_cli_changed_only(monkeypatch, tmp_path):
-    captured = {}
-
-    def _fake_policy_steps(*args):  # noqa: ANN001
-        captured['args'] = args
-        return [{'label': 'fallback', 'command': ['python']}]
-
-    args = run_policy_module.SimpleNamespace(
-        changed_only=True,
-        base=None,
-        head=None,
-        docs_changed_only=True,
-        mypy_changed_only=True,
-        cli_changed_only=True,
-        policy_mode='fast',
-        mermaid_jobs=None,
-        mermaid_cache=None,
-        mermaid_config=None,
+    assert by_label['Check BOM markers and line endings'][
+        'command'
+    ] == build_command_plane_tool_command(
+        'repo.check.quality.bom',
+        'README.md',
+        'packages/di-effect-cli/src/di_effect_cli/doctor.py',
+        python_executable=sys.executable,
     )
-    evidence = SimpleNamespace(
-        evidence_dir=tmp_path / 'var' / 'evidence',
-        emit=lambda _m: None,
+    assert by_label['Check guidelines links']['command'] == build_docs_governance_check_command(
+        'guidelines-links',
+        'README.md',
     )
-    changed, flags, docs_scoped, steps = policy_changes._handle_changed_only(  # noqa: SLF001
-        args=args,
-        changed_files=None,
-        change_flags={'python': True},
-        docs_scoped_files=[],
-        root=tmp_path,
-        steps=[],
-        evidence=evidence,
-        build_steps=_fake_policy_steps,
-        assumption_recorder=lambda *_args, **_kwargs: None,
-    )
-    assert changed is None
-    assert flags == {}
-    assert docs_scoped == []
-    assert steps == [{'label': 'fallback', 'command': ['python']}]
-    assert args.changed_only is False
-    assert captured['args'][8] is True

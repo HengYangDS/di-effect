@@ -13,13 +13,14 @@ parallel bootstrap recipe printers as live tracked surfaces.
 
 - GIVEN an operator follows tracked onboarding, runbook, or README guidance
 - WHEN local environment bootstrap or repair is required
-- THEN the tracked entrypoints MUST resolve through `scripts.env.manage_host_env` and the canonical
-  install flow
+- THEN the tracked entrypoints MUST resolve through the canonical `di-effect env` plane and the
+  canonical install flow
 - AND no tracked guidance MUST require `scripts.env.bootstrap_env`
 
 #### Scenario: retired bootstrap recipe printer remains absent
 
 - GIVEN a repo checkout after this change
 - WHEN the codebase is searched for live tracked bootstrap recipe-printer surfaces
-- THEN `scripts/env/bootstrap_env.py` and `tests/unit/scripts/test_bootstrap_env.py` MUST be absent
+- THEN `packages/di-effect-tooling/src/di_effect_tooling/repo/host_env/` and
+  `tests/unit/di_effect_tooling/repo/host_env/` MUST be absent
 - AND the active OpenSpec change MUST describe retirement rather than preservation

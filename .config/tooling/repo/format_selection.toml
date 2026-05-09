@@ -97,16 +97,19 @@ allowed_files = [
   "docs/_meta/agent_manifest.json",
   "docs/_meta/catalog.json",
   ".ai/mcp/mcp.json",
-  ".config/tooling/agents/team/role-matrix.template.json",
+  ".config/tooling/control_plane/team/role-matrix.template.json",
   ".config/lint/markdown/mermaid.json",
+  ".config/lint/markdown/mermaid.puppeteer.json",
+  "docs/_meta/agent_directives/command_plane_convergence.json",
+  "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json",
   "packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json",
-  "resources/locks/format-compliance.baseline.json",
+  "resources/locks/format-compliance.lock.json",
   "resources/locks/release.lock.json",
   "resources/packs/examples/manifest.json",
   "resources/registry/resources.json",
   "rules/lint/module_layout.schema.json",
   "system/kernel.schema.json",
-  "system/pivot.schema.json",
+  "system/routing.schema.json",
   "tests/allure_categories.json",
   "tools/likec4/package.json",
   "tools/likec4/package-lock.json",
@@ -118,7 +121,6 @@ allowed_files = [
   "tools/mcp/mcp.memory.shared.example.json",
   "tools/mcp/mcp.skills.shared.example.json",
   "tools/mcp/mcp.data-platform.shared.example.json",
-  "tools/mcp/mcp.youtrack.shared.example.json",
   "packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json",
   "packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json",
   "packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs.shared.json",
@@ -127,10 +129,11 @@ allowed_files = [
   "packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json",
   "packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json",
   "packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json",
-  "packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.youtrack.shared.json",
 ]
-# Prefix-level JSON allowances for schema/baseline/report directories.
+# Prefix-level JSON allowances for schema/report directories.
 allowed_prefixes = [
+  "examples/var/artifacts/",
+  "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/",
   "resources/schema/",
   "rules/lint/",
   "tests/snapshots/",
@@ -140,7 +143,7 @@ allowed_prefixes = [
 
 [json.disallowed]
 # JSON paths explicitly forbidden (with migration guidance to canonical formats).
-".config/ci/test-impact-map.json" = "Use .config/ci/test-impact-map.toml instead."
+".config/ci/test-impact-map.json" = "Changed-test impact-map is retired; remove the file."
 "examples/governance_and_quality/data_map_health_overrides.sample.json" = "Use examples/governance_and_quality/data_map_health_overrides.sample.toml instead."
 
 [extension_allowlist]

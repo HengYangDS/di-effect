@@ -39,4 +39,5 @@ evaluation, and MUST skip cleanly for targets outside the managed release-promot
 - GIVEN hosted CI evaluates a merge or pull request targeting `staging`
 - WHEN the branch-promotion policy check runs through `run_policy`
 - THEN the check MUST skip
-- AND release-promotion enforcement MUST remain limited to the tracked integration and release branches
+- AND release-promotion enforcement MUST remain limited to the tracked integration and release
+  branches

@@ -1,7 +1,7 @@
 """Constants for the memmap storage example."""
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 PIPELINE_NAME = 'a_share_factor_memmap'

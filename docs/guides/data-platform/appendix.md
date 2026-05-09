@@ -9,7 +9,8 @@
 
 ## Section Index
 
-This entry point keeps stable anchors and links to focused companion pages under the same-named section folder:
+This entry point keeps stable anchors and links to focused companion pages under the same-named
+section folder:
 
 - [Contents](#contents)
 - [Policy DSL - Metadata Keys](#policy-dsl---metadata-keys)
@@ -29,13 +30,11 @@ This entry point keeps stable anchors and links to focused companion pages under
 - [Data Map Health Extension (Optional)](#data-map-health-extension-optional)
 - [Access Review Template (Minimal)](#access-review-template-minimal)
 - [Ops Report Template (Minimal)](#ops-report-template-minimal)
-- [Integration Acceptance Checklist
-  (Minimum)](#integration-acceptance-checklist-minimum)
+- [Integration Acceptance Checklist (Minimum)][ref-1]
 - [Signal Dictionary (Minimal)](#signal-dictionary-minimal)
 - [Default Thresholds (Minimal)](#default-thresholds-minimal)
 - [Tier-to-Threshold Matrix (Minimal)](#tier-to-threshold-matrix-minimal)
-- [Template-to-Acceptance Mapping
-  (Minimal)](#template-to-acceptance-mapping-minimal)
+- [Template-to-Acceptance Mapping (Minimal)](#template-to-acceptance-mapping-minimal)
 - [Canary and Rollback Template (Minimal)](#canary-and-rollback-template-minimal)
 - [Source Failover Audit Payload (Minimal)](#source-failover-audit-payload-minimal)
 - [CSV Params (File/Object Store)](#csv-params-fileobject-store)
@@ -71,12 +70,11 @@ For cross-links and navigation, use the section index above.
 
 **Continued**:
 
-- [Data Map Snapshot Schema
-  (Minimal)](#data-map-snapshot-schema-minimal)
+- [Data Map Snapshot Schema (Minimal)](#data-map-snapshot-schema-minimal)
 - [Data Map Health Extension (Optional)](#data-map-health-extension-optional)
 - [Access Review Template (Minimal)](#access-review-template-minimal)
 - [Ops Report Template (Minimal)](#ops-report-template-minimal)
-- [Integration Acceptance Checklist (Minimum)](#integration-acceptance-checklist-minimum)
+- [Integration Acceptance Checklist (Minimum)][ref-2]
 - [Signal Dictionary (Minimal)](#signal-dictionary-minimal)
 - [Default Thresholds (Minimal)](#default-thresholds-minimal)
 - [Tier-to-Threshold Matrix (Minimal)](#tier-to-threshold-matrix-minimal)
@@ -101,11 +99,10 @@ For cross-links and navigation, use the section index above.
 > **Goal**: Standardize metadata keys across adapters and extensions.
 >
 > **SSOT**: The policy registry
-> ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml))
-> defines the approved metadata keys; [Policy DSL - Metadata Keys](#policy-dsl---metadata-keys) is
-> the documentation mirror. **Derived export**:
-> Machine-readable JSON exports are optional and extension-owned; when present they are derived from
-> the policy registry.
+> ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][ref-3]) defines the
+> approved metadata keys; [Policy DSL - Metadata Keys](#policy-dsl---metadata-keys) is the
+> documentation mirror. **Derived export**: Machine-readable JSON exports are optional and
+> extension-owned; when present they are derived from the policy registry.
 
 Key takeaways:
 
@@ -129,183 +126,188 @@ Notes:
 
 - Do not reuse metric names as metadata keys.
 - Audit events must include `event`, `actor`, `resource`, `timestamp`.
-- Registry format: TOML is the policy registry SSOT; [Policy DSL - Metadata
-  Keys](#policy-dsl---metadata-keys) is the
-  documentation mirror; JSON exports are optional; YAML is config-only.
+- Registry format: TOML is the policy registry SSOT;
+  [Policy DSL - Metadata Keys](#policy-dsl---metadata-keys) is the documentation mirror; JSON
+  exports are optional; YAML is config-only.
 
 ### Pipeline and Step Keys - Compact
 
 Do not edit derived exports by hand. Update the policy registry
-([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml))
-and regenerate [Policy DSL - Metadata Keys](#policy-dsl---metadata-keys) and optional exports.
+([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][ref-4]) and regenerate
+[Policy DSL - Metadata Keys](#policy-dsl---metadata-keys) and optional exports.
 
 <!-- REGISTRY:BEGIN -->
 
-| Scope    | Key                                         | Type      | Purpose                                                     | Example                                                                         |
-| -------- | ------------------------------------------- | --------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Pipeline | `audit.sink`                                | str       | Audit sink identifier (adapter-specific).                   | `openlineage`                                                                   |
-| Pipeline | `ownership.team`                            | str       | Pipeline operational owner team.                            | `data-platform`                                                                 |
-| Pipeline | `ownership.contact`                         | str       | Operational contact (email, slack, pager, etc.).            | `#oncall-data`                                                                  |
-| Pipeline | `catalog.name`                              | str       | Catalog name.                                               | `orders_core`                                                                   |
-| Pipeline | `catalog.owner`                             | str       | Data product/catalog owner (not the pipeline ops owner).    | `data-platform`                                                                 |
-| Pipeline | `catalog.tier`                              | str       | Data tier.                                                  | `gold`                                                                          |
-| Pipeline | `dataset.id`                                | str       | Canonical dataset identifier.                               | `ds://gold/orders_detail`                                                       |
-| Pipeline | `dataset.owner`                             | str       | Dataset owner (data product owner).                         | `data-platform`                                                                 |
-| Pipeline | `dataset.tier`                              | str       | Dataset tier.                                               | `gold`                                                                          |
-| Pipeline | `dataset.classification`                    | str       | Dataset classification.                                     | `pii`                                                                           |
-| Pipeline | `bi.model`                                  | str       | BI semantic model identifier.                               | `a_share_factor_mart`                                                           |
-| Pipeline | `bi.metrics`                                | list[str] | BI metric identifiers.                                      | `['ret', 'zscore']`                                                             |
-| Pipeline | `bi.workspace`                              | str       | BI workspace or domain.                                     | `quant-research`                                                                |
-| Pipeline | `lineage.emit`                              | bool      | Emit lineage events.                                        | `true`                                                                          |
-| Pipeline | `quality.profile`                           | str       | Quality profile name.                                       | `standard`                                                                      |
-| Pipeline | `run.context.required`                      | bool      | Require RunContext for PIT or multi-market runs.            | `true`                                                                          |
-| Pipeline | `trigger.type`                              | enum      | Trigger type.                                               | `event`                                                                         |
-| Pipeline | `trigger.source`                            | enum      | Trigger source.                                             | `dataset`                                                                       |
-| Pipeline | `trigger.event`                             | str       | Trigger event identifier.                                   | `ds://orders_raw`                                                               |
-| Pipeline | `obs.freshness_sla_s`                       | int       | Freshness SLA in seconds.                                   | `7200`                                                                          |
-| Pipeline | `backfill.window`                           | str       | Backfill window range (for example, 2024-01-01/2024-01-31). | `2024-01-01/2024-01-31`                                                         |
-| Pipeline | `backfill.event_window`                     | str       | Event backfill window duration (ISO-8601).                  | `PT6H`                                                                          |
-| Pipeline | `backfill.max_runs`                         | int       | Maximum backfill runs.                                      | `24`                                                                            |
-| Pipeline | `backfill.dedup_key`                        | str       | Backfill deduplication key.                                 | `event_id`                                                                      |
-| Pipeline | `backfill.late_policy`                      | enum      | Late data policy.                                           | `quarantine`                                                                    |
-| Pipeline | `partition.key`                             | str       | Partition key.                                              | `ds`                                                                            |
-| Pipeline | `partition.granularity`                     | enum      | Partition granularity.                                      | `day`                                                                           |
-| Pipeline | `partition.strategy`                        | enum      | Partition strategy.                                         | `time`                                                                          |
-| Pipeline | `partition.timezone`                        | str       | Partition timezone.                                         | `UTC`                                                                           |
-| Pipeline | `governance.classification`                 | str       | Data classification (for example, pii).                     | `pii`                                                                           |
-| Pipeline | `governance.legal_hold`                     | bool      | Legal hold flag to block purge/deletion.                    | `false`                                                                         |
-| Pipeline | `governance.region`                         | str       | Primary data residency region.                              | `cn-hk`                                                                         |
-| Pipeline | `access.role`                               | str       | Access role for governed datasets.                          | `viewer`                                                                        |
-| Pipeline | `access.actor`                              | str       | Access actor or persona.                                    | `analyst`                                                                       |
-| Pipeline | `access.env`                                | str       | Access environment label.                                   | `prod`                                                                          |
-| Pipeline | `lifecycle.retention_days`                  | int       | Retention days.                                             | `90`                                                                            |
-| Pipeline | `lifecycle.archive_uri`                     | str       | Archive URI.                                                | `s3://archive/orders`                                                           |
-| Pipeline | `release.version`                           | str       | Release version.                                            | `2.1.0`                                                                         |
-| Pipeline | `canary.percent`                            | float     | Canary traffic share percentage (0-100).                    | `10.0`                                                                          |
-| Pipeline | `canary.window`                             | str       | Canary evaluation window (trading days or time window).     | `2d`                                                                            |
-| Pipeline | `rollback.trigger`                          | str       | Rollback trigger condition.                                 | `p99_latency_regression`                                                        |
-| Pipeline | `rollback.target`                           | str       | Rollback target or version.                                 | `2.0.1`                                                                         |
-| Pipeline | `workload.class`                            | enum      | Workload class for scheduling.                              | `hot`                                                                           |
-| Pipeline | `sla.max_duration_s`                        | int       | Pipeline SLA max duration in seconds.                       | `3600`                                                                          |
-| Step     | `quality.checks`                            | list[str] | Quality checks list.                                        | `['row_count', 'schema']`                                                       |
-| Step     | `quality.severity`                          | str       | Quality severity (for example, fail or warn).               | `fail`                                                                          |
-| Step     | `checkpoint.key`                            | str       | Checkpoint key.                                             | `orders:extract`                                                                |
-| Step     | `checkpoint.store.type`                     | enum      | Checkpoint store type.                                      | `redis`                                                                         |
-| Step     | `checkpoint.store.uri`                      | str       | Checkpoint store URI.                                       | `redis://checkpoint:6379/0`                                                     |
-| Step     | `checkpoint.interval`                       | int       | Checkpoint interval.                                        | `1000`                                                                          |
-| Step     | `cache.enabled`                             | bool      | Enable cache.                                               | `true`                                                                          |
-| Step     | `cache.key`                                 | str       | Cache key.                                                  | `orders:transform:2024-01-01`                                                   |
-| Step     | `cache.store`                               | str       | Cache store identifier.                                     | `redis`                                                                         |
-| Step     | `cache.ttl_s`                               | int       | Cache TTL in seconds.                                       | `3600`                                                                          |
-| Step     | `source.type`                               | enum      | Source type.                                                | `rdbms`                                                                         |
-| Step     | `source.path`                               | str       | Source path.                                                | `/data/orders.csv`                                                              |
-| Step     | `source.uri`                                | str       | Source URI.                                                 | `s3://raw/orders`                                                               |
-| Step     | `source.table`                              | str       | Source table.                                               | `orders`                                                                        |
-| Step     | `source.url`                                | str       | Source URL.                                                 | `https://api.example.com/orders`                                                |
-| Step     | `source.format`                             | enum      | Source format.                                              | `parquet`                                                                       |
-| Step     | `memmap.dtype`                              | str       | Memmap dtype (NumPy dtype string).                          | `float32`                                                                       |
-| Step     | `memmap.shape`                              | str       | Memmap shape as comma-separated dimensions.                 | `2048,128`                                                                      |
-| Step     | `memmap.mode`                               | enum      | Memmap open mode.                                           | `r`                                                                             |
-| Step     | `memmap.order`                              | enum      | Memmap storage order.                                       | `C`                                                                             |
-| Step     | `memmap.offset`                             | int       | Memmap byte offset.                                         | `0`                                                                             |
-| Step     | `memmap.layout`                             | enum      | Memmap layout (single file or directory of shards).         | `file`                                                                          |
-| Step     | `memmap.manifest`                           | str       | Memmap directory manifest filename.                         | `memmap.manifest.json`                                                          |
-| Step     | `memmap.shard.rows`                         | int       | Rows per memmap shard when layout is dir.                   | `2048`                                                                          |
-| Step     | `memmap.files`                              | list[str] | Memmap shard filenames for dir layout.                      | `['part-0000.dat', 'part-0001.dat']`                                            |
-| Step     | `source.params`                             | dict      | Source params.                                              | `{'limit': 1000}`                                                               |
-| Step     | `source.retry.attempts`                     | int       | API retry attempts.                                         | `3`                                                                             |
-| Step     | `source.retry.wait_s`                       | float     | Base wait (seconds) between API retries.                    | `1.0`                                                                           |
-| Step     | `source.retry.backoff`                      | float     | Retry backoff multiplier.                                   | `2.0`                                                                           |
-| Step     | `source.retry.max_wait_s`                   | float     | Max wait (seconds) between API retries.                     | `10.0`                                                                          |
-| Step     | `source.retry.jitter_s`                     | float     | Jitter (seconds) added to retry sleeps.                     | `0.2`                                                                           |
-| Step     | `source.retry.on_status`                    | str       | Comma-separated HTTP status codes to retry.                 | `429,500,502,503,504`                                                           |
-| Step     | `source.pk`                                 | dict      | Source primary key mapping (table -> pk field).             | `{'customers': 'customer_id', 'orders': 'order_id'}`                            |
-| Step     | `sql.dialect`                               | enum      | SQL dialect.                                                | `postgres`                                                                      |
-| Step     | `sql.mode`                                  | enum      | SQL mode.                                                   | `extract`                                                                       |
-| Step     | `sql.params`                                | dict      | SQL params.                                                 | `{'ds': '2024-01-01'}`                                                          |
-| Step     | `resource.uri`                              | str       | Logical resource URI (primary script reference).            | `res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1` |
-| Step     | `resource.type`                             | str       | Resolved resource type.                                     | `sql`                                                                           |
-| Step     | `resource.pack`                             | str       | Resolved resource pack name.                                | `examples`                                                                      |
-| Step     | `resource.cid`                              | str       | Resolved resource content id (sha256).                      | `sha256:...`                                                                    |
-| Step     | `sink.type`                                 | enum      | Sink type.                                                  | `file`                                                                          |
-| Step     | `sink.path`                                 | str       | Sink path.                                                  | `/data/orders_snapshot.parquet`                                                 |
-| Step     | `sink.uri`                                  | str       | Sink URI.                                                   | `s3://curated/orders_snapshot.parquet`                                          |
-| Step     | `sink.format`                               | enum      | Sink format.                                                | `parquet`                                                                       |
-| Step     | `sink.table`                                | str       | Sink table.                                                 | `orders_detail`                                                                 |
-| Step     | `sink.database`                             | str       | Sink database.                                              | `analytics.duckdb`                                                              |
-| Step     | `sink.mode`                                 | enum      | Sink write mode.                                            | `append`                                                                        |
-| Step     | `sink.params`                               | dict      | Sink params.                                                | `{'batch_size': 1000}`                                                          |
-| Step     | `sink.schema`                               | str       | Sink schema hint for adapter-specific routing.              | `zipper`                                                                        |
-| Step     | `ddb.database`                              | str       | DolphinDB database.                                         | `dfs://dwd`                                                                     |
-| Step     | `ddb.target.table`                          | str       | DolphinDB target table.                                     | `orders_detail`                                                                 |
-| Step     | `ddb.params`                                | dict      | DolphinDB params.                                           | `{'src_table': 'orders'}`                                                       |
-| Step     | `ddb.table.type`                            | enum      | DolphinDB table type.                                       | `tsdb`                                                                          |
-| Step     | `ddb.table.partition`                       | dict      | DolphinDB partition spec.                                   | `{'buckets': 32, 'columns': ['symbol'], 'type': 'hash'}`                        |
-| Step     | `ddb.table.options`                         | dict      | DolphinDB engine/table options.                             | `{'compression': 'lz4', 'sort_cols': ['symbol', 'trade_date']}`                 |
-| Step     | `ddb.plugin.name`                           | str       | DolphinDB plugin name (for plugin-backed tables).           | `textdb`                                                                        |
-| Step     | `obs.volume.min`                            | int       | Minimum volume.                                             | `1000`                                                                          |
-| Step     | `obs.volume.max`                            | int       | Maximum volume.                                             | `1000000`                                                                       |
-| Step     | `obs.drift.method`                          | enum      | Drift method.                                               | `psi`                                                                           |
-| Step     | `obs.drift.threshold`                       | float     | Drift threshold.                                            | `0.2`                                                                           |
-| Step     | `resource.cpu`                              | float     | CPU units.                                                  | `2.0`                                                                           |
-| Step     | `resource.gpu`                              | float     | GPU units.                                                  | `1.0`                                                                           |
-| Step     | `resource.memory_mb`                        | int       | Memory in MB.                                               | `4096`                                                                          |
-| Step     | `resource.queue`                            | str       | Execution queue.                                            | `etl-heavy`                                                                     |
-| Step     | `resource.concurrency`                      | int       | Concurrency limit.                                          | `8`                                                                             |
-| Step     | `schema.name`                               | str       | Schema name.                                                | `orders_v2`                                                                     |
-| Step     | `schema.version`                            | str       | Schema version.                                             | `2.1.0`                                                                         |
-| Step     | `schema.compatibility`                      | enum      | Schema compatibility.                                       | `backward`                                                                      |
-| Step     | `schema.format`                             | enum      | Schema format.                                              | `arrow`                                                                         |
-| Step     | `schema.registry`                           | str       | Schema registry.                                            | `datahub`                                                                       |
-| Step     | `governance.redact_keys`                    | list[str] | PII keys to redact.                                         | `['ssn', 'email']`                                                              |
-| Pipeline | `policy.capacity.headroom_pct`              | float     | Capacity forecast headroom percentage (0-100).              | `20.0`                                                                          |
-| Pipeline | `policy.drift.psi_threshold`                | float     | PSI drift threshold.                                        | `0.2`                                                                           |
-| Pipeline | `policy.drift.ks_threshold`                 | float     | KS drift threshold.                                         | `0.1`                                                                           |
-| Pipeline | `policy.drift.quantile_multiplier`          | float     | Quantile drift multiplier threshold.                        | `2.0`                                                                           |
-| Pipeline | `policy.drill.delta_s`                      | int       | Chaos drill latency delta in seconds.                       | `2`                                                                             |
-| Pipeline | `policy.drill.rto_s_target`                 | int       | Chaos drill RTO target in seconds.                          | `60`                                                                            |
-| Pipeline | `policy.feature.parity_diff_threshold_gold` | float     | Feature parity diff threshold for gold tier (0-100).        | `1.0`                                                                           |
-| Pipeline | `policy.feature.ttl_default`                | str       | Default feature TTL window.                                 | `30d`                                                                           |
-| Pipeline | `policy.feature.window_default`             | str       | Default feature window size.                                | `1m`                                                                            |
-| Pipeline | `policy.job.retry_default`                  | int       | Default job retry count.                                    | `2`                                                                             |
-| Pipeline | `policy.job.timeout_s_default`              | int       | Default job timeout in seconds.                             | `3600`                                                                          |
-| Pipeline | `policy.kpi.target.gold_sla_pass_pct`       | float     | Gold tier SLA pass rate target (0-100).                     | `99.0`                                                                          |
-| Pipeline | `policy.kpi.target.quality_pass_pct`        | float     | Quality gate pass rate target (0-100).                      | `98.0`                                                                          |
-| Pipeline | `policy.kpi.target.replay_success_pct`      | float     | Replay success rate target (0-100).                         | `95.0`                                                                          |
-| Pipeline | `policy.kpi.target.incident_mttr`           | int       | Incident MTTR target in minutes.                            | `30`                                                                            |
-| Pipeline | `policy.metric.window.default`              | str       | Default metric aggregation window.                          | `1m`                                                                            |
-| Pipeline | `policy.metric.window.fast`                 | str       | Fast metric aggregation window.                             | `5m`                                                                            |
-| Pipeline | `policy.metric.window.hourly`               | str       | Hourly metric aggregation window.                           | `1h`                                                                            |
-| Pipeline | `policy.metric.window.daily`                | str       | Daily metric aggregation window.                            | `1d`                                                                            |
-| Pipeline | `policy.roll.days_before_expiry`            | int       | Contract roll days before expiry.                           | `5`                                                                             |
-| Pipeline | `policy.roll.volume_share_pct`              | float     | Contract roll volume share threshold (0-100).               | `60.0`                                                                          |
-| Pipeline | `policy.sla.availability_pct`               | float     | Availability SLA target percentage (0-100).                 | `99.9`                                                                          |
-| Pipeline | `policy.sla.l1.budget.ingest_pct`           | float     | L1 SLA budget share for ingest/backhaul (0-100).            | `30.0`                                                                          |
-| Pipeline | `policy.sla.l1.budget.normalize_pct`        | float     | L1 SLA budget share for normalize/dedupe (0-100).           | `15.0`                                                                          |
-| Pipeline | `policy.sla.l1.budget.aggregate_pct`        | float     | L1 SLA budget share for aggregate/write (0-100).            | `40.0`                                                                          |
-| Pipeline | `policy.sla.l1.budget.publish_pct`          | float     | L1 SLA budget share for publish (0-100).                    | `15.0`                                                                          |
-| Pipeline | `policy.sla.l1.baseline_s`                  | int       | L1 SLA baseline in seconds.                                 | `5`                                                                             |
-| Pipeline | `policy.sla.l1.baseline_ms`                 | int       | L1 SLA baseline in milliseconds.                            | `5000`                                                                          |
-| Pipeline | `policy.sla.l2.baseline_s`                  | int       | L2 SLA baseline in seconds.                                 | `900`                                                                           |
-| Pipeline | `policy.sla.l3.baseline_s`                  | int       | L3 SLA baseline in seconds.                                 | `86400`                                                                         |
-| Pipeline | `policy.tier.l1.api.burst_qps`              | float     | L1 tier API burst QPS.                                      | `400.0`                                                                         |
-| Pipeline | `policy.tier.l1.api.concurrency`            | int       | L1 tier API concurrency limit.                              | `50`                                                                            |
-| Pipeline | `policy.tier.l1.api.qps`                    | float     | L1 tier API sustained QPS.                                  | `200.0`                                                                         |
-| Pipeline | `policy.tier.l1.query.concurrency`          | int       | L1 tier query concurrency limit.                            | `20`                                                                            |
-| Pipeline | `policy.tier.l1.query.scan_gb`              | float     | L1 tier query max scan in GB.                               | `2.0`                                                                           |
-| Pipeline | `policy.tier.l1.query.timeout_s`            | int       | L1 tier query timeout in seconds.                           | `5`                                                                             |
-| Pipeline | `policy.tier.l2.api.burst_qps`              | float     | L2 tier API burst QPS.                                      | `100.0`                                                                         |
-| Pipeline | `policy.tier.l2.api.concurrency`            | int       | L2 tier API concurrency limit.                              | `20`                                                                            |
-| Pipeline | `policy.tier.l2.api.qps`                    | float     | L2 tier API sustained QPS.                                  | `50.0`                                                                          |
-| Pipeline | `policy.tier.l2.query.concurrency`          | int       | L2 tier query concurrency limit.                            | `10`                                                                            |
-| Pipeline | `policy.tier.l2.query.scan_gb`              | float     | L2 tier query max scan in GB.                               | `20.0`                                                                          |
-| Pipeline | `policy.tier.l2.query.timeout_s`            | int       | L2 tier query timeout in seconds.                           | `60`                                                                            |
-| Pipeline | `policy.tier.external.api.burst_qps`        | float     | External tier API burst QPS.                                | `40.0`                                                                          |
-| Pipeline | `policy.tier.external.api.concurrency`      | int       | External tier API concurrency limit.                        | `10`                                                                            |
-| Pipeline | `policy.tier.external.api.qps`              | float     | External tier API sustained QPS.                            | `20.0`                                                                          |
-| Pipeline | `policy.tier.external.query.concurrency`    | int       | External tier query concurrency limit.                      | `5`                                                                             |
-| Pipeline | `policy.tier.external.query.scan_gb`        | float     | External tier query max scan in GB.                         | `1.0`                                                                           |
-| Pipeline | `policy.tier.external.query.timeout_s`      | int       | External tier query timeout in seconds.                     | `10`                                                                            |
+| Scope    | Key                                         | Type      | Purpose                                                                  | Example                                                                         |
+| -------- | ------------------------------------------- | --------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| Pipeline | `audit.sink`                                | str       | Audit sink identifier (adapter-specific).                                | `openlineage`                                                                   |
+| Pipeline | `ownership.team`                            | str       | Pipeline operational owner team.                                         | `data-platform`                                                                 |
+| Pipeline | `ownership.contact`                         | str       | Operational contact (email, slack, pager, etc.).                         | `#oncall-data`                                                                  |
+| Pipeline | `catalog.name`                              | str       | Catalog name.                                                            | `orders_core`                                                                   |
+| Pipeline | `catalog.owner`                             | str       | Data product/catalog owner (not the pipeline ops owner).                 | `data-platform`                                                                 |
+| Pipeline | `catalog.tier`                              | str       | Data tier.                                                               | `gold`                                                                          |
+| Pipeline | `dataset.id`                                | str       | Canonical dataset identifier.                                            | `ds://gold/orders_detail`                                                       |
+| Pipeline | `dataset.owner`                             | str       | Dataset owner (data product owner).                                      | `data-platform`                                                                 |
+| Pipeline | `dataset.tier`                              | str       | Dataset tier.                                                            | `gold`                                                                          |
+| Pipeline | `dataset.classification`                    | str       | Dataset classification.                                                  | `pii`                                                                           |
+| Pipeline | `bi.model`                                  | str       | BI semantic model identifier.                                            | `a_share_factor_mart`                                                           |
+| Pipeline | `bi.metrics`                                | list[str] | BI metric identifiers.                                                   | `['ret', 'zscore']`                                                             |
+| Pipeline | `bi.workspace`                              | str       | BI workspace or domain.                                                  | `quant-research`                                                                |
+| Pipeline | `lineage.emit`                              | bool      | Emit lineage events.                                                     | `true`                                                                          |
+| Pipeline | `quality.profile`                           | str       | Quality profile name.                                                    | `standard`                                                                      |
+| Pipeline | `run.context.required`                      | bool      | Require RunContext for PIT or multi-market runs.                         | `true`                                                                          |
+| Pipeline | `trigger.type`                              | enum      | Trigger type.                                                            | `event`                                                                         |
+| Pipeline | `trigger.source`                            | enum      | Trigger source.                                                          | `dataset`                                                                       |
+| Pipeline | `trigger.event`                             | str       | Trigger event identifier.                                                | `ds://orders_raw`                                                               |
+| Pipeline | `event.id`                                  | str       | Unique event identifier used for deterministic event run keys.           | `evt_01HYZ`                                                                     |
+| Pipeline | `event.partition`                           | str       | Optional event partition value appended to deterministic event run keys. | `2026-01-02`                                                                    |
+| Pipeline | `obs.freshness_sla_s`                       | int       | Freshness SLA in seconds.                                                | `7200`                                                                          |
+| Pipeline | `backfill.window`                           | str       | Backfill window range (for example, 2024-01-01/2024-01-31).              | `2024-01-01/2024-01-31`                                                         |
+| Pipeline | `backfill.event_window`                     | str       | Event backfill window duration (ISO-8601).                               | `PT6H`                                                                          |
+| Pipeline | `backfill.max_runs`                         | int       | Maximum backfill runs.                                                   | `24`                                                                            |
+| Pipeline | `backfill.dedup_key`                        | str       | Backfill deduplication key.                                              | `event_id`                                                                      |
+| Pipeline | `backfill.late_policy`                      | enum      | Late data policy.                                                        | `quarantine`                                                                    |
+| Pipeline | `partition.key`                             | str       | Partition key.                                                           | `ds`                                                                            |
+| Pipeline | `partition.granularity`                     | enum      | Partition granularity.                                                   | `day`                                                                           |
+| Pipeline | `partition.strategy`                        | enum      | Partition strategy.                                                      | `time`                                                                          |
+| Pipeline | `partition.timezone`                        | str       | Partition timezone.                                                      | `UTC`                                                                           |
+| Pipeline | `governance.classification`                 | str       | Data classification (for example, pii).                                  | `pii`                                                                           |
+| Pipeline | `governance.legal_hold`                     | bool      | Legal hold flag to block purge/deletion.                                 | `false`                                                                         |
+| Pipeline | `governance.region`                         | str       | Primary data residency region.                                           | `cn-hk`                                                                         |
+| Pipeline | `access.role`                               | str       | Access role for governed datasets.                                       | `viewer`                                                                        |
+| Pipeline | `access.actor`                              | str       | Access actor or persona.                                                 | `analyst`                                                                       |
+| Pipeline | `access.env`                                | str       | Access environment label.                                                | `prod`                                                                          |
+| Pipeline | `lifecycle.retention_days`                  | int       | Retention days.                                                          | `90`                                                                            |
+| Pipeline | `lifecycle.archive_uri`                     | str       | Archive URI.                                                             | `s3://archive/orders`                                                           |
+| Pipeline | `release.version`                           | str       | Release version.                                                         | `2.1.0`                                                                         |
+| Pipeline | `canary.percent`                            | float     | Canary traffic share percentage (0-100).                                 | `10.0`                                                                          |
+| Pipeline | `canary.window`                             | str       | Canary evaluation window (trading days or time window).                  | `2d`                                                                            |
+| Pipeline | `rollback.trigger`                          | str       | Rollback trigger condition.                                              | `p99_latency_regression`                                                        |
+| Pipeline | `rollback.target`                           | str       | Rollback target or version.                                              | `2.0.1`                                                                         |
+| Pipeline | `workload.class`                            | enum      | Workload class for scheduling.                                           | `hot`                                                                           |
+| Pipeline | `sla.max_duration_s`                        | int       | Pipeline SLA max duration in seconds.                                    | `3600`                                                                          |
+| Step     | `quality.checks`                            | list[str] | Quality checks list.                                                     | `['row_count', 'schema']`                                                       |
+| Step     | `quality.severity`                          | str       | Quality severity (for example, fail or warn).                            | `fail`                                                                          |
+| Step     | `checkpoint.key`                            | str       | Checkpoint key.                                                          | `orders:extract`                                                                |
+| Step     | `checkpoint.store.type`                     | enum      | Checkpoint store type.                                                   | `redis`                                                                         |
+| Step     | `checkpoint.store.uri`                      | str       | Checkpoint store URI.                                                    | `redis://checkpoint:6379/0`                                                     |
+| Step     | `checkpoint.interval`                       | int       | Checkpoint interval.                                                     | `1000`                                                                          |
+| Step     | `cache.enabled`                             | bool      | Enable cache.                                                            | `true`                                                                          |
+| Step     | `cache.key`                                 | str       | Cache key.                                                               | `orders:transform:2024-01-01`                                                   |
+| Step     | `cache.store`                               | str       | Cache store identifier.                                                  | `redis`                                                                         |
+| Step     | `cache.ttl_s`                               | int       | Cache TTL in seconds.                                                    | `3600`                                                                          |
+| Step     | `source.type`                               | enum      | Source type.                                                             | `rdbms`                                                                         |
+| Step     | `source.path`                               | str       | Source path.                                                             | `/data/orders.csv`                                                              |
+| Step     | `source.uri`                                | str       | Source URI.                                                              | `s3://raw/orders`                                                               |
+| Step     | `source.table`                              | str       | Source table.                                                            | `orders`                                                                        |
+| Step     | `source.url`                                | str       | Source URL.                                                              | `https://api.example.com/orders`                                                |
+| Step     | `source.format`                             | enum      | Source format.                                                           | `parquet`                                                                       |
+| Step     | `source.mysql.database`                     | str       | Origin MySQL database for binlog-backed sources.                         | `market_ods`                                                                    |
+| Step     | `source.mysql.table`                        | str       | Origin MySQL table or table-set descriptor for binlog-backed sources.    | `daily_bars`                                                                    |
+| Step     | `source.mysql.server_id`                    | int       | Origin MySQL server identifier for binlog-backed sources.                | `11`                                                                            |
+| Step     | `memmap.dtype`                              | str       | Memmap dtype (NumPy dtype string).                                       | `float32`                                                                       |
+| Step     | `memmap.shape`                              | str       | Memmap shape as comma-separated dimensions.                              | `2048,128`                                                                      |
+| Step     | `memmap.mode`                               | enum      | Memmap open mode.                                                        | `r`                                                                             |
+| Step     | `memmap.order`                              | enum      | Memmap storage order.                                                    | `C`                                                                             |
+| Step     | `memmap.offset`                             | int       | Memmap byte offset.                                                      | `0`                                                                             |
+| Step     | `memmap.layout`                             | enum      | Memmap layout (single file or directory of shards).                      | `file`                                                                          |
+| Step     | `memmap.manifest`                           | str       | Memmap directory manifest filename.                                      | `memmap.manifest.json`                                                          |
+| Step     | `memmap.shard.rows`                         | int       | Rows per memmap shard when layout is dir.                                | `2048`                                                                          |
+| Step     | `memmap.files`                              | list[str] | Memmap shard filenames for dir layout.                                   | `['part-0000.dat', 'part-0001.dat']`                                            |
+| Step     | `source.params`                             | dict      | Source params.                                                           | `{'limit': 1000}`                                                               |
+| Step     | `source.retry.attempts`                     | int       | API retry attempts.                                                      | `3`                                                                             |
+| Step     | `source.retry.wait_s`                       | float     | Base wait (seconds) between API retries.                                 | `1.0`                                                                           |
+| Step     | `source.retry.backoff`                      | float     | Retry backoff multiplier.                                                | `2.0`                                                                           |
+| Step     | `source.retry.max_wait_s`                   | float     | Max wait (seconds) between API retries.                                  | `10.0`                                                                          |
+| Step     | `source.retry.jitter_s`                     | float     | Jitter (seconds) added to retry sleeps.                                  | `0.2`                                                                           |
+| Step     | `source.retry.on_status`                    | str       | Comma-separated HTTP status codes to retry.                              | `429,500,502,503,504`                                                           |
+| Step     | `source.pk`                                 | dict      | Source primary key mapping (table -> pk field).                          | `{'customers': 'customer_id', 'orders': 'order_id'}`                            |
+| Step     | `sql.dialect`                               | enum      | SQL dialect.                                                             | `postgres`                                                                      |
+| Step     | `sql.mode`                                  | enum      | SQL mode.                                                                | `extract`                                                                       |
+| Step     | `sql.params`                                | dict      | SQL params.                                                              | `{'ds': '2024-01-01'}`                                                          |
+| Step     | `resource.uri`                              | str       | Logical resource URI (primary script reference).                         | `res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1` |
+| Step     | `resource.type`                             | str       | Resolved resource type.                                                  | `sql`                                                                           |
+| Step     | `resource.pack`                             | str       | Resolved resource pack name.                                             | `examples`                                                                      |
+| Step     | `resource.cid`                              | str       | Resolved resource content id (sha256).                                   | `sha256:...`                                                                    |
+| Step     | `sink.type`                                 | enum      | Sink type.                                                               | `file`                                                                          |
+| Step     | `sink.path`                                 | str       | Sink path.                                                               | `/data/orders_snapshot.parquet`                                                 |
+| Step     | `sink.uri`                                  | str       | Sink URI.                                                                | `s3://curated/orders_snapshot.parquet`                                          |
+| Step     | `sink.format`                               | enum      | Sink format.                                                             | `parquet`                                                                       |
+| Step     | `sink.table`                                | str       | Sink table.                                                              | `orders_detail`                                                                 |
+| Step     | `sink.database`                             | str       | Sink database.                                                           | `analytics.duckdb`                                                              |
+| Step     | `sink.mode`                                 | enum      | Sink write mode.                                                         | `append`                                                                        |
+| Step     | `sink.params`                               | dict      | Sink params.                                                             | `{'batch_size': 1000}`                                                          |
+| Step     | `sink.schema`                               | str       | Sink schema hint for adapter-specific routing.                           | `zipper`                                                                        |
+| Step     | `ddb.database`                              | str       | DolphinDB database.                                                      | `dfs://dwd`                                                                     |
+| Step     | `ddb.target.table`                          | str       | DolphinDB target table.                                                  | `orders_detail`                                                                 |
+| Step     | `ddb.params`                                | dict      | DolphinDB params.                                                        | `{'src_table': 'orders'}`                                                       |
+| Step     | `ddb.table.type`                            | enum      | DolphinDB table type.                                                    | `tsdb`                                                                          |
+| Step     | `ddb.table.partition`                       | dict      | DolphinDB partition spec.                                                | `{'buckets': 32, 'columns': ['symbol'], 'type': 'hash'}`                        |
+| Step     | `ddb.table.options`                         | dict      | DolphinDB engine/table options.                                          | `{'compression': 'lz4', 'sort_cols': ['symbol', 'trade_date']}`                 |
+| Step     | `ddb.plugin.name`                           | str       | DolphinDB plugin name (for plugin-backed tables).                        | `textdb`                                                                        |
+| Step     | `obs.volume.min`                            | int       | Minimum volume.                                                          | `1000`                                                                          |
+| Step     | `obs.volume.max`                            | int       | Maximum volume.                                                          | `1000000`                                                                       |
+| Step     | `obs.drift.method`                          | enum      | Drift method.                                                            | `psi`                                                                           |
+| Step     | `obs.drift.threshold`                       | float     | Drift threshold.                                                         | `0.2`                                                                           |
+| Step     | `resource.cpu`                              | float     | CPU units.                                                               | `2.0`                                                                           |
+| Step     | `resource.gpu`                              | float     | GPU units.                                                               | `1.0`                                                                           |
+| Step     | `resource.memory_mb`                        | int       | Memory in MB.                                                            | `4096`                                                                          |
+| Step     | `resource.queue`                            | str       | Execution queue.                                                         | `etl-heavy`                                                                     |
+| Step     | `resource.concurrency`                      | int       | Concurrency limit.                                                       | `8`                                                                             |
+| Step     | `schema.name`                               | str       | Schema name.                                                             | `orders_v2`                                                                     |
+| Step     | `schema.version`                            | str       | Schema version.                                                          | `2.1.0`                                                                         |
+| Step     | `schema.compatibility`                      | enum      | Schema compatibility.                                                    | `backward`                                                                      |
+| Step     | `schema.format`                             | enum      | Schema format.                                                           | `arrow`                                                                         |
+| Step     | `schema.registry`                           | str       | Schema registry.                                                         | `datahub`                                                                       |
+| Step     | `governance.redact_keys`                    | list[str] | PII keys to redact.                                                      | `['ssn', 'email']`                                                              |
+| Pipeline | `policy.capacity.headroom_pct`              | float     | Capacity forecast headroom percentage (0-100).                           | `20.0`                                                                          |
+| Pipeline | `policy.drift.psi_threshold`                | float     | PSI drift threshold.                                                     | `0.2`                                                                           |
+| Pipeline | `policy.drift.ks_threshold`                 | float     | KS drift threshold.                                                      | `0.1`                                                                           |
+| Pipeline | `policy.drift.quantile_multiplier`          | float     | Quantile drift multiplier threshold.                                     | `2.0`                                                                           |
+| Pipeline | `policy.drill.delta_s`                      | int       | Chaos drill latency delta in seconds.                                    | `2`                                                                             |
+| Pipeline | `policy.drill.rto_s_target`                 | int       | Chaos drill RTO target in seconds.                                       | `60`                                                                            |
+| Pipeline | `policy.feature.parity_diff_threshold_gold` | float     | Feature parity diff threshold for gold tier (0-100).                     | `1.0`                                                                           |
+| Pipeline | `policy.feature.ttl_default`                | str       | Default feature TTL window.                                              | `30d`                                                                           |
+| Pipeline | `policy.feature.window_default`             | str       | Default feature window size.                                             | `1m`                                                                            |
+| Pipeline | `policy.job.retry_default`                  | int       | Default job retry count.                                                 | `2`                                                                             |
+| Pipeline | `policy.job.timeout_s_default`              | int       | Default job timeout in seconds.                                          | `3600`                                                                          |
+| Pipeline | `policy.kpi.target.gold_sla_pass_pct`       | float     | Gold tier SLA pass rate target (0-100).                                  | `99.0`                                                                          |
+| Pipeline | `policy.kpi.target.quality_pass_pct`        | float     | Quality gate pass rate target (0-100).                                   | `98.0`                                                                          |
+| Pipeline | `policy.kpi.target.replay_success_pct`      | float     | Replay success rate target (0-100).                                      | `95.0`                                                                          |
+| Pipeline | `policy.kpi.target.incident_mttr`           | int       | Incident MTTR target in minutes.                                         | `30`                                                                            |
+| Pipeline | `policy.metric.window.default`              | str       | Default metric aggregation window.                                       | `1m`                                                                            |
+| Pipeline | `policy.metric.window.fast`                 | str       | Fast metric aggregation window.                                          | `5m`                                                                            |
+| Pipeline | `policy.metric.window.hourly`               | str       | Hourly metric aggregation window.                                        | `1h`                                                                            |
+| Pipeline | `policy.metric.window.daily`                | str       | Daily metric aggregation window.                                         | `1d`                                                                            |
+| Pipeline | `policy.roll.days_before_expiry`            | int       | Contract roll days before expiry.                                        | `5`                                                                             |
+| Pipeline | `policy.roll.volume_share_pct`              | float     | Contract roll volume share threshold (0-100).                            | `60.0`                                                                          |
+| Pipeline | `policy.sla.availability_pct`               | float     | Availability SLA target percentage (0-100).                              | `99.9`                                                                          |
+| Pipeline | `policy.sla.l1.budget.ingest_pct`           | float     | L1 SLA budget share for ingest/backhaul (0-100).                         | `30.0`                                                                          |
+| Pipeline | `policy.sla.l1.budget.normalize_pct`        | float     | L1 SLA budget share for normalize/dedupe (0-100).                        | `15.0`                                                                          |
+| Pipeline | `policy.sla.l1.budget.aggregate_pct`        | float     | L1 SLA budget share for aggregate/write (0-100).                         | `40.0`                                                                          |
+| Pipeline | `policy.sla.l1.budget.publish_pct`          | float     | L1 SLA budget share for publish (0-100).                                 | `15.0`                                                                          |
+| Pipeline | `policy.sla.l1.baseline_s`                  | int       | L1 SLA baseline in seconds.                                              | `5`                                                                             |
+| Pipeline | `policy.sla.l1.baseline_ms`                 | int       | L1 SLA baseline in milliseconds.                                         | `5000`                                                                          |
+| Pipeline | `policy.sla.l2.baseline_s`                  | int       | L2 SLA baseline in seconds.                                              | `900`                                                                           |
+| Pipeline | `policy.sla.l3.baseline_s`                  | int       | L3 SLA baseline in seconds.                                              | `86400`                                                                         |
+| Pipeline | `policy.tier.l1.api.burst_qps`              | float     | L1 tier API burst QPS.                                                   | `400.0`                                                                         |
+| Pipeline | `policy.tier.l1.api.concurrency`            | int       | L1 tier API concurrency limit.                                           | `50`                                                                            |
+| Pipeline | `policy.tier.l1.api.qps`                    | float     | L1 tier API sustained QPS.                                               | `200.0`                                                                         |
+| Pipeline | `policy.tier.l1.query.concurrency`          | int       | L1 tier query concurrency limit.                                         | `20`                                                                            |
+| Pipeline | `policy.tier.l1.query.scan_gb`              | float     | L1 tier query max scan in GB.                                            | `2.0`                                                                           |
+| Pipeline | `policy.tier.l1.query.timeout_s`            | int       | L1 tier query timeout in seconds.                                        | `5`                                                                             |
+| Pipeline | `policy.tier.l2.api.burst_qps`              | float     | L2 tier API burst QPS.                                                   | `100.0`                                                                         |
+| Pipeline | `policy.tier.l2.api.concurrency`            | int       | L2 tier API concurrency limit.                                           | `20`                                                                            |
+| Pipeline | `policy.tier.l2.api.qps`                    | float     | L2 tier API sustained QPS.                                               | `50.0`                                                                          |
+| Pipeline | `policy.tier.l2.query.concurrency`          | int       | L2 tier query concurrency limit.                                         | `10`                                                                            |
+| Pipeline | `policy.tier.l2.query.scan_gb`              | float     | L2 tier query max scan in GB.                                            | `20.0`                                                                          |
+| Pipeline | `policy.tier.l2.query.timeout_s`            | int       | L2 tier query timeout in seconds.                                        | `60`                                                                            |
+| Pipeline | `policy.tier.external.api.burst_qps`        | float     | External tier API burst QPS.                                             | `40.0`                                                                          |
+| Pipeline | `policy.tier.external.api.concurrency`      | int       | External tier API concurrency limit.                                     | `10`                                                                            |
+| Pipeline | `policy.tier.external.api.qps`              | float     | External tier API sustained QPS.                                         | `20.0`                                                                          |
+| Pipeline | `policy.tier.external.query.concurrency`    | int       | External tier query concurrency limit.                                   | `5`                                                                             |
+| Pipeline | `policy.tier.external.query.scan_gb`        | float     | External tier query max scan in GB.                                      | `1.0`                                                                           |
+| Pipeline | `policy.tier.external.query.timeout_s`      | int       | External tier query timeout in seconds.                                  | `10`                                                                            |
 
 <!-- REGISTRY:END -->
 
@@ -369,8 +371,8 @@ Key takeaways:
 ## Type/Key Validation and Workflow - SSOT
 
 The policy registry is the schema SSOT for allowed keys and types (pipeline and step); Policy DSL -
-Metadata Keys is the documentation mirror. Unknown keys are warnings by default and errors in
-strict mode.
+Metadata Keys is the documentation mirror. Unknown keys are warnings by default and errors in strict
+mode.
 
 ```text
 load_policy_keys(source): parse policy registry (SSOT) or optional JSON export (derived) -> {profiles, keys}
@@ -383,12 +385,13 @@ Notes:
 
 - Use strict mode in CI for fast feedback; runtime warns and preserves unknown keys for
   availability.
-- `validate_policy_semantics` follows [Semantic Validation Rules - Summary](#semantic-validation-rules---summary).
+- `validate_policy_semantics` follows
+  [Semantic Validation Rules - Summary](#semantic-validation-rules---summary).
 - Include semantic lint for `trigger.*` and `backfill.*` during registration.
 - CI should lint the policy registry ([SSOT-11](../reference/runbook-registry.md) in
   [Runbook Registry](../reference/runbook-registry.md)).
-- Verify [Policy DSL - Metadata Keys](#policy-dsl---metadata-keys) mirror alignment. Optional JSON export generation uses [SSOT-12](../reference/runbook-registry.md)
-  in
+- Verify [Policy DSL - Metadata Keys](#policy-dsl---metadata-keys) mirror alignment. Optional JSON
+  export generation uses [SSOT-12](../reference/runbook-registry.md) in
   [Runbook Registry](../reference/runbook-registry.md).
 
 ### Semantic Validation Rules - Summary
@@ -574,8 +577,8 @@ Notes:
 
 > **Goal**: Provide a complete metadata example for enterprise ETL.
 
-Note: Canonical PipelineSpec and AdapterContext templates live in Canonical Examples; this
-appendix is an extended metadata example.
+Note: Canonical PipelineSpec and AdapterContext templates live in Canonical Examples; this appendix
+is an extended metadata example.
 
 Key takeaways:
 
@@ -585,8 +588,9 @@ Key takeaways:
 ```python
 from typing import Dict, List, Any
 
-from di_effect_data.pipeline.steps import pipeline, step
-from di_effect_core.injector.core import Injector
+from di_effect_data.pipeline.dsl.steps import pipeline, step
+from di_effect_orchestration.platforms.airflow import AirflowAdapter
+from di_effect_orchestration.runtime.compilation import compile_orchestration_source
 
 
 class AppConfig:
@@ -594,17 +598,6 @@ class AppConfig:
 
 
 Rows = List[Dict[str, object]]
-
-
-class AirflowAdapter:
-    def __init__(self, injector: Injector) -> None:
-        self.injector = injector
-
-    def build(self, spec: Any) -> Any:
-        return {"dag": spec}
-
-
-injector = Injector()
 
 pipeline_meta = {
     "audit.sink": "openlineage",
@@ -624,9 +617,13 @@ def extract(configuration: AppConfig) -> Rows:
 
 
 etl = (
-    pipeline("orders_etl", metadata=pipeline_meta).steps(extract).schedule("0 2 * * *")
+    pipeline("orders_etl", metadata=pipeline_meta)
+    .steps(extract)
+    .schedule("0 2 * * *")
+    .build()
 )
-dag = AirflowAdapter(injector).build(etl)
+compiled = compile_orchestration_source(etl, None)
+dag_payload: Any = AirflowAdapter(export_format="dict").export(compiled)
 ```
 
 Notes:
@@ -723,8 +720,9 @@ Key takeaways:
 ```python
 from typing import Dict, List, Any
 
-from di_effect_data.pipeline.steps import pipeline, step
-from di_effect_core.injector.core import Injector
+from di_effect_data.pipeline.dsl.steps import pipeline, step
+from di_effect_orchestration.platforms.airflow import AirflowAdapter
+from di_effect_orchestration.runtime.compilation import compile_orchestration_source
 
 
 class AppConfig:
@@ -732,17 +730,6 @@ class AppConfig:
 
 
 Rows = List[Dict[str, object]]
-
-
-class AirflowAdapter:
-    def __init__(self, injector: Injector) -> None:
-        self.injector = injector
-
-    def build(self, spec: Any) -> Any:
-        return {"dag": spec}
-
-
-injector = Injector()
 
 pipeline_meta = {
     "audit.sink": "openlineage",
@@ -762,9 +749,13 @@ def extract(configuration: AppConfig) -> Rows:
 
 
 etl = (
-    pipeline("orders_etl", metadata=pipeline_meta).steps(extract).schedule("0 2 * * *")
+    pipeline("orders_etl", metadata=pipeline_meta)
+    .steps(extract)
+    .schedule("0 2 * * *")
+    .build()
 )
-dag = AirflowAdapter(injector).build(etl)
+compiled = compile_orchestration_source(etl, None)
+dag_payload: Any = AirflowAdapter(export_format="dict").export(compiled)
 ```
 
 Notes:
@@ -838,8 +829,8 @@ Notes:
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Appendix](appendix.md)
 
-See Type/Key Validation and Workflow - SSOT for the combined type/key + semantic validation flow
-and `policy_mode` example.
+See Type/Key Validation and Workflow - SSOT for the combined type/key + semantic validation flow and
+`policy_mode` example.
 
 ---
 
@@ -886,7 +877,7 @@ illustrative only.
 ```python
 from typing import Dict, List
 
-from di_effect_data.pipeline.steps import pipeline, step
+from di_effect_data.pipeline.dsl.steps import pipeline, step
 
 
 class Config:
@@ -912,7 +903,7 @@ etl = (
 ### AdapterContext - Minimal
 
 ```python
-from di_effect_data.runtime import AdapterContext
+from di_effect_data.runtime.context import AdapterContext
 
 ctx = AdapterContext(
     run_id="run-2026-01-27T00:00:00Z",
@@ -943,112 +934,136 @@ Notes:
 
 ## Data Map Exports and Examples
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#data-map-exports-and-examples).
+Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-5].
 
 ---
 
 ## Impact Analysis Report Template
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#impact-analysis-report-template).
+Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-6].
 
 ---
 
 ## Data Map Snapshot Schema (Minimal)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#data-map-snapshot-schema-minimal).
+Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-7].
 
 ---
 
 ## Data Map Health Extension (Optional)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#data-map-health-extension-optional).
+Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-8].
 
 ---
 
 ## Access Review Template (Minimal)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#access-review-template-minimal).
+Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-9].
 
 ---
 
 ## Ops Report Template (Minimal)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#ops-report-template-minimal).
+Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-10].
 
 ---
 
 ## Data Map Health Panel (Minimal)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#data-map-health-panel-minimal).
+Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-11].
 
 ---
 
 ## Integration Acceptance Checklist (Minimum)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#integration-acceptance-checklist-minimum).
+Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-12].
 
 ---
 
 ## Signal Dictionary (Minimal)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#signal-dictionary-minimal).
+Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-13].
 
 ---
 
 ## Default Thresholds (Minimal)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#default-thresholds-minimal).
+Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-14].
 
 ---
 
 ## Data-Type Quality Thresholds (Minimal)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#data-type-quality-thresholds-minimal).
+Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-15].
 
 ---
 
 ## Tier-to-Threshold Matrix (Minimal)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#tier-to-threshold-matrix-minimal).
+Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-16].
 
 ---
 
 ## Template-to-Acceptance Mapping (Minimal)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#template-to-acceptance-mapping-minimal).
+Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-17].
 
 ---
 
 ## Operational Evidence Mapping (Minimal)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#operational-evidence-mapping-minimal).
+Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-18].
 
 ---
 
 ## Canary and Rollback Template (Minimal)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#canary-and-rollback-template-minimal).
+Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-19].
 
 ---
 
 ## Source Failover Audit Payload (Minimal)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#source-failover-audit-payload-minimal).
+Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-20].
 
 ---
 
 ## CSV Params (File/Object Store)
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#csv-params-fileobject-store).
+Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-21].
 
 ---
 
 ## Unified Substrate Matrix
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#unified-substrate-matrix).
+Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-22].
 
 ---
 
 ## Evolution Path Matrix
 
-Complete section: [Data Platform - Appendix - Operational Templates and Matrices](appendix/operational-templates-and-matrices.md#evolution-path-matrix).
+Complete section: [Data Platform - Appendix - Operational Templates and Matrices][ref-23].
+
+[ref-1]: #integration-acceptance-checklist-minimum
+[ref-10]: appendix/operational-templates-and-matrices.md#ops-report-template-minimal
+[ref-11]: appendix/operational-templates-and-matrices.md#data-map-health-panel-minimal
+[ref-12]: appendix/operational-templates-and-matrices.md#integration-acceptance-checklist-minimum
+[ref-13]: appendix/operational-templates-and-matrices.md#signal-dictionary-minimal
+[ref-14]: appendix/operational-templates-and-matrices.md#default-thresholds-minimal
+[ref-15]: appendix/operational-templates-and-matrices.md#data-type-quality-thresholds-minimal
+[ref-16]: appendix/operational-templates-and-matrices.md#tier-to-threshold-matrix-minimal
+[ref-17]: appendix/operational-templates-and-matrices.md#template-to-acceptance-mapping-minimal
+[ref-18]: appendix/operational-templates-and-matrices.md#operational-evidence-mapping-minimal
+[ref-19]: appendix/operational-templates-and-matrices.md#canary-and-rollback-template-minimal
+[ref-2]: #integration-acceptance-checklist-minimum
+[ref-20]: appendix/operational-templates-and-matrices.md#source-failover-audit-payload-minimal
+[ref-21]: appendix/operational-templates-and-matrices.md#csv-params-fileobject-store
+[ref-22]: appendix/operational-templates-and-matrices.md#unified-substrate-matrix
+[ref-23]: appendix/operational-templates-and-matrices.md#evolution-path-matrix
+[ref-3]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[ref-4]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[ref-5]: appendix/operational-templates-and-matrices.md#data-map-exports-and-examples
+[ref-6]: appendix/operational-templates-and-matrices.md#impact-analysis-report-template
+[ref-7]: appendix/operational-templates-and-matrices.md#data-map-snapshot-schema-minimal
+[ref-8]: appendix/operational-templates-and-matrices.md#data-map-health-extension-optional
+[ref-9]: appendix/operational-templates-and-matrices.md#access-review-template-minimal

@@ -5,13 +5,13 @@
 ## Why
 
 The repository now declares `youtrack` as the single-master work-tracking provider, but the daily
-`python -m di_effect_cli.agents.cli` entrypoint still mutates local runtime state under
-`var/tools/agents/*`. Without an explicit execution-mode surface, operators can wrongly assume that
-local `task`, `claim`, `release`, or `note` commands already updated `YouTrack`.
+`di-effect control-plane` entrypoint still mutates local runtime state under
+`var/tools/control_plane/*`. Without an explicit execution-mode surface, operators can wrongly
+assume that local `task`, `claim`, `release`, or `note` commands already updated `YouTrack`.
 
 The same ambiguity exists around `integration/dev`. The branch exists as a dedicated local landing
 zone for replaying finished `task/*` work, but the current guidance does not state that purpose
-clearly enough.
+explicitly enough.
 
 ---
 
@@ -27,7 +27,7 @@ In scope:
 
 Out of scope:
 
-- Direct provider-backed mutation from `python -m di_effect_cli.agents.cli`.
+- Direct provider-backed mutation from `di-effect control-plane`.
 - Changing the single-master policy away from `youtrack`.
 - Reworking task-branch replay, branch promotion, or claim storage semantics.
 
@@ -50,12 +50,22 @@ None.
 
 - Affected code/tests:
 
-  - `packages/di-effect-cli/src/di_effect_cli/agents/commands/diagnostics.py`
-  - `packages/di-effect-cli/src/di_effect_cli/agents/commands/task_status.py`
-  - `packages/di-effect-cli/src/di_effect_cli/agents/state/board.py`
-  - `packages/di-effect-cli/src/di_effect_cli/agents/state/execution_mode.py`
-  - `tests/unit/di_effect_cli/test_agents_commands.py`
-  - `tests/unit/di_effect_cli/test_agents_core.py`
+  - Path:
+
+    ```text
+    packages/di-effect-cli/src/di_effect_cli/control_plane/commands/operations/diagnostics/command.py
+    ```
+
+  - `packages/di-effect-cli/src/di_effect_cli/control_plane/commands/tasking/status.py`
+  - `packages/di-effect-cli/src/di_effect_cli/control_plane/state/views/board.py`
+  - Path:
+
+    ```text
+    packages/di-effect-cli/src/di_effect_cli/control_plane/state/analysis/execution_mode.py
+    ```
+
+  - `tests/unit/di_effect_cli/test_control_plane_commands.py`
+  - `tests/unit/di_effect_cli/test_control_plane_core.py`
   - `rules/agents/agents.md`
   - `rules/agents/coordination.md`
   - `docs/guides/reference/ide-tooling.md`

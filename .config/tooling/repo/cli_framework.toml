@@ -9,12 +9,10 @@ updated = "2026-03-05"
 
 [scan]
 default_paths = [
-  "scripts",
   "tools",
   "packages/di-effect-cli",
 ]
 adapter_enforced_prefixes = [
-  "scripts",
   "tools",
   "packages/di-effect-cli",
 ]

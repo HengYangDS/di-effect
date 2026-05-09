@@ -115,7 +115,7 @@ Checkpoint + watermark artifacts are persisted alongside the run:
 
 > **Section Goal**: Show the orchestration spec with CDC + PIT + factor sinks.
 
-File: [`examples/quant_scenarios/daily_factor_pipeline.py`](../../../../examples/quant_scenarios/daily_factor_pipeline.py)
+File: [`examples/quant_scenarios/daily_factor_pipeline.py`][ref-1]
 
 ```python
 spec = (
@@ -203,8 +203,8 @@ createFunctionView('calc_daily_factor_asof')
 
 > **Section Goal**: Provide a reproducible runbook for local E2E validation.
 
-Start integration services ([RUN-40](../../reference/runbook-registry.md); add `--profile heavy`
-for MSSQL/DolphinDB).
+Start integration services ([RUN-40](../../reference/runbook-registry.md); add `--profile heavy` for
+MSSQL/DolphinDB).
 
 Env vars (minimum):
 
@@ -218,7 +218,7 @@ DI_EFFECT_IT_MYSQL_PORT=3306
 
 Note: If required MySQL env vars are missing, the demo attempts to load
 `.config/env/integration/.env.integration.local` (fallback
-[`.config/env/integration/.env.integration.example`](../../../../.config/env/integration/.env.integration.example)).
+[`.config/env/integration/.env.integration.example`][ref-2]).
 
 Optional DolphinDB:
 
@@ -249,7 +249,7 @@ python - <<'PY'
 import logging
 from pathlib import Path
 
-from examples.quant_scenarios.daily_factor_pipeline import _build_quant_daily_pipeline
+from examples.quant_scenarios._daily_factor_pipeline._pipeline.pipelines import _build_quant_daily_pipeline
 from examples.solutions.data_platform._shared._run_context import build_run_context
 
 logging.basicConfig(level='INFO', format='%(message)s')
@@ -267,11 +267,10 @@ PY
 
 Run the demo:
 
-Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with module
-`examples.quant_scenarios.daily_factor_pipeline`.
+Canonical example runner: [RUN-21](../../reference/runbook-registry.md) with e2e enabled.
 
-```text
-RUN-80 examples.quant_scenarios.daily_factor_pipeline
+```bash
+di-effect repo workflow data-platform examples --include-e2e
 ```
 
 ---
@@ -287,10 +286,9 @@ RUN-80 examples.quant_scenarios.daily_factor_pipeline
 - **Date**: 2026-02-03 (local)
 - **Trade date**: 2026-01-02
 - **Artifacts dir**: `var/artifacts/e2e/<trade_date>/` Command (with env):
-- Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with module
-  `examples.quant_scenarios.daily_factor_pipeline`.
+- Canonical example runner: [RUN-21](../../reference/runbook-registry.md) with e2e enabled.
 
-```text
+```bash
 DI_EFFECT_IT_MYSQL_HOST=localhost
 DI_EFFECT_IT_MYSQL_USER=admin
 DI_EFFECT_IT_MYSQL_PASSWORD=__SET_ME__
@@ -302,7 +300,7 @@ DI_EFFECT_IT_DOLPHINDB_USER=admin
 DI_EFFECT_IT_DOLPHINDB_PASSWORD=__SET_ME__
 DI_EFFECT_E2E_KEEP_ARTIFACTS=1
 DI_EFFECT_E2E_ARTIFACTS_DIR=var/artifacts/e2e
-RUN-80 examples.quant_scenarios.daily_factor_pipeline
+di-effect repo workflow data-platform examples --include-e2e
 ```
 
 Result (stdout):
@@ -329,7 +327,7 @@ cdc_watermark.json
 factor_stats.json
 quality_snapshot.json
 quality_factor.json
-script_registry.json
+code_artifacts.json
 snapshot_checkpoint.json
 zipper_state.json
 ```
@@ -346,7 +344,7 @@ Notes:
 - **Date**: 2026-02-03 (local)
 - **Python**: 3.12
 - **Trade date**: 2026-01-02
-- **Artifacts dir**: `var/artifacts/e2e/py312/<trade_date>/` Command (conda env `py312`;
+- **Artifacts dir**: `var/artifacts/e2e/py312/<trade_date>/` Command (Python 3.12 lane;
   [RUN-21](../../reference/runbook-registry.md) with `--include-e2e`):
 
 ```text
@@ -406,17 +404,19 @@ dolphindb: {'enabled': True, 'error': None}
 Airflow export (dict):
 
 ```python
-from di_effect_orchestration.airflow import AirflowAdapter
+from di_effect_orchestration.platforms.airflow import AirflowAdapter
+from di_effect_orchestration.runtime.compilation import compile_orchestration_source
 
 adapter = AirflowAdapter()
-payload = adapter.export(spec)
+compiled = compile_orchestration_source(spec, None)
+payload = adapter.export(compiled)
 ```
 
 Airflow DAG (local docker):
 
-- Compose: [`tools/airflow/docker-compose.airflow.yml`](../../../../tools/airflow/docker-compose.airflow.yml)
+- Compose: [`tools/airflow/docker-compose.airflow.yml`][ref-3]
   ([RUN-28](../../reference/runbook-registry.md))
-- DAG file: [`tools/airflow/dags/quant_daily_dag.py`](../../../../tools/airflow/dags/quant_daily_dag.py)
+- DAG file: [`di_effect_tooling.tools.airflow.workflows.quant_daily.dag`][ref-4]
 - Default URL: `http://localhost:8084` (admin/SET_ME)
 - MySQL dependency: start [RUN-33](../../reference/runbook-registry.md) (integration stack) so
   `mysql` + `mysql-bootstrap` create `admin`/`app` users; override `DI_EFFECT_IT_MYSQL_*` for
@@ -428,26 +428,32 @@ Airflow DAG (local docker):
   [RUN-40](../../reference/runbook-registry.md) is started with `--profile heavy`.
 
 The DAG is compiled from a PipelineSpec (SSOT) via the Airflow adapter and uses the compiled plan
-order (topological). For the fine-grained run, each step is executed as a task (XCom-backed):
+order (topological). The Airflow example surface is an overlay on the canonical quant daily
+PipelineSpec: it adds only Airflow-specific seed and cleanup tasks while reusing the shared business
+graph. For the fine-grained run, each step is executed as a task (XCom-backed):
 
 ```python
-from di_effect_orchestration.airflow import AirflowAdapter
-from examples.quant_scenarios.daily_factor_pipeline import (
+from di_effect_orchestration.platforms.airflow import AirflowAdapter
+from di_effect_orchestration.runtime.compilation import compile_orchestration_source
+from examples.quant_scenarios._daily_factor_pipeline._airflow.execution import (
+    _run_quant_daily_airflow_step,
+)
+from examples.quant_scenarios._daily_factor_pipeline._airflow.pipeline import (
     _build_quant_daily_airflow_pipeline,
 )
-from examples.quant_scenarios.daily_factor_pipeline import _run_quant_daily_airflow_step
 
 spec = _build_quant_daily_airflow_pipeline()
+compiled = compile_orchestration_source(spec, None)
 
 
-def task_factory(_spec, step, _payload):
+def task_factory(_source, task):
     return {
         "python_callable": _run_quant_daily_airflow_step,
-        "op_kwargs": {"step_name": step.name},
+        "op_kwargs": {"step_name": task.name},
     }
 
 
-dag = AirflowAdapter(export_format="dag", task_factory=task_factory).export(spec)
+dag = AirflowAdapter(export_format="dag", task_factory=task_factory).export(compiled)
 ```
 
 Fine-grained XCom strategy:
@@ -461,18 +467,18 @@ Fine-grained XCom strategy:
 
 Fine-grained compilation (other orchestrators):
 
-- Dagster: [`tools/dagster/flows/repo.py`](../../../../tools/dagster/flows/repo.py) compiles each step into an op based on `PipelineSpec`.
-- Prefect: [`tools/prefect/flows/quant_daily_flow.py`](../../../../tools/prefect/flows/quant_daily_flow.py) compiles each step into a task and sets
-  dependencies.
-- DolphinScheduler: [`tools/dolphinscheduler/flows/quant_daily_export.py`](../../../../tools/dolphinscheduler/flows/quant_daily_export.py) exports a fine-grained
-  payload with tasks + edges.
+- Dagster: [`di_effect_tooling.tools.dagster.workflows.repository`][ref-5] projects the canonical
+  orchestration compilation plan into Dagster jobs.
+- Prefect: `di-effect tools prefect quant-daily run` runs the Prefect flow projected from the same
+  compiled plan.
+- DolphinScheduler: `di-effect tools dolphinscheduler quant-daily export` exports a definition or
+  API payload from the same compiled plan.
 
 Run (local):
 
 - Bring up Airflow stack ([RUN-28](../../reference/runbook-registry.md)).
-- Pause/unpause/trigger DAG `a_share_daily_factor` via
-  [RUN-26](../../reference/runbook-registry.md) (preferred) or
-  [RUN-29](../../reference/runbook-registry.md).
+- Pause/unpause/trigger DAG `a_share_daily_factor` via [RUN-26](../../reference/runbook-registry.md)
+  (preferred) or [RUN-29](../../reference/runbook-registry.md).
 - Use `airflow dags list --local` to avoid duplicate rows (Airflow 3 retains multiple serialized DAG
   versions).
 - Airflow enforces unique `(dag_id, logical_date)`; choose a new `--logical-date` or use
@@ -502,12 +508,14 @@ Logs + artifacts:
 - Logs: `/opt/airflow/logs/dag_id=a_share_daily_factor`
 - Artifacts: `var/artifacts/e2e/airflow/<trade_date>/`
 
-Researcher script registry (emits `script_registry.json`):
+Researcher code artifacts (emits `code_artifacts.json`):
 
 ```python
-from examples.quant_scenarios.daily_factor_pipeline import _register_scripts
+from examples.quant_scenarios._daily_factor_pipeline._e2e.code_artifacts import (
+    _register_code_artifacts,
+)
 
-_register_scripts(base_dir)
+_register_code_artifacts(base_dir)
 ```
 
 ---
@@ -517,10 +525,11 @@ _register_scripts(base_dir)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Daily E2E](#data-platform---quant-daily-e2e)
-- Example: [`examples/quant_scenarios/daily_factor_pipeline.py`](../../../../examples/quant_scenarios/daily_factor_pipeline.py)
+- Example: [`examples/quant_scenarios/daily_factor_pipeline.py`][ref-6]
 - SQL: `res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1`
 - DolphinDB script: `res://di-effect/examples/ddb/examples/quant_scenarios/quant_factor_daily@v1`
-- E2E test: [`tests/e2e/data_platform/test_quant_daily_e2e.py::test_quant_daily_e2e_example`](../../../../tests/e2e/data_platform/test_quant_daily_e2e.py)
+- E2E test: `tests/e2e/data_platform/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
+  ([source][ref-7])
 - Local evidence: `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
 - When DolphinDB is enabled, include `plugin_inventory.json` and `connector_versions.json`.
 
@@ -575,3 +584,11 @@ ret,symbol,zscore,trade_date
 0.00018743264139442495,600000.SH,-0.8688264001288039,2026-02-09
 0.0028619774802063347,600519.SH,-0.5907177031835411,2026-02-09
 ```
+
+[ref-1]: ../../../../examples/quant_scenarios/daily_factor_pipeline.py
+[ref-2]: ../../../../.config/env/integration/.env.integration.example
+[ref-3]: ../../../../tools/airflow/docker-compose.airflow.yml
+[ref-4]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/tools/airflow/workflows/quant_daily/dag.py
+[ref-5]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/tools/dagster/workflows/repository.py
+[ref-6]: ../../../../examples/quant_scenarios/daily_factor_pipeline.py
+[ref-7]: ../../../../tests/e2e/data_platform/test_quant_daily_e2e.py

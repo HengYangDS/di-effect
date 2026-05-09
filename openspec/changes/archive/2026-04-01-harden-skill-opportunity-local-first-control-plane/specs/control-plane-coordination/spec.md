@@ -25,6 +25,8 @@ repo-local default/master pair MUST preserve pure-local execution by defaulting 
 - THEN they MAY act as projection or operation adapters
 - AND they MUST NOT become lifecycle authority unless the tracked policy is deliberately changed
 
+---
+
 ## ADDED Requirements
 
 ### Requirement: Local-First MCP Profiles Follow The Master Provider

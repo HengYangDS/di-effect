@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../eco-001-ecosystem-plan.md)
+- **Reference map**:
+  [Ecosystem Plan (Monorepo + Extensions)](../../archive/eco-001-ecosystem-plan.md)
 
 Baseline module set (current layout):
 
@@ -44,7 +45,7 @@ Required additions to core:
 - Scoped cache
 
   - Default ScopedCache supports SINGLETON, REQUEST, SESSION.
-  - HybridCache is optional via di-effect-perf (enable after profiling).
+  - HybridCache is optional via `di-effect-adapters[redis]` (enable after profiling).
   - Capability absorption (no facade)
 
     - Named keying uses NameKey and Path; no implicit conversion from TypeKey.
@@ -86,12 +87,11 @@ Path normalization:
 
 ### Functional Abstractions Policy (IO/State/Reader)
 
-- Core exposes Result and Effect as the only FP abstractions today; no additional monad types or
-  runtime layers ([ADR-003](../../../adr/accepted/adr-003-effect-standardization.md)).
+- Core exposes Result, Effect, and the IO/State/Reader/Writer computation algebra; do not create a
+  second FP package shell around the same semantics.
 - Computation is a policy wrapper over Effect, not an FP abstraction.
-- IO/State/Reader/Writer live in extensions as thin wrappers compiled to Effect.
-- Future: core may absorb IO/State/Reader if enterprise adoption and performance checks justify it;
-  otherwise keep in di-effect-fp.
+- IO/State/Reader/Writer live under `di_effect_core.computation` as thin wrappers compiled to
+  Effect.
 - No HKT or typeclass machinery in core
   ([ADR-017](../../../adr/accepted/adr-017-hkt-simulation.md)); prefer explicit adapters.
-- Apply the Rule of Three before promoting an FP abstraction to a shared package.
+- Apply the Rule of Three before adding any new computation algebra to core.

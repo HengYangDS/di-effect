@@ -5,16 +5,18 @@
 # ============================================================================
 
 from pathlib import Path
+from typing import NoReturn
 
+import pytest
 from typer.testing import CliRunner
 
 import di_effect_cli.resources as resources_module
 import di_effect_cli.resources.commands as resources_commands
-from di_effect_stdlib.resources.resolver import ResolvedResource
+from di_effect_stdlib.resources.resolved import ResolvedResource
 from tests._json import parse_json_mapping_text
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -27,28 +29,13 @@ def _row_lookup(section: dict) -> dict:
 # ============================================================================
 
 
-def test_resolve_config_defaults():
-    config = resources_commands._resolve_config(
-        packs_root=None,
-        registry=None,
-        roots=None,
-        strict=False,
-        verify=True,
-    )
-    assert config.packs_root is None
-    assert config.registry_path is None
-    assert config.roots == ()
-    assert config.strict is False
-    assert config.verify is True
-
-
-def test_resolve_path_handles_none():
+def test_resolve_path_handles_none() -> None:
     assert resources_commands._resolve_path(None) is None
     assert resources_commands._resolve_path('') is None
 
 
-def test_resolve_path_handles_oserror(monkeypatch, tmp_path):
-    def _raise(self, *args, **kwargs):
+def test_resolve_path_handles_oserror(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    def _raise(self: Path, *args: object, **kwargs: object) -> NoReturn:
         raise OSError('boom')
 
     monkeypatch.setattr(Path, 'resolve', _raise, raising=True)
@@ -57,38 +44,18 @@ def test_resolve_path_handles_oserror(monkeypatch, tmp_path):
     assert path == Path(value).expanduser()
 
 
-def test_resolve_paths_filters_empty(tmp_path):
+def test_resolve_paths_filters_empty(tmp_path: Path) -> None:
     values = [str(tmp_path / 'one'), '', str(tmp_path / 'two')]
     paths = resources_commands._resolve_paths(values)
     assert [path.name for path in paths] == ['one', 'two']
 
 
-def test_serialize_resolved():
-    resolved = ResolvedResource(
-        value='foo',
-        path=Path('alpha'),
-        source='absolute',
-        uri=None,
-        cid='sha256:123',
-        pack='pack',
-        type='sql',
-        version='1.0',
-        dialect='postgres',
-    )
-    payload = resources_commands._serialize_resolved(resolved)
-    assert payload['value'] == 'foo'
-    assert payload['path'] == 'alpha'
-    assert payload['source'] == 'absolute'
-    assert payload['uri'] is None
-    assert payload['cid'] == 'sha256:123'
-
-
-def test_resources_command_resolve_path(tmp_path, monkeypatch):
-    from di_effect_tooling.cli.runtime import typer
+def test_resources_command_resolve_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from di_effect_tooling.cli.runtime_support.entrypoint import typer
 
     captured = {}
 
-    def fake_emit_report(*values, **kwargs):
+    def fake_emit_report(*values: object, **kwargs: object) -> None:
         captured['values'] = values
         captured['kwargs'] = kwargs
 
@@ -113,12 +80,12 @@ def test_resources_command_resolve_path(tmp_path, monkeypatch):
     assert rows['Source'] == 'absolute'
 
 
-def test_resources_command_resolve_json(tmp_path, monkeypatch):
-    from di_effect_tooling.cli.runtime import typer
+def test_resources_command_resolve_json(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from di_effect_tooling.cli.runtime_support.entrypoint import typer
 
     captured = {}
 
-    def fake_emit_line(*values, **kwargs):
+    def fake_emit_line(*values: object, **kwargs: object) -> None:
         captured['values'] = values
         captured['kwargs'] = kwargs
 
@@ -138,16 +105,16 @@ def test_resources_command_resolve_json(tmp_path, monkeypatch):
     assert hasattr(captured['kwargs']['stream'], 'write')
 
 
-def test_resources_command_builds_config(tmp_path, monkeypatch):
-    from di_effect_tooling.cli.runtime import typer
+def test_resources_command_builds_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from di_effect_tooling.cli.runtime_support.entrypoint import typer
 
     captured = {}
 
     class StubResolver:
-        def __init__(self, config):
+        def __init__(self, config: object) -> None:
             captured['config'] = config
 
-        def resolve(self, value, resource_type=None):
+        def resolve(self, value: object, resource_type: object = None) -> object:
             captured['value'] = value
             captured['type'] = resource_type
             return ResolvedResource(
@@ -156,7 +123,7 @@ def test_resources_command_builds_config(tmp_path, monkeypatch):
                 source='absolute',
             )
 
-    def fake_emit_report(*values, **kwargs):
+    def fake_emit_report(*values: object, **kwargs: object) -> None:
         captured['emit'] = values
         captured['emit_kwargs'] = kwargs
 
@@ -211,5 +178,45 @@ def test_resources_command_builds_config(tmp_path, monkeypatch):
     assert rows['Source'] == 'absolute'
 
 
-def test_resources_package_boundary_has_no_registration_helper():
+def test_resources_package_boundary_has_no_registration_helper() -> None:
     assert hasattr(resources_module, 'register_resources_command') is False
+
+
+def test_resources_command_schema_delegates_to_package_check(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from di_effect_tooling.cli.runtime_support.entrypoint import typer
+
+    captured = {}
+
+    def _fake_main() -> int:
+        captured['called'] = True
+        return 0
+
+    monkeypatch.setattr(resources_commands.resource_schema_check, 'main', _fake_main)
+    app = typer.Typer()
+    resources_commands.register_resources_command(app, typer)
+
+    result = CliRunner().invoke(app, ['resources', 'schema'])
+
+    assert result.exit_code == 0
+    assert captured == {'called': True}
+
+
+def test_resources_command_uris_forwards_requested_paths(monkeypatch: pytest.MonkeyPatch) -> None:
+    from di_effect_tooling.cli.runtime_support.entrypoint import typer
+
+    captured = {}
+
+    def _fake_main(argv: object = None, **_kwargs: object) -> int:
+        captured['argv'] = list(argv or [])
+        return 0
+
+    monkeypatch.setattr(resources_commands.resource_uri_check, 'main', _fake_main)
+    app = typer.Typer()
+    resources_commands.register_resources_command(app, typer)
+
+    result = CliRunner().invoke(app, ['resources', 'uris', 'docs/guide.md', 'rules/README.md'])
+
+    assert result.exit_code == 0
+    assert captured == {'argv': ['docs/guide.md', 'rules/README.md']}

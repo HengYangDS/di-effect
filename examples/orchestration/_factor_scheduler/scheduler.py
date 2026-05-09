@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import functools
 from typing import Dict
 from typing import List
 
@@ -12,7 +11,7 @@ from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
-from di_effect_stdlib.logging.output import ConsoleOutput
+from examples._runtime.output import example_output
 from examples.orchestration._factor_scheduler.calculator import FactorCalculator
 from examples.orchestration._factor_scheduler.constants import PRINT_WIDTH
 from examples.orchestration._factor_scheduler.types import FactorConfig
@@ -31,27 +30,18 @@ class FactorScheduler:
     """
 
     def __init__(self, calculator: Inject[FactorCalculator]) -> None:
-        """Initialize scheduler with injected calculator.
-
-        Args:
-            calculator: FactorCalculator (injected with its own dependencies).
-
-        Note:
-            Demonstrates nested dependency injection:
-            FactorScheduler -> FactorCalculator -> (DB, Cache, Storage)
-            Injector resolves the entire dependency tree automatically.
-        """
+        """Initialize scheduler with the fully wired factor calculator."""
         self.calculator = calculator
-        _output().info('[FactorScheduler] Initialized')
+        example_output('di-effect.examples.factor_scheduler').info('[FactorScheduler] Initialized')
 
     def run_daily_job(self, config: FactorConfig) -> Result[str, Dict[str, List[FactorResult]]]:
         """Run daily factor calculation job for all configured factors.
 
         Args:
-            config: Job configuration with universe, factors, and target date.
+            config (FactorConfig): Job configuration with universe, factors, and target date.
 
         Returns:
-            Result containing calculation results or error message.
+            Result[str, Dict[str, List[FactorResult]]]: Calculation results or error message.
 
         Example:
             >>> scheduler = FactorScheduler(calculator)
@@ -65,7 +55,7 @@ class FactorScheduler:
             >>> len(result.value['results'])
             2
         """
-        output = _output()
+        output = example_output('di-effect.examples.factor_scheduler')
         output.blank()
         output.info('=' * PRINT_WIDTH)
         output.info('[FactorScheduler] Starting daily job: {date}', date=config.target_date)
@@ -108,14 +98,3 @@ class FactorScheduler:
             return Failure(error=f'Job completed with {len(errors)} error(s): {errors}')
 
         return Success(value={'results': results, 'errors': errors})
-
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-@functools.lru_cache(maxsize=1)
-def _output() -> ConsoleOutput:
-    """Return shared output emitter."""
-    return ConsoleOutput('di-effect.examples.factor_scheduler')

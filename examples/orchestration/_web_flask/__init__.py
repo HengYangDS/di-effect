@@ -1,1 +1,1 @@
-"""Internal modules for the web flask orchestration example."""
+"""Web Flask package boundary."""

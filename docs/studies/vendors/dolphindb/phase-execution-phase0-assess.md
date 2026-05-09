@@ -29,7 +29,7 @@ Version refresh checklist:
 - scan release notes for breaking changes and update DDB-01.05 in
   [`fit-assessment-release-highlights.md`](fit-assessment-release-highlights.md), DDB-01.06 in
   [`fit-assessment-sdk-plugins.md`](fit-assessment-sdk-plugins.md), and DDB-01.07 in
-  [`fit-assessment-compatibility-risks.md`](fit-assessment-compatibility-risks.md)
+  [`fit-assessment-upgrade-risks.md`](fit-assessment-upgrade-risks.md)
 - verify SDK and plugin compatibility for target environments, including Python runtime support
 - confirm plugin catalog access using `listRemotePlugins` and record the catalog endpoint in the
   evidence pack

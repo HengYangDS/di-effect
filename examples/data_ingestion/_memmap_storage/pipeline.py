@@ -8,7 +8,7 @@ from pathlib import Path
 
 from di_effect_data.memmap.steps import memmap_sink_step
 from di_effect_data.memmap.steps import memmap_source_step
-from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.pipeline.dsl.steps import pipeline
 from examples.data_ingestion._memmap_storage.constants import DEFAULT_TRADE_DATE
 from examples.data_ingestion._memmap_storage.constants import INPUT_FILENAME
 from examples.data_ingestion._memmap_storage.constants import MEMMAP_DTYPE

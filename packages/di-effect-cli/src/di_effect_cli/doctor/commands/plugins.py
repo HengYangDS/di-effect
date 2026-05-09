@@ -9,57 +9,43 @@ Boundary: Does not implement plugin inspection logic.
 # Imports
 # ============================================================================
 
-from typing import Any
-
-import di_effect_cli.doctor.plugins as plugins
+import di_effect_cli.doctor.extensions.inspection as plugins
 from di_effect_cli.console import rich_print
-from di_effect_cli.doctor.constants import RESERVED_COMMANDS
-from di_effect_cli.doctor.serializers import emit_json
-from di_effect_tooling.cli.presentation import render_report_payload
-from di_effect_tooling.cli.presentation import section_payload
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'register_plugins_command',
-]
+from di_effect_cli.doctor.output.serializers import emit_json
+from di_effect_cli.doctor.runtime.constants import RESERVED_COMMANDS
+from di_effect_tooling.cli.reporting.presentation import render_report_payload
+from di_effect_tooling.cli.reporting.presentation import section_payload
+from di_effect_tooling.cli.runtime_support.contracts.surface import json_option
+from di_effect_tooling.cli.runtime_support.contracts.surface import strict_option
+from di_effect_tooling.cli.runtime_support.typing.typer import TyperApp
+from di_effect_tooling.cli.runtime_support.typing.typer import TyperModule
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def register_plugins_command(doctor: Any, typer: Any) -> None:  # noqa: C901
-    """Register the plugins command with the doctor CLI.
-
-    Args:
-        doctor (Any): Typer app for doctor commands.
-        typer (Any): Typer module for CLI options.
-    """
-    json_option = typer.Option(
-        False,
-        '--json',
-        help='Emit plugin load status as JSON',
+def register_plugins_command(doctor: TyperApp, typer: TyperModule) -> None:  # noqa: C901
+    """Register the plugins command with the doctor CLI."""
+    json_output_option = json_option(
+        typer_module=typer, help_text='Emit plugin load status as JSON'
     )
     verbose_option = typer.Option(
         False,
         '--verbose',
         help='Include entry point and distribution details.',
     )
-    strict_option = typer.Option(
-        False,
-        '--strict',
-        '--check',
-        help='Exit non-zero when any plugin fails to load or is invalid.',
+    strict_option_value = strict_option(
+        typer_module=typer,
+        flags=('--strict', '--check'),
+        help_text='Exit non-zero when any plugin fails to load or is invalid.',
     )
 
     @doctor.command('plugins')
     def plugins_command(  # noqa: C901
-        json_output: bool = json_option,
+        json_output: bool = json_output_option,
         verbose: bool = verbose_option,
-        strict: bool = strict_option,
+        strict: bool = strict_option_value,
     ) -> None:
         cache_ctx = plugins.resolve_plugins_cache_context()
         fingerprint = plugins.compute_plugins_fingerprint() if cache_ctx else None
@@ -119,12 +105,7 @@ def _render_plugins_report(payload: list, *, verbose: bool, failures: list) -> s
                 ('Failures', len(failures)),
                 (
                     'Statuses',
-                    ', '.join(
-                        [
-                            '{0}={1}'.format(name, status_counts[name])
-                            for name in sorted(status_counts)
-                        ]
-                    )
+                    ', '.join([f'{name}={status_counts[name]}' for name in sorted(status_counts)])
                     if status_counts
                     else '-',
                 ),
@@ -137,7 +118,7 @@ def _render_plugins_report(payload: list, *, verbose: bool, failures: list) -> s
     sections.append(
         section_payload(
             'Plugins',
-            bullets=[_plugin_summary_line(item) for item in payload],
+            bullets=[_format_plugin_summary(item) for item in payload],
         )
     )
     if verbose:
@@ -148,29 +129,26 @@ def _render_plugins_report(payload: list, *, verbose: bool, failures: list) -> s
             ]
             if item.get('entrypoint'):
                 rows.append(('Entrypoint', item.get('entrypoint')))
-            distribution = _distribution_label(item)
+            dist = item.get('distribution')
+            version = item.get('version')
+            distribution = (
+                '{} {}'.format(dist or 'unknown', version or 'unknown').strip()
+                if dist or version
+                else '-'
+            )
             if distribution != '-':
                 rows.append(('Distribution', distribution))
             bullets = [
-                'manifest.{0}: {1}'.format(err.get('field'), err.get('message'))
+                'manifest.{}: {}'.format(err.get('field'), err.get('message'))
                 for err in item.get('manifest_errors') or []
             ]
             sections.append(
-                section_payload('Plugin {0}'.format(item.get('name')), rows=rows, bullets=bullets)
+                section_payload('Plugin {}'.format(item.get('name')), rows=rows, bullets=bullets)
             )
     return render_report_payload('Plugin Inspection', sections)
 
 
-def _plugin_summary_line(item: dict) -> str:
-    line = '{0}: {1}'.format(item.get('name'), item.get('status'))
-    if item.get('message'):
-        line = '{0} ({1})'.format(line, item.get('message'))
-    return line
-
-
-def _distribution_label(item: dict) -> str:
-    dist = item.get('distribution')
-    version = item.get('version')
-    if dist or version:
-        return '{0} {1}'.format(dist or 'unknown', version or 'unknown').strip()
-    return '-'
+def _format_plugin_summary(item: dict) -> str:
+    message = item.get('message')
+    suffix = f' ({message})' if message else ''
+    return f'{item.get("name")}: {item.get("status")}{suffix}'

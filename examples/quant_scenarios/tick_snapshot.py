@@ -6,35 +6,8 @@
 
 from typing import Dict
 
-from di_effect_stdlib.logging.output import ConsoleOutput
-from examples.quant_scenarios._tick_snapshot.pipeline import build_a_share_tick_snapshot_poc
+from di_effect_stdlib.logging.output import emit_payload_summary
 from examples.quant_scenarios._tick_snapshot.runner import build_a_share_tick_snapshot_payload
-from examples.quant_scenarios._tick_snapshot.runner import run_a_share_tick_snapshot_poc
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'build_a_share_tick_snapshot_payload',
-    'build_a_share_tick_snapshot_poc',
-    'run_a_share_tick_snapshot_poc',
-]
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def _emit_summary(payload: Dict[str, object]) -> None:
-    """Emit a summary payload to console output.
-
-    Args:
-        payload: Summary payload to render.
-    """
-    output = ConsoleOutput('di-effect.examples.tick_snapshot')
-    output.items(tuple(payload.items()))
-
 
 # ============================================================================
 # Main
@@ -42,13 +15,13 @@ def _emit_summary(payload: Dict[str, object]) -> None:
 
 
 def main() -> Dict[str, object]:
-    """Build the example summary payload.
-
-    Returns:
-        Dict[str, object]: Summary payload for console output.
-    """
+    """Build the example summary payload."""
     return build_a_share_tick_snapshot_payload()
 
 
+# ============================================================================
+# Entrypoint
+# ============================================================================
+
 if __name__ == '__main__':
-    _emit_summary(main())
+    emit_payload_summary('di-effect.examples.tick_snapshot', main(), all_items=True)

@@ -12,44 +12,27 @@
 This document is split into focused sections:
 
 - [Contents](#contents)
-- [Observability Metric Names -
-  Minimal](#observability-metric-names---minimal)
-- [Signals Registry and Naming -
-  Minimal](#signals-registry-and-naming---minimal)
+- [Observability Metric Names - Minimal](#observability-metric-names---minimal)
+- [Signals Registry and Naming - Minimal](#signals-registry-and-naming---minimal)
 - [Hot Path Signal Names - Minimal](#hot-path-signal-names---minimal)
-- [Data Quality Profiling and Drift Monitoring -
-  Minimal](#data-quality-profiling-and-drift-monitoring---minimal)
-- [Multi-Tenant Isolation -
-  Minimal](#multi-tenant-isolation---minimal)
-- [Cross-Tenant Audit and
-  Reporting](#cross-tenant-audit-and-reporting)
-- [Access Control and Visibility -
-  RBAC](#access-control-and-visibility---rbac)
+- [Data Quality Profiling and Drift Monitoring - Minimal][ref-1]
+- [Multi-Tenant Isolation - Minimal](#multi-tenant-isolation---minimal)
+- [Cross-Tenant Audit and Reporting](#cross-tenant-audit-and-reporting)
+- [Access Control and Visibility - RBAC](#access-control-and-visibility---rbac)
 - [Data Map Access Control Matrix](#data-map-access-control-matrix)
-- [Access Control Model - RBAC +
-  ABAC](#access-control-model---rbac--abac)
-- [Audit and Compliance - Events, Schema,
-  Retention](#audit-and-compliance---events-schema-retention)
-- [Data Access Control -
-  Dataset-Level](#data-access-control---dataset-level)
-- [Field-Level Masking Template
-  (Minimal)](#field-level-masking-template-minimal)
-- [Access Request and Policy Lifecycle
-  (Minimal)](#access-request-and-policy-lifecycle-minimal)
+- [Access Control Model - RBAC + ABAC](#access-control-model---rbac--abac)
+- [Audit and Compliance - Events, Schema, Retention][ref-2]
+- [Data Access Control - Dataset-Level](#data-access-control---dataset-level)
+- [Field-Level Masking Template (Minimal)](#field-level-masking-template-minimal)
+- [Access Request and Policy Lifecycle (Minimal)][ref-3]
 - [Audit Failure Handling](#audit-failure-handling)
-- [Audit Query Keys - Minimal
-  Indexes](#audit-query-keys---minimal-indexes)
-- [Data Quality, Observability, Catalog,
-  Lineage](#data-quality-observability-catalog-lineage)
-- [Data Map and Lineage
-  Visualization](#data-map-and-lineage-visualization)
+- [Audit Query Keys - Minimal Indexes](#audit-query-keys---minimal-indexes)
+- [Data Quality, Observability, Catalog, Lineage][ref-4]
+- [Data Map and Lineage Visualization](#data-map-and-lineage-visualization)
 - [Reference Services (Local)](#reference-services-local)
-- [Data Map Quality Checks -
-  Minimal](#data-map-quality-checks---minimal)
-- [Data Map Health Extensions - Hot
-  Path](#data-map-health-extensions---hot-path)
-- [Impact Analysis and Change Blast
-  Radius](#impact-analysis-and-change-blast-radius)
+- [Data Map Quality Checks - Minimal](#data-map-quality-checks---minimal)
+- [Data Map Health Extensions - Hot Path](#data-map-health-extensions---hot-path)
+- [Impact Analysis and Change Blast Radius](#impact-analysis-and-change-blast-radius)
 - [Evidence Bundle](#evidence-bundle)
 
 For cross-links and navigation, use the section index above.
@@ -60,28 +43,25 @@ For cross-links and navigation, use the section index above.
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and
-  Observability](governance-observability.md)
+- **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
 - [Observability Metric Names - Minimal](#observability-metric-names---minimal)
 - [Signals Registry and Naming - Minimal](#signals-registry-and-naming---minimal)
 - [Hot Path Signal Names - Minimal](#hot-path-signal-names---minimal)
-- [Data Quality Profiling and Drift Monitoring -
-  Minimal](#data-quality-profiling-and-drift-monitoring---minimal)
+- [Data Quality Profiling and Drift Monitoring - Minimal][ref-5]
 - [Multi-Tenant Isolation - Minimal](#multi-tenant-isolation---minimal)
 - [Cross-Tenant Audit and Reporting](#cross-tenant-audit-and-reporting)
 - [Access Control and Visibility - RBAC](#access-control-and-visibility---rbac)
 - [Access Control Model - RBAC + ABAC](#access-control-model---rbac--abac)
-- [Audit and Compliance - Events, Schema,
-  Retention](#audit-and-compliance---events-schema-retention)
+- [Audit and Compliance - Events, Schema, Retention][ref-6]
 
 **Continued**:
 
 - [Data Access Control - Dataset-Level](#data-access-control---dataset-level)
 - [Field-Level Masking Template (Minimal)](#field-level-masking-template-minimal)
-- [Access Request and Policy Lifecycle (Minimal)](#access-request-and-policy-lifecycle-minimal)
+- [Access Request and Policy Lifecycle (Minimal)][ref-7]
 - [Audit Failure Handling](#audit-failure-handling)
 - [Audit Query Keys - Minimal Indexes](#audit-query-keys---minimal-indexes)
-- [Data Quality, Observability, Catalog, Lineage](#data-quality-observability-catalog-lineage)
+- [Data Quality, Observability, Catalog, Lineage][ref-8]
 - [Data Map and Lineage Visualization](#data-map-and-lineage-visualization)
 - [Data Map Quality Checks - Minimal](#data-map-quality-checks---minimal)
 - [Data Map Health Extensions - Hot Path](#data-map-health-extensions---hot-path)
@@ -93,8 +73,7 @@ For cross-links and navigation, use the section index above.
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and
-  Observability](governance-observability.md)
+- **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
 
 > **Goal**: Keep cross-system metrics queryable with stable names.
 
@@ -129,18 +108,16 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and
-  Observability](governance-observability.md)
+- **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
 
 > **Goal**: Keep signals discoverable without mixing them with metadata keys.
 
 Key takeaways:
 
 - Metadata keys are validated by the policy registry
-  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml));
-  signals are emitted by hooks/adapters. Policy DSL - Metadata Keys in
-  [Policy DSL - Metadata Keys](appendix.md#policy-dsl---metadata-keys) is the documentation
-  mirror.
+  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][ref-9]); signals are
+  emitted by hooks/adapters. Policy DSL - Metadata Keys in
+  [Policy DSL - Metadata Keys](appendix.md#policy-dsl---metadata-keys) is the documentation mirror.
 - Signals should be stable, versioned by dashboards and runbooks, not by schema rules.
 - A lightweight signal registry is recommended as documentation only (no runtime enforcement).
 
@@ -157,7 +134,7 @@ Signal families (minimal):
 Rules:
 
 - Signals are not metadata keys; do not add them to the policy registry
-  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)).
+  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][ref-10]).
 - Always include `release.version` and `run_id` when available.
 - Keep signal names short and scoped to a clear owner.
 
@@ -167,8 +144,7 @@ Rules:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and
-  Observability](governance-observability.md)
+- **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
 
 > **Goal**: Keep hot path signals aligned with the SLA runbook.
 
@@ -189,9 +165,7 @@ Key takeaways:
 Notes:
 
 - Signals are emitted, not metadata keys.
-- Keep thresholds consistent with
-  [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](operations.md#data-platform---operations-runbook---hot-path-sla-5s).
+- Keep thresholds consistent with [Data Platform - Operations Runbook - Hot Path SLA (5s)][ref-11].
 
 ---
 
@@ -199,8 +173,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and
-  Observability](governance-observability.md)
+- **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
 
 > **Goal**: Track distribution changes beyond rule-based checks.
 
@@ -235,8 +208,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and
-  Observability](governance-observability.md)
+- **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
 
 > **Goal**: Provide safe defaults for multi-team environments.
 
@@ -264,8 +236,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and
-  Observability](governance-observability.md)
+- **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
 
 > **Goal**: Provide governance reporting without exposing business logic.
 
@@ -275,16 +246,16 @@ Key takeaways:
 - Sensitive logic remains hidden by design.
 - Reports are role-scoped.
 
-| Report        | Scope    | Fields                                                  |
-| ------------- | -------- | ------------------------------------------------------- |
-| Access report | tenant   | `principal`, `resource`, `decision`, `time`             |
-| Change report | pipeline | `release.version`, `script.hash` (registry), `approver` |
-| SLA report    | tenant   | `sla.max_duration_s`, `breach_count`                    |
+| Report        | Scope    | Fields                                                |
+| ------------- | -------- | ----------------------------------------------------- |
+| Access report | tenant   | `principal`, `resource`, `decision`, `time`           |
+| Change report | pipeline | `release.version`, `code.hash` (registry), `approver` |
+| SLA report    | tenant   | `sla.max_duration_s`, `breach_count`                  |
 
 Notes:
 
 - Reports use audit logs only.
-- No script content access required.
+- No code artifact content access required.
 
 ---
 
@@ -292,42 +263,41 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and
-  Observability](governance-observability.md)
+- **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
 
 > **Goal**: Separate business logic from orchestration and limit visibility by role.
 
 Key takeaways:
 
-- Analysts own scripts; developers own orchestration.
+- Analysts own code artifacts; developers own orchestration.
 - Secrets are platform-managed and never embedded in code.
 - Audit visibility is role-scoped and redacted.
 
-| Entity               | Analyst        | Developer       | Platform   | Runtime                  |
-| -------------------- | -------------- | --------------- | ---------- | ------------------------ |
-| Script body          | read/write own | no              | read       | read via service         |
-| Script params schema | read           | read            | read/write | read                     |
-| Pipeline graph       | read           | read/write      | read/write | read                     |
-| Runtime config       | none           | read non-secret | read/write | read                     |
-| Secrets              | none           | none            | manage     | fetch via secret manager |
-| Data outputs         | read (own)     | no              | read       | read via service         |
-| Audit logs           | read (own)     | read (masked)   | read/write | write                    |
+| Entity                      | Analyst        | Developer       | Platform   | Runtime                  |
+| --------------------------- | -------------- | --------------- | ---------- | ------------------------ |
+| Code artifact body          | read/write own | no              | read       | read via service         |
+| Code artifact params schema | read           | read            | read/write | read                     |
+| Pipeline graph              | read           | read/write      | read/write | read                     |
+| Runtime config              | none           | read non-secret | read/write | read                     |
+| Secrets                     | none           | none            | manage     | fetch via secret manager |
+| Data outputs                | read (own)     | no              | read       | read via service         |
+| Audit logs                  | read (own)     | read (masked)   | read/write | write                    |
 
 Audit fields (minimum):
 
-- `run_id`, `task_id`, `release.version`, `script.hash` (registry)
+- `run_id`, `task_id`, `release.version`, `code.hash` (registry)
 - `trigger.type`, `schedule_time`, `partition.key`
 - `source.type`, `sink.type`, `quality.profile`
 - `resource.queue`, `resource.concurrency`, `sla.max_duration_s`
 
 Notes:
 
-- The script registry enforces row-level ACL.
-- Pipeline code stores only script ids/paths; the script registry stores hashes.
+- The code artifact registry enforces row-level ACL.
+- Pipeline code stores only code artifact ids/paths; the code artifact registry stores hashes.
 - Logs are redacted by governance policy.
-- Lineage and observability export do not require script content access.
-- `script.hash` is emitted from the script registry/audit payloads, not the policy registry
-  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)).
+- Lineage and observability export do not require code artifact content access.
+- `code.hash` is emitted from the code artifact registry/audit payloads, not the policy registry
+  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][ref-12]).
 - Audit fields are safe-encoded; PII is redacted per `governance.redact_keys`.
 
 ---
@@ -336,22 +306,21 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and
-  Observability](governance-observability.md)
+- **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
 
 > **Goal**: Define who can see what in the data map UI.
 
 Key takeaways:
 
 - Visibility is role-scoped and dataset-centric.
-- Script content is never exposed through the data map.
+- Code artifact content is never exposed through the data map.
 - PII is redacted consistently by governance policy.
 
-| Role    | Visible fields                                      | Actions                   | Redaction policy                  |
-| ------- | --------------------------------------------------- | ------------------------- | --------------------------------- |
-| Viewer  | `catalog.*`, `schema.*`, lineage edges              | search, view              | PII redacted, no script hashes    |
-| Owner   | viewer + `quality.pass`, `obs.*`, `release.version` | annotate, request refresh | PII redacted, script hash visible |
-| Auditor | viewer + `ownership.*`, approvals, impact reports   | export report             | PII redacted, no script content   |
+| Role    | Visible fields                                      | Actions                   | Redaction policy                         |
+| ------- | --------------------------------------------------- | ------------------------- | ---------------------------------------- |
+| Viewer  | `catalog.*`, `schema.*`, lineage edges              | search, view              | PII redacted, no code artifact hashes    |
+| Owner   | viewer + `quality.pass`, `obs.*`, `release.version` | annotate, request refresh | PII redacted, code artifact hash visible |
+| Auditor | viewer + `ownership.*`, approvals, impact reports   | export report             | PII redacted, no code artifact content   |
 
 Notes:
 
@@ -364,10 +333,9 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and
-  Observability](governance-observability.md)
+- **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
 
-> **Goal**: Enforce least-privilege for scripts, pipelines, data, and secrets.
+> **Goal**: Enforce least-privilege for code artifacts, pipelines, data, and secrets.
 
 Key takeaways:
 
@@ -379,21 +347,21 @@ Policy fields:
 
 - `principal` (examples: `user:alice`, `role:analyst`)
 - `action` (examples: `read`, `write`, `execute`, `approve`)
-- `resource` (examples: `script:*`, `pipeline:orders_etl`)
+- `resource` (examples: `code-artifact:*`, `pipeline:orders_etl`)
 - `condition` (examples: `env=prod`, `catalog.owner=self`, `governance.region=cn-hk`)
 
 Minimum policies:
 
-| Resource   | Analyst        | Developer  | Platform           |
-| ---------- | -------------- | ---------- | ------------------ |
-| `script`   | read/write own | none       | read/write/approve |
-| `pipeline` | read           | read/write | read/write         |
-| `dataset`  | read own       | none       | read/write         |
-| `secret`   | none           | none       | manage             |
+| Resource        | Analyst        | Developer  | Platform           |
+| --------------- | -------------- | ---------- | ------------------ |
+| `code artifact` | read/write own | none       | read/write/approve |
+| `pipeline`      | read           | read/write | read/write         |
+| `dataset`       | read own       | none       | read/write         |
+| `secret`        | none           | none       | manage             |
 
 Enforcement points:
 
-- Script registry (authoring/read/approval/promotion)
+- Code artifact registry (authoring/read/approval/promotion)
 - Pipeline registry (publish/update/deploy)
 - Runtime (step execution/data access/secret fetch)
 - Observability (log redaction/masked views)
@@ -410,8 +378,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and
-  Observability](governance-observability.md)
+- **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
 
 > **Goal**: Standardize event emission and make logs tamper-evident and queryable.
 
@@ -421,33 +388,33 @@ Key takeaways:
 - Retention is explicit and append-only by default.
 - Safe encoding and redaction are mandatory.
 
-| Event                 | Emitted By         | When         | Payload Keys                                          |
-| --------------------- | ------------------ | ------------ | ----------------------------------------------------- |
-| `pipeline.registered` | adapter            | build/export | `release.version`, `ownership.team`, `tags`           |
-| `script.resolved`     | registry/adapter   | pre-run      | `script.id`, `script.hash`                            |
-| `step.started`        | runtime            | run start    | `run_id`, `task_id`, `step.name`                      |
-| `step.completed`      | runtime            | run end      | `run_id`, `task_id`, `status`                         |
-| `quality.checked`     | quality adapter    | post-run     | `quality.profile`, `status`                           |
-| `lineage.emitted`     | lineage adapter    | post-run     | `inputs`, `outputs`                                   |
-| `governance.applied`  | governance adapter | pre-run      | `governance.classification`, `governance.redact_keys` |
+| Event                    | Emitted By         | When         | Payload Keys                                          |
+| ------------------------ | ------------------ | ------------ | ----------------------------------------------------- |
+| `pipeline.registered`    | adapter            | build/export | `release.version`, `ownership.team`, `tags`           |
+| `code_artifact.resolved` | registry/adapter   | pre-run      | `code.id`, `code.hash`                                |
+| `step.started`           | runtime            | run start    | `run_id`, `task_id`, `step.name`                      |
+| `step.completed`         | runtime            | run end      | `run_id`, `task_id`, `status`                         |
+| `quality.checked`        | quality adapter    | post-run     | `quality.profile`, `status`                           |
+| `lineage.emitted`        | lineage adapter    | post-run     | `inputs`, `outputs`                                   |
+| `governance.applied`     | governance adapter | pre-run      | `governance.classification`, `governance.redact_keys` |
 
 Notes:
 
 - Event names are emitted signals; payload keys should align with registry namespaces when
   applicable.
-- `script.hash` is sourced from the script registry and included in audit payloads.
+- `code.hash` is sourced from the code artifact registry and included in audit payloads.
 
-| Field             | Type | Notes                             |
-| ----------------- | ---- | --------------------------------- |
-| `time`            | str  | ISO-8601 UTC                      |
-| `event`           | str  | `step.started`, `script.resolved` |
-| `principal`       | str  | user or service account           |
-| `action`          | str  | `execute`, `approve`              |
-| `resource`        | str  | `script.id`, `pipeline.name`      |
-| `decision`        | str  | `allow` or `deny`                 |
-| `run_id`          | str  | Runtime correlation               |
-| `script.hash`     | str  | Integrity pin (script registry)   |
-| `release.version` | str  | Deployment version                |
+| Field             | Type | Notes                                    |
+| ----------------- | ---- | ---------------------------------------- |
+| `time`            | str  | ISO-8601 UTC                             |
+| `event`           | str  | `step.started`, `code_artifact.resolved` |
+| `principal`       | str  | user or service account                  |
+| `action`          | str  | `execute`, `approve`                     |
+| `resource`        | str  | `code.id`, `pipeline.name`               |
+| `decision`        | str  | `allow` or `deny`                        |
+| `run_id`          | str  | Runtime correlation                      |
+| `code.hash`       | str  | Integrity pin (code artifact registry)   |
+| `release.version` | str  | Deployment version                       |
 
 Retention:
 
@@ -467,8 +434,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and
-  Observability](governance-observability.md)
+- **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
 
 > **Goal**: Restrict dataset access by environment, tier, and classification.
 
@@ -497,8 +463,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and
-  Observability](governance-observability.md)
+- **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
 
 > **Goal**: Define field-level redaction without exposing raw tables.
 
@@ -536,8 +501,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and
-  Observability](governance-observability.md)
+- **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
 
 > **Goal**: Make permission changes explicit and auditable.
 
@@ -567,8 +531,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and
-  Observability](governance-observability.md)
+- **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
 
 > **Goal**: Ensure audit events never block critical runs without visibility.
 
@@ -595,8 +558,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and
-  Observability](governance-observability.md)
+- **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
 
 > **Goal**: Make audit search fast and reliable across systems.
 
@@ -606,15 +568,15 @@ Key takeaways:
 - Indexing focuses on provenance and traceability.
 - Storage-specific indexes can extend these.
 
-| Key               | Purpose                                      |
-| ----------------- | -------------------------------------------- |
-| `run_id`          | trace a full execution                       |
-| `script.hash`     | script registry integrity and rollback audit |
-| `release.version` | deployment provenance                        |
-| `principal`       | access and approval                          |
-| `resource`        | dataset or script                            |
-| `event`           | lifecycle stage                              |
-| `time`            | time window queries                          |
+| Key               | Purpose                                             |
+| ----------------- | --------------------------------------------------- |
+| `run_id`          | trace a full execution                              |
+| `code.hash`       | code artifact registry integrity and rollback audit |
+| `release.version` | deployment provenance                               |
+| `principal`       | access and approval                                 |
+| `resource`        | dataset or code artifact                            |
+| `event`           | lifecycle stage                                     |
+| `time`            | time window queries                                 |
 
 Notes:
 
@@ -627,8 +589,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and
-  Observability](governance-observability.md)
+- **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
 
 > **Goal**: Make quality/SLIs/metadata first-class without coupling core.
 
@@ -649,18 +610,19 @@ Recommended integrations:
 
 PoC (data map + lineage + quality engines):
 
-- Script: [`examples/governance_and_quality/quality_lineage.py`](../../../examples/governance_and_quality/quality_lineage.py)
+- Script: [`examples/governance_and_quality/quality_lineage.py`][ref-13]
 - Outputs: `data_map_snapshot.json`, `lineage_graph.json`, `quality_reports.json`
 - Engines:
 
-  - Built-in checks: `di_effect_dataeng.quality`
-  - Optional adapters: Great Expectations + Soda Core (`di_effect_dataeng.quality.engines`)
+  - Built-in checks: `di_effect_data.quality`
+  - Optional adapters: Great Expectations + Soda Core (`di_effect_data.quality.engines`)
   - Optional engines are only executed when installed; the PoC reports availability.
-  - Install extras ([ENV-05](../reference/runbook-registry.md), [ENV-06](../reference/runbook-registry.md)).
+  - Install extras ([ENV-05](../reference/runbook-registry.md),
+    [ENV-06](../reference/runbook-registry.md)).
 
 DataHub emit PoC (catalog payloads):
 
-- Script: [`examples/governance_and_quality/datahub_integration.py`](../../../examples/governance_and_quality/datahub_integration.py)
+- Script: [`examples/governance_and_quality/datahub_integration.py`][ref-14]
 - Outputs: `datahub_payloads.json`, `datahub_emit_result.json`
 - Emit toggle: `DI_EFFECT_DATAHUB_EMIT=1` (default is build-only)
 - Target: `DI_EFFECT_DATAHUB_URL=http://localhost:8086` (DataHub GMS)
@@ -699,8 +661,7 @@ Catalog + lineage surface:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and
-  Observability](governance-observability.md)
+- **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
 
 > **Goal**: Provide a human-facing data map without exposing business logic.
 
@@ -710,12 +671,12 @@ Key takeaways:
 - Visualization uses exported lineage graphs; no step code access required.
 - Ownership and policy tags drive search, filters, and access.
 
-| Surface          | Source                                | Adapter                       | Notes                               |
-| ---------------- | ------------------------------------- | ----------------------------- | ----------------------------------- |
-| Data map UI      | catalog + lineage events              | DataHub/OpenMetadata/Amundsen | dataset-centric, no script access   |
-| Lineage graph    | `inputs/outputs` + `spec.edges`       | OpenLineage + graph export    | render dataset + step DAG           |
-| Search/ownership | `catalog.*` + `ownership.*`           | catalog adapter               | team ownership + discoverability    |
-| Policy filtering | `catalog.tier`, `governance.*`, `env` | governance adapter            | gated visibility by role and policy |
+| Surface          | Source                                | Adapter                       | Notes                                    |
+| ---------------- | ------------------------------------- | ----------------------------- | ---------------------------------------- |
+| Data map UI      | catalog + lineage events              | DataHub/OpenMetadata/Amundsen | dataset-centric, no code artifact access |
+| Lineage graph    | `inputs/outputs` + `spec.edges`       | OpenLineage + graph export    | render dataset + step DAG                |
+| Search/ownership | `catalog.*` + `ownership.*`           | catalog adapter               | team ownership + discoverability         |
+| Policy filtering | `catalog.tier`, `governance.*`, `env` | governance adapter            | gated visibility by role and policy      |
 
 Notes:
 
@@ -726,7 +687,7 @@ Notes:
 Implementation anchor (minimal):
 
 ```python
-from di_effect_data.data_map import build_data_map_snapshot
+from di_effect_data.artifacts.snapshots.data_map import build_data_map_snapshot
 
 snapshot = build_data_map_snapshot([pipeline_spec], release_version="v1")
 ```
@@ -737,8 +698,7 @@ snapshot = build_data_map_snapshot([pipeline_spec], release_version="v1")
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and
-  Observability](governance-observability.md)
+- **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
 
 > **Goal**: Provide runnable stacks for lineage, data map, and monitoring.
 
@@ -773,14 +733,13 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and
-  Observability](governance-observability.md)
+- **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
 
 > **Goal**: Keep the data map accurate with lightweight, policy-aligned checks.
 
 Key takeaways:
 
-- Checks are dataset-centric and do not require script access.
+- Checks are dataset-centric and do not require code artifact access.
 - Gold tier gates are strict; lower tiers can warn.
 
 | Check             | Signal                  | Threshold      | Action        |
@@ -803,8 +762,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and
-  Observability](governance-observability.md)
+- **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
 
 > **Goal**: Add hot path SLA health signals to the data map without changing policy keys.
 
@@ -892,17 +850,14 @@ Notes:
 
 - If `health_weights` is omitted, use the runbook defaults.
 - Changes are owned by platform/governance and audited like SLO overrides.
-- Local tooling can merge health overrides via `DI_EFFECT_DATA_MAP_HEALTH_PATH` in
-  `python -m tools.data_map.scripts.generate_snapshot` (JSON/TOML supported).
+- Local tooling can merge health overrides via `DI_EFFECT_DATA_MAP_HEALTH_PATH` through
+  `di-effect tools stacks up data_map` (JSON/TOML supported).
 - Sample overrides:
-  [`examples/governance_and_quality/data_map_health_overrides.sample.toml`](../../../examples/governance_and_quality/data_map_health_overrides.sample.toml).
-- Generator: `python -m tools.data_map.scripts.generate_health_overrides`.
+  [`examples/governance_and_quality/data_map_health_overrides.sample.toml`][ref-15].
+- Generator surface: `di-effect tools stacks up data_map`.
 
-Operational anchor:
-[Data Platform - Operations Runbook - Hot Path SLA
-(5s)](operations.md#data-platform---operations-runbook---hot-path-sla-5s). Schema
-reference: [Data Map Health Extension
-(Optional)](appendix.md#data-map-health-extension-optional).
+Operational anchor: [Data Platform - Operations Runbook - Hot Path SLA (5s)][ref-16]. Schema
+reference: [Data Map Health Extension (Optional)](appendix.md#data-map-health-extension-optional).
 
 ---
 
@@ -910,8 +865,7 @@ reference: [Data Map Health Extension
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and
-  Observability](governance-observability.md)
+- **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
 
 > **Goal**: Make change risk explicit and block unsafe promotions.
 
@@ -955,7 +909,7 @@ Required artifacts for high impact:
 
 Notes:
 
-- Impact analysis does not require script content access.
+- Impact analysis does not require code artifact content access.
 - Store impact reports in the audit sink for traceability.
 
 ---
@@ -964,18 +918,41 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Governance and
-  Observability](governance-observability.md)
-- Example file: [`examples/advanced_production/monitoring.py`](../../../examples/advanced_production/monitoring.py)
-- Example file: [`examples/advanced_production/governance.py`](../../../examples/advanced_production/governance.py)
-- Example file: [`examples/governance_and_quality/hotpath_monitoring.py`](../../../examples/governance_and_quality/hotpath_monitoring.py)
-- Example file: [`examples/advanced_production/compliance.py`](../../../examples/advanced_production/compliance.py)
+- **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
+- Example file: [`examples/advanced_production/monitoring.py`][ref-17]
+- Example file: [`examples/advanced_production/governance.py`][ref-18]
+- Example file: [`examples/governance_and_quality/hotpath_monitoring.py`][ref-19]
+- Example file: [`examples/advanced_production/compliance.py`][ref-20]
 
   - Stage 4 emits audit events for access checks, redaction, and budget decisions.
 
-- Smoke test (stage2):
-  [`tests/integration/data_platform/test_data_platform_examples.py::test_stage2_governance_example`](../../../tests/integration/data_platform/test_data_platform_examples.py)
-- Smoke test (hot path health):
-  [`tests/integration/data_platform/test_data_platform_examples.py::test_data_map_hot_path_health_example`](../../../tests/integration/data_platform/test_data_platform_examples.py)
-- Smoke test (stage4):
-  [`tests/integration/data_platform/test_data_platform_examples.py::test_stage4_compliance_example`](../../../tests/integration/data_platform/test_data_platform_examples.py)
+- Smoke test (stage2): `tests/integration/data_platform`
+  `test_data_platform_examples.py::test_stage2_governance_example` ([source][ref-21])
+- Smoke test (hot path health): `tests/integration/data_platform`
+  `test_data_platform_examples.py::test_data_map_hot_path_health_example` ([source][ref-22])
+- Smoke test (stage4): `tests/integration/data_platform`
+  `test_data_platform_examples.py::test_stage4_compliance_example` ([source][ref-23])
+
+[ref-1]: #data-quality-profiling-and-drift-monitoring---minimal
+[ref-10]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[ref-11]: operations.md#data-platform---operations-runbook---hot-path-sla-5s
+[ref-12]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[ref-13]: ../../../examples/governance_and_quality/quality_lineage.py
+[ref-14]: ../../../examples/governance_and_quality/datahub_integration.py
+[ref-15]: ../../../examples/governance_and_quality/data_map_health_overrides.sample.toml
+[ref-16]: operations.md#data-platform---operations-runbook---hot-path-sla-5s
+[ref-17]: ../../../examples/advanced_production/monitoring.py
+[ref-18]: ../../../examples/advanced_production/governance.py
+[ref-19]: ../../../examples/governance_and_quality/hotpath_monitoring.py
+[ref-2]: #audit-and-compliance---events-schema-retention
+[ref-20]: ../../../examples/advanced_production/compliance.py
+[ref-21]: ../../../tests/integration/data_platform/test_data_platform_examples.py
+[ref-22]: ../../../tests/integration/data_platform/test_data_platform_examples.py
+[ref-23]: ../../../tests/integration/data_platform/test_data_platform_examples.py
+[ref-3]: #access-request-and-policy-lifecycle-minimal
+[ref-4]: #data-quality-observability-catalog-lineage
+[ref-5]: #data-quality-profiling-and-drift-monitoring---minimal
+[ref-6]: #audit-and-compliance---events-schema-retention
+[ref-7]: #access-request-and-policy-lifecycle-minimal
+[ref-8]: #data-quality-observability-catalog-lineage
+[ref-9]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

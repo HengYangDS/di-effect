@@ -1,0 +1,131 @@
+"""Tests for di_effect_tooling.docs.structure.rebalance."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+import pytest
+
+import di_effect_tooling.docs.structure.rebalance as rebalance_docs
+from tests._factories import write_text_fixture
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _collect(root: Path, *docs: Path, exclude_glob: object = None) -> object:
+    return rebalance_docs._collect_findings(  # noqa: SLF001
+        list(docs),
+        root=root,
+        min_lines=40,
+        min_chars=1200,
+        max_merge_headings=2,
+        max_lines=500,
+        max_depth=6,
+        exclude_glob=exclude_glob or [],
+    )
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_has_parent_aggregate_detects_extracted_section(tmp_path: Path) -> None:
+    root = tmp_path
+    write_text_fixture(root / 'guides' / 'section.md', '# Section\n')
+    leaf = write_text_fixture(root / 'guides' / 'section' / 'part.md', '# Part\n\nx\n')
+    assert rebalance_docs._has_parent_aggregate(leaf, root)  # noqa: SLF001
+
+
+def test_collect_findings_skips_merge_when_parent_aggregate_exists(tmp_path: Path) -> None:
+    root = tmp_path
+    write_text_fixture(root / 'guides' / 'section.md', '# Section\n')
+    leaf = write_text_fixture(root / 'guides' / 'section' / 'part.md', '# Part\n\nx\n')
+
+    findings = _collect(root, leaf)
+    assert findings == []
+
+
+def test_collect_findings_reports_merge_without_parent_aggregate(tmp_path: Path) -> None:
+    root = tmp_path
+    leaf = write_text_fixture(root / 'guides' / 'section' / 'part.md', '# Part\n\nx\n')
+
+    findings = _collect(root, leaf)
+    assert len(findings) == 1
+    assert findings[0]['kind'] == 'merge_candidate'
+
+
+def test_collect_findings_respects_exclude_glob(tmp_path: Path) -> None:
+    root = tmp_path
+    leaf = write_text_fixture(root / 'REGISTRY.md', '# Registry\n\nx\n')
+
+    findings = _collect(root, leaf, exclude_glob=['REGISTRY.md'])
+    assert findings == []
+
+
+def test_report_writers_use_shared_helpers(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = {}
+    json_path = tmp_path / 'var' / 'reports' / 'docos' / 'rebalance.json'
+    markdown_path = tmp_path / 'var' / 'reports' / 'docos' / 'rebalance.md'
+    payload = {
+        'generated_at': '2026-04-19T00:00:00Z',
+        'scan_root': 'docs',
+        'summary': {
+            'total_docs': 1,
+            'findings': 0,
+            'merge_candidates': 0,
+            'split_candidates': 0,
+            'depth_violations': 0,
+        },
+        'findings': [],
+    }
+
+    def _fake_write_json_mapping_path(target: object, data: object, **kwargs: object) -> object:  # noqa: ANN001
+        calls['json'] = (target, data, dict(kwargs))
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text('{"summary": {"findings": 0}}\n', encoding='utf-8')
+        return target
+
+    def _fake_write_text_path(target: object, content: object, **kwargs: object) -> object:  # noqa: ANN001
+        calls['markdown'] = (target, content, dict(kwargs))
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding='utf-8')
+        return target
+
+    monkeypatch.setattr(rebalance_docs, 'write_json_mapping_path', _fake_write_json_mapping_path)
+    monkeypatch.setattr(rebalance_docs, 'write_text_path', _fake_write_text_path)
+
+    rebalance_docs._write_json(json_path, payload)  # noqa: SLF001
+    rebalance_docs._write_markdown(markdown_path, payload)  # noqa: SLF001
+
+    assert calls['json'] == (
+        json_path,
+        payload,
+        {'indent': 2, 'sort_keys': True, 'encoding': 'utf-8'},
+    )
+    assert calls['markdown'] == (
+        markdown_path,
+        '\n'.join(
+            [
+                '# DocOS Rebalance Report',
+                '',
+                '- Generated At: 2026-04-19T00:00:00Z',
+                '- Scan Root: docs',
+                '- Total Docs: 1',
+                '- Findings: 0',
+                '- Merge Candidates: 0',
+                '- Split Candidates: 0',
+                '- Depth Violations: 0',
+                '',
+                '## Findings',
+                '',
+                'No findings.',
+                '',
+            ]
+        ),
+        {'encoding': 'utf-8', 'newline': '\n'},
+    )

@@ -1,1 +1,1 @@
-"""Ingestion examples."""
+"""Data Ingestion package boundary."""

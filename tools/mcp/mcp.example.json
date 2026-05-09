@@ -1,5 +1,5 @@
 {
-  "_comment": "Generated from packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json. Template MCP config for di-effect (replace placeholders). Edit pkgdata source and run scripts/sync/sync_mcp_examples.py.",
+  "_comment": "Generated from packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json. Template MCP config for di-effect (replace placeholders). Edit pkgdata source and run di-effect workspace mcp sync-examples.",
   "mcpServers": {
     "di-effect-ssot": {
       "command": "<MCP_PYTHON_EXECUTABLE>",
@@ -35,12 +35,12 @@
         "priority": "P0"
       }
     },
-    "di-effect-agents": {
+    "di-effect-control-plane": {
       "command": "<MCP_PYTHON_EXECUTABLE>",
       "args": [
         "-u",
         "-m",
-        "di_effect_tooling.mcp.servers.agents",
+        "di_effect_tooling.mcp.servers.control_plane",
         "--root",
         "<REPO_ROOT>"
       ],

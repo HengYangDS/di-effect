@@ -37,14 +37,14 @@ writes to DolphinDB (`sink.type = dolphindb`) and a CSV export sink.
 
 ## PoC DSL (RDBMS to DolphinDB + CSV)
 
-File: [`examples/data_ingestion/rdbms_connector.py`](../../../../examples/data_ingestion/rdbms_connector.py)
+File: [`examples/data_ingestion/connectors/rdbms.py`][ref-1]
 
 ```python
-from di_effect_data.io_spec.dolphindb import dolphindb_sink
-from di_effect_data.io_spec.files import file_sink
-from di_effect_data.io_spec.rdbms import rdbms_source
-from di_effect_data.metadata_keys import SQL_DIALECT
-from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
+from di_effect_data.io.spec.database.dolphindb.sink import dolphindb_sink
+from di_effect_data.io.spec.file import file_sink
+from di_effect_data.io.spec.database.rdbms.source import rdbms_source
+from di_effect_adapters.database.sql.keys import SQL_DIALECT
+from di_effect_data.pipeline.dsl.steps import extract_step, load_step, pipeline, step
 
 
 @step(inputs=("orders_raw",), outputs=("orders_curated",))
@@ -91,20 +91,24 @@ spec = (
 
 Run:
 
-Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with module
-`examples.data_ingestion.rdbms_connector`.
+Canonical example runner: [RUN-21](../../reference/runbook-registry.md).
 
-```text
-RUN-80 examples.data_ingestion.rdbms_connector
+```bash
+di-effect repo workflow data-platform examples
 ```
 
 Low-code runner:
 
 ```python
-from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
-from di_effect_dataeng.io_connectors.registry import register_dolphindb_io
-from di_effect_dataeng.io_connectors.registry import register_file_io
-from di_effect_dataeng.io_connectors.registry import register_rdbms_io
+from di_effect_data.io.runtime.manager import IOManager
+from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
+from di_effect_data.io.connectors.registration.database.dolphindb import (
+    register_dolphindb_io,
+)
+from di_effect_data.io.connectors.registration.filesystem.local import register_file_io
+from di_effect_data.io.connectors.registration.database.rdbms.register import (
+    register_rdbms_io,
+)
 
 io_manager = IOManager()
 register_rdbms_io(io_manager)
@@ -119,7 +123,7 @@ run_pipeline_with_io(spec, io_manager)
 ## Execution Notes
 
 - The PoC uses SQLite as a dependency-free stand-in for RDBMS; production uses MySQL/Postgres/MSSQL.
-- `SQL_DIALECT = "mysql"` shows the intended SQL dialect for the script path.
+- `SQL_DIALECT = "mysql"` shows the intended SQL dialect for the code artifact path.
 - The DolphinDB sink writes to `sink.path` in the demo (file-backed fallback); production wiring
   injects a real `DolphinDbClient`.
 - CDC + PIT are Stage 1 items; this PoC is the Stage 0 batch closure anchor.
@@ -128,7 +132,11 @@ run_pipeline_with_io(spec, io_manager)
 
 ## Evidence Bundle
 
-- Example file: [`examples/data_ingestion/rdbms_connector.py`](../../../../examples/data_ingestion/rdbms_connector.py)
-- Smoke test:
-  [`tests/integration/data_platform/test_data_platform_examples.py::test_rdbms_poc_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)
+- Example file: [`examples/data_ingestion/connectors/rdbms.py`][ref-2]
+- Smoke test: `tests/integration/data_platform`
+  `test_data_platform_examples.py::test_rdbms_poc_example` ([source][ref-3])
 - Evidence artifacts: `plugin_inventory.json`, `connector_versions.json`
+
+[ref-1]: ../../../../examples/data_ingestion/connectors/rdbms.py
+[ref-2]: ../../../../examples/data_ingestion/connectors/rdbms.py
+[ref-3]: ../../../../tests/integration/data_platform/test_data_platform_examples.py

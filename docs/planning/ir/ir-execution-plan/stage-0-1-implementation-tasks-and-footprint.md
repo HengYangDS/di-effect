@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-31
-- **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit Envelope)](../ir-001-execution-plan.md)
+- **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit Envelope)][ref-1]
 
 ## Stage 0-1 Implementation Tasks (Completed)
 
@@ -50,9 +50,9 @@ Stage 0-1 implementation evidence:
 
 Primary evidence:
 
-- [`packages/di-effect-data/src/di_effect_data/ir/`](../../../../packages/di-effect-data/src/di_effect_data/ir/)
-- [`packages/di-effect-data/src/di_effect_data/pipeline/plan.py`](../../../../packages/di-effect-data/src/di_effect_data/pipeline/plan.py)
-- [`packages/di-effect-orchestration/src/di_effect_orchestration/export.py`](../../../../packages/di-effect-orchestration/src/di_effect_orchestration/export.py)
+- [`packages/di-effect-data/src/di_effect_data/ir/`][ref-2]
+- [`packages/di-effect-data/src/di_effect_data/pipeline/plan/`][ref-3]
+- `packages/di-effect-orchestration/src/di_effect_orchestration/runtime/export.py` ([source][ref-4])
 
 Known gaps (post Month 1):
 
@@ -62,5 +62,11 @@ Known gaps (post Month 1):
 - Compute Unit Manifest migration (`manifest_migration`).
 - Conformance suite + physical optimization (`conformance_optimization`).
 
-See [`docs/guides/data-platform/ir-execution-architecture.md`](../../../guides/data-platform/ir-execution-architecture.md)
-for the detailed artifact model and gap ledger.
+See [`docs/guides/data-platform/ir-execution-architecture.md`][ref-5] for the detailed artifact
+model and gap ledger.
+
+[ref-1]: ../../archive/ir-001-execution-plan.md
+[ref-2]: ../../../../packages/di-effect-data/src/di_effect_data/ir/
+[ref-3]: ../../../../packages/di-effect-data/src/di_effect_data/pipeline/plan/
+[ref-4]: ../../../../packages/di-effect-orchestration/src/di_effect_orchestration/runtime/export.py
+[ref-5]: ../../../guides/data-platform/ir-execution-architecture.md

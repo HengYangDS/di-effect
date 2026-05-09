@@ -47,8 +47,7 @@ the parent file as the entry point.
 - **Deployment profiles**: Conservative, high-scale, serverless
 - **Monitoring thresholds**: Alerting patterns
 
-**Implementation**:
-[`packages/di-effect-core/src/di_effect_core/injector/config.py`](../../../packages/di-effect-core/src/di_effect_core/injector/config.py)
+**Implementation**: [`packages/di-effect-core/src/di_effect_core/injector/config.py`][ref-1]
 
 ### Metrics Aggregation
 
@@ -60,8 +59,7 @@ the parent file as the entry point.
 - **Regression detection**: Performance anomaly detection
 - **Monitoring integration**: Prometheus, Datadog export
 
-**Implementation**:
-[`packages/di-effect-core/src/di_effect_core/injector/metrics.py`](../../../packages/di-effect-core/src/di_effect_core/injector/metrics.py)
+**Implementation**: [`packages/di-effect-core/src/di_effect_core/injector/metrics.py`][ref-2]
 
 ### CI Integration
 
@@ -102,8 +100,7 @@ the parent file as the entry point.
 ### Dashboard Templates
 
 **[Observability Dashboard Templates](dashboard-templates.md)**: Standard observability dashboard
-starter
-pack
+starter pack
 
 - **Golden panels**: latency, throughput, errors, saturation
 - **Trace alignment**: span names and attributes for ADR-015
@@ -120,13 +117,13 @@ pack
 
 ```bash
 # Run all benchmarks
-pytest tests/benchmarks/ -v
+di-effect test benchmarks -- -v
 
 # Save results for comparison
-pytest tests/benchmarks/ --benchmark-json=var/benchmarks/latest.json
+di-effect test benchmarks
 
 # Compare against baseline
-python -m scripts.benchmarks.compare
+di-effect test benchmark compare
 ```
 
 ### Configure Resource Limits
@@ -134,7 +131,7 @@ python -m scripts.benchmarks.compare
 ```python
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 # Production configuration
 config = DIConfig(
@@ -193,11 +190,11 @@ Note: `test_comp.py` maps to `test_compilation.py`; `test_conc_graph.py` maps to
 ```mermaid
 %%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
-  Scripts["scripts/benchmarks"]
-  Scripts --> Baseline["baseline.py"]
-  Scripts --> Compare["compare.py"]
+  Benchmarks["di-effect test benchmark"]
+  Benchmarks --> Baseline["baseline"]
+  Benchmarks --> Compare["compare"]
   classDef step fill:#f8fafc,stroke:#334155,stroke-width:2px,color:#0f172a
-  class Scripts,Baseline,Compare step
+  class Benchmarks,Baseline,Compare step
 ```
 
 ### Data
@@ -228,8 +225,10 @@ flowchart TB
 ### Separation of Concerns
 
 - Tests in [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
-- Tools in [`scripts/benchmarks/baseline.py`](../../../scripts/benchmarks/baseline.py) and
-  [`scripts/benchmarks/compare.py`](../../../scripts/benchmarks/compare.py)
+- Tools in `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py`
+  ([source][ref-3]) and
+  `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py`
+  ([source][ref-4])
 - Data in `var/benchmarks/`
 - Docs in [`docs/guides/perf/README.md`](README.md)
 
@@ -264,3 +263,8 @@ flowchart TB
 - [pytest-benchmark documentation](https://pytest-benchmark.readthedocs.io/en/latest/)
 - [Resource Limits ADR](../../adr/accepted/adr-036-resource-limits-placement.md)
 - [Observability Strategy ADR](../../adr/accepted/adr-011-observability-strategy.md)
+
+[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/injector/config.py
+[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/injector/metrics.py
+[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py
+[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py

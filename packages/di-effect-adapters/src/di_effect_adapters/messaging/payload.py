@@ -1,0 +1,46 @@
+"""Event payload helpers for messaging adapters.
+
+Responsibility: Normalize event payload structures into transport-safe JSON data.
+Usage: Import when messaging adapters serialize or persist event envelopes.
+Boundary: No Kafka/Postgres dependency loading or adapter orchestration.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import json
+from collections.abc import Mapping as MappingABC
+from typing import Mapping
+from typing import Union
+
+from di_effect_compat.runtime.map_backend import MapBackend
+from di_effect_contracts.events import Event
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def event_to_dict(event: Event) -> Mapping[str, object]:
+    """Return an event payload as a plain mapping."""
+    return {
+        'event_id': event.event_id,
+        'event_type': event.event_type,
+        'payload': mapping_to_dict(event.payload),
+        'metadata': mapping_to_dict(event.metadata),
+        'occurred_at': event.occurred_at.isoformat(),
+    }
+
+
+def mapping_to_dict(value: Union[Mapping[str, object], MapBackend[str, object]]) -> dict:
+    """Return a plain dict from Mapping or MapBackend."""
+    if isinstance(value, MappingABC):
+        return dict(value)
+    return value.to_dict()
+
+
+def serialize_event(event: Event) -> bytes:
+    """Serialize an event for transport."""
+    data = json.dumps(event_to_dict(event), sort_keys=True)
+    return data.encode('utf-8')

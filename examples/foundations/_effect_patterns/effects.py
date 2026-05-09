@@ -7,8 +7,8 @@
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure as Err
 from di_effect_core.result.outcomes import Success as Ok
-from examples.foundations._effect_patterns.services import Database
-from examples.foundations._effect_patterns.services import EmailService
+from examples.foundations._effect_patterns.database import Database
+from examples.foundations._effect_patterns.notifications import EmailService
 
 # ============================================================================
 # Public API

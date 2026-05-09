@@ -7,7 +7,8 @@
 
 ## Overview
 
-Phase 4 closes production readiness by consolidating observability, profiling, release discipline, and final type-system alignment.
+Phase 4 closes production readiness by consolidating observability, profiling, release discipline,
+and final type-system alignment.
 
 ---
 
@@ -18,4 +19,5 @@ Phase 4 closes production readiness by consolidating observability, profiling, r
 - [Milestone Checkpoints](../implementation-roadmap.md#milestone-checkpoints)
 - [Unified Optimization Strategy](unified-optimization-strategy.md)
 
-Phase 4 is intentionally thin here because the detailed implementation authority lives in the two focused companion guides above.
+Phase 4 is intentionally thin here because the detailed implementation authority lives in the two
+focused companion guides above.

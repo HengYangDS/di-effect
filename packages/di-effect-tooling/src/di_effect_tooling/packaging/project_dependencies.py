@@ -15,43 +15,6 @@ from typing import List
 from typing import Mapping
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'collect_project_requirements',
-    'extract_project_dependencies',
-    'extract_project_optional_dependencies',
-]
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _normalize_dependency_entries(
-    raw_dependencies: object,
-    *,
-    source_label: str,
-    field_label: str,
-) -> List[str]:
-    """Return validated dependency entries for one dependency field."""
-    if raw_dependencies is None:
-        return []
-    if not isinstance(raw_dependencies, list):
-        message = 'Invalid {0} in {1}'.format(field_label, source_label)
-        raise TypeError(message)
-
-    requirements: List[str] = []
-    for dependency in raw_dependencies:
-        if not isinstance(dependency, str):
-            message = 'Invalid dependency entry in {0}: {1!r}'.format(source_label, dependency)
-            raise TypeError(message)
-        requirements.append(dependency)
-    return requirements
-
-
-# ============================================================================
 # Public API
 # ============================================================================
 
@@ -79,16 +42,13 @@ def extract_project_optional_dependencies(
     if optional_dependencies is None:
         return {}
     if not isinstance(optional_dependencies, MappingABC):
-        message = 'Invalid optional-dependencies in {0}'.format(source_label)
+        message = f'Invalid optional-dependencies in {source_label}'
         raise TypeError(message)
 
     groups: Dict[str, List[str]] = {}
     for group_name, dependencies in optional_dependencies.items():
         if not isinstance(group_name, str):
-            message = 'Invalid optional dependency group in {0}: {1!r}'.format(
-                source_label,
-                group_name,
-            )
+            message = f'Invalid optional dependency group in {source_label}: {group_name!r}'
             raise TypeError(message)
         groups[group_name] = _normalize_dependency_entries(
             dependencies,
@@ -115,4 +75,30 @@ def collect_project_requirements(
     )
     for group_requirements in optional_dependencies.values():
         requirements.extend(group_requirements)
+    return requirements
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _normalize_dependency_entries(
+    raw_dependencies: object,
+    *,
+    source_label: str,
+    field_label: str,
+) -> List[str]:
+    if raw_dependencies is None:
+        return []
+    if not isinstance(raw_dependencies, list):
+        message = f'Invalid {field_label} in {source_label}'
+        raise TypeError(message)
+
+    requirements: List[str] = []
+    for dependency in raw_dependencies:
+        if not isinstance(dependency, str):
+            message = f'Invalid dependency entry in {source_label}: {dependency!r}'
+            raise TypeError(message)
+        requirements.append(dependency)
     return requirements

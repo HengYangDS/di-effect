@@ -5,8 +5,11 @@
 # ============================================================================
 
 import importlib
+from pathlib import Path
 
-import di_effect_tooling.repo.tool_stack.registry as tool_stack_registry_policy
+import pytest
+
+import di_effect_tooling.repo.tool_stack.catalog as tool_stack_registry_policy
 from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
@@ -14,7 +17,7 @@ from tests._toml import write_toml_mapping_text_file
 # ============================================================================
 
 
-def test_defaults_are_loaded():
+def test_defaults_are_loaded() -> None:
     by_name = {entry.name: entry for entry in tool_stack_registry_policy.TOOL_STACK_REGISTRY}
 
     assert tuple(by_name) == (
@@ -33,7 +36,6 @@ def test_defaults_are_loaded():
         'lineage',
         'bi',
         'monitoring',
-        'youtrack',
         'likec4',
     )
     assert by_name['agentic'].tier == 'primary'
@@ -43,14 +45,14 @@ def test_defaults_are_loaded():
         'tools/autonomy/docker-compose.temporal.yml',
     )
     assert tuple(profile.target for profile in by_name['autonomy'].launcher_profiles) == (
-        'scripts.maintenance.manage_autonomy_runtime',
-        'scripts.maintenance.manage_temporal_runtime',
+        'di-effect repo autonomy lifecycle-audit',
+        'di-effect repo temporal runtime',
     )
     assert by_name['mcp'].compose == ()
-    assert by_name['mcp'].launcher == 'module'
+    assert by_name['mcp'].launcher == 'command'
     assert by_name['bi'].tier == 'exploratory'
     assert all(
-        entry.readme == 'tools/{0}/README.md'.format(entry.name)
+        entry.readme == f'tools/{entry.name}/README.md'
         for entry in tool_stack_registry_policy.TOOL_STACK_REGISTRY
     )
     assert (
@@ -61,7 +63,7 @@ def test_defaults_are_loaded():
     )
 
 
-def test_validate_tool_stack_registry_requires_readme_path():
+def test_validate_tool_stack_registry_requires_readme_path() -> None:
     issues = tool_stack_registry_policy.validate_tool_stack_registry(
         (
             tool_stack_registry_policy.ToolStackRegistryEntry(
@@ -81,7 +83,7 @@ def test_validate_tool_stack_registry_requires_readme_path():
     assert issues == ('stack `demo` must declare a readme path',)
 
 
-def test_validate_tool_stack_registry_requires_module_target():
+def test_validate_tool_stack_registry_requires_command_target() -> None:
     issues = tool_stack_registry_policy.validate_tool_stack_registry(
         (
             tool_stack_registry_policy.ToolStackRegistryEntry(
@@ -92,16 +94,16 @@ def test_validate_tool_stack_registry_requires_module_target():
                 default_enabled=False,
                 readme='tools/demo/README.md',
                 compose=(),
-                launcher='module',
+                launcher='command',
                 launcher_profiles=(),
             ),
         )
     )
 
-    assert issues == ('module launcher stack `demo` must declare exactly one profile',)
+    assert issues == ('command launcher stack `demo` must declare launcher profiles',)
 
 
-def test_policy_can_load_external_toml(monkeypatch, tmp_path):
+def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     policy_path = tmp_path / 'tool_stack_registry.toml'
     write_toml_mapping_text_file(
         policy_path,
@@ -139,7 +141,7 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         importlib.reload(module)
 
 
-def test_policy_can_load_launcher_profiles(monkeypatch, tmp_path):
+def test_policy_can_load_launcher_profiles(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     policy_path = tmp_path / 'tool_stack_registry.toml'
     write_toml_mapping_text_file(
         policy_path,
@@ -158,17 +160,15 @@ def test_policy_can_load_launcher_profiles(monkeypatch, tmp_path):
                 'default_enabled = false',
                 'readme = "tools/demo/README.md"',
                 'compose = []',
-                'launcher = "module"',
+                'launcher = "command"',
                 '',
                 '[[stack.launcher_profile]]',
                 'variant = ""',
-                'target = "demo.module.cli"',
+                'target = "di-effect demo cli"',
                 'actions = []',
-                'action_aliases = []',
                 'default_args = []',
                 'example_actions = ["doctor"]',
                 'passthrough_actions = true',
-                'forward_action = true',
             ]
         )
         + '\n',
@@ -177,8 +177,8 @@ def test_policy_can_load_launcher_profiles(monkeypatch, tmp_path):
     module = importlib.reload(tool_stack_registry_policy)
     try:
         profile = module.TOOL_STACK_REGISTRY[0].launcher_profiles[0]
-        assert module.TOOL_STACK_REGISTRY[0].launcher == 'module'
-        assert profile.target == 'demo.module.cli'
+        assert module.TOOL_STACK_REGISTRY[0].launcher == 'command'
+        assert profile.target == 'di-effect demo cli'
         assert profile.example_actions == ('doctor',)
         assert profile.passthrough_actions is True
     finally:

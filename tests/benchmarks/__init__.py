@@ -1,1 +1,1 @@
-"""Performance benchmarks for di-effect framework."""
+"""Benchmarks package boundary."""

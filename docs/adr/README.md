@@ -5,16 +5,15 @@
 - **Status**: Active
 - **Reference map**: [ADR Index](adr-index.md)
 
-Core framework design decisions under [`accepted/`](accepted/) (`accepted/ADR-NNN-*.md`).
-These cover immutability, layer boundaries, DI system, type system, concurrency, and other
-foundational architecture choices. Large ADRs may include a same-named section folder for
-appendices; the primary file stays the entry point.
+Core framework design decisions under [`accepted/`](accepted/) (`accepted/ADR-NNN-*.md`). These
+cover immutability, layer boundaries, DI system, type system, concurrency, and other foundational
+architecture choices. Large ADRs may include a same-named section folder for appendices; the primary
+file stays the entry point.
 
 Tooling and process decisions live in a separate directory: [`docs/dec/`](../dec/README.md).
 
 Superseded records are kept under [`archive/`](archive/) and are not part of the default reading
-order.
-ADR audit materials and supporting analysis live under [`reports/`](reports/).
+order. ADR audit materials and supporting analysis live under [`reports/`](reports/).
 
 ---
 
@@ -33,7 +32,7 @@ ADR audit materials and supporting analysis live under [`reports/`](reports/).
 | [ADR-028](accepted/adr-028-error-channel-policy.md)        | Exception vs Result Error Channel Policy | Error boundary       | Accepted |
 | [ADR-029](accepted/adr-029-mapbackend-strategy.md)         | MapBackend Strategy and Diagnostics      | Core backends        | Accepted |
 | [ADR-030](accepted/adr-030-dependency-key-policy.md)       | Dependency Key Identity Policy           | Dependency identity  | Accepted |
-| [ADR-032](accepted/adr-032-compatibility-base-boundary.md) | Compatibility Package Boundary           | Compatibility        | Accepted |
+| [ADR-032](accepted/adr-032-python-portability-boundary.md) | Python Portability Package Boundary      | Python Portability   | Accepted |
 | [ADR-033](accepted/adr-033-dependency-cycle-policy.md)     | Dependency Cycle Policy                  | Dependency graph     | Accepted |
 
 ### Recommended
@@ -44,7 +43,7 @@ ADR audit materials and supporting analysis live under [`reports/`](reports/).
 | [ADR-006](accepted/adr-006-constructor-injection.md)            | Constructor Injection Strategy               | Dependency injection  | Accepted |
 | [ADR-031](accepted/adr-031-field-capability-absorption.md)      | No-Facade Field Capability Absorption        | Capability absorption | Accepted |
 | [ADR-007](accepted/adr-007-exceptions-implementation.md)        | Framework Exceptions Taxonomy                | Error system          | Accepted |
-| [ADR-008](accepted/adr-008-backports-integration.md)            | Backports Integration                        | Compatibility         | Accepted |
+| [ADR-008](accepted/adr-008-backports-integration.md)            | Backports Integration                        | Python Portability    | Accepted |
 | [ADR-010](accepted/adr-010-async-processing.md)                 | Async Injector Architecture                  | Concurrency           | Accepted |
 | [ADR-011](accepted/adr-011-observability-strategy.md)           | Observability Strategy                       | Observability         | Accepted |
 | [ADR-012](accepted/adr-012-thread-safety.md)                    | Thread Safety Strategy                       | Concurrency           | Accepted |
@@ -90,8 +89,7 @@ Core -> Recommended -> Extensions and optional to build the overall understandin
   [ADR-004](accepted/adr-004-di-run-return.md)
 - **Dependency identity and cycles**: [ADR-030](accepted/adr-030-dependency-key-policy.md) ->
   [ADR-033](accepted/adr-033-dependency-cycle-policy.md)
-- **Field capability absorption**:
-  [ADR-031](accepted/adr-031-field-capability-absorption.md) ->
+- **Field capability absorption**: [ADR-031](accepted/adr-031-field-capability-absorption.md) ->
   [ADR-005](accepted/adr-005-scope-abstraction.md) ->
   [ADR-006](accepted/adr-006-constructor-injection.md)
 - **Dependency management**: [ADR-025](accepted/adr-025-optional-dependencies.md) ->
@@ -101,8 +99,7 @@ Core -> Recommended -> Extensions and optional to build the overall understandin
   [ADR-024](accepted/adr-024-result-extensions.md) ->
   [ADR-007](accepted/adr-007-exceptions-implementation.md) ->
   [ADR-004](accepted/adr-004-di-run-return.md)
-- **Concurrency and performance**:
-  [ADR-010](accepted/adr-010-async-processing.md) ->
+- **Concurrency and performance**: [ADR-010](accepted/adr-010-async-processing.md) ->
   [ADR-012](accepted/adr-012-thread-safety.md) ->
   [ADR-013](accepted/adr-013-progressive-compilation.md) ->
   [ADR-014](accepted/adr-014-parallel-resolution.md)
@@ -112,7 +109,7 @@ Core -> Recommended -> Extensions and optional to build the overall understandin
 - **Observability**: [ADR-027](accepted/adr-027-hook-contracts.md) ->
   [ADR-011](accepted/adr-011-observability-strategy.md) ->
   [ADR-015](accepted/adr-015-opentelemetry.md)
-- **Compatibility boundary**: [ADR-032](accepted/adr-032-compatibility-base-boundary.md) ->
+- **Python-portability boundary**: [ADR-032](accepted/adr-032-python-portability-boundary.md) ->
   [ADR-008](accepted/adr-008-backports-integration.md) ->
   [ADR-029](accepted/adr-029-mapbackend-strategy.md)
 - **Serialization**: [ADR-026](accepted/adr-026-serialization-strategy.md) ->
@@ -126,10 +123,11 @@ Core -> Recommended -> Extensions and optional to build the overall understandin
 
 ## ADR Format
 
-ADRs must follow the unified structure (see [ADR Template: [English Title]](templates/adr-template.md)):
+ADRs must follow the unified structure (see
+[ADR Template: [English Title]](templates/adr-template.md)):
 
 ```markdown
-# ADR-XXX: Title
+# ADR-0000: Concise Decision Title
 
 - **Decision Makers**: ...
 - **Priority**: ...
@@ -164,7 +162,7 @@ ADRs must follow the unified structure (see [ADR Template: [English Title]](temp
 ## ADR Author Checklist
 
 - [ ] Update [`adr-code-links.md`](adr-code-links.md) with ADR-to-code and code-to-ADR entries.
-- [ ] Run `python -m scripts.checks.check_adr_code_links`.
+- [ ] Run `di-effect docs check quality adr-code-links`.
 
 ---
 

@@ -7,17 +7,18 @@ This example demonstrates the absolute minimum required to create and run a pipe
 
 This is your "Hello World" for understanding di-effect's Pipeline DSL.
 
-Run: python -m examples.dsl_and_pipelines.pipeline_hello_world
+Run: di-effect repo workflow examples
 """
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-import di_effect_data.runtime as runtime_module
-from di_effect_data.pipeline.steps import pipeline
-from di_effect_data.pipeline.steps import step
-from di_effect_stdlib.logging.output import ConsoleOutput
+import di_effect_data.runtime.context as runtime_module
+from di_effect_data.pipeline.dsl.steps import pipeline
+from di_effect_data.pipeline.dsl.steps import step
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from examples._runtime.output import example_module_output
 
 # ============================================================================
 # Public API
@@ -26,31 +27,17 @@ from di_effect_stdlib.logging.output import ConsoleOutput
 
 @step
 def greet(name: str) -> str:
-    """A simple step that greets someone.
-
-    This is the most basic building block of a pipeline - a pure function
-    decorated with @step.
-
-    Returns:
-        str: Greeting message.
-    """
+    """Return a greeting from the smallest possible pipeline step."""
     return f'Hello, {name}!'
 
 
 @step
 def make_enthusiastic(message: str) -> str:
-    """Another simple step that adds enthusiasm.
-
-    Notice: This step depends on the output of the previous step.
-    di-effect automatically detects this dependency from the type signature.
-
-    Returns:
-        str: Enthusiastic message.
-    """
+    """Add enthusiasm to the previous pipeline step output."""
     return message + ' Welcome to di-effect pipelines!'
 
 
-def build_hello_pipeline():
+def build_hello_pipeline() -> PipelineSpec:
     """Build the simplest possible pipeline.
 
     The pipeline DSL uses a fluent API:
@@ -58,7 +45,7 @@ def build_hello_pipeline():
     2. .steps(...) - Add steps to the pipeline
     3. .build() - Finalize and return the PipelineSpec
 
-    Returns:
+    Result:
         PipelineSpec: Compiled pipeline specification.
     """
     return (
@@ -78,7 +65,7 @@ def build_hello_pipeline():
 
 def main() -> int:
     """Run the hello world pipeline."""
-    output = ConsoleOutput('di-effect.examples.pipeline_hello_world')
+    output = example_module_output(__name__)
     output.section('Pipeline Hello World - The Simplest Pipeline')
     output.blank()
 
@@ -86,7 +73,7 @@ def main() -> int:
     output.info('[1] Building pipeline specification...')
     spec = build_hello_pipeline()
     output.kv('Pipeline', spec.name)
-    output.kv('Steps', '{0} step(s)'.format(len(spec.steps)))
+    output.kv('Steps', f'{len(spec.steps)} step(s)')
     output.blank()
 
     # Step 2: Run the pipeline with input arguments
@@ -108,6 +95,10 @@ def main() -> int:
     output.info('4. Steps are automatically wired based on type signatures')
     return 0
 
+
+# ============================================================================
+# Entrypoint
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

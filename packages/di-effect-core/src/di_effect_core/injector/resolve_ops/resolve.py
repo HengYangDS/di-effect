@@ -11,24 +11,26 @@ Boundary: No configuration or registration logic.
 
 import time
 from typing import TYPE_CHECKING
-from typing import Any
 from typing import Dict
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
 from typing import Union
+from typing import cast
 
-from di_effect_compat.map_backend import MapBackend
+from di_effect_compat.runtime.map_backend import MapBackend
 from di_effect_core.events.payloads import dependency_event
-from di_effect_core.exceptions.contract import ContractError
-from di_effect_core.exceptions.cycle import DependencyCycleError
-from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.exceptions.configuration.violation import ContractError
+from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
+from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
 from di_effect_core.hooks.core import build_hook_context
-from di_effect_core.injector.config import ResolutionMetrics
-from di_effect_core.injector.resolution import _resolution_stack
-from di_effect_core.injector.resolution import _resolve_lazy
+from di_effect_core.injector.resolution import RESOLUTION_MAX_DEPTH_VAR
+from di_effect_core.injector.resolution import RESOLUTION_SET_VAR
+from di_effect_core.injector.resolution import RESOLUTION_STACK_VAR
+from di_effect_core.injector.resolution import resolve_lazy
+from di_effect_core.injector.resolution_metrics import ResolutionMetrics
 from di_effect_core.injector.resolve_ops.factory import create_instance
-from di_effect_core.injector.scopes import _is_cached
+from di_effect_core.injector.scopes import is_cached
 from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.core import NameKey
 from di_effect_core.keys.core import TypeKey
@@ -40,25 +42,15 @@ from di_effect_core.runtime.lazy import make_lazy
 from di_effect_core.scope.manager import current_scope_name
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'resolve',
-    'resolve_with_metrics',
-    'resolve_all',
-    'resolve_dependency',
-    'make_lazy_instance',
-    'resolve_precompiled',
-    'resolve_registered',
-]
-
-# ============================================================================
-# Types and Constants
+# Type Checking
 # ============================================================================
 
 if TYPE_CHECKING:
     from di_effect_core.injector.protocols import InjectorContext
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
 
 _RESOLVE_HOOK_EXCEPTIONS = (
     AttributeError,
@@ -77,31 +69,12 @@ _RESOLVE_HOOK_EXCEPTIONS = (
 # ============================================================================
 
 
-def resolve(injector: 'InjectorContext', dep_key: DepKey) -> Any:
-    """Resolve a dependency key through the registry and scopes.
-
-    Args:
-        injector (InjectorContext): Injector providing registry, scopes, and graph context.
-        dep_key (DepKey): Dependency key to resolve.
-
-    Returns:
-        Any: Resolved dependency instance.
-
-    Raises:
-        DependencyCycleError: If the key is already in the resolution stack.
-        DependencyNotFoundError: If the key is not registered.
-
-    Examples:
-        >>> instance = resolve(injector, dep_key)
-    """
+def resolve(injector: 'InjectorContext', dep_key: DepKey) -> object:
+    """Resolve a dependency key through the registry and scopes."""
     key = normalize_dep_key(dep_key)
     key = injector._registry.resolve_alias(key)
-    stack = _resolution_stack.get()
-
-    # O(1) cycle detection using set (imported from resolution module)
-    from di_effect_core.injector.resolution import _resolution_set
-
-    resolution_set = _resolution_set.get()
+    stack = RESOLUTION_STACK_VAR.get()
+    resolution_set = RESOLUTION_SET_VAR.get()
 
     if key in resolution_set:
         raise DependencyCycleError(
@@ -127,39 +100,25 @@ def resolve(injector: 'InjectorContext', dep_key: DepKey) -> Any:
 def resolve_with_metrics(
     injector: 'InjectorContext',
     dep_key: DepKey,
-) -> Tuple[Any, ResolutionMetrics]:
-    """Resolve a dependency and return resolution metrics.
-
-    Args:
-        injector (InjectorContext): Injector providing registry and scope context.
-        dep_key (DepKey): Dependency key to resolve.
-
-    Returns:
-        Tuple[Any, ResolutionMetrics]: Tuple of (instance, ResolutionMetrics).
-
-    Examples:
-        >>> instance, metrics = resolve_with_metrics(injector, dep_key)
-    """
+) -> Tuple[object, ResolutionMetrics]:
+    """Resolve a dependency and return resolution metrics."""
     key = normalize_dep_key(dep_key)
     key = injector._registry.resolve_alias(key)
     start = time.perf_counter()
 
-    cached_before = _is_cached(
+    cached_before = is_cached(
         injector._scope,
         key,
         injector._registry.get(key, resolve_alias=False),
     )
-
-    from di_effect_core.injector.resolution import _resolution_max_depth
-
-    depth_token = _resolution_max_depth.set(0)
+    depth_token = RESOLUTION_MAX_DEPTH_VAR.set(0)
     try:
         instance = resolve(injector, key)
-        max_depth = _resolution_max_depth.get()
+        max_depth = RESOLUTION_MAX_DEPTH_VAR.get()
     finally:
-        _resolution_max_depth.reset(depth_token)
+        RESOLUTION_MAX_DEPTH_VAR.reset(depth_token)
 
-    cached_after = _is_cached(
+    cached_after = is_cached(
         injector._scope,
         key,
         injector._registry.get(key, resolve_alias=False),
@@ -194,22 +153,10 @@ def resolve_with_metrics(
 
 def resolve_all(
     injector: 'InjectorContext',
-    dep: Union[Mapping[str, Any], MapBackend[str, Any]],
-    overrides: Optional[Mapping[str, Any]] = None,
-) -> Dict[str, Any]:
-    """Resolve a mapping of dependencies with overrides.
-
-    Args:
-        injector (InjectorContext): Injector providing resolution behavior.
-        dep (Union[Mapping[str, Any], MapBackend[str, Any]]): Mapping of dependency names to dependency types.
-        overrides (Optional[Mapping[str, Any]]): Explicit dependency values by name.
-
-    Returns:
-        Dict[str, Any]: Dict of resolved dependencies merged with overrides.
-
-    Examples:
-        >>> resolved = resolve_all(injector, computation.dep, overrides={})
-    """
+    dep: Union[Mapping[str, object], MapBackend[str, object]],
+    overrides: Optional[Mapping[str, object]] = None,
+) -> Dict[str, object]:
+    """Resolve a mapping of dependencies with overrides."""
     overrides = dict(overrides or {})
     resolved = {}
     for name, dep_type in dep.items():
@@ -221,22 +168,8 @@ def resolve_all(
     return resolved
 
 
-def resolve_dependency(injector: 'InjectorContext', dep_type: Any) -> Any:
-    """Resolve a dependency from a type or key marker.
-
-    Args:
-        injector (InjectorContext): Injector providing registry and scope context.
-        dep_type (Any): Dependency descriptor or type.
-
-    Returns:
-        Any: Resolved dependency instance.
-
-    Raises:
-        TypeError: If the dependency descriptor is unsupported.
-
-    Examples:
-        >>> instance = resolve_dependency(injector, Service)
-    """
+def resolve_dependency(injector: 'InjectorContext', dep_type: object) -> object:
+    """Resolve a dependency from a type or key marker."""
     lazy_dep = lazy_target(dep_type)
     if lazy_dep is not None:
         target_key = normalize_dep_key(lazy_dep)
@@ -252,22 +185,11 @@ def resolve_dependency(injector: 'InjectorContext', dep_type: Any) -> Any:
     raise TypeError(f'Unsupported dependency type: {dep_type}')
 
 
-def make_lazy_instance(injector: 'InjectorContext', dep_key: DepKey) -> Any:
-    """Create a lazy resolver for a dependency.
-
-    Args:
-        injector (InjectorContext): Injector providing resolution behavior.
-        dep_key (DepKey): Dependency key to resolve lazily.
-
-    Returns:
-        Any: Lazy wrapper for deferred resolution.
-
-    Examples:
-        >>> lazy_dep = make_lazy_instance(injector, dep_key)
-    """
+def make_lazy_instance(injector: 'InjectorContext', dep_key: DepKey) -> object:
+    """Create a lazy resolver for a dependency."""
     return make_lazy(
         dep_key,
-        lambda: _resolve_lazy(injector, dep_key),
+        lambda: resolve_lazy(injector, dep_key),
     )
 
 
@@ -275,24 +197,9 @@ def resolve_precompiled(
     injector: 'InjectorContext',
     key: DepKey,
     reg: Registration,
-) -> Any:
-    """Resolve a dependency using a precompiled registration.
-
-    Args:
-        injector (InjectorContext): Injector providing registry and scope context.
-        key (DepKey): Dependency key to resolve.
-        reg (Registration): Registration to use for resolution.
-
-    Returns:
-        Any: Resolved dependency instance.
-
-    Raises:
-        DependencyCycleError: If the key is already in the resolution stack.
-
-    Examples:
-        >>> instance = resolve_precompiled(injector, key, reg)
-    """
-    stack = _resolution_stack.get()
+) -> object:
+    """Resolve a dependency using a precompiled registration."""
+    stack = RESOLUTION_STACK_VAR.get()
     if key in stack:
         raise DependencyCycleError(
             [*list(stack), key],
@@ -310,26 +217,9 @@ def resolve_registered(
     reg: Registration,
     *,
     stack: Tuple[DepKey, ...],
-) -> Any:
-    """Resolve a dependency from a registry entry.
-
-    Args:
-        injector (InjectorContext): Injector providing scopes and cache policies.
-        key (DepKey): Dependency key to resolve.
-        reg (Registration): Registration metadata for resolution.
-        stack (Tuple[DepKey, ...]): Current resolution stack for cycle detection.
-
-    Returns:
-        Any: Resolved dependency instance.
-
-    Raises:
-        ResolutionDepthExceededError: If stack depth exceeds the configured limit.
-        _RESOLVE_HOOK_EXCEPTIONS: Raised when the operation fails.
-
-    Examples:
-        >>> instance = resolve_registered(injector, key, reg, stack=())
-    """
-    from di_effect_core.exceptions.resource import ResolutionDepthExceededError
+) -> object:
+    """Resolve a dependency from a registry entry."""
+    from di_effect_core.exceptions.runtime.depth import ResolutionDepthExceededError
 
     # Check resolution depth before proceeding
     stack_depth = len(stack) + 1
@@ -343,16 +233,12 @@ def resolve_registered(
         )
 
     # Update both stack (for ordering) and set (for O(1) lookup)
-    from di_effect_core.injector.resolution import _resolution_set
-
-    token = _resolution_stack.set((*stack, key))
-    resolution_set = _resolution_set.get()
-    set_token = _resolution_set.set(resolution_set | {key})
-    from di_effect_core.injector.resolution import _resolution_max_depth
-
-    max_depth = _resolution_max_depth.get()
+    token = RESOLUTION_STACK_VAR.set((*stack, key))
+    resolution_set = RESOLUTION_SET_VAR.get()
+    set_token = RESOLUTION_SET_VAR.set(resolution_set | {key})
+    max_depth = RESOLUTION_MAX_DEPTH_VAR.get()
     if stack_depth > max_depth:
-        _resolution_max_depth.set(stack_depth)
+        RESOLUTION_MAX_DEPTH_VAR.set(stack_depth)
 
     try:
         if not injector._hooks.has_listeners():
@@ -362,7 +248,7 @@ def resolve_registered(
                 lambda: create_instance(injector, key, reg),
             )
 
-        path = [key_display(item) for item in [*list(stack), key]]
+        path = [cast(object, key_display(item)) for item in [*list(stack), key]]
         context = build_hook_context(
             injector._version,
             injector._graph_version,
@@ -408,5 +294,5 @@ def resolve_registered(
         )
         return instance
     finally:
-        _resolution_stack.reset(token)
-        _resolution_set.reset(set_token)
+        RESOLUTION_STACK_VAR.reset(token)
+        RESOLUTION_SET_VAR.reset(set_token)

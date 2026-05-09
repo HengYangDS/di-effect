@@ -1,30 +1,24 @@
-"""Tests for di_effect_tooling.mcp.runtime.materialization."""
+"""Tests for di_effect_tooling.mcp.runtime.templating.materialization."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-from pathlib import Path
-
-from di_effect_tooling.mcp.runtime.catalog import load_mcp_catalog
-from di_effect_tooling.mcp.runtime.materialization import materialize_catalog_component_payload
-from di_effect_tooling.mcp.runtime.materialization import materialize_catalog_resource_payloads
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def _repo_root() -> Path:
-    return Path(__file__).resolve().parents[3]
-
+from di_effect_tooling.mcp.runtime.configuration.component_catalog.loading import load_mcp_catalog
+from di_effect_tooling.mcp.runtime.templating.materialization import (
+    materialize_catalog_component_payload,
+)
+from di_effect_tooling.mcp.runtime.templating.materialization import (
+    materialize_catalog_resource_payloads,
+)
+from tests._factories import repository_root
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_materialize_catalog_component_payload_uses_comment_and_source_server_names():
+def test_materialize_catalog_component_payload_uses_comment_and_source_server_names() -> None:
     payload = materialize_catalog_component_payload(
         'memory_semantic',
         {
@@ -77,8 +71,8 @@ def test_materialize_catalog_component_payload_uses_comment_and_source_server_na
     }
 
 
-def test_materialize_catalog_resource_payloads_reads_repo_catalog():
-    catalog = load_mcp_catalog(root=_repo_root())
+def test_materialize_catalog_resource_payloads_reads_repo_catalog() -> None:
+    catalog = load_mcp_catalog(root=repository_root())
     payloads = materialize_catalog_resource_payloads(catalog)
 
     assert 'mcp.memory.shared.json' in payloads

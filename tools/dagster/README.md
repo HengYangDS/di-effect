@@ -10,15 +10,16 @@ Registry posture: `extended` tier, `manual` proof lane, opt-in only.
 
 - Compose: [`docker-compose.dagster.yml`](docker-compose.dagster.yml)
 - Runtime config: [`dagster.yaml`](dagster.yaml), [`workspace.yaml`](workspace.yaml)
-- Entrypoint: [`entrypoint.sh`](entrypoint.sh)
-- Example repo: [`flows/repo.py`](flows/repo.py)
+- Container exec command: `di-effect tools dagster exec -- <dagster command>`
+- Repository module:
+  [`di_effect_tooling.tools.dagster.workflows.repository`][ref-1]
 
 ---
 
 ## Start
 
 ```bash
-docker compose --env-file .config/env/tools/.env.tools.local -f tools/dagster/docker-compose.dagster.yml up -d
+di-effect tools stacks up dagster
 ```
 
 ---
@@ -26,7 +27,7 @@ docker compose --env-file .config/env/tools/.env.tools.local -f tools/dagster/do
 ## Stop
 
 ```bash
-docker compose --env-file .config/env/tools/.env.tools.local -f tools/dagster/docker-compose.dagster.yml down
+di-effect tools stacks down dagster
 ```
 
 ---
@@ -39,4 +40,11 @@ docker compose --env-file .config/env/tools/.env.tools.local -f tools/dagster/do
 
 ## Notes
 
-- Keep Dagster-specific validation explicit; this stack is tracked but not part of the default proof lane.
+- Keep Dagster-specific validation explicit; this stack is tracked but not part of the default proof
+  lane.
+- Repository objects under `di_effect_tooling.tools.dagster.workflows` should be projected through
+  `di_effect_orchestration.platforms.dagster.DagsterAdapter`, so Dagster jobs or `Definitions`
+  remain projections of the canonical orchestration compilation plan instead of tool-local graph
+  compilers.
+
+[ref-1]: ../../packages/di-effect-tooling/src/di_effect_tooling/tools/dagster/workflows/repository.py

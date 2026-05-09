@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_compat.strings import removesuffix
+from di_effect_compat.stdlib.strings import removesuffix
 
 # ============================================================================
 # Tests

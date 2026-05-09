@@ -14,54 +14,41 @@ import decimal
 import enum
 import json
 import pathlib
+import sys
 import threading
 import uuid
 from functools import singledispatch
-from typing import Any
 from typing import Callable
 from typing import Dict
+from typing import FrozenSet
+from typing import Iterable
 from typing import Mapping
 from typing import Optional
 from typing import Set
-from typing import Type
+from typing import Sized
+from typing import Tuple
+from typing import cast
 
 from typing_extensions import Final
 from typing_extensions import Protocol
 from typing_extensions import TypeAlias
 from typing_extensions import runtime_checkable
 
-import di_effect_compat.attrs as attrs  # noqa: PLR0402
+import di_effect_compat.runtime.attrs as attrs
+from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.constants import DEFAULT_MAX_COLLECTION_SIZE
 from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
-from di_effect_core.serde._external import _ACCESS_EXCEPTIONS
-from di_effect_core.serde._external import _EXTERNAL_ENCODERS  # noqa: F401
-from di_effect_core.serde._external import _EXTERNAL_LIB_TYPES  # noqa: F401
-from di_effect_core.serde._external import _FALLBACK_EXCEPTIONS
-from di_effect_core.serde._external import _encode_external
-from di_effect_core.serde._external import _safe_getattr  # noqa: F401
-from di_effect_core.serde._external import _try_encode_pandas  # noqa: F401
 from di_effect_core.serde.exceptions import SerializedExceptionDict
 from di_effect_core.serde.exceptions import serialize_exception
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'SafeJSONEncoder',
-    'safe_encode',
-    'Shapeable',
-]
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-EncoderFunc: TypeAlias = Callable[[Any], Any]
-TypeEncoderMap: TypeAlias = Dict[Type[Any], EncoderFunc]
-
-_SAFE_ENCODE_EXCEPTIONS = (
+_EncoderFunc: TypeAlias = Callable[[object], object]
+_TypeEncoderMap: TypeAlias = Dict[type, _EncoderFunc]
+SAFE_ENCODE_EXCEPTIONS = (
     AttributeError,
     KeyError,
     OSError,
@@ -71,6 +58,16 @@ _SAFE_ENCODE_EXCEPTIONS = (
 )
 _SAFE_JSON_EXCEPTIONS = (AttributeError, OSError, RuntimeError, TypeError, ValueError)
 _ENCODER_CALL_EXCEPTIONS = (TypeError, ValueError, AttributeError, KeyError)
+_ACCESS_EXCEPTIONS = (AttributeError, TypeError)
+_FALLBACK_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
+_EXTERNAL_ENCODE_EXCEPTIONS = (TypeError, ValueError, AttributeError)
+_NUMPY_SCALAR_TYPES: Final[FrozenSet[str]] = frozenset(
+    ['integer', 'floating', 'bool_', 'complexfloating']
+)
+_PANDAS_TYPE_CONFIGS: Final[tuple] = (
+    ('DataFrame', 'pd.DataFrame'),
+    ('Series', 'pd.Series'),
+)
 
 # ============================================================================
 # Protocols
@@ -79,20 +76,9 @@ _ENCODER_CALL_EXCEPTIONS = (TypeError, ValueError, AttributeError, KeyError)
 
 @runtime_checkable
 class Shapeable(Protocol):
-    """Protocol for objects exposing a shape attribute.
+    """Protocol for objects exposing a shape attribute."""
 
-    Attributes:
-        shape (Any): Shape metadata exposed by array-like objects.
-
-    Examples:
-        >>> class Tensor:
-        ...     shape = (2, 3)
-
-    Notes:
-        Enables lightweight detection of array-like objects without hard deps.
-    """
-
-    shape: Any
+    shape: object
 
 
 # ============================================================================
@@ -101,37 +87,19 @@ class Shapeable(Protocol):
 
 
 def safe_encode(
-    obj: Any,
+    obj: object,
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
-) -> Any:
-    """Encode objects into JSON-safe structures.
-
-    Args:
-        obj (Any): Object to encode.
-        _seen (Optional[Set[int]]): Internal cycle-detection set (do not pass directly).
-        _max_collection_size (int): Maximum items to encode per collection.
-        _depth (int): Internal recursion depth counter (do not pass directly).
-
-    Returns:
-        Any: JSON-serializable representation of the object.
-
-    Examples:
-        >>> safe_encode({'key': 'value'})
-
-    Notes:
-        Favored for stable, portable payloads across logging and API boundaries.
-        Recursion is capped at ``DEFAULT_MAX_RECURSION_DEPTH`` to prevent
-        stack overflow on deeply nested or self-referential structures.
-    """
+) -> object:
+    """Encode objects into JSON-safe structures."""
     if _depth > DEFAULT_MAX_RECURSION_DEPTH:
-        return '<MaxDepthExceeded: {0}>'.format(type(obj).__name__)
+        return f'<MaxDepthExceeded: {type(obj).__name__}>'
     try:
         obj_type = type(obj)
-        encoder = _safe_encode_impl.dispatch(obj_type)
+        encoder = _safe_encode_dispatcher.dispatch(obj_type)
         return encoder(obj, _seen=_seen, _max_collection_size=_max_collection_size, _depth=_depth)
-    except _SAFE_ENCODE_EXCEPTIONS:
+    except SAFE_ENCODE_EXCEPTIONS:
         return _safe_fallback(obj)
 
 
@@ -145,15 +113,8 @@ class SafeJSONEncoder(json.JSONEncoder):
         Ensures non-primitive values degrade to safe, deterministic shapes.
     """
 
-    def default(self, o: Any) -> Any:
-        """Use safe_encode for objects not handled by the base encoder.
-
-        Args:
-            o (Any): Object to encode.
-
-        Returns:
-            Any: JSON-serializable representation.
-        """
+    def default(self, o: object) -> object:
+        """Use safe_encode for objects not handled by the base encoder."""
         # noinspection PyBroadException
         try:
             return safe_encode(o)
@@ -166,24 +127,22 @@ class SafeJSONEncoder(json.JSONEncoder):
 # ============================================================================
 
 
+class _IsoFormattable(Protocol):
+    """Protocol for temporal values exposing isoformat."""
+
+    def isoformat(self) -> str:
+        """Return an ISO formatted value."""
+        ...
+
+
 @singledispatch
-def _safe_encode_impl(
-    obj: Any,
+def _safe_encode_dispatcher(
+    obj: object,
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
-) -> Any:
-    """Safely encode any object to a JSON-serializable format.
-
-    Args:
-        obj (Any): Object to encode.
-        _seen (Optional[Set[int]]): Internal cycle-detection set.
-        _max_collection_size (int): Maximum items to encode per collection.
-        _depth (int): Current recursion depth.
-
-    Returns:
-        Any: JSON-serializable representation of the object.
-    """
+) -> object:
+    """Safely encode any object to a JSON-serializable format."""
     obj_type = type(obj)
 
     encoder = _get_encoder(obj_type)
@@ -207,15 +166,8 @@ def _safe_encode_impl(
     return _encode_external(obj, obj_type)
 
 
-def _safe_fallback(obj: Any) -> Any:
-    """Return a safe fallback representation.
-
-    Args:
-        obj (Any): Object that could not be safely encoded.
-
-    Returns:
-        Any: Fallback representation for the object.
-    """
+def _safe_fallback(obj: object) -> object:
+    """Return a safe fallback representation."""
     try:
         return repr(obj)
     except _FALLBACK_EXCEPTIONS:
@@ -224,188 +176,111 @@ def _safe_fallback(obj: Any) -> Any:
             type_name = type(obj).__name__
         except _FALLBACK_EXCEPTIONS:
             type_name = 'UnknownType'
-        return '<Unrepresentable {0} at {1}>'.format(type_name, hex(obj_id))
+        return f'<Unrepresentable {type_name} at {hex(obj_id)}>'
 
 
-@_safe_encode_impl.register(str)
-@_safe_encode_impl.register(int)
-@_safe_encode_impl.register(float)
-@_safe_encode_impl.register(bool)
-@_safe_encode_impl.register(type(None))
+@_safe_encode_dispatcher.register(str)
+@_safe_encode_dispatcher.register(int)
+@_safe_encode_dispatcher.register(float)
+@_safe_encode_dispatcher.register(bool)
+@_safe_encode_dispatcher.register(type(None))
 def _encode_primitive(
-    obj: Any,
+    obj: object,
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
-) -> Any:
-    """Encode primitive values.
-
-    Args:
-        obj (Any): Primitive value to encode.
-        _seen (Optional[Set[int]]): Internal cycle-detection set.
-        _max_collection_size (int): Maximum items to encode per collection.
-        _depth (int): Current recursion depth.
-
-    Returns:
-        Any: Original primitive value.
-    """
+) -> object:
+    """Encode primitive values."""
     return obj
 
 
-@_safe_encode_impl.register(list)
-@_safe_encode_impl.register(tuple)
-@_safe_encode_impl.register(set)
-@_safe_encode_impl.register(frozenset)
-@_safe_encode_impl.register(dict)
+@_safe_encode_dispatcher.register(list)
+@_safe_encode_dispatcher.register(tuple)
+@_safe_encode_dispatcher.register(set)
+@_safe_encode_dispatcher.register(frozenset)
+@_safe_encode_dispatcher.register(dict)
 def _encode_collection_type(
-    obj: Any,
+    obj: object,
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
-) -> Any:
-    """Encode collection type.
-
-    Args:
-        obj (Any): Collection value to encode.
-        _seen (Optional[Set[int]]): Internal cycle-detection set.
-        _max_collection_size (int): Maximum items to encode per collection.
-        _depth (int): Current recursion depth.
-
-    Returns:
-        Any: JSON-safe encoded collection value.
-    """
+) -> object:
+    """Encode collection type."""
     seen = _seen or set()
     obj_id = id(obj)
     if obj_id in seen:
-        return '<CycleDetected: {0} at {1}>'.format(type(obj).__name__, hex(obj_id))
+        return f'<CycleDetected: {type(obj).__name__} at {hex(obj_id)}>'
     return _encode_collection(obj, seen, _max_collection_size, _depth)
 
 
-@_safe_encode_impl.register(datetime.datetime)
-@_safe_encode_impl.register(datetime.date)
-@_safe_encode_impl.register(datetime.time)
+@_safe_encode_dispatcher.register(datetime.datetime)
+@_safe_encode_dispatcher.register(datetime.date)
+@_safe_encode_dispatcher.register(datetime.time)
 def _encode_temporal(
-    obj: Any,
+    obj: object,
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
 ) -> str:
-    """Encode temporal values.
-
-    Args:
-        obj (Any): Temporal value to encode.
-        _seen (Optional[Set[int]]): Internal cycle-detection set.
-        _max_collection_size (int): Maximum items to encode per collection.
-        _depth (int): Current recursion depth.
-
-    Returns:
-        str: ISO-formatted temporal string.
-    """
-    return str(obj.isoformat())
+    """Encode temporal values."""
+    return str(cast(_IsoFormattable, obj).isoformat())
 
 
-@_safe_encode_impl.register(datetime.timedelta)
-@_safe_encode_impl.register(pathlib.Path)
-@_safe_encode_impl.register(pathlib.PurePath)
-@_safe_encode_impl.register(uuid.UUID)
-@_safe_encode_impl.register(decimal.Decimal)
+@_safe_encode_dispatcher.register(datetime.timedelta)
+@_safe_encode_dispatcher.register(pathlib.Path)
+@_safe_encode_dispatcher.register(pathlib.PurePath)
+@_safe_encode_dispatcher.register(uuid.UUID)
+@_safe_encode_dispatcher.register(decimal.Decimal)
 def _encode_str_convertible(
-    obj: Any,
+    obj: object,
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
 ) -> str:
-    """Encode values convertible to string.
-
-    Args:
-        obj (Any): Value convertible to string.
-        _seen (Optional[Set[int]]): Internal cycle-detection set.
-        _max_collection_size (int): Maximum items to encode per collection.
-        _depth (int): Current recursion depth.
-
-    Returns:
-        str: String representation of the value.
-    """
+    """Encode values convertible to string."""
     return str(obj)
 
 
-@_safe_encode_impl.register(bytes)
+@_safe_encode_dispatcher.register(bytes)
 def _encode_bytes(
     obj: bytes,
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
 ) -> str:
-    """Encode bytes.
-
-    Args:
-        obj (bytes): Byte payload to encode.
-        _seen (Optional[Set[int]]): Internal cycle-detection set.
-        _max_collection_size (int): Maximum items to encode per collection.
-        _depth (int): Current recursion depth.
-
-    Returns:
-        str: Decoded text or hexadecimal representation.
-    """
+    """Encode bytes."""
     try:
         return obj.decode(DEFAULT_ENCODING)
     except UnicodeDecodeError:
         return obj.hex()
 
 
-@_safe_encode_impl.register(enum.Enum)
+@_safe_encode_dispatcher.register(enum.Enum)
 def _encode_enum(
     obj: enum.Enum,
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
-) -> Any:
-    """Encode enum.
-
-    Args:
-        obj (enum.Enum): Enum value to encode.
-        _seen (Optional[Set[int]]): Internal cycle-detection set.
-        _max_collection_size (int): Maximum items to encode per collection.
-        _depth (int): Current recursion depth.
-
-    Returns:
-        Any: JSON-safe representation of the enum value.
-    """
+) -> object:
+    """Encode enum."""
     return safe_encode(
         obj.value, _seen=_seen, _max_collection_size=_max_collection_size, _depth=_depth + 1
     )
 
 
-@_safe_encode_impl.register(Exception)
+@_safe_encode_dispatcher.register(Exception)
 def _encode_exception(
     obj: Exception,
     _seen: Optional[Set[int]] = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
 ) -> SerializedExceptionDict:
-    """Encode exception.
-
-    Args:
-        obj (Exception): Exception to encode.
-        _seen (Optional[Set[int]]): Internal cycle-detection set.
-        _max_collection_size (int): Maximum items to encode per collection.
-        _depth (int): Current recursion depth.
-
-    Returns:
-        SerializedExceptionDict: Serialized exception payload.
-    """
+    """Encode exception."""
     return serialize_exception(obj, recursive=False, seen=_seen)
 
 
-def _get_encoder(obj_type: Type[Any]) -> Optional[EncoderFunc]:
-    """Resolve encoder for a type with caching and subclass matching.
-
-    Args:
-        obj_type (Type[Any]): Type whose encoder should be resolved.
-
-    Returns:
-        Optional[EncoderFunc]: Registered encoder for the type when available.
-    """
+def _get_encoder(obj_type: type) -> Optional[_EncoderFunc]:
+    """Resolve encoder for a type with caching and subclass matching."""
     if obj_type in _RESOLVED_ENCODERS_CACHE:
         return _RESOLVED_ENCODERS_CACHE[obj_type]
 
@@ -425,24 +300,15 @@ def _get_encoder(obj_type: Type[Any]) -> Optional[EncoderFunc]:
         return None
 
 
-def _encode_collection(obj: Any, seen: Set[int], max_size: int, depth: int = 0) -> Any:
-    """Encode a collection with size limits, cycle detection, and depth guard.
-
-    Args:
-        obj (Any): Collection value to encode.
-        seen (Set[int]): Object ids already visited during traversal.
-        max_size (int): Maximum items to encode for a collection.
-        depth (int): Current recursion depth.
-
-    Returns:
-        Any: JSON-safe encoded collection payload.
-    """
+def _encode_collection(obj: object, seen: Set[int], max_size: int, depth: int = 0) -> object:
+    """Encode a collection with size limits, cycle detection, and depth guard."""
     seen.add(id(obj))
     next_depth = depth + 1
 
-    if isinstance(obj, (dict, Mapping)):
+    if isinstance(obj, Mapping):
+        mapping = cast(Mapping[object, object], obj)
         res_dict = {}
-        for i, (k, v) in enumerate(obj.items()):
+        for i, (k, v) in enumerate(mapping.items()):
             if i >= max_size:
                 break
             res_dict[str(k)] = safe_encode(
@@ -452,7 +318,7 @@ def _encode_collection(obj: Any, seen: Set[int], max_size: int, depth: int = 0) 
 
     res_list = []
     is_truncated = False
-    for i, item in enumerate(obj):
+    for i, item in enumerate(cast(Iterable[object], obj)):
         if i >= max_size:
             is_truncated = True
             break
@@ -463,27 +329,237 @@ def _encode_collection(obj: Any, seen: Set[int], max_size: int, depth: int = 0) 
     if is_truncated:
         total: object
         try:
-            total = len(obj)
+            total = len(cast(Sized, obj))
         except _ACCESS_EXCEPTIONS:
             total = 'unknown'
-        res_list.append('... (truncated, {0} items total)'.format(total))
+        res_list.append(f'... (truncated, {total} items total)')
 
     return res_list
+
+
+def _safe_getattr(obj: object, name: str, fallback: object = None) -> object:
+    """Return ``getattr`` while treating attribute access failures as missing values."""
+    try:
+        return getattr(obj, name, fallback)
+    except _ACCESS_EXCEPTIONS:
+        return fallback
+
+
+def _safe_mapping_attr(obj: object, name: str) -> Mapping[object, object]:
+    """Return one mapping attribute or an empty mapping."""
+    value = _safe_getattr(obj, name, {})
+    if isinstance(value, Mapping):
+        return cast(Mapping[object, object], value)
+    return {}
+
+
+def _get_external_lib_type(
+    lib_name: str,
+    type_name: str,
+    lib: object,
+) -> Optional[type]:
+    """Get and cache a type from an optional external library."""
+    cache = _EXTERNAL_LIB_TYPES[lib_name]
+    if type_name not in cache:
+        cache[type_name] = _safe_getattr(lib, type_name)
+    value = cache[type_name]
+    if isinstance(value, type):
+        return value
+    return None
+
+
+def _try_encode_numpy(obj: object, np: object) -> object:
+    """Try to encode NumPy objects."""
+    ndarray_t = _get_external_lib_type('numpy', 'ndarray', np)
+    if ndarray_t and isinstance(obj, ndarray_t):
+        shape = _safe_getattr(obj, 'shape', 'unknown')
+        dtype = _safe_getattr(obj, 'dtype', 'unknown')
+        return f'np.ndarray(shape={shape}, dtype={dtype})'
+
+    cache = _EXTERNAL_LIB_TYPES['numpy']
+    if '_scalars' not in cache:
+        cache['_scalars'] = tuple(
+            filter(
+                None,
+                (_get_external_lib_type('numpy', tn, np) for tn in _NUMPY_SCALAR_TYPES),
+            )
+        )
+
+    scalars = cast(Tuple[type, ...], cache['_scalars'])
+    if scalars and isinstance(obj, scalars):
+        try:
+            return cast(DynamicValue, obj).item()
+        except _EXTERNAL_ENCODE_EXCEPTIONS:
+            pass
+
+    return obj
+
+
+def _try_encode_pandas(obj: object, pd: object) -> object:
+    """Try to encode Pandas objects."""
+    for type_name, prefix in _PANDAS_TYPE_CONFIGS:
+        resolved_type = _get_external_lib_type('pandas', type_name, pd)
+        if resolved_type and isinstance(obj, resolved_type):
+            shape = _safe_getattr(obj, 'shape', 'unknown')
+            if type_name == 'Series':
+                name = _safe_getattr(obj, 'name')
+                return f'pd.Series(name={name}, shape={shape})'
+            return f'{prefix}(shape={shape})'
+
+    ts_t = _get_external_lib_type('pandas', 'Timestamp', pd)
+    if ts_t and isinstance(obj, ts_t):
+        isoformat = getattr(obj, 'isoformat', None)
+        if isoformat is None:
+            return str(obj)
+        return isoformat()
+
+    period_t = _get_external_lib_type('pandas', 'Period', pd)
+    if period_t and isinstance(obj, period_t):
+        return str(obj)
+
+    return obj
+
+
+def _try_encode_xarray(obj: object, xr: object) -> object:
+    """Try to encode xarray objects."""
+    data_array_t = _get_external_lib_type('xarray', 'DataArray', xr)
+    if data_array_t and isinstance(obj, data_array_t):
+        name = _safe_getattr(obj, 'name', 'unknown')
+        dims = _safe_getattr(obj, 'dims', 'unknown')
+        shape = _safe_getattr(obj, 'shape', 'unknown')
+        return f'xr.DataArray(name={name}, dims={dims}, shape={shape})'
+
+    dataset_t = _get_external_lib_type('xarray', 'Dataset', xr)
+    if dataset_t and isinstance(obj, dataset_t):
+        dims = dict(_safe_mapping_attr(obj, 'dims'))
+        return f'xr.Dataset(dims={dims})'
+
+    return obj
+
+
+def _load_serde_core() -> Optional[DynamicValue]:
+    """Return the loaded serde core module."""
+    module = sys.modules.get(__name__)
+    if module is None:
+        return None
+    return cast(DynamicValue, module)
+
+
+def _cache_resolved_encoder(
+    serde_core: Optional[DynamicValue],
+    target_type: type,
+    encoder_func: Callable[[object, object], object],
+    lib: object,
+) -> None:
+    """Cache a resolved external encoder in serde core."""
+    if serde_core is None:
+        return
+    try:
+        lock = serde_core._ENCODER_LOCK
+        cache = serde_core._RESOLVED_ENCODERS_CACHE
+    except AttributeError:
+        return
+    with lock:
+        cache[target_type] = _bind_external_encoder(encoder_func, lib)
+
+
+def _bind_external_encoder(
+    encoder_func: Callable[[object, object], object],
+    lib: object,
+) -> _EncoderFunc:
+    """Bind one external library handle to a unary encoder."""
+
+    def encode(value: object) -> object:
+        return encoder_func(value, lib)
+
+    return encode
+
+
+def _encode_shapeable(obj: object) -> Optional[str]:
+    """Encode objects that expose a shape attribute."""
+    if not isinstance(obj, Shapeable):
+        return None
+    try:
+        shape = obj.shape
+        type_name = type(obj).__name__
+        return f'{type_name}(shape={shape})'
+    except _EXTERNAL_ENCODE_EXCEPTIONS:
+        return None
+
+
+def _encode_external_libs(
+    obj: object,
+    target_type: type,
+    serde_core: Optional[DynamicValue],
+) -> Optional[object]:
+    """Try external library encoders."""
+    loaded_modules = sys.modules
+    for lib_name, encoder_func in _EXTERNAL_ENCODERS.items():
+        if lib_name not in loaded_modules:
+            continue
+        lib = loaded_modules[lib_name]
+        try:
+            res = encoder_func(obj, lib)
+            if res is not obj:
+                _cache_resolved_encoder(serde_core, target_type, encoder_func, lib)
+                return res
+        except _EXTERNAL_ENCODE_EXCEPTIONS:
+            continue
+    return None
+
+
+def _fallback_repr(obj: object) -> object:
+    """Return a safe repr fallback for unencodable objects."""
+    try:
+        return repr(obj)
+    except _FALLBACK_EXCEPTIONS:
+        obj_id = id(obj)
+        try:
+            type_name = type(obj).__name__
+        except _ACCESS_EXCEPTIONS:
+            type_name = 'UnknownType'
+        return f'<Unrepresentable {type_name} at {hex(obj_id)}>'
+
+
+def _encode_external(obj: object, obj_type: Optional[type] = None) -> object:
+    """Attempt to encode an object from optional external libraries with caching."""
+    target_type = obj_type or type(obj)
+    serde_core = _load_serde_core()
+
+    encoded = _encode_external_libs(obj, target_type, serde_core)
+    if encoded is not None:
+        return encoded
+
+    shape_encoded = _encode_shapeable(obj)
+    if shape_encoded is not None:
+        return shape_encoded
+
+    return _fallback_repr(obj)
 
 
 # ============================================================================
 # Module State
 # ============================================================================
 
+# External library types cache (lazy-loaded for performance)
+_EXTERNAL_LIB_TYPES: Final[Dict[str, Dict[str, object]]] = {
+    'numpy': {},
+    'pandas': {},
+    'xarray': {},
+}
+# External library encoder registry (Dict for O(1) lookup in the hot path)
+_EXTERNAL_ENCODERS: Final[Dict[str, Callable[[object, object], object]]] = {
+    'numpy': _try_encode_numpy,
+    'pandas': _try_encode_pandas,
+    'xarray': _try_encode_xarray,
+}
 # Custom type encoders registry (thread-safe mutable state)
-_CUSTOM_ENCODERS: Final[TypeEncoderMap] = {}
-
+_CUSTOM_ENCODERS: Final[_TypeEncoderMap] = {}
 # Resolved encoder cache for performance (thread-safe mutable state)
-_RESOLVED_ENCODERS_CACHE: Final[Dict[Type[Any], Optional[EncoderFunc]]] = {}
-
+_RESOLVED_ENCODERS_CACHE: Final[Dict[type, Optional[_EncoderFunc]]] = {}
 # Thread-safety lock for registry and cache
 _ENCODER_LOCK: Final = threading.RLock()
-
-safe_encode.register = _safe_encode_impl.register  # type: ignore[attr-defined]
-safe_encode.dispatch = _safe_encode_impl.dispatch  # type: ignore[attr-defined]
-safe_encode.registry = _safe_encode_impl.registry  # type: ignore[attr-defined]
+_SAFE_ENCODE_DYNAMIC = cast(DynamicValue, safe_encode)
+_SAFE_ENCODE_DYNAMIC.register = _safe_encode_dispatcher.register
+_SAFE_ENCODE_DYNAMIC.dispatch = _safe_encode_dispatcher.dispatch
+_SAFE_ENCODE_DYNAMIC.registry = _safe_encode_dispatcher.registry

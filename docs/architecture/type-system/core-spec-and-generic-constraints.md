@@ -8,7 +8,7 @@
 ## Core Type System Specification
 
 - **Document Series**: 02 Type System (Part 1/2)
-- **Previous**: [Module Dependencies and Extensions](../architecture-layers/module-dependencies-and-extensions.md)
+- **Previous**: [Module Dependencies and Extensions][ref-1]
 - **Next**: [Type Constraints and Generics](#type-constraints-and-generics)
 - **Reading Time**: 25 minutes
 
@@ -82,7 +82,7 @@ TypeVars = (R, E, T)
 > **Design standard**: This section defines the type variable management standard for
 > implementation.
 
-##### Single Source Principle
+#### Single Source Principle
 
 **Requirement**: All modules must import type variables from the single source; do not redefine
 locally. **Allowed usage**:
@@ -115,9 +115,10 @@ R = TypeVar("R")
 R = TypeVar("R", covariant=True)  # incorrect variance
 ```
 
-##### Type Variable Registry
+#### Type Variable Registry
 
-**Core type variables** (implemented in [`packages/di-effect-core/src/di_effect_core/types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py)):
+**Core type variables** (implemented in
+[`packages/di-effect-core/src/di_effect_core/types.py`][ref-2]):
 
 | Name       | Variance      | Constraint  | Usage                              | Doc reference     |
 | ---------- | ------------- | ----------- | ---------------------------------- | ----------------- |
@@ -130,9 +131,9 @@ R = TypeVar("R", covariant=True)  # incorrect variance
 **Note**: A/B are only used for theory and law explanation; they do not appear in public API or the
 registry ([ADR-009](../../adr/accepted/adr-009-type-variable-management.md)).
 
-##### [`types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py) Design Standard
+#### [`types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py) Design Standard
 
-**File location**: [`packages/di-effect-core/src/di_effect_core/types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py)
+**File location**: [`packages/di-effect-core/src/di_effect_core/types.py`][ref-3]
 
 **Full implementation** (about 30 lines of core code):
 
@@ -217,7 +218,7 @@ Doc reference: 02.02 Section 5.2
 **Export strategy (SSOT)**: Do not re-export type variables in `__init__.py`. Always import via
 `di_effect_core.types` to avoid dual entry points and type drift.
 
-##### Naming Rules Summary
+#### Naming Rules Summary
 
 | Suffix    | Meaning       | Example                | Use case                                     |
 | --------- | ------------- | ---------------------- | -------------------------------------------- |
@@ -225,7 +226,7 @@ Doc reference: 02.02 Section 5.2
 | `_contra` | contravariant | `E_contra`, `T_contra` | parameter-only types (callbacks)             |
 | none      | invariant     | `R`, `E`, `T`          | default for public type params               |
 
-##### Variance Selection Decision Tree
+#### Variance Selection Decision Tree
 
 ```mermaid
 %%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
@@ -241,7 +242,7 @@ flowchart LR
  class Covariant,Contravariant,Invariant layer2
 ```
 
-##### Conservative Strategy
+#### Conservative Strategy
 
 **Design principle**: The framework adopts a **conservative variance strategy**.
 
@@ -273,7 +274,7 @@ DataConsumer = Callable[[T_contra], None]
 EventListener = Callable[[T_contra], None]
 ```
 
-##### Implementation Checks
+#### Implementation Checks
 
 **Automated checks** (configure during implementation):
 
@@ -285,9 +286,9 @@ SSOT-13 # TypeVar import gate (see runbook registry)
 RUN-90
 ```
 
-See [Runbook Registry](../../guides/reference/runbook-registry.md#ssot-checks-direct) for
-`SSOT-13` and [RUN-90](../../guides/reference/runbook-registry.md#code-quality-local) for mypy
-strict checking.
+See [Runbook Registry](../../guides/reference/runbook-registry.md#ssot-checks-direct) for `SSOT-13`
+and [RUN-90](../../guides/reference/runbook-registry.md#code-quality-local) for mypy strict
+checking.
 
 **Checklist**:
 
@@ -351,13 +352,13 @@ flowchart LR
 
 **Core features**:
 
-| Feature                 | Implementation                                    | ADR                       |
-| ----------------------- | ------------------------------------------------- | ------------------------- |
-| Five-layer architecture | Result/Effect/Computation/Registry/Scope/Injector | ADR-002                   |
-| Immutability            | di_effect_compat.attrs.frozen + pyrsistent        | ADR-001                   |
-| Error handling          | run() returns Result, Error-based exceptions      | ADR-004, ADR-007          |
-| Concurrency support     | single-threaded/multi-threaded/async              | ADR-012, ADR-010          |
-| Performance             | compilation + cache + backports                   | ADR-013, ADR-016, ADR-008 |
+| Feature                 | Implementation                                     | ADR                       |
+| ----------------------- | -------------------------------------------------- | ------------------------- |
+| Five-layer architecture | Result/Effect/Computation/Registry/Scope/Injector  | ADR-002                   |
+| Immutability            | di_effect_compat.runtime.attrs.frozen + pyrsistent | ADR-001                   |
+| Error handling          | run() returns Result, Error-based exceptions       | ADR-004, ADR-007          |
+| Concurrency support     | single-threaded/multi-threaded/async               | ADR-012, ADR-010          |
+| Performance             | compilation + cache + backports                    | ADR-013, ADR-016, ADR-008 |
 
 **Type system**:
 
@@ -374,3 +375,7 @@ implementation details.
 - **Copyright**: (c) 2026 di-effect Project
 - **License**: Apache 2.0
 - **Maintenance**: Active Development
+
+[ref-1]: ../architecture-layers/module-dependencies-and-extensions.md
+[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/types.py
+[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/types.py

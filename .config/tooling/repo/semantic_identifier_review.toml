@@ -1,21 +1,23 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-04-01"
+updated = "2026-05-03"
 
 [scan]
-python_roots = ["packages", "scripts"]
-module_python_roots = ["packages", "scripts", "tests", "examples", "tools"]
+python_roots = ["packages"]
+module_python_roots = ["packages", "tests", "examples", "tools"]
 structured_key_exact_python_roots = [
-  "packages/di-effect-cli/src/di_effect_cli/agents",
+  "packages/di-effect-cli/src/di_effect_cli/control_plane",
 ]
-structured_key_python_roots = ["packages", "scripts"]
-symbol_python_roots = ["packages", "scripts"]
+structured_key_python_roots = ["packages"]
+symbol_python_roots = ["packages"]
 skip_prefixes = ["var", "openspec/changes/archive"]
 skip_segments = ["__pycache__", ".git", ".idea", "node_modules", ".tox"]
 
 [module_review]
 tokens = ["helper", "helpers", "util", "utils", "manager"]
+max_name_length_python_roots = ["packages", "examples", "tools"]
+max_name_length = 30
 
 [structured_key_review]
 exact_keys = ["owner"]
@@ -23,39 +25,17 @@ suffixes = ["_owner", "_min"]
 
 [symbol_review]
 tokens = ["current", "latest", "tmp", "manager"]
-
-[compatibility_surface]
-max_sunset_days = 180
+max_name_length = 60
 
 [[module_entries]]
-path = "scripts/checks/check_docs_toml_helper_usage.py"
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/boundaries/docs_toml_helper_usage.py"
 decision = "retain"
 reason = "helper names the specialized check module for documentation-TOML metadata integrity."
 
 [[module_entries]]
-path = "scripts/checks/check_mapping_helper_usage.py"
-decision = "retain"
-reason = "helper names the specialized check module for architectural IO helper alignment."
-
-[[module_entries]]
-path = "scripts/checks/check_package_metadata_helper_usage.py"
-decision = "retain"
-reason = "helper names the specialized check module for package metadata accessor usage."
-
-[[module_entries]]
-path = "tests/unit/scripts/test_check_docs_toml_helper_usage.py"
+path = "tests/unit/di_effect_tooling/docs/checks/commands/content/tooling/helpers/test_toml_helper_usage.py"
 decision = "retain"
 reason = "helper identifies the test target for documentation-TOML check module."
-
-[[module_entries]]
-path = "tests/unit/scripts/test_check_mapping_helper_usage.py"
-decision = "retain"
-reason = "helper identifies the test target for mapping-helper check module."
-
-[[module_entries]]
-path = "tests/unit/scripts/test_check_package_metadata_helper_usage.py"
-decision = "retain"
-reason = "helper identifies the test target for package-metadata check module."
 
 [[module_entries]]
 path = "packages/di-effect-core/src/di_effect_core/scope/manager.py"
@@ -63,82 +43,145 @@ decision = "retain"
 reason = "manager names the public scope lifecycle coordination surface anchored by ScopeManager."
 
 [[module_entries]]
-path = "tests/unit/di_effect_tooling/test_skill_discovery_helpers.py"
+path = "tests/unit/di_effect_stdlib/test_serialization_helpers.py"
 decision = "retain"
-reason = "helpers distinguishes the test target group for skill-discovery support modules under di_effect_tooling.repo."
+reason = "helpers identifies the serialization helper surface under test."
+
+[[module_entries]]
+path = "tests/unit/di_effect_stdlib/test_system_helpers.py"
+decision = "retain"
+reason = "helpers identifies the runtime-system helper surface under test."
+
+[[module_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/task_closeout/cli/promote_preserved_task_worktree.py"
+decision = "retain"
+reason = "name states the exact task-closeout action over preserved worktrees and avoids broader closeout shells."
+
+[[module_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/cli/audit_forbidden_remote_branches.py"
+decision = "retain"
+reason = "name states the exact branch-promotion audit action and forbidden remote-branch scope."
+
+[[module_entries]]
+path = "packages/di-effect-data/src/di_effect_data/io/runtime/manager.py"
+decision = "retain"
+reason = "manager names the IO runtime coordination surface anchored by IOManager."
+
+[[module_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/module_layout/rules/execution/helper_visibility.py"
+decision = "retain"
+reason = "helper identifies the execution-surface helper visibility rule set, not a generic utility layer."
+
+[[module_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/module_layout/rules/sections/helper_sections.py"
+decision = "retain"
+reason = "helper_sections names the focused section-governance rule for helper module declarations."
+
+[[module_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/command_surfaces/execution_surface_private_access.py"
+decision = "retain"
+reason = "name states the exact command-surface private-access policy boundary under review."
+
+[[module_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/boundaries/execution_surface_private_access.py"
+decision = "retain"
+reason = "name states the exact boundary collector for execution-surface private-access violations."
+
+[[module_entries]]
+path = "tests/_pytest_reporting_helpers.py"
+decision = "retain"
+reason = "helpers identifies the pytest reporting support surface shared by tests."
+
+[[module_entries]]
+path = "tests/_pytest_selection_helpers.py"
+decision = "retain"
+reason = "helpers identifies the pytest selection support surface shared by tests."
+
+[[module_entries]]
+path = "tests/unit/di_effect_data/io/runtime/test_manager_io.py"
+decision = "retain"
+reason = "manager identifies the IOManager behavior surface under test."
+
+[[module_entries]]
+path = "tests/unit/di_effect_tooling/repo/test_githook_runtime_helpers.py"
+decision = "retain"
+reason = "helpers identifies the githook runtime helper behavior under test."
+
+[[module_entries]]
+path = "tests/unit/examples/test_data_platform_orchestration_helpers.py"
+decision = "retain"
+reason = "helpers identifies example orchestration helper behavior under test."
+
+[[module_entries]]
+path = "tests/unit/examples/test_quant_daily_orchestration_helpers.py"
+decision = "retain"
+reason = "helpers identifies quant-daily orchestration helper behavior under test."
 
 [[structured_key_entries]]
-path = "packages/di-effect-tooling/src/di_effect_tooling/repo/governance_kernel/support.py"
-key = "require_owner"
-decision = "retain"
-reason = "_owner suffix identifies mandatory identity attributes within the governance kernel."
-
-[[structured_key_entries]]
-path = "packages/di-effect-data/src/di_effect_data/bi.py"
-key = "catalog_owner"
-decision = "retain"
-reason = "catalog_owner mirrors the upstream BI metadata contract and distinguishes it from ownership.team."
-
-[[structured_key_entries]]
-path = "packages/di-effect-cli/src/di_effect_cli/agents/commands/task_contracts.py"
-key = "owner"
-decision = "retain"
-reason = "owner remains a deprecated compatibility alias while task contracts migrate to responsible_agent_id."
-
-
-[[structured_key_entries]]
-path = "packages/di-effect-cli/src/di_effect_cli/agents/commands/projection.py"
-key = "owner"
-decision = "retain"
-reason = "owner remains a compatibility projection key while mirror payloads converge on responsible_agent_id."
-
-[[structured_key_entries]]
-path = "scripts/docs/generate_stale_report.py"
-key = "stale_by_owner"
-decision = "retain"
-reason = "stale_by_owner is an aggregate report bucket keyed by owner, not a first-class domain field."
-
-[[structured_key_entries]]
-path = "scripts/docs/new_doc.py"
+path = "packages/di-effect-tooling/src/di_effect_tooling/docs/docos/registry/scaffold.py"
 key = "default_owner"
 decision = "retain"
-reason = "default_owner names the docs generator default in the domain spec template contract."
+reason = "default_owner names the DocOS taxonomy default carried by the domain-spec template contract."
 
 [[structured_key_entries]]
-path = "scripts/maintenance/format_migration_audit.py"
+path = "packages/di-effect-tooling/src/di_effect_tooling/docs/docos/registry/documents.py"
+key = "default_owner"
+decision = "retain"
+reason = "default_owner names the DocOS taxonomy default consumed while reconciling registry rows."
+
+[[structured_key_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/format_migration.py"
 key = "counts_by_owner"
 decision = "retain"
 reason = "counts_by_owner is an aggregate report bucket keyed by owner, not a durable schema field."
 
+[[structured_key_entries]]
+path = "packages/di-effect-cli/src/di_effect_cli/control_plane/commands/lease/_runtime/acquisition/dependencies.py"
+key = "coordination_action_blocking_claim_owner"
+decision = "retain"
+reason = "_owner suffix is part of the coordination diagnostic payload naming the blocking claim owner."
+
+[[structured_key_entries]]
+path = "packages/di-effect-cli/src/di_effect_cli/control_plane/commands/operations/_control_loop/autopilot.py"
+key = "age_min"
+decision = "retain"
+reason = "_min suffix identifies an age-in-minutes telemetry field emitted by the autopilot control loop."
+
+[[structured_key_entries]]
+path = "packages/di-effect-cli/src/di_effect_cli/control_plane/state/storage/events.py"
+key = "owner"
+decision = "retain"
+reason = "owner is retained as the persisted event field for existing control-plane state records."
+
+[[structured_key_entries]]
+path = "packages/di-effect-data/src/di_effect_data/artifacts/bi_contract.py"
+key = "catalog_owner"
+decision = "retain"
+reason = "catalog_owner mirrors the upstream BI metadata contract and distinguishes it from ownership.team."
+
 [[symbol_entries]]
-path = "packages/di-effect-cli/src/di_effect_cli/agents/state/executions.py"
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/task_execution/store/registry.py"
 symbol = "current_execution_for_task"
 decision = "retain"
 reason = "current denotes the resolved active execution for a specific task context."
 
 [[symbol_entries]]
-path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/constants.py"
-symbol = "POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_LATEST_OUTPUT_JSON_ENV"
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/task_execution/store/registry.py"
+symbol = "current_executions_by_task"
 decision = "retain"
-reason = "latest denotes the stable alias path carried by the environment contract."
+reason = "current denotes the resolved active execution snapshot selected for each task."
 
 [[symbol_entries]]
-path = "packages/di-effect-tooling/src/di_effect_tooling/repo/task_execution_store.py"
-symbol = "current_execution_for_task"
-decision = "retain"
-reason = "current denotes the resolved active execution for a specific task context."
-
-[[symbol_entries]]
-path = "packages/di-effect-cli/src/di_effect_cli/agents/git/branches.py"
+path = "packages/di-effect-cli/src/di_effect_cli/control_plane/git/branches.py"
 symbol = "git_current_branch"
 decision = "retain"
 reason = "current identifies live VCS state selection, not editorial status."
 
 [[symbol_entries]]
-path = "packages/di-effect-cli/src/di_effect_cli/agents/core/worktree.py"
+path = "packages/di-effect-cli/src/di_effect_cli/control_plane/core/worktree.py"
 symbol = "current_checkout_metadata"
 decision = "retain"
-reason = "current distinguishes the live checkout snapshot from stored claim or presence metadata."
+reason = "current distinguishes the live checkout snapshot from stored lease or presence metadata."
 
 [[symbol_entries]]
 path = "packages/di-effect-core/src/di_effect_core/events/context.py"
@@ -165,158 +208,229 @@ decision = "retain"
 reason = "current identifies the active runtime scope selector."
 
 [[symbol_entries]]
-path = "packages/di-effect-data/src/di_effect_data/fusion.py"
-symbol = "merge_latest_rows"
-decision = "retain"
-reason = "latest expresses recency arbitration in data fusion semantics."
-
-[[symbol_entries]]
-path = "packages/di-effect-data/src/di_effect_data/io_runtime.py"
-symbol = "IOManager"
-decision = "retain"
-reason = "Manager names the orchestration service that coordinates IO runtime entrypoints."
-
-[[symbol_entries]]
 path = "packages/di-effect-tooling/src/di_effect_tooling/evidence/session.py"
 symbol = "update_latest_index"
 decision = "retain"
 reason = "latest names the moving head pointer for timestamped evidence snapshots."
 
 [[symbol_entries]]
-path = "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy_defaults.py"
-symbol = "AUTONOMY_LOCAL_SCHEDULER_MANAGER_JSON"
+path = "packages/di-effect-tooling/src/di_effect_tooling/evidence/session.py"
+symbol = "build_latest_outcome"
 decision = "retain"
-reason = "manager is part of the concrete scheduler-manager artifact contract."
+reason = "latest denotes the normalized payload recorded at the moving head of one evidence stream."
 
 [[symbol_entries]]
-path = "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy_defaults.py"
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/artifacts/cycle.py"
 symbol = "AUTONOMY_LATEST_CYCLE_JSON"
 decision = "retain"
 reason = "latest denotes the stable alias path for the most recent cycle artifact."
 
 [[symbol_entries]]
-path = "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy_defaults.py"
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/artifacts/acceptance.py"
 symbol = "AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_LATEST_JSON"
 decision = "retain"
 reason = "latest denotes the stable alias path for the most recent acceptance artifact."
 
 [[symbol_entries]]
-path = "packages/di-effect-tooling/src/di_effect_tooling/repo/layout.py"
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/deployment/release_docs/config.py"
+symbol = "RELEASE_HUB_CURRENT_EXAMPLE_RE"
+decision = "retain"
+reason = "current identifies the live example release-notes link carried by the release hub README."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/layout/dirnames.py"
 symbol = "TMP_DIRNAME"
 decision = "retain"
 reason = "tmp is the conventional filesystem token for the repository temporary directory."
 
 [[symbol_entries]]
-path = "packages/di-effect-tooling/src/di_effect_tooling/repo/paths/directories.py"
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/deployment/version_alignment/dependency_floors.py"
+symbol = "collect_internal_dependency_release_version_alignment_issues"
+decision = "retain"
+reason = "name states the exact release-alignment issue collector over internal dependency floors."
+
+[[symbol_entries]]
+path = "packages/di-effect-orchestration/src/di_effect_orchestration/workers/temporal/visibility.py"
+symbol = "build_managed_control_visibility_from_search_attribute_values"
+decision = "retain"
+reason = "name states the exact Temporal visibility projection built from search attributes."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/paths/state/directories.py"
 symbol = "resolve_tmp_dir"
 decision = "retain"
 reason = "tmp is the conventional filesystem token for temporary directory resolution."
 
 [[symbol_entries]]
-path = "packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_defaults.py"
-symbol = "WORK_TRACKING_STABILITY_WINDOW_LATEST_JSON"
-decision = "retain"
-reason = "latest denotes the stable alias path for the most recent stability-window artifact."
-
-[[symbol_entries]]
-path = "packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_defaults.py"
-symbol = "WORK_TRACKING_STABILITY_WINDOW_LATEST_OPS_CYCLE_JSON"
-decision = "retain"
-reason = "latest denotes the stable alias path for the most recent ops-cycle artifact linked from stability windows."
-
-[[symbol_entries]]
-path = "packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_defaults.py"
-symbol = "WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_JSON"
-decision = "retain"
-reason = "latest denotes the stable alias path for the most recent master-switch drill artifact."
-
-[[symbol_entries]]
-path = "packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_defaults.py"
-symbol = "WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_POLICY_JSON"
-decision = "retain"
-reason = "latest denotes the stable alias path for the most recent master-switch policy artifact."
-
-[[symbol_entries]]
-path = "packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_defaults.py"
-symbol = "WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_CUTOVER_STAGE_JSON"
-decision = "retain"
-reason = "latest denotes the stable alias path for the most recent cutover-stage artifact in the drill lane."
-
-[[symbol_entries]]
-path = "packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_defaults.py"
-symbol = "WORK_TRACKING_MASTER_SWITCH_DRILL_LATEST_OPS_CYCLE_JSON"
-decision = "retain"
-reason = "latest denotes the stable alias path for the most recent ops-cycle artifact in the drill lane."
-
-[[symbol_entries]]
-path = "packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_defaults.py"
-symbol = "WORK_TRACKING_OPS_CYCLE_LATEST_JSON"
-decision = "retain"
-reason = "latest denotes the stable alias path for the most recent ops-cycle artifact."
-
-[[symbol_entries]]
-path = "packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_defaults.py"
-symbol = "WORK_TRACKING_OPS_CYCLE_LATEST_POLICY_JSON"
-decision = "retain"
-reason = "latest denotes the stable alias path for the most recent ops-cycle policy artifact."
-
-[[symbol_entries]]
-path = "scripts/benchmarks/baseline.py"
+path = "packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py"
 symbol = "LATEST_FILE"
 decision = "retain"
 reason = "latest names the comparison target file in benchmark baseline maintenance."
 
 [[symbol_entries]]
-path = "scripts/benchmarks/baseline.py"
+path = "packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py"
 symbol = "CURRENT_BASELINE"
 decision = "retain"
 reason = "current names the active benchmark baseline snapshot under comparison."
 
 [[symbol_entries]]
-path = "scripts/benchmarks/compare.py"
+path = "packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py"
 symbol = "LATEST_FILE"
 decision = "retain"
 reason = "latest names the comparison target file in benchmark diffing."
 
 [[symbol_entries]]
-path = "scripts/benchmarks/compare.py"
+path = "packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py"
 symbol = "CURRENT_OPTION"
 decision = "retain"
 reason = "current names the CLI option bound to the active benchmark input."
 
 [[symbol_entries]]
-path = "scripts/checks/check_adr_metadata.py"
-symbol = "LATEST_RE"
-decision = "retain"
-reason = "latest names the literal metadata token that the regex validates."
-
-[[symbol_entries]]
-path = "scripts/maintenance/diff_compliance_report.py"
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/diff.py"
 symbol = "DEFAULT_CURRENT"
 decision = "retain"
 reason = "current names the active compliance report input paired against a baseline."
 
+[[symbol_entries]]
+path = "packages/di-effect-adapters/src/di_effect_adapters/integrations/registry.py"
+symbol = "DEPENDENCY_ADBC_DRIVER_MANAGER"
+decision = "retain"
+reason = "manager is part of the upstream adbc-driver-manager package id mirrored by the adapter registry."
 
 [[symbol_entries]]
-path = "scripts/run/run_ty.py"
-symbol = "DIAGNOSTIC_LINE_CURRENT"
+path = "packages/di-effect-core/src/di_effect_core/optional/_catalog/ids.py"
+symbol = "ECOSYSTEM_PACKAGE_ADBC_DRIVER_MANAGER"
 decision = "retain"
-reason = "current names the literal diagnostic marker consumed by the parser."
+reason = "manager is part of the upstream adbc-driver-manager package id mirrored by the optional catalog."
 
 [[symbol_entries]]
-path = "scripts/run/run_work_tracking_daily_reconcile.py"
-symbol = "DEFAULT_LATEST_OUTPUT_JSON"
+path = "packages/di-effect-cli/src/di_effect_cli/control_plane/state/analysis/awareness/model.py"
+symbol = "latest_event_marker"
 decision = "retain"
-reason = "latest denotes the stable alias path for the most recent reconcile artifact."
+reason = "latest identifies the newest observed awareness event marker in the analysis model."
 
 [[symbol_entries]]
-path = "scripts/run/run_work_tracking_master_switch_snapshot.py"
-symbol = "DEFAULT_LATEST_OUTPUT_JSON"
+path = "packages/di-effect-cli/src/di_effect_cli/doctor/runtime/current_checkout.py"
+symbol = "resolve_current_module_root"
 decision = "retain"
-reason = "latest denotes the stable alias path for the most recent master-switch snapshot artifact."
+reason = "current identifies the active checkout being resolved for doctor runtime routing."
 
 [[symbol_entries]]
-path = "scripts/run/run_work_tracking_stability_window.py"
-symbol = "DEFAULT_DAILY_LATEST_OUTPUT_JSON"
+path = "packages/di-effect-cli/src/di_effect_cli/doctor/runtime/current_checkout.py"
+symbol = "route_callback_current_checkout"
 decision = "retain"
-reason = "latest denotes the stable alias path for the most recent daily reconcile artifact."
+reason = "current identifies the active checkout callback route exposed by the doctor runtime."
+
+[[symbol_entries]]
+path = "packages/di-effect-cli/src/di_effect_cli/doctor/runtime/current_checkout.py"
+symbol = "route_current_checkout"
+decision = "retain"
+reason = "current identifies the active checkout route exposed by the doctor runtime."
+
+[[symbol_entries]]
+path = "packages/di-effect-cli/src/di_effect_cli/doctor/runtime/current_checkout.py"
+symbol = "run_current_checkout_module"
+decision = "retain"
+reason = "current identifies the active checkout module invoked by the doctor runtime."
+
+[[symbol_entries]]
+path = "packages/di-effect-core/src/di_effect_core/scope/runtime/active.py"
+symbol = "current_request_scope_id"
+decision = "retain"
+reason = "current identifies the active request scope ContextVar accessor."
+
+[[symbol_entries]]
+path = "packages/di-effect-core/src/di_effect_core/scope/runtime/active.py"
+symbol = "current_session_scope_id"
+decision = "retain"
+reason = "current identifies the active session scope ContextVar accessor."
+
+[[symbol_entries]]
+path = "packages/di-effect-data/src/di_effect_data/cdc/multi_source.py"
+symbol = "merge_latest_rows"
+decision = "retain"
+reason = "latest expresses recency arbitration in data fusion semantics."
+
+[[symbol_entries]]
+path = "packages/di-effect-data/src/di_effect_data/io/runtime/manager.py"
+symbol = "IOManager"
+decision = "retain"
+reason = "Manager names the orchestration service that coordinates IO runtime entrypoints."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/shared/routing.py"
+symbol = "route_callback_current_checkout"
+decision = "retain"
+reason = "current identifies the active checkout callback route shared by MCP servers."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/shared/routing.py"
+symbol = "route_module_current_checkout"
+decision = "retain"
+reason = "current identifies the active checkout module route shared by MCP servers."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/python/cli/mypy/cache.py"
+symbol = "current_mypy_module_path"
+decision = "retain"
+reason = "current identifies the interpreter-selected mypy module path used for cache resolution."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/diff.py"
+symbol = "CURRENT_OPTION"
+decision = "retain"
+reason = "current names the CLI option bound to the active compliance report input."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/diff.py"
+symbol = "DEFAULT_CURRENT_REL"
+decision = "retain"
+reason = "current names the default active compliance report path relative to the repository."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/docs/governance/naming/exceptions.py"
+symbol = "current_utc_date"
+decision = "retain"
+reason = "current identifies the UTC date captured for governance naming exception metadata."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/deployment/release_docs/issues.py"
+symbol = "latest_release_version"
+decision = "retain"
+reason = "latest denotes the most recent versioned release-notes document selected from the release surface."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/deployment/release_docs/surface_scan.py"
+symbol = "collect_release_hub_current_example_issues"
+decision = "retain"
+reason = "current identifies the live example release-notes link validated in the release hub README."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/package/release_history.py"
+symbol = "render_release_history_hub_current_example_lines"
+decision = "retain"
+reason = "current identifies the live example release-notes link rendered into the release history hub."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/command_surfaces/execution_surface_private_access.py"
+symbol = "EXECUTION_SURFACE_PRIVATE_ACCESS_EXCEPTION_REVIEW_WINDOW_DAYS"
+decision = "retain"
+reason = "name states the exact exception review-window constant for execution-surface private-access policy."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/contracts/imports/public/loading/style.py"
+symbol = "PUBLIC_IMPORT_STYLE_ALLOWED_RELATIVE_MODULE_PROJECTION_EXAMPLES"
+decision = "retain"
+reason = "name is a precise contract constant for allowed relative public-import style examples."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/contracts/imports/public/loading/style.py"
+symbol = "PUBLIC_IMPORT_STYLE_FORBID_ABSOLUTE_MODULE_PROJECTION_EXAMPLES"
+decision = "retain"
+reason = "name is a precise contract constant for forbidden public-import style examples."
+
+[[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/policy/loading.py"
+symbol = "stabilize_current_module_spec"
+decision = "retain"
+reason = "current identifies the active module spec restored while loading policy modules."

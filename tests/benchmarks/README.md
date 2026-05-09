@@ -95,16 +95,16 @@ Concurrency + graph scale ([`test_concurrency_graph.py`](test_concurrency_graph.
 ```bash
 # Create initial baseline
 python -m pytest tests/benchmarks/ -o addopts="" --benchmark-only --benchmark-autosave -v
-python -m scripts.benchmarks.baseline save initial
+di-effect test benchmark baseline save initial
 
 # List all baselines
-python -m scripts.benchmarks.baseline list
+di-effect test benchmark baseline list
 
 # Set specific baseline as current
-python -m scripts.benchmarks.baseline set 1
+di-effect test benchmark baseline set 1
 
 # Compare current run against baseline
-python -m scripts.benchmarks.compare --threshold 0.20
+di-effect test benchmark compare --threshold 0.20
 ```
 
 ---
@@ -137,7 +137,7 @@ Current baseline (Windows, update for your environment):
 
 Suggested gate thresholds:
 
-- Core suite default threshold: 20% (`python -m scripts.benchmarks.compare --threshold 0.20 --fail`)
+- Core suite default threshold: 20% (`di-effect test benchmark compare --threshold 0.20 --fail`)
 - Concurrency/graph suite stricter threshold: 15% (`--threshold 0.15 --fail`)
 
 ---

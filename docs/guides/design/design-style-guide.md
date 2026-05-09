@@ -5,9 +5,8 @@
 - **Status**: Active
 - **Reference map**: [Design Guides Index](README.md)
 
-> This guide aligns with [Guidelines: Quick Reference (Docs
-> Mirror)](../../../rules/guidelines/quick_reference.md).
-> SSOT/MECE/DRY are the core principles.
+> This guide aligns with [Guidelines: Quick Reference (Docs Mirror)][ref-1]. SSOT/MECE/DRY are the
+> core principles.
 
 ## Section Index
 
@@ -92,8 +91,8 @@ For cross-links and navigation, use the section index above.
 
 ## Document Structure - Pyramid
 
-Each section is composed as needed. Recommended order: **Title -> Lead-in -> Diagram -> Table ->
-Code** (omit if not applicable).
+Each section is composed under the relevant scope. Recommended order: **Title -> Lead-in -> Diagram
+-> Table -> Code** (omit if not applicable).
 
 - Use ATX headings (`#`); do not use setext headings (`===`/`---`).
 - Keep heading hierarchy intact; do not jump levels (H1 -> H3).
@@ -148,37 +147,36 @@ Code** (omit if not applicable).
   metadata, registry records, redirects, and stable-path contracts.
 - Convention files may keep their tracked canonical names only when the surface requires them:
   [`README.md`](../../../README.md), [`CHANGELOG.md`](../../operations/release/CHANGELOG.md),
-  `SKILL.md` within [`skills/`](../../../skills/), `CONTRIBUTING.md`,
-  [`LICENSE`](../../../LICENSE), and repo-root [`AGENTS.md`](../../../AGENTS.md).
-- Registered series prefixes are allowed only for tracked families:
-  `adr`, `dec`, `aar`, `bp`, `co`, `eco`, `ir`. Treat these as catalog keys, not as a free-form
-  naming habit.
+  `SKILL.md` within [`skills/`](../../../skills/), `CONTRIBUTING.md`, [`LICENSE`](../../../LICENSE),
+  and repo-root [`AGENTS.md`](../../../AGENTS.md).
+- Registered series prefixes are allowed only for tracked families: `adr`, `dec`, `aar`, `bp`, `co`,
+  `eco`, `ir`. Treat these as catalog keys, not as a free-form naming habit.
 - New series families require SSOT approval and registration in
-  [`.config/tooling/repo/semantic_naming.toml`](../../../.config/tooling/repo/semantic_naming.toml)
-  before use.
+  [`.config/tooling/repo/semantic_naming.toml`][ref-2] before use.
 - Historical naming exceptions must stay exact and temporary. If the filename no longer carries the
   registered token or shell, remove the exception instead of keeping a dormant waiver.
-- Do not encode unstable state or rhetorical claims in names (`current`, `latest`, `final`,
-  `temp`, `full-picture`, `perfect-design`) unless the path is explicitly registered as
-  compatibility debt.
+- Do not encode unstable state or rhetorical claims in names (`current`, `latest`, `final`, `temp`,
+  `full-picture`, `perfect-design`) unless the path is explicitly registered as compatibility debt.
 - In headers and cross-references, prefer descriptive titles; use a file path or Doc ID when
   disambiguation is needed.
 - Document Series metadata uses numeric parts: "Part 1/2", "Part 2/5" (no letters).
 - Headings should be descriptive; avoid letter/number prefixes (A1, Q1, L0). Numeric-leading
   headings are acceptable only when the number is part of the meaning (for example, durations).
-- Repo-wide naming conventions live in [Repo Layout and Artifact
-  Policy](../reference/repo-layout.md).
+- Repo-wide naming conventions live in
+  [Repo Layout and Artifact Policy](../reference/repo-layout.md).
 
 ---
 
 ## Doc Registry and Doc IDs
 
-All SSOT documents are registered in [`docs/operations/registry-guide.md`](../../operations/registry-guide.md). Doc IDs are the only stable
-identifiers; file names are organizational only.
+All SSOT documents are registered in
+[`docs/operations/registry-guide.md`](../../operations/registry-guide.md). Doc IDs are the only
+stable identifiers; file names are organizational only.
 
 Rules:
 
-- Every active managed document under [`docs/README.md`](../../README.md) must appear in the registry.
+- Every active managed document under [`docs/README.md`](../../README.md) must appear in the
+  registry.
 - Doc ID format: `DOC-<DOMAIN>-NNN` (example: `DOC-CORE-001`).
 - New documents must add a Doc ID entry and append it in the registry.
 - Index files are views; prefer Doc IDs or a link to the registry.
@@ -195,7 +193,8 @@ Minimal metadata block for new docs (example):
 
 Note: Use a relative link appropriate to the doc location; if the map is the doc itself, use
 `Reference map: This document`. All SSOT docs must include a metadata block after the H1 with
-Status, Last Updated/Date, and Reference map; this is enforced by [SSOT-26](../reference/runbook-registry.md).
+Status, Last Updated/Date, and Reference map; this is enforced by
+[SSOT-26](../reference/runbook-registry.md).
 
 ---
 
@@ -262,8 +261,10 @@ flowchart TB
 
 ### Flowchart Rules
 
-- Prefer repo-level Mermaid config ([`.config/lint/markdown/mermaid.json`](../../../.config/lint/markdown/mermaid.json)) for consistent spacing and
-  typography across docs. The repo default uses `flowchart.defaultRenderer = elk`.
+- Prefer repo-level Mermaid config
+  ([`.config/lint/markdown/mermaid.json`](../../../.config/lint/markdown/mermaid.json)) for
+  consistent spacing and typography across docs. The repo default uses
+  `flowchart.defaultRenderer = elk`.
 
 Use the standard init line only when a diagram requires a local override.
 
@@ -271,36 +272,33 @@ Use the standard init line only when a diagram requires a local override.
 %%{init: {"theme": "base", "flowchart": {"nodeSpacing": 36, "rankSpacing": 44, "padding": 8, "curve": "basis", "htmlLabels": true}, "themeVariables": {"fontFamily": "Segoe UI, Arial, sans-serif", "fontSize": "12px", "lineColor": "#475569"}}}%%
 ```
 
-Fast doc checks on changed files reject inline `theme: "neutral"` to prevent regressions; migrate
-to `theme: "base"` when local init is still needed.
+Fast doc checks on changed files reject inline `theme: "neutral"` to prevent regressions; migrate to
+`theme: "base"` when local init is still needed.
 
 - For visual A/B layout review before large edits, run:
-  `python -m scripts.run.run_mermaid_layout_compare --root examples examples/README.md`
-  then compare SVG artifacts under `var/artifacts/docs/mermaid/layout-compare/dagre` and
-  `var/artifacts/docs/mermaid/layout-compare/elk`.
-  The compare runner strips inline `flowchart.defaultRenderer` during A/B rendering by default, so
-  repeated optimization runs do not oscillate between apply and rollback.
-  With `--compare-cache`, it also preserves renderer output directories and skips unchanged blocks,
-  so repeated fast-gate runs stay near O(changed Mermaid blocks). Cache lifecycle is scope-aware:
-  stale artifacts for files in the current scope are pruned automatically, while other scope caches
-  are retained.
+  `di-effect docs mermaid layout-compare --root examples examples/README.md` then compare SVG
+  artifacts under `var/artifacts/docs/mermaid/layout-compare/dagre` and
+  `var/artifacts/docs/mermaid/layout-compare/elk`. The compare runner strips inline
+  `flowchart.defaultRenderer` during A/B rendering by default, so repeated optimization runs do not
+  oscillate between apply and rollback. With `--compare-cache`, it also preserves renderer output
+  directories and skips unchanged blocks, so repeated fast-gate runs stay near O(changed Mermaid
+  blocks). Cache lifecycle is scope-aware: stale artifacts for files in the current scope are pruned
+  automatically, while other scope caches are retained.
 - For architecture-grade diagram planning (design-first, open-source), prefer LikeC4 as the
   authoring source and generate Mermaid from it:
-  `python -m scripts.run.run_diagram_design_workflow --models-dir tools/likec4/models`
-  The workflow is autonomous: it generates available candidates (wasm, optional dot), scores each
-  candidate with readability heuristics (density, back-edges, long labels, hubs), auto-selects the
-  best one, and writes the result to `var/artifacts/docs/mermaid/likec4_best/` with a report at
+  `di-effect docs mermaid workflow --models-dir tools/likec4/models` The workflow is autonomous: it
+  generates available candidates (wasm, optional dot), scores each candidate with readability
+  heuristics (density, back-edges, long labels, hubs), auto-selects the best one, and writes the
+  result to `var/artifacts/docs/mermaid/likec4_best/` with a report at
   `var/artifacts/docs/diagram-design/report.json` and a showcase page at
-  `var/artifacts/docs/diagram-design/SHOWCASE.md`.
-  After Mermaid A/B render comparison, it also runs SVG geometry scoring (overlap/crossing/coverage/
-  aspect) and writes selected best-renderer artifacts to
-  `var/artifacts/docs/mermaid/layout-compare/best/`.
-  It also writes
+  `var/artifacts/docs/diagram-design/SHOWCASE.md`. After Mermaid A/B render comparison, it also runs
+  SVG geometry scoring (overlap/crossing/coverage/ aspect) and writes selected best-renderer
+  artifacts to `var/artifacts/docs/mermaid/layout-compare/best/`. It also writes
   `var/artifacts/docs/diagram-design/replacement_manifest.json` to map each best SVG artifact
 - For agentic end-to-end automation (generate -> decide -> apply -> verify), run:
 
   ```bash
-  python -m scripts.run.run_agentic_mermaid_pipeline --run-workflow --apply --checks docs examples README.md
+  di-effect docs mermaid pipeline --run-workflow --apply --checks docs examples README.md
   ```
 
   It applies manifest-driven per-block renderer overrides automatically and writes
@@ -309,16 +307,16 @@ to `theme: "base"` when local init is still needed.
 - For merge-request fast gate (no manual review step), run:
 
   ```bash
-  python -m scripts.run.run_agentic_mermaid_ci_gate --run-workflow --workflow-skip-likec4 --compare-cache --max-warnings 0
+  di-effect docs mermaid gate --run-workflow --workflow-skip-likec4 --compare-cache --max-warnings 0
   ```
 
-  It scopes to changed markdown files under [`docs/README.md`](../../README.md), [`examples/README.md`](../../../examples/README.md), and root [`README.md`](../../../README.md), then fails
-  when pending Mermaid override diffs remain or warning count exceeds the threshold.
+  It scopes to changed markdown files under [`docs/README.md`](../../README.md),
+  [`examples/README.md`](../../../examples/README.md), and root [`README.md`](../../../README.md),
+  then fails when pending Mermaid override diffs remain or warning count exceeds the threshold.
   Optional performance gate: add `--max-workflow-seconds <N>` to fail fast on workflow latency
-  regressions in CI.
-  In CI + `--compare-cache` mode, when no explicit threshold is set, fast gate defaults to
-  `6.0s` and can be overridden by env `DI_EFFECT_MERMAID_MAX_WORKFLOW_SECONDS`.
-  Fast gate also keeps rolling history at
+  regressions in CI. In CI + `--compare-cache` mode, when no explicit threshold is set, fast gate
+  defaults to `6.0s` and can be overridden by env `DI_EFFECT_MERMAID_MAX_WORKFLOW_SECONDS`. Fast
+  gate also keeps rolling history at
   `var/artifacts/docs/diagram-design/workflow_seconds_history.json` and can auto-raise threshold
   from recent samples when baseline runtime is sustainably above default. Adaptive tuning knobs:
   `DI_EFFECT_MERMAID_ADAPTIVE_MIN_SAMPLES`, `DI_EFFECT_MERMAID_ADAPTIVE_WINDOW`,
@@ -328,7 +326,7 @@ to `theme: "base"` when local init is still needed.
 - For periodic full-scope Mermaid audit (schedule/manual), run:
 
   ```bash
-  python -m scripts.run.run_agentic_mermaid_pipeline --run-workflow --workflow-skip-likec4 --dry-run --fail-on-pending --max-warnings 0 --compare-root . --no-compare-cache docs examples README.md
+  di-effect docs mermaid pipeline --run-workflow --workflow-skip-likec4 --dry-run --fail-on-pending --max-warnings 0 --compare-root . --no-compare-cache docs examples README.md
   ```
 
   It performs a repo-scope dry-run quality gate to catch drift that may be missed by changed-file
@@ -342,7 +340,7 @@ to `theme: "base"` when local init is still needed.
 - Avoid `<` or `>` in labels; use words like "less than" or "greater than".
 
 Avoid HTML line breaks in Mermaid labels. Keep labels single-line; shorten, split nodes, or add a
-legend if needed.
+legend if the relevant scope requires it.
 
 **Continued**:
 
@@ -387,14 +385,14 @@ flowchart LR
 
 - Use backticks for code: `code`.
 - Emphasis uses bold: **key point**.
-- Columns 2-9; prefer 2-5. Split tables that exceed seven columns or 120 characters unless a
+- Columns 2-9; prefer 2-5. Split tables that exceed seven columns or 100 characters unless a
   matrix-style reference table needs 8-9 columns.
 - Use a header row with noun-style labels; include units in headers when relevant.
 - Keep column types consistent (text vs numeric vs status).
 - Align numeric columns to the right (`---:`), text to the left (`---`), status to center (`:---:`).
 - Use `Yes`/`No` and `N/A` consistently; avoid empty cells except intentional section dividers.
 - Keep cells short (phrases, not sentences); move explanations to Notes or below the table.
-- Avoid manual line breaks in cells; split the table if needed.
+- Avoid manual line breaks in cells; split the table if the relevant scope requires it.
 - Escape literal `|` as `\|` inside table cells.
 - Keep column counts consistent; use empty cells for section dividers or split tables.
 
@@ -449,9 +447,7 @@ flowchart LR
 - Add comments for key lines.
 - Keep within 100 lines.
 - Use 4 spaces for indentation.
-- Python examples follow
-  [Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#code-standards).
+- Python examples follow [Guidelines: Context + Rationale (Docs Mirror)][ref-3].
 
 ### Code Example
 
@@ -486,23 +482,23 @@ class Effect(Generic[R]):
 
 Each ADR should contain the following sections (follow SSOT/MECE/DRY and avoid duplication):
 
-| Section                 | Content                                                        | Requirement    |
-| ----------------------- | -------------------------------------------------------------- | -------------- |
-| Metadata                | Decision makers/priority/status/date/version/scope/constraints | Required       |
-| Background              | Context + goals                                                | 2-3 paragraphs |
-| Problem Statement       | Core problem + requirements + performance goals                | Required       |
-| Constraints             | Compatibility/dependencies/standards/SSOT links                | Required       |
-| Decision                | Chosen option + component mapping (SSOT)                       | Required       |
-| Rationale               | Advantages/constraints comparison                              | Required       |
-| Selection Guide         | Decision tree + step summary                                   | Recommended    |
-| Architecture Boundaries | Boundary diagram + isolation mechanisms                        | Recommended    |
-| Impact Assessment       | Benefits/risks/perf conclusion/acceptance                      | Required       |
-| Compatibility Strategy  | Dual-path/degradation plan                                     | As needed      |
-| Score                   | Model + deductions                                             | As needed      |
-| Alternatives            | Why not chosen                                                 | Optional       |
-| References              | Related ADRs/official links                                    | Required       |
-| Notes                   | Prototypes/performance checks/proofs                           | Optional       |
-| Version History         | 3-5 milestones (minor versions, newest first)                  | Required       |
+| Section                 | Content                                                        | Requirement           |
+| ----------------------- | -------------------------------------------------------------- | --------------------- |
+| Metadata                | Decision makers/priority/status/date/version/scope/constraints | Required              |
+| Background              | Context + goals                                                | 2-3 paragraphs        |
+| Problem Statement       | Core problem + requirements + performance goals                | Required              |
+| Constraints             | Compatibility/dependencies/standards/SSOT links                | Required              |
+| Decision                | Chosen option + component mapping (SSOT)                       | Required              |
+| Rationale               | Advantages/constraints comparison                              | Required              |
+| Selection Guide         | Decision tree + step summary                                   | Recommended           |
+| Architecture Boundaries | Boundary diagram + isolation mechanisms                        | Recommended           |
+| Impact Assessment       | Benefits/risks/perf conclusion/acceptance                      | Required              |
+| Compatibility Strategy  | Dual-path/degradation plan                                     | Required by condition |
+| Score                   | Model + deductions                                             | Required by condition |
+| Alternatives            | Why not chosen                                                 | Optional              |
+| References              | Related ADRs/official links                                    | Required              |
+| Notes                   | Prototypes/performance checks/proofs                           | Optional              |
+| Version History         | 3-5 milestones (minor versions, newest first)                  | Required              |
 
 Metadata blocks: Use bullet lists for consecutive metadata lines and include a Reference map line
 (self or link to the data-platform overview). Do not use HTML line breaks (`<br>`) or trailing
@@ -737,3 +733,7 @@ Rules:
 | 1.6     | 2026-01-26 | Align Effect wording with ctx + Result boundary                                                                              |
 | 1.5     | 2026-01-26 | Mermaid selection matrix, swimlane layout, compact spacing rules; align Computation terminology with policy-wrapper boundary |
 | 1.0     | 2026-01-22 | Initial version                                                                                                              |
+
+[ref-1]: ../../../rules/guidelines/quick_reference.md
+[ref-2]: ../../../.config/tooling/repo/semantic_naming.toml
+[ref-3]: ../../../rules/guidelines/context_rationale.md#code-standards

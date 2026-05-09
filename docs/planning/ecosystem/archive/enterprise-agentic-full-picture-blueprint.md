@@ -1,10 +1,13 @@
 # Enterprise Agentic Full Picture Blueprint
 
-- **Status**: Transitional
+- **Status**: Archived
 - **Last Updated**: 2026-03-31
 - **Status Note**: Transitional; see canonical override below.
-- **Current Authority**: [BP-002 Local-First Pluggable Architecture](../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md); [BP-004 Implementation Program and Legacy Erasure](../../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md); [BP-006 Tool Capability Contract OpenSpec](../../../operations/blueprint/bp-006-tool-capability-contract-openspec.md)
-- **Archive Candidate**: Yes. Move to archive when the above authority documents cover all active references with runbook and evidence links.
+- **Current Authority**: [BP-002 Local-First Pluggable Architecture][ref-1];
+  [BP-004 Implementation Program and Residue Erasure][ref-2];
+  [BP-006 Tool Capability Contract OpenSpec][ref-3]
+- **Archive Candidate**: Yes. Move to archive when the above authority documents cover all active
+  references with runbook and evidence links.
 - **Reference map**: [Planning Index](../../README.md)
 - **Back**: [Enterprise Cutover Planning](../../cutover/README.md)
 - **Owner**: Architecture Committee
@@ -18,27 +21,28 @@ collaboration, with OpenSpec as design truth, GitLab-first work control, and Doc
 
 ## Canonical Override
 
-This document is retained for migration context. When this file conflicts with the local-first decoupling blueprint, use the blueprint as authority:
+This document is retained for migration context. When this file conflicts with the local-first
+decoupling blueprint, use the blueprint as authority:
 
-- [`docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`](../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md)
-- [`docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`](../../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
+- [`docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`][ref-4]
+- `docs/operations/blueprint/bp-004-implementation-program-and-residue-erasure.md` ([source][ref-5])
 
-Legacy runtime brand terms in this file are historical planning residue only.
+Historical runtime brand terms in this file are historical planning residue only.
 
 ---
 
 ## Scope
 
 - Repository-level governance and execution model.
-- Tool-role boundaries for OpenSpec, SpecFact, legacy adapter surfaces, and
-  provider adapters.
-- Non-negotiable policy gates for no-legacy, no-dual-master operation.
+- Tool-role boundaries for OpenSpec, SpecFact, historical adapter surfaces, and provider adapters.
+- Non-negotiable policy gates for no-historical, no-dual-master operation.
 
 ---
 
 ## First-Principles Invariants
 
-- One design truth: OpenSpec ([`openspec/specs/`](../../../../openspec/specs/README.md), `openspec/decisions/`, [`openspec/changes/`](../../../../openspec/changes/README.md)).
+- One design truth: OpenSpec ([`openspec/specs/`](../../../../openspec/specs/README.md),
+  `openspec/decisions/`, [`openspec/changes/`](../../../../openspec/changes/README.md)).
 - One work-control truth: GitLab-first via provider boundary.
 - One runtime truth: Docker-first for gate-critical and release-critical flows.
 - One recovery truth: explicit checkpoint and handoff artifacts.
@@ -93,16 +97,16 @@ Legacy runtime brand terms in this file are historical planning residue only.
 - No second primary task source besides GitLab-first provider.
 - No release path that bypasses Docker-first policy gates.
 - No merge of behavior-changing code without spec delta references.
-- No retained legacy command/path/term after cutover close.
+- No retained historical command/path/term after cutover close.
 
 ---
 
 ## Mandatory Automation Set
 
-- `python scripts/run/run_work_tracking_provider.py --provider <name> [--require-ready]`
-- `python scripts/ops/capture_rollout_checkpoint.py --stage <stage-id> --next-action "<action>"`
-- `python scripts/run/run_agentic_workflow.py --mcp-profile <profile> --work-provider <provider>`
-- `python scripts/ops/bootstrap_agentic_team_workspace.py --mcp-profile <profile> --work-provider <provider>`
+- `di-effect repo check runtime work-tracking provider-status --provider <name> [--require-ready]`
+- `di-effect repo governance report weekly --stage <stage-id> --next-action "<action>"`
+- `di-effect repo workflow agentic --mcp-profile <profile> --work-provider <provider>`
+- `di-effect repo workflow agentic --mcp-profile <profile> --work-provider <provider>`
 
 ---
 
@@ -112,18 +116,17 @@ Legacy runtime brand terms in this file are historical planning residue only.
 - OpenSpec, GitLab-first work items, and evidence links stay bidirectionally traceable.
 - Provider mismatch and unready provider states are blocked by preflight policy.
 - Docker-first gate path is the only accepted release-critical route.
-- Legacy sentinel checks report zero unresolved violations.
+- Historical sentinel checks report zero unresolved violations.
 
 ---
 
 ## Exit Condition
 
-This blueprint is complete only when every stage in
-`06-unattended-execution-full-roadmap.md` is closed with evidence and no compatibility residue
-remains.
+This blueprint is complete only when every stage in `06-unattended-execution-full-roadmap.md` is
+closed with evidence and no compatibility residue remains.
 
 Execution authority and stream-level closure criteria are defined in
-[`enterprise-agentic-master-execution-plan.md`](enterprise-agentic-master-execution-plan.md).
+[`enterprise-agentic-master-execution-plan.md`][ref-6].
 
 ---
 
@@ -132,3 +135,10 @@ Execution authority and stream-level closure criteria are defined in
 1. Blueprints `02/03/05` provide complete operator entry and evidence pointers for this topic.
 1. No active runbook, policy, or stage checklist links directly to this file as execution authority.
 1. At least one migration window has passed with no rollback to this document.
+
+[ref-1]: ../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
+[ref-2]: ../../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
+[ref-3]: ../../../operations/blueprint/bp-006-tool-capability-contract-openspec.md
+[ref-4]: ../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
+[ref-5]: ../../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
+[ref-6]: enterprise-agentic-master-execution-plan.md

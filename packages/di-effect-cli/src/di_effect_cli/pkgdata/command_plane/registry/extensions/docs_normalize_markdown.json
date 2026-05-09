@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/docs_normalize_markdown.json",
+  "commands": [
+    {
+      "path": [
+        "docs",
+        "normalize",
+        "markdown",
+        "line-breaks"
+      ],
+      "module": "di_effect_tooling.docs.normalize.markdown.line_breaks",
+      "help": "Normalize Markdown source lines for the strict line-length policy.",
+      "kind": "typer_app",
+      "load_module": "",
+      "prefix": [
+        "run"
+      ],
+      "app_attr": "app",
+      "callable_attr": "main",
+      "doc_module": "",
+      "tool_id": "docs.normalize.markdown.line-breaks",
+      "example": "di-effect docs normalize markdown line-breaks --check docs",
+      "changed_scope_guidance": null,
+      "bound_module_aliases": []
+    }
+  ]
+}

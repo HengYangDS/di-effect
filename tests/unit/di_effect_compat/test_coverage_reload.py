@@ -1,4 +1,4 @@
-"""Coverage reload tests for compat modules."""
+"""Coverage reload tests for python portability modules."""
 
 # ============================================================================
 # Imports
@@ -7,21 +7,28 @@
 import builtins
 import importlib
 import sys
-import types
 
 import pytest
 
+from tests._namespace import TestNamespace
+
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
-def _block_imports(monkeypatch, blocked):
+def _block_imports(monkeypatch: pytest.MonkeyPatch, blocked: object) -> None:
     original_import = builtins.__import__
 
-    def _import(name, globals=None, locals=None, fromlist=(), level=0):
+    def _import(
+        name: object,
+        globals: object = None,
+        locals: object = None,
+        fromlist: object = (),
+        level: object = 0,
+    ) -> object:
         if name in blocked:
-            message = 'missing {}'.format(name)
+            message = f'missing {name}'
             raise ImportError(message)
         return original_import(name, globals, locals, fromlist, level)
 
@@ -33,19 +40,19 @@ def _block_imports(monkeypatch, blocked):
 # ============================================================================
 
 
-def test_compat_init_reload():
+def test_compat_init_reload() -> None:
     import di_effect_compat as compat_pkg
 
     compat_pkg = importlib.reload(compat_pkg)
-    assert compat_pkg.__all__ == []
+    assert '__all__' not in vars(compat_pkg)
 
 
-def test_metadata_backport_missing_raises(monkeypatch):
+def test_metadata_backport_missing_raises(monkeypatch: pytest.MonkeyPatch) -> None:
     import importlib.metadata as std_metadata
 
-    import di_effect_compat.metadata as metadata_mod
+    import di_effect_compat.packaging.distribution as metadata_mod
 
-    def entry_points():
+    def entry_points() -> object:
         return ()
 
     monkeypatch.setattr(std_metadata, 'entry_points', entry_points)
@@ -58,10 +65,10 @@ def test_metadata_backport_missing_raises(monkeypatch):
     importlib.reload(metadata_mod)
 
 
-def test_zoneinfo_backport_fallback(monkeypatch):
-    import di_effect_compat.zoneinfo as zoneinfo_mod
+def test_zoneinfo_backport_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
+    import di_effect_compat.stdlib.zoneinfo as zoneinfo_mod
 
-    dummy = types.SimpleNamespace(ZoneInfo=object(), available_timezones=lambda: {'UTC'})
+    dummy = TestNamespace(ZoneInfo=object(), available_timezones=lambda: {'UTC'})
     monkeypatch.setitem(sys.modules, 'backports.zoneinfo', dummy)
     _block_imports(monkeypatch, {'zoneinfo'})
 

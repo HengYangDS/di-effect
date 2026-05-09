@@ -10,8 +10,8 @@ build-backend = "hatchling.build"
 # ==============================================================================
 [project]
 name = "di-effect-data"
-version = "0.3.0"
-description = "Pipeline DSL and metadata validation for di-effect."
+version = "0.3.1"
+description = "Pipeline DSL, canonical data contracts, runtime IO, and dataframe/lakehouse helpers for di-effect."
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
 license = { text = "Apache-2.0" }
@@ -24,10 +24,10 @@ dependencies = [
   # ---------------------------------------------------------------------------
   # Internal Dependencies
   # ---------------------------------------------------------------------------
-  "di-effect-core>=0.3.0",
-  "di-effect-compat>=0.3.0",
-  "di-effect-stdlib>=0.3.0",
-  "di-effect-db>=0.3.0",
+  "di-effect-core>=0.3.1",
+  "di-effect-compat>=0.3.1",
+  "di-effect-stdlib>=0.3.1",
+  "di-effect-adapters>=0.3.1",
 
   # ---------------------------------------------------------------------------
   # Foundation (Type System + Metadata)
@@ -43,26 +43,96 @@ dependencies = [
 # ---------------------------------------------------------------------------
 # Capability Extras
 # ---------------------------------------------------------------------------
+api = [
+  "httpx>=0.28.1; python_version >= '3.8'",
+]
+
 croniter = [
-  "croniter>=1.0",
+  "croniter>=1.0; python_version < '3.9'",
+  "croniter>=6.2.2; python_version >= '3.9'",
 ]
 
 kafka = [
-  "kafka-python>=2.0.0",
+  "kafka-python>=2.3.1",
 ]
 
 memmap = [
   "numpy>=1.19; python_version < '3.8'",
-  "numpy>=1.21; python_version >= '3.8'",
+  "numpy>=1.21; python_version >= '3.8' and python_version < '3.11'",
+  "numpy>=2.4.4; python_version >= '3.11'",
+]
+
+pandas = [
+  "pandas>=1.1; python_full_version >= '3.6.1' and python_version < '3.8'",
+  "pandas>=1.5; python_version >= '3.8' and python_version < '3.11'",
+  "pandas>=3.0.2; python_version >= '3.11'",
+]
+
+great_expectations = [
+  "great-expectations>=1.17.1; python_version >= '3.10'",
+]
+
+dbt = [
+  "dbt-core>=1.11.8; python_version >= '3.10'",
+]
+
+polars = [
+  "polars>=0.18.0; python_version >= '3.8' and python_version < '3.10'",
+  "polars>=1.40.1; python_version >= '3.10'",
+]
+
+pyarrow = [
+  "pyarrow>=6.0.0; python_version >= '3.7' and python_version < '3.10'",
+  "pyarrow>=24.0.0; python_version >= '3.10'",
+]
+
+fsspec = [
+  "fsspec>=2023.10.0; python_version >= '3.8' and python_version < '3.10'",
+  "fsspec>=2026.4.0; python_version >= '3.10'",
+]
+
+delta = [
+  "deltalake>=0.16.0; python_version >= '3.8' and python_version < '3.10'",
+  "deltalake>=1.5.1; python_version >= '3.10'",
+]
+
+dask = [
+  "dask[distributed]>=2022.1.0; python_version >= '3.7' and python_version < '3.10'",
+  "dask[distributed]==2023.7.1; python_version >= '3.10'",
+]
+
+ray = [
+  "ray>=2.0.0; python_version >= '3.7' and python_version < '3.10'",
+  "ray>=2.55.1; python_version >= '3.10'",
+]
+
+sftp = [
+  "paramiko>=4.0.0; python_version >= '3.9'",
+]
+
+soda = [
+  "soda-core-pandas-dask>=3.5.6; python_version >= '3.9'",
 ]
 
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
 all = [
+  "di-effect-data[api]",
   "di-effect-data[croniter]",
   "di-effect-data[kafka]",
   "di-effect-data[memmap]",
+  "di-effect-data[pandas]",
+  "di-effect-data[great_expectations]",
+  "di-effect-data[dbt]",
+  "di-effect-data[polars]",
+  "di-effect-data[pyarrow]",
+  "di-effect-data[fsspec]",
+  "di-effect-data[delta]",
+  "di-effect-data[dask]",
+  "di-effect-data[ray]",
+  "di-effect-data[sftp]",
+  "di-effect-data[soda]",
 ]
 
 # ==============================================================================

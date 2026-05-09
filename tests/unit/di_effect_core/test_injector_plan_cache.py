@@ -4,18 +4,20 @@
 # Imports
 # ============================================================================
 
+from typing import NoReturn
+
 import pytest
 
 from di_effect_core.computation.core import Computation
 from di_effect_core.events.envelope import EventEnvelope
-from di_effect_core.exceptions.contract import ContractError
-from di_effect_core.exceptions.cycle import DependencyCycleError
+from di_effect_core.exceptions.configuration.violation import ContractError
+from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
 from di_effect_core.hooks.core import HookManager
 from di_effect_core.hooks.core import hookimpl
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
-from di_effect_core.injector.core import Injector
-from di_effect_core.injector.resolution import _resolution_stack
+from di_effect_core.injector.resolution import RESOLUTION_STACK_VAR
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.keys.core import TypeKey
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
@@ -23,7 +25,7 @@ from di_effect_core.result.base import Result
 from di_effect_core.runtime.lazy import Lazy
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -32,7 +34,7 @@ class Foo:
 
 
 class Bar:
-    def __init__(self, foo: Inject[Foo]):
+    def __init__(self, foo: Inject[Foo]) -> None:
         self.foo = foo
 
 
@@ -41,7 +43,7 @@ class Bar:
 # ============================================================================
 
 
-def test_injector_compile_cache_size_requires_positive():
+def test_injector_compile_cache_size_requires_positive() -> None:
     with pytest.raises(ValueError):
         Injector(config=DIConfig(compile_cache_size=0))
 
@@ -56,12 +58,12 @@ def test_injector_compile_cache_size_requires_positive():
         (ResourceLimits(factory_timeout_ms=0), 'factory_timeout_ms'),
     ],
 )
-def test_injector_limits_require_positive(limits, message):
+def test_injector_limits_require_positive(limits: object, message: object) -> None:
     with pytest.raises(ValueError, match=message):
         Injector(config=DIConfig(limits=limits))
 
 
-def test_injector_plan_cache_eviction_lru():
+def test_injector_plan_cache_eviction_lru() -> None:
     config = DIConfig(auto_compile=True, compile_threshold=1, compile_cache_size=1)
     injector = Injector(config=config)
     injector.register(Foo, Foo)
@@ -86,7 +88,7 @@ def test_injector_plan_cache_eviction_lru():
     assert injector._executor.comp_cache_key(comp_b) in injector._plan_cache._cache
 
 
-def test_injector_plan_cache_shared_across_instances():
+def test_injector_plan_cache_shared_across_instances() -> None:
     config = DIConfig(
         auto_compile=True, compile_threshold=1, compile_cache_size=2, share_plan_cache=True
     )
@@ -108,7 +110,7 @@ def test_injector_plan_cache_shared_across_instances():
     assert stats_after.hits >= stats_before.hits
 
 
-def test_injector_plan_cache_clear_resets_stats():
+def test_injector_plan_cache_clear_resets_stats() -> None:
     config = DIConfig(auto_compile=True, compile_threshold=1, compile_cache_size=2)
     injector = Injector(config=config)
     injector.register(Foo, Foo)
@@ -128,7 +130,7 @@ def test_injector_plan_cache_clear_resets_stats():
     assert stats.evictions == 0
 
 
-def test_injector_plan_cache_snapshot_includes_plan_id():
+def test_injector_plan_cache_snapshot_includes_plan_id() -> None:
     config = DIConfig(auto_compile=True, compile_threshold=1)
     injector = Injector(config=config)
     injector.register(Foo, Foo)
@@ -153,7 +155,7 @@ def test_injector_plan_cache_snapshot_includes_plan_id():
     assert entry['uses'] >= 1
 
 
-def test_injector_plan_cache_prune_invalid():
+def test_injector_plan_cache_prune_invalid() -> None:
     config = DIConfig(auto_compile=True, compile_threshold=1)
     injector = Injector(config=config)
     injector.register(Foo, Foo)
@@ -173,7 +175,7 @@ def test_injector_plan_cache_prune_invalid():
     assert injector.plan_cache_stats().size == 0
 
 
-def test_injector_plan_cache_prune_strict_removes_version_mismatch():
+def test_injector_plan_cache_prune_strict_removes_version_mismatch() -> None:
     config = DIConfig(auto_compile=True, compile_threshold=1)
     injector = Injector(config=config)
     injector.register(Foo, Foo)
@@ -200,7 +202,7 @@ def test_injector_plan_cache_prune_strict_removes_version_mismatch():
     assert injector.plan_cache_stats().size == 0
 
 
-def test_injector_plan_cache_prune_uses_policy():
+def test_injector_plan_cache_prune_uses_policy() -> None:
     config = DIConfig(auto_compile=True, compile_threshold=1, plan_cache_policy='compatible')
     injector = Injector(config=config)
     injector.register(Foo, Foo)
@@ -220,7 +222,7 @@ def test_injector_plan_cache_prune_uses_policy():
     assert injector.plan_cache_stats().size == 0
 
 
-def test_injector_plan_cache_auto_prune_snapshot():
+def test_injector_plan_cache_auto_prune_snapshot() -> None:
     config = DIConfig(
         auto_compile=True,
         compile_threshold=1,
@@ -243,7 +245,7 @@ def test_injector_plan_cache_auto_prune_snapshot():
     assert snapshot['plan_cache']['size'] == 0
 
 
-def test_injector_compiled_plan_uses_precompiled_resolver(monkeypatch):
+def test_injector_compiled_plan_uses_precompiled_resolver(monkeypatch: pytest.MonkeyPatch) -> None:
     config = DIConfig(auto_compile=True, compile_threshold=1)
     injector = Injector(config=config)
 
@@ -262,7 +264,7 @@ def test_injector_compiled_plan_uses_precompiled_resolver(monkeypatch):
     comp = Computation.from_function(compute)
     injector.run(comp)
 
-    def _fail(*_args, **_kwargs):
+    def _fail(*_args: object, **_kwargs: object) -> NoReturn:
         raise AssertionError('Expected precompiled resolver path')
 
     import di_effect_core.injector.plan_ops.execute as plan_execute
@@ -272,7 +274,7 @@ def test_injector_compiled_plan_uses_precompiled_resolver(monkeypatch):
     assert result.unwrap() == 1
 
 
-def test_injector_compiled_plan_falls_back_for_lazy_dependency():
+def test_injector_compiled_plan_falls_back_for_lazy_dependency() -> None:
     config = DIConfig(auto_compile=True, compile_threshold=1)
     injector = Injector(config=config)
     injector.register(Foo, Foo)
@@ -287,7 +289,7 @@ def test_injector_compiled_plan_falls_back_for_lazy_dependency():
     assert result.unwrap() == 1
 
 
-def test_injector_compile_marks_missing_registration():
+def test_injector_compile_marks_missing_registration() -> None:
     injector = Injector()
 
     def compute(foo: Inject[Foo]) -> Result[Exception, int]:
@@ -300,7 +302,7 @@ def test_injector_compile_marks_missing_registration():
     assert dep.reg is None
 
 
-def test_injector_compile_spec_accepts_callable_and_run_plan():
+def test_injector_compile_spec_accepts_callable_and_run_plan() -> None:
     injector = Injector()
     injector.register(Foo, Foo)
 
@@ -312,26 +314,26 @@ def test_injector_compile_spec_accepts_callable_and_run_plan():
     assert result.unwrap() == 7
 
 
-def test_injector_resolve_precompiled_detects_cycle():
+def test_injector_resolve_precompiled_detects_cycle() -> None:
     injector = Injector()
     injector.register(Foo, Foo)
     key = TypeKey(Foo)
     reg = injector.registry.get(key, resolve_alias=False)
-    token = _resolution_stack.set((key,))
+    token = RESOLUTION_STACK_VAR.set((key,))
     try:
         with pytest.raises(DependencyCycleError):
             injector._resolver.resolve_precompiled(key, reg)
     finally:
-        _resolution_stack.reset(token)
+        RESOLUTION_STACK_VAR.reset(token)
 
 
-def test_injector_resolve_precompiled_calls_error_hook():
+def test_injector_resolve_precompiled_calls_error_hook() -> None:
     injector = Injector()
 
     class Broken:
         pass
 
-    def factory():
+    def factory() -> NoReturn:
         raise RuntimeError('boom')
 
     injector.register(Broken, factory)
@@ -342,12 +344,12 @@ def test_injector_resolve_precompiled_calls_error_hook():
         injector._resolver.resolve_precompiled(key, reg)
 
 
-def test_injector_resolve_precompiled_calls_error_hook_with_listeners():
+def test_injector_resolve_precompiled_calls_error_hook_with_listeners() -> None:
     calls = []
 
     class Plugin:
         @hookimpl
-        def on_event(self, event: EventEnvelope):
+        def on_event(self, event: EventEnvelope) -> None:
             if event.name == 'di.resolve.error':
                 calls.append(event.name)
 
@@ -358,7 +360,7 @@ def test_injector_resolve_precompiled_calls_error_hook_with_listeners():
     class BrokenWithHooks:
         pass
 
-    def factory():
+    def factory() -> NoReturn:
         raise RuntimeError('boom')
 
     injector.register(BrokenWithHooks, factory)
@@ -371,7 +373,7 @@ def test_injector_resolve_precompiled_calls_error_hook_with_listeners():
     assert calls
 
 
-def test_injector_plan_cache_shared_size_mismatch_raises(monkeypatch):
+def test_injector_plan_cache_shared_size_mismatch_raises(monkeypatch: pytest.MonkeyPatch) -> None:
     import di_effect_core.injector.plan_cache.core as plan_cache_module
 
     monkeypatch.setattr(plan_cache_module, '_PLAN_CACHE_STATE', plan_cache_module._PlanCacheState())
@@ -388,7 +390,7 @@ def test_injector_plan_cache_shared_size_mismatch_raises(monkeypatch):
         Injector(config=config_b)
 
 
-def test_injector_plan_cache_stats_to_dict():
+def test_injector_plan_cache_stats_to_dict() -> None:
     config = DIConfig(auto_compile=True, compile_threshold=1)
     injector = Injector(config=config)
     injector.register(Foo, Foo)

@@ -48,7 +48,6 @@ owner = "architecture-committee"
 canonical_inputs = [
   ".config/tooling/repo/meta",
   "tests",
-  "scripts",
   "tools",
   "var/evidence",
 ]

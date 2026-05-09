@@ -7,16 +7,17 @@
 How proof lanes execute safely, batch work, and verify end-to-end operational flows.
 
 ---
+
 ## Requirements
+
 ### Requirement: Pre-commit Uses a Safe File-Scoped Fast Path
 
-The repository pre-commit hook MUST prefer explicit file-scoped execution only when staged
-files do not overlap unstaged working-tree edits, MUST narrow autofix-only retries to the
-auto-fixed file set, and MUST default ordinary local commit traffic to a tracked fast-lane
-config with host-preferred execution while preserving the canonical full config and Docker
-fallback for heavy enforcement. When that fast-lane config is selected, the hook MUST keep
-hook-applied modification detection scoped to the resolved file set instead of probing the
-entire repository diff surface.
+The repository pre-commit hook MUST prefer explicit file-scoped execution only when staged files do
+not overlap unstaged working-tree edits, MUST narrow autofix-only retries to the auto-fixed file
+set, and MUST default ordinary local commit traffic to a tracked fast-lane config with
+host-preferred execution while preserving the canonical full config and Docker fallback for heavy
+enforcement. When that fast-lane config is selected, the hook MUST keep hook-applied modification
+detection scoped to the resolved file set instead of probing the entire repository diff surface.
 
 #### Scenario: No staged or unstaged overlap
 
@@ -63,8 +64,8 @@ entire repository diff surface.
 - AND the operator forces Docker-backed execution or the host pre-commit toolchain is absent
 - WHEN `.githooks/pre-commit` resolves its runtime path
 - THEN it MUST fall back to Docker-backed execution
-- AND the fast-lane config MUST still remain the selected proof surface unless heavy
-  enforcement is enabled
+- AND the fast-lane config MUST still remain the selected proof surface unless heavy enforcement is
+  enabled
 
 #### Scenario: Fast-lane runner avoids repository-wide diff probes
 
@@ -78,7 +79,8 @@ entire repository diff surface.
 
 ### Requirement: Changed-Only Hook Batches Respect Stable Package Boundaries
 
-Changed-only Python hook execution MUST batch targets by a stable package boundary when it cannot safely run on exact file arguments alone.
+Changed-only Python hook execution MUST batch targets by a stable package boundary when it cannot
+safely run on exact file arguments alone.
 
 #### Scenario: Hook run spans multiple package files
 
@@ -90,8 +92,8 @@ Changed-only Python hook execution MUST batch targets by a stable package bounda
 ### Requirement: Opportunity Sync Full-Chain Verification
 
 Opportunity sync pipelines MUST be validated through a full collect->score->select->sync->verify
-cycle that can complete in pure-local mode through `control_plane` without requiring GitLab or
-YouTrack readiness.
+cycle that can complete in pure-local mode through `control_plane` without requiring GitLab or any
+non-authoritative adapter readiness.
 
 #### Scenario: auto provider resolves to ready control plane for local-first sync
 
@@ -100,20 +102,20 @@ YouTrack readiness.
 - AND the local `control_plane` provider is ready
 - WHEN provider resolution runs
 - THEN the effective provider MUST be `control_plane`
-- AND reports MUST record `work_provider_requested=auto`,
-  `work_provider_resolution=auto_ready`, and
+- AND reports MUST record `work_provider_requested=auto`, `work_provider_resolution=auto_ready`, and
   `work_provider_resolution_reason=local_first_control_plane`
 
 #### Scenario: explicit hosted provider override remains explicit
 
-- GIVEN an operator passes `--work-provider gitlab` or `--work-provider youtrack`
+- GIVEN an operator passes `--work-provider gitlab` or another explicitly named adapter provider
 - WHEN provider resolution runs
 - THEN the effective provider MUST stay on the requested provider
 - AND the report MUST record `work_provider_resolution=explicit`
 
 ### Requirement: Docker-Backed Hook Lanes Resolve Canonical Tools Env
 
-Docker-backed git hook lanes MUST resolve the canonical repository tools env file before any Docker Compose command needed to inspect, start, or execute the gate service.
+Docker-backed git hook lanes MUST resolve the canonical repository tools env file before any Docker
+Compose command needed to inspect, start, or execute the gate service.
 
 #### Scenario: Local tools env overlay is available
 
@@ -125,8 +127,7 @@ Docker-backed git hook lanes MUST resolve the canonical repository tools env fil
 #### Scenario: Tracked example defaults provide the fallback
 
 - GIVEN `.config/env/tools/.env.tools.local` is absent
-- AND [`.config/env/tools/.env.tools.example`](../../../.config/env/tools/.env.tools.example)
-  exists
+- AND [`.config/env/tools/.env.tools.example`](../../../.config/env/tools/.env.tools.example) exists
 - WHEN the hook builds its Docker Compose command
 - THEN the hook MUST fall back to the tracked example env file
 - AND contributors MUST NOT need to export tracked autonomy defaults into the process environment
@@ -149,28 +150,29 @@ step observes host mutations.
 
 #### Scenario: shadow materialization may reuse the source git object store through alternates
 
-- GIVEN `scripts.run.run_docker_shadow_exec` materializes one shadow workspace
+- GIVEN `di_effect_tooling.repo.autonomy.runtime.docker.shadow` materializes one shadow workspace
 - AND the runtime can resolve the source git object directory for the active execution path
 - WHEN it prepares the shadow repo metadata
 - THEN it MAY omit `.git/objects/**` from the copied shadow snapshot
-- AND it MUST write `.git/objects/info/alternates` so the shadow repo can still read the
-  source object store
+- AND it MUST write `.git/objects/info/alternates` so the shadow repo can still read the source
+  object store
 - AND git-aware proof commands inside the shadow repo MUST preserve the same observable repo
   behavior as the previous full-copy implementation
 
 #### Scenario: shadow materialization falls back when alternates are unavailable
 
-- GIVEN `scripts.run.run_docker_shadow_exec` cannot resolve the source git object directory
+- GIVEN `di_effect_tooling.repo.autonomy.runtime.docker.shadow` cannot resolve the source git object
+  directory
 - WHEN it materializes the shadow workspace
-- THEN it MUST fall back to copying git metadata, including the object store, into the
-  shadow snapshot
+- THEN it MUST fall back to copying git metadata, including the object store, into the shadow
+  snapshot
 - AND the proof lane MUST remain functionally equivalent to the pre-optimization runtime
 
 #### Scenario: pre-commit reuses one prepared shadow root only until host mutation
 
 - GIVEN `.githooks/pre-commit` runs its docker-backed semantic batch for one hook invocation
-- AND the universal-gate mirror and the first pre-commit hook run observe the same host-visible
-  repo snapshot
+- AND the universal-gate mirror and the first pre-commit hook run observe the same host-visible repo
+  snapshot
 - WHEN the hook prepares one explicit shadow root for that batch
 - THEN the mirror MAY reuse that prepared shadow root
 - AND the first pre-commit hook run MAY reuse the same prepared root even when it later syncs
@@ -180,13 +182,13 @@ step observes host mutations.
 
 #### Scenario: cached shadow roots refresh minimal repo state before cross-invocation reuse
 
-- GIVEN `scripts.run.run_docker_shadow_exec` receives one explicit repo-stable shadow root that was
-  prepared by an earlier invocation
+- GIVEN `di_effect_tooling.repo.autonomy.runtime.docker.shadow` receives one explicit repo-stable
+  shadow root that was prepared by an earlier invocation
 - AND the runtime retained the previous source HEAD, dirty-path set, and Docker alternates metadata
   for that root
 - WHEN a later git-aware invocation requests refreshable reuse of that root
-- THEN the runtime MUST refresh the changed worktree paths plus the minimal `.git` metadata
-  contract required by the next git-aware step
+- THEN the runtime MUST refresh the changed worktree paths plus the minimal `.git` metadata contract
+  required by the next git-aware step
 - AND it MUST delete cached state and fall back to full materialization when any retained refresh
   prerequisite is missing, stale, or no longer matches the running gate container
 
@@ -202,56 +204,57 @@ step observes host mutations.
 
 ### Requirement: OpenSpec Full-Chain Drill Exercises CLI, MCP, And Runtime Contracts
 
-The repository MUST provide one retained OpenSpec full-chain drill that reuses official
-CLI validation, official schema and template surfaces, native MCP smoke, bridge-status
-capture, runtime contract checks, and reusable host or container execution evidence as
-one portable verification chain.
+The repository MUST provide one retained OpenSpec full-chain drill that reuses official CLI
+validation, official schema and template surfaces, native MCP smoke, bridge-status capture, runtime
+contract checks, and reusable host or container execution evidence as one portable verification
+chain.
 
 #### Scenario: Drill composes official CLI and host MCP proof
 
 - GIVEN a maintainer runs the retained OpenSpec full-chain drill
 - WHEN the drill executes its reusable steps
-- THEN it MUST call official OpenSpec CLI validation surfaces and the tracked MCP smoke
-  surface for the `openspec` server
-- AND the retained host MCP proof MUST include an actual `openspec` MCP tool invocation
-  rather than a readiness snapshot alone
+- THEN it MUST call official OpenSpec CLI validation surfaces and the tracked MCP smoke surface for
+  the `openspec` server
+- AND the retained host MCP proof MUST include an actual `openspec` MCP tool invocation rather than
+  a readiness snapshot alone
 
 #### Scenario: Drill can retain container MCP proof through the tracked runtime
 
 - GIVEN the tracked [`tools/agentic`](../../../tools/agentic/) Docker runtime is available for the
   drill
 - WHEN the drill verifies runtime-backed MCP proof
-- THEN it MUST execute the same `python -m di_effect_tooling.mcp smoke --servers openspec`
-  contract inside the tracked `openspec` compose service
+- THEN it MUST execute the same `di-effect workspace mcp smoke --servers openspec` contract inside
+  the tracked `openspec` compose service
 - AND the retained report MUST preserve the container result as a separate evidence step
 
 #### Scenario: Drill retains bridge-status evidence separately
 
 - GIVEN the retained drill verifies MCP bridge behavior
 - WHEN it records supporting evidence
-- THEN it MUST retain bridge-status metadata as a separate diagnostic artifact or report
-  section
-- AND bridge-status evidence MUST remain distinguishable from host or container MCP
-  invocation evidence
+- THEN it MUST retain bridge-status metadata as a separate diagnostic artifact or report section
+- AND bridge-status evidence MUST remain distinguishable from host or container MCP invocation
+  evidence
 
 #### Scenario: Drill reuses runtime contract validation
 
-- GIVEN the repository publishes Docker and runtime contracts for OpenSpec-capable
-  tooling
+- GIVEN the repository publishes Docker and runtime contracts for OpenSpec-capable tooling
 - WHEN the retained drill verifies runtime readiness
 - THEN it MUST reuse the existing runtime contract check surface
 - AND the retained drill MUST include the outcome in its consolidated verdict
 
 ### Requirement: Repo Proof Surfaces Are Typed And Composable
 
-The repository MUST classify tests, examples, scripts, and tools through explicit proof-surface contracts so proof lanes compose from declared `ProofSet`, `Narrative`, `Action`, and `EnvironmentShell` roles rather than from auxiliary-directory assumptions alone.
+The repository MUST classify tests, examples, scripts, and tools through explicit proof-surface
+contracts so proof lanes compose from declared `ProofSet`, `Narrative`, `Action`, and
+`EnvironmentShell` roles rather than from auxiliary-directory assumptions alone.
 
 #### Scenario: Proof planning uses declared surface roles
 
 - GIVEN a change touches files under [`tests/`](../../../tests/), [`examples/`](../../../examples/),
-  [`scripts/`](../../../scripts/README.md), or [`tools/`](../../../tools/README.md)
+  package-owned command-plane sources, or [`tools/`](../../../tools/README.md)
 - WHEN a proof lane is selected or generated
-- THEN the planner MUST resolve the touched surfaces through their declared proof, narrative, action, or environment roles
+- THEN the planner MUST resolve the touched surfaces through their declared proof, narrative,
+  action, or environment roles
 - AND the lane MUST NOT treat those directories as undifferentiated auxiliary residue
 
 #### Scenario: Runtime shells participate in retained proof
@@ -285,8 +288,8 @@ temporarily absent.
 
 ### Requirement: New-Branch Pre-Push Preserves Diff-Aware Scope
 
-The repository pre-push hook MUST preserve diff-aware scope for new-branch pushes when it can
-derive a merge-base from the tracked remote default head.
+The repository pre-push hook MUST preserve diff-aware scope for new-branch pushes when it can derive
+a merge-base from the tracked remote default head.
 
 #### Scenario: new branch push resolves scope from remote default head
 
@@ -300,8 +303,8 @@ derive a merge-base from the tracked remote default head.
 ### Requirement: Strict Pre-Push Uses Direct Host-Safe Proof Steps When Available
 
 The repository strict pre-push lane MUST decompose hosted-template validation, changed-only policy,
-and changed-test proof into direct host-safe steps whenever those proof surfaces are explicitly marked
-host-safe, rather than routing the same proof back through Docker-first CI orchestration.
+and changed-test proof into direct host-safe steps whenever those proof surfaces are explicitly
+marked host-safe, rather than routing the same proof back through Docker-first CI orchestration.
 
 #### Scenario: strict pre-push skips Docker gate for host-safe direct proof
 
@@ -322,7 +325,7 @@ scope is unavailable.
 
 #### Scenario: rewrite probes skip when changed scope misses governance surfaces
 
-- GIVEN `scripts.maintenance.harden_collaboration` receives a concrete
+- GIVEN `di-effect repo opportunity collaboration-hardening` receives a concrete
   `DI_EFFECT_CHANGED_FILES_MANIFEST`
 - AND no changed path touches the configured opportunity-engine governance surfaces
 - WHEN the rewrite probes are evaluated
@@ -331,8 +334,8 @@ scope is unavailable.
 
 #### Scenario: rewrite probes stay conservative when scope is unknown
 
-- GIVEN `scripts.maintenance.harden_collaboration` does not receive a concrete changed-files
-  manifest
+- GIVEN `di-effect repo opportunity collaboration-hardening` does not receive a concrete
+  changed-files manifest
 - WHEN the rewrite probes are evaluated
 - THEN the script MUST run the rewrite probe commands conservatively
 - AND it MUST continue validating rewrite drift before declaring success
@@ -348,12 +351,12 @@ scope is unavailable.
 ### Requirement: Full Policy Mode Reuses Safe Read-Only Acceleration
 
 The repository MUST limit bounded read-only parallelism, cache-backed env overrides, and equivalent
-repo-backed discovery or single-pass read accelerators in `python -m scripts.run.run_policy --mode full`
-to optimizations that preserve repo-wide proof scope.
+repo-backed discovery or single-pass read accelerators in `di-effect policy run --mode full` to
+optimizations that preserve repo-wide proof scope.
 
 #### Scenario: full mode batches read-only steps in parallel
 
-- GIVEN `python -m scripts.run.run_policy --mode full`
+- GIVEN `di-effect policy run --mode full`
 - AND a policy group contains read-only steps that do not mutate shared state
 - WHEN the runtime builds the execution batch
 - THEN it MAY execute those steps in bounded parallel workers
@@ -369,8 +372,9 @@ to optimizations that preserve repo-wide proof scope.
 
 #### Scenario: full mode reuses repo-backed import-boundary discovery without narrowing scope
 
-- GIVEN [`scripts/checks/check_import_boundary_contracts.py`](../../../scripts/checks/check_import_boundary_contracts.py)
-  runs inside `python -m scripts.run.run_policy --mode full`
+- GIVEN
+  [`import_contracts.py`][ref-1]
+  runs inside `di-effect policy run --mode full`
 - WHEN the checker resolves candidate files through repo-backed listing and derives both violation
   classes from one parse pass per file
 - THEN it MAY reuse those accelerators
@@ -378,17 +382,20 @@ to optimizations that preserve repo-wide proof scope.
 
 #### Scenario: full mode reuses single-pass py36 compatibility analysis without narrowing scope
 
-- GIVEN [`scripts/checks/check_py36_compat.py`](../../../scripts/checks/check_py36_compat.py)
-  runs inside `python -m scripts.run.run_policy --mode full`
+- GIVEN
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/compat/py36.py`
+    ([source][ref-2])
+  runs inside `di-effect policy run --mode full`
 - WHEN the checker parses each file with Python 3.6 syntax rules once and derives compatibility
   findings from consolidated tree analysis
 - THEN it MAY reuse those accelerators
-- AND it MUST still evaluate every file in the configured py36 compatibility surface
+- AND it MUST still evaluate every file in the configured py36 compatibility boundary
 
 #### Scenario: full mode reuses hint-gated compat import analysis without narrowing scope
 
-- GIVEN [`scripts/checks/check_compat_imports.py`](../../../scripts/checks/check_compat_imports.py)
-  runs inside `python -m scripts.run.run_policy --mode full`
+- GIVEN
+  [`compat.py`][ref-3]
+  runs inside `di-effect policy run --mode full`
 - WHEN the checker skips files that lack compat-policy text hints, derives import and attribute
   violations from one main tree walk, and resolves inline `-c` payloads only when source text can
   contain them
@@ -398,8 +405,9 @@ to optimizations that preserve repo-wide proof scope.
 
 #### Scenario: full mode keeps tracked repo-root startup hooks inside compat-import scope
 
-- GIVEN [`scripts/checks/check_compat_imports.py`](../../../scripts/checks/check_compat_imports.py)
-  runs inside `python -m scripts.run.run_policy --mode full`
+- GIVEN
+  [`compat.py`][ref-4]
+  runs inside `di-effect policy run --mode full`
 - AND tracked repo-root startup hooks such as `repo_path_bootstrap.py`, `conftest.py`, or
   `sitecustomize.py` exist outside package source roots
 - WHEN the checker resolves the compat-import surface through its configured extra paths
@@ -409,8 +417,10 @@ to optimizations that preserve repo-wide proof scope.
 
 #### Scenario: full mode reuses cached MCP render-contract composition without narrowing scope
 
-- GIVEN [`scripts/checks/check_mcp_render_contract.py`](../../../scripts/checks/check_mcp_render_contract.py)
-  runs inside `python -m scripts.run.run_policy --mode full`
+- GIVEN
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/mcp/render.py`
+    ([source][ref-5])
+  runs inside `di-effect policy run --mode full`
 - WHEN the checker reuses one per-invocation render context with cached base-template,
   component-resource, profile-overlay, and merged-profile payloads plus preloaded target rules
 - THEN it MAY reuse those accelerators
@@ -428,7 +438,9 @@ inherited manifest scope when the active policy run requires repo-wide validatio
 #### Scenario: SSOT metadata check reuses the resolved changed scope
 
 - GIVEN a changed-only proof lane materializes a concrete changed-file scope
-- AND [`scripts/checks/check_ssot_metadata.py`](../../../scripts/checks/check_ssot_metadata.py)
+- AND
+  `packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py`
+    ([source][ref-6])
   runs without explicit markdown paths and without `--all`
 - WHEN the checker resolves its targets
 - THEN it MUST scan only changed governed SSOT markdown files
@@ -441,55 +453,64 @@ and MUST use a managed short pytest temp root so Windows proof paths remain boun
 
 #### Scenario: changed tests scrub hook-control env and use managed basetemp
 
-- GIVEN `python -m scripts.run.run_changed_tests` is launched from a hook or policy runtime that
-  already exports `DI_EFFECT_CHANGED_FILES_MANIFEST` or `DI_EFFECT_PRE_PUSH_*` control env vars
-- WHEN it delegates to `python -m scripts.run.run_tests`
+- GIVEN `di-effect test changed` is launched from a hook or policy runtime that already exports
+  `DI_EFFECT_CHANGED_FILES_MANIFEST` or `DI_EFFECT_PRE_PUSH_*` control env vars
+- WHEN it delegates to `di-effect test run`
 - THEN it MUST clear the manifest and hook-control env vars from the child test process
 - AND it MUST preserve only test-runner env required by the selected proof surface, such as
   `DI_EFFECT_PROPERTY_TESTS`
 - AND it MUST pass `--basetemp var/tmp/pytest` so the delegated pytest run uses the managed short
-  temp root
-  changed-only scope
+  temp root changed-only scope
 
-### Requirement: Changed-Test Proof Prefers Precise Targets Before Fallback Scope
+### Requirement: Changed-Test Proof Uses Structural Routing Before Fallback Scope
 
-The repository MUST prefer exact mirrored tests and explicit impact-map companions before falling
-back to coarse directory targets when `python -m scripts.run.run_changed_tests` resolves impacted
-proof for changed files.
+The repository MUST prefer exact mirrored tests and structural dependency targets before falling
+back to coarse directory targets when `di-effect test changed` resolves impacted proof for changed
+files.
 
-#### Scenario: exact mirrored script test suppresses generic fallback
-
-- GIVEN [`scripts/run/run_changed_tests.py`](../../../scripts/run/run_changed_tests.py) changes
-- AND the selector can resolve
-  [`tests/unit/scripts/test_run_changed_tests.py`](../../../tests/unit/scripts/test_run_changed_tests.py)
-- AND the impact map still defines a generic fallback for `scripts/**`
-- WHEN impacted tests are collected
-- THEN the selector MUST include the exact mirrored test file
-- AND it MUST NOT include the generic [`tests/unit/scripts/`](../../../tests/unit/scripts/)
-  fallback directory for that path
-
-#### Scenario: explicit impact companions extend exact selection without reintroducing coarse scope
-
-- GIVEN [`scripts/ops/bootstrap_agentic_team_workspace.py`](../../../scripts/ops/bootstrap_agentic_team_workspace.py)
-  changes
-- AND the selector can resolve
-  [`tests/unit/scripts/test_bootstrap_agentic_team_workspace.py`](../../../tests/unit/scripts/test_bootstrap_agentic_team_workspace.py)
-- AND the impact map declares additional stable companion tests for host resolution, port waits,
-  and role matrix behavior
-- WHEN impacted tests are collected
-- THEN the selector MUST include both the exact mirrored test and the declared companion tests
-- AND it MUST still suppress unrelated fallback directories for that path
-
-#### Scenario: explicit package-to-script dependency suppresses package-wide fallback
+#### Scenario: exact mirrored changed-tests entrypoint test suppresses generic fallback
 
 - GIVEN
-  [`packages/di-effect-tooling/src/di_effect_tooling/repo/collaboration_hardening_opportunity_engine.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/collaboration_hardening_opportunity_engine.py)
+  [`run.py`][ref-7]
   changes
-- AND the impact map declares
-  [`tests/unit/scripts/test_harden_collaboration.py`](../../../tests/unit/scripts/test_harden_collaboration.py)
-  as the stable dependent proof
+- AND the selector can resolve
+  `tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py`
+    ([source][ref-8])
 - WHEN impacted tests are collected
-- THEN the selector MUST include that declared dependent proof
+- THEN the selector MUST include the exact mirrored test file
+- AND it MUST NOT include the generic
+  [`tests/unit/di_effect_tooling/repo/commands/`][ref-9]
+  fallback directory for that path
+
+#### Scenario: structural script dependents extend exact selection without reintroducing coarse scope
+
+- GIVEN
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/ops`
+    `bootstrap_agentic_team_workspace.py`
+    ([source][ref-10])
+  changes
+- AND the selector can resolve
+  `tests/unit/packages/di-effect-tooling/src/di_effect_tooling/repo/commands/ops`
+    `test_bootstrap_agentic_team_workspace.py`
+    ([source][ref-11])
+- AND host resolution and port-wait tests import that script surface directly
+- WHEN impacted tests are collected
+- THEN the selector MUST include both the exact mirrored test and the structural companion tests
+- AND it MUST still suppress unrelated fallback directories for that path
+
+#### Scenario: structural package-to-script dependency suppresses package-wide fallback
+
+- GIVEN
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity`
+    `collaboration_hardening.py`
+    ([source][ref-12])
+  changes
+- AND
+  `tests/unit/di_effect_tooling/repo/opportunity/cli/test_collaboration_hardening.py`
+    ([source][ref-13])
+  imports that package surface through the governed script consumer
+- WHEN impacted tests are collected
+- THEN the selector MUST include that structural dependent proof
 - AND it MUST NOT fall back to the whole
   [`tests/unit/di_effect_tooling/`](../../../tests/unit/di_effect_tooling/) package directory for
   that path
@@ -497,13 +518,13 @@ proof for changed files.
 ### Requirement: Universal Gate Handoff Proof Routing Stays Surface-Specific
 
 The repository MUST keep `handoff-recovery-contract` in the compiled universal gate scoped to
-handoff-specific scripts and handoff report or artifact surfaces, and MUST keep those scopes
-aligned with the agent-neutral handoff defaults.
+handoff-specific scripts and handoff report or artifact surfaces, and MUST keep those scopes aligned
+with the agent-neutral handoff defaults.
 
 #### Scenario: generic collaboration-runtime config does not select handoff proof
 
 - GIVEN commit-stage universal-gate routing for
-  [`.config/tooling/agents/profiles/interactive.toml`](../../../.config/tooling/agents/profiles/interactive.toml)
+  [`.config/tooling/control_plane/profiles/interactive.toml`][ref-14]
 - WHEN the plan is compiled
 - THEN the path MAY still resolve to `collaboration-runtime`
 - AND the plan MUST NOT include `handoff-recovery-contract`
@@ -511,7 +532,9 @@ aligned with the agent-neutral handoff defaults.
 #### Scenario: generic proof-fabric script does not select handoff proof
 
 - GIVEN commit-stage universal-gate routing for
-  [`scripts/checks/check_work_tracking_control_plane_lock.py`](../../../scripts/checks/check_work_tracking_control_plane_lock.py)
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli`
+    `work_tracking/control_plane_lock.py`
+    ([source][ref-15])
 - WHEN the plan is compiled
 - THEN the path MUST resolve to `proof-fabric`
 - AND the plan MUST NOT include `handoff-recovery-contract`
@@ -519,13 +542,15 @@ aligned with the agent-neutral handoff defaults.
 #### Scenario: handoff-specific surfaces still select handoff proof
 
 - GIVEN commit-stage universal-gate routing for
-  [`scripts/checks/check_handoff_recovery_contract.py`](../../../scripts/checks/check_handoff_recovery_contract.py)
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/runtime`
+    `handoff_recovery.py`
+    ([source][ref-16])
 - OR a path under `var/reports/agent_session_handoffs/`
 - OR a path under `var/artifacts/handoffs/`
 - WHEN the plan is compiled
 - THEN the plan MUST include `handoff-recovery-contract`
-- AND stale coordination-runtime roots such as `var/tools/agents/` MUST NOT define handoff-proof
-  scope
+- AND stale coordination-runtime roots such as `var/tools/control_plane/` MUST NOT define
+  handoff-proof scope
 
 ### Requirement: Collaboration Runtime Paths Select Dedicated Commit Proofs
 
@@ -545,41 +570,47 @@ their semantics instead of leaving those paths unproved or borrowing unrelated p
 #### Scenario: interactive collaboration profile selects execution-boundary proof
 
 - GIVEN commit-stage universal-gate routing for
-  [`.config/tooling/agents/profiles/interactive.toml`](../../../.config/tooling/agents/profiles/interactive.toml)
-- OR [`.config/tooling/agents/profiles/unattended.toml`](../../../.config/tooling/agents/profiles/unattended.toml)
-- OR [`.config/tooling/agents/git.toml`](../../../.config/tooling/agents/git.toml)
-- OR [`.config/tooling/agents/git.unattended.toml`](../../../.config/tooling/agents/git.unattended.toml)
+  [`.config/tooling/control_plane/profiles/interactive.toml`][ref-17]
+- OR
+  [`.config/tooling/control_plane/profiles/unattended.toml`][ref-18]
+- OR [`.config/tooling/control_plane/git.toml`](../../../.config/tooling/control_plane/git.toml)
+- OR
+  [`.config/tooling/control_plane/git.unattended.toml`][ref-19]
 - WHEN the plan is compiled
 - THEN the plan MUST include `execution-boundary`
 - AND those profile paths MUST NOT be left without commit-stage proof routing
 
-### Requirement: Universal Gate Supports Explicit Fast-Fail Execution
+### Requirement: Command-Plane Proof Execution Uses Explicit Changed-Scope Gates
 
-The repository-local universal gate MUST remain observe-only by default, MUST execute selected
-proof-set commands only when an operator explicitly passes `--execute`, and MUST surface selected
-governing principles in plan payloads and chronicle entries for both modes.
+Repository-local proof execution MUST run through registered command-plane tools and explicit
+changed-scope sources. It MUST NOT require a standalone universal-gate command surface to plan or
+execute proof sets.
 
-#### Scenario: plan and run chronicle entries retain selected principles
+#### Scenario: changed-scope proof commands retain explicit scope and policy attribution
 
-- GIVEN an operator runs `python -m scripts.run.run_universal_gate --stage commit system/pivots.toml`
-- WHEN the universal gate compiles its observe-mode plan or appends run chronicle entries
-- THEN the plan MUST include selected `principles` and `summary.principle_count`
-- AND plan chronicle entries MUST record `principle_ids`
-- AND run chronicle entries MUST record `principle_count` whether the gate stays observe-only or executes
+- GIVEN an operator materializes changed-scope governance facts with
+  `di-effect repo changed-scope materialize-governance-facts --working-tree-scope`
+- AND runs `di-effect policy run --mode fast --governance-facts-manifest <manifest>`
+- WHEN proof commands select policy and test gates from the command-plane registry
+- THEN the selected changed-scope source MUST remain explicit in the command payload or
+  governance-facts manifest
+- AND selected proof obligations MUST remain attributable to the governing principles or policy
+  contracts that selected them
+- AND execution MUST fail closed when no explicit changed-scope source is available
 
-### Requirement: Universal Gate Report Summarizes Execution Breakdown
+### Requirement: Proof Execution Evidence Summarizes Command-Plane Runs
 
-The repository MUST provide a derived universal-gate summary report that aggregates existing
-`kernel.chronicle` rows with `entry_kind = plan` and `entry_kind = run` into operator-readable
-execution, routing, and tightening signals.
+The repository MUST summarize proof execution from current command-plane reports, evidence
+artifacts, or chronicle rows without introducing retired universal-gate report commands.
 
-#### Scenario: report summarizes principle frequency and uniqueness
+#### Scenario: proof summary preserves routing and execution signals
 
-- GIVEN universal-gate plan chronicle entries record selected `principle_ids`
-- WHEN `python -m scripts.maintenance.generate_universal_gate_report` builds the summary report
-- THEN it MUST emit principle frequency rows and a unique principle count in JSON and Markdown
-- AND the rendered report MUST expose the observed top principles without changing proof routing or
-  verdicts
+- GIVEN policy and changed-test proof commands emit structured report metadata or evidence rows
+- WHEN operators inspect proof execution summaries through registered command-plane report or check
+  surfaces
+- THEN the summary MUST expose command, scope-source, selected proof, and verdict information
+- AND the rendered report MUST expose tightening signals without changing proof routing or verdicts
+- AND retired universal-gate report command IDs MUST remain absent from the command-plane registry
 
 ### Requirement: Governed CLI Reports Share Structured Section Payloads
 
@@ -599,8 +630,8 @@ adapter carries machine-readable fields.
 - GIVEN a check script emits a failure report through `emit_check_failure_report(...)`
 - WHEN the report is built from validation issues or remediation hints
 - THEN the rendered human-facing text MUST come from the shared section payload contract
-- AND the emitted report metadata MUST include `level = "error"`, `report_type = "check_failure"`,
-  a stable report title, and structured section payloads
+- AND the emitted report metadata MUST include `level = "error"`, `report_type = "check_failure"`, a
+  stable report title, and structured section payloads
 
 #### Scenario: MCP and resource reports reuse the same section payload contract
 
@@ -619,9 +650,9 @@ adapter carries machine-readable fields.
 
 ### Requirement: Opportunity Learning Bundle Tunes Skill And Refactor Lanes
 
-The proof lane MUST run opportunity learning through one bundled orchestration that tunes both
-skill and refactor lanes, verifies fresh discovery and sync artifacts, and summarizes
-skip/convergence outcomes before unattended execution is reported.
+The proof lane MUST run opportunity learning through one bundled orchestration that tunes both skill
+and refactor lanes, verifies fresh discovery and sync artifacts, and summarizes skip/convergence
+outcomes before unattended execution is reported.
 
 #### Scenario: unattended bundle uses canary skill sync
 
@@ -651,22 +682,21 @@ skip/convergence outcomes before unattended execution is reported.
 - WHEN the bundle emits operator-facing sync summaries
 - THEN it MUST expose an `open_skips` summary that distinguishes `fresh_open`, `stale_open`, and
   unknown-age already-open skips
-- AND the learning/runtime helper that interprets the sync report MUST preserve the same
-  breakdown for downstream schedule and operator surfaces
+- AND the learning/runtime helper that interprets the sync report MUST preserve the same breakdown
+  for downstream schedule and operator surfaces
 
 ### Requirement: Full Policy Mode Preserves Governed Full-Scan Semantics
 
-The repository MUST preserve repo-wide semantics when it runs
-`python -m scripts.run.run_policy --mode full`; every governed proof-lane step whose normative
-contract is repo-wide MUST execute with repo-wide scope and MUST NOT silently degrade to
-changed-only semantics.
+The repository MUST preserve repo-wide semantics when it runs `di-effect policy run --mode full`;
+every governed proof-lane step whose normative contract is repo-wide MUST execute with repo-wide
+scope and MUST NOT silently degrade to changed-only semantics.
 
 #### Scenario: SSOT metadata root fallback becomes explicit advisory full scan
 
 - GIVEN a repo-wide or catalog-style doc proof plan only has broad SSOT root targets rather than
   explicit markdown files
 - WHEN it materializes the SSOT metadata step command
-- THEN the lane MUST call `python -m scripts.checks.check_ssot_metadata --all`
+- THEN the lane MUST call `di-effect docs check quality ssot-metadata --all`
 - AND advisory full-scan planning MAY add `--warn-only` without redefining changed-only behavior
 
 #### Scenario: changed-scope doc proof keeps explicit markdown targets
@@ -678,43 +708,44 @@ changed-only semantics.
 
 #### Scenario: compatibility authority proof stays repo-wide in full mode
 
-- GIVEN `scripts/checks/check_compat_capability_authority.py` runs inside
-  `python -m scripts.run.run_policy --mode full`
+- GIVEN
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/compat/capability_authority.py`
+  runs inside `di-effect policy run --mode full`
 - WHEN the lane materializes the governed full-mode policy steps
 - THEN it MUST execute the check against its configured repo-wide scan roots
 - AND it MUST NOT silently narrow that proof to changed-only files or one package-local scope
 
 ### Requirement: Local CI Pipeline Mirrors Hosted CI Validation Surfaces
 
-The local CI pipeline MUST validate hosted CI definitions through a shared hosted-CI stage
-that can cover GitHub and GitLab providers without thickening the pipeline entrypoint.
+The local CI pipeline MUST validate hosted CI definitions through a shared hosted-CI stage that can
+cover GitHub and GitLab providers without thickening the pipeline entrypoint.
 
 #### Scenario: local CI pipeline runs one shared hosted-CI stage
 
-- GIVEN `scripts.run.run_ci_pipeline` builds its stage plan
+- GIVEN `di_effect_tooling.repo.ci.pipeline.control` builds its stage plan
 - WHEN hosted CI validation is enabled
 - THEN it MUST include one `hosted_ci_lint` stage
-- AND that stage MUST call `scripts.maintenance.hosted_ci_validation`
+- AND that stage MUST call `di_effect_tooling.repo.ci.cli.templates`
 - AND the downstream `pre_commit`, policy, and test stages MUST keep their existing order
 
-#### Scenario: legacy skip flag remains accepted
+#### Scenario: compatibility skip flag remains accepted
 
 - GIVEN an operator still passes `--skip-gitlab-ci-lint`
-- WHEN `scripts.run.run_ci_pipeline` parses its CLI options
+- WHEN `di_effect_tooling.repo.ci.pipeline.control` parses its CLI options
 - THEN it MUST treat that flag as a compatibility alias for `--skip-hosted-ci-lint`
 - AND the hosted-CI validation stage MUST be skipped
 
 #### Scenario: shared hosted-CI validator can target one provider or both
 
-- GIVEN `scripts.maintenance.hosted_ci_validation` runs
+- GIVEN `di_effect_tooling.repo.ci.cli.templates` runs
 - WHEN the operator selects `--target github`, `--target gitlab`, or `--target all`
 - THEN the validator MUST run only the selected provider validations
 - AND GitLab validation MUST continue to reuse the focused GitLab helper layer
 
 ### Requirement: Hosted CI Governance Reuses One Canonical External Tool Catalog
 
-Hosted-CI-adjacent governance surfaces MUST reuse one canonical external quality tool catalog
-for mature tool metadata, target discovery, and provider execution posture.
+Hosted-CI-adjacent governance surfaces MUST reuse one canonical external quality tool catalog for
+mature tool metadata, target discovery, and provider execution posture.
 
 #### Scenario: advisory and inventory surfaces share one tool catalog
 
@@ -727,16 +758,16 @@ for mature tool metadata, target discovery, and provider execution posture.
 
 #### Scenario: inventory artifacts report external quality tool coverage
 
-- GIVEN `scripts.generate.generate_quality_tool_inventory` builds its payload
+- GIVEN `di-effect repo quality-inventory generate` builds its payload
 - WHEN mature external quality tools are discovered
 - THEN the inventory MUST include external quality tool counts and target counts
 - AND it MUST render the discovered external quality tools in the generated Markdown artifact
 
-#### Scenario: direct script entrypoints remain executable
+#### Scenario: canonical quality-inventory entrypoints remain executable
 
-- GIVEN an operator runs `python scripts/generate/generate_quality_tool_inventory.py --help`
-  or another hosted-CI-adjacent script entrypoint that imports repo-local `scripts.*` modules
-- WHEN the entrypoint initializes
+- GIVEN an operator runs `di-effect repo quality-inventory generate --help` or launches another
+  hosted-CI-adjacent script entrypoint directly from its file path
+- WHEN the invoked surface initializes
 - THEN it MUST bootstrap the repo-local import context before importing those script modules
 - AND direct script execution MUST succeed without requiring package-style invocation
 
@@ -748,7 +779,9 @@ existing candidate scope, allowed-file exemptions, and emitted finding set.
 
 #### Scenario: config-layout literal checks reuse one Python-source inventory
 
-- GIVEN [`scripts/checks/check_config_layout.py`](../../../scripts/checks/check_config_layout.py)
+- GIVEN
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/config/layout`
+    ([source][ref-20])
   runs in a proof lane
 - WHEN it validates runtime-env path literals and governed artifact path literals
 - THEN it MUST scan each candidate Python file at most once per invocation for those literal
@@ -758,7 +791,10 @@ existing candidate scope, allowed-file exemptions, and emitted finding set.
 
 #### Scenario: section-governance reuses normalized repo-relative candidates
 
-- GIVEN [`scripts/checks/check_section_governance.py`](../../../scripts/checks/check_section_governance.py)
+- GIVEN
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/cli`
+    `sections.py`
+    ([source][ref-21])
   runs in changed-only or full-scan mode
 - WHEN it resolves tracked candidates before policy filtering
 - THEN it MUST reuse one normalized repo-relative candidate inventory instead of repeatedly
@@ -767,8 +803,7 @@ existing candidate scope, allowed-file exemptions, and emitted finding set.
 
 #### Scenario: OpenSpec archive layout planning reuses one archive snapshot
 
-- GIVEN `python -m scripts.maintenance.normalize_openspec_archive_layout --check` runs in a proof
-  lane
+- GIVEN `di-effect repo openspec archive-layout --check` runs in a proof lane
 - WHEN it plans migrations, task synchronization, reference rewrites, redirect cleanup, bucket
   cleanup, and archive-directory renames
 - THEN it MUST reuse one read-only archive snapshot rather than rescanning archive markdown
@@ -777,13 +812,13 @@ existing candidate scope, allowed-file exemptions, and emitted finding set.
 
 ### Requirement: Section-Governance CLI Config Surfaces Stay Distinct
 
-The `scripts/checks/check_section_governance.py` proof-lane entrypoint MUST keep the shared CLI
-runtime-config surface distinct from the section-governance policy-config surface so direct help
-rendering, direct invocation, and proof-lane composition remain warning-free and unambiguous.
+The section-governance proof-lane entrypoint MUST keep the shared CLI runtime-config surface
+distinct from the section-governance policy-config surface so direct help rendering, direct
+invocation, and proof-lane composition remain warning-free and unambiguous.
 
 #### Scenario: help renders shared and policy config flags without collision
 
-- GIVEN an operator runs `python -m scripts.checks.check_section_governance --help`
+- GIVEN an operator runs `di-effect repo check governance sections --help`
 - WHEN the command registers shared CLI adapter options and section-governance business options
 - THEN it MUST expose the shared runtime-config flag on `--config`
 - AND it MUST expose the section-governance policy path on a distinct flag
@@ -791,7 +826,7 @@ rendering, direct invocation, and proof-lane composition remain warning-free and
 
 #### Scenario: policy lane keeps the shared config contract intact
 
-- GIVEN `python -m scripts.run.run_policy --mode fast --changed-only` materializes the
+- GIVEN `di-effect policy run --mode fast --changed-only` materializes the
   `check_section_governance` step
 - WHEN the proof lane composes the script through the shared CLI adapter
 - THEN the step MUST preserve the shared `--config` runtime meaning
@@ -809,8 +844,8 @@ shadow entrypoint for non-hook callers.
 - GIVEN `.githooks/pre-commit` already runs inside a host Python process
 - AND it needs to execute one Docker-backed shadow command with streamed output and index-lock retry
 - WHEN the hook dispatches that serial shadow lane
-- THEN it MUST call the host-side shadow runtime directly instead of spawning
-  `python -m scripts.run.run_docker_shadow_exec`
+- THEN it MUST call the host-side shadow runtime directly instead of spawning the retained
+  docker-shadow CLI wrapper
 - AND it MUST preserve shadow-root reuse, sync-back behavior, and captured stdout semantics for
   autofix retry decisions
 
@@ -824,10 +859,12 @@ shadow entrypoint for non-hook callers.
 
 #### Scenario: parallel capture lanes retain the wrapper boundary when needed
 
-- GIVEN `.githooks/pre-push` runs parallel Docker-backed template checks with isolated captured output
+- GIVEN `.githooks/pre-push` runs parallel Docker-backed template checks with isolated captured
+  output
 - WHEN the hook executes those parallel workers
 - THEN it MAY keep the existing wrapper-command path for deterministic capture isolation
-- AND the serial direct-runtime optimization MUST NOT weaken proof coverage or alter operator-visible results
+- AND the serial direct-runtime optimization MUST NOT weaken proof coverage or alter
+  operator-visible results
 
 ### Requirement: Hosted OpenSpec Smoke Uses A Repo-Bootstrapped Entrypoint
 
@@ -838,14 +875,14 @@ that bootstraps repo paths before delegating to the canonical MCP smoke command.
 
 - GIVEN the hosted GitHub Actions policy lane evaluates a diff that touches OpenSpec-sensitive paths
 - WHEN the OpenSpec MCP smoke step runs
-- THEN the lane MUST execute `python -m scripts.run.run_mcp_smoke --use-ai-config --servers openspec`
+- THEN the lane MUST execute `di-effect workspace mcp smoke --use-ai-config --servers openspec`
 - AND the hosted YAML MUST keep the smoke step diff-scoped
 
 #### Scenario: GitLab CI routes OpenSpec-sensitive smoke through the wrapper
 
 - GIVEN the hosted GitLab policy lane evaluates a diff that touches OpenSpec-sensitive paths
 - WHEN the OpenSpec MCP smoke step runs
-- THEN the lane MUST execute `python -m scripts.run.run_mcp_smoke --use-ai-config --servers openspec`
+- THEN the lane MUST execute `di-effect workspace mcp smoke --use-ai-config --servers openspec`
 - AND the hosted YAML MUST keep the smoke step diff-scoped
 
 #### Scenario: Non-OpenSpec diffs skip hosted smoke
@@ -865,15 +902,17 @@ repo-local MCP config file.
 
 - GIVEN the hosted GitHub Actions policy lane evaluates an OpenSpec-sensitive diff
 - WHEN the OpenSpec MCP smoke step runs
-- THEN the lane MUST run `python -m scripts.sync.sync_local_mcp_config --ensure-venv`
-- AND it MUST run `python -m scripts.run.run_mcp_smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --servers openspec`
+- THEN the lane MUST run `di-effect workspace mcp sync-local-clients --ensure-venv`
+- AND it MUST run
+  `di-effect workspace mcp smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --servers openspec`
 
 #### Scenario: GitLab CI prepares repo-local MCP runtime before hosted smoke
 
 - GIVEN the hosted GitLab policy lane evaluates an OpenSpec-sensitive diff
 - WHEN the OpenSpec MCP smoke step runs
-- THEN the lane MUST run `python -m scripts.sync.sync_local_mcp_config --ensure-venv`
-- AND it MUST run `python -m scripts.run.run_mcp_smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --servers openspec`
+- THEN the lane MUST run `di-effect workspace mcp sync-local-clients --ensure-venv`
+- AND it MUST run
+  `di-effect workspace mcp smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --servers openspec`
 
 #### Scenario: Non-OpenSpec diffs do not force MCP runtime preparation
 
@@ -917,7 +956,8 @@ evaluation, and MUST skip cleanly for targets outside the managed release-promot
 - GIVEN hosted CI evaluates a merge or pull request targeting `staging`
 - WHEN the branch-promotion policy check runs through `run_policy`
 - THEN the check MUST skip
-- AND release-promotion enforcement MUST remain limited to the tracked integration and release branches
+- AND release-promotion enforcement MUST remain limited to the tracked integration and release
+  branches
 
 ### Requirement: Hosted GitLab Proof Lanes Stay Within Runner-Safe Validation Scope
 
@@ -950,8 +990,8 @@ are not CI-safe in the hosted runner environment.
 - AND the remaining fallback is the Docker-backed `gitlab-ci-local` emulator
 - WHEN the hosted runner cannot execute Docker-backed GitLab validation safely
 - THEN auto-selection MUST NOT choose `gitlab-ci-local`
-- AND the hosted validation entrypoint MUST emit an explicit skip instead of failing only because
-  no CI-safe GitLab validator backend is available
+- AND the hosted validation entrypoint MUST emit an explicit skip instead of failing only because no
+  CI-safe GitLab validator backend is available
 
 ### Requirement: Hosted GitLab Proof Lanes Bootstrap Git For Git-Aware Steps
 
@@ -1000,8 +1040,9 @@ reporting helpers that depend on repository Python path setup.
 
 #### Scenario: direct file-path execution defers reporting imports until after bootstrap
 
-- GIVEN `scripts/checks/check_pipeline_specs.py` is loaded directly from its file path in a Python
-  process without repository `PYTHONPATH`
+- GIVEN
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/resources/pipeline_specs.py`
+  is loaded directly from its file path in a Python process without repository `PYTHONPATH`
 - WHEN the module later runs its validation entrypoint
 - THEN repository bootstrap MUST complete before repo-local reporting helpers are imported
 - AND the module MUST remain loadable without import-time repository path failures
@@ -1032,22 +1073,21 @@ their proof scope to the current CI diff instead of the whole repository.
 
 ### Requirement: Compatibility Proofs Preserve Optional-Backend Failure Signals
 
-Compatibility proofs MUST keep optional-backend import failures and legacy export checks observable
-on supported runtime surfaces.
+Compatibility proofs MUST keep optional-backend import failures and compatibility export checks
+observable on supported runtime surfaces.
 
 #### Scenario: explicit backend selection raises deterministic import failures
 
 - GIVEN compat validation requests the `immutables` or `pyrsistent` map backend explicitly
 - WHEN the backend dependency is unavailable
 - THEN the compat helper MUST raise `ImportError` from the backend load path
-- AND the failure MUST remain interceptable through the standard import hook path used by the
-  proof
+- AND the failure MUST remain interceptable through the standard import hook path used by the proof
 
-#### Scenario: legacy export checks remain importable on wrapper surfaces
+#### Scenario: compatibility export checks remain importable on wrapper surfaces
 
 - GIVEN proof lanes or tests import compatibility names from runtime wrapper modules
 - WHEN the underlying helpers move to narrower modules
-- THEN those legacy names MUST remain importable from the wrapper surfaces
+- THEN those compatibility names MUST remain importable from the wrapper surfaces
 - AND validation MUST not need to retarget deeper private modules just to observe the supported
   contract
 
@@ -1088,8 +1128,8 @@ drift, skipping unchanged open tasks, and downgrading unsafe mutation requests t
 - GIVEN an open task already exists and matches the current generated task spec
 - WHEN the planner evaluates the opportunity
 - THEN it MUST skip duplicate creation with reason `already_open`
-- AND downstream skill-opportunity runtime MUST classify that reason as a converged skip rather
-  than a learning sample
+- AND downstream skill-opportunity runtime MUST classify that reason as a converged skip rather than
+  a learning sample
 
 #### Scenario: preview actions stay neutral in dry-run feedback
 
@@ -1115,17 +1155,19 @@ proof.
 
 #### Scenario: agentic workflow summary requires tracked evidence and next steps
 
-- GIVEN `scripts.run.run_agentic_workflow` writes one summary artifact
-- WHEN `scripts.checks.check_agentic_workflow_summary_contract` validates that artifact
+- GIVEN `di_effect_tooling.workflow.execution.agentic_workflow` writes one summary artifact
+- WHEN `di_effect_tooling.repo.control_plane.checks.runtime.workflow_summary` validates that
+  artifact
 - THEN the summary MUST include the tracked required-reading set
 - AND it MUST include non-empty `evidence_refs` and `next_steps` fields
 - AND each referenced evidence file MUST resolve inside the evidence directory
 
 #### Scenario: latest handoff contract requires batch-relative evidence and remediation guidance
 
-- GIVEN `scripts.maintenance.generate_handoff_recovery_contract` writes one contract for the latest
+- GIVEN `di-effect repo governance report handoff-recovery` writes one contract for the latest
   handoff batch
-- WHEN `scripts.checks.check_handoff_recovery_contract` validates that contract
+- WHEN `di_effect_tooling.repo.control_plane.checks.runtime.handoff_recovery` validates that
+  contract
 - THEN the contract MUST include non-empty `next_steps`
 - AND any listed `evidence_refs` MUST be unique batch-relative file paths
 - AND the checker MUST fail when the batch path or an evidence reference does not resolve
@@ -1133,7 +1175,7 @@ proof.
 #### Scenario: empty handoff state still produces actionable guidance
 
 - GIVEN no handoff batches exist under the tracked handoff root
-- WHEN `scripts.maintenance.generate_handoff_recovery_contract` writes the empty-state contract
+- WHEN `di-effect repo governance report handoff-recovery` writes the empty-state contract
 - THEN the contract MAY emit empty `evidence_refs`
 - AND it MUST still emit non-empty `next_steps` that explain how to create the first handoff batch
 
@@ -1144,8 +1186,8 @@ MUST fail fast when generated governance surfaces drift from their canonical sou
 
 #### Scenario: changed-only fast policy includes structural governance checks
 
-- GIVEN `python -m scripts.run.run_policy --mode fast --changed-only` touches repo-root or agent
-  guidance surfaces
+- GIVEN `di-effect policy run --mode fast --changed-only` touches repo-root or agent guidance
+  surfaces
 - WHEN the repo-structure proof lane is compiled
 - THEN it MUST include dedicated repo-root layout and agent-guide contract checks
 - AND those checks MUST run as proof surfaces instead of remaining narrative guidance only
@@ -1153,7 +1195,7 @@ MUST fail fast when generated governance surfaces drift from their canonical sou
 #### Scenario: fast doc checks fail on stale generated registry or auto-block surfaces
 
 - GIVEN changed markdown touches governed docs such as `framework-overview.md` or registry views
-- WHEN `python -m scripts.run.run_doc_checks_fast` executes
+- WHEN `di-effect docs check fast` executes
 - THEN it MUST run generated registry-sync and auto-block freshness checks
 - AND the lane MUST fail until those generated surfaces are synchronized
 
@@ -1166,20 +1208,18 @@ MUST fail fast when generated governance surfaces drift from their canonical sou
 
 ### Requirement: Full Policy Pydoclint Reuses Available Diff Scope
 
-`run_policy` MUST reuse available changed-file scope for the `pydoclint` policy
-step and MUST NOT fall back to repo-wide docstring lint when the current
-worktree diff is known and contains no eligible Python targets.
+`run_policy` MUST reuse available changed-file scope for the `pydoclint` policy step and MUST NOT
+fall back to repo-wide docstring lint when the current worktree diff is known and contains no
+eligible Python targets.
 
 #### Scenario: full policy with docs-only diff skips pydoclint
 
-- GIVEN `python -m scripts.run.run_policy --mode full` resolves changed files
-  for the current worktree
-- AND the resolved diff contains only non-Python changes such as docs or config
-  files
+- GIVEN `di-effect policy run --mode full` resolves changed files for the current worktree
+- AND the resolved diff contains only non-Python changes such as docs or config files
 - WHEN the policy step graph is assembled
 - THEN `Check pydoclint` MUST NOT be emitted
-- AND the proof lane MUST NOT widen to repo-wide `pydoclint` solely because no
-  eligible Python targets were touched
+- AND the proof lane MUST NOT widen to repo-wide `pydoclint` solely because no eligible Python
+  targets were touched
 
 #### Scenario: unavailable diff keeps full-scope fallback available
 
@@ -1240,10 +1280,298 @@ while still failing when populated source state produces missing or stale genera
 - AND the empty-state allowance MUST NOT weaken populated-state drift detection
 
 ### Requirement: Parity Verification
-The system MUST provide a 'ParityHarness' capable of comparing step-level outputs between different runner implementations.
+
+The system MUST provide a 'ParityHarness' capable of comparing step-level outputs between different
+runner implementations.
 
 #### Scenario: Golden Pipeline Parity
+
 - Given a validated golden pipeline spec
-- When executed through both legacy and IR-first runners
+- When executed through both baseline and IR-first runners
 - Then all step results MUST be bit-for-bit identical.
 
+[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/imports/contracts.py
+[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/imports/portability.py
+[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/imports/portability.py
+[ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/cli/run.py
+[ref-9]: ../../../tests/unit/di_effect_tooling/repo/commands/
+[ref-14]: ../../../.config/tooling/control_plane/profiles/interactive.toml
+[ref-17]: ../../../.config/tooling/control_plane/profiles/interactive.toml
+[ref-18]: ../../../.config/tooling/control_plane/profiles/unattended.toml
+[ref-19]: ../../../.config/tooling/control_plane/git.unattended.toml
+
+[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/py36.py
+[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/mcp/render.py
+[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py
+[ref-8]: ../../../tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py
+[ref-10]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/ops/bootstrap_agentic_team_workspace.py
+[ref-11]: ../../../tests/unit/di_effect_tooling/repo/commands/ops/test_bootstrap_agentic_team_workspace.py
+[ref-12]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/collaboration_hardening.py
+[ref-13]: ../../../tests/unit/di_effect_tooling/repo/opportunity/cli/test_collaboration_hardening.py
+[ref-15]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py
+[ref-16]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/runtime/handoff_recovery.py
+[ref-20]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/config/layout
+[ref-21]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/cli/sections.py
+
+### Requirement: Proof Execution Uses Registered Command-Plane Changed-Scope Gates
+
+Repository-local proof execution MUST run through registered command-plane tools and
+explicit changed-scope governance facts. Retired universal-gate command and report IDs
+MUST NOT be restored as compatibility facades.
+
+#### Scenario: policy proof execution consumes explicit governance facts
+
+- GIVEN changed-scope governance facts were materialized through the registered command
+  plane
+- WHEN policy proof execution runs with a governance-facts manifest
+- THEN the selected scope source MUST remain explicit
+- AND the selected proof obligations MUST stay attributable to their governing policy
+  contracts
+- AND proof execution MUST fail closed when no explicit scope source is available
+
+#### Scenario: retired universal-gate command IDs stay absent
+
+- GIVEN the command-plane registry is the public command authority
+- WHEN registry tests inspect governance command IDs
+- THEN retired universal-gate command and report IDs MUST be absent
+- AND no governance-kernel registry extension MAY be restored as a compatibility surface
+
+### Requirement: Mapping-Helper Proof Rules Derive From Tracked Repo Policy
+
+The mapping-helper proof lane MUST keep
+
+```text
+packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/text_boundary_usage.py
+```
+
+as its stable CLI entrypoint, but its governed rule inventory MUST be derived from a
+tracked repo policy surface through typed loader code instead of a hard-coded Python
+constant block.
+
+#### Scenario: checker loads governed inventory from tracked policy
+
+- GIVEN maintainers update mapping-helper proof inventory
+- WHEN
+
+  ```text
+  packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/text_boundary_usage.py
+  ```
+
+  resolves scan roots, allowlists, helper exception rules, TOML write markers, or
+  operator hint text
+
+- THEN it MUST source those values from `.config/tooling/repo/mapping_helper_usage.toml`
+  through `di_effect_tooling.repo.mapping_helper_usage_policy`
+- AND the proof lane MUST preserve the existing `check_mapping_helper_usage.py`
+  execution surface
+- AND violation categories and operator guidance MUST remain semantically equivalent to
+  the pre-policy behavior
+
+### Requirement: Python AST Proof Lanes Reuse One Bound Alias-Family Kernel
+
+Python proof lanes that repeat the same import-alias family mechanics MUST be able to
+bind projected-module and imported-symbol alias families from one shared AST resolution
+kernel while preserving their existing diagnostics and local policy ownership.
+
+#### Scenario: mapping-helper proof checks reuse bound alias-family resolvers
+
+- GIVEN `check_mapping_helper_usage.py` needs multiple JSON, TOML, text IO, loader, and
+  hook alias families over the same shared AST resolution primitives
+- WHEN it binds those repeated families from the shared resolution kernel
+- THEN it MAY reuse one bound alias-family helper for that work
+- AND the checker MUST preserve the same issue wording, collector order, and rule-local
+  policy tables as before the extraction
+
+#### Scenario: bound alias-map resolvers keep caller-controlled symbol selection
+
+- GIVEN one proof rule needs to bind a stable import source module but still vary the
+  allowed symbol set at the call site
+- WHEN it uses the shared bound alias-map resolver
+- THEN the source module binding MUST remain fixed by the shared helper
+- AND allowed symbol selection MUST remain local to the caller rather than being
+  hard-coded in the kernel
+
+### Requirement: Python AST Proof Lanes Reuse One Governed Collector Runtime Kernel
+
+Python proof lanes that scan governed repository roots MUST be able to derive allowlist
+filtering, parsed-module visitor dispatch, and reusable boundary-parse orchestration
+from one shared runtime helper while preserving their existing rule predicates and
+diagnostics.
+
+#### Scenario: mapping-helper proof checks reuse one shared collector runtime
+
+- GIVEN `check_mapping_helper_usage.py` needs to scan governed Python roots, skip
+  allowlisted paths, and run one AST collector per parsed module
+- WHEN it evaluates those orchestration mechanics
+- THEN it MAY reuse one shared Python AST collector runtime helper for that work
+- AND the checker MUST preserve the same proof entrypoint, issue wording, and collector
+  order as before the extraction
+
+#### Scenario: boundary-parse collector reuse preserves taint and root semantics
+
+- GIVEN one proof rule needs to flag parser calls whose first argument flows from a
+  governed text boundary
+- WHEN it reuses the shared boundary-parse collector runtime
+- THEN assignment-taint propagation and call matching MUST remain equivalent to the
+  pre-extraction behavior
+- AND governed root scanning MUST still support allowlist filtering and extensionless
+  githook Python entrypoints where configured
+
+### Requirement: Python AST Proof Lanes Reuse One File-Scan Runtime Kernel
+
+Filesystem-backed Python proof lanes that scan many modules MUST be able to derive
+repo-relative path iteration, AST parsing, and normalized parse-error collection from
+one shared runtime helper while preserving their stable CLI entrypoints and proof
+semantics.
+
+#### Scenario: mapping-helper and TOML parser checks reuse one runtime kernel
+
+- GIVEN repository proof checks need to scan Python modules and parse them into `ast`
+- WHEN `check_mapping_helper_usage.py` or TOML-parser helper enforcement runs
+- THEN they MAY reuse one shared Python AST file-scan runtime helper for path iteration,
+  source loading, AST parsing, and `parse error:` diagnostics
+- AND their existing proof entrypoints and issue wording MUST remain semantically
+  equivalent to the pre-extraction behavior
+
+### Requirement: Python AST Proof Lanes Reuse One Pattern-Collector Runtime Kernel
+
+Python proof lanes that dispatch one ordered pattern-rule family per parsed module MUST
+be able to reuse one shared governed pattern-collector runtime while preserving their
+existing rule builders, diagnostics, and collector ordering.
+
+#### Scenario: mapping-helper generic-helper collection reuses the shared pattern runtime
+
+- GIVEN `check_mapping_helper_usage.py` builds one ordered generic-helper rule family
+  per parsed module
+- WHEN it dispatches those rules over governed repository roots
+- THEN it MAY reuse one shared pattern-collector runtime for that orchestration
+- AND the checker MUST preserve the same issue wording, rule order, and governed root
+  scope as before the extraction
+
+#### Scenario: shared pattern runtime preserves governed filtering
+
+- GIVEN one proof lane reuses the shared pattern-collector runtime over governed roots
+- WHEN allowlisted paths or extensionless githook entrypoints are present
+- THEN allowlisted paths MUST still be skipped
+- AND configured extensionless githook Python entrypoints MUST still be scanned
+
+### Requirement: Python AST Proof Lanes Reuse One Pattern-Family Kernel
+
+Python proof lanes that repeat generic pattern families MUST be able to derive
+import-plus- attribute issue families and canonical helper-name resolution over direct
+and module-backed calls from one shared pattern helper while preserving local policy
+rows, diagnostics, and rule ordering.
+
+#### Scenario: mapping-helper generic rows expand through one shared pattern-family helper
+
+- GIVEN `check_mapping_helper_usage.py` declares local generic-helper policy rows with
+  issue text and path allowlists
+- WHEN it expands those rows into ordered import and attribute-call issue rules
+- THEN it MAY reuse one shared pattern-family helper for that expansion
+- AND the checker MUST preserve the same rule order and issue wording as before the
+  extraction
+
+#### Scenario: single-hop private-wrapper resolution accepts direct and module-backed helpers
+
+- GIVEN one proof rule needs to resolve a canonical helper name from either a direct
+  imported alias or a `module_alias.helper(...)` call
+- WHEN it uses the shared pattern-family helper-name resolver
+- THEN the resolver MUST return the canonical helper name only for allowed helper names
+- AND foreign attribute calls or unbound module aliases MUST not resolve successfully
+
+### Requirement: Python AST Proof Lanes Reuse One Ordered Issue-Pattern Kernel
+
+Python proof lanes that flag repeated AST usage shapes MUST be able to derive ordered
+import, attribute-call, and single-hop private-wrapper issue matching from one shared
+pattern helper while preserving their existing diagnostics and rule sequence.
+
+#### Scenario: mapping-helper generic-helper checks reuse one ordered pattern helper
+
+- GIVEN `check_mapping_helper_usage.py` needs to flag import-from symbols, module-backed
+  helper calls, and single-hop private-wrapper forwards inside one proof lane
+- WHEN it evaluates those repeated AST pattern mechanics
+- THEN it MAY reuse one shared Python AST pattern helper for that work
+- AND the checker MUST preserve the same issue wording and declared rule order as before
+  the extraction
+
+#### Scenario: declared pattern order remains authoritative
+
+- GIVEN one proof lane declares multiple AST issue rules over the same parsed module
+- WHEN the shared pattern helper evaluates those rules
+- THEN collected issues MUST be emitted in declared rule order
+- AND matching nodes within one rule MUST continue to preserve the helper's existing
+  traversal order
+
+### Requirement: Python AST Proof Lanes Reuse One Name-Resolution Runtime Kernel
+
+Python proof lanes that inspect import aliases or direct module-backed calls MUST be
+able to derive import alias discovery, dotted attribute resolution, direct call
+matching, and positional-or-keyword argument lookup from one shared runtime helper while
+preserving their existing rule predicates and diagnostics.
+
+#### Scenario: mapping-helper proof checks reuse one shared resolution layer
+
+- GIVEN `check_mapping_helper_usage.py` needs to resolve direct imports,
+  `from ... import ...` aliases, dotted module attributes, or direct
+  `module.function(...)` calls
+- WHEN it evaluates those low-level AST resolution mechanics
+- THEN it MAY reuse one shared Python AST resolution helper for that work
+- AND the checker MUST preserve the same proof entrypoint and issue wording as before
+  the extraction
+
+#### Scenario: positional and keyword argument lookup remain equivalent
+
+- GIVEN one proof rule needs an argument that may be passed by position or keyword
+- WHEN it reads that argument through the shared AST resolution helper
+- THEN the helper MUST return the same effective argument node as the pre-extraction
+  logic
+- AND keyword lookup MUST remain available when the positional slot is absent
+
+### Requirement: Python AST Proof Visitors Reuse One Taint-Scope Runtime Kernel
+
+Python proof lanes that track inherited name taint across `ast` visitors MUST be able to
+derive scope inheritance, assignment-target discovery, and normalized issue collection
+from one shared runtime helper while preserving their existing rule predicates and
+diagnostics.
+
+#### Scenario: mapping-helper proof visitors reuse one shared visitor mechanics layer
+
+- GIVEN `check_mapping_helper_usage.py` needs inherited scopes for line-read,
+  JSON-write, TOML-write, direct-text, or boundary-parse checks
+- WHEN it instantiates its rule-specific visitors
+- THEN those visitors MAY reuse one shared Python AST taint-scope runtime helper for
+  nested scope push/pop, assignment-target propagation, and issue collection
+- AND the checker MUST preserve the same proof entrypoint and issue wording as before
+  the extraction
+
+#### Scenario: shared target-name iteration stays stable across AST helpers
+
+- GIVEN repository AST helpers need local assignment-target names from `ast.Assign` or
+  `ast.AnnAssign` targets
+- WHEN they walk simple names, tuples, or lists
+- THEN they MUST derive those target names through one shared helper
+- AND target discovery behavior MUST remain semantically equivalent to the
+  pre-extraction logic
+
+### Requirement: Python AST Proof Lanes Reuse One Visitor-Builder Collector Kernel
+
+Python proof lanes that run one issue-collecting visitor per parsed module MUST be able
+to reuse one shared visitor-builder collector runtime while preserving their existing
+visitor semantics, diagnostics, and collector ordering.
+
+#### Scenario: mapping-helper proof checks reuse the shared visitor lifecycle runtime
+
+- GIVEN `check_mapping_helper_usage.py` owns multiple visitor-based collectors with
+  different local constructor arguments
+- WHEN those collectors run one visitor per parsed module
+- THEN they MAY reuse one shared visitor-builder collector runtime for that lifecycle
+- AND the checker MUST preserve the same issue wording, path policy, and collector
+  ordering as before the extraction
+
+#### Scenario: shared visitor-builder runtime preserves governed filtering
+
+- GIVEN one proof collector uses the shared visitor-builder runtime over governed
+  repository roots
+- WHEN allowlisted paths or extensionless githook entrypoints are present
+- THEN allowlisted paths MUST still be skipped
+- AND configured extensionless githook Python entrypoints MUST still be scanned

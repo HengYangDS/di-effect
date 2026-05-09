@@ -21,7 +21,7 @@ SLA contract (JSON):
 
 Note: resolve `policy.sla.l1.baseline_*` to GOV-06.07 in
 [sla-sla-baselines.md](sla-sla-baselines.md) baselines; set `policy.sla.availability_pct` per
-contract and override per dataset as needed. Replace `DATASET_ID`, `DATASET_TIER`,
+contract and override per dataset under the relevant scope. Replace `DATASET_ID`, `DATASET_TIER`,
 `SUPPORT_WINDOW`, `DEGRADATION_POLICY`, and `DEPENDENCY_DATASET_ID` per product contract.
 
 API rate limits:

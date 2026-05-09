@@ -1,67 +1,52 @@
-"""Repo ontology surface-model records.
+"""Repo ontology surface-alignment helpers.
 
-Responsibility: define surface-role and projection-contract rows for RepoOS metadata.
-Usage: import from RepoOS loaders, validators, and compiled-view renderers.
-Boundary: frozen record declarations only; no validation or file access.
+Responsibility: resolve the best matching RepoOS surface for one repository path token.
+Usage: import from RepoOS validation or rendering helpers that need surface lookup.
+Boundary: pure in-memory path matching only; no validation policy or rendering output logic.
 """
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-from typing import Tuple
+from typing import Optional
+from typing import Sequence
 
-from di_effect_compat.attrs import frozen
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'RepoProjectionContract',
-    'RepoSurfaceRole',
-]
+from di_effect_tooling.repo.repo_ontology.model.surfaces import RepoSurfaceRole
+from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
 
 # ============================================================================
-# Types and Constants
+# Public API
 # ============================================================================
 
 
-@frozen
-class RepoSurfaceRole:
-    """Canonical surface-role record.
-
-    Attributes:
-        path (str): Stored path.
-        plane (str): Stored plane.
-        role (str): Stored role.
-        primary_asset_kind (str): Stored primary asset kind.
-        notes (str): Stored notes.
-    """
-
-    path: str
-    plane: str
-    role: str
-    primary_asset_kind: str
-    notes: str
+def path_aligns_with_surfaces(path: str, surfaces: Sequence[RepoSurfaceRole]) -> bool:
+    """Return whether one path token aligns with at least one declared surface."""
+    return best_surface_for_path(path, surfaces) is not None
 
 
-@frozen
-class RepoProjectionContract:
-    """Canonical projection-contract record.
-
-    Attributes:
-        name (str): Stored name.
-        owner (str): Stored owner.
-        canonical_inputs (Tuple[str, ...]): Stored canonical inputs.
-        outputs (Tuple[str, ...]): Stored outputs.
-        authority (str): Stored authority.
-        rule (str): Stored rule.
-    """
-
-    name: str
-    owner: str
-    canonical_inputs: Tuple[str, ...]
-    outputs: Tuple[str, ...]
-    authority: str
-    rule: str
+def best_surface_for_path(
+    path: str,
+    surfaces: Sequence[RepoSurfaceRole],
+) -> Optional[RepoSurfaceRole]:
+    """Return the most specific matching surface for one path token."""
+    token = normalize_rel_path(path)
+    matches = []
+    for surface in surfaces:
+        surface_path = surface.path
+        if surface_path == '.':
+            if '/' not in token:
+                matches.append(surface)
+            continue
+        if token == surface_path:
+            matches.append(surface)
+            continue
+        if token.startswith(surface_path + '/'):
+            matches.append(surface)
+            continue
+        if surface_path.startswith(token + '/'):
+            matches.append(surface)
+            continue
+    if not matches:
+        return None
+    return sorted(matches, key=lambda item: len(item.path), reverse=True)[0]

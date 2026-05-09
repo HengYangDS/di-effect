@@ -1,1 +1,1 @@
-"""Internal modules for the DolphinDB memmap example."""
+"""Dolphindb Timeseries package boundary."""

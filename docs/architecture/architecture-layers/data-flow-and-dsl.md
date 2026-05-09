@@ -93,7 +93,7 @@ you stay within core Redis commands.
 
 - **Document Series**: 01 Architecture (Part 1/2)
 - **Previous**: [Examples and FAQ](../framework-overview.md#examples-and-faq)
-- **Next**: [Module Dependencies and Extensions](module-dependencies-and-extensions.md#module-dependencies-and-extensions)
+- **Next**: [Module Dependencies and Extensions][ref-1]
 - **Reading Time**: 25 minutes
 
 ### Section Index
@@ -105,11 +105,12 @@ This document is split into focused sections:
 - Prerequisites
 - Document Notes
 - Architecture Overview
-- Five-Layer Architecture - User View, Three
-  Segments
+- Five-Layer Architecture - User View, Three Segments
 - Concurrency Model
 - Core Components
 - Data Flow
 - Next Steps
 
 For cross-links and navigation, use the section index above.
+
+[ref-1]: module-dependencies-and-extensions.md#module-dependencies-and-extensions

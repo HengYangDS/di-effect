@@ -8,9 +8,9 @@ owner = "architecture-committee"
 updated = "2026-03-07"
 
 [scan]
-roots = ["scripts"]
+roots = []
 suffixes = [".py"]
-exclude_paths = ["scripts/checks/check_path_resolution_wrappers.py"]
+exclude_paths = []
 
 [governance]
 review_window_days = 30

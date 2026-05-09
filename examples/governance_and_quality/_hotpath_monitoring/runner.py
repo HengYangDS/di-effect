@@ -4,12 +4,11 @@
 # Imports
 # ============================================================================
 
-from datetime import datetime
-from datetime import timezone
 from typing import Dict
 
-from di_effect_data.data_map import build_data_map_snapshot
+from di_effect_data.artifacts.snapshots.data_map import build_data_map_snapshot
 from examples.governance_and_quality._hotpath_monitoring.constants import DS_MINUTE_RT
+from examples.governance_and_quality._hotpath_monitoring.constants import SNAPSHOT_TIME
 from examples.governance_and_quality._hotpath_monitoring.pipeline import build_hot_path_health_spec
 from examples.solutions.data_platform._shared._artifact_io import write_json
 from examples.solutions.data_platform._shared._data_map_health import apply_health_template
@@ -17,19 +16,19 @@ from examples.solutions.data_platform._shared._runtime_environment import cleanu
 from examples.solutions.data_platform._shared._runtime_environment import resolve_e2e_artifacts_dir
 
 # ============================================================================
-# Public API
+# Private Helpers
 # ============================================================================
 
 
 def _build_hot_path_health_payload() -> Dict[str, object]:
     """Build hot path health payload."""
     spec = build_hot_path_health_spec()
-    snapshot_time = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-    snapshot = build_data_map_snapshot(spec, snapshot_time=snapshot_time)
+    snapshot = build_data_map_snapshot((spec,), snapshot_time=SNAPSHOT_TIME)
     apply_health_template(snapshot, DS_MINUTE_RT)
+    datasets = snapshot.get('datasets', [])
     return {
         'name': spec.name,
-        'datasets': len(snapshot.get('datasets', [])),
+        'datasets': len(datasets) if isinstance(datasets, list) else 0,
         'data_map_snapshot': snapshot,
     }
 

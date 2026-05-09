@@ -6,13 +6,13 @@
 
 ### Requirement: Target Adaptation Is Declarative
 
-Target-specific MCP payload adaptation MUST be derived from tracked target rules instead
-of hardcoded client-specific Python branches.
+Target-specific MCP payload adaptation MUST be derived from tracked target rules instead of
+hardcoded client-specific Python branches.
 
 #### Scenario: Local clients apply tracked compatibility rules
 
-- GIVEN a rendered MCP payload contains an incompatible semantic `memory` server, a
-  fallback `memory-lite` server, and a `desktop-commander` server
+- GIVEN a rendered MCP payload contains an incompatible semantic `memory` server, a fallback
+  `memory-lite` server, and a `desktop-commander` server
 - AND the concrete `memory` or `memory-lite` payloads may carry server-level `_meta`
 - WHEN the payload is adapted for an AI, Junie, or equivalent local-client target
 - THEN the adaptation flow MUST read the tracked target rules
@@ -24,13 +24,13 @@ of hardcoded client-specific Python branches.
 
 ### Requirement: Tracked Repo-Local MCP Projections Stay Portable
 
-The repo-local MCP sync flow MUST write `.ai/mcp/mcp.json` as a portable, secret-safe
-projection of the rendered local-client payload.
+The repo-local MCP sync flow MUST write `.ai/mcp/mcp.json` as a portable, secret-safe projection of
+the rendered local-client payload.
 
 #### Scenario: Portability normalization preserves tracked local-client adaptation
 
-- GIVEN target adaptation has already preserved `desktop-commander`, replaced semantic
-  `memory` with the tracked local-client fallback, and removed concrete server `_meta`
+- GIVEN target adaptation has already preserved `desktop-commander`, replaced semantic `memory` with
+  the tracked local-client fallback, and removed concrete server `_meta`
 - WHEN repo-local portability normalization runs
 - THEN it MUST preserve the adapted server set
 - AND it MUST NOT reintroduce stripped server `_meta`

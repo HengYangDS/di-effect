@@ -6,10 +6,10 @@
 
 Hard constraints:
 
-1. Python 3.6-3.13 support with compat modules and a stable dependency policy.
+1. Python 3.6-3.13 support with python portability modules and a stable dependency policy.
 1. Five-layer runtime is the only core engine; no additional runtime layers or facades.
-1. Core depends on compat; core does not depend on di-effect-stdlib or extensions; no core
-   re-exports.
+1. Core depends on compat; core does not depend on di-effect-stdlib or extensions; core adds no
+   forwarding surfaces.
 1. Deterministic behavior with explicit error boundaries and lifecycle.
 1. ADRs are English-only and SSOT is explicit.
 1. Core exposes Result and Effect as the only FP abstractions; Computation is a policy wrapper; FP

@@ -1,4 +1,4 @@
-# Tasks: govern-script-private-access-exceptions
+# Tasks: govern-execution-surface-private-access-exceptions
 
 ---
 
@@ -23,14 +23,16 @@
 
 ## Implementation
 
-- [x] 1.1 Upgrade `script_private_access` policy loading to structured exceptions with
+- [x] 1.1 Upgrade `execution_surface_private_access` policy loading to structured exceptions with
   owner/reason/expiry metadata and a review window.
-- [x] 1.2 Migrate the tracked exception inventory in `script_private_access.toml`.
+- [x] 1.2 Migrate the tracked exception inventory in `execution_surface_private_access.toml`.
 - [x] 1.3 Add policy-loader tests for valid and near-expiry exceptions.
 
 ---
 
 ## Validation
 
-- [x] 2.1 Run targeted pytest for the new policy loader and existing script-private-access checker.
-- [x] 2.2 Run `ruff check`, the direct `check_script_private_access` gate, and `git diff --check`.
+- [x] 2.1 Run targeted pytest for the new policy loader and existing
+  execution-surface-private-access checker.
+- [x] 2.2 Run `ruff check`, the direct `check_execution_surface_private_access` gate, and
+  `git diff --check`.

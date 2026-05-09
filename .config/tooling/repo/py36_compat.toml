@@ -15,7 +15,6 @@ extra_roots = [
   "repo_path_bootstrap.py",
   "sitecustomize.py",
   "tests",
-  "scripts",
   "tools",
 ]
 exclude_globs = [

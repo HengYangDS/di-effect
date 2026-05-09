@@ -1,0 +1,154 @@
+{
+  "datasets": [
+    {
+      "classification": "internal",
+      "id": "ds://market/minute_base",
+      "inputs": [
+        "ds://ods/market/tick_ods"
+      ],
+      "outputs": [
+        "ds://market/minute_patch",
+        "ds://market/minute_rt"
+      ],
+      "owner": "quant-platform",
+      "region": "cn-hk",
+      "schema": {
+        "name": "minute_base_v1",
+        "version": "1.0"
+      },
+      "tier": "gold"
+    },
+    {
+      "classification": "internal",
+      "id": "ds://market/minute_patch",
+      "inputs": [
+        "ds://market/minute_base"
+      ],
+      "outputs": [
+        "ds://market/minute_rt"
+      ],
+      "owner": "quant-platform",
+      "region": "cn-hk",
+      "schema": {
+        "name": "unknown",
+        "version": "unknown"
+      },
+      "tier": "gold"
+    },
+    {
+      "backlog_limit_rows": 100000,
+      "classification": "internal",
+      "health": {
+        "alerts": [
+          {
+            "action": "page_oncall",
+            "condition": "latency_ms > 1000",
+            "severity": "critical"
+          },
+          {
+            "action": "slack_notify",
+            "condition": "freshness_sec > 60",
+            "severity": "warning"
+          }
+        ],
+        "backlog_limit_rows": 100000,
+        "health_score": 92,
+        "health_status": "green",
+        "sla": {
+          "availability": 0.9999,
+          "freshness_sec": 60,
+          "latency_ms": 1000
+        }
+      },
+      "health_score": 92,
+      "health_status": "green",
+      "id": "ds://market/minute_rt",
+      "inputs": [
+        "ds://market/minute_base",
+        "ds://market/minute_patch"
+      ],
+      "outputs": [],
+      "owner": "quant-platform",
+      "region": "cn-hk",
+      "schema": {
+        "name": "minute_rt_v1",
+        "version": "1.0"
+      },
+      "tier": "gold"
+    },
+    {
+      "classification": "internal",
+      "id": "ds://ods/market/tick_ods",
+      "inputs": [],
+      "outputs": [
+        "ds://market/minute_base"
+      ],
+      "owner": "quant-platform",
+      "region": "cn-hk",
+      "schema": {
+        "name": "unknown",
+        "version": "unknown"
+      },
+      "tier": "gold"
+    }
+  ],
+  "health": [
+    {
+      "dataset": "ds://market/minute_rt",
+      "health": {
+        "alerts": [
+          {
+            "action": "page_oncall",
+            "condition": "latency_ms > 1000",
+            "severity": "critical"
+          },
+          {
+            "action": "slack_notify",
+            "condition": "freshness_sec > 60",
+            "severity": "warning"
+          }
+        ],
+        "backlog_limit_rows": 100000,
+        "health_score": 92,
+        "health_status": "green",
+        "sla": {
+          "availability": 0.9999,
+          "freshness_sec": 60,
+          "latency_ms": 1000
+        }
+      }
+    }
+  ],
+  "lineage": [
+    {
+      "from": "ds://market/minute_base",
+      "pipeline": "hot_path_health_snapshot",
+      "release_version": "2026.1",
+      "step": "minute_patch",
+      "to": "ds://market/minute_patch"
+    },
+    {
+      "from": "ds://market/minute_base",
+      "pipeline": "hot_path_health_snapshot",
+      "release_version": "2026.1",
+      "step": "publish_minute_rt",
+      "to": "ds://market/minute_rt"
+    },
+    {
+      "from": "ds://market/minute_patch",
+      "pipeline": "hot_path_health_snapshot",
+      "release_version": "2026.1",
+      "step": "publish_minute_rt",
+      "to": "ds://market/minute_rt"
+    },
+    {
+      "from": "ds://ods/market/tick_ods",
+      "pipeline": "hot_path_health_snapshot",
+      "release_version": "2026.1",
+      "step": "minute_base_v0",
+      "to": "ds://market/minute_base"
+    }
+  ],
+  "release_version": "2026.1",
+  "snapshot_time": "2026-01-02T09:30:00"
+}

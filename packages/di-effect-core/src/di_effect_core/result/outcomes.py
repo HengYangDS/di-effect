@@ -10,50 +10,54 @@ Boundary: No IO or effect execution.
 # ============================================================================
 
 from typing import TYPE_CHECKING
+from typing import Mapping
+from typing import Union
 
 from typing_extensions import final
 
-import di_effect_compat.attrs as attrs  # noqa: PLR0402
+import di_effect_compat.runtime.attrs as attrs
+from di_effect_compat.runtime.map_backend import MapBackend
 from di_effect_core.result.base import Result
 from di_effect_core.types import E
 from di_effect_core.types import T
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'Success',
-    'Failure',
-]
-
-# ============================================================================
-# Public API
+# Type Checking
 # ============================================================================
 
 if TYPE_CHECKING:
 
     @final
-    @attrs.frozen
     class Success(Result[E, T]):
-        """Successful Result.
+        """Successful Result."""
 
-        Attributes:
-            value (T): Computed value carried by the success outcome.
-        """
+        value: T
 
-        value: T = attrs.field()
+        def __init__(
+            self,
+            value: T,
+            *,
+            tracing_context: Union[Mapping[str, object], MapBackend[str, object]] = ...,
+            audit_metadata: Union[Mapping[str, object], MapBackend[str, object]] = ...,
+        ) -> None:
+            """Initialize a successful Result."""
+            ...
 
     @final
-    @attrs.frozen
     class Failure(Result[E, T]):
-        """Failed Result.
+        """Failed Result."""
 
-        Attributes:
-            error (E): Failure payload carried by the result.
-        """
+        error: E
 
-        error: E = attrs.field()
+        def __init__(
+            self,
+            error: E,
+            *,
+            tracing_context: Union[Mapping[str, object], MapBackend[str, object]] = ...,
+            audit_metadata: Union[Mapping[str, object], MapBackend[str, object]] = ...,
+        ) -> None:
+            """Initialize a failed Result."""
+            ...
 else:
     _existing_success = globals().get('Success')
     _existing_failure = globals().get('Failure')
@@ -71,27 +75,19 @@ else:
         @final
         @attrs.frozen
         class Success(Result[E, T]):
-            """Successful Result.
-
-            Attributes:
-                value (T): Computed value carried by the success outcome.
-            """
+            """Successful Result."""
 
             value: T = attrs.field()
 
         @final
         @attrs.frozen
         class Failure(Result[E, T]):
-            """Failed Result.
-
-            Attributes:
-                error (E): Failure payload carried by the result.
-            """
+            """Failed Result."""
 
             error: E = attrs.field()
 
 # ============================================================================
-# Module State
+# Types and Constants
 # ============================================================================
 
 Result._sealed = True

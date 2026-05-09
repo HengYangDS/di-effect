@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
-- **Decision**: [`docs/dec/accepted/dec-008-openspec-only-sdd-toolchain.md`](../../dec/accepted/dec-008-openspec-only-sdd-toolchain.md)
+- **Decision**: [`docs/dec/accepted/dec-008-openspec-only-sdd-toolchain.md`][ref-1]
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
@@ -12,16 +12,14 @@
 
 - Official site: [openspec.dev](https://openspec.dev/)
 - Official repo: [Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec)
-- Official docs:
-  [getting-started](https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md) ·
+- Official docs: [getting-started][ref-2] ·
   [concepts](https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md) ·
   [commands](https://github.com/Fission-AI/OpenSpec/blob/main/docs/commands.md) ·
-  [CLI](https://github.com/Fission-AI/OpenSpec/blob/main/docs/cli.md) ·
-  [customization](https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md) ·
-  [migration guide](https://github.com/Fission-AI/OpenSpec/blob/main/docs/migration-guide.md)
+  [CLI](https://github.com/Fission-AI/OpenSpec/blob/main/docs/cli.md) · [customization][ref-3] ·
+  [migration guide][ref-4]
 
-A previously listed competing SDD workflow (DEC-05) was **never used** and has been
-**removed** (DEC-08).
+A previously listed competing SDD workflow (DEC-05) was **never used** and has been **removed**
+(DEC-08).
 
 ---
 
@@ -37,36 +35,32 @@ A previously listed competing SDD workflow (DEC-05) was **never used** and has b
 
 Boundary notes:
 
-1. OpenSpec official layout:
-   [`openspec/specs/`](../../../openspec/specs/README.md) (capability-organized) and
-   [`openspec/changes/`](../../../openspec/changes/README.md) (folder-per-change).
+1. OpenSpec official layout: [`openspec/specs/`](../../../openspec/specs/README.md)
+   (capability-organized) and [`openspec/changes/`](../../../openspec/changes/README.md)
+   (folder-per-change).
 1. The OpenSpec root is accepted only through the tracked live surfaces above; do not introduce a
    second spec-delta root.
-1. Decisions are **not** part of the OpenSpec surface — they live in [ADR](../../adr/README.md)
-   and [DEC](../../dec/README.md).
+1. Decisions are **not** part of the OpenSpec surface — they live in [ADR](../../adr/README.md) and
+   [DEC](../../dec/README.md).
 
 Execution notes:
 
 1. OpenSpec must be invoked through CLI-first workflow.
-1. Official schema and template inspection surfaces (`openspec schema which`,
-   `openspec schema validate`, `openspec templates --schema ... --json`) are part of the
-   CLI-first workflow when repository-local schemas are involved.
+1. Official schema and template inspection surfaces
+   (`di-effect repo openspec official schema which`,
+   `di-effect repo openspec official schema validate`,
+   `di-effect repo openspec official templates --schema ... --json`) are part of the CLI-first
+   workflow when repository-local schemas are involved.
 1. MCP/IDE integrations are bridge adapters only, not semantic owners.
-1. Repo-local checks
-   ([`check_spec_deltas.py`](../../../scripts/checks/check_spec_deltas.py),
-   [`check_openspec_change_completeness.py`](../../../scripts/checks/check_openspec_change_completeness.py))
-   supplement but do not replace official tooling.
-1. Archived route history is interpreted only through
-   [`.config/tooling/repo/openspec_history_normalization.toml`](../../../.config/tooling/repo/openspec_history_normalization.toml);
-   that policy improves evidence quality but does not change live ownership.
+1. Repo-local checks ([`spec_deltas.py`][ref-5], [`change_completeness.py`][ref-6]) supplement but
+   do not replace official tooling.
 
 ---
 
 ## Project Configuration
 
 The project uses [`openspec/config.yaml`](../../../openspec/config.yaml) to customize OpenSpec
-behavior. This is the official configuration mechanism described in the
-[customization docs](https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md).
+behavior. This is the official configuration mechanism described in the [customization docs][ref-7].
 
 ### config.yaml
 
@@ -109,31 +103,30 @@ When OpenSpec needs a schema, it checks in this order:
 ### Schema Customization
 
 OpenSpec supports custom schemas for teams with unique workflows. Schemas live in
-[`openspec/schemas/di-effect-spec-driven/schema.yaml`](../../../openspec/schemas/di-effect-spec-driven/schema.yaml)
-and related `openspec/schemas/<name>/` files that are version-controlled with the project.
+[`openspec/schemas/di-effect-spec-driven/schema.yaml`][ref-8] and related `openspec/schemas/<name>/`
+files that are version-controlled with the project.
 
 ```bash
 # Fork the built-in schema for customization
-openspec schema fork spec-driven my-workflow
+di-effect repo openspec official schema fork spec-driven my-workflow
 
 # Create a new schema from scratch
-openspec schema init rapid --artifacts "proposal,tasks"
+di-effect repo openspec official schema init rapid --artifacts "proposal,tasks"
 
 # Validate a custom schema
-openspec schema validate my-workflow
+di-effect repo openspec official schema validate my-workflow
 
 # Check which schema resolves for a change
-openspec schema which my-workflow
+di-effect repo openspec official schema which my-workflow
 ```
 
-A custom schema defines artifacts, their dependencies, templates, and AI instructions.
-See the [customization docs](https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md)
-for full schema.yaml structure.
+A custom schema defines artifacts, their dependencies, templates, and AI instructions. See the
+[customization docs][ref-9] for full schema.yaml structure.
 
-This project currently uses the project-local `di-effect-spec-driven` schema under
-[`openspec/schemas/di-effect-spec-driven/schema.yaml`](../../../openspec/schemas/di-effect-spec-driven/schema.yaml).
-Custom schemas should only be introduced when the built-in
-schema is demonstrably insufficient and the repository needs tracked extensions.
+This project uses the project-local `di-effect-spec-driven` schema under
+[`openspec/schemas/di-effect-spec-driven/schema.yaml`][ref-10]. Custom schemas should only be
+introduced when the built-in schema is demonstrably insufficient and the repository needs tracked
+extensions.
 
 ---
 
@@ -160,9 +153,9 @@ The canonical tracked quick path:
 openspec-propose ──► openspec-apply-change ──► openspec-archive-change
 ```
 
-These shared skills are registered under [`skills/README.md`](../../../skills/README.md) and use
-the `skills/openspec-*/` family naming pattern. The repository-specific extension layer lives at
-[`skills/di-effect-openspec-workflow/SKILL.md`](../../../skills/di-effect-openspec-workflow/SKILL.md).
+These shared skills are registered under [`skills/README.md`](../../../skills/README.md) and use the
+`skills/openspec-*/` family naming pattern. The repository-specific extension layer lives at
+[`skills/di-effect-openspec-workflow/SKILL.md`][ref-11].
 
 | Command                | Purpose                                                                                  |
 | ---------------------- | ---------------------------------------------------------------------------------------- |
@@ -172,9 +165,8 @@ the `skills/openspec-*/` family naming pattern. The repository-specific extensio
 
 ### Optional Host Aliases
 
-Agent hosts may expose slash-command aliases such as `/opsx:*`, but those aliases are
-wrappers over the tracked shared skills and official CLI. They are not the repository's
-source-of-truth interface.
+Agent hosts may expose slash-command aliases such as `/opsx:*`, but those aliases are wrappers over
+the tracked shared skills and official CLI. They are not the repository's source-of-truth interface.
 
 ### Shared Skills — Expanded Profile
 
@@ -192,36 +184,40 @@ For more control over artifact creation and verification:
 Full CLI commands for terminal-driven workflows:
 
 ```bash
+# Canonical public entrypoint for official OpenSpec CLI semantics
+di-effect repo openspec official --help
+
 # Project setup
-openspec init                        # Initialize OpenSpec in a project
-openspec update                      # Update tools and migrate legacy files
+di-effect repo openspec official init                        # Initialize OpenSpec in a project
+di-effect repo openspec official update                      # Update tools and migrate retired files
 
 # Change management
-openspec new change <slug>           # Create new change folder and .openspec.yaml
-openspec new change <slug> --schema <name>  # Use specific schema when creating the folder
-openspec list                        # List active changes
-openspec show <slug>                 # Show change details and artifact status
-openspec validate <slug>             # Validate artifact completeness
-openspec archive <slug>              # Archive completed change
-openspec instructions proposal --change <slug>  # Show artifact authoring instructions
-openspec templates --json            # Show resolved artifact templates for the schema
+di-effect repo openspec official new change <slug>           # Create new change folder and .openspec.yaml
+di-effect repo openspec official new change <slug> --schema <name>  # Use specific schema when creating the folder
+di-effect repo openspec official list                        # List active changes
+di-effect repo openspec official show <slug>                 # Show change details and artifact status
+di-effect repo openspec official validate <slug>             # Validate artifact completeness
+di-effect repo openspec official archive <slug>              # Archive completed change
+di-effect repo openspec official instructions proposal --change <slug>  # Show artifact authoring instructions
+di-effect repo openspec official templates --json            # Show resolved artifact templates for the schema
 
 # Schema management
-openspec schema fork <base> <name>   # Fork existing schema for customization
-openspec schema init <name>          # Create new schema from scratch
-openspec schema validate <name>      # Validate custom schema definition
-openspec schema which <name>         # Show schema resolution source
-openspec schema which --all          # List all available schemas
+di-effect repo openspec official schema fork <base> <name>   # Fork existing schema for customization
+di-effect repo openspec official schema init <name>          # Create new schema from scratch
+di-effect repo openspec official schema validate <name>      # Validate custom schema definition
+di-effect repo openspec official schema which <name>         # Show schema resolution source
+di-effect repo openspec official schema which --all          # List all available schemas
 
 # Configuration
-openspec config profile              # Manage workflow profiles (core/expanded/custom)
+di-effect repo openspec official config profile              # Manage workflow profiles (core/expanded/custom)
 ```
 
 Measured against the installed openspec CLI (1.2.0 in this workspace),
-`openspec new change <slug>` creates the directory plus `.openspec.yaml`; it does
-not create `proposal.md`, `tasks.md`, `design.md`, or delta specs on its own. This
-repository treats those as implementation-ready completeness requirements enforced by
-`check_openspec_change_completeness`, not as stock CLI bootstrapping behavior.
+`di-effect repo openspec official new change <slug>` delegates to `openspec new change <slug>`,
+which creates the directory plus `.openspec.yaml`; it does not create `proposal.md`, `tasks.md`,
+`design.md`, or delta specs on its own. This repository treats those as implementation-ready
+completeness requirements enforced by `check_openspec_change_completeness`, not as stock CLI
+bootstrapping behavior.
 
 ---
 
@@ -252,7 +248,8 @@ specs        design
      tasks
 ```
 
-Dependencies are enablers, not gates. You can skip `design` if not needed for the change, but new top-level capabilities and cross-boundary work should include it.
+Dependencies are enablers, not gates. You can skip `design` if not needed for the change, but new
+top-level capabilities and cross-boundary work should include it.
 
 ### Change Metadata (.openspec.yaml)
 
@@ -267,8 +264,8 @@ This tells OpenSpec which schema governs the change and when it was created. If 
 is omitted, resolution falls through to [`openspec/config.yaml`](../../../openspec/config.yaml).
 
 Repository-local note: the metadata file is the only artifact guaranteed by
-`openspec new change`. Proposal, tasks, design, and delta spec files are added
-afterward through `/opsx:*` flows or manual authoring from the OpenSpec templates.
+`di-effect repo openspec official new change`. Proposal, tasks, design, and delta spec files are
+added afterward through `/opsx:*` flows or manual authoring from the OpenSpec templates.
 
 ### Spec Format (Capability Specs)
 
@@ -294,7 +291,8 @@ The system MUST/SHALL <behavior>.
 
 ### Delta Spec Format
 
-Delta specs inside change folders use sections to indicate the type of change. `RENAMED Requirements` is valid for name-only changes:
+Delta specs inside change folders use sections to indicate the type of change.
+`RENAMED Requirements` is valid for name-only changes:
 
 ```markdown
 # Delta for <Capability>
@@ -331,9 +329,8 @@ Most changes should stay in Lite mode.
 
 - [`openspec/specs/template.md`](../../../openspec/specs/template.md) — capability spec structure
   (Requirements/Scenarios).
-- [`openspec/changes/template.md`](../../../openspec/changes/template.md) — change folder
-  structure, artifact templates, and
-  completeness requirements.
+- [`openspec/changes/template.md`](../../../openspec/changes/template.md) — change folder structure,
+  artifact templates, and completeness requirements.
 
 ---
 
@@ -341,46 +338,46 @@ Most changes should stay in Lite mode.
 
 ### Automated Checks
 
-| Check                                       | What it validates                                                                                                                                                                                             |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `check_spec_deltas`                         | Code changes include OpenSpec artifacts; capability spec format; delta spec format; change folder completeness and boundary-doc layout                                                                        |
-| `check_openspec_change_completeness`        | Active change folders have `.openspec.yaml` + `proposal.md` + `tasks.md` + at least one `specs/<capability>/spec.md`; proposal capability contract is enforced; `design.md` is mandatory for new capabilities |
-| `check_active_doc_spec_links`               | Active docs reference only live capability-local `openspec/specs/<capability>/spec.md` surfaces in metadata and prose; retired owner aliases are rejected                                                     |
-| `normalize_openspec_archive_layout --check` | Archived changes keep canonical folder naming, synchronized archive tasks, and normalized archive-local references                                                                                            |
-| `openspec validate <slug>`                  | Official CLI validation of artifact completeness against schema                                                                                                                                               |
+| Check                                              | What it validates                                                                                                                                                                                             |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check_spec_deltas`                                | Code changes include OpenSpec artifacts; capability spec format; delta spec format; change folder completeness and boundary-doc layout                                                                        |
+| `check_openspec_change_completeness`               | Active change folders have `.openspec.yaml` + `proposal.md` + `tasks.md` + at least one `specs/<capability>/spec.md`; proposal capability contract is enforced; `design.md` is mandatory for new capabilities |
+| `check_active_doc_spec_links`                      | Active docs reference only live capability-local `openspec/specs/<capability>/spec.md` surfaces in metadata and prose; retired owner shortcuts are rejected                                                   |
+| `di-effect repo openspec official validate <slug>` | Official CLI validation of artifact completeness against schema                                                                                                                                               |
 
 ### Validation Rules
 
 - Capability specs must have `## Purpose`, `## Requirements`, `### Requirement:`, and
   `#### Scenario:` sections.
-- Requirement text must use `MUST` or `SHALL`; `SHOULD` is too weak for the strict
-  OpenSpec validator used in this repository.
-- Change folders must have `.openspec.yaml`, `proposal.md`, `tasks.md`, at least one delta spec under `specs/<capability>/spec.md`, and a proposal capability declaration that matches the delta folders.
-- `design.md` is required for architecture-affecting, cross-boundary, control-plane,
-  or runtime-contract changes.
+- Requirement text must use `MUST` or `SHALL`; `SHOULD` is too weak for the strict OpenSpec
+  validator used in this repository.
+- Change folders must have `.openspec.yaml`, `proposal.md`, `tasks.md`, at least one delta spec
+  under `specs/<capability>/spec.md`, and a proposal capability declaration that matches the delta
+  folders.
+- `design.md` is required for architecture-affecting, cross-boundary, control-plane, or
+  runtime-contract changes.
 - Delta specs must use `## ADDED/MODIFIED/REMOVED Requirements` sections.
-- `tasks.md` items use checkbox format (`- [ ]` / `- [x]`); `openspec list` reads the checkboxes,
-  while any `## Status` block is advisory only.
+- `tasks.md` items use checkbox format (`- [ ]` / `- [x]`); `di-effect repo openspec official list`
+  reads the checkboxes, while any `## Status` block is advisory only.
 - If proposal/spec/design scaffolding is already complete, represent that progress with checked
   `Change Preparation` items instead of relying only on the status summary.
-- A change stays active under [`openspec/changes/README.md`](../../../openspec/changes/README.md)
-  as `openspec/changes/<slug>/` until `openspec archive <slug>` runs; do not represent status by
-  adding custom `active/` or `archive/` subfolders.
+- A change stays active under [`openspec/changes/README.md`](../../../openspec/changes/README.md) as
+  `openspec/changes/<slug>/` until `di-effect repo openspec official archive <slug>` runs; do not
+  represent status by adding custom `active/` or `archive/` subfolders.
 - [`openspec/specs/README.md`](../../../openspec/specs/README.md) is the accepted source-of-truth
   surface; do not create `active/` or `archive/` subfolders beneath it.
 - Active docs that reference OpenSpec current truth must point to concrete live capability paths or
   the explanatory pattern `openspec/specs/<capability>/spec.md`; do not use retired umbrella or
-  domain-owner aliases in active surfaces.
+  domain-owner shortcuts in active surfaces.
 - Capability routing stays single-owner: use
-  [`.config/tooling/repo/openspec_capability_registry.toml`](../../../.config/tooling/repo/openspec_capability_registry.toml)
-  to inspect boundary distinctions, but do not treat it as a second owner layer.
-- Do not create a new capability for facet-only variation; only promote a new capability when
-  the owner object, primary invariant, or authoritative semantic layer changes.
-- Routing-signal evidence distinguishes direct history, tracked historical normalization,
-  ambiguous historical buckets, out-of-taxonomy demo history, invalid archived facets, and
-  topology-health review cues. Those signals guide human review; they do not auto-rewrite
-  the taxonomy.
-- Some archived proposals still preserve legacy frontmatter review status (`draft`, `in_review`,
+  [`.config/tooling/repo/openspec_capability_registry.toml`][ref-12] to inspect boundary
+  distinctions, but do not treat it as a second owner layer.
+- Do not create a new capability for facet-only variation; only promote a new capability when the
+  owner object, primary invariant, or authoritative semantic layer changes.
+- Routing-signal evidence distinguishes direct history, unresolved routes, invalid facet metadata,
+  and topology-health review cues. Those signals guide human review; they do not auto-rewrite the
+  taxonomy.
+- Some archived proposals still preserve historical frontmatter review status (`draft`, `in_review`,
   `accepted`) for historical traceability; archive lifecycle is represented by folder placement and
   `tasks.md` `State: archived`.
 
@@ -394,8 +391,8 @@ This workflow stays aligned with the surrounding repository planes:
    review, ownership transitions, and delivery coordination.
 1. **Docker/CI/runtime tooling** owns executable proof and runtime validation.
 
-That split keeps SSOT boundaries explicit and prevents the spec layer from absorbing
-work-tracking or runtime responsibilities.
+That split keeps SSOT boundaries explicit and prevents the spec layer from absorbing work-tracking
+or runtime responsibilities.
 
 ---
 
@@ -406,12 +403,11 @@ work-tracking or runtime responsibilities.
   `openspec/specs/<capability>/spec.md` (one per live capability).
 - Active changes: [`openspec/changes/`](../../../openspec/changes/README.md) and
   `openspec/changes/<slug>/` (folder per change).
-- Archived changes: [`openspec/changes/archive/`](../../../openspec/changes/archive/README.md)
-  and `openspec/changes/archive/<date-slug>/` only; legacy monthly bucket directories are
+- Archived changes: [`openspec/changes/archive/`](../../../openspec/changes/archive/README.md) and
+  `openspec/changes/archive/<date-slug>/` only; historical monthly bucket directories are
   transitional residue and must be cleaned out.
-- Custom schemas:
-  [`openspec/schemas/di-effect-spec-driven/schema.yaml`](../../../openspec/schemas/di-effect-spec-driven/schema.yaml)
-  and related `openspec/schemas/<name>/` surfaces (if needed).
+- Custom schemas: [`openspec/schemas/di-effect-spec-driven/schema.yaml`][ref-13] and related
+  `openspec/schemas/<name>/` surfaces (if the relevant scope requires it).
 - Decisions: [ADR](../../adr/README.md) (not in the
   [`openspec/specs/`](../../../openspec/specs/README.md) or
   [`openspec/changes/`](../../../openspec/changes/README.md) surfaces).
@@ -435,23 +431,44 @@ Minimal verification:
 openspec --help
 
 # Repo-local spec delta check reachable
-python -m scripts.checks.check_spec_deltas
+di-effect repo openspec check spec-deltas
 ```
 
-Implementation: [check_spec_deltas.py](../../../scripts/checks/check_spec_deltas.py).
+Implementation: [spec_deltas.py][ref-14].
 
 ---
 
 ## References
 
-- [`docs/dec/accepted/dec-008-openspec-only-sdd-toolchain.md`](../../dec/accepted/dec-008-openspec-only-sdd-toolchain.md)
-- [`docs/dec/accepted/dec-001-open-spec-governance.md`](../../dec/accepted/dec-001-open-spec-governance.md)
+- [`docs/dec/accepted/dec-008-openspec-only-sdd-toolchain.md`][ref-15]
+- [`docs/dec/accepted/dec-001-open-spec-governance.md`][ref-16]
 - [`openspec/config.yaml`](../../../openspec/config.yaml)
 - [`openspec/specs/README.md`](../../../openspec/specs/README.md)
 - [`openspec/changes/README.md`](../../../openspec/changes/README.md)
-- [OpenSpec Getting Started](https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md)
+- [OpenSpec Getting Started][ref-17]
 - [OpenSpec Concepts](https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md)
-- [OpenSpec Commands (OPSX)](https://github.com/Fission-AI/OpenSpec/blob/main/docs/commands.md)
+- [OpenSpec Commands (OPSX)][ref-18]
 - [OpenSpec CLI](https://github.com/Fission-AI/OpenSpec/blob/main/docs/cli.md)
-- [OpenSpec Customization](https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md)
-- [OpenSpec Migration Guide](https://github.com/Fission-AI/OpenSpec/blob/main/docs/migration-guide.md)
+- [OpenSpec Customization][ref-19]
+- [OpenSpec Migration Guide][ref-20]
+
+[ref-1]: ../../dec/accepted/dec-008-openspec-only-sdd-toolchain.md
+[ref-10]: ../../../openspec/schemas/di-effect-spec-driven/schema.yaml
+[ref-11]: ../../../skills/di-effect-openspec-workflow/SKILL.md
+[ref-12]: ../../../.config/tooling/repo/openspec_capability_registry.toml
+[ref-13]: ../../../openspec/schemas/di-effect-spec-driven/schema.yaml
+[ref-14]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_deltas.py
+[ref-15]: ../../dec/accepted/dec-008-openspec-only-sdd-toolchain.md
+[ref-16]: ../../dec/accepted/dec-001-open-spec-governance.md
+[ref-17]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md
+[ref-18]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/commands.md
+[ref-19]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md
+[ref-2]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md
+[ref-20]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/migration-guide.md
+[ref-3]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md
+[ref-4]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/migration-guide.md
+[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_deltas.py
+[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/change_completeness.py
+[ref-7]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md
+[ref-8]: ../../../openspec/schemas/di-effect-spec-driven/schema.yaml
+[ref-9]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md

@@ -1,0 +1,521 @@
+"""Check Python 3.6 compatibility for repository Python files."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import ast
+import sys
+from pathlib import Path
+from typing import Dict
+from typing import Iterable
+from typing import List
+from typing import Optional
+from typing import Sequence
+from typing import Tuple
+from typing import cast
+
+from typing_extensions import Protocol
+
+import di_effect_tooling.repo.python_portability.py36_cache as py36_cache
+from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.reporting.checks.report import emit_check_error
+from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
+from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_check
+from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
+from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
+from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime_support.contracts.changed_scope import base_ref_option
+from di_effect_tooling.cli.runtime_support.contracts.changed_scope import changed_only_option
+from di_effect_tooling.cli.runtime_support.contracts.changed_scope import head_ref_option
+from di_effect_tooling.cli.runtime_support.contracts.targets import TARGETS_FILE_OPTION
+from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.git.commands.changes import git_changed_files
+from di_effect_tooling.git.commands.changes import resolve_diff_base
+from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_SCAN_ROOTS
+from di_effect_tooling.repo.layout.githooks import is_extensionless_githook_entrypoint_path
+from di_effect_tooling.repo.paths.packages import package_src_paths
+from di_effect_tooling.repo.python.target_files import apply_scoped_target_paths
+from di_effect_tooling.repo.python_ast.files import iter_repo_python_paths
+from di_effect_tooling.repo.python_ast.inspection import iter_annotation_nodes
+from di_effect_tooling.repo.python_portability.py36 import PY36_COMPAT_DEFAULT_BASE
+from di_effect_tooling.repo.python_portability.py36 import (
+    PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS,
+)
+from di_effect_tooling.repo.python_portability.py36 import PY36_COMPAT_EXCLUDE_GLOBS
+from di_effect_tooling.repo.python_portability.py36 import PY36_COMPAT_EXTRA_ROOTS
+from di_effect_tooling.repo.runtime.paths.globs import matches_any_path_glob
+from di_effect_tooling.repo.runtime.paths.root import repo_root
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Check Python 3.6 compatibility.', add_completion=False)
+
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Python files or directories to scan.',
+)
+
+CHANGED_ONLY_OPTION = changed_only_option(
+    'Scan only changed Python files under py36-compatible roots.'
+)
+
+BASE_OPTION = base_ref_option('Base git ref for --changed-only (defaults to resolved upstream).')
+
+HEAD_OPTION = head_ref_option(
+    'Head git ref for --changed-only (defaults to working tree when omitted).'
+)
+
+CACHE_ENV = py36_cache.CACHE_ENV
+
+CACHE_PATH_ENV = py36_cache.CACHE_PATH_ENV
+
+CACHE_VERSION = py36_cache.CACHE_VERSION
+
+CACHE_KEY = py36_cache.CACHE_KEY
+
+DEFAULT_CACHE_PATH = py36_cache.DEFAULT_CACHE_PATH
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    paths: List[Path] = PATHS_ARGUMENT,
+    changed_only: bool = CHANGED_ONLY_OPTION,
+    base: Optional[str] = BASE_OPTION,
+    head: Optional[str] = HEAD_OPTION,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Check Python 3.6 compatibility for selected files."""
+    return run_local_prepared_command(
+        locals(),
+        post_prepare=apply_scoped_target_paths,
+        runner=_run_py36_compat_check,
+    )
+
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def compute_py36_compat_fingerprint(
+    root: Path,
+    *,
+    paths: Optional[Sequence[Path]] = None,
+    changed_only: bool = False,
+    base: Optional[str] = None,
+    head: Optional[str] = None,
+) -> Optional[str]:
+    """Compute the full-scope Python 3.6 compatibility cache fingerprint."""
+    return py36_cache.compute_py36_compat_fingerprint(
+        root,
+        paths=paths,
+        changed_only=changed_only,
+        base=base,
+        head=head,
+    )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+class _Py36CompatArgs(Protocol):
+    """Prepared arguments consumed by the Python 3.6 compatibility runner."""
+
+    paths: List[Path]
+    changed_only: bool
+    base: Optional[str]
+    head: Optional[str]
+
+
+def _annotation_import_context(tree: ast.AST) -> Tuple[bool, Dict[str, str], Dict[str, str]]:
+    has_future_annotations = False
+    module_aliases: Dict[str, str] = {}
+    imported_names: Dict[str, str] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            _record_module_import_aliases(node, module_aliases)
+            continue
+        if not isinstance(node, ast.ImportFrom):
+            continue
+        if _records_future_annotations_import(node):
+            has_future_annotations = True
+            continue
+        _record_imported_name_aliases(node, imported_names)
+    return has_future_annotations, module_aliases, imported_names
+
+
+def _record_module_import_aliases(node: ast.Import, module_aliases: Dict[str, str]) -> None:
+    for alias in node.names:
+        alias_name = alias.asname or alias.name
+        module_aliases[alias_name] = alias.name
+
+
+def _records_future_annotations_import(node: ast.ImportFrom) -> bool:
+    if node.module != '__future__':
+        return False
+    return any(alias.name == 'annotations' for alias in node.names)
+
+
+def _record_imported_name_aliases(node: ast.ImportFrom, imported_names: Dict[str, str]) -> None:
+    if node.level and node.level > 0:
+        return
+    if not node.module:
+        return
+    for alias in node.names:
+        if alias.name == '*':
+            continue
+        alias_name = alias.asname or alias.name
+        imported_names[alias_name] = f'{node.module}.{alias.name}'
+
+
+def _qualified_annotation_target(
+    node: ast.AST,
+    module_aliases: Dict[str, str],
+    imported_names: Dict[str, str],
+) -> Optional[str]:
+    if isinstance(node, ast.Name):
+        return imported_names.get(node.id)
+    if not isinstance(node, ast.Attribute):
+        return None
+    value = node.value
+    if not isinstance(value, ast.Name):
+        return None
+    module_name = module_aliases.get(value.id)
+    if module_name is None:
+        return None
+    return f'{module_name}.{node.attr}'
+
+
+def _annotation_compat_issue(tree: ast.AST) -> Optional[str]:
+    has_future_annotations, module_aliases, imported_names = _annotation_import_context(tree)
+    if has_future_annotations:
+        return 'from __future__ import annotations requires Python 3.7+'
+    if not _DISALLOWED_ANNOTATION_GENERIC_TARGETS and not _PEP585_BUILTIN_GENERICS:
+        return None
+    for annotation in iter_annotation_nodes(tree):
+        for token in ast.walk(annotation):
+            if isinstance(token, ast.BinOp) and isinstance(token.op, ast.BitOr):
+                line = int(getattr(token, 'lineno', getattr(annotation, 'lineno', 1)))
+                return f'PEP 604 union annotations (X | Y) require Python 3.10+ (line {line})'
+            if not isinstance(token, ast.Subscript):
+                continue
+            line = int(getattr(token, 'lineno', getattr(annotation, 'lineno', 1)))
+            if isinstance(token.value, ast.Name) and token.value.id in _PEP585_BUILTIN_GENERICS:
+                return (
+                    f'PEP 585 built-in generic annotation {token.value.id}[...] '
+                    f'requires Python 3.9+ (line {line})'
+                )
+            target = _qualified_annotation_target(token.value, module_aliases, imported_names)
+            if target in _DISALLOWED_ANNOTATION_GENERIC_TARGETS:
+                return (
+                    f'{target}[...] is unavailable on Python 3.6 runtime annotations (line {line})'
+                )
+    return None
+
+
+def _check_syntax_py36(path: Path) -> Optional[str]:
+    try:
+        text = read_text(path, encoding='utf-8')
+    except UnicodeDecodeError:
+        text = read_text(path, encoding='utf-8', errors='ignore')
+
+    try:
+        tree = _parse_py36_tree(text, filename=str(path))
+    except SyntaxError as exc:
+        return str(exc)
+
+    return _annotation_compat_issue(tree)
+
+
+def _parse_py36_tree(text: str, *, filename: str) -> ast.AST:
+    if sys.version_info >= (3, 8):
+        return ast.parse(text, filename=filename, feature_version=6)
+    return ast.parse(text, filename=filename)
+
+
+def _collect_targets(root: Path) -> List[Path]:
+    targets: List[Path] = []
+    seen = set()
+    for path in package_src_paths(root):
+        resolved = path.resolve()
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        targets.append(path)
+    for extra in PY36_COMPAT_EXTRA_ROOTS:
+        path = root / extra
+        if not path.exists():
+            continue
+        resolved = path.resolve()
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        targets.append(path)
+    return targets
+
+
+def _normalize_changed_paths(changed: Iterable[str]) -> List[str]:
+    normalized: List[str] = []
+    seen = set()
+    for item in changed:
+        token = item.replace('\\', '/').strip()
+        if token.startswith('./'):
+            token = token[2:]
+        if not token or token in seen:
+            continue
+        seen.add(token)
+        normalized.append(token)
+    return normalized
+
+
+def _is_excluded(rel_path: str) -> bool:
+    return matches_any_path_glob(rel_path, PY36_COMPAT_EXCLUDE_GLOBS)
+
+
+def _path_under_roots(path: Path, roots: List[Path]) -> bool:
+    for root in roots:
+        try:
+            path.relative_to(root.resolve())
+            return True
+        except ValueError:
+            continue
+    return False
+
+
+def _resolve_changed_paths(
+    root: Path,
+    *,
+    base: Optional[str],
+    head: Optional[str],
+) -> Optional[List[str]]:
+    clean_base = (base or '').strip() or None
+    clean_head = (head or '').strip() or None
+    if clean_base is None and clean_head is None:
+        return git_changed_files(root, base=None, head=None)
+    if _POLICY_DIFF_BASE_FALLBACK is None:
+        resolved_base = resolve_diff_base(root, clean_base, use_upstream=True)
+    else:
+        resolved_base = resolve_diff_base(
+            root,
+            clean_base,
+            use_upstream=True,
+            fallback=_POLICY_DIFF_BASE_FALLBACK,
+        )
+    return git_changed_files(root, base=resolved_base, head=clean_head)
+
+
+def _iter_full_python_files(root: Path, targets: List[Path]) -> List[Path]:
+    candidates = []
+    seen = set()
+    relative_dir_roots = []
+    for target in targets:
+        if target.is_dir():
+            relative_dir_roots.append(target.resolve().relative_to(root.resolve()))
+            continue
+        rel = _format_violation_path(target.resolve(), root)
+        if _is_excluded(rel):
+            continue
+        resolved = target.resolve()
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        candidates.append(target)
+    for path in iter_repo_python_paths(
+        root,
+        relative_dir_roots,
+        include_extensionless_roots=GITHOOK_EXTENSIONLESS_SCAN_ROOTS,
+    ):
+        rel = _format_violation_path(path.resolve(), root)
+        if _is_excluded(rel):
+            continue
+        resolved = path.resolve()
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        candidates.append(path)
+    return candidates
+
+
+def _iter_explicit_python_files(root: Path, paths: List[Path]) -> List[Path]:
+    candidates = []
+    seen = set()
+    relative_dir_roots = []
+    for raw in paths:
+        _collect_explicit_python_path(root, raw, seen, candidates, relative_dir_roots)
+    for path in iter_repo_python_paths(
+        root,
+        relative_dir_roots,
+        include_extensionless_roots=GITHOOK_EXTENSIONLESS_SCAN_ROOTS,
+    ):
+        _append_python_candidate(root, path, seen, candidates)
+    return candidates
+
+
+def _collect_explicit_python_path(
+    root: Path,
+    raw: Path,
+    seen: set,
+    candidates: List[Path],
+    relative_dir_roots: List[Path],
+) -> None:
+    resolved = raw.resolve()
+    if not resolved.exists():
+        return
+    if resolved.is_dir():
+        _append_relative_dir_root(root, resolved, relative_dir_roots)
+        return
+    _append_python_candidate(root, resolved, seen, candidates)
+
+
+def _append_relative_dir_root(root: Path, resolved: Path, relative_dir_roots: List[Path]) -> None:
+    try:
+        relative_dir_roots.append(resolved.relative_to(root.resolve()))
+    except ValueError:
+        return
+
+
+def _append_python_candidate(root: Path, path: Path, seen: set, candidates: List[Path]) -> None:
+    resolved = path.resolve()
+    rel = _format_violation_path(resolved, root)
+    if _is_excluded(rel):
+        return
+    if not (resolved.suffix == '.py' or is_extensionless_githook_entrypoint_path(rel)):
+        return
+    if resolved in seen:
+        return
+    seen.add(resolved)
+    candidates.append(path)
+
+
+def _iter_python_files(
+    root: Path,
+    paths: Optional[List[Path]] = None,
+    *,
+    changed_only: bool = False,
+    base: Optional[str] = None,
+    head: Optional[str] = None,
+) -> List[Path]:
+    if paths:
+        return _iter_explicit_python_files(root, paths)
+
+    targets = _collect_targets(root)
+    if changed_only:
+        changed = _resolve_changed_paths(root, base=base, head=head)
+        if changed is None:
+            return []
+        allowed_roots = [path.resolve() for path in targets]
+        selected: List[Path] = []
+        seen_selected = set()
+        for rel in _normalize_changed_paths(changed):
+            if not (rel.endswith('.py') or is_extensionless_githook_entrypoint_path(rel)):
+                continue
+            if _is_excluded(rel):
+                continue
+            path = (root / rel).resolve()
+            if not path.is_file():
+                continue
+            if not _path_under_roots(path, allowed_roots):
+                continue
+            if path in seen_selected:
+                continue
+            seen_selected.add(path)
+            selected.append(path)
+        return selected
+
+    return _iter_full_python_files(root, targets)
+
+
+def _format_violation_path(path: Path, root: Path) -> str:
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return str(path)
+
+
+def _run_py36_compat_check(args: object) -> int:
+    root = repo_root()
+    parsed_args = cast(_Py36CompatArgs, args)
+    if parsed_args.paths and parsed_args.changed_only:
+        emit_check_error(
+            'Python 3.6 compatibility',
+            reason='--changed-only cannot be combined with explicit paths',
+        )
+        return 2
+
+    def _run_check(_cache_state: object) -> int:
+        candidates = _iter_python_files(
+            root,
+            parsed_args.paths,
+            changed_only=bool(parsed_args.changed_only),
+            base=parsed_args.base,
+            head=parsed_args.head,
+        )
+        if not candidates:
+            emit_check_skip('Python 3.6 compatibility', reason='no Python files to check')
+            return 0
+
+        violations: List[Tuple[Path, str]] = []
+        for path in candidates:
+            message = _check_syntax_py36(path)
+            if message:
+                violations.append((path, message))
+
+        return emit_issue_check_outcome(
+            'Python 3.6 compatibility',
+            issues=[
+                f'{_format_violation_path(path, root)}: {message}' for path, message in violations
+            ],
+            hint='use Python 3.6-compatible syntax and typing-based annotations in governed paths',
+        )
+
+    return run_fingerprint_check(
+        title='Python 3.6 compatibility',
+        root=root,
+        cache_env=CACHE_ENV,
+        cache_path_env=CACHE_PATH_ENV,
+        default_path=DEFAULT_CACHE_PATH,
+        cache_version=CACHE_VERSION,
+        cache_key=CACHE_KEY,
+        fingerprint_provider=lambda: compute_py36_compat_fingerprint(
+            root,
+            paths=parsed_args.paths,
+            changed_only=bool(parsed_args.changed_only),
+            base=parsed_args.base,
+            head=parsed_args.head,
+        ),
+        run_check=_run_check,
+    )
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_PEP585_BUILTIN_GENERICS = {
+    'list',
+    'dict',
+    'set',
+    'tuple',
+    'frozenset',
+    'type',
+}
+_DISALLOWED_ANNOTATION_GENERIC_TARGETS = set(PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS)
+_POLICY_DIFF_BASE_FALLBACK = (PY36_COMPAT_DEFAULT_BASE,) if PY36_COMPAT_DEFAULT_BASE else None
+
+# ============================================================================
+# Main
+# ============================================================================
+
+main = typer_app_main(app)

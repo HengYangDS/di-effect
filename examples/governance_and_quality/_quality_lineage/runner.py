@@ -10,9 +10,9 @@ from typing import Mapping
 
 from di_effect_core.graph.lineage import LineageGraph
 from di_effect_core.optional.core import optional_available
-from di_effect_data.data_map import build_data_map_snapshot
-from di_effect_dataeng.quality.engines import _GREAT_EXPECTATIONS
-from di_effect_dataeng.quality.engines import _SODA_CORE
+from di_effect_data.artifacts.snapshots.data_map import build_data_map_snapshot
+from di_effect_data.quality.engines import _GREAT_EXPECTATIONS
+from di_effect_data.quality.engines import _SODA_CORE
 from examples.governance_and_quality._quality_lineage.constants import ARTIFACTS_DIRNAME
 from examples.governance_and_quality._quality_lineage.constants import CHECKPOINT_PATH
 from examples.governance_and_quality._quality_lineage.constants import DEFAULT_TRADE_DATE
@@ -21,13 +21,15 @@ from examples.governance_and_quality._quality_lineage.data import sample_rows
 from examples.governance_and_quality._quality_lineage.quality import builtin_quality
 from examples.governance_and_quality._quality_lineage.quality import great_expectations_quality
 from examples.governance_and_quality._quality_lineage.quality import soda_quality
-from examples.quant_scenarios._daily_factor_pipeline.pipeline import _build_quant_daily_pipeline
+from examples.quant_scenarios._daily_factor_pipeline._pipeline.pipelines import (
+    _build_quant_daily_pipeline,
+)
 from examples.solutions.data_platform._shared._artifact_io import write_json
 from examples.solutions.data_platform._shared._runtime_environment import cleanup_artifacts_dir
 from examples.solutions.data_platform._shared._runtime_environment import resolve_e2e_artifacts_dir
 
 # ============================================================================
-# Public API
+# Private Helpers
 # ============================================================================
 
 

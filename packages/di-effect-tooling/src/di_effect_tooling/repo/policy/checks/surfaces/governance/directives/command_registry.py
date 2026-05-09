@@ -1,0 +1,207 @@
+"""Command-registry authority checks for agent directives.
+
+Responsibility: validate that command-plane directives point at the CLI-owned registry authority.
+Usage: call collect_command_registry_authority_issues from directive policy orchestration.
+Boundary: repository inspection only; no terminal emission, mutation, or directive identity checks.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+from typing import List
+from typing import Mapping
+from typing import Optional
+from typing import Sequence
+from typing import cast
+
+from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
+from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
+    CLI_COMMAND_PLANE_REGISTRY_CATALOG_REL_PATH,
+)
+from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
+    CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH,
+)
+from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
+    CLI_COMMAND_PLANE_REGISTRY_OWNER_REL_PATH,
+)
+from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
+    COMMAND_PLANE_PUBLIC_ENTRYPOINT,
+)
+from di_effect_tooling.runtime.shape import mapping_or_empty
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_COMMAND_PLANE_DIRECTIVE_ID = 'repo.command_plane_convergence'
+_COMMAND_REGISTRY_EXPECTED_PATH = CLI_COMMAND_PLANE_REGISTRY_OWNER_REL_PATH.as_posix()
+_TOOLING_COMMAND_REGISTRY_FRAGMENTS = Path(
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/command_plane_registry/fragments'
+)
+_TOOLING_COMMAND_REGISTRY_CATALOG = Path(
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/command_plane_registry/catalog.py'
+)
+_REQUIRED_COMMAND_REGISTRY_TOOLS = (
+    'docs.release.bump',
+    'docs.release.prepare',
+    'docs.release.scaffold',
+)
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def collect_command_registry_authority_issues(
+    root: Path,
+    rel_path: Path,
+    payload: Mapping[str, object],
+) -> List[str]:
+    """Collect command-registry authority drift for the command-plane directive."""
+    if payload.get('directive_id') != _COMMAND_PLANE_DIRECTIVE_ID:
+        return []
+    issues: List[str] = []
+    issues.extend(_collect_command_registry_end_state_issues(rel_path, payload))
+    issues.extend(_collect_cli_command_registry_file_issues(root, rel_path))
+    issues.extend(_collect_tooling_command_registry_fragment_issues(root, rel_path))
+    issues.extend(_collect_tooling_command_registry_catalog_issues(root, rel_path))
+    return issues
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _collect_command_registry_end_state_issues(
+    rel_path: Path,
+    payload: Mapping[str, object],
+) -> List[str]:
+    end_state = _mapping_at(payload, ('end_state',)) or {}
+    issues = []
+    public_entrypoint = _optional_string(end_state.get('public_entrypoint'))
+    if public_entrypoint != COMMAND_PLANE_PUBLIC_ENTRYPOINT:
+        issues.append(
+            f'{rel_path.as_posix()}: end_state.public_entrypoint must be {COMMAND_PLANE_PUBLIC_ENTRYPOINT}'
+        )
+    command_registry_path = _optional_string(end_state.get('command_registry_path'))
+    if command_registry_path != _COMMAND_REGISTRY_EXPECTED_PATH:
+        issues.append(
+            f'{rel_path.as_posix()}: end_state.command_registry_path must be {_COMMAND_REGISTRY_EXPECTED_PATH}'
+        )
+    return issues
+
+
+def _collect_cli_command_registry_file_issues(root: Path, rel_path: Path) -> List[str]:
+    issues: List[str] = []
+    manifest_path = root / CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH
+    catalog_path = root / CLI_COMMAND_PLANE_REGISTRY_CATALOG_REL_PATH
+    if not catalog_path.is_file():
+        issues.append(
+            f'{rel_path.as_posix()}: missing CLI command registry catalog: {CLI_COMMAND_PLANE_REGISTRY_CATALOG_REL_PATH.as_posix()}'
+        )
+    if not manifest_path.is_file():
+        issues.append(
+            f'{rel_path.as_posix()}: missing CLI command registry manifest: {CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH.as_posix()}'
+        )
+    else:
+        issues.extend(_collect_command_registry_manifest_issues(rel_path, manifest_path))
+    return issues
+
+
+def _collect_tooling_command_registry_fragment_issues(root: Path, rel_path: Path) -> List[str]:
+    issues: List[str] = []
+    fragment_paths = sorted((root / _TOOLING_COMMAND_REGISTRY_FRAGMENTS).rglob('*.py'))
+    for path in fragment_paths:
+        issues.append(
+            f'{rel_path.as_posix()}: tooling command registry fragment must not exist: {path.relative_to(root).as_posix()}'
+        )
+    return issues
+
+
+def _collect_tooling_command_registry_catalog_issues(root: Path, rel_path: Path) -> List[str]:
+    issues: List[str] = []
+    tooling_catalog = root / _TOOLING_COMMAND_REGISTRY_CATALOG
+    if not tooling_catalog.is_file():
+        return issues
+    try:
+        catalog_source = read_text(tooling_catalog, encoding='utf-8')
+    except OSError as exc:
+        issues.append(
+            f'{rel_path.as_posix()}: tooling command registry catalog unreadable: {_TOOLING_COMMAND_REGISTRY_CATALOG.as_posix()}: {exc}'
+        )
+        return issues
+    if _tooling_catalog_uses_static_fragments(catalog_source):
+        issues.append(
+            f'{rel_path.as_posix()}: tooling command registry catalog must load the CLI-owned manifest, '
+            'not static fragments'
+        )
+    return issues
+
+
+def _tooling_catalog_uses_static_fragments(source: str) -> bool:
+    return 'command_plane_registry.fragments' in source or 'from .fragments' in source
+
+
+def _collect_command_registry_manifest_issues(rel_path: Path, manifest_path: Path) -> List[str]:
+    issues: List[str] = []
+    try:
+        payload = load_json_mapping(manifest_path)
+    except (OSError, TypeError, ValueError) as exc:
+        return [
+            f'{rel_path.as_posix()}: invalid CLI command registry manifest {CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH.as_posix()}: {exc}'
+        ]
+    if (
+        _optional_string(payload.get('authority'))
+        != CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH.as_posix()
+    ):
+        issues.append(
+            f'{rel_path.as_posix()}: CLI command registry manifest authority must be {CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH.as_posix()}'
+        )
+    if _optional_string(payload.get('public_entrypoint')) != COMMAND_PLANE_PUBLIC_ENTRYPOINT:
+        issues.append(
+            f'{rel_path.as_posix()}: CLI command registry manifest public_entrypoint must be {COMMAND_PLANE_PUBLIC_ENTRYPOINT}'
+        )
+    commands = payload.get('commands')
+    if not isinstance(commands, list) or not commands:
+        issues.append(
+            f'{rel_path.as_posix()}: CLI command registry manifest must publish non-empty commands'
+        )
+        return issues
+    tool_ids = set()
+    for item in commands:
+        if not isinstance(item, Mapping):
+            continue
+        item_mapping = mapping_or_empty(item)
+        tool_id = item_mapping.get('tool_id')
+        if isinstance(tool_id, str):
+            tool_ids.add(tool_id)
+    for tool_id in _REQUIRED_COMMAND_REGISTRY_TOOLS:
+        if tool_id not in tool_ids:
+            issues.append(
+                f'{rel_path.as_posix()}: CLI command registry manifest missing tool_id {tool_id}'
+            )
+    return issues
+
+
+def _mapping_at(
+    payload: Mapping[str, object],
+    keys: Sequence[str],
+) -> Optional[Mapping[str, object]]:
+    current: object = payload
+    for key in keys:
+        if not isinstance(current, Mapping):
+            return None
+        current = cast(Mapping[str, object], current).get(key)
+    if isinstance(current, Mapping):
+        return cast(Mapping[str, object], current)
+    return None
+
+
+def _optional_string(value: object) -> str:
+    if isinstance(value, str):
+        return value.strip()
+    return ''

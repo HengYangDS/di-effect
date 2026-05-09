@@ -1,1 +1,1 @@
-"""Internal modules for the object store example."""
+"""Object Store package boundary."""

@@ -1,1 +1,1 @@
-"""Internal modules for the hot path health example."""
+"""Hotpath Monitoring package boundary."""

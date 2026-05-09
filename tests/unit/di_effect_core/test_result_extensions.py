@@ -20,7 +20,7 @@ from di_effect_core.result.inspectors import inspect_success
 # ============================================================================
 
 
-def test_map_or_and_map_or_else():
+def test_map_or_and_map_or_else() -> None:
     ok = Result.success(2)
     err = Result.failure(ValueError('boom'))
 
@@ -31,7 +31,7 @@ def test_map_or_and_map_or_else():
     assert map_or_else(err, lambda: 9, lambda v: v * 3) == 9
 
 
-def test_apply_zip_zip_with_swap_ensure_inspect():
+def test_apply_zip_zip_with_swap_ensure_inspect() -> None:
     ok_val = Result.success(3)
     ok_fn = Result.success(lambda v: v + 2)
     err = Result.failure(ValueError('boom'))
@@ -60,7 +60,7 @@ def test_apply_zip_zip_with_swap_ensure_inspect():
     assert seen['failure'] == 'boom'
 
 
-def test_zip_failure_paths_and_metadata():
+def test_zip_failure_paths_and_metadata() -> None:
     left_fail = Result.failure(ValueError('left'), tracing={'a': 1}, audit={'x': 1})
     right_ok = Result.success(2, tracing={'b': 2}, audit={'y': 2})
     result = zip(left_fail, right_ok)
@@ -75,11 +75,11 @@ def test_zip_failure_paths_and_metadata():
     assert merged.audit_metadata['z'] == 3
 
 
-def test_zip_with_failure_and_swap_failure():
+def test_zip_with_failure_and_swap_failure() -> None:
     left_fail = Result.failure(ValueError('left'))
     called = {'value': False}
 
-    def _combine(_a, _b):
+    def _combine(_a: object, _b: object) -> int:
         called['value'] = True
         return 0
 
@@ -92,7 +92,7 @@ def test_zip_with_failure_and_swap_failure():
     assert isinstance(swapped.value, ValueError)
 
 
-def test_ensure_success_and_inspect_noop():
+def test_ensure_success_and_inspect_noop() -> None:
     ok = Result.success(5)
     ensured = ensure(ok, lambda v: v > 1, lambda v: ValueError(str(v)))
     assert ensured is ok

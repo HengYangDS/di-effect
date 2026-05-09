@@ -10,8 +10,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](hot-path-sla-5s.md)
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
 - [Scope](#scope)
 - [SLOs and Budget](#slos-and-budget)
 - [Error Budget and Go-No-Go (Minimal)](#error-budget-and-go-no-go-minimal)
@@ -40,8 +39,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](hot-path-sla-5s.md)
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
 
 > **Goal**: Define the centralized hot path SLA runbook for quant workloads.
 
@@ -62,8 +60,7 @@ Does not cover:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](hot-path-sla-5s.md)
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
 
 > **Goal**: Fix the SLA and enforce a strict latency budget.
 
@@ -96,8 +93,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](hot-path-sla-5s.md)
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
 
 > **Goal**: Tie hot path changes to SLA compliance and prevent slow drift.
 
@@ -138,8 +134,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](hot-path-sla-5s.md)
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
 
 > **Goal**: Monitor the hot path with a minimal, actionable signal set.
 
@@ -175,8 +170,7 @@ Dashboards:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](hot-path-sla-5s.md)
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
 
 > **Goal**: Keep paging aligned to business impact.
 
@@ -199,8 +193,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](hot-path-sla-5s.md)
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
 
 > **Goal**: Tie consumer expectations to tiered alert thresholds.
 
@@ -233,8 +226,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](hot-path-sla-5s.md)
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
 
 > **Goal**: Allow per-dataset SLO adjustments without breaking policy.
 
@@ -275,8 +267,7 @@ Audit expectations:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](hot-path-sla-5s.md)
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
 
 > **Goal**: Standardize audit events for SLO overrides and incident actions.
 
@@ -313,8 +304,7 @@ Checklist (minimum fields):
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](hot-path-sla-5s.md)
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
 
 > **Goal**: Keep the data map aligned with hot path health.
 
@@ -350,13 +340,13 @@ Cadence:
 
 ## Dataset Health Score
 
-Complete section: [Dataset Health Score](hot-path-sla-5s-health-scoring-and-overrides.md#dataset-health-score).
+Complete section: [Dataset Health Score][ref-1].
 
 ---
 
 ## Health Override Usage (Local)
 
-Complete section: [Health Override Usage (Local)](hot-path-sla-5s-health-scoring-and-overrides.md#health-override-usage-local).
+Complete section: [Health Override Usage (Local)][ref-2].
 
 ---
 
@@ -364,8 +354,7 @@ Complete section: [Health Override Usage (Local)](hot-path-sla-5s-health-scoring
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](hot-path-sla-5s.md)
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
 
 > **Goal**: Route alerts based on health status without changing runbook logic.
 
@@ -388,8 +377,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](hot-path-sla-5s.md)
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
 
 > **Goal**: Define default `backlog_limit_rows` values for patch backlog health scoring.
 
@@ -463,8 +451,7 @@ Guardrails:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](hot-path-sla-5s.md)
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
 
 > **Goal**: Ensure overrides are safe, time-bound, and reversible.
 
@@ -480,7 +467,7 @@ Approval checklist:
 Rollback gates:
 
 - Restore tier defaults after expiry or upon P1 breach.
-- Run PIT backfill for affected window if needed.
+- Run PIT backfill for affected window if the relevant scope requires it.
 - Update data map status to green after 3 clean windows.
 
 ---
@@ -489,8 +476,7 @@ Rollback gates:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](hot-path-sla-5s.md)
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
 
 > **Goal**: Standardize response for hot path incidents.
 
@@ -524,8 +510,7 @@ Closure criteria:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](hot-path-sla-5s.md)
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
 
 > **Goal**: Keep stakeholders informed without slowing response.
 
@@ -544,8 +529,8 @@ Update cadence:
 Closure notice:
 
 - Include incident window, root cause summary, and follow-up actions.
-- Link to [Data Platform - Operations Runbook - Incident Template
-  (Minimal)](incident-template.md) for the postmortem.
+- Link to [Data Platform - Operations Runbook - Incident Template (Minimal)][ref-3] for the
+  postmortem.
 
 ---
 
@@ -553,8 +538,7 @@ Closure notice:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](hot-path-sla-5s.md)
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
 
 > **Goal**: Preserve the 5s SLA by reducing hot path work.
 
@@ -577,8 +561,7 @@ Rules:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](hot-path-sla-5s.md)
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
 
 > **Goal**: Recover correctness without breaking L1 SLA.
 
@@ -607,8 +590,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](hot-path-sla-5s.md)
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
 
 > **Goal**: Avoid single points of failure on the hot path.
 
@@ -633,8 +615,7 @@ Orchestration:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](hot-path-sla-5s.md)
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
 
 > **Goal**: Keep operations predictable across trading days.
 
@@ -647,7 +628,7 @@ Pre-market:
 Intraday:
 
 - Watch p99 latency, watermark lag, and patch backlog.
-- Apply degradation ladder when needed.
+- Apply degradation ladder when the relevant scope requires it.
 - Keep incident log updated for SLA violations.
 
 Post-market:
@@ -662,8 +643,7 @@ Post-market:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](hot-path-sla-5s.md)
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
 
 > **Goal**: Make responsibilities explicit.
 
@@ -685,15 +665,19 @@ On-call:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](hot-path-sla-5s.md)
-- [Data Platform - Streaming and Real-time](../streaming-realtime.md) - streaming and
-  real-time
-- [Data Platform - PIT and CDC - Operations and
-  Recovery](../pit-cdc.md#data-platform---pit-and-cdc---operations-and-recovery) - PIT recovery
-- [Data Platform - Operations Runbook - Reliability and
-  Integration](reliability-and-integration.md) - reliability integration
-- [tools/dagster/flows/repo.py](../../../../tools/dagster/flows/repo.py) - hot path L1
-  skeleton job
-- [tools/airflow/dags/hot_path_reconcile_dag.py](../../../../tools/airflow/dags/hot_path_reconcile_dag.py)
-  \- L3 reconcile + PIT finalize DAG
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
+- [Data Platform - Streaming and Real-time](../streaming-realtime.md) - streaming and real-time
+- [Data Platform - PIT and CDC - Operations and Recovery][ref-4] - PIT recovery
+- [Data Platform - Operations Runbook - Reliability and Integration][ref-5] - reliability
+  integration
+- [di_effect_tooling.tools.dagster.workflows.repository][ref-6] - hot path L1 skeleton job
+- [di_effect_tooling.tools.airflow.workflows.hot_path_reconcile.dag][ref-7] - L3 reconcile + PIT
+  finalize DAG
+
+[ref-1]: hot-path-sla-5s-health-scoring-and-overrides.md#dataset-health-score
+[ref-2]: hot-path-sla-5s-health-scoring-and-overrides.md#health-override-usage-local
+[ref-3]: incident-template.md
+[ref-4]: ../pit-cdc.md#data-platform---pit-and-cdc---operations-and-recovery
+[ref-5]: reliability-and-integration.md
+[ref-6]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/tools/dagster/workflows/repository.py
+[ref-7]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/tools/airflow/workflows/hot_path_reconcile/dag.py

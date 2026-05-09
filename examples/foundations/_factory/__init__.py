@@ -1,1 +1,1 @@
-"""Internal modules for the factory pattern example."""
+"""Factory package boundary."""

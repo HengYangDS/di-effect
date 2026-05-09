@@ -3,7 +3,6 @@ owner_object = "<stable-owner-object>"
 primary_invariant = "<stable-primary-invariant>"
 routing_question = "<question maintainers ask to confirm this owner?>"
 decision_axes = ["example_axis"]
-aliases = []
 
 [recommended_facets]
 example_axis = ["<facet-value>"]

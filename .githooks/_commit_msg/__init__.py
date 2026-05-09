@@ -1,0 +1,1 @@
+"""Commit Msg package boundary."""

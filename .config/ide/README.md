@@ -7,7 +7,7 @@ Tracked IDE templates for consistent, cross-platform settings.
 ## Role
 
 - **Role**: Template inputs (synced from SSOT).
-- **Consumers**: `scripts.run.run_ide_apply` and local IDE settings.
+- **Consumers**: `di-effect workspace ide apply` and local IDE settings.
 
 ---
 
@@ -15,9 +15,10 @@ Tracked IDE templates for consistent, cross-platform settings.
 
 - Template: [`.config/ide/pycharm/`](pycharm/)
 - Module file: [`.config/ide/pycharm/project.iml`](pycharm/project.iml)
-- Sync template from SSOT: `just ide-sync`
-- Apply to local `.idea` after opening the project: `python -m scripts.run.run_ide_apply` (or
-  `just ide-apply`, or `python -m scripts.sync.sync_ide_settings --ide-dir .idea`)
+- Check tracked template against SSOT:
+  `di-effect workspace ide sync --check --ide-dir .config/ide/pycharm`
+- Apply to local `.idea` after opening the project: `di-effect workspace ide apply` or
+  `di-effect workspace ide sync --ide-dir .idea`
 
 ---
 

@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Any
 from typing import Callable
 from typing import Dict
 from typing import Iterable
@@ -13,67 +12,48 @@ from typing import List
 from typing import Optional
 from typing import Union
 
-from di_effect_stdlib.config.loaders.files import dump_json_document
-from di_effect_stdlib.config.loaders.files import dump_json_mapping
-from di_effect_stdlib.config.loaders.files import jsonl_document_line
-from di_effect_stdlib.config.loaders.files import load_json_document
-from di_effect_stdlib.config.loaders.files import load_json_mapping
-from di_effect_stdlib.config.loaders.files import load_jsonl_documents as load_jsonl_documents_file
-from di_effect_stdlib.config.loaders.files import parse_json_document
-from di_effect_stdlib.config.loaders.files import parse_json_mapping
-from di_effect_stdlib.config.loaders.files import parse_jsonl_documents
-from di_effect_stdlib.config.loaders.files import write_json_document
-from di_effect_stdlib.config.loaders.files import write_json_mapping
+from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
+from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_mapping
+from di_effect_stdlib.config.loaders.formats.json.load import load_json_document
+from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
+from di_effect_stdlib.config.loaders.formats.json.parse import parse_json_document
+from di_effect_stdlib.config.loaders.formats.json.parse import parse_json_mapping
+from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
+from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
+from di_effect_stdlib.config.loaders.formats.jsonl.lines import jsonl_document_line
+from di_effect_stdlib.config.loaders.formats.jsonl.load import (
+    load_jsonl_documents as load_jsonl_documents_file,
+)
+from di_effect_stdlib.config.loaders.formats.jsonl.parse import parse_jsonl_documents
 from di_effect_stdlib.io.text import write_text
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'load_json_document_file',
-    'load_json_mapping_file',
-    'load_jsonl_documents',
-    'parse_json_document_text',
-    'parse_json_mapping_text',
-    'parse_jsonl_text',
-    'render_json_document_text',
-    'render_json_mapping_text',
-    'render_jsonl_documents_text',
-    'write_json_document_file',
-    'write_json_mapping_file',
-    'write_json_text_file',
-    'write_jsonl_documents_file',
-    'write_jsonl_text_file',
-]
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def parse_json_document_text(text: str) -> Any:
+def parse_json_document_text(text: str) -> object:
     """Parse one JSON document string for tests."""
     return parse_json_document(text)
 
 
-def parse_json_mapping_text(text: str) -> Dict[str, Any]:
+def parse_json_mapping_text(text: str) -> Dict[str, object]:
     """Parse one top-level JSON mapping string for tests."""
     return parse_json_mapping(text)
 
 
-def parse_jsonl_text(text: str) -> List[Any]:
+def parse_jsonl_text(text: str) -> List[object]:
     """Parse one JSONL text blob into rows for tests."""
     return list(parse_jsonl_documents(text))
 
 
 def render_json_document_text(
-    payload: Any,
+    payload: object,
     *,
     indent: Optional[int] = 2,
     ensure_ascii: bool = True,
     sort_keys: bool = False,
-    default: Optional[Callable[[Any], Any]] = None,
+    default: Optional[Callable[[object], object]] = None,
 ) -> str:
     """Render one JSON document string for tests with a trailing newline."""
     return (
@@ -89,12 +69,12 @@ def render_json_document_text(
 
 
 def render_json_mapping_text(
-    payload: Dict[str, Any],
+    payload: Dict[str, object],
     *,
     indent: Optional[int] = 2,
     ensure_ascii: bool = True,
     sort_keys: bool = True,
-    default: Optional[Callable[[Any], Any]] = None,
+    default: Optional[Callable[[object], object]] = None,
 ) -> str:
     """Render one JSON mapping string for tests with a trailing newline."""
     return (
@@ -110,11 +90,11 @@ def render_json_mapping_text(
 
 
 def render_jsonl_documents_text(
-    rows: Iterable[Any],
+    rows: Iterable[object],
     *,
     ensure_ascii: bool = True,
     sort_keys: bool = False,
-    default: Optional[Callable[[Any], Any]] = None,
+    default: Optional[Callable[[object], object]] = None,
 ) -> str:
     """Render one JSONL text blob for tests."""
     return ''.join(
@@ -130,12 +110,12 @@ def render_jsonl_documents_text(
 
 def write_json_document_file(
     path: Union[str, Path],
-    payload: Any,
+    payload: object,
     *,
     indent: Optional[int] = 2,
     ensure_ascii: bool = True,
     sort_keys: bool = False,
-    default: Optional[Callable[[Any], Any]] = None,
+    default: Optional[Callable[[object], object]] = None,
     encoding: str = 'utf-8',
     ensure_parent: bool = False,
 ) -> None:
@@ -154,12 +134,12 @@ def write_json_document_file(
 
 def write_json_mapping_file(
     path: Union[str, Path],
-    payload: Dict[str, Any],
+    payload: Dict[str, object],
     *,
     indent: Optional[int] = 2,
     ensure_ascii: bool = True,
     sort_keys: bool = True,
-    default: Optional[Callable[[Any], Any]] = None,
+    default: Optional[Callable[[object], object]] = None,
     encoding: str = 'utf-8',
     ensure_parent: bool = False,
 ) -> None:
@@ -178,11 +158,11 @@ def write_json_mapping_file(
 
 def write_jsonl_documents_file(
     path: Union[str, Path],
-    rows: Iterable[Any],
+    rows: Iterable[object],
     *,
     ensure_ascii: bool = True,
     sort_keys: bool = False,
-    default: Optional[Callable[[Any], Any]] = None,
+    default: Optional[Callable[[object], object]] = None,
     encoding: str = 'utf-8',
     ensure_parent: bool = False,
 ) -> None:
@@ -232,16 +212,16 @@ def write_jsonl_text_file(
     )
 
 
-def load_json_document_file(path: Union[str, Path], *, encoding: str = 'utf-8') -> Any:
+def load_json_document_file(path: Union[str, Path], *, encoding: str = 'utf-8') -> object:
     """Load one JSON document file for tests."""
     return load_json_document(path, encoding=encoding)
 
 
-def load_json_mapping_file(path: Union[str, Path], *, encoding: str = 'utf-8') -> Dict[str, Any]:
+def load_json_mapping_file(path: Union[str, Path], *, encoding: str = 'utf-8') -> Dict[str, object]:
     """Load one JSON mapping file for tests."""
     return load_json_mapping(path, encoding=encoding)
 
 
-def load_jsonl_documents(path: Union[str, Path], *, encoding: str = 'utf-8') -> List[Any]:
+def load_jsonl_documents(path: Union[str, Path], *, encoding: str = 'utf-8') -> List[object]:
     """Load one JSONL file into parsed JSON rows for tests."""
     return list(load_jsonl_documents_file(path, encoding=encoding))

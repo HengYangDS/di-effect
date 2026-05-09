@@ -66,11 +66,10 @@ preserving toolchain compatibility?
 
 - Allow cross-type reuse where feasible.
 - Keep TypeVar governance consistent ([ADR-009](adr-009-type-variable-management.md)).
-- Preserve lawfulness for Result/Effect
-  ([ADR-023](adr-023-result-type-definition.md), [ADR-002](adr-002-effect-five-layer.md)).
+- Preserve lawfulness for Result/Effect ([ADR-023](adr-023-result-type-definition.md),
+  [ADR-002](adr-002-effect-five-layer.md)).
 - Use Protocol-based reuse rather than new abstract base classes
-  ([Guidelines: Implementation Reference (Docs
-  Mirror)](../../../rules/guidelines/implementation_reference.md#structural-patterns-protocol-abc-composition)).
+  ([Guidelines: Implementation Reference (Docs Mirror)][ref-1]).
 
 ### Assumptions
 
@@ -100,9 +99,7 @@ This ADR defines which budgets apply.
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
 - **Type system**: Use typing and typing_extensions only; no type-checker plugins.
-- **Project Standard**: Follow
-  [Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#type-system).
+- **Project Standard**: Follow [Guidelines: Context + Rationale (Docs Mirror)][ref-2].
 - **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
 - **FP Boundary**: Result and Effect are the only FP abstractions in core
   ([ADR-003](adr-003-effect-standardization.md)).
@@ -111,7 +108,8 @@ This ADR defines which budgets apply.
 
 **Continued**:
 
-- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
+- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
+  bespoke frameworks.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -120,7 +118,7 @@ This ADR defines which budgets apply.
 ## Decision
 
 **Selected Approach**: Do not implement HKT simulation in core (rejected proposal). Use first-order
-generics and type-specific Protocols when needed. This aligns with
+generics and type-specific Protocols when the relevant scope requires it. This aligns with
 [ADR-003](adr-003-effect-standardization.md): Result and Effect are the only FP abstractions in
 core.
 
@@ -266,3 +264,6 @@ Notes:
 | ------- | ---------- | ----------------------------------------------- |
 | 1.3     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0     | 2026-01-21 | Rejected HKT simulation                         |
+
+[ref-1]: ../../../rules/guidelines/implementation_reference.md#structural-patterns-protocol-abc-composition
+[ref-2]: ../../../rules/guidelines/context_rationale.md#type-system

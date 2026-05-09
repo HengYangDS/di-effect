@@ -23,6 +23,8 @@ current active OpenSpec changes.
 This change exists to restore one explicit program boundary before the repository continues deeper
 destructive convergence.
 
+---
+
 ## Goals / Non-Goals
 
 ### Goals
@@ -38,6 +40,8 @@ destructive convergence.
 - fully implement every detached slice in this single OpenSpec increment
 - redefine official OpenSpec lifecycle semantics
 - introduce new truth centers for policy, eventing, or runtime orchestration
+
+---
 
 ## Official vs Repo-Local Boundary
 
@@ -56,12 +60,13 @@ Repo-local layers remain additive only:
 
 This change therefore reuses official OpenSpec semantics and adds no second lifecycle dialect.
 
+---
+
 ## Decisions
 
 ### 1. One program-level change owns the branch-wide Tao-system landing
 
-The branch currently exceeds the scope of the narrow active changes already present in the
-workspace.
+The branch exceeds the scope of the narrow active changes already present in the workspace.
 
 Therefore one explicit program-level change is required to own:
 
@@ -101,8 +106,8 @@ It keeps:
 1. `git worktree` as local mutation substrate,
 1. GitLab as remote projection,
 1. Temporal as durable transition executor,
-1. Docker-first runtime ownership for canonical local services, including PostgreSQL when it is
-   part of the governed stack.
+1. Docker-first runtime ownership for canonical local services, including PostgreSQL when it is part
+   of the governed stack.
 
 ### 5. One subject must converge on one owner across packages and docs
 
@@ -114,6 +119,8 @@ This means:
 1. package extraction must reduce owner duplication,
 1. doc compaction must reduce topic duplication,
 1. new owners must not be added until reuse or extraction has been judged explicitly.
+
+---
 
 ## Risks / Trade-offs
 
@@ -139,6 +146,8 @@ Mitigation:
 - enforce changed-scope proof first
 - reserve repo-wide proof for slice boundaries that truly need it
 
+---
+
 ## Migration Plan
 
 1. publish the full landing plan and fracture plan
@@ -153,6 +162,8 @@ Mitigation:
 1. land constitutional, proof, runtime, docs, and package slices in that order unless evidence
    forces reprioritization
 1. archive the change only after the branch is no longer a mixed mega-batch
+
+---
 
 ## Open Questions
 

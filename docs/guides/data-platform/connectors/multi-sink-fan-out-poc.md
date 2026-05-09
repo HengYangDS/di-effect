@@ -33,7 +33,7 @@ as a dedicated `load_step`.
 - Fan-out is inferred from shared `inputs/outputs`; explicit edges stay optional for non-IO control
   deps.
 - Sink failover is **not** modeled as `sink.candidates` (not defined); use separate sinks or
-  adapter-specific behavior if needed.
+  adapter-specific behavior if the relevant scope requires it.
 - Low-code execution uses `IOManager` + `run_pipeline_with_io`.
 
 ---
@@ -43,8 +43,8 @@ as a dedicated `load_step`.
 File: [`examples/data_fusion/multi_sink.py`](../../../../examples/data_fusion/multi_sink.py)
 
 ```python
-from di_effect_data.io_spec.files import file_sink, file_source
-from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
+from di_effect_data.io.spec.file import file_sink, file_source
+from di_effect_data.pipeline.dsl.steps import extract_step, load_step, pipeline, step
 
 source = file_source(path="var/data/examples/raw/orders.csv", fmt="csv")
 sink_csv = file_sink(path="var/data/examples/curated/orders.csv", fmt="csv")
@@ -96,19 +96,19 @@ The example runs a real ETL flow with only stdlib IO:
 
 Run:
 
-Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with module
-`examples.data_fusion.multi_sink`.
+Canonical example runner: [RUN-21](../../reference/runbook-registry.md).
 
-```text
-RUN-80 examples.data_fusion.multi_sink
+```bash
+di-effect repo workflow data-platform examples
 ```
 
 Low-code runner:
 
 ```python
-from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
-from di_effect_data.io_spec.files import file_sink, file_source
-from di_effect_dataeng.io_connectors.registry import register_file_io
+from di_effect_data.io.runtime.manager import IOManager
+from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
+from di_effect_data.io.spec.file import file_sink, file_source
+from di_effect_data.io.connectors.registration.filesystem.local import register_file_io
 
 io_manager = IOManager()
 register_file_io(io_manager)
@@ -140,8 +140,11 @@ run_pipeline_with_io(spec, io_manager)
 
 ## Evidence Bundle
 
-- Example file: [`examples/data_fusion/multi_sink.py`](../../../../examples/data_fusion/multi_sink.py)
-- Smoke test:
-  [`tests/integration/data_platform/test_data_platform_examples.py::test_multi_sink_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)
-- DSL policy keys: `sink.*` in [Policy DSL - Metadata
-  Keys](../appendix.md#policy-dsl---metadata-keys)
+- Example file:
+  [`examples/data_fusion/multi_sink.py`](../../../../examples/data_fusion/multi_sink.py)
+- Smoke test: `tests/integration/data_platform`
+  `test_data_platform_examples.py::test_multi_sink_example` ([source][ref-1])
+- DSL policy keys: `sink.*` in
+  [Policy DSL - Metadata Keys](../appendix.md#policy-dsl---metadata-keys)
+
+[ref-1]: ../../../../tests/integration/data_platform/test_data_platform_examples.py

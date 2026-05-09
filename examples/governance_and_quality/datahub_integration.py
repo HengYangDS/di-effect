@@ -6,30 +6,28 @@
 
 from typing import Dict
 
-from di_effect_stdlib.logging.output import ConsoleOutput
+from di_effect_stdlib.logging.output import emit_payload_summary
 from examples.governance_and_quality._datahub_integration.runner import _run_datahub_emit_poc
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = ['_run_datahub_emit_poc']
-
-# ============================================================================
-# Helpers
+# Main
 # ============================================================================
 
 
-def _emit_summary(payload: Dict[str, object]) -> None:
-    """Emit a summary payload to console output.
+def main() -> Dict[str, object]:
+    """Build the example summary payload."""
+    return _run_datahub_emit_poc()
 
-    Args:
-        payload: Summary payload to render.
-    """
-    output = ConsoleOutput('di-effect.examples.datahub_integration')
-    output.payload(
-        payload,
-        (
+
+# ============================================================================
+# Entrypoint
+# ============================================================================
+
+if __name__ == '__main__':
+    emit_payload_summary(
+        'di-effect.examples.datahub_integration',
+        main(),
+        keys=(
             'entries',
             'emit_requested',
             'datahub_available',
@@ -38,21 +36,3 @@ def _emit_summary(payload: Dict[str, object]) -> None:
             'artifacts_dir',
         ),
     )
-
-
-# ============================================================================
-# Main
-# ============================================================================
-
-
-def main() -> Dict[str, object]:
-    """Build the example summary payload.
-
-    Returns:
-        Dict[str, object]: Summary payload for console output.
-    """
-    return _run_datahub_emit_poc()
-
-
-if __name__ == '__main__':
-    _emit_summary(main())

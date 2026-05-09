@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
+from di_effect_data.pipeline.dsl.steps import pipeline
 from di_effect_data.pipeline.spec.core import PipelineSpec
-from di_effect_data.pipeline.steps import pipeline
 from examples.governance_and_quality._hotpath_monitoring.constants import CATALOG_OWNER
 from examples.governance_and_quality._hotpath_monitoring.constants import CATALOG_TIER
 from examples.governance_and_quality._hotpath_monitoring.constants import GOV_CLASSIFICATION

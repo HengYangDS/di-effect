@@ -15,16 +15,7 @@ from typing import Dict
 from typing import Tuple
 from typing import get_type_hints
 
-from di_effect_compat.cache import cache
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'get_type_hints_cached',
-    'PRIMITIVE_TYPES',
-]
+from di_effect_compat.runtime.cache import cache
 
 # ============================================================================
 # Types and Constants
@@ -39,12 +30,18 @@ PRIMITIVE_TYPES: Tuple[type, ...] = (int, str, float, bool, type(None))
 
 @cache
 def get_type_hints_cached(target: Callable[..., Any]) -> Dict[str, Any]:
-    """Return cached type hints for a callable.
+    """Return cached type hints for a callable."""
+    try:
+        return get_type_hints(target)
+    except NameError:
+        return _raw_annotations(target)
 
-    Args:
-        target (Callable[..., Any]): Callable to inspect for annotations.
 
-    Returns:
-        Dict[str, Any]: Cached type-hint mapping for the target.
-    """
-    return get_type_hints(target)
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _raw_annotations(target: Callable[..., Any]) -> Dict[str, Any]:
+    """Return annotations without evaluating local forward references."""
+    return dict(getattr(target, '__annotations__', {}) or {})

@@ -1,7 +1,7 @@
 # Developer Cheat Sheet
 
 - **Status**: Active
-- **Last Updated**: 2026-03-27
+- **Last Updated**: 2026-05-09
 - **Reference map**: [Reference Guides Index](README.md)
 
 **Quick reference** | Print this page for day-to-day development
@@ -15,18 +15,15 @@ This document is split into focused sections:
 - [Module Layout Quick Rules](#module-layout-quick-rules)
 - [Common Patterns](#common-patterns)
 - [CLI Troubleshooting](#cli-troubleshooting)
-- [App-Layer Minimization - Quick
-  Picks](#app-layer-minimization---quick-picks)
+- [App-Layer Minimization - Quick Picks](#app-layer-minimization---quick-picks)
 - [Testing Patterns](#testing-patterns)
 - [Integration Test Environment](#integration-test-environment)
 - [Debugging Tips](#debugging-tips)
 - [Performance Tuning](#performance-tuning)
 - [Concurrency Safety](#concurrency-safety)
 - [ADR Quick Index](#adr-quick-index)
-- [Documentation Consistency Checks - when updating ADR/core
-  docs](#documentation-consistency-checks---when-updating-adrcore-docs)
-- [Package Metadata Checks - when updating
-  pyproject.toml](#package-metadata-checks---when-updating-pyprojecttoml)
+- [Documentation Consistency Checks - when updating ADR/core docs][ref-1]
+- [Package Metadata Checks - when updating pyproject.toml][ref-2]
 - [Common Pitfalls](#common-pitfalls)
 - [Coding Conventions](#coding-conventions)
 - [Quick Links](#quick-links)
@@ -44,7 +41,7 @@ For cross-links and navigation, use the section index above.
 ```python
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 
 class Databasee:
@@ -79,13 +76,19 @@ db = injector.resolve(Databasee)
 ## Module Imports
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-04-20
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
+- Import symbols from their owning concrete module: `from package.module import Symbol`.
+- Bind module namespaces with the full concrete module path:
+  `import package.subpackage.module as local_name`.
+- Do not write absolute module projections such as `from package import module as local_name`.
+- Relative same-package module imports are the only module-binding exception:
+  `from . import sibling` and `from .subpackage import child as child_module`.
 
 ```python
 ## Exceptions
-from di_effect_core.exceptions.base import Error
-from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.exceptions.foundation.base import Error
+from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
 
 ## Result
 from di_effect_core.result.base import Result
@@ -97,16 +100,20 @@ from di_effect_core.runtime.effect import Effect
 from di_effect_core.computation.core import Computation
 
 ## Injector
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
-from di_effect_core.injector.threading import ThreadSafeInjector
-from di_effect_core.injector.asyncio import AsyncInjector
+from di_effect_core.injector.variants.threading import ThreadSafeInjector
+from di_effect_core.injector.variants.asyncio import AsyncInjector
 
 ## Dependency graph
 from di_effect_core.graph.core import DependencyGraph
 
 ## Lazy
 from di_effect_core.runtime.lazy import Lazy
+
+## Module namespaces
+import di_effect_core.injector.variants.threading as threading_injector_module
+import di_effect_core.runtime.lazy as lazy_module
 
 ## Keep symbols visible for quick reference tools.
 _imports = (
@@ -121,6 +128,8 @@ _imports = (
     AsyncInjector,
     DependencyGraph,
     Lazy,
+    threading_injector_module,
+    lazy_module,
 )
 ```
 
@@ -129,53 +138,72 @@ _imports = (
 ## Module Layout Quick Rules
 
 - **Status**: Active
-- **Last Updated**: 2026-03-02
+- **Last Updated**: 2026-04-21
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 - Section headers are a closed, context-specific vocabulary. Canonical names and order live in
-  [`rules/lint/module_layout.schema.json`](../../../rules/lint/module_layout.schema.json).
-- Use exact Title Case names; header names are case-sensitive. Allowed alias: `Types & Constants`
-  -> `Types and Constants`.
+  [`rules/lint/module_layout.schema.json`][ref-3].
+- Use exact Title Case names; header names are case-sensitive. Allowed aliases:
+  `Types`/`Types & Constants`/`Constants` -> `Types and Constants`, `Models`/`Nodes` ->
+  `Public API`, `Early Helpers`/`Policy Loader` -> `Private Helpers`.
 - New headers require schema + rules updates; do not invent new header names in code.
 - Header order (canonical):
 
-| Context                                                 | Header order                                                                                                                                                                |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Library ([packages/](../../../packages/))               | Imports -> Type Checking -> Dependency Guard -> Local Imports -> Exports -> Types and Constants -> Exceptions -> Protocols -> Public API -> Private Helpers -> Module State |
-| Entrypoint ([packages/](../../../packages/) entrypoint) | Imports -> Type Checking -> Local Imports -> Exports -> Types and Constants -> Config -> CLI -> Public API -> Helpers -> Module State -> Main                               |
-| Script ([scripts/](../../../scripts/README.md))         | Imports -> Type Checking -> Local Imports -> Exports -> Types and Constants -> Config -> CLI -> Public API -> Helpers -> Definitions -> Tests -> Module State -> Main       |
-| Tool ([tools/](../../../tools/README.md))               | same as Script                                                                                                                                                              |
-| Example ([examples/](../../../examples/README.md))      | same as Script                                                                                                                                                              |
-| Test ([tests/](../../../tests/))                        | Imports -> Type Checking -> Test Data -> Fixtures -> Fakes -> Helpers -> Tests -> Module State                                                                              |
+| Context                                                                                                                                          | Header order                                                                                                                                                                |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Library ([packages/](../../../packages/))                                                                                                        | Imports -> Type Checking -> Dependency Guard -> Local Imports -> Exports -> Types and Constants -> Exceptions -> Protocols -> Public API -> Private Helpers -> Module State |
+| Entrypoint ([packages/](../../../packages/) entrypoint)                                                                                          | Imports -> Type Checking -> Local Imports -> Exports -> Types and Constants -> Config -> CLI -> Public API -> Helpers -> Module State -> Main -> Entrypoint                 |
+| Package CLI ([packages/di-effect-tooling/src/di_effect_tooling/repo/**/cli/**](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/)) | same as Entrypoint                                                                                                                                                          |
+| Script (command-plane entries)                                                                                                                   | Imports -> Type Checking -> Local Imports -> Exports -> Types and Constants -> Config -> CLI -> Public API -> Helpers -> Definitions -> Tests -> Module State -> Main       |
+| Tool ([tools/](../../../tools/README.md))                                                                                                        | same as Script                                                                                                                                                              |
+| Example ([examples/](../../../examples/README.md))                                                                                               | same as Script                                                                                                                                                              |
+| Pytest Plugin ([tests/conftest.py](../../../tests/conftest.py))                                                                                  | same as Test                                                                                                                                                                |
+| Test ([tests/](../../../tests/))                                                                                                                 | Imports -> Type Checking -> Test Data -> Fixtures -> Fakes -> Private Helpers -> Tests -> Module State                                                                      |
+| Test Support (`tests/_*.py`, `tests/**/_*.py`)                                                                                                   | Imports -> Type Checking -> Test Data -> Fixtures -> Fakes -> Public API -> Private Helpers -> Module State                                                                 |
 
-- Section header names are strict: library modules use `Private Helpers`;
-  entrypoints/scripts/tools/examples/tests use `Helpers` (do not mix).
-- Unknown headers are violations in library/entrypoint/script/tool/test/example modules.
+- Section header names are strict: use the helper section declared by the schema for the resolved
+  context; active contexts use `Private Helpers` rather than `Helpers`.
+- Test support modules are proof-shared support surfaces: public shared helpers/classes live in
+  `Public API`; `Private Helpers` is private-only.
+- Unknown headers are violations in
+  library/entrypoint/package-cli/script/tool/pytest-plugin/test/example modules.
 - No composite or catch-all headers (no "Imports & Config", "Misc", or "Utilities").
-- Exports live only in `Exports` (`__all__` stays there; never in `Public API`).
+- Concrete modules outside approved compatibility boundaries do not use `__all__` or Exports
+  sections.
+- Public-looking top-level library symbols must be deliberate by name, semantic section placement,
+  and public API registry ownership when they are externally supported. Otherwise rename them
+  private.
 - Exceptions, Protocols, and Types always stay in their own sections, even if public.
-- When dividers are present, `__all__` must be defined inside `Exports`, and `Exports` contains no
-  other top-level statements.
 - Public API is behavior only (functions/classes), not constants or type aliases.
-- Entrypoints/scripts/tools/examples: `Main` section contains only `main()` and the
-  `if __name__ == '__main__':`
-  guard.
+- Public callable/class aliases may stay in `Public API`; public data/object bindings, including
+  direct name-to-name module/data aliases, still belong in `Types and Constants`.
+- Changed-only and explicit-path module-layout checks enforce this split for divider-structured
+  library modules; public data symbols in `Public API` or `Module State` are rejected.
+- Entrypoints/package CLI/command modules/tools/examples: `Main` contains only `main()`;
+  `Entrypoint` contains only the `if __name__ == '__main__':` guard.
 - `main()` returns `int` and is invoked with `raise SystemExit(main())`.
-- Helpers, factories, and definitions live outside `Main` (prefer `_` prefix for non-CLI helpers).
+- Helpers, factories, definitions, and the `__main__` block live outside `Main` (prefer `_` prefix
+  for non-CLI helpers).
 - Public = no leading underscore. Scripts/tools should only expose CLI callbacks and `main()`;
   everything else is private.
 - Module State is runtime/mutable state only; constants and config defaults are not Module State.
-- Bootstrap sys.path only via `bootstrap_repo_paths(Path(__file__))`; avoid ad-hoc `sys.path` edits.
-- Divider blocks are `# ============================================================================`,
-  `# Section Name`, and `# ============================================================================`.
+- Repo scripts bootstrap sys.path only via `bootstrap_entrypoint(Path(__file__))`; root startup
+  hooks use `repo_path_bootstrap.bootstrap_repo_paths(...)`; avoid ad-hoc `sys.path` edits.
+- Divider blocks are
+  `# ============================================================================`,
+  `# Section Name`, and
+  `# ============================================================================`.
 - No blank lines between divider lines.
-- Divider spacing: two blank lines before a divider when adjacent to a top-level def/class, one
-  blank line otherwise.
+- Divider spacing: exactly one blank line around divider blocks; ordinary code-block spacing stays
+  with the Python formatter and blank-line gate.
 - No empty or repeated section headers.
-- If reordering or spacing would be noisy, use
-  [`normalize_module_layout.py`](../../../scripts/maintenance/normalize_module_layout.py).
-- Run [`check_module_layout.py`](../../../scripts/checks/check_module_layout.py) after layout work.
-  For direct [RUN-95](runbook-registry.md) invocation, use `DI_EFFECT_MODULE_LAYOUT_FULL=1` to force full scans;
-  [`RUN-01 --mode full`](runbook-registry.md) already preserves repo-wide module-layout semantics.
+- If reordering or spacing would be noisy, use [`module.py`][ref-4].
+- Module-layout normalization does not own generic import sorting or ordinary code-block whitespace;
+  rebuild/scaffold output preserves formatter-stable import group gaps and top-level definition
+  spacing, and `di-effect repo check layout python-blank-lines` rejects excessive blank-line runs.
+- Run `di-effect repo check layout module-layout` after layout work. For direct
+  [RUN-95](runbook-registry.md) invocation, use `DI_EFFECT_MODULE_LAYOUT_FULL=1` to force full
+  scans; [`RUN-01 --mode full`](runbook-registry.md) already preserves repo-wide module-layout
+  semantics.
 
 ---
 
@@ -226,7 +254,7 @@ if __name__ == "__main__":
 ## Register Dependencies
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -267,7 +295,7 @@ injector.register(TenantState, lambda: TenantState(), Scope.SESSION)
 
 ```python
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 
 class Databasee:
@@ -342,24 +370,24 @@ class B:
 - Non-interactive output: set `RICH_DISABLE=1` to force stdlib logging. See Environment Flags in
   [Runbook Registry](runbook-registry.md).
 - Reference: [CLI Config Precedence](cli-config-precedence.md).
-- Policy runner: [`scripts/run/run_policy.py`](../../../scripts/run/run_policy.py).
-- Template:
-  `di-effect doctor config --template --script scripts/run/run_policy.py --config-section policy`.
-- Export:
-  `di-effect doctor config --export --script scripts/run/run_policy.py --export-output var/config/policy.resolved.toml`.
+- Policy surface:
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py`][ref-5].
+- Template: `di-effect doctor config --template --surface policy.run --config-section policy`.
+- Export resolved config with `di-effect doctor config --export --surface policy.run` and
+  `--export-output var/config/policy.resolved.toml`.
 - Plugin health: `di-effect doctor plugins --check` for a non-zero exit on failures.
 - Plugin debug: `di-effect doctor plugins --verbose` or `--json` for structured output.
 - Graph export: `di-effect doctor graph --strong-only` for strong edges only.
 - Graph summary: `di-effect doctor graph --edges-summary` for strong/lazy counts.
 - Plan cache: `di-effect doctor plan` (`--json`, `--check`, `--prune`, `--prune-strict`, `--filter`,
   `--export`, `--import`).
-- Gate list: `python -m scripts.run.run_policy --list` for a dry-run view of policy gates (`--json`
-  for machine-readable output).
+- Gate list: `di-effect policy run --list` for a dry-run view of policy gates (`--json` for
+  machine-readable output).
 
 Bootstrap command:
 
 ```bash
-di-effect init --script scripts/run/run_policy.py --config var/config/policy.toml --config-section policy
+di-effect init --surface policy.run --config var/config/policy.toml --config-section policy
 ```
 
 Preview: add `--dry-run` to `di-effect init` before writing; add `--force` to overwrite.
@@ -372,8 +400,7 @@ Preview: add `--dry-run` to `di-effect init` before writing; add `--force` to ov
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 
-**SSOT**:
-[Application-Layer Minimization Patterns - SSOT](../usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
+**SSOT**: [Application-Layer Minimization Patterns - SSOT][ref-6]
 
 - **Module packs**: use `register_<domain>(registry)` functions for reusable registration bundles.
 - **Typed config adapter**: inject a single `Config` object; avoid raw env dicts in app code.
@@ -415,7 +442,7 @@ Preview: add `--dry-run` to `di-effect init` before writing; add `--force` to ov
 
 ```python
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 
 class Databasee:
@@ -436,7 +463,7 @@ def test_singleton() -> Any:
 
 ```python
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
 
 
@@ -467,8 +494,8 @@ def test_with_mock() -> Any:
 ```python
 from typing import Any
 import pytest
-from di_effect_core.injector.core import Injector
-from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.injector.variants.core import Injector
+from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
 
 
 class NonExistent:
@@ -519,10 +546,10 @@ Notes:
 - E2E tests are deselected unless `DI_EFFECT_IT_REAL=1` and required service env vars are set.
 - Optional dependencies must be installed for the corresponding connector.
 - Redis URL can target Redis-protocol engines (for example, Dragonfly).
-- See [`.config/env/integration/.env.integration.example`](../../../.config/env/integration/.env.integration.example) for a template; [RUN-41](runbook-registry.md) reads
-  `.config/env/integration/.env.integration.local` when present.
-- Use [RUN-40](runbook-registry.md) with `up --profile heavy` to
-  start MSSQL/DolphinDB (optional but recommended for full coverage).
+- See [`.config/env/integration/.env.integration.example`][ref-7] for a template;
+  [RUN-41](runbook-registry.md) reads `.config/env/integration/.env.integration.local` when present.
+- Use [RUN-40](runbook-registry.md) with `up --profile heavy` to start MSSQL/DolphinDB (optional but
+  recommended for full coverage).
 
 ---
 
@@ -537,7 +564,7 @@ Notes:
 ## Inspect Dependency Graph
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 ## Create an Injector
 injector = Injector()
@@ -554,7 +581,7 @@ graph_json = injector.dependency_graph.to_json(include_lazy=True)
 ### Detect Cycles
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 ## Create an Injector
 injector = Injector()
@@ -568,8 +595,8 @@ if cycles:
 ### Error Diagnostics
 
 ```python
-from di_effect_core.injector.core import Injector
-from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.injector.variants.core import Injector
+from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
 
 
 class Databasee:
@@ -607,7 +634,7 @@ except DependencyNotFoundError as e:
 ## ADR-008: backports
 from typing import Any
 import inspect
-from di_effect_compat.cache import cache, cached_property
+from di_effect_compat.runtime.cache import cache, cached_property
 
 
 @cache  # target: see BENCHMARK_SPEC
@@ -629,7 +656,7 @@ class Computation:
 
 ```python
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 ## ADR-013: progressive compilation targets (see BENCHMARK_SPEC)
 injector = Injector(auto_compile=True)
@@ -650,7 +677,7 @@ injector.run(handler).fold(lambda error: None, lambda value: None)
 
 ```python
 from typing import Any
-from di_effect_core.injector.asyncio import AsyncInjector
+from di_effect_core.injector.variants.asyncio import AsyncInjector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
@@ -698,7 +725,7 @@ async def run_request() -> Any:
 ## Single-threaded - default
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 injector = Injector()  # no locks, fastest
 ```
@@ -707,7 +734,7 @@ injector = Injector()  # no locks, fastest
 
 ```python
 from typing import Any
-from di_effect_core.injector.threading import ThreadSafeInjector
+from di_effect_core.injector.variants.threading import ThreadSafeInjector
 from di_effect_core.registry.scope import Scope
 import threading
 
@@ -750,17 +777,17 @@ result = await async_injector.run(handler)
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 
-| ADR | Decision                    | Code Surface                         |
-| --- | --------------------------- | ------------------------------------ |
-| 001 | Immutability                | `di_effect_compat.attrs.frozen`      |
-| 002 | Five-layer architecture     | effect/computation/injector layering |
-| 003 | Effect standardization      | Result + Effect + Computation        |
-| 004 | Injector.run returns Result | `def run() -> Result[E, T]`          |
-| 005 | Scope management            | Scope/ScopeManager                   |
-| 010 | AsyncInjector               | `asyncio.gather`                     |
-| 012 | ThreadSafeInjector          | lock-free reads + scope write locks  |
-| 013 | Progressive compilation     | `registry._version`                  |
-| 018 | Mermaid + JSON              | `to_mermaid()`, `to_json()`          |
+| ADR | Decision                    | Code Surface                            |
+| --- | --------------------------- | --------------------------------------- |
+| 001 | Immutability                | `di_effect_compat.runtime.attrs.frozen` |
+| 002 | Five-layer architecture     | effect/computation/injector layering    |
+| 003 | Effect standardization      | Result + Effect + Computation           |
+| 004 | Injector.run returns Result | `def run() -> Result[E, T]`             |
+| 005 | Scope management            | Scope/ScopeManager                      |
+| 010 | AsyncInjector               | `asyncio.gather`                        |
+| 012 | ThreadSafeInjector          | lock-free reads + scope write locks     |
+| 013 | Progressive compilation     | `registry._version`                     |
+| 018 | Mermaid + JSON              | `to_mermaid()`, `to_json()`             |
 
 ---
 
@@ -829,7 +856,7 @@ def flat_map_correct(effect: Effect, f: Callable) -> Effect:
 ```python
 from typing import Any
 import inspect
-from di_effect_compat.cache import cache
+from di_effect_compat.runtime.cache import cache
 
 
 ## Incorrect: reflect every time (slow)
@@ -848,7 +875,7 @@ def analyze(fn: Any) -> Any:
 ```python
 import asyncio
 from typing import Any
-from di_effect_core.injector.asyncio import AsyncInjector
+from di_effect_core.injector.variants.asyncio import AsyncInjector
 from di_effect_core.registry.scope import Scope
 
 
@@ -942,13 +969,13 @@ Rules of thumb:
 
 - [`packages/`](../../../packages/): public top-level APIs always have docstrings; private helpers
   default to one-line.
-- [`scripts/`](../../../scripts/README.md) + [`tools/`](../../../tools/README.md): all top-level
-  functions/classes
-  are documented (private included).
-- [`examples/`](../../../examples/README.md): all top-level functions/classes are documented;
-  module docstring uses the example template.
-- Signature-level docstring lint (pydoclint) targets [`packages/`](../../../packages/) only;
-  scripts/tools/examples use module layout enforcement for presence and private multi-line reasons.
+- command-plane entries + [`tools/`](../../../tools/README.md): all top-level functions/classes are
+  documented (private included).
+- [`examples/`](../../../examples/README.md): all top-level functions/classes are documented; module
+  docstring uses the example template.
+- Signature-level docstring lint (`pydoclint`) and docstring coverage target
+  [`packages/`](../../../packages/) only; command modules/tools/examples/`.githooks` use module
+  layout enforcement for presence and private multi-line reasons.
 
 ---
 
@@ -958,10 +985,19 @@ Rules of thumb:
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 - **Docs**: [Guides Index](../../README.md)
-- **API reference**: [Quick Start Guide](../../architecture/framework-overview-quick-start-and-examples.md#quick-start-guide)
+- **API reference**: [Quick Start Guide][ref-8]
 - **Implementation**:
 
   [Core Type Implementation](../../architecture/implementation-reference.md)
 - **ADR decisions**: [Architecture Decision Records (ADR)](../../adr/README.md)
 
 **Tip**: Print this page and keep it near your monitor.
+
+[ref-1]: #documentation-consistency-checks---when-updating-adrcore-docs
+[ref-2]: #package-metadata-checks---when-updating-pyprojecttoml
+[ref-3]: ../../../rules/lint/module_layout.schema.json
+[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/module_layout/normalization/cli.py
+[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py
+[ref-6]: ../usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
+[ref-7]: ../../../.config/env/integration/.env.integration.example
+[ref-8]: ../../architecture/framework-overview-quick-start-and-examples.md#quick-start-guide

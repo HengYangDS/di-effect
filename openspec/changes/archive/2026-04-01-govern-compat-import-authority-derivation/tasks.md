@@ -25,7 +25,8 @@
 
 ## Change Preparation
 
-- [x] 0.1 Confirm this change should replace duplicate policy authority instead of adding more drift checks.
+- [x] 0.1 Confirm this change should replace duplicate policy authority instead of adding more drift
+  checks.
 - [x] 0.2 Route the change to `proof-baseline`.
 
 ---
@@ -34,15 +35,18 @@
 
 - [x] 1.1 Move typing-backport governance into `py36_compat` and extend its loader/tests.
 - [x] 1.2 Retire `compat_imports` policy files, loader/tests, and config registrations.
-- [x] 1.3 Refactor `check_compat_imports` to derive from `compat_capability_authority` and `py36_compat`.
-- [x] 1.4 Update proof-baseline and governance docs to describe authority derivation instead of policy convergence.
+- [x] 1.3 Refactor `check_compat_imports` to derive from `compat_capability_authority` and
+  `py36_compat`.
+- [x] 1.4 Update proof-baseline and governance docs to describe authority derivation instead of
+  policy convergence.
 
 ---
 
 ## Validation
 
 - [x] 2.1 Run targeted pytest plus direct compat import / py36 proof checks.
-- [x] 2.2 Run repo formatting/lint/spec validation and generated-governance refresh, then confirm `git diff --check`.
+- [x] 2.2 Run repo formatting/lint/spec validation and generated-governance refresh, then confirm
+  `git diff --check`.
 
 ---
 

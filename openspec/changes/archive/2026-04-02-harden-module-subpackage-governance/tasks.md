@@ -25,8 +25,8 @@
 
 ## Implementation
 
-- [x] 1.1 Migrate `repo_ontology` from sibling prefix files to an owned `repo_ontology/`
-  subpackage with `api.py` and boundary-only `__init__.py`.
+- [x] 1.1 Migrate `repo_ontology` from sibling prefix files to an owned `repo_ontology/` subpackage
+  with `api.py` and boundary-only `__init__.py`.
 - [x] 1.2 Add reusable namespace-family detection helpers for governed module-layout enforcement.
 - [x] 1.3 Harden `check_module_layout` so changed-only and explicit-target scans expand touched
   namespace families and emit one family-level failure.
@@ -40,19 +40,18 @@
   subpackage and update the affected maintenance/runtime surfaces.
 - [x] 1.9 Migrate `openspec_changed` from sibling prefix files to an owned `openspec_changed/`
   subpackage and update the affected spec-delta aggregation surfaces.
-- [x] 1.10 Migrate `openspec_spec` from sibling prefix files to an owned `openspec_spec/`
-  subpackage and update the affected spec-validation surfaces.
+- [x] 1.10 Migrate `openspec_spec` from sibling prefix files to an owned `openspec_spec/` subpackage
+  and update the affected spec-validation surfaces.
 - [x] 1.11 Migrate `openspec_change` from sibling prefix files to an owned `openspec_change/`
   subpackage and update the affected OpenSpec change-surface and routing surfaces.
-- [x] 1.12 Migrate `governance_kernel` from sibling prefix files to an owned
-  `governance_kernel/` subpackage and update the affected bootstrap, generator, and observe-mode
-  surfaces.
-- [x] 1.13 Migrate `tool_stack` from sibling prefix files to an owned `tool_stack/` subpackage
-  and update the affected runtime, drift-check, and CLI surfaces.
-- [x] 1.14 Migrate `branch_promotion` from sibling prefix files to an owned
-  `branch_promotion/` subpackage and update the affected hook, check, and branch-runtime surfaces.
-- [x] 1.15 Migrate shared git-hook `_hook*` helpers from sibling prefix files to an owned
-  `_hook/` subpackage and update the affected hook entrypoints, impact mapping, and mirrored tests.
+- [x] 1.12 Migrate `governance_kernel` from sibling prefix files to an owned `governance_kernel/`
+  subpackage and update the affected bootstrap, generator, and observe-mode surfaces.
+- [x] 1.13 Migrate `tool_stack` from sibling prefix files to an owned `tool_stack/` subpackage and
+  update the affected runtime, drift-check, and CLI surfaces.
+- [x] 1.14 Migrate `branch_promotion` from sibling prefix files to an owned `branch_promotion/`
+  subpackage and update the affected hook, check, and branch-runtime surfaces.
+- [x] 1.15 Migrate shared git-hook `_hook*` helpers from sibling prefix files to an owned `_hook/`
+  subpackage and update the affected hook entrypoints, impact mapping, and mirrored tests.
 - [x] 1.16 Migrate hook-local `_pre_commit*` and `_pre_push*` helper families from sibling prefix
   files to owned `_pre_commit/` and `_pre_push/` subpackages and update the affected hook
   entrypoints, hardening guards, impact mapping, and mirrored tests.

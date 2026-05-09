@@ -34,6 +34,17 @@
 
 ## Validation
 
-- [x] 2.1 Run `python -m pytest --no-cov tests/unit/di_effect_tooling/test_gitlab_branch_governance_policy.py tests/unit/scripts/test_check_gitlab_branch_governance_contract.py`.
-- [x] 2.2 Run `python -m ruff check packages/di-effect-tooling/src/di_effect_tooling/repo/gitlab_branch_governance_policy.py scripts/checks/check_gitlab_branch_governance_contract.py tests/unit/di_effect_tooling/test_gitlab_branch_governance_policy.py tests/unit/scripts/test_check_gitlab_branch_governance_contract.py`, `openspec validate codify-gitlab-branch-governance-contract --strict`, and `git diff --check`.
-- [x] 2.3 Integrate through `integration/dev`, archive the OpenSpec change, and retire the task worktree.
+- [x] 2.1 Run
+  `di-effect test run --pytest-args "--no-cov
+  tests/unit/di_effect_tooling/test_gitlab_branch_governance_policy.py
+  tests/unit/di_effect_tooling/repo/test_gitlab_branch_governance_policy.py"`.
+- [x] 2.2 Run
+
+  ```shell
+  di-effect repo check quality ruff check packages/di-effect-tooling/src/di_effect_tooling/repo/gitlab_branch_governance_policy.py packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/cli/gitlab_governance.py tests/unit/di_effect_tooling/test_gitlab_branch_governance_policy.py tests/unit/di_effect_tooling/repo/test_gitlab_branch_governance_policy.py
+  ```
+
+  `openspec validate codify-gitlab-branch-governance-contract --strict`, and `git diff --check`.
+
+- [x] 2.3 Integrate through `integration/dev`, archive the OpenSpec change, and retire the task
+  worktree.

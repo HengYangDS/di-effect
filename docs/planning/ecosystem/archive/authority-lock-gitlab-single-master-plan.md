@@ -1,16 +1,20 @@
 # Authority Lock GitLab Single-Master Plan
 
-- **Status**: Transitional
+- **Status**: Archived
 - **Last Updated**: 2026-03-31
-- **Current Authority**: [BP-002 Local-First Pluggable Architecture](../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md); [BP-004 Implementation Program and Legacy Erasure](../../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md); [BP-013 Active Scope Guard and Provider Contract Decoupling](../../../operations/blueprint/bp-013-active-scope-guard-and-provider-contract-decoupling.md)
-- **Archive Candidate**: Yes. Move to archive when authority-lock operation is fully covered by blueprint runbooks and cutover evidence.
+- **Current Authority**: [BP-002 Local-First Pluggable Architecture][ref-1];
+  [BP-004 Implementation Program and Residue Erasure][ref-2];
+  [BP-013 Active Scope Guard and Provider Contract Decoupling][ref-3]
+- **Archive Candidate**: Yes. Move to archive when authority-lock operation is fully covered by
+  blueprint runbooks and cutover evidence.
 - **Reference map**: [Planning Index](../../README.md)
 - **Back**: [Enterprise Cutover Planning](../../cutover/README.md)
 - **Owner**: Architecture Committee
 
 ## Purpose
 
-Define the docs-first execution contract for stage `authority_lock`: enforce GitLab-first single-master task control and remove dual-master ambiguity.
+Define the docs-first execution contract for stage `authority_lock`: enforce GitLab-first
+single-master task control and remove dual-master ambiguity.
 
 ---
 
@@ -18,11 +22,11 @@ Define the docs-first execution contract for stage `authority_lock`: enforce Git
 
 This file is migration-stage guidance only. Current authority is:
 
-- [`docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`](../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md)
-- [`docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`](../../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
-- [`docs/operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md`](../../../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md)
+- [`docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`][ref-4]
+- `docs/operations/blueprint/bp-004-implementation-program-and-residue-erasure.md` ([source][ref-5])
+- [`docs/operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md`][ref-6]
 
-Legacy runtime brand terms in this file are historical planning residue only.
+Historical runtime brand terms in this file are historical planning residue only.
 
 ---
 
@@ -31,7 +35,7 @@ Legacy runtime brand terms in this file are historical planning residue only.
 - Control-plane ownership model and single-master invariants.
 - Adapter rules for YouTrack and other non-authoritative orchestration adapters.
 - Policy gates that block dual-master writes.
-- Migration and cleanup rules for legacy task paths.
+- Migration and cleanup rules for historical task paths.
 
 ---
 
@@ -47,14 +51,14 @@ Legacy runtime brand terms in this file are historical planning residue only.
 
 ## Deliverables
 
-| Deliverable             | Description                                          | Owner         | Required |
-| ----------------------- | ---------------------------------------------------- | ------------- | -------- |
-| Control Plane Contract  | Written source-of-truth rules and adapter boundaries | Architecture  | Yes      |
-| Dual-Master Sentinel    | Check/report that detects split ownership            | Engineering   | Yes      |
-| Summary Contract Guard  | Check/report that validates workflow lock evidence   | Engineering   | Yes      |
-| Adapter Mode Definition | YouTrack and TaskMaster operating modes              | Architecture  | Yes      |
-| Legacy Cleanup Ledger   | Removed paths, commands, and terms for control plane | PM/Automation | Yes      |
-| Cutover Evidence Pack   | Gate results and migration proof                     | QA            | Yes      |
+| Deliverable               | Description                                          | Owner         | Required |
+| ------------------------- | ---------------------------------------------------- | ------------- | -------- |
+| Control Plane Contract    | Written source-of-truth rules and adapter boundaries | Architecture  | Yes      |
+| Dual-Master Sentinel      | Check/report that detects split ownership            | Engineering   | Yes      |
+| Summary Contract Guard    | Check/report that validates workflow lock evidence   | Engineering   | Yes      |
+| Adapter Mode Definition   | YouTrack and TaskMaster operating modes              | Architecture  | Yes      |
+| Historical Cleanup Ledger | Removed paths, commands, and terms for control plane | PM/Automation | Yes      |
+| Cutover Evidence Pack     | Gate results and migration proof                     | QA            | Yes      |
 
 ---
 
@@ -77,18 +81,18 @@ Legacy runtime brand terms in this file are historical planning residue only.
 | AL-G1   | Single-Master Policy   | Policy checks confirm GitLab-first authority                |
 | AL-G2   | Adapter Isolation      | YouTrack/TaskMaster run only in adapter mode                |
 | AL-G3   | Dual-Master Sentinel   | No unresolved dual-master findings                          |
-| AL-G4   | Migration Completeness | Legacy control-plane paths are removed or blocked           |
+| AL-G4   | Migration Completeness | Historical control-plane paths are removed or blocked       |
 | AL-G5   | Recovery Readiness     | Checkpoint/handoff captures cutover state and next actions  |
 | AL-G6   | Summary Contract Guard | Workflow summary lock schema is valid for all evidence runs |
 
 Mandatory command baseline:
 
 ```powershell
-python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready
-python scripts/run/run_agentic_workflow.py --mcp-profile gitlab-first --work-provider gitlab --profile standard
-python scripts/checks/check_agentic_workflow_summary_contract.py
-python scripts/checks/check_policy_ssot_guard.py
-python scripts/ops/capture_rollout_checkpoint.py --stage authority_lock --next-action "advance to runtime_enforcement"
+di-effect repo check runtime work-tracking provider-status --provider gitlab --mcp-profile agentic-team --allow-adapter-mode --require-ready
+di-effect repo workflow agentic --mcp-profile agentic-team --work-provider gitlab --allow-adapter-work-provider --profile standard
+di-effect control-plane check workflow-summary
+di-effect repo check governance policy-ssot
+di-effect repo governance report weekly --stage authority_lock --next-action "advance to runtime_enforcement"
 ```
 
 ---
@@ -118,12 +122,22 @@ Rollback policy:
 
 ## Exit Criteria
 
-`authority_lock` is complete only when GitLab-first single-master behavior is enforced by policy and runtime, adapter boundaries are verified, and legacy dual-master residue is zero.
+`authority_lock` is complete only when GitLab-first single-master behavior is enforced by policy and
+runtime, adapter boundaries are verified, and historical dual-master residue is zero.
 
 ---
 
 ## Archive Candidate Exit Conditions
 
-1. Single-master authority lock procedures and rollback are fully implemented in active blueprint/cutover runbooks.
-1. Latest live evidence confirms no dual-master drift and no dependency on this file for day-to-day operation.
+1. Single-master authority lock procedures and rollback are fully implemented in active
+   blueprint/cutover runbooks.
+1. Latest live evidence confirms no dual-master drift and no dependency on this file for day-to-day
+   operation.
 1. A full migration window passes with this file referenced only as historical context.
+
+[ref-1]: ../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
+[ref-2]: ../../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
+[ref-3]: ../../../operations/blueprint/bp-013-active-scope-guard-and-provider-contract-decoupling.md
+[ref-4]: ../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
+[ref-5]: ../../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
+[ref-6]: ../../../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md

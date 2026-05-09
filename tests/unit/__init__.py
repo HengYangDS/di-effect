@@ -1,1 +1,1 @@
-"""Unit tests for di-effect."""
+"""Unit package boundary."""

@@ -21,8 +21,8 @@ and debugging.
 
 ### 2. Treat prunable rows as inactive in task-closeout decisions
 
-Audit, bootstrap, archive, retirement, and dirty-task lookup paths now ignore prunable worktree
-rows when deciding whether a branch is actively checked out. This changes behavior only for stale
+Audit, bootstrap, archive, retirement, and dirty-task lookup paths now ignore prunable worktree rows
+when deciding whether a branch is actively checked out. This changes behavior only for stale
 metadata and preserves the fail-closed behavior for real dirty or clean linked worktrees.
 
 ### 3. Prune stale metadata only in mutating flows

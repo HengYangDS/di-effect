@@ -21,3 +21,4 @@ docs/_build/
 
 # Local MCP config may contain machine-specific commands or secrets
 .ai/mcp/mcp.json
+.junie/mcp/mcp.json

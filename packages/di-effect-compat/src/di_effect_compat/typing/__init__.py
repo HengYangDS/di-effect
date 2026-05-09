@@ -1,0 +1,1 @@
+"""Typing package boundary."""

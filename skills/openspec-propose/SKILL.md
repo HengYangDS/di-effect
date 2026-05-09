@@ -5,7 +5,8 @@ description: Create a new OpenSpec change with official scaffolding and enough a
 
 # OpenSpec Propose
 
-Create or continue a change through the official authoring surfaces and the project's active schema instructions.
+Create or continue a change through the official authoring surfaces and the project's active schema
+instructions.
 
 ## Workflow
 
@@ -31,15 +32,22 @@ Create or continue a change through the official authoring surfaces and the proj
 
 1. Keep going until the change is apply-ready.
 
-   - For this repository that normally means `proposal.md`, at least one delta spec, `tasks.md`, and `design.md` when policy requires it.
+   - For this repository that normally means `proposal.md`, at least one delta spec, `tasks.md`, and
+     `design.md` when policy requires it.
 
-1. Finish by re-running `openspec status --change <slug> --json` and summarizing what is ready for implementation.
+1. Finish by re-running `openspec status --change <slug> --json` and summarizing what is ready for
+   implementation.
 
 ---
 
 ## Guardrails
 
-- Official `openspec instructions` output is the source of truth for artifact order and content constraints.
+- Official `openspec instructions` output is the source of truth for artifact order and content
+  constraints.
 - Do not copy raw `context` or `rules` blocks into the artifact body.
-- If the right capability owner is unclear, pause and resolve the primary invariant before drafting delta specs.
-- If a change already exists with the same slug, continue it deliberately instead of silently overwriting it.
+- If the right capability owner is unclear, pause and resolve the primary invariant before drafting
+  delta specs.
+- If a change already exists with the same slug, continue it deliberately instead of silently
+  overwriting it.
+- If CLI status or instruction payloads conflict with remembered repo conventions, the CLI payload
+  wins until the schema or artifact is repaired.

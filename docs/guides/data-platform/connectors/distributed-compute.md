@@ -10,8 +10,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Connectors and IO - Distributed
-  Compute](#data-platform---connectors-and-io---distributed-compute)
+- **Reference map**: [Data Platform - Connectors and IO - Distributed Compute][ref-1]
 - [Compute and DataFrame Integrations](#compute-and-dataframe-integrations)
 - [Distributed Result Boundaries](#distributed-result-boundaries)
 - [Data Flow Mapping - Dask/Ray/Polars/Arrow](#data-flow-mapping---daskraypolarsarrow)
@@ -25,8 +24,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Connectors and IO - Distributed
-  Compute](#data-platform---connectors-and-io---distributed-compute)
+- **Reference map**: [Data Platform - Connectors and IO - Distributed Compute][ref-2]
 
 > **Goal**: Make Dask, Ray, Polars, and Arrow first-class extensions without changing core.
 
@@ -132,13 +130,13 @@ steps:
 | IPC/Feather | `polars.read_ipc`           | `df.write_ipc`                |
 | Arrow       | `pyarrow.Table.from_pandas` | `pyarrow.parquet.write_table` |
 
-### di-effect-dataframe IO Helpers
+### di-effect-data dataframe IO Helpers
 
 ```python
-from di_effect_dataframe.io import read_csv
-from di_effect_dataframe.io import read_parquet
-from di_effect_dataframe.io import write_csv
-from di_effect_dataframe.io import write_parquet
+from di_effect_data.io.tabular.formats.csv.frame import read_csv
+from di_effect_data.io.tabular.formats.parquet import read_parquet
+from di_effect_data.io.tabular.formats.csv.frame import write_csv
+from di_effect_data.io.tabular.formats.parquet import write_parquet
 
 df = read_csv("data.csv")  # pandas or polars (if installed)
 write_csv(df, "snapshot.csv", index=False)
@@ -162,8 +160,8 @@ def load_arrow(path: str) -> Any:
 
 Notes:
 
-- Dask/Ray adapters live in `di-effect-distributed`.
-- Polars/Arrow live in `di-effect-dataframe`.
+- Dask/Ray adapters live in `di_effect_data.runtime.clients` under `di-effect-data`.
+- Polars/Arrow live in `di-effect-data`.
 - Use `schema.*` to validate Arrow table schemas.
 
 ---
@@ -172,8 +170,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Connectors and IO - Distributed
-  Compute](#data-platform---connectors-and-io---distributed-compute)
+- **Reference map**: [Data Platform - Connectors and IO - Distributed Compute][ref-3]
 
 > **Goal**: Preserve Result semantics under distributed execution.
 
@@ -200,8 +197,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Connectors and IO - Distributed
-  Compute](#data-platform---connectors-and-io---distributed-compute)
+- **Reference map**: [Data Platform - Connectors and IO - Distributed Compute][ref-4]
 
 > **Goal**: Show how compute and IO map to DSL metadata.
 
@@ -230,8 +226,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Connectors and IO - Distributed
-  Compute](#data-platform---connectors-and-io---distributed-compute)
+- **Reference map**: [Data Platform - Connectors and IO - Distributed Compute][ref-5]
 
 > **Goal**: Choose the safest data passing mode per runtime boundary.
 
@@ -355,8 +350,7 @@ class B decision
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Connectors and IO - Distributed
-  Compute](#data-platform---connectors-and-io---distributed-compute)
+- **Reference map**: [Data Platform - Connectors and IO - Distributed Compute][ref-6]
 
 > **Goal**: Avoid duplicate side effects in distributed runs.
 
@@ -433,7 +427,7 @@ SLA and cost guardrails:
 Example (budget pinned):
 
 ```python
-from di_effect_data.metadata_keys import SQL_PARAMS
+from di_effect_adapters.database.sql.keys import SQL_PARAMS
 
 pipeline_override = {
     "pipeline": {"metadata": {"sla.max_duration_s": 900}},
@@ -530,8 +524,7 @@ graph LR
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Connectors and IO - Distributed
-  Compute](#data-platform---connectors-and-io---distributed-compute)
+- **Reference map**: [Data Platform - Connectors and IO - Distributed Compute][ref-7]
 
 > **Goal**: Quick lookup for runtime defaults and boundaries.
 
@@ -554,9 +547,9 @@ Boundary examples (minimal):
 ```python
 from typing import Callable, Optional, Tuple
 
-from di_effect_compat.attrs import frozen, field
-from pyrsistent import pmap
-from pyrsistent.typing import PMap
+from di_effect_compat.runtime.attrs import frozen, field
+from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_compat.runtime.map_backend import MapBackend
 
 
 @frozen(slots=True)
@@ -568,7 +561,9 @@ class StepSpec:
     retries: int = 0
     timeout_s: Optional[int] = None
     tags: Tuple[str, ...] = ()
-    metadata: PMap[str, object] = field(factory=pmap, converter=pmap)
+    metadata: MapBackend[str, object] = field(
+        factory=map_backend, converter=map_backend
+    )
 
 
 @frozen(slots=True)
@@ -578,7 +573,9 @@ class PipelineSpec:
     edges: Tuple[Tuple[str, str], ...]
     schedule: Optional[str] = None
     mode: str = "batch"
-    metadata: PMap[str, object] = field(factory=pmap, converter=pmap)
+    metadata: MapBackend[str, object] = field(
+        factory=map_backend, converter=map_backend
+    )
 ```
 
 ---
@@ -592,8 +589,8 @@ class PipelineSpec:
 - [Polars/Arrow Schema Alignment](#polarsarrow-schema-alignment)
 - [Distributed Resource Isolation - Dask/Ray](#distributed-resource-isolation---daskray)
 - [Distributed Checkpoint and Replay](#distributed-checkpoint-and-replay)
-- [Multi-source Failover and Degradation (Minimal)](#multi-source-failover-and-degradation-minimal)
-- [Candidate Source Consistency Checks (Minimal)](#candidate-source-consistency-checks-minimal)
+- [Multi-source Failover and Degradation (Minimal)][ref-8]
+- [Candidate Source Consistency Checks (Minimal)][ref-9]
 - [Fusion Diff Template (Minimal)](#fusion-diff-template-minimal)
 
 ---
@@ -627,14 +624,14 @@ Notes:
 
 Key takeaways:
 
-- Use `di_effect_dataeng.schema_checkpoint.build_schema_checkpoint` to snapshot columns + hash.
+- Use `di_effect_data.checkpoints.schema.build_schema_checkpoint` to snapshot columns + hash.
 - Use `validate_schema_checkpoint` for compatibility gates at read/write time.
 
 Minimal usage (Python):
 
 ```python
-from di_effect_dataeng.schema_checkpoint import build_schema_checkpoint
-from di_effect_dataeng.schema_checkpoint import validate_schema_checkpoint
+from di_effect_data.checkpoints.schema import build_schema_checkpoint
+from di_effect_data.checkpoints.schema import validate_schema_checkpoint
 
 checkpoint = build_schema_checkpoint(frame, name="orders", version="v1")
 validate_schema_checkpoint(frame, checkpoint)
@@ -784,8 +781,7 @@ Notes:
 
 - If schema differs, use a normalization step before merge.
 - Fail the merge if key or watermark alignment cannot be guaranteed.
-- Use [Data Platform - Fusion Acceptance Use Cases (Minimal)](fusion-acceptance-use-cases.md) for
-  example evidence bundles.
+- Use [Data Platform - Fusion Acceptance Use Cases (Minimal)][ref-10] for example evidence bundles.
 
 ---
 
@@ -797,3 +793,14 @@ Template (minimal):
 
 | Check | Method | Pass criteria | Action if fail |
 | ----- | ------ | ------------- | -------------- |
+
+[ref-1]: #data-platform---connectors-and-io---distributed-compute
+[ref-10]: fusion-acceptance-use-cases.md
+[ref-2]: #data-platform---connectors-and-io---distributed-compute
+[ref-3]: #data-platform---connectors-and-io---distributed-compute
+[ref-4]: #data-platform---connectors-and-io---distributed-compute
+[ref-5]: #data-platform---connectors-and-io---distributed-compute
+[ref-6]: #data-platform---connectors-and-io---distributed-compute
+[ref-7]: #data-platform---connectors-and-io---distributed-compute
+[ref-8]: #multi-source-failover-and-degradation-minimal
+[ref-9]: #candidate-source-consistency-checks-minimal

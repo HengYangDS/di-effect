@@ -6,35 +6,8 @@
 
 from typing import Dict
 
-from di_effect_stdlib.logging.output import ConsoleOutput
-from examples.quant_scenarios._fundamental_pit.pipeline import build_a_share_fundamental_pit_poc
+from di_effect_stdlib.logging.output import emit_payload_summary
 from examples.quant_scenarios._fundamental_pit.runner import build_a_share_fundamental_payload
-from examples.quant_scenarios._fundamental_pit.runner import run_a_share_fundamental_pit
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'build_a_share_fundamental_payload',
-    'build_a_share_fundamental_pit_poc',
-    'run_a_share_fundamental_pit',
-]
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def _emit_summary(payload: Dict[str, object]) -> None:
-    """Emit a summary payload to console output.
-
-    Args:
-        payload: Summary payload to render.
-    """
-    output = ConsoleOutput('di-effect.examples.fundamental_pit')
-    output.items(tuple(payload.items()))
-
 
 # ============================================================================
 # Main
@@ -42,13 +15,13 @@ def _emit_summary(payload: Dict[str, object]) -> None:
 
 
 def main() -> Dict[str, object]:
-    """Build the example summary payload.
-
-    Returns:
-        Dict[str, object]: Summary payload for console output.
-    """
+    """Build the example summary payload."""
     return build_a_share_fundamental_payload()
 
 
+# ============================================================================
+# Entrypoint
+# ============================================================================
+
 if __name__ == '__main__':
-    _emit_summary(main())
+    emit_payload_summary('di-effect.examples.fundamental_pit', main(), all_items=True)

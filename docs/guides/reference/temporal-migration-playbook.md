@@ -2,7 +2,7 @@
 
 - **Doc ID**: DOC-GUIDE-032
 - **Status**: Active
-- **Last Updated**: 2026-03-07
+- **Last Updated**: 2026-04-23
 - **Owner**: Architecture Committee
 - **Reference map**: [Reference Guides Index](README.md)
 
@@ -21,20 +21,23 @@ cutover to Temporal as the single scheduler ownership path.
 
 > **Section Goal**: Remove ambiguity about the only supported scheduling architecture.
 
-- Scheduling ownership:
-  [`scripts/maintenance/manage_temporal_schedules.py`](../../../scripts/maintenance/manage_temporal_schedules.py).
+- Scheduling ownership: `di-effect repo temporal schedules`
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules` `__main__.py`
+  ([source][ref-1]).
 - Runtime ownership: Docker compose services indexed in
   [`tools/autonomy/README.md`](../../../tools/autonomy/README.md) (`runtime`, gate services,
   Temporal stack).
+- Server ownership: Temporal server runs as `temporalio/server` with explicit PostgreSQL schema
+  initialization; `temporalio/auto-setup` is not a canonical runtime image.
+- Operator ownership: Temporal CLI, namespace convergence, search-attribute convergence, and
+  diagnostic probes run through `temporal-admin-tools`, not the server container.
 - Local persistence ownership: repo-owned PostgreSQL for the Temporal stack runs in Docker and
   persists under `var/tools/autonomy/`; host-native local PostgreSQL is non-canonical residue.
 - Namespace ownership: canonical namespace is `di-effect` with explicit retention/owner metadata.
-- Worker ownership:
-  [`scripts/maintenance/run_temporal_worker.py`](../../../scripts/maintenance/run_temporal_worker.py)
-  consuming per-job workflows:
-  `di-effect.single-agent-cycle`, `di-effect.opportunity-discovery`,
-  `di-effect.learning-tune`, `di-effect.learning-ingest`,
-  `di-effect.learning-memory-maintenance` (plus backward-compatible `di-effect.command`).
+- Worker ownership: package rooted at
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/worker` `__main__.py`
+  ([source][ref-2]) with schedule, naming, contract, execution, and visibility semantics owned by
+  `packages/di-effect-orchestration/src/di_effect_orchestration/workers/temporal` ([source][ref-3]).
 - Host startup tasks, host schedulers, and local daemon loops are non-canonical and treated as
   residue only.
 
@@ -43,6 +46,49 @@ Kernel note:
 - Temporal is the durable transition executor.
 - Git, OpenSpec, and GitLab remain outside the runtime substrate.
 - JSONL reports remain projections of runtime state, not the truth center.
+
+---
+
+## Platform Role Matrix
+
+> **Section Goal**: Distinguish durable execution shells from external orchestrator adapters.
+
+| Technology       | Shell role                          | Canonical role in this repository                | Must not become                                  |
+| ---------------- | ----------------------------------- | ------------------------------------------------ | ------------------------------------------------ |
+| Temporal         | durable execution shell             | repo-system unattended runtime owner             | external DAG adapter only                        |
+| Argo Workflows   | potential worker or execution shell | future replacement or deployment-specific shell  | second co-equal durable executor beside Temporal |
+| Airflow          | external DAG adapter                | capability-rail batch or schedule orchestration  | repo-kernel runtime owner                        |
+| Dagster          | external asset or job adapter       | capability-rail asset-aware orchestration        | repo-kernel runtime owner                        |
+| Prefect          | external flow adapter               | optional capability-specific flow orchestration  | repo-kernel runtime owner                        |
+| DolphinScheduler | external process-definition adapter | optional capability-specific batch orchestration | repo-kernel runtime owner                        |
+
+The key split is structural, not brand-driven:
+
+- Temporal and a future Argo shell belong to the durable execution decision family.
+- Airflow, Dagster, Prefect, and DolphinScheduler belong to the external adapter family.
+
+---
+
+## Interaction Model
+
+> **Section Goal**: Show how Temporal composes with the rest of the kernel and why other tools stay
+> external.
+
+| Surface or mechanism                        | Relationship to Temporal                                                                                                                    |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| OpenSpec                                    | Defines governed change intent and live behavioral truth; it does not become the runtime substrate.                                         |
+| `execution_ir`                              | Provides the execution boundary that Temporal worker flows consume; a future Argo shell would need the same seam.                           |
+| Chronicle and runtime facts                 | Record judged execution outputs; reports remain projections rather than truth owners.                                                       |
+| Worktrees, control plane, GitLab            | Trigger, inspect, or project transition state without owning durable execution truth.                                                       |
+| Airflow, Dagster, Prefect, DolphinScheduler | Project explicit compiled orchestration sources into external control-plane artifacts; they do not define canonical repo runtime readiness. |
+
+This is the repo's intended chemistry:
+
+- `subject -> contract -> execution_ir -> Temporal worker shell -> chronicle_ir`
+- `PipelineSpec -> compile_orchestration_source() -> external adapter ->
+  Airflow/Dagster/Prefect/DolphinScheduler payload`
+
+Those are related rails, but they are not the same runtime contract.
 
 ---
 
@@ -62,8 +108,14 @@ Temporal stack:
 
 - `temporal-postgres`
 - `temporal`
+- `temporal-admin-tools`
 - `temporal-ui`
 - `temporal-worker`
+
+Initialization jobs:
+
+- `temporal-schema`: one-shot PostgreSQL schema creation/update.
+- `temporal-create-namespace`: one-shot canonical namespace creation before workers start.
 
 Persistence path:
 
@@ -75,43 +127,47 @@ Persistence path:
 
 > **Section Goal**: Provide operator-safe, deterministic command surface.
 
-Control implementations:
-[`manage_autonomy_runtime.py`](../../../scripts/maintenance/manage_autonomy_runtime.py),
-[`manage_temporal_runtime.py`](../../../scripts/maintenance/manage_temporal_runtime.py),
-[`manage_temporal_schedules.py`](../../../scripts/maintenance/manage_temporal_schedules.py), and
-[`cleanup_host_runtime_residue.py`](../../../scripts/maintenance/cleanup_host_runtime_residue.py)
+Canonical control surfaces:
+
+- `di-effect repo temporal runtime`
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/__main__.py`
+  ([source][ref-4])
+- `di-effect repo temporal schedules`
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules` `__main__.py`
+  ([source][ref-5])
+- `di-effect repo autonomy lifecycle-audit` ([`lifecycle_audit.py`][ref-6])
 
 Runtime lifecycle:
 
 ```bash
-python -m scripts.maintenance.manage_autonomy_runtime start --runtime auto
-python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation
-python -m scripts.maintenance.manage_autonomy_runtime recover --runtime auto --require-running --require-healthy --require-orphan-free
-python -m scripts.maintenance.manage_autonomy_runtime stop --runtime auto
+di-effect repo temporal runtime start
+di-effect repo temporal runtime doctor --require-running --require-healthy --probe-workflow-status
+di-effect repo temporal runtime recover --require-running --require-healthy
+di-effect repo temporal runtime stop
 ```
 
 Temporal lifecycle:
 
 ```bash
-python -m scripts.maintenance.manage_temporal_runtime start
-python -m scripts.maintenance.manage_temporal_runtime doctor --require-running --require-healthy --probe-workflow-status --max-timed-out-workflows 0
-python -m scripts.maintenance.manage_temporal_runtime recover --require-running --require-healthy
-python -m scripts.maintenance.manage_temporal_runtime stop
+di-effect repo temporal runtime start
+di-effect repo temporal runtime doctor --require-running --require-healthy --probe-workflow-status --max-timed-out-workflows 0
+di-effect repo temporal runtime recover --require-running --require-healthy
+di-effect repo temporal runtime stop
 ```
 
 Temporal schedules:
 
 ```bash
-python -m scripts.maintenance.manage_temporal_schedules apply
-python -m scripts.maintenance.manage_temporal_schedules doctor --require-present --require-active
-python -m scripts.maintenance.manage_temporal_schedules remove
+di-effect repo temporal schedules apply
+di-effect repo temporal schedules doctor --require-present --require-active
+di-effect repo temporal schedules remove
 ```
 
 Host residue cleanup (non-runtime ownership):
 
 ```bash
-python -m scripts.maintenance.cleanup_host_runtime_residue --strict
-python -m scripts.maintenance.cleanup_host_runtime_residue --apply
+di-effect repo autonomy lifecycle-audit --strict
+di-effect repo cleanup artifacts --apply
 ```
 
 ---
@@ -120,11 +176,13 @@ python -m scripts.maintenance.cleanup_host_runtime_residue --apply
 
 > **Section Goal**: Standardize incident response and avoid ad-hoc rollback logic.
 
-1. Run `manage_autonomy_runtime doctor`.
-1. If host residue is reported, run `cleanup_host_runtime_residue --apply`.
-1. Run `manage_temporal_schedules doctor`; if not healthy, run `manage_temporal_schedules apply`.
-1. Run `manage_temporal_runtime doctor --probe-workflow-status`.
-1. If still unhealthy, run `manage_autonomy_runtime recover` and re-run doctor.
+1. Run `di-effect repo temporal runtime doctor`.
+1. If host residue is reported, run `di-effect repo cleanup artifacts --apply`.
+1. Run `di-effect repo temporal schedules doctor`; if not healthy, run
+   `di-effect repo temporal schedules apply`.
+1. Run `di-effect repo temporal runtime doctor --probe-workflow-status`.
+1. If still unhealthy, run
+   `di-effect repo temporal runtime recover --require-running --require-healthy` and re-run doctor.
 
 ---
 
@@ -154,7 +212,9 @@ Primary scaling knobs:
 - Separate heavy lanes into dedicated task queues when contention appears.
 - Tune schedule intervals per lane (`single-agent-cycle`, `opportunity-discovery`, `learning-*`)
   rather than adding host timers.
-- Enforce failure-rate and running-workflow thresholds via `manage_temporal_runtime doctor`.
+- Enforce failure-rate and running-workflow thresholds via `di-effect repo temporal runtime doctor`.
+- Keep CLI-driven runtime diagnostics on the admin-tools sidecar so server images can stay focused
+  on the Temporal service process.
 
 Preferred modernization path:
 
@@ -172,8 +232,18 @@ Preferred modernization path:
 - Host cron/Task Scheduler/systemd/launchd ownership must not be introduced.
 - Repo-owned local PostgreSQL required by canonical runtime stacks must run in Docker; host-native
   local database setup is not an acceptable canonical path.
-- New control scripts must integrate with existing runtime control-plane
-  ([`manage_autonomy_runtime.py`](../../../scripts/maintenance/manage_autonomy_runtime.py),
-  [`manage_temporal_runtime.py`](../../../scripts/maintenance/manage_temporal_runtime.py),
-  [`manage_temporal_schedules.py`](../../../scripts/maintenance/manage_temporal_schedules.py))
-  rather than creating parallel schedulers.
+- Any future Argo Workflows adoption MUST replace or sit under the same single durable execution
+  authority; it MUST NOT create a second co-equal repo runtime beside Temporal.
+- Airflow, Dagster, Prefect, and DolphinScheduler MAY have targeted validation or capability
+  workflows, but they MUST NOT redefine canonical repo-kernel runtime readiness.
+- New control surfaces must integrate with the existing runtime command plane
+  (`di-effect repo temporal runtime`, `di-effect repo temporal admin`,
+  `di-effect repo temporal schedules`, `di-effect repo temporal worker`) rather than creating
+  parallel schedulers.
+
+[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules/__main__.py
+[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/worker/__main__.py
+[ref-3]: ../../../packages/di-effect-orchestration/src/di_effect_orchestration/workers/temporal
+[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/__main__.py
+[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules/__main__.py
+[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/lifecycle_audit.py

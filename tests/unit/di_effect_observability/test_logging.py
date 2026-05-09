@@ -1,27 +1,30 @@
-"""Tests for observability logging plugin."""
+"""Tests for di_effect_observability.plugins.logging."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
 import logging as stdlib_logging
+from typing import NoReturn
 
-import di_effect_observability.logging as logging_module
+import pytest
+
+import di_effect_observability.plugins.logging as logging_module
 from di_effect_core.events.envelope import build_event
 
 # ============================================================================
-# Helpers
+# Fakes
 # ============================================================================
 
 
 class DummyLogger:
-    def __init__(self):
+    def __init__(self) -> None:
         self.calls = []
 
-    def info(self, event, **kwargs):
+    def info(self, event: object, **kwargs: object) -> None:
         self.calls.append(('info', event, kwargs))
 
-    def error(self, event, **kwargs):
+    def error(self, event: object, **kwargs: object) -> None:
         self.calls.append(('error', event, kwargs))
 
 
@@ -30,27 +33,27 @@ class DummyLogger:
 # ============================================================================
 
 
-def test_get_logger_prefers_stdlib(monkeypatch):
+def test_get_logger_prefers_stdlib(monkeypatch: pytest.MonkeyPatch) -> None:
     sentinel = object()
 
     class StubStdlib:
         available = True
 
         @staticmethod
-        def get_logger(_name):
+        def get_logger(_name: object) -> object:
             return sentinel
 
-        def require(self, _feature):
+        def require(self, _feature: object) -> object:
             return self
 
     class StubStructlog:
         available = True
 
         @staticmethod
-        def get_logger(_name):
+        def get_logger(_name: object) -> object:
             return object()
 
-        def require(self, _feature):
+        def require(self, _feature: object) -> object:
             return self
 
     stub_stdlib = StubStdlib()
@@ -60,15 +63,15 @@ def test_get_logger_prefers_stdlib(monkeypatch):
     assert logging_module.get_logger('demo') is sentinel
 
 
-def test_get_logger_skips_stdlib_without_structlog(monkeypatch):
+def test_get_logger_skips_stdlib_without_structlog(monkeypatch: pytest.MonkeyPatch) -> None:
     class StubStdlib:
         available = True
 
         @staticmethod
-        def get_logger(_name):
+        def get_logger(_name: object) -> object:
             return object()
 
-        def require(self, _feature):
+        def require(self, _feature: object) -> object:
             return self
 
     class StubStructlog:
@@ -83,7 +86,7 @@ def test_get_logger_skips_stdlib_without_structlog(monkeypatch):
     assert logger.name == 'demo'
 
 
-def test_get_logger_falls_back_to_structlog(monkeypatch):
+def test_get_logger_falls_back_to_structlog(monkeypatch: pytest.MonkeyPatch) -> None:
     sentinel = object()
 
     class StubStdlib:
@@ -93,10 +96,10 @@ def test_get_logger_falls_back_to_structlog(monkeypatch):
         available = True
 
         @staticmethod
-        def get_logger(_name):
+        def get_logger(_name: object) -> object:
             return sentinel
 
-        def require(self, _feature):
+        def require(self, _feature: object) -> object:
             return self
 
     stub_stdlib = StubStdlib()
@@ -106,23 +109,23 @@ def test_get_logger_falls_back_to_structlog(monkeypatch):
     assert logging_module.get_logger('demo') is sentinel
 
 
-def test_get_logger_handles_stdlib_error(monkeypatch):
+def test_get_logger_handles_stdlib_error(monkeypatch: pytest.MonkeyPatch) -> None:
     sentinel = object()
 
     class StubStdlib:
         available = True
 
-        def require(self, _feature):
+        def require(self, _feature: object) -> NoReturn:
             raise RuntimeError('boom')
 
     class StubStructlog:
         available = True
 
         @staticmethod
-        def get_logger(_name):
+        def get_logger(_name: object) -> object:
             return sentinel
 
-        def require(self, _feature):
+        def require(self, _feature: object) -> object:
             return self
 
     monkeypatch.setattr(logging_module, '_STDLIB_LOGGING', StubStdlib())
@@ -130,7 +133,7 @@ def test_get_logger_handles_stdlib_error(monkeypatch):
     assert logging_module.get_logger('demo') is sentinel
 
 
-def test_get_logger_falls_back_to_stdlib(monkeypatch):
+def test_get_logger_falls_back_to_stdlib(monkeypatch: pytest.MonkeyPatch) -> None:
     class StubStdlib:
         available = False
 
@@ -146,7 +149,7 @@ def test_get_logger_falls_back_to_stdlib(monkeypatch):
     assert logger.name == 'demo'
 
 
-def test_structured_logging_plugin_emits_calls():
+def test_structured_logging_plugin_emits_calls() -> None:
     logger = DummyLogger()
     plugin = logging_module.StructuredLoggingPlugin(logger=logger, enabled=True)
     context = {'path': ['demo.dep'], 'backend.map': {'selected': 'immutables'}}
@@ -199,11 +202,11 @@ def test_structured_logging_plugin_emits_calls():
     assert 'di.scope.exit' in events
 
 
-def test_structured_logging_plugin_falls_back_to_info():
+def test_structured_logging_plugin_falls_back_to_info() -> None:
     calls = []
 
     class MinimalLogger:
-        def info(self, event, **kwargs):
+        def info(self, event: object, **kwargs: object) -> None:
             calls.append((event, kwargs))
 
     plugin = logging_module.StructuredLoggingPlugin(logger=MinimalLogger(), enabled=True)
@@ -218,7 +221,7 @@ def test_structured_logging_plugin_falls_back_to_info():
     assert calls
 
 
-def test_structured_logging_plugin_disabled():
+def test_structured_logging_plugin_disabled() -> None:
     logger = DummyLogger()
     plugin = logging_module.StructuredLoggingPlugin(logger=logger, enabled=False)
     plugin.on_event(
@@ -259,7 +262,7 @@ def test_structured_logging_plugin_disabled():
     assert logger.calls == []
 
 
-def test_structured_logging_plugin_safe_encodes_payload():
+def test_structured_logging_plugin_safe_encodes_payload() -> None:
     class Weird:
         def __repr__(self) -> str:
             return '<Weird>'

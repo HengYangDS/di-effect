@@ -1,1 +1,1 @@
-"""Internal modules for the stage 2 governance example."""
+"""Governance package boundary."""

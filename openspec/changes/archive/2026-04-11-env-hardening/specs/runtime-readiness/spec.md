@@ -13,20 +13,19 @@ from one tracked host environment contract instead of per-surface inline assumpt
 
 - GIVEN `.config/tooling/repo/host_env.toml` defines the canonical env name, Python minor,
   environment file, and manager candidates
-- WHEN `python -m scripts.env.manage_host_env`,
-  `python -m scripts.ops.bootstrap_local_workspace`, or
-  `python -m scripts.sync.sync_pycharm_sdk` resolves the contributor baseline
+- WHEN `di-effect env doctor`, `di-effect env apply`, or `di-effect workspace ide sync-sdk` resolves
+  the contributor baseline
 - THEN each surface MUST reuse that tracked contract
 - AND each surface MUST report or apply the same env name and Python minor
 - AND optional IDE alignment MUST target that same host env instead of a script-local default
 
-#### Scenario: bootstrap help defaults to the host contract and fences legacy recipes
+#### Scenario: bootstrap help defaults to the host contract and fences historical recipes
 
-- GIVEN an operator runs `python -m scripts.env.bootstrap_env` without selecting a legacy tool
+- GIVEN an operator runs `di-effect env apply` without selecting a historical tool
 - WHEN the bootstrap helper renders guidance
 - THEN it MUST print the canonical host-env workflow first
-- AND legacy `pip`, `uv`, `conda`, or `poetry` recipes MUST remain available only through
-  `--tool legacy` or an explicit legacy tool key
+- AND historical `pip`, `uv`, `conda`, or `poetry` recipes MUST remain available only through
+  `--tool historical` or an explicit historical tool key
 - AND those compatibility recipes MUST NOT become the documented default contributor path
 
 ### Requirement: Governed Host Dependency Installs Reuse One Installer Surface
@@ -39,7 +38,7 @@ through one shared installer command instead of duplicating inline lockfile-sele
 - GIVEN a tracked CI template, justfile shortcut, or host bootstrap surface needs the dev baseline
   dependencies
 - WHEN it installs the repository dependency group
-- THEN it MUST call `python -m scripts.env.install_requirements`
+- THEN it MUST call `di-effect env install`
 - AND lock-required surfaces MUST pass `--require-lock`
 - AND optional groups MUST remain additive on top of the canonical host env instead of creating a
   second contributor baseline

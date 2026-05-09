@@ -91,7 +91,7 @@ ADR-023: Result semantics
 """
 
 from typing import Generic, Callable, TypeVar
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 

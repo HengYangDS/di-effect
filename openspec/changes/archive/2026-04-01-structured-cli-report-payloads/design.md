@@ -17,22 +17,24 @@ The underlying requirement is simple:
 ## Decisions
 
 1. Shared section payloads live in the presentation layer.
-   `di_effect_tooling.cli.presentation` becomes the only place that knows how to build and render
-   structured report sections.
-1. Human-readable output stays canonical.
-   The rendered text still comes from the existing report layout. Structured payloads are an
-   additional machine surface, not a replacement.
-1. `emit_report(...)` emits extra fields only in JSON mode.
-   Plain stream output must not gain JSON noise or inline metadata blobs.
-1. Avoid new shims or alias re-exports.
-   The reporting layer keeps real helper functions for the new structured report behavior and does
-   not introduce backend-style forwarding wrappers.
+   `di_effect_tooling.cli.reporting.presentation` becomes the only place that knows how to build and
+   render structured report sections.
+1. Human-readable output stays canonical. The rendered text still comes from the existing report
+   layout. Structured payloads are an additional machine surface, not a replacement.
+1. `emit_report(...)` emits extra fields only in JSON mode. Plain stream output must not gain JSON
+   noise or inline metadata blobs.
+1. Avoid new shims or alias re-exports. The reporting layer keeps real helper functions for the new
+   structured report behavior and does not introduce backend-style forwarding wrappers.
 
 ---
 
 ## Verification
 
-- `python -m pytest tests/unit/di_effect_tooling/test_output.py tests/unit/di_effect_cli/test_resources_commands.py tests/unit/di_effect_tooling/test_mcp_cli.py tests/unit/scripts/test_check_error_outputs.py tests/unit/scripts/test_check_usage_outputs.py -q --no-cov`
-- `python -m di_effect_tooling.mcp smoke --use-ai-config --servers openspec`
-- `python -m di_effect_tooling.mcp smoke --use-ai-config --servers di-effect-agents,di-effect-runbook,di-effect-ssot`
-- `python -m scripts.run.run_policy --mode fast --changed-only`
+- `di-effect test run --pytest-args "tests/unit/di_effect_tooling/test_output.py
+  tests/unit/di_effect_cli/test_resources_commands.py tests/unit/di_effect_tooling/mcp/cli
+  tests/unit/di_effect_tooling/test_output.py tests/unit/di_effect_tooling/test_output.py -q
+  --no-cov"`
+- `di-effect workspace mcp smoke --client ai --servers openspec`
+- `di-effect workspace mcp smoke --client ai --servers
+  di-effect-control-plane,di-effect-runbook,di-effect-ssot`
+- `di-effect policy run --mode fast --changed-only`

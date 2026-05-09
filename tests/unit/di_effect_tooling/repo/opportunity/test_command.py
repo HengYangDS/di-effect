@@ -1,0 +1,111 @@
+"""Tests for the aggregate opportunity command module."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+from di_effect_tooling.repo.opportunity.cli.command import build_skill_opportunity_report
+from di_effect_tooling.repo.opportunity.cli.command import render_skill_opportunity_markdown
+from di_effect_tooling.repo.opportunity.refactor import build_refactor_destructive_lane
+from di_effect_tooling.repo.opportunity.refactor import build_refactor_opportunity_report
+from di_effect_tooling.repo.opportunity.refactor import build_refactor_recommendation_report
+from di_effect_tooling.repo.opportunity.refactor import render_refactor_opportunity_markdown
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_build_skill_opportunity_report_is_deterministic(tmp_path: Path) -> None:
+    skills_root = tmp_path / 'skills'
+    skill_root = skills_root / 'demo'
+    skill_root.mkdir(parents=True)
+    (skill_root / 'SKILL.md').write_text(
+        '---\nname: demo\n---\nUse python -m scripts/demo.py\n',
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    assert payload['skills_root'] == 'skills'
+    assert payload['opportunity_count'] == 3
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert [row['issue'] for row in rows] == [
+        'missing_description',
+        'missing_interface',
+        'stale_token',
+    ]
+    assert {row['path'] for row in rows} == {'skills/demo/SKILL.md'}
+
+
+def test_render_skill_opportunity_markdown_escapes_table_cells() -> None:
+    markdown = render_skill_opportunity_markdown(
+        {
+            'opportunities': [
+                {
+                    'skill': 'demo',
+                    'issue': 'a|b',
+                    'severity': 10,
+                    'evidence': 'x|y',
+                }
+            ]
+        }
+    )
+
+    assert '| `demo` | a\\|b | 10 | x\\|y |' in markdown
+
+
+def test_refactor_opportunity_report_covers_global_lanes(tmp_path: Path) -> None:
+    long_test = '\n'.join(['def test_demo():', '    assert True'] * 260) + '\n'
+    policy_text = '\n'.join(
+        [
+            'def _shared_helper():',
+            '    return None',
+            'def run():',
+            '    return run_local_prepared_command({}, runner=lambda _: 0)',
+            'def report():',
+            '    return emit_structured_check_failure("title", ())',
+        ]
+    )
+    for index in range(4):
+        path = tmp_path / 'packages' / 'demo' / f'helper_{index}.py'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('def _shared_helper():\n    return None\n', encoding='utf-8')
+    test_path = tmp_path / 'tests' / 'unit' / 'test_large.py'
+    test_path.parent.mkdir(parents=True, exist_ok=True)
+    test_path.write_text(long_test, encoding='utf-8')
+    policy_root = tmp_path / 'packages' / 'demo' / 'repo' / 'policy'
+    policy_root.mkdir(parents=True, exist_ok=True)
+    for index in range(3):
+        (policy_root / f'cli_{index}.py').write_text(policy_text, encoding='utf-8')
+
+    payload = build_refactor_opportunity_report(tmp_path)
+
+    assert payload['scanned_files'] == 8
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert {row['kind'] for row in rows} >= {
+        'large_file',
+        'repeated_private_helper',
+        'repeated_private_helper_shape',
+        'policy_cli_lifecycle',
+    }
+    assert payload['lane_counts']
+
+
+def test_refactor_reports_project_recommendations_and_lane_markdown(tmp_path: Path) -> None:
+    path = tmp_path / 'tests' / 'unit' / 'test_large.py'
+    path.parent.mkdir(parents=True)
+    path.write_text('\n'.join(['def test_demo():', '    assert True'] * 260), encoding='utf-8')
+    opportunities = build_refactor_opportunity_report(tmp_path)
+
+    recommendations = build_refactor_recommendation_report(opportunities)
+    lane = build_refactor_destructive_lane(opportunities)
+    markdown = render_refactor_opportunity_markdown(opportunities)
+
+    assert recommendations['recommendation_count'] >= 1
+    assert lane['stage_count'] >= 1
+    assert '| `tests` | `large_file` |' in markdown

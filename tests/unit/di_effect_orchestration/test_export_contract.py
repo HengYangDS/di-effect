@@ -4,13 +4,15 @@
 # Imports
 # ============================================================================
 
-from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
+import pytest
+
+from di_effect_data.metadata.registry.defaults import DEFAULT_METADATA_REGISTRY
 from di_effect_data.pipeline.spec.core import PipelineSpec
-from di_effect_orchestration.export import base_task_payload
-from di_effect_orchestration.export import build_export_payload
+from di_effect_orchestration.runtime.compilation import compile_orchestration_source
+from di_effect_orchestration.runtime.export import build_export_payload
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -29,8 +31,12 @@ def _load(value: int) -> int:
 
 
 def test_export_payload_contract(
-    snapshot, run_context_factory, adapter_context_factory, step_spec_factory, monkeypatch
-):
+    snapshot: object,
+    run_context_factory: object,
+    adapter_context_factory: object,
+    step_spec_factory: object,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setenv('DI_EFFECT_IR_CAS_ROOT', 'var/artifacts/ir-cas')
     pipeline_context = run_context_factory()
     step_context = run_context_factory(run_id='run_step_001', session_id='SESSION_A')
@@ -57,7 +63,7 @@ def test_export_payload_contract(
         attempt=2,
         upstream_tasks=('extract',),
     )
-    payload = build_export_payload(
+    compiled = compile_orchestration_source(
         spec,
         context,
         registry=DEFAULT_METADATA_REGISTRY,
@@ -65,6 +71,8 @@ def test_export_payload_contract(
         strict=False,
         profile=None,
         policy_engine=None,
-        step_exporter=base_task_payload,
+    )
+    payload = build_export_payload(
+        compiled,
     )
     snapshot(payload, name='export_payload_contract')

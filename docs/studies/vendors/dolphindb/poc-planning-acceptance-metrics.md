@@ -17,9 +17,7 @@
 Notes:
 
 - Baselines follow the hot path SLA runbook
-  ([docs/guides/data-platform/operations/hot-path-sla-5s.md](../../../guides/data-platform/operations/hot-path-sla-5s.md))
-  and
-  `policy.sla.l1.baseline_s`.
+  ([docs/guides/data-platform/operations/hot-path-sla-5s.md][ref-1]) and `policy.sla.l1.baseline_s`.
 - Backlog and watermark limits also follow the hot path SLA runbook.
 
 ### DDB-07.05.02 Throughput and mixed workload
@@ -44,7 +42,7 @@ Notes:
 - Quality gate defaults live in
   [docs/guides/data-platform/appendix.md](../../../guides/data-platform/appendix.md).
 - Reconciliation and lineage thresholds live in
-  [docs/guides/data-platform/operations/governance-and-compliance.md](../../../guides/data-platform/operations/governance-and-compliance.md).
+  [docs/guides/data-platform/operations/governance-and-compliance.md][ref-2].
 
 ### DDB-07.05.04 Availability and recovery
 
@@ -56,10 +54,8 @@ Notes:
 
 Notes:
 
-- Incident targets follow
-  [docs/guides/data-platform/operations/incident-template.md](../../../guides/data-platform/operations/incident-template.md)
-  and
-  [docs/guides/data-platform/operations/hot-path-sla-5s.md](../../../guides/data-platform/operations/hot-path-sla-5s.md).
+- Incident targets follow [docs/guides/data-platform/operations/incident-template.md][ref-3] and
+  [docs/guides/data-platform/operations/hot-path-sla-5s.md][ref-4].
 
 ### DDB-07.05.05 Deliverables
 
@@ -69,3 +65,8 @@ Notes:
 - Isolation and concurrency test report.
 - Evidence pack artifacts follow DDB-09.01 in
   [poc-planning-evidence-pack.md](./poc-planning-evidence-pack.md).
+
+[ref-1]: ../../../guides/data-platform/operations/hot-path-sla-5s.md
+[ref-2]: ../../../guides/data-platform/operations/governance-and-compliance.md
+[ref-3]: ../../../guides/data-platform/operations/incident-template.md
+[ref-4]: ../../../guides/data-platform/operations/hot-path-sla-5s.md

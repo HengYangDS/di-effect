@@ -9,7 +9,8 @@
 
 ## Section Index
 
-Use the section index below; the parent file keeps stable anchors and links to focused companion pages under the same-named section folder.
+Use the section index below; the parent file keeps stable anchors and links to focused companion
+pages under the same-named section folder.
 
 - [Overview](#overview)
 - [Core migration deltas (0.3+)](#core-migration-deltas-03)
@@ -55,9 +56,8 @@ popular frameworks:
 - **Performance**: Progressive compilation targets (see BENCHMARK_SPEC)
 
 **Large codebases**: Prefer SystemSpec + spec packs to minimize boilerplate while keeping
-registration explicit. See
-[Application-Layer Minimization Patterns - SSOT](enterprise-positioning.md#application-layer-minimization-patterns---ssot)
-and [Core Code Examples - Application Patterns](application-patterns.md).
+registration explicit. See [Application-Layer Minimization Patterns - SSOT][ref-1] and
+[Core Code Examples - Application Patterns](application-patterns.md).
 
 ---
 
@@ -87,43 +87,37 @@ and [Core Code Examples - Application Patterns](application-patterns.md).
 - **Status**: Active
 - **Last Updated**: 2026-04-02
 - **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
-- `di_effect_dataeng.csv_utils` has been removed. Use `di_effect_dataeng.csv_io`.
-- `di_effect_perf.async_utils` has been removed. Use `di_effect_perf.loop_resources`.
-- `di_effect_tooling.work_tracking.env_contract.canonicalize_youtrack_env` has been removed.
-- `di_effect_tooling.work_tracking.env_contract.apply_youtrack_mcp_fallbacks` has been removed.
-- `di_effect_tooling.work_tracking.env_contract.derive_youtrack_base_url_from_mcp_url` has been
-  removed.
-- `di_effect_tooling.work_tracking.env_contract.derive_youtrack_mcp_url_from_base_url` has been
-  removed.
+- Provider-specific work-tracking env-contract helpers have been removed.
+- MCP-derived provider fallback logic has been removed.
 - Migration action: update imports only. No compatibility forwarding layer remains.
 
-### YouTrack env contract migration
+### Work-tracking env migration
 
-- Use `di_effect_tooling.work_tracking.env_contract.resolve_youtrack_env_config()` as the only
-  public YouTrack env parsing entrypoint.
-- Replace multi-step normalize/fallback code with one typed config resolution step.
-- Read resolved values from the returned config object:
-  `base_url`, `mcp_url`, `auth_header`, `runtime_host`, `runtime_port`, `required_ready`,
-  `missing_required_env`.
+- Use `di_effect_tooling.work_tracking.runtime.env.load_work_tracking_env()` for merged
+  process-plus-overlay resolution.
+- Use `di_effect_tooling.work_tracking.runtime.env.load_work_tracking_env_overlay()` when you need
+  the overlay file payload only.
+- The `--use-mcp-auth-token-fallback` flag is now reserved for CLI stability only; it no longer
+  derives provider values from MCP env.
+- Read provider readiness from policy/runtime helpers after loading the env map instead of relying
+  on provider-specific normalization helpers.
 
 ```python
-from di_effect_tooling.work_tracking.env_contract import resolve_youtrack_env_config
-
-config = resolve_youtrack_env_config(
-    env_map,
-    source_env=process_env,
-    fallback_source_env=mcp_source_env,
-    merge_source_env=False,
-    use_token_fallback=True,
-    use_url_fallback=True,
+from di_effect_tooling.work_tracking.runtime.env import (
+    load_work_tracking_env,
 )
 
-if not config.required_ready:
-    raise RuntimeError(config.missing_required_env)
+env_map, metadata = load_work_tracking_env(
+    root=repo_root,
+    env_file=".config/env/tools/.env.tools.local",
+    no_env_file=False,
+    use_mcp_auth_token_fallback=False,
+)
 
-endpoint = config.mcp_url
-auth_header = config.auth_header
-port = config.runtime_port
+assert metadata == {
+    "token_fallback_applied": False,
+    "url_fallback_applied": False,
+}
 ```
 
 ---
@@ -166,7 +160,7 @@ class Container(containers.DeclarativeContainer):
 **di_effect_core**:
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -203,7 +197,7 @@ di.register(
 Group registrations into explicit module packs to reduce app-layer boilerplate:
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -272,7 +266,7 @@ def get_user(
 
 ```python
 from di_effect_core.computation.core import Computation
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
 
@@ -342,7 +336,7 @@ container.config.from_yaml("config.yml")
 ```python
 ## di-effect-core does not provide config management; use standard libraries
 import yaml
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
 
 di = Injector()
@@ -376,8 +370,7 @@ with open("config.yml") as f:
 - Plugins should expose a manifest compatible with the core schema:
 
   - Prefer `di_effect_core.hooks.plugins.Manifest` (or `manifest().to_dict()`).
-  - Validate via `python -m scripts.checks.check_plugin_manifest_schema` or
-    `doctor plugins --check`.
+  - Validate via `di-effect resources plugin-manifest-schema` or `doctor plugins --check`.
 
 - [ ] Group registrations into module packs (register\_`domain`)
 - [ ] Move configuration management to a separate module
@@ -428,7 +421,7 @@ injector = Injector([AppModule()])
 **di_effect_core**:
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -480,7 +473,7 @@ controller = injector.get(UserController)
 
 ```python
 from di_effect_core.runtime.di import di
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
 
 
@@ -621,7 +614,7 @@ obj_graph = pinject.new_object_graph(binding_specs=[DatabaseSpec()])
 **di_effect_core**:
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -658,7 +651,7 @@ service = obj_graph.provide(UserService)
 
 ```python
 ## di-effect-core requires explicit registration (safer)
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 
 class Database:
@@ -724,7 +717,7 @@ service = di.resolve(UserService)
 ```python
 import asyncio
 from typing import Any
-from di_effect_core.injector.asyncio import AsyncInjector
+from di_effect_core.injector.variants.asyncio import AsyncInjector
 from di_effect_core.registry.scope import Scope
 
 
@@ -763,7 +756,7 @@ async def run_async_flow() -> Any:
 from typing import List, Tuple
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.computation.core import Computation
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
 
@@ -831,7 +824,7 @@ result = di.run(get_user_with_orders, user_id=123)
 
 ```python
 from typing import Any
-from di_effect_core.injector.threading import ThreadSafeInjector
+from di_effect_core.injector.variants.threading import ThreadSafeInjector
 from di_effect_core.registry.scope import Scope
 import threading
 
@@ -874,7 +867,7 @@ for t in threads:
 
 ```python
 ## Simple mode (like other frameworks)
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.computation.core import Computation
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.markers.injection import Inject
@@ -901,8 +894,8 @@ def handler(service: Inject[UserService]) -> Result[Exception, str]:
 ### Q: How is performance?
 
 **A**: di-effect-core uses progressive compilation; targets and measurements live in
-guides/perf/benchmarks.md. Expect faster warm runs after initial compilation; actual gains depend
-on workload and environment.
+guides/perf/benchmarks.md. Expect faster warm runs after initial compilation; actual gains depend on
+workload and environment.
 
 See the P1-6 performance targets.
 
@@ -913,7 +906,7 @@ See the P1-6 performance targets.
 ```python
 ## Production code
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
 
 
@@ -981,7 +974,7 @@ Recommended staged migration:
 ```python
 ## Phase 1: coexist
 from dependency_injector import containers
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 ## Old container
 old_container = containers.DynamicContainer()
@@ -1051,13 +1044,13 @@ Notes:
 
 ## Best Practices
 
-Complete section: [DI+Effect Migration Guide - Best Practices and Troubleshooting](migration-guide/best-practices-and-troubleshooting.md#best-practices).
+Complete section: [DI+Effect Migration Guide - Best Practices and Troubleshooting][ref-2].
 
 ---
 
 ## Troubleshooting
 
-Complete section: [DI+Effect Migration Guide - Best Practices and Troubleshooting](migration-guide/best-practices-and-troubleshooting.md#troubleshooting).
+Complete section: [DI+Effect Migration Guide - Best Practices and Troubleshooting][ref-3].
 
 ---
 
@@ -1072,8 +1065,8 @@ After migration, explore advanced features:
 1. **Progressive compilation** ([ADR-013](../../adr/accepted/adr-013-progressive-compilation.md)):
    performance targets in BENCHMARK_SPEC
 1. **Async DI** ([ADR-010](../../adr/accepted/adr-010-async-processing.md)): AsyncInjector support
-1. **Observability** ([ADR-015](../../adr/accepted/adr-015-opentelemetry.md)):
-   OpenTelemetry integration (extension-only)
+1. **Observability** ([ADR-015](../../adr/accepted/adr-015-opentelemetry.md)): OpenTelemetry
+   integration (extension-only)
 1. **Effect composition**: functional programming patterns
 1. **Lazy dependencies**: circular dependency resolution
 
@@ -1097,3 +1090,7 @@ See:
 - **Issue tracking**: GitHub Issues (to be created)
 - **Last Updated**: 2026-03-01
 - **Contributors**: Submit your migration notes and best practices.
+
+[ref-1]: enterprise-positioning.md#application-layer-minimization-patterns---ssot
+[ref-2]: migration-guide/best-practices-and-troubleshooting.md#best-practices
+[ref-3]: migration-guide/best-practices-and-troubleshooting.md#troubleshooting

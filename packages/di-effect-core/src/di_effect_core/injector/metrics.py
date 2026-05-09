@@ -12,17 +12,8 @@ Boundary: No resolution logic; only metric aggregation.
 from typing import List
 from typing import Optional
 
-import di_effect_compat.attrs as attrs  # noqa: PLR0402
-from di_effect_core.injector.config import ResolutionMetrics
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'MetricsAggregator',
-    'AggregatedMetrics',
-]
+import di_effect_compat.runtime.attrs as attrs
+from di_effect_core.injector.resolution_metrics import ResolutionMetrics
 
 # ============================================================================
 # Public API
@@ -31,26 +22,7 @@ __all__ = [
 
 @attrs.frozen
 class AggregatedMetrics:
-    """Aggregated resolution metrics across multiple operations.
-
-    Attributes:
-        total_operations (int): Total number of resolution operations.
-        total_resolution_time_ms (float): Sum of all resolution times.
-        total_cache_hits (int): Sum of all cache hits.
-        total_cache_misses (int): Sum of all cache misses.
-        total_dependencies_resolved (int): Sum of all dependencies resolved.
-        total_compilation_time_ms (float): Sum of all compilation times.
-        max_stack_depth (int): Maximum stack depth observed across all operations.
-        max_graph_size (int): Maximum graph size observed across all operations.
-        max_cache_pressure (float): Maximum cache pressure observed across all operations.
-        max_singleton_count (int): Maximum singleton cache size observed.
-        max_singletons_limit (Optional[int]): Maximum configured singleton limit observed.
-        avg_resolution_time_ms (float): Average resolution time per operation.
-        avg_cache_hit_rate (float): Average cache hit rate across all operations.
-        p50_resolution_time_ms (float): 50th percentile (median) resolution time.
-        p95_resolution_time_ms (float): 95th percentile resolution time.
-        p99_resolution_time_ms (float): 99th percentile resolution time.
-    """
+    """Aggregated resolution metrics across multiple operations."""
 
     total_operations: int
     total_resolution_time_ms: float
@@ -70,11 +42,7 @@ class AggregatedMetrics:
     p99_resolution_time_ms: float
 
     def to_dict(self) -> dict:
-        """Serialize aggregated metrics to dictionary.
-
-        Returns:
-            dict: Dictionary with all aggregated metric values.
-        """
+        """Serialize aggregated metrics to dictionary."""
         return {
             'total_operations': self.total_operations,
             'total_resolution_time_ms': self.total_resolution_time_ms,
@@ -116,16 +84,7 @@ class MetricsAggregator:
         self._metrics: List[ResolutionMetrics] = []
 
     def record(self, metrics: ResolutionMetrics) -> None:
-        """Record metrics from a resolution operation.
-
-        Args:
-            metrics (ResolutionMetrics): ResolutionMetrics from resolve_with_metrics().
-
-        Examples:
-            >>> aggregator = MetricsAggregator()
-            >>> instance, metrics = resolve_with_metrics(injector, Service)
-            >>> aggregator.record(metrics)
-        """
+        """Record metrics from a resolution operation."""
         self._metrics.append(metrics)
 
     def reset(self) -> None:
@@ -141,38 +100,11 @@ class MetricsAggregator:
         self._metrics.clear()
 
     def count(self) -> int:
-        """Get number of recorded metrics.
-
-        Returns:
-            int: Number of metrics recorded.
-
-        Examples:
-            >>> aggregator = MetricsAggregator()
-            >>> aggregator.record(metrics1)
-            >>> aggregator.record(metrics2)
-            >>> aggregator.count()
-            2
-        """
+        """Get number of recorded metrics."""
         return len(self._metrics)
 
     def summary(self) -> AggregatedMetrics:
-        """Compute aggregated metrics summary.
-
-        Returns:
-            AggregatedMetrics: Metrics summary with totals, averages, and percentiles.
-
-        Raises:
-            ValueError: If no metrics have been recorded.
-
-        Examples:
-            >>> aggregator = MetricsAggregator()
-            >>> for service in services:
-            ...     instance, metrics = resolve_with_metrics(injector, service)
-            ...     aggregator.record(metrics)
-            >>> summary = aggregator.summary()
-            >>> _ = summary.total_operations
-            >>> _ = summary.p99_resolution_time_ms
-        """
+        """Compute aggregated metrics summary."""
         if not self._metrics:
             raise ValueError('No metrics recorded; call record() before summary()')
 
@@ -229,21 +161,7 @@ class MetricsAggregator:
 
 
 def _percentile(sorted_values: List[float], percentile: int) -> float:
-    """Calculate percentile from sorted values.
-
-    Args:
-        sorted_values (List[float]): Sorted list of numeric values.
-        percentile (int): Percentile to calculate (0-100).
-
-    Returns:
-        float: Value at the specified percentile.
-
-    Examples:
-        >>> _percentile([1.0, 2.0, 3.0, 4.0, 5.0], 50)
-        3.0
-        >>> _percentile([1.0, 2.0, 3.0, 4.0], 95)
-        3.85
-    """
+    """Calculate percentile from sorted values."""
     if not sorted_values:
         return 0.0
 

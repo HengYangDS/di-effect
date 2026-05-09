@@ -4,26 +4,24 @@ Observability extensions for di-effect.
 
 ---
 
-## Modules
+## Semantic Planes
 
-- `di_effect_observability.contracts`
-- `di_effect_observability.decorators`
-- `di_effect_observability.formatters`
-- `di_effect_observability.logging`
-- `di_effect_observability.manifest`
-- `di_effect_observability.metrics`
-- `di_effect_observability.plugins`
-- `di_effect_observability.resources`
+- `plugins`: `di_effect_observability.plugins.manifest_checks`,
+  `di_effect_observability.plugins.manifest`, `di_effect_observability.plugins.logging`,
+  `di_effect_observability.plugins.metrics`, `di_effect_observability.plugins.opentelemetry`
+- `runtime`: `di_effect_observability.runtime.decorators`,
+  `di_effect_observability.runtime.formatters`, `di_effect_observability.runtime.resources`
 
 ---
 
 ## Usage
 
 ```python
-import di_effect_observability.contracts
+import di_effect_observability.plugins.manifest_checks
 ```
 
-Import explicit submodules; the package root exports no public API.
+Import explicit submodules; the package root exports no public API. No flat root forwarding modules
+are retained.
 
 ---
 
@@ -31,7 +29,7 @@ Import explicit submodules; the package root exports no public API.
 
 ```python
 from di_effect_core.hooks.core import get_global_hooks
-from di_effect_observability.logging import StructuredLoggingPlugin
+from di_effect_observability.plugins.logging import StructuredLoggingPlugin
 
 hooks = get_global_hooks()
 hooks.register(StructuredLoggingPlugin())
@@ -55,7 +53,16 @@ See [`pyproject.toml`](pyproject.toml) for exact requirements.
 
 ---
 
+## Release history
+
+- [docs/operations/release/CHANGELOG.md](../../docs/operations/release/CHANGELOG.md)
+- [docs/operations/release/README.md](../../docs/operations/release/README.md)
+
+---
+
 ## Docs
 
 - [docs/README.md](../../docs/README.md)
-- [docs/guides/reference/quick-reference.md](../../docs/guides/reference/quick-reference.md)
+- [docs/guides/reference/quick-reference.md][ref-1]
+
+[ref-1]: ../../docs/guides/reference/quick-reference.md

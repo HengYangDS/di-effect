@@ -10,18 +10,18 @@ Repo runtime, proof, and hook entrypoints that need reusable behavior MUST load 
 package-owned canonical surfaces under `di_effect_tooling.repo` instead of importing other scripts
 as shared library modules or re-implementing duplicated policy logic inline.
 
-#### Scenario: script entrypoint needs shared runtime logic
+#### Scenario: package-owned command surface needs shared runtime logic
 
-- GIVEN a script under [`scripts/maintenance/`](../../../../../scripts/maintenance/),
-  [`scripts/run/`](../../../../../scripts/run/), or
-  [`scripts/generate/`](../../../../../scripts/generate/) needs reusable runtime or proof logic
+- GIVEN a package-owned maintenance, run, or generation command surface needs reusable runtime or
+  proof logic
 - WHEN maintainers factor that behavior for reuse
 - THEN the canonical implementation MUST live under `di_effect_tooling.repo`
-- AND the script entrypoint MUST delegate to that package-owned surface instead of another script
+- AND the outer command surface MUST delegate to that package-owned implementation instead of
+  creating a second runtime center
 
 #### Scenario: direct script execution remains valid after canonicalization
 
-- GIVEN an operator runs one touched entrypoint through `python scripts/...`
+- GIVEN an operator runs one touched entrypoint through internal script execution
 - WHEN the entrypoint initializes its repo-local import context
 - THEN it MUST bootstrap before any repo-local script imports that still require that context
 - AND the delegated package-owned runtime behavior MUST remain executable through the direct script

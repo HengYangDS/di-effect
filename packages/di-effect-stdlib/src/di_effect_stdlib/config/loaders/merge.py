@@ -13,15 +13,7 @@ from typing import Any
 from typing import Dict
 from typing import Mapping
 
-from di_effect_core.exceptions.config import ConfigError
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'merge_mappings',
-]
+from di_effect_core.exceptions.configuration.config import ConfigError
 
 # ============================================================================
 # Public API
@@ -29,17 +21,7 @@ __all__ = [
 
 
 def merge_mappings(*mappings: Mapping[str, Any]) -> Dict[str, Any]:
-    """Merge mappings with recursive dict merging.
-
-    Args:
-        *mappings (Mapping[str, Any]): Mapping layers to merge in order.
-
-    Returns:
-        Dict[str, Any]: Merged dictionary (later layers override earlier ones).
-
-    Raises:
-        ConfigError: If any layer is not a mapping.
-    """
+    """Merge mappings with recursive dict merging."""
     merged: Dict[str, Any] = {}
     for mapping in mappings:
         if not mapping:
@@ -56,15 +38,7 @@ def merge_mappings(*mappings: Mapping[str, Any]) -> Dict[str, Any]:
 
 
 def _deep_merge_dicts(base: Mapping[str, Any], overlay: Mapping[str, Any]) -> Dict[str, Any]:
-    """Deep-merge two mapping layers.
-
-    Args:
-        base (Mapping[str, Any]): Base mapping to copy before merging.
-        overlay (Mapping[str, Any]): Overlay mapping whose values take precedence.
-
-    Returns:
-        Dict[str, Any]: Deep-merged dictionary.
-    """
+    """Deep-merge two mapping layers."""
     updated = dict(base)
     for key, value in overlay.items():
         if key in updated and isinstance(updated[key], Mapping) and isinstance(value, Mapping):

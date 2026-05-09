@@ -4,7 +4,8 @@
 
 ## Purpose
 
-Backend-neutral repository agent entrypoints, shared workflow skills, canonical skill interfaces, and neutral agent defaults.
+Backend-neutral repository agent entrypoints, shared workflow skills, canonical skill interfaces,
+and neutral agent defaults.
 
 ---
 
@@ -12,7 +13,9 @@ Backend-neutral repository agent entrypoints, shared workflow skills, canonical 
 
 ### Requirement: Backend-Neutral Root Activation
 
-The repository OpenSpec workflow MUST publish one backend-neutral root activation entrypoint that directs hosts to official lifecycle surfaces, tracked shared skills, and machine-readable manifests without requiring a vendor-specific wrapper root as repository truth.
+The repository OpenSpec workflow MUST publish one backend-neutral root activation entrypoint that
+directs hosts to official lifecycle surfaces, tracked shared skills, and machine-readable manifests
+without requiring a vendor-specific wrapper root as repository truth.
 
 #### Scenario: Root activation points to canonical tracked surfaces
 
@@ -21,19 +24,21 @@ The repository OpenSpec workflow MUST publish one backend-neutral root activatio
 - THEN the repository MUST publish a backend-neutral root file such as
   [`AGENTS.md`](../../../AGENTS.md)
 - AND that entrypoint MUST point to canonical tracked surfaces under [`openspec/`](../../),
-  [`skills/`](../../../skills/), and existing machine-readable manifests instead of
-  vendor-specific wrapper directories
+  [`skills/`](../../../skills/), and existing machine-readable manifests instead of vendor-specific
+  wrapper directories
 
 #### Scenario: Backend wrappers stay optional
 
 - GIVEN Codex, OpenAI, or another backend needs local wrapper files
 - WHEN maintainers inspect repository truth
 - THEN backend-specific wrapper roots MUST remain optional consumers or generated views
-- AND the repository MUST NOT require `.codex/` or another backend-named root as canonical truth
+- AND the repository MUST NOT require a backend-specific wrapper root or another host-local root as
+  canonical truth
 
 ### Requirement: Neutral Skill Interface Contract
 
-Tracked repository skills MUST publish one backend-neutral canonical machine interface that any supported backend can consume.
+Tracked repository skills MUST publish one backend-neutral canonical machine interface that any
+supported backend can consume.
 
 #### Scenario: Canonical skill interface uses a neutral path
 
@@ -51,14 +56,16 @@ Tracked repository skills MUST publish one backend-neutral canonical machine int
 
 ### Requirement: Shared OpenSpec Workflow Skills Stay Agent-Agnostic
 
-Tracked OpenSpec workflow execution MUST use official CLI semantics plus tracked shared workflow skills that are independent of any vendor-specific wrapper root.
+Tracked OpenSpec workflow execution MUST use official CLI semantics plus tracked shared workflow
+skills that are independent of any vendor-specific wrapper root.
 
 #### Scenario: Shared workflow skills are tracked once
 
 - GIVEN the repository publishes tracked OpenSpec workflow skills
 - WHEN a maintainer inspects the canonical workflow layer
 - THEN the shared propose, apply, archive, and explore skills MUST live under `skills/openspec-*/`
-- AND those skills MUST operate through official `openspec` CLI status, instruction, validation, and archive surfaces
+- AND those skills MUST operate through official `openspec` CLI status, instruction, validation, and
+  archive surfaces
 
 #### Scenario: Repository guidance extends the shared workflow contract
 
@@ -69,7 +76,8 @@ Tracked OpenSpec workflow execution MUST use official CLI semantics plus tracked
 
 ### Requirement: Provider-Neutral Agent Defaults
 
-Tracked backend-neutral agent defaults MUST live with the shared agent surface contract rather than with control-plane state or provider boundaries.
+Tracked backend-neutral agent defaults MUST live with the shared agent surface contract rather than
+with control-plane state or provider boundaries.
 
 #### Scenario: Agent identity fallback is generic
 

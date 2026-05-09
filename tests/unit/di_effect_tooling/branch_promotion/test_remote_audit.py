@@ -10,7 +10,7 @@ from pathlib import Path
 import di_effect_tooling.repo.branch_promotion.remote_audit as module
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -19,9 +19,8 @@ def _run_git(root: Path, *args: str, check: bool = True) -> subprocess.Completed
         ['git', *args],
         cwd=root,
         check=check,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
+        capture_output=True,
+        text=True,
     )
 
 
@@ -43,7 +42,7 @@ def _set_remote_ref(repo: Path, ref: str) -> None:
     _run_git(repo, 'update-ref', ref, head)
 
 
-def _entry(result: module.ForbiddenRemoteBranchAuditResult, branch_name: str):
+def _entry(result: module.ForbiddenRemoteBranchAuditResult, branch_name: str) -> object:
     return next(item for item in result.entries if item.branch_name == branch_name)
 
 

@@ -33,40 +33,38 @@ Developers who need to understand the internal module layout and extension mecha
 
 #### Internal module structure
 
-**[`packages/di-effect-core/src/di_effect_core/`](../../../packages/di-effect-core/src/di_effect_core)** modules:
+**[`packages/di-effect-core/src/di_effect_core/`][ref-5]** modules:
 
 - **`__init__.py`** - public API exports
 - Exports: `Result`, `Effect`, `Computation`, `Injector`, `ThreadSafeInjector`, `AsyncInjector`,
-  `Scope`, [`Error`](../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py),
-  `Lazy`
+  `Scope`, [`Error`][ref-1], `Lazy`
 - TypeVars are **not** re-exported; import from
   [`di_effect_core.types`](../../../packages/di-effect-core/src/di_effect_core/types.py)
   ([ADR-009](../../adr/accepted/adr-009-type-variable-management.md))
-- [`types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py) - core TypeVar
-  registry ([ADR-009](../../adr/accepted/adr-009-type-variable-management.md))
-- **[`typing/`](../../../packages/di-effect-core/src/di_effect_core/typing/)** - typing helpers
-  (see [`typing/type_hints.py`](../../../packages/di-effect-core/src/di_effect_core/typing/type_hints.py))
-- **[`result/`](../../../packages/di-effect-core/src/di_effect_core/result/)** - Layer 0:
-  Result[E, T]
+- [`types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py) - core TypeVar registry
+  ([ADR-009](../../adr/accepted/adr-009-type-variable-management.md))
+- **[`typing/`](../../../packages/di-effect-core/src/di_effect_core/typing/)** - typing helpers (see
+  [`typing/type_hints.py`][ref-2])
+- **[`result/`](../../../packages/di-effect-core/src/di_effect_core/result/)** - Layer 0: Result\[E,
+  T\]
 - Modules: `base.py`, `safe.py`, `logging.py`, `combinators.py`, `outcomes.py`, `inspectors.py`,
   `helpers.py`
-- Dependencies:
-  [`di_effect_compat`](../../../packages/di-effect-compat/src/di_effect_compat/) (compat
-  modules), `pyrsistent`
+- Dependencies: [`di_effect_compat`](../../../packages/di-effect-compat/src/di_effect_compat/)
+  (python portability modules), `pyrsistent`
 
 **Continued**:
 
 - **[`runtime/`](../../../packages/di-effect-core/src/di_effect_core/runtime/)** - Layer 1:
   Effect[R, E, T]
 - Modules: `effect.py`, `di.py`, `lazy.py`, `wrapping.py`
-- **[`computation/`](../../../packages/di-effect-core/src/di_effect_core/computation/)** -
-  Layer 2: Computation[R, E, T]
+- **[`computation/`](../../../packages/di-effect-core/src/di_effect_core/computation/)** - Layer 2:
+  Computation[R, E, T]
 - Module: `core.py`
 - **[`registry/`](../../../packages/di-effect-core/src/di_effect_core/registry/)** - Layer 3:
   Registry metadata
 - Modules: `registry.py`, `builder.py`, `registration.py`, `scope.py`
-- **[`scope/`](../../../packages/di-effect-core/src/di_effect_core/scope/)** - Layer 3:
-  Scope lifecycle + context
+- **[`scope/`](../../../packages/di-effect-core/src/di_effect_core/scope/)** - Layer 3: Scope
+  lifecycle + context
 - Modules: `manager.py`, `state.py`, `context.py`, `builder.py`, `sync_ops.py`, `async_ops.py`
 
 **Continued**:
@@ -74,20 +72,17 @@ Developers who need to understand the internal module layout and extension mecha
 - **[`injector/`](../../../packages/di-effect-core/src/di_effect_core/injector/)** - Layer 4:
   Injector
 - Modules: `core.py`, `threading.py`, `asyncio.py`, `resolution.py`, `config.py`, `metrics.py`
-- Subpackages:
-  [`plan_cache/`](../../../packages/di-effect-core/src/di_effect_core/injector/plan_cache/),
+- Subpackages: [`plan_cache/`][ref-3],
   [`plan_ops/`](../../../packages/di-effect-core/src/di_effect_core/injector/plan_ops/),
-  [`resolve_ops/`](../../../packages/di-effect-core/src/di_effect_core/injector/resolve_ops/)
+  [`resolve_ops/`][ref-4]
 - **[`graph/`](../../../packages/di-effect-core/src/di_effect_core/graph/)** - DependencyGraph
 - Modules: `core.py`, `models.py`
-- **[`exceptions/`](../../../packages/di-effect-core/src/di_effect_core/exceptions/)** -
-  Exception system
-  ([ADR-007](../../adr/accepted/adr-007-exceptions-implementation.md))
+- **[`exceptions/`](../../../packages/di-effect-core/src/di_effect_core/exceptions/)** - Exception
+  system ([ADR-007](../../adr/accepted/adr-007-exceptions-implementation.md))
 - Modules: `base.py`, `missing.py`, `cycle.py`, `resource.py`, `scope.py`, `contract.py`,
   `injection.py`, `optional.py`, `config.py`
-- **[`compiler/`](../../../packages/di-effect-core/src/di_effect_core/compiler/)** -
-  ExecutionPlan and spec plan
-  ([ADR-013](../../adr/accepted/adr-013-progressive-compilation.md))
+- **[`compiler/`](../../../packages/di-effect-core/src/di_effect_core/compiler/)** - ExecutionPlan
+  and spec plan ([ADR-013](../../adr/accepted/adr-013-progressive-compilation.md))
 - Modules: `core.py`, `spec_plan.py`
 
 **Support modules**:
@@ -96,16 +91,16 @@ Developers who need to understand the internal module layout and extension mecha
   **[`keys/`](../../../packages/di-effect-core/src/di_effect_core/keys/)**,
   **[`policy/`](../../../packages/di-effect-core/src/di_effect_core/policy/)**,
   **[`config/`](../../../packages/di-effect-core/src/di_effect_core/config/)**,
-  **[`diagnostics/`](../../../packages/di-effect-core/src/di_effect_core/diagnostics/)**,
+  **[`diagnostics/`][ref-13]**,
   **[`serde/`](../../../packages/di-effect-core/src/di_effect_core/serde/)**,
   **[`optional/`](../../../packages/di-effect-core/src/di_effect_core/optional/)**,
-  **[`concurrency/`](../../../packages/di-effect-core/src/di_effect_core/concurrency/)**,
-  **[`collections/`](../../../packages/di-effect-core/src/di_effect_core/collections/)**,
+  **[`concurrency/`][ref-14]**, **[`collections/`][ref-15]**,
   **[`markers/`](../../../packages/di-effect-core/src/di_effect_core/markers/)**,
   **[`normalize/`](../../../packages/di-effect-core/src/di_effect_core/normalize/)**,
   **[`events/`](../../../packages/di-effect-core/src/di_effect_core/events/)**
 - **OpenTelemetry plugin** - extension-only
-  ([`packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py))
+  `packages/di-effect-observability/src/di_effect_observability/plugins` `opentelemetry.py`
+  ([source][ref-12])
 
 #### Dependency graph
 
@@ -173,25 +168,26 @@ detection; graph exports do not annotate lazy edges.
 
 **Core dependencies** (design baseline):
 
-| Package                                                                                                             | Purpose                                           | ADR                                                                                                                    |
-| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| **attrs** (import via [`di_effect_compat.attrs`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)) | frozen value object; faster than dataclasses      | [ADR-001](../../adr/accepted/adr-001-immutability.md)                                                                  |
-| **pyrsistent**                                                                                                      | immutable data structures (pmap, pset)            | [ADR-001](../../adr/accepted/adr-001-immutability.md)                                                                  |
-| **graphlib** (networkx optional)                                                                                    | graph algorithms (topological_sort, cycles)       | [ADR-018](../../adr/accepted/adr-018-graph-persistence.md)                                                             |
-| **lazy-object-proxy**                                                                                               | lazy proxy (Lazy[T])                              | auto-accepted                                                                                                          |
-| **wrapt**                                                                                                           | decorator signature preservation                  | auto-accepted                                                                                                          |
-| **makefun**                                                                                                         | dynamic function creation (constructor injection) | [ADR-006](../../adr/accepted/adr-006-constructor-injection.md)                                                         |
-| **cachetools**                                                                                                      | global cache (TTLCache)                           | [ADR-016](../../adr/accepted/adr-016-global-cache.md)                                                                  |
-| **pluggy**                                                                                                          | hook system (event extension points)              | [ADR-011](../../adr/accepted/adr-011-observability-strategy.md)/[ADR-015](../../adr/accepted/adr-015-opentelemetry.md) |
+| Package                                                                                                                             | Purpose                                           | ADR                                                                                                                    |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **attrs** (import via [`di_effect_compat.runtime.attrs`](../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py)) | frozen value object; faster than dataclasses      | [ADR-001](../../adr/accepted/adr-001-immutability.md)                                                                  |
+| **pyrsistent**                                                                                                                      | immutable data structures (map_backend, pset)     | [ADR-001](../../adr/accepted/adr-001-immutability.md)                                                                  |
+| **graphlib** (networkx optional)                                                                                                    | graph algorithms (topological_sort, cycles)       | [ADR-018](../../adr/accepted/adr-018-graph-persistence.md)                                                             |
+| **lazy-object-proxy**                                                                                                               | lazy proxy (Lazy[T])                              | auto-accepted                                                                                                          |
+| **wrapt**                                                                                                                           | decorator signature preservation                  | auto-accepted                                                                                                          |
+| **makefun**                                                                                                                         | dynamic function creation (constructor injection) | [ADR-006](../../adr/accepted/adr-006-constructor-injection.md)                                                         |
+| **cachetools**                                                                                                                      | global cache (TTLCache)                           | [ADR-016](../../adr/accepted/adr-016-global-cache.md)                                                                  |
+| **pluggy**                                                                                                                          | hook system (event extension points)              | [ADR-011](../../adr/accepted/adr-011-observability-strategy.md)/[ADR-015](../../adr/accepted/adr-015-opentelemetry.md) |
 
 > **Note**: graphlib is the default for topological sort and deterministic cycle detection; networkx
 > is optional for advanced diagnostics (full cycle enumeration). graphlib uses the stdlib import
-> path (older versions depend on graphlib_backport) and is not wrapped by compat modules.
+> path (older versions depend on graphlib_backport) and is not wrapped by python portability
+> modules.
 
 **Internal dependency example**:
 
 ```python
-from di_effect_compat.cache import cache, cached_property  # ADR-008
+from di_effect_compat.runtime.cache import cache, cached_property  # ADR-008
 
 
 class SignatureCache:
@@ -288,10 +284,9 @@ def my_decorator(func: Any) -> Any:
 
 1. **One-way dependencies**: Layer N can only depend on Layer N-1
 1. **Immutability**: Result/Effect/Computation are immutable
-   ([`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py))
+   ([`di_effect_compat.runtime.attrs.frozen`][ref-6])
 1. **Type safety**: 100% [RUN-90](../../guides/reference/runbook-registry.md#code-quality-local)
-1. **No exception leakage**: framework errors inherit from
-   [`Error`](../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py)
+1. **No exception leakage**: framework errors inherit from [`Error`][ref-7]
 
 #### Performance constraints - ADR targets
 
@@ -304,14 +299,12 @@ def my_decorator(func: Any) -> Any:
 
 #### Compatibility constraints
 
-1. **Python versions**: 3.6-3.13 (full support via compat modules,
+1. **Python versions**: 3.6-3.13 (full support via python portability modules,
    [ADR-008](../../adr/accepted/adr-008-backports-integration.md))
 
 - `graphlib` uses stdlib import path (older versions depend on graphlib_backport)
-- [`asyncio.to_thread`](../../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py)
-  uses a local shim (not in compat modules)
-- `@cached_property` ->
-  [`di_effect_compat.cache.cached_property`](../../../packages/di-effect-compat/src/di_effect_compat/cache.py)
+- [`run_sync_callable`][ref-8] uses a repo-owned core helper (not a compat shim surface)
+- `@cached_property` -> [`di_effect_compat.runtime.cache.cached_property`][ref-9]
 - `contextvars` uses same module name (3.6 uses backport)
 
 1. **asyncio**: compatible with 3.6-3.13 event loops
@@ -324,45 +317,54 @@ def my_decorator(func: Any) -> Any:
 
 This architecture fully implements the ADR decisions:
 
-1. **Five-layer architecture**
-   ([ADR-002](../../adr/accepted/adr-002-effect-five-layer.md))
+1. **Five-layer architecture** ([ADR-002](../../adr/accepted/adr-002-effect-five-layer.md))
 
 - Clear responsibility boundaries
 - Composition semantics decoupled from runtime
 
-1. **Three-tier concurrency**
-   ([ADR-012](../../adr/accepted/adr-012-thread-safety.md),
+1. **Three-tier concurrency** ([ADR-012](../../adr/accepted/adr-012-thread-safety.md),
    [ADR-010](../../adr/accepted/adr-010-async-processing.md))
 
 - Injector -> ThreadSafeInjector -> AsyncInjector
 - Progressive complexity
 
-1. **Advanced features**
-   ([ADR-013](../../adr/accepted/adr-013-progressive-compilation.md),
+1. **Advanced features** ([ADR-013](../../adr/accepted/adr-013-progressive-compilation.md),
    [ADR-016](../../adr/accepted/adr-016-global-cache.md),
    [ADR-008](../../adr/accepted/adr-008-backports-integration.md),
    [ADR-007](../../adr/accepted/adr-007-exceptions-implementation.md))
 
 - Progressive compilation (speedup targets in [Benchmark Guide](../../guides/perf/benchmarks.md))
 - Optional global cache
-- Framework errors inherit
-  [`Error`](../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py)
-- Unified compat module import path
+- Framework errors inherit [`Error`][ref-10]
+- Unified python portability module import path
 
 1. **Performance optimization**
 
 - pyrsistent (immutability + structural sharing)
 - lightweight graph algorithms (Kahn + DFS)
 - cachetools (TTL cache)
-- [`compat.cache.cache`](../../../packages/di-effect-compat/src/di_effect_compat/cache.py)
-  (signature cache)
+- [`compat.cache.cache`][ref-11] (signature cache)
 
 ### Next Steps
 
-Read [Core Type System Specification](../type-system.md) for full type definitions and
-monad
-laws.
+Read [Core Type System Specification](../type-system.md) for full type definitions and monad laws.
 
 - **Copyright**: (c) 2026 di-effect Project
 - **License**: Apache 2.0
 - **Maintenance**: Active Development
+
+[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/foundation/base.py
+[ref-10]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/foundation/base.py
+[ref-11]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/cache.py
+[ref-12]: ../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py
+[ref-13]: ../../../packages/di-effect-core/src/di_effect_core/diagnostics/
+[ref-14]: ../../../packages/di-effect-core/src/di_effect_core/concurrency/
+[ref-15]: ../../../packages/di-effect-core/src/di_effect_core/collections/
+[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/typing/type_hints.py
+[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/injector/plan_cache/
+[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/injector/resolve_ops/
+[ref-5]: ../../../packages/di-effect-core/src/di_effect_core
+[ref-6]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-7]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/foundation/base.py
+[ref-8]: ../../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py
+[ref-9]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/cache.py

@@ -15,8 +15,8 @@
 > the only FP abstractions in core; Computation is a policy wrapper; user abstractions are out of
 > scope; it applies to [di-effect-core](../../../packages/di-effect-core/README.md).
 >
-> **Ops Note**: Layering and Result semantics are SSOT in
-> [ADR-002](adr-002-effect-five-layer.md) and [ADR-023](adr-023-result-type-definition.md).
+> **Ops Note**: Layering and Result semantics are SSOT in [ADR-002](adr-002-effect-five-layer.md)
+> and [ADR-023](adr-023-result-type-definition.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -100,19 +100,18 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)), runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
-- **Project Standard**: Use [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py) for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-1] for simple value
+  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Layering**: Architecture boundaries are defined in [ADR-002](adr-002-effect-five-layer.md).
 - **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
 - **Result Semantics**: Result is defined in [ADR-023](adr-023-result-type-definition.md).
-- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml) and
-  lock files.
+- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml) and lock
+  files.
 
 **Continued**:
 
-- **Dependency reuse**: Prefer stdlib/backports and packages listed in [`pyproject.toml`](../../../pyproject.toml); avoid
-  bespoke core abstractions.
+- **Dependency reuse**: Prefer stdlib/backports and packages listed in
+  [`pyproject.toml`](../../../pyproject.toml); avoid bespoke core abstractions.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -238,9 +237,9 @@ Computation remains a core policy wrapper rather than an FP abstraction.
 
 ```python
 from typing import Callable, Generic, TypeVar
-from di_effect_compat.attrs import frozen, field
-from pyrsistent import pmap
-from pyrsistent.typing import PMap
+from di_effect_compat.runtime.attrs import frozen, field
+from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_compat.runtime.map_backend import MapBackend
 
 from di_effect_core.types import R, E, T
 from di_effect_core.result.base import Result
@@ -262,7 +261,7 @@ class Effect(Generic[R, E, T]):
 @frozen(slots=True)
 class Computation(Generic[R, E, T]):
     effect: Effect[R, E, T]
-    metadata: PMap[str, object] = field(factory=pmap)
+    metadata: MapBackend[str, object] = field(factory=map_backend)
 
 
 def run_computation(env: R, comp: "Computation[R, E, T]") -> Result[E, T]:
@@ -299,3 +298,6 @@ Notes:
 | 2.3     | 2026-02-28 | Doc maintenance: update Result import paths.    |
 | 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0     | 2026-01-21 | Initial core type set                           |
+
+[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

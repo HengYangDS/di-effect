@@ -10,9 +10,9 @@ products and services
 
 ## 🚀 Fast Start
 
-- **For Quick Overview**: [Executive Summary](executive-summary.md) (3 min) - Framework overview
-  by role
-- **For Standards Lookup**: See [Quick Navigation](#-quick-navigation-by-need) below
+- **For Quick Overview**: [Executive Summary](executive-summary.md) (3 min) - Framework overview by
+  role
+- **For Standards Lookup**: See [Quick Navigation](#quick-navigation-by-need) below
 - **For DolphinDB Integration**: See
   [Cross-References to DolphinDB](#-cross-references-dolphindb-integration) section
 
@@ -81,7 +81,7 @@ products and services
 
 ---
 
-## 🗺️ Quick Navigation by Need
+## Quick Navigation by Need
 
 ### I need to...
 
@@ -284,7 +284,7 @@ governance gates documented in [Release Acceptance](release-release-acceptance.m
 - **[Documentation Hub](../../../README.md)** - Normative standards
 
 **Need Help?** Start with the [Executive Summary](executive-summary.md) or use the
-[Quick Navigation](#-quick-navigation-by-need) above.
+[Quick Navigation](#quick-navigation-by-need) above.
 
 **Navigation**:
 

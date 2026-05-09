@@ -12,8 +12,8 @@ from typing import Tuple
 
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
-from di_effect_data.io_runtime import run_pipeline_with_io
-from di_effect_data.pipeline.plan import export_mermaid
+from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
+from di_effect_data.pipeline.plan.render import export_mermaid
 from examples.data_ingestion._memmap_storage.constants import INPUT_FILENAME
 from examples.data_ingestion._memmap_storage.constants import MEMMAP_DTYPE
 from examples.data_ingestion._memmap_storage.constants import MEMMAP_SHAPE
@@ -22,13 +22,13 @@ from examples.data_ingestion._memmap_storage.io import _build_io_manager
 from examples.data_ingestion._memmap_storage.pipeline import build_memmap_poc
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 NUMPY = optional('numpy')
 
 # ============================================================================
-# Public API
+# Private Helpers
 # ============================================================================
 
 
@@ -85,19 +85,14 @@ def _build_memmap_payload() -> Dict[str, object]:
     return payload
 
 
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def _require_numpy():
+def _require_numpy() -> object:
     """Require numpy."""
     if not optional_available(NUMPY):
         return None
     return NUMPY.require('numpy')
 
 
-def _build_input_memmap(path: Path, shape: Tuple[int, int], dtype: str, np) -> object:
+def _build_input_memmap(path: Path, shape: Tuple[int, int], dtype: str, np: object) -> object:
     """Build input memmap."""
     data = np.arange(shape[0] * shape[1], dtype=dtype).reshape(shape)
     mapped = np.memmap(str(path), mode='w+', dtype=dtype, shape=shape, order='C')
@@ -106,7 +101,7 @@ def _build_input_memmap(path: Path, shape: Tuple[int, int], dtype: str, np) -> o
     return data
 
 
-def _load_output_memmap(path: Path, shape: Tuple[int, int], dtype: str, np) -> object:
+def _load_output_memmap(path: Path, shape: Tuple[int, int], dtype: str, np: object) -> object:
     """Load output memmap into a dense array."""
     output_map = np.memmap(str(path), mode='r', dtype=dtype, shape=shape, order='C')
     return np.asarray(output_map)

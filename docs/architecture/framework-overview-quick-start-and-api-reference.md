@@ -36,7 +36,7 @@ ENV-10
 #### Hello World - DI
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.registry.scope import Scope
@@ -89,7 +89,7 @@ value_or_error = result.fold(lambda error: f"Error: {error}", lambda value: valu
 #### DI + Effect Composition
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.di import di
@@ -145,7 +145,7 @@ flows. In production, use structured logging (such as structlog) or return data 
 
 | ADR                                                             | Decision                       | Key Impact                                                                                                            |
 | --------------------------------------------------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| [**001**](../adr/accepted/adr-001-immutability.md)              | Pyrsistent immutability        | DependencyGraph uses pmap/pset                                                                                        |
+| [**001**](../adr/accepted/adr-001-immutability.md)              | Pyrsistent immutability        | DependencyGraph uses map_backend/pset                                                                                 |
 | [**002**](../adr/accepted/adr-002-effect-five-layer.md)         | Five-layer Effect architecture | Result/Effect/Computation/Registry/Scope/Injector split                                                               |
 | [**003**](../adr/accepted/adr-003-effect-standardization.md)    | Effect standardization         | Keep it simple, no Effect expansion in 1.0                                                                            |
 | [**004**](../adr/accepted/adr-004-di-run-return.md)             | Injector.run returns Result    | Business errors are explicit; framework errors raise exceptions                                                       |
@@ -196,7 +196,7 @@ flows. In production, use structured logging (such as structlog) or return data 
 | [**029**](../adr/accepted/adr-029-mapbackend-strategy.md)         | MapBackend strategy          | Compat-owned backends; core uses stable map API                                                                       |
 | [**030**](../adr/accepted/adr-030-dependency-key-policy.md)       | DepKey policy                | TypeKey/NameKey + alias rules (deterministic identity)                                                                |
 | [**031**](../adr/accepted/adr-031-field-capability-absorption.md) | Field capability absorption  | No facade; absorb capabilities into core contracts                                                                    |
-| [**032**](../adr/accepted/adr-032-compatibility-base-boundary.md) | Compat boundary              | `di-effect-compat` is public; no core re-exports                                                                      |
+| [**032**](../adr/accepted/adr-032-python-portability-boundary.md) | Python-portability boundary  | `di-effect-compat` is public; no core re-exports                                                                      |
 | [**033**](../adr/accepted/adr-033-dependency-cycle-policy.md)     | Cycle policy                 | Deterministic cycle handling + Lazy[T] rules                                                                          |
 
 ### Extension Boundary ADRs - Accepted
@@ -225,7 +225,7 @@ flows. In production, use structured logging (such as structlog) or return data 
 ```python
 ## @di.injectable - decorate a function to declare dependencies
 from di_effect_core.runtime.di import di
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
@@ -299,7 +299,7 @@ class Injector:
 ```python
 from typing import Callable, Generic, TypeVar
 
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.types import R, E, T
 from di_effect_core.result.base import Result
 
@@ -339,7 +339,7 @@ class Effect(Generic[R, E, T]):
 ```python
 from typing import Callable, Generic, TypeVar
 
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.types import E, T
 
 F = TypeVar("F", bound=Exception)

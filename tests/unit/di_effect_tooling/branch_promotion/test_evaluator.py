@@ -74,7 +74,7 @@ def test_collect_push_publication_violations_blocks_local_task_publication() -> 
     violations = module.collect_push_publication_violations(
         local_branch='task/demo',
         remote_branch='submit/demo',
-        restricted_branch_push_env='DI_EFFECT_ALLOW_RESTRICTED_BRANCH_PUSH',
+        branch_policy_bypass="DI_EFFECT_HOOKS='push=strict/branch'",
     )
 
     assert any(
@@ -86,7 +86,7 @@ def test_collect_push_publication_violations_blocks_direct_dev_push() -> None:
     violations = module.collect_push_publication_violations(
         local_branch='submit/demo',
         remote_branch='dev',
-        restricted_branch_push_env='DI_EFFECT_ALLOW_RESTRICTED_BRANCH_PUSH',
+        branch_policy_bypass="DI_EFFECT_HOOKS='push=strict/branch'",
     )
 
     assert any('Direct push to integration branch dev is blocked' in item for item in violations)
@@ -96,7 +96,7 @@ def test_collect_push_publication_violations_blocks_review_branch_retargeting() 
     violations = module.collect_push_publication_violations(
         local_branch='submit/demo',
         remote_branch='feature/demo',
-        restricted_branch_push_env='DI_EFFECT_ALLOW_RESTRICTED_BRANCH_PUSH',
+        branch_policy_bypass="DI_EFFECT_HOOKS='push=strict/branch'",
     )
 
     assert any(
@@ -109,7 +109,7 @@ def test_collect_push_publication_violations_allows_submit_to_submit() -> None:
     violations = module.collect_push_publication_violations(
         local_branch='submit/demo',
         remote_branch='submit/review-demo',
-        restricted_branch_push_env='DI_EFFECT_ALLOW_RESTRICTED_BRANCH_PUSH',
+        branch_policy_bypass="DI_EFFECT_HOOKS='push=strict/branch'",
     )
 
     assert violations == ()

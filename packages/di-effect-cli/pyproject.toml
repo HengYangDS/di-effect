@@ -10,7 +10,7 @@ build-backend = "hatchling.build"
 # ==============================================================================
 [project]
 name = "di-effect-cli"
-version = "0.3.0"
+version = "0.3.1"
 description = "CLI helpers for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
@@ -24,11 +24,16 @@ dependencies = [
   # ---------------------------------------------------------------------------
   # Internal Dependencies
   # ---------------------------------------------------------------------------
-  "di-effect-core>=0.3.0",
-  "di-effect-compat>=0.3.0",
-  "di-effect-stdlib>=0.3.0",
-  "di-effect-tooling>=0.3.0",
-  "di-effect-contracts>=0.3.0",
+  "di-effect-core>=0.3.1",
+  "di-effect-compat>=0.3.1",
+  "di-effect-stdlib>=0.3.1",
+  "di-effect-contracts>=0.3.1",
+  "di-effect-tooling>=0.3.1",
+
+  # ---------------------------------------------------------------------------
+  # Foundation (Type System + Metadata)
+  # ---------------------------------------------------------------------------
+  "typing-extensions>=4.0",
 
   # ---------------------------------------------------------------------------
   # CLI Runtime
@@ -36,11 +41,12 @@ dependencies = [
   "click>=7.1.2,<8.1; python_version < '3.7'",
   "click>=8.0; python_version >= '3.7'",
   "typer>=0.9.0,<0.11.0; python_version < '3.7'",
-  "typer>=0.9.0; python_version >= '3.7'",
+  "typer>=0.9.0; python_version >= '3.7' and python_version < '3.10'",
+  "typer>=0.25.1; python_version >= '3.10'",
 ]
 
 # ==============================================================================
-# Entry Points - CLI Scripts
+# Entry Points - CLI Command Sources
 # ==============================================================================
 [project.scripts]
 di-effect = "di_effect_cli.doctor:main"
@@ -54,11 +60,15 @@ di-effect = "di_effect_cli.doctor:main"
 # Capability Extras
 # ---------------------------------------------------------------------------
 rich = [
-  "rich>=10.0.0",
+  "rich>=10.11.0,<11; python_version < '3.7'",
+  "rich>=13.8.1,<13.9; python_version >= '3.7' and python_version < '3.8'",
+  "rich>=14.3.4,<15; python_version >= '3.8' and python_version < '3.9'",
+  "rich>=15.0.0; python_version >= '3.9'",
 ]
 
 tqdm = [
-  "tqdm>=4.62.0",
+  "tqdm>=4.64.1,<4.65; python_version < '3.7'",
+  "tqdm>=4.67.3; python_version >= '3.7'",
 ]
 
 # ---------------------------------------------------------------------------

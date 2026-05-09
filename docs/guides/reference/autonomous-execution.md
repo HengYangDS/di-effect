@@ -2,7 +2,7 @@
 
 - **Doc ID**: DOC-GUIDE-022
 - **Status**: Active
-- **Last Updated**: 2026-03-28
+- **Last Updated**: 2026-05-07
 - **Owner**: Architecture Committee
 - **Reference map**: [Reference Guides Index](README.md)
 
@@ -15,14 +15,13 @@
 
 Autonomous execution is the default operating mode for agents in this repo. It means continuing
 without repeated confirmations while recording assumptions and keeping SSOT, evidence, and safety
-gates consistent.
-For system-level governance and rollout sequencing, see [Repository Governance Operating
-Model](repo-governance-operating-model.md) and [Kernel Convergence and Residue
-Erasure](../../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md).
-For Docker FIRST runtime boundary and modernization sequencing, see [Docker FIRST Runtime Governance
-Roadmap](docker-first-runtime-governance-roadmap.md).
-For Temporal runtime operating model and recovery guidance, see [Temporal Migration
-Playbook](temporal-migration-playbook.md).
+gates consistent. For system-level governance and rollout sequencing, see
+[Repository Governance Operating Model](repo-governance-operating-model.md) and
+[Kernel Convergence and Residue Erasure][ref-1]. For Docker FIRST runtime boundary and modernization
+sequencing, see
+[Docker FIRST Runtime Governance Roadmap](docker-first-runtime-governance-roadmap.md). For Temporal
+runtime operating model and recovery guidance, see
+[Temporal Migration Playbook](temporal-migration-playbook.md).
 
 ---
 
@@ -43,20 +42,38 @@ Out of scope:
 
 Scheduling note:
 
-- Unattended scheduling is owned by Temporal schedules managed inside Docker runtime via
-  [`scripts/maintenance/manage_temporal_schedules.py`](../../../scripts/maintenance/manage_temporal_schedules.py).
+- Unattended scheduling is owned by `di-effect repo temporal schedules`, implemented by
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules` `__main__.py`
+  ([source][ref-2]).
 - Host platform startup registration (Windows Task Scheduler / Linux systemd / macOS launchd) is
   forbidden for runtime ownership and treated as residue cleanup only.
 - Canonical namespace is `di-effect` (not `default`) with explicit metadata ownership.
 - Managed job naming is canonical kebab-case:
-  `single-agent-cycle,opportunity-discovery,learning-tune,learning-ingest,learning-memory-maintenance`.
-- Managed workflow naming is per-job (template: `di-effect.{job_name}`) for lane-level isolation and observability.
+
+  ```text
+  single-agent-cycle,opportunity-discovery,learning-tune,learning-ingest,learning-memory-maintenance
+  ```
+
+- Managed workflow naming is per-job (template: `di-effect.{job_name}`) for lane-level isolation and
+  observability.
+- Trigger semantics are explicit and event-first: use periodic schedules only for `reconcile`,
+  `batch`, `maintenance`, or `polling` roles.
+- `profile` answers "how wide/deep should this run execute"; `invocation_trigger` answers "why is
+  this concrete run happening now". Never use `daily|weekly|full` as a proxy for
+  `manual|event|periodic`.
+- `di-effect repo autonomy acceptance problem-triggered` is event-only: `code_change`,
+  `control_plane_risk`, and `high_risk_or_regression` are response triggers, not periodic jobs.
+- `single-agent-cycle` is `hybrid/reconcile`: event-driven delivery remains primary, while the
+  schedule exists only to close liveness gaps and sweep missed work.
 - `opportunity-discovery` owns scout discovery for refactor/skill opportunities; scheduled
   `single-agent-cycle` reuses artifacts instead of re-running scout discovery.
-- When dedicated learning schedules are enabled, scheduled `single-agent-cycle` disables curator role
-  to avoid duplication with learning lane jobs.
-- Scheduler learning lane includes skill-weight tuning, external-knowledge ingest, and memory
-  retention maintenance.
+- `opportunity-discovery` is `hybrid/batch`: it can be triggered by fresh evidence, but the periodic
+  lane exists to refresh the backlog from accumulated artifacts.
+- When dedicated learning schedules are enabled, scheduled `single-agent-cycle` disables curator
+  role to avoid duplication with learning lane jobs.
+- Scheduler learning lane includes: `learning-tune` as `periodic/batch`, `learning-ingest` as
+  `periodic/polling`, and `learning-memory-maintenance` as `periodic/maintenance`.
+- `single-agent-cycle-once` is manual-only and is not schedulable.
 
 ---
 
@@ -66,43 +83,49 @@ Scheduling note:
 
 Canonical boundary:
 
-- Host local is limited to Git plumbing and Docker launch control:
-  `git add|commit|push`, `docker compose up|down|exec`, and editor actions.
-- Gate and automation execution runs in Docker gate containers by default, including:
-  `pre-commit`, `pre-push`, policy checks, CI pipelines, and test lanes.
+- Host local is limited to Git plumbing and Docker launch control: `git add|commit|push`,
+  `docker compose up|down|exec`, and editor actions.
+- Gate and automation execution runs in Docker gate containers by default, including: `pre-commit`,
+  `pre-push`, policy checks, CI pipelines, and test lanes.
 - Agent-orchestrated quality gates must target Docker gate services, not host interpreters.
 
 Enforcement path:
 
-- [`.githooks/pre-commit`](../../../.githooks/pre-commit) starts/uses `gate-dev` and runs gate steps in container.
-  It retries transient git `index.lock` contention automatically.
-  Interactive commit flow skips selected expensive semantic hooks by default; use the existing
-  heavy-lane env toggles to restore commit-time enforcement when needed.
-  Long-running commands now stream output directly, emit liveness heartbeats via
-  `DI_EFFECT_PRE_COMMIT_OUTPUT_HEARTBEAT_SECONDS`, and support an opt-in timeout through
-  `DI_EFFECT_PRE_COMMIT_COMMAND_TIMEOUT_SECONDS`.
-- [`.githooks/pre-push`](../../../.githooks/pre-push) starts/uses `gate-dev` and runs fast CI smoke in container by default
-  (hosted-template sync + consistency checks).
-  Set `DI_EFFECT_PRE_PUSH_STRICT=1` to run strict fast CI (hardening + policy + tests) on push.
-  Set `DI_EFFECT_PRE_PUSH_HARDENING=1` to keep hardening enabled in smoke mode.
-  New-branch pushes derive changed scope from the tracked remote default branch merge-base before
-  widening to conservative template checks.
+- [`.githooks/pre-commit`](../../../.githooks/pre-commit) starts/uses `gate-dev` and runs gate steps
+  in container. It retries transient git `index.lock` contention automatically. Interactive commit
+  flow skips selected expensive semantic hooks by default; use `DI_EFFECT_HOOKS='commit=full'` to
+  restore commit-time enforcement before integration or submit-branch export, or
+  `DI_EFFECT_HOOKS='commit=full-root'` to force root-artifact repair and policy. `commit=full-root`
+  is also the strongest pre-commit profile, so hook timing budgets fail closed there as part of hook
+  policy rather than as a separate operator switch. Long-running commands now stream output
+  directly. Heartbeat, timeout, retry windows, semantic routing, and timing-budget thresholds are
+  fixed hook policy, not public hook knobs.
+- [`.githooks/pre-push`](../../../.githooks/pre-push) starts/uses `gate-dev` and runs fast CI smoke
+  in container by default (hosted-template sync + consistency checks). Set
+  `DI_EFFECT_HOOKS='push=strict'` to run strict fast CI (hardening + policy + tests) on push. Set
+  `DI_EFFECT_HOOKS='push=hardened'` to keep hardening enabled in smoke mode. Use
+  `DI_EFFECT_HOOKS='push=strict/branch'` only for branch-publication break-glass while retaining
+  strict local proof, and `DI_EFFECT_HOOKS='push=skip'` only when the whole push lane must be
+  bypassed. `push=strict` is also the strongest pre-push profile, so hook timing budgets fail closed
+  there without a separate timing flag. New-branch pushes derive changed scope from the tracked
+  remote default branch merge-base before widening to conservative template checks.
 - Pre-push/pre-commit now short-circuit startup when `gate-dev` is already running to reduce
   repeated `docker compose up` overhead.
-- `python -m scripts.run.run_policy --mode full` may reuse bounded read-only parallel batches and
-  cache-backed safe overrides when the step contract remains repo-wide; tune the worker cap with
+- `di-effect policy run --mode full` may reuse bounded read-only parallel batches and cache-backed
+  safe overrides when the step contract remains repo-wide; tune the worker cap with
   `DI_EFFECT_POLICY_PARALLEL_FULL_WORKERS`.
-- Shared command evidence surfaces emit heartbeats through `DI_EFFECT_COMMAND_HEARTBEAT_SECONDS`
-  and support opt-in command timeouts through `DI_EFFECT_COMMAND_TIMEOUT_SECONDS`.
-- [`scripts/run/run_ci_pipeline.py`](../../../scripts/run/run_ci_pipeline.py) rejects host-local
-  execution unless in hosted CI or break-glass.
-- `just` quality/test/automation entrypoints (`policy`, `lint`, `precommit-*`, `ci*`, `test*`,
-  `docs`, `doc-checks-fast`, `examples`, `data-platform`, `agentic-*`, `matrix`, `tox-matrix-*`)
-  are routed to `gate-dev`.
-- [`scripts/checks/check_execution_boundary.py`](../../../scripts/checks/check_execution_boundary.py) is a blocking gate in lint/pre-commit and validates
-  hook markers, Docker-routed `just` recipes, CI pipeline boundary markers, and unattended git
-  policy settings.
-- Execution-boundary policy source is [`.config/tooling/repo/execution_boundary.toml`](../../../.config/tooling/repo/execution_boundary.toml)
+- Shared command evidence surfaces emit heartbeats through `DI_EFFECT_COMMAND_HEARTBEAT_SECONDS` and
+  support opt-in command timeouts through `DI_EFFECT_COMMAND_TIMEOUT_SECONDS`.
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py` ([source][ref-3])
+  rejects host-local execution unless in hosted CI or break-glass.
+- Public `di-effect` quality/test/automation entrypoints are routed to the gate containers by the
+  execution boundary contract. `justfile` remains a checked local projection, not the repository
+  truth surface.
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries`
+  `execution/boundary.py` ([source][ref-4]) is a blocking gate in lint/pre-commit and validates hook
+  markers, Docker-routed `just` recipes, CI pipeline boundary markers, and unattended git policy
+  settings.
+- Execution-boundary policy source is [`.config/tooling/repo/execution_boundary.toml`][ref-5]
   (override via `DI_EFFECT_EXECUTION_BOUNDARY_POLICY_PATH`).
 
 Manual human window lock:
@@ -110,13 +133,13 @@ Manual human window lock:
 - Humans can temporarily block unattended commit/push flows by creating
   `var/tools/autonomous/locks/manual-window.lock`.
 - While the lock exists, unattended
-  [`scripts/maintenance/autonomous_evolve.py`](../../../scripts/maintenance/autonomous_evolve.py)
-  with `--commit` skips auto-commit.
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/single_agent`
+  `__main__.py` ([source][ref-6]) with `--commit` skips auto-commit.
 - Remove the lock after manual operations complete to re-enable unattended commit flow.
 
 Break-glass:
 
-- Set `DI_EFFECT_ALLOW_HOST_GATES=1` for emergency host execution when Docker is unavailable.
+- Set `DI_EFFECT_HOOKS='runtime=host'` for emergency host execution when Docker is unavailable.
 - Break-glass is temporary and should be recorded in run evidence/notes when used.
 
 ---
@@ -127,11 +150,42 @@ Break-glass:
 
 - Autonomous execution: continue without repeated confirmation, while logging assumptions and
   evidence.
+- Invocation trigger: concrete run cause such as `manual`, `event`, or `periodic`; pair it with an
+  `invocation_reason` token instead of inferring cause from profile names.
 - Assumption: a default decision made when multiple choices exist.
 - Evidence: artifacts and logs stored under `var/evidence/<tag>`.
 - Revisit flag: `revisit=true` marks items that require explicit follow-up.
 - Creative-Destructive Mode: explicit opt-in path for high-impact refactors with enforced
   convergence to DRY/SOLID/MECE/SSOT.
+
+---
+
+## Long-Running Convergence Protocol
+
+> **Section Goal**: Make repository-wide convergence executable without repeated human prompting or
+> fixed batch choreography.
+
+The active directive owns the machine-readable protocol at
+`runtime_projection.autonomous_convergence_protocol`. When a user asks an agent to continue a
+repository-wide convergence task, the agent runs the protocol as a residual-driven fixpoint
+operator:
+
+- Input: strict gate output, largest positive semantic owners, repeated protocol families, existing
+  owner boundaries, focused test failures, stale wrappers, and generated inventory drift.
+- Priority: choose the largest repeatable residual that has a defensible semantic owner; remove
+  nonsemantic wrappers, aliases, suffix helpers, and false owners before creating a new owner.
+- Rewrite: collapse same-family production/tests/docs into the owner, keep callsites declarative,
+  preserve scanner-specific facts, and delete obsolete surfaces proven unused by gates.
+- Hardening: add or extend generic convergence-shape/directive counters for the eliminated
+  recurrence; do not harden one batch's phase names as repository law.
+- Recursion: run the closure proof, read the residuals as the next candidate source, and repeat
+  until the proof passes and no repeatable residual remains.
+
+Continue automatically while strict gates fail, a repeatable protocol family is visible, an owner is
+over budget, same-family callsites remain outside the canonical owner, or tests duplicate lifecycle
+assertions. Ask only when accepting a direction would overwrite peer/user work outside owned scope,
+directions remain mutually exclusive after SSOT and policy evaluation, evidence is insufficient, or
+secrets/security authority changes are involved.
 
 ---
 
@@ -142,102 +196,103 @@ Break-glass:
 Canonical scheduler command:
 
 ```bash
-python -m scripts.maintenance.manage_temporal_schedules apply \
-  --namespace di-effect \
-  --workflow-name 'di-effect.{job_name}' \
-  --profile daily --cycle-stage full --verify-mode fast \
-  --temporal-jobs single-agent-cycle,opportunity-discovery,learning-tune,learning-ingest,learning-memory-maintenance \
-  --discovery-minutes 180 --learning-minutes 180
+di-effect repo temporal schedules apply \
+  --temporal-jobs single-agent-cycle,opportunity-discovery,learning-tune,learning-ingest,learning-memory-maintenance
 ```
 
 Policy note:
 
 - Host scheduler apply/create paths are blocked by Docker FIRST policy.
-- Legacy host scheduler ownership is cleanup-only through centralized residue tooling.
+- Retired host scheduler ownership is cleanup-only through centralized residue tooling.
 - Scheduler apply is heartbeat-gated by Temporal worker liveness. Runtime scheduler checks
-  `AUTONOMY_TEMPORAL_WORKER_HEARTBEAT_PATH` each cycle; stale, missing, or non-running
-  heartbeat (`AUTONOMY_TEMPORAL_WORKER_HEARTBEAT_MAX_AGE_SECONDS`) skips apply for that cycle.
-- When `AUTONOMY_REMOVE_SCHEDULES_WHEN_WORKER_STALE=true`, stale heartbeat triggers schedule
-  removal before the next reconciliation window to prevent timeout storms.
+  `AUTONOMY_TEMPORAL_WORKER_HEARTBEAT_PATH` each cycle; stale, missing, or non-running heartbeat
+  (`AUTONOMY_TEMPORAL_WORKER_HEARTBEAT_MAX_AGE_SECONDS`) skips apply for that cycle.
+- When `AUTONOMY_REMOVE_SCHEDULES_WHEN_WORKER_STALE=true`, stale heartbeat triggers schedule removal
+  before the next reconciliation window to prevent timeout storms.
 - Temporal worker writes `starting|running|stopped` heartbeat snapshots via
-  `run_temporal_worker --heartbeat-path --heartbeat-seconds`.
+  `di-effect repo temporal worker --heartbeat-path --heartbeat-seconds`.
 
 Unified runtime control-plane (docker-only, required for unattended service mode):
 
 ```bash
 # Docker auto mode (no local fallback; docker unavailable -> fail)
-python -m scripts.maintenance.manage_autonomy_runtime start --runtime auto
-python -m scripts.maintenance.manage_autonomy_runtime status --runtime auto --require-running --require-healthy
-python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation
-python -m scripts.maintenance.manage_autonomy_runtime stop --runtime auto
+di-effect repo temporal runtime start
+di-effect repo temporal runtime status
+di-effect repo temporal runtime doctor --require-running --require-healthy --probe-workflow-status
+di-effect repo temporal runtime stop
 ```
 
 Temporal runtime control-plane (required when temporal primary is enabled):
 
 ```bash
-python -m scripts.maintenance.manage_temporal_runtime start
-python -m scripts.maintenance.manage_temporal_runtime doctor --require-running --require-healthy --probe-workflow-status --max-runtime-fact-rows 100
+di-effect repo temporal runtime start
+di-effect repo temporal runtime doctor --require-running --require-healthy --probe-workflow-status --max-runtime-fact-rows 100
 ```
 
 Docker runtime substrate:
 
-- Compose: [`tools/autonomy/docker-compose.autonomy-dev.yml`](../../../tools/autonomy/docker-compose.autonomy-dev.yml)
+- Compose: [`tools/autonomy/docker-compose.autonomy-dev.yml`][ref-7]
 - Image: [`tools/autonomy/Dockerfile`](../../../tools/autonomy/Dockerfile)
 - Gate service: `gate-dev` (long-lived command runner for hooks, `just`, and agent gates).
-- Operator-facing entrypoints should prefer `just` recipes; [`justfile`](../../../justfile) resolves Docker gate
-  compose/project defaults from
-  [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py).
+- Operator-facing entrypoints should prefer `just` recipes; [`justfile`](../../../justfile) resolves
+  Docker gate compose/project defaults from
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py` ([source][ref-8]).
 - Additional gate services for strict workload partitioning:
 
   - `gate-ci`: CI lanes, test lanes, matrix/emulator execution.
   - `gate-docs`: docs build/lint lanes and example/doc-platform lanes.
   - `gate-security`: security scans (for example `gitleaks`).
 
-- [`.config/tooling/repo/execution_boundary.toml`](../../../.config/tooling/repo/execution_boundary.toml) defines recipe-to-service mapping; boundary checks fail when a recipe
-  runs on a non-canonical gate service.
+- [`.config/tooling/repo/execution_boundary.toml`][ref-9] defines recipe-to-service mapping;
+  boundary checks fail when a recipe runs on a non-canonical gate service.
 - OpenSpec is an on-demand CLI/toolchain capability inside gate/runtime images; it is not a
   dedicated always-on Docker service in the autonomy runtime topology.
 - Container UX tools include `tmux`, `jq`, `ripgrep`, `fd`, and `yq`.
 - CI emulator toolchain in image includes `act`, `gitlab-ci-local`, `actionlint`, and `bun`.
-- Type-check toolchain in image includes `mypy` + supplemental `ty` (`ty` lane requires Python
-  3.8+ only; repository compatibility remains py36-py313 through matrix and policy gates).
+- Type-check toolchain in image includes `mypy` + supplemental `ty` (`ty` lane requires Python 3.8+
+  only; repository compatibility remains py36-py313 through matrix and policy gates).
 - Compose runtime mounts `/var/run/docker.sock` to support CI emulation from inside container.
 - Local emulator defaults are pinned to repo-local files:
-  [`.config/ci/act.local.yml`](../../../.config/ci/act.local.yml) and [`.config/ci/gitlab-ci.local.yml`](../../../.config/ci/gitlab-ci.local.yml).
+  [`.config/ci/act.local.yml`](../../../.config/ci/act.local.yml) and
+  [`.config/ci/gitlab-ci.local.yml`](../../../.config/ci/gitlab-ci.local.yml).
 - Local tox compatibility matrix lanes are pinned to:
-  [`.config/ci/act.local.matrix.yml`](../../../.config/ci/act.local.matrix.yml) and [`.config/ci/gitlab-ci.local.matrix.yml`](../../../.config/ci/gitlab-ci.local.matrix.yml).
-- Optional tmux dashboard (after runtime start) via [`justfile`](../../../justfile):
-  `just autonomy-tmux`.
-- CI emulator readiness check (after runtime start) via [`justfile`](../../../justfile):
-  `just docker-ci-emulators-check`.
-- Execute both emulator lanes (after runtime start) via [`justfile`](../../../justfile):
-  `just docker-ci-emulators`.
-- Execute both tox compatibility matrix lanes (after runtime start) via [`justfile`](../../../justfile):
-  `just docker-ci-emulators-matrix`.
+  [`.config/ci/act.local.matrix.yml`](../../../.config/ci/act.local.matrix.yml) and
+  [`.config/ci/gitlab-ci.local.matrix.yml`][ref-10].
+- Optional container shell (after runtime start) via [`justfile`](../../../justfile):
+  `autonomy-tmux`, which delegates to Docker Compose runtime exec.
+- CI emulator readiness check (after runtime start): `di-effect ci emulation --mode check`.
+- Execute both emulator lanes (after runtime start): `di-effect ci emulation --mode both`.
+- Execute both tox compatibility matrix lanes (after runtime start):
+  `di-effect ci emulation --mode both --act-workflow .config/ci/act.local.matrix.yml
+  --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml`.
 
 Unified governance baseline (explicit service semantics):
 
 - Service metadata + canonical runtime paths are centralized in
-  [`scripts/maintenance/autonomy_service_registry.py`](../../../scripts/maintenance/autonomy_service_registry.py) (SSOT registry).
-- PID liveness checks are centralized in [`scripts/maintenance/process_lifecycle.py`](../../../scripts/maintenance/process_lifecycle.py) to prevent
-  Windows false-positive "alive" detection that can leave stale lock/state.
-- [`scripts/maintenance/manage_autonomy_service.py`](../../../scripts/maintenance/manage_autonomy_service.py) writes
-  `var/artifacts/autonomy/autonomy_service_report.json` with
-  scheduler status, doctor summary, audit snapshot, and service registry projection.
-- [`scripts/maintenance/manage_autonomy_runtime.py`](../../../scripts/maintenance/manage_autonomy_runtime.py) writes:
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/docker` `services.py`
+  ([source][ref-11]) (SSOT registry).
+- PID liveness checks are centralized in
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime` `lifecycle_audit.py`
+  ([source][ref-12]) to prevent Windows false-positive "alive" detection that can leave stale
+  lock/state.
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/container/__main__.py`
+  ([source][ref-13]) writes `var/artifacts/autonomy/autonomy_service_report.json` with scheduler
+  status, doctor summary, audit snapshot, and service registry projection.
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime` `lifecycle_audit.py`
+  ([source][ref-14]) writes:
 
   - `var/artifacts/autonomy/autonomy_runtime_report.json` (selected runtime, fallback reason,
     docker/local snapshots, issues).
   - `var/tools/autonomy/runtime/runtime_state.json` (last action/mode/exit code).
 
-- [`scripts/maintenance/audit_process_lifecycle.py`](../../../scripts/maintenance/audit_process_lifecycle.py)
-  with `--strict` is the repository-wide gate for unmanaged high-severity
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime` `lifecycle_audit.py`
+  ([source][ref-15]) with `--strict` is the repository-wide gate for unmanaged high-severity
   detached-background process risks.
-- Recommended operator surface:
-  [`scripts/maintenance/manage_autonomy_service.py`](../../../scripts/maintenance/manage_autonomy_service.py)
-  with `start|stop|status|reap-orphans|doctor|recover`
-  (host startup ownership is blocked by Docker FIRST policy).
-- Legacy Windows autonomous tasks (`di-effect-autonomous-*`) are not a runtime service. They are
+- Recommended operator surfaces: `di-effect repo temporal runtime start|stop|status|doctor|recover`,
+  `di-effect repo temporal schedules apply|doctor|remove`, and
+  `di-effect repo autonomy lifecycle-audit --strict` (host startup ownership is blocked by Docker
+  FIRST policy).
+- Retired Windows autonomous tasks (`di-effect-autonomous-*`) are not a runtime service. They are
   treated as migration residue only; `doctor` flags them and `recover` attempts disable cleanup.
 
 Windows (Task Scheduler at logon):
@@ -248,8 +303,8 @@ Windows (Task Scheduler at logon):
 Host cleanup commands:
 
 ```bash
-python -m scripts.maintenance.cleanup_host_runtime_residue --strict
-python -m scripts.maintenance.cleanup_host_runtime_residue --apply
+di-effect repo autonomy lifecycle-audit --strict
+di-effect repo cleanup artifacts --apply
 ```
 
 Operational checks:
@@ -261,28 +316,34 @@ Operational checks:
 
 Crash handling policy:
 
-- [`scripts/maintenance/manage_temporal_schedules.py`](../../../scripts/maintenance/manage_temporal_schedules.py)
-  with `apply` is idempotent and reconciles desired schedules.
-- [`scripts/maintenance/manage_autonomy_service.py`](../../../scripts/maintenance/manage_autonomy_service.py)
-  with `recover` provides deterministic recovery:
-  `cleanup host residue -> remove schedules -> apply schedules -> doctor`.
-- [`scripts/maintenance/manage_autonomy_runtime.py`](../../../scripts/maintenance/manage_autonomy_runtime.py)
-  with `recover` re-establishes runtime service topology and executes doctor.
-- [`scripts/maintenance/audit_process_lifecycle.py`](../../../scripts/maintenance/audit_process_lifecycle.py)
-  with `--strict` is the governance gate for unmanaged detached-background
+- `di-effect repo temporal schedules apply`
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules` `__main__.py`
+  ([source][ref-16]) is idempotent and reconciles desired schedules.
+- `di-effect repo temporal runtime recover --require-running --require-healthy` provides the
+  deterministic runtime recovery evidence path.
+- `di-effect repo temporal schedules remove` followed by `di-effect repo temporal schedules apply`
+  provides deterministic schedule reconciliation.
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime` `lifecycle_audit.py`
+  ([source][ref-17]) with `--strict` is the governance gate for unmanaged detached-background
   spawns.
 
 Role pipeline details:
 
-- `scout`: `discover_refactor_opportunities` + `build_repo_graph_index` +
-  `generate_abstraction_recommendations` + `discover_skill_opportunities`.
-- `architect`: inside [`scripts/maintenance/run_single_agent_orchestrator.py`](../../../scripts/maintenance/run_single_agent_orchestrator.py),
-  materialize decision specs (`decision_specs.json`; canonical artifact name in
-  [`packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy_defaults.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy_defaults.py))
-  from discovered opportunities.
-- `executor`: run [`scripts/maintenance/autonomous_evolve.py`](../../../scripts/maintenance/autonomous_evolve.py).
-- `verifier`: run [`scripts/maintenance/run_diff_validation.py`](../../../scripts/maintenance/run_diff_validation.py) then
-  [`scripts/run/run_ci_pipeline.py`](../../../scripts/run/run_ci_pipeline.py).
+- `scout`: `di-effect repo opportunity refactor-scan` +
+  `di-effect repo opportunity refactor-graph-index` +
+  `di-effect repo opportunity refactor-recommendations` + `di-effect repo opportunity skill-scan`.
+- `architect`: inside
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/single_agent`
+  `__main__.py` ([source][ref-18]), materialize decision specs (`decision_specs.json`; canonical
+  artifact name in
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/artifacts/cycle.py`
+  ([source][ref-19])) from discovered opportunities.
+- `executor`: run the `full` stage through
+  `di-effect repo autonomy single-agent --stage full --verify-mode fast`.
+- `verifier`: run
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/rollout/validation` `scope.py`
+  ([source][ref-20]) then
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py` ([source][ref-21]).
 - `governor`: enforce changed-file/line/failure budgets and optional rollback patch apply.
 - `curator`: tune/sync skill evolution and run `maintain_autonomy_memory`.
 
@@ -299,6 +360,15 @@ Temporal job business mapping (top-down):
 - `learning-memory-maintenance` (`learning` lane): performs memory retention/compaction to keep
   retrieval quality stable and bound storage growth.
 
+Trigger-policy mapping:
+
+- `single-agent-cycle`: `hybrid / reconcile`
+- `opportunity-discovery`: `hybrid / batch`
+- `learning-tune`: `periodic / batch`
+- `learning-ingest`: `periodic / polling`
+- `learning-memory-maintenance`: `periodic / maintenance`
+- `single-agent-cycle-once`: `manual / none`
+
 ---
 
 ## Full Rollout Profiles and SLOs
@@ -308,7 +378,7 @@ Temporal job business mapping (top-down):
 Canonical rollout command:
 
 ```bash
-python -m scripts.maintenance.run_autonomy_full_rollout --profile <smoke|fast|full>
+di-effect repo temporal cycle --profile smoke
 ```
 
 Profile semantics:
@@ -340,7 +410,7 @@ Justfile operator entrypoints:
 Strict matrix command example:
 
 ```bash
-python -m scripts.maintenance.run_autonomy_full_rollout --profile full --ci-emulators-mode both
+di-effect repo temporal cycle --profile full
 ```
 
 ---
@@ -358,10 +428,10 @@ Proceed by default when all conditions are true:
   kept/included when they are in-scope and non-destructive; include untracked files only when
   configured; log the assumption.
 - Unattended multi-agent runs include unrelated and untracked changes by default when
-  [`.config/tooling/agents/git.toml`](../../../.config/tooling/agents/git.toml) (or a long-lived override passed via `--git-config`, such as
-  [`.config/tooling/agents/git.unattended.toml`](../../../.config/tooling/agents/git.unattended.toml)) enables `auto_include_unrelated` and
-  `auto_include_untracked` (or `allow_untracked`) with safe `max_files`/`max_lines` limits; do not
-  pause for confirmation.
+  [`.config/tooling/control_plane/git.toml`][ref-22] (or a long-lived override passed via
+  `--git-config`, such as [`.config/tooling/control_plane/git.unattended.toml`][ref-23]) enables
+  `auto_include_unrelated` and `auto_include_untracked` (or `allow_untracked`) with safe
+  `max_files`/`max_lines` limits; do not pause for confirmation.
 - Assumptions are logged when defaults are applied.
 
 Stop and request confirmation when any condition is true:
@@ -390,7 +460,8 @@ Required artifacts (under `var/evidence/<tag>/`):
 - `creative_brief.md`: objective, scope, non-goals, SSOT/ADR references, invariants.
 - `responsibility_lattice.md`: module responsibilities and any planned migrations.
 - `options/option_<id>.md`: 2-3 divergent Option Cards with trade-offs and rollback notes.
-- Scaffold helper: `python -m scripts.maintenance.scaffold_creative_mode --evidence-tag <tag>`.
+- Scaffold helper:
+  `di-effect repo scaffold module packages/di-effect-tooling/src/di_effect_tooling/example.py`.
 - Optional template (non-SSOT): `docs/studies/creative_mode_template.md`.
 
 Execution stages:
@@ -450,17 +521,17 @@ Schema:
 
 > **Section Goal**: Link the protocol to canonical commands.
 
-- [RUN-53](runbook-registry.md) (autonomous evolution via
-  [`scripts/maintenance/autonomous_evolve.py`](../../../scripts/maintenance/autonomous_evolve.py)):
-  [Runbook Registry](runbook-registry.md)
-- [RUN-54](runbook-registry.md) (assumption summary via
-  [`scripts/maintenance/summarize_assumptions.py`](../../../scripts/maintenance/summarize_assumptions.py)):
-  [Runbook Registry](runbook-registry.md)
+- Single-agent autonomy cycle: `di-effect repo autonomy single-agent` via
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/single_agent`
+  `__main__.py` ([source][ref-24]).
+- Handoff recovery evidence: `di-effect repo governance report handoff-recovery --check`.
 
 Default flags:
 
-- [RUN-53](runbook-registry.md): `--profile daily --evidence-tag auto_daily --fail-on-revisit`
-- [RUN-54](runbook-registry.md): `--path var/evidence --output var/artifacts/assumptions/summary.txt --fail-on-revisit`
+- Single-agent cycle:
+  `--profile daily --stage full --invocation-trigger scheduled --invocation-reason auto_daily
+  --enable-opportunity-discovery --verify-mode fast`
+- Handoff recovery: `--check`
 
 ---
 
@@ -489,3 +560,28 @@ Default flags:
 - Evidence stored under `var/evidence/<tag>/`.
 - SSOT counts updated after SSOT changes ([SSOT-09](runbook-registry.md)).
 - `revisit=true` entries reviewed and resolved.
+
+[ref-1]: ../../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md
+[ref-10]: ../../../.config/ci/gitlab-ci.local.matrix.yml
+[ref-11]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/docker/services.py
+[ref-12]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/lifecycle_audit.py
+[ref-13]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/container/__main__.py
+[ref-14]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/lifecycle_audit.py
+[ref-15]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/lifecycle_audit.py
+[ref-16]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules/__main__.py
+[ref-17]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/lifecycle_audit.py
+[ref-18]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/single_agent/__main__.py
+[ref-19]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/artifacts/cycle.py
+[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules/__main__.py
+[ref-20]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/rollout/validation/scope.py
+[ref-21]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py
+[ref-22]: ../../../.config/tooling/control_plane/git.toml
+[ref-23]: ../../../.config/tooling/control_plane/git.unattended.toml
+[ref-24]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/single_agent/__main__.py
+[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py
+[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/execution/boundary.py
+[ref-5]: ../../../.config/tooling/repo/execution_boundary.toml
+[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/single_agent/__main__.py
+[ref-7]: ../../../tools/autonomy/docker-compose.autonomy-dev.yml
+[ref-8]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py
+[ref-9]: ../../../.config/tooling/repo/execution_boundary.toml

@@ -1,0 +1,1 @@
+"""Authority package boundary."""

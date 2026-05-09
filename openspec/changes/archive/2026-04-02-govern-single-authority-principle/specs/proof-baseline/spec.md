@@ -14,7 +14,7 @@ paths.
 
 - GIVEN the tracked authority contract registry assigns the same `owner_path` to more than one
   governed subject
-- WHEN `python -m scripts.generate.generate_repo_ontology_view --check` evaluates RepoOS
+- WHEN `di-effect repo ontology generate --check` evaluates RepoOS
 - THEN the proof MUST fail
 - AND the failure MUST identify the duplicated owner surface
 

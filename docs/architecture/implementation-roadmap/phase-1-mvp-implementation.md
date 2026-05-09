@@ -133,7 +133,7 @@ def test_error_inheritance() -> Any:
 ```python
 ## Implement Success/Failure (Phase 1 simplified example, full implementation in ../implementation-reference.md, section "03 Core Type Implementation Appendix")
 from typing import Generic, TypeVar, Any
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import frozen
 
 E = TypeVar("E", bound=Exception)
 T = TypeVar("T")
@@ -186,11 +186,11 @@ def test_right_identity() -> Any:
 
 ```python
 from typing import Any
-from di_effect_compat.map_backend import map_backend
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_compat.runtime.attrs import frozen
 from enum import Enum
 
-from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
 
 
 class Scope(Enum):
@@ -234,7 +234,7 @@ class Injector:
 
 ```python
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
 
 

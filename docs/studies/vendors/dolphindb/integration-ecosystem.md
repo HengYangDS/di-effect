@@ -17,8 +17,10 @@ Goal: define DolphinDB integration surfaces and extension points for the quant d
 
 Notes:
 
-- Reference the official API and connector index in DDB-90.01.04 in [`references-readme.md`](references-readme.md).
-- For Grafana, follow the version guidance in DDB-90.01.04 in [`references-readme.md`](references-readme.md).
+- Reference the official API and connector index in DDB-90.01.04 in
+  [`references-readme.md`](references-readme.md).
+- For Grafana, follow the version guidance in DDB-90.01.04 in
+  [`references-readme.md`](references-readme.md).
 
 ### DDB-03.09.02 Integration surfaces
 
@@ -30,10 +32,12 @@ Notes:
 
 Notes:
 
-- Align SLAs and acceptance targets with DDB-07.05 in [`poc-planning-acceptance-metrics.md`](poc-planning-acceptance-metrics.md) and
-  GOV-06.07 in [`../../platform/governance/sla-sla-baselines.md`](../../platform/governance/sla-sla-baselines.md).
-- Evidence pack coverage should follow DDB-09.01 in [`poc-planning-evidence-pack.md`](poc-planning-evidence-pack.md) and
-  GOV-04.07 in [`../../platform/governance/release-release-acceptance.md`](../../platform/governance/release-release-acceptance.md).
+- Align SLAs and acceptance targets with DDB-07.05 in
+  [`poc-planning-acceptance-metrics.md`](poc-planning-acceptance-metrics.md) and GOV-06.07 in
+  [`../../platform/governance/sla-sla-baselines.md`][ref-1].
+- Evidence pack coverage should follow DDB-09.01 in
+  [`poc-planning-evidence-pack.md`](poc-planning-evidence-pack.md) and GOV-04.07 in
+  [`../../platform/governance/release-release-acceptance.md`][ref-2].
 
 ### DDB-03.09.03 Plugin catalog coverage
 
@@ -55,10 +59,11 @@ The catalog includes additional specialized plugins beyond this list. Use DDB-90
 
 Notes:
 
-- Confirm catalog scope and versions per DDB-01.09 in [`fit-assessment-version-facts.md`](fit-assessment-version-facts.md).
+- Confirm catalog scope and versions per DDB-01.09 in
+  [`fit-assessment-version-facts.md`](fit-assessment-version-facts.md).
 - Track plugin choices in the evidence pack and release notes; map to DDB-09.01 in
   [`poc-planning-evidence-pack.md`](poc-planning-evidence-pack.md) and GOV-04.07 in
-  [`../../platform/governance/release-release-acceptance.md`](../../platform/governance/release-release-acceptance.md).
+  [`../../platform/governance/release-release-acceptance.md`][ref-3].
 
 ### DDB-03.09.04 Plugin operations and lifecycle
 
@@ -73,8 +78,10 @@ Notes:
 
 Notes:
 
-- Plugin operations references live in DDB-90.01.06 in [`references-readme.md`](references-readme.md).
-- Validate compatibility per DDB-01.09 in [`fit-assessment-version-facts.md`](fit-assessment-version-facts.md).
+- Plugin operations references live in DDB-90.01.06 in
+  [`references-readme.md`](references-readme.md).
+- Validate compatibility per DDB-01.09 in
+  [`fit-assessment-version-facts.md`](fit-assessment-version-facts.md).
 - Plugin version branches must match the DolphinDB server version, and the same alignment is
   required when loading plugins.
 - `listRemotePlugins` results depend on server version and OS; document the discovery outputs in the
@@ -119,9 +126,11 @@ approved list after `listRemotePlugins` and environment validation.
 
 Notes:
 
-- Capture plugin compatibility in DDB-01.09 in [`fit-assessment-version-facts.md`](fit-assessment-version-facts.md).
-- Map plugin rollout evidence to DDB-09.01 in [`poc-planning-evidence-pack.md`](poc-planning-evidence-pack.md) and GOV-04.07 in
-  [`../../platform/governance/release-release-acceptance.md`](../../platform/governance/release-release-acceptance.md).
+- Capture plugin compatibility in DDB-01.09 in
+  [`fit-assessment-version-facts.md`](fit-assessment-version-facts.md).
+- Map plugin rollout evidence to DDB-09.01 in
+  [`poc-planning-evidence-pack.md`](poc-planning-evidence-pack.md) and GOV-04.07 in
+  [`../../platform/governance/release-release-acceptance.md`][ref-4].
 - Document the `listRemotePlugins` output and catalog endpoint for traceability.
 
 ### DDB-03.09.08 Integration ownership and audit
@@ -132,3 +141,8 @@ Notes:
 | Plugin version consistency | platform ops  | DDB-90.01.06 in [`references-readme.md`](references-readme.md)                                                                        |
 | Integration runbooks       | data platform | GOV-03.02 in [`../../platform/governance/operations-runbook-template.md`](../../platform/governance/operations-runbook-template.md)   |
 | Compliance exports         | security      | GOV-07.05 in [`../../platform/governance/compliance-export-compliance.md`](../../platform/governance/compliance-export-compliance.md) |
+
+[ref-1]: ../../platform/governance/sla-sla-baselines.md
+[ref-2]: ../../platform/governance/release-release-acceptance.md
+[ref-3]: ../../platform/governance/release-release-acceptance.md
+[ref-4]: ../../platform/governance/release-release-acceptance.md

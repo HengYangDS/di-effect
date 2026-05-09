@@ -12,13 +12,13 @@
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines the framework exception base class and implementation
-> policy; domain errors are out of scope; it applies to [di-effect-core](../../../packages/di-effect-core/README.md).
+> policy; domain errors are out of scope; it applies to
+> [di-effect-core](../../../packages/di-effect-core/README.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
 > **Usage**: Framework failures are exceptions; business failures use
-> [Result](adr-023-result-type-definition.md) per
-> [ADR-028](adr-028-error-channel-policy.md).
+> [Result](adr-023-result-type-definition.md) per [ADR-028](adr-028-error-channel-policy.md).
 
 ---
 
@@ -83,8 +83,7 @@ external implementation?
 
 - **Immutable context**: Error context uses pyrsistent structures for safe merging.
 - **Structured logs**: Observability pipeline reads structured fields (code, context, message).
-- **Core ownership**: Framework errors live in
-  [`di_effect_core.exceptions`](../../../packages/di-effect-core/src/di_effect_core/exceptions/__init__.py).
+- **Core ownership**: Framework errors live in [`di_effect_core.exceptions`][ref-1].
 
 ### Non-Goals
 
@@ -110,22 +109,17 @@ This ADR defines which budgets apply.
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
-- **Implementation locality**: Exceptions are implemented in
-  [`di_effect_core.exceptions`](../../../packages/di-effect-core/src/di_effect_core/exceptions/__init__.py),
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-2] for simple value
+  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-3]).
+- **Implementation locality**: Exceptions are implemented in [`di_effect_core.exceptions`][ref-4],
   not reused from other packages.
-- **Dependency Policy**: Use
-  [`di_effect_compat.attrs`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  (attrs wrapper) and pyrsistent for immutable context; avoid unnecessary heavy dependencies in the
-  error path.
+- **Dependency Policy**: Use [`di_effect_compat.runtime.attrs`][ref-5] (attrs wrapper) and
+  pyrsistent for immutable context; avoid unnecessary heavy dependencies in the error path.
 
 **Continued**:
 
-- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
+- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
+  bespoke frameworks.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -133,11 +127,8 @@ This ADR defines which budgets apply.
 
 ## Decision
 
-**Selected Approach**: Implement
-[`di_effect_core.exceptions`](../../../packages/di-effect-core/src/di_effect_core/exceptions/__init__.py)
-with a core
-[`Error`](../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py) base class and a
-flat hierarchy of framework-specific error subclasses.
+**Selected Approach**: Implement [`di_effect_core.exceptions`][ref-6] with a core [`Error`][ref-7]
+base class and a flat hierarchy of framework-specific error subclasses.
 
 ### Key Properties Coverage
 
@@ -149,11 +140,11 @@ flat hierarchy of framework-specific error subclasses.
 
 ### Key Object Mapping - SSOT
 
-| Component        | Data Structure                                                                                               | Rationale                                     |
-| ---------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
-| Base error       | [`di_effect_core.exceptions.Error`](../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py)  | Immutable context + structured logging        |
-| Framework errors | Flat subclasses                                                                                              | Predictable taxonomy without deep inheritance |
-| Hook emission    | [`di_effect_core.hooks.core.HookManager`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py) | Pluggable observability events                |
+| Component        | Data Structure                                                                                                         | Rationale                                     |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Base error       | [`di_effect_core.exceptions.Error`](../../../packages/di-effect-core/src/di_effect_core/exceptions/foundation/base.py) | Immutable context + structured logging        |
+| Framework errors | Flat subclasses                                                                                                        | Predictable taxonomy without deep inheritance |
+| Hook emission    | [`di_effect_core.hooks.core.HookManager`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py)           | Pluggable observability events                |
 
 **Notes**:
 
@@ -182,8 +173,8 @@ flat hierarchy of framework-specific error subclasses.
 
 ## Selection Guidance
 
-- Use [`di_effect_core.exceptions.Error`](../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py)
-  subclasses for framework and infrastructure failures.
+- Use [`di_effect_core.exceptions.Error`][ref-8] subclasses for framework and infrastructure
+  failures.
 - Use [Result](adr-023-result-type-definition.md) for business-domain errors and expected control
   flow.
 - Keep error codes stable and context shallow for log-safe diagnostics.
@@ -209,8 +200,7 @@ flowchart LR
 ### Derivation Steps - From Invariants to Design
 
 1. Separation invariant -> business failures remain in Result, framework failures become exceptions.
-1. Ownership and consistency -> define a core `Error` base in
-   [`di_effect_core.exceptions`](../../../packages/di-effect-core/src/di_effect_core/exceptions/__init__.py).
+1. Ownership and consistency -> define a core `Error` base in [`di_effect_core.exceptions`][ref-9].
 1. Observability requirements -> add stable error codes, immutable context, and hook emission.
 
 ---
@@ -285,7 +275,7 @@ flowchart LR
 #### Base Error Example - Illustrative Only
 
 ```python
-from di_effect_core.exceptions.config import ConfigError
+from di_effect_core.exceptions.configuration.config import ConfigError
 
 
 def validate_config(config: dict) -> None:
@@ -302,7 +292,7 @@ Notes:
 
 ```python
 from typing import Mapping, Optional
-from pyrsistent import pmap
+from di_effect_compat.runtime.map_backend import map_backend
 
 
 class Error(Exception):
@@ -314,7 +304,7 @@ class Error(Exception):
         super().__init__(message)
         self._message = message
         self.code = code
-        self.context = pmap(context or {})
+        self.context = map_backend(context or {})
 
     def with_context(self, **data: object) -> "Error":
         merged = self.context.update(data)
@@ -334,3 +324,13 @@ Notes:
 | ------- | ---------- | ----------------------------------------------- |
 | 3.1     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0     | 2026-01-21 | Initial reuse decision                          |
+
+[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/__init__.py
+[ref-2]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-3]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/__init__.py
+[ref-5]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-6]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/__init__.py
+[ref-7]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/foundation/base.py
+[ref-8]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/foundation/base.py
+[ref-9]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/__init__.py

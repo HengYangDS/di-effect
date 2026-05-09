@@ -19,10 +19,14 @@ from tests._allure import severity
 from tests._allure import step
 from tests._allure import story
 
+# ============================================================================
+# Test Data
+# ============================================================================
+
 EXAMPLES_REASON = 'data platform examples are not available'
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -31,9 +35,9 @@ def _truthy_env(name: str) -> bool:
     return get_env_bool(name, default=False)
 
 
-def _load_quant_daily_payload_builder():
+def _load_quant_daily_payload_builder() -> object:
     module = pytest.importorskip(
-        'examples.quant_scenarios._daily_factor_pipeline.e2e',
+        'examples.quant_scenarios._daily_factor_pipeline._e2e.runners',
         reason=EXAMPLES_REASON,
     )
     return module._build_quant_daily_e2e_payload
@@ -56,7 +60,7 @@ def _load_quant_daily_payload_builder():
 )
 @pytest.mark.requires_optional('pymysql')
 @pytest.mark.e2e
-def test_quant_daily_e2e_example():
+def test_quant_daily_e2e_example() -> None:
     build_quant_daily_e2e_payload = _load_quant_daily_payload_builder()
     if _truthy_env('DI_EFFECT_E2E_USE_DOLPHINDB'):
         if not get_env('DI_EFFECT_IT_DOLPHINDB_URL', default=None):

@@ -14,9 +14,9 @@ Define a reusable documentation operating model for repositories that are:
 1. physically distributed across multiple repo zones, and
 1. expected to remain machine-governable over time.
 
-This document is intentionally general. It defines a portable mechanism rather than a one-off
-layout for this repository. Repository-specific migration details belong in implementation
-blueprints and rollout plans.
+This document is intentionally general. It defines a portable mechanism rather than a one-off layout
+for this repository. Repository-specific migration details belong in implementation blueprints and
+rollout plans.
 
 ---
 
@@ -35,15 +35,14 @@ Every durable documentation system has to satisfy five constraints at the same t
    only as prose blobs.
 
 If any one of these constraints is ignored, documentation decays into either a pile of duplicated
-Markdown, a portal with broken authority, or a set of machine-hostile files that humans can read
-but automation cannot govern.
+Markdown, a portal with broken authority, or a set of machine-hostile files that humans can read but
+automation cannot govern.
 
 ---
 
 ## Scope
 
-This operating model governs **documentation assets**, not only the [`docs/`](../../)
-directory.
+This operating model governs **documentation assets**, not only the [`docs/`](../../) directory.
 
 In the general case, governed assets include:
 
@@ -72,16 +71,16 @@ The key design rule is:
 
 > Logical unification must not require physical centralization.
 
-For repositories that already expose a control-plane / run-plane split, the mapping should stay
-MECE instead of creating a parallel DocOS universe:
+For repositories that already expose a control-plane / run-plane split, the mapping should stay MECE
+instead of creating a parallel DocOS universe:
 
 - the **DocOS storage plane** governs durable knowledge assets,
 - the **DocOS control plane** governs classification, validation, indexing, and stable-path
   protection,
 - the **repository control plane** governs coordination state, work-tracking provider policy,
   ownership transitions, and promotion rules,
-- the **repository run plane** governs Docker jobs, workers, CI steps, and other executable
-  runtime surfaces.
+- the **repository run plane** governs Docker jobs, workers, CI steps, and other executable runtime
+  surfaces.
 
 DocOS must integrate with those adjacent planes, but it must not absorb them.
 
@@ -133,8 +132,8 @@ Recommended portable fields:
 | `owner`           | accountable maintainer                                                           |
 | `stable_path`     | whether rename/move requires compatibility handling                              |
 
-This information model is intentionally tool-agnostic and can be implemented in TOML, YAML, JSON,
-or a database-backed catalog if a larger platform is justified.
+This information model is intentionally tool-agnostic and can be implemented in TOML, YAML, JSON, or
+a database-backed catalog if a larger platform is justified.
 
 ---
 
@@ -159,8 +158,7 @@ them.
 
 ## Minimal Custom Control Plane
 
-To stay portable and avoid rebuilding a platform, only a small repo-specific layer should be
-custom.
+To stay portable and avoid rebuilding a platform, only a small repo-specific layer should be custom.
 
 Recommended portable control objects:
 
@@ -168,10 +166,8 @@ Recommended portable control objects:
 - [`taxonomy.toml`](../../../docs/_meta/taxonomy.toml): zone and logical-domain classification
   rules,
 - [`contracts.toml`](../../../docs/_meta/contracts.toml): validation profiles and required metadata,
-- [`stable_paths.toml`](../../../docs/_meta/stable_paths.toml): paths that must not break
-  consumers,
-- [`ownership.toml`](../../../docs/_meta/ownership.toml): maintainer and review cadence
-  information,
+- [`stable_paths.toml`](../../../docs/_meta/stable_paths.toml): paths that must not break consumers,
+- [`ownership.toml`](../../../docs/_meta/ownership.toml): maintainer and review cadence information,
 - [`collections.toml`](../../../docs/_meta/collections.toml): human-facing portal groupings,
 - [`catalog.json`](../../../docs/_meta/catalog.json): generated machine-consumable catalog,
 - [`agent_manifest.json`](../../../docs/_meta/agent_manifest.json): generated Agent-focused index.
@@ -193,8 +189,8 @@ Recommended MECE module split for a reusable implementation package:
 | rollout planning         | batch defaults, batch selection, report path planning             | command execution itself                       |
 | integration contracts    | OpenSpec, work-tracking, runtime boundary contracts               | provider-specific business workflows           |
 
-This keeps the package layer high-cohesion and low-coupling while making the model portable to
-other repositories.
+This keeps the package layer high-cohesion and low-coupling while making the model portable to other
+repositories.
 
 ---
 
@@ -237,8 +233,8 @@ operating model should separate concerns as follows:
    and archive evidence for engineering change.
 1. **DocOS** remains the source of truth for documentation classification, discoverability,
    canonical paths, and reusable documentation governance contracts.
-1. **Local worktree coordination + GitLab** remain the source of truth for operational work
-   slicing, review flow, ownership transitions, and execution status.
+1. **Local worktree coordination + GitLab** remain the source of truth for operational work slicing,
+   review flow, ownership transitions, and execution status.
 1. **Docker/CI/runtime surfaces** remain the source of truth for executable validation and runtime
    realization.
 
@@ -263,7 +259,7 @@ The validation model should be layered.
 1. **Path stability**: protected entrypoints are not broken.
 1. **Spec completeness**: change artifacts satisfy OpenSpec contract.
 1. **Public-surface correctness**: examples and commands target canonical supported surfaces, not
-   deprecated facades, implicit re-exports, or compatibility residue.
+   obsolete facades, implicit forwarding-only public surfaces, or residue.
 1. **Active-surface currentness**: active documents point to live owner surfaces; historical,
    umbrella, or migration aliases are allowed only where a repository explicitly treats them as
    historical records.

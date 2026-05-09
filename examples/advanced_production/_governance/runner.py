@@ -7,20 +7,20 @@
 from typing import Dict
 
 from di_effect_core.graph.lineage import LineageGraph
-from di_effect_data.bi import build_bi_contract
-from di_effect_data.data_api import data_api_contract_from_spec
-from di_effect_data.data_map import build_data_map_snapshot
-from di_effect_data.data_map import filter_data_map_snapshot
-from di_effect_data.data_map import index_data_map_snapshot
-from di_effect_data.ir.runtime import emit_pipeline_ir
-from di_effect_governance.access import AccessPolicy
-from di_effect_governance.access import AccessRule
-from di_effect_governance.assets import DataAssetRef
-from di_effect_governance.catalog import Catalog
-from di_effect_governance.catalog import CatalogEntry
-from di_effect_governance.data_map import build_data_map_view
-from di_effect_governance.datahub import build_datahub_catalog_payload
-from di_effect_governance.openlineage import openlineage_run_event
+from di_effect_data.artifacts.bi_contract import build_bi_contract
+from di_effect_data.artifacts.data_api_contract import data_api_contract_from_spec
+from di_effect_data.artifacts.snapshots.data_map import build_data_map_snapshot
+from di_effect_data.artifacts.snapshots.data_map import filter_data_map_snapshot
+from di_effect_data.artifacts.snapshots.data_map import index_data_map_snapshot
+from di_effect_data.ir.execution.emit import emit_pipeline_ir
+from di_effect_governance.catalog.assets import DataAssetRef
+from di_effect_governance.catalog.core import Catalog
+from di_effect_governance.catalog.core import CatalogEntry
+from di_effect_governance.catalog.datahub import build_datahub_catalog_payload
+from di_effect_governance.lineage.data_map import build_data_map_view
+from di_effect_governance.lineage.openlineage import openlineage_run_event
+from di_effect_governance.policy.access import AccessPolicy
+from di_effect_governance.policy.access import AccessRule
 from examples.advanced_production._governance.constants import ACCESS_ACTOR
 from examples.advanced_production._governance.constants import ACCESS_ENV
 from examples.advanced_production._governance.constants import ACCESS_ROLE
@@ -37,7 +37,7 @@ from examples.advanced_production._governance.constants import SNAPSHOT_TIME
 from examples.advanced_production._governance.pipeline import build_stage2_governance_spec
 
 # ============================================================================
-# Public API
+# Private Helpers
 # ============================================================================
 
 

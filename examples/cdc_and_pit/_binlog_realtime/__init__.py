@@ -1,1 +1,1 @@
-"""Internal modules for the binlog CDC PIT example."""
+"""Binlog Realtime package boundary."""

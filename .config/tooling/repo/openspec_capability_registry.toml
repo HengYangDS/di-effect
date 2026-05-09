@@ -30,10 +30,9 @@ owner_object = "repo-agent-entrypoints"
 primary_invariant = "backend-neutral repository agent surface contract"
 routing_question = "Is the change about the root agent entrypoint, shared OpenSpec workflow skills, canonical skill interfaces, or backend-neutral agent defaults?"
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
-aliases = []
 
 [capabilities.agent-surface-contracts.boundary_rules]
-control-plane-coordination = "Use control-plane-coordination when the change governs shared multi-agent state, claim isolation, or mastership rather than neutral entrypoints, skills, or defaults."
+control-plane-coordination = "Use control-plane-coordination when the change governs shared multi-agent state, lease isolation, or mastership rather than neutral entrypoints, skills, or defaults."
 defaults-governance = "Use defaults-governance when the change governs tracked default precedence or override sources rather than which agent defaults must stay backend-neutral."
 mcp-bridge-contracts = "Use mcp-bridge-contracts when the change governs CLI-backed MCP bridge behavior rather than shared agent-surface contracts."
 official-surface-reuse = "Use official-surface-reuse when the change governs official OpenSpec lifecycle or schema authority rather than backend-neutral repository agent surfaces."
@@ -52,7 +51,6 @@ owner_object = "architecture-model-sources"
 primary_invariant = "model ownership and modeling truth"
 routing_question = "Is the change about architecture model ownership, modeling artifacts, or the tool-specific truth used to render them?"
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
-aliases = []
 
 [capabilities.architecture-modeling.boundary_rules]
 layer-direction = "Use layer-direction when the change governs which layers may depend on one another rather than the modeling source itself."
@@ -71,7 +69,6 @@ owner_object = "openspec-change-folders"
 primary_invariant = "change state transition and active-to-archive semantics"
 routing_question = "Is the change about when a change is required, what belongs in an active change folder, how tasks advance, or when archive becomes authoritative?"
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
-aliases = []
 
 [capabilities.change-lifecycle.boundary_rules]
 official-surface-reuse = "Use official-surface-reuse when the change governs which official OpenSpec lifecycle semantics stay authoritative rather than the active-to-archive transition itself."
@@ -88,9 +85,8 @@ authority = ["official", "repo-local"]
 family = "agent-surfaces"
 owner_object = "multi-agent-control-plane-state"
 primary_invariant = "coordination state and mastership"
-routing_question = "Is the change about how multiple agents coordinate, claim work, or enforce single-master provider rules?"
+routing_question = "Is the change about how multiple agents coordinate, lease work, or enforce single-master provider rules?"
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
-aliases = []
 
 [capabilities.control-plane-coordination.boundary_rules]
 agent-surface-contracts = "Use agent-surface-contracts when the change governs neutral entrypoints, shared skills, interfaces, or defaults rather than shared control-plane state."
@@ -109,7 +105,6 @@ owner_object = "tracked-default-sources"
 primary_invariant = "defaults precedence and tracked override policy"
 routing_question = "Is the change about where tracked defaults come from, how overrides resolve, or which default source is authoritative?"
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
-aliases = []
 
 [capabilities.defaults-governance.boundary_rules]
 agent-surface-contracts = "Use agent-surface-contracts when the change governs which agent defaults must stay backend-neutral rather than how tracked defaults resolve and override."
@@ -128,7 +123,6 @@ owner_object = "governed-documents"
 primary_invariant = "document freshness, naming, and authored-content integrity"
 routing_question = "Is the change about lifecycle, freshness, naming, or authored-content protection for governed documents?"
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
-aliases = []
 
 [capabilities.document-lifecycle.boundary_rules]
 defaults-governance = "Use defaults-governance when the change governs default-source precedence rather than document lifecycle or integrity."
@@ -146,7 +140,6 @@ owner_object = "retained-proof-artifacts"
 primary_invariant = "evidence visibility and retention threshold"
 routing_question = "Is the change about what evidence must exist, how it is retained, or how proof completeness is judged?"
 decision_axes = ["lifecycle", "surface", "execution", "consumer", "authority"]
-aliases = []
 
 [capabilities.evidence-thresholds.boundary_rules]
 mcp-bridge-contracts = "Use mcp-bridge-contracts when the change governs the bridge behavior being proved rather than the evidence retained about that proof."
@@ -167,7 +160,6 @@ owner_object = "layer-dependency-graph"
 primary_invariant = "allowed dependency direction"
 routing_question = "Is the change about which layers may depend on which other layers?"
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
-aliases = []
 
 [capabilities.layer-direction.boundary_rules]
 architecture-modeling = "Use architecture-modeling when the change governs model ownership or rendering truth rather than dependency direction."
@@ -186,7 +178,6 @@ owner_object = "openspec-mcp-bridge"
 primary_invariant = "thin CLI-delegated bridge behavior"
 routing_question = "Is the change about the local OpenSpec MCP bridge, its delegation to the CLI, or the proof that the bridge works through MCP rather than only through helpers?"
 decision_axes = ["lifecycle", "surface", "execution", "consumer", "authority"]
-aliases = []
 
 [capabilities.mcp-bridge-contracts.boundary_rules]
 agent-surface-contracts = "Use agent-surface-contracts when the change governs shared skills or neutral agent entrypoints rather than MCP bridge behavior."
@@ -209,7 +200,6 @@ owner_object = "openspec-lifecycle-authority"
 primary_invariant = "official OpenSpec semantic authority"
 routing_question = "Is the change about whether official OpenSpec CLI, schema, or template semantics remain primary and whether repo-local helpers stay additive?"
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
-aliases = []
 
 [capabilities.official-surface-reuse.boundary_rules]
 agent-surface-contracts = "Use agent-surface-contracts when the change governs backend-neutral repository entrypoints or shared skills rather than official OpenSpec semantic authority."
@@ -230,7 +220,6 @@ owner_object = "repo-openspec-validation-layer"
 primary_invariant = "repo-local validation over live OpenSpec truth"
 routing_question = "Is the change about repository validation of OpenSpec artifacts, taxonomy projections, routing metadata, or other additive policy checks?"
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
-aliases = []
 
 [capabilities.openspec-validation.boundary_rules]
 change-lifecycle = "Use change-lifecycle when the change governs active or archived semantics rather than the repo-local checks layered on top of them."
@@ -251,7 +240,6 @@ owner_object = "package-boundary-contracts"
 primary_invariant = "package isolation and allowed package shape"
 routing_question = "Is the change about what belongs inside a package boundary or how packages may depend on one another?"
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
-aliases = []
 
 [capabilities.package-isolation.boundary_rules]
 architecture-modeling = "Use architecture-modeling when the change governs model ownership or rendering truth rather than package boundary contracts."
@@ -270,7 +258,6 @@ owner_object = "baseline-proof-gates"
 primary_invariant = "minimum proof thresholds"
 routing_question = "Is the change about baseline proof thresholds such as tests, lint, builds, or other minimum acceptance gates?"
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
-aliases = []
 
 [capabilities.proof-baseline.boundary_rules]
 agent-surface-contracts = "Use agent-surface-contracts when the change governs backend-neutral workflow contracts rather than minimum proof gates."
@@ -290,7 +277,6 @@ owner_object = "proof-lane-composition"
 primary_invariant = "how proof lanes execute and compose"
 routing_question = "Is the change about how proof lanes batch work, choose execution paths, or compose end-to-end verification flows?"
 decision_axes = ["lifecycle", "surface", "execution", "consumer", "authority"]
-aliases = []
 
 [capabilities.proof-lane-execution.boundary_rules]
 evidence-thresholds = "Use evidence-thresholds when the change governs retained proof artifacts rather than how proof lanes execute."
@@ -311,7 +297,6 @@ owner_object = "provider-adapter-boundaries"
 primary_invariant = "provider isolation across neutral ports"
 routing_question = "Is the change about how provider-specific adapters stop at the neutral port boundary?"
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
-aliases = []
 
 [capabilities.provider-boundaries.boundary_rules]
 agent-surface-contracts = "Use agent-surface-contracts when the change governs shared entrypoints, skills, interfaces, or defaults rather than provider adapter isolation."
@@ -330,7 +315,6 @@ owner_object = "runtime-loading-patterns"
 primary_invariant = "approved runtime loading across static boundaries"
 routing_question = "Is the change about allowed runtime loading techniques used to preserve static architecture boundaries?"
 decision_axes = ["lifecycle", "surface", "execution", "consumer", "authority"]
-aliases = []
 
 [capabilities.runtime-boundary-loading.boundary_rules]
 architecture-modeling = "Use architecture-modeling when the change governs model ownership rather than runtime loading used to preserve boundaries."
@@ -351,7 +335,6 @@ owner_object = "tool-runtime-readiness"
 primary_invariant = "runtime health and readiness controls"
 routing_question = "Is the change about Docker-first runtime assumptions, doctor checks, probes, or readiness gating?"
 decision_axes = ["lifecycle", "surface", "execution", "consumer", "authority"]
-aliases = []
 
 [capabilities.runtime-readiness.boundary_rules]
 evidence-thresholds = "Use evidence-thresholds when the change governs retained proof artifacts rather than runtime health checks themselves."
@@ -373,7 +356,6 @@ owner_object = "scheduled-runtime-operations"
 primary_invariant = "schedule and maintenance semantics"
 routing_question = "Is the change about scheduled execution behavior, maintenance windows, or backfill and catchup semantics?"
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
-aliases = []
 
 [capabilities.schedule-maintenance.boundary_rules]
 runtime-readiness = "Use runtime-readiness when the change governs probes or readiness checks rather than scheduled execution or maintenance semantics."
@@ -390,7 +372,6 @@ owner_object = "openspec-capability-topology"
 primary_invariant = "single-owner routing and topology evolution"
 routing_question = "Is the change about how live capabilities are split, merged, routed, or kept MECE?"
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
-aliases = []
 
 [capabilities.taxonomy-governance.boundary_rules]
 change-lifecycle = "Use change-lifecycle when the change governs active-versus-archive semantics rather than how live capability ownership is split or routed."

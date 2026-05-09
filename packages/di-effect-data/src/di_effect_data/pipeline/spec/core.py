@@ -16,47 +16,36 @@ from typing import Optional
 from typing import Tuple
 from typing import cast
 
-from graphlib import CycleError
-
-import di_effect_compat.attrs as attrs  # noqa: PLR0402
-from di_effect_core.collections.pmap import PMap
-from di_effect_core.collections.pmap import pmap
+import di_effect_compat.runtime.attrs as attrs
+from di_effect_compat.runtime.map_backend import MapBackend
+from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_compat.stdlib.graphlib import CycleError
 from di_effect_core.computation.core import Computation
 from di_effect_core.diagnostics.validation import issue
 from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.policy.engine import PolicyEngine
 from di_effect_core.runtime.effect import Effect
-from di_effect_data.metadata_registry.constants import LEVEL_ERROR
-from di_effect_data.metadata_registry.constants import LEVEL_WARNING
-from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
-from di_effect_data.metadata_registry.merge import merge_metadata
-from di_effect_data.metadata_registry.registry import MetadataRegistry
-from di_effect_data.metadata_validation import validate_metadata
-from di_effect_data.pipeline.dataset import _collect_dataset_ids
-from di_effect_data.pipeline.dataset import _is_dataset_id
+from di_effect_data.metadata.merge import merge_metadata
+from di_effect_data.metadata.registry.catalog import MetadataRegistry
+from di_effect_data.metadata.registry.defaults import DEFAULT_METADATA_REGISTRY
+from di_effect_data.metadata.validation.issue_levels import LEVEL_ERROR
+from di_effect_data.metadata.validation.issue_levels import LEVEL_WARNING
+from di_effect_data.metadata.validation.workflow import validate_metadata
+from di_effect_data.pipeline.spec.dataset import collect_dataset_ids
+from di_effect_data.pipeline.spec.dataset import is_dataset_id
 from di_effect_data.pipeline.spec.normalization import Edge
 from di_effect_data.pipeline.spec.normalization import StepCallable
 from di_effect_data.pipeline.spec.normalization import _infer_edges_from_io
-from di_effect_data.pipeline.spec.normalization import _infer_schedule_granularity
 from di_effect_data.pipeline.spec.normalization import _normalize_deps
 from di_effect_data.pipeline.spec.normalization import _step_computation
 from di_effect_data.pipeline.spec.normalization import _to_deps
 from di_effect_data.pipeline.spec.normalization import _to_edges
-from di_effect_data.pipeline.spec.normalization import _to_metadata
 from di_effect_data.pipeline.spec.normalization import _to_tuple
 from di_effect_data.pipeline.spec.normalization import _topological_order
 from di_effect_data.pipeline.spec.normalization import _unique_edges
-from di_effect_data.runtime import RunContext
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'PipelineSpec',
-    'StepSpec',
-]
+from di_effect_data.pipeline.spec.schedule import infer_schedule_granularity
+from di_effect_data.runtime.context import RunContext
 
 # ============================================================================
 # Public API
@@ -65,24 +54,11 @@ __all__ = [
 
 @attrs.frozen
 class StepSpec:
-    """Pipeline step definition for orchestration export.
-
-    Attributes:
-        name (str): Stored name.
-        fn (StepCallable): Stored fn.
-        deps (Optional[PMap[str, object]]): Stored deps.
-        inputs (Tuple[str, ...]): Stored inputs.
-        outputs (Tuple[str, ...]): Stored outputs.
-        retries (int): Stored retries.
-        timeout_s (Optional[int]): Stored timeout s.
-        tags (Tuple[str, ...]): Stored tags.
-        metadata (PMap[str, object]): Stored metadata.
-        run_context (Optional[RunContext]): Stored run context.
-    """
+    """Pipeline step definition for orchestration export."""
 
     name: str
     fn: StepCallable
-    deps: Optional[PMap[str, object]] = attrs.field(
+    deps: Optional[MapBackend[str, object]] = attrs.field(
         default=None,
         converter=_to_deps,
     )
@@ -100,19 +76,14 @@ class StepSpec:
         default=(),
         converter=_to_tuple,
     )
-    metadata: PMap[str, object] = attrs.field(
-        factory=pmap,
-        converter=_to_metadata,
+    metadata: MapBackend[str, object] = attrs.field(
+        factory=map_backend,
+        converter=map_backend,
     )
     run_context: Optional[RunContext] = None
 
     def __attrs_post_init__(self) -> None:
-        """Normalize and validate StepSpec fields after attrs init.
-
-        Raises:
-            TypeError: When fn or run_context types are invalid.
-            ValueError: When retry/timeout settings are invalid.
-        """
+        """Normalize and validate StepSpec fields after attrs init."""
         name = normalize_non_empty_str(self.name, field='StepSpec name')
         object.__setattr__(self, 'name', name)
         if not callable(self.fn) and not isinstance(self.fn, (Computation, Effect)):
@@ -130,29 +101,13 @@ class StepSpec:
             raise TypeError('run_context must be a RunContext')
 
     def to_computation(self) -> Computation:
-        """Return a Computation wrapper for the step callable.
-
-        Returns:
-            Computation: Computation instance for execution.
-        """
+        """Return a Computation wrapper for the step callable."""
         return _step_computation(self.fn)
 
 
 @attrs.frozen
 class PipelineSpec:
-    """Orchestrator-neutral pipeline specification.
-
-    Attributes:
-        name (str): Stored name.
-        steps (Tuple[StepSpec, ...]): Stored steps.
-        edges (Tuple[Edge, ...]): Stored edges.
-        run_context (Optional[RunContext]): Stored run context.
-        schedule (Optional[str]): Stored schedule.
-        mode (str): Stored mode.
-        owner (Optional[str]): Stored owner.
-        tags (Tuple[str, ...]): Stored tags.
-        metadata (PMap[str, object]): Stored metadata.
-    """
+    """Orchestrator-neutral pipeline specification."""
 
     name: str
     steps: Tuple[StepSpec, ...] = attrs.field(converter=_to_tuple)
@@ -161,6 +116,34 @@ class PipelineSpec:
         converter=_to_edges,
     )
     _explicit_edges: Tuple[Edge, ...] = attrs.field(default=(), init=False, repr=False, eq=False)
+    _step_names: Tuple[str, ...] = attrs.field(default=(), init=False, repr=False, eq=False)
+    _step_map: MapBackend[str, StepSpec] = attrs.field(
+        factory=map_backend, init=False, repr=False, eq=False
+    )
+    _deterministic_edges: Tuple[Edge, ...] = attrs.field(
+        default=(),
+        init=False,
+        repr=False,
+        eq=False,
+    )
+    _ordered_step_names: Tuple[str, ...] = attrs.field(
+        default=(),
+        init=False,
+        repr=False,
+        eq=False,
+    )
+    _root_step_names: Tuple[str, ...] = attrs.field(
+        default=(),
+        init=False,
+        repr=False,
+        eq=False,
+    )
+    _graph_cycle_error: Optional[BaseException] = attrs.field(
+        default=None,
+        init=False,
+        repr=False,
+        eq=False,
+    )
     run_context: Optional[RunContext] = None
     schedule: Optional[str] = None
     mode: str = 'batch'
@@ -169,18 +152,14 @@ class PipelineSpec:
         default=(),
         converter=_to_tuple,
     )
-    metadata: PMap[str, object] = attrs.field(
-        factory=pmap,
-        converter=_to_metadata,
+    metadata: MapBackend[str, object] = attrs.field(
+        factory=map_backend,
+        converter=map_backend,
     )
 
     # Lifecycle
     def __attrs_post_init__(self) -> None:
-        """Normalize and validate PipelineSpec fields after attrs init.
-
-        Raises:
-            TypeError: When run_context is not a RunContext.
-        """
+        """Normalize and validate PipelineSpec fields after attrs init."""
         name = normalize_non_empty_str(self.name, field='PipelineSpec name')
         object.__setattr__(self, 'name', name)
         mode = normalize_non_empty_str(self.mode, field='mode')
@@ -200,73 +179,82 @@ class PipelineSpec:
                     (ordered[i].name, ordered[i + 1].name) for i in range(len(ordered) - 1)
                 )
                 object.__setattr__(self, 'edges', edges)
+        step_names = tuple(step.name for step in self.steps)
+        step_map = map_backend({step.name: step for step in self.steps})
+        deterministic_edges = _unique_edges(self.edges)
+        ordered_step_names: Tuple[str, ...] = ()
+        root_step_names: Tuple[str, ...] = ()
+        graph_cycle_error = None
+        try:
+            ordered_step_names = _topological_order(step_names, deterministic_edges)
+            downstream_nodes = {edge[1] for edge in deterministic_edges}
+            root_step_names = tuple(
+                name for name in ordered_step_names if name not in downstream_nodes
+            )
+        except CycleError as exc:
+            graph_cycle_error = exc
+        object.__setattr__(self, '_step_names', step_names)
+        object.__setattr__(self, '_step_map', step_map)
+        object.__setattr__(self, '_deterministic_edges', deterministic_edges)
+        object.__setattr__(self, '_ordered_step_names', ordered_step_names)
+        object.__setattr__(self, '_root_step_names', root_step_names)
+        object.__setattr__(self, '_graph_cycle_error', graph_cycle_error)
 
     # Accessors
     def step_names(self) -> Tuple[str, ...]:
-        """Return step names in the current order.
-
-        Returns:
-            Tuple[str, ...]: Tuple of step names.
-        """
-        return tuple(step.name for step in self.steps)
+        """Return step names in the current order."""
+        return self._step_names
 
     def step_map(self) -> Dict[str, StepSpec]:
-        """Return a mapping of step name to StepSpec.
-
-        Returns:
-            Dict[str, StepSpec]: Mapping of step names to specs.
-        """
-        return {step.name: step for step in self.steps}
+        """Return a mapping of step name to StepSpec."""
+        return dict(self._step_map.items())
 
     def step(self, name: str) -> StepSpec:
-        """Return the StepSpec for a named step.
-
-        Args:
-            name (str): Step name to resolve.
-
-        Returns:
-            StepSpec: StepSpec instance.
-        """
-        return self.step_map()[name]
+        """Return the StepSpec for a named step."""
+        return self._step_map[name]
 
     def run_context_for_step(self, step: StepSpec) -> Optional[RunContext]:
-        """Return the effective RunContext for a step.
-
-        Args:
-            step (StepSpec): StepSpec to resolve.
-
-        Returns:
-            Optional[RunContext]: Step-level RunContext or pipeline RunContext.
-        """
+        """Return the effective RunContext for a step."""
         if step.run_context is not None:
             return step.run_context
         return self.run_context
 
     # Ordering
     def deterministic_edges(self) -> Tuple[Edge, ...]:
-        """Return edges in deterministic order.
+        """Return edges in deterministic order."""
+        return self._deterministic_edges
 
-        Returns:
-            Tuple[Edge, ...]: Tuple of unique edges.
-        """
-        return _unique_edges(self.edges)
+    def _raise_graph_cycle_error(self) -> None:
+        """Raise the cached cycle error for invalid pipeline graphs."""
+        if self._graph_cycle_error is not None:
+            raise CycleError(*self._graph_cycle_error.args)
+
+    def graph_projection(self) -> Dict[str, Tuple[object, ...]]:
+        """Return the canonical graph projection for orchestration and IR."""
+        self._raise_graph_cycle_error()
+        return {
+            'order': self._ordered_step_names,
+            'edges': self._deterministic_edges,
+            'roots': self._root_step_names,
+        }
 
     def ordered_step_names(self) -> Tuple[str, ...]:
-        """Return topologically ordered step names.
+        """Return topologically ordered step names."""
+        return cast(Tuple[str, ...], self.graph_projection()['order'])
 
-        Returns:
-            Tuple[str, ...]: Tuple of ordered step names.
-        """
-        return _topological_order(self.step_names(), self.deterministic_edges())
+    def root_step_names(self) -> Tuple[str, ...]:
+        """Return root step names in deterministic order."""
+        return cast(Tuple[str, ...], self.graph_projection()['roots'])
 
     def ordered_steps(self) -> Tuple[StepSpec, ...]:
-        """Return topologically ordered StepSpec instances.
+        """Return topologically ordered StepSpec instances."""
+        self._raise_graph_cycle_error()
+        return tuple(self._step_map[name] for name in self._ordered_step_names)
 
-        Returns:
-            Tuple[StepSpec, ...]: Tuple of ordered step specs.
-        """
-        step_map = self.step_map()
-        return tuple(step_map[name] for name in self.ordered_step_names())
+    def root_steps(self) -> Tuple[StepSpec, ...]:
+        """Return root StepSpec instances in deterministic order."""
+        self._raise_graph_cycle_error()
+        return tuple(self._step_map[name] for name in self._root_step_names)
 
     # Metadata
     def metadata_for_step(
@@ -274,20 +262,12 @@ class PipelineSpec:
         step: StepSpec,
         *,
         defaults: Optional[Mapping[str, object]] = None,
-    ) -> PMap[str, object]:
-        """Merge pipeline and step metadata for execution.
-
-        Args:
-            step (StepSpec): StepSpec to resolve.
-            defaults (Optional[Mapping[str, object]]): Optional default metadata mapping.
-
-        Returns:
-            PMap[str, object]: Combined metadata for the step.
-        """
+    ) -> MapBackend[str, object]:
+        """Merge pipeline and step metadata for execution."""
         return merge_metadata(self.metadata, step.metadata, defaults=defaults)
 
     # Validation
-    def validate(  # noqa: C901, PLR0912 - explicit validation phases
+    def validate(  # noqa: C901, PLR0912
         self,
         *,
         registry: Optional[MetadataRegistry] = None,
@@ -295,17 +275,7 @@ class PipelineSpec:
         profile: Optional[str] = 'base',
         policy_engine: Optional[PolicyEngine] = None,
     ) -> list:
-        """Validate pipeline structure and metadata.
-
-        Args:
-            registry (Optional[MetadataRegistry]): Optional metadata registry override.
-            strict (bool): Whether to escalate warnings to errors.
-            profile (Optional[str]): Metadata validation profile name.
-            policy_engine (Optional[PolicyEngine]): Optional policy engine override.
-
-        Returns:
-            list: List of validation issues.
-        """
+        """Validate pipeline structure and metadata."""
         issues = []
         registry = registry or DEFAULT_METADATA_REGISTRY
 
@@ -315,7 +285,7 @@ class PipelineSpec:
             issues.append(
                 issue(
                     level=LEVEL_ERROR,
-                    message="duplicate step name: '{0}'".format(name),
+                    message=f"duplicate step name: '{name}'",
                     key=name,
                 )
             )
@@ -326,10 +296,7 @@ class PipelineSpec:
                 issues.append(
                     issue(
                         level=LEVEL_ERROR,
-                        message='edge references unknown step: {0} -> {1}'.format(
-                            upstream,
-                            downstream,
-                        ),
+                        message=f'edge references unknown step: {upstream} -> {downstream}',
                     )
                 )
 
@@ -341,9 +308,7 @@ class PipelineSpec:
                 issues.append(
                     issue(
                         level=level,
-                        message=('redundant edges already implied by inputs/outputs: {0}').format(
-                            redundant
-                        ),
+                        message=(f'redundant edges already implied by inputs/outputs: {redundant}'),
                         key='edges.redundant',
                     )
                 )
@@ -372,7 +337,7 @@ class PipelineSpec:
             )
         )
 
-        dataset_ids = _collect_dataset_ids(self.steps)
+        dataset_ids = collect_dataset_ids(self.steps)
         if dataset_ids:
             level = LEVEL_ERROR if strict else LEVEL_WARNING
             dataset_id_raw = self.metadata.get('dataset.id')
@@ -385,7 +350,7 @@ class PipelineSpec:
                         key='dataset.id',
                     )
                 )
-            elif not _is_dataset_id(dataset_id):
+            elif not is_dataset_id(dataset_id):
                 issues.append(
                     issue(
                         level=level,
@@ -397,8 +362,8 @@ class PipelineSpec:
                 issues.append(
                     issue(
                         level=level,
-                        message=('dataset.id must match a dataset in inputs/outputs: {0}').format(
-                            dataset_ids
+                        message=(
+                            f'dataset.id must match a dataset in inputs/outputs: {dataset_ids}'
                         ),
                         key='dataset.id',
                     )
@@ -439,17 +404,14 @@ class PipelineSpec:
 
         granularity = self.metadata.get('partition.granularity')
         if self.schedule and isinstance(granularity, str) and granularity:
-            inferred_granularity = _infer_schedule_granularity(self.schedule)
+            inferred_granularity = infer_schedule_granularity(self.schedule)
             if inferred_granularity and inferred_granularity != granularity:
                 level = LEVEL_ERROR if strict else LEVEL_WARNING
                 issues.append(
                     issue(
                         level=level,
                         message=(
-                            "partition.granularity '{0}' conflicts with schedule '{1}'"
-                        ).format(
-                            granularity,
-                            self.schedule,
+                            f"partition.granularity '{granularity}' conflicts with schedule '{self.schedule}'"
                         ),
                         key='partition.granularity',
                     )
@@ -467,7 +429,7 @@ class PipelineSpec:
                 issues.append(
                     issue(
                         level=meta_issue.level,
-                        message="step '{0}': {1}".format(step.name, meta_issue.message),
+                        message=f"step '{step.name}': {meta_issue.message}",
                         key=meta_issue.key,
                     )
                 )
@@ -482,17 +444,7 @@ class PipelineSpec:
         profile: Optional[str] = 'base',
         policy_engine: Optional[PolicyEngine] = None,
     ) -> None:
-        """Raise when validation detects errors.
-
-        Args:
-            registry (Optional[MetadataRegistry]): Optional metadata registry override.
-            strict (bool): Whether to escalate warnings to errors.
-            profile (Optional[str]): Metadata validation profile name.
-            policy_engine (Optional[PolicyEngine]): Optional policy engine override.
-
-        Raises:
-            ValueError: When validation errors are present.
-        """
+        """Raise when validation detects errors."""
         issues = self.validate(
             registry=registry,
             strict=strict,

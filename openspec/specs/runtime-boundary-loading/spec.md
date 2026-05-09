@@ -12,11 +12,13 @@ Approved runtime loading patterns used to preserve static architecture boundarie
 
 ### Requirement: Temporal Maintenance Scripts Respect Layer Boundaries
 
-Temporal maintenance entrypoints MUST avoid static imports that violate the repository's enforced layer direction.
+Temporal maintenance entrypoints MUST avoid static imports that violate the repository's enforced
+layer direction.
 
 #### Scenario: Maintenance script needs a governance or orchestration helper
 
-- GIVEN a Temporal maintenance command that depends on a helper outside its allowed static import boundary
+- GIVEN a Temporal maintenance command that depends on a helper outside its allowed static import
+  boundary
 - WHEN the script resolves that dependency
 - THEN it MUST do so through the approved runtime-loading path or local fallback
 - AND the architecture gate MUST not detect a static cross-layer import violation
@@ -36,16 +38,18 @@ as shared library modules or re-implementing duplicated policy logic inline.
 
 #### Scenario: script entrypoint needs shared runtime logic
 
-- GIVEN a script under [`scripts/maintenance/`](../../../../../scripts/maintenance/),
-  [`scripts/run/`](../../../../../scripts/run/), or
-  [`scripts/generate/`](../../../../../scripts/generate/) needs reusable runtime or proof logic
+- GIVEN a script under
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/commands/maintenance/`][ref-1]
+  or
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/`][ref-2]
+  needs reusable runtime or proof logic
 - WHEN maintainers factor that behavior for reuse
 - THEN the canonical implementation MUST live under `di_effect_tooling.repo`
 - AND the script entrypoint MUST delegate to that package-owned surface instead of another script
 
 #### Scenario: direct script execution remains valid after canonicalization
 
-- GIVEN an operator runs one touched entrypoint through `python scripts/...`
+- GIVEN an operator launches one touched entrypoint directly from its file path
 - WHEN the entrypoint initializes its repo-local import context
 - THEN it MUST bootstrap before any repo-local script imports that still require that context
 - AND the delegated package-owned runtime behavior MUST remain executable through the direct script
@@ -66,10 +70,10 @@ before importing repo-local `di_effect_tooling.repo.quality_tool_inventory_*` he
 those entrypoints MUST keep the tracked helper modules importable even when the host process has
 already loaded an older installed `di_effect_tooling` package.
 
-#### Scenario: Direct script execution resolves tracked helper modules
+#### Scenario: Command-plane execution resolves tracked helper modules
 
-- GIVEN a maintainer runs `python scripts/generate/generate_quality_tool_inventory.py --help` from
-  a repository checkout
+- GIVEN a maintainer runs `di-effect repo quality-inventory generate --help` from a repository
+  checkout
 - AND the host environment may contain an older installed `di_effect_tooling` package
 - WHEN the quality inventory generator loads its shared analysis or Markdown helper modules
 - THEN it MUST bootstrap the checkout's repo root and package `src` paths before those helper
@@ -80,9 +84,12 @@ already loaded an older installed `di_effect_tooling` package.
 #### Scenario: Preloaded package state still resolves checkout-local helper modules
 
 - GIVEN the host process has already imported `di_effect_tooling` from a non-checkout installation
-- WHEN a quality inventory script module is imported through the tracked `scripts.*` package
-  surface
+- WHEN a quality inventory script module is imported through the tracked
+  `di_effect_tooling.repo.quality_tool_inventory.cli.generate` package surface
 - THEN the entrypoint bootstrap MUST extend the loaded package search path so the checkout-local
   `di_effect_tooling.repo.quality_tool_inventory_*` modules remain importable
-- AND the script MUST continue delegating inventory implementation to the tracked package-layer
-  helper modules rather than reviving duplicate script-private helpers
+- AND the entrypoint MUST continue delegating inventory implementation to the tracked package-layer
+  helper modules rather than reviving duplicate execution-surface private helpers
+
+[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/maintenance/
+[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/maintenance/

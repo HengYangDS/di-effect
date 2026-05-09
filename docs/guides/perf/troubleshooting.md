@@ -337,21 +337,21 @@ class Service:
 
 **Symptoms**:
 
-- `ResourceLimitError` thrown
+- `ResolutionDepthExceededError` thrown
 - `max_resolution_depth` exceeded
 - Circular dependency suspected
 
 **Diagnosis**:
 
 ```python
-from di_effect_core.exceptions.resource import ResourceLimitError
+from di_effect_core.exceptions.runtime.depth import ResolutionDepthExceededError
 import logging
 
 logger = logging.getLogger(__name__)
 
 try:
     service = injector.resolve(MyService)
-except ResourceLimitError as e:
+except ResolutionDepthExceededError as e:
     logger.error("Limit exceeded: %s", e.limit_name)
     logger.error("Limit value: %s", e.limit_value)
     logger.error("Actual value: %s", e.actual_value)
@@ -364,7 +364,7 @@ except ResourceLimitError as e:
 ```python
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 config = DIConfig(limits=ResourceLimits(max_resolution_depth=200))  # Default: 100
 injector = Injector(config=config)
@@ -406,7 +406,7 @@ class ServiceB:
 **Diagnosis**:
 
 ```bash
-pytest tests/benchmarks/ -v --benchmark-columns=min,max,mean,stddev
+di-effect test benchmarks -- -v --benchmark-columns=min,max,mean,stddev
 ```
 
 **Solutions**:
@@ -414,7 +414,7 @@ pytest tests/benchmarks/ -v --benchmark-columns=min,max,mean,stddev
 #### Increase warmup
 
 ```bash
-pytest tests/benchmarks/ \
+di-effect test benchmarks -- \
   --benchmark-warmup=on \
   --benchmark-warmup-iterations=10
 ```
@@ -422,13 +422,13 @@ pytest tests/benchmarks/ \
 #### Disable garbage collection
 
 ```bash
-pytest tests/benchmarks/ --benchmark-disable-gc
+di-effect test benchmarks -- --benchmark-disable-gc
 ```
 
 #### Run more iterations
 
 ```bash
-pytest tests/benchmarks/ \
+di-effect test benchmarks -- \
   --benchmark-min-rounds=100 \
   --benchmark-min-time=5
 ```
@@ -559,7 +559,7 @@ Before deploying to production:
 
 ```python
 ## Run diagnostics
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 snapshot = injector.diagnostics()
 print(snapshot)
@@ -580,7 +580,7 @@ logger.info("Metrics: %s", metrics)
 
 ```python
 ## Minimal example that reproduces issue
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 import attrs
 
 

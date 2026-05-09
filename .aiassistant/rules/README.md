@@ -14,8 +14,8 @@ These files are thin adapters for JetBrains AI Assistant project rules.
 - Use [`self-review.md`](self-review.md) as the **Path to rules for AI Self-Review** target.
 - Attach the scoped rule files below via **By file patterns** in PyCharm AI Assistant settings:
 
-  - [`python-implementation.md`](python-implementation.md): `packages/**`, `scripts/**`, `tests/**`, [`conftest.py`](../../conftest.py),
-    [`sitecustomize.py`](../../sitecustomize.py)
+  - [`python-implementation.md`](python-implementation.md): `packages/**`, `tests/**`,
+    [`conftest.py`](../../conftest.py), [`sitecustomize.py`](../../sitecustomize.py)
   - [`docs-governance.md`](docs-governance.md): `docs/**`, `rules/**`
   - [`openspec-workflow.md`](openspec-workflow.md): `openspec/**`
   - [`mcp-tooling.md`](mcp-tooling.md): `.config/tooling/mcp/**`, `tools/mcp/**`, `.ai/mcp/**`,

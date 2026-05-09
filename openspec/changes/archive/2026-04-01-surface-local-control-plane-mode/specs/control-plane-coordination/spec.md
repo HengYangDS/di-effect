@@ -7,12 +7,12 @@
 ### Requirement: Local-First Runtime Surfaces Report Mutation And Authority Planes
 
 Local-first control-plane runtime surfaces MUST disclose when task mutation is happening under
-`var/tools/agents/*` while executable authority is configured on another provider.
+`var/tools/control_plane/*` while executable authority is configured on another provider.
 
 #### Scenario: doctor and status show split authority
 
 - GIVEN work-tracking policy configures `youtrack` as the single-master provider
-- AND `python -m di_effect_cli.agents.cli` is still mutating local control-plane state
+- AND `di-effect control-plane` is still mutating local control-plane state
 - WHEN `doctor` or `status --json` renders the current runtime state
 - THEN the output MUST include the local mutation plane
 - AND it MUST include the configured authority plane

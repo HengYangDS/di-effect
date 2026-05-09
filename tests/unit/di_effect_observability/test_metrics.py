@@ -1,44 +1,46 @@
-"""Tests for observability metrics plugin."""
+"""Tests for di_effect_observability.plugins.metrics."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-import di_effect_observability.metrics as metrics_module
+import pytest
+
+import di_effect_observability.plugins.metrics as metrics_module
 from di_effect_core.events.envelope import build_event
 
 # ============================================================================
-# Helpers
+# Fakes
 # ============================================================================
 
 
 class DummyCounter:
-    def __init__(self, name, documentation, labelnames):
+    def __init__(self, name: object, documentation: object, labelnames: object) -> None:
         self.name = name
         self.documentation = documentation
         self.labelnames = labelnames
         self.calls = []
 
-    def labels(self, **labels):
+    def labels(self, **labels: object) -> object:
         self.calls.append(('labels', labels))
         return self
 
-    def inc(self):
+    def inc(self) -> None:
         self.calls.append(('inc', None))
 
 
 class DummyHistogram:
-    def __init__(self, name, documentation, labelnames):
+    def __init__(self, name: object, documentation: object, labelnames: object) -> None:
         self.name = name
         self.documentation = documentation
         self.labelnames = labelnames
         self.calls = []
 
-    def labels(self, **labels):
+    def labels(self, **labels: object) -> object:
         self.calls.append(('labels', labels))
         return self
 
-    def observe(self, value):
+    def observe(self, value: object) -> None:
         self.calls.append(('observe', value))
 
 
@@ -48,18 +50,26 @@ class DummyPrometheus:
     available = True
 
     @staticmethod
-    def require(_feature):
+    def require(_feature: object) -> object:
         return DummyPrometheus
 
 
 class DummyCollector:
-    def __init__(self):
+    def __init__(self) -> None:
         self.events = []
 
-    def increment(self, metric_name, tags=None, documentation=''):
+    def increment(
+        self, metric_name: object, tags: object = None, documentation: object = ''
+    ) -> None:
         self.events.append(('inc', metric_name, tags or {}, documentation))
 
-    def record_duration(self, metric_name, duration_ms, tags=None, documentation=''):
+    def record_duration(
+        self,
+        metric_name: object,
+        duration_ms: object,
+        tags: object = None,
+        documentation: object = '',
+    ) -> None:
         self.events.append(('dur', metric_name, duration_ms, tags or {}, documentation))
 
 
@@ -68,7 +78,7 @@ class DummyCollector:
 # ============================================================================
 
 
-def test_metrics_collector_records(monkeypatch):
+def test_metrics_collector_records(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(metrics_module, '_PROMETHEUS', DummyPrometheus)
     collector = metrics_module.MetricsCollector()
 
@@ -87,7 +97,7 @@ def test_metrics_collector_records(monkeypatch):
     assert collector.histograms['duration'] is histogram
 
 
-def test_metrics_collector_no_prometheus(monkeypatch):
+def test_metrics_collector_no_prometheus(monkeypatch: pytest.MonkeyPatch) -> None:
     class MissingPrometheus:
         available = False
 
@@ -99,7 +109,7 @@ def test_metrics_collector_no_prometheus(monkeypatch):
     assert collector.histograms == {}
 
 
-def test_metrics_plugin_emits_events(monkeypatch):
+def test_metrics_plugin_emits_events(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(metrics_module, '_PROMETHEUS', DummyPrometheus)
     collector = DummyCollector()
     plugin = metrics_module.MetricsPlugin(collector=collector, enabled=True)
@@ -133,7 +143,7 @@ def test_metrics_plugin_emits_events(monkeypatch):
     assert 'work' in comp_keys
 
 
-def test_metrics_plugin_disabled_when_missing(monkeypatch):
+def test_metrics_plugin_disabled_when_missing(monkeypatch: pytest.MonkeyPatch) -> None:
     class MissingPrometheus:
         available = False
 
@@ -153,7 +163,9 @@ def test_metrics_plugin_disabled_when_missing(monkeypatch):
     )
 
 
-def test_metrics_plugin_ignores_missing_labels_and_non_numeric_duration(monkeypatch):
+def test_metrics_plugin_ignores_missing_labels_and_non_numeric_duration(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setattr(metrics_module, '_PROMETHEUS', DummyPrometheus)
     collector = DummyCollector()
     plugin = metrics_module.MetricsPlugin(collector=collector, enabled=True)
@@ -177,13 +189,13 @@ def test_metrics_plugin_ignores_missing_labels_and_non_numeric_duration(monkeypa
     assert not any(entry[0] == 'dur' for entry in collector.events)
 
 
-def test_metrics_plugin_disabled_without_collector():
+def test_metrics_plugin_disabled_without_collector() -> None:
     plugin = metrics_module.MetricsPlugin(enabled=False)
     assert plugin.enabled is False
     assert plugin.collector is None
 
 
-def test_get_metrics_collector_returns_singleton(monkeypatch):
+def test_get_metrics_collector_returns_singleton(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(metrics_module, '_metrics_collector', None)
     collector = metrics_module.get_metrics_collector()
     assert collector is metrics_module.get_metrics_collector()

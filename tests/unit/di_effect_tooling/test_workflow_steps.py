@@ -1,9 +1,10 @@
-"""Tests for di_effect_tooling.workflow.steps."""
+"""Tests for di_effect_tooling.workflow.execution.support.steps."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
+import time
 from pathlib import Path
 from typing import List
 from typing import Mapping
@@ -13,18 +14,18 @@ from typing import Tuple
 
 import pytest
 
-from di_effect_tooling.workflow.steps import resolve_parallel_workers
-from di_effect_tooling.workflow.steps import run_labeled_command
-from di_effect_tooling.workflow.steps import run_labeled_steps_partitioned
-from di_effect_tooling.workflow.steps import run_labeled_steps_serial
-from di_effect_tooling.workflow.steps import run_labeled_steps_with_records
+from di_effect_tooling.workflow.execution.support.steps import resolve_parallel_workers
+from di_effect_tooling.workflow.execution.support.steps import run_labeled_command
+from di_effect_tooling.workflow.execution.support.steps import run_labeled_steps_partitioned
+from di_effect_tooling.workflow.execution.support.steps import run_labeled_steps_serial
+from di_effect_tooling.workflow.execution.support.steps import run_labeled_steps_with_records
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_run_labeled_steps_serial_stops_on_failure():
+def test_run_labeled_steps_serial_stops_on_failure() -> None:
     calls: List[Tuple[str, ...]] = []
 
     def execute(command: Sequence[str], env: Optional[Mapping[str, str]], cwd: Path) -> int:
@@ -39,7 +40,7 @@ def test_run_labeled_steps_serial_stops_on_failure():
     ]
     exit_code = run_labeled_steps_serial(
         steps,
-        cwd=Path('.'),
+        cwd=Path(),
         emit=lambda message: None,
         execute=execute,
     )
@@ -47,7 +48,7 @@ def test_run_labeled_steps_serial_stops_on_failure():
     assert calls == [('ok',), ('fail',)]
 
 
-def test_run_labeled_steps_partitioned_short_circuits_after_primary_failure():
+def test_run_labeled_steps_partitioned_short_circuits_after_primary_failure() -> None:
     calls: List[Tuple[str, ...]] = []
 
     def execute(command: Sequence[str], env: Optional[Mapping[str, str]], cwd: Path) -> int:
@@ -62,7 +63,7 @@ def test_run_labeled_steps_partitioned_short_circuits_after_primary_failure():
     ]
     exit_code = run_labeled_steps_partitioned(
         steps,
-        cwd=Path('.'),
+        cwd=Path(),
         emit=lambda message: None,
         execute=execute,
         primary_count=2,
@@ -72,7 +73,7 @@ def test_run_labeled_steps_partitioned_short_circuits_after_primary_failure():
     assert calls == [('primary-ok',), ('primary-fail',)]
 
 
-def test_run_labeled_steps_partitioned_returns_secondary_failure():
+def test_run_labeled_steps_partitioned_returns_secondary_failure() -> None:
     calls: List[Tuple[str, ...]] = []
 
     def execute(command: Sequence[str], env: Optional[Mapping[str, str]], cwd: Path) -> int:
@@ -87,7 +88,7 @@ def test_run_labeled_steps_partitioned_returns_secondary_failure():
     ]
     exit_code = run_labeled_steps_partitioned(
         steps,
-        cwd=Path('.'),
+        cwd=Path(),
         emit=lambda message: None,
         execute=execute,
         primary_count=1,
@@ -98,23 +99,59 @@ def test_run_labeled_steps_partitioned_returns_secondary_failure():
     assert sorted(calls[1:]) == [('secondary-fail',), ('secondary-ok',)]
 
 
-def test_resolve_parallel_workers_obeys_override_and_cap():
+def test_run_labeled_steps_partitioned_prefers_input_order_failure() -> None:
+    calls: List[Tuple[str, ...]] = []
+    delays = {
+        'secondary-first': 0.03,
+        'secondary-second': 0.01,
+    }
+    exit_codes = {
+        'secondary-first': 7,
+        'secondary-second': 9,
+    }
+
+    def execute(command: Sequence[str], env: Optional[Mapping[str, str]], cwd: Path) -> int:
+        del env, cwd
+        calls.append(tuple(command))
+        time.sleep(delays.get(command[0], 0.0))
+        return exit_codes.get(command[0], 0)
+
+    steps = [
+        {'label': 'primary', 'command': ['primary-ok']},
+        {'label': 'secondary-1', 'command': ['secondary-first']},
+        {'label': 'secondary-2', 'command': ['secondary-second']},
+    ]
+    exit_code = run_labeled_steps_partitioned(
+        steps,
+        cwd=Path(),
+        emit=lambda message: None,
+        execute=execute,
+        primary_count=1,
+        max_workers=2,
+    )
+
+    assert exit_code == 7
+    assert calls[0] == ('primary-ok',)
+    assert sorted(calls[1:]) == [('secondary-first',), ('secondary-second',)]
+
+
+def test_resolve_parallel_workers_obeys_override_and_cap() -> None:
     assert resolve_parallel_workers(0) == 1
     assert resolve_parallel_workers(10, override=0) == 1
     assert resolve_parallel_workers(10, override=8) == 8
     assert resolve_parallel_workers(10, cap=2) == 2
 
 
-def test_run_labeled_steps_serial_requires_command_key():
+def test_run_labeled_steps_serial_requires_command_key() -> None:
     with pytest.raises(ValueError, match='Step mapping missing required key: command'):
         run_labeled_steps_serial(
             [{'label': 'missing-command'}],
-            cwd=Path('.'),
+            cwd=Path(),
             emit=lambda message: None,
         )
 
 
-def test_run_labeled_steps_with_records_collects_and_returns_required_failure():
+def test_run_labeled_steps_with_records_collects_and_returns_required_failure() -> None:
     calls: List[Tuple[str, ...]] = []
 
     def execute(command: Sequence[str], env: Optional[Mapping[str, str]], cwd: Path) -> int:
@@ -134,7 +171,7 @@ def test_run_labeled_steps_with_records_collects_and_returns_required_failure():
     ]
     records, exit_code = run_labeled_steps_with_records(
         steps,
-        cwd=Path('.'),
+        cwd=Path(),
         emit=lambda message: None,
         execute=execute,
         continue_on_failure=False,
@@ -144,7 +181,7 @@ def test_run_labeled_steps_with_records_collects_and_returns_required_failure():
     assert calls == [('ok',), ('optional-fail',), ('required-fail',)]
 
 
-def test_run_labeled_command_emits_failure_with_exit_code():
+def test_run_labeled_command_emits_failure_with_exit_code() -> None:
     emitted = []
 
     def execute(command: Sequence[str], env: Optional[Mapping[str, str]], cwd: Path) -> int:
@@ -154,7 +191,7 @@ def test_run_labeled_command_emits_failure_with_exit_code():
     exit_code = run_labeled_command(
         'demo-step',
         ['demo'],
-        cwd=Path('.'),
+        cwd=Path(),
         emit=emitted.append,
         execute=execute,
     )

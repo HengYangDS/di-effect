@@ -2,7 +2,7 @@
 
 - **Doc ID**: DOC-GUIDE-171
 - **Status**: Active
-- **Last Updated**: 2026-03-08
+- **Last Updated**: 2026-04-23
 - **Owner**: Architecture Committee
 - **Reference map**: [Guides - Reference](README.md)
 - **Back**: [Guides - Reference](README.md)
@@ -19,61 +19,46 @@ governed, Docker-only, continuously improving system.
 Baseline and Guardrails:
 
 - Goal: Docker runtime must be healthy, orphan-free, and CI-emulation-ready.
-- Entry:
-  `just rollout-autonomy-baseline`
-- Success:
-  `manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy`
+- Entry: `just rollout-autonomy-baseline`
+- Success: `di-effect repo temporal runtime doctor --require-running --require-healthy`
   `--require-orphan-free --require-ci-emulation` returns 0.
-- Failure handling:
-  `just autonomy-host-runtime-residue-clean`, then `just autonomy-doctor`.
+- Failure handling: `just autonomy-host-runtime-residue-clean`, then `just autonomy-doctor`.
 
-Opportunity Discovery:
+Opportunity Scan:
 
 - Goal: refresh refactor and skill opportunities from current telemetry.
-- Entry:
-  `just rollout-autonomy-opportunity-discovery`
-- Success:
-  artifacts refreshed under `var/artifacts/refactor/` and `var/artifacts/skills/`.
+- Entry: `just rollout-autonomy-opportunity-scan`
+- Success: artifacts refreshed under `var/artifacts/refactor/` and `var/artifacts/skills/`.
 
 Refactor Planning Sync:
 
 - Goal: move qualified refactor opportunities into governed task backlog.
-- Entry:
-  `just rollout-autonomy-refactor-sync`
-- Success:
-  `sync_refactor_opportunity_tasks --apply` creates/updates task board entries.
+- Entry: `just rollout-autonomy-refactor-sync`
+- Success: `di-effect repo opportunity refactor-sync --apply` creates/updates task board entries.
 
 Architecture Abstraction:
 
 - Goal: extract cross-file abstraction opportunities using graph + recommendation pipeline.
-- Entry:
-  `just rollout-autonomy-architecture-abstraction`
-- Success:
-  `graph_index.json` and `abstraction_recommendations.{json,md}` are generated.
+- Entry: `just rollout-autonomy-architecture-abstraction`
+- Success: `graph_index.json` and `abstraction_recommendations.{json,md}` are generated.
 
 Runtime and Matrix Verification:
 
 - Goal: verify CI emulation and tox compatibility coverage (3.6-3.13) in Docker.
-- Entry:
-  `just rollout-autonomy-runtime-matrix`
-- Success:
-  CI emulators matrix passes and tox Docker matrix report is green.
+- Entry: `just rollout-autonomy-runtime-matrix`
+- Success: CI emulators matrix passes and tox Docker matrix report is green.
 
 Learning Loop:
 
 - Goal: tune skill opportunity weights and sync evolved tasks.
-- Entry:
-  `just rollout-autonomy-learning-loop`
-- Success:
-  weights + opportunity task reports are refreshed without policy violations.
+- Entry: `just rollout-autonomy-learning-loop`
+- Success: weights + opportunity task reports are refreshed without policy violations.
 
 Governance Consistency:
 
 - Goal: enforce collaboration and policy gates before concluding rollout.
-- Entry:
-  `just rollout-autonomy-governance-consistency`
-- Success:
-  collaboration gate + policy gate pass.
+- Entry: `just rollout-autonomy-governance-consistency`
+- Success: collaboration gate + policy gate pass.
 
 ---
 
@@ -88,8 +73,8 @@ just rollout-autonomy-foundation
 Programmatic runner with report:
 
 ```bash
-python -m scripts.maintenance.run_autonomy_foundation_rollout
-python -m scripts.maintenance.run_autonomy_foundation_rollout --fast
+di-effect repo temporal cycle --profile unattended
+di-effect repo temporal cycle --profile fast
 ```
 
 Report:
@@ -100,10 +85,9 @@ Report:
 
 ## Rollback and Safety
 
-- Runtime rollback:
-  `just autonomy-stop` then `just autonomy-start`.
-- Host runtime residue cleanup:
-  `just autonomy-host-runtime-residue-check`, `just autonomy-host-runtime-residue-clean`.
+- Runtime rollback: `just autonomy-stop` then `just autonomy-start`.
+- Host runtime residue cleanup: `just autonomy-host-runtime-residue-check`,
+  `just autonomy-host-runtime-residue-clean`.
 - Destructive refactor must stay evidence-tagged:
   `just destructive-refactor-lane evidence_tag=<tag>`.
 

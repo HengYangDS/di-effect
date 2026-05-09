@@ -1,88 +1,96 @@
-# Layer 4: Advanced Topics
+# Advanced Topics
+
+Use this surface only for larger refactors, extension points, and API evolution. Small changes use
+[Decision Lookup](decision_lookup.md).
 
 ---
 
-## Guidance
+## Contract
 
-### Decision Frameworks
+| Field     | Resolution                                                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Authority | [rules/guidelines.md](../guidelines.md), [system/tao.md](../../system/tao.md), public API registry, ADR/DEC, and SSOT owners.   |
+| Trigger   | A larger refactor, repeated duplication, extension point, public API transition, or performance trade-off is being evaluated.   |
+| Action    | Score the change, choose reuse/extend/extract/new, update durable owners first, and delete parallel surfaces instead of shims.  |
+| Evidence  | Refactor metrics, focused tests, policy gates, public API registry/ADR evidence when relevant, and reduced owner/call-path set. |
+| Stop      | No owner reduction, no proof of repeated need, public API drift without registry/ADR, or compatibility shell as default plan.   |
 
-#### Trade-off Hierarchy (High weight wins)
+---
 
-| Factor          | Weight | Decision Rule                 | Hard Constraint              |
-| --------------- | ------ | ----------------------------- | ---------------------------- |
-| Simplicity      | High   | Fewer parts wins              | > 3 components = too complex |
-| Maintainability | High   | Understandable in 6mo wins    | > 15 min = refactor          |
-| Risk            | High   | Smaller blast radius wins     | System-wide failure = no     |
-| Performance     | Medium | Profiled hot path wins        | User lag = must fix          |
-| Extensibility   | Medium | Supports next 2 features wins | Locked design = debt         |
+## Decision Frameworks
 
-#### Refactoring Priority
+### Trade-off Hierarchy
 
-(See [Trade-off Hierarchy](#trade-off-hierarchy-high-weight-wins) for the weighting model:
-`Priority = (Impact x Frequency) / Cost`)
+| Rank | Factor          | Rule                                                                          |
+| ---- | --------------- | ----------------------------------------------------------------------------- |
+| 1    | Correctness     | Broken behavior or contract drift blocks convenience.                         |
+| 2    | Safety          | Prevent data loss, secret exposure, and destructive scope expansion.          |
+| 3    | Simplicity      | Fewer semantic owners win when behavior stays explicit.                       |
+| 4    | Maintainability | If a future maintainer needs more than 15 minutes to locate the owner, split. |
+| 5    | Performance     | Optimize only after profiling evidence crosses the trigger.                   |
 
-#### Scoring (1-10)
+### Refactoring Priority
 
-- Impact: cosmetic -> SOLID fix -> architecture
-- Frequency: < 10/day -> 1K/day
-- Cost: < 1hr -> 8+ hrs
+Use `priority = impact * frequency / cost`. Act immediately when priority is above 15, schedule when
+it is 10-15, and defer below 10 unless a gate already fails.
 
-#### Thresholds
+### Thresholds
 
-> 15: Immediate | 10-15: Schedule | < 10: Defer
+- Impact: cosmetic = 1, local SOLID/DRY fix = 5, architecture or policy owner fix = 10.
+- Frequency: rare = 1, repeated per day = 5, repeated per workflow/gate = 10.
+- Cost: under 1 hour = 1, same-day = 3, multi-day = 8, multi-week = 13.
 
-### Refactoring Strategies
+---
 
-#### Four-Phase Methodology
+## Refactoring Strategies
 
-1. **Understand**: Characterization tests (> 80%), bug patterns, dependency map
-1. **Define**: Check SOLID/DRY/MECE (fix if > 2 violations), match patterns (> 30% complexity
-   reduction)
-1. **Implement**: Single principle/commit, tests green, reversible, < 200 lines diff
-1. **Validate**: LOC -20% (DRY), CCN < 10, coupling -30% (DI), test speed < 10% slower
+### Four-Phase Methodology
 
-#### Rule of Three
+1. Understand: read owner docs, failing gates, import graph, and characterization tests.
+1. Define: state the semantic owner, deleted duplicate owners, and evidence gates.
+1. Implement: move callers to the owner; do not preserve alias or forwarding shells.
+1. Validate: prove lower LOC/CCN or fewer dependency edges, then run scoped gates.
 
-1st -> Concrete | 2nd -> Tolerate | 3rd -> **Abstract**
+### Rule of Three
 
-#### Risk
+First occurrence stays concrete. Second occurrence is tolerated with notes only when it does not add
+a second owner. Third occurrence must extract to the semantic owner.
 
-Low (< 1d) -> Tests green | Medium (1-3d) -> Integration tests + review | High (1-2w) -> Feature
-flags + rollout
+### Risk
 
-#### Refactoring Metrics (Track monthly)
+- Low: local code/config, narrow tests.
+- Medium: package boundary or command behavior, integration tests plus policy gates.
+- High: public API, architecture, security, data migration, or provider integration; update
+  ADR/DEC/SSOT before code.
 
-#### Coupling Metrics
+### Refactoring Metrics
 
-- Dependency count = distinct first-party module imports (exclude stdlib/third-party).
-- Average dependencies per module: < 3 (excellent)
-- Circular dependencies: 0 (mandatory)
-- Import chain depth (longest first-party chain): \<= 4
+- Distinct first-party imports per module: \<= 3 target.
+- First-party import chain depth: \<= 4.
+- Circular dependencies: 0.
+- CCN per touched function: \<= 10.
+- Net result for a convergence refactor: fewer owners, fewer call paths, or fewer gates with the
+  same behavioral coverage.
 
-#### Extensibility Metrics
+---
 
-- When adding an extension point, add or reuse a Protocol; do not add concrete-only extension
-  points.
-- Hook coverage >= 80% of lifecycle events (start, success, failure, teardown).
-- At least one reference plugin exists for each lifecycle event hook.
+## API Evolution
 
-#### Code Quality
+### Active Repo Rule
 
-- Linting errors: 0
-- Test coverage: >= 95%
-- Type checking: 100% pass rate
+Do not add deprecation wrappers, alias shells, or side-by-side forwarding APIs as the default
+evolution mechanism. Move callers to the canonical owner in the same change.
 
-### API Evolution
+### Public API Changes
 
-#### Four-Phase Model
+- If the API is externally supported, update the public API registry and governing ADR/DEC before
+  implementation.
+- A transition surface is allowed only when the registry/ADR declares it, names its owner, names its
+  removal gate, and includes tests that fail after the removal window.
+- Internal package APIs do not get compatibility shells; update imports directly.
 
-1. **Add** (v0.5): Keep old + add new side-by-side
-1. **Document** (v0.5): Deprecation warnings + migration guide
-1. **Deprecate** (v0.6-0.9): 3+ minor versions grace period
-1. **Remove** (v1.0): Major version bump, old API deleted
+### Versioning
 
-#### Versioning
-
-- MAJOR: breaking changes
-- MINOR: new features, backward-compatible
-- PATCH: bug fixes
+- MAJOR: breaking public API changes.
+- MINOR: new supported public capabilities.
+- PATCH: compatible fixes with no new public surface.

@@ -6,19 +6,23 @@
 
 import pytest
 
-from di_effect_tooling.repo.root import repo_root
+from di_effect_tooling.repo.runtime.paths.root import repo_root
 from tests._json import load_json_mapping_file
 
 # ============================================================================
-# Fixtures
+# Test Data
 # ============================================================================
 
 _ROOT = repo_root()
 _MANIFEST = _ROOT / 'docs' / '_meta' / 'agent_manifest.json'
 
+# ============================================================================
+# Fixtures
+# ============================================================================
+
 
 @pytest.fixture
-def manifest():
+def manifest() -> object:
     if not _MANIFEST.exists():
         pytest.skip('agent_manifest.json not generated')
     return load_json_mapping_file(_MANIFEST)
@@ -29,7 +33,7 @@ def manifest():
 # ============================================================================
 
 
-def test_stable_paths_all_exist(manifest):
+def test_stable_paths_all_exist(manifest: object) -> None:
     """Every stable path declared in the manifest must resolve to a real file."""
     missing = []
     for entry in manifest.get('stable_paths', []):
@@ -39,7 +43,7 @@ def test_stable_paths_all_exist(manifest):
     assert not missing, f'Stable paths not found on disk: {missing}'
 
 
-def test_stable_paths_have_required_fields(manifest):
+def test_stable_paths_have_required_fields(manifest: object) -> None:
     """Each stable path entry must have path, reason, consumers."""
     for i, entry in enumerate(manifest.get('stable_paths', [])):
         assert 'path' in entry, f'Entry {i} missing path'
@@ -47,12 +51,12 @@ def test_stable_paths_have_required_fields(manifest):
         assert 'consumers' in entry, f'Entry {i} missing consumers'
 
 
-def test_manifest_has_generated_flag(manifest):
+def test_manifest_has_generated_flag(manifest: object) -> None:
     """Manifest must declare it was auto-generated."""
     assert manifest.get('generated') is True
 
 
-def test_no_duplicate_stable_paths(manifest):
+def test_no_duplicate_stable_paths(manifest: object) -> None:
     """No two stable path entries should share the same path."""
     paths = [e['path'] for e in manifest.get('stable_paths', [])]
     assert len(paths) == len(set(paths)), (

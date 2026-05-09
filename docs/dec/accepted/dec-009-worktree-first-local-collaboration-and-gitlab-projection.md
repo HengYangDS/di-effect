@@ -4,7 +4,7 @@ status: accepted
 owner: architecture-committee
 date: 2026-04-07
 updated: 2026-04-07
-summary: Adopt worktree-first local collaboration, GitLab remote projection, and retire YouTrack/fixed-seat canonical semantics.
+summary: Adopt worktree-first local collaboration, GitLab remote projection, and remove second-authority/fixed-seat canonical semantics.
 supersedes:
   - DEC-006-enterprise-agentic-control-plane
   - DEC-007-provider-boundary-and-single-master-enforcement
@@ -24,14 +24,18 @@ links:
 
 - `git worktree` is the canonical local parallel mutation substrate.
 - GitLab is the canonical remote projection surface for review, CI, merge, and rebuild.
-- `YouTrack` is retired from the canonical active workflow.
+- `control_plane` is the only canonical active workflow authority.
 - Fixed seat counts are not canonical architecture.
+
+---
 
 ## Context
 
 The repository needs strong local-first parallelism and durable remote collaboration, but the
-historical `YouTrack + fixed seat` model overfit one coordination shape and introduced avoidable
-semantic residue.
+historical second-authority + fixed-seat model overfit one coordination shape and introduced
+avoidable semantic residue.
+
+---
 
 ## Decision
 
@@ -39,17 +43,22 @@ semantic residue.
 - The primary checkout on `dev` remains the coordination and integration root.
 - Remote publication happens only through `submit/*`.
 - GitLab remains the remote projection surface.
-- `YouTrack` may remain temporarily as compatibility residue only; it is no longer canonical.
+- No second-authority residue is canonical.
 - Worker specialization remains useful, but worker counts are dynamic and not fixed by architecture.
+
+---
 
 ## Consequences
 
 - Local parallelism remains strong while the semantic kernel becomes simpler.
 - Remote collaboration and disaster rebuild remain available.
-- Historical `YouTrack` and fixed-seat assumptions must be pruned from active docs and tooling.
+- Historical second-authority and fixed-seat assumptions must be pruned from active docs and
+  tooling.
+
+---
 
 ## Alternatives Considered
 
-- Keep `YouTrack` as canonical task authority (rejected: unnecessary second center).
+- Keep a second authority as canonical task authority (rejected: unnecessary second center).
 - Keep fixed seat counts as architecture (rejected: overfit historical org shape).
 - Make GitLab local execution truth (rejected: violates local-first runtime boundary).

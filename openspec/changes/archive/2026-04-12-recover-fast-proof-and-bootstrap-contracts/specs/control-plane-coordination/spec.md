@@ -15,8 +15,8 @@ clearing through one shared helper layer so local-first coordination semantics s
 - GIVEN one task, integration, or archive helper needs the upstream name for a specific local branch
 - WHEN it calls the shared upstream resolver with that explicit branch name
 - THEN the resolver MUST inspect the named branch instead of the current HEAD branch
-- AND it MUST return one stable string result that downstream bootstrap or archive flows can
-  consume without `None` special cases
+- AND it MUST return one stable string result that downstream bootstrap or archive flows can consume
+  without `None` special cases
 
 #### Scenario: local archive helpers avoid private Windows path dependencies
 

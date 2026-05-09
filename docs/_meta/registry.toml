@@ -2,7 +2,7 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-04-13"
+updated = "2026-05-09"
 source = "docos"
 
 [[domains]]
@@ -163,7 +163,7 @@ path = "adr/accepted/adr-001-immutability.md"
 title = "ADR-001: Core Data Structure Immutability"
 type = "spec"
 domain = "ADR"
-status = "active"
+status = "accepted"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
@@ -343,7 +343,7 @@ path = "adr/accepted/adr-015-opentelemetry.md"
 title = "ADR-015: Optional OpenTelemetry Integration"
 type = "spec"
 domain = "ADR"
-status = "active"
+status = "accepted"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
@@ -451,7 +451,7 @@ path = "adr/accepted/adr-025-optional-dependencies.md"
 title = "ADR-025: Optional Dependency Resolution Policy"
 type = "spec"
 domain = "ADR"
-status = "active"
+status = "accepted"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
@@ -543,8 +543,8 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-ADR-032"
-path = "adr/accepted/adr-032-compatibility-base-boundary.md"
-title = "ADR-032: Compatibility Package Boundary"
+path = "adr/accepted/adr-032-python-portability-boundary.md"
+title = "ADR-032: Python Portability Package Boundary"
 type = "decision"
 domain = "ADR"
 status = "accepted"
@@ -619,7 +619,7 @@ path = "adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md"
 title = "ADR-038: Repo Ontology and Projection Control Plane"
 type = "decision"
 domain = "ADR"
-status = "active"
+status = "accepted"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
@@ -631,7 +631,7 @@ path = "adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-
 title = "ADR-039: Unified Subject-Transition Kernel and Docker-First Local Persistence"
 type = "spec"
 domain = "ADR"
-status = "active"
+status = "accepted"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
@@ -643,7 +643,7 @@ path = "adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md"
 title = "ADR-040: Package Topology and Canonical Host Convergence"
 type = "spec"
 domain = "ADR"
-status = "active"
+status = "accepted"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
@@ -655,7 +655,7 @@ path = "adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md"
 title = "ADR-041: MECE Package Ontology and Extension Modes"
 type = "spec"
 domain = "ADR"
-status = "active"
+status = "accepted"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
@@ -703,11 +703,11 @@ path = "adr/archive/adr-019-visualization.md"
 title = "ADR-019: Dependency Graph Visualization"
 type = "spec"
 domain = "ADR"
-status = "active"
+status = "superseded"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-ADR-038"
@@ -1144,13 +1144,13 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ADR-041"
 path = "adr/templates/adr-template.md"
-title = "ADR-XXX: [English Title]"
+title = "ADR-0000: [English Title]"
 type = "template"
 domain = "ADR"
 status = "draft"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
+source_of_truth = false
 notes = ""
 
 [[documents]]
@@ -1591,7 +1591,7 @@ path = "dec/accepted/dec-001-open-spec-governance.md"
 title = "OpenSpec Governance"
 type = "decision"
 domain = "DEC"
-status = "active"
+status = "accepted"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
@@ -1603,7 +1603,7 @@ path = "dec/accepted/dec-002-architecture-tooling-structurizr.md"
 title = "Architecture Tooling Baseline (Structurizr)"
 type = "decision"
 domain = "DEC"
-status = "active"
+status = "accepted"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
@@ -1615,7 +1615,7 @@ path = "dec/accepted/dec-003-architecture-tooling-likec4.md"
 title = "Architecture Tooling Baseline (LikeC4)"
 type = "decision"
 domain = "DEC"
-status = "active"
+status = "accepted"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
@@ -1627,7 +1627,7 @@ path = "dec/accepted/dec-004-architecture-checks-python.md"
 title = "Python Architecture Checks"
 type = "decision"
 domain = "DEC"
-status = "active"
+status = "accepted"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
@@ -1639,10 +1639,10 @@ path = "dec/accepted/dec-006-enterprise-agentic-control-plane.md"
 title = "Enterprise Agentic Control Plane"
 type = "decision"
 domain = "DEC"
-status = "active"
+status = "superseded"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
+source_of_truth = false
 notes = "DEC-006 enterprise control plane"
 
 [[documents]]
@@ -1651,10 +1651,10 @@ path = "dec/accepted/dec-007-provider-boundary-and-single-master-enforcement.md"
 title = "Provider Boundary and Single-Master Enforcement"
 type = "decision"
 domain = "DEC"
-status = "active"
+status = "superseded"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
+source_of_truth = false
 notes = "DEC-007 provider boundary enforcement"
 
 [[documents]]
@@ -1663,7 +1663,7 @@ path = "dec/accepted/dec-008-openspec-only-sdd-toolchain.md"
 title = "OpenSpec-Only SDD Toolchain"
 type = "decision"
 domain = "DEC"
-status = "active"
+status = "accepted"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
@@ -1675,7 +1675,31 @@ path = "dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-proje
 title = "Worktree-First Local Collaboration and GitLab Projection"
 type = "spec"
 domain = "DEC"
-status = "active"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-DEC-013"
+path = "dec/accepted/dec-010-whole-repo-structural-compression-and-reuse-first-execution.md"
+title = "DEC-010: Whole-Repo Structural Compression and Reuse-First Execution"
+type = "spec"
+domain = "DEC"
+status = "accepted"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-DEC-014"
+path = "dec/accepted/dec-011-single-command-plane-and-directive-driven-convergence.md"
+title = "DEC-011: Single Command Plane and Directive-Driven Convergence"
+type = "spec"
+domain = "DEC"
+status = "accepted"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
@@ -1687,22 +1711,22 @@ path = "dec/archive/dec-005-superseded-sdd-tooling-selection.md"
 title = "Historical SDD Tooling Selection (Superseded)"
 type = "spec"
 domain = "DEC"
-status = "active"
+status = "superseded"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-DEC-010"
 path = "dec/templates/dec-template.md"
-title = "DEC-XXX: [English Title]"
+title = "DEC-0000: [English Title]"
 type = "template"
 domain = "DEC"
-status = "active"
+status = "draft"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
+source_of_truth = false
 notes = "Template for new tooling and process decisions"
 
 [[documents]]
@@ -1990,6 +2014,18 @@ domain = "DATA"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-DATA-298"
+path = "guides/data-platform/ecosystem-integration-mechanisms.md"
+title = "Data Platform - Ecosystem Integration Mechanisms"
+type = "guide"
+domain = "DATA"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-11-01"
 source_of_truth = true
 notes = ""
 
@@ -2539,11 +2575,11 @@ path = "guides/reference/archive/control-plane-unified-operating-baseline.md"
 title = "Archive: Control-Plane Unified Operating Baseline"
 type = "spec"
 domain = "GUIDE"
-status = "active"
+status = "superseded"
 owner = "docs-maintainers"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-GUIDE-022"
@@ -2824,7 +2860,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-GUIDE-218"
 path = "guides/reference/runbook-registry-justfile-and-ci.md"
-title = "Runbook Registry - justfile + CI"
+title = "Runbook Registry - Historical justfile + CI Projection"
 type = "spec"
 domain = "GUIDE"
 status = "active"
@@ -3147,7 +3183,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-OPS-010"
-path = "operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md"
+path = "operations/blueprint/bp-004-implementation-program-and-residue-erasure.md"
 title = "Best Landing Path (Migration Plan + Residual Cleanup + Deep Doc Governance)"
 type = "spec"
 domain = "OPS"
@@ -3187,11 +3223,11 @@ path = "operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md"
 title = "W0 Baseline Freeze and Conflict Matrix (Quick Landing Version)"
 type = "spec"
 domain = "OPS"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Historical evidence only; frozen baseline conflict matrix."
 
 [[documents]]
 doc_id = "DOC-OPS-014"
@@ -3211,11 +3247,11 @@ path = "operations/blueprint/bp-009-stability-window-and-doc-governance-playbook
 title = "P2/P3 Landing Playbook (Stability Window + Deep Doc Governance)"
 type = "spec"
 domain = "OPS"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Historical evidence only; superseded by problem-triggered execution surfaces."
 
 [[documents]]
 doc_id = "DOC-OPS-016"
@@ -3223,11 +3259,11 @@ path = "operations/blueprint/bp-010-p4-master-switch-live-verification.md"
 title = "P4 Master Controller Switch Live Verification Record"
 type = "spec"
 domain = "OPS"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Historical evidence only; records obsolete pre-control-plane master-switch drill."
 
 [[documents]]
 doc_id = "DOC-OPS-017"
@@ -3235,11 +3271,11 @@ path = "operations/blueprint/bp-011-p4-master-switch-snapshot-runbook.md"
 title = "P4 Master Controller Switch Inspection Archive Runbook"
 type = "spec"
 domain = "OPS"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Historical evidence only; records obsolete pre-control-plane master-switch snapshot."
 
 [[documents]]
 doc_id = "DOC-OPS-018"
@@ -3247,47 +3283,47 @@ path = "operations/blueprint/bp-012-p4-ops-cycle-live-verification.md"
 title = "P4 Ops-Cycle Live Verification"
 type = "spec"
 domain = "OPS"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Historical evidence only; records obsolete live ops-cycle verification."
 
 [[documents]]
 doc_id = "DOC-OPS-019"
 path = "operations/blueprint/bp-013-active-scope-guard-and-provider-contract-decoupling.md"
-title = "P5/P6 Active Scope Guard (Provider Contract Decoupling + Legacy Term Regression Prevention)"
+title = "P5/P6 Active Scope Guard (Provider Contract Decoupling + Retired-Term Regression Prevention)"
 type = "spec"
 domain = "OPS"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Historical evidence only; retained for provider-decoupling traceability."
 
 [[documents]]
 doc_id = "DOC-OPS-020"
-path = "operations/blueprint/bp-014-p6-legacy-theme-pruning-roadmap.md"
+path = "operations/blueprint/bp-014-p6-residue-theme-pruning-roadmap.md"
 title = "P6 Document Governance: planning/02 Theme Pruning Roadmap"
 type = "spec"
 domain = "OPS"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Historical evidence only; planning/02 pruning roadmap sealed."
 
 [[documents]]
 doc_id = "DOC-OPS-021"
-path = "operations/blueprint/bp-015-p6-legacy-archive-candidate-queue.md"
+path = "operations/blueprint/bp-015-p6-residue-archive-candidate-queue.md"
 title = "P6 Archive Candidate Queue and Execution Checklist"
 type = "spec"
 domain = "OPS"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Historical evidence only; archive candidate execution queue sealed."
 
 [[documents]]
 doc_id = "DOC-OPS-022"
@@ -3307,11 +3343,11 @@ path = "operations/blueprint/bp-017-run-mode-operations-and-slo.md"
 title = "Problem-Triggered Operations and SLO (Non-Cadence Targets)"
 type = "spec"
 domain = "OPS"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Historical evidence only; superseded by newer trigger-entry authority surfaces."
 
 [[documents]]
 doc_id = "DOC-OPS-024"
@@ -3319,11 +3355,11 @@ path = "operations/blueprint/bp-018-weekly-run-mode-report-template.md"
 title = "Weekly Run-Mode Report Template (Historical, Sealed)"
 type = "spec"
 domain = "OPS"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Historical sealed template; superseded by bp-017 and bp-021."
 
 [[documents]]
 doc_id = "DOC-OPS-025"
@@ -3331,11 +3367,11 @@ path = "operations/blueprint/bp-019-monthly-full-chain-rehearsal-2026-03.md"
 title = "Historical Monthly Full-Chain Rehearsal Record (2026-03, Sealed)"
 type = "spec"
 domain = "OPS"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Historical evidence only; monthly rehearsal sealed."
 
 [[documents]]
 doc_id = "DOC-OPS-026"
@@ -3375,7 +3411,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-OPS-004"
-path = "operations/blueprint/bp-023-claim-centric-living-system-blueprint.md"
+path = "operations/blueprint/bp-023-subject-transition-kernel-blueprint.md"
 title = "Subject-Transition Kernel Blueprint"
 type = "spec"
 domain = "OPS"
@@ -3422,6 +3458,18 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-OPS-040"
+path = "operations/blueprint/bp-032-convergence-velocity-and-close-first-execution-protocol.md"
+title = "BP-032: Convergence Velocity and Close-First Execution Protocol"
+type = "spec"
+domain = "OPS"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-OPS-030"
 path = "operations/ci-checklist.md"
 title = "CI Execution Checklist"
@@ -3442,6 +3490,18 @@ domain = "OPS"
 status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-OPS-041"
+path = "operations/closeout/kernel-convergence-closeout.md"
+title = "Kernel Convergence Closeout"
+type = "reference"
+domain = "OPS"
+status = "active"
+owner = "ops-maintainers"
+review_after = "2026-11-03"
 source_of_truth = true
 notes = ""
 
@@ -3508,7 +3568,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-OPS-035"
 path = "operations/release/gitlab-release-guide.md"
-title = "GitLab Release Creation Guide - v0.3.0"
+title = "GitLab Release Creation Guide"
 type = "spec"
 domain = "OPS"
 status = "active"
@@ -3519,7 +3579,7 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-OPS-002"
-path = "operations/release/release-notes-v030.md"
+path = "operations/release/release-notes-v0.3.0.md"
 title = "Release Notes - di-effect v0.3.0"
 type = "spec"
 domain = "OPS"
@@ -3527,6 +3587,18 @@ status = "active"
 owner = "architecture-committee"
 review_after = "2026-12-31"
 source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-OPS-039"
+path = "operations/release/release-notes-v0.3.1.md"
+title = "Release Notes - di-effect v0.3.1"
+type = "spec"
+domain = "OPS"
+status = "draft"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = false
 notes = ""
 
 [[documents]]
@@ -3547,11 +3619,11 @@ path = "planning/archive/co-001-enterprise-agentic-platform-cutover-playbook.md"
 title = "Enterprise Agentic Platform Cutover Playbook"
 type = "spec"
 domain = "PLAN"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-081"
@@ -3559,11 +3631,11 @@ path = "planning/archive/co-004-toolchain-integration-and-replacement-matrix.md"
 title = "Toolchain Integration and Replacement Matrix"
 type = "spec"
 domain = "PLAN"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-082"
@@ -3571,11 +3643,11 @@ path = "planning/archive/co-005-unattended-execution-full-roadmap.md"
 title = "Unattended Execution Full Roadmap"
 type = "spec"
 domain = "PLAN"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-083"
@@ -3583,11 +3655,11 @@ path = "planning/archive/co-006-agentic-toolchain-runtime-stack.md"
 title = "Agentic Toolchain Runtime Stack"
 type = "spec"
 domain = "PLAN"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-084"
@@ -3595,11 +3667,11 @@ path = "planning/archive/co-007-provider-readiness-boundary-productionization-pl
 title = "Provider Readiness Boundary Productionization Plan"
 type = "spec"
 domain = "PLAN"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-085"
@@ -3607,11 +3679,11 @@ path = "planning/archive/co-008-provider-authority-acceptance-gate-catalog.md"
 title = "Provider-Authority Acceptance Gate Catalog"
 type = "spec"
 domain = "PLAN"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-086"
@@ -3619,11 +3691,11 @@ path = "planning/archive/co-009-cutover-stage-orchestration-protocol.md"
 title = "Cutover Stage Orchestration Protocol"
 type = "spec"
 domain = "PLAN"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-087"
@@ -3631,11 +3703,11 @@ path = "planning/archive/co-010-openspec-inventory-and-cutover-matrix.md"
 title = "OpenSpec Inventory and Cutover Matrix"
 type = "spec"
 domain = "PLAN"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-088"
@@ -3643,11 +3715,11 @@ path = "planning/archive/eco-001-ecosystem-plan.md"
 title = "Ecosystem Plan (Monorepo + Extensions)"
 type = "spec"
 domain = "PLAN"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-089"
@@ -3655,11 +3727,11 @@ path = "planning/archive/eco-002-ssot-alignment-checklist.md"
 title = "SSOT Alignment Checklist"
 type = "spec"
 domain = "PLAN"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-090"
@@ -3667,11 +3739,11 @@ path = "planning/archive/eco-003-closed-loop-checklist.md"
 title = "Closed-Loop Checklist (Ecosystem Completion)"
 type = "spec"
 domain = "PLAN"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-091"
@@ -3679,11 +3751,11 @@ path = "planning/archive/eco-004-architecture-map-and-progress-ledger.md"
 title = "Architecture Map and Progress Ledger"
 type = "spec"
 domain = "PLAN"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-092"
@@ -3691,11 +3763,11 @@ path = "planning/archive/ir-001-execution-plan.md"
 title = "IR Execution Plan (Pipeline + Query IR + Audit Envelope)"
 type = "spec"
 domain = "PLAN"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-037"
@@ -3751,11 +3823,11 @@ path = "planning/ecosystem/archive/authority-lock-gitlab-single-master-plan.md"
 title = "Authority Lock GitLab Single-Master Plan"
 type = "spec"
 domain = "PLAN"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-060"
@@ -3763,11 +3835,11 @@ path = "planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint.md"
 title = "Enterprise Agentic Full Picture Blueprint"
 type = "spec"
 domain = "PLAN"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-061"
@@ -3775,11 +3847,11 @@ path = "planning/ecosystem/archive/enterprise-agentic-master-execution-plan.md"
 title = "Enterprise Agentic Master Execution Plan"
 type = "spec"
 domain = "PLAN"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-062"
@@ -3787,11 +3859,11 @@ path = "planning/ecosystem/archive/information-architecture-canonicalization-pla
 title = "Information Architecture Canonicalization Plan"
 type = "spec"
 domain = "PLAN"
-status = "active"
+status = "archived"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-PLAN-006"
@@ -4219,11 +4291,11 @@ path = "studies/archive/control-plane-operating-model-v1.md"
 title = "Archive: Control-Plane Operating Model v1"
 type = "spec"
 domain = "RESEARCH"
-status = "active"
+status = "superseded"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
+source_of_truth = false
+notes = "Archive path; historical surface only."
 
 [[documents]]
 doc_id = "DOC-RESEARCH-244"
@@ -4563,8 +4635,8 @@ notes = ""
 
 [[documents]]
 doc_id = "DOC-RESEARCH-088"
-path = "studies/platform/governance/audit-api-compat-retention.md"
-title = "Policy and Audit: Compatibility and Retention"
+path = "studies/platform/governance/audit-api-version-retention.md"
+title = "Policy and Audit: API Versioning and Retention"
 type = "spec"
 domain = "RESEARCH"
 status = "active"
@@ -4855,10 +4927,10 @@ path = "studies/platform/governance/executive-summary.md"
 title = "Platform Governance Framework - Executive Summary"
 type = "spec"
 domain = "RESEARCH"
-status = "active"
+status = "draft"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
+source_of_truth = false
 notes = ""
 
 [[documents]]
@@ -5474,66 +5546,6 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-RESEARCH-256"
-path = "studies/us-equity-stat-arb/data-subproject/us-equity-stat-arb-data-subproject-cn.md"
-title = "美国股票统计套利：数据侧子项目方案（规划稿）"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-RESEARCH-257"
-path = "studies/us-equity-stat-arb/us-equity-stat-arb-execution-plan-cn.md"
-title = "美国股票统计套利项目：内部执行计划（0-12 个月）"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-RESEARCH-258"
-path = "studies/us-equity-stat-arb/us-equity-stat-arb-master-doc-cn.md"
-title = "美国股票统计套利项目总方案（规划稿）"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-RESEARCH-259"
-path = "studies/us-equity-stat-arb/us-equity-stat-arb-planning-brief-cn.md"
-title = "美国股票统计套利项目规划总纲（管理层短版）"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-RESEARCH-260"
-path = "studies/us-equity-stat-arb/us-equity-stat-arb-report-cn.md"
-title = "美国股票统计套利项目：管理层汇报稿（Planning 版）"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
 doc_id = "DOC-RESEARCH-261"
 path = "studies/vendors/dolphindb/README.md"
 title = "DolphinDB Evaluation - Complete Studies Documentation"
@@ -5635,10 +5647,10 @@ path = "studies/vendors/dolphindb/executive-summary.md"
 title = "DolphinDB Evaluation - Executive Summary"
 type = "spec"
 domain = "RESEARCH"
-status = "active"
+status = "draft"
 owner = "architecture-committee"
 review_after = "2026-12-31"
-source_of_truth = true
+source_of_truth = false
 notes = ""
 
 [[documents]]
@@ -5726,18 +5738,6 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-RESEARCH-103"
-path = "studies/vendors/dolphindb/fit-assessment-compatibility-risks.md"
-title = "Overview and Fit: Compatibility Risks"
-type = "spec"
-domain = "RESEARCH"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-notes = ""
-
-[[documents]]
 doc_id = "DOC-RESEARCH-104"
 path = "studies/vendors/dolphindb/fit-assessment-overview.md"
 title = "Overview and Fit: Summary"
@@ -5789,6 +5789,18 @@ notes = ""
 doc_id = "DOC-RESEARCH-108"
 path = "studies/vendors/dolphindb/fit-assessment-streaming-batch.md"
 title = "Overview and Fit: Streaming and Unified Batch"
+type = "spec"
+domain = "RESEARCH"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-RESEARCH-103"
+path = "studies/vendors/dolphindb/fit-assessment-upgrade-risks.md"
+title = "Overview and Fit: Upgrade Risks"
 type = "spec"
 domain = "RESEARCH"
 status = "active"
@@ -6050,7 +6062,7 @@ source_of_truth = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-RESEARCH-204"
+doc_id = "DOC-RESEARCH-263"
 path = "studies/vendors/dolphindb/monitoring-ops-scripts.md"
 title = "Ops Tooling: Operations Scripts"
 type = "spec"

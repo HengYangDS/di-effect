@@ -7,7 +7,7 @@
 The repository already carries a canonical compatibility-authority registry, but raw provider
 dependency ownership still leaks through a separate `assembly_dependency_contracts` special case.
 That split leaves the real invariant under-modeled: if a compatibility capability is already owned
-by one canonical authority, governed packages should not re-declare the raw provider dependency or
+by one canonical authority, governed packages should not redeclare the raw provider dependency or
 reconstruct a second implementation path.
 
 The current `core_forbidden_external_dependencies = ["attrs"]` rule proves the gap. It enforces one
@@ -54,13 +54,13 @@ None.
 ### Modified Capabilities
 
 - `layer-direction`: change=governed compatibility capabilities MUST keep raw provider dependency
-  ownership on the canonical authority package instead of re-declaring provider packages in other
-  governed package manifests; facet:lifecycle=design,validation; facet:surface=compat,package-metadata;
-  facet:authority=repo-local
+  ownership on the canonical authority package instead of redeclaring provider packages in other
+  governed package manifests; facet:lifecycle=design,validation;
+  facet:surface=compat,package-metadata; facet:authority=repo-local
 - `proof-baseline`: change=repo-local proof gates MUST derive raw compat-provider dependency
   ownership from the tracked compatibility-authority policy and fail non-owner packages that
-  re-declare governed provider dependencies; facet:lifecycle=validation; facet:surface=cli,policy,schema;
-  facet:authority=repo-local
+  redeclare governed provider dependencies; facet:lifecycle=validation;
+  facet:surface=cli,policy,schema; facet:authority=repo-local
 
 ---
 
@@ -70,14 +70,34 @@ None.
 
   - `.config/tooling/repo/compat_capability_authority.toml`
   - `.config/tooling/repo/assembly_dependency_contracts.toml`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/compat_capability_authority_policy.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/assembly_dependency_contracts_policy.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/compat_capability_authority_policy.py
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/policy/contracts/dependencies/assembly.py
+    ```
+
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/tier_dependencies_policy.py`
-  - `scripts/checks/check_assembly_dependency_contracts.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/dependencies/assembly_contracts.py
+    ```
+
   - `tests/unit/di_effect_tooling/test_compat_capability_authority_policy.py`
   - `tests/unit/di_effect_tooling/test_tier_dependencies_policy.py`
-  - `tests/unit/scripts/test_check_assembly_dependency_contracts.py`
-  - `tests/unit/scripts/test_check_tier_dependencies.py`
+  - Path:
+
+    ```text
+    tests/unit/di_effect_tooling/repo/policy/checks/cli/dependencies/test_assembly_contracts.py
+    ```
+
+  - `tests/unit/di_effect_tooling/repo/policy/contracts/test_assembly_dependency.py`
   - `openspec/specs/layer-direction/spec.md`
   - `openspec/specs/proof-baseline/spec.md`
 

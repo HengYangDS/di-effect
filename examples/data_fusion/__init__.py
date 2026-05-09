@@ -1,1 +1,1 @@
-"""Data fusion examples."""
+"""Data Fusion package boundary."""

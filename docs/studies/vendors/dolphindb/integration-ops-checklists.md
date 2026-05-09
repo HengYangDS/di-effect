@@ -16,7 +16,7 @@
 - Validate subscription recovery and replay paths.
 - SLA dashboards and alerts ready (aligned to DDB-07.05 in
   [poc-planning-acceptance-metrics.md](./poc-planning-acceptance-metrics.md) and GOV-06.07 in
-  [../../platform/governance/sla-sla-baselines.md](../../platform/governance/sla-sla-baselines.md)).
+  [../../platform/governance/sla-sla-baselines.md][ref-1]).
 - Rollback path and incident plan complete.
 
 ---
@@ -26,3 +26,5 @@
 - Stop new subscriptions and writes.
 - Switch to prior platform or previous tables.
 - Replay to fill gaps after recovery.
+
+[ref-1]: ../../platform/governance/sla-sla-baselines.md

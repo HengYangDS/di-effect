@@ -1,14 +1,15 @@
 # Enterprise Agentic Platform Cutover Playbook
 
-- **Status**: Active
+- **Status**: Archived
 - **Last Updated**: 2026-03-10
 - **Reference map**: [Planning Index](../README.md)
-- **Back**: [Enterprise Cutover Planning](README.md)
+- **Back**: [Enterprise Cutover Planning](../cutover/README.md)
 - **Owner**: Architecture Committee
 
 ## Purpose
 
-Define the complete implementation route for a Docker-first, GitLab-first, IDE-agnostic operating model for human plus multi-agent collaboration.
+Define the complete implementation route for a Docker-first, GitLab-first, IDE-agnostic operating
+model for human plus multi-agent collaboration.
 
 ---
 
@@ -30,7 +31,7 @@ Define the complete implementation route for a Docker-first, GitLab-first, IDE-a
 1. Runtime enforcement.
 1. Docs governance.
 1. Drift control.
-1. Legacy erasure.
+1. Historical erasure.
 1. Operational closeout.
 
 ---
@@ -45,7 +46,7 @@ Define the complete implementation route for a Docker-first, GitLab-first, IDE-a
 | `runtime_enforcement`  | Docker-only policy and release runtime            | Host bypass blocked for critical flows |
 | `docs_governance`      | Docs contracts and runbook synchronization        | Docs checks fail on violations         |
 | `drift_control`        | Drift report pipeline and remediation loop        | Drift backlog process is automated     |
-| `legacy_erasure`       | Legacy path and term cleanup report               | Zero unresolved legacy findings        |
+| `historical_erasure`   | Historical path and term cleanup report           | Zero unresolved historical findings    |
 | `operational_closeout` | Production operating playbook and closeout pack   | Pilot epics finish end-to-end          |
 
 ---
@@ -61,14 +62,14 @@ Define the complete implementation route for a Docker-first, GitLab-first, IDE-a
 
 ## Companion Documents
 
-- [Archive: Enterprise Agentic Full Picture Blueprint](../ecosystem/archive/enterprise-agentic-full-picture-blueprint.md)
-- [Toolchain Integration and Replacement Matrix](co-004-toolchain-integration-and-replacement-matrix.md)
+- [Archive: Enterprise Agentic Full Picture Blueprint][ref-1]
+- [Toolchain Integration and Replacement Matrix][ref-2]
 - [Unattended Execution Full Roadmap](co-005-unattended-execution-full-roadmap.md)
-- [Provider Readiness Boundary Productionization Plan](co-007-provider-readiness-boundary-productionization-plan.md)
-- [Archive: Authority Lock GitLab Single-Master Plan](../ecosystem/archive/authority-lock-gitlab-single-master-plan.md)
-- [Provider-Authority Acceptance Gate Catalog](co-008-provider-authority-acceptance-gate-catalog.md)
+- [Provider Readiness Boundary Productionization Plan][ref-3]
+- [Archive: Authority Lock GitLab Single-Master Plan][ref-4]
+- [Provider-Authority Acceptance Gate Catalog][ref-5]
 - [Cutover Stage Orchestration Protocol](co-009-cutover-stage-orchestration-protocol.md)
-- [Operational Closeout Pilot Checklist And Dry-Run](co-011-operational-closeout-pilot-checklist-and-dry-run.md)
+- [Operational Closeout Pilot Checklist And Dry-Run][ref-6]
 
 ---
 
@@ -77,7 +78,7 @@ Define the complete implementation route for a Docker-first, GitLab-first, IDE-a
 - Cutover decision and spec are published.
 - Rollout checkpoints are captured for every stage.
 - Gate logs are attached for each acceptance step.
-- Cleanup report confirms no legacy residue.
+- Cleanup report confirms no historical residue.
 
 ---
 
@@ -86,3 +87,10 @@ Define the complete implementation route for a Docker-first, GitLab-first, IDE-a
 - The platform can continue execution across independent chats without losing context.
 - New contributors can recover current stage and next action in less than 10 minutes.
 - Policy checks prevent reintroduction of replaced paths or superseded control logic.
+
+[ref-1]: ../ecosystem/archive/enterprise-agentic-full-picture-blueprint.md
+[ref-2]: co-004-toolchain-integration-and-replacement-matrix.md
+[ref-3]: co-007-provider-readiness-boundary-productionization-plan.md
+[ref-4]: ../ecosystem/archive/authority-lock-gitlab-single-master-plan.md
+[ref-5]: co-008-provider-authority-acceptance-gate-catalog.md
+[ref-6]: ../cutover/co-011-operational-closeout-pilot-checklist-and-dry-run.md

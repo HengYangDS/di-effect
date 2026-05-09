@@ -1,1 +1,1 @@
-"""Provider-neutral declarations and normalization contracts for di-effect."""
+"""Di Effect Contracts package boundary."""

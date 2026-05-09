@@ -28,7 +28,7 @@ In scope:
 Out of scope:
 
 - Changes to the redundant-wrapper detection semantics themselves.
-- New path-resolution wrapper exceptions beyond preserving the currently empty tracked inventory.
+- New path-resolution wrapper exceptions beyond preserving the empty tracked inventory.
 
 ---
 
@@ -54,7 +54,12 @@ changes or separately classified change units before implementation.
 - Affected code/tests:
 
   - `.config/tooling/repo/path_resolution_wrappers.toml`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/path_resolution_wrappers_policy.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/path_resolution_wrappers_policy.py
+    ```
+
   - `tests/unit/di_effect_tooling/test_path_resolution_wrappers_policy.py`
   - `openspec/specs/proof-baseline/spec.md`
 

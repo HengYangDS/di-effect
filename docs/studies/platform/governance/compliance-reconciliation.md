@@ -25,8 +25,10 @@ Checklist:
 Notes:
 
 - Thresholds are defined in SSOT:
-  [`docs/guides/data-platform/operations/governance-and-compliance.md`](../../../guides/data-platform/operations/governance-and-compliance.md).
+  [`docs/guides/data-platform/operations/governance-and-compliance.md`][ref-1].
 - Results write to `quality_report.json` and data map snapshots (per GOV-04.07 in
   [`release-release-acceptance.md`](release-release-acceptance.md)).
 - Failures go to quarantine and trigger replay.
 - Use SSOT as the canonical reconciliation baseline; this table is an index.
+
+[ref-1]: ../../../guides/data-platform/operations/governance-and-compliance.md

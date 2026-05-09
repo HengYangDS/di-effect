@@ -1,1 +1,1 @@
-"""Internal modules for the fundamental PIT example."""
+"""Fundamental Pit package boundary."""

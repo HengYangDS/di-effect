@@ -204,7 +204,7 @@ reason = "semantic naming wave 1 blueprint rename"
 
 [[redirects]]
 from = "planning/ecosystem/eco-004-full-picture-progress.md"
-to = "planning/ecosystem/eco-004-architecture-map-and-progress-ledger.md"
+to = "planning/archive/eco-004-architecture-map-and-progress-ledger.md"
 remove_after_release = "vNext"
 reason = "semantic naming wave 1 planning rename"
 
@@ -251,3 +251,33 @@ to = "dec/accepted/"
 match = "prefix"
 remove_after_release = "vNext"
 reason = "semantic naming live-debt retirement DEC accepted-root migration"
+
+[[redirects]]
+from = "studies/us-equity-stat-arb/data-subproject/us-equity-stat-arb-data-subproject-cn.md"
+to = "studies/us-equity-stat-arb/data-subproject/us-equity-stat-arb-data-subproject-plan.md"
+remove_after_release = "vNext"
+reason = "translated English study file renamed from retired -cn suffix"
+
+[[redirects]]
+from = "studies/us-equity-stat-arb/us-equity-stat-arb-execution-plan-cn.md"
+to = "studies/us-equity-stat-arb/us-equity-stat-arb-internal-execution-plan.md"
+remove_after_release = "vNext"
+reason = "translated English study file renamed from retired -cn suffix"
+
+[[redirects]]
+from = "studies/us-equity-stat-arb/us-equity-stat-arb-master-doc-cn.md"
+to = "studies/us-equity-stat-arb/us-equity-stat-arb-comprehensive-plan.md"
+remove_after_release = "vNext"
+reason = "translated English study file renamed from retired -cn suffix"
+
+[[redirects]]
+from = "studies/us-equity-stat-arb/us-equity-stat-arb-planning-brief-cn.md"
+to = "studies/us-equity-stat-arb/us-equity-stat-arb-executive-planning-brief.md"
+remove_after_release = "vNext"
+reason = "translated English study file renamed from retired -cn suffix"
+
+[[redirects]]
+from = "studies/us-equity-stat-arb/us-equity-stat-arb-report-cn.md"
+to = "studies/us-equity-stat-arb/us-equity-stat-arb-management-report.md"
+remove_after_release = "vNext"
+reason = "translated English study file renamed from retired -cn suffix"

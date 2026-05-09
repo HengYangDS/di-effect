@@ -10,76 +10,58 @@ Boundary: Does not mutate repository state.
 # ============================================================================
 
 from pathlib import Path
-from typing import Any
 from typing import Dict
 from typing import List
 from typing import Optional
 
-import di_effect_cli.doctor.scaffold as scaffold
+import di_effect_cli.doctor.extensions.scaffold as scaffold
 from di_effect_cli.console import rich_print
-from di_effect_cli.doctor.serializers import emit_json
-from di_effect_tooling.cli.presentation import render_report_payload
-from di_effect_tooling.cli.presentation import section_payload
-from di_effect_tooling.cli.runtime import typer as runtime_typer
-from di_effect_tooling.format.policy import DISALLOWED_JSON
-from di_effect_tooling.format.policy import EXT_ALLOWLIST
-from di_effect_tooling.format.policy import JSON_ALLOWED_FILES
-from di_effect_tooling.format.policy import JSON_ALLOWED_PREFIXES
-from di_effect_tooling.format.policy import TOOL_PREFIXES
-from di_effect_tooling.format.policy import allowed_prefixes_for_extension
-from di_effect_tooling.format.policy import is_extension_allowed
-from di_effect_tooling.format.policy import is_json_allowed
-from di_effect_tooling.format.policy import is_lock_path
-from di_effect_tooling.format.policy import is_runtime_artifact_path
-from di_effect_tooling.format.policy import is_schema_path
-from di_effect_tooling.format.policy import is_test_path
-from di_effect_tooling.format.policy import is_txt_allowed
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'register_format_command',
-]
+from di_effect_cli.control_plane.payload.coercion import object_dict
+from di_effect_cli.doctor.output.serializers import emit_json
+from di_effect_core.normalize.tokens.sequences.text import text_tokens
+from di_effect_tooling.cli.reporting.presentation import render_report_payload
+from di_effect_tooling.cli.reporting.presentation import section_payload
+from di_effect_tooling.cli.runtime_support.contracts.surface import json_option
+from di_effect_tooling.cli.runtime_support.contracts.surface import strict_option
+from di_effect_tooling.cli.runtime_support.entrypoint import typer as runtime_typer
+from di_effect_tooling.cli.runtime_support.typing.typer import TyperApp
+from di_effect_tooling.cli.runtime_support.typing.typer import TyperModule
+from di_effect_tooling.format.policy.paths import is_lock_path
+from di_effect_tooling.format.policy.paths import is_runtime_artifact_path
+from di_effect_tooling.format.policy.paths import is_schema_path
+from di_effect_tooling.format.policy.paths import is_test_path
+from di_effect_tooling.format.policy.selection import allowed_prefixes_for_extension
+from di_effect_tooling.format.policy.selection import is_extension_allowed
+from di_effect_tooling.format.policy.selection import is_json_allowed
+from di_effect_tooling.format.policy.selection import is_txt_allowed
+from di_effect_tooling.format.policy.state import DISALLOWED_JSON
+from di_effect_tooling.format.policy.state import EXT_ALLOWLIST
+from di_effect_tooling.format.policy.state import JSON_ALLOWED_FILES
+from di_effect_tooling.format.policy.state import JSON_ALLOWED_PREFIXES
+from di_effect_tooling.format.policy.state import TOOL_PREFIXES
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def register_format_command(doctor: Any, typer: Any) -> None:
-    """Register the format command with the doctor CLI.
-
-    Args:
-        doctor (Any): Typer app for doctor commands.
-        typer (Any): Typer module for CLI options.
-    """
+def register_format_command(doctor: TyperApp, typer: TyperModule) -> None:
+    """Register the format command with the doctor CLI."""
     path_option = typer.Option(..., '--path', help='Path to inspect.')
-    json_option = typer.Option(False, '--json', help='Emit diagnostics as JSON.')
-    strict_option = typer.Option(
-        False,
-        '--strict',
-        '--check',
-        help='Exit non-zero when policy violations are detected.',
+    json_output_option = json_option(typer_module=typer, help_text='Emit diagnostics as JSON.')
+    strict_option_value = strict_option(
+        typer_module=typer,
+        flags=('--strict', '--check'),
+        help_text='Exit non-zero when policy violations are detected.',
     )
 
     @doctor.command('format')
     def format_command(
         path: str = path_option,
-        json_output: bool = json_option,
-        strict: bool = strict_option,
+        json_output: bool = json_output_option,
+        strict: bool = strict_option_value,
     ) -> None:
-        """Inspect a path and report format policy guidance.
-
-        Args:
-            path (str): Path to inspect.
-            json_output (bool): Emit diagnostics as JSON.
-            strict (bool): Exit non-zero when violations are detected.
-
-        Raises:
-            runtime_typer.Exit: Raised when strict is enabled and violations are detected.
-        """
+        """Inspect a path and report format policy guidance."""
         root = scaffold.find_repo_root()
         target = Path(path).expanduser()
         if not target.is_absolute():
@@ -90,7 +72,7 @@ def register_format_command(doctor: Any, typer: Any) -> None:
         recommendation = _recommend_format(rel, ext)
         violations = _policy_violations(rel, ext)
         steps = _next_steps(rel, ext, violations)
-        payload = {
+        payload: Dict[str, object] = {
             'path': rel,
             'absolute_path': target.as_posix(),
             'repo_root': root.as_posix() if root else None,
@@ -213,7 +195,10 @@ def _next_steps(rel: str, ext: str, violations: List[str]) -> List[str]:
     steps: List[str] = []
     if ext == '.json':
         if rel in DISALLOWED_JSON:
-            steps.append('Migrate to TOML and remove the JSON file.')
+            if rel == '.config/ci/test-impact-map.json':
+                steps.append('Remove the file; changed-test routing is structural now.')
+            else:
+                steps.append('Migrate to TOML and remove the JSON file.')
         else:
             steps.append('Migrate to TOML or move under an allowlisted prefix.')
             steps.append('If JSON must remain, update the allowlist and SSOT format guide.')
@@ -235,8 +220,8 @@ def _next_steps(rel: str, ext: str, violations: List[str]) -> List[str]:
     return steps
 
 
-def _render_text_report(payload: Dict[str, Any]) -> str:
-    allowlist = payload.get('allowlist', {}) or {}
+def _render_text_report(payload: Dict[str, object]) -> str:
+    allowlist = object_dict(payload.get('allowlist'))
     sections = [
         section_payload(
             'Path',
@@ -262,13 +247,13 @@ def _render_text_report(payload: Dict[str, Any]) -> str:
             ],
         ),
     ]
-    violations = payload.get('violations') or []
+    violations = text_tokens(payload.get('violations'))
     if violations:
         sections.append(section_payload('Violations', bullets=violations))
     sections.append(
         section_payload(
             'Next Steps',
-            bullets=payload.get('next_steps') or ['No action required.'],
+            bullets=text_tokens(payload.get('next_steps')) or ['No action required.'],
         )
     )
     return render_report_payload('Format Guidance', sections)

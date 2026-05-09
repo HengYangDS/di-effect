@@ -12,8 +12,7 @@
 - [Scope and Principles](#scope-and-principles)
 - [Capability Map](#capability-map)
 - [Minimal Contracts](#minimal-contracts)
-- [Metric Versioning and Definition Governance
-  (Minimal)](#metric-versioning-and-definition-governance-minimal)
+- [Metric Versioning and Definition Governance (Minimal)][ref-1]
 - [Query Governance and Limits (Minimal)](#query-governance-and-limits-minimal)
 - [Integration Patterns](#integration-patterns)
 - [What This Guide Does Not Redesign](#what-this-guide-does-not-redesign)
@@ -200,11 +199,12 @@ Notes:
 Key takeaways:
 
 - Stage 2 governance PoC emits `bi.*` metadata alongside catalog and lineage.
-- `di_effect_data.bi.build_bi_contract` materializes a BI contract from pipeline metadata.
+- `di_effect_data.artifacts.bi_contract.build_bi_contract` materializes a BI contract from pipeline
+  metadata.
 
 Example:
 
-- [`examples/advanced_production/governance.py`](../../../examples/advanced_production/governance.py)
+- [`examples/advanced_production/governance.py`][ref-2]
 
 ---
 
@@ -213,3 +213,6 @@ Example:
 - BI tool choice, UI conventions, or semantic engine implementations.
 - OLAP engine internals or query optimizer design.
 - Vendor-specific caching or dashboard runtime behavior.
+
+[ref-1]: #metric-versioning-and-definition-governance-minimal
+[ref-2]: ../../../examples/advanced_production/governance.py

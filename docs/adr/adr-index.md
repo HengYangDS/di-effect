@@ -19,8 +19,8 @@ change filenames.
 - Reading order is defined here, not by numeric IDs.
 - New ADRs append with the next available number.
 - Superseded ADRs remain but are excluded from the default reading order.
-- ADR files live under [`adr/accepted/`](accepted/) (`adr/accepted/ADR-000-TITLE.md`);
-  superseded ADRs are stored under [`adr/archive/`](archive/).
+- ADR files live under [`adr/accepted/`](accepted/) (`adr/accepted/ADR-000-TITLE.md`); superseded
+  ADRs are stored under [`adr/archive/`](archive/).
 
 ---
 
@@ -98,7 +98,7 @@ change filenames.
 
 ### Compatibility and base policy
 
-- ADR-032 Compatibility Package Boundary (Accepted)
+- ADR-032 Python Portability Package Boundary (Accepted)
 - ADR-008 Backports Integration (Accepted)
 
 ### Superseded - not in reading order
@@ -143,7 +143,7 @@ change filenames.
 | ADR-029 | MapBackend Strategy and Diagnostics                                  | Accepted   | Core      | Backend SSOT                                                                                                                                                                                                               |
 | ADR-030 | Dependency Key Identity Policy                                       | Accepted   | Core      | DepKey identity SSOT                                                                                                                                                                                                       |
 | ADR-031 | No-Facade Field Capability Absorption                                | Accepted   | Core      | Capabilities absorbed; no facade layer                                                                                                                                                                                     |
-| ADR-032 | Compatibility Package Boundary                                       | Accepted   | Global    | di-effect-compat split; no core re-exports                                                                                                                                                                                 |
+| ADR-032 | Python Portability Package Boundary                                  | Accepted   | Global    | di-effect-compat package split; no core forwarding surfaces                                                                                                                                                                |
 | ADR-033 | Dependency Cycle Policy                                              | Accepted   | Core      | Cycle detection and Lazy breaks                                                                                                                                                                                            |
 | ADR-034 | Pipeline DSL Extension Contract                                      | Accepted   | Extension | Implementation gates: determinism tests (spec build/compile) + policy registry ([`di_effect_data/pkgdata/policy/registry.toml`](../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) lint       |
 | ADR-035 | Orchestration Adapter Contract                                       | Accepted   | Extension | Implementation gates: parity tests + deterministic export ordering + policy registry ([`di_effect_data/pkgdata/policy/registry.toml`](../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) lint |
@@ -152,4 +152,4 @@ change filenames.
 | ADR-038 | Repo Ontology and Projection Control Plane                           | Accepted   | Global    | Repo-wide Truth/Rule/Realization/Proof/State ontology and RepoOS control-plane boundary                                                                                                                                    |
 | ADR-039 | Unified Subject-Transition Kernel and Docker-First Local Persistence | Accepted   | Global    | Compresses governance, collaboration, and local runtime persistence into one kernel                                                                                                                                        |
 | ADR-040 | Package Topology and Canonical Host Convergence                      | Accepted   | Global    | Narrows the package topology to canonical hosts plus explicit fold targets, with machine SSOT in package metadata policy                                                                                                   |
-| ADR-041 | MECE Package Ontology and Extension Modes                            | Accepted   | Global    | Replaces overloaded host thinking with a first-principles dual-track package ontology of shared substrate, system subjects, capability subjects, adapters, surfaces, operations, and proof                                 |
+| ADR-041 | MECE Package Ontology and Extension Modes                            | Accepted   | Global    | Replaces overloaded host thinking with a first-principles system/capability package ontology of shared substrate, system subjects, capability subjects, adapters, surfaces, operations, and proof                          |

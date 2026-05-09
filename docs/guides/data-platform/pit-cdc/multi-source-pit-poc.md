@@ -40,13 +40,13 @@ reconciliation metrics are emitted as file sinks alongside the zipper output.
 
 ## PoC DSL (Multi-source to PIT)
 
-File: [`examples/data_fusion/multi_source_pit.py`](../../../../examples/data_fusion/multi_source_pit.py)
+File: [`examples/data_fusion/multi_source_pit.py`][ref-1]
 
 ```python
-from di_effect_data.io_spec.files import file_source
-from di_effect_data.io_spec.rdbms import rdbms_source
-from di_effect_data.metadata_keys import SQL_DIALECT
-from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
+from di_effect_data.io.spec.file import file_source
+from di_effect_data.io.spec.database.rdbms.source import rdbms_source
+from di_effect_adapters.database.sql.keys import SQL_DIALECT
+from di_effect_data.pipeline.dsl.steps import extract_step, load_step, pipeline, step
 
 extract_rdbms = extract_step(
     name="extract_rdbms",
@@ -86,11 +86,10 @@ spec = (
 
 Run:
 
-Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with module
-`examples.data_fusion.multi_source_pit`.
+Canonical example runner: [RUN-21](../../reference/runbook-registry.md).
 
-```text
-RUN-80 examples.data_fusion.multi_source_pit
+```bash
+di-effect repo workflow data-platform examples
 ```
 
 ---
@@ -98,7 +97,7 @@ RUN-80 examples.data_fusion.multi_source_pit
 ## Execution Notes
 
 - SQLite is used as a stand-in for MySQL in the PoC.
-- CDC normalization is handled by `di_effect_data.fusion.build_multi_source_cdc_payload`.
+- CDC normalization is handled by `di_effect_data.cdc.multi_source.build_multi_source_cdc_payload`.
 - PIT merge + checkpointing uses `di_effect_data.cdc.merge_cdc_events` and
   `di_effect_data.cdc.build_checkpoint`.
 - Metrics are stored in `cdc_metrics.json` to prove multi-source overlap handling.
@@ -107,6 +106,10 @@ RUN-80 examples.data_fusion.multi_source_pit
 
 ## Evidence Bundle
 
-- Example file: [`examples/data_fusion/multi_source_pit.py`](../../../../examples/data_fusion/multi_source_pit.py)
-- Smoke test:
-  [`tests/integration/data_platform/test_data_platform_examples.py::test_multi_source_pit_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)
+- Example file: [`examples/data_fusion/multi_source_pit.py`][ref-2]
+- Smoke test: `tests/integration/data_platform`
+  `test_data_platform_examples.py::test_multi_source_pit_example` ([source][ref-3])
+
+[ref-1]: ../../../../examples/data_fusion/multi_source_pit.py
+[ref-2]: ../../../../examples/data_fusion/multi_source_pit.py
+[ref-3]: ../../../../tests/integration/data_platform/test_data_platform_examples.py

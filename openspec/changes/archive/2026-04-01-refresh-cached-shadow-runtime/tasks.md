@@ -16,8 +16,10 @@
 
 ## Change Preparation
 
-- [x] 0.1 Confirm repeated Docker shadow setup and container exec indirection are the bottlenecks worth addressing.
-- [x] 0.2 Route the behavior to `proof-lane-execution` instead of creating a parallel runtime capability.
+- [x] 0.1 Confirm repeated Docker shadow setup and container exec indirection are the bottlenecks
+  worth addressing.
+- [x] 0.2 Route the behavior to `proof-lane-execution` instead of creating a parallel runtime
+  capability.
 - [x] 0.3 Record the cached-root refresh and fallback boundary in design.md.
 
 ---
@@ -26,15 +28,18 @@
 
 - [x] 1.1 Add package-owned Docker exec helpers for container-id based gate invocation.
 - [x] 1.2 Add repo-local shadow state and transfer helpers for cached shadow roots.
-- [x] 1.3 Update shadow materialization and hook execution to refresh cached roots before reuse and fall back to full materialization on mismatch.
-- [x] 1.4 Extend targeted unit coverage for cached shadow roots, refresh behavior, and direct Docker exec assembly.
+- [x] 1.3 Update shadow materialization and hook execution to refresh cached roots before reuse and
+  fall back to full materialization on mismatch.
+- [x] 1.4 Extend targeted unit coverage for cached shadow roots, refresh behavior, and direct Docker
+  exec assembly.
 
 ---
 
 ## Validation
 
 - [x] 2.1 Run targeted pytest coverage for the changed hook/runtime surfaces.
-- [x] 2.2 Validate the new OpenSpec change and rerun `python -m scripts.run.run_policy --mode fast --changed-only`.
+- [x] 2.2 Validate the new OpenSpec change and rerun
+  `di-effect policy run --mode fast --changed-only`.
 
 ---
 

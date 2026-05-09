@@ -10,12 +10,11 @@ Boundary: No resolution or injection.
 # ============================================================================
 
 from functools import lru_cache
-from typing import Any
 from typing import Optional
 from typing import Tuple
 
-import di_effect_core.markers.kinds as kinds  # noqa: PLR0402
-from di_effect_compat.attrs import frozen
+import di_effect_core.markers.kinds as kinds
+from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.keys.core import NameKey
 from di_effect_core.markers.injection import Inject
 from di_effect_core.markers.injection import Param
@@ -24,51 +23,23 @@ from di_effect_core.markers.values import Value
 from di_effect_core.runtime.lazy import lazy_target
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'ParamSpec',
-    'parse_param_annotation',
-]
-
-# ============================================================================
 # Public API
 # ============================================================================
 
 
 @frozen
 class ParamSpec:
-    """Parsed parameter annotation detail.
-
-    Attributes:
-        name (str): Stored name.
-        kind (str): Stored kind.
-        annotation (Any): Stored annotation.
-        target (Optional[Any]): Stored target.
-        lazy (bool): Stored lazy.
-    """
+    """Parsed parameter annotation detail."""
 
     name: str
     kind: str
-    annotation: Any
-    target: Optional[Any] = None
+    annotation: object
+    target: Optional[object] = None
     lazy: bool = False
 
 
-def parse_param_annotation(name: str, annotation: Any) -> ParamSpec:
-    """Parse a dependency annotation into a normalized ParamSpec.
-
-    Args:
-        name (str): Parameter name.
-        annotation (Any): Raw annotation value.
-
-    Returns:
-        ParamSpec: ParamSpec describing the dependency marker and target.
-
-    Notes:
-        Uses a cached parser when possible for performance.
-    """
+def parse_param_annotation(name: str, annotation: object) -> ParamSpec:
+    """Parse a dependency annotation into a normalized ParamSpec."""
     try:
         return _parse_param_annotation_cached(name, annotation)
     except TypeError:
@@ -81,29 +52,13 @@ def parse_param_annotation(name: str, annotation: Any) -> ParamSpec:
 
 
 @lru_cache(maxsize=1024)
-def _parse_param_annotation_cached(name: str, annotation: Any) -> ParamSpec:
-    """Return cached param annotation parse.
-
-    Args:
-        name (str): Item name.
-        annotation (Any): Input annotation.
-
-    Returns:
-        ParamSpec: Computed result.
-    """
+def _parse_param_annotation_cached(name: str, annotation: object) -> ParamSpec:
+    """Return cached param annotation parse."""
     return _parse_param_annotation(name, annotation)
 
 
-def _parse_param_annotation(name: str, annotation: Any) -> ParamSpec:
-    """Parse param annotation.
-
-    Args:
-        name (str): Item name.
-        annotation (Any): Input annotation.
-
-    Returns:
-        ParamSpec: Computed result.
-    """
+def _parse_param_annotation(name: str, annotation: object) -> ParamSpec:
+    """Parse param annotation."""
     if annotation is None:
         return ParamSpec(name=name, kind=kinds.KIND_MISSING, annotation=None)
 
@@ -158,39 +113,18 @@ def _parse_param_annotation(name: str, annotation: Any) -> ParamSpec:
     return ParamSpec(name=name, kind=kinds.KIND_UNMARKED, annotation=annotation, lazy=lazy)
 
 
-def _get_origin(value: Any) -> Optional[Any]:
-    """Return origin.
-
-    Args:
-        value (Any): Input value.
-
-    Returns:
-        Optional[Any]: Computed result.
-    """
+def _get_origin(value: object) -> Optional[object]:
+    """Return origin."""
     return getattr(value, '__origin__', None)
 
 
-def _get_args(value: Any) -> Tuple[Any, ...]:
-    """Return args.
-
-    Args:
-        value (Any): Input value.
-
-    Returns:
-        Tuple[Any, ...]: Computed result.
-    """
+def _get_args(value: object) -> Tuple[object, ...]:
+    """Return args."""
     return getattr(value, '__args__', ()) or ()
 
 
-def _marker_origin(value: Any) -> Optional[Any]:
-    """Return marker origin.
-
-    Args:
-        value (Any): Input value.
-
-    Returns:
-        Optional[Any]: Computed result.
-    """
+def _marker_origin(value: object) -> Optional[object]:
+    """Return marker origin."""
     origin = _get_origin(value)
     if origin in (Inject, Param, Value, ConfigKey):
         return origin
@@ -199,30 +133,16 @@ def _marker_origin(value: Any) -> Optional[Any]:
     return None
 
 
-def _marker_arg(value: Any) -> Optional[Any]:
-    """Return marker arg.
-
-    Args:
-        value (Any): Input value.
-
-    Returns:
-        Optional[Any]: Computed result.
-    """
+def _marker_arg(value: object) -> Optional[object]:
+    """Return marker arg."""
     args = _get_args(value)
     if args:
         return args[0]
     return None
 
 
-def _unwrap_lazy(annotation: Any) -> Tuple[bool, Any]:
-    """Return unwrap lazy.
-
-    Args:
-        annotation (Any): Input annotation.
-
-    Returns:
-        Tuple[bool, Any]: Computed result.
-    """
+def _unwrap_lazy(annotation: object) -> Tuple[bool, object]:
+    """Return unwrap lazy."""
     target = lazy_target(annotation)
     if target is None:
         return False, annotation
@@ -230,24 +150,10 @@ def _unwrap_lazy(annotation: Any) -> Tuple[bool, Any]:
 
 
 def _value_key(param_name: str) -> NameKey:
-    """Build value key.
-
-    Args:
-        param_name (str): Input param name.
-
-    Returns:
-        NameKey: Computed result.
-    """
+    """Build value key."""
     return NameKey(param_name)
 
 
 def _config_key(param_name: str) -> NameKey:
-    """Build config key.
-
-    Args:
-        param_name (str): Input param name.
-
-    Returns:
-        NameKey: Computed result.
-    """
+    """Build config key."""
     return NameKey(f'config.{param_name}')

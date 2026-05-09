@@ -2,7 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-31
-- **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit Envelope)](../ir-001-execution-plan.md)
+- **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit Envelope)][ref-1]
 
 ## Data Platform Scenario Mapping (MySQL -> DolphinDB -> Service)
 
@@ -13,6 +13,13 @@ tie results to IR hashes for governance.
 
 References:
 
-- [`docs/guides/data-platform/connectors/sql-and-dolphindb.md#sql-first-extraction-and-loading`](../../../guides/data-platform/connectors/sql-and-dolphindb.md#sql-first-extraction-and-loading)
-- [`docs/guides/data-platform/connectors/sql-and-dolphindb.md#dolphindb-in-database-transform`](../../../guides/data-platform/connectors/sql-and-dolphindb.md#dolphindb-in-database-transform)
-- [`docs/guides/data-platform/ir-execution-architecture.md`](../../../guides/data-platform/ir-execution-architecture.md)
+- `docs/guides/data-platform/connectors` `sql-and-dolphindb.md#sql-first-extraction-and-loading`
+  ([source][ref-2])
+- `docs/guides/data-platform/connectors` `sql-and-dolphindb.md#dolphindb-in-database-transform`
+  ([source][ref-3])
+- [`docs/guides/data-platform/ir-execution-architecture.md`][ref-4]
+
+[ref-1]: ../../archive/ir-001-execution-plan.md
+[ref-2]: ../../../guides/data-platform/connectors/sql-and-dolphindb.md#sql-first-extraction-and-loading
+[ref-3]: ../../../guides/data-platform/connectors/sql-and-dolphindb.md#dolphindb-in-database-transform
+[ref-4]: ../../../guides/data-platform/ir-execution-architecture.md

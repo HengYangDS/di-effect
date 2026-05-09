@@ -1,1 +1,1 @@
-"""Internal modules for the DataFrame I/O example."""
+"""Dataframe Io package boundary."""

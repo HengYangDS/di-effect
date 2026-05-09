@@ -4,19 +4,22 @@
 set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
-# Force project root path for sitecustomize discovery and monorepo src routing
+# Force project root path for sitecustomize discovery, monorepo src routing,
+# and local public command-plane launcher resolution.
 export PYTHONPATH := "."
+export PATH := justfile_directory() + ":" + env_var('PATH')
 
-python_default := `python -m di_effect_tooling.python.print_default`
-work_tracking_mcp_profile := `python -c "from di_effect_tooling.repo.work_tracking_policy import mcp_profile_for_provider, single_master_provider; print(mcp_profile_for_provider(single_master_provider()))"`
+python_default := `python -c "from pathlib import Path; import repo_path_bootstrap; repo_path_bootstrap.bootstrap_repo_paths(Path.cwd()); from di_effect_tooling.python.print_default import main; raise SystemExit(main())"`
 python_dataeng_lock := env_var_or_default('PYTHON_DATAENG_LOCK', python_default)
 dag_id := env_var_or_default('DAG_ID', '')
 run_id := env_var_or_default('RUN_ID', '')
 states := env_var_or_default('STATES', 'failed,queued')
-docker_gate_compose_file := `python -m di_effect_tooling.repo.print_tool_stack_default autonomy.compose_rel`
-docker_gate_project_name := `python -m di_effect_tooling.repo.print_tool_stack_default autonomy.project_name`
-docker_gate_runtime_image := `python -m di_effect_tooling.repo.print_tool_stack_default autonomy.gate_image`
-docker_gate_runtime_service := `python -m di_effect_tooling.repo.print_tool_stack_default autonomy.runtime_service`
+docker_gate_compose_file := `python -c "from pathlib import Path; import repo_path_bootstrap; repo_path_bootstrap.bootstrap_repo_paths(Path.cwd()); from di_effect_tooling.repo.tool_stack.print_default import main; raise SystemExit(main(['autonomy.compose_rel']))"`
+docker_gate_project_name := `python -c "from pathlib import Path; import repo_path_bootstrap; repo_path_bootstrap.bootstrap_repo_paths(Path.cwd()); from di_effect_tooling.repo.tool_stack.print_default import main; raise SystemExit(main(['autonomy.project_name']))"`
+docker_gate_runtime_image := `python -c "from pathlib import Path; import repo_path_bootstrap; repo_path_bootstrap.bootstrap_repo_paths(Path.cwd()); from di_effect_tooling.repo.tool_stack.print_default import main; raise SystemExit(main(['autonomy.gate_image']))"`
+docker_gate_runtime_service := `python -c "from pathlib import Path; import repo_path_bootstrap; repo_path_bootstrap.bootstrap_repo_paths(Path.cwd()); from di_effect_tooling.repo.tool_stack.print_default import main; raise SystemExit(main(['autonomy.runtime_service']))"`
+docker_tools_env_file := `python -c "from pathlib import Path; import repo_path_bootstrap; repo_path_bootstrap.bootstrap_repo_paths(Path.cwd()); from di_effect_tooling.repo.env.paths import TOOLS_ENV_LOCAL_REL; print(TOOLS_ENV_LOCAL_REL)"`
+docker_gate_governance_manifest := 'var/tmp/docker-gate/governance-facts.json'
 
 _default:
     @just --list --unsorted
@@ -33,371 +36,282 @@ help:
 check: policy lint test
 
 docker-gate-up service='gate-dev':
-    @python -c "import subprocess; base=['docker','compose','--project-name','{{ docker_gate_project_name }}','-f','{{ docker_gate_compose_file }}']; svc='{{ service }}'; ps=subprocess.run([*base,'ps','--status','running','--services'],check=False,text=True,capture_output=True); running={line.strip() for line in (ps.stdout or '').splitlines() if line.strip()} if ps.returncode==0 else set(); raise SystemExit(0 if svc in running else subprocess.call([*base,'up','-d',svc]))"
-    @python -m scripts.maintenance.prune_autonomy_dangling_images --mode prune --project-name "{{ docker_gate_project_name }}" --runtime-image "{{ docker_gate_runtime_image }}"
+    @python -c "import subprocess; base=['docker','compose','--env-file','{{ docker_tools_env_file }}','--project-name','{{ docker_gate_project_name }}','-f','{{ docker_gate_compose_file }}']; svc='{{ service }}'; raise SystemExit(subprocess.call([*base,'up','-d','--build',svc]))"
 
 docker-gate-exec service='gate-dev' args='':
-    @python -c "import shlex, subprocess; svc='{{ service }}'.strip(); raw='{{ args }}'.strip(); svc=svc[8:] if svc.startswith('service=') else svc; svc, raw=('gate-dev', svc[5:]) if (not raw and svc.startswith('args=')) else (svc, raw); raw=raw[5:] if raw.startswith('args=') else raw; svc='gate-dev' if not svc else svc; (_ for _ in ()).throw(SystemExit('Error: docker-gate-exec requires a command string.')) if not raw else None; cmd=['docker','compose','--project-name','{{ docker_gate_project_name }}','-f','{{ docker_gate_compose_file }}','exec','-T',svc,*shlex.split(raw)]; raise SystemExit(subprocess.call(cmd))"
+    @python -c "from pathlib import Path; import os, shlex, subprocess; import repo_path_bootstrap; root=Path.cwd(); repo_path_bootstrap.bootstrap_repo_paths(root); from di_effect_tooling.repo.tool_stack.compose.execution import build_compose_base_args, build_governance_facts_env_args; svc='{{ service }}'.strip(); raw='{{ args }}'.strip(); svc=svc[8:] if svc.startswith('service=') else svc; svc, raw=('gate-dev', svc[5:]) if (not raw and svc.startswith('args=')) else (svc, raw); raw=raw[5:] if raw.startswith('args=') else raw; svc='gate-dev' if not svc else svc; (_ for _ in ()).throw(SystemExit('Error: docker-gate-exec requires a command string.')) if not raw else None; manifest=Path('{{ docker_gate_governance_manifest }}'); manifest=manifest.with_name(f'{manifest.stem}-{os.getpid()}{manifest.suffix}'); env_args=build_governance_facts_env_args(root=root, output_path=manifest); bootstrap=['di-effect','repo','autonomy','container','bootstrap','--']; cmd=[*build_compose_base_args(compose_file=Path('{{ docker_gate_compose_file }}'), env_file=Path('{{ docker_tools_env_file }}'), project_name='{{ docker_gate_project_name }}'),'exec','-T',*env_args,svc,*bootstrap,*shlex.split(raw)]; raise SystemExit(subprocess.call(cmd))"
 
 docker-gate-images:
-    @python -m scripts.maintenance.prune_autonomy_dangling_images --mode list --project-name "{{ docker_gate_project_name }}" --runtime-image "{{ docker_gate_runtime_image }}"
+    @docker compose --env-file {{ docker_tools_env_file }} --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} images
 
 docker-gate-prune:
-    @python -m scripts.maintenance.prune_autonomy_dangling_images --mode prune --project-name "{{ docker_gate_project_name }}" --runtime-image "{{ docker_gate_runtime_image }}"
+    @docker image prune --force --filter "label=com.docker.compose.project={{ docker_gate_project_name }}"
 
 policy:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.run.run_universal_gate --stage ci_full --execute"
-    just docker-gate-exec args="python -m scripts.run.run_policy"
+    just docker-gate-exec args="di-effect policy run"
 
 lint:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.checks.check_execution_boundary"
-    just docker-gate-exec args="python -m scripts.checks.check_section_governance --check"
-    just docker-gate-exec args="python -m scripts.checks.check_ini_syntax"
-    just docker-gate-exec args="python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py"
-    just docker-gate-exec args="python -m scripts.run.run_mypy"
-    just docker-gate-exec args="python -m scripts.run.run_ty"
-    just docker-gate-exec args="python -m ruff check packages scripts tests examples tools docs conftest.py sitecustomize.py"
+    just docker-gate-exec args="di-effect repo check boundaries execution"
+    just docker-gate-exec args="di-effect repo check governance sections --check"
+    just docker-gate-exec args="di-effect repo check cli config"
+    just docker-gate-exec args="di-effect repo check quality ruff format --check packages tests examples tools docs conftest.py sitecustomize.py"
+    just docker-gate-exec args="di-effect repo check quality mypy"
+    just docker-gate-exec args="di-effect repo check quality ty"
+    just docker-gate-exec args="di-effect repo check quality ruff check packages tests examples tools docs conftest.py sitecustomize.py"
 
 type-check:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.run.run_mypy"
-    just docker-gate-exec args="python -m scripts.run.run_ty"
+    just docker-gate-exec args="di-effect repo check quality mypy"
+    just docker-gate-exec args="di-effect repo check quality ty"
 
 ty-check:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.run.run_ty"
+    just docker-gate-exec args="di-effect repo check quality ty"
 
 format:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.checks.check_section_governance --fix"
-    just docker-gate-exec args="python -m pre_commit run pretty-format-ini --all-files"
-    just docker-gate-exec args="python -m ruff format packages scripts tests examples tools docs conftest.py sitecustomize.py"
+    just docker-gate-exec args="di-effect repo check governance sections --fix"
+    just docker-gate-exec args="di-effect repo pre-commit run --all-files --hook pretty-format-ini"
+    just docker-gate-exec args="di-effect repo check quality ruff format packages tests examples tools docs conftest.py sitecustomize.py"
 
 format-check:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.checks.check_section_governance --check"
-    just docker-gate-exec args="python -m pre_commit run pretty-format-ini-check --all-files"
-    just docker-gate-exec args="python -m ruff format --check packages scripts tests examples tools docs conftest.py sitecustomize.py"
+    just docker-gate-exec args="di-effect repo check governance sections --check"
+    just docker-gate-exec args="di-effect repo pre-commit run --all-files --hook pretty-format-ini-check"
+    just docker-gate-exec args="di-effect repo check quality ruff format --check packages tests examples tools docs conftest.py sitecustomize.py"
 
 section-headers:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.checks.check_section_headers --check"
+    just docker-gate-exec args="di-effect repo check governance root-sections --check"
 
 section-governance-fix:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.checks.check_section_governance --fix --init-missing-sections"
+    just docker-gate-exec args="di-effect repo check governance sections --fix --init-missing-sections"
 
 section-scaffold-changed:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.scaffold_section_headers --changed-only"
-
-governance-weekly:
-    just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.generate_governance_weekly_report"
-
-governance-mapping:
-    just docker-gate-up
-    just docker-gate-exec args="python -m scripts.generate.generate_governance_mapping"
-
-governance-scorecard:
-    just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.generate_governance_scorecard"
+    just docker-gate-exec args="di-effect repo check governance sections --fix --init-missing-sections --changed-only"
 
 py36-fast:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.checks.check_py36_compat --changed-only"
+    just docker-gate-exec args="di-effect repo check portability py36 --changed-only"
 
 precommit-fast:
     just docker-gate-up
-    just docker-gate-exec args="python -m pre_commit run"
+    just docker-gate-exec args="di-effect repo pre-commit run"
 
 precommit-all:
     just docker-gate-up
-    just docker-gate-exec args="python -m pre_commit run --all-files --hook-stage manual --color always"
+    just docker-gate-exec args="di-effect repo pre-commit run --all-files --hook-stage manual --color"
 
 ci:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_pipeline --mode full"
+    just docker-gate-exec gate-ci args="di-effect ci pipeline --mode full"
 
 ci-fast:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_pipeline --mode fast"
+    just docker-gate-exec gate-ci args="di-effect ci pipeline --mode fast"
 
 ci-strict:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present"
+    just docker-gate-exec gate-ci args="di-effect ci pipeline --mode full --check-hosted-templates --hosted-templates-require-present"
 
 ci-strict-fastlocal:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="env SKIP=spectral,vale,doc-checks-fast DI_EFFECT_DIFF_BASE=HEAD~1 DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1 DI_EFFECT_POLICY_MYPY_CHANGED_ONLY=1 DI_EFFECT_POLICY_CLI_CHANGED_ONLY=1 python -m scripts.run.run_ci_pipeline --mode fast --check-hosted-templates --hosted-templates-require-present"
+    just docker-gate-exec gate-ci args="env SKIP=spectral,vale,doc-checks-fast DI_EFFECT_DIFF_BASE=HEAD~1 DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1 DI_EFFECT_POLICY_MYPY_CHANGED_ONLY=1 DI_EFFECT_POLICY_CLI_CHANGED_ONLY=1 di-effect ci pipeline --mode fast --check-hosted-templates --hosted-templates-require-present"
 
 ci-autofix:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform"
+    just docker-gate-exec gate-ci args="di-effect ci pipeline --mode full --auto-fix-cross-platform"
 
-ci-autopilot-detect:
+ci-autopilot-scan:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities --auto-discover-skill-opportunities"
+    just docker-gate-exec gate-ci args="di-effect ci pipeline --mode full --auto-fix-cross-platform --auto-scan-refactor-opportunities --auto-scan-skill-opportunities"
 
 ci-autopilot-sync:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_pipeline --mode full --auto-fix-cross-platform --auto-discover-refactor-opportunities --auto-sync-refactor-tasks --auto-discover-skill-opportunities --auto-sync-skill-tasks"
+    just docker-gate-exec gate-ci args="di-effect ci pipeline --mode full --auto-fix-cross-platform --auto-scan-refactor-opportunities --auto-sync-refactor-tasks --auto-scan-skill-opportunities --auto-sync-skill-tasks"
 
 gitleaks:
     just docker-gate-up gate-security
-    just docker-gate-exec gate-security args="python -m scripts.run.run_gitleaks_local"
+    just docker-gate-exec gate-security args="di-effect repo check quality gitleaks"
 
 cross-platform-check:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.checks.check_cross_platform_compat"
+    just docker-gate-exec args="di-effect repo check portability cross-platform"
 
 cross-platform-fix:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.checks.check_cross_platform_compat --fix"
+    just docker-gate-exec args="di-effect repo check portability cross-platform --fix"
 
 ci-prepare-github:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.sync.sync_ci_templates --target github --force"
+    just docker-gate-exec args="di-effect ci templates sync --target github --force"
 
 ci-prepare-gitlab:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.sync.sync_ci_templates --target gitlab --force"
+    just docker-gate-exec args="di-effect ci templates sync --target gitlab --force"
 
 ci-templates-check:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.sync.sync_ci_templates --target github,gitlab --check"
-    just docker-gate-exec args="python -m scripts.checks.check_ci_template_consistency"
+    just docker-gate-exec args="di-effect ci templates sync --target github,gitlab --check --require-present"
 
 ci-templates-consistency:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.checks.check_ci_template_consistency"
+    just docker-gate-exec args="di-effect ci templates sync --target github,gitlab --check --require-present"
 
 collab-health:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.harden_collaboration --refresh-cli-metadata --fail-on-open"
+    just docker-gate-exec args="di-effect control-plane check handoff-recovery"
+    just docker-gate-exec args="di-effect control-plane check skill-activation --working-tree-scope"
 
 collab-autofix:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.harden_collaboration --apply --refresh-cli-metadata"
+    just docker-gate-exec args="di-effect repo governance report handoff-recovery"
 
 autonomous-daily:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily --fail-on-revisit --max-changed-files 30"
+    just docker-gate-exec args="di-effect repo autonomy single-agent --profile daily --stage full --invocation-trigger scheduled --invocation-reason auto_daily --enable-opportunity-discovery --verify-mode fast"
 
 autonomous-weekly:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.autonomous_evolve --profile weekly --evidence-tag auto_weekly --fail-on-revisit"
+    just docker-gate-exec args="di-effect repo autonomy single-agent --profile weekly --stage full --invocation-trigger scheduled --invocation-reason auto_weekly --enable-opportunity-discovery --verify-mode fast"
 
 # Host runtime residue cleanup only (runtime remains Docker-only).
 autonomy-host-runtime-residue-check:
-    python -m scripts.maintenance.cleanup_host_runtime_residue --strict
+    di-effect repo autonomy lifecycle-audit --strict
 
 autonomy-host-runtime-residue-clean:
-    python -m scripts.maintenance.cleanup_host_runtime_residue --apply
+    di-effect repo cleanup artifacts --apply
 
 refactor-opportunities:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.discover_refactor_opportunities"
+    just docker-gate-exec args="di-effect repo opportunity refactor-scan"
 
 refactor-opportunities-sync:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.sync_refactor_opportunity_tasks --apply"
+    just docker-gate-exec args="di-effect repo opportunity refactor-sync --apply"
 
 destructive-refactor-lane evidence_tag='' execute_commit='':
-    @python -c "import subprocess, sys; tag='{{ evidence_tag }}'.strip(); exec_commit='{{ execute_commit }}'.strip(); sys.exit('Error: evidence_tag is required. Example: just destructive-refactor-lane evidence_tag=refactor_20260304' if not tag else 0); args=[sys.executable, '-m', 'scripts.maintenance.run_destructive_refactor_lane', '--evidence-tag', tag]; args += ['--execute-commit'] if exec_commit else []; raise SystemExit(subprocess.call(args))"
-
-# ==============================================================================
-# IDE Sync
-# ==============================================================================
-mcp-local-check profile='':
-    @python -c "import subprocess, sys; profile='{{ profile }}'.strip(); profile=profile[8:] if profile.startswith('profile=') else profile; profile='{{ work_tracking_mcp_profile }}' if not profile else profile; raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.sync.sync_local_mcp_config', '--profile', profile, '--check']))"
-
-mcp-local-sync profile='':
-    @python -c "import subprocess, sys; profile='{{ profile }}'.strip(); profile=profile[8:] if profile.startswith('profile=') else profile; profile='{{ work_tracking_mcp_profile }}' if not profile else profile; raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.sync.sync_local_mcp_config', '--profile', profile]))"
-
-_mcp args='':
-    @python -c "import shlex, subprocess, sys; from pathlib import Path; from di_effect_tooling.repo.pythonpath import apply_pythonpath; extra='{{ args }}'.strip(); extra=extra[5:] if extra.startswith('args=') else extra; env=apply_pythonpath(root=Path.cwd()); cmd=[sys.executable, '-m', 'di_effect_tooling.mcp']; cmd += shlex.split(extra) if extra else []; raise SystemExit(subprocess.call(cmd, env=env))"
-
-_mcp_smoke config_flag='' servers='':
-    @python -c "import subprocess, sys; from pathlib import Path; from di_effect_tooling.repo.pythonpath import apply_pythonpath; flag='{{ config_flag }}'.strip(); servers='{{ servers }}'.strip(); flag=flag[12:] if flag.startswith('config_flag=') else flag; servers=servers[8:] if servers.startswith('servers=') else servers; env=apply_pythonpath(root=Path.cwd()); cmd=[sys.executable, '-m', 'di_effect_tooling.mcp', 'smoke', flag]; cmd += ['--servers', servers] if servers else []; raise SystemExit(subprocess.call(cmd, env=env))"
-
-mcp-local-smoke servers='':
-    just _mcp_smoke --use-repo-local-ai-config "{{ servers }}"
-
-mcp-local-refresh profile='':
-    just mcp-local-sync "{{ profile }}"
-    just mcp-local-smoke
-
-mcp-local-team-refresh:
-    just mcp-local-refresh agentic-team
-
-mcp-ai-install profile='':
-    @python -c "import subprocess, sys; from pathlib import Path; from di_effect_tooling.repo.pythonpath import apply_pythonpath; profile='{{ profile }}'.strip(); profile=profile[8:] if profile.startswith('profile=') else profile; profile='{{ work_tracking_mcp_profile }}' if not profile else profile; env=apply_pythonpath(root=Path.cwd()); cmd=[sys.executable, '-m', 'di_effect_tooling.mcp', 'install', '--clients', 'ai', '--profile', profile, '--skip-pycharm']; raise SystemExit(subprocess.call(cmd, env=env))"
-
-mcp-ai-smoke servers='':
-    just _mcp_smoke --use-ai-config "{{ servers }}"
-
-mcp-ai-refresh profile='':
-    just mcp-ai-install "{{ profile }}"
-    just mcp-ai-smoke
-
-mcp-junie-install profile='':
-    @python -c "import subprocess, sys; from pathlib import Path; from di_effect_tooling.repo.pythonpath import apply_pythonpath; profile='{{ profile }}'.strip(); profile=profile[8:] if profile.startswith('profile=') else profile; profile='{{ work_tracking_mcp_profile }}' if not profile else profile; env=apply_pythonpath(root=Path.cwd()); cmd=[sys.executable, '-m', 'di_effect_tooling.mcp', 'install', '--clients', 'junie', '--profile', profile, '--skip-pycharm']; raise SystemExit(subprocess.call(cmd, env=env))"
-
-mcp-junie-smoke servers='':
-    just _mcp_smoke --use-junie-config "{{ servers }}"
-
-mcp-junie-refresh profile='':
-    just mcp-junie-install "{{ profile }}"
-    just mcp-junie-smoke
-
-ai-ide-refresh profile='':
-    @python -c "import subprocess, sys; from pathlib import Path; from di_effect_tooling.repo.pythonpath import apply_pythonpath; profile='{{ profile }}'.strip(); profile=profile[8:] if profile.startswith('profile=') else profile; profile='{{ work_tracking_mcp_profile }}' if not profile else profile; env=apply_pythonpath(root=Path.cwd()); cmd=[sys.executable, '-m', 'di_effect_tooling.mcp', 'install', '--profile', profile]; raise SystemExit(subprocess.call(cmd, env=env))"
-    just mcp-local-sync "{{ profile }}"
-    just ide-apply
-    python -m scripts.run.run_ai_ide_audit --with-mcp --no-manual
-
-mcp-doctor:
-    just _mcp args="doctor"
-
-mcp-doctor-strict:
-    just _mcp args="doctor --strict"
-
-mcp-doctor-json:
-    just _mcp args="doctor --json"
-
-ai-ide-audit:
-    python -m scripts.run.run_ai_ide_audit
-
-ai-ide-audit-mcp:
-    python -m scripts.run.run_ai_ide_audit --with-mcp
-
-ide-check:
-    python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
-
-ide-sync:
-    python -m scripts.sync.sync_ide_settings --ide-dir .config/ide/pycharm
-
-ide-apply:
-    python -m scripts.sync.sync_ide_settings --ide-dir .idea
+    @python -c "import subprocess, sys; tag='{{ evidence_tag }}'.strip(); exec_commit='{{ execute_commit }}'.strip(); sys.exit('Error: evidence_tag is required. Example: just destructive-refactor-lane evidence_tag=refactor_20260304' if not tag else 0); args=['di-effect', 'repo', 'opportunity', 'refactor-destructive-lane', '--evidence-tag', tag]; args += ['--execute-commit'] if exec_commit else []; raise SystemExit(subprocess.call(args))"
 
 openspec-full-chain-drill:
-    python -m scripts.run.run_openspec_full_chain_drill
+    di-effect repo openspec full-chain-drill
 
 # ==============================================================================
 # Test Lanes
 # ==============================================================================
 test:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_tests"
+    just docker-gate-exec gate-ci args="di-effect test run"
 
 test-fast:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_tests --fast"
+    just docker-gate-exec gate-ci args="di-effect test run --fast"
 
 test-changed:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_changed_tests"
+    just docker-gate-exec gate-ci args="di-effect test changed --working-tree-scope"
 
 test-changed-fast:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_changed_tests --fast"
+    just docker-gate-exec gate-ci args="di-effect test changed --working-tree-scope --fast"
 
 test-unit:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_tests --pytest-args tests/unit"
+    just docker-gate-exec gate-ci args="di-effect test run --pytest-args tests/unit"
 
 test-integration:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_tests --pytest-args tests/integration"
+    just docker-gate-exec gate-ci args="di-effect test run --pytest-args tests/integration"
 
 test-e2e:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_tests --pytest-args tests/e2e"
+    just docker-gate-exec gate-ci args="di-effect test run --pytest-args tests/e2e"
 
 test-property:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="bash -lc \"DI_EFFECT_PROPERTY_TESTS=1 python -m scripts.run.run_tests --pytest-args tests/property\""
+    just docker-gate-exec gate-ci args="bash -lc \"DI_EFFECT_PROPERTY_TESTS=1 di-effect test run --pytest-args tests/property\""
 
 test-benchmark:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m pytest tests/benchmarks/ -o addopts='' --benchmark-only --benchmark-autosave -v"
+    just docker-gate-exec gate-ci args="di-effect test benchmarks"
 
 test-allure:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_tests --allure --allure-single-file"
+    just docker-gate-exec gate-ci args="di-effect test run --allure --allure-single-file"
 
 matrix:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_matrix_tests"
+    just docker-gate-exec gate-ci args="di-effect test matrix"
 
 tox-matrix-docker:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_tox_docker_matrix"
+    just docker-gate-exec gate-ci args="di-effect test tox-matrix"
 
 tox-matrix-docker-args args='':
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_tox_docker_matrix {{ args }}"
+    just docker-gate-exec gate-ci args="di-effect test tox-matrix {{ args }}"
 
 # ==============================================================================
 # Benchmark Lanes
 # ==============================================================================
 benchmark-baseline name:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.benchmarks.baseline save {{ name }}"
+    just docker-gate-exec gate-ci args="di-effect test benchmark baseline save {{ name }}"
 
 benchmark-compare:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.benchmarks.compare --threshold 0.20"
+    just docker-gate-exec gate-ci args="di-effect test benchmark compare --threshold 0.20"
 
 # ==============================================================================
 # Docs and Examples
 # ==============================================================================
 docs:
     just docker-gate-up gate-docs
-    just docker-gate-exec gate-docs args="python -m scripts.run.run_docs"
+    just docker-gate-exec gate-docs args="di-effect docs build"
 
 doc-checks-fast:
     just docker-gate-up gate-docs
-    just docker-gate-exec gate-docs args="python -m scripts.run.run_doc_checks_fast"
+    just docker-gate-exec gate-docs args="di-effect docs check fast"
 
 examples:
     just docker-gate-up gate-docs
-    just docker-gate-exec gate-docs args="python -m scripts.run.run_examples"
+    just docker-gate-exec gate-docs args="di-effect repo workflow examples"
 
 data-platform:
     just docker-gate-up gate-docs
-    just docker-gate-exec gate-docs args="python -m scripts.run.run_data_platform_examples"
+    just docker-gate-exec gate-docs args="di-effect repo workflow data-platform examples"
 
 agentic-quick:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.run.run_agentic_workflow --profile quick --git-config .config/tooling/agents/profiles/interactive.toml"
+    just docker-gate-exec args="di-effect repo workflow agentic --profile quick --git-config .config/tooling/control_plane/profiles/interactive.toml"
 
 agentic-standard:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.run.run_agentic_workflow --profile standard --git-config .config/tooling/agents/profiles/supervised.toml"
+    just docker-gate-exec args="di-effect repo workflow agentic --profile standard --git-config .config/tooling/control_plane/profiles/supervised.toml"
 
 agentic-hardening:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.run.run_agentic_workflow --profile hardening --git-config .config/tooling/agents/profiles/unattended.toml"
+    just docker-gate-exec args="di-effect repo workflow agentic --profile hardening --git-config .config/tooling/control_plane/profiles/unattended.toml"
 
 agentic-docs-governance-batch:
     just docker-gate-up
-    just docker-gate-exec args="python -m di_effect_cli.agents.cli commit --plan --git-config .config/tooling/agents/profiles/docs-governance-batch.toml"
+    just docker-gate-exec args="di-effect control-plane commit --plan --git-config .config/tooling/control_plane/profiles/docs-governance-batch.toml"
 
 agentic-docs-governance-batch-execute:
     just docker-gate-up
-    just docker-gate-exec args="python -m di_effect_cli.agents.cli commit --git-config .config/tooling/agents/profiles/docs-governance-batch.toml"
+    just docker-gate-exec args="di-effect control-plane commit --git-config .config/tooling/control_plane/profiles/docs-governance-batch.toml"
 
 markdown-compact-metrics-check:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.normalize_markdown_compact_metrics --check docs examples README.md"
+    just docker-gate-exec args="di-effect docs normalize markdown compact-metrics --check docs examples README.md"
 
 markdown-compact-metrics-fix:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.normalize_markdown_compact_metrics docs examples README.md"
+    just docker-gate-exec args="di-effect docs normalize markdown compact-metrics docs examples README.md"
 
 # ==============================================================================
 # Environment Bootstrap and Install
@@ -405,47 +319,50 @@ markdown-compact-metrics-fix:
 dev-install:
     python -c "import subprocess, sys; spec='pip<24' if sys.version_info < (3, 8) else 'pip'; subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--upgrade', '--disable-pip-version-check', spec])"
     # resolves .config/requirements/requirements-dev.lock (fallback: .config/requirements/requirements-dev.txt)
-    python -m di_effect_cli.doctor env install --group dev
+    di-effect env install --group dev
 
 optional-install-pydantic1:
-    python -m di_effect_cli.doctor env install --group optional-pydantic1
+    di-effect env install --group optional-pydantic1
 
 optional-install-pydantic2:
-    python -m di_effect_cli.doctor env install --group optional-pydantic2
+    di-effect env install --group optional-pydantic2
 
 optional-install-pydantic2-orchestration:
-    python -m di_effect_cli.doctor env install --group optional-pydantic2-orchestration
+    di-effect env install --group optional-pydantic2-orchestration
 
 optional-install-pydantic2-governance:
-    python -m di_effect_cli.doctor env install --group optional-pydantic2-governance
+    di-effect env install --group optional-pydantic2-governance
 
 optional-install-pydantic2-db:
-    python -m di_effect_cli.doctor env install --group optional-pydantic2-db
+    di-effect env install --group optional-pydantic2-db
 
 optional-install-pydantic2-dataeng:
-    python -m di_effect_cli.doctor env install --group optional-pydantic2-dataeng
+    di-effect env install --group optional-pydantic2-dataeng
 
 host-env-doctor:
-    python -m di_effect_cli.doctor env doctor
+    di-effect env doctor
 
 host-env-apply:
-    python -m di_effect_cli.doctor env apply
+    di-effect env apply
 
 host-python:
-    python -m di_effect_cli.doctor env python --ensure
+    di-effect env python --ensure
 
 workspace-doctor provider='' profile='':
-    python -m di_effect_cli.doctor env doctor --work-provider "{{ provider }}" --mcp-profile "{{ profile }}"
+    di-effect env doctor --work-provider "{{ provider }}" --mcp-profile "{{ profile }}"
 
 workspace-bootstrap provider='' profile='':
-    python -m di_effect_cli.doctor env apply --work-provider "{{ provider }}" --mcp-profile "{{ profile }}"
+    di-effect env apply --work-provider "{{ provider }}" --mcp-profile "{{ profile }}"
 
 env-help:
     @printf '%s\n' \
-      'python -m di_effect_cli.doctor env doctor' \
-      'python -m di_effect_cli.doctor env apply' \
-      'python -m di_effect_cli.doctor env python --ensure' \
-      'python -m di_effect_cli.doctor env install --group dev'
+      'di-effect env doctor' \
+      'di-effect env apply' \
+      'di-effect env python --ensure' \
+      'di-effect env install --group dev' \
+      'di-effect env install --group optional-pydantic2-governance' \
+      'di-effect env doctor --work-provider <provider> --mcp-profile <profile>' \
+      'di-effect env apply --work-provider <provider> --mcp-profile <profile>'
 
 # ==============================================================================
 # Lockfile Maintenance
@@ -479,228 +396,226 @@ lock-optional-pydantic2-dataeng:
 # Repository Maintenance
 # ==============================================================================
 git-clean:
-    python -c "import os, subprocess, sys; env=dict(os.environ); env['QUIET']='0'; raise SystemExit(subprocess.call([sys.executable, '.githooks/_cleanup_branches.py'], env=env))"
+    di-effect repo workspace clean-branches
 
 git-clean-dry:
-    python -c "import os, subprocess, sys; env=dict(os.environ); env['DRY_RUN']='1'; env['QUIET']='0'; raise SystemExit(subprocess.call([sys.executable, '.githooks/_cleanup_branches.py'], env=env))"
+    di-effect repo workspace clean-branches --dry-run
 
 git-setup:
-    python -m scripts.git.setup
+    di-effect repo workspace setup-git
 
 git-setup-global:
-    python -m scripts.git.setup --global-prune
+    di-effect repo workspace setup-git --global-prune
 
 clean-artifacts:
-    python -m scripts.maintenance.clean_artifacts --apply
+    di-effect repo cleanup artifacts --apply
 
 clean-artifacts-dry:
-    python -m scripts.maintenance.clean_artifacts
+    di-effect repo cleanup artifacts
 
 style-opportunities:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.style_opportunity_autopilot --strict"
+    just docker-gate-exec args="di-effect repo opportunity style-autopilot --strict"
 
 style-opportunities-apply:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.style_opportunity_autopilot --apply --strict"
+    just docker-gate-exec args="di-effect repo opportunity style-autopilot --apply --strict"
 
 # ==============================================================================
 # Tool Stack Operations
 # ==============================================================================
 tool-stacks:
-    python -m di_effect_tooling.tools.stacks list
+    di-effect tools stacks list
 
 tool-stack-show stack:
-    @python -c "import subprocess, sys; stack='{{ stack }}'.strip(); sys.exit('Error: tool-stack-show requires stack.' if not stack else 0); raise SystemExit(subprocess.call([sys.executable, '-m', 'di_effect_tooling.tools.stacks', 'show', stack]))"
+    @python -c "import subprocess, sys; stack='{{ stack }}'.strip(); sys.exit('Error: tool-stack-show requires stack.' if not stack else 0); raise SystemExit(subprocess.call(['di-effect', 'tools', 'stacks', 'show', stack]))"
 
 tool-stack-command stack action variant='' args='':
-    @python -c "import shlex, subprocess, sys; stack='{{ stack }}'.strip(); action='{{ action }}'.strip(); variant='{{ variant }}'.strip(); extra='{{ args }}'.strip(); sys.exit('Error: tool-stack-command requires stack and action.' if (not stack or not action) else 0); cmd=[sys.executable, '-m', 'di_effect_tooling.tools.stacks', 'command', stack, action]; cmd += ['--variant', variant] if variant else []; cmd += ['--', *shlex.split(extra)] if extra else []; raise SystemExit(subprocess.call(cmd))"
+    @python -c "import shlex, subprocess, sys; stack='{{ stack }}'.strip(); action='{{ action }}'.strip(); variant='{{ variant }}'.strip(); extra='{{ args }}'.strip(); sys.exit('Error: tool-stack-command requires stack and action.' if (not stack or not action) else 0); cmd=['di-effect', 'tools', 'stacks', 'command', stack, action]; cmd += ['--variant', variant] if variant else []; cmd += ['--', *shlex.split(extra)] if extra else []; raise SystemExit(subprocess.call(cmd))"
 
 tool-stack-run stack action variant='' args='':
-    @python -c "import shlex, subprocess, sys; stack='{{ stack }}'.strip(); action='{{ action }}'.strip(); variant='{{ variant }}'.strip(); extra='{{ args }}'.strip(); sys.exit('Error: tool-stack-run requires stack and action.' if (not stack or not action) else 0); cmd=[sys.executable, '-m', 'di_effect_tooling.tools.stacks', 'run', stack, action]; cmd += ['--variant', variant] if variant else []; cmd += ['--', *shlex.split(extra)] if extra else []; raise SystemExit(subprocess.call(cmd))"
+    @python -c "import shlex, subprocess, sys; stack='{{ stack }}'.strip(); action='{{ action }}'.strip(); variant='{{ variant }}'.strip(); extra='{{ args }}'.strip(); sys.exit('Error: tool-stack-run requires stack and action.' if (not stack or not action) else 0); cmd=['di-effect', 'tools', 'stacks', 'run', stack, action]; cmd += ['--variant', variant] if variant else []; cmd += ['--', *shlex.split(extra)] if extra else []; raise SystemExit(subprocess.call(cmd))"
 
 tool-stack-up stack variant='' args='':
-    @python -c "import shlex, subprocess, sys; stack='{{ stack }}'.strip(); variant='{{ variant }}'.strip(); extra='{{ args }}'.strip(); sys.exit('Error: tool-stack-up requires stack.' if not stack else 0); cmd=[sys.executable, '-m', 'di_effect_tooling.tools.stacks', 'up', stack]; cmd += ['--variant', variant] if variant else []; cmd += ['--', *shlex.split(extra)] if extra else []; raise SystemExit(subprocess.call(cmd))"
+    @python -c "import shlex, subprocess, sys; stack='{{ stack }}'.strip(); variant='{{ variant }}'.strip(); extra='{{ args }}'.strip(); sys.exit('Error: tool-stack-up requires stack.' if not stack else 0); cmd=['di-effect', 'tools', 'stacks', 'up', stack]; cmd += ['--variant', variant] if variant else []; cmd += ['--', *shlex.split(extra)] if extra else []; raise SystemExit(subprocess.call(cmd))"
 
 tool-stack-down stack variant='' args='':
-    @python -c "import shlex, subprocess, sys; stack='{{ stack }}'.strip(); variant='{{ variant }}'.strip(); extra='{{ args }}'.strip(); sys.exit('Error: tool-stack-down requires stack.' if not stack else 0); cmd=[sys.executable, '-m', 'di_effect_tooling.tools.stacks', 'down', stack]; cmd += ['--variant', variant] if variant else []; cmd += ['--', *shlex.split(extra)] if extra else []; raise SystemExit(subprocess.call(cmd))"
+    @python -c "import shlex, subprocess, sys; stack='{{ stack }}'.strip(); variant='{{ variant }}'.strip(); extra='{{ args }}'.strip(); sys.exit('Error: tool-stack-down requires stack.' if not stack else 0); cmd=['di-effect', 'tools', 'stacks', 'down', stack]; cmd += ['--variant', variant] if variant else []; cmd += ['--', *shlex.split(extra)] if extra else []; raise SystemExit(subprocess.call(cmd))"
 
 tool-stack-ps stack variant='' args='':
-    @python -c "import shlex, subprocess, sys; stack='{{ stack }}'.strip(); variant='{{ variant }}'.strip(); extra='{{ args }}'.strip(); sys.exit('Error: tool-stack-ps requires stack.' if not stack else 0); cmd=[sys.executable, '-m', 'di_effect_tooling.tools.stacks', 'ps', stack]; cmd += ['--variant', variant] if variant else []; cmd += ['--', *shlex.split(extra)] if extra else []; raise SystemExit(subprocess.call(cmd))"
+    @python -c "import shlex, subprocess, sys; stack='{{ stack }}'.strip(); variant='{{ variant }}'.strip(); extra='{{ args }}'.strip(); sys.exit('Error: tool-stack-ps requires stack.' if not stack else 0); cmd=['di-effect', 'tools', 'stacks', 'ps', stack]; cmd += ['--variant', variant] if variant else []; cmd += ['--', *shlex.split(extra)] if extra else []; raise SystemExit(subprocess.call(cmd))"
 
 # ==============================================================================
 # Airflow Operations
 # ==============================================================================
 airflow-pause:
-    @python -c "import subprocess, sys; dag='{{ dag_id }}'.strip(); sys.exit('Error: set DAG_ID or pass env DAG_ID before running airflow-pause' if not dag else 0); raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.ops.airflow_ops', 'pause', '--dag-id', dag]))"
+    @python -c "import shlex, subprocess, sys; dag='{{ dag_id }}'.strip(); sys.exit('Error: set DAG_ID or pass env DAG_ID before running airflow-pause' if not dag else 0); base=shlex.split(subprocess.check_output(['di-effect','tools','stacks','command','airflow','exec'], text=True).strip()); raise SystemExit(subprocess.call([*base, 'airflow', 'airflow', 'dags', 'pause', dag]))"
 
 airflow-unpause:
-    @python -c "import subprocess, sys; dag='{{ dag_id }}'.strip(); sys.exit('Error: set DAG_ID or pass env DAG_ID before running airflow-unpause' if not dag else 0); raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.ops.airflow_ops', 'unpause', '--dag-id', dag]))"
+    @python -c "import shlex, subprocess, sys; dag='{{ dag_id }}'.strip(); sys.exit('Error: set DAG_ID or pass env DAG_ID before running airflow-unpause' if not dag else 0); base=shlex.split(subprocess.check_output(['di-effect','tools','stacks','command','airflow','exec'], text=True).strip()); raise SystemExit(subprocess.call([*base, 'airflow', 'airflow', 'dags', 'unpause', dag]))"
 
 airflow-trigger:
-    @python -c "import subprocess, sys; dag='{{ dag_id }}'.strip(); rid='{{ run_id }}'.strip(); sys.exit('Error: set DAG_ID or pass env DAG_ID before running airflow-trigger' if not dag else 0); args=[sys.executable, '-m', 'scripts.ops.airflow_ops', 'trigger', '--dag-id', dag]; args += ['--run-id', rid] if rid else []; raise SystemExit(subprocess.call(args))"
+    @python -c "import shlex, subprocess, sys; dag='{{ dag_id }}'.strip(); rid='{{ run_id }}'.strip(); sys.exit('Error: set DAG_ID or pass env DAG_ID before running airflow-trigger' if not dag else 0); base=shlex.split(subprocess.check_output(['di-effect','tools','stacks','command','airflow','exec'], text=True).strip()); args=[*base, 'airflow', 'airflow', 'dags', 'trigger', dag]; args += ['--run-id', rid] if rid else []; raise SystemExit(subprocess.call(args))"
 
 airflow-clean:
-    @python -c "import subprocess, sys; dag='{{ dag_id }}'.strip(); states='{{ states }}'.strip(); sys.exit('Error: set DAG_ID or pass env DAG_ID before running airflow-clean' if not dag else 0); raise SystemExit(subprocess.call([sys.executable, '-m', 'scripts.ops.airflow_ops', 'clean', '--dag-id', dag, '--states', states]))"
+    @python -c "import shlex, subprocess, sys; dag='{{ dag_id }}'.strip(); sys.exit('Error: set DAG_ID or pass env DAG_ID before running airflow-clean' if not dag else 0); base=shlex.split(subprocess.check_output(['di-effect','tools','stacks','command','airflow','exec'], text=True).strip()); raise SystemExit(subprocess.call([*base, 'airflow', 'airflow', 'tasks', 'clear', '--dag-id', dag, '--yes']))"
 
 # ==============================================================================
 # CI Emulators (Docker Gate Entrypoints)
 # ==============================================================================
 ci-emulators-check:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_emulators --mode check"
+    just docker-gate-exec gate-ci args="di-effect ci emulation --mode check"
 
 ci-emulators:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_emulators --mode both"
+    just docker-gate-exec gate-ci args="di-effect ci emulation --mode both"
 
 ci-emulators-github:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_emulators --mode github"
+    just docker-gate-exec gate-ci args="di-effect ci emulation --mode github"
 
 ci-emulators-gitlab:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_emulators --mode gitlab"
+    just docker-gate-exec gate-ci args="di-effect ci emulation --mode gitlab"
 
 ci-emulators-matrix:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_emulators --mode both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml"
+    just docker-gate-exec gate-ci args="di-effect ci emulation --mode both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml"
 
 ci-emulators-github-matrix:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_emulators --mode github --act-workflow .config/ci/act.local.matrix.yml"
+    just docker-gate-exec gate-ci args="di-effect ci emulation --mode github --act-workflow .config/ci/act.local.matrix.yml"
 
 ci-emulators-gitlab-matrix:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_emulators --mode gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml"
+    just docker-gate-exec gate-ci args="di-effect ci emulation --mode gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml"
 
 act:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_act"
+    just docker-gate-exec gate-ci args="di-effect ci act"
 
 act-args args='':
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_act {{ args }}"
+    just docker-gate-exec gate-ci args="di-effect ci act {{ args }}"
 
 gitlab-ci-local:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_gitlab_ci_local"
+    just docker-gate-exec gate-ci args="di-effect ci gitlab-local"
 
 gitlab-ci-local-args args='':
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.run.run_gitlab_ci_local {{ args }}"
+    just docker-gate-exec gate-ci args="di-effect ci gitlab-local {{ args }}"
 
 # ==============================================================================
 # Autonomy Runtime (Docker-Only Policy)
 # ==============================================================================
 autonomy-start:
-    python -m scripts.maintenance.manage_autonomy_runtime start --runtime auto
+    di-effect repo temporal runtime start
 
 autonomy-stop:
-    python -m scripts.maintenance.manage_autonomy_runtime stop --runtime auto
-    python -m scripts.maintenance.manage_temporal_runtime stop
+    di-effect repo temporal runtime stop
 
 autonomy-status:
-    python -m scripts.maintenance.manage_autonomy_runtime status --runtime auto --require-running --require-healthy
+    di-effect repo temporal runtime status
 
 autonomy-doctor:
-    python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation
+    di-effect repo temporal runtime doctor --require-running --require-healthy --probe-workflow-status
 
 autonomy-up-all:
     just temporal-start
     just temporal-doctor
-    just autonomy-start
     just autonomy-doctor
 
 temporal-assess:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.assess_temporal_migration --doctor-report-path var/artifacts/autonomy/runtime-doctor-all-gates-live.json --scheduler-runs-path var/artifacts/autonomy/scheduler_runs.jsonl --max-scheduler-samples 200 --minimum-events-for-auto-signal 20"
+    just docker-gate-exec args="di-effect repo temporal runtime doctor --require-running --require-healthy --probe-workflow-status --max-runtime-fact-rows 200 --report-path var/artifacts/autonomy/runtime-doctor-all-gates-live.json"
 
 temporal-assess-manual:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.assess_temporal_migration --doctor-report-path var/artifacts/autonomy/runtime-doctor-all-gates-live.json --manual-signals-only --require-multi-worker --require-workflow-replay --minimum-positive-signals 2"
+    just docker-gate-exec args="di-effect repo temporal runtime doctor --require-running --require-healthy --probe-workflow-status --max-timed-out-workflows 0 --report-path var/artifacts/autonomy/runtime-doctor-all-gates-live.json"
 
 temporal-start:
-    python -m scripts.maintenance.manage_temporal_runtime start
+    di-effect repo temporal runtime start
 
 temporal-stop:
-    python -m scripts.maintenance.manage_temporal_runtime stop
+    di-effect repo temporal runtime stop
 
 temporal-status:
-    python -m scripts.maintenance.manage_temporal_runtime status --require-running --require-healthy
+    di-effect repo temporal runtime status --require-running --require-healthy
 
 temporal-doctor:
-    python -m scripts.maintenance.manage_temporal_runtime doctor --require-running --require-healthy
+    di-effect repo temporal runtime doctor --require-running --require-healthy
 
 temporal-report:
-    python -m scripts.maintenance.manage_temporal_runtime doctor --require-running --require-healthy --probe-workflow-status --max-dispatch-rows 100
+    di-effect repo temporal runtime doctor --require-running --require-healthy --probe-workflow-status --max-runtime-fact-rows 100
 
 temporal-recover:
-    python -m scripts.maintenance.manage_temporal_runtime recover
+    di-effect repo temporal runtime recover
 
 # ==============================================================================
 # Container CI Parity
 # ==============================================================================
 autonomy-tmux:
     just docker-gate-up
-    just docker-gate-exec service="{{ docker_gate_runtime_service }}" args="autonomy-tmux"
+    docker compose --env-file {{ docker_tools_env_file }} --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} bash
 
 docker-ci-fast:
-    docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-parity fast
+    docker compose --env-file {{ docker_tools_env_file }} --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} di-effect ci pipeline --mode fast
 
 docker-ci-full:
-    docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-parity full
+    docker compose --env-file {{ docker_tools_env_file }} --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} di-effect ci pipeline --mode full
 
 docker-ci-emulators-check:
-    docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-emulators check
+    docker compose --env-file {{ docker_tools_env_file }} --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} di-effect ci emulation --mode check
 
 docker-ci-emulators:
-    docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-emulators both
+    docker compose --env-file {{ docker_tools_env_file }} --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} di-effect ci emulation --mode both
 
 docker-ci-emulators-matrix:
-    docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-emulators both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
+    docker compose --env-file {{ docker_tools_env_file }} --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} di-effect ci emulation --mode both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
 
 docker-ci-emulators-github-matrix:
-    docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-emulators github --act-workflow .config/ci/act.local.matrix.yml
+    docker compose --env-file {{ docker_tools_env_file }} --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} di-effect ci emulation --mode github --act-workflow .config/ci/act.local.matrix.yml
 
 docker-ci-emulators-github-dry-run:
-    docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-emulators github --act-dry-run
+    docker compose --env-file {{ docker_tools_env_file }} --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} di-effect ci emulation --mode github --act-dry-run
 
 docker-ci-emulators-gitlab-matrix:
-    docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-emulators gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
+    docker compose --env-file {{ docker_tools_env_file }} --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} di-effect ci emulation --mode gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
 
 docker-ci-emulators-gitlab-list-jobs:
-    docker compose --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} autonomy-ci-emulators gitlab --gitlab-list-jobs
+    docker compose --env-file {{ docker_tools_env_file }} --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} di-effect ci emulation --mode gitlab --gitlab-list-jobs
 
 # ==============================================================================
 # Temporal Governance Shortest Path
 # ==============================================================================
 temporal-process-inventory:
-    python -m scripts.maintenance.capture_runtime_process_inventory --require-running
+    di-effect repo autonomy lifecycle-audit --strict
 
 temporal-capacity-report:
-    python -m scripts.maintenance.generate_temporal_capacity_report --strict
+    di-effect repo temporal runtime doctor --require-running --require-healthy --probe-workflow-status --max-runtime-fact-rows 500 --report-path var/artifacts/autonomy/temporal_capacity_report.json
 
 rollout-temporal-governance:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="python -m scripts.checks.check_temporal_runtime_governance"
-    just docker-gate-exec gate-ci args="python -m scripts.checks.check_execution_boundary"
-    just docker-gate-exec gate-ci args="python -m scripts.checks.check_spec_deltas"
+    just docker-gate-exec gate-ci args="di-effect repo check runtime temporal governance"
+    just docker-gate-exec gate-ci args="di-effect repo check boundaries execution"
+    just docker-gate-exec gate-ci args="di-effect repo openspec check spec-deltas"
 
 rollout-temporal-resilience:
-    python -m scripts.maintenance.manage_autonomy_runtime recover --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation --no-exclusive
-    python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation --strict-audit --no-exclusive
+    di-effect repo temporal runtime recover
+    di-effect repo temporal runtime doctor --require-running --require-healthy --probe-workflow-status
 
 rollout-temporal-capacity:
-    python -m scripts.maintenance.manage_temporal_runtime doctor --require-running --require-healthy --probe-workflow-status --max-dispatch-rows 500 --report-path var/artifacts/autonomy/temporal_runtime_report.json
+    di-effect repo temporal runtime doctor --require-running --require-healthy --probe-workflow-status --max-runtime-fact-rows 500 --report-path var/artifacts/autonomy/temporal_runtime_report.json
     just temporal-capacity-report
 
 rollout-temporal-observability:
     just temporal-process-inventory
-    python -m scripts.maintenance.manage_autonomy_runtime doctor --runtime auto --require-running --require-healthy --require-orphan-free --require-ci-emulation --strict-audit --no-exclusive
+    di-effect repo temporal runtime doctor --require-running --require-healthy --probe-workflow-status
 
 rollout-temporal-governance-cycle profile='unattended':
-    python -m scripts.maintenance.run_temporal_governance_cycle --profile "{{ profile }}"
+    di-effect repo temporal cycle --profile "{{ profile }}"
 
 rollout-temporal-shortest-path:
     just rollout-temporal-governance
@@ -710,7 +625,7 @@ rollout-temporal-shortest-path:
     just rollout-temporal-governance-cycle
 
 rollout-temporal-shortest-path-script profile='unattended':
-    python -m scripts.maintenance.run_temporal_governance_cycle --profile "{{ profile }}"
+    di-effect repo temporal cycle --profile "{{ profile }}"
 
 # ==============================================================================
 # Autonomy Foundation Rollout Lanes
@@ -719,19 +634,19 @@ rollout-autonomy-baseline:
     just autonomy-start
     just autonomy-doctor
 
-rollout-autonomy-opportunity-discovery:
+rollout-autonomy-opportunity-scan:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.discover_refactor_opportunities"
-    just docker-gate-exec args="python -m scripts.maintenance.discover_skill_opportunities"
+    just docker-gate-exec args="di-effect repo opportunity refactor-scan"
+    just docker-gate-exec args="di-effect repo opportunity skill-scan"
 
 rollout-autonomy-refactor-sync:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.sync_refactor_opportunity_tasks --apply"
+    just docker-gate-exec args="di-effect repo opportunity refactor-sync --apply"
 
 rollout-autonomy-architecture-abstraction:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.build_repo_graph_index"
-    just docker-gate-exec args="python -m scripts.maintenance.generate_abstraction_recommendations"
+    just docker-gate-exec args="di-effect repo opportunity refactor-graph-index"
+    just docker-gate-exec args="di-effect repo opportunity refactor-recommendations"
 
 rollout-autonomy-runtime-matrix:
     just docker-ci-emulators-matrix
@@ -739,19 +654,20 @@ rollout-autonomy-runtime-matrix:
 
 rollout-autonomy-learning-loop:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.tune_skill_opportunity_weights --profile unattended"
-    just docker-gate-exec args="python -m scripts.maintenance.sync_skill_evolution_tasks --apply"
+    just docker-gate-exec args="di-effect repo opportunity skill-tune-weights --profile unattended"
+    just docker-gate-exec args="di-effect repo opportunity skill-sync --apply"
 
 rollout-autonomy-governance-consistency:
     just collab-health
     just section-scaffold-changed
-    just governance-weekly
-    just governance-scorecard
+    just docker-gate-up
+    just docker-gate-exec args="di-effect repo governance report compliance --check"
+    just docker-gate-exec args="di-effect repo governance report handoff-recovery --check"
     just policy
 
 rollout-autonomy-foundation:
     just rollout-autonomy-baseline
-    just rollout-autonomy-opportunity-discovery
+    just rollout-autonomy-opportunity-scan
     just rollout-autonomy-refactor-sync
     just rollout-autonomy-architecture-abstraction
     just rollout-autonomy-runtime-matrix
@@ -763,21 +679,19 @@ rollout-autonomy-foundation:
 # ==============================================================================
 rollout-autonomy-agent-planning:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.run_single_agent_orchestrator --profile weekly --stage scout --verify-mode fast"
-    just docker-gate-exec args="python -m scripts.maintenance.run_single_agent_orchestrator --profile weekly --stage architect --verify-mode fast"
+    just docker-gate-exec args="di-effect repo autonomy single-agent --profile weekly --stage scout --verify-mode fast"
+    just docker-gate-exec args="di-effect repo autonomy single-agent --profile weekly --stage architect --verify-mode fast"
 
 rollout-autonomy-runtime-hardening:
     just autonomy-doctor
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.audit_process_lifecycle --strict"
+    just docker-gate-exec args="di-effect repo autonomy lifecycle-audit --strict"
 
 rollout-autonomy-format-governance:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.checks.check_format_selection"
-    just docker-gate-exec args="python -m scripts.checks.check_section_governance --check"
-    just docker-gate-exec args="python -m scripts.generate.generate_governance_mapping"
-    just docker-gate-exec args="python -m scripts.maintenance.generate_governance_scorecard"
-    just docker-gate-exec args="python -m scripts.checks.check_no_shims_or_deprecated --full-scope"
+    just docker-gate-exec args="di-effect repo check quality format-selection"
+    just docker-gate-exec args="di-effect repo check governance sections --check"
+    just docker-gate-exec args="di-effect repo check governance residue-boundary --full-scope"
 
 rollout-autonomy-ci-parity-hardening:
     just py36-fast
@@ -786,18 +700,18 @@ rollout-autonomy-ci-parity-hardening:
 
 rollout-autonomy-memory-learning:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.ingest_external_knowledge"
-    just docker-gate-exec args="python -m scripts.maintenance.maintain_autonomy_memory"
-    just docker-gate-exec args="python -m scripts.maintenance.tune_skill_sync_policy --profile unattended"
+    just docker-gate-exec args="di-effect repo autonomy single-agent --profile weekly --stage curator --enable-opportunity-discovery --verify-mode fast --dry-run"
+    just docker-gate-exec args="di-effect repo opportunity skill-tune-sync-policy --profile unattended"
 
 rollout-autonomy-task-sync:
     just refactor-opportunities-sync
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.sync_skill_evolution_tasks --apply"
+    just docker-gate-exec args="di-effect repo opportunity skill-sync --apply"
 
 rollout-autonomy-convergence-gate:
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.run_diff_validation --run-policy --run-tests --changed-only --tests-full"
+    just docker-gate-exec args="di-effect policy run --mode full --working-tree-scope"
+    just docker-gate-exec args="di-effect test changed --working-tree-scope"
     just collab-health
     just policy
 
@@ -813,7 +727,7 @@ rollout-autonomy-full:
 
 rollout-autonomy-full-script profile='full':
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.maintenance.run_autonomy_full_rollout --profile {{ profile }}"
+    just docker-gate-exec args="di-effect repo autonomy single-agent --profile {{ profile }} --stage full --verify-mode fast"
 
 rollout-autonomy-smoke-script:
     just rollout-autonomy-full-script profile='smoke'

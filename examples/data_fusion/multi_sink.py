@@ -6,44 +6,8 @@
 
 from typing import Dict
 
-from di_effect_stdlib.logging.output import ConsoleOutput
-from examples.data_fusion._multi_sink.pipeline import build_multi_sink_poc
+from di_effect_stdlib.logging.output import emit_payload_summary
 from examples.data_fusion._multi_sink.runner import _build_multi_sink_payload
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    '_build_multi_sink_payload',
-    'build_multi_sink_poc',
-]
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def _emit_summary(payload: Dict[str, object]) -> None:
-    """Emit a summary payload to console output.
-
-    Args:
-        payload: Summary payload to render.
-    """
-    output = ConsoleOutput('di-effect.examples.multi_sink')
-    output.payload(
-        payload,
-        (
-            'name',
-            'steps',
-            'edges',
-            'rows_in',
-            'rows_out',
-            'sinks_written',
-        ),
-    )
-    output.block(payload['mermaid'])
-
 
 # ============================================================================
 # Main
@@ -51,13 +15,25 @@ def _emit_summary(payload: Dict[str, object]) -> None:
 
 
 def main() -> Dict[str, object]:
-    """Build the example summary payload.
-
-    Returns:
-        Dict[str, object]: Summary payload for console output.
-    """
+    """Build the example summary payload."""
     return _build_multi_sink_payload()
 
 
+# ============================================================================
+# Entrypoint
+# ============================================================================
+
 if __name__ == '__main__':
-    _emit_summary(main())
+    emit_payload_summary(
+        'di-effect.examples.multi_sink',
+        main(),
+        keys=(
+            'name',
+            'steps',
+            'edges',
+            'rows_in',
+            'rows_out',
+            'sinks_written',
+        ),
+        blocks=('mermaid',),
+    )

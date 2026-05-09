@@ -6,16 +6,16 @@ Registry posture: `extended` tier, `manual` proof lane, opt-in only.
 
 ---
 
-## Files
-
-- Bootstrap helper: [`scripts/bootstrap_admin.py`](scripts/bootstrap_admin.py)
-
----
-
 ## Usage
 
 ```bash
-python tools/dolphindb/scripts/bootstrap_admin.py --help
+di-effect tools dolphindb bootstrap-admin --help
+```
+
+Stack registry delegation resolves to the same command-plane surface:
+
+```bash
+di-effect tools stacks run dolphindb bootstrap-admin
 ```
 
 ---
@@ -28,4 +28,7 @@ python tools/dolphindb/scripts/bootstrap_admin.py --help
 
 ## Notes
 
-- No compose stack is tracked here; this subtree carries operator helpers and supporting configuration only.
+- No compose stack is tracked here; this subtree carries operator helpers and supporting
+  configuration only.
+- Bootstrap implementation lives in `di_effect_tooling.tools.dolphindb.admin.bootstrap`; the public
+  command remains `di-effect tools dolphindb bootstrap-admin`.

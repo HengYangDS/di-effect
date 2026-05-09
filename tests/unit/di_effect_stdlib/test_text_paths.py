@@ -13,7 +13,7 @@ import di_effect_stdlib.io.path_scan as paths
 # ============================================================================
 
 
-def test_iter_repo_paths_by_suffix_skips_roots(tmp_path):
+def test_iter_repo_paths_by_suffix_skips_roots(tmp_path: Path) -> None:
     docs_dir = tmp_path / 'docs'
     docs_dir.mkdir()
     doc_path = docs_dir / 'a.md'
@@ -28,7 +28,7 @@ def test_iter_repo_paths_by_suffix_skips_roots(tmp_path):
     assert all(path.name != 'skip.md' for path in results)
 
 
-def test_iter_repo_paths_by_suffix_expands_relative(tmp_path):
+def test_iter_repo_paths_by_suffix_expands_relative(tmp_path: Path) -> None:
     notes_dir = tmp_path / 'notes'
     notes_dir.mkdir()
     note_path = notes_dir / 'note.md'
@@ -38,7 +38,7 @@ def test_iter_repo_paths_by_suffix_expands_relative(tmp_path):
     assert results == [note_path]
 
 
-def test_iter_repo_paths_by_suffix_expands_files_and_deduplicates(tmp_path):
+def test_iter_repo_paths_by_suffix_expands_files_and_deduplicates(tmp_path: Path) -> None:
     docs_dir = tmp_path / 'docs'
     docs_dir.mkdir()
     doc_path = docs_dir / 'a.md'
@@ -53,7 +53,7 @@ def test_iter_repo_paths_by_suffix_expands_files_and_deduplicates(tmp_path):
     assert results == [doc_path]
 
 
-def test_iter_repo_paths_by_suffix_outside_root_is_ignored(tmp_path):
+def test_iter_repo_paths_by_suffix_outside_root_is_ignored(tmp_path: Path) -> None:
     outside_root = tmp_path.parent / 'outside'
     outside_root.mkdir(exist_ok=True)
     outside_path = outside_root / 'outside.md'
@@ -63,7 +63,7 @@ def test_iter_repo_paths_by_suffix_outside_root_is_ignored(tmp_path):
     assert results == []
 
 
-def test_iter_repo_paths_by_suffix_custom_skip_roots(tmp_path):
+def test_iter_repo_paths_by_suffix_custom_skip_roots(tmp_path: Path) -> None:
     keep_dir = tmp_path / 'var'
     keep_dir.mkdir()
     keep_path = keep_dir / 'keep.md'
@@ -78,7 +78,7 @@ def test_iter_repo_paths_by_suffix_custom_skip_roots(tmp_path):
     assert keep_path in override_results
 
 
-def test_iter_repo_paths_by_suffix_skips_parts(tmp_path):
+def test_iter_repo_paths_by_suffix_skips_parts(tmp_path: Path) -> None:
     docs_dir = tmp_path / 'docs'
     docs_dir.mkdir()
     doc_path = docs_dir / 'a.md'

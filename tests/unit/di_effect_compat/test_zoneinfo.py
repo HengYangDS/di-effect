@@ -5,26 +5,17 @@
 # ============================================================================
 
 import builtins
-import importlib
 import sys
-import types
 
 import pytest
 
-# ============================================================================
-# Helpers
-# ============================================================================
+from tests._factories import reload_module
+from tests._namespace import module_double
 
 
-def _reload_module(name):
-    """Return reload module."""
-    sys.modules.pop(name, None)
-    return importlib.import_module(name)
-
-
-def _stub_module(name, **attrs):
+def _stub_module(name: object, **attrs: object) -> object:
     """Return stub module."""
-    module = types.ModuleType(name)
+    module = module_double(name)
     for key, value in attrs.items():
         setattr(module, key, value)
     return module
@@ -35,7 +26,7 @@ def _stub_module(name, **attrs):
 # ============================================================================
 
 
-def test_zoneinfo_prefers_stdlib(monkeypatch):
+def test_zoneinfo_prefers_stdlib(monkeypatch: pytest.MonkeyPatch) -> None:
     fake_zoneinfo = _stub_module(
         'zoneinfo',
         ZoneInfo=object,
@@ -44,14 +35,14 @@ def test_zoneinfo_prefers_stdlib(monkeypatch):
 
     with monkeypatch.context() as patch:
         patch.setitem(sys.modules, 'zoneinfo', fake_zoneinfo)
-        module = _reload_module('di_effect_compat.zoneinfo')
+        module = reload_module('di_effect_compat.stdlib.zoneinfo')
         assert module.ZoneInfo is object
         assert module.available_timezones() == {'UTC'}
 
-    _reload_module('di_effect_compat.zoneinfo')
+    reload_module('di_effect_compat.stdlib.zoneinfo')
 
 
-def test_zoneinfo_fallbacks_when_stdlib_missing(monkeypatch):
+def test_zoneinfo_fallbacks_when_stdlib_missing(monkeypatch: pytest.MonkeyPatch) -> None:
     backport_zoneinfo = _stub_module(
         'backports.zoneinfo',
         ZoneInfo=type('ZoneInfo', (), {}),
@@ -59,7 +50,7 @@ def test_zoneinfo_fallbacks_when_stdlib_missing(monkeypatch):
     )
     original_import = builtins.__import__
 
-    def _import(name, *args, **kwargs):
+    def _import(name: object, *args: object, **kwargs: object) -> object:
         if name == 'zoneinfo':
             raise ImportError('missing zoneinfo')
         return original_import(name, *args, **kwargs)
@@ -68,17 +59,17 @@ def test_zoneinfo_fallbacks_when_stdlib_missing(monkeypatch):
         patch.setattr(builtins, '__import__', _import)
         patch.setitem(sys.modules, 'backports.zoneinfo', backport_zoneinfo)
 
-        module = _reload_module('di_effect_compat.zoneinfo')
+        module = reload_module('di_effect_compat.stdlib.zoneinfo')
         assert module.ZoneInfo is backport_zoneinfo.ZoneInfo
         assert module.available_timezones is backport_zoneinfo.available_timezones
 
-    _reload_module('di_effect_compat.zoneinfo')
+    reload_module('di_effect_compat.stdlib.zoneinfo')
 
 
-def test_zoneinfo_raises_when_backport_missing(monkeypatch):
+def test_zoneinfo_raises_when_backport_missing(monkeypatch: pytest.MonkeyPatch) -> None:
     original_import = builtins.__import__
 
-    def _import(name, *args, **kwargs):
+    def _import(name: object, *args: object, **kwargs: object) -> object:
         if name == 'zoneinfo':
             raise ImportError('missing zoneinfo')
         if name == 'backports.zoneinfo':
@@ -89,6 +80,6 @@ def test_zoneinfo_raises_when_backport_missing(monkeypatch):
         patch.setattr(builtins, '__import__', _import)
 
         with pytest.raises(ImportError, match='backports.zoneinfo is required'):
-            _reload_module('di_effect_compat.zoneinfo')
+            reload_module('di_effect_compat.stdlib.zoneinfo')
 
-    _reload_module('di_effect_compat.zoneinfo')
+    reload_module('di_effect_compat.stdlib.zoneinfo')

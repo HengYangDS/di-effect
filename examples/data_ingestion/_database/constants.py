@@ -11,10 +11,14 @@ from di_effect_stdlib.config.env import get_env_int
 from di_effect_stdlib.config.env import get_env_list
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 ENV_PREFIX = 'DI_EFFECT_EXAMPLE_DATA_INGESTION_DATABASE_'
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _env(key: str, default: object) -> object:
@@ -36,6 +40,10 @@ def _env_list(key: str, default: list) -> list:
     """Read environment value."""
     return get_env_list(f'{ENV_PREFIX}{key}', default=default)
 
+
+# ============================================================================
+# Module State
+# ============================================================================
 
 DEFAULT_HOST = resolve_default_host()
 POSTGRES_DSN = _env('POSTGRES_DSN', f'postgres://{DEFAULT_HOST}:5432/db')

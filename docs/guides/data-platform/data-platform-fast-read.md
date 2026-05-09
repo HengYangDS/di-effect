@@ -17,7 +17,7 @@ One-page orientation extracted from the guide entrypoint.
 - [Core idea in 6 lines](#core-idea-in-6-lines)
 - [Minimal flow](#minimal-flow)
 - [Cross-scenario substrate](#cross-scenario-substrate)
-- [Priority roadmap (batch-first, PIT required)](#priority-roadmap-batch-first-pit-required)
+- [Priority roadmap (batch-first, PIT required)][ref-1]
 - [Where to go next](#where-to-go-next)
 
 ---
@@ -59,16 +59,16 @@ flowchart LR
 Minimum contracts:
 
 - `inputs/outputs` define lineage.
-- `release.version` pins pipeline releases; script registry hashes (`script.hash`) pin script
-  artifacts.
+- `release.version` pins pipeline releases; code artifact registry hashes (`code.hash`) pin code
+  artifact artifacts.
 - `resource.*` controls concurrency/resources.
 - `quality.*` gates promotion.
 
 Notes:
 
-- Policy keys follow the policy registry SSOT; see [Data Platform - Metadata
-  Policy](metadata-policy.md)
-  and [Policy DSL - Metadata Keys](appendix.md#policy-dsl---metadata-keys).
+- Policy keys follow the policy registry SSOT; see
+  [Data Platform - Metadata Policy](metadata-policy.md) and
+  [Policy DSL - Metadata Keys](appendix.md#policy-dsl---metadata-keys).
 - Signals such as `quality.pass` are emitted by adapters, not metadata keys.
 
 ---
@@ -110,14 +110,14 @@ Notes:
 
 ## Stage evidence (examples)
 
-| Stage | Example(s)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Notes                                                               |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| 0     | [`examples/data_ingestion/rdbms_connector.py`](../../../examples/data_ingestion/rdbms_connector.py), [`examples/data_fusion/multi_sink.py`](../../../examples/data_fusion/multi_sink.py), [`examples/data_ingestion/hybrid_storage.py`](../../../examples/data_ingestion/hybrid_storage.py), [`examples/data_ingestion/object_store.py`](../../../examples/data_ingestion/object_store.py), [`examples/data_ingestion/redis_snapshot.py`](../../../examples/data_ingestion/redis_snapshot.py), [`examples/data_ingestion/memmap_storage.py`](../../../examples/data_ingestion/memmap_storage.py) | Batch ETL + multi-sink + object store + redis snapshot + memmap IO  |
-| 1     | [`examples/cdc_and_pit/cdc_to_pit.py`](../../../examples/cdc_and_pit/cdc_to_pit.py), [`examples/cdc_and_pit/binlog_realtime.py`](../../../examples/cdc_and_pit/binlog_realtime.py), [`examples/advanced_production/monitoring.py`](../../../examples/advanced_production/monitoring.py)                                                                                                                                                                                                                                                                                                          | CDC/PIT + monitoring + data map                                     |
-| 2     | [`examples/advanced_production/governance.py`](../../../examples/advanced_production/governance.py)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Catalog + lineage + OpenLineage payload                             |
-| 3     | [`examples/advanced_production/streaming.py`](../../../examples/advanced_production/streaming.py)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Streaming trigger + PIT parity (micro-batch)                        |
-| 4     | [`examples/advanced_production/compliance.py`](../../../examples/advanced_production/compliance.py)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | RBAC/ABAC + redaction + cost guardrails                             |
-| 5     | [`examples/advanced_production/feature_store.py`](../../../examples/advanced_production/feature_store.py)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Training snapshot -> features -> online publish -> training dataset |
+| Stage | Example(s)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Notes                                                               |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| 0     | [`examples/data_ingestion/connectors/rdbms.py`](../../../examples/data_ingestion/connectors/rdbms.py), [`examples/data_fusion/multi_sink.py`](../../../examples/data_fusion/multi_sink.py), [`examples/data_ingestion/storage/hybrid.py`](../../../examples/data_ingestion/storage/hybrid.py), [`examples/data_ingestion/storage/object_store.py`](../../../examples/data_ingestion/storage/object_store.py), [`examples/data_ingestion/connectors/redis.py`](../../../examples/data_ingestion/connectors/redis.py), [`examples/data_ingestion/storage/memmap.py`](../../../examples/data_ingestion/storage/memmap.py) | Batch ETL + multi-sink + object store + redis snapshot + memmap IO  |
+| 1     | [`examples/cdc_and_pit/cdc_to_pit.py`](../../../examples/cdc_and_pit/cdc_to_pit.py), [`examples/cdc_and_pit/binlog_realtime.py`](../../../examples/cdc_and_pit/binlog_realtime.py), [`examples/advanced_production/monitoring.py`](../../../examples/advanced_production/monitoring.py)                                                                                                                                                                                                                                                                                                                                | CDC/PIT + monitoring + data map                                     |
+| 2     | [`examples/advanced_production/governance.py`](../../../examples/advanced_production/governance.py)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Catalog + lineage + OpenLineage payload                             |
+| 3     | [`examples/advanced_production/streaming.py`](../../../examples/advanced_production/streaming.py)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Streaming trigger + PIT parity (micro-batch)                        |
+| 4     | [`examples/advanced_production/compliance.py`](../../../examples/advanced_production/compliance.py)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | RBAC/ABAC + redaction + cost guardrails                             |
+| 5     | [`examples/advanced_production/feature_store.py`](../../../examples/advanced_production/feature_store.py)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Training snapshot -> features -> online publish -> training dataset |
 
 ---
 
@@ -125,10 +125,10 @@ Notes:
 
 - Batch runner: [RUN-21](../reference/runbook-registry.md) in
   [Runbook Registry](../reference/runbook-registry.md)
-- Smoke tests: [`tests/integration/data_platform/test_data_platform_examples.py`](../../../tests/integration/data_platform/test_data_platform_examples.py) (stage0-5 + CDC/PIT
-  \+ binlog)
-- Optional E2E: [`examples/quant_scenarios/daily_factor_pipeline.py`](../../../examples/quant_scenarios/daily_factor_pipeline.py) +
-  [`tests/e2e/data_platform/test_quant_daily_e2e.py::test_quant_daily_e2e_example`](../../../tests/e2e/data_platform/test_quant_daily_e2e.py)
+- Smoke tests: [`tests/integration/data_platform/test_data_platform_examples.py`][ref-2] (stage0-5 +
+  CDC/PIT + binlog)
+- Optional E2E: [`examples/quant_scenarios/daily_factor_pipeline.py`][ref-3] +
+  `tests/e2e/data_platform/test_quant_daily_e2e.py::test_quant_daily_e2e_example` ([source][ref-4])
 - Local run evidence (examples + e2e snapshot):
   `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
 - Snapshot evidence (policy + golden path + examples/e2e):
@@ -143,13 +143,10 @@ Notes:
 - Use [Data Platform - Orchestration Adapters](adapters.md) for adapter parity.
 - See [Data Platform - Metadata Policy](metadata-policy.md) for registry/lint order.
 - Refer to [Data Platform - Governance and Observability](governance-observability.md) for
-  governance and
-  lineage.
-- Use [Data Platform - PIT and CDC - Operations and
-  Recovery](pit-cdc.md#data-platform---pit-and-cdc---operations-and-recovery) for PIT
-  recovery.
-- For BI consumption and semantic models, use [Data Platform - BI and
-  Consumption](bi-consumption.md).
+  governance and lineage.
+- Use [Data Platform - PIT and CDC - Operations and Recovery][ref-5] for PIT recovery.
+- For BI consumption and semantic models, use
+  [Data Platform - BI and Consumption](bi-consumption.md).
 
 **Continued**:
 
@@ -158,3 +155,9 @@ Notes:
   [Data Platform - Feature Store and ML](feature-store-ml.md),
   [Data Platform - Data APIs and Sharing](data-apis-sharing.md), and
   [Data Platform - Integration Recommendations](integration-recommendations.md).
+
+[ref-1]: #priority-roadmap-batch-first-pit-required
+[ref-2]: ../../../tests/integration/data_platform/test_data_platform_examples.py
+[ref-3]: ../../../examples/quant_scenarios/daily_factor_pipeline.py
+[ref-4]: ../../../tests/e2e/data_platform/test_quant_daily_e2e.py
+[ref-5]: pit-cdc.md#data-platform---pit-and-cdc---operations-and-recovery

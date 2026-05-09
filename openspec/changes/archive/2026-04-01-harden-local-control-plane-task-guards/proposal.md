@@ -2,9 +2,9 @@
 
 ## Why
 
-The repository already surfaces that `python -m di_effect_cli.agents.cli` mutates local runtime
-state first and only reports alignment with the configured `YouTrack` authority. That fixed the
-visibility gap, but it did not close the remaining local-first safety gaps.
+The repository already surfaces that `di-effect control-plane` mutates local runtime state first and
+only reports alignment with the configured `YouTrack` authority. That fixed the visibility gap, but
+it did not close the remaining local-first safety gaps.
 
 Two coordination failures were still possible inside the local mutation plane:
 
@@ -13,12 +13,12 @@ Two coordination failures were still possible inside the local mutation plane:
   against foreign active file overlap that was not covered by a valid shared-file contract
 
 Those gaps must fail closed before work begins. Otherwise the local-first runtime writes ambiguous
-state that later provider projection or branch integration would inherit.
+state that subsequent provider projection or branch integration would inherit.
 
-The repository already contains provider adapters and explicit mirror/probe scripts for
-`YouTrack`. The main `agents` entrypoint still does not call those adapters implicitly, and that is
-intentional: mixing local lease mutation with hidden external writes would create two mutation
-planes inside one command path.
+The repository already contains provider adapters and explicit mirror/probe scripts for `YouTrack`.
+The main `agents` entrypoint still does not call those adapters implicitly, and that is intentional:
+mixing local lease mutation with hidden external writes would create two mutation planes inside one
+command path.
 
 ---
 
@@ -55,12 +55,17 @@ None.
 
 ## Impact
 
-- `packages/di-effect-cli/src/di_effect_cli/agents/commands/task_contracts.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/cli_task_commands.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/commands/tasks.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/commands/claims.py`
-- `tests/unit/di_effect_cli/test_agents_cli.py`
-- `tests/unit/di_effect_cli/test_agents_commands.py`
+- Path:
+
+  ```text
+  packages/di-effect-cli/src/di_effect_cli/control_plane/commands/tasking/validation.py
+  ```
+
+- `packages/di-effect-cli/src/di_effect_cli/control_plane/commands/tasking/status.py`
+- `packages/di-effect-cli/src/di_effect_cli/control_plane/commands/tasking/tasks.py`
+- `packages/di-effect-cli/src/di_effect_cli/control_plane/commands/lease`
+- `tests/unit/di_effect_cli/test_control_plane_cli.py`
+- `tests/unit/di_effect_cli/test_control_plane_commands.py`
 - `rules/agents/agents.md`
 - `rules/agents/coordination.md`
 

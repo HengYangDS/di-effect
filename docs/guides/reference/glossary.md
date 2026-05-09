@@ -25,8 +25,7 @@ This document is split into focused sections:
 - [Concurrency Model](#concurrency-model)
 - [Error Handling](#error-handling)
 - [ADR Terminology](#adr-terminology)
-- [ADR-007: Exceptions Implementation
-  Strategy](#adr-007-exceptions-implementation-strategy)
+- [ADR-007: Exceptions Implementation Strategy][ref-1]
 - [Architecture Decision 030 # use ADR](#architecture-decision-030--use-adr)
 - [Performance Terminology](#performance-terminology)
 - [Type System](#type-system)
@@ -105,9 +104,9 @@ Follow the classic translation triad:
   [Scope](#scope)) | T([Generic Types](#generic-types---single-letter-scheme))
 - **Category index**: Dependency injection ([Dependency Injection](#dependency-injection),
   [Registry](#registry)) | Type system ([Effect Monad](#effect-monad),
-  [Result Monad](#result-monad), [Generic Types](#generic-types---single-letter-scheme)) |
-  Lifecycle ([Scope](#scope)) | Architecture ([Dependency Graph](#dependency-graph)) |
-  Enterprise features ([Result Monad](#result-monad))
+  [Result Monad](#result-monad), [Generic Types](#generic-types---single-letter-scheme)) | Lifecycle
+  ([Scope](#scope)) | Architecture ([Dependency Graph](#dependency-graph)) | Enterprise features
+  ([Result Monad](#result-monad))
 
 ### Data Platform Terms
 
@@ -183,7 +182,7 @@ Follow the classic translation triad:
 ```python
 ## Correct
 from di_effect_core.runtime.di import di
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 injector = Injector()
 di = di.use(injector)
@@ -215,7 +214,7 @@ class UserServicePrior:
 ```python
 ## Scope examples
 from di_effect_core.runtime.di import di
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
 
 di = di.use(Injector())
@@ -451,8 +450,8 @@ teams (architecture vs business) (3) symmetric 3-character names. **See** FAQ Q4
 from typing import Any
 from di_effect_core.runtime.di import di
 from di_effect_core.runtime.effect import Effect
-from di_effect_core.exceptions.base import Error
-from di_effect_core.injector.core import Injector
+from di_effect_core.exceptions.foundation.base import Error
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 
@@ -569,7 +568,7 @@ def detect_cycles_incorrect(self) -> Any:
 **Example**:
 
 ```python
-from di_effect_core.registry.registry import Registry
+from di_effect_core.registry.core import Registry
 
 
 class UserService:
@@ -615,7 +614,7 @@ registry.get(UserService)  # confused with dict
 ## Correct
 import threading
 from di_effect_core.runtime.di import di
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
 
 di = di.use(Injector())
@@ -663,7 +662,7 @@ async def fetch_data() -> Any:
     return result
 
 
-from di_effect_core.injector.asyncio import AsyncInjector
+from di_effect_core.injector.variants.asyncio import AsyncInjector
 
 
 async def run_flow() -> Any:
@@ -698,8 +697,8 @@ async def run_flow() -> Any:
 
 ```python
 ## Exceptions
-from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.exceptions.cycle import DependencyCycleError
+from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
+from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
 
 
 class MissingDependencyError(Exception):
@@ -831,8 +830,8 @@ build_time = 10  # compilation is not build
 separation of type/value (R vs ctx). v2.2 deprecated the multi-letter Ctx scheme. **See**
 [FAQ](#faq), [ADR-002](../../adr/accepted/adr-002-effect-five-layer.md)
 
-**Type-level vs value-level**: R is the generic type; ctx is the runtime value. **See**
-[FAQ](#faq), [dep vs ctx - dual abstraction](#dep-vs-ctx---dual-abstraction)
+**Type-level vs value-level**: R is the generic type; ctx is the runtime value. **See** [FAQ](#faq),
+[dep vs ctx - dual abstraction](#dep-vs-ctx---dual-abstraction)
 
 **Example**:
 
@@ -899,7 +898,7 @@ def get_user(id: int) -> Effect[Database, UserNotFound, User]:
 
 ```python
 ## Correct
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 
 class EmailService:
@@ -1136,8 +1135,8 @@ scheme. **See** [Generic Types - single-letter scheme](#generic-types---single-l
 
 ### How to find terms quickly?
 
-**A**: Use `Ctrl+F`, check [Terminology Quick Map - EN Gloss](#terminology-quick-map---en-gloss),
-or use the [Quick Index](#quick-index) at the top.
+**A**: Use `Ctrl+F`, check [Terminology Quick Map - EN Gloss](#terminology-quick-map---en-gloss), or
+use the [Quick Index](#quick-index) at the top.
 
 ### "See" vs "Reference"?
 
@@ -1185,3 +1184,5 @@ navigation.
 
 - **Document owner**: DI+Effect framework team
 - **Review cadence**: Required before every release
+
+[ref-1]: #adr-007-exceptions-implementation-strategy

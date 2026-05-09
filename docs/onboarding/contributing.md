@@ -1,6 +1,6 @@
 # Contributing
 
-- **Last Updated**: 2026-04-02
+- **Last Updated**: 2026-04-21
 - **Reference map**: [Docs Index](../README.md)
 
 Thanks for contributing to di-effect!
@@ -17,38 +17,35 @@ Use one branch lifecycle model in both offline and remote collaboration:
 
 `task/*` is the local execution branch. `integration/dev` is the local-only proof lane. `submit/*`
 is the only remote review-candidate branch role for developers. Branch role is part of the repo
-contract: remote collaboration exports `submit/*`; it never publishes `task/*` or `integration/*`
-in place.
-For reviewed collaboration, export a candidate with
-`python -m scripts.git.export_submit_branch task/<task-id> --push`, open the merge request
-`submit/<task-id> -> dev`, and let approved maintainers merge `dev -> master`.
-For pure local closure with no remote review surface, finish with
-`python -m scripts.git.closeout_task_branch task/<task-id> [--delete] [--promote-master]`.
-Hosted CI rejects merge or pull requests that target `dev` from any source branch other than
-`submit/*`, and rejects merge or pull requests that target `master` from any source branch other
-than `dev` (or another tracked integration alias).
-Close dev -> master MRs once master is fast-forwarded to avoid stale open requests.
-Keep the primary IDE checkout on `dev`, but do tracked implementation work from linked `task/*`
-worktrees. New task worktrees auto-resolve their default base from the authoritative local git refs
-for `dev`/`origin/dev`; if those refs truly diverge, reconcile them in a clean integration checkout
-before creating more task worktrees.
-Task branches are local execution branches and must not track `dev` or `origin/dev`; bootstrap now
-clears accidental integration upstream bindings so task status stays isolated from integration
-ahead/behind noise.
-If the primary checkout already has dirty changes, preserve them into a linked task worktree with
-`python -m scripts.git.handoff_primary_worktree`; add `--drop-source --repair-primary` only after
-you want the primary checkout cleaned and returned to `dev`.
-If PyCharm writes hidden shelf state under `.idea/shelf`, recover it with
-`python -m scripts.git.recover_ide_shelf`; add `--drop-source --repair-primary` only after the
-recovery archive succeeds and you want the source checkout cleaned.
-When local task backlog accumulates, audit it with
-`python -m scripts.git.audit_task_closeout [--strict]`.
-For ordinary local-first finish paths, use
-`python -m scripts.git.closeout_task_branch task/<task-id> [--delete] [--promote-master]`.
-That wrapper integrates pending task work when needed, retires clean landed task worktrees, and
-archives landed ref-only task branches without adding remote writes.
-Keep `integrate_task_branch`, `retire_task_worktree`, and `archive_task_branch_refs` for partial
-or expert-only flows when you intentionally want those lower-level steps separately.
+contract: remote collaboration exports `submit/*`; it never publishes `task/*` or `integration/*` in
+place. For reviewed collaboration, export a candidate with
+`di-effect repo task-branch export-submit task/<task-id> --push`, open the merge request
+`submit/<task-id> -> dev`, and let approved maintainers merge `dev -> master`. For pure local
+closure with no remote review surface, finish with
+`di-effect repo task-branch closeout task/<task-id> [--delete] [--promote-master]`. Hosted CI
+rejects merge or pull requests that target `dev` from any source branch other than `submit/*`, and
+rejects merge or pull requests that target `master` from any source branch other than `dev` (or
+another tracked integration alias). Close dev -> master MRs once master is fast-forwarded to avoid
+stale open requests. Keep the primary IDE checkout on `dev`, but do tracked implementation work from
+linked `task/*` worktrees. New task worktrees auto-resolve their default base from the authoritative
+local git refs for `dev`/`origin/dev`; if those refs truly diverge, reconcile them in a clean
+integration checkout before creating more task worktrees. Task branches are local execution branches
+and must not track `dev` or `origin/dev`; bootstrap now clears accidental integration upstream
+bindings so task status stays isolated from integration ahead/behind noise. If the primary checkout
+already has dirty changes, preserve them into a linked task worktree with
+`di-effect repo task-worktree handoff-primary`; add `--drop-source --repair-primary` only after you
+want the primary checkout cleaned and returned to `dev`. If PyCharm writes hidden shelf state under
+`.idea/shelf`, recover it with `di-effect repo workspace recover-ide-shelf`; add
+`--drop-source --repair-primary` only after the recovery archive succeeds and you want the source
+checkout cleaned. When local task backlog accumulates, audit it with
+`di-effect repo task-branch audit-closeout [--strict]`. For ordinary local-first finish paths, use
+`di-effect repo task-branch closeout task/<task-id> [--delete] [--promote-master]`. That closeout
+flow integrates pending task work when the relevant scope requires it, preserves landed dirty local
+state into a replacement task worktree when the relevant scope requires it, retires clean landed
+task worktrees, and archives landed ref-only task branches without adding remote writes. Keep
+`di-effect repo task-branch integrate`, `di-effect repo task-worktree retire`, and
+`di-effect repo task-branch archive-refs` for partial or expert-only flows when you intentionally
+want those lower-level steps separately.
 
 ### Branch Role Matrix
 
@@ -77,36 +74,35 @@ Local/offline closure:
 1. Create or reuse `task/<task-id>`.
 1. Implement and commit only inside that task worktree.
 1. If multiple local task branches need cleanup, run
-   `python -m scripts.git.audit_task_closeout [--strict]` first to classify the backlog.
-1. Run `python -m scripts.git.closeout_task_branch task/<task-id> [--delete]` to replay pending
-   task work into `integration/dev`, fast-forward local `dev`, and retire or archive that task
-   branch explicitly.
-1. If you also close the release lane locally, add `--promote-master` to the closeout command or
-   run the guarded release promotion command after `dev` is updated.
+   `di-effect repo task-branch audit-closeout [--strict]` first to classify the backlog.
+1. Run `di-effect repo task-branch closeout task/<task-id> [--delete]` to replay pending task work
+   into `integration/dev`, fast-forward local `dev`, and either preserve, retire, or archive that
+   task branch explicitly according to its local state.
+1. If you also close the release lane locally, add `--promote-master` to the closeout command or run
+   the guarded release promotion command after `dev` is updated.
 
 Remote/reviewed closure:
 
 1. Create or reuse `task/<task-id>`.
 1. Implement and commit only inside that task worktree.
-1. Run `python -m scripts.git.export_submit_branch task/<task-id> --push` to replay through local
+1. Run `di-effect repo task-branch export-submit task/<task-id> --push` to replay through local
    proof and publish `submit/<task-id>`.
 1. Open the merge request `submit/<task-id> -> dev`.
 1. Let maintainers approve and merge into `dev`.
 1. Let maintainers approve and merge `dev -> master` when release promotion is required.
-1. Sync local `dev`, then run
-   `python -m scripts.git.closeout_task_branch task/<task-id> [--delete]`.
-   The closeout wrapper will skip replay when the task is already landed and will only retire or
-   archive the local task state that remains.
+1. Sync local `dev`, then run `di-effect repo task-branch closeout task/<task-id> [--delete]`. The
+   closeout flow will skip replay when the task is already landed and will only retire or archive
+   the local task state that remains.
 
 ### GitLab Admin Baseline
 
 <!-- gitlab-branch-governance:begin -->
 
 - Canonical contract: `.config/tooling/repo/gitlab_branch_governance.toml`.
-- Validate locally: `python -m scripts.checks.check_gitlab_branch_governance_contract`.
-- Export locally: `python -m scripts.generate.export_gitlab_branch_governance_admin --format markdown|json [--output <path>]`.
-- Protect local-only execution branches `task/*` with no developer push and no merge. Those
-  branches are local execution state and stay off the canonical remote.
+- Validate locally: `di-effect repo branch gitlab-governance`.
+- Export locally: `di-effect repo branch gitlab-admin --format markdown|json [--output <path>]`.
+- Protect local-only execution branches `task/*` with no developer push and no merge. Those branches
+  are local execution state and stay off the canonical remote.
 - Protect local-only proof branches `integration/*` with no developer push and no merge. Those
   branches are local proof state and stay off the canonical remote.
 - Keep `submit/*` as the only developer-publishable review branch surface. Developers may push it,
@@ -137,19 +133,21 @@ Canonical local development uses the tracked host env only.
 - Validate or repair the active host interpreter toolchain: ENV-19.
 - Install optional pydantic profiles only in purpose-built non-shared envs: ENV-17 or ENV-18.
 - Lockfile refresh: RUN-72 (all lockfiles) or RUN-73 (optional only).
+- Host-env authority is `pixi`; `mise` and `.envrc` are optional projections only, never the repo
+  authority plane.
 
 ---
 
 ## IDE Alignment
 
 - See [IDE Tooling](../guides/reference/ide-tooling.md) for PyCharm + Ruff + Mypy alignment.
-- Ruff is the only formatter; reformat must match `python -m ruff format`.
+- Ruff is the only formatter; reformat must match `ruff format`.
 - MyPy must read [`pyproject.toml`](../../pyproject.toml) and use the same interpreter as the CLI.
-- Sync the tracked PyCharm template with `just ide-sync`, then apply locally with
-  `python -m scripts.run.run_ide_apply`
-  ([run_ide_apply.py](../../scripts/run/run_ide_apply.py)) (or `just ide-apply`, or
-  `python -m scripts.sync.sync_ide_settings --ide-dir .idea`
-  ([sync_ide_settings.py](../../scripts/sync/sync_ide_settings.py))).
+- Sync the tracked PyCharm template with
+  `di-effect workspace ide sync --ide-dir .config/ide/pycharm`, then apply locally with
+  `di-effect workspace ide apply` ([`apply.py`][ref-1]). Use
+  `di-effect workspace ide sync --ide-dir .idea` ([`settings.py`][ref-2]) only for low-level direct
+  sync.
 
 ---
 
@@ -159,14 +157,10 @@ Run these before opening a merge request:
 
 See [Runbook Registry](../guides/reference/runbook-registry.md) for exact commands.
 
-- Full local CI-equivalent gate: `python -m scripts.run.run_ci_pipeline --mode full`
-  (optional alias: `just ci`)
+- Full local CI-equivalent gate: `di-effect ci pipeline --mode full`
 - Strict gate for hosted CI parity:
-  `python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
-  (optional alias: `just ci-strict`)
-- Collaboration auto-hardening (safe autofix + drift discovery):
-  `python -m scripts.maintenance.harden_collaboration --apply --refresh-cli-metadata`
-  (optional alias: `just collab-autofix`)
+  `di-effect ci pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
+- Collaboration contract refresh: `di-effect repo governance report handoff-recovery`
 - Policy gate: RUN-01
 - Tests: RUN-10
 - Format + lint + type-check: RUN-90/RUN-91/RUN-92
@@ -175,23 +169,23 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
 
 ## Optional Local Hooks
 
-- Enable repo git hooks: `git config core.hooksPath .githooks` (enforces UTF-8 no BOM + LF on staged
-  files).
+- Bootstrap tracked git hook + local prune defaults: `di-effect repo workspace setup-git`. This
+  wires [`.githooks/`](../../.githooks/), enables local prune defaults, and registers git
+  maintenance.
 - Repo `pre-push` hook runs collaboration hardening + fast local CI before push. It blocks
   publishing `task/*`, `integration/*`, and direct `dev`/`master` updates by default, and it
   requires remote `submit/*` publication to originate from local `submit/*` branches so the remote
-  path stays `submit/* -> dev -> master`. Break-glass branch publication override:
-  `DI_EFFECT_ALLOW_RESTRICTED_BRANCH_PUSH=1 git push`. Full emergency bypass:
-  `DI_EFFECT_SKIP_PRE_PUSH=1 git push`.
-- Bootstrap git hygiene defaults (hooks + local prune): `just git-setup`.
-- Optional global prune defaults: `just git-setup-global`.
-- Automatic branch cleanup runs after merge/rebase on `dev`/`master`/`main` and removes merged
-  `origin/agents/*` branches plus merged local legacy `agents/*` branches. It preserves `task/*`
-  branches and any branch still bound to an active linked worktree. Use `just git-clean` or
-  `just git-clean-dry` to run manually.
+  path stays `submit/* -> dev -> master`. Branch-publication break-glass keeps the active proof lane
+  and moves into `push=` itself: `DI_EFFECT_HOOKS='push=strict/branch' git push`. Full emergency
+  bypass is `DI_EFFECT_HOOKS='push=skip' git push`.
+- Optional global prune defaults: `di-effect repo workspace setup-git --global-prune`.
+- Automatic branch cleanup runs after merge/rebase on `dev`/`master`/`main`, refreshes remote refs,
+  and deletes merged local branch residue. It preserves protected integration/release branches,
+  local-only `task/*` and `integration/*` branches, and any branch still bound to an active linked
+  worktree. Run `di-effect repo workspace clean-branches` manually, or
+  `di-effect repo workspace clean-branches --dry-run` to preview candidates.
 - Pre-commit hooks are optional but recommended (run ENV-19 first, then RUN-93 / RUN-96; config
-  lives at
-  [`.pre-commit-config.yaml`](../../.pre-commit-config.yaml)). The set includes:
+  lives at [`.pre-commit-config.yaml`](../../.pre-commit-config.yaml)). The set includes:
 
   - Secrets: gitleaks ([`.gitleaksignore`](../../.gitleaksignore) supports fingerprints for false
     positives).
@@ -199,12 +193,12 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
     CLI version).
   - Notebooks: nbstripout to drop outputs.
   - Shell/formatting: shfmt, shellcheck, YAML/JSON/TOML formatters, yamllint, taplo.
-  - Python: Ruff format/lint, mypy, docformatter, pydoclint, SSOT policy hooks.
-    To ignore a gitleaks false positive, capture the finding fingerprint from the hook output and add
-    it to [`.gitleaksignore`](../../.gitleaksignore) (one per line; comments with `#` allowed).
-    Prefer rotating or deleting the secret instead of ignoring when possible.
-  - Approval for gitleaks ignores: open a ticket/ADR with fingerprint, file path, justification,
-    and remediation plan; get reviewer sign-off before adding to
+  - Python: Ruff format/lint, mypy, docformatter, pydoclint, SSOT policy hooks. To ignore a gitleaks
+    false positive, capture the finding fingerprint from the hook output and add it to
+    [`.gitleaksignore`](../../.gitleaksignore) (one per line; comments with `#` allowed). Prefer
+    rotating or deleting the secret instead of ignoring when possible.
+  - Approval for gitleaks ignores: open a ticket/ADR with fingerprint, file path, justification, and
+    remediation plan; get reviewer sign-off before adding to
     [`.gitleaksignore`](../../.gitleaksignore).
 
 ---
@@ -213,14 +207,12 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
 
 - This repo keeps hosted CI definitions as templates under
   [`.config/ci/README.md`](../../.config/ci/README.md).
-- Generate GitHub workflow on demand:
-  `python -m scripts.sync.sync_ci_templates --target github --force`.
-- Generate GitLab pipeline on demand:
-  `python -m scripts.sync.sync_ci_templates --target gitlab --force`.
+- Generate GitHub workflow on demand: `di-effect ci templates sync --target github --force`.
+- Generate GitLab pipeline on demand: `di-effect ci templates sync --target gitlab --force`.
 - Check generated hosted CI files against templates:
-  `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`.
+  `di-effect ci templates sync --target github,gitlab --check`.
 - Enforce generated hosted file presence:
-  `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`.
+  `di-effect ci templates sync --target github,gitlab --check --require-present`.
 - Operational checklist: [CI Execution Checklist](../operations/ci-checklist.md).
 
 ---
@@ -229,20 +221,17 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
 
 - Canonical docs live in [Architecture](../architecture/README.md), [Guides](../guides/README.md),
   [ADR](../adr/README.md), [DEC](../dec/README.md), and [Planning](../planning/README.md). Update
-  the registry and counts as required.
+  the registry and counts to satisfy the stated contract.
 - Keep SSOT metadata immediately under the H1 as one contiguous block of top-level single-line
   `- **Key**: value` bullets. Do not place intro paragraphs or indented continuation lines before
   the block ends. Contract: [Document Metadata](../../rules/guidelines/metadata.md).
 - Follow the design style guide: [design-style-guide.md](../guides/design/design-style-guide.md)
-- Format Markdown with `python -m scripts.run.run_markdown_format`
-  ([run_markdown_format.py](../../scripts/run/run_markdown_format.py)).
-- Normalize EOF/thematic breaks with `python -m scripts.maintenance.normalize_markdown_eof`
-  ([normalize_markdown_eof.py](../../scripts/maintenance/normalize_markdown_eof.py)) and
-  `python -m scripts.maintenance.normalize_markdown_thematic_breaks`
-  ([normalize_markdown_thematic_breaks.py](../../scripts/maintenance/normalize_markdown_thematic_breaks.py)).
-- Use native Markdown in .md (avoid Sphinx/MyST directives); run
-  `python -m scripts.run.run_doc_checks_fast` for quick validation.
-- Use `python -m scripts.checks.check_ssot_metadata` when you need a focused metadata-only gate for
+- Format Markdown with `di-effect docs format markdown` ([**main**.py][ref-3]).
+- Normalize EOF/thematic breaks with `di-effect docs normalize markdown eof` ([eof.py][ref-4]) and
+  `di-effect docs normalize markdown thematic-breaks` ([thematic_breaks.py][ref-5]).
+- Use native Markdown in .md (avoid Sphinx/MyST directives); run `di-effect docs check fast` for
+  quick validation.
+- Use `di-effect docs check quality ssot-metadata` when you need a focused metadata-only gate for
   the documents you just changed.
 
 ---
@@ -250,13 +239,10 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
 ## Requirements Files
 
 - [requirements-dev.txt](../../.config/requirements/requirements-dev.txt) and generated optional
-  pydantic profiles such as
-  [requirements-optional-pydantic1.txt](../../.config/requirements/requirements-optional-pydantic1.txt)
-  and
-  [requirements-optional-pydantic2.txt](../../.config/requirements/requirements-optional-pydantic2.txt)
-  are auto-generated.
-- SSOT is [`pyproject.toml`](../../pyproject.toml)
-  (`tool.di_effect.dev_requirements` + package metadata).
+  pydantic profiles such as [requirements-optional-pydantic1.txt][ref-6] and
+  [requirements-optional-pydantic2.txt][ref-7] are auto-generated.
+- SSOT is [`pyproject.toml`](../../pyproject.toml) (`tool.di_effect.dev_requirements` + package
+  metadata).
 - Update via RUN-61 (dev requirements) and RUN-63 (optional requirement groups).
 
 ---
@@ -268,11 +254,12 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
 - For pure human contributions, `task_id |` is optional, but `type` is required.
 - Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`,
   `revert`.
-- Enable hooks locally with `python -m scripts.git.setup` to enforce `commit-msg`.
-- CI validates commit subjects (and MR title when present) on merge requests and branch
-  pipelines to prevent bypass.
-- Local `python -m scripts.checks.check_commit_messages` defaults to
-  `@{upstream}..HEAD` (or `HEAD` without an upstream); use `--range` to override.
+- Enable hooks locally with the tracked workspace setup workflow in
+  `di-effect repo workspace setup-git` to enforce `commit-msg`.
+- CI validates commit subjects (and MR title when present) on merge requests and branch pipelines to
+  prevent bypass.
+- Local `di-effect repo branch commit-messages` defaults to `@{upstream}..HEAD` (or `HEAD` without
+  an upstream); use `--range` to override.
 - Prefer squash merges in GitLab/GitHub to keep history linear and avoid merge commit noise.
 
 ---
@@ -282,3 +269,11 @@ See [Runbook Registry](../guides/reference/runbook-registry.md) for exact comman
 - Prefer `di_effect_compat.*` modules for cross-version shims.
 - Keep Python 3.6 compatibility in mind when adding syntax or dependencies.
 - Keep commit messages concise and action-oriented.
+
+[ref-1]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
+[ref-2]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
+[ref-3]: ../../packages/di-effect-tooling/src/di_effect_tooling/docs/quality/markdown/formatting.py
+[ref-4]: ../../packages/di-effect-tooling/src/di_effect_tooling/docs/normalize/markdown/eof.py
+[ref-5]: ../../packages/di-effect-tooling/src/di_effect_tooling/docs/normalize/markdown/thematic_breaks.py
+[ref-6]: ../../.config/requirements/requirements-optional-pydantic1.txt
+[ref-7]: ../../.config/requirements/requirements-optional-pydantic2.txt

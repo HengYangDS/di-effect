@@ -24,8 +24,10 @@
 
 ## Implementation
 
-- [x] 1.1 Make `di_effect_tooling.cli.runtime` defer `click` imports until CLI-only paths use them.
-- [x] 1.2 Make `di_effect_tooling.cli.runtime` defer `typer` imports until CLI-only paths use them.
+- [x] 1.1 Make `di_effect_tooling.cli.runtime_support.runtime` defer `click` imports until CLI-only
+  paths use them.
+- [x] 1.2 Make `di_effect_tooling.cli.runtime_support.runtime` defer `typer` imports until CLI-only
+  paths use them.
 - [x] 1.3 Preserve click-exception normalization and existing runtime API shape.
 - [x] 1.4 Add regression tests for lazy framework loading and non-CLI import safety.
 - [x] 1.5 Update the unreleased changelog for the runtime decoupling.

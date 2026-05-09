@@ -111,24 +111,20 @@ targets while supporting version management, concurrency safety, and deep immuta
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
-- **Project Standard**: Simple value objects use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  (wrapper with
-  capability-driven slots guard for Generic + slots); **no dataclasses**
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
-- **Dependency Policy**: Immutability uses
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+- **Project Standard**: Simple value objects use [`di_effect_compat.runtime.attrs.frozen`][ref-1]
+  (wrapper with capability-driven slots guard for Generic + slots); **no dataclasses**
+  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
+- **Dependency Policy**: Immutability uses [`di_effect_compat.runtime.attrs.frozen`][ref-3]
 
   - tuples for value objects; `pyrsistent` is used where structural sharing matters (graph).
     MapBackend selection is defined in [ADR-029](adr-029-mapbackend-strategy.md).
 
-- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
+- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
+  bespoke frameworks.
 - **Dependency Versions**: Minimums are attrs >= 22.2.0, pyrsistent >= 0.18; MapBackend backend
   versions (immutables) are defined in [ADR-029](adr-029-mapbackend-strategy.md); pins/ranges and
-  env markers are SSOT in
-  [pyproject.toml](../../../pyproject.toml); Python 3.6 uses pinned versions, Python 3.7+ uses
-  compatible ranges.
+  env markers are SSOT in [pyproject.toml](../../../pyproject.toml); Python 3.6 uses pinned
+  versions, Python 3.7+ uses compatible ranges.
 - **SSOT**: Dependencies/compatibility/versions/CI are only referenced here, not duplicated.
 
 ---
@@ -137,8 +133,7 @@ targets while supporting version management, concurrency safety, and deep immuta
 
 **Selected Approach**: `MapBackend`
 ([selection/diagnostics in ADR-029](adr-029-mapbackend-strategy.md)) for hot-path maps +
-`pyrsistent` (graph structure) +
-[`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+`pyrsistent` (graph structure) + [`di_effect_compat.runtime.attrs.frozen`][ref-4]
 
 - tuples for immutable value objects (ExecutionPlan, Computation, Registration).
 
@@ -154,16 +149,16 @@ targets while supporting version management, concurrency safety, and deep immuta
 
 #### Key Object Mapping - SSOT
 
-| Component       | Data Structure                                                                                      | Rationale                                 |
-| --------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| Registry        | Mutable shell + `MapBackend`                                                                        | Version semantics + hot path performance  |
-| DependencyGraph | `attrs.frozen` + `pmap` + `pset`                                                                    | Graph structure + structural sharing      |
-| ExecutionPlan   | `attrs.frozen` + tuple                                                                              | Stable cache key + ordered access         |
-| Registration    | `attrs.frozen`                                                                                      | Immutable record, minimal overhead        |
-| Computation     | `attrs.frozen` + tuple + `MapBackend`                                                               | Immutable description + hot path metadata |
-| Scope           | Mutable store + `MapBackend` + `Lock`                                                               | Copy-on-Write concurrent reads            |
-| Config          | [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py) | Simple value object, uniform style        |
-| Result          | See [ADR-023](adr-023-result-type-definition.md)                                                    | Result semantics SSOT                     |
+| Component       | Data Structure                                                                                                      | Rationale                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Registry        | Mutable shell + `MapBackend`                                                                                        | Version semantics + hot path performance  |
+| DependencyGraph | `attrs.frozen` + `map_backend` + `pset`                                                                             | Graph structure + structural sharing      |
+| ExecutionPlan   | `attrs.frozen` + tuple                                                                                              | Stable cache key + ordered access         |
+| Registration    | `attrs.frozen`                                                                                                      | Immutable record, minimal overhead        |
+| Computation     | `attrs.frozen` + tuple + `MapBackend`                                                                               | Immutable description + hot path metadata |
+| Scope           | Mutable store + `MapBackend` + `Lock`                                                                               | Copy-on-Write concurrent reads            |
+| Config          | [`di_effect_compat.runtime.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py) | Simple value object, uniform style        |
+| Result          | See [ADR-023](adr-023-result-type-definition.md)                                                                    | Result semantics SSOT                     |
 
 **Notes**:
 
@@ -175,8 +170,7 @@ targets while supporting version management, concurrency safety, and deep immuta
 - ExecutionPlan compiler canonicalizes unordered inputs (maps/sets) into stable, ordered tokens; no
   iteration-order dependence.
 - MapBackend selection, semantics, and diagnostics are defined in
-  [ADR-029](adr-029-mapbackend-strategy.md); core components use
-  MapBackend for hot-path maps.
+  [ADR-029](adr-029-mapbackend-strategy.md); core components use MapBackend for hot-path maps.
 - MapBackend remains a core abstraction; keep the interface minimal and selection centralized per
   [ADR-029](adr-029-mapbackend-strategy.md).
 
@@ -191,25 +185,23 @@ MapBackend backend selection, immutables rationale, and diagnostics are defined 
 
 #### pyrsistent
 
-- **Deep immutability**: attrs.frozen + tuples for value objects; pyrsistent pmap/pset for graph
-  structural sharing.
+- **Deep immutability**: attrs.frozen + tuples for value objects; pyrsistent map_backend/pset for
+  graph structural sharing.
 - **Expressiveness**: Higher-level abstractions and structural sharing.
 - **Cross-platform**: Pure Python implementation, portable and stable.
 - **Trade-off**: Slower on hot paths than immutables; use for deep immutability.
 
-#### [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+#### [`di_effect_compat.runtime.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py)
 
 - **Simple value objects**: Shallow immutability is enough for \<5 fields without nested
   collections.
-- **Uniform style**: Project standard uses attrs via
-  [`di_effect_compat.attrs`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  only, avoids dual stacks.
+- **Uniform style**: Project standard uses attrs via [`di_effect_compat.runtime.attrs`][ref-5] only,
+  avoids dual stacks.
 - **Decision note**: Compared with dataclasses, attrs is richer in Python 3.6 (no backport needed)
   and matches project standards.
-- **Compatibility**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py);
-  compat only disables slots for Generic classes when the runtime cannot support slots + Generic.
-  `cached_property` relies on `__dict__` on older Python; avoid slots-only classes when using it.
+- **Compatibility**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-6]; compat only disables
+  slots for Generic classes when the runtime cannot support slots + Generic. `cached_property`
+  relies on `__dict__` on older Python; avoid slots-only classes when using it.
 - **Scope**: Shallow immutability only; nested collections should be persistent or frozen.
 
 ---
@@ -246,8 +238,7 @@ guesswork).
 1. **Runtime store** -> `MapBackend + Lock` (auto prefers fast path, falls back on failure)
 1. **Hot path map** -> `MapBackend` (auto prefers fast path, falls back on failure)
 1. **Deep immutability** -> `pyrsistent`
-1. **Simple value object** ->
-   [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
+1. **Simple value object** -> [`di_effect_compat.runtime.attrs.frozen`][ref-7]
 
 ---
 
@@ -259,7 +250,7 @@ flowchart LR
  subgraph Core["Core"]
  direction TB
  Registry["Registry backend"]:::core
- Graph["Graph pmap/pset"]:::core
+ Graph["Graph map_backend/pset"]:::core
  Plan["Plan tuple"]:::core
  Scope["Scope backend+lock"]:::runtime
  Registry --- Graph --- Plan --- Scope
@@ -319,8 +310,8 @@ targets are defined in Performance and Stability Targets and validated at implem
 
 **Acceptance**: Implementation stage only.
 
-1. CI install verification: [ENV-12](../../guides/reference/runbook-registry.md) covers Python 3.6 and 3.7+ (dependencies constrained by
-   [`pyproject.toml`](../../../pyproject.toml) markers).
+1. CI install verification: [ENV-12](../../guides/reference/runbook-registry.md) covers Python 3.6
+   and 3.7+ (dependencies constrained by [`pyproject.toml`](../../../pyproject.toml) markers).
 1. Version retention test: after 100 generations and releasing all scopes, \<= 1 retained after GC;
    default retention window (current + previous) enforced.
 1. Scope version binding test: Scope does not mix instances across registry versions; switching
@@ -358,7 +349,7 @@ retention.
 - **[ADR-016](adr-016-global-cache.md)**: Global cache
 - **[ADR-023](adr-023-result-type-definition.md)**: Result type definition
 - **[ADR-029](adr-029-mapbackend-strategy.md)**: MapBackend strategy and diagnostics
-- **[ADR-032](adr-032-compatibility-base-boundary.md)**: Compatibility base boundary
+- **[ADR-032](adr-032-python-portability-boundary.md)**: Python portability boundary
 - immutables: <https://github.com/MagicStack/immutables>
 
 **Continued**:
@@ -372,9 +363,9 @@ retention.
 
 ## Appendix
 
-See the [ADR-001 appendix](adr-001-immutability/appendix.md) for representative examples,
-retention sketches, and supplemental notes. This ADR remains the normative decision record; the
-appendix is supporting material only.
+See the [ADR-001 appendix](adr-001-immutability/appendix.md) for representative examples, retention
+sketches, and supplemental notes. This ADR remains the normative decision record; the appendix is
+supporting material only.
 
 ---
 
@@ -387,7 +378,15 @@ appendix is supporting material only.
 | 2.10    | 2026-02-20 | Add explicit MapBackend selection to computation examples                            |
 | 2.9     | 2026-01-31 | Align canonicalization test wording with version-based stability                     |
 | 2.8     | 2026-01-31 | Clarify deterministic plan normalization acceptance criteria                         |
-| 2.7     | 2026-01-31 | Align immutability examples with attrs/tuples and graph pmap/pset                    |
+| 2.7     | 2026-01-31 | Align immutability examples with attrs/tuples and graph map_backend/pset             |
 | 2.6     | 2026-01-28 | Clarify cached_property relies on **dict** on older Python                           |
 | 2.5     | 2026-01-26 | Split MapBackend strategy/diagnostics into [ADR-029](adr-029-mapbackend-strategy.md) |
 | 1.0     | 2026-01-21 | Initial version, pyrsistent-only approach                                            |
+
+[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-3]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-4]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-5]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-6]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-7]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py

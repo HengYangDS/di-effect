@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-05"
+updated = "2026-04-21"
 
 [scan]
 include_globs = [
@@ -41,7 +41,59 @@ files = [
   "pyproject.toml",
   "tox.ini",
 ]
+route_exclusive = true
 min_section_blocks = 1
+
+[[profiles]]
+name = "python-githooks-entrypoints"
+files = [
+  ".githooks/commit-msg",
+  ".githooks/post-checkout",
+  ".githooks/post-merge",
+  ".githooks/post-rewrite",
+  ".githooks/pre-commit",
+  ".githooks/pre-push",
+  ".githooks/prepare-commit-msg",
+]
+route_exclusive = true
+min_section_blocks = 0
+
+[[profiles]]
+name = "python-githooks-private-packages"
+patterns = [
+  ".githooks/_*/__init__.py",
+  ".githooks/_*/**/__init__.py",
+]
+route_exclusive = true
+divider_char = "="
+divider_length = 76
+
+[[profiles]]
+name = "python-githooks-private-modules"
+patterns = [
+  ".githooks/_*/**/*.py",
+]
+exclude_patterns = [
+  ".githooks/_*/__init__.py",
+  ".githooks/_*/**/__init__.py",
+]
+route_exclusive = true
+divider_char = "="
+divider_length = 76
+min_section_blocks = 2
+required_sections = [
+  "Imports",
+]
+section_order = [
+  "Imports",
+  "Types and Constants",
+  "Config",
+  "Public API",
+  "Private Helpers",
+  "Main",
+  "Entrypoint",
+  "Module State",
+]
 
 [[profiles]]
 name = "python"
@@ -54,12 +106,17 @@ patterns = [
 ]
 divider_char = "="
 divider_length = 76
+bootstrap_sections = [
+  "Imports",
+  "Config",
+  "Helpers",
+  "Main",
+]
 
 [[profiles]]
 name = "shell"
 patterns = [
   "**/*.sh",
-  ".githooks/*",
   "tools/**/Dockerfile",
 ]
 

@@ -1,1 +1,1 @@
-"""Internal modules for the CDC-to-PIT example."""
+"""Cdc To Pit package boundary."""

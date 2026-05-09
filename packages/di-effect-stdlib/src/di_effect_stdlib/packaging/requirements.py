@@ -12,27 +12,12 @@ Boundary: No dependency resolution or I/O.
 from typing import Optional
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'parse_requirement_name',
-]
-
-# ============================================================================
 # Public API
 # ============================================================================
 
 
 def parse_requirement_name(requirement: str) -> Optional[str]:
-    """Return the normalized name for a requirement spec.
-
-    Args:
-        requirement (str): Requirement spec string.
-
-    Returns:
-        Optional[str]: Normalized name or None when missing.
-    """
+    """Return the normalized name for a requirement spec."""
     base = requirement.split(';', 1)[0].strip()
     if not base:
         return None

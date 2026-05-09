@@ -19,8 +19,8 @@ Back: [Guides - Reference](README.md)
 
 ## Runbook Registry (SSOT)
 
-Canonical command forms live in [Runbook Registry](runbook-registry.md). Use the registry
-for exact CLI invocations; this guide focuses on intent.
+Canonical command forms live in [Runbook Registry](runbook-registry.md). Use the registry for exact
+CLI invocations; this guide focuses on intent.
 
 ---
 
@@ -44,7 +44,8 @@ for exact CLI invocations; this guide focuses on intent.
 - [`tests/unit/<component>/`](../../../tests/unit/) -> `unit`
 - [`tests/integration/<component>/`](../../../tests/integration/) -> `integration`
 - [`tests/e2e/<domain>/`](../../../tests/e2e/) -> `e2e`
-- [`tests/property/<component>/`](../../../tests/property/) -> `property` (keeps component labels aligned to packages)
+- [`tests/property/<component>/`](../../../tests/property/) -> `property` (keeps component labels
+  aligned to packages)
 
 Policy gate `check_test_layout` enforces that layer roots contain only component folders.
 
@@ -74,7 +75,7 @@ The goal is not a synthetic demo, but realistic research -> backtest -> live han
 ## Observability
 
 - Allure report (HTML) for full runs when `--allure` is enabled.
-- Enable with `python -m scripts.run.run_tests --allure` (or `--allure-single-file`).
+- Enable with `di-effect test run --allure` (or `--allure-single-file`).
 - Attach payloads (JSON) for scenario tests.
 - Keep logs and artifacts in `var/reports/tests/` (override with `--report-dir` or
   `DI_EFFECT_TEST_REPORT_DIR`) for audits.
@@ -89,12 +90,13 @@ The goal is not a synthetic demo, but realistic research -> backtest -> live han
 
 Test summaries:
 
-- [RUN-10](runbook-registry.md) emits `summary.json` and `summary.md` (defaults to `var/reports/tests/summary.*`).
+- [RUN-10](runbook-registry.md) emits `summary.json` and `summary.md` (defaults to
+  `var/reports/tests/summary.*`).
 - Control output with `DI_EFFECT_TEST_REPORT=1`, `DI_EFFECT_TEST_REPORT_DIR`, and
   `DI_EFFECT_TEST_REPORT_NAME`.
 - Allure paths are recorded in the summary when `--allure` is used.
-- JUnit/Coverage paths are recorded in the summary when run via [RUN-10](runbook-registry.md) (including `--coverage-json`
-  outputs).
+- JUnit/Coverage paths are recorded in the summary when run via [RUN-10](runbook-registry.md)
+  (including `--coverage-json` outputs).
 - `junit.xml` and `coverage.xml` are emitted under `var/reports/tests/` unless overridden with
   `--junit-xml` or `--coverage-xml`.
 - Summaries include a module table and a classification audit (missing layer/component/module
@@ -112,10 +114,8 @@ Test summaries:
 - E2E artifacts: `var/artifacts/e2e/` (pipeline payloads and output files).
 - Local data: `var/data/` (DuckDB/SQLite files for integration tests).
 - Tool state: `var/tools/<tool>/` (Integration/Airflow/Dagster/DataHub/dbt/BI).
-- Use [RUN-50](runbook-registry.md) to move non-canonical outputs into
-  the canonical tree.
-- Use [RUN-51](runbook-registry.md) to remove non-canonical root
-  artifacts.
+- Use [RUN-50](runbook-registry.md) to move non-canonical outputs into the canonical tree.
+- Use [RUN-51](runbook-registry.md) to remove non-canonical root artifacts.
 
 ---
 
@@ -143,28 +143,26 @@ Canonical CLI forms live in [Runbook Registry](runbook-registry.md). Guidance:
 
 ## Diff Coverage
 
-Use [RUN-10](runbook-registry.md) to emit `coverage.json`, then gate diffs with [RUN-07](runbook-registry.md). See
-[Runbook Registry](runbook-registry.md) for the canonical commands.
+Use [RUN-10](runbook-registry.md) to emit `coverage.json`, then gate diffs with
+[RUN-07](runbook-registry.md). See [Runbook Registry](runbook-registry.md) for the canonical
+commands.
 
 ---
 
 ## Coverage Targets and Hotspots
 
 - Targets: line >= 95%, branch >= 90%, critical paths >= 100%.
-- Use `var/reports/tests/coverage.xml` ([RUN-10](runbook-registry.md)) to identify hotspots before adding regressions.
+- Use `var/reports/tests/coverage.xml` ([RUN-10](runbook-registry.md)) to identify hotspots before
+  adding regressions.
 
 Current hotspot clusters to prioritize when adding regression tests:
 
-- [`packages/di-effect-core/src/di_effect_core/serde/__init__.py`](../../../packages/di-effect-core/src/di_effect_core/serde/__init__.py)
-  (core serialization)
-- [`packages/di-effect-core/src/di_effect_core/result/safe.py`](../../../packages/di-effect-core/src/di_effect_core/result/safe.py)
-  (Result wrappers)
-- [`packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/__init__.py`](../../../packages/di-effect-dataeng/src/di_effect_dataeng/io_connectors/__init__.py)
-  (connector adapters)
-- [`packages/di-effect-data/src/di_effect_data/memmap/__init__.py`](../../../packages/di-effect-data/src/di_effect_data/memmap/__init__.py)
-  (memmap storage)
-- [`packages/di-effect-stdlib/src/di_effect_stdlib/io/path_scan.py`](../../../packages/di-effect-stdlib/src/di_effect_stdlib/io/path_scan.py)
-  (path scanning helpers)
+- [`packages/di-effect-core/src/di_effect_core/serde/__init__.py`][ref-1] (core serialization)
+- [`packages/di-effect-core/src/di_effect_core/result/safe.py`][ref-2] (Result wrappers)
+- [`packages/di-effect-data/src/di_effect_data/io/connectors/__init__.py`][ref-3] (data IO
+  connectors)
+- [`packages/di-effect-data/src/di_effect_data/memmap/__init__.py`][ref-4] (memmap storage)
+- [`packages/di-effect-stdlib/src/di_effect_stdlib/io/path_scan.py`][ref-5] (path scanning helpers)
 
 ---
 
@@ -204,11 +202,12 @@ unless explicitly enabled. Use `@pytest.mark.requires_env(...)` /
 
 ## Matrix Execution
 
-- [RUN-13](runbook-registry.md) auto-discovers conda envs and constrains versions from `di-effect-core` `requires-python`.
-- It honors `CONDA_EXE`, `CONDA_PREFIX`, and `MAMBA_ROOT_PREFIX`, then falls back to
-  `conda info --base` if available.
-- Env names `py36`, `py37`, ... resolve to `<conda-base>/envs/<name>` (covers D: installs without
-  manual paths).
+- [RUN-13](runbook-registry.md) auto-discovers matrix envs from tracked repo roots (`var/cache/tox`,
+  `.pixi/envs`) and constrains versions from `di-effect-core` `requires-python`.
+- Add extra discovery roots with `DI_EFFECT_MATRIX_ENV_ROOTS` when your interpreters live outside
+  the repo-local defaults.
+- Env names `py36`, `py37`, ... resolve to `<env-root>/<name>` so tox-managed env caches, repo-local
+  prefixes, and other explicit roots all follow one shape without a manager-specific code path.
 - You can still override per-version with `--python36` / `--python37` etc.
 - Matrix runs emit per-env summaries in `<reports-dir>/<env>/summary.*` and a consolidated
   `matrix-summary.*` in `<reports-dir>`.
@@ -222,3 +221,9 @@ unless explicitly enabled. Use `@pytest.mark.requires_env(...)` /
 - **Tests** are verification artifacts (assertions, invariants, regression safety).
 - Examples must never be the only place a behavior is validated.
 - Tests should not double as usage docs; examples should not hide failure cases.
+
+[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/serde/__init__.py
+[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/result/safe.py
+[ref-3]: ../../../packages/di-effect-data/src/di_effect_data/io/connectors/__init__.py
+[ref-4]: ../../../packages/di-effect-data/src/di_effect_data/memmap/__init__.py
+[ref-5]: ../../../packages/di-effect-stdlib/src/di_effect_stdlib/io/path_scan.py

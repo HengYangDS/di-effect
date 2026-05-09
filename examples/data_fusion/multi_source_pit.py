@@ -6,34 +6,28 @@
 
 from typing import Dict
 
-from di_effect_stdlib.logging.output import ConsoleOutput
-from examples.data_fusion._multi_source_pit.pipeline import build_multi_source_pit_poc
+from di_effect_stdlib.logging.output import emit_payload_summary
 from examples.data_fusion._multi_source_pit.runner import _build_multi_source_pit_payload
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    '_build_multi_source_pit_payload',
-    'build_multi_source_pit_poc',
-]
-
-# ============================================================================
-# Helpers
+# Main
 # ============================================================================
 
 
-def _emit_summary(payload: Dict[str, object]) -> None:
-    """Emit a summary payload to console output.
+def main() -> Dict[str, object]:
+    """Build the example summary payload."""
+    return _build_multi_source_pit_payload()
 
-    Args:
-        payload: Summary payload to render.
-    """
-    output = ConsoleOutput('di-effect.examples.multi_source_pit')
-    output.payload(
-        payload,
-        (
+
+# ============================================================================
+# Entrypoint
+# ============================================================================
+
+if __name__ == '__main__':
+    emit_payload_summary(
+        'di-effect.examples.multi_source_pit',
+        main(),
+        keys=(
             'name',
             'steps',
             'edges',
@@ -44,23 +38,5 @@ def _emit_summary(payload: Dict[str, object]) -> None:
             'sinks_written',
             'faker_used',
         ),
+        blocks=('mermaid',),
     )
-    output.block(payload['mermaid'])
-
-
-# ============================================================================
-# Main
-# ============================================================================
-
-
-def main() -> Dict[str, object]:
-    """Build the example summary payload.
-
-    Returns:
-        Dict[str, object]: Summary payload for console output.
-    """
-    return _build_multi_source_pit_payload()
-
-
-if __name__ == '__main__':
-    _emit_summary(main())

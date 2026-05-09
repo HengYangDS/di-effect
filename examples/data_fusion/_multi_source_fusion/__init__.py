@@ -1,1 +1,1 @@
-"""Internal modules for the multi-source fusion example."""
+"""Multi Source Fusion package boundary."""

@@ -10,9 +10,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Governance and
-  Compliance](#data-platform---operations-runbook---governance-and-compliance)
-- [Other Focus Areas - Governance and Compliance](#other-focus-areas---governance-and-compliance)
+- **Reference map**: [Data Platform - Operations Runbook - Governance and Compliance][ref-1]
+- [Other Focus Areas - Governance and Compliance][ref-2]
 
 ---
 
@@ -20,8 +19,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and
-  Compliance](#other-focus-areas---governance-and-compliance)
+- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-3]
 
 > **Goal**: Prevent silent breakage across producers and consumers.
 
@@ -30,12 +28,12 @@ Key takeaways:
 - Contract changes are versioned and audited.
 - Compatibility rules are enforced in CI and at run time.
 
-| Aspect     | Policy                  | Metadata keys                            | Notes                                             |
-| ---------- | ----------------------- | ---------------------------------------- | ------------------------------------------------- |
-| Schema     | version + compatibility | `schema.version`, `schema.compatibility` | backward/forward rules                            |
-| Validation | gate on release         | `quality.checks`, `quality.profile`      | fail fast in prod                                 |
-| Ownership  | accountable owner       | `catalog.owner`, `ownership.team`        | routed alerts                                     |
-| Release    | immutable tags          | `release.version`                        | deterministic rollback; script hash from registry |
+| Aspect     | Policy                  | Metadata keys                            | Notes                                                    |
+| ---------- | ----------------------- | ---------------------------------------- | -------------------------------------------------------- |
+| Schema     | version + compatibility | `schema.version`, `schema.compatibility` | backward/forward rules                                   |
+| Validation | gate on release         | `quality.checks`, `quality.profile`      | fail fast in prod                                        |
+| Ownership  | accountable owner       | `catalog.owner`, `ownership.team`        | routed alerts                                            |
+| Release    | immutable tags          | `release.version`                        | deterministic rollback; code artifact hash from registry |
 
 Change workflow:
 
@@ -67,7 +65,7 @@ Rules (minimal):
 | Case            | Rule                                   | Evidence                       | Notes                       |
 | --------------- | -------------------------------------- | ------------------------------ | --------------------------- |
 | Rename          | keep stable dataset id; add alias      | impact report + lineage update | dual publish for TTL window |
-| Merge/split     | create new dataset ids                 | impact report + migration plan | old ids deprecated          |
+| Merge/split     | create new dataset ids                 | impact report + migration plan | old ids retired             |
 | Namespace clash | resolve by namespace, no global rename | catalog owner approval         | avoids hidden collisions    |
 
 Notes:
@@ -81,8 +79,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and
-  Compliance](#other-focus-areas---governance-and-compliance)
+- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-4]
 
 > **Goal**: Provide a safe path for schema evolution.
 
@@ -125,7 +122,7 @@ graph LR
 Notes:
 
 - Canary uses a bounded window and pinned `release.version`.
-- Rollback re-pins to prior `schema.version` and the script registry hash (`script.hash`).
+- Rollback re-pins to prior `schema.version` and the code artifact registry hash (`code.hash`).
 
 ---
 
@@ -133,8 +130,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and
-  Compliance](#other-focus-areas---governance-and-compliance)
+- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-5]
 
 > **Goal**: Validate schema, quality, and SLA before promotion.
 
@@ -162,8 +158,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and
-  Compliance](#other-focus-areas---governance-and-compliance)
+- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-6]
 
 > **Goal**: Confirm data correctness after changes or recovery.
 
@@ -200,8 +195,7 @@ Tolerance policy:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and
-  Compliance](#other-focus-areas---governance-and-compliance)
+- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-7]
 
 > **Goal**: Standardize quality checks before promotion.
 
@@ -225,8 +219,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and
-  Compliance](#other-focus-areas---governance-and-compliance)
+- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-8]
 
 > **Goal**: Validate consistency across raw, clean, feature, and serving layers.
 
@@ -267,8 +260,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and
-  Compliance](#other-focus-areas---governance-and-compliance)
+- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-9]
 
 > **Goal**: Provide minimum viable security posture.
 
@@ -305,8 +297,7 @@ Policy hooks:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and
-  Compliance](#other-focus-areas---governance-and-compliance)
+- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-10]
 
 > **Goal**: Control external data exports with a consistent audit trail.
 
@@ -342,8 +333,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and
-  Compliance](#other-focus-areas---governance-and-compliance)
+- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-11]
 
 > **Goal**: Ensure deletion is approved, auditable, and blocked by legal hold.
 
@@ -375,8 +365,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and
-  Compliance](#other-focus-areas---governance-and-compliance)
+- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-12]
 
 > **Goal**: Contain data leaks and preserve audit evidence.
 
@@ -398,8 +387,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and
-  Compliance](#other-focus-areas---governance-and-compliance)
+- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-13]
 
 > **Goal**: Rotate credentials, enforce least privilege, and keep audit trails.
 
@@ -428,8 +416,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and
-  Compliance](#other-focus-areas---governance-and-compliance)
+- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-14]
 
 > **Goal**: Allow emergency access without losing auditability.
 
@@ -451,8 +438,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and
-  Compliance](#other-focus-areas---governance-and-compliance)
+- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-15]
 
 > **Goal**: Provide a minimum evidence set for audits.
 
@@ -474,8 +460,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and
-  Compliance](#other-focus-areas---governance-and-compliance)
+- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-16]
 
 > **Goal**: Provide a lightweight, repeatable access review format.
 
@@ -488,8 +473,7 @@ Required fields (minimal):
 - exceptions and expirations
 - decision + follow-up actions
 
-Template: see
-[Access Review Template (Minimal)](../appendix.md#access-review-template-minimal).
+Template: see [Access Review Template (Minimal)](../appendix.md#access-review-template-minimal).
 
 ---
 
@@ -497,8 +481,7 @@ Template: see
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and
-  Compliance](#other-focus-areas---governance-and-compliance)
+- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-17]
 
 > **Goal**: Ensure access, redaction, and audit are applied consistently.
 
@@ -664,8 +647,7 @@ class D decision
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Governance and
-  Compliance](#other-focus-areas---governance-and-compliance)
+- **Reference map**: [Other Focus Areas - Governance and Compliance][ref-18]
 
 > **Goal**: Define shared responsibility and support expectations.
 
@@ -690,8 +672,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Governance and
-  Compliance](#data-platform---operations-runbook---governance-and-compliance)
+- **Reference map**: [Data Platform - Operations Runbook - Governance and Compliance][ref-19]
 
 ---
 
@@ -699,37 +680,44 @@ Notes:
 
 This document is split into focused sections:
 
-- [Data Contract and Change
-  Governance](#data-contract-and-change-governance)
-- [Contract Change Flow - Approval -> Canary ->
-  Rollback](#contract-change-flow---approval---canary---rollback)
-- [Contract Test Suite and CI Gate
-  (Minimal)](#contract-test-suite-and-ci-gate-minimal)
-- [End-to-End Reconciliation and
-  Acceptance](#end-to-end-reconciliation-and-acceptance)
-- [Quality Gate Checklist
-  (Minimal)](#quality-gate-checklist-minimal)
-- [Reconciliation Pipeline
-  (Minimal)](#reconciliation-pipeline-minimal)
-- [Security and Compliance
-  Baseline](#security-and-compliance-baseline)
-- [Data Export Compliance Gate
-  (Minimal)](#data-export-compliance-gate-minimal)
-- [Data Retention, Deletion, and Legal Hold
-  (Minimal)](#data-retention-deletion-and-legal-hold-minimal)
-- [Data Leak and Compliance Incident Response
-  (Minimal)](#data-leak-and-compliance-incident-response-minimal)
-- [Credential Lifecycle Management
-  (Minimal)](#credential-lifecycle-management-minimal)
-- [Break-Glass Access
-  (Minimal)](#break-glass-access-minimal)
-- [Compliance Evidence
-  Checklist](#compliance-evidence-checklist)
-- [Access Review - Minimal
-  Template](#access-review---minimal-template)
-- [Governance Access
-  Flow](#governance-access-flow)
-- [Cross-Team Sharing Agreement
-  (Minimal)](#cross-team-sharing-agreement-minimal)
+- [Data Contract and Change Governance](#data-contract-and-change-governance)
+- [Contract Change Flow - Approval -> Canary -> Rollback][ref-20]
+- [Contract Test Suite and CI Gate (Minimal)](#contract-test-suite-and-ci-gate-minimal)
+- [End-to-End Reconciliation and Acceptance](#end-to-end-reconciliation-and-acceptance)
+- [Quality Gate Checklist (Minimal)](#quality-gate-checklist-minimal)
+- [Reconciliation Pipeline (Minimal)](#reconciliation-pipeline-minimal)
+- [Security and Compliance Baseline](#security-and-compliance-baseline)
+- [Data Export Compliance Gate (Minimal)](#data-export-compliance-gate-minimal)
+- [Data Retention, Deletion, and Legal Hold (Minimal)][ref-21]
+- [Data Leak and Compliance Incident Response (Minimal)][ref-22]
+- [Credential Lifecycle Management (Minimal)](#credential-lifecycle-management-minimal)
+- [Break-Glass Access (Minimal)](#break-glass-access-minimal)
+- [Compliance Evidence Checklist](#compliance-evidence-checklist)
+- [Access Review - Minimal Template](#access-review---minimal-template)
+- [Governance Access Flow](#governance-access-flow)
+- [Cross-Team Sharing Agreement (Minimal)](#cross-team-sharing-agreement-minimal)
 
 For cross-links and navigation, use the section index above.
+
+[ref-1]: #data-platform---operations-runbook---governance-and-compliance
+[ref-10]: #other-focus-areas---governance-and-compliance
+[ref-11]: #other-focus-areas---governance-and-compliance
+[ref-12]: #other-focus-areas---governance-and-compliance
+[ref-13]: #other-focus-areas---governance-and-compliance
+[ref-14]: #other-focus-areas---governance-and-compliance
+[ref-15]: #other-focus-areas---governance-and-compliance
+[ref-16]: #other-focus-areas---governance-and-compliance
+[ref-17]: #other-focus-areas---governance-and-compliance
+[ref-18]: #other-focus-areas---governance-and-compliance
+[ref-19]: #data-platform---operations-runbook---governance-and-compliance
+[ref-2]: #other-focus-areas---governance-and-compliance
+[ref-20]: #contract-change-flow---approval---canary---rollback
+[ref-21]: #data-retention-deletion-and-legal-hold-minimal
+[ref-22]: #data-leak-and-compliance-incident-response-minimal
+[ref-3]: #other-focus-areas---governance-and-compliance
+[ref-4]: #other-focus-areas---governance-and-compliance
+[ref-5]: #other-focus-areas---governance-and-compliance
+[ref-6]: #other-focus-areas---governance-and-compliance
+[ref-7]: #other-focus-areas---governance-and-compliance
+[ref-8]: #other-focus-areas---governance-and-compliance
+[ref-9]: #other-focus-areas---governance-and-compliance

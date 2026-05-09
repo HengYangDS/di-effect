@@ -18,7 +18,7 @@ once the canonical policy surface exists and no tracked in-tree behavior depends
 
 #### Scenario: canonical check entrypoint replaces alias wrapper
 
-- GIVEN a repo policy check already has a canonical script entrypoint
+- GIVEN a repo policy check already has a canonical outer command surface
 - WHEN maintainers audit transitional check wrappers
 - THEN alias wrapper entrypoints MUST be removed
 - AND operators MUST use the canonical check command path only

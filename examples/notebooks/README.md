@@ -124,7 +124,7 @@ Production-ready patterns for robust pipelines. Learn to:
 - ✅ Result-based error pipeline
 - ✅ Performance monitoring decorator
 
-### Coming Soon
+### Planned Additions
 
 #### 📓 05_effect_patterns.ipynb
 
@@ -261,8 +261,7 @@ HTML(html)
 
 Run notebooks in the cloud (no setup):
 
-[![Open In
-Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/your-org/di-effect/blob/main/examples/notebooks/quickstart/hello_di.ipynb)
+[![Open In Colab][ref-2]][ref-3]
 
 **Note**: You'll need to install di-effect in Colab:
 
@@ -274,7 +273,7 @@ Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.
 
 Launch interactive environment:
 
-[![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/your-org/di-effect/main?filepath=examples/notebooks)
+[![Binder][ref-4]][ref-5]
 
 ---
 
@@ -348,7 +347,7 @@ ImportError: cannot import name 'Injector' from 'di_effect_core.injector'
 
 ```python
 # Correct import
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 # Wrong import
 from di_effect_core.injector import Injector  # Missing .core
@@ -396,9 +395,14 @@ repository endpoints directly. Use a public fork or a wheel:
 
 - [Jupyter Documentation](https://jupyter.org/documentation)
 - [Jupyter Notebook Tutorial](https://jupyter-notebook.readthedocs.io/)
-- [VS Code Jupyter Extension](https://code.visualstudio.com/docs/datascience/jupyter-notebooks)
+- [VS Code Jupyter Extension][ref-1]
 
 **Total Learning Time**: ~2 hours for complete quickstart series (4 notebooks) **Status**: Active
 
-Feedback: open an issue in your tracker and add the `notebook` label:
-`<your-issue-tracker-url>`
+Feedback: open an issue in your tracker and add the `notebook` label: `<your-issue-tracker-url>`
+
+[ref-1]: https://code.visualstudio.com/docs/datascience/jupyter-notebooks
+[ref-2]: https://colab.research.google.com/assets/colab-badge.svg
+[ref-3]: https://colab.research.google.com/github/your-org/di-effect/blob/main/examples/notebooks/quickstart/hello_di.ipynb
+[ref-4]: https://mybinder.org/badge_logo.svg
+[ref-5]: https://mybinder.org/v2/gh/your-org/di-effect/main?filepath=examples/notebooks

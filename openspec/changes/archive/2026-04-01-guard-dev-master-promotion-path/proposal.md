@@ -44,12 +44,23 @@ None.
 
 ## Impact
 
-- [`.config/tooling/repo/branch_promotion.toml`](../../../../.config/tooling/repo/branch_promotion.toml)
-- [`packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/policy.py`](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/policy.py)
-- [`scripts/checks/check_branch_promotion_policy.py`](../../../../scripts/checks/check_branch_promotion_policy.py)
-- [`scripts/run/policy/step_catalog.py`](../../../../scripts/run/policy/step_catalog.py)
-- [`tests/unit/scripts/test_check_branch_promotion_policy.py`](../../../../tests/unit/scripts/test_check_branch_promotion_policy.py)
+- [`.config/tooling/repo/branch_promotion.toml`][ref-1]
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/policy.py`
+  ([source][ref-2])
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/cli` `promotion_policy.py`
+  ([source][ref-3])
+- [`packages/di-effect-tooling/src/di_effect_tooling/repo/policy/catalog`][ref-4]
+- [`tests/unit/di_effect_tooling/repo/branch_promotion/`][ref-5]
 - [`docs/onboarding/contributing.md`](../../../../docs/onboarding/contributing.md)
-- [`rules/guidelines/quick_reference.md`](../../../../rules/guidelines/quick_reference.md)
-- [`rules/guidelines/context_rationale.md`](../../../../rules/guidelines/context_rationale.md)
-- [`docs/guides/reference/code-quality-report.md`](../../../../docs/guides/reference/code-quality-report.md)
+- [`rules/guidelines/quick_reference.md`][ref-6]
+- [`rules/guidelines/context_rationale.md`][ref-7]
+- [`docs/guides/reference/code-quality-report.md`][ref-8]
+
+[ref-1]: ../../../../.config/tooling/repo/branch_promotion.toml
+[ref-2]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/policy.py
+[ref-3]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/cli/promotion_policy.py
+[ref-4]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/catalog
+[ref-5]: ../../../../tests/unit/di_effect_tooling/repo/branch_promotion/
+[ref-6]: ../../../../rules/guidelines/quick_reference.md
+[ref-7]: ../../../../rules/guidelines/context_rationale.md
+[ref-8]: ../../../../docs/guides/reference/code-quality-report.md

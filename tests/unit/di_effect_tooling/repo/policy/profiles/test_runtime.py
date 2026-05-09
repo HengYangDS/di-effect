@@ -1,0 +1,188 @@
+"""Tests for policy-run profile runtime helpers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import pytest
+
+import di_effect_tooling.repo.policy.profiles.runtime as module
+from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _profiles() -> dict:
+    return {
+        'kernel-convergence-closure': {
+            'description': 'Closure lane.',
+            'evidence_tag': 'kernel_convergence_closure',
+            'policy_mode': 'full',
+            'docs_changed_only': 'false',
+            'mypy_changed_only': 'false',
+            'cli_changed_only': 'false',
+            'mermaid_cache': 'true',
+            'env': {
+                'DI_EFFECT_TEXT_BOUNDARY_CACHE': '1',
+                'DI_EFFECT_PYDOCLINT_CACHE': '1',
+            },
+            'steps': [
+                {
+                    'label': 'Run kernel-convergence close-first regression',
+                    'tool_id': 'test.run',
+                    'args': [
+                        '--kernel-convergence-close-first',
+                        '--no-coverage',
+                        '--no-report',
+                        '--skip-registry-sync',
+                    ],
+                    'requires': [],
+                }
+            ],
+        },
+        'kernel-convergence-closure-uncached': {
+            'description': 'Uncached closure lane.',
+            'evidence_tag': 'kernel_convergence_closure_uncached',
+            'policy_mode': 'full',
+            'docs_changed_only': 'false',
+            'mypy_changed_only': 'false',
+            'cli_changed_only': 'false',
+            'mermaid_cache': 'false',
+            'force_no_cache': True,
+            'env': {
+                'DI_EFFECT_PYDOCLINT_CACHE': '0',
+                'DI_EFFECT_DOCSTR_COVERAGE_CACHE': '0',
+            },
+            'steps': [
+                {
+                    'label': 'Run kernel-convergence close-first regression',
+                    'tool_id': 'test.run',
+                    'args': [
+                        '--kernel-convergence-close-first',
+                        '--no-coverage',
+                        '--no-report',
+                        '--skip-registry-sync',
+                    ],
+                    'requires': [],
+                }
+            ],
+        },
+    }
+
+
+def _args() -> RuntimeNamespace:
+    return RuntimeNamespace(
+        profile='kernel_convergence_closure',
+        evidence_dir=None,
+        evidence_tag=None,
+        policy_mode=None,
+        base=None,
+        head=None,
+        governance_facts_manifest=None,
+        mermaid_config=None,
+        fast=False,
+        changed_only=False,
+        working_tree_scope=False,
+        docs_changed_only=None,
+        mypy_changed_only=None,
+        cli_changed_only=None,
+        mermaid_cache=None,
+        mermaid_jobs=None,
+    )
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_apply_policy_profile_defaults_uses_normalized_profile_name() -> None:
+    args = _args()
+
+    module.apply_policy_profile_defaults(args, _profiles())
+
+    assert args.evidence_tag == 'kernel_convergence_closure'
+    assert args.policy_mode == 'full'
+    assert args.docs_changed_only is False
+    assert args.mypy_changed_only is False
+    assert args.cli_changed_only is False
+    assert args.mermaid_cache is True
+
+
+def test_build_policy_profile_steps_uses_registered_command_plane_tool() -> None:
+    steps = module.build_policy_profile_steps('kernel-convergence-closure', _profiles())
+
+    assert steps == [
+        {
+            'label': 'Run kernel-convergence close-first regression',
+            'command': [
+                'di-effect',
+                'test',
+                'run',
+                '--kernel-convergence-close-first',
+                '--no-coverage',
+                '--no-report',
+                '--skip-registry-sync',
+            ],
+            'requires': [],
+            'modes': [],
+        }
+    ]
+
+
+def test_policy_profile_env_returns_profile_process_env_overrides() -> None:
+    env = module.policy_profile_env('kernel_convergence_closure_uncached', _profiles())
+
+    assert env == {
+        'DI_EFFECT_PYDOCLINT_CACHE': '0',
+        'DI_EFFECT_DOCSTR_COVERAGE_CACHE': '0',
+    }
+
+
+def test_policy_profile_env_returns_cached_closure_overrides() -> None:
+    env = module.policy_profile_env('kernel_convergence_closure', _profiles())
+
+    assert env == {
+        'DI_EFFECT_TEXT_BOUNDARY_CACHE': '1',
+        'DI_EFFECT_PYDOCLINT_CACHE': '1',
+    }
+
+
+def test_apply_policy_profile_step_overrides_forces_explicit_no_cache() -> None:
+    steps = [
+        {
+            'label': 'Check CLI smoke',
+            'command': ['di-effect', 'repo', 'check', 'cli', 'smoke', '--cache'],
+            'requires': [],
+            'modes': [],
+        },
+        {
+            'label': 'Check pydoclint',
+            'command': ['di-effect', 'repo', 'check', 'quality', 'pydoclint'],
+            'requires': [],
+            'modes': [],
+        },
+    ]
+
+    resolved = module.apply_policy_profile_step_overrides(
+        'kernel-convergence-closure-uncached',
+        _profiles(),
+        steps,
+    )
+
+    assert resolved[0]['command'] == [
+        'di-effect',
+        'repo',
+        'check',
+        'cli',
+        'smoke',
+        '--no-cache',
+    ]
+    assert resolved[1] is steps[1]
+
+
+def test_unknown_policy_profile_fails_closed() -> None:
+    with pytest.raises(ValueError, match='Unknown policy profile'):
+        module.build_policy_profile_steps('missing', _profiles())

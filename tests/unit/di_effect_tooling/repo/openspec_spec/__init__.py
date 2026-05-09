@@ -1,0 +1,1 @@
+"""Openspec Spec package boundary."""

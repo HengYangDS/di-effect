@@ -1,4 +1,4 @@
-"""Import smoke tests for compat modules."""
+"""Import smoke tests for python portability modules."""
 
 # ============================================================================
 # Imports
@@ -10,18 +10,35 @@ import sys
 import pytest
 
 # ============================================================================
-# Tests
+# Test Data
 # ============================================================================
 
 MODULES = [
-    'di_effect_compat.attrs',
-    'di_effect_compat.map_backend',
+    'di_effect_compat.runtime.attrs',
+    'di_effect_compat.runtime.map_backend',
 ]
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _run_module(module_name: str) -> dict:
+    had_existing = module_name in sys.modules
+    existing = sys.modules.get(module_name)
     sys.modules.pop(module_name, None)
-    return runpy.run_module(module_name, run_name='__main__')
+    try:
+        return runpy.run_module(module_name, run_name='__main__')
+    finally:
+        if had_existing:
+            sys.modules[module_name] = existing
+        else:
+            sys.modules.pop(module_name, None)
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 @pytest.mark.parametrize('module_name', MODULES)

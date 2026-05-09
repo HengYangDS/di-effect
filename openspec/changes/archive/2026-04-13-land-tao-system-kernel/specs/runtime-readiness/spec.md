@@ -12,8 +12,8 @@ belongs to the governed local stack.
 - GIVEN a canonical local runtime stack includes PostgreSQL as part of its governed services
 - WHEN maintainers publish or validate that stack
 - THEN the PostgreSQL service MUST be expressed as a Docker-managed service
-- AND persistent state MUST be owned through the governed runtime layout rather than host-native
-  ad hoc setup
+- AND persistent state MUST be owned through the governed runtime layout rather than host-native ad
+  hoc setup
 
 #### Scenario: host-native scratch services do not redefine readiness policy
 

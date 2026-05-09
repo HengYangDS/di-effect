@@ -6,12 +6,13 @@ Config-only home for LikeC4 models and configuration. Runtime state installs in 
 
 ## Usage
 
-- Node version: see [`.node-version`](../../.node-version) (LikeC4 requires Node >= 22.22; baseline is 24 LTS).
+- Node version: see [`.node-version`](../../.node-version) (LikeC4 requires Node >= 22.22; baseline
+  is 24 LTS).
 - Models live under the [`tools/likec4/models/`](models/) subtree.
-- Run the CLI via the wrapper script:
+- Run the CLI through the command plane:
 
 ```bash
-python -m di_effect_tooling.tools.likec4 -- gen mermaid --cwd tools/likec4/models
+di-effect tools likec4 --cwd tools/likec4/models -- gen mermaid
 ```
 
 Generated Mermaid files default to `var/artifacts/likec4`. Override with `--outdir`. Set

@@ -6,25 +6,12 @@ Boundary: No validation policy beyond local scalar normalization.
 """
 
 # ============================================================================
-# Exports
+# Public API
 # ============================================================================
-
-__all__ = [
-    'normalize_float',
-    'normalize_int',
-]
 
 
 def normalize_int(value: object, default: int = 0) -> int:
-    """Normalize a scalar into an integer.
-
-    Args:
-        value (object): Raw scalar value.
-        default (int): Fallback integer returned when parsing fails.
-
-    Returns:
-        int: Normalized integer value.
-    """
+    """Normalize a scalar into an integer."""
     if value is None:
         return default
     if isinstance(value, bool):
@@ -42,15 +29,7 @@ def normalize_int(value: object, default: int = 0) -> int:
 
 
 def normalize_float(value: object, default: float = 0.0) -> float:
-    """Normalize a scalar into a float.
-
-    Args:
-        value (object): Raw scalar value.
-        default (float): Fallback float returned when parsing fails.
-
-    Returns:
-        float: Normalized float value.
-    """
+    """Normalize a scalar into a float."""
     if value is None:
         return float(default)
     if isinstance(value, bool):

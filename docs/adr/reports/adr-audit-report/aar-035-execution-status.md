@@ -20,7 +20,7 @@
 - Data platform guide (`guides/data-platform/*`) is the intended human-facing source; Policy DSL -
   Metadata Keys mirrors the policy registry.
 - Verify/align core and guides to the FP boundary (Computation as policy wrapper), OpenTelemetry
-  extension boundary, and compat public import path (no core re-exports).
+  extension boundary, and Python-portability public import path (no core forwarding surfaces).
 - CI gate wording aligned across audit, index, and dependency map; policy registry lint and optional
   export validation are enabled; Policy DSL - Metadata Keys mirror verification remains required.
 - ADR_TEMPLATE updated with the ADR seed template and trigger checklist.

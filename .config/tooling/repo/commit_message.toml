@@ -23,4 +23,4 @@ types = [
 ]
 subject_max = 72
 mr_title_draft_prefixes = ["draft:", "wip:"]
-project_override_file = ".config/tooling/agents/git.toml"
+project_override_file = ".config/tooling/control_plane/git.toml"

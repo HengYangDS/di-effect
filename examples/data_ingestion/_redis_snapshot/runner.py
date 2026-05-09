@@ -9,15 +9,15 @@ import tempfile
 from pathlib import Path
 from typing import Dict
 
-from di_effect_data.io_runtime import run_pipeline_with_io
-from di_effect_data.pipeline.plan import export_mermaid
+from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
+from di_effect_data.pipeline.plan.render import export_mermaid
 from examples.data_ingestion._redis_snapshot.constants import SNAPSHOT_FILENAME
 from examples.data_ingestion._redis_snapshot.io import _build_io_manager
 from examples.data_ingestion._redis_snapshot.io import _build_store
 from examples.data_ingestion._redis_snapshot.pipeline import build_redis_snapshot_poc
 
 # ============================================================================
-# Public API
+# Private Helpers
 # ============================================================================
 
 

@@ -16,38 +16,49 @@ Configs for Python-focused linting and architecture checks.
 
 ## Files
 
-- [`bandit.toml`](bandit.toml): Bandit config (`scripts.run.run_bandit`).
-- [`import-linter.ini`](import-linter.ini): Import Linter config (`scripts.run.run_import_linter`).
-- [`docstr-coverage.yaml`](docstr-coverage.yaml): Docstring coverage config (`scripts.run.run_docstr_coverage`).
-- [`docstr-coverage-strict.yaml`](docstr-coverage-strict.yaml): Strict docstring coverage config
-  for changed-only policy.
-- Docstring lint config lives in [`pyproject.toml`](../../../pyproject.toml) under
-  `tool.pydoclint`.
+- [`bandit.toml`](bandit.toml): Bandit config (`di_effect_tooling.lint.cli.bandit`).
+- [`import-linter.ini`](import-linter.ini): Import Linter config
+  (`di_effect_tooling.lint.cli.import_linter`).
+- [`docstr-coverage.yaml`](docstr-coverage.yaml): Docstring coverage config
+  (`di_effect_tooling.python.cli.docstr_coverage`).
+- [`docstr-coverage-strict.yaml`](docstr-coverage-strict.yaml): Strict docstring coverage config for
+  changed-only policy.
+- Docstring lint config lives in [`pyproject.toml`](../../../pyproject.toml) under `tool.pydoclint`.
 - No tracked `pydoclint` baseline remains in-repo.
 
 ---
 
 ## Docstring Toolchain
 
-- Reformat: docformatter (`scripts.run.run_docformatter`), config in
+- Reformat: docformatter (`di_effect_tooling.python.cli.docformatter`), config in
   [`pyproject.toml`](../../../pyproject.toml) under `tool.docformatter`.
-- Style lint: ruff pydocstyle/pydoclint (`python -m ruff check`), Google convention.
-- Signature lint: pydoclint (`scripts.run.run_pydoclint`), Google style without a tracked baseline.
-- Coverage: docstr-coverage (`scripts.run.run_docstr_coverage`).
+- Style lint: ruff pydocstyle/pydoclint (`di-effect repo check quality ruff check`), Google
+  convention.
+- Signature lint: pydoclint (`di_effect_tooling.python.cli.pydoclint`), Google style across the
+  configured repository Python code surface without a tracked baseline.
+- Coverage: docstr-coverage (`di_effect_tooling.python.cli.docstr_coverage`) for the configured
+  public API coverage surface.
 
 Strictness notes:
 
-- Google style is enforced end-to-end (ruff pydocstyle + pydoclint).
-- Pydoclint validates argument/return/yield consistency and style match.
+- Google style is enforced for structured docstrings (ruff pydocstyle + pydoclint).
+- Short single-sentence docstrings may stay concise; pydoclint validates argument/return/yield
+  consistency once a docstring becomes structured.
+- Docstring signature lint and docstring coverage intentionally have separate scopes:
+  `docstring_target_dirs` covers repository Python code surfaces, while
+  `docstring_coverage_target_dirs` measures public API documentation coverage.
 - Docstring coverage remains policy-gated (target: 95%+).
 - Changed-only policy uses strict docstring coverage for code changes (public-only).
-- Private helper docstring rules are enforced via the module layout check for scripts/tools/examples.
+- Private helper docstring rules are enforced via the module layout check for package command
+  surfaces, tools, and examples.
 - Policy-gate scheduling for `import-linter` / `bandit` / `pip-audit` is configured in
-  [`.config/tooling/repo/lint_gates.toml`](../../tooling/repo/lint_gates.toml)
-  (`[policy_gates]`), not hardcoded in scripts.
+  [`.config/tooling/repo/lint_gates.toml`](../../tooling/repo/lint_gates.toml) (`[policy_gates]`),
+  not hardcoded in CLI implementation modules.
 - Python quality scopes used by policy (ruff/docstrings/py36 roots) are configured in
-  [`.config/tooling/repo/lint_gates.toml`](../../tooling/repo/lint_gates.toml)
-  (`[python_quality]`).
+  [`.config/tooling/repo/lint_gates.toml`](../../tooling/repo/lint_gates.toml) (`[python_quality]`).
+- Inspect the live pydoclint policy with
+  `di-effect repo check quality pydoclint --explain-policy`; this is the canonical explanation
+  for why concise docstrings may stay short while structured Google docstrings must match code.
 - Quality-tooling inventory artifact paths and execution modes are configured in
   [`.config/tooling/repo/lint_gates.toml`](../../tooling/repo/lint_gates.toml)
   (`[quality_inventory]`).

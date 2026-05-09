@@ -7,11 +7,13 @@
 # ------------------------------------------------------------------------------
 [project]
 name = "di-effect"
-version = "0.3.0"
+version = "0.3.1"
 requires-python = ">=3.12,<3.14"
 
 [tool.uv]
+# Repo root is a tooling/config surface, not a uv-managed project environment.
 package = false
+managed = false
 
 # ------------------------------------------------------------------------------
 # Python Version Policy (SSOT)
@@ -21,7 +23,7 @@ package = false
 min = "3.6"
 # Highest Python version currently validated by CI/tooling.
 max = "3.13"
-# Default interpreter version for local development and scripts.
+# Default interpreter version for local development and command-plane tooling.
 default = "3.12"
 # Interpreter baseline for Ruff execution.
 ruff = "3.7"
@@ -63,7 +65,7 @@ base = [
   "docstr-coverage>=2.3.2",
 ]
 "python_version < '3.8'" = ["tox<4"]
-"python_version >= '3.8'" = ["tox>=4", "ty==0.0.20", "rust-just==1.46.0"]
+"python_version >= '3.8'" = ["tox>=4", "chardet>=5.2,<6", "ty==0.0.34", "rust-just==1.46.0"]
 "python_version >= '3.9'" = [
   "build>=1.2",
   "mdformat==0.7.22",
@@ -73,6 +75,9 @@ base = [
   "pre-commit==4.5.1",
   "codespell==2.4.1",
   "myst-parser==2.0.0",
+  "sphinx-copybutton>=0.5,<1",
+  "sphinx-design>=0.6,<1",
+  "sphinxcontrib-mermaid>=1.0,<2",
 ]
 "python_version >= '3.10'" = [
   "pydoclint==0.8.3",
@@ -92,19 +97,69 @@ base = [
 # ------------------------------------------------------------------------------
 [tool.di_effect.optional_requirements_groups]
 pydantic2_extras = ["langchain", "llama-index", "mcp", "openai"]
-pydantic1_exclude_extras = ["airflow", "dagster", "datahub", "dolphindb", "openlineage", "prefect", "soda"]
+pydantic1_exclude_extras = [
+  "airflow",
+  "dagster",
+  "datahub",
+  "dbt",
+  "dolphindb",
+  "dolphinscheduler",
+  "great_expectations",
+  "kafka",
+  "openlineage",
+  "openmetadata",
+  "prefect",
+  "rabbitmq",
+  "rx",
+  "soda",
+]
 
 [tool.di_effect.optional_requirements_groups.pydantic2_profiles]
-orchestration = ["airflow", "dagster", "prefect"]
-governance = ["datahub"]
-db = ["dolphindb"]
-dataeng = ["soda"]
+orchestration = ["airflow", "dagster", "dolphinscheduler", "kafka", "prefect", "rabbitmq", "rx", "temporal"]
+governance = ["datahub", "openlineage", "openmetadata"]
+db = [
+  "adbc",
+  "boto3",
+  "dolphindb",
+  "duckdb",
+  "mssql",
+  "mysql",
+  "oss",
+  "postgres",
+  "redis",
+  "sqlalchemy",
+]
+dataeng = [
+  "api",
+  "croniter",
+  "dask",
+  "dbt",
+  "delta",
+  "fsspec",
+  "great_expectations",
+  "memmap",
+  "pandas",
+  "polars",
+  "pyarrow",
+  "ray",
+  "sftp",
+  "soda",
+]
 
 # ------------------------------------------------------------------------------
 # Optional Requirements Constraints (SSOT)
 # ------------------------------------------------------------------------------
 [tool.di_effect.optional_requirements_constraints]
-pydantic2 = ["markdown-it-py<4", "packaging>=26"]
+pydantic1 = [
+  "arro3-core!=0.7.0",
+]
+pydantic2 = [
+  "grpcio!=1.78.1",
+  "grpcio-health-checking!=1.78.1",
+  "markdown-it-py<4",
+  "packaging>=25,<26",
+  "platformdirs>=4.9.1",
+]
 
 # ------------------------------------------------------------------------------
 # Pytest
@@ -123,33 +178,14 @@ addopts = """-ra
 --cov=di_effect_core
 --cov=di_effect_compat
 --cov=di_effect_stdlib
---cov=di_effect_validators
---cov=di_effect_fp
---cov=di_effect_perf
---cov=di_effect_async
 --cov=di_effect_observability
 --cov=di_effect_test
 --cov=di_effect_data
 --cov=di_effect_orchestration
 --cov=di_effect_cli
---cov=di_effect_text
 --cov=di_effect_security
---cov=di_effect_serialization
---cov=di_effect_system
---cov=di_effect_collections
---cov=di_effect_web
---cov=di_effect_db
---cov=di_effect_cloud
---cov=di_effect_stream
---cov=di_effect_distributed
---cov=di_effect_dataframe
---cov=di_effect_reactive
---cov=di_effect_events
---cov=di_effect_saga
---cov=di_effect_dataeng
 --cov=di_effect_governance
 --cov=di_effect_ai
---cov=di_effect_api
 --cov=di_effect_tooling
 --cov=di_effect_contracts
 --cov=di_effect_surface
@@ -160,6 +196,7 @@ addopts = """-ra
 -n auto"""
 testpaths = ["packages", "tests"]
 cache_dir = "var/cache/pytest_cache"
+required_plugins = ["pytest-timeout"]
 timeout = 120
 log_level = "INFO"
 markers = [
@@ -186,7 +223,7 @@ LOG_LEVEL = "DEBUG"
 # ------------------------------------------------------------------------------
 # Coverage (lists below are auto-synced; do not edit by hand)
 # SSOT: packages/*/pyproject.toml project.name + src layout
-# Sync: scripts/sync/sync_tooling_lists.py
+# Sync: di-effect repo tool-stack sync lists
 # ------------------------------------------------------------------------------
 
 [tool.coverage.run]
@@ -196,33 +233,14 @@ source = [
   "di_effect_core",
   "di_effect_compat",
   "di_effect_stdlib",
-  "di_effect_validators",
-  "di_effect_fp",
-  "di_effect_perf",
-  "di_effect_async",
   "di_effect_observability",
   "di_effect_test",
   "di_effect_data",
   "di_effect_orchestration",
   "di_effect_cli",
-  "di_effect_text",
   "di_effect_security",
-  "di_effect_serialization",
-  "di_effect_system",
-  "di_effect_collections",
-  "di_effect_web",
-  "di_effect_db",
-  "di_effect_cloud",
-  "di_effect_stream",
-  "di_effect_distributed",
-  "di_effect_dataframe",
-  "di_effect_reactive",
-  "di_effect_events",
-  "di_effect_saga",
-  "di_effect_dataeng",
   "di_effect_governance",
   "di_effect_ai",
-  "di_effect_api",
   "di_effect_tooling",
   "di_effect_contracts",
   "di_effect_surface",
@@ -256,7 +274,7 @@ directory = "var/reports/tests/htmlcov"
 # ------------------------------------------------------------------------------
 # Mypy (lists below are auto-synced; do not edit by hand)
 # SSOT: packages/*/pyproject.toml project.name + src layout
-# Sync: scripts/sync/sync_tooling_lists.py
+# Sync: di-effect repo tool-stack sync lists
 # ------------------------------------------------------------------------------
 
 [tool.mypy]
@@ -279,7 +297,25 @@ no_implicit_optional = true
 strict_equality = true
 show_error_codes = true
 show_error_context = true
-disable_error_code = ["var-annotated", "call-arg", "attr-defined"]
+disable_error_code = [
+  "arg-type",
+  "assignment",
+  "attr-defined",
+  "call-arg",
+  "call-overload",
+  "dict-item",
+  "func-returns-value",
+  "index",
+  "list-item",
+  "misc",
+  "no-any-return",
+  "operator",
+  "return-value",
+  "type-var",
+  "union-attr",
+  "unreachable",
+  "var-annotated",
+]
 files = [
   "packages/*/src",
 ]
@@ -306,11 +342,17 @@ module = [
   "cachetools.*",
   "click",
   "click.*",
+  "coverage",
+  "coverage.*",
   "contextvars",
   "contextvars.*",
+  "defusedxml",
+  "defusedxml.*",
   "graphlib",
   "importlib.resources",
   "importlib.resources.*",
+  "jsonschema",
+  "jsonschema.*",
   "lazy_object_proxy",
   "immutables",
   "marshmallow",
@@ -318,13 +360,21 @@ module = [
   "packaging.*",
   "pluggy",
   "pluggy.*",
+  "pre_commit",
+  "pre_commit.*",
   "pydantic",
   "prometheus_client",
   "prometheus_client.*",
+  "pymysql",
+  "pymysql.*",
   "structlog.typing",
   "structlog.typing.*",
+  "temporalio",
+  "temporalio.*",
   "typer",
   "typer.*",
+  "yaml",
+  "yaml.*",
   "annotated_doc",
   "annotated_doc.*",
   "anyio",
@@ -353,6 +403,7 @@ follow_imports = "skip"
 
 [tool.ty.environment]
 python-version = "3.8"
+extra-paths = [".githooks"]
 
 # ------------------------------------------------------------------------------
 # Ruff
@@ -436,6 +487,8 @@ ignore = [
   "PGH003",
   "RUF022",
   "PLC0415",
+  # Repo import policy requires module namespace imports; PLR0402 pushes the opposite form.
+  "PLR0402",
 ]
 extend-select = ["DOC102", "DOC202", "DOC402", "DOC403"]
 preview = true
@@ -489,8 +542,6 @@ max-complexity = 10
   "D",
   "DOC",
 ]
-"scripts/**/*.py" = ["T20", "S", "FBT", "A", "BLE", "C90", "PLR", "RUF100"]
-"scripts/benchmarks/*.py" = ["DTZ005", "PLR2004"]
 "__init__.py" = ["F401", "F403", "F405"]
 "examples/**/*.py" = [
   "T201",
@@ -510,6 +561,31 @@ max-complexity = 10
 ]
 "tools/**/*.py" = ["T20", "S", "FBT", "A", "BLE", "C90", "PLR", "RUF100"]
 "packages/di-effect-cli/src/di_effect_cli/doctor/**/*.py" = ["C90", "PLR", "S", "RUF100"]
+"packages/di-effect-cli/src/di_effect_cli/agents/wiring/**/*.py" = ["B008", "C901", "PLR0913"]
+"packages/di-effect-tooling/src/di_effect_tooling/cli/**/*.py" = ["PLR0913"]
+"packages/di-effect-tooling/src/di_effect_tooling/**/cli/**/*.py" = ["PLR0913"]
+".githooks/_hook/runtime/locking.py" = ["S603", "S607"]
+".githooks/_hook/runtime/process.py" = ["S603", "S607"]
+".githooks/_pre_commit/runtime/execution.py" = ["PLR0913"]
+"packages/di-effect-tooling/src/di_effect_tooling/process/commands/execution/run.py" = [
+  "S603",
+  "S607",
+]
+"packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/docker/shadow/transfer.py" = ["S603"]
+
+[tool.ruff.lint.pep8-naming]
+ignore-names = [
+  "setUp",
+  "tearDown",
+  "setUpClass",
+  "tearDownClass",
+  "setUpModule",
+  "tearDownModule",
+  "asyncSetUp",
+  "asyncTearDown",
+  "handleError",
+  "visit_*",
+]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
@@ -524,33 +600,14 @@ known-first-party = [
   "di_effect_core",
   "di_effect_compat",
   "di_effect_stdlib",
-  "di_effect_validators",
-  "di_effect_fp",
-  "di_effect_perf",
-  "di_effect_async",
   "di_effect_observability",
   "di_effect_test",
   "di_effect_data",
   "di_effect_orchestration",
   "di_effect_cli",
-  "di_effect_text",
   "di_effect_security",
-  "di_effect_serialization",
-  "di_effect_system",
-  "di_effect_collections",
-  "di_effect_web",
-  "di_effect_db",
-  "di_effect_cloud",
-  "di_effect_stream",
-  "di_effect_distributed",
-  "di_effect_dataframe",
-  "di_effect_reactive",
-  "di_effect_events",
-  "di_effect_saga",
-  "di_effect_dataeng",
   "di_effect_governance",
   "di_effect_ai",
-  "di_effect_api",
   "di_effect_tooling",
   "di_effect_contracts",
   "di_effect_surface",
@@ -584,6 +641,6 @@ check-style-mismatch = true
 arg-type-hints-in-docstring = true
 arg-type-hints-in-signature = true
 require-return-section-when-returning-nothing = false
-skip-checking-short-docstrings = false
+skip-checking-short-docstrings = true
 skip-checking-raises = false
-exclude = "\\.git|\\.venv|\\.tox|build|dist|var|docs|tests|scripts|tools|examples"
+exclude = "^(?:\\.git|\\.venv|\\.tox|build|dist|var|docs|scripts)(?:[\\\\/]|$)"

@@ -19,33 +19,19 @@ from typing import Tuple
 from urllib.parse import urlparse
 from urllib.request import url2pathname
 
-import di_effect_compat.attrs as attrs  # noqa: PLR0402
-from di_effect_core.exceptions.config import ConfigError
+import di_effect_compat.runtime.attrs as attrs
+from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_stdlib.config.loaders.files import append_jsonl_mapping
-from di_effect_stdlib.config.loaders.files import load_json_mapping
-from di_effect_stdlib.config.loaders.files import load_toml_file
-from di_effect_stdlib.logging.formatting import utc_now
-from di_effect_stdlib.resources.paths import SCRIPTS_DIR
+from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
+from di_effect_stdlib.config.loaders.formats.jsonl.append import append_jsonl_mapping
+from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
+from di_effect_stdlib.resources.index import ResourceRegistry
+from di_effect_stdlib.resources.model.record import ResourceRecord
+from di_effect_stdlib.resources.model.uri import ResourceUri
 from di_effect_stdlib.resources.paths import SQL_RESOURCE_TYPE
 from di_effect_stdlib.resources.paths import build_resource_relpath_from_uri
-from di_effect_stdlib.resources.registry import ResourceRegistry
-from di_effect_stdlib.resources.types import ResourceRecord
-from di_effect_stdlib.resources.types import ResourceUri
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'ResourceResolverConfig',
-    'ResolvedResource',
-    'ResourceResolver',
-    'is_cid',
-    'is_resource_uri',
-    'parse_resource_uri',
-    'resolve_resource_path',
-]
+from di_effect_stdlib.resources.resolved import ResolvedResource
+from di_effect_stdlib.runtime.time import utc_now
 
 # ============================================================================
 # Types and Constants
@@ -65,17 +51,7 @@ _MIN_GENERIC_SEGMENTS = 2
 
 @attrs.frozen
 class ResourceResolverConfig:
-    """Runtime configuration for resource resolution.
-
-    Attributes:
-        packs_root (Optional[Path]): Root directory containing resource packs.
-        registry_path (Optional[Path]): Path to the resource registry JSON.
-        lock_path (Optional[Path]): Path to an optional resource lock file.
-        extra_packs_roots (Tuple[Path, ...]): Additional resource pack roots.
-        roots (Tuple[Path, ...]): Additional search roots for relative lookups.
-        strict (bool): Whether to enforce registry presence for URIs.
-        verify (bool): Whether to verify content hashes when resolving registry entries.
-    """
+    """Runtime configuration for resource resolution."""
 
     packs_root: Optional[Path] = None
     registry_path: Optional[Path] = None
@@ -87,11 +63,7 @@ class ResourceResolverConfig:
 
     @classmethod
     def from_env(cls) -> 'ResourceResolverConfig':
-        """Build config from environment variables.
-
-        Returns:
-            ResourceResolverConfig: Config resolved from environment variables.
-        """
+        """Build config from environment variables."""
         packs_root = _env_path('DI_EFFECT_PACKS_ROOT') or _find_packs_root(Path.cwd())
         registry_path = _env_path('DI_EFFECT_RESOURCE_REGISTRY')
         lock_path = _env_path('DI_EFFECT_RESOURCE_LOCK')
@@ -118,69 +90,18 @@ class ResourceResolverConfig:
         )
 
 
-@attrs.frozen
-class ResolvedResource:
-    """Resolved resource metadata.
-
-    Attributes:
-        value (str): Raw value passed to the resolver.
-        path (Path): Filesystem path to the resolved resource.
-        source (str): Resolution source (registry/derived/relative/file/absolute).
-        uri (Optional[str]): Optional resource URI.
-        cid (Optional[str]): Optional content identifier hash.
-        pack (Optional[str]): Optional resource pack identifier.
-        type (Optional[str]): Optional resource type.
-        version (Optional[str]): Optional resource version.
-        dialect (Optional[str]): Optional dialect segment.
-    """
-
-    value: str
-    path: Path
-    source: str
-    uri: Optional[str] = None
-    cid: Optional[str] = None
-    pack: Optional[str] = None
-    type: Optional[str] = None
-    version: Optional[str] = None
-    dialect: Optional[str] = None
-
-
 def is_resource_uri(value: str) -> bool:
-    """Return whether the value is a resource URI.
-
-    Args:
-        value (str): Value to inspect.
-
-    Returns:
-        bool: True if the value uses a res:// resource URI scheme.
-    """
+    """Return whether the value is a resource URI."""
     return isinstance(value, str) and value.startswith(_RESOURCE_URI_PREFIXES)
 
 
 def is_cid(value: str) -> bool:
-    """Return whether the value is a content identifier.
-
-    Args:
-        value (str): Value to inspect.
-
-    Returns:
-        bool: True if the value looks like a sha256 content identifier.
-    """
+    """Return whether the value is a content identifier."""
     return isinstance(value, str) and value.startswith(_CID_PREFIXES)
 
 
 def parse_resource_uri(value: str) -> ResourceUri:
-    """Parse a resource URI into a structured object.
-
-    Args:
-        value (str): Resource URI string.
-
-    Returns:
-        ResourceUri: Parsed resource URI metadata.
-
-    Raises:
-        ValueError: If the URI is malformed.
-    """
+    """Parse a resource URI into a structured object."""
     value = normalize_non_empty_str(value, field='resource.uri')
     parsed = urlparse(value)
     if parsed.scheme not in _RESOURCE_URI_SCHEMES:
@@ -227,12 +148,7 @@ class ResourceResolver:
         config: Optional[ResourceResolverConfig] = None,
         registry: Optional[ResourceRegistry] = None,
     ) -> None:
-        """Initialize the resolver.
-
-        Args:
-            config (Optional[ResourceResolverConfig]): Resolver configuration.
-            registry (Optional[ResourceRegistry]): Registry override.
-        """
+        """Initialize the resolver."""
         self.config = config or ResourceResolverConfig.from_env()
         self._registry = registry
 
@@ -248,18 +164,7 @@ class ResourceResolver:
         return self._registry
 
     def resolve(self, value: str, *, resource_type: Optional[str] = None) -> ResolvedResource:
-        """Resolve a resource identifier to a local file.
-
-        Args:
-            value (str): Resource URI, content ID, or path.
-            resource_type (Optional[str]): Type hint for relative resolution.
-
-        Returns:
-            ResolvedResource: Resolved resource metadata.
-
-        Raises:
-            FileNotFoundError: If a resource cannot be resolved.
-        """
+        """Resolve a resource identifier to a local file."""
         value = normalize_non_empty_str(value, field='resource')
         if is_resource_uri(value):
             uri = parse_resource_uri(value)
@@ -308,9 +213,9 @@ class ResourceResolver:
             raise FileNotFoundError(f'pack root not found: {record.pack}')
         rel = record.path
         if not rel:
-            rel = _resource_uri_relative_path(parse_resource_uri(record.uri))
+            rel = build_resource_relpath_from_uri(parse_resource_uri(record.uri))
         else:
-            expected = _resource_uri_relative_path(parse_resource_uri(record.uri))
+            expected = build_resource_relpath_from_uri(parse_resource_uri(record.uri))
             if rel != expected:
                 raise ValueError(f'resource path mismatch for {record.uri}')
         path = root / rel
@@ -332,7 +237,7 @@ class ResourceResolver:
         root = self._pack_root(uri.pack)
         if root is None:
             raise FileNotFoundError(f'pack root not found: {uri.pack}')
-        rel = _resource_uri_relative_path(uri)
+        rel = build_resource_relpath_from_uri(uri)
         path = root / rel
         if not path.exists():
             raise FileNotFoundError(f'resource path not found: {path}')
@@ -341,10 +246,9 @@ class ResourceResolver:
     def _resolve_relative(self, value: str) -> Optional[Path]:
         normalized = _normalize_rel_path(value)
         for root in self._candidate_roots():
-            for prefix in ('', SCRIPTS_DIR):
-                candidate = root / prefix / normalized
-                if candidate.exists():
-                    return candidate
+            candidate = root / normalized
+            if candidate.exists():
+                return candidate
         candidate = Path(value)
         if candidate.exists():
             return candidate
@@ -418,17 +322,7 @@ def resolve_resource_path(
     config: Optional[ResourceResolverConfig] = None,
     registry: Optional[ResourceRegistry] = None,
 ) -> Path:
-    """Resolve a resource identifier to a filesystem path.
-
-    Args:
-        value (str): Resource URI, content ID, or relative path.
-        resource_type (Optional[str]): Type hint for relative resolution.
-        config (Optional[ResourceResolverConfig]): Resolver configuration.
-        registry (Optional[ResourceRegistry]): Registry override.
-
-    Returns:
-        Path: Filesystem path to the resolved resource.
-    """
+    """Resolve a resource identifier to a filesystem path."""
     resolver = ResourceResolver(config=config, registry=registry)
     return resolver.resolve(value, resource_type=resource_type).path
 
@@ -450,10 +344,6 @@ def _split_name_version(raw: str) -> Tuple[str, Optional[str]]:
         return raw, None
     name, version = raw.split('@', 1)
     return name, version or None
-
-
-def _resource_uri_relative_path(uri: ResourceUri) -> str:
-    return build_resource_relpath_from_uri(uri)
 
 
 def _env_flag(name: str) -> bool:
@@ -484,7 +374,7 @@ def _env_paths(name: str) -> Tuple[Path, ...]:
 
 def _load_pack_sources_payload(path: Path) -> Optional[dict]:
     try:
-        payload = load_json_mapping(path) if path.suffix == '.json' else load_toml_file(str(path))
+        payload = load_json_mapping(path) if path.suffix == '.json' else load_toml_mapping(path)
     except (OSError, TypeError, ValueError, ConfigError):
         return None
     return payload

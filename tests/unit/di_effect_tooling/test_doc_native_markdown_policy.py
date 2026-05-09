@@ -5,8 +5,11 @@
 # ============================================================================
 
 import importlib
+from pathlib import Path
 
-import di_effect_tooling.repo.doc_native_markdown_policy as doc_native_markdown_policy
+import pytest
+
+import di_effect_tooling.repo.docs.content.native_markdown as doc_native_markdown_policy
 from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
@@ -14,7 +17,7 @@ from tests._toml import write_toml_mapping_text_file
 # ============================================================================
 
 
-def test_defaults_are_loaded():
+def test_defaults_are_loaded() -> None:
     assert doc_native_markdown_policy.DOC_NATIVE_MARKDOWN_FENCE_RE.pattern == r'^\s*([`~]{3,})(.*)$'
     assert (
         doc_native_markdown_policy.DOC_NATIVE_MARKDOWN_RST_DIRECTIVE_RE.pattern
@@ -26,7 +29,7 @@ def test_defaults_are_loaded():
     )
 
 
-def test_policy_can_load_external_toml(monkeypatch, tmp_path):
+def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     policy_path = tmp_path / 'doc_native_markdown.toml'
     write_toml_mapping_text_file(
         policy_path,

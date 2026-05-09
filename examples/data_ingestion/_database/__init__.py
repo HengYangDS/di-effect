@@ -1,1 +1,1 @@
-"""Internal modules for the database connector example."""
+"""Database package boundary."""

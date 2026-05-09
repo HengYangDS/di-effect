@@ -12,30 +12,12 @@ Boundary: No policy or IO.
 from di_effect_core.constants import MAX_DELIMITER_LENGTH
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = ['normalize_delimiter']
-
-# ============================================================================
 # Public API
 # ============================================================================
 
 
 def normalize_delimiter(value: object, *, field: str = 'delimiter') -> str:
-    """Normalize a delimiter string value.
-
-    Args:
-        value (object): Value to validate as a delimiter.
-        field (str): Field name used in error messages.
-
-    Returns:
-        str: Normalized delimiter string.
-
-    Raises:
-        TypeError: If the value is not a string.
-        ValueError: If empty or exceeds the maximum length.
-    """
+    """Normalize a delimiter string value."""
     if not isinstance(value, str):
         raise TypeError(f'{field} must be a string')
     if not value:

@@ -1,0 +1,267 @@
+"""Dev toolchain runtime check.
+
+Responsibility: validate and optionally repair the baseline Python dev toolchain for the active interpreter.
+Usage: invoke via the registered dev-toolchain check; repair drift through the canonical
+host-env command plane when an explicit interpreter path is required.
+Boundary: inspects interpreter readiness and optional repair commands only; it does not edit repo files.
+"""
+
+# ruff: noqa: I001
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import importlib.util
+import sys
+from pathlib import Path
+from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
+from typing import List
+from typing import Optional
+from typing import Sequence
+from typing import Tuple
+from di_effect_tooling.cli.reporting.checks.report import emit_check_failure_report
+from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
+from di_effect_tooling.cli.reporting.checks.report import emit_check_success
+from di_effect_tooling.docs.runtime.mdformat import ensure_mdformat_runtime
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
+from di_effect_tooling.process.commands.execution.run import run_command
+from di_effect_tooling.repo.host_env.runtime.interpreter import query_env_python_path
+from di_effect_tooling.repo.host_env.contract import load_host_env_contract
+from di_effect_tooling.repo.runtime.paths.root import repo_root
+from di_effect_tooling.process.commands.results.access import command_exit_code
+from di_effect_tooling.process.commands.results.access import command_stdout
+from di_effect_tooling.process.commands.results.access import command_stderr
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+CHECK_TITLE = 'Dev toolchain runtime'
+_HELP_TEXT = 'Usage: {}'.format(
+    build_command_plane_tool_text('repo.check.runtime.dev-toolchain', '[--repair]')
+)
+_HOST_ENV_APPLY_COMMAND = build_command_plane_tool_text('env.apply')
+_HOST_ENV_PYTHON_ENSURE_COMMAND = build_command_plane_tool_text('env.python', '--ensure')
+DEV_REQUIREMENTS_LOCK = Path('.config/requirements/requirements-dev.lock')
+DEV_REQUIREMENTS_TXT = Path('.config/requirements/requirements-dev.txt')
+_EXTERNALLY_MANAGED_MARKERS = ('externally-managed-environment', 'externally managed')
+REQUIRED_MODULES: Tuple[Tuple[str, str], ...] = (
+    ('build', 'build'),
+    ('pytest', 'pytest'),
+    ('ruff', 'ruff'),
+    ('mypy', 'mypy'),
+    ('pre_commit', 'pre_commit'),
+)
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _module_available(name: str) -> bool:
+    try:
+        return importlib.util.find_spec(name) is not None
+    except (ImportError, ValueError):
+        return False
+
+
+def _check_mdformat_runtime(root: Path) -> Optional[str]:
+    try:
+        ensure_mdformat_runtime(
+            root,
+            probe_path=root / 'docs' / '_toolchain_probe.md',
+            content='# Toolchain Probe\n',
+        )
+    except Exception as exc:  # pragma: no cover - defensive path  # noqa: BLE001
+        return f'mdformat runtime unavailable: {exc}'
+    return None
+
+
+def _collect_issues(root: Path) -> List[str]:
+    issues: List[str] = []
+    for label, module_name in REQUIRED_MODULES:
+        if _module_available(module_name):
+            continue
+        issues.append(f'missing module for {label}: {module_name}')
+    mdformat_issue = _check_mdformat_runtime(root)
+    if mdformat_issue:
+        issues.append(mdformat_issue)
+    return issues
+
+
+def _resolve_requirements_source(root: Path) -> Path:
+    lock_path = root / DEV_REQUIREMENTS_LOCK
+    if lock_path.is_file():
+        return lock_path
+    txt_path = root / DEV_REQUIREMENTS_TXT
+    if txt_path.is_file():
+        return txt_path
+    message = f'missing canonical requirements source: {DEV_REQUIREMENTS_LOCK.as_posix()} or {DEV_REQUIREMENTS_TXT.as_posix()}'
+    raise FileNotFoundError(message)
+
+
+def _build_repair_command(root: Path) -> Sequence[str]:
+    requirements_path = _resolve_requirements_source(root)
+    return [
+        sys.executable,
+        '-m',
+        'pip',
+        'install',
+        '-r',
+        requirements_path.relative_to(root).as_posix(),
+    ]
+
+
+def _render_rows(issues: Sequence[str]) -> List[Tuple[str, object]]:
+    return [
+        ('Python', sys.version.split()[0]),
+        ('Interpreter', sys.executable),
+        ('Broken entries', len(issues)),
+    ]
+
+
+def _render_repair_failure(issue: str, result: object) -> List[str]:
+    issues = [issue, f'repair command failed with exit code {command_exit_code(result)}']
+    stderr = str(command_stderr(result) or '').strip()
+    stdout = str(command_stdout(result) or '').strip()
+    if stderr:
+        issues.append(f'stderr: {stderr.splitlines()[-1]}')
+    elif stdout:
+        issues.append(f'stdout: {stdout.splitlines()[-1]}')
+    return issues
+
+
+def _host_env_refresh_hint() -> str:
+    return (
+        f'run "{_HOST_ENV_APPLY_COMMAND}" to reconcile the canonical host env, then rerun this check '
+        f'with the interpreter from "{_HOST_ENV_PYTHON_ENSURE_COMMAND}"'
+    )
+
+
+def _active_interpreter_matches_canonical_host_env(root: Path) -> bool:
+    try:
+        contract = load_host_env_contract(root)
+    except (RuntimeError, TypeError, ValueError):
+        return False
+    python_path = query_env_python_path(contract, contract.manager)
+    if not python_path:
+        return False
+    return Path(sys.executable).resolve() == Path(python_path).resolve()
+
+
+def _incomplete_toolchain_hint(root: Path) -> str:
+    if not _active_interpreter_matches_canonical_host_env(root):
+        return _host_env_refresh_hint()
+    repair_command = build_command_plane_tool_text('repo.check.runtime.dev-toolchain', '--repair')
+    return (
+        f'run "{repair_command}" inside the active canonical host env, or recreate it with '
+        f'"{_HOST_ENV_APPLY_COMMAND}"'
+    )
+
+
+def _repair_failed_due_to_externally_managed_env(result: object) -> bool:
+    output = '\n'.join(
+        part.strip()
+        for part in (
+            str(command_stderr(result) or ''),
+            str(command_stdout(result) or ''),
+        )
+        if str(part or '').strip()
+    ).lower()
+    return any(marker in output for marker in _EXTERNALLY_MANAGED_MARKERS)
+
+
+def _repair_failure_hint(root: Path, result: object) -> str:
+    if _repair_failed_due_to_externally_managed_env(result):
+        return _host_env_refresh_hint()
+    if not _active_interpreter_matches_canonical_host_env(root):
+        return _host_env_refresh_hint()
+    return (
+        'repair the active interpreter manually, or recreate the canonical host env with '
+        f'"{_HOST_ENV_APPLY_COMMAND}", then rerun this check'
+    )
+
+
+def _repair_incomplete_hint(root: Path) -> str:
+    if not _active_interpreter_matches_canonical_host_env(root):
+        return _host_env_refresh_hint()
+    return (
+        'repair completed but the active interpreter is still incomplete; '
+        f'recreate the canonical host env with "{_HOST_ENV_APPLY_COMMAND}"'
+    )
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    """CLI entrypoint."""
+    tokens = list(sys.argv[1:] if argv is None else argv)
+    if any(token in {'-h', '--help'} for token in tokens):
+        return 0
+    args = RuntimeNamespace(repair='--repair' in tokens)
+
+    root = repo_root()
+    issues = _collect_issues(root)
+    if not issues:
+        emit_check_success(CHECK_TITLE, detail='active interpreter is ready')
+        return 0
+
+    if not args.repair:
+        emit_check_failure_report(
+            CHECK_TITLE,
+            rows=_render_rows(issues),
+            issues=issues,
+            hint=_incomplete_toolchain_hint(root),
+            issue_title='Broken entries',
+        )
+        return 1
+
+    try:
+        command = list(_build_repair_command(root))
+    except FileNotFoundError as exc:
+        all_issues = list(issues)
+        all_issues.append(str(exc))
+        emit_check_failure_report(
+            CHECK_TITLE,
+            rows=_render_rows(all_issues),
+            issues=all_issues,
+            hint='restore the generated dev requirements files before retrying repair',
+            issue_title='Broken entries',
+        )
+        return 1
+
+    emit_check_notice(CHECK_TITLE, notice='repairing active interpreter toolchain')
+    result = run_command(command, cwd=root, capture_output=True)
+    if command_exit_code(result) != 0:
+        failure_issues = _render_repair_failure(
+            'repair command: {}'.format(' '.join(command)),
+            result,
+        )
+        emit_check_failure_report(
+            CHECK_TITLE,
+            rows=_render_rows(failure_issues),
+            issues=failure_issues,
+            hint=_repair_failure_hint(root, result),
+            issue_title='Broken entries',
+        )
+        return command_exit_code(result) or 1
+
+    remaining_issues = _collect_issues(root)
+    if remaining_issues:
+        emit_check_failure_report(
+            CHECK_TITLE,
+            rows=_render_rows(remaining_issues),
+            issues=remaining_issues,
+            hint=_repair_incomplete_hint(root),
+            issue_title='Broken entries',
+        )
+        return 1
+
+    emit_check_success(CHECK_TITLE, detail='active interpreter repaired')
+    return 0

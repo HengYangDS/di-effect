@@ -16,14 +16,16 @@
 **Continued**: 8. Consolidate observability boundaries: hooks in core; exporters and OpenTelemetry
 in extensions (ADR-011/015/027). 9. Preserve graph export fidelity with key metadata; keep
 serialization separate (ADR-018/026). 10. Move compatibility foundations to `di-effect-compat` and
-make it the public import path; no core re-exports (ADR-032/008/029/025). 11. Codify quality
-constraints: testability, minimal app surface, readability, maintainability, flexibility,
-performance rigor (ADR-020). 12. Enforce FP boundary: Result/Effect only in core;
+make it the public import path; core adds no forwarding-only public surfaces (ADR-032/008/029/025).
+11\. Codify quality constraints: testability, minimal app surface, readability, maintainability,
+flexibility, performance rigor (ADR-020). 12. Enforce FP boundary: Result/Effect only in core;
 IO/State/Reader/Writer in extensions (ADR-003/017). 13. Anchor pipeline DSL + orchestration adapter
 contracts with deterministic export ordering, precedence rules, runtime context normalization, and
 parity tests (ADR-034/035). 14. Establish the policy registry
-([`di_effect_data/pkgdata/policy/registry.toml`](../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) as the metadata key SSOT with governance keys
-(`audit.sink`, `ownership.team`) and strict CI validation (ADR-034/ADR-035 + policy registry lint +
-optional exports); Policy DSL - Metadata Keys mirrors the registry. 15. Reaffirm curated dependency
-reuse and remove any zero-dependency expectation; keep optional dependencies lazy and
+([`di_effect_data/pkgdata/policy/registry.toml`][ref-1]) as the metadata key SSOT with governance
+keys (`audit.sink`, `ownership.team`) and strict CI validation (ADR-034/ADR-035 + policy registry
+lint + optional exports); Policy DSL - Metadata Keys mirrors the registry. 15. Reaffirm curated
+dependency reuse and remove any zero-dependency expectation; keep optional dependencies lazy and
 extension-scoped (ADR-020/ADR-025/ADR-029).
+
+[ref-1]: ../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

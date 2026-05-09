@@ -38,12 +38,12 @@ This PoC shows a Redis key snapshot being extracted and written to a JSON file s
 
 ## PoC DSL (Snapshot)
 
-File: [`examples/data_ingestion/redis_snapshot.py`](../../../../examples/data_ingestion/redis_snapshot.py)
+File: [`examples/data_ingestion/connectors/redis.py`][ref-1]
 
 ```python
-from di_effect_data.io_spec.files import file_sink
-from di_effect_data.io_spec.redis import redis_source
-from di_effect_data.pipeline.steps import extract_step, load_step, pipeline
+from di_effect_data.io.spec.file import file_sink
+from di_effect_data.io.spec.redis import redis_source
+from di_effect_data.pipeline.dsl.steps import extract_step, load_step, pipeline
 
 source = redis_source("redis://localhost:6379/0", match="orders:*", decode=True)
 sink = file_sink(path="var/data/examples/redis_snapshot.json", fmt="json")
@@ -74,18 +74,19 @@ flowchart LR
 
 Run:
 
-```text
-RUN-80 examples.data_ingestion.redis_snapshot
+```bash
+di-effect repo workflow data-platform examples
 ```
 
 Low-code runner:
 
 ```python
-from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
-from di_effect_dataeng.io_connectors.registry import (
-    register_file_io,
+from di_effect_data.io.runtime.manager import IOManager
+from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
+from di_effect_data.io.connectors.registration.cache.redis import (
     register_redis_snapshot_io,
 )
+from di_effect_data.io.connectors.registration.filesystem.local import register_file_io
 
 io_manager = IOManager()
 register_redis_snapshot_io(io_manager)
@@ -97,8 +98,7 @@ run_pipeline_with_io(spec, io_manager)
 
 ## Execution Notes
 
-Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with module
-`examples.data_ingestion.redis_snapshot`.
+Canonical example runner: [RUN-21](../../reference/runbook-registry.md).
 
 - The example uses a stubbed Redis client to keep the PoC dependency-free.
 - `source.uri` is required by policy even when a client is injected.
@@ -110,8 +110,12 @@ Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with mod
 
 ## Evidence Bundle
 
-- Example file: [`examples/data_ingestion/redis_snapshot.py`](../../../../examples/data_ingestion/redis_snapshot.py)
-- Smoke test:
-  [`tests/integration/data_platform/test_data_platform_examples.py::test_redis_snapshot_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)
-- DSL policy keys: `source.*`/`sink.*` in [Policy DSL - Metadata
-  Keys](../appendix.md#policy-dsl---metadata-keys)
+- Example file: [`examples/data_ingestion/connectors/redis.py`][ref-2]
+- Smoke test: `tests/integration/data_platform`
+  `test_data_platform_examples.py::test_redis_snapshot_example` ([source][ref-3])
+- DSL policy keys: `source.*`/`sink.*` in
+  [Policy DSL - Metadata Keys](../appendix.md#policy-dsl---metadata-keys)
+
+[ref-1]: ../../../../examples/data_ingestion/connectors/redis.py
+[ref-2]: ../../../../examples/data_ingestion/connectors/redis.py
+[ref-3]: ../../../../tests/integration/data_platform/test_data_platform_examples.py

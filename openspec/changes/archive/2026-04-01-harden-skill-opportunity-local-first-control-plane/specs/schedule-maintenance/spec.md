@@ -6,12 +6,13 @@
 
 ### Requirement: Schedule Surfaces Expose Skill Discovery Health
 
-Temporal schedule maintenance MUST surface current skill-discovery artifact health in CLI
-summaries, doctor output, and eligible job metadata.
+Temporal schedule maintenance MUST surface current skill-discovery artifact health in CLI summaries,
+doctor output, and eligible job metadata.
 
 #### Scenario: schedule summary includes skill-discovery status
 
-- GIVEN `manage_temporal_schedules` builds its payload from the latest skill-discovery artifact
+- GIVEN `scripts.maintenance.temporal.schedules` builds its payload from the latest skill-discovery
+  artifact
 - WHEN it emits the terminal summary for a schedule action
 - THEN the summary MUST include `skill_discovery=<status>/<inputs_status>`
 - AND payload summary MUST preserve both `skill_discovery_status` and
@@ -47,7 +48,8 @@ doctor output, and eligible learning-tune job metadata without making hosted tra
 
 #### Scenario: schedule summary includes skill-sync freshness
 
-- GIVEN `manage_temporal_schedules` builds its payload from the latest skill-sync artifact
+- GIVEN `scripts.maintenance.temporal.schedules` builds its payload from the latest skill-sync
+  artifact
 - WHEN it emits the terminal summary for a schedule action
 - THEN the summary MUST include `skill_sync=<report_status>/<open_skips>`
 - AND payload summary MUST preserve `skill_sync_status`, `skill_sync_age_minutes`,

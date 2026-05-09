@@ -35,7 +35,7 @@ markdown_roots = [
   "tools",
   ".config",
 ]
-code_roots = ["scripts"]
+code_roots = ["packages"]
 change_roots = ["openspec/changes"]
 skip_prefixes = [
   "docs/_generated",
@@ -96,6 +96,11 @@ reason = "Promissory quality claim instead of object identity."
 name = "final-design"
 regex = "\\bfinal-design\\b"
 reason = "Temporal end-state claim instead of object identity."
+
+[[forbidden_patterns]]
+name = "generic-code-helper-module"
+regex = "^_?(?:support|helpers?|utils?)\\.py$"
+reason = "Generic helper/support/utils modules hide responsibility; use a semantic subpackage or role module."
 
 [[series_prefixes]]
 prefix = "adr"

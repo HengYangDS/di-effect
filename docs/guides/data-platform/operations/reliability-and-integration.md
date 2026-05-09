@@ -10,8 +10,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Reliability and
-  Integration](#other-focus-areas---reliability-and-integration)
+- **Reference map**: [Other Focus Areas - Reliability and Integration][ref-1]
 
 > **Goal**: Keep connectors behaviorally consistent.
 
@@ -27,8 +26,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Reliability and
-  Integration](#other-focus-areas---reliability-and-integration)
+- **Reference map**: [Other Focus Areas - Reliability and Integration][ref-2]
 
 > **Goal**: Keep pipelines available without hiding data risk.
 
@@ -56,8 +54,7 @@ Notes:
 - Use `source.failover.mode=manual` for regulated datasets.
 - Degraded runs should lower `quality.severity` to warn unless explicitly approved.
 - The failover flow is defined in
-  [Data Platform - Connectors and IO - Schema and
-  Checkpoint](../connectors.md#multi-source-failover-and-degradation-minimal).
+  [Data Platform - Connectors and IO - Schema and Checkpoint][ref-3].
 
 ---
 
@@ -65,8 +62,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Reliability and
-  Integration](#other-focus-areas---reliability-and-integration)
+- **Reference map**: [Other Focus Areas - Reliability and Integration][ref-4]
 
 > **Goal**: Provide a short, repeatable response when primary sources fail.
 
@@ -98,8 +94,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Reliability and
-  Integration](#other-focus-areas---reliability-and-integration)
+- **Reference map**: [Other Focus Areas - Reliability and Integration][ref-5]
 
 > **Goal**: Validate failover behavior before an incident.
 
@@ -124,8 +119,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Reliability and
-  Integration](#other-focus-areas---reliability-and-integration)
+- **Reference map**: [Other Focus Areas - Reliability and Integration][ref-6]
 
 > **Goal**: Keep failover noise low while preserving safety.
 
@@ -140,8 +134,8 @@ Notes:
 
 - Gold tier pages on any failover/degrade event; Silver is ticket; Bronze is warn.
 - Use [Default Thresholds (Minimal)](../appendix.md#default-thresholds-minimal) and
-  [Tier-to-Threshold Matrix (Minimal)](../appendix.md#tier-to-threshold-matrix-minimal) for
-  default thresholds and tier overrides.
+  [Tier-to-Threshold Matrix (Minimal)](../appendix.md#tier-to-threshold-matrix-minimal) for default
+  thresholds and tier overrides.
 
 ---
 
@@ -149,8 +143,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Reliability and
-  Integration](#other-focus-areas---reliability-and-integration)
+- **Reference map**: [Other Focus Areas - Reliability and Integration][ref-7]
 
 > **Goal**: Make failover/degradation visible at a glance.
 
@@ -168,8 +161,7 @@ Notes:
 
 - Filter by `catalog.tier`, `ownership.team`, and `release.version`.
 - Annotate with audit events (`source.failover`, `source.degraded`) for context.
-- Incident template: [Data Platform - Operations Runbook - Incident Template
-  (Minimal)](incident-template.md).
+- Incident template: [Data Platform - Operations Runbook - Incident Template (Minimal)][ref-8].
 
 Minimal Grafana panel snippet (illustrative):
 
@@ -209,8 +201,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Reliability and
-  Integration](#other-focus-areas---reliability-and-integration)
+- **Reference map**: [Other Focus Areas - Reliability and Integration][ref-9]
 
 > **Goal**: Align RPO/RTO targets with dataset tier.
 
@@ -233,8 +224,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Reliability and
-  Integration](#other-focus-areas---reliability-and-integration)
+- **Reference map**: [Other Focus Areas - Reliability and Integration][ref-10]
 
 > **Goal**: Recover streaming subscriptions without breaking L1 SLAs.
 
@@ -256,8 +246,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Reliability and
-  Integration](#other-focus-areas---reliability-and-integration)
+- **Reference map**: [Other Focus Areas - Reliability and Integration][ref-11]
 
 > **Goal**: Make external vendor SLAs explicit and auditable.
 
@@ -278,8 +267,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Reliability and
-  Integration](#other-focus-areas---reliability-and-integration)
+- **Reference map**: [Other Focus Areas - Reliability and Integration][ref-12]
 
 > **Goal**: Meet data sovereignty and HA needs without violating compliance.
 
@@ -300,8 +288,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Reliability and
-  Integration](#other-focus-areas---reliability-and-integration)
+- **Reference map**: [Other Focus Areas - Reliability and Integration][ref-13]
 
 > **Goal**: Validate RTO/RPO and alerting under controlled failures.
 
@@ -322,8 +309,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Reliability and
-  Integration](#other-focus-areas---reliability-and-integration)
+- **Reference map**: [Other Focus Areas - Reliability and Integration][ref-14]
 
 > **Goal**: Map connector rules to orchestration behavior.
 
@@ -345,8 +331,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Reliability and
-  Integration](#other-focus-areas---reliability-and-integration)
+- **Reference map**: [Other Focus Areas - Reliability and Integration][ref-15]
 
 | Orchestrator     | Limitation                | Impact            | Workaround               |
 | ---------------- | ------------------------- | ----------------- | ------------------------ |
@@ -395,8 +380,8 @@ Notes:
 Retry profile config (minimal):
 
 ```python
-from di_effect_data.metadata_keys import SQL_DIALECT
-from di_effect_data.metadata_keys import SQL_PARAMS
+from di_effect_adapters.database.sql.keys import SQL_DIALECT
+from di_effect_adapters.database.sql.keys import SQL_PARAMS
 
 retry_profile_override = {
     "steps": [
@@ -467,8 +452,7 @@ Connector test checklist:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Reliability and
-  Integration](#other-focus-areas---reliability-and-integration)
+- **Reference map**: [Other Focus Areas - Reliability and Integration][ref-16]
 
 > **Goal**: Keep migrations predictable and reversible.
 
@@ -507,8 +491,7 @@ Migration modes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Reliability and
-  Integration](#other-focus-areas---reliability-and-integration)
+- **Reference map**: [Other Focus Areas - Reliability and Integration][ref-17]
 
 > **Goal**: Make cutover reversible with explicit gates.
 
@@ -570,8 +553,7 @@ Data residency rules:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Reliability and
-  Integration](#other-focus-areas---reliability-and-integration)
+- **Reference map**: [Other Focus Areas - Reliability and Integration][ref-18]
 
 > **Goal**: Provide a clear release path with rollback guards.
 
@@ -583,7 +565,7 @@ Data residency rules:
 
 Notes:
 
-- Use `release.version` and the script registry hash (`script.hash`) for promotion.
+- Use `release.version` and the code artifact registry hash (`code.hash`) for promotion.
 - If `quality.pass=false`, block promotion.
 - Lineage gate assumes `lineage.emit=true` in metadata.
 - Impact report uses Impact Analysis Report Template template and must be stored in the audit sink.
@@ -594,8 +576,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Reliability and
-  Integration](#other-focus-areas---reliability-and-integration)
+- **Reference map**: [Other Focus Areas - Reliability and Integration][ref-19]
 
 > **Goal**: Make release lifecycle auditable with minimal, stable events.
 
@@ -604,18 +585,19 @@ Key takeaways:
 - Release events are signals, not metadata keys.
 - Events are emitted by adapters or CI gates.
 
-| Event                    | When          | Required fields                                    |
-| ------------------------ | ------------- | -------------------------------------------------- |
-| `release.proposed`       | pre-gate      | `release.version`, `script.hash` (registry), `env` |
-| `release.canary.started` | canary start  | `release.version`, `run_id`, `env`                 |
-| `release.promoted`       | prod promote  | `release.version`, `env`, `actor`                  |
-| `release.blocked`        | gate fail     | `release.version`, `reason`, `env`                 |
-| `release.rolled_back`    | rollback      | `release.version`, `prior.version`, `env`          |
-| `release.finalized`      | stable window | `release.version`, `env`, `time`                   |
+| Event                    | When          | Required fields                                  |
+| ------------------------ | ------------- | ------------------------------------------------ |
+| `release.proposed`       | pre-gate      | `release.version`, `code.hash` (registry), `env` |
+| `release.canary.started` | canary start  | `release.version`, `run_id`, `env`               |
+| `release.promoted`       | prod promote  | `release.version`, `env`, `actor`                |
+| `release.blocked`        | gate fail     | `release.version`, `reason`, `env`               |
+| `release.rolled_back`    | rollback      | `release.version`, `prior.version`, `env`        |
+| `release.finalized`      | stable window | `release.version`, `env`, `time`                 |
 
 Rules:
 
-- Always include `release.version` and the script registry hash (`script.hash`) where available.
+- Always include `release.version` and the code artifact registry hash (`code.hash`) where
+  available.
 - Capture `reason` for blocked or rollback events.
 
 Release and rollback runbook (compact):
@@ -702,8 +684,7 @@ graph LR
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Other Focus Areas - Reliability and
-  Integration](#other-focus-areas---reliability-and-integration)
+- **Reference map**: [Other Focus Areas - Reliability and Integration][ref-20]
 
 > **Goal**: Keep the data map accurate and reliable with explicit operational runbooks.
 
@@ -715,12 +696,12 @@ Key takeaways:
 
 Refresh jobs (minimal):
 
-| Job                   | Cadence | Input                               | Output               | Owner    |
-| --------------------- | ------- | ----------------------------------- | -------------------- | -------- |
-| Catalog sync          | hourly  | script registry + pipeline registry | catalog entities     | platform |
-| Lineage consolidation | hourly  | lineage events + DAG edges          | lineage edges        | platform |
-| Search index refresh  | hourly  | catalog + lineage snapshot          | search index         | platform |
-| Ownership sync        | daily   | `ownership.team` + `catalog.owner`  | normalized ownership | platform |
+| Job                   | Cadence | Input                                      | Output               | Owner    |
+| --------------------- | ------- | ------------------------------------------ | -------------------- | -------- |
+| Catalog sync          | hourly  | code artifact registry + pipeline registry | catalog entities     | platform |
+| Lineage consolidation | hourly  | lineage events + DAG edges                 | lineage edges        | platform |
+| Search index refresh  | hourly  | catalog + lineage snapshot                 | search index         | platform |
+| Ownership sync        | daily   | `ownership.team` + `catalog.owner`         | normalized ownership | platform |
 
 Gap detection rules:
 
@@ -796,3 +777,24 @@ Notes:
 ---
 
 ## Other Focus Areas - Reliability and Integration
+
+[ref-1]: #other-focus-areas---reliability-and-integration
+[ref-10]: #other-focus-areas---reliability-and-integration
+[ref-11]: #other-focus-areas---reliability-and-integration
+[ref-12]: #other-focus-areas---reliability-and-integration
+[ref-13]: #other-focus-areas---reliability-and-integration
+[ref-14]: #other-focus-areas---reliability-and-integration
+[ref-15]: #other-focus-areas---reliability-and-integration
+[ref-16]: #other-focus-areas---reliability-and-integration
+[ref-17]: #other-focus-areas---reliability-and-integration
+[ref-18]: #other-focus-areas---reliability-and-integration
+[ref-19]: #other-focus-areas---reliability-and-integration
+[ref-2]: #other-focus-areas---reliability-and-integration
+[ref-20]: #other-focus-areas---reliability-and-integration
+[ref-3]: ../connectors.md#multi-source-failover-and-degradation-minimal
+[ref-4]: #other-focus-areas---reliability-and-integration
+[ref-5]: #other-focus-areas---reliability-and-integration
+[ref-6]: #other-focus-areas---reliability-and-integration
+[ref-7]: #other-focus-areas---reliability-and-integration
+[ref-8]: incident-template.md
+[ref-9]: #other-focus-areas---reliability-and-integration

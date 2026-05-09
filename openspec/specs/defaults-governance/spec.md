@@ -12,8 +12,8 @@ Tracked defaults source-of-truth order and override policy for repository toolin
 
 ### Requirement: Tracked Collaboration Defaults
 
-Human-authored collaboration defaults MUST resolve through the canonical action-profile order:
-CLI explicit values, env override path, tracked repo action profile contract TOML, packaged pkgdata
+Human-authored collaboration defaults MUST resolve through the canonical action-profile order: CLI
+explicit values, env override path, tracked repo action profile contract TOML, packaged pkgdata
 baseline, and code invariants last.
 
 #### Scenario: Repo action profile extends packaged baseline
@@ -45,7 +45,8 @@ load them via the shared strict loader.
 
 ### Requirement: Tracked Tool Defaults Resolve Through SSOT Env Sources
 
-Tracked defaults for repository tool entrypoints MUST resolve through the canonical SSOT-backed env or default sources instead of duplicated inline literals.
+Tracked defaults for repository tool entrypoints MUST resolve through the canonical SSOT-backed env
+or default sources instead of duplicated inline literals.
 
 #### Scenario: Tool entrypoint needs a tracked default
 

@@ -34,8 +34,7 @@ The examples have been organized into 5 focused modules for better maintainabili
 
 - [Basic Dependency Injection](basic-usage.md#basic-dependency-injection) - `BASIC-DI-001`
 - [Scope Management](basic-usage.md#scope-management) - `SCOPE-001`
-- [Lazy Evaluation & Circular Dependencies](basic-usage.md#circular-dependency-handling---lazy)
-  \- `LAZY-001`
+- [Lazy Evaluation & Circular Dependencies][ref-1] - `LAZY-001`
 
 ### Effect System
 
@@ -45,8 +44,7 @@ The examples have been organized into 5 focused modules for better maintainabili
 
 ### Advanced Features
 
-- [Multi-Threading Concurrency](advanced-features.md#multi-threading-concurrency) -
-  `CONCURRENT-001`
+- [Multi-Threading Concurrency](advanced-features.md#multi-threading-concurrency) - `CONCURRENT-001`
 - [Async Execution](advanced-features.md#async-execution) - `ASYNC-001`
 - [Constructor Injection](advanced-features.md#constructor-injection) - `CONSTRUCTOR-001`
 
@@ -64,15 +62,13 @@ The examples have been organized into 5 focused modules for better maintainabili
 
 ### Performance
 
-- [Progressive Compilation](optimization-error.md#progressive-compilation) -
-  `PERF-COMPILE-001`
+- [Progressive Compilation](optimization-error.md#progressive-compilation) - `PERF-COMPILE-001`
 - [Signature Cache](optimization-error.md#signature-cache) - `PERF-CACHE-001`
 
 ### Error Handling
 
 - [Dependency Not Found](optimization-error.md#dependency-not-found) - `ERROR-DEP-001`
-- [Circular Dependency Error](optimization-error.md#circular-dependency-error) -
-  `ERROR-CYCLE-001`
+- [Circular Dependency Error](optimization-error.md#circular-dependency-error) - `ERROR-CYCLE-001`
 
 ### Visualization
 
@@ -80,14 +76,12 @@ The examples have been organized into 5 focused modules for better maintainabili
 
 ### Naming & Conventions
 
-- [Standard Terminology Mapping](conventions-types.md#standard-terminology-mapping) -
-  `NAMING-001`
+- [Standard Terminology Mapping](conventions-types.md#standard-terminology-mapping) - `NAMING-001`
 
 ### Application Patterns (21 patterns)
 
 See [Core Code Examples - Application Patterns](application-patterns.md) for comprehensive
-application-layer
-minimization patterns including:
+application-layer minimization patterns including:
 
 - Registry Module Packs
 - Config Management
@@ -167,3 +161,5 @@ Before modifying these modules, confirm:
 - [ ] Navigation links are correct
 
 **Document owner**: DI+Effect framework team **Review cadence**: Required before every release
+
+[ref-1]: basic-usage.md#circular-dependency-handling---lazy

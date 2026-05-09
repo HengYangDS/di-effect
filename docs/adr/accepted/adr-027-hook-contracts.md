@@ -16,7 +16,7 @@
 > configuration.
 >
 > **Ops Note**: Hook contracts and event taxonomy are SSOT here; implementations live in
-> [`di_effect_core.hooks.core`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py).
+> [`di_effect_core.hooks.core`][ref-1].
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -79,8 +79,7 @@ minimizes overhead, and supports long-term extensibility?
 
 ### Assumptions
 
-- **Pluggy**: Hooks are implemented via pluggy in
-  [`di_effect_core.hooks.core`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py).
+- **Pluggy**: Hooks are implemented via pluggy in [`di_effect_core.hooks.core`][ref-2].
 - **Optionality**: Hooks are no-op when no plugins are registered.
 
 ### Non-Goals
@@ -102,17 +101,12 @@ This ADR defines which budgets apply.
   [tox.ini](../../../tox.ini)).
 - **Backports**: typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-3] for simple value
+  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-4]).
 - **Dependency reuse**: Use pluggy (core dependency) for hook contracts.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a goal.
-- **Safe encoding**: Payloads must be safe-encodable
-  ([ADR-026](adr-026-serialization-strategy.md)).
-- **Error policy**: Hook errors are swallowed
-  ([ADR-028](adr-028-error-channel-policy.md)).
+- **Safe encoding**: Payloads must be safe-encodable ([ADR-026](adr-026-serialization-strategy.md)).
+- **Error policy**: Hook errors are swallowed ([ADR-028](adr-028-error-channel-policy.md)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 
 **Continued**:
@@ -179,8 +173,7 @@ Additional optional keys must be namespaced (example: `otel.span_id`).
 
 **Notes**:
 
-- Payloads must be JSON-safe or safe-encodable
-  ([ADR-026](adr-026-serialization-strategy.md)).
+- Payloads must be JSON-safe or safe-encodable ([ADR-026](adr-026-serialization-strategy.md)).
 - Event payload fields and envelope schema are additive-only; removing fields is a breaking change.
 - `context` is a mapping to keep emission overhead minimal; do not allocate large objects in hot
   paths.
@@ -207,9 +200,8 @@ Additional optional keys must be namespaced (example: `otel.span_id`).
 - Keep payloads small and deterministic; avoid high-cardinality values.
 - Use `context` for optional fields instead of widening core signatures.
 - Keep app-layer minimization patterns intact; hooks must not add implicit runtime wiring.
-- Use
-  [`di_effect_core.optional.hooks.optional_with_hooks`](../../../packages/di-effect-core/src/di_effect_core/optional/hooks.py)
-  when optional resolution events are required.
+- Use [`di_effect_core.optional.hooks.optional_with_hooks`][ref-5] when optional resolution events
+  are required.
 
 ### Decision Tree
 
@@ -277,9 +269,8 @@ flowchart LR
 
 **Acceptance**: Implementation stage only.
 
-1. Hook specs in
-   [`di_effect_core.hooks.core`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py)
-   expose `on_event` and `encode`, and event taxonomy matches this ADR.
+1. Hook specs in [`di_effect_core.hooks.core`][ref-6] expose `on_event` and `encode`, and event
+   taxonomy matches this ADR.
 1. Hook emission is wrapped and never raises.
 1. Payload schemas are covered by unit tests.
 
@@ -351,3 +342,10 @@ def emit_event(pm, event) -> None:
 | 1.2     | 2026-01-31 | Switch to event envelope (`on_event`) and encoder hook (`encode`)       |
 | 1.1     | 2026-01-29 | Reinforce data-only hooks and dependency policy                         |
 | 1.0     | 2026-01-26 | Initial version                                                         |
+
+[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/hooks/core.py
+[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/hooks/core.py
+[ref-3]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-4]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-5]: ../../../packages/di-effect-core/src/di_effect_core/optional/hooks.py
+[ref-6]: ../../../packages/di-effect-core/src/di_effect_core/hooks/core.py

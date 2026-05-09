@@ -1,0 +1,221 @@
+"""Python portability authority CLI.
+
+Responsibility: detect redundant wrappers and retired local aliasing around canonical Python portability
+authorities.
+Usage: invoke via `di-effect repo check portability capability-authority`.
+Boundary: CLI surface only; authority detection and policy loading stay package-owned.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import ast
+from pathlib import Path
+from typing import Dict
+from typing import List
+from typing import Optional
+from typing import Set
+from typing import Tuple
+
+from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
+from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
+from di_effect_tooling.repo.paths.strings import relative_posix_path_or_empty
+from di_effect_tooling.repo.python_ast._passthrough import function_passthrough_target
+from di_effect_tooling.repo.python_ast._passthrough import module_function_names
+from di_effect_tooling.repo.python_ast._passthrough import module_import_aliases
+from di_effect_tooling.repo.python_portability.capability_authority_policy import (
+    PYTHON_PORTABILITY_AUTHORITIES,
+)
+from di_effect_tooling.repo.python_portability.capability_authority_policy import (
+    PYTHON_PORTABILITY_AUTHORITY_CANONICAL_SOURCE_PATHS,
+)
+from di_effect_tooling.repo.python_portability.capability_authority_policy import (
+    PYTHON_PORTABILITY_AUTHORITY_EXCLUDE_PATHS,
+)
+from di_effect_tooling.repo.python_portability.capability_authority_policy import (
+    PYTHON_PORTABILITY_AUTHORITY_SCAN_ROOTS,
+)
+from di_effect_tooling.repo.python_portability.capability_authority_policy import (
+    PYTHON_PORTABILITY_AUTHORITY_SCAN_SUFFIXES,
+)
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+CHECK_TITLE = 'Python portability authority'
+DEFAULT_COMMAND = build_command_plane_tool_text('repo.check.portability.capability-authority')
+SCAN_ROOTS = PYTHON_PORTABILITY_AUTHORITY_SCAN_ROOTS
+SCAN_SUFFIXES = PYTHON_PORTABILITY_AUTHORITY_SCAN_SUFFIXES
+EXCLUDE_PATHS = frozenset(PYTHON_PORTABILITY_AUTHORITY_EXCLUDE_PATHS)
+OWNER_PATHS = frozenset(PYTHON_PORTABILITY_AUTHORITY_CANONICAL_SOURCE_PATHS)
+CANONICAL_TARGETS = {
+    f'{authority.canonical_module}.{symbol}': authority.name
+    for authority in PYTHON_PORTABILITY_AUTHORITIES
+    for symbol in authority.canonical_symbols
+}
+_RETIRED_ALIAS_MODULE_PREFIXES = ('di_effect_compat.runtime.map_backend',)
+_RETIRED_ALIAS_TOKENS = ('pmap',)
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _iter_scan_paths(root: Path) -> List[Path]:
+    found: Dict[str, Path] = {}
+    for rel_root in SCAN_ROOTS:
+        base = root / rel_root
+        if not base.exists():
+            continue
+        for path in iter_repo_paths_by_suffix(base, suffixes=SCAN_SUFFIXES):
+            rel = relative_posix_path_or_empty(root, path)
+            if not rel or rel in EXCLUDE_PATHS or rel in OWNER_PATHS:
+                continue
+            found.setdefault(rel, path)
+    return [found[key] for key in sorted(found)]
+
+
+def _contains_retired_alias_token(name: str) -> bool:
+    lowered = str(name).strip().lower()
+    return any(token in lowered for token in _RETIRED_ALIAS_TOKENS)
+
+
+def _matches_retired_alias_target(target: str) -> bool:
+    return any(
+        target == prefix or target.startswith(f'{prefix}.')
+        for prefix in _RETIRED_ALIAS_MODULE_PREFIXES
+    )
+
+
+def _retired_alias_issue(rel: str, line_no: int, local_name: str, target: str) -> str:
+    return f'retired_capability_alias:{rel}:{line_no}:{local_name}->{target}'
+
+
+def _retired_alias_issues(tree: ast.AST, *, rel: str) -> List[str]:  # noqa: C901
+    issues: List[str] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                local_name = str(alias.asname or '').strip()
+                target = str(alias.name or '').strip()
+                if not local_name or not target:
+                    continue
+                if not _contains_retired_alias_token(local_name):
+                    continue
+                if not _matches_retired_alias_target(target):
+                    continue
+                issues.append(_retired_alias_issue(rel, int(node.lineno or 1), local_name, target))
+            continue
+        if not isinstance(node, ast.ImportFrom):
+            continue
+        if node.level and node.level > 0:
+            continue
+        module = str(node.module or '').strip()
+        if not module:
+            continue
+        for alias in node.names:
+            if alias.name == '*':
+                continue
+            local_name = str(alias.asname or '').strip()
+            if not local_name or not _contains_retired_alias_token(local_name):
+                continue
+            target = '{}.{}'.format(module, str(alias.name or '').strip())
+            if not _matches_retired_alias_target(target):
+                continue
+            issues.append(_retired_alias_issue(rel, int(node.lineno or 1), local_name, target))
+    return issues
+
+
+def _resolve_wrapper_target(
+    name: str,
+    passthrough_targets: Dict[str, str],
+    *,
+    resolving: Optional[Set[str]] = None,
+) -> str:
+    target = passthrough_targets.get(name, '')
+    if not target:
+        return ''
+    if target in CANONICAL_TARGETS:
+        return target
+    if target not in passthrough_targets:
+        return ''
+    active = set() if resolving is None else set(resolving)
+    if name in active:
+        return ''
+    active.add(name)
+    return _resolve_wrapper_target(target, passthrough_targets, resolving=active)
+
+
+def _collect_wrappers(root: Path) -> Tuple[Dict[str, str], List[str]]:
+    wrappers: Dict[str, str] = {}
+    issues: List[str] = []
+    for path in _iter_scan_paths(root):
+        if not path.is_file():
+            continue
+        rel = relative_posix_path_or_empty(root, path)
+        try:
+            text = read_text(path, encoding='utf-8')
+        except FileNotFoundError:
+            continue
+        try:
+            tree = ast.parse(text, filename=rel)
+        except SyntaxError as exc:
+            issues.append(
+                'parse_error:{}:{}:{}'.format(
+                    rel,
+                    int(exc.lineno or 1),
+                    str(exc.msg or 'syntax error'),
+                )
+            )
+            continue
+        issues.extend(_retired_alias_issues(tree, rel=rel))
+        aliases = module_import_aliases(tree, include_relative=False)
+        function_names = module_function_names(tree)
+        passthrough_targets: Dict[str, str] = {}
+        for node in tree.body:
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            target = function_passthrough_target(
+                node,
+                module_aliases=aliases,
+                module_functions=function_names,
+                allow_local_imports=True,
+            )
+            if target:
+                passthrough_targets[node.name] = target
+        for name in sorted(passthrough_targets):
+            target = _resolve_wrapper_target(name, passthrough_targets)
+            if not target:
+                continue
+            wrappers[f'{rel}:{name}'] = target
+    return wrappers, issues
+
+
+def _collect_issues(root: Path) -> List[str]:
+    wrappers, issues = _collect_wrappers(root)
+    for wrapper, target in sorted(wrappers.items()):
+        issues.append(f'redundant_capability_wrapper:{wrapper}->{target}')
+    return issues
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+CLI_CHECK = RootIssueCheck(
+    CHECK_TITLE,
+    collect_issues=_collect_issues,
+    hint=(
+        'call canonical Python portability authorities by their real names; forwarding wrappers and retired local alias names are forbidden'
+    ),
+    usage=DEFAULT_COMMAND,
+    description=(
+        'Detect forwarding wrappers and retired local alias names around canonical Python portability authorities.'
+    ),
+)

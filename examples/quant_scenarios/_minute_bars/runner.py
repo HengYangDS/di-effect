@@ -9,8 +9,8 @@ import tempfile
 from pathlib import Path
 from typing import Dict
 
-from di_effect_data.io_runtime import run_pipeline_with_io
-from di_effect_data.pipeline.plan import export_mermaid
+from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
+from di_effect_data.pipeline.plan.render import export_mermaid
 from examples.quant_scenarios._minute_bars.constants import DB_FILENAME
 from examples.quant_scenarios._minute_bars.constants import FEATURE_CSV_NAME
 from examples.quant_scenarios._minute_bars.constants import OUTPUT_DIRNAME

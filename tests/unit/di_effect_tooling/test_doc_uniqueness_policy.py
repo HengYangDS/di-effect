@@ -5,22 +5,25 @@
 # ============================================================================
 
 import importlib
+from pathlib import Path
 
-import di_effect_tooling.repo.doc_uniqueness_policy as doc_uniqueness_policy
-from di_effect_stdlib.config.loaders.files import write_toml_mapping
+import pytest
+
+import di_effect_tooling.repo.docs.quality.uniqueness as doc_uniqueness_policy
+from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_defaults_are_loaded():
+def test_defaults_are_loaded() -> None:
     assert doc_uniqueness_policy.DOC_UNIQUENESS_DEFAULT_ROOT == 'docs'
     assert doc_uniqueness_policy.DOC_UNIQUENESS_DEFAULT_THRESHOLD == 0.95
     assert doc_uniqueness_policy.DOC_UNIQUENESS_CODE_FENCE_RE
 
 
-def test_policy_can_load_external_toml(monkeypatch, tmp_path):
+def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     policy_path = tmp_path / 'doc_uniqueness.toml'
     write_toml_mapping(
         policy_path,
@@ -33,7 +36,7 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
             },
             'filters': {
                 'skip_filenames': ['A.md'],
-                'skip_path_substrings': ['legacy'],
+                'skip_path_substrings': ['retired'],
             },
             'patterns': {
                 'code_fence': '```x```',
@@ -50,7 +53,7 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         assert module.DOC_UNIQUENESS_DEFAULT_MAX_PAIRS == 10
         assert module.DOC_UNIQUENESS_MIN_LENGTH_RATIO == 0.7
         assert module.DOC_UNIQUENESS_SKIP_FILENAMES == ('A.md',)
-        assert module.DOC_UNIQUENESS_SKIP_PATH_SUBSTRINGS == ('legacy',)
+        assert module.DOC_UNIQUENESS_SKIP_PATH_SUBSTRINGS == ('retired',)
     finally:
         monkeypatch.delenv('DI_EFFECT_DOC_UNIQUENESS_POLICY_PATH', raising=False)
         importlib.reload(module)

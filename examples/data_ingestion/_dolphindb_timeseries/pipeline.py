@@ -6,10 +6,10 @@
 
 from pathlib import Path
 
-from di_effect_data.io_spec.dolphindb import dolphindb_source
+from di_effect_data.io.spec.database.dolphindb.source import dolphindb_source
 from di_effect_data.memmap.steps import memmap_sink_step
-from di_effect_data.pipeline.steps import extract_step
-from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.pipeline.dsl.steps import extract_step
+from di_effect_data.pipeline.dsl.steps import pipeline
 from examples.data_ingestion._dolphindb_timeseries.constants import DEFAULT_TRADE_DATE
 from examples.data_ingestion._dolphindb_timeseries.constants import MANIFEST_NAME
 from examples.data_ingestion._dolphindb_timeseries.constants import MEMMAP_DIRNAME

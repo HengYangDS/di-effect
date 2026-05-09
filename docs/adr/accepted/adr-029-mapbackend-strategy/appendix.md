@@ -84,7 +84,7 @@ class _ImmutablesBackend(Mapping[Any, Any]):
 
 class _PyrsistentBackend(Mapping[Any, Any]):
     def __init__(self, data: Any) -> None:
-        self._data = data  # pyrsistent.pmap
+        self._data = data  # pyrsistent-backed persistent map
 
     def get(self, key: Any, default: Any = None) -> Any:
         return self._data.get(key, default)
@@ -122,6 +122,11 @@ _BACKEND_FACTORY: Optional[_BackendFactory] = None
 _BACKEND_INFO: Optional[dict] = None
 
 
+def _build_pyrsistent_backend(values: Mapping[str, object]) -> Any:
+    # Illustrative placeholder for the pyrsistent-backed persistent-map constructor.
+    raise NotImplementedError
+
+
 def _select_backend(mode: str) -> Tuple[_BackendFactory, dict]:
     if mode not in ("auto", "immutables", "pyrsistent"):
         raise ValueError("mode must be auto/immutables/pyrsistent")
@@ -136,10 +141,8 @@ def _select_backend(mode: str) -> Tuple[_BackendFactory, dict]:
         except (ImportError, OSError):
             if mode == "immutables":
                 raise
-    from pyrsistent import pmap
-
     return (
-        lambda values=None: _PyrsistentBackend(pmap(values or {})),
+        lambda values=None: _PyrsistentBackend(_build_pyrsistent_backend(values or {})),
         {"mode": mode, "selected": "pyrsistent"},
     )
 
@@ -220,15 +223,16 @@ payload = {
 
 **Test Environment**:
 
-- System baseline (historical): Python 3.6.13, conda env, immutables C extension available.
-- Micro performance check (this update): Python 3.6.13, conda env (test-py36), immutables/pyrsistent
-  available.
+- System baseline (historical): Python 3.6.13, compatibility env, immutables C extension available.
+- Micro performance check (this update): Python 3.6.13, compatibility env (`test-py36`),
+  immutables/pyrsistent available.
 - Hardware and OS (this update): Windows 11 Pro Education 10.0.26100 64-bit.
 - CPU and memory (this update): Intel Core i5-14600KF; RAM 31.79 GB.
 
 **Reproduction Steps**:
 
-- Python 3.6 dependency install (fallback path): [ENV-12](../../../guides/reference/runbook-registry.md)
+- Python 3.6 dependency install (fallback path):
+  [ENV-12](../../../guides/reference/runbook-registry.md)
 - Fast path dependency: [ENV-13](../../../guides/reference/runbook-registry.md)
 - Micro performance check (Python 3.6): run the MapBackend performance harness with size=1000,
   loops=50000, repeats=15.
@@ -237,11 +241,11 @@ payload = {
 
 **Micro performance summary** (unit: us/op, median):
 
-| Operation               | Time (us/op, median) | Notes              |
-| ----------------------- | -------------------: | ------------------ |
-| `dict.copy() + update`  |                8.512 | baseline           |
-| `immutables.Map.set()`  |                0.216 | HAMT + C extension |
-| `pyrsistent.pmap.set()` |                1.628 | pure Python        |
+| Operation                 | Time (us/op, median) | Notes              |
+| ------------------------- | -------------------: | ------------------ |
+| `dict.copy() + update`    |                8.512 | baseline           |
+| `immutables.Map.set()`    |                0.216 | HAMT + C extension |
+| `pyrsistent-backed set()` |                1.628 | pure Python        |
 
 **Notes**:
 

@@ -12,7 +12,8 @@
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines incremental update rules for execution plans; it does not
-> alter execution semantics; it applies to [di-effect-core](../../../packages/di-effect-core/README.md).
+> alter execution semantics; it applies to
+> [di-effect-core](../../../packages/di-effect-core/README.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -62,8 +63,8 @@ structures and only rebuild when registry or graph versions change.
 - Stable cache keys.
 - Low overhead for high-frequency execution.
 - Cached signature and dependency analysis to avoid repeated reflection.
-- Deterministic plan normalization for unordered inputs
-  ([ADR-001](adr-001-immutability.md) ExecutionPlan Canonicalization Contract).
+- Deterministic plan normalization for unordered inputs ([ADR-001](adr-001-immutability.md)
+  ExecutionPlan Canonicalization Contract).
 - Retention-aware invalidation aligned with Scope version binding
   ([ADR-001](adr-001-immutability.md), [ADR-005](adr-005-scope-abstraction.md)).
 - Stable topological ordering for dependency graphs (stdlib or backport graphlib).
@@ -77,8 +78,8 @@ structures and only rebuild when registry or graph versions change.
 ### Non-Goals
 
 - **JIT compilation**: No bytecode generation or runtime code emission.
-- **Cross-process cache**: Plan caching is process-local
-  ([ADR-016](adr-016-global-cache.md) is optional).
+- **Cross-process cache**: Plan caching is process-local ([ADR-016](adr-016-global-cache.md) is
+  optional).
 - **Heuristic invalidation**: No timestamp-based or probabilistic invalidation.
 
 ### Performance and Stability Targets
@@ -96,12 +97,9 @@ This ADR defines which budgets apply.
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; graphlib is imported via stdlib path (backport provides the same module
   path) per [ADR-008](adr-008-backports-integration.md)/
-  [ADR-032](adr-032-compatibility-base-boundary.md).
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  [ADR-032](adr-032-python-portability-boundary.md).
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-1] for simple value
+  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib/backports; avoid custom graph algorithms.
 
@@ -236,7 +234,7 @@ at implementation stage.
 - **[ADR-001](adr-001-immutability.md)**: Immutability for core data structures
 - **[ADR-016](adr-016-global-cache.md)**: Global cache
 - **[ADR-008](adr-008-backports-integration.md)**: Backports integration
-- **[ADR-032](adr-032-compatibility-base-boundary.md)**: Compatibility base boundary
+- **[ADR-032](adr-032-python-portability-boundary.md)**: Python portability boundary
 
 ---
 
@@ -311,3 +309,6 @@ Notes:
 | 2.3     | 2026-01-31 | Pre-split ExecutionPlan dependencies for hot-path resolution |
 | 2.2     | 2026-01-27 | Allow precomputed dependency keys/registrations in plans     |
 | 1.0     | 2026-01-21 | Initial versioned plan strategy                              |
+
+[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

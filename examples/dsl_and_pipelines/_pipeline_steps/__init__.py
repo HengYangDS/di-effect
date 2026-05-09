@@ -1,1 +1,1 @@
-"""Internal modules for the pipeline steps example."""
+"""Pipeline Steps package boundary."""

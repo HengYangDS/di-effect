@@ -1,0 +1,255 @@
+"""Tests for strict quality audit command assembly."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+from typing import List
+
+import pytest
+
+import di_effect_tooling.docs.quality.strict.cache as strict_audit_cache
+import di_effect_tooling.docs.quality.strict.cli.audits as strict_audits
+from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
+from tests._namespace import TestNamespace
+from tests._toml import write_toml_mapping_text_file
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_existing_scope_paths_filters_missing_entries(tmp_path: Path) -> None:
+    (tmp_path / 'docs').mkdir()
+    (tmp_path / 'README.md').write_text('# Demo\n', encoding='utf-8')
+
+    paths = strict_audits._existing_scope_paths(
+        tmp_path,
+        ('docs', 'changes', 'README.md'),
+    )
+
+    assert paths == ['docs', 'README.md']
+
+
+def test_mdformat_mode_filters_missing_configured_scope(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    (tmp_path / 'docs').mkdir()
+    (tmp_path / 'docs' / 'guide.md').write_text('# Guide\n', encoding='utf-8')
+    (tmp_path / 'docs' / 'skip.txt').write_text('skip\n', encoding='utf-8')
+    write_toml_mapping_text_file(
+        tmp_path / 'mdformat.toml',
+        'wrap = 88\n'
+        'end_of_line = "lf"\n'
+        'extensions = ["gfm"]\n'
+        'codeformatters = ["python"]\n'
+        'exclude = ["docs/excluded/**"]\n',
+    )
+    monkeypatch.setattr(strict_audits, 'QUALITY_STRICT_MARKDOWN_SCOPE', ('docs', 'changes'))
+    calls = []
+
+    def _fake_run_strict_mdformat_check(
+        *,
+        root: Path,
+        config: str,
+        files: List[str],
+    ) -> int:
+        calls.append((root, config, files))
+        return 0
+
+    monkeypatch.setattr(
+        strict_audits,
+        'run_strict_mdformat_check',
+        _fake_run_strict_mdformat_check,
+    )
+
+    result = strict_audits._run_mode(
+        'mdformat',
+        args=TestNamespace(mdformat_config='mdformat.toml'),
+        root=tmp_path,
+    )
+
+    assert result is not None
+    code, command = result
+    assert code == 0
+    assert command == [
+        'strict-mdformat',
+        '--config',
+        'mdformat.toml',
+        '--check',
+        'docs/guide.md',
+    ]
+    assert calls == [(tmp_path, 'mdformat.toml', ['docs/guide.md'])]
+
+
+def test_markdownlint_command_projects_dirs_to_markdown_globs(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    (tmp_path / 'docs').mkdir()
+    (tmp_path / 'README.md').write_text('# Demo\n', encoding='utf-8')
+    monkeypatch.setattr(strict_audits, 'QUALITY_STRICT_MARKDOWN_SCOPE', ('docs', 'README.md'))
+
+    def _fake_resolve_npx_command(*_args: object, **_kwargs: object) -> List[str]:
+        return ['npx-md']
+
+    monkeypatch.setattr(strict_audits, 'resolve_npx_command', _fake_resolve_npx_command)
+
+    command = strict_audits._build_mode_command(
+        'markdownlint',
+        args=TestNamespace(markdownlint_config='strict.yaml'),
+        root=tmp_path,
+    )
+
+    assert command == [
+        'npx-md',
+        '--config',
+        'strict.yaml',
+        '--no-globs',
+        'docs/**/*.md',
+        ':README.md',
+    ]
+
+
+def test_run_strict_audits_skips_when_cache_is_fresh(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    cache_path = tmp_path / 'strict_audits.json'
+    cache_key = strict_audit_cache.cache_key(['ruff'])
+    write_json_document(
+        cache_path,
+        {
+            'version': strict_audit_cache.CACHE_VERSION,
+            'entries': {cache_key: {'fingerprint': 'fresh'}},
+        },
+        indent=2,
+        sort_keys=True,
+        encoding='utf-8',
+        ensure_parent=True,
+    )
+    monkeypatch.setattr(
+        strict_audit_cache, 'compute_fingerprint', lambda *_args, **_kwargs: 'fresh'
+    )
+
+    def _run_mode_should_not_run(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError('strict audit mode should be skipped on cache hit')
+
+    monkeypatch.setattr(strict_audits, '_run_mode', _run_mode_should_not_run)
+
+    result = strict_audits.run_strict_audits(
+        TestNamespace(
+            mode=['ruff'],
+            refresh_baselines=False,
+            continue_on_failure=False,
+            ruff_config='ruff.toml',
+            markdownlint_config='markdownlint.yaml',
+            mdformat_config='mdformat.toml',
+            vale_config='vale.ini',
+            cache=True,
+            cache_path=str(cache_path),
+        ),
+        root=tmp_path,
+    )
+
+    assert result == 0
+
+
+def test_run_strict_audits_skips_cached_mode_only(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    cache_path = tmp_path / 'strict_audits.json'
+    markdownlint_key = strict_audit_cache.cache_key(['markdownlint'])
+    write_json_document(
+        cache_path,
+        {
+            'version': strict_audit_cache.CACHE_VERSION,
+            'entries': {markdownlint_key: {'fingerprint': 'markdownlint-fresh'}},
+        },
+        indent=2,
+        sort_keys=True,
+        encoding='utf-8',
+        ensure_parent=True,
+    )
+
+    def _fingerprint(_root: Path, *, modes: List[str], **_kwargs: object) -> str:
+        return '{}-fresh'.format(','.join(modes))
+
+    calls = []
+
+    def _run_mode(mode: str, *, args: object, root: Path) -> object:
+        calls.append(mode)
+        return 0, [mode]
+
+    monkeypatch.setattr(strict_audit_cache, 'compute_fingerprint', _fingerprint)
+    monkeypatch.setattr(strict_audits, '_run_mode', _run_mode)
+
+    result = strict_audits.run_strict_audits(
+        TestNamespace(
+            mode=['ruff', 'markdownlint'],
+            refresh_baselines=False,
+            continue_on_failure=False,
+            ruff_config='ruff.toml',
+            markdownlint_config='markdownlint.yaml',
+            mdformat_config='mdformat.toml',
+            vale_config='vale.ini',
+            cache=True,
+            cache_path=str(cache_path),
+        ),
+        root=tmp_path,
+    )
+
+    assert result == 0
+    assert calls == ['ruff']
+    cache_entries = strict_audit_cache.load_strict_audit_cache(cache_path)
+    assert strict_audit_cache.cache_hit(
+        cache_entries,
+        key=strict_audit_cache.cache_key(['ruff']),
+        fingerprint='ruff-fresh',
+    )
+
+
+def test_run_strict_audits_executes_uncached_modes_in_parallel_order(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    calls = []
+
+    def _run_mode(mode: str, *, args: object, root: Path) -> object:
+        calls.append((mode, root))
+        return 0, [mode]
+
+    monkeypatch.setattr(strict_audits, '_run_mode', _run_mode)
+    monkeypatch.setattr(strict_audits, '_strict_audit_workers', lambda mode_count: mode_count)
+
+    result = strict_audits.run_strict_audits(
+        TestNamespace(
+            mode=['ruff', 'mdformat'],
+            refresh_baselines=False,
+            continue_on_failure=False,
+            ruff_config='ruff.toml',
+            markdownlint_config='markdownlint.yaml',
+            mdformat_config='mdformat.toml',
+            vale_config='vale.ini',
+            cache=False,
+            cache_path=None,
+        ),
+        root=tmp_path,
+    )
+
+    assert result == 0
+    assert sorted(calls) == [('mdformat', tmp_path), ('ruff', tmp_path)]
+
+
+def test_emit_summary_includes_mode_elapsed(monkeypatch: pytest.MonkeyPatch) -> None:
+    lines = []
+    monkeypatch.setattr(strict_audits, 'emit_line', lines.append)
+
+    strict_audits._emit_summary(  # noqa: SLF001
+        [{'mode': 'ruff', 'exit_code': 0, 'elapsed': 1.234}]
+    )
+
+    assert lines == ['strict-audit ruff: exit_code=0 elapsed=1.23s']

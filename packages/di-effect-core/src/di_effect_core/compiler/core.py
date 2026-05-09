@@ -13,32 +13,19 @@ import json
 from typing import Any
 from typing import Dict
 from typing import List
+from typing import Optional
 from typing import Tuple
 
-import di_effect_compat.attrs as attrs  # noqa: PLR0402
-from di_effect_core.compiler._shared import _computation_identity
-from di_effect_core.compiler._shared import _DependencySnapshot
-from di_effect_core.compiler._shared import _plan_fingerprint
-from di_effect_core.compiler._shared import _PlanDependency
-from di_effect_core.compiler._shared import _sorted_dependency_identities
-from di_effect_core.compiler._shared import _sorted_snapshot_identities
+import di_effect_compat.runtime.attrs as attrs
 from di_effect_core.computation.core import Computation
 from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.identity import key_display
+from di_effect_core.keys.identity import key_id
 from di_effect_core.keys.normalize import normalize_dep_key
+from di_effect_core.registry.core import Registry
 from di_effect_core.registry.registration import Registration
-from di_effect_core.registry.registry import Registry
+from di_effect_core.runtime.fingerprints.content import digest_text
 from di_effect_core.runtime.lazy import lazy_target
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'ExecutionPlan',
-    'PLAN_SCHEMA_VERSION',
-    'compile_execution_plan',
-]
 
 # ============================================================================
 # Types and Constants
@@ -53,26 +40,7 @@ PLAN_SCHEMA_VERSION = 1
 
 @attrs.frozen
 class ExecutionPlan:
-    """Compiled execution plan for a computation.
-
-    Attributes:
-        plan_id (str): Stored plan id.
-        computation (Computation): Stored computation.
-        dependencies (Tuple['_PlanDependency', ...]): Stored dependencies.
-        precompiled (Tuple[Tuple[str, DepKey, Registration], ...]): Stored precompiled.
-        lazy (Tuple[Tuple[str, DepKey], ...]): Stored lazy.
-        dynamic (Tuple[Tuple[str, Any], ...]): Stored dynamic.
-        dep_snapshot (Tuple['_DependencySnapshot', ...]): Stored dep snapshot.
-        registry_version (int): Stored registry version.
-        graph_version (int): Stored graph version.
-
-    Notes:
-        Fields are grouped by concern: identity (plan_id, computation),
-        resolution buckets (dependencies, precompiled, lazy, dynamic),
-        snapshot data (dep_snapshot), and version guards (registry_version,
-        graph_version).  Merging the three resolution buckets into a single
-        tagged sequence would reduce field count but lose O(1) bucket access.
-    """
+    """Compiled execution plan for a computation."""
 
     plan_id: str
     computation: Computation
@@ -85,11 +53,7 @@ class ExecutionPlan:
     graph_version: int
 
     def to_dict(self) -> dict:
-        """Serialize the execution plan into a JSON-friendly mapping.
-
-        Returns:
-            dict: Dictionary with plan metadata, dependency snapshots, and counts.
-        """
+        """Serialize the execution plan into a JSON-friendly mapping."""
         return {
             'schema_version': PLAN_SCHEMA_VERSION,
             'plan_id': self.plan_id,
@@ -107,22 +71,11 @@ class ExecutionPlan:
         }
 
     def to_json(self) -> str:
-        """Serialize the execution plan to formatted JSON.
-
-        Returns:
-            str: JSON string representation of the plan metadata.
-        """
+        """Serialize the execution plan to formatted JSON."""
         return json.dumps(self.to_dict(), indent=2, sort_keys=True)
 
     def _snapshot_mismatch_counts(self, registry: Registry) -> Tuple[int, int]:
-        """Return snapshot mismatch counts.
-
-        Args:
-            registry (Registry): Input registry.
-
-        Returns:
-            Tuple[int, int]: Computed result.
-        """
+        """Return snapshot mismatch counts."""
         alias_mismatches = 0
         registration_mismatches = 0
         for snapshot in self.dep_snapshot:
@@ -143,15 +96,7 @@ class ExecutionPlan:
         *,
         limit: int = 5,
     ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
-        """Return snapshot mismatch samples.
-
-        Args:
-            registry (Registry): Input registry.
-            limit (int): Input limit.
-
-        Returns:
-            Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]: Computed result.
-        """
+        """Return snapshot mismatch samples."""
         if limit <= 0:
             return [], []
         alias_samples: List[Dict[str, Any]] = []
@@ -183,14 +128,7 @@ class ExecutionPlan:
         return alias_samples, registration_samples
 
     def is_valid(self, registry: Registry) -> bool:
-        """Return True when dependency snapshots still match the registry.
-
-        Args:
-            registry (Registry): Registry to compare against stored snapshots.
-
-        Returns:
-            bool: True when alias and registration snapshots match current registry.
-        """
+        """Return True when dependency snapshots still match the registry."""
         alias_mismatches, registration_mismatches = self._snapshot_mismatch_counts(registry)
         return alias_mismatches == 0 and registration_mismatches == 0
 
@@ -200,16 +138,7 @@ class ExecutionPlan:
         registry_version: int,
         graph_version: int,
     ) -> dict:
-        """Build a compatibility report against current registry state.
-
-        Args:
-            registry (Registry): Registry to compare against stored snapshots.
-            registry_version (int): Current registry version.
-            graph_version (int): Current dependency graph version.
-
-        Returns:
-            dict: Dictionary with mismatch counts and sample discrepancies.
-        """
+        """Build a compatibility report against current registry state."""
         alias_mismatches, registration_mismatches = self._snapshot_mismatch_counts(registry)
         alias_samples, registration_samples = self._snapshot_mismatch_samples(registry)
         return {
@@ -227,16 +156,7 @@ class ExecutionPlan:
         }
 
     def is_compatible(self, registry: Registry, registry_version: int, graph_version: int) -> bool:
-        """Return True when plan versions and snapshots match current state.
-
-        Args:
-            registry (Registry): Registry to compare against stored snapshots.
-            registry_version (int): Current registry version.
-            graph_version (int): Current dependency graph version.
-
-        Returns:
-            bool: True when registry versions match and snapshots are still valid.
-        """
+        """Return True when plan versions and snapshots match current state."""
         if registry_version != self.registry_version:
             return False
         if graph_version != self.graph_version:
@@ -250,17 +170,7 @@ def compile_execution_plan(
     registry_version: int,
     graph_version: int,
 ) -> ExecutionPlan:
-    """Compile a computation into an execution plan.
-
-    Args:
-        computation (Computation): Computation to compile.
-        registry (Registry): Registry used to resolve dependencies.
-        registry_version (int): Current registry version.
-        graph_version (int): Current graph version.
-
-    Returns:
-        ExecutionPlan: ExecutionPlan with dependency snapshots and metadata.
-    """
+    """Compile a computation into an execution plan."""
     # Sort once per compilation; the plan cache (Executor layer) prevents
     # redundant compilations for the same computation + registry version.
     dep_items = tuple(sorted(computation.dep.items(), key=lambda item: str(item[0])))
@@ -375,25 +285,19 @@ def compile_execution_plan(
     )
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 def _fingerprint_payload(
     computation: Computation,
-    dependencies: Tuple[_PlanDependency, ...],
-    dep_snapshot: Tuple[_DependencySnapshot, ...],
+    dependencies: Tuple['_PlanDependency', ...],
+    dep_snapshot: Tuple['_DependencySnapshot', ...],
     registry_version: int,
     graph_version: int,
 ) -> Dict[str, object]:
-    """Build fingerprint payload.
-
-    Args:
-        computation (Computation): Input computation.
-        dependencies (Tuple[_PlanDependency, ...]): Input dependencies.
-        dep_snapshot (Tuple[_DependencySnapshot, ...]): Input dep snapshot.
-        registry_version (int): Input registry version.
-        graph_version (int): Input graph version.
-
-    Returns:
-        Dict[str, object]: Computed result.
-    """
+    """Build fingerprint payload."""
     return {
         'schema_version': PLAN_SCHEMA_VERSION,
         'computation': _computation_identity(computation),
@@ -402,3 +306,86 @@ def _fingerprint_payload(
         'dependencies': _sorted_dependency_identities(dependencies),
         'snapshots': _sorted_snapshot_identities(dep_snapshot),
     }
+
+
+@attrs.frozen
+class _PlanDependency:
+    name: str
+    dep_type: Any
+    requested_key: Optional[DepKey]
+    dep_key: Optional[DepKey]
+    reg: Optional[Registration]
+    reg_version: Optional[int]
+    is_lazy: bool = False
+
+
+@attrs.frozen
+class _DependencySnapshot:
+    requested: DepKey
+    resolved: DepKey
+    version: Optional[int]
+
+
+def _computation_identity(computation: Computation) -> Dict[str, Optional[object]]:
+    """Return computation identity."""
+    fn = getattr(computation, '_fn', computation)
+    name = getattr(fn, '__name__', None)
+    qualname = getattr(fn, '__qualname__', None) or name or type(fn).__name__
+    module = getattr(fn, '__module__', None) or type(fn).__module__
+    code = getattr(fn, '__code__', None)
+    filename = getattr(code, 'co_filename', None) if code else None
+    firstlineno = getattr(code, 'co_firstlineno', None) if code else None
+    return {
+        'module': module,
+        'qualname': qualname,
+        'name': name or qualname,
+        'filename': filename,
+        'firstlineno': firstlineno,
+    }
+
+
+def _dependency_identity(dep: _PlanDependency) -> Dict[str, Optional[object]]:
+    """Return dependency identity."""
+    return {
+        'name': dep.name,
+        'requested_key': key_id(dep.requested_key) if dep.requested_key is not None else None,
+        'resolved_key': key_id(dep.dep_key) if dep.dep_key is not None else None,
+        'registration_version': dep.reg_version,
+        'is_lazy': dep.is_lazy,
+    }
+
+
+def _snapshot_identity(snapshot: _DependencySnapshot) -> Dict[str, Optional[object]]:
+    """Return snapshot identity."""
+    return {
+        'requested_key': key_id(snapshot.requested),
+        'resolved_key': key_id(snapshot.resolved),
+        'registration_version': snapshot.version,
+    }
+
+
+def _sorted_dependency_identities(
+    dependencies: Tuple[_PlanDependency, ...],
+) -> List[Dict[str, Optional[object]]]:
+    """Return dependency identities in plan order."""
+    return [_dependency_identity(dep) for dep in dependencies]
+
+
+def _sorted_snapshot_identities(
+    snapshots: Tuple[_DependencySnapshot, ...],
+) -> List[Dict[str, Optional[object]]]:
+    """Return snapshot identities sorted by requested and resolved key."""
+    entries = [_snapshot_identity(snapshot) for snapshot in snapshots]
+    return sorted(
+        entries,
+        key=lambda item: (
+            item.get('requested_key') or '',
+            item.get('resolved_key') or '',
+        ),
+    )
+
+
+def _plan_fingerprint(payload: Dict[str, object]) -> str:
+    """Return a deterministic plan fingerprint for a JSON-safe payload."""
+    data = json.dumps(payload, sort_keys=True, separators=(',', ':'))
+    return digest_text(data)

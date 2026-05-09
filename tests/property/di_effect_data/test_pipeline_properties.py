@@ -7,7 +7,7 @@
 import pytest
 
 # ============================================================================
-# Helpers
+# Test Data
 # ============================================================================
 
 pytestmark = pytest.mark.property
@@ -18,10 +18,10 @@ pytestmark = pytest.mark.property
 
 
 def test_deterministic_edges_unique() -> None:
+    import hypothesis.strategies as st
     from hypothesis import HealthCheck
     from hypothesis import given
     from hypothesis import settings
-    from hypothesis import strategies as st
 
     from di_effect_data.pipeline.spec.core import PipelineSpec
     from tests._factories import step_spec_factory
@@ -44,7 +44,7 @@ def test_deterministic_edges_unique() -> None:
             max_size=12,
         ),
     )
-    def _check(step_names, edge_indexes) -> None:
+    def _check(step_names: object, edge_indexes: object) -> None:
         names = step_names[:]
         steps = [step_spec_factory(name=name) for name in names]
         edges = [(names[a], names[b]) for a, b in edge_indexes if a < len(names) and b < len(names)]
@@ -58,10 +58,10 @@ def test_deterministic_edges_unique() -> None:
 
 
 def test_ordered_steps_respect_dependencies() -> None:
+    import hypothesis.strategies as st
     from hypothesis import HealthCheck
     from hypothesis import given
     from hypothesis import settings
-    from hypothesis import strategies as st
 
     from di_effect_data.pipeline.spec.core import PipelineSpec
     from tests._factories import step_spec_factory
@@ -84,7 +84,7 @@ def test_ordered_steps_respect_dependencies() -> None:
             max_size=12,
         ),
     )
-    def _check(step_names, edge_indexes) -> None:
+    def _check(step_names: object, edge_indexes: object) -> None:
         names = step_names[:]
         steps = [step_spec_factory(name=name) for name in names]
         edges = [
@@ -105,9 +105,9 @@ def test_ordered_steps_respect_dependencies() -> None:
 
 
 def test_validation_reports_unknown_edges() -> None:
+    import hypothesis.strategies as st
     from hypothesis import assume
     from hypothesis import given
-    from hypothesis import strategies as st
 
     from di_effect_data.pipeline.spec.core import PipelineSpec
     from tests._factories import step_spec_factory
@@ -119,7 +119,7 @@ def test_validation_reports_unknown_edges() -> None:
     )
 
     @given(st.lists(name_strategy, min_size=1, max_size=6, unique=True), name_strategy)
-    def _check(step_names, extra_name: str) -> None:
+    def _check(step_names: object, extra_name: str) -> None:
         assume(extra_name not in step_names)
         steps = [step_spec_factory(name=name) for name in step_names]
         edges = [(step_names[0], extra_name)]
@@ -131,8 +131,8 @@ def test_validation_reports_unknown_edges() -> None:
 
 
 def test_validation_detects_cycle() -> None:
+    import hypothesis.strategies as st
     from hypothesis import given
-    from hypothesis import strategies as st
 
     from di_effect_data.pipeline.spec.core import PipelineSpec
     from tests._factories import step_spec_factory
@@ -144,7 +144,7 @@ def test_validation_detects_cycle() -> None:
     )
 
     @given(st.lists(name_strategy, min_size=2, max_size=6, unique=True))
-    def _check(step_names) -> None:
+    def _check(step_names: object) -> None:
         steps = [step_spec_factory(name=name) for name in step_names]
         first, second = step_names[0], step_names[1]
         spec = PipelineSpec(name='prop', steps=steps, edges=[(first, second), (second, first)])
@@ -155,8 +155,8 @@ def test_validation_detects_cycle() -> None:
 
 
 def test_run_context_resolution_property() -> None:
+    import hypothesis.strategies as st
     from hypothesis import given
-    from hypothesis import strategies as st
 
     from di_effect_data.pipeline.spec.core import PipelineSpec
     from tests._factories import run_context_factory
@@ -207,11 +207,11 @@ def test_granularity_from_seconds_bounds() -> None:
     from hypothesis import given
     from hypothesis import strategies as st
 
-    import di_effect_data.pipeline.spec.normalization as pipeline_module
+    import di_effect_data.pipeline.spec.schedule as schedule_module
 
     @given(st.floats(allow_nan=False, allow_infinity=False, min_value=-100000, max_value=1000000))
     def _check(value: float) -> None:
-        result = pipeline_module._granularity_from_seconds(value)
+        result = schedule_module._granularity_from_seconds(value)
         if value <= 0:
             assert result is None
         else:
@@ -221,12 +221,12 @@ def test_granularity_from_seconds_bounds() -> None:
 
 
 def test_infer_schedule_granularity_from_fields_invariants() -> None:
+    import hypothesis.strategies as st
     from hypothesis import HealthCheck
     from hypothesis import given
     from hypothesis import settings
-    from hypothesis import strategies as st
 
-    import di_effect_data.pipeline.spec.normalization as pipeline_module
+    import di_effect_data.pipeline.spec.schedule as schedule_module
 
     token = st.sampled_from(['*', '1', '2', '10'])
 
@@ -234,7 +234,7 @@ def test_infer_schedule_granularity_from_fields_invariants() -> None:
     @given(token, token, token, token)
     def _check(hour: str, day: str, month: str, dow: str) -> None:
         schedule = f'0 {hour} {day} {month} {dow}'
-        result = pipeline_module._infer_schedule_granularity_from_fields(schedule)
+        result = schedule_module.infer_schedule_granularity_from_fields(schedule)
         expected = None
         if dow != '*' and day == '*':
             expected = 'week'

@@ -55,10 +55,16 @@ changes or separately classified change units before implementation.
 - Affected code/tests:
 
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/dirty_worktree_handoff.py`
-  - `scripts/git/handoff_task_worktree.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/cli/handoff_task_worktree.py
+    ```
+
   - `tests/unit/di_effect_tooling/test_dirty_worktree_handoff.py`
-  - `tests/unit/scripts/test_handoff_task_worktree.py`
+  - `tests/unit/di_effect_tooling/repo/task_worktree/cli/test_handoff_task_worktree.py`
 
 - Interfaces, migrations, or operational risks:
 
-  - low risk; the new path is explicit and opt-in, and normal clean-task retirement remains unchanged
+  - low risk; the new path is explicit and opt-in, and normal clean-task retirement remains
+    unchanged

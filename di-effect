@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+DI_EFFECT_REPO_ROOT="${DI_EFFECT_REPO_ROOT:-$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)}"
+export DI_EFFECT_REPO_ROOT
+
+if [ -n "${DI_EFFECT_PYTHON:-}" ]; then
+  _DI_EFFECT_PYTHON="${DI_EFFECT_PYTHON}"
+elif [ -x "${DI_EFFECT_REPO_ROOT}/.pixi/envs/di-effect/bin/python3.12" ]; then
+  _DI_EFFECT_PYTHON="${DI_EFFECT_REPO_ROOT}/.pixi/envs/di-effect/bin/python3.12"
+else
+  _DI_EFFECT_PYTHON="python3"
+fi
+
+_DI_EFFECT_PYTHONPATH="${DI_EFFECT_REPO_ROOT}"
+for _DI_EFFECT_SRC in "${DI_EFFECT_REPO_ROOT}"/packages/*/src; do
+  if [ -d "${_DI_EFFECT_SRC}" ]; then
+    _DI_EFFECT_PYTHONPATH="${_DI_EFFECT_PYTHONPATH}:${_DI_EFFECT_SRC}"
+  fi
+done
+if [ -n "${PYTHONPATH:-}" ]; then
+  export PYTHONPATH="${_DI_EFFECT_PYTHONPATH}:${PYTHONPATH}"
+else
+  export PYTHONPATH="${_DI_EFFECT_PYTHONPATH}"
+fi
+
+exec "${_DI_EFFECT_PYTHON}" -m di_effect_cli.doctor "$@"

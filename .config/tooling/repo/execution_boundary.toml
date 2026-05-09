@@ -11,11 +11,11 @@ updated = "2026-03-29"
 justfile = "justfile"
 pre_commit_hook = ".githooks/pre-commit"
 pre_push_hook = ".githooks/pre-push"
-ci_pipeline = "scripts/run/run_ci_pipeline.py"
-git_policy = ".config/tooling/agents/git.toml"
-unattended_git_policy = ".config/tooling/agents/git.unattended.toml"
-interactive_profile = ".config/tooling/agents/profiles/interactive.toml"
-unattended_profile = ".config/tooling/agents/profiles/unattended.toml"
+ci_pipeline = "packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py"
+git_policy = ".config/tooling/control_plane/git.toml"
+unattended_git_policy = ".config/tooling/control_plane/git.unattended.toml"
+interactive_profile = ".config/tooling/control_plane/profiles/interactive.toml"
+unattended_profile = ".config/tooling/control_plane/profiles/unattended.toml"
 
 [recipes]
 gate_default_service = "gate-dev"
@@ -33,7 +33,7 @@ docker_required = [
   "ci-fast",
   "ci-strict",
   "ci-autofix",
-  "ci-autopilot-detect",
+  "ci-autopilot-scan",
   "ci-autopilot-sync",
   "gitleaks",
   "cross-platform-check",
@@ -94,7 +94,7 @@ ci = "gate-ci"
 ci-fast = "gate-ci"
 ci-strict = "gate-ci"
 ci-autofix = "gate-ci"
-ci-autopilot-detect = "gate-ci"
+ci-autopilot-scan = "gate-ci"
 ci-autopilot-sync = "gate-ci"
 test = "gate-ci"
 test-fast = "gate-ci"
@@ -131,40 +131,38 @@ data-platform = "gate-docs"
 [markers.pre_commit]
 required = [
   "DOCKER_GATE_SERVICE",
-  "_ensure_docker_gate",
-  "DI_EFFECT_ALLOW_HOST_GATES",
+  "coordination.ensure_docker_gate",
+  "hook_settings.hook_pre_commit_proof",
   "_run_with_index_lock_retry",
 ]
 
 [markers.pre_push]
 required = [
   "DOCKER_GATE_SERVICE",
-  "_ensure_docker_gate",
-  "DI_EFFECT_PRE_PUSH_STRICT",
-  "--check-hosted-templates",
+  "coordination.ensure_docker_gate",
+  "hook_settings.hook_pre_push_proof",
 ]
 
 [markers.ci_pipeline]
 required = [
-  "_enforce_docker_gate_policy",
-  "DI_EFFECT_ALLOW_HOST_GATES",
+  "enforce_docker_gate_policy",
+  "HOOKS_ENV",
   "DI_EFFECT_IN_DOCKER_GATE",
   "Local CI pipeline must run inside Docker gate.",
 ]
 
 [hooks.pre_commit]
 host_safe_steps = [
-  "universal_gate_mirror",
+  "skill_activation_routing",
 ]
 
 [hooks.pre_push]
 host_safe_steps = [
   "collaboration_hardening_check",
-  "universal_gate_mirror",
   "policy_fast_changed_only",
+  "policy_full_triggered",
   "changed_tests_fast",
   "hosted_ci_template_sync_check",
-  "hosted_ci_template_logic_consistency",
 ]
 
 [unattended_policy.expected]
@@ -175,8 +173,8 @@ auto_commit = true
 auto_push = false
 
 [collaboration_profiles]
-interactive_pre_commit_command = "python -m scripts.run.run_universal_gate --stage commit --execute --source agent_profile_interactive"
-unattended_pre_commit_command = "python -m scripts.run.run_universal_gate --stage commit --execute --source agent_profile_unattended"
+interactive_pre_commit_command = "di-effect control-plane check skill-activation --working-tree-scope"
+unattended_pre_commit_command = "di-effect control-plane check skill-activation --working-tree-scope"
 unattended_alignment_keys = [
   "branch_strategy",
   "auto_include_unrelated",
@@ -189,3 +187,16 @@ unattended_alignment_keys = [
 
 [collaboration_profiles.shared_expected]
 protect_shared_worktree_branch_switch = true
+
+[module_execution]
+package_src_globs = [
+  "packages/*/src",
+]
+text_surface_globs = [
+  "justfile",
+  ".config/tooling/**/*.toml",
+  "packages/**/pkgdata/**/*.toml",
+]
+run_configuration_globs = [
+  ".config/ide/pycharm/runConfigurations/*.xml",
+]

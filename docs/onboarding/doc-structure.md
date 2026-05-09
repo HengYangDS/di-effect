@@ -53,12 +53,12 @@ Key entries:
 - [docs/onboarding/how-to-read.md](how-to-read.md): Reading strategies and paths.
 - [docs/operations/](../operations/): Operations guides and generated registry views (start with
   [notice.md](../operations/notice.md)).
-- [operations/registry-guide.md](../operations/registry-guide.md): Document registry view
-  (canonical generated index).
+- [operations/registry-guide.md](../operations/registry-guide.md): Document registry view (canonical
+  generated index).
 - [operations/notice.md](../operations/notice.md): SSOT context and validation tools.
 - [docs/index.rst](../index.rst): Sphinx index.
-- [docs/architecture/](../architecture/): Core design surfaces (see [Architecture README](../architecture/README.md) and
-  the registry for the full list).
+- [docs/architecture/](../architecture/): Core design surfaces (see
+  [Architecture README](../architecture/README.md) and the registry for the full list).
 - [adr/README.md](../adr/README.md): Architecture Decision Records hub.
 - [adr/adr-index.md](../adr/adr-index.md): Active ADR index and status.
 - [docs/adr/archive/](../adr/archive/): Superseded ADRs.
@@ -96,14 +96,17 @@ See [ADR Index (di-effect-core)](../adr/adr-index.md) for the canonical list and
 
 ## Guides
 
-- [**reference/**](../guides/reference/): Quick ref, cheatsheet, glossary, runbooks (large docs split into section folders).
-- [**design/**](../guides/design/): Style guide, organization (style guide split into section folder).
-- [**usage/**](../guides/usage/): Code examples, migration, enterprise (migration + application patterns split into
-  section folders).
+- [**reference/**](../guides/reference/): Quick ref, cheatsheet, glossary, runbooks (large docs
+  split into section folders).
+- [**design/**](../guides/design/): Style guide, organization (style guide split into section
+  folder).
+- [**usage/**](../guides/usage/): Code examples, migration, enterprise (migration + application
+  patterns split into section folders).
 - [**fp/**](../guides/fp/): Functional patterns.
-- [**perf/**](../guides/perf/): Benchmarks, tuning, monitoring (metrics + troubleshooting split into section folders).
-- [**data-platform/**](../guides/data-platform/): DSL, adapters, connectors, PIT/CDC, operations (large guides split into
+- [**perf/**](../guides/perf/): Benchmarks, tuning, monitoring (metrics + troubleshooting split into
   section folders).
+- [**data-platform/**](../guides/data-platform/): DSL, adapters, connectors, PIT/CDC, operations
+  (large guides split into section folders).
 
 ---
 

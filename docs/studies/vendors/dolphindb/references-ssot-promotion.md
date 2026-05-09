@@ -18,9 +18,12 @@ Goal: map research conclusions to SSOT targets and define promotion prerequisite
 
 ### DDB-17.10.02 Promotion steps
 
-- Confirm evidence pack completeness per DDB-09.01 in [`poc-planning-evidence-pack.md`](poc-planning-evidence-pack.md).
-- Verify SDK and plugin baselines per DDB-01.09 in [`fit-assessment-version-facts.md`](fit-assessment-version-facts.md).
-- Validate plugin inventory and catalog endpoint per DDB-03.09 in [`integration-ecosystem.md`](integration-ecosystem.md).
+- Confirm evidence pack completeness per DDB-09.01 in
+  [`poc-planning-evidence-pack.md`](poc-planning-evidence-pack.md).
+- Verify SDK and plugin baselines per DDB-01.09 in
+  [`fit-assessment-version-facts.md`](fit-assessment-version-facts.md).
+- Validate plugin inventory and catalog endpoint per DDB-03.09 in
+  [`integration-ecosystem.md`](integration-ecosystem.md).
 - Apply SSOT edits only after acceptance thresholds are met per DDB-07.05 in
   [`poc-planning-acceptance-metrics.md`](poc-planning-acceptance-metrics.md).
 - Link SSOT updates back to research evidence in release notes and POC artifacts.

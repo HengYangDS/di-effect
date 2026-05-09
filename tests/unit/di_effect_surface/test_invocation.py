@@ -1,26 +1,25 @@
-"""Tests for di_effect_surface.invocation."""
+"""Tests for di_effect_surface.context.invocation."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-from pyrsistent import pmap
-
+from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_core.events.context import current_event_context
 from di_effect_core.keys.core import NameKey
 from di_effect_core.scope.manager import ScopeManager
-from di_effect_surface.invocation import DEFAULT_INVOCATION_KEY
-from di_effect_surface.invocation import InvocationContext
-from di_effect_surface.invocation import get_invocation_context
-from di_effect_surface.invocation import invocation_context_from_mapping
-from di_effect_surface.invocation import invocation_context_scope
+from di_effect_surface.context.invocation import DEFAULT_INVOCATION_KEY
+from di_effect_surface.context.invocation import InvocationContext
+from di_effect_surface.context.invocation import get_invocation_context
+from di_effect_surface.context.invocation import invocation_context_from_mapping
+from di_effect_surface.context.invocation import invocation_context_scope
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_invocation_context_normalization():
+def test_invocation_context_normalization() -> None:
     context = InvocationContext(
         request_id=' req ',
         user_id=' user ',
@@ -31,10 +30,10 @@ def test_invocation_context_normalization():
     assert context.request_id == 'req'
     assert context.user_id == 'user'
     assert context.trace_id == 'trace'
-    assert context.metadata == pmap({'origin': 'surface'})
+    assert context.metadata == map_backend({'origin': 'surface'})
 
 
-def test_invocation_context_from_mapping_extracts_ids():
+def test_invocation_context_from_mapping_extracts_ids() -> None:
     context = invocation_context_from_mapping(
         {
             'X-Request-Id': ' req ',
@@ -47,10 +46,10 @@ def test_invocation_context_from_mapping_extracts_ids():
     assert context.request_id == 'req'
     assert context.user_id == 'user'
     assert context.trace_id == 'trace'
-    assert context.metadata == pmap({'source': 'mapping'})
+    assert context.metadata == map_backend({'source': 'mapping'})
 
 
-def test_invocation_context_scope_binds_alias_and_event_context():
+def test_invocation_context_scope_binds_alias_and_event_context() -> None:
     context = InvocationContext(request_id='req-1', trace_id='trace-1')
     marker = object()
 

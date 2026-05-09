@@ -33,7 +33,7 @@ Configure limits per injector instance:
 ```python
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 config = DIConfig(
     limits=ResourceLimits(
@@ -61,7 +61,7 @@ from di_effect_core.constants import MAX_RESOLUTION_DEPTH
 from di_effect_core.constants import MAX_SINGLETON_CACHE_SIZE
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 config = DIConfig(
     limits=ResourceLimits(
@@ -88,7 +88,7 @@ Disable enforcement by setting limits to `None` (not recommended in production):
 ```python
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 config = DIConfig(
     limits=ResourceLimits(
@@ -177,8 +177,8 @@ injector = Injector(config=config)
 
 **Symptom**: `FactoryTimeoutError` during dependency creation.
 
-**Note**: Core does not enforce factory timeouts; this error is raised by timeout wrappers in
-di-effect-perf or custom application guards.
+**Note**: Core does not enforce factory timeouts; this error is raised by wrappers in
+`di_effect_core.runtime.resilience` or custom application guards.
 
 **Analysis**:
 
@@ -210,7 +210,7 @@ Use `Injector.resolve_with_metrics()` to track resource utilization:
 import logging
 
 from di_effect_core.injector.config import DIConfig
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 logging.basicConfig(level="INFO", format="%(message)s")
 logger = logging.getLogger(__name__)
@@ -397,7 +397,7 @@ injector = Injector(config=config)
 ```python
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 # Create custom limits
 config = DIConfig(
@@ -418,9 +418,12 @@ config_dict = config.to_dict()
 
 ## See Also
 
-- [Architecture Decision Record: Resource
-  Limits](../../adr/accepted/adr-036-resource-limits-placement.md)
+- [Architecture Decision Record: Resource Limits][ref-1]
 - Resource Limit Exceptions:
-  [`packages/di-effect-core/src/di_effect_core/exceptions/resource.py`](../../../packages/di-effect-core/src/di_effect_core/exceptions/resource.py)
+  `packages/di-effect-core/src/di_effect_core/exceptions/runtime/_resource_limit.py`
+  ([source][ref-2])
 - [Benchmark Guide](benchmarks.md)
 - [Metrics Aggregation Guide](metrics-aggregation.md)
+
+[ref-1]: ../../adr/accepted/adr-036-resource-limits-placement.md
+[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/runtime/_resource_limit.py

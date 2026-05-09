@@ -96,23 +96,18 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Type Hints**: Public APIs must be typed
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#code-standards)).
-- **Immutability**: Core objects favor
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  where appropriate
-  ([ADR-001](adr-001-immutability.md)).
+  ([Guidelines: Context + Rationale (Docs Mirror)][ref-1]).
+- **Immutability**: Core objects favor [`di_effect_compat.runtime.attrs.frozen`][ref-2] where
+  appropriate ([ADR-001](adr-001-immutability.md)).
 - **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
-- **Dependency reuse**: Use makefun/wrapt from [`pyproject.toml`](../../../pyproject.toml) for signature-safe helpers.
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-3] for simple value
+  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-4]).
+- **Dependency reuse**: Use makefun/wrapt from [`pyproject.toml`](../../../pyproject.toml) for
+  signature-safe helpers.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a goal.
 
 **Continued**:
@@ -260,7 +255,7 @@ Notes:
 import inspect
 from typing import Callable, Type
 
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 from di_effect_core.types import T
 
@@ -284,3 +279,8 @@ Notes:
 | 2.3     | 2026-01-29 | Reinforce app-layer minimization and dependency policy |
 | 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC        |
 | 1.0     | 2026-01-21 | Initial constructor injection decision                 |
+
+[ref-1]: ../../../rules/guidelines/context_rationale.md#code-standards
+[ref-2]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-3]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-4]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

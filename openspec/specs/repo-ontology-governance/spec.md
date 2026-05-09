@@ -12,11 +12,13 @@ Tracked governance for repo-wide asset identity, canonical plane mapping, and on
 
 ### Requirement: Repo Asset Identity Is Typed And Path-Independent
 
-The repository MUST assign canonical identity through typed asset IDs and declared asset kinds rather than through raw filesystem paths alone.
+The repository MUST assign canonical identity through typed asset IDs and declared asset kinds
+rather than through raw filesystem paths alone.
 
 #### Scenario: Asset identity survives path reorganization
 
-- GIVEN a package, tool shell, proof set, document, or resource pack moves within its governed surface
+- GIVEN a package, tool shell, proof set, document, or resource pack moves within its governed
+  surface
 - WHEN maintainers reconcile the repo control plane
 - THEN the asset MUST retain its canonical typed ID
 - AND the path change MUST be treated as storage relocation rather than identity replacement
@@ -44,9 +46,27 @@ their own domains.
 - AND downstream docs, reports, schemas, and telemetry MAY project those registries but MUST NOT
   become the canonical owner surface
 
+#### Scenario: deprecated-term gate stays vocabulary-driven
+
+- GIVEN active-scope governance needs retired terms, replacements, contextual exemptions, or scanned
+  target surfaces
+- WHEN the repository enforces terminology drift prevention
+- THEN it MUST resolve that policy from `.config/tooling/repo/meta/vocabulary.toml`
+- AND check-specific scripts MUST NOT hardcode a second divergent deprecated-term registry
+
+#### Scenario: staged ontology retirement stays registry-driven
+
+- GIVEN a retired ontology term still exists in bounded compatibility or migration shells
+- WHEN the repository tracks its retirement
+- THEN `.config/tooling/repo/meta/vocabulary.toml` MUST model whether that term is blocking or
+  observe-only
+- AND any target-path narrowing for that term MUST also live in the same registry instead of being
+  hardcoded in a check script
+
 ### Requirement: Top-Level Surfaces Map To Stable Repo Planes
 
-The repository MUST classify governed top-level surfaces as `Truth`, `Rule`, `Realization`, `Proof`, or `State` before any derived package, workflow, or documentation grouping is applied.
+The repository MUST classify governed top-level surfaces as `Truth`, `Rule`, `Realization`, `Proof`,
+or `State` before any derived package, workflow, or documentation grouping is applied.
 
 #### Scenario: Canonical plane mapping stays single-valued
 
@@ -54,7 +74,8 @@ The repository MUST classify governed top-level surfaces as `Truth`, `Rule`, `Re
   [`.config/tooling/repo/meta/README.md`](../../../.config/tooling/repo/meta/README.md),
   [`packages/`](../../../packages/), [`tests/`](../../../tests/), and `var/`
 - WHEN the repo ontology is evaluated
-- THEN those surfaces MUST resolve respectively to `Truth`, `Rule`, `Realization`, `Proof`, and `State`
+- THEN those surfaces MUST resolve respectively to `Truth`, `Rule`, `Realization`, `Proof`, and
+  `State`
 - AND no governed surface MUST have more than one canonical plane assignment at the same time
 
 #### Scenario: Derived groupings do not replace canonical planes
@@ -66,11 +87,13 @@ The repository MUST classify governed top-level surfaces as `Truth`, `Rule`, `Re
 
 ### Requirement: Derived Projections Never Become Canonical Truth
 
-The repository MUST treat catalogs, architecture renderings, indexes, manifests, and generated views as derived projections that can be rebuilt from canonical sources.
+The repository MUST treat catalogs, architecture renderings, indexes, manifests, and generated views
+as derived projections that can be rebuilt from canonical sources.
 
 #### Scenario: Generated view conflicts with canonical input
 
-- GIVEN a generated catalog, architecture diagram, or manifest conflicts with canonical repo-ontology inputs
+- GIVEN a generated catalog, architecture diagram, or manifest conflicts with canonical
+  repo-ontology inputs
 - WHEN maintainers evaluate the conflict
 - THEN the canonical inputs MUST remain authoritative
 - AND the derived view MUST be regenerated or corrected instead of promoted to truth
@@ -91,7 +114,7 @@ semantic owners.
 #### Scenario: Non-package source scope contract stays RepoOS-aligned
 
 - GIVEN a boundary contract row for [`tests/`](../../../tests/), [`examples/`](../../../examples/),
-  [`scripts/`](../../../scripts/README.md), or [`tools/`](../../../tools/README.md)
+  package-owned command-plane sources, or [`tools/`](../../../tools/README.md)
 - WHEN repository policy loads that row
 - THEN the row MUST declare a typed source scope ID with the correct RepoOS asset-kind prefix
 - AND the declared source surface role MUST be valid for that asset kind in RepoOS
@@ -119,43 +142,48 @@ owning `Assembly` IDs so intra-assembly structure stays typed when paths or pack
 
 - GIVEN maintainers move files between governed directories inside one assembly
 - WHEN they keep the same module-scope identity and update owned paths
-- THEN the repository MUST treat that as internal storage relocation instead of semantic
-  replacement
+- THEN the repository MUST treat that as internal storage relocation instead of semantic replacement
 - AND downstream proofs MUST continue to resolve the contract through the stable typed IDs
 
 #### Scenario: MCP entrypoints consume repo helpers through declared module scopes
 
-- GIVEN [`mcp/cli.py`](../../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py)
-  or [`mcp/__main__.py`](../../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/__main__.py)
+- GIVEN
+  [`mcp/cli/api.py`][ref-1]
+  or [`mcp/__main__.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/__main__.py)
   need repo-root, PYTHONPATH, or local work-provider runtime probe helpers
 - WHEN maintainers wire those helpers into MCP entrypoints
 - THEN the entrypoints MUST consume them through declared MCP runtime adapter modules instead of
   undeclared direct imports from repo-support or work-tracking helpers
-- AND [`module_dependency_contracts.toml`](../../../../../.config/tooling/repo/module_dependency_contracts.toml)
+- AND
+  [`module_dependency_contracts.toml`][ref-2]
   MUST classify repo-owned inventory loaders such as
   `di_effect_tooling.repo.runbook_registry_inventory` under a declared typed module scope
 - AND the module dependency contract check MUST pass without undefined same-assembly target scopes
   for those MCP surfaces
 
-### Requirement: Semantic Compatibility Surfaces Bind To Canonical Imports And Active Retirement Changes
+### Requirement: Semantic Identifier Review Rejects Generic Compatibility Surfaces
 
-The repository MUST treat semantic compatibility-surface modules as temporary alias surfaces bound
-to a canonical import, bounded sunset, public migration notice, active OpenSpec retirement change,
-and explicit legacy-import allowlist rather than as open-ended naming exceptions.
+The repository MUST not model non-`py36+` compatibility shims as semantic naming exceptions.
+Semantic identifier review policy supports only `retain` and `rename_planned`; generic
+compatibility-surface rows, sunset registries, migration notices, and deprecated-import allowlists
+are forbidden.
 
-#### Scenario: compatibility-surface policy row declares lifecycle metadata
+#### Scenario: retired compatibility-surface section or decision survives
 
-- GIVEN a semantic identifier review policy row with `decision = "compatibility_surface"`
+- GIVEN a semantic identifier review payload still contains the retired `compatibility_surface`
+  table or a module row with `decision = "compatibility_surface"`
+- WHEN repository policy loads that payload
+- THEN policy loading MUST fail
+- AND maintainers MUST delete the shim or migrate callers to the canonical module instead of
+  preserving a second import authority
+
+#### Scenario: retired shim metadata survives on a reviewed module row
+
+- GIVEN a semantic identifier review module row still carries `canonical_import`, `owner`, `sunset`,
+  `notice_path`, `change_slug`, or `allowed_deprecated_import_paths`
 - WHEN repository policy loads that row
-- THEN the row MUST declare `candidate`, `canonical_import`, `owner`, `sunset`, `notice_path`, `change_slug`, and `allowed_legacy_import_paths`
-- AND `change_slug` MUST resolve to an active change directory under `openspec/changes/<slug>/`
-
-#### Scenario: shim retirement removes the exception instead of freezing legacy precedent
-
-- GIVEN maintainers remove a compatibility-surface module after downstream migration completes
-- WHEN they retire the linked shim and close the linked change
-- THEN the compatibility-surface policy row MUST be removed
-- AND the canonical import MUST remain the only live semantic owner
+- THEN policy loading MUST fail
+- AND the row MUST be rewritten as `retain` or `rename_planned`, or deleted entirely
 
 ### Requirement: Repo Meta Authority Contracts Keep Governed Subjects Single-Sourced
 
@@ -206,3 +234,6 @@ not drift across policy surfaces.
 - WHEN the loader raises its diagnostic
 - THEN the error MUST still identify the offending field
 - AND strict validation semantics MUST NOT be weakened only to deduplicate helper logic
+
+[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/cli/entrypoint/application.py
+[ref-2]: ../../../.config/tooling/repo/module_dependency_contracts.toml

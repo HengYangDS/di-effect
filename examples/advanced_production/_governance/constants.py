@@ -1,7 +1,7 @@
 """Constants for the stage 2 governance example."""
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 PIPELINE_NAME = 'a_share_stage2_governance'

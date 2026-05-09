@@ -8,8 +8,8 @@
 Compat raw-import bans are owned by `compat_capability_authority`, while typing backport rules are
 owned by python-version compatibility policy.
 
-Keeping a standalone `compat_imports` policy means the repository keeps solving drift after the
-fact instead of removing the duplicated authority. That is the wrong shape for governed policy.
+Keeping a standalone `compat_imports` policy means the repository keeps solving drift after the fact
+instead of removing the duplicated authority. That is the wrong shape for governed policy.
 
 ---
 
@@ -18,8 +18,7 @@ fact instead of removing the duplicated authority. That is the wrong shape for g
 In scope:
 
 - Retire `.config/tooling/repo/compat_imports.toml` and its loader/test surfaces.
-- Derive compat raw-import bans and same-name shim bans directly from
-  `compat_capability_authority`.
+- Derive compat raw-import bans and same-name shim bans directly from `compat_capability_authority`.
 - Move typing-backport symbols, canonical module, dependency requirement, and extra root coverage
   into `py36_compat`.
 - Refactor `check_compat_imports` to read only the canonical authority policies.
@@ -57,10 +56,20 @@ changes or separately classified change units before implementation.
   - `.config/tooling/repo/config_layout.toml`
   - `.config/tooling/repo/py36_compat.toml`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/py36_compat_policy.py`
-  - `scripts/checks/check_compat_imports.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/imports/portability.py
+    ```
+
   - `tests/unit/di_effect_tooling/test_py36_compat_policy.py`
-  - `tests/unit/scripts/test_check_compat_imports.py`
-  - `tests/unit/scripts/test_check_config_layout.py`
+  - Path:
+
+    ```text
+    tests/unit/di_effect_tooling/repo/governance_kernel/checks/test_check_wrapper_contracts.py
+    ```
+
+  - `tests/unit/di_effect_tooling/repo/config/`
   - `openspec/specs/proof-baseline/spec.md`
 
 - Interfaces, migrations, or operational risks:

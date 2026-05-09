@@ -7,15 +7,15 @@
 - **Decision Date**: 2026-01-22
 - **Updated**: 2026-01-26
 - **Latest Version**: 2.2
-- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Module / configuration layer
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Module / configuration
+  layer
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines the config adapter layer and syntax sugar policy for
-> configuration; operator syntax sugar is governed by
-> [ADR-022](adr-022-operator-overloading.md); core
-> [`Effect`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py) semantics are
-> unchanged.
+> configuration; operator syntax sugar is governed by [ADR-022](adr-022-operator-overloading.md);
+> core [`Effect`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py) semantics
+> are unchanged.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -70,19 +70,16 @@ without compromising type safety?
 - Clear boundary between config layer and core APIs.
 - Validation and mapping tools for configuration input.
 - Use standard formats (TOML/JSON/.env) with existing parsers/backports, not custom parsers.
-- Map configuration into typed
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  objects before execution.
+- Map configuration into typed [`di_effect_compat.runtime.attrs.frozen`][ref-1] objects before
+  execution.
 - Support layered config (defaults, env overrides, secrets) without custom DSLs.
 
 ### Assumptions
 
 - **Optional layer**: Config adapter is opt-in; core runs without it.
-- **Validation first**: Config is validated before
-  [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) execution.
-- **Typed models**: Config maps to
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  or validated models.
+- **Validation first**: Config is validated before [`Injector`][ref-2] execution.
+- **Typed models**: Config maps to [`di_effect_compat.runtime.attrs.frozen`][ref-3] or validated
+  models.
 
 ### Non-Goals
 
@@ -105,16 +102,13 @@ This ADR defines which budgets apply.
   [tox.ini](../../../tox.ini)).
 - **Dependency reuse**: Prefer dynaconf/python-dotenv for config loading; marshmallow or pydantic v1
   for validation (optional extras `config` and `validation`).
-- **Error policy**: Config errors are framework errors
-  ([ADR-028](adr-028-error-channel-policy.md)) and must be safe-loggable
-  ([ADR-011](adr-011-observability-strategy.md), [ADR-026](adr-026-serialization-strategy.md)).
+- **Error policy**: Config errors are framework errors ([ADR-028](adr-028-error-channel-policy.md))
+  and must be safe-loggable ([ADR-011](adr-011-observability-strategy.md),
+  [ADR-026](adr-026-serialization-strategy.md)).
 - **Backports**: Allowed; parsing uses stdlib/backports
-  ([ADR-008](adr-008-backports-integration.md)) when needed.
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+  ([ADR-008](adr-008-backports-integration.md)) when the relevant scope requires it.
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-4] for simple value
+  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-5]).
 
 **Continued**:
 
@@ -131,11 +125,10 @@ custom DSL in core.
 **Notes**:
 
 - Config layer parses TOML/JSON/.env via stdlib/backports or optional dependencies.
-- YAML parsing is out of core scope; users may supply their own parser if needed.
-- The adapter maps config to typed
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  models before
-  [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) execution.
+- YAML parsing is out of core scope; users may supply their own parser if the relevant scope
+  requires it.
+- The adapter maps config to typed [`di_effect_compat.runtime.attrs.frozen`][ref-6] models before
+  [`Injector`][ref-7] execution.
 - Schema validation stays outside core and is explicitly chosen by the user (marshmallow or pydantic
   v1).
 
@@ -237,7 +230,7 @@ the Injector.
 **Continued**:
 
 - marshmallow: <https://marshmallow.readthedocs.io/en/latest/>
-- pydantic v1: <https://docs.pydantic.dev/1.10/>
+- pydantic v1: <https://pypi.org/project/pydantic/1.10.24/>
 
 ---
 
@@ -249,9 +242,9 @@ the Injector.
 
 ```python
 from typing import Any, Dict
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import frozen
 
-from di_effect_core.exceptions.config import ConfigError
+from di_effect_core.exceptions.configuration.config import ConfigError
 
 
 @frozen(slots=True)
@@ -271,7 +264,7 @@ def load_config(data: Dict[str, Any]) -> DatabaseConfig:
 ```python
 from typing import Any
 from dynaconf import Dynaconf
-from di_effect_core.exceptions.config import ConfigError
+from di_effect_core.exceptions.configuration.config import ConfigError
 
 
 class DatabaseConfig:
@@ -294,15 +287,14 @@ def load_settings() -> DatabaseConfig:
 Notes:
 
 - Config validation happens before Injector execution.
-- Config errors use framework exceptions
-  ([ADR-007](adr-007-exceptions-implementation.md)).
+- Config errors use framework exceptions ([ADR-007](adr-007-exceptions-implementation.md)).
 
 #### Layered Config Pipeline Sketch - Illustrative Only
 
 ```python
 from typing import Dict, Any
 
-from di_effect_compat.toml import tomllib
+from di_effect_compat.packaging.toml import tomllib
 
 
 def load_toml(path: str) -> Dict[str, Any]:
@@ -356,8 +348,7 @@ Notes:
 
 - Pydantic v1 is the validated option for Python 3.6 compatibility.
 - Pydantic v1 is optional and stays outside core; map to
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  if needed.
+  [`di_effect_compat.runtime.attrs.frozen`][ref-8] if the relevant scope requires it.
 - Avoid pydantic v2 in core due to Python 3.6 support constraints.
 
 ---
@@ -368,3 +359,12 @@ Notes:
 | ------- | ---------- | ----------------------------------------------- |
 | 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0     | 2026-01-22 | Initial hybrid approach                         |
+
+[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
+[ref-3]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-4]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-5]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-6]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-7]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
+[ref-8]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py

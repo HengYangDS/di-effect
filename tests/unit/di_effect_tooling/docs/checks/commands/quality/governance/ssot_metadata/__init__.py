@@ -1,0 +1,1 @@
+"""Ssot Metadata package boundary."""

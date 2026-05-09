@@ -15,6 +15,6 @@ Subpackages
    :toctree: _autosummary
    :recursive:
 
-   di_effect_cli.agents
+   di_effect_cli.control_plane
    di_effect_cli.doctor
    di_effect_cli.resources

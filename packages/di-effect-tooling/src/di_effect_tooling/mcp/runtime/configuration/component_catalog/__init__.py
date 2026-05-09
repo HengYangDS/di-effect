@@ -1,0 +1,1 @@
+"""Component Catalog package boundary."""

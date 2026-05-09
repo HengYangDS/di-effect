@@ -3,7 +3,6 @@ owner_object = "data-ir"
 primary_invariant = "engine-agnostic pipeline intermediate representation"
 routing_question = "Does the change involve the pipeline IR substrate or Substrait logical mapping?"
 decision_axes = ["lifecycle", "surface"]
-aliases = []
 
 [recommended_facets]
 lifecycle = ["authoring", "validation", "runtime"]

@@ -13,14 +13,14 @@ import importlib
 from pathlib import Path
 
 # ============================================================================
-# Config
+# Private Helpers
 # ============================================================================
 
 
-def _load_tooling_env_module():
+def _load_tooling_env_module() -> object:
     """Load tooling env constants without static cross-layer imports."""
     try:
-        return importlib.import_module('di_effect_tooling.repo.env')
+        return importlib.import_module('di_effect_tooling.repo.support.env.paths')
     except Exception:
         return None
 
@@ -32,8 +32,12 @@ def _resolve_integration_env_rel(name: str, file_name: str) -> str:
         value = str(getattr(module, name, '') or '').strip()
         if value:
             return value
-    return '{0}/{1}'.format((Path('.config') / 'env' / 'integration').as_posix(), file_name)
+    return '{}/{}'.format((Path('.config') / 'env' / 'integration').as_posix(), file_name)
 
+
+# ============================================================================
+# Module State
+# ============================================================================
 
 INTEGRATION_ENV_LOCAL_REL = _resolve_integration_env_rel(
     'INTEGRATION_ENV_LOCAL_REL',

@@ -20,12 +20,12 @@
 ### Progressive Compilation
 
 - **Example ID**: `PERF-COMPILE-001`
-- **Document references**: [Compilation Optimization and Caching](../../architecture/lifecycle-and-diagnostics.md#compilation-optimization-and-caching),
+- **Document references**: [Compilation Optimization and Caching][ref-1],
   [ADR-013](../../adr/accepted/adr-013-progressive-compilation.md)
 
 ```python
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
@@ -61,19 +61,19 @@ stats = injector.plan_cache_stats()
 # stats include hits/misses/evictions for validation
 ```
 
-**Performance targets**: see
-[`guides/perf/benchmarks.md`](../perf/benchmarks.md) (numbers are workload-dependent).
+**Performance targets**: see [`guides/perf/benchmarks.md`](../perf/benchmarks.md) (numbers are
+workload-dependent).
 
 ### Signature Cache
 
 - **Example ID**: `PERF-CACHE-001`
-- **Document references**: [Compilation Optimization and Caching](../../architecture/lifecycle-and-diagnostics.md#compilation-optimization-and-caching)
+- **Document references**: [Compilation Optimization and Caching][ref-2]
 
 ```python
 from typing import Any
 import inspect
 
-from di_effect_compat.cache import cache
+from di_effect_compat.runtime.cache import cache
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Param
 from di_effect_core.result.base import Result
@@ -112,13 +112,14 @@ sig3 = _cached_signature(expensive_signature_function)
 ### Dependency Not Found
 
 - **Example ID**: `ERROR-DEP-001`
-- **Document references**: [Examples and FAQ](../../architecture/framework-overview.md#examples-and-faq)
+- **Document references**:
+  [Examples and FAQ](../../architecture/framework-overview.md#examples-and-faq)
 
 ```python
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.runtime.di import di
-from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 
@@ -155,12 +156,13 @@ except DependencyNotFoundError as e:
 ### Circular Dependency Error
 
 - **Example ID**: `ERROR-CYCLE-001`
-- **Document references**: [Lifecycle and Diagnostics](../../architecture/lifecycle-and-diagnostics.md)
+- **Document references**:
+  [Lifecycle and Diagnostics](../../architecture/lifecycle-and-diagnostics.md)
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.runtime.di import di
-from di_effect_core.exceptions.cycle import DependencyCycleError
+from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 
@@ -206,12 +208,12 @@ except DependencyCycleError as e:
 ### Dependency Graph Export
 
 - **Example ID**: `VIZ-GRAPH-001`
-- **Document references**: [Dependency Injection System Implementation](../../architecture/implementation-reference/dependency-injection-system-implementation.md),
+- **Document references**: [Dependency Injection System Implementation][ref-3],
   [ADR-018](../../adr/accepted/adr-018-graph-persistence.md)
 
 ```python
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
@@ -288,3 +290,7 @@ This module contains the following Example IDs:
 ## Maintenance
 
 **Document owner**: DI+Effect framework team **Review cadence**: Required before every release
+
+[ref-1]: ../../architecture/lifecycle-and-diagnostics.md#compilation-optimization-and-caching
+[ref-2]: ../../architecture/lifecycle-and-diagnostics.md#compilation-optimization-and-caching
+[ref-3]: ../../architecture/implementation-reference/dependency-injection-system-implementation.md

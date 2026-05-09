@@ -3,11 +3,12 @@
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P2
 - **Status**: Accepted
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-04-19
 - **Decision Date**: 2026-01-26
-- **Updated**: 2026-01-26
-- **Latest Version**: 1.0
-- **Scope**: [di-effect-orchestration](../../../packages/di-effect-orchestration/README.md) / Module / orchestration adapters
+- **Updated**: 2026-04-19
+- **Latest Version**: 1.1
+- **Scope**: [di-effect-orchestration](../../../packages/di-effect-orchestration/README.md) / Module
+  / orchestration adapters
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
@@ -15,8 +16,7 @@
 > core runtime semantics and layers remain unchanged.
 >
 > **Ops Note**: Orchestrator dependencies are optional and lazy; adapters must degrade gracefully
-> when dependencies are missing
-> ([ADR-025](adr-025-optional-dependencies.md)).
+> when dependencies are missing ([ADR-025](adr-025-optional-dependencies.md)).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -52,9 +52,8 @@ dependencies into the core. A stable adapter contract prevents drift, keeps expo
 and preserves local execution parity for testability and minimal application code.
 
 The pipeline DSL ([ADR-034](adr-034-pipeline-dsl-specification.md)) defines an orchestrator-neutral
-spec; this ADR defines how adapters
-translate that spec into orchestrator-native constructs while preserving error boundaries,
-observability, and dependency resolution inside task execution.
+spec; this ADR defines how adapters translate that spec into orchestrator-native constructs while
+preserving error boundaries, observability, and dependency resolution inside task execution.
 
 ---
 
@@ -80,8 +79,7 @@ core semantics while enabling multi-orchestrator exports?
 - **Audit and ownership**: `audit.*` and `ownership.*` metadata are preserved and exported without
   mutation when present.
 - **Validation profile**: Adapters enforce the [ADR-034](adr-034-pipeline-dsl-specification.md)
-  profile in CI (base or governance);
-  governance requires `audit.sink` and `ownership.team`.
+  profile in CI (base or governance); governance requires `audit.sink` and `ownership.team`.
 - **Profile selection**: Adapters accept a validation profile (default: base) and CI can override to
   governance.
 - **Runtime context normalization**: Standardize run_id, task_id, schedule_time, attempt, and
@@ -119,18 +117,15 @@ This ADR defines which budgets apply.
   [tox.ini](../../../tox.ini)).
 - **Backports**: typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  for value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-1] for value objects; no
+  dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Dependency Versions**: Version ranges and markers are SSOT in
   [pyproject.toml](../../../pyproject.toml).
 - **Core boundary**: Core semantics in [ADR-002](adr-002-effect-five-layer.md),
-  [ADR-023](adr-023-result-type-definition.md), and
-  [ADR-028](adr-028-error-channel-policy.md) remain unchanged.
-- **Config boundary**: Config adapters are defined in
-  [ADR-021](adr-021-config-dsl-syntax-sugar.md); no custom parser in core.
+  [ADR-023](adr-023-result-type-definition.md), and [ADR-028](adr-028-error-channel-policy.md)
+  remain unchanged.
+- **Config boundary**: Config adapters are defined in [ADR-021](adr-021-config-dsl-syntax-sugar.md);
+  no custom parser in core.
 - **Dependency identity**: Named dependencies use NameKey and Path
   ([ADR-030](adr-030-dependency-key-policy.md)).
 
@@ -143,47 +138,66 @@ This ADR defines which budgets apply.
 
 ## Decision
 
-**Selected Approach**: Define an orchestration adapter contract as a Protocol that consumes the
-[ADR-034 pipeline spec](adr-034-pipeline-dsl-specification.md) and produces orchestrator-native
-artifacts with deterministic ordering, explicit policy precedence, and parity tests.
+**Selected Approach**: Define an orchestration adapter contract as a Protocol plus one canonical
+adapter-facing orchestration compilation step that consumes the
+[ADR-034 pipeline spec](adr-034-pipeline-dsl-specification.md) and only then projects that shared
+plan into orchestrator-native artifacts with deterministic ordering, explicit policy precedence, and
+parity tests.
 
 ### Key Properties Coverage
 
-| Invariant      | How the design guarantees it                                                                                                    |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Determinism    | Stable ordering and deterministic export identifiers                                                                            |
-| Parity         | Adapter parity tests against local [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) execution |
-| Extension-only | Adapters live in extensions; core remains unchanged                                                                             |
+| Invariant      | How the design guarantees it                                                                                                             |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Determinism    | Stable ordering and deterministic export identifiers                                                                                     |
+| Parity         | Adapter parity tests against local [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py) execution |
+| Extension-only | Adapters live in extensions; core remains unchanged                                                                                      |
 
 ### Key Object Mapping - SSOT
 
-| Component            | Data Structure                                                                                      | Rationale                                   |
-| -------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| OrchestrationAdapter | Protocol                                                                                            | Small, testable adapter surface             |
-| AdapterContext       | [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py) | Immutable runtime context                   |
-| ExportArtifact       | Mapping[str, object]                                                                                | Orchestrator-neutral export summary         |
-| ValidationProfile    | str                                                                                                 | CI enforcement profile (base or governance) |
+| Component                   | Data Structure                                                                                                      | Rationale                                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| OrchestrationAdapter        | Protocol                                                                                                            | Small, testable adapter surface                                                                  |
+| CompiledOrchestrationPlan   | [`di_effect_compat.runtime.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py) | Compile shared trigger, lineage, governance, context, and task semantics once                    |
+| CompiledOrchestrationSource | [`di_effect_compat.runtime.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py) | Reusable adapter input encapsulating validated executable task bindings beside one compiled plan |
+| AdapterContext              | [`di_effect_compat.runtime.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py) | Immutable runtime context                                                                        |
+| ExportArtifact              | Mapping[str, object]                                                                                                | Orchestrator-neutral export summary                                                              |
+| ValidationProfile           | str                                                                                                                 | CI enforcement profile (base or governance)                                                      |
 
 **Notes**:
 
-- Adapters must not mutate the
-  [ADR-034 pipeline spec](adr-034-pipeline-dsl-specification.md).
+- Adapters must not mutate the [ADR-034 pipeline spec](adr-034-pipeline-dsl-specification.md).
 - Policy precedence is enforced in adapter logic, not in core.
 - Metadata key validation follows the policy registry
-  ([`di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) as the SSOT; CI enforces policy registry lint
-  (strict), runtime warns and preserves unknown keys; [Policy DSL - Metadata
-  Keys](../../guides/data-platform/appendix.md#policy-dsl---metadata-keys) is the documentation
-  mirror; optional JSON exports are derived from the registry when present.
+  ([`di_effect_data/pkgdata/policy/registry.toml`][ref-3]) as the SSOT; CI enforces policy registry
+  lint (strict), runtime warns and preserves unknown keys; [Policy DSL - Metadata Keys][ref-4] is
+  the documentation mirror; optional JSON exports are derived from the registry when present.
 - Audit and ownership metadata are passed through unchanged to support governance and SLO auditing.
 - Validation profile enforcement: governance profile requires `audit.sink` and `ownership.team` in
   CI.
 - Default validation profile is base; governance is enabled by adapter or CI configuration when
   required.
 - AdapterContext normalizes run_id, task_id, schedule_time, attempt, and upstream_tasks.
+- The canonical orchestration plan owns `order`, `edges`, `roots`, trigger classification,
+  governance payloads, lineage or asset bindings, normalized context, and resolved task policy
+  envelopes before any provider projection runs.
+- The public compiled runtime surface is split by concern: `runtime.compiled.artifacts`
+  (`CompiledAssetBinding`, `CompiledOrchestrationTrigger`), `runtime.compiled.plan`
+  (`CompiledOrchestrationTask`, `CompiledOrchestrationPlan`), and `runtime.compiled.source`
+  (`CompiledOrchestrationSource`).
+- `build_export_payload()` is adapter-internal. External callers should use
+  `compile_orchestration_source()`, `build_projection_bundle()`, or a concrete platform adapter
+  rather than assembling export payloads directly.
 
 **Continued**:
 
 - Event-triggered exports derive deterministic run keys from event.id plus optional partition.
+- Airflow, Dagster, Prefect, and DolphinScheduler each own provider-native projection only: Airflow
+  DAG or asset-aware scheduling, Dagster job or `Definitions`, Prefect flow or deployment, and
+  DolphinScheduler process-definition or API payload export.
+- Tool-facing provider objects must be built through the adapter projection path from an explicit
+  precompiled source, including when using a projection bundle. Platform `export()` is
+  projection-only and must not accept raw-spec exports or script-local graph compilers as alternate
+  semantic owners.
 
 ### Contract Clarifications - Adapter
 
@@ -198,6 +212,8 @@ artifacts with deterministic ordering, explicit policy precedence, and parity te
   timestamps) and must not be invented when missing.
 - **Conflict rules**: Conflict resolution follows the guide's Policy Conflict Resolution appendix;
   adapters must not invent new precedence.
+- **Projection boundary**: External orchestrators own control-plane artifacts only; durable
+  repository runtime transitions stay with the worker shell boundary outside this ADR.
 
 ---
 
@@ -241,6 +257,17 @@ flowchart LR
 1. Parity invariant -> parity tests against local Injector behavior.
 1. Extension-only invariant -> adapter package outside core.
 
+### Shell Classification Guardrail
+
+- This ADR applies when the repository compiles `PipelineSpec` into provider-native DAG, asset, or
+  deployment artifacts.
+- Airflow, Dagster, Prefect, and DolphinScheduler stay inside this adapter family.
+- Temporal is the current durable execution shell for repo-kernel transitions and is therefore
+  outside this ADR's primary boundary; see [ADR-039][ref-5] and
+  [ADR-041](adr-041-mece-package-ontology-and-extension-modes.md).
+- A future Argo Workflows adoption would be judged as a worker or execution-shell replacement over
+  the same `execution_ir` plus Chronicle seam, not as another adapter under this contract.
+
 ---
 
 ## Architecture Boundary
@@ -278,6 +305,11 @@ flowchart LR
 **Isolation Mechanism**: Adapters translate PipelineSpec to orchestrator-native objects; core
 remains the only runtime engine.
 
+**Boundary Clarification**: This ADR intentionally stops before durable repo-runtime execution.
+Repo-kernel unattended execution uses a worker-fabric decision, not an adapter decision. In the
+current repository, that means Temporal owns the durable execution shell while adapter-based
+orchestrators remain export targets for capability workloads.
+
 ---
 
 ## Impact Assessment
@@ -303,9 +335,7 @@ at implementation stage.
 
 **Acceptance**: Implementation stage only.
 
-See [Acceptance Gates - Executable
-Checklist](../../guides/data-platform/adapters.md#acceptance-gates---executable-checklist) for the
-canonical checklist.
+See [Acceptance Gates - Executable Checklist][ref-6] for the canonical checklist.
 
 1. Deterministic export ordering tests pass for at least one orchestrator adapter.
 1. Parity tests pass (local Injector vs orchestrator export).
@@ -332,7 +362,8 @@ canonical checklist.
 - [ADR-027](adr-027-hook-contracts.md): Hook Contracts and Event Taxonomy
 - [ADR-028](adr-028-error-channel-policy.md): Error Channel Policy
 - [ADR-030](adr-030-dependency-key-policy.md): Dependency Key Policy
-- [ADR-021](adr-021-config-dsl-syntax-sugar.md): Configuration Adapter and Syntax Sugar Specification
+- [ADR-021](adr-021-config-dsl-syntax-sugar.md): Configuration Adapter and Syntax Sugar
+  Specification
 - [ADR-020](adr-020-enterprise-architecture.md): Enterprise Architecture
 
 ---
@@ -344,7 +375,7 @@ canonical checklist.
 ```python
 from typing import Mapping, Optional, Tuple
 from typing_extensions import Protocol
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import frozen
 
 
 @frozen
@@ -363,12 +394,7 @@ class AdapterContext:
 
 
 class OrchestrationAdapter(Protocol):
-    def validate(self, spec: "PipelineSpec", strict: bool = True) -> list:
-        raise NotImplementedError("OrchestrationAdapter.validate must be implemented")
-
-    def export(
-        self, spec: "PipelineSpec", context: Optional[AdapterContext] = None
-    ) -> Mapping[str, object]:
+    def export(self, spec: "CompiledOrchestrationSource") -> Mapping[str, object]:
         raise NotImplementedError("OrchestrationAdapter.export must be implemented")
 ```
 
@@ -382,6 +408,14 @@ class OrchestrationAdapter(Protocol):
 
 ## Version History
 
-| Version | Date       | Change          |
-| ------- | ---------- | --------------- |
-| 1.0     | 2026-01-26 | Initial version |
+| Version | Date       | Change                                        |
+| ------- | ---------- | --------------------------------------------- |
+| 1.1     | 2026-04-19 | Clarify adapter boundary vs durable execution |
+| 1.0     | 2026-01-26 | Initial version                               |
+
+[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-3]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[ref-4]: ../../guides/data-platform/appendix.md#policy-dsl---metadata-keys
+[ref-5]: adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
+[ref-6]: ../../guides/data-platform/adapters.md#acceptance-gates---executable-checklist

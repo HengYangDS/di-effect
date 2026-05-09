@@ -11,24 +11,27 @@ from typing import Any
 # ============================================================================
 
 
-def test_stdlib_constants_exports():
+def test_stdlib_constants_exports() -> None:
     import di_effect_stdlib as stdlib_pkg
     import di_effect_stdlib.casting as casting_pkg
     import di_effect_stdlib.config as config_pkg
     import di_effect_stdlib.constants as constants_pkg
     import di_effect_stdlib.constants.bools as bool_constants
+    import di_effect_stdlib.constants.groups as type_constants
     import di_effect_stdlib.constants.limits as limits_constants
     import di_effect_stdlib.constants.strings as string_constants
-    import di_effect_stdlib.constants.types as type_constants
     import di_effect_stdlib.logging as logging_pkg
     import di_effect_stdlib.typeguards as typeguards_pkg
 
-    assert stdlib_pkg.__all__ == []
-    assert casting_pkg.__all__ == []
-    assert config_pkg.__all__ == []
-    assert constants_pkg.__all__ == []
-    assert logging_pkg.__all__ == []
-    assert typeguards_pkg.__all__ == []
+    for module in (
+        stdlib_pkg,
+        casting_pkg,
+        config_pkg,
+        constants_pkg,
+        logging_pkg,
+        typeguards_pkg,
+    ):
+        assert '__all__' not in vars(module)
     assert bool_constants.STR_TO_BOOL['true'] is True
     assert bool_constants.STR_TO_BOOL['false'] is False
     assert frozenset({0, 1}) == bool_constants.VALID_BOOL_INTS
@@ -44,18 +47,19 @@ def test_stdlib_constants_exports():
     assert tuple in type_constants.SEQUENCE_TYPES
 
 
-def test_typeguard_shared_helpers():
-    import di_effect_stdlib.typeguards._shared as shared_guards
+def test_typeguard_shared_helpers() -> None:
+    import di_effect_stdlib.typeguards.messages as message_helpers
+    import di_effect_stdlib.typeguards.predicates as predicate_helpers
 
-    assert shared_guards._is_non_bool_instance(1, int) is True
-    assert shared_guards._is_non_bool_instance(True, int) is False
-    assert shared_guards._is_none_type(type(None)) is True
-    assert shared_guards._is_any_type(Any) is True
-    msg = shared_guards._format_cast_message('x', 'int', use_type_name=False, reason='oops')
+    assert predicate_helpers.is_non_bool_instance(1, int) is True
+    assert predicate_helpers.is_non_bool_instance(True, int) is False
+    assert predicate_helpers.is_none_type(type(None)) is True
+    assert predicate_helpers.is_any_type(Any) is True
+    msg = message_helpers.format_cast_message('x', 'int', use_type_name=False, reason='oops')
     assert 'oops' in msg
 
 
-def test_collection_typeguards():
+def test_collection_typeguards() -> None:
     import di_effect_stdlib.typeguards.collections as collections_guards
 
     assert collections_guards.is_mapping({'alpha': 1}) is True
@@ -64,7 +68,7 @@ def test_collection_typeguards():
     assert collections_guards.is_iterable_not_string(b'hi') is False
 
 
-def test_error_helpers():
+def test_error_helpers() -> None:
     import di_effect_stdlib.typeguards.errors as error_guards
 
     type_err = error_guards.make_cast_type_error('x', 'int')
@@ -79,14 +83,14 @@ def test_error_helpers():
     assert 'Errors' in str(union_err)
 
 
-def test_list_helpers():
+def test_list_helpers() -> None:
     import di_effect_stdlib.typeguards.lists as list_guards
 
     filtered = list_guards.filter_none_types((int, type(None), str))
     assert type(None) not in filtered
 
 
-def test_number_typeguards():
+def test_number_typeguards() -> None:
     import di_effect_stdlib.typeguards.numbers as number_guards
 
     assert number_guards.is_true_int(1) is True
@@ -103,7 +107,7 @@ def test_number_typeguards():
     assert number_guards.is_valid_bool_float(0.5) is False
 
 
-def test_typing_helpers():
+def test_typing_helpers() -> None:
     import di_effect_stdlib.typeguards.typing as typing_guards
 
     assert typing_guards.is_none_value(None) is True

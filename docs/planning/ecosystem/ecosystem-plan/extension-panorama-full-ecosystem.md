@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../eco-001-ecosystem-plan.md)
+- **Reference map**:
+  [Ecosystem Plan (Monorepo + Extensions)](../../archive/eco-001-ecosystem-plan.md)
 
 The extension landscape includes 27 packages grouped by tier, plus internal tooling.
 
@@ -15,21 +16,21 @@ package), **Planned** (not delivered).
 
 ### Foundation Coverage
 
-| Package          | Role               | Status      | Notes                    |
-| ---------------- | ------------------ | ----------- | ------------------------ |
-| di-effect-compat | Compatibility base | Implemented | Backports + map_backend  |
-| di-effect-stdlib | Utilities          | Implemented | Config, logging, casting |
+| Package          | Role               | Status      | Notes                                               |
+| ---------------- | ------------------ | ----------- | --------------------------------------------------- |
+| di-effect-compat | Compatibility base | Implemented | Backports + map_backend                             |
+| di-effect-stdlib | Utilities          | Implemented | Config, logging, casting, text, validation adapters |
 
 #### Tier Summary
 
-| Tier    | Scope                | Status      | Evidence                                                                                            |
-| ------- | -------------------- | ----------- | --------------------------------------------------------------------------------------------------- |
-| Tier 1  | Core runtime         | Implemented | di-effect-core                                                                                      |
-| Tier 2  | Domain extensions    | Implemented | di-effect-fp, di-effect-data, di-effect-perf, di-effect-async, di-effect-test, di-effect-validators |
-| Tier 3  | Integrations         | Implemented | web/db/cloud/stream adapters                                                                        |
-| Tier 4  | Advanced extensions  | Implemented | observability + distributed/dataframe/reactive/events/saga                                          |
-| Tier 5  | Enterprise scenarios | Implemented | di-effect-orchestration + dataeng/governance/ai/api                                                 |
-| Tooling | Internal automation  | Implemented | di-effect-tooling                                                                                   |
+| Tier    | Scope                | Status      | Evidence                                                          |
+| ------- | -------------------- | ----------- | ----------------------------------------------------------------- |
+| Tier 1  | Core runtime         | Implemented | di-effect-core                                                    |
+| Tier 2  | Domain extensions    | Implemented | di-effect-data, di-effect-test, di-effect-cli, di-effect-security |
+| Tier 3  | Integrations         | Implemented | shared invocation, provider, and messaging adapters               |
+| Tier 4  | Advanced extensions  | Implemented | observability + distributed/dataframe/reactive/events/saga        |
+| Tier 5  | Enterprise scenarios | Implemented | di-effect-orchestration + dataeng/governance/ai/api               |
+| Tooling | Internal automation  | Implemented | di-effect-tooling                                                 |
 
 ### Tooling (Internal)
 
@@ -39,56 +40,46 @@ package), **Planned** (not delivered).
 
 ### Tier 1: Core
 
-| Package        | Dependencies                                                                                               | Responsibility             | Status      |
-| -------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------- | ----------- |
-| di-effect-core | compat (attrs via compat), pyrsistent, pluggy, lazy-object-proxy, typing-extensions, packaging, cachetools | Core runtime + Effect + DI | Implemented |
+| Package        | Dependencies                                                                                               | Responsibility                                   | Status      |
+| -------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ----------- |
+| di-effect-core | compat (attrs via compat), pyrsistent, pluggy, lazy-object-proxy, typing-extensions, packaging, cachetools | Core runtime + Effect + computation algebra + DI | Implemented |
 
 ### Tier 2: Domain Extensions
 
-| Package                 | Dependencies                  | Responsibility        | Core Value                             | Status      |
-| ----------------------- | ----------------------------- | --------------------- | -------------------------------------- | ----------- |
-| di-effect-fp            | core, compat                  | FP adapters           | IO/State/Reader/Writer wrappers + laws | Implemented |
-| di-effect-data          | core, compat, stdlib, db      | Data pipeline DSL     | Pipeline DSL + Reader adapters         | Implemented |
-| di-effect-validators    | core, compat                  | Validation adapters   | Minimal validation reports + adapters  | Implemented |
-| di-effect-perf          | core, compat, stdlib          | Performance analysis  | Graph stats + caching                  | Implemented |
-| di-effect-async         | core, compat                  | Async enhancements    | Async scope + concurrency              | Implemented |
-| di-effect-test          | core                          | Testing utilities     | Mock injection + fixtures              | Implemented |
-| di-effect-cli           | core, compat, stdlib, tooling | CLI helpers           | Rich/typer/tqdm adapters               | Implemented |
-| di-effect-text          | core                          | Text helpers          | inflection/humanize adapters           | Implemented |
-| di-effect-security      | core, compat                  | Security helpers      | bcrypt/pyjwt/crypto adapters           | Implemented |
-| di-effect-serialization | core, compat                  | Serialization helpers | orjson/msgpack adapters                | Implemented |
-| di-effect-system        | core                          | System helpers        | filelock adapter                       | Implemented |
-| di-effect-collections   | core                          | Collection helpers    | bidict adapter                         | Implemented |
+| Package            | Dependencies                  | Responsibility    | Core Value                                                               | Status      |
+| ------------------ | ----------------------------- | ----------------- | ------------------------------------------------------------------------ | ----------- |
+| di-effect-data     | core, compat, stdlib, db      | Data pipeline DSL | Pipeline DSL + core computation adapters + Dask/Ray distributed bindings | Implemented |
+| di-effect-test     | core                          | Testing utilities | Mock injection + fixtures                                                | Implemented |
+| di-effect-cli      | core, compat, stdlib, tooling | CLI helpers       | Rich/typer/tqdm adapters                                                 | Implemented |
+| di-effect-security | core, compat                  | Security helpers  | bcrypt/pyjwt/crypto adapters                                             | Implemented |
+
+Runtime performance and resilience helpers now live in `di-effect-core.runtime.*`,
+`di-effect-stdlib.parallel`, and `di-effect-adapters.redis`.
 
 ### Tier 3: Integrations
 
-| Package          | Dependencies         | Responsibility        | Core Value                                                                           | Status      |
-| ---------------- | -------------------- | --------------------- | ------------------------------------------------------------------------------------ | ----------- |
-| di-effect-web    | core, compat, stdlib | Web integration       | Request scope + context builders + framework adapters                                | Implemented |
-| di-effect-db     | core, compat, stdlib | DB integration        | Session scope + transaction + Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB connectors | Implemented |
-| di-effect-cloud  | core, compat         | Cloud SDK integration | Env credentials + boto3 session/client/resource helpers                              | Implemented |
-| di-effect-stream | core, compat, stdlib | Messaging             | Message scope + context builders + Kafka/RabbitMQ adapters                           | Implemented |
+| Package            | Dependencies         | Responsibility        | Core Value                                                                           | Status      |
+| ------------------ | -------------------- | --------------------- | ------------------------------------------------------------------------------------ | ----------- |
+| di-effect-surface  | core, compat, stdlib | Invocation surface    | Request scope + ASGI/WSGI wrappers + gRPC/MCP transport helpers                      | Implemented |
+| di-effect-adapters | core, compat, stdlib | DB integration        | Session scope + transaction + Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB connectors | Implemented |
+| di-effect-adapters | core, compat         | Cloud SDK integration | Env credentials + boto3 session/client/resource helpers                              | Implemented |
 
 ### Tier 4: Advanced Extensions
 
-| Package                 | Dependencies         | Responsibility      | Core Value                                                  | Status      |
-| ----------------------- | -------------------- | ------------------- | ----------------------------------------------------------- | ----------- |
-| di-effect-distributed   | core                 | Distributed compute | Dask/Ray client + runtime helpers                           | Implemented |
-| di-effect-dataframe     | core                 | Modern data stack   | Pandas/Polars/Arrow helpers + CSV/Parquet/Feather IO        | Implemented |
-| di-effect-reactive      | core                 | Reactive streams    | Observable adapters + backpressure                          | Implemented |
-| di-effect-observability | core, stdlib, compat | Observability       | OTel + Prometheus + structlog                               | Implemented |
-| di-effect-events        | core, compat, db     | Event driven        | Event envelopes + in-memory store + Kafka/Postgres adapters | Implemented |
-| di-effect-saga          | core, compat         | Saga orchestration  | Saga execution + compensation                               | Implemented |
+| Package                 | Dependencies         | Responsibility | Core Value                    | Status      |
+| ----------------------- | -------------------- | -------------- | ----------------------------- | ----------- |
+| di-effect-observability | core, stdlib, compat | Observability  | OTel + Prometheus + structlog | Implemented |
+
+Event primitives now converge across `di-effect-contracts`, `di-effect-orchestration`, and
+`di-effect-adapters` rather than staying as a standalone package.
 
 ### Tier 5: Enterprise Scenarios
 
-| Package                 | Dependencies                             | Responsibility       | Core Value                                             | Status      |
-| ----------------------- | ---------------------------------------- | -------------------- | ------------------------------------------------------ | ----------- |
-| di-effect-orchestration | core, compat, data                       | Workflow engines     | Airflow/Dagster/Prefect                                | Implemented |
-| di-effect-dataeng       | core, compat, data, db, cloud, dataframe | Data engineering     | ETL/Quality/BI + platform IO connectors                | Implemented |
-| di-effect-governance    | core, compat                             | Data governance      | Lineage/catalog/metrics + DataHub/OpenLineage adapters | Implemented |
-| di-effect-ai            | core, compat                             | AI agent integration | LangChain/LlamaIndex/MCP                               | Implemented |
-| di-effect-api           | core, compat                             | API service          | gRPC/MCP integration                                   | Implemented |
+| Package                 | Dependencies                  | Responsibility        | Core Value                                             | Status      |
+| ----------------------- | ----------------------------- | --------------------- | ------------------------------------------------------ | ----------- |
+| di-effect-orchestration | core, compat, contracts, data | Workflow coordination | Workflow engines + messaging + reactive + saga helpers | Implemented |
+| di-effect-governance    | core, compat                  | Data governance       | Lineage/catalog/metrics + DataHub/OpenLineage adapters | Implemented |
+| di-effect-ai            | core, compat                  | AI agent integration  | LangChain/LlamaIndex/MCP                               | Implemented |
 
 #### Platform Verticals (Future Optional)
 

@@ -121,7 +121,6 @@ SECURITY* text eol=lf
 # Development files
 tests/ export-ignore
 docs/ export-ignore
-scripts/ export-ignore
 examples/ export-ignore
 tox.ini export-ignore
 justfile export-ignore

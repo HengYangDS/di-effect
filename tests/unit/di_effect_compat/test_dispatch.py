@@ -7,27 +7,20 @@
 import functools
 import importlib
 import sys
-import types
 
-# ============================================================================
-# Helpers
-# ============================================================================
+import pytest
 
-
-def _reload_module(name):
-    """Return reload module."""
-    sys.modules.pop(name, None)
-    return importlib.import_module(name)
-
+from tests._factories import reload_module
+from tests._namespace import module_double
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_dispatch_fallbacks_when_missing(monkeypatch):
-    module_name = 'di_effect_compat.dispatch'
-    dispatch_mod = types.ModuleType('singledispatchmethod')
+def test_dispatch_fallbacks_when_missing(monkeypatch: pytest.MonkeyPatch) -> None:
+    module_name = 'di_effect_compat.runtime.dispatch'
+    dispatch_mod = module_double('singledispatchmethod')
     dispatch_mod.singledispatchmethod = lambda fn: fn
 
     with monkeypatch.context() as patch:
@@ -38,4 +31,4 @@ def test_dispatch_fallbacks_when_missing(monkeypatch):
         module = importlib.import_module(module_name)
         assert module.singledispatchmethod is dispatch_mod.singledispatchmethod
 
-    _reload_module(module_name)
+    reload_module(module_name)

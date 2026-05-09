@@ -1,0 +1,208 @@
+# ============================================================================
+# Command Literals Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-03-05"
+
+[scan]
+# File suffixes scanned for literal path/key anti-patterns.
+suffixes = [
+  ".py",
+  ".pyi",
+  ".md",
+  ".rst",
+  ".toml",
+  ".json",
+  ".yml",
+  ".yaml",
+]
+# Suffixless root command surfaces that must still be scanned.
+exact_paths = [
+  "justfile",
+  "tox.ini",
+]
+# Paths exempted from command-literal findings (policy implementation and registry source).
+allowed_paths = [
+  "resources/registry/resources.json",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/command_surfaces/literals.py",
+]
+
+[command_plane]
+# These root command families are prebuilt into the CLI before package-backed command-plane
+# registration. Keep this list narrow and explicit; package-backed commands belong in the
+# command-plane registry instead.
+allowed_prebuilt_prefixes = [
+  ["control-plane"],
+  ["resources"],
+]
+validated_paths = [
+  "AGENTS.md",
+  "README.md",
+  "rules/",
+  ".config/ci/",
+  ".config/env/tools/README.md",
+  ".config/ide/pycharm/runConfigurations/",
+  ".config/tooling/control_plane/profiles/",
+  ".config/tooling/repo/agent_guide_contract.toml",
+  ".config/tooling/repo/ci_template_consistency.toml",
+  ".config/tooling/repo/execution_boundary.toml",
+  ".config/tooling/repo/skill_activation_contracts.toml",
+  ".config/tooling/repo/tool_stack_registry.toml",
+  ".github/workflows/",
+  ".gitlab-ci.yml",
+  "docs/_generated/quality_tooling_inventory.md",
+  "docs/guides/reference/autonomous-execution.md",
+  "docs/guides/reference/autonomy-foundation-rollout.md",
+  "docs/guides/reference/docker-first-runtime-governance-roadmap.md",
+  "docs/guides/reference/ide-tooling.md",
+  "docs/guides/reference/runbook-registry.md",
+  "docs/guides/reference/runbook-registry-justfile-and-ci.md",
+  "docs/guides/reference/temporal-migration-playbook.md",
+  "docs/onboarding/",
+  "docs/operations/ci-checklist.md",
+  "docs/operations/agentic-workspace.md",
+  "docs/operations/blueprint/bp-001-repository-mechanism-landscape.md",
+  "docs/operations/blueprint/bp-005-ide-adapter-strategy-pycharm-vscode.md",
+  "docs/operations/blueprint/bp-006-tool-capability-contract-openspec.md",
+  "docs/operations/blueprint/bp-017-run-mode-operations-and-slo.md",
+  "docs/operations/blueprint/bp-021-problem-triggered-execution-and-handoff-hardening-plan.md",
+  "docs/planning/cutover/co-011-operational-closeout-pilot-checklist-and-dry-run.md",
+  "skills/di-effect-agentic-team-bootstrap/",
+  "tools/autonomy/README.md",
+  "tools/mcp/README.md",
+]
+# Broader public-guidance and root operational config scope for direct repo-module entrypoint bans.
+# This intentionally does not run registry resolution for every historical/archival `di-effect`
+# snippet; `validated_paths` above remains the narrow registry-resolution scope.
+noncanonical_validated_paths = [
+  "AGENTS.md",
+  "README.md",
+  ".config/",
+  ".github/",
+  ".githooks/",
+  ".gitlab/",
+  ".gitlab-ci.yml",
+  ".pre-commit-config.yaml",
+  ".pre-commit-fast.yaml",
+  "pyproject.toml",
+  "tox.ini",
+  "docs/",
+  "openspec/",
+  "rules/",
+  "skills/",
+  "tools/",
+]
+derived_text_validated_paths = [
+  "packages/di-effect-cli/src/di_effect_cli/",
+  "packages/di-effect-tooling/src/di_effect_tooling/",
+]
+
+[[command_plane.derived_text_patterns]]
+label = "command display default literal"
+regex = "\\b(?:command_name|prog)\\s*:\\s*(?:Optional\\[str\\]|str)\\s*=\\s*['\"]di-effect(?:\\s|['\"])"
+guidance = "derive registered command display text with build_command_plane_tool_text(...) or COMMAND_PLANE_PUBLIC_ENTRYPOINT"
+
+[[command_plane.derived_text_patterns]]
+label = "command usage literal"
+regex = "\\busage\\s*=\\s*['\"]di-effect(?:\\s|['\"])"
+guidance = "derive registered command usage text with build_command_plane_tool_text(...)"
+
+[[command_plane.derived_text_patterns]]
+label = "command constant literal"
+regex = "\\b[A-Z_][A-Z0-9_]*(?:COMMAND|USAGE)(?:_NAME)?\\s*=\\s*['\"](?:Usage:\\s+)?di-effect(?:\\s|['\"])"
+guidance = "derive registered command constants with build_command_plane_tool_text(...)"
+
+[[command_plane.derived_text_patterns]]
+label = "program name literal"
+regex = "\\bprog_name\\s*=\\s*['\"]di-effect['\"]"
+guidance = "derive program names from COMMAND_PLANE_PUBLIC_ENTRYPOINT"
+
+[[command_plane.derived_text_patterns]]
+label = "fallback command literal"
+regex = "\\bor\\s+['\"]di-effect(?:\\s|['\"])"
+guidance = "derive fallback command text from the same command-plane entrypoint helper"
+
+[[command_plane.derived_text_patterns]]
+label = "command argv entrypoint literal"
+regex = "\\b(?:argv|cmd|command)\\s*=\\s*\\[\\s*['\"]di-effect['\"]\\s*,"
+guidance = "derive registered runtime argv with command-plane registry builders; keep build_di_effect_command(...) only for external or bootstrap roots"
+
+[[command_plane.derived_text_patterns]]
+label = "command payload text literal"
+regex = "['\"]command['\"]\\s*:\\s*['\"]di-effect\\s"
+guidance = "derive machine-readable command payload text with build_command_plane_tool_text(...) or control-plane command text helpers"
+
+[[command_plane.derived_text_patterns]]
+label = "usage text literal"
+regex = "['\"]Usage:\\s+di-effect(?:\\s|['\"])"
+guidance = "derive registered usage text from build_command_plane_tool_text(...)"
+
+[[command_plane.derived_text_patterns]]
+label = "retired command text helper"
+regex = "\\bbuild_public_tool_command_text\\b"
+guidance = "use command-plane registry projection build_command_plane_tool_text(...) instead"
+
+[[command_plane.derived_text_patterns]]
+label = "registered command text helper"
+regex = "\\bbuild_di_effect_command_text\\(\\s*['\"](?:ci|control-plane|docs|doctor|env|orchestration|policy|repo|resources|test|tools|workspace)['\"]"
+guidance = "use command-plane registry projection build_command_plane_tool_text(...) for registered command-plane tools"
+
+[[command_plane.derived_text_patterns]]
+label = "registered command argv helper"
+regex = "\\bbuild_di_effect_command\\(\\s*['\"](?:ci|docs|doctor|env|orchestration|policy|repo|resources|test|tools|workspace)['\"]"
+guidance = "use command-plane registry projection build_required_command_plane_tool_command(...) for registered command-plane tools"
+
+[[command_plane.noncanonical_patterns]]
+label = "repo python module entrypoint"
+regex = "\\b(?:uv\\s+run\\s+)?python(?:3(?:\\.\\d+)?)?\\s+-m\\s+di_effect(?:_[a-z0-9_]+)?\\b"
+guidance = "use a registered di-effect command-plane invocation instead of direct repo-module execution"
+
+[[command_plane.noncanonical_patterns]]
+label = "template repo python module entrypoint"
+regex = "\\bpython(?:3(?:\\.\\d+)?)?\\s+-m\\s+<repo-module>"
+guidance = "use a concrete di-effect command-plane invocation in templates and guidance"
+
+[[command_plane.noncanonical_patterns]]
+label = "hosted-first agentic workflow guidance"
+regex = "\\bgitlab[-]first\\b"
+guidance = "use local control-plane authority first; keep GitLab only as an explicit projection/provider"
+
+[[command_plane.noncanonical_patterns]]
+label = "agentic workflow dry-run guidance"
+regex = "\\bdi-effect\\s+repo\\s+workflow\\s+agentic\\b[^\"\\n]*--dry-run\\b"
+guidance = "do not publish dry-run as an agentic workflow contract; use provider projection/reconcile dry-run surfaces where applicable"
+
+[[command_plane.noncanonical_patterns]]
+label = "agentic workflow profile without MCP profile"
+regex = "\\bdi-effect\\s+repo\\s+workflow\\s+agentic\\s+--profile\\s+(?:quick|standard)\\b(?![^\"\\n]*--mcp-profile\\b)"
+guidance = "declare --mcp-profile and --work-provider with agentic workflow profiles"
+
+[[command_plane.noncanonical_patterns]]
+label = "module-layout changed-only without no-cache"
+regex = "\\bdi-effect\\s+repo\\s+check\\s+layout\\s+module-layout\\b(?=[^\"\\n]*--changed-only\\b)(?![^\"\\n]*--no-cache\\b)"
+guidance = "use module-layout changed-only checks with --no-cache to avoid stale layout verdicts"
+
+# Key-pattern rules:
+# - label: issue label used in diagnostics
+# - regex: pattern that identifies disallowed literal keys
+[[patterns.key]]
+label = "sql dot path key"
+regex = "\\bsql\\.path\\b"
+
+[[patterns.key]]
+label = "ddb command dot path key"
+regex = "\\bddb\\.script\\.path\\b"
+
+# Path-pattern rules:
+# - label: issue label used in diagnostics
+# - regex: pattern that identifies disallowed literal command paths
+[[patterns.path]]
+label = "sql command path"
+regex = "(?<![A-Za-z0-9_])sql[\\\\/][^\\s\"'`]+\\.sql"
+
+[[patterns.path]]
+label = "ddb command path"
+regex = "(?<![A-Za-z0-9_])ddb[\\\\/][^\\s\"'`]+\\.dos"

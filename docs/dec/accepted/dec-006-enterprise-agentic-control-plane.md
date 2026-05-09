@@ -3,50 +3,55 @@ id: DEC-006-enterprise-agentic-control-plane
 status: superseded
 owner: architecture-committee
 date: 2026-03-08
-updated: 2026-03-22
+updated: 2026-04-14
 summary: Adopt single-master work-tracking control plane with provider adapter boundary, OpenSpec governance, and Docker-first runtime.
-supersedes:
-superseded_by:
-  - DEC-009-worktree-first-local-collaboration-and-gitlab-projection
+supersedes: ''
+superseded_by: DEC-009-worktree-first-local-collaboration-and-gitlab-projection
 links:
-
   - openspec/specs/control-plane-coordination/spec.md
   - openspec/specs/provider-boundaries/spec.md
 ---
 
 # Enterprise Agentic Control Plane
 
-- **Last Updated**: 2026-03-22
+- **Last Updated**: 2026-04-14
 - **Status**: Superseded
 - **Reference map**: [DEC Index](../README.md)
 
 ## Summary
 
-- Enforce a single-master work-tracking control plane (currently YouTrack) with adapter
+- This historical decision established a single-master work-tracking control plane with adapter
   boundary isolation via `ControlPlanePort`.
+- At the time of acceptance, the then-current master provider followed the pre-control-plane
+  authority model.
+- The active collaboration model is now defined by
+  [DEC-009](dec-009-worktree-first-local-collaboration-and-gitlab-projection.md).
 - Keep OpenSpec as repo-level design governance and enforce Docker-first runtime execution.
-- Provider adapters (GitLab, YouTrack) are pluggable through `WorkProvider` boundary.
+- Provider adapters (GitLab and any historical second-authority residue) are pluggable through
+  `WorkProvider` boundary.
 
 ---
 
 ## Context
 
-The project has mature governance scripts and multiple integrations. Control-plane
-ownership must be explicit to support human + multi-agent collaboration and
-cross-dialog recoverability.
+The project has mature governance scripts and multiple integrations. Control-plane ownership must be
+explicit to support human + multi-agent collaboration and cross-dialog recoverability.
 
 ---
 
 ## Decision
 
-- A single master provider controls task lifecycle state transitions. The master is configured via
-  [`check_work_tracking_control_plane_lock.py`](../../../scripts/checks/check_work_tracking_control_plane_lock.py).
-- A `WorkProvider` / `ControlPlanePort` boundary is mandatory to keep provider
-  integrations replaceable.
+- A single master provider controls task lifecycle state transitions. At the time this decision was
+  accepted, that master was configured through the then-current control-plane policy and validated
+  via [`control_plane_lock.py`][ref-1].
+- A `WorkProvider` / `ControlPlanePort` boundary is mandatory to keep provider integrations
+  replaceable.
 - Non-master providers operate as mirrors or read-only adapters.
 - OpenSpec documents remain mandatory for durable design and change governance.
 - Docker-first runtime is mandatory for policy and release-critical workflows.
-- After cutover acceptance, no compatibility residue is retained.
+- The original target state assumed no compatibility residue after cutover acceptance; this was
+  relaxed and redefined in a follow-up decision by
+  [DEC-009](dec-009-worktree-first-local-collaboration-and-gitlab-projection.md).
 
 ---
 
@@ -76,10 +81,14 @@ cross-dialog recoverability.
 
 ## Evidence
 
-- Control plane lock: [`scripts/checks/check_work_tracking_control_plane_lock.py`](../../../scripts/checks/check_work_tracking_control_plane_lock.py)
-- Control-plane coordination spec:
-  [`openspec/specs/control-plane-coordination/spec.md`](../../../openspec/specs/control-plane-coordination/spec.md)
-- Provider boundary spec:
-  [`openspec/specs/provider-boundaries/spec.md`](../../../openspec/specs/provider-boundaries/spec.md)
-- Provider boundary:
-  [`packages/di-effect-tooling/src/di_effect_tooling/work_tracking/`](../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/)
+- Control plane lock: `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli`
+  `work_tracking/control_plane_lock.py` ([source][ref-2])
+- Control-plane coordination spec: [`openspec/specs/control-plane-coordination/spec.md`][ref-3]
+- Provider boundary spec: [`openspec/specs/provider-boundaries/spec.md`][ref-4]
+- Provider boundary: [`packages/di-effect-tooling/src/di_effect_tooling/work_tracking/`][ref-5]
+
+[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py
+[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py
+[ref-3]: ../../../openspec/specs/control-plane-coordination/spec.md
+[ref-4]: ../../../openspec/specs/provider-boundaries/spec.md
+[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/

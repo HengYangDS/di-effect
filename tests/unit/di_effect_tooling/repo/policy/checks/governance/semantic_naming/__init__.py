@@ -1,0 +1,1 @@
+"""Semantic Naming package boundary."""

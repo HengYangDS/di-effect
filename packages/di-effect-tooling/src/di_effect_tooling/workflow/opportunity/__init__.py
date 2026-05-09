@@ -1,0 +1,1 @@
+"""Opportunity package boundary."""

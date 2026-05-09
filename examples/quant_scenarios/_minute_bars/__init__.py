@@ -1,1 +1,1 @@
-"""Internal modules for the minute bar example."""
+"""Minute Bars package boundary."""

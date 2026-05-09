@@ -56,8 +56,8 @@ None.
   facet:lifecycle=validation; facet:surface=cli,schema; facet:consumer=human,agent;
   facet:authority=repo-local
 
-If one work item spans multiple independent live capability invariants, split it into
-separate changes or separately classified change units before implementation.
+If one work item spans multiple independent live capability invariants, split it into separate
+changes or separately classified change units before implementation.
 
 ---
 
@@ -70,9 +70,14 @@ separate changes or separately classified change units before implementation.
   - `.config/tooling/repo/meta/authority_contracts.toml`
   - `.config/tooling/repo/meta/authority_contracts.toml.meta.toml`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology.py`
-  - `scripts/generate/generate_repo_ontology_view.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/cli/generate.py
+    ```
+
   - `tests/unit/di_effect_tooling/test_repo_ontology.py`
-  - `tests/unit/scripts/test_generate_repo_ontology_view.py`
+  - `tests/unit/di_effect_tooling/repo_ontology/cli/test_generate.py`
   - `openspec/specs/repo-ontology-governance/spec.md`
   - `openspec/specs/proof-baseline/spec.md`
 

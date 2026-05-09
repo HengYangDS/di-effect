@@ -1,1 +1,1 @@
-"""Internal modules for the memmap storage example."""
+"""Memmap Storage package boundary."""

@@ -1,0 +1,171 @@
+# ============================================================================
+# Tooling Core Authority Policy
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-05-03"
+
+[scan]
+roots = ["packages/di-effect-tooling/src/di_effect_tooling"]
+suffixes = [".py"]
+minimum_python_files = 3
+
+[governance]
+migration_inventory_review_window_days = 30
+
+[[authority_roots]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers"
+discovery = "root_only"
+
+[[authority_roots]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/runtime"
+discovery = "child_lanes"
+
+[[authority_roots]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime"
+discovery = "root_only"
+
+[[authority_roots]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/changed_scope"
+discovery = "root_only"
+
+[[authority_roots]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/skill_activation"
+discovery = "root_only"
+
+[[authority_roots]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime"
+discovery = "root_only"
+
+[[core_families]]
+name = "computation"
+module_prefixes = [
+  "di_effect_core.computation",
+  "di_effect_core.injector",
+  "di_effect_core.registry",
+  "di_effect_core.result",
+  "di_effect_core.runtime.di",
+  "di_effect_core.runtime.effect",
+  "di_effect_core.scope",
+]
+
+[[core_families]]
+name = "graph"
+module_prefixes = [
+  "di_effect_core.graph",
+]
+
+[[core_families]]
+name = "scope"
+module_prefixes = [
+  "di_effect_core.scope",
+]
+
+[[core_families]]
+name = "extension"
+module_prefixes = [
+  "di_effect_core.events",
+  "di_effect_core.hooks",
+]
+
+[[core_families]]
+name = "planning"
+module_prefixes = [
+  "di_effect_core.compiler",
+  "di_effect_core.diagnostics",
+  "di_effect_core.keys",
+  "di_effect_core.markers",
+  "di_effect_core.policy",
+]
+
+[[core_families]]
+name = "boundary_stability"
+module_prefixes = [
+  "di_effect_core.concurrency",
+  "di_effect_core.config",
+  "di_effect_core.exceptions",
+  "di_effect_core.normalize",
+  "di_effect_core.optional",
+  "di_effect_core.serde",
+]
+
+[[lanes]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers"
+status = "migration_inventory"
+owner = "tooling-runtime"
+reason = "MCP servers still hand-thread repo checkout, env shaping, runtime state, and remediation control instead of binding a declarative core-owned runtime program."
+review_by = "2026-08-31"
+required_core_families = ["computation", "scope", "boundary_stability"]
+guidance = "Split server request handling into request model, control plan, effectful runtime adapter, and reporting projection owners."
+
+[[lanes]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/runtime/execution"
+status = "migration_inventory"
+owner = "tooling-runtime"
+reason = "Policy runtime execution still materializes imperative process orchestration without explicit reuse of core computation and planning kernels."
+review_by = "2026-08-31"
+required_core_families = ["computation", "planning", "boundary_stability"]
+guidance = "Represent policy execution as a declared plan over core result/effect boundaries instead of ad-hoc subprocess coordination."
+
+[[lanes]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/runtime/preflight"
+status = "migration_inventory"
+owner = "tooling-runtime"
+reason = "Preflight short-circuit logic is still runtime-heavy but does not yet reuse the core computation kernel as the canonical control substrate."
+review_by = "2026-08-31"
+required_core_families = ["computation", "planning", "boundary_stability"]
+guidance = "Collapse preflight gating onto declared result/effect plans and keep package entrypoints projection-only."
+
+[[lanes]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/runtime/step_policy"
+status = "migration_inventory"
+owner = "tooling-runtime"
+reason = "Policy runtime step-policy declarations now own execution env, preflight, and result semantics for policy steps but are not yet represented as core-backed runtime plans."
+review_by = "2026-08-31"
+required_core_families = ["computation", "planning", "boundary_stability"]
+guidance = "Converge step-policy declarations into typed core planning and result contracts, keeping registry data declarative and execution adapters thin."
+
+[[lanes]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime"
+status = "migration_inventory"
+owner = "autonomy-runtime"
+reason = "Autonomy runtime still mixes request normalization, lifecycle control, environment shaping, process execution, and persistence across imperative owners."
+review_by = "2026-08-31"
+required_core_families = ["computation", "planning", "scope", "boundary_stability"]
+guidance = "Promote one canonical autonomy request-to-plan-to-adapter kernel and keep host or container surfaces as thin projections."
+
+[[lanes]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/changed_scope"
+status = "migration_inventory"
+owner = "control-plane-runtime"
+reason = "Changed-scope authority is central repo runtime state but still bypasses a declared core computation or planning substrate."
+review_by = "2026-08-31"
+required_core_families = ["computation", "planning", "boundary_stability"]
+guidance = "Model changed-scope materialization as explicit result-bearing control plans with core-owned boundary semantics."
+
+[[lanes]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/skill_activation"
+status = "converged"
+owner = "control-plane-runtime"
+reason = "Skill activation now converges contract diagnostics and scope authority onto core result, policy, hook, and event kernels through explicit semantic owner modules."
+required_core_families = ["computation", "planning", "extension", "boundary_stability"]
+guidance = "Keep contracts, payload, authority, and event owners semantically split while preserving core-owned result, policy, and hook or event semantics."
+
+[[lanes]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime"
+status = "migration_inventory"
+owner = "temporal-runtime"
+reason = "Temporal runtime still owns a parallel workflow or worker substrate rather than thinly projecting declared core-driven workflow and retry semantics."
+review_by = "2026-08-31"
+required_core_families = ["computation", "planning", "extension", "boundary_stability"]
+guidance = "Converge worker and workflow surfaces onto declared registries and effectful runtime adapters instead of helper-heavy imperative classes."
+
+[guidance]
+segments = [
+  "declare every governed runtime-heavy tooling authority lane in this policy before introducing or expanding it",
+  "treat migration_inventory as explicit migration inventory, not as a permanent allowlist",
+  "promote tooling runtimes toward request or model -> plan or control -> runtime adapter -> projection or reporting",
+  "flip a lane to converged only after it imports every declared di-effect-core family directly from the lane itself",
+]

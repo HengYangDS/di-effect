@@ -5,8 +5,11 @@
 # ============================================================================
 
 import importlib
+from pathlib import Path
 
-import di_effect_tooling.repo.doc_redirect_mapping_policy as module
+import pytest
+
+import di_effect_tooling.repo.docs.governance.redirect_mapping as module
 from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
@@ -14,17 +17,17 @@ from tests._toml import write_toml_mapping_text_file
 # ============================================================================
 
 
-def test_defaults_are_loaded():
+def test_defaults_are_loaded() -> None:
     assert module.DOC_REDIRECT_MAPPING_REDIRECTS_PATH == 'docs/_meta/redirects.toml'
     assert module.DOC_REDIRECT_MAPPING_SOURCES[0].label == (
-        'normalize_research_legacy_links.EXPLICIT_REPO_MAPPINGS'
+        'normalize.docs.semantic_links.EXPLICIT_REPO_MAPPINGS'
     )
     assert module.DOC_REDIRECT_MAPPING_SOURCES[0].file_path == (
-        'scripts/maintenance/normalize_research_legacy_links.py'
+        'packages/di-effect-tooling/src/di_effect_tooling/docs/normalize/semantic_links.py'
     )
 
 
-def test_policy_can_load_external_toml(monkeypatch, tmp_path):
+def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     policy_path = tmp_path / 'doc_redirect_mapping.toml'
     write_toml_mapping_text_file(
         policy_path,
@@ -35,9 +38,9 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
                 '',
                 '[[mapping_sources]]',
                 'label = "custom.MAPPINGS"',
-                'module = "scripts.custom.module"',
+                'module = "di_effect_tooling.repo.commands.custom.module"',
                 'attribute = "MAPPINGS"',
-                'file_path = "scripts/custom/module.py"',
+                'file_path = "packages/di-effect-tooling/src/di_effect_tooling/repo/commands/custom/module.py"',
             ]
         )
         + '\n',
@@ -49,9 +52,9 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         assert (
             reloaded.DocRedirectMappingSource(
                 label='custom.MAPPINGS',
-                module='scripts.custom.module',
+                module='di_effect_tooling.repo.commands.custom.module',
                 attribute='MAPPINGS',
-                file_path='scripts/custom/module.py',
+                file_path='packages/di-effect-tooling/src/di_effect_tooling/repo/commands/custom/module.py',
             ),
         ) == reloaded.DOC_REDIRECT_MAPPING_SOURCES
     finally:

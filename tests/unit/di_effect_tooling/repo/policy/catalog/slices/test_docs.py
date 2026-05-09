@@ -1,0 +1,183 @@
+"""Tests for `di_effect_tooling.repo.policy.catalog.slices.docs`."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing import List
+
+import di_effect_tooling.repo.policy.catalog.slices.docs as module
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_command,
+)
+from di_effect_tooling.repo.runtime.commands.checks.docs.commands import (
+    build_docs_content_check_command,
+)
+from di_effect_tooling.repo.runtime.commands.checks.docs.commands import (
+    build_docs_governance_check_command,
+)
+from di_effect_tooling.repo.runtime.commands.checks.docs.commands import (
+    build_docs_quality_check_command,
+)
+from di_effect_tooling.repo.runtime.commands.checks.docs.commands import build_docs_tool_command
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _docs_tool(*args: str) -> List[str]:
+    tool_id = '.'.join(('docs', *args[:3]))
+    return build_docs_tool_command(tool_id, *args[3:])
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_build_ssot_metadata_command_keeps_changed_scope_targets() -> None:
+    command = module._build_ssot_metadata_command(  # noqa: SLF001
+        ['docs/guides/reference/spec-workflow.md'],
+    )
+
+    assert command == build_docs_quality_check_command(
+        'ssot-metadata',
+        'docs/guides/reference/spec-workflow.md',
+    )
+
+
+def test_build_ssot_metadata_command_degrades_root_fallback_to_warn_only_full_scan() -> None:
+    command = module._build_ssot_metadata_command(  # noqa: SLF001
+        ['docs/architecture', 'docs/guides', 'docs/adr', 'docs/dec', 'docs/planning'],
+    )
+
+    assert command == build_docs_quality_check_command('ssot-metadata', '--all', '--warn-only')
+
+
+def test_build_markdown_lint_command_uses_scoped_runner() -> None:
+    command = module._build_markdown_lint_command(  # noqa: SLF001
+        ['docs/guides/reference/spec-workflow.md'],
+    )
+
+    assert command == build_docs_quality_check_command(
+        'markdown-lint',
+        '--cache',
+        'docs/guides/reference/spec-workflow.md',
+    )
+
+
+def test_build_docs_and_reporting_steps_use_module_entrypoints() -> None:
+    target = 'docs/guides/reference/spec-workflow.md'
+    adr_target = 'docs/adr/accepted/adr-001.md'
+    mermaid_command = build_docs_quality_check_command('mermaid-render', '--root', 'docs', target)
+    steps = module.build_docs_and_reporting_steps(
+        docs_root_value='docs',
+        ssot_scan_targets=[target],
+        ssot_scan_targets_file=None,
+        adr_targets=[adr_target],
+        adr_targets_file=None,
+        markdown_targets_for_checks=[target],
+        markdown_targets_file=None,
+        mermaid_command=mermaid_command,
+    )
+    by_label = {step['label']: step for step in steps}
+
+    expected_exact = {
+        'Generate compliance report': [
+            *build_command_plane_tool_command('repo.governance.report.compliance'),
+        ],
+        'Check compliance diff': [
+            *build_command_plane_tool_command('repo.governance.report.compliance-diff'),
+            '--reference',
+            'resources/locks/format-compliance.lock.json',
+            '--fail-on-new',
+        ],
+        'Generate format migration audit': [
+            *build_command_plane_tool_command('repo.governance.report.format-migration'),
+        ],
+        'Check Mermaid label length': build_docs_content_check_command(
+            'mermaid-label-length',
+            '--root',
+            'docs',
+            target,
+        ),
+        'Check doc anchors': build_docs_content_check_command('doc-anchors', target),
+        'Check doc registry': build_docs_governance_check_command('registry-validation', target),
+        'Check ADR metadata': build_docs_quality_check_command('adr-metadata', adr_target),
+        'Check ADR code links': build_docs_quality_check_command('adr-code-links'),
+        'Check superseded ADR references': build_docs_quality_check_command(
+            'superseded-adr-refs', target
+        ),
+        'Check markdown line breaks': build_docs_content_check_command(
+            'markdown-line-breaks', target
+        ),
+        'Check compact metric lines': _docs_tool(
+            'normalize',
+            'markdown',
+            'compact-metrics',
+            '--check',
+            target,
+        ),
+        'Check markdown math formulas': build_docs_content_check_command(
+            'markdown-math-formulas', target
+        ),
+        'Check markdown format': build_docs_quality_check_command('markdown-format', target),
+        'Check markdown structure': build_docs_content_check_command('markdown-structure', target),
+        'Check version history': build_docs_quality_check_command('version-history', target),
+        'Check language boundaries in repository docs': build_docs_quality_check_command('no-cjk'),
+        'Check design doc counts': [
+            *build_command_plane_tool_command(
+                'docs.sync.design-doc-counts',
+            ),
+            '--check',
+        ],
+    }
+
+    for label, command in expected_exact.items():
+        assert by_label[label]['command'] == command
+
+    assert by_label['Check markdown lint']['command'] == build_docs_quality_check_command(
+        'markdown-lint',
+        '--cache',
+        target,
+    )
+    assert by_label['Check Mermaid render']['command'] == mermaid_command
+
+
+def test_build_docs_and_reporting_steps_pass_target_files() -> None:
+    mermaid_command = build_docs_quality_check_command(
+        'mermaid-render',
+        '--root',
+        'docs',
+        '--targets-file',
+        'var/cache/policy/scoped_targets/docs.txt',
+    )
+    steps = module.build_docs_and_reporting_steps(
+        docs_root_value='docs',
+        ssot_scan_targets=[],
+        ssot_scan_targets_file='var/cache/policy/scoped_targets/ssot.txt',
+        adr_targets=[],
+        adr_targets_file='var/cache/policy/scoped_targets/adr.txt',
+        markdown_targets_for_checks=[],
+        markdown_targets_file='var/cache/policy/scoped_targets/markdown.txt',
+        mermaid_command=mermaid_command,
+    )
+    by_label = {step['label']: step for step in steps}
+
+    assert by_label['Check doc anchors']['command'] == [
+        *build_docs_content_check_command('doc-anchors'),
+        '--targets-file',
+        'var/cache/policy/scoped_targets/ssot.txt',
+    ]
+    assert by_label['Check ADR metadata']['command'] == [
+        *build_docs_quality_check_command('adr-metadata'),
+        '--targets-file',
+        'var/cache/policy/scoped_targets/adr.txt',
+    ]
+    assert by_label['Check markdown lint']['command'] == [
+        *build_docs_quality_check_command('markdown-lint'),
+        '--targets-file',
+        'var/cache/policy/scoped_targets/markdown.txt',
+    ]
+    assert by_label['Check Mermaid render']['command'] == mermaid_command

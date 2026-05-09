@@ -4,7 +4,7 @@
 #
 # Purpose:
 # - Keep target-specific MCP payload mutations in tracked config instead of Python branches.
-# - Declare local-client compatibility fallbacks explicitly.
+# - Declare local-client safety adaptations explicitly.
 #
 # Scope:
 # - Target rules apply after template + shared profile rendering.
@@ -34,3 +34,4 @@ ai = "local-client"
 junie = "local-client"
 repo-local = "local-client"
 repo-local-ai = "local-client"
+repo-local-junie = "local-client"

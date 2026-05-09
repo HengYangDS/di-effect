@@ -30,13 +30,13 @@ Repository governance is a closed-loop control system:
 
 ## Governance in One View
 
-| Plane                  | Function                                         | Canonical Surface                                                                                                                                                                                                                  |
-| ---------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Policy declaration     | Define invariant rules once                      | [`package_metadata.toml`](../../../.config/tooling/repo/package_metadata.toml), [`doc_naming.toml`](../../../.config/tooling/repo/doc_naming.toml), and related `.config/tooling/repo/*.toml` files                                |
-| Runtime policy loading | Convert policy files into executable constraints | `di_effect_tooling` policy modules + loaders                                                                                                                                                                                       |
-| Gate orchestration     | Execute deterministic gate sequences             | [`justfile`](../../../justfile), [`scripts/README.md`](../../../scripts/README.md) (`scripts/run/*`), [`.githooks/pre-commit`](../../../.githooks/pre-commit), [`.githooks/pre-push`](../../../.githooks/pre-push), hosted CI jobs |
-| Gate enforcement       | Check policy, code, docs, and structure          | [`scripts/README.md`](../../../scripts/README.md) (`scripts/checks/*`), [`.githooks/pre-commit`](../../../.githooks/pre-commit), test runners                                                                                      |
-| Evidence               | Produce audit artifacts and decision records     | `var/reports/*`, `var/artifacts/*`, `var/evidence/*`                                                                                                                                                                               |
+| Plane                  | Function                                         | Canonical Surface                                                                                                                                                                                    |
+| ---------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Policy declaration     | Define invariant rules once                      | [`package_metadata.toml`](../../../.config/tooling/repo/package_metadata.toml), [`doc_naming.toml`](../../../.config/tooling/repo/doc_naming.toml), and related `.config/tooling/repo/*.toml` files  |
+| Runtime policy loading | Convert policy files into executable constraints | `di_effect_tooling` policy modules + loaders                                                                                                                                                         |
+| Gate orchestration     | Execute deterministic gate sequences             | [`justfile`](../../../justfile), `di-effect ...` command-plane entries, [`.githooks/pre-commit`](../../../.githooks/pre-commit), [`.githooks/pre-push`](../../../.githooks/pre-push), hosted CI jobs |
+| Gate enforcement       | Check policy, code, docs, and structure          | `di-effect repo check ...` command-plane entries, [`.githooks/pre-commit`](../../../.githooks/pre-commit), test runners                                                                              |
+| Evidence               | Produce audit artifacts and decision records     | `var/reports/*`, `var/artifacts/*`, `var/evidence/*`                                                                                                                                                 |
 
 ---
 
@@ -46,8 +46,8 @@ Repository governance is a closed-loop control system:
 
 - Local CI gates are container-first by default.
 - Commit/push hooks route gate execution through Docker services.
-- Boundary conformance is itself checked by code ([`check_execution_boundary.py`](../../../scripts/checks/check_execution_boundary.py)).
-- Break-glass path is explicit and auditable: `DI_EFFECT_ALLOW_HOST_GATES=1`.
+- Boundary conformance is itself checked by code ([`execution_boundary.py`][ref-1]).
+- Break-glass path is explicit and auditable: `DI_EFFECT_HOOKS='runtime=host'`.
 
 ### Why this matters
 
@@ -72,13 +72,13 @@ Approve a governance change only if all checks are satisfied:
 
 ## Operating Modes
 
-| Mode            | Objective                    | Typical Entry                    |
-| --------------- | ---------------------------- | -------------------------------- |
-| Fast loop       | rapid local confidence       | `just ci-fast`                   |
-| Full gate       | pre-merge confidence         | `just ci`                        |
-| Policy focus    | governance-only validation   | `just policy`                    |
-| Static quality  | lint/type/format checks      | `just lint`, `just format-check` |
-| Test confidence | full and changed-scope tests | `just test`, `just test-changed` |
+| Mode            | Objective                    | Typical Entry                                                                      |
+| --------------- | ---------------------------- | ---------------------------------------------------------------------------------- |
+| Fast loop       | rapid local confidence       | `di-effect ci pipeline --mode fast`                                                |
+| Full gate       | pre-merge confidence         | `di-effect ci pipeline --mode full`                                                |
+| Policy focus    | governance-only validation   | `di-effect policy run`                                                             |
+| Static quality  | lint/type/format checks      | `di-effect repo check quality mypy`, `di-effect repo check quality ruff check ...` |
+| Test confidence | full and changed-scope tests | `di-effect test run`, `di-effect test changed --working-tree-scope`                |
 
 ---
 
@@ -91,16 +91,15 @@ Approve a governance change only if all checks are satisfied:
 | `drift_automation`   | Weeks 6-8  | detect and surface regressions early     | schedule strict drift scans; enforce template/registry sync discipline; track trend deltas in compliance outputs        | scheduled lanes produce stable trend artifacts; drift alerts are actionable          |
 | `release_governance` | Weeks 9-12 | convert governance into release contract | formalize go/no-go checklist; bind release readiness to policy + test + evidence gates; define escalation ownership     | release checklist executed with auditable evidence and zero blocking governance gaps |
 
-Execution authority:
-[Runbook: Governance Rollout + Closure](runbook-registry.md#runbook-governance-rollout-closure)
+Execution authority: [Runbook: Governance Rollout + Closure][ref-2]
 
 ### Immediate convergence plan (operational now)
 
-1. Keep `just ci-strict-fastlocal` green as daily control lane.
+1. Keep the fast strict local convergence lane green as the daily control lane.
 1. Run parallel remediation streams for type-system debt, prose/doc strictness debt, generated
    artifact freshness, and full strict release-lane parity.
-1. Close only when both strict lanes (`ci-strict-fastlocal` and `ci-strict`) pass without
-   skip/break-glass fallback.
+1. Close only when both strict local lanes (fast-local control lane and full strict gate) pass
+   without skip or break-glass fallback.
 
 ### Ownership and cadence
 
@@ -146,13 +145,12 @@ Use this before merge/release sign-off:
 
 ## Companion Documents
 
-- Detailed operating model:
-  [repo-governance-operating-model.md](repo-governance-operating-model.md)
-- Command registry:
-  [runbook-registry.md](runbook-registry.md)
-- CI contract:
-  [../../operations/ci-contract.md](../../operations/ci-contract.md)
-- CI execution checklist:
-  [../../operations/ci-checklist.md](../../operations/ci-checklist.md)
-- Execution runbook:
-  [Runbook: Governance Rollout + Closure](runbook-registry.md#runbook-governance-rollout-closure)
+- Detailed operating model: [repo-governance-operating-model.md](repo-governance-operating-model.md)
+- Command registry: [runbook-registry.md](runbook-registry.md)
+- CI contract: [../../operations/ci-contract.md](../../operations/ci-contract.md)
+- CI execution checklist: [../../operations/ci-checklist.md](../../operations/ci-checklist.md)
+- Execution runbook: [Runbook: Governance Rollout + Closure][ref-3]
+
+[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/execution/boundary.py
+[ref-2]: runbook-registry.md#runbook-governance-rollout-closure
+[ref-3]: runbook-registry.md#runbook-governance-rollout-closure

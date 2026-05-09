@@ -44,7 +44,6 @@ capabilities:
 # Core packages
 pip install -e packages/di-effect-core
 pip install -e packages/di-effect-data
-pip install -e packages/di-effect-dataeng
 pip install -e packages/di-effect-governance
 
 # Optional: Streaming support
@@ -92,10 +91,10 @@ pip install acryl-datahub  # For catalog emission
 #### Key Pattern\*\*: \*\*Multi-Layer Monitoring
 
 ```python
-from di_effect_data.data_map import build_data_map_snapshot
-from di_effect_data.cdc.checkpoint import build_checkpoint, build_watermark
-from di_effect_data.cdc.metrics import compute_cdc_metrics
-from di_effect_data.monitoring import build_monitoring_snapshot
+from di_effect_data.artifacts.snapshots.data_map import build_data_map_snapshot
+from di_effect_data.cdc.state.checkpoint import build_checkpoint, build_watermark
+from di_effect_data.cdc.state.metrics import compute_cdc_metrics
+from di_effect_data.artifacts.snapshots.monitoring import build_monitoring_snapshot
 
 # Layer 1: Data map snapshot (what datasets exist)
 spec = build_stage1_monitoring_spec()
@@ -140,7 +139,7 @@ monitoring = build_monitoring_snapshot(
 **Run**:
 
 ```bash
-python -m examples.advanced_production.monitoring
+di-effect repo workflow examples --example examples.advanced_production.monitoring
 
 # Output:
 # name: a_share_stage1_monitoring
@@ -173,12 +172,12 @@ multi-platform integration
 #### Key Pattern\*\*: \*\*Catalog-Driven Governance
 
 ```python
-from di_effect_governance.catalog import Catalog, CatalogEntry
+from di_effect_governance.catalog.core import Catalog, CatalogEntry
 from di_effect_core.graph.lineage import LineageGraph
-from di_effect_governance.access import AccessPolicy, AccessRule
-from di_effect_governance.data_map import build_data_map_view
-from di_effect_governance.datahub import build_datahub_catalog_payload
-from di_effect_governance.openlineage import openlineage_run_event
+from di_effect_governance.policy.access import AccessPolicy, AccessRule
+from di_effect_governance.lineage.data_map import build_data_map_view
+from di_effect_governance.catalog.datahub import build_datahub_catalog_payload
+from di_effect_governance.lineage.openlineage import openlineage_run_event
 
 # Step 1: Build catalog from pipeline spec
 spec = build_stage2_governance_spec()
@@ -241,7 +240,7 @@ run_event = openlineage_run_event(
 **Run**:
 
 ```bash
-python -m examples.advanced_production.governance
+di-effect repo workflow examples --example examples.advanced_production.governance
 
 # Output:
 # name: a_share_stage2_governance
@@ -294,9 +293,9 @@ validation
 #### Key Pattern\*\*: \*\*Micro-Batch Streaming with PIT Guarantee
 
 ```python
-from di_effect_data.streaming import register_kafka_io
-from di_effect_data.cdc.zipper import merge_cdc_events
-from di_effect_data.cdc.checkpoint import build_checkpoint, build_watermark
+from di_effect_data.io.streaming.kafka.registration import register_kafka_io
+from di_effect_data.cdc.state.zipper import merge_cdc_events
+from di_effect_data.cdc.state.checkpoint import build_checkpoint, build_watermark
 
 
 # Define streaming step with Kafka metadata
@@ -359,7 +358,7 @@ PIT Guarantee: zipper_v2 == zipper_batch ✅
 
 ```bash
 # Mock mode (no Kafka)
-python -m examples.advanced_production.streaming
+di-effect repo workflow examples --example examples.advanced_production.streaming
 
 # Output:
 # name: a_share_stage3_streaming
@@ -371,7 +370,7 @@ python -m examples.advanced_production.streaming
 
 # Production mode (with Kafka)
 DI_EFFECT_IT_KAFKA_BOOTSTRAP=localhost:9092 \
-python -m examples.advanced_production.streaming
+di-effect repo workflow examples --example examples.advanced_production.streaming
 ```
 
 **Production Use Case**: Real-time tick data ingestion with crash recovery (exactly-once semantics)
@@ -414,10 +413,10 @@ logging
 #### Key Pattern\*\*: \*\*Metadata-Driven Compliance
 
 ```python
-from di_effect_governance.redaction import redact_from_metadata
-from di_effect_governance.access import AccessPolicy, evaluate_access
-from di_effect_dataeng.cost import estimate_run_cost, evaluate_budget
-from di_effect_governance.audit import build_audit_event
+from di_effect_governance.policy.redaction import redact_from_metadata
+from di_effect_governance.policy.access import AccessPolicy, evaluate_access
+from di_effect_data.runtime.cost import estimate_run_cost, evaluate_budget
+from di_effect_governance.policy.audit import build_audit_event
 
 # Step 1: Auto-redact PII based on metadata
 metadata = {
@@ -470,7 +469,7 @@ audit_event = build_audit_event(
 **Run**:
 
 ```bash
-python -m examples.advanced_production.compliance
+di-effect repo workflow examples --example examples.advanced_production.compliance
 
 # Output:
 # redacted_rows: [{'account_id': '***', 'id_card': '***', ...}]
@@ -521,8 +520,8 @@ lineage
 #### Key Pattern\*\*: \*\*PIT-Compliant Feature Store
 
 ```python
-from di_effect_dataeng.transforms.runner import run_transforms
-from di_effect_dataeng.transforms.step import TransformStep
+from di_effect_data.transforms.execution.runner import run_transforms
+from di_effect_data.transforms.step import TransformStep
 from di_effect_core.graph.lineage import LineageGraph
 
 
@@ -611,7 +610,7 @@ flowchart TB
 **Run**:
 
 ```bash
-python -m examples.advanced_production.feature_store
+di-effect repo workflow examples --example examples.advanced_production.feature_store
 
 # Output:
 # name: a_share_stage5_feature_store
@@ -677,29 +676,34 @@ If you've mastered all previous examples:
 **Airflow DAG**:
 
 ```python
-from airflow import DAG
-from airflow.operators.python import PythonOperator
+from di_effect_data.pipeline.dsl.steps import pipeline, step
+from di_effect_orchestration.platforms.airflow import AirflowAdapter
+from di_effect_orchestration.runtime.compilation import compile_orchestration_source
 
-with DAG("quant_daily_pipeline", schedule_interval="@daily") as dag:
-    # Stage 1: Run pipeline with monitoring
-    monitor_task = PythonOperator(
-        task_id="monitor",
-        python_callable=run_stage1_monitoring,
-    )
 
-    # Stage 2: Check governance compliance
-    governance_task = PythonOperator(
-        task_id="governance",
-        python_callable=run_stage2_governance,
-    )
+@step(outputs=("monitoring_report",))
+def monitor():
+    return run_stage1_monitoring()
 
-    # Stage 4: Validate cost budget
-    compliance_task = PythonOperator(
-        task_id="compliance",
-        python_callable=run_stage4_compliance,
-    )
 
-    monitor_task >> governance_task >> compliance_task
+@step(inputs=("monitoring_report",), outputs=("governance_report",))
+def govern(_report):
+    return run_stage2_governance()
+
+
+@step(inputs=("governance_report",))
+def validate_budget(_report):
+    return run_stage4_compliance()
+
+
+spec = (
+    pipeline("quant_daily_pipeline")
+    .schedule("@daily")
+    .steps(monitor, govern, validate_budget)
+    .build()
+)
+compiled = compile_orchestration_source(spec, None)
+dag = AirflowAdapter(export_format="dag").export(compiled)
 ```
 
 ### With Real-Time Systems
@@ -932,7 +936,7 @@ policy = AccessPolicy(
 nc -zv localhost 9092
 
 # Use mock mode (no Kafka required)
-python -m examples.advanced_production.streaming
+di-effect repo workflow examples --example examples.advanced_production.streaming
 ```
 
 ### Issue 2: "Cost estimation returns 0"
@@ -967,14 +971,10 @@ zipper = merge_cdc_events(events_sorted)
 
 ### API Documentation
 
-- **Monitoring API**:
-  [`di_effect_data.monitoring`](../../packages/di-effect-data/src/di_effect_data/monitoring.py)
-- **Streaming API**:
-  [`di_effect_data.streaming`](../../packages/di-effect-data/src/di_effect_data/streaming.py)
-- **Governance API**:
-  [`di_effect_governance`](../../packages/di-effect-governance/src/di_effect_governance/__init__.py)
-- **Cost API**:
-  [`di_effect_dataeng.cost`](../../packages/di-effect-dataeng/src/di_effect_dataeng/cost.py)
+- **Monitoring API**: [`di_effect_data.artifacts.snapshots.monitoring`][ref-1]
+- **Streaming API**: [`di_effect_data.io.streaming.kafka`][ref-2]
+- **Governance API**: [`di_effect_governance`][ref-3]
+- **Cost API**: [`di_effect_data.runtime.cost`][ref-4]
 
 ### Related Examples
 
@@ -1011,5 +1011,9 @@ Share your production patterns:
 - Write domain-specific examples (energy, healthcare, etc.)
 - Submit case studies
 
-**Questions?** Open an issue with the `advanced-production` label:
-[Issue Guide](../CONTRIBUTING.md)
+**Questions?** Open an issue with the `advanced-production` label: [Issue Guide](../CONTRIBUTING.md)
+
+[ref-1]: ../../packages/di-effect-data/src/di_effect_data/artifacts/snapshots/monitoring.py
+[ref-2]: ../../packages/di-effect-data/src/di_effect_data/io/streaming/kafka/__init__.py
+[ref-3]: ../../packages/di-effect-governance/src/di_effect_governance/__init__.py
+[ref-4]: ../../packages/di-effect-data/src/di_effect_data/runtime/cost.py

@@ -9,22 +9,10 @@ from typing import Any
 from typing import Dict
 from typing import Union
 
-from di_effect_stdlib.config.loaders.files import load_toml_mapping
-from di_effect_stdlib.config.loaders.files import parse_toml_mapping
-from di_effect_stdlib.config.loaders.files import write_toml_mapping
-from di_effect_stdlib.config.loaders.files import write_toml_text
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'load_toml_mapping_file',
-    'parse_toml_mapping_text',
-    'write_toml_mapping_file',
-    'write_toml_mapping_text_file',
-    'write_toml_text_file',
-]
+from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
+from di_effect_stdlib.config.loaders.formats.toml import parse_toml_mapping
+from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
+from di_effect_stdlib.config.loaders.formats.toml import write_toml_text
 
 # ============================================================================
 # Public API

@@ -1,50 +1,24 @@
-"""Tests for di_effect_tooling.repo.landed_task_retirement."""
+"""Tests for di_effect_tooling.repo.task_closeout.landed_retirement."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
-import di_effect_tooling.repo.landed_task_retirement as module
-from di_effect_tooling.repo.dirty_worktree_handoff import DirtyWorktreeScope
-from di_effect_tooling.repo.task_closeout import TaskCloseoutAuditEntry
-from di_effect_tooling.repo.task_worktree import TaskWorktreeBootstrapResult
-from di_effect_tooling.repo.worktree_runtime import PrimaryWorktreeStatus
-from di_effect_tooling.repo.worktree_runtime import WorktreeInfo
+import di_effect_tooling.repo.task_closeout.landed_retirement as module
+from di_effect_compat.runtime.attrs import evolve
+from di_effect_tooling.repo.task_closeout.audit import TaskCloseoutAuditEntry
+from di_effect_tooling.repo.task_worktree.bootstrap.control import TaskWorktreeBootstrapResult
+from di_effect_tooling.repo.task_worktree.handoff.scope import DirtyWorktreeScope
+from tests._namespace import TestNamespace
+from tests.unit.di_effect_tooling.repo.task_worktree._support import primary_status
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
-
-
-def _status(primary_root: Path) -> PrimaryWorktreeStatus:
-    return PrimaryWorktreeStatus(
-        current_root=primary_root,
-        expected_branch='dev',
-        primary_worktree=WorktreeInfo(
-            path=primary_root,
-            head='abc123',
-            branch='dev',
-            is_detached=False,
-            is_bare=False,
-            is_primary=True,
-        ),
-        current_worktree=WorktreeInfo(
-            path=primary_root,
-            head='abc123',
-            branch='dev',
-            is_detached=False,
-            is_bare=False,
-            is_primary=True,
-        ),
-        primary_is_current=True,
-        primary_is_dirty=False,
-        primary_matches_expected=True,
-    )
 
 
 def _entry(
@@ -82,7 +56,7 @@ def _bootstrap(
         worktree_path=worktree_path.resolve(),
         created=True,
         reused_existing=False,
-        primary_status=_status(primary_root),
+        primary_status=primary_status(primary_root, primary_root),
     )
 
 
@@ -92,7 +66,7 @@ def _bootstrap(
 
 
 def test_retire_landed_task_worktree_preserves_dirty_local_state(
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
     primary = tmp_path / 'repo'
@@ -106,17 +80,17 @@ def test_retire_landed_task_worktree_preserves_dirty_local_state(
     )
     archive_root = tmp_path / 'archive'
     calls = {'order': []}
-    retirement_result = SimpleNamespace(
+    retirement_result = TestNamespace(
         branch_name='task/demo',
         worktree_path=source.resolve(),
-        archive_result=SimpleNamespace(
-            primary_status=_status(primary),
+        archive_result=TestNamespace(
+            primary_status=primary_status(primary, primary),
             archive_root=archive_root.resolve(),
-            archived_refs=(SimpleNamespace(branch_name='task/demo', deleted=True),),
+            archived_refs=(TestNamespace(branch_name='task/demo', deleted=True),),
         ),
     )
-    handoff_result = SimpleNamespace(
-        source_status=_status(primary),
+    handoff_result = TestNamespace(
+        source_status=primary_status(primary, primary),
         source_branch='task/demo',
         source_worktree_path=source.resolve(),
         task_branch='task/demo-handoff-20260407-120000',
@@ -136,7 +110,7 @@ def test_retire_landed_task_worktree_preserves_dirty_local_state(
         'reconcile_task_executions',
         lambda *args, **kwargs: (
             calls['order'].append('reconcile'),
-            SimpleNamespace(blocked_entries=(), reconciled_entries=(), unchanged_entries=()),
+            TestNamespace(blocked_entries=(), reconciled_entries=(), unchanged_entries=()),
         )[1],
     )
     monkeypatch.setattr(
@@ -144,11 +118,11 @@ def test_retire_landed_task_worktree_preserves_dirty_local_state(
         'audit_task_closeout',
         lambda *args, **kwargs: (
             calls['order'].append('audit'),
-            SimpleNamespace(primary_status=_status(primary), entries=(entry,)),
+            TestNamespace(primary_status=primary_status(primary, primary), entries=(entry,)),
         )[1],
     )
 
-    def _fake_handoff(*args, **kwargs):
+    def _fake_handoff(*args: object, **kwargs: object) -> object:
         calls['handoff'] = (args, kwargs)
         return handoff_result
 
@@ -162,7 +136,7 @@ def test_retire_landed_task_worktree_preserves_dirty_local_state(
     )
     monkeypatch.setattr(
         module,
-        'record_task_closeout',
+        'record_task_execution_state',
         lambda *args, **kwargs: calls.setdefault('record', (args, kwargs)),
     )
 
@@ -180,14 +154,17 @@ def test_retire_landed_task_worktree_preserves_dirty_local_state(
     assert calls['handoff'][1]['delete'] is True
     assert calls['record'][0] == ('demo',)
     assert calls['record'][1]['disposition'] == 'preserved'
-    assert calls['record'][1]['task_branch'] == 'task/demo-handoff-20260407-120000'
-    assert calls['record'][1]['checkout_root'] == str(preserved.resolve())
+    assert calls['record'][1]['binding'].task_branch == 'task/demo-handoff-20260407-120000'
+    assert calls['record'][1]['binding'].checkout_root == str(preserved.resolve())
+    assert calls['record'][1]['replay'].status == entry.replay_status
     assert calls['record'][1]['explicit_execution_id'] == 'exec-1'
     assert result.preserved_branch == 'task/demo-handoff-20260407-120000'
     assert result.preserved_worktree_path == preserved.resolve()
 
 
-def test_retire_landed_task_worktree_retires_clean_worktree(monkeypatch, tmp_path: Path) -> None:
+def test_retire_landed_task_worktree_retires_clean_worktree(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     primary = tmp_path / 'repo'
     source = tmp_path / 'repo-task-demo'
     entry = _entry(
@@ -198,13 +175,13 @@ def test_retire_landed_task_worktree_retires_clean_worktree(monkeypatch, tmp_pat
     )
     archive_root = tmp_path / 'archive'
     calls = {'order': []}
-    retirement_result = SimpleNamespace(
+    retirement_result = TestNamespace(
         branch_name='task/demo',
         worktree_path=source.resolve(),
-        archive_result=SimpleNamespace(
-            primary_status=_status(primary),
+        archive_result=TestNamespace(
+            primary_status=primary_status(primary, primary),
             archive_root=archive_root.resolve(),
-            archived_refs=(SimpleNamespace(branch_name='task/demo', deleted=False),),
+            archived_refs=(TestNamespace(branch_name='task/demo', deleted=False),),
         ),
     )
 
@@ -213,7 +190,7 @@ def test_retire_landed_task_worktree_retires_clean_worktree(monkeypatch, tmp_pat
         'reconcile_task_executions',
         lambda *args, **kwargs: (
             calls['order'].append('reconcile'),
-            SimpleNamespace(blocked_entries=(), reconciled_entries=(), unchanged_entries=()),
+            TestNamespace(blocked_entries=(), reconciled_entries=(), unchanged_entries=()),
         )[1],
     )
     monkeypatch.setattr(
@@ -221,7 +198,7 @@ def test_retire_landed_task_worktree_retires_clean_worktree(monkeypatch, tmp_pat
         'audit_task_closeout',
         lambda *args, **kwargs: (
             calls['order'].append('audit'),
-            SimpleNamespace(primary_status=_status(primary), entries=(entry,)),
+            TestNamespace(primary_status=primary_status(primary, primary), entries=(entry,)),
         )[1],
     )
     monkeypatch.setattr(
@@ -232,14 +209,14 @@ def test_retire_landed_task_worktree_retires_clean_worktree(monkeypatch, tmp_pat
         ),
     )
 
-    def _fake_retire_task_worktree(*args, **kwargs):
+    def _fake_retire_task_worktree(*args: object, **kwargs: object) -> object:
         calls['retire'] = (args, kwargs)
         return retirement_result
 
     monkeypatch.setattr(module, 'retire_task_worktree', _fake_retire_task_worktree)
     monkeypatch.setattr(
         module,
-        'record_task_closeout',
+        'record_task_execution_state',
         lambda *args, **kwargs: calls.setdefault('record', (args, kwargs)),
     )
 
@@ -253,13 +230,13 @@ def test_retire_landed_task_worktree_retires_clean_worktree(monkeypatch, tmp_pat
     assert calls['retire'][1]['branch_name'] == 'task/demo'
     assert calls['record'][0] == ('demo',)
     assert calls['record'][1]['disposition'] == 'integrated'
-    assert calls['record'][1]['task_branch'] == 'task/demo'
-    assert calls['record'][1]['replay_status'] == 'already_landed'
+    assert calls['record'][1]['binding'].task_branch == 'task/demo'
+    assert calls['record'][1]['replay'].status == 'already_landed'
     assert result.preserved_branch == ''
 
 
 def test_retire_landed_task_worktree_fails_when_reconciliation_is_blocked(
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
     primary = tmp_path / 'repo'
@@ -270,11 +247,11 @@ def test_retire_landed_task_worktree_fails_when_reconciliation_is_blocked(
         classification='review',
         execution_id='',
     )
-    blocked = blocked._replace(reason_codes=('execution_reconciliation_required',))
+    blocked = evolve(blocked, reason_codes=('execution_reconciliation_required',))
     monkeypatch.setattr(
         module,
         'reconcile_task_executions',
-        lambda *args, **kwargs: SimpleNamespace(
+        lambda *args, **kwargs: TestNamespace(
             blocked_entries=(blocked,),
             reconciled_entries=(),
             unchanged_entries=(),

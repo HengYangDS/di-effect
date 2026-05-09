@@ -5,4 +5,4 @@ ci_fast:
   stage: ci
   image: python:3.12-slim
   script:
-  - python -m scripts.run.run_ci_pipeline --mode fast
+  - di-effect ci pipeline --mode fast

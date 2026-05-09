@@ -14,8 +14,8 @@
 
 Start here for a 5-minute overview:
 
-- **[Executive Summary](executive-summary.md)** ⭐ - Go/No-Go decision framework, fit score,
-  risk analysis
+- **[Executive Summary](executive-summary.md)** ⭐ - Go/No-Go decision framework, fit score, risk
+  analysis
 
 ### By Role
 
@@ -74,7 +74,7 @@ Start here for a 5-minute overview:
 ### Workflow: Fast Fit Check
 
 1. Read [Executive Summary](executive-summary.md) (5 min)
-1. Check [Compatibility Risks](fit-assessment-compatibility-risks.md)
+1. Check [Upgrade Risks](fit-assessment-upgrade-risks.md)
 1. Review [Version Facts](fit-assessment-version-facts.md)
 1. **Decision**: Go / No-Go / Need More Info
 

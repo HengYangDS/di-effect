@@ -2,7 +2,7 @@
 
 # Layout
 wrap = 100
-number = true
+number = false
 end_of_line = "lf"
 validate = true
 extensions = [
@@ -17,6 +17,7 @@ codeformatters = [
 # Exclusions
 exclude = [
   ".git/**",
+  ".pixi/**",
   ".venv/**",
   "venv/**",
   "var/**",

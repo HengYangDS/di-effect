@@ -1,1 +1,1 @@
-"""Test helpers package for di-effect."""
+"""Tests package boundary."""

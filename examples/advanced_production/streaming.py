@@ -6,34 +6,28 @@
 
 from typing import Dict
 
-from di_effect_stdlib.logging.output import ConsoleOutput
-from examples.advanced_production._streaming.pipeline import build_stage3_streaming_spec
+from di_effect_stdlib.logging.output import emit_payload_summary
 from examples.advanced_production._streaming.runner import _build_stage3_streaming_payload_summary
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    '_build_stage3_streaming_payload_summary',
-    'build_stage3_streaming_spec',
-]
-
-# ============================================================================
-# Helpers
+# Main
 # ============================================================================
 
 
-def _emit_summary(payload: Dict[str, object]) -> None:
-    """Emit a summary payload to console output.
+def main() -> Dict[str, object]:
+    """Build the example summary payload."""
+    return _build_stage3_streaming_payload_summary()
 
-    Args:
-        payload: Summary payload to render.
-    """
-    output = ConsoleOutput('di-effect.examples.streaming')
-    output.payload(
-        payload,
-        (
+
+# ============================================================================
+# Entrypoint
+# ============================================================================
+
+if __name__ == '__main__':
+    emit_payload_summary(
+        'di-effect.examples.streaming',
+        main(),
+        keys=(
             'name',
             'batches',
             'zipper_rows',
@@ -44,21 +38,3 @@ def _emit_summary(payload: Dict[str, object]) -> None:
             'trigger',
         ),
     )
-
-
-# ============================================================================
-# Main
-# ============================================================================
-
-
-def main() -> Dict[str, object]:
-    """Build the example summary payload.
-
-    Returns:
-        Dict[str, object]: Summary payload for console output.
-    """
-    return _build_stage3_streaming_payload_summary()
-
-
-if __name__ == '__main__':
-    _emit_summary(main())

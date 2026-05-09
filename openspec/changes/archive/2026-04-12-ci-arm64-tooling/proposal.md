@@ -28,8 +28,8 @@ In scope:
 - make hosted Mermaid render use an arm64-safe browser bootstrap in root CI containers
 - refresh the tracked runbook registry and DocOS metadata surfaces required by the repaired proof
   entrypoints
-- treat missing default repo-ontology and handoff recovery artifacts as valid empty-state input
-  when the corresponding runtime source data does not exist
+- treat missing default repo-ontology and handoff recovery artifacts as valid empty-state input when
+  the corresponding runtime source data does not exist
 - add targeted regression coverage for the empty-state policy behavior
 
 Out of scope:
@@ -50,7 +50,8 @@ None.
 
 - `proof-lane-execution`: change=hosted GitLab proof lanes on clean arm64 runners MUST bootstrap
   repo-local tooling and treat missing optional runtime artifacts as empty-state rather than false
-  drift; subject=ci-tooling; reuse=reuse; facet:surface=cli; facet:lifecycle=validation; facet:execution=container
+  drift; subject=ci-tooling; reuse=reuse; facet:surface=cli; facet:lifecycle=validation;
+  facet:execution=container
 
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
@@ -68,13 +69,28 @@ changes or separately classified change units before implementation.
   - `docs/_generated/quality_tooling_inventory.md`
   - `docs/_meta/catalog.json`
   - `docs/guides/reference/runbook-registry.md`
-  - `scripts/checks/check_handoff_recovery_contract.py`
-  - `scripts/generate/generate_repo_ontology_view.py`
-  - `scripts/run/run_taplo_local.py`
-  - `tests/unit/scripts/test_check_handoff_recovery_contract.py`
-  - `tests/unit/scripts/test_generate_repo_ontology_view.py`
-  - `tests/unit/scripts/test_run_taplo_local.py`
-  - `tests/unit/scripts/test_check_mermaid_render.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/runtime/handoff_recovery.py
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/cli/generate.py
+    ```
+
+  - `packages/di-effect-tooling/src/di_effect_tooling/format/cli/taplo_local.py`
+  - Path:
+
+    ```text
+    tests/unit/di_effect_tooling/repo/control_plane/checks/runtime/test_handoff_recovery.py
+    ```
+
+  - `tests/unit/di_effect_tooling/repo_ontology/cli/test_generate.py`
+  - `tests/unit/di_effect_tooling/format/cli/test_taplo_local.py`
+  - `tests/unit/di_effect_tooling/docs/quality/mermaid_render_check/`
 
 - Interfaces, migrations, or operational risks:
 

@@ -23,12 +23,12 @@
 ### Wave 2: Kernel Execution Convergence (P0) [completed]
 
 - [x] 2.1: Transition core bootstrap tools to `packages/di-effect-tooling`.
-- [x] 2.2: Implement residue erasure for legacy script shims (BP-025 2.1-2.13).
+- [x] 2.2: Implement residue erasure for historical script shims (BP-025 2.1-2.13).
 - [x] 2.3: Verification of the kernel via Universal Gate strict mode.
 
 ### Wave 3: Collaboration Runtime Convergence (P1) [completed]
 
-- [x] 3.1: Retire legacy `scripts/ops/` and `scripts/env/` redirection.
+- [x] 3.1: Retire historical root ops/env redirection surfaces.
 - [x] 3.2: Formalize the `di-effect-cli` as the authoritative control-plane tool.
 
 ### Wave 4: Duplication and Compaction Enforcement [completed]
@@ -43,6 +43,8 @@
 
 ## Verification Strategy
 
-- **Stage 1 (Local Integration)**: Run `python -m scripts.run.run_policy --mode fast` in `integration/dev` after each Wave.
+- **Stage 1 (Local Integration)**: Run `di-effect policy run --mode fast` in `integration/dev` after
+  each Wave.
 - **Stage 2 (Universal Gate)**: Elevate `UNIVERSAL_GATE_MIRROR_ENFORCE=1` for Wave 2+ validation.
-- **Stage 3 (Environment Doctor)**: All active agents' `doctor` result must remain `ready` post-convergence.
+- **Stage 3 (Environment Doctor)**: All active agents' `doctor` result must remain `ready`
+  post-convergence.

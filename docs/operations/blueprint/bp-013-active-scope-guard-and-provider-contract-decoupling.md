@@ -1,49 +1,73 @@
-# P5/P6 Active Scope Guard (Provider Contract Decoupling + Legacy Term Regression Prevention)
+# P5/P6 Active Scope Guard (Provider Contract Decoupling + Retired-Term Regression Prevention)
 
-- **Status**: Frozen
+- **Status**: Archived
 - **Last Updated**: 2026-03-19
 
-## 本批目标
+## Batch Goal
 
-1. 去掉 provider contract 对 `control_plane` 的硬编码主路径依赖，避免把历史编排器当作核心必选项。
-1. 增加活跃范围 legacy 术语防回归门禁，阻断 `legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter` 在当前控制面文件中无上下文回流。
-
----
-
-## 本批落地
-
-1. [`scripts/checks/check_work_tracking_provider_contract.py`](../../../scripts/checks/check_work_tracking_provider_contract.py)：
-
-   - `REQUIRED_CORE_PROVIDERS` 收敛为 `gitlab/youtrack`。
-   - 将“非主控 provider 行为校验”改为基于 `allowed` 列表的通用校验，不再写死 `control_plane`。
-
-1. 新增 [`scripts/checks/check_active_legacy_terms.py`](../../../scripts/checks/check_active_legacy_terms.py)：
-
-   - 只扫描活跃控制面文件。
-   - 对 `legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter` 进行阻断。
-   - 对带 `historical/legacy/transitional/迁移/兼容` 等上下文行放行，避免误伤历史说明语句。
-
-1. [`scripts/maintenance/run_cutover_stage_rollout.py`](../../../scripts/maintenance/run_cutover_stage_rollout.py)：
-
-   - `legacy_erasure` 阶段新增 `active-scope legacy term gate`。
-
-1. 单测补齐：
-
-   - [`tests/unit/scripts/test_check_active_legacy_terms.py`](../../../tests/unit/scripts/test_check_active_legacy_terms.py)
-   - [`tests/unit/scripts/test_check_work_tracking_provider_contract.py`](../../../tests/unit/scripts/test_check_work_tracking_provider_contract.py)
-   - [`tests/unit/scripts/test_run_cutover_stage_rollout.py`](../../../tests/unit/scripts/test_run_cutover_stage_rollout.py)
+1. Remove the provider contract's hard-coded dependence on `control_plane` as a mandatory primary
+   path so that historical orchestrators are not treated to satisfy the stated contract
+   architecture.
+1. Add an active-scope regression gate to block unqualified reuse of noncanonical runtime-brand
+   token families in current control-plane files.
 
 ---
 
-## 设计含义
+## Delivered in This Batch
 
-1. 控制面契约从“依赖某个历史 provider 存在”转为“主控 + 适配 + 其他非主控统一规则”，更容易后续彻底拔除 legacy provider。
-1. P6 清理从“人工 grep”升级为“阶段 gate 自动拦截”，能持续防回归。
+1. `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli`
+   `work_tracking/provider_contract.py` ([source][ref-1]):
+
+   - `REQUIRED_CORE_PROVIDERS` now converges on `gitlab`.
+   - The "non-primary-provider behavior" check now uses a generic `allowed` list instead of a
+     hard-coded `control_plane` rule.
+
+1. Added `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance`
+   `language/retired_terms.py` ([source][ref-2]):
+
+   - Scans only active control-plane files.
+   - Blocks noncanonical runtime-brand task, proof-runner, and goal-synthesis token families.
+   - Allows explicitly historical context lines such as `historical`, `retired`, `transitional`,
+     `migration`, and `compatibility` to avoid false positives in archival explanations.
+
+1. `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/rollout/assembly`
+   `cutover/projection.py` ([source][ref-3]):
+
+   - Adds an `active-scope retired term gate` to the `residue_erasure` stage.
+
+1. Test coverage added:
+
+   - `tests/unit/di_effect_tooling/repo/policy/checks/cli/governance/language`
+     `test_retired_terms.py` ([source][ref-4])
+   - `tests/unit/di_effect_tooling/repo/commands/checks/runtime/work_tracking`
+     `test_provider_contract.py` ([source][ref-5])
+   - `tests/unit/di_effect_tooling/repo/autonomy/rollout/test_cutover_projection.py`
+     ([source][ref-6])
 
 ---
 
-## 后续批次
+## Design Meaning
 
-1. 继续收缩活跃文件中的 legacy 术语上下文面，逐步把“允许历史描述”窗口缩到更小范围。
-1. 在 `run_policy` 增加可选 `active-scope legacy term` gate，统一日常门禁与 cutover 门禁口径。
-1. 对 `docs/planning/cutover/*` 做主题化裁剪，把历史叙述进一步下沉到 archive 面。
+1. The control-plane contract moves from "a specific non-primary provider must exist" to a unified
+   rule set of "primary + adapter + other non-primary providers," making complete
+   compatibility-provider removal easier.
+1. P6 cleanup moves from manual grep-based review to staged automated blocking, which is much more
+   reliable for long-term regression prevention.
+
+---
+
+## Follow-On Batches
+
+1. Continue shrinking the contextual allowance for retired terms in active files until historical
+   wording survives only in tightly bounded archive contexts.
+1. Add an optional `active-scope retired term` gate to `di-effect policy run` so daily policy checks
+   and cutover gates enforce the same rule set.
+1. Further trim `docs/planning/cutover/*` by theme and push historical narration deeper into the
+   archive surface.
+
+[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/provider_contract.py
+[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/language/retired_terms.py
+[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/rollout/assembly/cutover/projection.py
+[ref-4]: ../../../tests/unit/di_effect_tooling/repo/policy/checks/cli/governance/language/test_retired_terms.py
+[ref-5]: ../../../tests/unit/di_effect_tooling/test_work_tracking_provider.py
+[ref-6]: ../../../tests/unit/di_effect_tooling/repo/autonomy/rollout/test_cutover_projection.py

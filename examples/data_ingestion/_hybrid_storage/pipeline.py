@@ -6,14 +6,14 @@
 
 from pathlib import Path
 
-from di_effect_data.io_spec.object_store import s3_sink
-from di_effect_data.io_spec.object_store import s3_source
-from di_effect_data.io_spec.rdbms import rdbms_sink
-from di_effect_data.io_spec.rdbms import rdbms_source
+from di_effect_data.io.spec.database.rdbms.sink import rdbms_sink
+from di_effect_data.io.spec.database.rdbms.source import rdbms_source
+from di_effect_data.io.spec.object_store import s3_sink
+from di_effect_data.io.spec.object_store import s3_source
+from di_effect_data.pipeline.dsl.steps import extract_step
+from di_effect_data.pipeline.dsl.steps import load_step
+from di_effect_data.pipeline.dsl.steps import pipeline
 from di_effect_data.pipeline.spec.core import PipelineSpec
-from di_effect_data.pipeline.steps import extract_step
-from di_effect_data.pipeline.steps import load_step
-from di_effect_data.pipeline.steps import pipeline
 from examples.data_ingestion._hybrid_storage.constants import CURATED_KEY
 from examples.data_ingestion._hybrid_storage.constants import DB_FILENAME
 from examples.data_ingestion._hybrid_storage.constants import DEFAULT_TRADE_DATE

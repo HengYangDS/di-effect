@@ -1,13 +1,7 @@
 """Fake database and stream client modules for the connector example."""
 
 # ============================================================================
-# Imports
-# ============================================================================
-
-from typing import Any
-
-# ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -15,7 +9,7 @@ class _FakePsycopg2:
     """Private fake Psycopg2."""
 
     @staticmethod
-    def connect(dsn: str, **kwargs: Any) -> Any:
+    def connect(dsn: str, **kwargs: object) -> object:
         return ('postgres', dsn, kwargs)
 
 
@@ -23,7 +17,7 @@ class _FakePyMySQL:
     """Private fake Py My S Q L."""
 
     @staticmethod
-    def connect(**kwargs: Any) -> Any:
+    def connect(**kwargs: object) -> object:
         return ('mysql', kwargs)
 
 
@@ -31,7 +25,7 @@ class _FakePyOdbc:
     """Private fake Py Odbc."""
 
     @staticmethod
-    def connect(dsn: str, **kwargs: Any) -> Any:
+    def connect(dsn: str, **kwargs: object) -> object:
         return ('mssql', dsn, kwargs)
 
 
@@ -39,18 +33,18 @@ class _FakeRedis:
     """Private fake Redis."""
 
     @staticmethod
-    def from_url(url: str, **kwargs: Any) -> Any:
+    def from_url(url: str, **kwargs: object) -> object:
         return ('redis', 'url', url, kwargs)
 
     class Redis:
-        def __init__(self, **kwargs: Any) -> None:
+        def __init__(self, **kwargs: object) -> None:
             self.kwargs = kwargs
 
 
 class _FakeKafkaConsumer:
     """Private fake Kafka Consumer."""
 
-    def __init__(self, *topics: str, **kwargs: Any) -> None:
+    def __init__(self, *topics: str, **kwargs: object) -> None:
         self.topics = topics
         self.kwargs = kwargs
 
@@ -58,7 +52,7 @@ class _FakeKafkaConsumer:
 class _FakeKafkaProducer:
     """Private fake Kafka Producer."""
 
-    def __init__(self, **kwargs: Any) -> None:
+    def __init__(self, **kwargs: object) -> None:
         self.kwargs = kwargs
 
 
@@ -79,7 +73,7 @@ class _FakePikaURLParameters:
 class _FakePikaConnection:
     """Private fake Pika Connection."""
 
-    def __init__(self, params: Any) -> None:
+    def __init__(self, params: object) -> None:
         self.params = params
 
 
@@ -97,7 +91,7 @@ class _FakeDolphinDbSession:
         self.connected = False
         self.args = None
 
-    def connect(self, *args: Any) -> None:
+    def connect(self, *args: object) -> None:
         self.connected = True
         self.args = args
 
@@ -106,7 +100,7 @@ class _FakeDolphinDb:
     """Private fake Dolphin Db."""
 
     @staticmethod
-    def session() -> Any:
+    def session() -> object:
         return _FakeDolphinDbSession()
 
 
@@ -114,5 +108,5 @@ class _FakeDuckDB:
     """Private fake Duck D B."""
 
     @staticmethod
-    def connect(path: str, **kwargs: Any) -> Any:
+    def connect(path: str, **kwargs: object) -> object:
         return ('duckdb', path, kwargs)

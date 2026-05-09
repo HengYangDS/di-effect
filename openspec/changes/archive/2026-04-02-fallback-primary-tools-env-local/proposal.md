@@ -10,9 +10,9 @@ file. In local-first practice that is the wrong assumption: the primary checkout
 operator's machine-local tools env, while task worktrees stay lightweight and may only carry tracked
 example files.
 
-Without a fallback, task worktrees can silently lose the operator's repo-local tools values and
-drop to tracked examples or ambient process env. That breaks the intended local-first experience for
-MCP template rendering and other repo env consumers.
+Without a fallback, task worktrees can silently lose the operator's repo-local tools values and drop
+to tracked examples or ambient process env. That breaks the intended local-first experience for MCP
+template rendering and other repo env consumers.
 
 ---
 
@@ -44,8 +44,8 @@ None.
 - `defaults-governance`: change=repo-local tools env resolution MUST reuse the primary worktree
   local overlay for linked task worktrees before falling back to tracked example files
 
-If one work item spans multiple independent live capability invariants, split it into
-separate changes or separately classified change units before implementation.
+If one work item spans multiple independent live capability invariants, split it into separate
+changes or separately classified change units before implementation.
 
 ---
 
@@ -53,7 +53,7 @@ separate changes or separately classified change units before implementation.
 
 - Affected code/tests:
 
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/env.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/host_env/`
   - `tests/unit/di_effect_tooling/test_repo_env.py`
   - `tests/unit/di_effect_tooling/test_mcp_config.py`
   - `openspec/specs/defaults-governance/spec.md`

@@ -12,7 +12,6 @@
     "schema",
     "template"
   ],
-  "scripts_root": "scripts",
   "owners": [
     "examples"
   ],

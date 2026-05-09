@@ -8,7 +8,8 @@ branch can be logically landed without its original commit SHAs becoming ancesto
 
 That distinction matters in two follow-on cases:
 
-- when the same task branch later adds an OpenSpec archive closeout commit and is integrated again;
+- when the same task branch adds a follow-up an OpenSpec archive closeout commit and is integrated
+  again;
 - when landed-task cleanup needs to decide whether `retire_task_worktree` may safely remove the
   linked task worktree.
 
@@ -48,7 +49,13 @@ None.
 
 ## Impact
 
-- [`packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch_integration_support.py`](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch_integration_support.py)
-- [`packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree_retirement.py`](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree_retirement.py)
-- [`tests/unit/di_effect_tooling/test_task_branch_integration.py`](../../../../tests/unit/di_effect_tooling/test_task_branch_integration.py)
-- [`tests/unit/di_effect_tooling/test_task_worktree_retirement.py`](../../../../tests/unit/di_effect_tooling/test_task_worktree_retirement.py)
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/integration` ([source][ref-1])
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/retirement.py`
+  ([source][ref-2])
+- [`tests/unit/di_effect_tooling/repo/task_branch/integration/test_workflow.py`][ref-3]
+- [`tests/unit/di_effect_tooling/repo/task_worktree/test_retirement.py`][ref-4]
+
+[ref-1]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/integration
+[ref-2]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/retirement.py
+[ref-3]: ../../../../tests/unit/di_effect_tooling/repo/task_branch/integration/test_workflow.py
+[ref-4]: ../../../../tests/unit/di_effect_tooling/repo/task_worktree/test_retirement.py

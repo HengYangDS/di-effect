@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-05"
+updated = "2026-04-18"
 
 [paths]
 spec_prefixes = [
@@ -13,9 +13,9 @@ spec_prefixes = [
   "openspec/changes/",
 ]
 code_prefixes = [
+  ".githooks/",
   "packages/",
   "examples/",
-  "scripts/",
   "tools/",
   "tests/",
 ]
@@ -23,7 +23,6 @@ ignored_prefixes = [
   ".config/",
   ".github/",
   ".idea/",
-  ".githooks/",
   ".git/",
   "docs/",
   "rules/",

@@ -1,0 +1,439 @@
+"""Package-owned quality-surface documentation checks.
+
+Responsibility: expose the canonical CLI family for documentation quality checks.
+Usage: invoke via ``di-effect docs check quality <command>``.
+Boundary: CLI option binding plus small family-local helpers; underlying analysis lives elsewhere.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+from typing import List
+from typing import Optional
+
+import di_effect_tooling.docs.quality.adr_code_links as adr_code_links_validation
+import di_effect_tooling.docs.quality.adr_metadata as adr_metadata_validation
+import di_effect_tooling.docs.quality.corpus.depth as corpus_depth
+import di_effect_tooling.docs.quality.corpus.no_cjk as corpus_no_cjk
+import di_effect_tooling.docs.quality.corpus.size as corpus_size
+import di_effect_tooling.docs.quality.corpus.uniqueness as corpus_uniqueness
+import di_effect_tooling.docs.quality.markdown.conventions.validation as markdown_conventions_validation
+import di_effect_tooling.docs.quality.markdown.idempotence as markdown_format_idempotence_runtime
+import di_effect_tooling.docs.quality.markdown.lint_check as markdown_lint_check
+import di_effect_tooling.docs.quality.markdown.mermaid.rendering as mermaid_rendering
+import di_effect_tooling.docs.quality.signals.freshness as docs_freshness
+import di_effect_tooling.docs.quality.signals.metrics as doc_metrics_runtime
+import di_effect_tooling.docs.quality.ssot_metadata as ssot_metadata_validation
+import di_effect_tooling.docs.quality.superseded_adr_refs as superseded_adr_refs_validation
+import di_effect_tooling.docs.quality.version_history as version_history_validation
+from di_effect_tooling.cli.runtime_support.cache import CACHE_PATH_OPTION
+from di_effect_tooling.cli.runtime_support.cache import cache_option
+from di_effect_tooling.cli.runtime_support.command import run_prepared_command
+from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime_support.contracts.changed_scope import base_ref_option
+from di_effect_tooling.cli.runtime_support.contracts.changed_scope import changed_only_option
+from di_effect_tooling.cli.runtime_support.contracts.changed_scope import head_ref_option
+from di_effect_tooling.cli.runtime_support.contracts.surface import json_option
+from di_effect_tooling.cli.runtime_support.contracts.targets import TARGETS_FILE_OPTION
+from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.repo.python.target_files import apply_scoped_target_paths
+from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_MERMAID_RENDER_DEFAULTS = RuntimeNamespace(
+    root=str(mermaid_rendering.DEFAULT_ROOT),
+    mermaid_config=str(mermaid_rendering.DEFAULT_CONFIG),
+    output_dir=str(mermaid_rendering.DEFAULT_OUTPUT),
+    jobs=0,
+    cache=True,
+    forbid_inline_neutral_theme=False,
+    strip_default_renderer=False,
+)
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Run package-owned documentation quality checks.', add_completion=False)
+
+_COMMON_PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Files or directories to scan.',
+)
+
+_ADR_PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='ADR files or directories to scan.',
+)
+
+_FRESHNESS_PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Docs to check (defaults to signal-driven selection).',
+)
+
+_METRICS_PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Files or directories to include in the metrics report.',
+)
+
+_LINT_CONFIG_OPTION = typer.Option(
+    str(markdown_lint_check.DEFAULT_CONFIG),
+    '--lint-config',
+    help='Config file path for markdownlint-cli2.',
+)
+
+_SSOT_PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Markdown files or directories to scan.',
+)
+
+_BASE_OPTION = base_ref_option(
+    'Git base ref for changed-scope resolution when no paths are provided.'
+)
+
+_HEAD_OPTION = head_ref_option(
+    'Git head ref for changed-scope resolution when no paths are provided.'
+)
+
+_ALL_OPTION = typer.Option(
+    False,
+    '--all',
+    help='Scan the full governed SSOT documentation surface.',
+)
+
+_WARN_ONLY_OPTION = typer.Option(
+    False,
+    '--warn-only',
+    help='Report findings without failing.',
+)
+
+
+@app.command(name='doc-depth')
+def _doc_depth(
+    ctx: typer.Context,
+    root: str = typer.Option(corpus_depth.DEFAULT_ROOT, '--root', help='Root directory to scan.'),
+    max_depth: int = typer.Option(
+        corpus_depth.DEFAULT_MAX_DEPTH,
+        '--max-depth',
+        help='Maximum allowed nesting depth.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=corpus_depth.run)
+
+
+@app.command(name='doc-freshness')
+def _doc_freshness(  # noqa: PLR0913
+    ctx: typer.Context,
+    governance_config: str = typer.Option(
+        str(docs_freshness.DEFAULT_GOVERNANCE),
+        '--governance-config',
+        help='Governance config path.',
+    ),
+    changed_only: bool = changed_only_option(
+        'Check changed/signal-driven docs only or all governed docs.',
+        default=docs_freshness.DEFAULT_CHANGED_ONLY,
+        flags='--changed-only/--all',
+    ),
+    base: Optional[str] = base_ref_option('Git base ref for changed-only diff.'),
+    head: Optional[str] = head_ref_option('Git head ref for changed-only diff.'),
+    propose_archive: bool = typer.Option(
+        False,
+        '--propose-archive',
+        help='Write stale docs to var/reports/docs/archive-candidates.json.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    paths: List[Path] = _FRESHNESS_PATHS_ARGUMENT,
+) -> int:
+    return run_prepared_command(
+        locals(),
+        post_prepare=apply_scoped_target_paths,
+        runner=docs_freshness.run,
+    )
+
+
+@app.command(name='version-history')
+def _version_history(
+    ctx: typer.Context,
+    paths: List[Path] = _FRESHNESS_PATHS_ARGUMENT,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(
+        locals(),
+        post_prepare=apply_scoped_target_paths,
+        runner=version_history_validation.run,
+    )
+
+
+@app.command(name='adr-metadata')
+def _adr_metadata(
+    ctx: typer.Context,
+    paths: List[Path] = _ADR_PATHS_ARGUMENT,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(
+        locals(),
+        post_prepare=apply_scoped_target_paths,
+        runner=adr_metadata_validation.run,
+    )
+
+
+@app.command(name='adr-code-links')
+def _adr_code_links(
+    ctx: typer.Context,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(locals(), runner=adr_code_links_validation.run)
+
+
+@app.command(name='superseded-adr-refs')
+def _superseded_adr_refs(
+    ctx: typer.Context,
+    root: str = typer.Option('docs', '--root', help='Root directory to scan.'),
+    index: str = typer.Option('docs/adr/adr-index.md', '--index', help='ADR index path.'),
+    paths: List[Path] = _SSOT_PATHS_ARGUMENT,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(
+        locals(),
+        post_prepare=apply_scoped_target_paths,
+        runner=superseded_adr_refs_validation.run,
+    )
+
+
+@app.command(name='ssot-metadata')
+def _ssot_metadata(
+    ctx: typer.Context,
+    paths: List[Path] = _SSOT_PATHS_ARGUMENT,
+    base: Optional[str] = _BASE_OPTION,
+    head: Optional[str] = _HEAD_OPTION,
+    scan_all: bool = _ALL_OPTION,
+    warn_only: bool = _WARN_ONLY_OPTION,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(
+        locals(),
+        post_prepare=apply_scoped_target_paths,
+        runner=ssot_metadata_validation.run,
+    )
+
+
+@app.command(name='markdown-format')
+def _markdown_format(
+    ctx: typer.Context,
+    paths: List[Path] = _COMMON_PATHS_ARGUMENT,
+    cache: Optional[bool] = cache_option(
+        'Use cache to skip markdown format checks when inputs are unchanged.',
+    ),
+    cache_path: Optional[str] = CACHE_PATH_OPTION,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(
+        locals(),
+        post_prepare=apply_scoped_target_paths,
+        runner=markdown_conventions_validation.run,
+    )
+
+
+@app.command(name='markdown-format-idempotence')
+def _markdown_format_idempotence(
+    ctx: typer.Context,
+    paths: List[Path] = _COMMON_PATHS_ARGUMENT,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(
+        locals(),
+        post_prepare=apply_scoped_target_paths,
+        runner=markdown_format_idempotence_runtime.run,
+    )
+
+
+@app.command(name='markdown-lint')
+def _markdown_lint(
+    ctx: typer.Context,
+    config: str = _LINT_CONFIG_OPTION,
+    cache: Optional[bool] = cache_option(
+        'Use cache to skip markdownlint when inputs are unchanged.',
+    ),
+    cache_path: Optional[str] = CACHE_PATH_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    paths: List[Path] = _COMMON_PATHS_ARGUMENT,
+) -> int:
+    return run_prepared_command(
+        locals(),
+        post_prepare=apply_scoped_target_paths,
+        runner=markdown_lint_check.run,
+    )
+
+
+@app.command(name='mermaid-render')
+def _mermaid_render(  # noqa: PLR0913
+    ctx: typer.Context,
+    root: str = typer.Option(
+        _MERMAID_RENDER_DEFAULTS.root,
+        '--root',
+        help='Root directory to scan for Markdown files.',
+    ),
+    mermaid_config: str = typer.Option(
+        _MERMAID_RENDER_DEFAULTS.mermaid_config,
+        '--mermaid-config',
+        help='Mermaid CLI config file path.',
+    ),
+    output_dir: str = typer.Option(
+        _MERMAID_RENDER_DEFAULTS.output_dir,
+        '--output-dir',
+        help='Output directory for rendered Mermaid diagrams.',
+    ),
+    jobs: int = typer.Option(
+        _MERMAID_RENDER_DEFAULTS.jobs,
+        '--jobs',
+        '-j',
+        help='Number of parallel render jobs (0 = auto).',
+    ),
+    cache: bool = cache_option(
+        'Reuse renders when Mermaid blocks are unchanged.',
+        default=bool(_MERMAID_RENDER_DEFAULTS.cache),
+    ),
+    forbid_inline_neutral_theme: bool = typer.Option(
+        _MERMAID_RENDER_DEFAULTS.forbid_inline_neutral_theme,
+        '--forbid-inline-neutral-theme/--allow-inline-neutral-theme',
+        help='Fail when Mermaid blocks use retired inline theme "neutral".',
+    ),
+    strip_default_renderer: bool = typer.Option(
+        _MERMAID_RENDER_DEFAULTS.strip_default_renderer,
+        '--strip-default-renderer/--keep-default-renderer',
+        help='Strip inline flowchart.defaultRenderer before rendering blocks.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    paths: List[Path] = _COMMON_PATHS_ARGUMENT,
+) -> int:
+    return run_prepared_command(
+        locals(),
+        post_prepare=apply_scoped_target_paths,
+        runner=mermaid_rendering.run,
+    )
+
+
+@app.command(name='doc-metrics')
+def _doc_metrics(
+    paths: List[Path] = _METRICS_PATHS_ARGUMENT,
+    json_output: bool = json_option(help_text='Emit JSON instead of text summary.'),
+) -> int:
+    return doc_metrics_runtime.run_doc_metrics(paths=paths, json_output=json_output)
+
+
+@app.command(name='no-cjk')
+def _no_cjk(
+    ctx: typer.Context,
+    paths: List[Path] = _COMMON_PATHS_ARGUMENT,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(
+        locals(),
+        post_prepare=apply_scoped_target_paths,
+        runner=corpus_no_cjk.run,
+    )
+
+
+@app.command(name='doc-size')
+def _doc_size(
+    ctx: typer.Context,
+    jobs: int = typer.Option(0, '--jobs', '-j', help='Parallel worker count (0 = policy default).'),
+    fail_on_warnings: bool = typer.Option(
+        False,
+        '--fail-on-warnings',
+        help='Treat soft-limit warnings as failures.',
+    ),
+    warn_only: bool = typer.Option(False, '--warn-only', help='Report without failing.'),
+    paths: List[Path] = _COMMON_PATHS_ARGUMENT,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(
+        locals(),
+        post_prepare=apply_scoped_target_paths,
+        runner=corpus_size.run,
+    )
+
+
+@app.command(name='doc-uniqueness')
+def _doc_uniqueness(
+    ctx: typer.Context,
+    root: str = typer.Option(
+        corpus_uniqueness.DEFAULT_ROOT,
+        '--root',
+        help='Root directory to scan.',
+    ),
+    threshold: float = typer.Option(
+        corpus_uniqueness.DEFAULT_THRESHOLD,
+        '--threshold',
+        help='Near-duplicate ratio threshold (0-1).',
+    ),
+    warn_only: bool = typer.Option(False, '--warn-only', help='Report without failing.'),
+    max_pairs: int = typer.Option(
+        corpus_uniqueness.DEFAULT_MAX_PAIRS,
+        '--max-pairs',
+        help='Maximum pair findings to report.',
+    ),
+    paths: List[Path] = _COMMON_PATHS_ARGUMENT,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(
+        locals(),
+        post_prepare=apply_scoped_target_paths,
+        runner=corpus_uniqueness.run,
+    )
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+main = typer_app_main(app)

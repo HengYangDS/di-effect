@@ -7,8 +7,8 @@
 ### Requirement: Proof Gates Reject Redundant Compatibility Authority Wrappers
 
 Repo-local proof gates MUST fail redundant shared passthrough wrappers around tracked compatibility
-capability authorities, MUST fail stale wrapper allowlist entries, and MUST reject wrapper
-exception entries that are anonymous or past review.
+capability authorities, MUST fail stale wrapper allowlist entries, and MUST reject wrapper exception
+entries that are anonymous or past review.
 
 #### Scenario: proof lanes fail a redundant compatibility wrapper
 

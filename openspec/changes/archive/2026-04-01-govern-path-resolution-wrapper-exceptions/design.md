@@ -23,7 +23,7 @@ window.
 - Reuse the existing review-window pattern already applied in other policy surfaces.
 - Preserve checker behavior by flattening the structured exceptions back into the current wrapper
   set.
-- Keep the currently empty tracked exception inventory valid without inventing placeholder rows.
+- Keep the empty tracked exception inventory valid without inventing placeholder rows.
 
 **Non-Goals:**
 
@@ -34,8 +34,8 @@ window.
 
 ## Decisions
 
-- Keep `allowed_wrappers` as the policy field name, but change its element shape from `list[str]`
-  to `list[table]` so the file stays recognizable to maintainers.
+- Keep `allowed_wrappers` as the policy field name, but change its element shape from `list[str]` to
+  `list[table]` so the file stays recognizable to maintainers.
 - Add `[governance].review_window_days` to the policy and validate exception expiry during policy
   load.
 - Export both structured exceptions and flattened wrapper values from the loader so existing checks

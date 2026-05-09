@@ -10,7 +10,7 @@
 
 - [Why this scenario](#why-this-scenario)
 - [Example Coverage](#example-coverage)
-- [Pipeline Outline (Daily + Fundamentals PIT)](#pipeline-outline-daily--fundamentals-pit)
+- [Pipeline Outline (Daily + Fundamentals PIT)][ref-1]
 - [Evidence](#evidence)
 
 ---
@@ -29,15 +29,15 @@ Target audience is a large internal quant platform (A-share, mid/low frequency).
 
 - Daily + fundamentals PIT + factor + backtest + orders:
 
-  - [`examples/quant_scenarios/fundamental_pit.py`](../../../../examples/quant_scenarios/fundamental_pit.py)
+  - [`examples/quant_scenarios/fundamental_pit.py`][ref-2]
 
 - Minute bar intraday features:
 
-  - [`examples/quant_scenarios/minute_bars.py`](../../../../examples/quant_scenarios/minute_bars.py)
+  - [`examples/quant_scenarios/minute_bars.py`][ref-3]
 
 - Optional tick/snapshot microstructure:
 
-  - [`examples/quant_scenarios/tick_snapshot.py`](../../../../examples/quant_scenarios/tick_snapshot.py)
+  - [`examples/quant_scenarios/tick_snapshot.py`][ref-4]
 
 These are not abstract demos; they emulate a realistic A-share workflow.
 
@@ -60,7 +60,7 @@ These are not abstract demos; they emulate a realistic A-share workflow.
 
 ## Evidence
 
-The smoke test [`tests/integration/data_platform/test_data_platform_examples.py`](../../../../tests/integration/data_platform/test_data_platform_examples.py) validates:
+The smoke test [`tests/integration/data_platform/test_data_platform_examples.py`][ref-5] validates:
 
 - PIT rows and factor rows exist.
 - Backtest and order artifacts are produced.
@@ -156,8 +156,8 @@ Rationale:
 ## Example
 
 ```python
-from di_effect_data.io_spec.files import file_source
-from di_effect_data.pipeline.steps import extract_step
+from di_effect_data.io.spec.file import file_source
+from di_effect_data.pipeline.dsl.steps import extract_step
 
 extract_step(
     name="extract_daily",
@@ -181,3 +181,9 @@ extract_step(
 | Version | Date       | Notes                            |
 | ------- | ---------- | -------------------------------- |
 | 0.1     | 2026-02-05 | Initial CSVOptions SSOT baseline |
+
+[ref-1]: #pipeline-outline-daily--fundamentals-pit
+[ref-2]: ../../../../examples/quant_scenarios/fundamental_pit.py
+[ref-3]: ../../../../examples/quant_scenarios/minute_bars.py
+[ref-4]: ../../../../examples/quant_scenarios/tick_snapshot.py
+[ref-5]: ../../../../tests/integration/data_platform/test_data_platform_examples.py

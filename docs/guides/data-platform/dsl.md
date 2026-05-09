@@ -23,8 +23,7 @@
 - **Metadata precedence**: Step metadata overrides pipeline metadata by key; values replace (no
   deep-merge).
 - **Conflict rules**: Conflict resolution is deterministic; see Policy Conflict Resolution (Policy
-  Conflict
-  Resolution) in [Policy Conflict Resolution](appendix.md#policy-conflict-resolution).
+  Conflict Resolution) in [Policy Conflict Resolution](appendix.md#policy-conflict-resolution).
 - **Runtime context**: AdapterContext fields are normalized and do not invent missing values.
 - **RunContext**: PIT-sensitive runs require explicit `run_context` (no env-based `as_of`); enforce
   with `run.context.required=true`, `pipeline(..., require_run_context=True)`, or
@@ -54,7 +53,7 @@ Why both `steps` and `edges` (MECE boundary):
 ```python
 from typing import Dict, List
 
-from di_effect_data.pipeline.steps import pipeline, step
+from di_effect_data.pipeline.dsl.steps import pipeline, step
 
 
 class Config:
@@ -119,8 +118,8 @@ Notes:
 - `run_context` is required for PIT and multi-market determinism (calendar/symbology/universe).
 - `run_context` should include `calendar_id`, `symbology_id`, and `universe_id` when reference
   services are enabled.
-- Spec/Plan/Runner execution protocol: see [Data Platform - Spec/Plan/Runner
-  Architecture](spec-plan-runner.md).
+- Spec/Plan/Runner execution protocol: see
+  [Data Platform - Spec/Plan/Runner Architecture](spec-plan-runner.md).
 - `PipelineSpec`/builders infer edges from `inputs/outputs` and merge with explicit edges; if none
   are inferred or provided, the spec auto-chains steps in order (linear ETL).
 - `PipelineBuilder.edges/connect/fanout` accept step references (callables or StepSpec) to avoid
@@ -128,11 +127,10 @@ Notes:
 - Fan-out is modeled by multiple `load_step` nodes sharing the same upstream dataset; explicit edges
   are optional and reserved for non-IO control deps.
 - Ownership is expressed via `ownership.*` in metadata to align with the policy registry SSOT.
-- Policy DSL - Metadata Keys in [Policy DSL - Metadata
-  Keys](appendix.md#policy-dsl---metadata-keys)
+- Policy DSL - Metadata Keys in [Policy DSL - Metadata Keys](appendix.md#policy-dsl---metadata-keys)
   is the documentation mirror; optional exports are derived from the policy registry
-  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)).
-- Builders normalize lists to tuples and maps to PMap for hash stability.
+  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][ref-1]).
+- Builders normalize lists to tuples and maps to MapBackend for hash stability.
 
 ---
 
@@ -145,16 +143,16 @@ Key takeaways:
 - Steps are plain functions with DI; metadata carries policy.
 - The same PipelineSpec powers local, orchestrated, and distributed runs.
 - Lineage is declared explicitly via `inputs/outputs`.
-- Prefer helpers under `di_effect_data.io_spec.*` for `source.*`/`sink.*` metadata (SSOT for IO
+- Prefer helpers under `di_effect_data.io.spec.*` for `source.*`/`sink.*` metadata (SSOT for IO
   shapes).
-- Canonical DSL examples live in [Canonical
-  Examples](appendix.md#canonical-examples); snippets here are illustrative.
+- Canonical DSL examples live in [Canonical Examples](appendix.md#canonical-examples); snippets here
+  are illustrative.
 
 ```python
 from typing import Dict, List
 
-from di_effect_data.pipeline.steps import pipeline
-from di_effect_data.pipeline.steps import step
+from di_effect_data.pipeline.dsl.steps import pipeline
+from di_effect_data.pipeline.dsl.steps import step
 
 
 class Config:
@@ -186,7 +184,7 @@ Rules:
 Example step metadata:
 
 ```python
-from di_effect_data.pipeline.steps import pipeline, sql_step
+from di_effect_data.pipeline.dsl.steps import pipeline, sql_step
 
 etl = pipeline("orders_sql").steps(
     sql_step(
@@ -223,16 +221,16 @@ Notes:
 - Task arguments express edges in the execution graph.
 - IO managers or object refs carry data.
 - In-memory passing is for local debugging only.
-- Source resilience patterns: see
-  [Data Platform - Source Resilience Cheatsheet](connectors.md#data-platform---source-resilience-cheatsheet).
+- Source resilience patterns: see [Data Platform - Source Resilience Cheatsheet][ref-2].
 
 Minimal IO runner shortcut:
 
 ```python
-from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
-from di_effect_data.io_spec.files import file_sink, file_source
-from di_effect_data.pipeline.steps import extract_step, load_step, pipeline
-from di_effect_dataeng.io_connectors.registry import register_file_io
+from di_effect_data.io.runtime.manager import IOManager
+from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
+from di_effect_data.io.spec.file import file_sink, file_source
+from di_effect_data.pipeline.dsl.steps import extract_step, load_step, pipeline
+from di_effect_data.io.connectors.registration.filesystem.local import register_file_io
 
 io_manager = IOManager()
 register_file_io(io_manager)
@@ -265,8 +263,8 @@ CSV params (file/object store):
 Example:
 
 ```python
-from di_effect_data.io_spec.files import file_source
-from di_effect_data.pipeline.steps import extract_step
+from di_effect_data.io.spec.file import file_source
+from di_effect_data.pipeline.dsl.steps import extract_step
 
 extract_step(
     name="extract",
@@ -300,8 +298,8 @@ Key takeaways:
 Minimal in-db ELT (DolphinDB):
 
 ```python
-from di_effect_data.metadata_keys import DDB_TARGET_TABLE
-from di_effect_data.pipeline.steps import pipeline, dolphindb_step
+from di_effect_data.metadata.keys.database import DDB_TARGET_TABLE
+from di_effect_data.pipeline.dsl.steps import pipeline, dolphindb_step
 
 ddb = pipeline("orders_elt").steps(
     dolphindb_step(
@@ -317,11 +315,11 @@ ddb = pipeline("orders_elt").steps(
 Minimal multi-source fusion:
 
 ```python
-from di_effect_data.io_spec.rdbms import rdbms_source
-from di_effect_data.io_spec.object_store import s3_source
-from di_effect_data.metadata_keys import SQL_DIALECT
-from di_effect_data.metadata_keys import SQL_MODE
-from di_effect_data.pipeline.steps import pipeline, extract_step, sql_step
+from di_effect_data.io.spec.database.rdbms.source import rdbms_source
+from di_effect_data.io.spec.object_store import s3_source
+from di_effect_adapters.database.sql.keys import SQL_DIALECT
+from di_effect_adapters.database.sql.keys import SQL_MODE
+from di_effect_data.pipeline.dsl.steps import pipeline, extract_step, sql_step
 
 PRIMARY = rdbms_source(table="orders")
 PRIMARY.update(
@@ -365,9 +363,9 @@ Minimal TriggerSpec (shape):
 ```python
 from typing import Optional
 
-from di_effect_compat.attrs import frozen, field
-from pyrsistent import pmap
-from pyrsistent.typing import PMap
+from di_effect_compat.runtime.attrs import frozen, field
+from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_compat.runtime.map_backend import MapBackend
 
 
 @frozen(slots=True)
@@ -375,7 +373,9 @@ class TriggerSpec:
     type: str
     source: Optional[str] = None
     event: Optional[str] = None
-    metadata: PMap[str, object] = field(factory=pmap, converter=pmap)
+    metadata: MapBackend[str, object] = field(
+        factory=map_backend, converter=map_backend
+    )
 ```
 
 Notes:
@@ -399,8 +399,8 @@ Example policy wrapper:
 ```python
 from typing import Dict, Optional
 
-from di_effect_core.injector.core import Injector
-from di_effect_data.pipeline.plan import validate_spec
+from di_effect_core.injector.variants.core import Injector
+from di_effect_data.pipeline.plan.compiler import validate_spec
 from di_effect_data.pipeline.spec.core import PipelineSpec
 
 
@@ -423,3 +423,6 @@ Notes:
 - Keep `unwrap_result` in a shared helper (for example `di_effect_data.runtime`).
 - Adapters should call the helper before returning to the orchestrator.
 - Use the wrapper when the orchestrator expects exceptions for failure.
+
+[ref-1]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[ref-2]: connectors.md#data-platform---source-resilience-cheatsheet

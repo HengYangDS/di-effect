@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-05"
+updated = "2026-05-04"
 
 [layout]
 packages_root = "packages"
@@ -14,3 +14,15 @@ package_typed_marker = "py.typed"
 ignored_dir_names = ["__pycache__"]
 disallowed_storage_dirs = ["resources", "assets", "data", "templates", "fixtures"]
 python_module_suffixes = [".py", ".pyi"]
+forbidden_root_files = ["CHANGELOG.md"]
+forbidden_root_file_stems = [
+  "CHANGELOG",
+  "HISTORY",
+  "NEWS",
+  "RELEASE",
+  "RELEASES",
+  "RELEASE_HISTORY",
+  "RELEASE-HISTORY",
+  "RELEASE_NOTES",
+  "RELEASE-NOTES",
+]

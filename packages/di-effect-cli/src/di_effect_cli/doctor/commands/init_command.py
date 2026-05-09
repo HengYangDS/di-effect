@@ -10,52 +10,42 @@ Boundary: Does not implement scaffold generation logic.
 # ============================================================================
 
 import subprocess
-import sys
 from pathlib import Path
-from typing import Any
 from typing import Dict
 from typing import List
 from typing import Optional
 
-import di_effect_cli.doctor.config as config_ops
-import di_effect_cli.doctor.output_writers as output_writers
-import di_effect_cli.doctor.scaffold as scaffold
-import di_effect_cli.doctor.scripts as scripts
+import di_effect_cli.doctor.extensions.scaffold as scaffold
+import di_effect_cli.doctor.output.writers as output_writers
+import di_effect_cli.doctor.runtime.config as config_ops
+import di_effect_cli.doctor.runtime.surfaces as surfaces
 from di_effect_cli.console import rich_print
-from di_effect_cli.doctor.constants import TEMPLATE_FORMATS
-from di_effect_tooling.cli.presentation import render_report_payload
-from di_effect_tooling.cli.presentation import section_payload
+from di_effect_cli.doctor.runtime.constants import TEMPLATE_FORMATS
+from di_effect_tooling.cli.reporting.presentation import render_report_payload
+from di_effect_tooling.cli.reporting.presentation import section_payload
+from di_effect_tooling.cli.runtime_support.contracts.surface import dry_run_option
+from di_effect_tooling.cli.runtime_support.typing.typer import TyperApp
+from di_effect_tooling.cli.runtime_support.typing.typer import TyperModule
 from di_effect_tooling.config.env import default_env_prefix
-from di_effect_tooling.config.env import env_prefix_from_path
-from di_effect_tooling.repo.completions_artifact_defaults import COMPLETIONS_ARTIFACTS_ROOT
-from di_effect_tooling.repo.paths.artifacts import resolve_artifacts_subdir
-from di_effect_tooling.repo.paths.directories import resolve_config_dir
-from di_effect_tooling.repo.paths.directories import resolve_plugins_dir
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'register_init_command',
-]
+from di_effect_tooling.process.commands.results.access import command_exit_code
+from di_effect_tooling.process.commands.results.access import command_ok
+from di_effect_tooling.repo.artifact_defaults import COMPLETIONS_ARTIFACTS_ROOT
+from di_effect_tooling.repo.paths.state.artifacts import resolve_artifacts_subdir
+from di_effect_tooling.repo.paths.state.directories import resolve_config_dir
+from di_effect_tooling.repo.paths.state.directories import resolve_plugins_dir
+from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
-    """Register the init command with the doctor CLI.
-
-    Args:
-        app (Any): Typer app for doctor commands.
-        typer (Any): Typer module for CLI options.
-    """
-    script_option = typer.Option(
+def register_init_command(app: TyperApp, typer: TyperModule) -> None:  # noqa: C901, PLR0915
+    """Register the init command with the doctor CLI."""
+    surface_option = typer.Option(
         None,
-        '--script',
-        help='Script path for config template generation.',
+        '--surface',
+        help='Canonical command surface id for config template generation.',
     )
     config_output_option = typer.Option(
         None,
@@ -80,7 +70,7 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
     command_name_option = typer.Option(
         None,
         '--command',
-        help='Command name when the script defines multiple commands.',
+        help='Subcommand name when the surface exposes nested commands.',
     )
     env_prefix_option = typer.Option(
         None,
@@ -105,17 +95,15 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
     completions_output_option = typer.Option(
         None,
         '--completions-output',
-        help='Completions output directory (defaults to {0}).'.format(COMPLETIONS_ARTIFACTS_ROOT),
+        help=f'Completions output directory (defaults to {COMPLETIONS_ARTIFACTS_ROOT}).',
     )
     shells_option = typer.Option(
         None,
         '--shell',
         help='Shells to generate (repeatable).',
     )
-    dry_run_option = typer.Option(
-        False,
-        '--dry-run',
-        help='Preview actions without writing files.',
+    dry_run_option_value = dry_run_option(
+        typer_module=typer, help_text='Preview actions without writing files.'
     )
     force_option = typer.Option(
         False,
@@ -125,7 +113,7 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
 
     @app.command('init')
     def init(  # noqa: C901, PLR0912, PLR0913, PLR0915
-        script: Optional[str] = script_option,
+        surface: Optional[str] = surface_option,
         config_output: Optional[str] = config_output_option,
         config_section: Optional[str] = config_section_option,
         keys: Optional[List[str]] = keys_option,
@@ -137,7 +125,7 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
         completions: bool = completions_option,
         completions_output: Optional[str] = completions_output_option,
         shells: Optional[List[str]] = shells_option,
-        dry_run: bool = dry_run_option,
+        dry_run: bool = dry_run_option_value,
         force: bool = force_option,
     ) -> None:
         fmt = template_format.strip().lower()
@@ -148,23 +136,23 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
         planned: List[Path] = []
         messages: List[str] = []
 
-        if script or keys or config_output:
+        if surface or keys or config_output:
             did_any = True
             root = scaffold.find_repo_root() or Path.cwd()
             prefix = env_prefix
-            if prefix is None and script:
-                prefix = env_prefix_from_path(Path(script).expanduser())
+            if prefix is None and surface:
+                try:
+                    prefix = surfaces.resolve_surface_env_prefix(surface)
+                except ValueError as exc:
+                    raise typer.BadParameter(str(exc)) from exc
             if prefix is None:
                 prefix = default_env_prefix()
-            template_values: Dict[str, Any] = {}
-            script_path = None
-            if script:
-                script_path = Path(script).expanduser()
+            template_values: Dict[str, object] = {}
+            if surface:
                 try:
-                    app_obj = scripts.load_script_app(script_path)
-                    command = scripts.select_command(app_obj, command_name)
-                    template_values = scripts.template_values_from_command(
-                        command,
+                    template_values = surfaces.template_values_from_surface(
+                        surface,
+                        command_name=command_name,
                         ignore_keys=('config_path', 'config_section', 'log_json'),
                     )
                 except ValueError as exc:
@@ -175,13 +163,16 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
                 else:
                     template_values = dict.fromkeys(keys, '')
             if not template_values:
-                raise typer.BadParameter('Template requires --script or --key.')
+                raise typer.BadParameter('Template requires --surface or --key.')
             output_path = config_output
             if output_path is None:
-                if script_path is None:
-                    raise typer.BadParameter('--config is required when --script is not provided.')
+                if surface is None:
+                    raise typer.BadParameter('--config is required when --surface is not provided.')
                 suffix = '.json' if fmt == 'json' else '.toml'
-                output_path = str(resolve_config_dir(root) / (script_path.stem + suffix))
+                output_path = str(
+                    resolve_config_dir(root)
+                    / f'{surfaces.resolve_surface_config_stem(surface)}{suffix}'
+                )
             if output_path != '-':
                 output_target = Path(output_path)
                 if output_target.exists() and not force and not dry_run:
@@ -193,7 +184,7 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
                 prefix=prefix,
                 config_section=config_section,
                 template_format=fmt,
-                script_path=script_path,
+                surface=surface,
             )
             if dry_run:
                 if output_path == '-':
@@ -246,8 +237,10 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
             if completions_output is None:
                 completions_output = str(resolve_artifacts_subdir(completions_root, 'completions'))
             command = [
-                sys.executable,
-                str(completions_root / 'scripts' / 'generate' / 'generate_completions.py'),
+                str(completions_root / 'di-effect'),
+                'repo',
+                'workspace',
+                'completions',
                 '--output-dir',
                 completions_output,
             ]
@@ -258,9 +251,14 @@ def register_init_command(app: Any, typer: Any) -> None:  # noqa: C901, PLR0915
                 messages.append(f'Would run: {" ".join(command)}')
             else:
                 # Command built from repo paths and CLI options.
-                result = subprocess.run(command, cwd=completions_root, check=False)  # nosec
-                if result.returncode != 0:
-                    raise typer.Exit(code=result.returncode)
+                result = subprocess.run(  # nosec
+                    command,
+                    cwd=completions_root,
+                    check=False,
+                    env=apply_pythonpath(root=completions_root),
+                )
+                if not command_ok(result):
+                    raise typer.Exit(code=command_exit_code(result))
 
         if not did_any:
             raise typer.BadParameter(

@@ -35,7 +35,7 @@
 ## Validation
 
 - [x] 2.1 Run targeted CLI/command/provider tests for the guardrail change set.
-- [x] 2.2 Run `python -m scripts.run.run_policy --mode fast --changed-only`.
+- [x] 2.2 Run `di-effect policy run --mode fast --changed-only`.
 
 ---
 

@@ -16,19 +16,18 @@ import warnings
 from sphinx.deprecation import RemovedInSphinx80Warning
 
 # ============================================================================
+# Bootstrap
+# ============================================================================
+
+warnings.filterwarnings('ignore', category=RemovedInSphinx80Warning)
+
+# ============================================================================
 # Types and Constants
 # ============================================================================
 
 DOCS_REPO_URL_ENV = 'DI_EFFECT_DOCS_REPO_URL'
 DOCS_LINKCHECK_IGNORE_ENV = 'DI_EFFECT_DOCS_LINKCHECK_IGNORE'
 _URL_PATTERN_SPLIT_RE = re.compile(r':(?=https?://)')
-
-# ============================================================================
-# Config
-# ============================================================================
-
-warnings.filterwarnings('ignore', category=RemovedInSphinx80Warning)
-
 project = 'di-effect'
 author = 'di-effect'
 release = 'dev'
@@ -61,7 +60,7 @@ mermaid_init_js = 'mermaid.initialize({startOnLoad:true});'
 copybutton_prompt_text = r'>>> |\.\.\. |\$ '
 copybutton_prompt_is_regexp = True
 templates_path = ['_templates']
-exclude_patterns = ['_build', '_meta', 'Thumbs.db', '.DS_Store']
+exclude_patterns = ['_build', '_meta', 'api/_autosummary/*', 'Thumbs.db', '.DS_Store']
 source_suffix = {
     '.rst': 'restructuredtext',
     '.md': 'markdown',
@@ -85,13 +84,13 @@ linkcheck_report_timeouts_as_broken = True
 # ============================================================================
 
 
-def setup(app):
+def setup(app: object) -> None:
     """Apply final Sphinx app configuration hooks."""
     _ = app
 
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -108,7 +107,7 @@ def _resolve_docs_repo_url() -> str:
     github_server = os.getenv('GITHUB_SERVER_URL', '').strip()
     github_repository = os.getenv('GITHUB_REPOSITORY', '').strip()
     if github_server and github_repository:
-        return '{0}/{1}'.format(github_server.rstrip('/'), github_repository)
+        return '{}/{}'.format(github_server.rstrip('/'), github_repository)
     return ''
 
 

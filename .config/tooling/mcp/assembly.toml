@@ -34,7 +34,6 @@ contract_profiles = [
   "docs-memory",
   "agentic-memory",
   "agentic-team",
-  "agentic-team-gitlab",
   "data-platform",
 ]
 
@@ -114,10 +113,6 @@ description = "No work tracking overlays."
 components = ["gitlab_shared"]
 description = "GitLab work-tracking overlay."
 
-[providers.work_tracking.youtrack]
-components = ["youtrack_shared"]
-description = "YouTrack overlay."
-
 [providers.data_platform.none]
 components = []
 description = "No data-platform overlays."
@@ -167,14 +162,8 @@ skills = "local"
 
 [profiles."agentic-team"]
 extends = "agentic-memory"
-description = "Compatibility team profile (agentic-memory + YouTrack residue)."
+description = "GitLab team profile (agentic-memory + GitLab work-tracking)."
 [profiles."agentic-team".providers]
-work_tracking = "youtrack"
-
-[profiles."agentic-team-gitlab"]
-extends = "agentic-memory"
-description = "GitLab projection profile (agentic-memory + GitLab work-tracking)."
-[profiles."agentic-team-gitlab".providers]
 work_tracking = "gitlab"
 
 # ---------------------------------------------------------------------------
@@ -183,8 +172,8 @@ work_tracking = "gitlab"
 [gate.base]
 plan = ["di-effect-ssot", "di-effect-runbook"]
 edit = ["di-effect-ssot", "filesystem"]
-validate = ["di-effect-ssot", "di-effect-agents"]
-release = ["di-effect-agents", "di-effect-runbook"]
+validate = ["di-effect-ssot", "di-effect-control-plane"]
+release = ["di-effect-control-plane", "di-effect-runbook"]
 
 [gate.provider.docs.context_local]
 plan = ["context7", "docs-mcp-server"]
@@ -202,12 +191,6 @@ edit = ["local-skills"]
 [gate.provider.data_platform.db_validation]
 validate = ["mysql", "mssql-reader", "duckdb"]
 
-[gate.provider.work_tracking.youtrack]
-plan = ["youtrack"]
-edit = ["youtrack"]
-validate = ["youtrack"]
-release = ["youtrack"]
-
 [gate.provider.work_tracking.gitlab]
 plan = ["gitlab"]
 edit = ["gitlab"]
@@ -219,7 +202,4 @@ release = ["gitlab"]
 remove = ["docs-mcp-server"]
 
 [gate.profile."agentic-team".edit]
-remove = ["docs-mcp-server"]
-
-[gate.profile."agentic-team-gitlab".edit]
 remove = ["docs-mcp-server"]

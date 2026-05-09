@@ -1,6 +1,6 @@
 # DolphinScheduler Tooling
 
-Purpose: local DolphinScheduler stack plus bootstrap and flow registration helpers.
+Purpose: local DolphinScheduler stack plus package-owned workflow operations.
 
 Registry posture: `exploratory` tier, `manual` proof lane, opt-in only.
 
@@ -9,15 +9,26 @@ Registry posture: `exploratory` tier, `manual` proof lane, opt-in only.
 ## Files
 
 - Compose: [`docker-compose.dolphinscheduler.yml`](docker-compose.dolphinscheduler.yml)
-- Bootstrap helper: [`scripts/bootstrap_admin.py`](scripts/bootstrap_admin.py)
-- Example flows: [`flows/quant_daily_register.py`](flows/quant_daily_register.py), [`flows/quant_daily_export.py`](flows/quant_daily_export.py)
 
 ---
 
 ## Start
 
 ```bash
-docker compose --env-file .config/env/tools/.env.tools.local -f tools/dolphinscheduler/docker-compose.dolphinscheduler.yml up -d
+di-effect tools stacks up dolphinscheduler
+```
+
+Bootstrap only:
+
+```bash
+di-effect tools dolphinscheduler bootstrap-admin
+```
+
+Quant-daily projection operations:
+
+```bash
+di-effect tools dolphinscheduler quant-daily export
+di-effect tools dolphinscheduler quant-daily register
 ```
 
 ---
@@ -25,7 +36,7 @@ docker compose --env-file .config/env/tools/.env.tools.local -f tools/dolphinsch
 ## Stop
 
 ```bash
-docker compose --env-file .config/env/tools/.env.tools.local -f tools/dolphinscheduler/docker-compose.dolphinscheduler.yml down
+di-effect tools stacks down dolphinscheduler
 ```
 
 ---
@@ -39,3 +50,10 @@ docker compose --env-file .config/env/tools/.env.tools.local -f tools/dolphinsch
 ## Notes
 
 - Keep this stack exploratory until repeated proof exists across real repo workflows.
+- Bootstrap implementation lives in `di_effect_tooling.tools.dolphinscheduler.admin.bootstrap`; the
+  public command remains `di-effect tools dolphinscheduler bootstrap-admin`.
+- Quant-daily command implementations live under
+  `di_effect_tooling.tools.dolphinscheduler.workflows.quant_daily`.
+- DolphinScheduler workflow operations should build through
+  `di_effect_orchestration.platforms.dolphinscheduler.DolphinSchedulerAdapter`, so process
+  definitions and API payloads stay consistent with the canonical orchestration compilation plan.

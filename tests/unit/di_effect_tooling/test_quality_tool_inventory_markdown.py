@@ -1,17 +1,17 @@
-"""Tests for di_effect_tooling.repo.quality_tool_inventory.markdown."""
+"""Tests for di_effect_tooling.repo.quality_tool_inventory.rendering.markdown."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-import di_effect_tooling.repo.quality_tool_inventory.markdown as module
+import di_effect_tooling.repo.quality_tool_inventory.rendering.markdown as module
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_render_markdown_contains_key_sections():
+def test_render_markdown_contains_key_sections() -> None:
     markdown = module.render_quality_tool_inventory_markdown(
         {
             'generated_at_utc': '2026-03-05T00:00:00+00:00',
@@ -38,8 +38,8 @@ def test_render_markdown_contains_key_sections():
                 'multi_variant_tool_stack_count': 0,
                 'readme_only_tool_stack_count': 0,
                 'default_proof_tool_stack_count': 1,
-                'uncovered_check_script_count': 1,
-                'uncovered_run_script_count': 1,
+                'uncovered_check_surface_count': 1,
+                'uncovered_run_surface_count': 1,
                 'principle_count': 2,
                 'principle_backend_count': 4,
                 'active_principle_backend_count': 2,
@@ -57,10 +57,15 @@ def test_render_markdown_contains_key_sections():
                 'steps': [
                     {
                         'label': 'Check markdown lint',
-                        'tool': 'scripts.checks.check_markdown_lint',
+                        'tool': 'docs.check.quality.markdown-lint',
                         'modes_will_run': ['full'],
                         'requires': ['markdown'],
-                        'command': ['python', 'scripts/checks/check_markdown_lint.py'],
+                        'command': [
+                            'python',
+                            '-m',
+                            'di_effect_tooling.docs.checks.commands.quality',
+                            'markdown-lint',
+                        ],
                     }
                 ],
             },
@@ -69,9 +74,9 @@ def test_render_markdown_contains_key_sections():
                     {
                         'repo': 'local',
                         'id': 'check-markdown-lint',
-                        'tool': 'scripts/checks/check_markdown_lint.py',
+                        'tool': 'docs.check.quality.markdown-lint',
                         'stages': ['manual'],
-                        'entry': 'python -m scripts.checks.check_markdown_lint',
+                        'entry': 'di-effect docs check quality markdown-lint',
                     }
                 ]
             },
@@ -81,8 +86,8 @@ def test_render_markdown_contains_key_sections():
                         'name': 'lint',
                         'commands': [
                             {
-                                'command': 'python -m scripts.checks.check_markdown_lint',
-                                'tool': 'scripts.checks.check_markdown_lint',
+                                'command': 'di-effect docs check quality markdown-lint',
+                                'tool': 'docs.check.quality.markdown-lint',
                             }
                         ],
                     }
@@ -100,8 +105,8 @@ def test_render_markdown_contains_key_sections():
                         'runtime_probe': True,
                         'auto_fix': False,
                         'entrypoints': [
-                            'scripts.maintenance.gitlab_ci_validation',
-                            'scripts.maintenance.hosted_ci_validation',
+                            'di_effect_tooling.repo.ci.gitlab_validation',
+                            'di_effect_tooling.repo.ci.emulation.gitlab_local',
                         ],
                         'sample_targets': [
                             '.gitlab-ci.yml',
@@ -129,9 +134,9 @@ def test_render_markdown_contains_key_sections():
                         'id': 'import-linter',
                         'state': 'active',
                         'principle_ids': ['structural-compression', 'tool-first'],
-                        'observed_tool_tokens': ['scripts.run.run_import_linter'],
+                        'observed_tool_tokens': ['di_effect_tooling.lint.cli.import_linter'],
                         'observed_repo_paths': [
-                            'scripts/run/run_import_linter.py',
+                            'packages/di-effect-tooling/src/di_effect_tooling/lint/cli/import_linter.py',
                             '.config/lint/python/import-linter.ini',
                         ],
                     },
@@ -140,7 +145,9 @@ def test_render_markdown_contains_key_sections():
                         'state': 'adapted',
                         'principle_ids': ['tool-first'],
                         'observed_tool_tokens': [],
-                        'observed_repo_paths': ['scripts/run/run_tests.py'],
+                        'observed_repo_paths': [
+                            'packages/di-effect-tooling/src/di_effect_tooling/tests/cli/run.py'
+                        ],
                         'exception_ids': [],
                     },
                     {
@@ -155,8 +162,10 @@ def test_render_markdown_contains_key_sections():
                         'id': 'vale',
                         'state': 'active',
                         'principle_ids': ['semantic-fidelity'],
-                        'observed_tool_tokens': ['scripts.run.run_vale'],
-                        'observed_repo_paths': ['scripts/run/run_vale.py'],
+                        'observed_tool_tokens': ['di_effect_tooling.docs.quality.prose.vale'],
+                        'observed_repo_paths': [
+                            'packages/di-effect-tooling/src/di_effect_tooling/docs/quality/prose/vale.py'
+                        ],
                         'exception_ids': [],
                     },
                 ],
@@ -184,9 +193,7 @@ def test_render_markdown_contains_key_sections():
             'tool_stacks': {
                 'launcher_counts': {
                     'compose': 2,
-                    'runtime-manager': 0,
-                    'module': 0,
-                    'script': 0,
+                    'command': 0,
                     'readme-only': 0,
                 },
                 'launchable_count': 2,
@@ -225,9 +232,13 @@ def test_render_markdown_contains_key_sections():
                     },
                 ],
             },
-            'script_coverage': {
-                'uncovered_check_scripts': ['scripts/checks/check_doc_size.py'],
-                'uncovered_run_scripts': ['scripts/run/run_docs.py'],
+            'surface_coverage': {
+                'uncovered_check_surfaces': [
+                    'packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py'
+                ],
+                'uncovered_run_surfaces': [
+                    'packages/di-effect-tooling/src/di_effect_tooling/docs/cli/build.py'
+                ],
             },
         }
     )
@@ -249,10 +260,13 @@ def test_render_markdown_contains_key_sections():
         in markdown
     )
     assert '| `agentic` | `primary` | `default` | yes |' in markdown
-    assert '`scripts/checks/check_doc_size.py`' in markdown
+    assert (
+        '`packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py`'
+        in markdown
+    )
 
 
-def test_render_markdown_includes_delegated_launcher_profiles():
+def test_render_markdown_includes_command_launcher_profiles() -> None:
     markdown = module.render_quality_tool_inventory_markdown(
         {
             'generated_at_utc': '2026-03-05T00:00:00+00:00',
@@ -276,9 +290,7 @@ def test_render_markdown_includes_delegated_launcher_profiles():
                 'proof_lane_counts': {'default': 1, 'scheduled': 0, 'manual': 0},
                 'launcher_counts': {
                     'compose': 0,
-                    'runtime-manager': 0,
-                    'module': 1,
-                    'script': 0,
+                    'command': 1,
                     'readme-only': 0,
                 },
                 'stacks': [
@@ -288,13 +300,13 @@ def test_render_markdown_includes_delegated_launcher_profiles():
                         'proof_lane': 'default',
                         'default_enabled': True,
                         'area': 'runtime_foundations',
-                        'launcher': 'module',
+                        'launcher': 'command',
                         'variant_names': [],
                         'launcher_profile_count': 1,
                         'launcher_profiles': [
                             {
                                 'variant': '',
-                                'target': 'di_effect_tooling.mcp',
+                                'target': 'di-effect workspace mcp',
                                 'actions': [],
                                 'action_aliases': [],
                                 'default_args': [],
@@ -308,13 +320,13 @@ def test_render_markdown_includes_delegated_launcher_profiles():
                     }
                 ],
             },
-            'script_coverage': {
-                'uncovered_check_scripts': [],
-                'uncovered_run_scripts': [],
+            'surface_coverage': {
+                'uncovered_check_surfaces': [],
+                'uncovered_run_surfaces': [],
             },
         }
     )
 
-    assert '### Delegated Launcher Profiles' in markdown
-    assert '`di_effect_tooling.mcp`' in markdown
+    assert '### Command Launcher Profiles' in markdown
+    assert '`di-effect workspace mcp`' in markdown
     assert '`passthrough`' in markdown

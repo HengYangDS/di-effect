@@ -11,7 +11,3 @@ updated = "2026-03-27"
 soft = 800
 hard = 1200
 default_max_jobs = 8
-
-[exemptions]
-path_exemptions_filename = ".size_exemptions.txt"
-file_names = []

@@ -6,41 +6,38 @@
 
 import importlib
 from datetime import date
+from pathlib import Path
 
 import pytest
 
-import di_effect_tooling.repo.doc_naming_policy as doc_naming_policy
-from di_effect_stdlib.config.loaders.files import write_toml_mapping
+import di_effect_tooling.repo.docs.governance.naming.defaults as doc_naming_defaults
+import di_effect_tooling.repo.docs.governance.naming.exceptions as doc_naming_exceptions
+import di_effect_tooling.repo.docs.governance.naming.normalization as doc_naming_normalization
+from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_defaults_are_loaded():
-    assert doc_naming_policy.DOC_NAMING_GENERAL_PATTERN.startswith('^[a-z]')
-    assert doc_naming_policy.DOC_NAMING_GOVERNED_ROOT == 'docs'
-    assert doc_naming_policy.DOC_NAMING_EXCEPTION_REVIEW_WINDOW_DAYS == 30
-    assert doc_naming_policy.DOC_NAMING_DOCS_CONVENTION_FILES == (
+def test_defaults_are_loaded() -> None:
+    defaults = doc_naming_defaults.DEFAULTS
+    assert defaults.general_pattern.startswith('^[a-z]')
+    assert defaults.release_notes_pattern.startswith('^release-notes-v')
+    assert defaults.governed_root == 'docs'
+    assert defaults.docs_convention_files == (
         'README.md',
         'CHANGELOG.md',
     )
-    assert 'LICENSE' in doc_naming_policy.DOC_NAMING_REPO_CONVENTION_FILES
-    assert 'README.md' in doc_naming_policy.DOC_NAMING_REPO_CONVENTION_FILES
-    assert 'SKILL.md' in doc_naming_policy.DOC_NAMING_REPO_CONVENTION_FILES
-    assert doc_naming_policy.DOC_NAMING_ROOT_ALLOW_FILES == ('AGENTS.md',)
-    assert isinstance(doc_naming_policy.DOC_NAMING_ORDERED_DIRS, tuple)
-    assert doc_naming_policy.DOC_NAMING_ORDERED_DIRS == ()
-    assert doc_naming_policy.DOC_NAMING_DOCS_CONVENTION_FILE_EXCEPTIONS[0].owner == (
-        'architecture-committee'
-    )
-    assert isinstance(
-        doc_naming_policy.DOC_NAMING_DOCS_CONVENTION_FILE_EXCEPTIONS[0].expires_on,
-        date,
-    )
+    assert 'LICENSE' in defaults.repo_convention_files
+    assert 'README.md' in defaults.repo_convention_files
+    assert 'SKILL.md' in defaults.repo_convention_files
+    assert defaults.root_allow_files == ('AGENTS.md',)
+    assert isinstance(defaults.ordered_dirs, tuple)
+    assert defaults.ordered_dirs == ()
 
 
-def test_policy_can_load_external_toml(monkeypatch, tmp_path):
+def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     policy_path = tmp_path / 'doc_naming.toml'
     write_toml_mapping(
         policy_path,
@@ -54,6 +51,7 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
                 'general': r'^[a-z][a-z0-9-]*\.md$',
                 'ordered': r'^\d{2}-[a-z][a-z0-9-]*\.md$',
                 'adr': r'^adr-\d{3}-[a-z0-9-]+\.md$',
+                'release_notes': r'^release-notes-v\d+\.\d+\.\d+\.md$',
                 'forbidden': r'^\d{2}_[A-Z]',
             },
             'scope': {'governed_root': 'docs-custom'},
@@ -119,24 +117,25 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         },
     )
     monkeypatch.setenv('DI_EFFECT_DOC_NAMING_POLICY_PATH', str(policy_path))
-    module = importlib.reload(doc_naming_policy)
+    module = importlib.reload(doc_naming_defaults)
     try:
-        assert module.DOC_NAMING_GOVERNED_ROOT == 'docs-custom'
-        assert module.DOC_NAMING_EXCEPTION_REVIEW_WINDOW_DAYS == 14
-        assert module.DOC_NAMING_GENERAL_PATTERN == '^[a-z][a-z0-9-]*\\.md$'
-        assert module.DOC_NAMING_EXEMPT_FILES == ('README.md', 'CHANGELOG.md')
-        assert module.DOC_NAMING_REPO_CONVENTION_FILES == ('README.md', 'LICENSE', 'SKILL.md')
-        assert module.DOC_NAMING_ROOT_ALLOW_FILES == ('AGENTS.md',)
-        assert module.DOC_NAMING_ORDERED_DIRS == ('dec', 'blueprint')
-        assert module.DOC_NAMING_DOCS_CONVENTION_FILE_EXCEPTIONS[0].reason == (
-            'Directory index convention file.'
-        )
+        defaults = module.DEFAULTS
+        assert defaults.governed_root == 'docs-custom'
+        assert defaults.general_pattern == '^[a-z][a-z0-9-]*\\.md$'
+        assert defaults.release_notes_pattern == '^release-notes-v\\d+\\.\\d+\\.\\d+\\.md$'
+        assert defaults.exempt_files == ('README.md', 'CHANGELOG.md')
+        assert defaults.repo_convention_files == ('README.md', 'LICENSE', 'SKILL.md')
+        assert defaults.root_allow_files == ('AGENTS.md',)
+        assert defaults.ordered_dirs == ('dec', 'blueprint')
+        assert defaults.docs_convention_files == ('README.md', 'CHANGELOG.md')
     finally:
         monkeypatch.delenv('DI_EFFECT_DOC_NAMING_POLICY_PATH', raising=False)
         importlib.reload(module)
 
 
-def test_policy_rejects_expired_exception_entry(monkeypatch, tmp_path):
+def test_policy_rejects_expired_exception_entry(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     policy_path = tmp_path / 'doc_naming.toml'
     write_toml_mapping(
         policy_path,
@@ -150,6 +149,7 @@ def test_policy_rejects_expired_exception_entry(monkeypatch, tmp_path):
                 'general': r'^[a-z][a-z0-9-]*\.md$',
                 'ordered': r'^\d{2}-[a-z][a-z0-9-]*\.md$',
                 'adr': r'^adr-\d{3}-[a-z0-9-]+\.md$',
+                'release_notes': r'^release-notes-v\d+\.\d+\.\d+\.md$',
                 'forbidden': r'^\d{2}_[A-Z]',
             },
             'scope': {'governed_root': 'docs'},
@@ -168,21 +168,23 @@ def test_policy_rejects_expired_exception_entry(monkeypatch, tmp_path):
     monkeypatch.setenv('DI_EFFECT_DOC_NAMING_POLICY_PATH', str(policy_path))
     try:
         with pytest.raises(ValueError, match='expired on 2020-01-01'):
-            importlib.reload(doc_naming_policy)
+            importlib.reload(doc_naming_defaults)
     finally:
         monkeypatch.delenv('DI_EFFECT_DOC_NAMING_POLICY_PATH', raising=False)
-        importlib.reload(doc_naming_policy)
+        importlib.reload(doc_naming_defaults)
 
 
-def test_exception_tuple_rejects_entry_inside_review_window(monkeypatch):
+def test_exception_tuple_rejects_entry_inside_review_window(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setattr(
-        doc_naming_policy,
-        '_current_utc_date',
+        doc_naming_exceptions,
+        'current_utc_date',
         lambda: date(2026, 3, 1),
     )
 
     with pytest.raises(ValueError, match='enters the 30-day review window'):
-        doc_naming_policy._as_exception_tuple(  # noqa: SLF001
+        doc_naming_exceptions.as_exception_tuple(  # noqa: SLF001
             [
                 {
                     'name': 'README.md',
@@ -200,7 +202,7 @@ def test_exception_tuple_rejects_entry_inside_review_window(monkeypatch):
 
 def test_repo_filename_normalization_allows_non_markdown_basename() -> None:
     assert (
-        doc_naming_policy._normalize_repo_filename(
+        doc_naming_normalization.normalize_repo_filename(
             'LICENSE', label='allow.repo_convention_files.name'
         )
         == 'LICENSE'
@@ -209,7 +211,7 @@ def test_repo_filename_normalization_allows_non_markdown_basename() -> None:
 
 def test_repo_filename_normalization_rejects_paths() -> None:
     with pytest.raises(ValueError, match='single repo filename'):
-        doc_naming_policy._normalize_repo_filename(  # noqa: SLF001
+        doc_naming_normalization.normalize_repo_filename(  # noqa: SLF001
             'docs/LICENSE',
             label='allow.repo_convention_files.name',
         )

@@ -7,14 +7,14 @@
 from pathlib import Path
 from typing import Iterable
 
-from di_effect_stdlib.config.loaders.files import jsonl_document_line
+from di_effect_stdlib.config.loaders.formats.jsonl.lines import jsonl_document_line
 from di_effect_stdlib.io.text import write_text
 from examples.quant_scenarios._tick_snapshot.constants import SNAPSHOTS_FILENAME
 from examples.quant_scenarios._tick_snapshot.constants import TICKS_FILENAME
 from examples.quant_scenarios._tick_snapshot.types import Row
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 

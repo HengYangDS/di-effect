@@ -19,7 +19,8 @@ canonical entry point and stable anchor surface.
 
 - [Data Platform - Fast Read](data-platform-fast-read.md) - one-page orientation
 - [Data Platform - Overview](data-platform-overview.md) - positioning, architecture, principles
-- [Data Platform - Architecture and Contracts](platform-architecture-and-contracts.md) - boundary, extensibility, contracts
+- [Data Platform - Architecture and Contracts](platform-architecture-and-contracts.md) - boundary,
+  extensibility, contracts
 - [Data Platform - DSL Core](dsl.md) - DSL contracts and minimal execution
 - [Data Platform - Metadata Policy](metadata-policy.md) - metadata rules and validation order
 - [Data Platform - Orchestration Adapters](adapters.md) - adapter contracts, parity, mapping
@@ -28,9 +29,8 @@ canonical entry point and stable anchor surface.
 
 **Continued**:
 
-- [Data Platform - Governance and Observability](governance-observability.md) - governance,
-  audit, lineage,
-  quality
+- [Data Platform - Governance and Observability](governance-observability.md) - governance, audit,
+  lineage, quality
 - [Data Platform - Operations Runbook](operations.md) - operations runbook (index)
 - [Data Platform - BI and Consumption](bi-consumption.md) - BI/semantic layer and consumption
 - [Data Platform - Streaming and Real-time](streaming-realtime.md) - streaming and real-time
@@ -38,20 +38,18 @@ canonical entry point and stable anchor surface.
 - [Data Platform - Data APIs and Sharing](data-apis-sharing.md) - data APIs and sharing
 - [Data Platform - Integration Recommendations](integration-recommendations.md) - integration
   recommendations
+- [Data Platform - Ecosystem Integration Mechanisms][ref-1] - mechanism owner map for quant platform
+  ecosystem bridges
 - [Data Platform - Spec/Plan/Runner Architecture](spec-plan-runner.md) - Spec/Plan/Runner
   architecture and SSOT coverage
-- [Data Domain and Business Domain Modeling](domain-modeling.md) - data and business domain
-  modeling (calendar,
-  symbology, universe, PIT)
-- [Reference Services (Calendar, Symbology, Universe)](reference-services.md) - reference
-  services (calendar, symbology,
-  universe, chains)
+- [Data Domain and Business Domain Modeling](domain-modeling.md) - data and business domain modeling
+  (calendar, symbology, universe, PIT)
+- [Reference Services (Calendar, Symbology, Universe)](reference-services.md) - reference services
+  (calendar, symbology, universe, chains)
 - [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md) - quant
-  platform blueprint
-  (centralized, non-colo)
+  platform blueprint (centralized, non-colo)
 - [Data Platform - IR Execution Architecture](ir-execution-architecture.md) - IR execution
-  architecture and
-  migration
+  architecture and migration
 
 **Continued**:
 
@@ -62,12 +60,11 @@ canonical entry point and stable anchor surface.
 ## Reference Scenario
 
 Data platform is the reference scenario for the di-effect architecture. It exercises every layer
-(spec -> compile -> plan -> run) and anchors the Dao -> Fa -> Shu -> Yong narrative in a concrete,
-auditable workflow. See [Data Platform - Overview](data-platform-overview.md) for the map and
-[Data Platform - Spec/Plan/Runner Architecture](spec-plan-runner.md) for the execution protocol.
-The overview also
-captures cross-scenario convergence and the evolution path from data platform baseline to ML/BI/AI
-surfaces.
+(spec -> compile -> plan -> run) and anchors the Tao -> Contracts -> Tools -> Applications narrative
+in a concrete, auditable workflow. See [Data Platform - Overview](data-platform-overview.md) for the
+map and [Data Platform - Spec/Plan/Runner Architecture](spec-plan-runner.md) for the execution
+protocol. The overview also captures cross-scenario convergence and the evolution path from data
+platform baseline to ML/BI/AI surfaces.
 
 ---
 
@@ -96,51 +93,39 @@ surfaces.
 
 - **Fast read**: [Data Platform - Fast Read](data-platform-fast-read.md) ->
   [Data Platform - Overview](data-platform-overview.md) (reference map)
-- **DSL author**: [Data Platform - Overview](data-platform-overview.md) -> [Data Platform - DSL
-  Core](dsl.md) ->
-  [Data Platform - Metadata Policy](metadata-policy.md) ->
-  [Data Platform - Connectors and IO - SQL and DolphinDB](connectors.md#data-platform---connectors-and-io---sql-and-dolphindb)
+- **DSL author**: [Data Platform - Overview](data-platform-overview.md) ->
+  [Data Platform - DSL Core](dsl.md) -> [Data Platform - Metadata Policy](metadata-policy.md) ->
+  [Data Platform - Connectors and IO - SQL and DolphinDB][ref-2]
 - **Adapter implementer**: [Data Platform - Overview](data-platform-overview.md) ->
   [Data Platform - Orchestration Adapters](adapters.md) ->
-  [Data Platform - Connectors and IO - Distributed Compute](connectors.md#data-platform---connectors-and-io---distributed-compute)
+  [Data Platform - Connectors and IO - Distributed Compute][ref-3]
 - **IR architect**: [Data Platform - Overview](data-platform-overview.md) ->
   [Data Platform - Spec/Plan/Runner Architecture](spec-plan-runner.md) ->
   [Data Platform - IR Execution Architecture](ir-execution-architecture.md)
 - **Platform owner**: [Data Platform - Overview](data-platform-overview.md) ->
   [Data Platform - Governance and Observability](governance-observability.md) ->
-  [Data Platform - Operations Runbook - Platform Baseline](operations.md#data-platform---operations-runbook---platform-baseline) ->
-  [Data Platform - Operations Runbook - Reliability and
-  Integration](operations.md#data-platform---operations-runbook---reliability-and-integration)
-- **Quant research (A-share mid/low freq)**: [Data Platform - Overview](data-platform-overview.md) ->
-  [Data Platform - Connectors and IO - A-Share Mid/Low-Frequency Quant
-  Scenario](connectors.md#data-platform---connectors-and-io---a-share-midlow-frequency-quant-scenario) ->
-  [Data Platform - PIT and CDC - PIT for A-Share Fundamentals (Three
-  Statements)](pit-cdc.md#data-platform---pit-and-cdc---pit-for-a-share-fundamentals-three-statements)
-- **Ops/on-call**: [Data Platform - PIT and CDC - Operations and
-  Recovery](pit-cdc.md#data-platform---pit-and-cdc---operations-and-recovery) ->
-  [Data Platform - Operations Runbook - Performance and
-  Backfill](operations.md#data-platform---operations-runbook---performance-and-backfill) ->
-  [Data Platform - Operations Runbook - Operational
-  Checklist](operations.md#data-platform---operations-runbook---operational-checklist)
+  [Data Platform - Operations Runbook - Platform Baseline][ref-4] ->
+  [Data Platform - Operations Runbook - Reliability and Integration][ref-5]
+- **Quant research (A-share mid/low freq)**: [Data Platform - Overview](data-platform-overview.md)
+  -> [Data Platform - Connectors and IO - A-Share Mid/Low-Frequency Quant Scenario][ref-6] ->
+  [Data Platform - PIT and CDC - PIT for A-Share Fundamentals (Three Statements)][ref-7]
+- **Ops/on-call**: [Data Platform - PIT and CDC - Operations and Recovery][ref-8] ->
+  [Data Platform - Operations Runbook - Performance and Backfill][ref-9] ->
+  [Data Platform - Operations Runbook - Operational Checklist][ref-10]
 - **BI/analytics**: [Data Platform - Overview](data-platform-overview.md) ->
   [Data Platform - BI and Consumption](bi-consumption.md) ->
   [Data Platform - Governance and Observability](governance-observability.md)
-- **Integrations**: [Data Platform - Integration Recommendations](integration-recommendations.md)
-  ->
+- **Integrations**: [Data Platform - Integration Recommendations](integration-recommendations.md) ->
   [Data Platform - Governance and Observability](governance-observability.md)
-- **Source resilience**:
-  [Data Platform - Source Resilience Cheatsheet](connectors.md#data-platform---source-resilience-cheatsheet)
-  -> [Data Platform - Operations Runbook - Reliability and
-  Integration](operations.md#data-platform---operations-runbook---reliability-and-integration)
-- **Incident response**:
-  [Data Platform - Operations Runbook - Incident Template
-  (Minimal)](operations.md#data-platform---operations-runbook---incident-template-minimal)
+- **Source resilience**: [Data Platform - Source Resilience Cheatsheet][ref-11] ->
+  [Data Platform - Operations Runbook - Reliability and Integration][ref-12]
+- **Incident response**: [Data Platform - Operations Runbook - Incident Template (Minimal)][ref-13]
 - **Domain modeling**: [Data Domain and Business Domain Modeling](domain-modeling.md) ->
-  [Data Platform - PIT and CDC - Foundations](pit-cdc.md#data-platform---pit-and-cdc---foundations)
+  [Data Platform - PIT and CDC - Foundations][ref-14]
 - **CSV options**: [CSV Options and Dialect Model](connectors.md#csv-options-and-dialect-model) ->
   [Data Platform - DSL Core](dsl.md)
-- **Reference services**: [Reference Services (Calendar, Symbology,
-  Universe)](reference-services.md) ->
+- **Reference services**:
+  [Reference Services (Calendar, Symbology, Universe)](reference-services.md) ->
   [Data Domain and Business Domain Modeling](domain-modeling.md)
 
 Back: [Guides Index](../README.md)
@@ -155,7 +140,7 @@ Quick links:
 
 - [What this guide is](data-platform-fast-read.md#what-this-guide-is)
 - [Minimal flow](data-platform-fast-read.md#minimal-flow)
-- [Priority roadmap (batch-first, PIT required)](data-platform-fast-read.md#priority-roadmap-batch-first-pit-required)
+- [Priority roadmap (batch-first, PIT required)][ref-15]
 - [Where to go next](data-platform-fast-read.md#where-to-go-next)
 
 ---
@@ -169,7 +154,7 @@ Key routes:
 
 - [Overview Contents](data-platform-overview.md#overview-contents)
 - [Foundations and Constraints](data-platform-overview.md#foundations-and-constraints)
-- [Execution Roadmap - Quant Platform (Batch First, PIT Required)](data-platform-overview.md#execution-roadmap---quant-platform-batch-first-pit-required)
+- [Execution Roadmap - Quant Platform (Batch First, PIT Required)][ref-16]
 - [Capability Map (Full)](data-platform-overview.md#capability-map-full)
 - [Data Platform - Architecture and Contracts](platform-architecture-and-contracts.md)
 
@@ -184,19 +169,19 @@ Detailed boundary, architecture, extensibility, and contract sections moved to
 
 ## Architecture Overview
 
-See [Data Platform - Architecture and Contracts](platform-architecture-and-contracts.md#architecture-overview).
+See [Data Platform - Architecture and Contracts][ref-17].
 
 ---
 
 ## Extensibility Contract
 
-See [Data Platform - Architecture and Contracts](platform-architecture-and-contracts.md#extensibility-contract).
+See [Data Platform - Architecture and Contracts][ref-18].
 
 ---
 
 ## Resolved Questions - Logic
 
-See [Data Platform - Architecture and Contracts](platform-architecture-and-contracts.md#resolved-questions---logic).
+See [Data Platform - Architecture and Contracts][ref-19].
 
 ---
 
@@ -205,4 +190,25 @@ See [Data Platform - Architecture and Contracts](platform-architecture-and-contr
 Use the extracted section indexes for detailed navigation:
 
 - [Data Platform - Overview](data-platform-overview.md#overview-contents)
-- [Data Platform - Architecture and Contracts](platform-architecture-and-contracts.md#section-index)
+- [Data Platform - Architecture and Contracts][ref-20]
+
+[ref-1]: ecosystem-integration-mechanisms.md
+[ref-10]: operations.md#data-platform---operations-runbook---operational-checklist
+[ref-11]: connectors.md#data-platform---source-resilience-cheatsheet
+[ref-12]: operations.md#data-platform---operations-runbook---reliability-and-integration
+[ref-13]: operations.md#data-platform---operations-runbook---incident-template-minimal
+[ref-14]: pit-cdc.md#data-platform---pit-and-cdc---foundations
+[ref-15]: data-platform-fast-read.md#priority-roadmap-batch-first-pit-required
+[ref-16]: data-platform-overview.md#execution-roadmap---quant-platform-batch-first-pit-required
+[ref-17]: platform-architecture-and-contracts.md#architecture-overview
+[ref-18]: platform-architecture-and-contracts.md#extensibility-contract
+[ref-19]: platform-architecture-and-contracts.md#resolved-questions---logic
+[ref-2]: connectors.md#data-platform---connectors-and-io---sql-and-dolphindb
+[ref-20]: platform-architecture-and-contracts.md#section-index
+[ref-3]: connectors.md#data-platform---connectors-and-io---distributed-compute
+[ref-4]: operations.md#data-platform---operations-runbook---platform-baseline
+[ref-5]: operations.md#data-platform---operations-runbook---reliability-and-integration
+[ref-6]: connectors.md#data-platform---connectors-and-io---a-share-midlow-frequency-quant-scenario
+[ref-7]: pit-cdc.md#data-platform---pit-and-cdc---pit-for-a-share-fundamentals-three-statements
+[ref-8]: pit-cdc.md#data-platform---pit-and-cdc---operations-and-recovery
+[ref-9]: operations.md#data-platform---operations-runbook---performance-and-backfill

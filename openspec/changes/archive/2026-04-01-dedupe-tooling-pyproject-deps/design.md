@@ -13,14 +13,11 @@ dependency contracts or runtime behavior.
 
 ## Decisions
 
-1. Keep one canonical `pyyaml` requirement.
-   The package should declare the dependency once, in the formatter-owned position produced by the
-   current SSOT layout.
-1. Avoid widening architecture or proof surfaces.
-   The fix is limited to package metadata plus a small `package-isolation` delta that documents the
-   canonical single-entry rule.
-1. Reuse targeted validation.
-   `check_pyproject_layout` confirms canonical formatting and
+1. Keep one canonical `pyyaml` requirement. The package should declare the dependency once, in the
+   formatter-owned position produced by the current SSOT layout.
+1. Avoid widening architecture or proof surfaces. The fix is limited to package metadata plus a
+   small `package-isolation` delta that documents the canonical single-entry rule.
+1. Reuse targeted validation. `check_pyproject_layout` confirms canonical formatting and
    `check_module_dependency_contracts` confirms the earlier merge triage did not regress module
    boundaries.
 

@@ -1,3 +1,1 @@
-"""Example solution packages."""
-
-__all__ = []
+"""Solutions package boundary."""

@@ -12,12 +12,14 @@ Runtime schedule semantics and maintenance operations.
 
 ### Requirement: Temporal Schedule Catchup Window Zero Disables Backfill
 
-Temporal schedule maintenance MUST treat non-positive catchup-window values as an explicit request to disable backfill.
+Temporal schedule maintenance MUST treat non-positive catchup-window values as an explicit request
+to disable backfill.
 
 #### Scenario: Zero catchup window disables backfill
 
 - GIVEN a schedule configuration with `catchup_window_seconds=0`
-- WHEN [`scripts/maintenance/manage_temporal_schedules.py`](../../../scripts/maintenance/manage_temporal_schedules.py)
+- WHEN
+  [`di-effect repo temporal schedules`][ref-1]
   resolves the catchup window
 - THEN it MUST map the value to disabled backfill semantics
 - AND the command MUST avoid creating an effective positive backfill window
@@ -31,12 +33,13 @@ Temporal schedule maintenance MUST treat non-positive catchup-window values as a
 
 ### Requirement: Schedule Surfaces Expose Skill Discovery Health
 
-Temporal schedule maintenance MUST surface current skill-discovery artifact health in CLI
-summaries, doctor output, and eligible job metadata.
+Temporal schedule maintenance MUST surface current skill-discovery artifact health in CLI summaries,
+doctor output, and eligible job metadata.
 
 #### Scenario: schedule summary includes skill-discovery status
 
-- GIVEN `manage_temporal_schedules` builds its payload from the latest skill-discovery artifact
+- GIVEN `di-effect repo temporal schedules` builds its payload from the latest skill-discovery
+  artifact
 - WHEN it emits the terminal summary for a schedule action
 - THEN the summary MUST include `skill_discovery=<status>/<inputs_status>`
 - AND payload summary MUST preserve both `skill_discovery_status` and
@@ -72,7 +75,7 @@ doctor output, and eligible learning-tune job metadata without making hosted tra
 
 #### Scenario: schedule summary includes skill-sync freshness
 
-- GIVEN `manage_temporal_schedules` builds its payload from the latest skill-sync artifact
+- GIVEN `di-effect repo temporal schedules` builds its payload from the latest skill-sync artifact
 - WHEN it emits the terminal summary for a schedule action
 - THEN the summary MUST include `skill_sync=<report_status>/<open_skips>`
 - AND payload summary MUST preserve `skill_sync_status`, `skill_sync_age_minutes`,
@@ -92,3 +95,5 @@ doctor output, and eligible learning-tune job metadata without making hosted tra
 - WHEN job metadata is prepared for `learning-tune`
 - THEN metadata MUST include the eligible `skill_sync_*` fields from the latest snapshot
 - AND other jobs MUST NOT inherit `skill_sync_status` solely because the artifact exists
+
+[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules/__main__.py

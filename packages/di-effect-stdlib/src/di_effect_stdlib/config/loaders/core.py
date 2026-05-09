@@ -18,44 +18,32 @@ from typing import Optional
 from typing import Sequence
 from typing import Type
 from typing import TypeVar
+from typing import cast
 
-from di_effect_compat.pydantic import resolve_model_validator
-from di_effect_compat.pydantic import resolve_pydantic_error
-from di_effect_core.exceptions.config import ConfigError
-from di_effect_core.exceptions.optional import DependencyError
-from di_effect_core.optional.core import optional
+from di_effect_core.exceptions.configuration.config import ConfigError
+from di_effect_core.exceptions.resolution.optional import DependencyError
 from di_effect_core.optional.core import optional_available
+from di_effect_core.optional.frameworks.pydantic import resolve_model_validator
+from di_effect_core.optional.frameworks.pydantic import resolve_pydantic_error
 from di_effect_stdlib.config.base import BaseConfig
-from di_effect_stdlib.config.loaders.registry import load_config_file
+from di_effect_stdlib.config.loaders.dispatch import load_config_file
+from di_effect_stdlib.config.sources.contracts.layers import LayerSpec
 from di_effect_stdlib.config.sources.core import build_config_sources
-from di_effect_stdlib.config.sources.types import LayerSpec
-
-# ============================================================================
-# Dependency Guard
-# ============================================================================
-
-_DYNACONF = optional('dynaconf')
-_PYDANTIC = optional('pydantic', '<2')
-_PYDANTIC_V2 = optional('pydantic', '>=2')
-_PYDANTIC_ANY = optional('pydantic')
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'load_config',
-    'load_dynaconf_settings',
-    'load_pydantic_model',
-    'load_pydantic2_model',
-    'load_pydantic_any_model',
-]
+from di_effect_stdlib.dependencies import stdlib_optional_dependency
+from di_effect_stdlib.registry import DEPENDENCY_DYNACONF
+from di_effect_stdlib.registry import DEPENDENCY_PYDANTIC
+from di_effect_stdlib.registry import DEPENDENCY_PYDANTIC_ANY
+from di_effect_stdlib.registry import DEPENDENCY_PYDANTIC_V2
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-C = TypeVar('C', bound='BaseConfig')
+_DYNACONF = stdlib_optional_dependency(DEPENDENCY_DYNACONF)
+_PYDANTIC = stdlib_optional_dependency(DEPENDENCY_PYDANTIC)
+_PYDANTIC_V2 = stdlib_optional_dependency(DEPENDENCY_PYDANTIC_V2)
+_PYDANTIC_ANY = stdlib_optional_dependency(DEPENDENCY_PYDANTIC_ANY)
+_C = TypeVar('_C', bound='BaseConfig')
 _CONFIG_PARSE_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
 _CONFIG_OPTIONAL_EXCEPTIONS = (DependencyError, *_CONFIG_PARSE_EXCEPTIONS)
 _CONFIG_PYDANTIC_EXCEPTIONS = (TypeError, ValueError)
@@ -65,19 +53,8 @@ _CONFIG_PYDANTIC_EXCEPTIONS = (TypeError, ValueError)
 # ============================================================================
 
 
-def load_dynaconf_settings(settings_files: Sequence[str], **kwargs: Any) -> Dict[str, Any]:
-    """Load configuration using dynaconf (optional dependency).
-
-    Args:
-        settings_files (Sequence[str]): Sequence of settings file paths.
-        **kwargs (Any): Additional Dynaconf keyword arguments.
-
-    Returns:
-        Dict[str, Any]: Dictionary of settings.
-
-    Raises:
-        ConfigError: If dynaconf is unavailable or loading fails.
-    """
+def load_dynaconf_settings(settings_files: Sequence[str], **kwargs: object) -> Dict[str, object]:
+    """Load configuration using dynaconf (optional dependency)."""
     if not optional_available(_DYNACONF):
         raise ConfigError('dynaconf is required to load settings', dependency='dynaconf')
     try:
@@ -91,19 +68,8 @@ def load_dynaconf_settings(settings_files: Sequence[str], **kwargs: Any) -> Dict
     return dict(data)
 
 
-def load_pydantic_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
-    """Validate a config mapping with pydantic v1.
-
-    Args:
-        model_cls (Type[Any]): Pydantic model class.
-        data (Mapping[str, Any]): Mapping of config values.
-
-    Returns:
-        Any: Validated model instance.
-
-    Raises:
-        ConfigError: If validation fails or pydantic is unavailable.
-    """
+def load_pydantic_model(model_cls: type, data: Mapping[str, object]) -> object:
+    """Validate a config mapping with pydantic v1."""
     if not optional_available(_PYDANTIC):
         raise ConfigError('pydantic<2 is required for validation', dependency='pydantic')
     pydantic = _PYDANTIC.require('load_pydantic_model')
@@ -111,7 +77,8 @@ def load_pydantic_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
     pydantic_exceptions = (pydantic_error, *_CONFIG_PYDANTIC_EXCEPTIONS)
 
     try:
-        return model_cls.parse_obj(dict(data))
+        model = cast(Any, model_cls)
+        return model.parse_obj(dict(data))
     except pydantic_exceptions as exc:
         raise ConfigError(
             'Failed to validate config with pydantic',
@@ -119,19 +86,8 @@ def load_pydantic_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
         ) from exc
 
 
-def load_pydantic2_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
-    """Validate a config mapping with pydantic v2.
-
-    Args:
-        model_cls (Type[Any]): Pydantic model class.
-        data (Mapping[str, Any]): Mapping of config values.
-
-    Returns:
-        Any: Validated model instance.
-
-    Raises:
-        ConfigError: If validation fails or pydantic is unavailable.
-    """
+def load_pydantic2_model(model_cls: type, data: Mapping[str, object]) -> object:
+    """Validate a config mapping with pydantic v2."""
     if not optional_available(_PYDANTIC_V2):
         raise ConfigError('pydantic>=2 is required for validation', dependency='pydantic')
     pydantic = _PYDANTIC_V2.require('load_pydantic2_model')
@@ -139,7 +95,8 @@ def load_pydantic2_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
     pydantic_exceptions = (pydantic_error, *_CONFIG_PYDANTIC_EXCEPTIONS)
 
     try:
-        return model_cls.model_validate(dict(data))
+        model = cast(Any, model_cls)
+        return model.model_validate(dict(data))
     except pydantic_exceptions as exc:
         raise ConfigError(
             'Failed to validate config with pydantic',
@@ -147,20 +104,10 @@ def load_pydantic2_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
         ) from exc
 
 
-def load_pydantic_any_model(model_cls: Type[Any], data: Mapping[str, Any]) -> Any:
+def load_pydantic_any_model(model_cls: type, data: Mapping[str, object]) -> object:
     """Validate a config mapping with pydantic v1 or v2.
 
     Uses model capabilities to select the validation method.
-
-    Args:
-        model_cls (Type[Any]): Pydantic model class.
-        data (Mapping[str, Any]): Mapping of config values.
-
-    Returns:
-        Any: Validated model instance.
-
-    Raises:
-        ConfigError: If validation fails, pydantic is unavailable, or the model is unsupported.
     """
     if not optional_available(_PYDANTIC_ANY):
         raise ConfigError('pydantic is required for validation', dependency='pydantic')
@@ -188,31 +135,16 @@ def load_pydantic_any_model(model_cls: Type[Any], data: Mapping[str, Any]) -> An
 
 
 def load_config(
-    config_cls: Type[C],
+    config_cls: Type[_C],
     *,
     files: Optional[Sequence[str]] = None,
     file_loaders: Optional[Mapping[str, Callable[[str], Mapping[str, object]]]] = None,
-    mappings: Optional[Sequence[Mapping[str, Any]]] = None,
-    overrides: Optional[Mapping[str, Any]] = None,
+    mappings: Optional[Sequence[Mapping[str, object]]] = None,
+    overrides: Optional[Mapping[str, object]] = None,
     env: bool = True,
     env_case_insensitive: bool = True,
-) -> C:
+) -> _C:
     """Load a BaseConfig from layered sources plus overrides.
-
-    Args:
-        config_cls (Type[C]): BaseConfig subclass to instantiate.
-        files (Optional[Sequence[str]]): Optional sequence of config file paths.
-        file_loaders (Optional[Mapping[str, Callable[[str], Mapping[str, object]]]]): Loader registry for config file extensions.
-        mappings (Optional[Sequence[Mapping[str, Any]]]): Optional sequence of mapping layers.
-        overrides (Optional[Mapping[str, Any]]): Optional override mapping applied last.
-        env (bool): Whether to include environment variables.
-        env_case_insensitive (bool): Whether to match env keys case-insensitively.
-
-    Returns:
-        C: Config instance populated from layered sources.
-
-    Raises:
-        ConfigError: If configuration files or mappings cannot be loaded or validated.
 
     Notes:
         Precedence: overrides > env > file/mapping layers > defaults.
@@ -222,10 +154,10 @@ def load_config(
         if file_loaders is None:
             raise ConfigError('Config file loaders are required when files are provided')
         for path in files:
-            layers.append(('file:{0}'.format(path), load_config_file(path, loaders=file_loaders)))
+            layers.append((f'file:{path}', load_config_file(path, loaders=file_loaders)))
     for idx, mapping in enumerate(mappings or ()):
         if mapping:
-            layers.append(('mapping:{0}'.format(idx), dict(mapping)))
+            layers.append((f'mapping:{idx}', dict(mapping)))
 
     sources = build_config_sources(
         layers=layers,

@@ -6,21 +6,21 @@
 
 import asyncio
 
-from di_effect_core.injector.asyncio import AsyncInjector
+from di_effect_core.injector.variants.asyncio import AsyncInjector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
 class Repo:
-    async def get(self):
+    async def get(self) -> str:
         return 'ok'
 
 
-async def _run_async_flow():
+async def _run_async_flow() -> None:
     """Run async flow."""
     injector = AsyncInjector()
     injector.register(Repo, Repo)
@@ -38,7 +38,7 @@ async def _run_async_flow():
 # ============================================================================
 
 
-def test_async_flow():
+def test_async_flow() -> None:
     if hasattr(asyncio, 'run'):
         asyncio.run(_run_async_flow())
         return

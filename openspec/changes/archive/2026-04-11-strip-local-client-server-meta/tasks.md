@@ -24,16 +24,20 @@
 
 ## Implementation
 
-- [x] 1.1 Strip concrete server `_meta` keys during `local-client` target
-  adaptation without changing non-local-client targets.
-- [x] 1.2 Tighten render and sanitize tests so local-client projections reject
-  surviving server `_meta`.
+- [x] 1.1 Strip concrete server `_meta` keys during `local-client` target adaptation without
+  changing non-local-client targets.
+- [x] 1.2 Tighten render and sanitize tests so local-client projections reject surviving server
+  `_meta`.
 
 ---
 
 ## Validation
 
 - [x] 2.1 Run targeted MCP regression tests:
-  `python -m pytest tests/unit/di_effect_tooling/test_mcp_targets.py tests/unit/scripts/test_check_mcp_render_contract.py tests/unit/di_effect_tooling/test_mcp_config.py tests/unit/scripts/test_sync_local_mcp_config.py --no-cov`
-- [x] 2.2 Re-run commit hooks in the repo venv and close out
-  `task/mcp-local-client-meta-strip` into `dev`.
+
+  ```shell
+  di-effect test run --pytest-args "tests/unit/di_effect_tooling/test_mcp_targets.py tests/unit/di_effect_tooling/mcp/ tests/unit/di_effect_tooling/test_mcp_config.py tests/unit/di_effect_tooling/mcp/runtime/configuration/projections/test_local_clients.py --no-cov"
+  ```
+
+- [x] 2.2 Re-run commit hooks in the repo venv and close out `task/mcp-local-client-meta-strip` into
+  `dev`.

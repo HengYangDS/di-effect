@@ -12,14 +12,20 @@ import sys
 import pytest
 
 # ============================================================================
-# Tests
+# Test Data
 # ============================================================================
 
 MODULES = [
+    'di_effect_core.computation.io',
+    'di_effect_core.computation.reader',
+    'di_effect_core.computation.state',
+    'di_effect_core.computation.writer',
+    'di_effect_core.concurrency.asyncio',
     'di_effect_core.config.env',
     'di_effect_core.diagnostics.core',
-    'di_effect_core.exceptions.config',
-    'di_effect_core.exceptions.optional',
+    'di_effect_core.exceptions.configuration.config',
+    'di_effect_core.exceptions.configuration.violation',
+    'di_effect_core.exceptions.resolution.optional',
     'di_effect_core.keys.core',
     'di_effect_core.keys',
     'di_effect_core.normalize',
@@ -30,12 +36,19 @@ MODULES = [
     'di_effect_core.policy',
     'di_effect_core.result.base',
     'di_effect_core.result',
+    'di_effect_core.runtime.cache',
     'di_effect_core.runtime',
+    'di_effect_core.runtime.resilience',
+    'di_effect_core.scope.asyncio',
     'di_effect_core.serde',
 ]
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
-def _run_module(module_name: str):
+
+def _run_module(module_name: str) -> object:
     had_existing = module_name in sys.modules
     existing = sys.modules.get(module_name)
     if had_existing:
@@ -53,6 +66,11 @@ def _run_module(module_name: str):
             sys.modules[module_name] = existing
         else:
             sys.modules.pop(module_name, None)
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 @pytest.mark.parametrize('module_name', MODULES)

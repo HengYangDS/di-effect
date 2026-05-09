@@ -6,14 +6,14 @@
 
 ### Requirement: Spec-Driven Change Process
 
-Every change to the system that is more than a one-line correction MUST be captured as an
-OpenSpec change folder before implementation begins, accepted current truth MUST remain under
+Every change to the system that is more than a one-line correction MUST be captured as an OpenSpec
+change folder before implementation begins, accepted current truth MUST remain under
 [`openspec/specs/`](../) `<capability>/spec.md`, and repo-local closeout MUST verify that active
 change state actually transitioned to canonical archive state.
 
 #### Scenario: Task status remains synchronized until archive
 
-- GIVEN a change folder under [`openspec/changes/`](../../changes/README.md) `<slug>/`
+- GIVEN a change folder under [`openspec/changes/`](../../../../README.md) `<slug>/`
 - WHEN repo-local completeness validation evaluates `tasks.md`
 - THEN `State` and `Progress` status lines MUST be present
 - AND `Progress` MUST match the checked and total checklist counts
@@ -24,15 +24,18 @@ change state actually transitioned to canonical archive state.
 - GIVEN an active change whose `tasks.md` checklist is fully checked
 - WHEN repo-local completeness validation runs
 - THEN the change MUST fail completeness validation
-- AND the failure MUST direct the contributor to `python -m scripts.maintenance.archive_openspec_change <slug> --yes`
+- AND the failure MUST direct the contributor to
+  `di-effect repo openspec archive-change <slug> --yes`
 
 #### Scenario: Repo-local archive closeout verifies canonical archive state
 
 - GIVEN official `openspec archive <slug>` reports success
 - WHEN repo-local `archive_openspec_change` performs closeout
 - THEN the active change directory MUST no longer exist
-- AND a canonical archive directory MUST exist under [`openspec/changes/archive/`](../../changes/archive/)
-- AND archived `tasks.md` MUST declare `State: archived` and complete progress before closeout succeeds
+- AND a canonical archive directory MUST exist under
+  [`openspec/changes/archive/`](../../../README.md)
+- AND archived `tasks.md` MUST declare `State: archived` and complete progress before closeout
+  succeeds
 
 #### Scenario: Spec patch drift stops repo-local cleanup before state verification
 
@@ -45,6 +48,7 @@ change state actually transitioned to canonical archive state.
 
 - GIVEN the current checkout contains `openspec/changes/<slug>/` directories with no files
 - WHEN maintainers inspect lifecycle state or run repo-local cleanup
-- THEN those directories MUST be treated as workspace residue rather than canonical active change state
+- THEN those directories MUST be treated as workspace residue rather than canonical active change
+  state
 - AND repo-local cleanup MAY remove only the fileless shell directories
 - AND file-backed active changes MUST remain untouched

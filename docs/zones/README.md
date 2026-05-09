@@ -3,8 +3,8 @@
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 
-This section provides navigational landing pages for all documentation zones
-managed by DocOS. Each zone represents a distinct knowledge area in the repository.
+This section provides navigational landing pages for all documentation zones managed by DocOS. Each
+zone represents a distinct knowledge area in the repository.
 
 ---
 
@@ -48,10 +48,9 @@ All zones are tracked by the DocOS control plane:
   existence checks
 - **Manifest**: [`docs/_meta/agent_manifest.json`](../_meta/agent_manifest.json) — stable paths and
   machine docs for agents
-- **Ownership**: [`docs/_meta/ownership.toml`](../_meta/ownership.toml) — zone and collection
-  owners
-- **Collections**: [`docs/_meta/collections.toml`](../_meta/collections.toml) — cross-zone
-  logical groupings
+- **Ownership**: [`docs/_meta/ownership.toml`](../_meta/ownership.toml) — zone and collection owners
+- **Collections**: [`docs/_meta/collections.toml`](../_meta/collections.toml) — cross-zone logical
+  groupings
 
 ---
 

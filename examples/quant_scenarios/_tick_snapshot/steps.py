@@ -8,7 +8,7 @@ from typing import Dict
 from typing import Iterable
 from typing import List
 
-from di_effect_data.pipeline.steps import step
+from di_effect_data.pipeline.dsl.steps import step
 from examples.quant_scenarios._tick_snapshot.types import Row
 
 # ============================================================================

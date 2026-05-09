@@ -39,12 +39,12 @@ a database (`rdbms` metadata), then reads back and exports to object store.
 
 ## PoC DSL (Object Store to DB)
 
-File: [`examples/data_ingestion/hybrid_storage.py`](../../../../examples/data_ingestion/hybrid_storage.py)
+File: [`examples/data_ingestion/storage/hybrid.py`][ref-1]
 
 ```python
-from di_effect_data.io_spec.rdbms import rdbms_sink
-from di_effect_data.io_spec.object_store import s3_source
-from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
+from di_effect_data.io.spec.database.rdbms.sink import rdbms_sink
+from di_effect_data.io.spec.object_store import s3_source
+from di_effect_data.pipeline.dsl.steps import extract_step, load_step, pipeline, step
 
 source = s3_source(uri="s3://demo-bucket/orders_raw.csv", fmt="csv")
 sink = rdbms_sink(
@@ -79,8 +79,8 @@ spec = (
 ## PoC DSL (DB to Object Store)
 
 ```python
-from di_effect_data.io_spec.rdbms import rdbms_source
-from di_effect_data.io_spec.object_store import s3_sink
+from di_effect_data.io.spec.database.rdbms.source import rdbms_source
+from di_effect_data.io.spec.object_store import s3_sink
 
 source = rdbms_source(table="orders_curated", database="var/data/examples/warehouse.db")
 sink = s3_sink(uri="s3://demo-bucket/orders_curated.json", fmt="json")
@@ -105,12 +105,14 @@ spec = (
 
 ## PoC DSL (Object Store Ingestion)
 
-File: [`examples/data_ingestion/object_store.py`](../../../../examples/data_ingestion/object_store.py)
+File: [`examples/data_ingestion/storage/object_store.py`][ref-2]
 
 ```python
-from di_effect_data.io_spec.object_store import oss_sink, s3_source
-from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
-from di_effect_dataeng.io_connectors.registry import register_object_store_io
+from di_effect_data.io.spec.object_store import oss_sink, s3_source
+from di_effect_data.pipeline.dsl.steps import extract_step, load_step, pipeline, step
+from di_effect_data.io.connectors.registration.storage.object_store import (
+    register_object_store_io,
+)
 
 source = s3_source(uri="s3://demo-bucket/orders.csv", fmt="csv")
 sink_oss = oss_sink(uri="oss://warehouse/orders.json", fmt="json")
@@ -141,19 +143,23 @@ run_pipeline_with_io(spec, io_manager)
 
 Run:
 
-Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with module
-`examples.data_ingestion.hybrid_storage`.
+Canonical example runner: [RUN-21](../../reference/runbook-registry.md).
 
-```text
-RUN-80 examples.data_ingestion.hybrid_storage
+```bash
+di-effect repo workflow data-platform examples
 ```
 
 Low-code runner:
 
 ```python
-from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
-from di_effect_dataeng.io_connectors.registry import register_object_store_io
-from di_effect_dataeng.io_connectors.registry import register_rdbms_io
+from di_effect_data.io.runtime.manager import IOManager
+from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
+from di_effect_data.io.connectors.registration.storage.object_store import (
+    register_object_store_io,
+)
+from di_effect_data.io.connectors.registration.database.rdbms.register import (
+    register_rdbms_io,
+)
 
 io_manager = IOManager()
 register_object_store_io(io_manager)
@@ -176,8 +182,13 @@ run_pipeline_with_io(spec, io_manager)
 
 ## Evidence Bundle
 
-- Example file: [`examples/data_ingestion/hybrid_storage.py`](../../../../examples/data_ingestion/hybrid_storage.py)
-- Smoke test:
-  [`tests/integration/data_platform/test_data_platform_examples.py::test_db_object_store_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)
-- DSL policy keys: `source.*`, `sink.*` in [Policy DSL - Metadata
-  Keys](../appendix.md#policy-dsl---metadata-keys)
+- Example file: [`examples/data_ingestion/storage/hybrid.py`][ref-3]
+- Smoke test: `tests/integration/data_platform`
+  `test_data_platform_examples.py::test_db_object_store_example` ([source][ref-4])
+- DSL policy keys: `source.*`, `sink.*` in
+  [Policy DSL - Metadata Keys](../appendix.md#policy-dsl---metadata-keys)
+
+[ref-1]: ../../../../examples/data_ingestion/storage/hybrid.py
+[ref-2]: ../../../../examples/data_ingestion/storage/object_store.py
+[ref-3]: ../../../../examples/data_ingestion/storage/hybrid.py
+[ref-4]: ../../../../tests/integration/data_platform/test_data_platform_examples.py

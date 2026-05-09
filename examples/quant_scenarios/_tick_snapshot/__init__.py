@@ -1,1 +1,1 @@
-"""Internal modules for the tick snapshot example."""
+"""Tick Snapshot package boundary."""

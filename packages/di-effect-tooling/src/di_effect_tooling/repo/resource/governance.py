@@ -1,0 +1,100 @@
+"""Resource governance rule helpers.
+
+Responsibility: load resource location and URI governance rules from policy TOML.
+Usage: import constants in resource runtime and check resource-bearing repo files.
+Boundary: parse policy file with strict validation.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+from typing import Tuple
+
+from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_int_fields
+from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_path_object_fields
+from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
+from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+RESOURCE_RULES_POLICY_ENV = 'DI_EFFECT_RESOURCE_RULES_POLICY_PATH'
+RESOURCE_RULES_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/resource_rules.toml')
+RESOURCE_RULES_POLICY_PATH = RESOURCE_RULES_POLICY_DEFAULT_PATH.as_posix()
+RESOURCE_LOCATION_SUFFIXES: Tuple[str, ...]
+RESOURCE_LOCATION_PACKS_ROOT: Path
+RESOURCE_LOCATION_REGISTRY_PATH: Path
+RESOURCE_LOCATION_ALLOWED_NON_PACK_PREFIXES: Tuple[str, ...]
+RESOURCE_LOCATION_MIN_PACK_PARTS: int
+RESOURCE_URI_SCAN_SUFFIXES: Tuple[str, ...]
+RESOURCE_URI_ALLOWED_TEST_ORGS: Tuple[str, ...]
+RESOURCE_URI_REGISTRY_PATH: Path
+_RESOURCE_LOCATION_TUPLE_BINDINGS = (
+    ('RESOURCE_LOCATION_SUFFIXES', 'suffixes'),
+    ('RESOURCE_LOCATION_ALLOWED_NON_PACK_PREFIXES', 'allowed_non_pack_prefixes'),
+)
+_RESOURCE_LOCATION_PATH_BINDINGS = (
+    ('RESOURCE_LOCATION_PACKS_ROOT', 'packs_root'),
+    ('RESOURCE_LOCATION_REGISTRY_PATH', 'registry_path'),
+)
+_RESOURCE_LOCATION_INT_BINDINGS = (('RESOURCE_LOCATION_MIN_PACK_PARTS', 'min_pack_parts', 1),)
+_RESOURCE_URI_TUPLE_BINDINGS = (
+    ('RESOURCE_URI_SCAN_SUFFIXES', 'scan_suffixes'),
+    ('RESOURCE_URI_ALLOWED_TEST_ORGS', 'allowed_test_orgs'),
+)
+_RESOURCE_URI_PATH_BINDINGS = (('RESOURCE_URI_REGISTRY_PATH', 'registry_path'),)
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _apply_payload(payload: dict) -> None:
+    module_globals = globals()
+    locations = payload['locations']
+    bind_string_tuple_fields(
+        module_globals,
+        locations,
+        section='locations',
+        bindings=_RESOURCE_LOCATION_TUPLE_BINDINGS,
+    )
+    bind_path_object_fields(
+        module_globals,
+        locations,
+        section='locations',
+        bindings=_RESOURCE_LOCATION_PATH_BINDINGS,
+    )
+    bind_int_fields(
+        module_globals,
+        locations,
+        section='locations',
+        bindings=_RESOURCE_LOCATION_INT_BINDINGS,
+    )
+
+    uris = payload['uris']
+    bind_string_tuple_fields(
+        module_globals,
+        uris,
+        section='uris',
+        bindings=_RESOURCE_URI_TUPLE_BINDINGS,
+    )
+    bind_path_object_fields(
+        module_globals,
+        uris,
+        section='uris',
+        bindings=_RESOURCE_URI_PATH_BINDINGS,
+    )
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_POLICY_PAYLOAD = load_toml_policy_strict(
+    env_key=RESOURCE_RULES_POLICY_ENV,
+    default_rel=RESOURCE_RULES_POLICY_DEFAULT_PATH,
+)
+_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)

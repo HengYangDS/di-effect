@@ -1,0 +1,51 @@
+"""Tests for CLI framework policy helpers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import importlib
+from pathlib import Path
+
+import pytest
+
+import di_effect_tooling.repo.policy.checks.surfaces.cli._framework.policy as cli_framework_policy
+from tests._toml import write_toml_mapping_text_file
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_defaults_are_loaded() -> None:
+    assert cli_framework_policy.CLI_FRAMEWORK_DEFAULT_PATHS == (
+        'tools',
+        'packages/di-effect-cli',
+    )
+    assert 'packages/di-effect-cli' in cli_framework_policy.CLI_FRAMEWORK_ADAPTER_ENFORCED_PREFIXES
+    assert cli_framework_policy.CLI_FRAMEWORK_EXCLUDED_DIRS
+
+
+def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    policy_path = tmp_path / 'cli_framework.toml'
+    write_toml_mapping_text_file(
+        policy_path,
+        '\n'.join(
+            [
+                '[scan]',
+                'default_paths = ["./alpha", "beta"]',
+                'adapter_enforced_prefixes = ["alpha", "beta"]',
+                'excluded_dirs = ["cache", "tmp"]',
+            ]
+        )
+        + '\n',
+    )
+    monkeypatch.setenv('DI_EFFECT_CLI_FRAMEWORK_POLICY_PATH', str(policy_path))
+    module = importlib.reload(cli_framework_policy)
+    try:
+        assert module.CLI_FRAMEWORK_DEFAULT_PATHS == ('alpha', 'beta')
+        assert module.CLI_FRAMEWORK_ADAPTER_ENFORCED_PREFIXES == ('alpha', 'beta')
+        assert module.CLI_FRAMEWORK_EXCLUDED_DIRS == ('cache', 'tmp')
+    finally:
+        monkeypatch.delenv('DI_EFFECT_CLI_FRAMEWORK_POLICY_PATH', raising=False)
+        importlib.reload(module)

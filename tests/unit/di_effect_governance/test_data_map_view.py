@@ -1,4 +1,4 @@
-"""Tests for data map governance view helpers."""
+"""Tests for di_effect_governance.lineage.data_map."""
 
 # ============================================================================
 # Imports
@@ -6,18 +6,18 @@
 
 import pytest
 
-from di_effect_governance.access import AccessDecision
-from di_effect_governance.access import AccessPolicy
-from di_effect_governance.access import AccessRule
-from di_effect_governance.data_map import build_data_map_access_event
-from di_effect_governance.data_map import build_data_map_view
+from di_effect_governance.lineage.data_map import build_data_map_access_event
+from di_effect_governance.lineage.data_map import build_data_map_view
+from di_effect_governance.policy.access import AccessPolicy
+from di_effect_governance.policy.access import AccessRule
+from di_effect_governance.policy.access_decision import AccessDecision
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
-def _snapshot():
+def _snapshot() -> object:
     """Return snapshot."""
     return {
         'snapshot_time': '2026-01-01T00:00:00',
@@ -55,7 +55,7 @@ def _snapshot():
     }
 
 
-def _snapshot_with_audit():
+def _snapshot_with_audit() -> object:
     """Return snapshot with audit."""
     snapshot = _snapshot()
     snapshot['datasets'] = list(snapshot['datasets'])
@@ -82,7 +82,7 @@ def _snapshot_with_audit():
 # ============================================================================
 
 
-def test_build_data_map_view_viewer_filters_fields():
+def test_build_data_map_view_viewer_filters_fields() -> None:
     result = build_data_map_view(_snapshot(), role='viewer')
     view = result.view
     assert 'release_version' not in view
@@ -96,7 +96,7 @@ def test_build_data_map_view_viewer_filters_fields():
     assert view['lineage'][0]['from'] == 'ds://raw/orders'
 
 
-def test_build_data_map_view_owner_includes_release_and_quality():
+def test_build_data_map_view_owner_includes_release_and_quality() -> None:
     result = build_data_map_view(_snapshot(), role='owner')
     view = result.view
     assert view['release_version'] == '1.0.0'
@@ -106,7 +106,7 @@ def test_build_data_map_view_owner_includes_release_and_quality():
     assert raw['quality.pass'] is True
 
 
-def test_build_data_map_view_auditor_includes_audit_fields():
+def test_build_data_map_view_auditor_includes_audit_fields() -> None:
     result = build_data_map_view(_snapshot_with_audit(), role='auditor')
     view = result.view
     assert view['release_version'] == '1.0.0'
@@ -117,7 +117,7 @@ def test_build_data_map_view_auditor_includes_audit_fields():
     assert 'quality.score' not in audit
 
 
-def test_build_data_map_view_access_policy_filters():
+def test_build_data_map_view_access_policy_filters() -> None:
     policy = AccessPolicy(
         deny=(AccessRule(False, roles=('viewer',), classifications=('pii',)),), default_allow=True
     )
@@ -127,7 +127,7 @@ def test_build_data_map_view_access_policy_filters():
     assert 'ds://curated/orders' in ids
 
 
-def test_build_data_map_view_respects_region():
+def test_build_data_map_view_respects_region() -> None:
     policy = AccessPolicy(
         allow=(AccessRule(True, roles=('viewer',), regions=('us',)),), default_allow=False
     )
@@ -135,18 +135,18 @@ def test_build_data_map_view_respects_region():
     assert result.view['datasets'] == []
 
 
-def test_build_data_map_view_redaction():
+def test_build_data_map_view_redaction() -> None:
     result = build_data_map_view(_snapshot(), role='viewer', redaction_keys='owner')
     raw = result.view['datasets'][0]
     assert raw['owner'] == '***'
 
 
-def test_build_data_map_view_invalid_role():
+def test_build_data_map_view_invalid_role() -> None:
     with pytest.raises(ValueError):
         build_data_map_view(_snapshot(), role='bad')
 
 
-def test_build_data_map_view_emits_events():
+def test_build_data_map_view_emits_events() -> None:
     policy = AccessPolicy(deny=(AccessRule(False, roles=('viewer',), classifications=('pii',)),))
     result = build_data_map_view(
         _snapshot(), role='viewer', actor='user-1', access_policy=policy, env='prod'
@@ -156,7 +156,7 @@ def test_build_data_map_view_emits_events():
     assert denied['metadata']['decision'] == 'deny'
 
 
-def test_build_data_map_view_event_reason_and_env():
+def test_build_data_map_view_event_reason_and_env() -> None:
     policy = AccessPolicy(
         deny=(AccessRule(False, roles=('viewer',), classifications=('pii',), reason='nope'),)
     )
@@ -168,7 +168,7 @@ def test_build_data_map_view_event_reason_and_env():
     assert denied['metadata']['env'] == 'prod'
 
 
-def test_build_data_map_view_include_denied_and_lineage():
+def test_build_data_map_view_include_denied_and_lineage() -> None:
     policy = AccessPolicy(deny=(AccessRule(False, roles=('viewer',), classifications=('pii',)),))
     result = build_data_map_view(
         _snapshot(), role='viewer', access_policy=policy, include_denied=True
@@ -178,7 +178,7 @@ def test_build_data_map_view_include_denied_and_lineage():
     assert result.view['lineage']
 
 
-def test_build_data_map_view_handles_invalid_entries():
+def test_build_data_map_view_handles_invalid_entries() -> None:
     snapshot = _snapshot()
     snapshot['datasets'] = ['bad', {'id': None, 'owner': 'team'}]
     snapshot['lineage'] = ['bad', {'from': 'x'}]
@@ -187,14 +187,14 @@ def test_build_data_map_view_handles_invalid_entries():
     assert result.view['lineage'] == []
 
 
-def test_build_data_map_view_without_snapshot_time():
+def test_build_data_map_view_without_snapshot_time() -> None:
     snapshot = _snapshot()
     snapshot.pop('snapshot_time', None)
     result = build_data_map_view(snapshot, role='viewer')
     assert 'snapshot_time' not in result.view
 
 
-def test_build_data_map_access_event_without_reason_or_env():
+def test_build_data_map_access_event_without_reason_or_env() -> None:
     event = build_data_map_access_event(
         actor='user-1',
         dataset_id='ds://raw/orders',

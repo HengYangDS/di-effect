@@ -1,7 +1,7 @@
 # mdformat strict audit profile (scheduled, warn-only by default)
 
-wrap = 88
-number = true
+wrap = 100
+number = false
 end_of_line = "lf"
 validate = true
 extensions = [
@@ -15,6 +15,7 @@ codeformatters = [
 
 exclude = [
   ".git/**",
+  ".pixi/**",
   ".venv/**",
   "venv/**",
   "var/**",

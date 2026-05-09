@@ -9,36 +9,57 @@ Boundary: No implicit injector state.
 # Imports
 # ============================================================================
 
-from typing import TYPE_CHECKING
-from typing import Any
 from typing import Callable
 from typing import Optional
-from typing import Type
 from typing import overload
+
+from typing_extensions import Protocol
 
 from di_effect_core.computation.core import Computation
 from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.scope import Scope
+from di_effect_core.result.base import Result
 
 # ============================================================================
-# Exports
+# Definition Support
 # ============================================================================
 
-__all__ = [
-    'DiContext',
-    'di',
-]
 
-# ============================================================================
-# Types and Constants
-# ============================================================================
+class _InjectorLike(Protocol):
+    def register(
+        self,
+        dep_key: Optional[DepKey] = None,
+        factory: Optional[Callable[[], object]] = None,
+        *,
+        scope: Scope = Scope.SINGLETON,
+        override: bool = False,
+    ) -> object:
+        """Register a dependency or return a registration decorator."""
+        ...
 
-if TYPE_CHECKING:
-    from di_effect_core.injector.core import Injector
+    def register_cached(
+        self,
+        dep_key: object,
+        factory: Callable[[], object],
+        *,
+        cache_key: Optional[Callable[[], object]] = None,
+        override: bool = False,
+    ) -> object:
+        """Register a dependency with global cache reuse."""
+        ...
 
-    InjectorLike = Injector
-else:
-    InjectorLike = Any
+    def run(self, computation: object, **overrides: object) -> object:
+        """Run a computation with dependency resolution."""
+        ...
+
+    def resolve(self, dep_key: object) -> object:
+        """Resolve a dependency by key."""
+        ...
+
+    def alias(self, alias_key: object, target_key: object, *, override: bool = False) -> None:
+        """Register an alias from one key to another."""
+        ...
+
 
 # ============================================================================
 # Public API
@@ -50,21 +71,13 @@ class DiContext:
 
     __slots__ = ('_injector',)
 
-    def __init__(self, injector: InjectorLike) -> None:
-        """Initialize a DI context bound to an injector.
-
-        Args:
-            injector (InjectorLike): Injector instance to bind.
-        """
+    def __init__(self, injector: _InjectorLike) -> None:
+        """Initialize a DI context bound to an injector."""
         self._injector = injector
 
     @property
-    def injector(self) -> InjectorLike:
-        """Return the bound Injector instance.
-
-        Returns:
-            InjectorLike: Computed result.
-        """
+    def injector(self) -> _InjectorLike:
+        """Return the bound Injector instance."""
         return self._injector
 
     @overload
@@ -75,85 +88,45 @@ class DiContext:
         *,
         scope: Scope = ...,
         override: bool = ...,
-    ) -> Callable[[Type[Any]], DepKey]:
-        """Return a decorator that registers the decorated class.
-
-        Args:
-            dep_key (None): Placeholder for decorator usage.
-            factory (None): Placeholder for decorator usage.
-            scope (Scope): Scope for the registration.
-            override (bool): Whether to override existing registration.
-
-        Returns:
-            Callable[[Type[Any]], DepKey]: Decorator that registers the class.
-        """
+    ) -> Callable[[type], DepKey]:
+        """Return a decorator that registers the decorated class."""
 
     @overload
     def register(
         self,
         dep_key: DepKey,
-        factory: Optional[Callable[[], Any]] = ...,
+        factory: Optional[Callable[[], object]] = ...,
         *,
         scope: Scope = ...,
         override: bool = ...,
     ) -> DepKey:
-        """Register a dependency directly and return its key.
-
-        Args:
-            dep_key (DepKey): Dependency key or type.
-            factory (Optional[Callable[[], Any]]): Optional factory for name-based registration.
-            scope (Scope): Scope for the registration.
-            override (bool): Whether to override existing registration.
-
-        Returns:
-            DepKey: Registered dependency key.
-        """
+        """Register a dependency directly and return its key."""
 
     def register(
         self,
         dep_key: Optional[DepKey] = None,
-        factory: Optional[Callable[[], Any]] = None,
+        factory: Optional[Callable[[], object]] = None,
         *,
         scope: Scope = Scope.SINGLETON,
         override: bool = False,
-    ) -> Any:
-        """Register a dependency or use as a class decorator.
-
-        Args:
-            dep_key (Optional[DepKey]): Dependency key or type.
-            factory (Optional[Callable[[], Any]]): Optional factory for name-based registration.
-            scope (Scope): Scope for the registration.
-            override (bool): Whether to override existing registration.
-
-        Returns:
-            Any: Computed result.
-        """
+    ) -> object:
+        """Register a dependency or use as a class decorator."""
         return self._injector.register(
-            dep_key,  # type: ignore[arg-type]
-            factory,  # type: ignore[arg-type]
+            dep_key,
+            factory,
             scope=scope,
             override=override,
         )
 
     def register_cached(
         self,
-        dep_key: Any,
-        factory: Callable[[], Any],
+        dep_key: object,
+        factory: Callable[[], object],
         *,
-        cache_key: Optional[Callable[[], Any]] = None,
+        cache_key: Optional[Callable[[], object]] = None,
         override: bool = False,
-    ) -> Any:
-        """Register a dependency with global cache reuse.
-
-        Args:
-            dep_key (Any): Dependency key or type.
-            factory (Callable[[], Any]): Factory callable for creating instances.
-            cache_key (Optional[Callable[[], Any]]): Optional callable to extend cache key identity.
-            override (bool): Whether to override existing registration.
-
-        Returns:
-            Any: Normalized dependency key.
-        """
+    ) -> object:
+        """Register a dependency with global cache reuse."""
         return self._injector.register_cached(
             dep_key,
             factory,
@@ -161,59 +134,24 @@ class DiContext:
             override=override,
         )
 
-    def run(self, computation: Any, **overrides: Any) -> Any:
-        """Run a computation with dependency resolution.
-
-        Args:
-            computation (Any): Computation or callable to execute.
-            **overrides (Any): Dependency overrides.
-
-        Returns:
-            Any: Computation result.
-        """
+    def run(self, computation: object, **overrides: object) -> object:
+        """Run a computation with dependency resolution."""
         return self._injector.run(computation, **overrides)
 
-    def resolve(self, dep_key: Any) -> Any:
-        """Resolve a dependency by key.
-
-        Args:
-            dep_key (Any): Dependency key or type.
-
-        Returns:
-            Any: Resolved dependency instance.
-        """
+    def resolve(self, dep_key: object) -> object:
+        """Resolve a dependency by key."""
         return self._injector.resolve(dep_key)
 
-    def alias(self, alias_key: Any, target_key: Any, *, override: bool = False) -> None:
-        """Register an alias from one key to another.
-
-        Args:
-            alias_key (Any): Alias dependency key.
-            target_key (Any): Target dependency key.
-            override (bool): Whether to override existing alias.
-        """
+    def alias(self, alias_key: object, target_key: object, *, override: bool = False) -> None:
+        """Register an alias from one key to another."""
         self._injector.alias(alias_key, target_key, override=override)
 
-    def injectable(self, fn: Callable[..., Any]) -> Computation:
-        """Wrap a callable in a Computation.
-
-        Args:
-            fn (Callable[..., Any]): Callable to wrap.
-
-        Returns:
-            Computation: Computation wrapper.
-        """
+    def injectable(self, fn: Callable[..., Result[Exception, object]]) -> Computation:
+        """Wrap a callable in a Computation."""
         return Computation.from_function(fn)
 
-    def pure(self, fn: Callable[..., Any]) -> Computation:
-        """Wrap a pure callable in a Computation.
-
-        Args:
-            fn (Callable[..., Any]): Callable to wrap.
-
-        Returns:
-            Computation: Computation wrapper.
-        """
+    def pure(self, fn: Callable[..., object]) -> Computation:
+        """Wrap a pure callable in a Computation."""
         return Computation.from_pure(fn)
 
 
@@ -227,37 +165,16 @@ class _DI:
 
     __slots__ = ()
 
-    def use(self, injector: InjectorLike) -> DiContext:
-        """Bind to an Injector and return a context facade.
-
-        Args:
-            injector (InjectorLike): Input injector.
-
-        Returns:
-            DiContext: Computed result.
-        """
+    def use(self, injector: _InjectorLike) -> DiContext:
+        """Bind to an Injector and return a context facade."""
         return DiContext(injector)
 
-    def injectable(self, fn: Callable[..., Any]) -> Computation:
-        """Wrap a callable in a Computation.
-
-        Args:
-            fn (Callable[..., Any]): Callable to wrap.
-
-        Returns:
-            Computation: Computation wrapper.
-        """
+    def injectable(self, fn: Callable[..., Result[Exception, object]]) -> Computation:
+        """Wrap a callable in a Computation."""
         return Computation.from_function(fn)
 
-    def pure(self, fn: Callable[..., Any]) -> Computation:
-        """Wrap a pure callable in a Computation.
-
-        Args:
-            fn (Callable[..., Any]): Callable to wrap.
-
-        Returns:
-            Computation: Computation wrapper.
-        """
+    def pure(self, fn: Callable[..., object]) -> Computation:
+        """Wrap a pure callable in a Computation."""
         return Computation.from_pure(fn)
 
 

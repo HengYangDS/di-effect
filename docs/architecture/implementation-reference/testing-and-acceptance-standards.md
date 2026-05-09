@@ -6,7 +6,7 @@
 - **Back**: [Implementation Reference](../implementation-reference.md)
 - **Document Series**: 03 Implementation Guide (Part 5/5)
 - **Previous**: [Hooks and Plugin System](hooks-and-plugin-system.md)
-- **Next**: [Compilation Optimization and Caching](../lifecycle-and-diagnostics.md#compilation-optimization-and-caching)
+- **Next**: [Compilation Optimization and Caching][ref-1]
 - **Reading Time**: 30 minutes
 
 ## Document Notes
@@ -45,9 +45,8 @@ Coverage targets: Line >=95%, Branch >=90% Critical paths: 100% Failure path cov
 requirement)
 
 **App-layer note**: Use a shared `build_test_injector()` harness pack with explicit overrides to
-keep tests small and deterministic (see
-[Application-Layer Minimization Patterns - SSOT](../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
-and [Core Code Examples - Application Patterns](../../guides/usage/application-patterns.md)).
+keep tests small and deterministic (see [Application-Layer Minimization Patterns - SSOT][ref-2] and
+[Core Code Examples - Application Patterns][ref-3]).
 
 **Injector state note**: There is no implicit global injector. Use a fresh Injector per test (or a
 fixture-scoped injector) to avoid cross-test leakage.
@@ -68,8 +67,8 @@ fixture-scoped injector) to avoid cross-test leakage.
 from typing import Any
 import pytest
 
-from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.injector.core import Injector
+from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 
@@ -153,7 +152,7 @@ import time
 
 import pytest
 
-from di_effect_core.injector.threading import ThreadSafeInjector
+from di_effect_core.injector.variants.threading import ThreadSafeInjector
 from di_effect_core.registry.scope import Scope
 
 
@@ -233,7 +232,7 @@ import asyncio
 
 import pytest
 
-from di_effect_core.injector.asyncio import AsyncInjector
+from di_effect_core.injector.variants.asyncio import AsyncInjector
 from di_effect_core.keys.core import NameKey
 from di_effect_core.registry.scope import Scope
 
@@ -339,7 +338,7 @@ async def test_async_partial_failure_rollback() -> Any:
 
 | ADR | Decision                      | Location                                                                                                                                                                                                |
 | --- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 001 | Immutability                  | di_effect_compat.attrs.frozen + collections/pmap.py (result/, graph/)                                                                                                                                   |
+| 001 | Immutability                  | di_effect_compat.runtime.attrs.frozen + di_effect_compat.runtime.map_backend (result/, graph/)                                                                                                          |
 | 002 | Five-layer architecture       | result/ + runtime/effect.py + computation/core.py + registry/ + injector/                                                                                                                               |
 | 004 | Injector.run() returns Result | injector/core.py                                                                                                                                                                                        |
 | 005 | Scope abstraction             | scope/manager.py + scope/state.py                                                                                                                                                                       |
@@ -357,10 +356,10 @@ async def test_async_partial_failure_rollback() -> Any:
 
 Key module entrypoints:
 
-- [`runtime/effect.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py)
-- [`computation/core.py`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py)
-- [`runtime/lazy.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/lazy.py)
-- [`plugins/opentelemetry.py`](../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py)
+- [`runtime/effect.py`][ref-4]
+- [`computation/core.py`][ref-5]
+- [`runtime/lazy.py`][ref-6]
+- [`plugins/opentelemetry.py`][ref-7]
 
 ```text
 Module Path Purpose
@@ -375,13 +374,13 @@ scope/ Scope manager + helpers
 runtime/lazy.py Lazy[T] resolution
 hooks/ Hook system (Pluggy)
 packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py OpenTelemetry integration (extension-only)
-Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
+Line counts are tracked via `di-effect docs check quality doc-metrics`.
 ```
 
 ### Type checking
 
 Canonical type gate: [RUN-90](../../guides/reference/runbook-registry.md) via
-[`scripts/run/run_mypy.py`](../../../scripts/run/run_mypy.py).
+[`packages/di-effect-tooling/src/di_effect_tooling/python/cli/mypy/__main__.py`][ref-8].
 
 ```bash
 RUN-90
@@ -394,7 +393,7 @@ RUN-90
 
 ## Next Steps
 
-Read [Compilation Optimization and Caching](../lifecycle-and-diagnostics.md#compilation-optimization-and-caching) for:
+Read [Compilation Optimization and Caching][ref-9] for:
 
 - Progressive compilation (ADR-013)
 - Global cache (ADR-016)
@@ -402,3 +401,13 @@ Read [Compilation Optimization and Caching](../lifecycle-and-diagnostics.md#comp
 - Lazy[T] cycle handling
 - Lifecycle protocols (****post_init****, ****pre_destroy****)
 - Detailed error diagnostics
+
+[ref-1]: ../lifecycle-and-diagnostics.md#compilation-optimization-and-caching
+[ref-2]: ../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
+[ref-3]: ../../guides/usage/application-patterns.md
+[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py
+[ref-5]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
+[ref-6]: ../../../packages/di-effect-core/src/di_effect_core/runtime/lazy.py
+[ref-7]: ../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py
+[ref-8]: ../../../packages/di-effect-tooling/src/di_effect_tooling/python/cli/mypy/__main__.py
+[ref-9]: ../lifecycle-and-diagnostics.md#compilation-optimization-and-caching

@@ -14,38 +14,33 @@ from typing import Dict
 from typing import List
 from typing import Mapping
 from typing import Optional
+from typing import Sequence
 from typing import cast
 
-from di_effect_tooling.repo.repo_ontology._shared import _asset_kind_dict
-from di_effect_tooling.repo.repo_ontology._shared import _authority_dict
-from di_effect_tooling.repo.repo_ontology._shared import _projection_dict
-from di_effect_tooling.repo.repo_ontology._shared import _relation_type_dict
-from di_effect_tooling.repo.repo_ontology._shared import _render_backticked_list
-from di_effect_tooling.repo.repo_ontology._shared import _render_path_entry
-from di_effect_tooling.repo.repo_ontology._shared import _render_projection_paths
-from di_effect_tooling.repo.repo_ontology._shared import _safe_number_from_mapping
-from di_effect_tooling.repo.repo_ontology._shared import _safe_string_from_mapping
-from di_effect_tooling.repo.repo_ontology._shared import _surface_dict
-from di_effect_tooling.repo.repo_ontology._shared import _table_cell
-from di_effect_tooling.repo.repo_ontology.constants import REPO_ASSET_KINDS_PATH
-from di_effect_tooling.repo.repo_ontology.constants import REPO_AUTHORITY_CONTRACTS_PATH
-from di_effect_tooling.repo.repo_ontology.constants import REPO_META_ROOT
-from di_effect_tooling.repo.repo_ontology.constants import REPO_PLANES
-from di_effect_tooling.repo.repo_ontology.constants import REPO_PROJECTION_CONTRACTS_PATH
-from di_effect_tooling.repo.repo_ontology.constants import REPO_RELATION_TYPES_PATH
-from di_effect_tooling.repo.repo_ontology.constants import REPO_SURFACE_ROLES_PATH
-from di_effect_tooling.repo.repo_ontology.contracts import RepoOntology
 from di_effect_tooling.repo.repo_ontology.loading import load_repo_ontology
-from di_effect_tooling.repo.repo_ontology.validation import validate_repo_ontology
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'compile_repo_ontology_view',
-    'render_repo_ontology_summary',
-]
+from di_effect_tooling.repo.repo_ontology.model.constants import REPO_ASSET_KINDS_PATH
+from di_effect_tooling.repo.repo_ontology.model.constants import REPO_AUTHORITY_CONTRACTS_PATH
+from di_effect_tooling.repo.repo_ontology.model.constants import REPO_META_ROOT
+from di_effect_tooling.repo.repo_ontology.model.constants import REPO_PLANES
+from di_effect_tooling.repo.repo_ontology.model.constants import REPO_PROJECTION_CONTRACTS_PATH
+from di_effect_tooling.repo.repo_ontology.model.constants import REPO_RELATION_TYPES_PATH
+from di_effect_tooling.repo.repo_ontology.model.constants import REPO_SURFACE_ROLES_PATH
+from di_effect_tooling.repo.repo_ontology.model.ontology import RepoOntology
+from di_effect_tooling.repo.repo_ontology.model.surfaces import RepoSurfaceRole
+from di_effect_tooling.repo.repo_ontology.rendering.rows import asset_kind_dict
+from di_effect_tooling.repo.repo_ontology.rendering.rows import authority_dict
+from di_effect_tooling.repo.repo_ontology.rendering.rows import projection_dict
+from di_effect_tooling.repo.repo_ontology.rendering.rows import relation_type_dict
+from di_effect_tooling.repo.repo_ontology.rendering.rows import surface_coverage_dict
+from di_effect_tooling.repo.repo_ontology.rendering.rows import surface_dict
+from di_effect_tooling.repo.repo_ontology.rendering.text import render_backticked_list
+from di_effect_tooling.repo.repo_ontology.rendering.text import render_path_entry
+from di_effect_tooling.repo.repo_ontology.rendering.text import render_projection_paths
+from di_effect_tooling.repo.repo_ontology.rendering.text import safe_number_from_mapping
+from di_effect_tooling.repo.repo_ontology.rendering.text import safe_string_from_mapping
+from di_effect_tooling.repo.repo_ontology.rendering.text import table_cell
+from di_effect_tooling.repo.repo_ontology.surfaces import best_surface_for_path
+from di_effect_tooling.repo.repo_ontology.validation.core import validate_repo_ontology
 
 # ============================================================================
 # Types and Constants
@@ -70,24 +65,14 @@ def compile_repo_ontology_view(
     *,
     root: Optional[Path] = None,
 ) -> Dict[str, object]:
-    """Compile RepoOS records into a JSON-ready view.
-
-    Args:
-        ontology (Optional[RepoOntology]): Preloaded RepoOS payload.
-        root (Optional[Path]): Repository root override used when ontology is not supplied.
-
-    Returns:
-        Dict[str, object]: JSON-ready RepoOS view.
-
-    Raises:
-        ValueError: If the supplied RepoOS payload is semantically invalid.
-    """
+    """Compile RepoOS records into a JSON-ready view."""
     resolved = ontology or load_repo_ontology(root)
     issues = validate_repo_ontology(resolved)
     if issues:
         raise ValueError('; '.join(issues))
 
     asset_kind_by_name = {entry.name: entry for entry in resolved.asset_kinds}
+    coverage_paths = {entry.surface_path for entry in resolved.surface_coverages}
     plane_rows = []
     for plane in REPO_PLANES:
         plane_rows.append(
@@ -115,22 +100,34 @@ def compile_repo_ontology_view(
             'asset_kind_count': len(resolved.asset_kinds),
             'relation_type_count': len(resolved.relation_types),
             'surface_count': len(resolved.surface_roles),
+            'surface_coverage_count': len(resolved.surface_coverages),
+            'coverage_contract_kind_count': len(resolved.coverage_taxonomy.contract_kinds),
+            'coverage_transition_kind_count': len(resolved.coverage_taxonomy.transition_kinds),
+            'coverage_evidence_kind_count': len(resolved.coverage_taxonomy.evidence_kinds),
+            'coverage_stop_kind_count': len(resolved.coverage_taxonomy.stop_kinds),
             'projection_count': len(resolved.projection_contracts),
             'authority_count': len(resolved.authority_contracts),
         },
         'planes': plane_rows,
-        'asset_kinds': [_asset_kind_dict(entry) for entry in resolved.asset_kinds],
-        'relation_types': [_relation_type_dict(entry) for entry in resolved.relation_types],
+        'asset_kinds': [asset_kind_dict(entry) for entry in resolved.asset_kinds],
+        'relation_types': [relation_type_dict(entry) for entry in resolved.relation_types],
         'surface_roles': [
-            _surface_dict(entry, asset_kind_by_name=asset_kind_by_name)
+            surface_dict(entry, asset_kind_by_name=asset_kind_by_name)
             for entry in resolved.surface_roles
         ],
+        'coverage_taxonomy': {
+            'contract_kinds': list(resolved.coverage_taxonomy.contract_kinds),
+            'transition_kinds': list(resolved.coverage_taxonomy.transition_kinds),
+            'evidence_kinds': list(resolved.coverage_taxonomy.evidence_kinds),
+            'stop_kinds': list(resolved.coverage_taxonomy.stop_kinds),
+        },
+        'surface_coverage': [surface_coverage_dict(entry) for entry in resolved.surface_coverages],
         'projection_contracts': [
-            _projection_dict(entry, surfaces=resolved.surface_roles)
+            projection_dict(entry, surfaces=resolved.surface_roles)
             for entry in resolved.projection_contracts
         ],
         'authority_contracts': [
-            _authority_dict(entry, surfaces=resolved.surface_roles)
+            authority_dict(entry, surfaces=resolved.surface_roles)
             for entry in resolved.authority_contracts
         ],
         'indexes': {
@@ -143,30 +140,51 @@ def compile_repo_ontology_view(
                 }
                 for entry in resolved.surface_roles
             },
+            'coverage_subject_by_surface': {
+                entry.surface_path: entry.subject for entry in resolved.surface_coverages
+            },
             'projection_outputs': {
                 entry.name: list(entry.outputs) for entry in resolved.projection_contracts
             },
             'authority_owner_path': {
                 entry.name: entry.owner_path for entry in resolved.authority_contracts
             },
+            'authority_coverage_surfaces': {
+                entry.name: _coverage_surfaces_for_paths(
+                    (entry.owner_path, *entry.realization_paths, *entry.derived_paths),
+                    surfaces=resolved.surface_roles,
+                    coverage_paths=coverage_paths,
+                )
+                for entry in resolved.authority_contracts
+            },
+            'projection_coverage_surfaces': {
+                entry.name: {
+                    'inputs': _coverage_surfaces_for_paths(
+                        entry.canonical_inputs,
+                        surfaces=resolved.surface_roles,
+                        coverage_paths=coverage_paths,
+                    ),
+                    'outputs': _coverage_surfaces_for_paths(
+                        entry.outputs,
+                        surfaces=resolved.surface_roles,
+                        coverage_paths=coverage_paths,
+                    ),
+                }
+                for entry in resolved.projection_contracts
+            },
         },
     }
 
 
 def render_repo_ontology_summary(view: Mapping[str, object]) -> str:
-    """Render one markdown summary from a compiled RepoOS view.
-
-    Args:
-        view (Mapping[str, object]): Compiled RepoOS view.
-
-    Returns:
-        str: Markdown summary.
-    """
+    """Render one markdown summary from a compiled RepoOS view."""
     meta = cast(Mapping[str, object], view.get('meta', {}))
     summary = view.get('summary', {})
     planes = view.get('planes', [])
     asset_kinds = view.get('asset_kinds', [])
     surface_roles = view.get('surface_roles', [])
+    coverage_taxonomy = view.get('coverage_taxonomy', {})
+    surface_coverage = view.get('surface_coverage', [])
     projection_contracts = view.get('projection_contracts', [])
     authority_contracts = view.get('authority_contracts', [])
     relation_types = view.get('relation_types', [])
@@ -176,6 +194,8 @@ def render_repo_ontology_summary(view: Mapping[str, object]) -> str:
     lines.extend(_repo_ontology_plane_lines(planes))
     lines.extend(_repo_ontology_asset_kind_lines(asset_kinds))
     lines.extend(_repo_ontology_surface_role_lines(surface_roles))
+    lines.extend(_repo_ontology_coverage_taxonomy_lines(coverage_taxonomy))
+    lines.extend(_repo_ontology_surface_coverage_lines(surface_coverage))
     lines.extend(_repo_ontology_projection_contract_lines(projection_contracts))
     lines.extend(_repo_ontology_authority_contract_lines(authority_contracts))
     lines.extend(_repo_ontology_relation_type_lines(relation_types))
@@ -192,54 +212,60 @@ def _repo_ontology_summary_intro_lines(
     meta: object,
     summary: object,
 ) -> List[str]:
-    """Return summary header lines for the RepoOS markdown view.
-
-    Args:
-        meta (object): View metadata mapping.
-        summary (object): View summary mapping.
-
-    Returns:
-        List[str]: Summary header lines.
-    """
     return [
         '# Repo Ontology Summary',
         '',
-        '- Meta root: `{0}`'.format(_safe_string_from_mapping(meta, 'meta_root')),
-        '- Asset kinds: {0}'.format(_safe_number_from_mapping(summary, 'asset_kind_count')),
-        '- Relation types: {0}'.format(_safe_number_from_mapping(summary, 'relation_type_count')),
-        '- Surface roles: {0}'.format(_safe_number_from_mapping(summary, 'surface_count')),
-        '- Projection contracts: {0}'.format(
-            _safe_number_from_mapping(summary, 'projection_count')
+        '- Meta root: `{}`'.format(safe_string_from_mapping(meta, 'meta_root')),
+        '- Asset kinds: {}'.format(safe_number_from_mapping(summary, 'asset_kind_count')),
+        '- Relation types: {}'.format(safe_number_from_mapping(summary, 'relation_type_count')),
+        '- Surface roles: {}'.format(safe_number_from_mapping(summary, 'surface_count')),
+        '- Surface coverage contracts: {}'.format(
+            safe_number_from_mapping(summary, 'surface_coverage_count')
         ),
-        '- Authority contracts: {0}'.format(_safe_number_from_mapping(summary, 'authority_count')),
+        '- Coverage type values: contracts={}, transitions={}, evidence={}, stops={}'.format(
+            safe_number_from_mapping(summary, 'coverage_contract_kind_count'),
+            safe_number_from_mapping(summary, 'coverage_transition_kind_count'),
+            safe_number_from_mapping(summary, 'coverage_evidence_kind_count'),
+            safe_number_from_mapping(summary, 'coverage_stop_kind_count'),
+        ),
+        '- Projection contracts: {}'.format(safe_number_from_mapping(summary, 'projection_count')),
+        '- Authority contracts: {}'.format(safe_number_from_mapping(summary, 'authority_count')),
     ]
 
 
+def _coverage_surfaces_for_paths(
+    paths: object,
+    *,
+    surfaces: object,
+    coverage_paths: object,
+) -> List[str]:
+    if not isinstance(paths, tuple) or not isinstance(coverage_paths, set):
+        return []
+    if not isinstance(surfaces, tuple):
+        return []
+    if not all(isinstance(surface, RepoSurfaceRole) for surface in surfaces):
+        return []
+    surface_rows = cast(Sequence[RepoSurfaceRole], surfaces)
+    values: List[str] = []
+    for path in paths:
+        if not isinstance(path, str):
+            continue
+        surface = best_surface_for_path(path, surface_rows)
+        if surface is None or surface.path not in coverage_paths or surface.path in values:
+            continue
+        values.append(surface.path)
+    return values
+
+
 def _repo_ontology_source_file_lines(source_files: object) -> List[str]:
-    """Return source-file section lines for the RepoOS markdown view.
-
-    Args:
-        source_files (object): Source-files mapping payload.
-
-    Returns:
-        List[str]: Source-file section lines.
-    """
     lines = _repo_ontology_section_header_lines('Source Files')
     if isinstance(source_files, dict):
         for name, path in source_files.items():
-            lines.append('- `{0}`: `{1}`'.format(name, path))
+            lines.append(f'- `{name}`: `{path}`')
     return lines
 
 
 def _repo_ontology_plane_lines(planes: object) -> List[str]:
-    """Return plane-coverage section lines for the RepoOS markdown view.
-
-    Args:
-        planes (object): Plane coverage payload.
-
-    Returns:
-        List[str]: Plane-coverage section lines.
-    """
     lines = _repo_ontology_section_header_lines(
         'Plane Coverage',
         '| Plane | Asset Kinds | Surfaces |',
@@ -248,27 +274,20 @@ def _repo_ontology_plane_lines(planes: object) -> List[str]:
     if not isinstance(planes, list):
         return lines
     for row in planes:
-        if not isinstance(row, dict):
+        row_mapping = _row_mapping(row)
+        if row_mapping is None:
             continue
         lines.append(
-            '| `{0}` | {1} | {2} |'.format(
-                _table_cell(_safe_string_from_mapping(row, 'name')),
-                _table_cell(_render_backticked_list(row.get('asset_kinds'))),
-                _table_cell(_render_backticked_list(row.get('surfaces'))),
+            '| `{}` | {} | {} |'.format(
+                table_cell(safe_string_from_mapping(row_mapping, 'name')),
+                table_cell(render_backticked_list(row_mapping.get('asset_kinds'))),
+                table_cell(render_backticked_list(row_mapping.get('surfaces'))),
             )
         )
     return lines
 
 
 def _repo_ontology_asset_kind_lines(asset_kinds: object) -> List[str]:
-    """Return asset-kind section lines for the RepoOS markdown view.
-
-    Args:
-        asset_kinds (object): Asset-kind payload.
-
-    Returns:
-        List[str]: Asset-kind section lines.
-    """
     lines = _repo_ontology_section_header_lines(
         'Asset Kinds',
         '| Kind | Prefix | Plane | Authority | Canonical Roots |',
@@ -277,29 +296,22 @@ def _repo_ontology_asset_kind_lines(asset_kinds: object) -> List[str]:
     if not isinstance(asset_kinds, list):
         return lines
     for row in asset_kinds:
-        if not isinstance(row, dict):
+        row_mapping = _row_mapping(row)
+        if row_mapping is None:
             continue
         lines.append(
-            '| `{0}` | `{1}` | `{2}` | `{3}` | {4} |'.format(
-                _table_cell(_safe_string_from_mapping(row, 'name')),
-                _table_cell(_safe_string_from_mapping(row, 'id_prefix')),
-                _table_cell(_safe_string_from_mapping(row, 'default_plane')),
-                _table_cell(_safe_string_from_mapping(row, 'default_authority')),
-                _table_cell(_render_backticked_list(row.get('canonical_roots'))),
+            '| `{}` | `{}` | `{}` | `{}` | {} |'.format(
+                table_cell(safe_string_from_mapping(row_mapping, 'name')),
+                table_cell(safe_string_from_mapping(row_mapping, 'id_prefix')),
+                table_cell(safe_string_from_mapping(row_mapping, 'default_plane')),
+                table_cell(safe_string_from_mapping(row_mapping, 'default_authority')),
+                table_cell(render_backticked_list(row_mapping.get('canonical_roots'))),
             )
         )
     return lines
 
 
 def _repo_ontology_surface_role_lines(surface_roles: object) -> List[str]:
-    """Return surface-role section lines for the RepoOS markdown view.
-
-    Args:
-        surface_roles (object): Surface-role payload.
-
-    Returns:
-        List[str]: Surface-role section lines.
-    """
     lines = _repo_ontology_section_header_lines(
         'Surface Roles',
         '| Path | Plane | Role | Primary Asset Kind |',
@@ -308,28 +320,107 @@ def _repo_ontology_surface_role_lines(surface_roles: object) -> List[str]:
     if not isinstance(surface_roles, list):
         return lines
     for row in surface_roles:
-        if not isinstance(row, dict):
+        row_mapping = _row_mapping(row)
+        if row_mapping is None:
             continue
         lines.append(
-            '| `{0}` | `{1}` | `{2}` | `{3}` |'.format(
-                _table_cell(_safe_string_from_mapping(row, 'path')),
-                _table_cell(_safe_string_from_mapping(row, 'plane')),
-                _table_cell(_safe_string_from_mapping(row, 'role')),
-                _table_cell(_safe_string_from_mapping(row, 'primary_asset_kind')),
+            '| `{}` | `{}` | `{}` | `{}` |'.format(
+                table_cell(safe_string_from_mapping(row_mapping, 'path')),
+                table_cell(safe_string_from_mapping(row_mapping, 'plane')),
+                table_cell(safe_string_from_mapping(row_mapping, 'role')),
+                table_cell(safe_string_from_mapping(row_mapping, 'primary_asset_kind')),
             )
         )
     return lines
 
 
+def _repo_ontology_coverage_taxonomy_lines(coverage_taxonomy: object) -> List[str]:
+    lines = _repo_ontology_section_header_lines(
+        'Coverage Taxonomy',
+        '| Axis | Values |',
+        '| --- | --- |',
+    )
+    row_mapping = _row_mapping(coverage_taxonomy)
+    if row_mapping is None:
+        return lines
+    rows = (
+        ('Contract Kind', 'contract_kinds'),
+        ('Transition Kind', 'transition_kinds'),
+        ('Evidence Kind', 'evidence_kinds'),
+        ('Stop Kind', 'stop_kinds'),
+    )
+    for label, key in rows:
+        label_cell = table_cell(label)
+        values_cell = table_cell(render_backticked_list(row_mapping.get(key)))
+        lines.append(f'| {label_cell} | {values_cell} |')
+    return lines
+
+
+def _repo_ontology_surface_coverage_lines(surface_coverage: object) -> List[str]:
+    lines = _repo_ontology_section_header_lines(
+        'Surface Coverage Contracts',
+        '| Surface | Subject | Contract | Transition | Evidence | Stop |',
+        '| --- | --- | --- | --- | --- | --- |',
+    )
+    if not isinstance(surface_coverage, list):
+        return lines
+    for row in surface_coverage:
+        row_mapping = _row_mapping(row)
+        if row_mapping is None:
+            continue
+        lines.append(
+            '| `{}` | `{}` | {} | {} | {} | {} |'.format(
+                table_cell(safe_string_from_mapping(row_mapping, 'surface_path')),
+                table_cell(safe_string_from_mapping(row_mapping, 'subject')),
+                table_cell(
+                    _render_typed_values(
+                        row_mapping.get('contracts'),
+                        row_mapping.get('contract_kinds'),
+                    )
+                ),
+                table_cell(
+                    _render_typed_scalar(
+                        row_mapping.get('transition'),
+                        row_mapping.get('transition_kind'),
+                    )
+                ),
+                table_cell(
+                    _render_typed_values(
+                        row_mapping.get('evidence'),
+                        row_mapping.get('evidence_kinds'),
+                    )
+                ),
+                table_cell(
+                    _render_typed_scalar(row_mapping.get('stop'), row_mapping.get('stop_kind'))
+                ),
+            )
+        )
+    return lines
+
+
+def _render_typed_scalar(value: object, kind: object) -> str:
+    value_text = safe_string_from_mapping({'value': value}, 'value')
+    kind_text = safe_string_from_mapping({'kind': kind}, 'kind')
+    if not kind_text:
+        return value_text
+    return f'`{kind_text}`: {value_text}'
+
+
+def _render_typed_values(values: object, kinds: object) -> str:
+    if not isinstance(values, list) or not isinstance(kinds, list):
+        return render_backticked_list(values)
+    entries = []
+    for index, value in enumerate(values):
+        kind = kinds[index] if index < len(kinds) else ''
+        value_text = str(value)
+        if kind:
+            entries.append(f'`{kind}`: `{value_text}`')
+        else:
+            entries.append(f'`{value_text}`')
+    return '; '.join(entries)
+
+
 def _repo_ontology_projection_contract_lines(projection_contracts: object) -> List[str]:
-    """Return projection-contract section lines for the RepoOS markdown view.
-
-    Args:
-        projection_contracts (object): Projection-contract payload.
-
-    Returns:
-        List[str]: Projection-contract section lines.
-    """
     lines = _repo_ontology_section_header_lines(
         'Projection Contracts',
         '| Projection | Authority | Inputs | Outputs |',
@@ -338,28 +429,21 @@ def _repo_ontology_projection_contract_lines(projection_contracts: object) -> Li
     if not isinstance(projection_contracts, list):
         return lines
     for row in projection_contracts:
-        if not isinstance(row, dict):
+        row_mapping = _row_mapping(row)
+        if row_mapping is None:
             continue
         lines.append(
-            '| `{0}` | `{1}` | {2} | {3} |'.format(
-                _table_cell(_safe_string_from_mapping(row, 'name')),
-                _table_cell(_safe_string_from_mapping(row, 'authority')),
-                _table_cell(_render_projection_paths(row.get('canonical_inputs'))),
-                _table_cell(_render_projection_paths(row.get('outputs'))),
+            '| `{}` | `{}` | {} | {} |'.format(
+                table_cell(safe_string_from_mapping(row_mapping, 'name')),
+                table_cell(safe_string_from_mapping(row_mapping, 'authority')),
+                table_cell(render_projection_paths(row_mapping.get('canonical_inputs'))),
+                table_cell(render_projection_paths(row_mapping.get('outputs'))),
             )
         )
     return lines
 
 
 def _repo_ontology_authority_contract_lines(authority_contracts: object) -> List[str]:
-    """Return authority-contract section lines for the RepoOS markdown view.
-
-    Args:
-        authority_contracts (object): Authority-contract payload.
-
-    Returns:
-        List[str]: Authority-contract section lines.
-    """
     lines = _repo_ontology_section_header_lines(
         'Authority Contracts',
         '| Authority | Owner Path | Realization Paths | Derived Paths | Exception Policy |',
@@ -368,29 +452,22 @@ def _repo_ontology_authority_contract_lines(authority_contracts: object) -> List
     if not isinstance(authority_contracts, list):
         return lines
     for row in authority_contracts:
-        if not isinstance(row, dict):
+        row_mapping = _row_mapping(row)
+        if row_mapping is None:
             continue
         lines.append(
-            '| `{0}` | {1} | {2} | {3} | `{4}` |'.format(
-                _table_cell(_safe_string_from_mapping(row, 'name')),
-                _table_cell(_render_path_entry(row.get('owner_path'))),
-                _table_cell(_render_projection_paths(row.get('realization_paths'))),
-                _table_cell(_render_projection_paths(row.get('derived_paths'))),
-                _table_cell(_safe_string_from_mapping(row, 'exception_policy')),
+            '| `{}` | {} | {} | {} | `{}` |'.format(
+                table_cell(safe_string_from_mapping(row_mapping, 'name')),
+                table_cell(render_path_entry(row_mapping.get('owner_path'))),
+                table_cell(render_projection_paths(row_mapping.get('realization_paths'))),
+                table_cell(render_projection_paths(row_mapping.get('derived_paths'))),
+                table_cell(safe_string_from_mapping(row_mapping, 'exception_policy')),
             )
         )
     return lines
 
 
 def _repo_ontology_relation_type_lines(relation_types: object) -> List[str]:
-    """Return relation-type section lines for the RepoOS markdown view.
-
-    Args:
-        relation_types (object): Relation-type payload.
-
-    Returns:
-        List[str]: Relation-type section lines.
-    """
     lines = _repo_ontology_section_header_lines(
         'Relation Types',
         '| Relation | Description |',
@@ -402,24 +479,21 @@ def _repo_ontology_relation_type_lines(relation_types: object) -> List[str]:
         if not isinstance(row, dict):
             continue
         lines.append(
-            '| `{0}` | {1} |'.format(
-                _table_cell(_safe_string_from_mapping(row, 'name')),
-                _table_cell(_safe_string_from_mapping(row, 'description')),
+            '| `{}` | {} |'.format(
+                table_cell(safe_string_from_mapping(row, 'name')),
+                table_cell(safe_string_from_mapping(row, 'description')),
             )
         )
     return lines
 
 
+def _row_mapping(row: object) -> Optional[Dict[str, object]]:
+    if not isinstance(row, dict):
+        return None
+    return cast(Dict[str, object], row)
+
+
 def _repo_ontology_section_header_lines(title: str, *table_headers: str) -> List[str]:
-    """Return one RepoOS summary section header block.
-
-    Args:
-        title (str): Section title.
-        *table_headers (str): Optional markdown table header rows.
-
-    Returns:
-        List[str]: Section header block lines.
-    """
-    lines = ['', '---', '', '## {0}'.format(title), '']
+    lines = ['', '---', '', f'## {title}', '']
     lines.extend(table_headers)
     return lines

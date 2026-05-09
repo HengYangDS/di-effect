@@ -22,16 +22,18 @@ setting up data sources.
 
 ## Prerequisites
 
-- **Foundations**: Complete [`foundations/injector_basics.py`](../foundations/injector_basics.py)
+- **Foundations**: Complete [`foundations/dependency_injection/injector_basics.py`][ref-1]
   (dependency injection)
 - **Knowledge**: Basic SQL, understanding of database connections
 - **Time**: 2 hours to complete all examples
+- `connectors/` owns source- and format-oriented entrypoints.
+- `storage/` owns storage- and tiering-oriented entrypoints.
 
 ---
 
 ## Examples in This Directory
 
-### database.py
+### Connector: database.py
 
 **Time**: 15min | **Level**: 🟡 Intermediate
 
@@ -46,12 +48,12 @@ setting up data sources.
 **Quant Use Case**: Connect to multi-database infrastructure (MySQL for metadata, DolphinDB for
 time-series, PostgreSQL for analytics)
 
-**Run**: `python -m examples.data_ingestion.database`
+**Run**: `di-effect repo workflow data-platform examples`
 
 **Key Pattern**:
 
 ```python
-from di_effect_db.postgres import create_postgres_connection
+from di_effect_adapters.database.backends.postgres import create_postgres_connection
 
 # DI-managed connection with automatic pooling
 injector.register(
@@ -65,7 +67,7 @@ class FactorRepository:
         self.db = db
 ```
 
-### rdbms_connector.py
+### Connector: rdbms.py
 
 **Time**: 20min | **Level**: 🟡 Intermediate
 
@@ -80,7 +82,7 @@ class FactorRepository:
 
 **Quant Use Case**: Query stock fundamental data from relational databases
 
-**Run**: `python -m examples.data_ingestion.rdbms_connector`
+**Run**: `di-effect repo workflow data-platform examples`
 
 **Real-World Scenario**:
 
@@ -108,7 +110,7 @@ def fetch_fundamentals(symbols: List[str]) -> Result[str, DataFrame]:
 - Automatic retry on transient failures
 - Type-safe result parsing
 
-### redis_snapshot.py
+### Connector: redis.py
 
 **Time**: 15min | **Level**: 🟡 Intermediate
 
@@ -123,7 +125,7 @@ def fetch_fundamentals(symbols: List[str]) -> Result[str, DataFrame]:
 
 **Quant Use Case**: Cache latest tick data for ultra-low-latency factor calculations
 
-**Run**: `python -m examples.data_ingestion.redis_snapshot`
+**Run**: `di-effect repo workflow data-platform examples`
 
 **Real-World Scenario**:
 
@@ -147,7 +149,7 @@ def snapshot_latest_prices(symbols: List[str]) -> Dict[str, float]:
 
 **Use Case**: High-frequency trading systems need \<10ms factor calculation
 
-### dolphindb_timeseries.py
+### Connector: dolphindb.py
 
 **Time**: 25min | **Level**: 🔴 Advanced
 
@@ -162,7 +164,7 @@ def snapshot_latest_prices(symbols: List[str]) -> Dict[str, float]:
 
 **Quant Use Case**: Store and query massive OHLCV datasets (10+ years, 5000+ stocks, minute-level)
 
-**Run**: `python -m examples.data_ingestion.dolphindb_timeseries`
+**Run**: `di-effect repo workflow data-platform examples`
 
 **Real-World Scenario**:
 
@@ -192,7 +194,7 @@ def query_ohlcv_range(
 
 **Key Optimization**: Partition by (date, symbol) for optimal range queries
 
-### object_store.py
+### Storage: object_store.py
 
 **Time**: 20min | **Level**: 🟡 Intermediate
 
@@ -207,7 +209,7 @@ def query_ohlcv_range(
 
 **Quant Use Case**: Store daily factor calculation results as Parquet files
 
-**Run**: `python -m examples.data_ingestion.object_store`
+**Run**: `di-effect repo workflow data-platform examples`
 
 **Real-World Scenario**:
 
@@ -250,7 +252,7 @@ Legend: root = s3://quant-factors/ · files end with .parquet
 
 **Benefits**: Hive-style partitioning enables fast range queries in Spark/Presto
 
-### memmap_storage.py
+### Storage: memmap.py
 
 **Time**: 20min | **Level**: 🔴 Advanced
 
@@ -265,7 +267,7 @@ Legend: root = s3://quant-factors/ · files end with .parquet
 
 **Quant Use Case**: Ultra-fast factor loading for backtesting (10+ GB factor matrix)
 
-**Run**: `python -m examples.data_ingestion.memmap_storage`
+**Run**: `di-effect repo workflow data-platform examples`
 
 **Real-World Scenario**:
 
@@ -297,7 +299,7 @@ def load_factor_slice(dates: List[date]) -> np.array:
 
 **Use Case**: Backtest engine loading factors for 10+ years, only reading needed dates
 
-### hybrid_storage.py
+### Storage: hybrid.py
 
 **Time**: 25min | **Level**: 🔴 Advanced
 
@@ -312,7 +314,7 @@ def load_factor_slice(dates: List[date]) -> np.array:
 
 **Quant Use Case**: Optimize storage costs for historical factor data (recent = DB, old = S3)
 
-**Run**: `python -m examples.data_ingestion.hybrid_storage`
+**Run**: `di-effect repo workflow data-platform examples`
 
 **Real-World Scenario**:
 
@@ -350,7 +352,7 @@ class HybridFactorStore:
 
 **Savings**: 90% cost reduction vs all-PostgreSQL
 
-### dataframe_io.py
+### Connector: dataframe.py
 
 **Time**: 15min | **Level**: 🟡 Intermediate
 
@@ -365,7 +367,7 @@ class HybridFactorStore:
 
 **Quant Use Case**: Exchange factor calculation results between pipeline stages
 
-**Run**: `python -m examples.data_ingestion.dataframe_io`
+**Run**: `di-effect repo workflow data-platform examples`
 
 **Format Comparison**:
 
@@ -414,22 +416,20 @@ Learning focus:
 
 ### From Foundations:
 
-- [`foundations/injector_basics.py`](../foundations/injector_basics.py) - DI for connection
-  management
-- [`foundations/result_patterns.py`](../foundations/result_patterns.py) - Error handling for I/O
-  failures
+- [`foundations/dependency_injection/injector_basics.py`][ref-2] - DI for connection management
+- [`foundations/results/result_patterns.py`](../foundations/results/result_patterns.py) - Error
+  handling for I/O failures
 
 ### To Pipeline DSL:
 
-- [`dsl_and_pipelines/pipeline.py`](../dsl_and_pipelines/pipeline.py) - Use connectors in
-  pipeline steps
+- [`dsl_and_pipelines/pipeline.py`](../dsl_and_pipelines/pipeline.py) - Use connectors in pipeline
+  steps
 - [`dsl_and_pipelines/pipeline_steps.py`](../dsl_and_pipelines/pipeline_steps.py) - Compose data
   ingestion logic
 
 ### To Production:
 
-- [`quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py) -
-  Complete E2E with multiple sources
+- [`quant_scenarios/daily_factor_pipeline.py`][ref-3] - Complete E2E with multiple sources
 - [`cdc_and_pit/binlog_realtime.py`](../cdc_and_pit/binlog_realtime.py) - CDC event ingestion
 - [`data_fusion/multi_source_fusion.py`](../data_fusion/multi_source_fusion.py) - Combine multiple
   data sources
@@ -598,7 +598,7 @@ async def fetch_data():
 1. Reduce concurrent queries
 1. Check for connection leaks (unclosed connections)
 
-**See**: [`rdbms_connector.py`](#rdbms_connectorpy) (connection pool configuration)
+**See**: [`Connector: rdbms.py`](#connector-rdbmspy) (connection pool configuration)
 
 ### Q: DolphinDB query is slow despite partitioning
 
@@ -608,7 +608,7 @@ async def fetch_data():
 1. You're not selecting unnecessary columns (use specific columns, not `SELECT *`)
 1. Date range is reasonable (\<1 month for minute data)
 
-**See**: [`dolphindb_timeseries.py`](#dolphindb_timeseriespy) (optimization section)
+**See**: [`Connector: dolphindb.py`](#connector-dolphindbpy) (optimization section)
 
 ### Q: S3 multipart upload fails intermittently
 
@@ -634,10 +634,8 @@ def upload_with_retry(bucket, key, data):
 
 ### Related Examples:
 
-- [`cdc_and_pit/binlog_realtime.py`](../cdc_and_pit/binlog_realtime.py) - Real-time CDC from
-  MySQL
-- [`quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py) -
-  Multi-source production pipeline
+- [`cdc_and_pit/binlog_realtime.py`](../cdc_and_pit/binlog_realtime.py) - Real-time CDC from MySQL
+- [`quant_scenarios/daily_factor_pipeline.py`][ref-4] - Multi-source production pipeline
 - [`data_fusion/multi_source_fusion.py`](../data_fusion/multi_source_fusion.py) - Combine multiple
   data sources
 
@@ -650,3 +648,8 @@ def upload_with_retry(bucket, key, data):
 - **Time Investment**: 2 hours for complete mastery
 - **Next Steps**: Apply to [`cdc_and_pit/`](../cdc_and_pit/README.md) for CDC event ingestion
   patterns
+
+[ref-1]: ../foundations/dependency_injection/injector_basics.py
+[ref-2]: ../foundations/dependency_injection/injector_basics.py
+[ref-3]: ../quant_scenarios/daily_factor_pipeline.py
+[ref-4]: ../quant_scenarios/daily_factor_pipeline.py

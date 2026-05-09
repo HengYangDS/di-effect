@@ -8,7 +8,7 @@ Project status, quick start concepts, examples, FAQ, and glossary for the DI + E
 
 ## Documentation Audit
 
-- **Back**: [DI + Effect Framework - Project Status Report](#di--effect-framework---project-status-report)
+- **Back**: [DI + Effect Framework - Project Status Report][ref-1]
 
 ---
 
@@ -16,14 +16,21 @@ Project status, quick start concepts, examples, FAQ, and glossary for the DI + E
 
 This report summarizes freshness compliance for governed documentation. Rules are defined in
 [`.config/tooling/docs/governance.toml`](../../.config/tooling/docs/governance.toml) and enforced by
-`python -m scripts.checks.check_doc_freshness`.
+`di-effect docs check quality doc-freshness`.
 
 <!-- DOC-AUTO: doc_freshness_audit -->
 
-- Governed docs: 370
+- Governed docs: 602
 - Stale (age): 0
-- Missing metadata: 0
-- All governed docs are within freshness windows.
+- Missing metadata: 5
+
+| Path                                                  | Class | Last Updated | Age (days) | Issue            |
+| ----------------------------------------------------- | ----- | ------------ | ---------- | ---------------- |
+| docs/dec/templates/dec-template.md                    | core  | missing      |            | missing metadata |
+| docs/studies/platform/governance/advanced-readme.md   | core  | missing      |            | missing metadata |
+| docs/studies/platform/governance/compliance-readme.md | core  | missing      |            | missing metadata |
+| docs/studies/platform/governance/release-readme.md    | core  | missing      |            | missing metadata |
+| docs/studies/platform/governance/sla-readme.md        | core  | missing      |            | missing metadata |
 
 <!-- /DOC-AUTO -->
 
@@ -31,8 +38,8 @@ This report summarizes freshness compliance for governed documentation. Rules ar
 
 ## How to use
 
-- Run `python -m scripts.maintenance.update_doc_auto_blocks` to refresh this report.
-- Run `python -m scripts.checks.check_doc_freshness --all` for full enforcement.
+- Run `di-effect docs auto-blocks` to refresh this report.
+- Run `di-effect docs check quality doc-freshness --all` for full enforcement.
 
 ---
 
@@ -47,20 +54,15 @@ branch tip under review. For freshness signals and review obligations across doc
 
 <!-- DOC-AUTO: status_metrics -->
 
-- Tests (latest junit): 7 total, 0 failed, 0 errors, 0 skipped
 - Test collection: collection summary unavailable
-- Coverage (line-rate): unknown vs fail-under 95.00% (threshold unknown)
-- ADRs: 40 total (40 Accepted, 0 Draft, 0 Superseded)
-- Packages: 32 under packages/
-- Python support: 3.6 - 3.13 (default 3.12)
-- Test evidence: passed, end 2026-04-08T07:04:39Z, report commit cdf0a5b61, report dirty true
+- Test scope: scope unavailable
 
 <!-- /DOC-AUTO -->
 
 ### Executive Summary
 
 - Monorepo packages live under [`packages/`](../../packages/) (see inventory below); shared tooling
-  lives in [`scripts/`](../../scripts/).
+  lives in command-plane entries.
 - The repository carries two derived package tracks under one kernel: the self-hosting repository
   system and the `di-effect` capability system. Shared substrate and boundary shells are defined in
   [ADR-041](../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md).
@@ -73,61 +75,54 @@ branch tip under review. For freshness signals and review obligations across doc
 
 ### Kernel Summary
 
-- The repository is governed by one kernel: `tao -> subject -> contract -> ir -> transition -> inscription -> chronicle -> evolve`.
-- The system rail and the `di-effect` capability rail share that kernel; they do not define separate truth centers.
+- The repository is governed by one kernel:
+
+  ```text
+  tao -> subject -> contract -> ir -> transition -> inscription -> chronicle -> evolve
+  ```
+
+- The system rail and the `di-effect` capability rail share that kernel; they do not define separate
+  truth centers.
 - [`system/tao.md`](../../system/tao.md) carries source judgment and constitution.
-- [`openspec/specs/README.md`](../../openspec/specs/README.md) and [`openspec/changes/README.md`](../../openspec/changes/README.md) carry live behavior and change intent.
-- [ADRs](../adr/README.md) compress durable architecture and ontology decisions; [DECs](../dec/README.md) compress durable operational, tooling, and collaboration decisions.
-- Chronicle and proof artifacts record what actually happened; reports and inventories remain projections.
+- [`openspec/specs/README.md`](../../openspec/specs/README.md) and
+  [`openspec/changes/README.md`](../../openspec/changes/README.md) carry live behavior and change
+  intent.
+- [ADRs](../adr/README.md) compress durable architecture and ontology decisions;
+  [DECs](../dec/README.md) compress durable operational, tooling, and collaboration decisions.
+- Chronicle and proof artifacts record what actually happened; reports and inventories remain
+  projections.
 
 ### Kernel Reading Order
 
 1. [Tao Source Text](../../system/tao.md)
-1. [BP-023: Subject-Transition Kernel Blueprint](../operations/blueprint/bp-023-claim-centric-living-system-blueprint.md)
-1. [ADR-039: Unified Subject-Transition Kernel and Docker-First Local Persistence](../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md)
-1. [ADR-041: MECE Package Ontology and Extension Modes](../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md)
-1. [DEC-009: Worktree-First Local Collaboration and GitLab Projection](../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md)
-1. [BP-024: Full Mechanism Coverage and Convergence Map](../operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md)
-1. [BP-025: Kernel Convergence and Residue Erasure](../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md)
+1. [BP-023: Subject-Transition Kernel Blueprint][ref-2]
+1. ADR-039: Unified Subject-Transition Kernel and Docker-First Local Persistence ([source][ref-3])
+1. [ADR-041: MECE Package Ontology and Extension Modes][ref-4]
+1. [DEC-009: Worktree-First Local Collaboration and GitLab Projection][ref-5]
+1. [BP-024: Full Mechanism Coverage and Convergence Map][ref-6]
+1. [BP-025: Kernel Convergence and Residue Erasure][ref-7]
 
 ### Package Inventory (auto-generated)
 
 <!-- DOC-AUTO: package_inventory -->
 
-| Package                   | Path                                                                                   |
+| Package                   | Location                                                                               |
 | ------------------------- | -------------------------------------------------------------------------------------- |
+| `di-effect-adapters`      | [`packages/di-effect-adapters`](../../packages/di-effect-adapters/README.md)           |
 | `di-effect-ai`            | [`packages/di-effect-ai`](../../packages/di-effect-ai/README.md)                       |
-| `di-effect-api`           | [`packages/di-effect-api`](../../packages/di-effect-api/README.md)                     |
-| `di-effect-async`         | [`packages/di-effect-async`](../../packages/di-effect-async/README.md)                 |
 | `di-effect-cli`           | [`packages/di-effect-cli`](../../packages/di-effect-cli/README.md)                     |
-| `di-effect-cloud`         | [`packages/di-effect-cloud`](../../packages/di-effect-cloud/README.md)                 |
-| `di-effect-collections`   | [`packages/di-effect-collections`](../../packages/di-effect-collections/README.md)     |
 | `di-effect-compat`        | [`packages/di-effect-compat`](../../packages/di-effect-compat/README.md)               |
 | `di-effect-contracts`     | [`packages/di-effect-contracts`](../../packages/di-effect-contracts/README.md)         |
 | `di-effect-core`          | [`packages/di-effect-core`](../../packages/di-effect-core/README.md)                   |
 | `di-effect-data`          | [`packages/di-effect-data`](../../packages/di-effect-data/README.md)                   |
-| `di-effect-dataeng`       | [`packages/di-effect-dataeng`](../../packages/di-effect-dataeng/README.md)             |
-| `di-effect-dataframe`     | [`packages/di-effect-dataframe`](../../packages/di-effect-dataframe/README.md)         |
-| `di-effect-db`            | [`packages/di-effect-db`](../../packages/di-effect-db/README.md)                       |
-| `di-effect-distributed`   | [`packages/di-effect-distributed`](../../packages/di-effect-distributed/README.md)     |
-| `di-effect-events`        | [`packages/di-effect-events`](../../packages/di-effect-events/README.md)               |
-| `di-effect-fp`            | [`packages/di-effect-fp`](../../packages/di-effect-fp/README.md)                       |
 | `di-effect-governance`    | [`packages/di-effect-governance`](../../packages/di-effect-governance/README.md)       |
 | `di-effect-observability` | [`packages/di-effect-observability`](../../packages/di-effect-observability/README.md) |
 | `di-effect-orchestration` | [`packages/di-effect-orchestration`](../../packages/di-effect-orchestration/README.md) |
-| `di-effect-perf`          | [`packages/di-effect-perf`](../../packages/di-effect-perf/README.md)                   |
-| `di-effect-reactive`      | [`packages/di-effect-reactive`](../../packages/di-effect-reactive/README.md)           |
-| `di-effect-saga`          | [`packages/di-effect-saga`](../../packages/di-effect-saga/README.md)                   |
 | `di-effect-security`      | [`packages/di-effect-security`](../../packages/di-effect-security/README.md)           |
-| `di-effect-serialization` | [`packages/di-effect-serialization`](../../packages/di-effect-serialization/README.md) |
 | `di-effect-stdlib`        | [`packages/di-effect-stdlib`](../../packages/di-effect-stdlib/README.md)               |
-| `di-effect-stream`        | [`packages/di-effect-stream`](../../packages/di-effect-stream/README.md)               |
-| `di-effect-system`        | [`packages/di-effect-system`](../../packages/di-effect-system/README.md)               |
+| `di-effect-surface`       | [`packages/di-effect-surface`](../../packages/di-effect-surface/README.md)             |
 | `di-effect-test`          | [`packages/di-effect-test`](../../packages/di-effect-test/README.md)                   |
-| `di-effect-text`          | [`packages/di-effect-text`](../../packages/di-effect-text/README.md)                   |
 | `di-effect-tooling`       | [`packages/di-effect-tooling`](../../packages/di-effect-tooling/README.md)             |
-| `di-effect-validators`    | [`packages/di-effect-validators`](../../packages/di-effect-validators/README.md)       |
-| `di-effect-web`           | [`packages/di-effect-web`](../../packages/di-effect-web/README.md)                     |
 
 <!-- /DOC-AUTO -->
 
@@ -153,8 +148,8 @@ the parent file as the entry point.
 | [Hooks and Plugin System](implementation-reference/hooks-and-plugin-system.md) + [Testing and Acceptance Standards](implementation-reference/testing-and-acceptance-standards.md)                                                                                                        | Plugin system, testing standards               |
 | [Compilation Optimization and Caching](lifecycle-and-diagnostics.md#compilation-optimization-and-caching) + [Lifecycle and Diagnostics](lifecycle-and-diagnostics-runtime.md)                                                                                                            | Performance and diagnostics implementation     |
 | [Implementation Guide](implementation-roadmap.md)                                                                                                                                                                                                                                        | 178                                            |
-| [Architecture Decision Records (ADR)](../adr/README.md)                                                                                                                                                                                                                                  | 202                                            |
-| [Planning Directory](../planning/README.md)                                                                                                                                                                                                                                              | 61                                             |
+| [Architecture Decision Records (ADR)](../adr/README.md)                                                                                                                                                                                                                                  | 200                                            |
+| [Planning Directory](../planning/README.md)                                                                                                                                                                                                                                              | 102                                            |
 
 ### ADR Summary
 
@@ -165,39 +160,9 @@ the parent file as the entry point.
 
 #### Module structure (core runtime)
 
-Source: [`packages/di-effect-core/src/di_effect_core`](../../packages/di-effect-core/src/di_effect_core) (auto-generated).
+Source: [`packages/di-effect-core/src/di_effect_core`][ref-8] (auto-generated).
 
 <!-- DOC-AUTO: core_module_tree -->
-
-```text
-di_effect_core/
-  collections/
-  compiler/
-  computation/
-  concurrency/
-  config/
-  diagnostics/
-  events/
-  exceptions/
-  graph/
-  hooks/
-  injector/
-  keys/
-  markers/
-  normalize/
-  optional/
-  policy/
-  registry/
-  result/
-  runtime/
-  scope/
-  serde/
-  typing/
-  __init__.py
-  constants.py
-  py.typed
-  types.py
-```
 
 <!-- /DOC-AUTO -->
 
@@ -236,23 +201,6 @@ flowchart LR
 #### Test layout
 
 <!-- DOC-AUTO: test_layout_tree -->
-
-```text
-tests/
-  benchmarks/
-  e2e/
-  integration/
-  property/
-  snapshots/
-  unit/
-  __init__.py
-  _allure.py
-  _connector_test_support.py
-  _factories.py
-  _snapshots.py
-  allure_categories.json
-  conftest.py
-```
 
 <!-- /DOC-AUTO -->
 
@@ -302,27 +250,28 @@ Historical change logs and prior fix notes are maintained in release notes and A
 
 This entry point keeps stable anchors and links to focused section files.
 
-- [Minimal Onboarding Path (Week 1)](framework-overview-foundations-and-concepts.md#minimal-onboarding-path-week-1)
-- [Why This Framework](framework-overview-foundations-and-concepts.md#why-this-framework)
+- [Minimal Onboarding Path (Week 1)][ref-9]
+- [Why This Framework][ref-10]
 - [Core Concepts](framework-overview-foundations-and-concepts.md#core-concepts)
 - [Quick Start](framework-overview-quick-start-and-api-reference.md#quick-start)
-- [ADR Decision Summary](framework-overview-quick-start-and-api-reference.md#adr-decision-summary)
+- [ADR Decision Summary][ref-11]
 - [API Reference](framework-overview-quick-start-and-api-reference.md#api-reference)
 - [Quick Start Guide](framework-overview-quick-start-and-examples.md#quick-start-guide)
 - [Examples and FAQ](framework-overview-quick-start-and-examples.md#examples-and-faq)
-- [Examples and FAQ Appendix](framework-overview-quick-start-and-examples.md#examples-and-faq-appendix)
+- [Examples and FAQ Appendix][ref-12]
 
 ---
 
 ## Minimal Onboarding Path (Week 1)
 
-Complete section: [Minimal Onboarding Path (Week 1)](framework-overview-foundations-and-concepts.md#minimal-onboarding-path-week-1).
+Complete section: [Minimal Onboarding Path (Week 1)][ref-13].
 
 ---
 
 ## Why This Framework
 
-Complete section: [Why This Framework](framework-overview-foundations-and-concepts.md#why-this-framework).
+Complete section:
+[Why This Framework](framework-overview-foundations-and-concepts.md#why-this-framework).
 
 ---
 
@@ -340,28 +289,47 @@ Complete section: [Quick Start](framework-overview-quick-start-and-api-reference
 
 ## ADR Decision Summary
 
-Complete section: [ADR Decision Summary](framework-overview-quick-start-and-api-reference.md#adr-decision-summary).
+Complete section: [ADR Decision Summary][ref-14].
 
 ---
 
 ## API Reference
 
-Complete section: [API Reference](framework-overview-quick-start-and-api-reference.md#api-reference).
+Complete section:
+[API Reference](framework-overview-quick-start-and-api-reference.md#api-reference).
 
 ---
 
 ## Quick Start Guide
 
-Complete section: [Quick Start Guide](framework-overview-quick-start-and-examples.md#quick-start-guide).
+Complete section:
+[Quick Start Guide](framework-overview-quick-start-and-examples.md#quick-start-guide).
 
 ---
 
 ## Examples and FAQ
 
-Complete section: [Examples and FAQ](framework-overview-quick-start-and-examples.md#examples-and-faq).
+Complete section:
+[Examples and FAQ](framework-overview-quick-start-and-examples.md#examples-and-faq).
 
 ---
 
 ## Examples and FAQ Appendix
 
-Complete section: [Examples and FAQ Appendix](framework-overview-quick-start-and-examples.md#examples-and-faq-appendix).
+Complete section: [Examples and FAQ Appendix][ref-15].
+
+[ref-1]: #di--effect-framework---project-status-report
+[ref-10]: framework-overview-foundations-and-concepts.md#why-this-framework
+[ref-11]: framework-overview-quick-start-and-api-reference.md#adr-decision-summary
+[ref-12]: framework-overview-quick-start-and-examples.md#examples-and-faq-appendix
+[ref-13]: framework-overview-foundations-and-concepts.md#minimal-onboarding-path-week-1
+[ref-14]: framework-overview-quick-start-and-api-reference.md#adr-decision-summary
+[ref-15]: framework-overview-quick-start-and-examples.md#examples-and-faq-appendix
+[ref-2]: ../operations/blueprint/bp-023-subject-transition-kernel-blueprint.md
+[ref-3]: ../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
+[ref-4]: ../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md
+[ref-5]: ../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
+[ref-6]: ../operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md
+[ref-7]: ../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md
+[ref-8]: ../../packages/di-effect-core/src/di_effect_core
+[ref-9]: framework-overview-foundations-and-concepts.md#minimal-onboarding-path-week-1

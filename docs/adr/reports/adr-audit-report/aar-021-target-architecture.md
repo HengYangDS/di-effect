@@ -22,7 +22,8 @@
 - Lifecycle protocol is explicit: optional `__post_init__` and `__pre_destroy__` or context manager
   hooks are invoked deterministically.
 - ScopedCache is default; GlobalCache is optional and separate.
-- HybridCache is optional, gated by profiling, in `di-effect-perf`.
+- HybridCache is optional, gated by profiling, in `di-effect-core.runtime` with optional
+  provider-backed activation in `di-effect-adapters.redis`.
 
 ### Field Capability Absorption - No Facade
 
@@ -45,7 +46,7 @@
 
 - Core exposes Result and Effect as the only FP abstractions.
 - Computation is a policy wrapper over Effect, not an FP abstraction.
-- IO/State/Reader/Writer live in extensions (di-effect-fp) and compile to Effect.
+- IO/State/Reader/Writer live in `di-effect-core.computation` and compile to Effect.
 - No HKT or typeclass machinery in core; use explicit adapters.
 
 ### Concurrency and Thread Safety
@@ -57,13 +58,13 @@
 ### Compatibility Boundary
 
 - `di-effect-compat` owns backports and backends.
-- Core depends on compat directly; compat is the public import path.
+- Core depends on compat directly; `di-effect-compat` is the public import path.
 - Public imports for backports live in
   `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` (importlib.metadata
-  via `di_effect_compat.metadata`); backend selectors live in `di_effect_compat.map_backend`; core
-  does not re-export them.
-- Re-exports are not allowed outside the compat boundary; migrations update import paths directly,
-  with explicit deprecation notices in SSOT when required.
+  via `di_effect_compat.packaging.distribution`); backend selectors live in
+  `di_effect_compat.runtime.map_backend`; core does not re-export them.
+- Re-exports are not allowed outside the Python-portability boundary; migrations update import paths
+  directly, with explicit deprecation notices in SSOT when required.
 - di-effect-stdlib depends on compat and may depend on core types; core does not depend on stdlib.
 - Avoid duplicate public surfaces: core must not re-export extension adapters, optional dependency
   shims, or pipeline DSL objects.
@@ -90,10 +91,8 @@
 - Diagnostics are data-only; payload details follow ADR-007/028.
 - App surface is minimal: Registry, Graph, Injector, and Result are sufficient; no facade is
   required.
-- App-layer minimization patterns live in [Enterprise
-  Positioning](../../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
-  and [Code Examples](../../../guides/usage/code-examples.md); keep them extension-free by
-  default.
+- App-layer minimization patterns live in [Enterprise Positioning][ref-1] and
+  [Code Examples](../../../guides/usage/code-examples.md); keep them extension-free by default.
 
 ### Readability, Maintainability, Extensibility
 
@@ -126,6 +125,7 @@
 - Data quality and schema: Great Expectations, Soda, Pandera, PyArrow.
 - Lineage and catalog: OpenLineage, DataHub, OpenMetadata.
 - Governance and policy: PII redaction, RBAC, audit controls.
-- See [Ecosystem Plan (Monorepo + Extensions)](../../../planning/ecosystem/eco-001-ecosystem-plan.md) for the
-  full
-  package panorama.
+- See [Ecosystem Plan (Monorepo + Extensions)][ref-2] for the full package panorama.
+
+[ref-1]: ../../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
+[ref-2]: ../../../planning/archive/eco-001-ecosystem-plan.md

@@ -7,16 +7,16 @@
 from typing import Any
 from typing import Dict
 
-from di_effect_db.dolphindb.client import create_dolphindb_session
-from di_effect_db.dolphindb.config import DdbConfig
-from di_effect_db.duckdb import create_duckdb_connection
-from di_effect_db.mssql import create_mssql_connection
-from di_effect_db.mysql import create_mysql_connection
-from di_effect_db.postgres import create_postgres_connection
-from di_effect_db.redis import create_redis_client
-from di_effect_stream.kafka import create_kafka_consumer
-from di_effect_stream.kafka import create_kafka_producer
-from di_effect_stream.rabbitmq import create_rabbitmq_connection
+from di_effect_adapters.cache.redis import create_redis_client
+from di_effect_adapters.database.backends.duckdb import create_duckdb_connection
+from di_effect_adapters.database.backends.mssql import create_mssql_connection
+from di_effect_adapters.database.backends.mysql import create_mysql_connection
+from di_effect_adapters.database.backends.postgres import create_postgres_connection
+from di_effect_adapters.database.dolphindb.config.connection.profile import DdbConnectionConfig
+from di_effect_adapters.database.dolphindb.sessions.factory import create_dolphindb_session
+from di_effect_orchestration.stream.kafka import create_kafka_consumer
+from di_effect_orchestration.stream.kafka import create_kafka_producer
+from di_effect_orchestration.stream.rabbitmq import create_rabbitmq_connection
 from examples.data_ingestion._database.constants import DOLPHINDB_URL
 from examples.data_ingestion._database.constants import DUCKDB_PATH
 from examples.data_ingestion._database.constants import DUCKDB_READ_ONLY
@@ -68,7 +68,7 @@ def build_connector_demo() -> Dict[str, Any]:
         read_only=DUCKDB_READ_ONLY,
     )
     dolphindb = create_dolphindb_session(
-        DdbConfig(DOLPHINDB_URL),
+        DdbConnectionConfig(endpoint=DOLPHINDB_URL),
         module=_FakeDolphinDb,
     )
 

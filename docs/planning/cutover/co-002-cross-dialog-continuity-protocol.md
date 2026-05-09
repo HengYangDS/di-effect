@@ -8,7 +8,8 @@
 
 ## Purpose
 
-Guarantee recoverable execution when work moves across separate chat sessions, operators, or agent instances.
+Guarantee recoverable execution when work moves across separate chat sessions, operators, or agent
+instances.
 
 ---
 
@@ -16,9 +17,9 @@ Guarantee recoverable execution when work moves across separate chat sessions, o
 
 - `var/evidence/rollout/checkpoints/` for structured checkpoint snapshots.
 - `var/evidence/rollout/handoffs/` for concise human-readable handoff records.
-- task-scoped handoff JSON under the local agents runtime handoff directory.
-- task execution registry records under the local agents runtime state directory as compatibility
-  mirrors of the same continuity kernel.
+- task-scoped handoff JSON under the local control-plane runtime handoff directory.
+- task execution registry records under the local control-plane runtime state directory as
+  compatibility mirrors of the same continuity kernel.
 - OpenSpec references for every accepted design or scope change.
 
 ---
@@ -51,9 +52,8 @@ Each handoff boundary must include:
 
 Task-scoped handoff JSON and rollout checkpoint JSON both embed the same `transition_capsule`.
 Execution registry records mirror that same capsule so runtime recovery can read continuity state
-without reparsing markdown or duplicating semantics in legacy handoff fields.
-Markdown handoff files are human-readable renderings of that continuity state, not a second truth
-source.
-The durable handoff locator is the JSON ref only. Markdown refs are compatibility residue, and the
-JSON locator must stay durable because the local agents runtime may be externalized through
-`AGENTS_DIR` instead of living under one repo-relative default path.
+without reparsing markdown or duplicating semantics in historical handoff fields. Markdown handoff
+files are human-readable renderings of that continuity state, not a second truth source. The durable
+handoff locator is the JSON ref only. Markdown refs are compatibility residue, and the JSON locator
+must stay durable because the local control-plane runtime may be externalized through
+`CONTROL_PLANE_RUNTIME_DIR` instead of living under one repo-relative default path.

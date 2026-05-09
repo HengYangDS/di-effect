@@ -24,8 +24,8 @@ implementation:
 
 **Related document**:
 
-- [Core Type Implementation](core-type-implementation.md) - core type definitions
-  (Effect, Result, Computation)
+- [Core Type Implementation](core-type-implementation.md) - core type definitions (Effect, Result,
+  Computation)
 
 **Key ADRs applied**:
 
@@ -136,7 +136,7 @@ from typing import Dict
 from typing import Optional
 from typing import Tuple
 
-import di_effect_compat.attrs as attrs
+import di_effect_compat.runtime.attrs as attrs
 from di_effect_core.keys.core import DepKey
 
 
@@ -186,7 +186,7 @@ from typing import Optional
 from di_effect_core.graph.core import DependencyGraph
 from di_effect_core.hooks.core import HookManager
 from di_effect_core.injector.config import DIConfig
-from di_effect_core.registry.registry import Registry
+from di_effect_core.registry.core import Registry
 
 
 class Injector:
@@ -216,8 +216,8 @@ from typing import Optional
 from di_effect_core.graph.core import DependencyGraph
 from di_effect_core.hooks.core import HookManager
 from di_effect_core.injector.config import DIConfig
-from di_effect_core.injector.core import Injector
-from di_effect_core.registry.registry import Registry
+from di_effect_core.injector.variants.core import Injector
+from di_effect_core.registry.core import Registry
 
 
 class ThreadSafeInjector(Injector):
@@ -258,10 +258,10 @@ class AsyncInjector:
 Key module entrypoints:
 
 - [`graph/core.py`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py)
-- [`injector/core.py`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py)
-- [`registry/registration.py`](../../../packages/di-effect-core/src/di_effect_core/registry/registration.py)
-- [`compiler/core.py`](../../../packages/di-effect-core/src/di_effect_core/compiler/core.py)
-- [`scope/manager.py`](../../../packages/di-effect-core/src/di_effect_core/scope/manager.py)
+- [`injector/core.py`][ref-1]
+- [`registry/registration.py`][ref-2]
+- [`compiler/core.py`][ref-3]
+- [`scope/manager.py`][ref-4]
 
 ```text
 Module Path Purpose
@@ -270,7 +270,7 @@ injector/ Core injector + thread/async variants + services
 registry/ Registration and scope metadata
 compiler/ ExecutionPlan and spec plan support
 scope/ Scope manager + helpers
-Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
+Line counts are tracked via `di-effect docs check quality doc-metrics`.
 ```
 
 ---
@@ -301,3 +301,8 @@ Read [Utility Implementations](utility-implementations.md) for:
 - Hooks/Plugins extension mechanisms
 - Testing standards (failure scenarios, performance checks)
 - Completeness checks (ADR coverage, code stats)
+
+[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
+[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/registry/registration.py
+[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/compiler/core.py
+[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/scope/manager.py

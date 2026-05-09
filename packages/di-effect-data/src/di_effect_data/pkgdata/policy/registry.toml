@@ -142,6 +142,20 @@ purpose = "Trigger event identifier."
 example = "ds://orders_raw"
 
 [[keys]]
+key = "event.id"
+scope = "pipeline"
+type = "str"
+purpose = "Unique event identifier used for deterministic event run keys."
+example = "evt_01HYZ"
+
+[[keys]]
+key = "event.partition"
+scope = "pipeline"
+type = "str"
+purpose = "Optional event partition value appended to deterministic event run keys."
+example = "2026-01-02"
+
+[[keys]]
 key = "obs.freshness_sla_s"
 scope = "pipeline"
 type = "int"
@@ -397,7 +411,7 @@ scope = "step"
 type = "enum"
 purpose = "Source type."
 example = "rdbms"
-enum = ["rdbms", "duckdb", "file", "ftp", "s3", "oss", "api", "redis", "binlog", "kafka", "memmap", "dolphindb"]
+enum = ["rdbms", "duckdb", "file", "ftp", "sftp", "s3", "oss", "api", "redis", "binlog", "kafka", "memmap", "dolphindb"]
 
 [[keys]]
 key = "source.path"
@@ -434,6 +448,27 @@ type = "enum"
 purpose = "Source format."
 example = "parquet"
 enum = ["csv", "parquet", "feather", "json", "jsonl", "binlog-jsonl"]
+
+[[keys]]
+key = "source.mysql.database"
+scope = "step"
+type = "str"
+purpose = "Origin MySQL database for binlog-backed sources."
+example = "market_ods"
+
+[[keys]]
+key = "source.mysql.table"
+scope = "step"
+type = "str"
+purpose = "Origin MySQL table or table-set descriptor for binlog-backed sources."
+example = "daily_bars"
+
+[[keys]]
+key = "source.mysql.server_id"
+scope = "step"
+type = "int"
+purpose = "Origin MySQL server identifier for binlog-backed sources."
+example = 11
 
 [[keys]]
 key = "memmap.dtype"
@@ -614,7 +649,7 @@ scope = "step"
 type = "enum"
 purpose = "Sink type."
 example = "file"
-enum = ["file", "s3", "oss", "ftp", "duckdb", "dolphindb", "rdbms", "memmap"]
+enum = ["file", "s3", "oss", "ftp", "sftp", "duckdb", "dolphindb", "rdbms", "memmap"]
 
 [[keys]]
 key = "sink.path"

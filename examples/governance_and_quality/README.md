@@ -40,7 +40,6 @@ pipelines, and integrate with enterprise data catalogs like DataHub.
 # Core packages
 pip install -e packages/di-effect-core
 pip install -e packages/di-effect-data
-pip install -e packages/di-effect-dataeng
 pip install -e packages/di-effect-governance
 
 # Optional: Data quality engines
@@ -86,12 +85,14 @@ pip install acryl-datahub        # For DataHub catalog emission
 #### Key Pattern\*\*: \*\*Unified Quality + Lineage
 
 ```python
-from di_effect_data.data_map import build_data_map_snapshot
-from di_effect_dataeng.quality.core import run_quality_checks
-from di_effect_dataeng.quality.engines import run_great_expectations_checks
-from di_effect_dataeng.quality.engines import run_soda_checks
+from di_effect_data.artifacts.snapshots.data_map import build_data_map_snapshot
+from di_effect_data.quality.definitions import run_quality_checks
+from di_effect_data.quality.engines import run_great_expectations_checks
+from di_effect_data.quality.engines import run_soda_checks
 from di_effect_core.graph.lineage import LineageGraph
-from examples.quant_scenarios.daily_factor_pipeline import _build_quant_daily_pipeline
+from examples.quant_scenarios._daily_factor_pipeline._pipeline.pipelines import (
+    _build_quant_daily_pipeline,
+)
 
 # Step 1: Generate data map snapshot
 spec = _build_quant_daily_pipeline(...)
@@ -153,7 +154,7 @@ flowchart TB
 **Run**:
 
 ```bash
-python -m examples.governance_and_quality.quality_lineage
+di-effect repo workflow examples --example examples.governance_and_quality.quality_lineage
 
 # Output:
 # name: quant_daily_pipeline
@@ -211,7 +212,7 @@ python -m examples.governance_and_quality.quality_lineage
 #### Key Pattern\*\*: \*\*Critical Path Monitoring
 
 ```python
-from di_effect_data.data_map import build_data_map_snapshot
+from di_effect_data.artifacts.snapshots.data_map import build_data_map_snapshot
 from examples.solutions.data_platform._shared._data_map_health import (
     apply_health_template,
 )
@@ -269,7 +270,7 @@ apply_health_template(snapshot, "ds://market/minute_rt")
 **Run**:
 
 ```bash
-python -m examples.governance_and_quality.hotpath_monitoring
+di-effect repo workflow examples --example examples.governance_and_quality.hotpath_monitoring
 
 # Output:
 # name: hot_path_health_snapshot
@@ -335,10 +336,10 @@ availability.labels(dataset="minute_rt").set(0.9999)
 #### Key Pattern\*\*: \*\*Catalog Auto-Sync
 
 ```python
-from di_effect_governance.assets import DataAssetRef
-from di_effect_governance.catalog import CatalogEntry
-from di_effect_governance.datahub import build_datahub_catalog_payload
-from di_effect_governance.datahub import emit_datahub_catalog
+from di_effect_governance.catalog.assets import DataAssetRef
+from di_effect_governance.catalog.core import CatalogEntry
+from di_effect_governance.catalog.datahub import build_datahub_catalog_payload
+from di_effect_governance.catalog.datahub import emit_datahub_catalog
 
 # Define catalog entry
 entry = CatalogEntry(
@@ -376,7 +377,7 @@ emit_datahub_catalog(
 
 ```bash
 # Dry-run (generate payloads without emitting)
-python -m examples.governance_and_quality.datahub_integration
+di-effect repo workflow examples --example examples.governance_and_quality.datahub_integration
 
 # Output:
 # entries: 2
@@ -388,7 +389,7 @@ python -m examples.governance_and_quality.datahub_integration
 # Emit to DataHub instance
 DI_EFFECT_DATAHUB_EMIT=true \
 DI_EFFECT_DATAHUB_URL=http://localhost:8086 \
-python -m examples.governance_and_quality.datahub_integration
+di-effect repo workflow examples --example examples.governance_and_quality.datahub_integration
 
 # Output:
 # entries: 2
@@ -469,7 +470,7 @@ Jump directly to [`quality_lineage.py`](#quality_lineagepy) for the complete pat
 
 ```python
 # After deploying pipeline, auto-sync catalog
-from di_effect_governance.datahub import emit_datahub_catalog
+from di_effect_governance.catalog.datahub import emit_datahub_catalog
 
 # In CI/CD pipeline
 for entry in extract_catalog_entries(pipeline_spec):
@@ -518,27 +519,32 @@ push_to_gateway(
 **Implementation**:
 
 ```python
-# In daily orchestration (Airflow/Dagster)
-@dag(schedule_interval="@daily")
-def daily_quality_validation():
-    # Step 1: Run pipeline
-    pipeline_result = run_quant_daily_pipeline()
+from di_effect_data.artifacts.snapshots.data_map import build_data_map_snapshot
+from di_effect_orchestration.platforms.airflow import AirflowAdapter
+from di_effect_orchestration.runtime.compilation import compile_orchestration_source
+from examples.quant_scenarios._daily_factor_pipeline._pipeline.pipelines import (
+    _build_quant_daily_pipeline,
+)
 
-    # Step 2: Extract data map
-    snapshot = build_data_map_snapshot(pipeline_result.spec)
+# Step 1: Build the canonical spec once
+spec = _build_quant_daily_pipeline(...)
 
-    # Step 3: Run quality checks on all datasets
-    for dataset in snapshot["datasets"]:
-        rows = load_dataset(dataset["name"])
-        checks = resolve_quality_checks(
-            ("row_count", "schema", "nulls"),
-            params={"row_count": {"min_rows": 100}},
-        )
-        report = run_quality_checks(rows, checks)
+# Step 2: Compile orchestration semantics once, then project into the orchestrator surface
+compiled = compile_orchestration_source(spec, None)
+projected_dag = AirflowAdapter(export_format="dag").export(compiled)
 
-        # Step 4: Alert on failures
-        if not report.ok:
-            send_alert(dataset["name"], report.failures)
+# Step 3: Execute and assess quality against the same canonical spec
+run_quant_daily_pipeline(spec)
+snapshot = build_data_map_snapshot(spec)
+for dataset in snapshot["datasets"]:
+    rows = load_dataset(dataset["name"])
+    checks = resolve_quality_checks(
+        ("row_count", "schema", "nulls"),
+        params={"row_count": {"min_rows": 100}},
+    )
+    report = run_quality_checks(rows, checks)
+    if not report.ok:
+        send_alert(dataset["name"], report.failures)
 ```
 
 **Production Metrics**:
@@ -807,15 +813,13 @@ def extract_bars(): ...
 
 ### API Documentation
 
-- **Governance API**:
-  [`di_effect_governance`](../../packages/di-effect-governance/src/di_effect_governance/__init__.py)
+- **Governance API**: [`di_effect_governance`][ref-1]
 
   - `LineageGraph` - Lineage tracking
   - `CatalogEntry` - Catalog metadata
   - `emit_datahub_catalog()` - DataHub integration
 
-- **Quality API**:
-  [`di_effect_dataeng.quality`](../../packages/di-effect-dataeng/src/di_effect_dataeng/quality/__init__.py)
+- **Quality API**: [`di_effect_data.quality`][ref-2] and [`di_effect_data.quality.engines`][ref-3]
 
   - `run_quality_checks()` - Builtin checks
   - `run_great_expectations_checks()` - GE integration
@@ -854,5 +858,8 @@ After mastering governance and quality:
 - Real-time quality monitoring
 - Streaming lineage updates
 
-**Questions?** Open an issue with the `governance` label:
-[Issue Guide](../CONTRIBUTING.md)
+**Questions?** Open an issue with the `governance` label: [Issue Guide](../CONTRIBUTING.md)
+
+[ref-1]: ../../packages/di-effect-governance/src/di_effect_governance/__init__.py
+[ref-2]: ../../packages/di-effect-data/src/di_effect_data/quality/definitions.py
+[ref-3]: ../../packages/di-effect-data/src/di_effect_data/quality/engines.py

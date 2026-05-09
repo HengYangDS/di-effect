@@ -14,7 +14,7 @@ from di_effect_core.events.payloads import plan_event
 from di_effect_core.events.payloads import scope_event
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -23,7 +23,7 @@ class _Error(Exception):
 
 
 class _Plan:
-    def __init__(self):
+    def __init__(self) -> None:
         self.plan_id = 'plan-1'
         self.computation = object()
         self.dependencies = ['a']
@@ -37,7 +37,7 @@ class _Plan:
 # ============================================================================
 
 
-def test_dependency_event_payload_and_error_code():
+def test_dependency_event_payload_and_error_code() -> None:
     ctx = {'path': ['a'], 'backend.map': 'immutables'}
     event = dependency_event(
         'di.resolve.error',
@@ -54,7 +54,7 @@ def test_dependency_event_payload_and_error_code():
     assert payload['error_code'] == 'E-1'
 
 
-def test_dependency_event_payload_without_error():
+def test_dependency_event_payload_without_error() -> None:
     ctx = {'path': (), 'backend.map': 'immutables'}
     event = dependency_event('di.resolve.start', int, 'request', ctx)
     assert event.severity == SEVERITY_INFO
@@ -62,13 +62,13 @@ def test_dependency_event_payload_without_error():
     assert 'error' not in event.payload
 
 
-def test_computation_event_payload():
+def test_computation_event_payload() -> None:
     event = computation_event('di.computation.start', object(), {}, duration_ms=2.5)
     assert event.severity == SEVERITY_INFO
     assert event.payload['duration_ms'] == 2.5
 
 
-def test_plan_event_payload_and_error_code():
+def test_plan_event_payload_and_error_code() -> None:
     plan = _Plan()
     event = plan_event('di.plan.run', plan, {}, duration_ms=3.0, error=_Error('boom'))
     assert event.severity == SEVERITY_ERROR
@@ -81,7 +81,7 @@ def test_plan_event_payload_and_error_code():
     assert payload['error_code'] == 'E-1'
 
 
-def test_plan_event_payload_without_error():
+def test_plan_event_payload_without_error() -> None:
     plan = _Plan()
     event = plan_event('di.plan.run', plan, {}, duration_ms=0.5)
     assert event.severity == SEVERITY_INFO
@@ -89,14 +89,14 @@ def test_plan_event_payload_without_error():
     assert 'error' not in event.payload
 
 
-def test_plan_event_payload_without_duration():
+def test_plan_event_payload_without_duration() -> None:
     plan = _Plan()
     event = plan_event('di.plan.run', plan, {})
     assert event.severity == SEVERITY_INFO
     assert 'duration_ms' not in event.payload
 
 
-def test_plan_cache_event_payload():
+def test_plan_cache_event_payload() -> None:
     event = plan_cache_event(
         'di.plan.prune',
         {},
@@ -110,13 +110,13 @@ def test_plan_cache_event_payload():
     assert event.payload['reason'] == 'manual'
 
 
-def test_plan_cache_event_payload_defaults():
+def test_plan_cache_event_payload_defaults() -> None:
     event = plan_cache_event('di.plan.prune', {}, removed=0, remaining=1, mode='valid')
     assert 'plan_ids' not in event.payload
     assert 'reason' not in event.payload
 
 
-def test_scope_event_payload():
+def test_scope_event_payload() -> None:
     event = scope_event(
         'di.scope.enter',
         'request',
@@ -129,14 +129,14 @@ def test_scope_event_payload():
     assert payload['stats']['count'] == 2
 
 
-def test_scope_event_payload_without_optional_fields():
+def test_scope_event_payload_without_optional_fields() -> None:
     event = scope_event('di.scope.enter', 'request', {})
     assert event.payload['scope'] == 'request'
     assert 'bindings' not in event.payload
     assert 'stats' not in event.payload
 
 
-def test_optional_event_payload():
+def test_optional_event_payload() -> None:
     event = optional_event(
         'di.optional.resolve',
         package='pkg',
@@ -150,7 +150,7 @@ def test_optional_event_payload():
     assert event.payload['error_code'] == 'E-1'
 
 
-def test_optional_event_payload_without_error():
+def test_optional_event_payload_without_error() -> None:
     event = optional_event(
         'di.optional.resolve',
         package='pkg',
@@ -164,7 +164,7 @@ def test_optional_event_payload_without_error():
     assert 'error' not in event.payload
 
 
-def test_optional_event_payload_error_without_code():
+def test_optional_event_payload_error_without_code() -> None:
     class _NoCodeError(Exception):
         pass
 

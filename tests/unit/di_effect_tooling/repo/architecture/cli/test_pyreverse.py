@@ -1,0 +1,44 @@
+"""Tests for the pyreverse CLI runtime."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+import pytest
+
+import di_effect_tooling.repo.architecture.cli.pyreverse as module
+from tests._namespace import TestNamespace
+from tests.unit.di_effect_tooling.support.command_kernel import assert_main_delegates_to_run_app
+from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_run_emits_output_directory(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module,
+        'run_pyreverse',
+        lambda **kwargs: (0, tmp_path / 'var' / 'artifacts' / 'diagrams' / 'pyreverse'),
+    )
+    messages = capture_emit_lines(monkeypatch, module)
+
+    exit_code = module.run(
+        TestNamespace(
+            packages=['di_effect_core'],
+            output_dir='var/artifacts/diagrams/pyreverse',
+            project='di-effect',
+            output_format='mmd',
+        )
+    )
+
+    assert exit_code == 0
+    assert messages == ['Output: var/artifacts/diagrams/pyreverse']
+
+
+def test_main_delegates_to_run_app(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert_main_delegates_to_run_app(monkeypatch, module)

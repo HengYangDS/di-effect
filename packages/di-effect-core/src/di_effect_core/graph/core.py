@@ -10,6 +10,7 @@ Boundary: No resolution or execution.
 # ============================================================================
 
 import json
+import re
 from typing import Dict
 from typing import Iterable
 from typing import List
@@ -17,52 +18,38 @@ from typing import Optional
 from typing import Tuple
 from typing import cast
 
-from graphlib import CycleError
-from graphlib import TopologicalSorter
-
-import di_effect_compat.attrs as attrs  # noqa: PLR0402
-from di_effect_core.collections.pmap import PMap
-from di_effect_core.collections.pmap import pmap
+import di_effect_compat.runtime.attrs as attrs
+from di_effect_compat.runtime.map_backend import MapBackend
+from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_compat.stdlib.graphlib import CycleError
+from di_effect_compat.stdlib.graphlib import TopologicalSorter
 from di_effect_core.collections.pset import PSet
 from di_effect_core.collections.pset import pset
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.constants import MAX_DEPENDENCY_GRAPH_SIZE
-from di_effect_core.exceptions.cycle import DependencyCycleError
-from di_effect_core.exceptions.optional import DependencyError
-from di_effect_core.graph._shared import _cycle_from_exception
-from di_effect_core.graph._shared import _mermaid_id
-from di_effect_core.graph._shared import _node_id
-from di_effect_core.graph._shared import _node_name
-from di_effect_core.graph._shared import _normalize_cycles
-from di_effect_core.graph._shared import _normalize_scope_name
-from di_effect_core.graph.kernel import GraphEdge
-from di_effect_core.graph.kernel import GraphKernel
-from di_effect_core.graph.kernel import GraphNode
-from di_effect_core.graph.models import DependencyEdge
-from di_effect_core.graph.models import GraphStatistics
+from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
+from di_effect_core.exceptions.resolution.optional import DependencyError
+from di_effect_core.graph.edge import DependencyEdge
+from di_effect_core.graph.kernel.graph import GraphKernel
+from di_effect_core.graph.kernel.models import GraphEdge
+from di_effect_core.graph.kernel.models import GraphNode
+from di_effect_core.graph.stats import GraphStatistics
 from di_effect_core.keys.core import DepKey
-from di_effect_core.keys.metadata import key_metadata
-from di_effect_core.optional.core import optional
+from di_effect_core.keys.description import key_metadata
+from di_effect_core.keys.identity import key_display
+from di_effect_core.keys.identity import key_id
 from di_effect_core.optional.core import optional_available
+from di_effect_core.optional.probes import core_optional_dependency
+from di_effect_core.optional.registry import DEPENDENCY_NETWORKX
+from di_effect_core.optional.registry import DEPENDENCY_ORJSON
 from di_effect_core.registry.registration import Registration
-
-# ============================================================================
-# Dependency Guard
-# ============================================================================
-
-_ORJSON = optional('orjson')
-_NETWORKX = optional('networkx')
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = ['DependencyGraph']
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
+_ORJSON = core_optional_dependency(DEPENDENCY_ORJSON)
+_NETWORKX = core_optional_dependency(DEPENDENCY_NETWORKX)
 _NETWORKX_EXCEPTIONS = (
     AttributeError,
     DependencyError,
@@ -72,6 +59,8 @@ _NETWORKX_EXCEPTIONS = (
 )
 _DEPENDENCY_EDGE_KIND = 'depends_before'
 _DEPENDENCY_NODE_KIND = 'dependency'
+_CYCLE_ARGS_MIN = 2
+_CYCLE_ARGS_INDEX = 1
 
 # ============================================================================
 # Public API
@@ -83,8 +72,12 @@ class DependencyGraph:
     """Dependency graph with exports and statistics."""
 
     _nodes: PSet[DepKey] = attrs.field(factory=pset, alias='_nodes')
-    _edges: PMap[DepKey, PSet[DependencyEdge]] = attrs.field(factory=pmap, alias='_edges')
-    _registry: PMap[DepKey, Registration] = attrs.field(factory=pmap, alias='_registry')
+    _edges: MapBackend[DepKey, PSet[DependencyEdge]] = attrs.field(
+        factory=map_backend, alias='_edges'
+    )
+    _registry: MapBackend[DepKey, Registration] = attrs.field(
+        factory=map_backend, alias='_registry'
+    )
     _version: int = attrs.field(default=0, alias='_version')
     _max_size: Optional[int] = attrs.field(
         default=MAX_DEPENDENCY_GRAPH_SIZE,
@@ -98,20 +91,8 @@ class DependencyGraph:
         *,
         lazy: bool = False,
     ) -> 'DependencyGraph':
-        """Return a new graph with an added dependency edge.
-
-        Args:
-            dependent (DepKey): Node that depends on the dependency.
-            dependency (DepKey): Node being depended on.
-            lazy (bool): Whether the edge is lazy.
-
-        Returns:
-            DependencyGraph: New DependencyGraph with the edge added.
-
-        Raises:
-            GraphSizeExceededError: If adding nodes would exceed the configured limit.
-        """
-        from di_effect_core.exceptions.resource import GraphSizeExceededError
+        """Return a new graph with an added dependency edge."""
+        from di_effect_core.exceptions.runtime.capacity import GraphSizeExceededError
 
         current = self._edges.get(dependent, pset())
         edge = DependencyEdge(dependency=dependency, lazy=lazy)
@@ -139,15 +120,7 @@ class DependencyGraph:
         )
 
     def with_registration(self, dep_key: DepKey, reg: Registration) -> 'DependencyGraph':
-        """Return a new graph with updated registration metadata.
-
-        Args:
-            dep_key (DepKey): Dependency key to register.
-            reg (Registration): Registration to associate.
-
-        Returns:
-            DependencyGraph: New DependencyGraph with registry metadata updated.
-        """
+        """Return a new graph with updated registration metadata."""
         current = self._registry.get(dep_key)
         if current == reg:
             return self
@@ -161,24 +134,13 @@ class DependencyGraph:
         )
 
     def get_version(self) -> int:
-        """Return the current graph version.
-
-        Returns:
-            int: Computed result.
-        """
+        """Return the current graph version."""
         return self._version
 
     def _dependency_edges(
         self, *, include_lazy: bool = True
     ) -> Iterable[Tuple[DepKey, DepKey, bool]]:
-        """Return dependency edges.
-
-        Args:
-            include_lazy (bool): Input include lazy.
-
-        Yields:
-            Tuple[DepKey, DepKey, bool]: Computed result.
-        """
+        """Return dependency edges."""
         for dependent, dependencies in self._edges.items():
             for edge in dependencies:
                 if not include_lazy and edge.lazy:
@@ -186,11 +148,7 @@ class DependencyGraph:
                 yield (edge.dependency, dependent, edge.lazy)
 
     def edge_counts(self) -> dict:
-        """Return counts of total, strong, and lazy edges.
-
-        Returns:
-            dict: Dictionary with total/strong/lazy counts.
-        """
+        """Return counts of total, strong, and lazy edges."""
         total = 0
         lazy = 0
         for _dep, _dependent, is_lazy in self._dependency_edges(include_lazy=True):
@@ -204,17 +162,13 @@ class DependencyGraph:
         }
 
     def _strong_dependencies(self) -> Dict[DepKey, List[DepKey]]:
-        """Return strong dependencies.
-
-        Returns:
-            Dict[DepKey, List[DepKey]]: Computed result.
-        """
+        """Return strong dependencies."""
         deps: Dict[DepKey, List[DepKey]] = {node: [] for node in self._nodes}
         for dependent, dependencies in self._edges.items():
             strong = [edge.dependency for edge in dependencies if not edge.lazy]
             deps.setdefault(dependent, []).extend(strong)
         for key, values in deps.items():
-            deps[key] = sorted(values, key=_node_id)
+            deps[key] = sorted(values, key=key_id)
         return deps
 
     def _strong_kernel(self) -> Tuple[GraphKernel, Dict[str, DepKey]]:
@@ -222,14 +176,7 @@ class DependencyGraph:
         return _strong_kernel_for_graph(self)
 
     def topological_sort(self) -> List[DepKey]:
-        """Return nodes in topological order.
-
-        Returns:
-            List[DepKey]: List of dependency keys in dependency order.
-
-        Raises:
-            DependencyCycleError: When a cycle is detected.
-        """
+        """Return nodes in topological order."""
         kernel, node_index = self._strong_kernel()
         try:
             order = kernel.topological_sort(sorter_factory=TopologicalSorter)
@@ -243,11 +190,7 @@ class DependencyGraph:
             raise DependencyCycleError(cycle) from exc
 
     def detect_cycles(self) -> List[List[DepKey]]:
-        """Detect dependency cycles in the graph.
-
-        Returns:
-            List[List[DepKey]]: List containing one detected cycle, or empty list.
-        """
+        """Detect dependency cycles in the graph."""
         kernel, node_index = self._strong_kernel()
         cycles = kernel.detect_cycles(sorter_factory=TopologicalSorter)
         if not cycles:
@@ -256,14 +199,7 @@ class DependencyGraph:
         return [cycle] if cycle else []
 
     def detect_cycles_full(self) -> List[List[DepKey]]:
-        """Detect all cycles using optional networkx.
-
-        Returns:
-            List[List[DepKey]]: List of detected cycles.
-
-        Notes:
-            Falls back to single-cycle detection when networkx is unavailable.
-        """
+        """Detect all cycles using optional networkx."""
         if not optional_available(_NETWORKX):
             return self.detect_cycles()
         try:
@@ -279,19 +215,12 @@ class DependencyGraph:
         return _normalize_cycles(cycles)
 
     def to_mermaid(self, *, include_lazy: bool = True) -> str:
-        """Render the dependency graph in Mermaid format.
-
-        Args:
-            include_lazy (bool): Whether to include lazy edges.
-
-        Returns:
-            str: Mermaid flowchart description string.
-        """
+        """Render the dependency graph in Mermaid format."""
         lines = [
             '%%{init: {"theme": "neutral", "flowchart": {"curve": "basis", "padding": 25}}}%%',
             'flowchart TD',
         ]
-        nodes = sorted(self._nodes, key=_node_id)
+        nodes = sorted(self._nodes, key=key_id)
 
         for node in nodes:
             reg = self._registry.get(node)
@@ -300,7 +229,7 @@ class DependencyGraph:
 
         edges = sorted(
             self._dependency_edges(include_lazy=include_lazy),
-            key=lambda edge: (_node_id(edge[0]), _node_id(edge[1])),
+            key=lambda edge: (key_id(edge[0]), key_id(edge[1])),
         )
         for dep, dependent, lazy in edges:
             connector = '-.->' if lazy else '-->'
@@ -318,33 +247,26 @@ class DependencyGraph:
         return '\n'.join(lines)
 
     def to_json(self, *, include_lazy: bool = True) -> str:
-        """Serialize the dependency graph to JSON.
-
-        Args:
-            include_lazy (bool): Whether to include lazy edges.
-
-        Returns:
-            str: JSON string describing the graph.
-        """
-        nodes = sorted(self._nodes, key=_node_id)
+        """Serialize the dependency graph to JSON."""
+        nodes = sorted(self._nodes, key=key_id)
         edges = sorted(
             self._dependency_edges(include_lazy=include_lazy),
-            key=lambda edge: (_node_id(edge[0]), _node_id(edge[1])),
+            key=lambda edge: (key_id(edge[0]), key_id(edge[1])),
         )
 
         data = {
             'schema_version': '1.1',
             'nodes': [
                 {
-                    'id': _node_id(node),
-                    'key_id': _node_id(node),
+                    'id': key_id(node),
+                    'key_id': key_id(node),
                     'key': key_metadata(node),
                     'name': _node_name(node),
                     'scope': _normalize_scope_name(
                         self._registry[node].scope.value if node in self._registry else 'unknown'
                     ),
                     'dependencies': sorted(
-                        _node_id(edge.dependency)
+                        key_id(edge.dependency)
                         for edge in self._edges.get(node, pset())
                         if include_lazy or not edge.lazy
                     ),
@@ -352,7 +274,7 @@ class DependencyGraph:
                 for node in nodes
             ],
             'edges': [
-                {'from': _node_id(dep), 'to': _node_id(dependent), 'lazy': lazy}
+                {'from': key_id(dep), 'to': key_id(dependent), 'lazy': lazy}
                 for dep, dependent, lazy in edges
             ],
             'metadata': {
@@ -363,16 +285,8 @@ class DependencyGraph:
         return _dump_json(data)
 
     def get_statistics(self) -> GraphStatistics:
-        """Compute graph statistics for diagnostics.
-
-        Returns:
-            GraphStatistics: GraphStatistics with counts and complexity metrics.
-
-        Notes:
-            Performs cycle detection inline to avoid constructing a duplicate
-            ``TopologicalSorter`` (previously delegated to ``detect_cycles``).
-        """
-        nodes = sorted(self._nodes, key=_node_id)
+        """Compute graph statistics for diagnostics."""
+        nodes = sorted(self._nodes, key=key_id)
         edges = list(self._dependency_edges())
         dep_counts = dict.fromkeys(nodes, 0)
         scope_counts: Dict[str, int] = {}
@@ -390,7 +304,7 @@ class DependencyGraph:
         max_node = max(dep_counts, key=lambda item: dep_counts.get(item, 0), default=None)
         max_complexity = None
         if max_node is not None:
-            max_complexity = (_node_id(max_node), _node_name(max_node), dep_counts[max_node])
+            max_complexity = (key_id(max_node), _node_name(max_node), dep_counts[max_node])
 
         kernel, _node_index = self._strong_kernel()
         is_dag = not kernel.detect_cycles(sorter_factory=TopologicalSorter)
@@ -410,6 +324,59 @@ class DependencyGraph:
 # ============================================================================
 
 
+def _node_name(node: DepKey) -> str:
+    """Return the display label for a dependency node."""
+    display = key_metadata(node).get('display')
+    if isinstance(display, str) and display:
+        return display
+    return key_display(node)
+
+
+def _mermaid_id(node: DepKey) -> str:
+    """Return a Mermaid-safe node identifier."""
+    return re.sub(r'[^0-9A-Za-z_]', '_', key_id(node))
+
+
+def _normalize_scope_name(scope_name: str) -> str:
+    """Normalize scope labels used by graph renderers."""
+    if scope_name in ('scoped', 'request'):
+        return 'request'
+    return scope_name
+
+
+def _cycle_from_exception(exc: BaseException) -> List[DepKey]:
+    """Extract a cycle payload from graphlib exceptions when present."""
+    args = exc.args
+    if len(args) >= _CYCLE_ARGS_MIN and isinstance(args[_CYCLE_ARGS_INDEX], list):
+        return cast(List[DepKey], args[_CYCLE_ARGS_INDEX])
+    return []
+
+
+def _normalize_cycles(cycles: Iterable[Iterable[DepKey]]) -> List[List[DepKey]]:
+    """Normalize detected cycles into a stable sorted form."""
+    normalized = []
+    for cycle in cycles:
+        items = list(cycle)
+        if not items:
+            continue
+        normalized.append(_rotate_cycle(items))
+    normalized.sort(key=_cycle_sort_key)
+    return normalized
+
+
+def _rotate_cycle(nodes: List[DepKey]) -> List[DepKey]:
+    """Rotate a cycle so the lexicographically smallest node id comes first."""
+    ids = [key_id(node) for node in nodes]
+    min_id = min(ids)
+    start = ids.index(min_id)
+    return nodes[start:] + nodes[:start]
+
+
+def _cycle_sort_key(nodes: List[DepKey]) -> Tuple[str, ...]:
+    """Build the stable sort key for a normalized cycle."""
+    return tuple(key_id(node) for node in nodes)
+
+
 def _dependency_cycle_from_ids(
     node_index: Dict[str, DepKey],
     cycle_ids: Iterable[str],
@@ -424,14 +391,14 @@ def _strong_kernel_for_graph(graph: DependencyGraph) -> Tuple[GraphKernel, Dict[
     node_ids = set()
     edge_rows = []
 
-    for node in sorted(graph._nodes, key=_node_id):
-        node_id = _node_id(node)
+    for node in sorted(graph._nodes, key=key_id):
+        node_id = key_id(node)
         node_index[node_id] = node
         node_ids.add(node_id)
 
     for dependency, dependent, _lazy in graph._dependency_edges(include_lazy=False):
-        dependency_id = _node_id(dependency)
-        dependent_id = _node_id(dependent)
+        dependency_id = key_id(dependency)
+        dependent_id = key_id(dependent)
         if dependency_id not in node_index:
             node_index[dependency_id] = dependency
             node_ids.add(dependency_id)
@@ -456,14 +423,7 @@ def _strong_kernel_for_graph(graph: DependencyGraph) -> Tuple[GraphKernel, Dict[
 
 
 def _dump_json(data: dict) -> str:
-    """Return dump JSON.
-
-    Args:
-        data (dict): Input data.
-
-    Returns:
-        str: Computed result.
-    """
+    """Return dump JSON."""
     if not optional_available(_ORJSON):
         return json.dumps(data, indent=2, sort_keys=True)
     orjson = _ORJSON.require('DependencyGraph.to_json')

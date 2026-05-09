@@ -1,19 +1,22 @@
-"""Tests for observability resources."""
+"""Tests for di_effect_observability.runtime.resources."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-import types
+from typing import NoReturn
 
-import di_effect_observability.resources as resources_module
+import pytest
+
+import di_effect_observability.runtime.resources as resources_module
+from tests._namespace import TestNamespace
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_resources_without_psutil(monkeypatch):
+def test_resources_without_psutil(monkeypatch: pytest.MonkeyPatch) -> None:
     class Missing:
         available = False
 
@@ -24,22 +27,22 @@ def test_resources_without_psutil(monkeypatch):
     assert snapshot['rss_bytes'] is None
 
 
-def test_resources_with_psutil(monkeypatch):
+def test_resources_with_psutil(monkeypatch: pytest.MonkeyPatch) -> None:
     class DummyProcess:
-        def __init__(self, pid):
+        def __init__(self, pid: object) -> None:
             self.pid = pid
 
-        def memory_info(self):
-            return types.SimpleNamespace(rss=1234)
+        def memory_info(self) -> object:
+            return TestNamespace(rss=1234)
 
     class DummyPsutil:
         available = True
 
-        def require(self, _feature):
+        def require(self, _feature: object) -> object:
             return self
 
         @staticmethod
-        def cpu_count():
+        def cpu_count() -> int:
             return 8
 
     dummy = DummyPsutil()
@@ -52,18 +55,18 @@ def test_resources_with_psutil(monkeypatch):
     assert snapshot['rss_bytes'] == 1234
 
 
-def test_resources_psutil_fallbacks(monkeypatch):
+def test_resources_psutil_fallbacks(monkeypatch: pytest.MonkeyPatch) -> None:
     class DummyPsutil:
         available = True
 
-        def require(self, _feature):
+        def require(self, _feature: object) -> object:
             return self
 
         @staticmethod
-        def cpu_count():
+        def cpu_count() -> None:
             return None
 
-    def process(_pid):
+    def process(_pid: object) -> NoReturn:
         raise RuntimeError('boom')
 
     dummy = DummyPsutil()
@@ -74,15 +77,15 @@ def test_resources_psutil_fallbacks(monkeypatch):
     assert resources_module.memory_rss() is None
 
 
-def test_resources_psutil_exception(monkeypatch):
+def test_resources_psutil_exception(monkeypatch: pytest.MonkeyPatch) -> None:
     class DummyPsutil:
         available = True
 
-        def require(self, _feature):
+        def require(self, _feature: object) -> object:
             return self
 
         @staticmethod
-        def cpu_count():
+        def cpu_count() -> NoReturn:
             raise RuntimeError('boom')
 
     monkeypatch.setattr(resources_module, '_PSUTIL', DummyPsutil())

@@ -14,8 +14,8 @@ no longer describe the same canonical raw-import bans for governed compatibility
 - GIVEN a `compat` authority declares canonical ownership for one compatibility capability plus the
   raw runtime, stdlib, stdlib-symbol, backport, or script-TOML imports that must stay banned
 - WHEN the compat import proof gate evaluates policy convergence
-- THEN the proof baseline MUST fail if any declared raw-import ban is missing from
-  `compat_imports` policy
+- THEN the proof baseline MUST fail if any declared raw-import ban is missing from `compat_imports`
+  policy
 - AND maintainers MUST update the compat import policy before the authority change can merge
 
 #### Scenario: stdlib same-name authority is missing the shim ban

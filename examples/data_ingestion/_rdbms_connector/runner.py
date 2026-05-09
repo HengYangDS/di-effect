@@ -9,8 +9,8 @@ import tempfile
 from pathlib import Path
 from typing import Dict
 
-from di_effect_data.io_runtime import run_pipeline_with_io
-from di_effect_data.pipeline.plan import export_mermaid
+from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
+from di_effect_data.pipeline.plan.render import export_mermaid
 from examples.data_ingestion._rdbms_connector.constants import DB_FILENAME
 from examples.data_ingestion._rdbms_connector.constants import SINK_CSV_FILENAME
 from examples.data_ingestion._rdbms_connector.constants import SINK_DDB_FILENAME
@@ -19,7 +19,7 @@ from examples.data_ingestion._rdbms_connector.pipeline import build_rdbms_poc
 from examples.data_ingestion._rdbms_connector.sqlite import _bootstrap_sqlite
 
 # ============================================================================
-# Public API
+# Private Helpers
 # ============================================================================
 
 

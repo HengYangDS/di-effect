@@ -67,7 +67,8 @@ operational excellence and rapid incident resolution.
 
 ### For On-Call Engineers
 
-1. Review incident procedures: [operations-incident-escalation.md](operations-incident-escalation.md)
+1. Review incident procedures:
+   [operations-incident-escalation.md](operations-incident-escalation.md)
 1. Practice with drills: [operations-drill-checklist.md](operations-drill-checklist.md)
 1. Monitor risks: [operations-risk-monitoring.md](operations-risk-monitoring.md)
 

@@ -16,52 +16,15 @@ from typing import Mapping
 from typing import Optional
 from typing import Tuple
 
-from di_effect_tooling.repo.root_pyproject import load_repo_pyproject
-from di_effect_tooling.repo.root_pyproject import require_repo_pyproject_mapping
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'get_python_default',
-    'load_pyproject',
-    'load_python_config',
-    'parse_python_major_minor',
-    'require_python_config_value',
-    'require_python_config_version',
-]
+from di_effect_tooling.repo.config.pyproject import require_repo_pyproject_mapping
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def load_pyproject(root: Path) -> dict:
-    """Load pyproject.toml data from the repo root.
-
-    Args:
-        root (Path): Repository root.
-
-    Returns:
-        dict: Parsed pyproject.toml data.
-    """
-    return load_repo_pyproject(root)
-
-
 def load_python_config(root: Path) -> Dict[str, str]:
-    """Load the Python policy config from pyproject.
-
-    Args:
-        root (Path): Repository root.
-
-    Returns:
-        Dict[str, str]: Parsed Python policy configuration.
-
-    Raises:
-        TypeError: If the expected tool.di_effect.python mapping is missing or invalid.
-        ValueError: If any configured value is blank after trimming.
-    """
+    """Load the Python policy config from pyproject."""
     python_cfg = require_repo_pyproject_mapping(
         root,
         path=('tool', 'di_effect', 'python'),
@@ -84,19 +47,7 @@ def require_python_config_value(
     key: str,
     alternate_key: Optional[str] = None,
 ) -> str:
-    """Return one required Python policy value.
-
-    Args:
-        config (Mapping[str, str]): Policy mapping.
-        key (str): Configuration key.
-        alternate_key (Optional[str]): Alternate key to check if primary is missing.
-
-    Returns:
-        str: Configuration value.
-
-    Raises:
-        ValueError: If key is missing from config.
-    """
+    """Return one required Python policy value."""
     value = config.get(key)
     if value:
         return value
@@ -108,18 +59,7 @@ def require_python_config_value(
 
 
 def parse_python_major_minor(value: str, *, label: str) -> Tuple[int, int]:
-    """Parse major.minor components from one Python version string.
-
-    Args:
-        value (str): Version string.
-        label (str): Label for error messages.
-
-    Returns:
-        Tuple[int, int]: (major, minor) components.
-
-    Raises:
-        ValueError: If version string is invalid.
-    """
+    """Parse major.minor components from one Python version string."""
     parts = [int(item) for item in re.findall(r'\d+', value)[:2]]
     if not parts:
         raise ValueError(f'Invalid python version in {label}')
@@ -134,33 +74,17 @@ def require_python_config_version(
     key: str,
     alternate_key: Optional[str] = None,
 ) -> Tuple[int, int]:
-    """Return one required Python policy value parsed as major.minor.
-
-    Args:
-        config (Mapping[str, str]): Policy mapping.
-        key (str): Configuration key.
-        alternate_key (Optional[str]): Alternate key to check if primary is missing.
-
-    Returns:
-        Tuple[int, int]: Parsed (major, minor) version.
-    """
+    """Return one required Python policy value parsed as major.minor."""
     return parse_python_major_minor(
         require_python_config_value(
             config,
             key=key,
             alternate_key=alternate_key,
         ),
-        label='tool.di_effect.python.{0}'.format(key),
+        label=f'tool.di_effect.python.{key}',
     )
 
 
 def get_python_default(root: Path) -> str:
-    """Return the default Python version from policy config.
-
-    Args:
-        root (Path): Repository root.
-
-    Returns:
-        str: Default Python version string.
-    """
+    """Return the default Python version from policy config."""
     return require_python_config_value(load_python_config(root), key='default')

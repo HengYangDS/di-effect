@@ -23,7 +23,8 @@ reviewed collaboration stay logically identical instead of drifting into two dia
 
 ## What Changes
 
-- Keep `integrate_task_branch` as the local landing path for offline closure (`task/* -> dev -> master`).
+- Keep `integrate_task_branch` as the local landing path for offline closure
+  (`task/* -> dev -> master`).
 - Add one tracked submit-branch export surface that replays `task/*` through `integration/dev`,
   materializes `submit/*`, and optionally pushes that candidate branch for remote review.
 - Harden pre-push behavior so local-only `task/*` and `integration/*` branches are not published to
@@ -43,26 +44,39 @@ None.
 
 ### Modified Capabilities
 
-- `control-plane-coordination`: change=task branch publication MUST separate local execution,
-  local proof, remote candidate, and accepted integration branches; remote collaboration MUST use
-  tracked `submit/*` candidate branches instead of publishing `task/*` or `integration/*`; local
-  hooks and scripts MUST harden that contract so offline and online workflows share one branch
-  lifecycle model; facet:lifecycle=execution,validation; facet:surface=cli,hook,docs;
+- `control-plane-coordination`: change=task branch publication MUST separate local execution, local
+  proof, remote candidate, and accepted integration branches; remote collaboration MUST use tracked
+  `submit/*` candidate branches instead of publishing `task/*` or `integration/*`; local hooks and
+  scripts MUST harden that contract so offline and online workflows share one branch lifecycle
+  model; facet:lifecycle=execution,validation; facet:surface=cli,hook,docs;
   facet:consumer=human,agent; facet:authority=repo-local
 
 ---
 
 ## Impact
 
-- [`packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch_integration.py`](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch_integration.py)
-- [`scripts/git/integrate_task_branch.py`](../../../../scripts/git/integrate_task_branch.py)
-- [`scripts/git/export_submit_branch.py`](../../../../scripts/git/export_submit_branch.py)
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/integration` ([source][ref-1])
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli` `integrate_task_branch.py`
+  ([source][ref-2])
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli` `export_submit_branch.py`
+  ([source][ref-3])
 - [`.githooks/pre-push`](../../../../.githooks/pre-push)
-- [`tests/unit/di_effect_tooling/test_task_branch_integration.py`](../../../../tests/unit/di_effect_tooling/test_task_branch_integration.py)
-- [`tests/unit/scripts/test_integrate_task_branch.py`](../../../../tests/unit/scripts/test_integrate_task_branch.py)
-- [`tests/unit/scripts/test_export_submit_branch.py`](../../../../tests/unit/scripts/test_export_submit_branch.py)
-- [`tests/unit/scripts/test_pre_push_hook.py`](../../../../tests/unit/scripts/test_pre_push_hook.py)
+- [`tests/unit/di_effect_tooling/repo/task_branch/integration/test_workflow.py`][ref-4]
+- `tests/unit/di_effect_tooling/repo/task_branch/cli/test_integrate_task_branch.py`
+  ([source][ref-5])
+- `tests/unit/di_effect_tooling/repo/task_branch/cli/test_export_submit_branch.py` ([source][ref-6])
+- [`tests/unit/di_effect_tooling/repo/`](../../../../tests/unit/di_effect_tooling/repo/)
 - [`docs/onboarding/contributing.md`](../../../../docs/onboarding/contributing.md)
-- [`docs/guides/reference/ide-tooling.md`](../../../../docs/guides/reference/ide-tooling.md)
-- [`docs/guides/reference/runbook-registry.md`](../../../../docs/guides/reference/runbook-registry.md)
-- [`scripts/README.md`](../../../../scripts/README.md)
+- [`docs/guides/reference/ide-tooling.md`][ref-7]
+- [`docs/guides/reference/runbook-registry.md`][ref-8]
+- [`docs/guides/reference/runbook-registry.md`][ref-9]
+
+[ref-1]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/integration
+[ref-2]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/integrate_task_branch.py
+[ref-3]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/export_submit_branch.py
+[ref-4]: ../../../../tests/unit/di_effect_tooling/repo/task_branch/integration/test_workflow.py
+[ref-5]: ../../../../tests/unit/di_effect_tooling/repo/task_branch/cli/test_integrate_task_branch.py
+[ref-6]: ../../../../tests/unit/di_effect_tooling/repo/task_branch/cli/test_export_submit_branch.py
+[ref-7]: ../../../../docs/guides/reference/ide-tooling.md
+[ref-8]: ../../../../docs/guides/reference/runbook-registry.md
+[ref-9]: ../../../../docs/guides/reference/runbook-registry.md

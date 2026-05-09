@@ -1,1 +1,1 @@
-"""Governance examples."""
+"""Governance And Quality package boundary."""

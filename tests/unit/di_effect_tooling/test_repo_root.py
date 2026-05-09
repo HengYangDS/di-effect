@@ -7,11 +7,13 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-import di_effect_tooling.repo.root as root_mod
-from di_effect_stdlib.config.loaders.files import write_toml_mapping
+import pytest
+
+import di_effect_tooling.repo.runtime.paths.root as root_mod
+from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -58,13 +60,21 @@ def _make_primary_checkout(root: Path) -> Path:
 # ============================================================================
 
 
-def test_repo_root_prefers_current_checkout_root(monkeypatch):
+def test_repo_root_prefers_current_checkout_root(monkeypatch: pytest.MonkeyPatch) -> None:
     original_cwd = Path.cwd()
     with TemporaryDirectory() as temp_dir:
         temp_root = Path(temp_dir)
         canonical_root = _make_repo_checkout(temp_root / 'canonical')
         checkout_root = _make_repo_checkout(temp_root / 'checkout')
-        nested = checkout_root / 'scripts' / 'run'
+        nested = (
+            checkout_root
+            / 'packages'
+            / 'di-effect-tooling'
+            / 'src'
+            / 'di_effect_tooling'
+            / 'repo'
+            / 'commands'
+        )
         nested.mkdir(parents=True, exist_ok=True)
         monkeypatch.chdir(nested)
         monkeypatch.setattr(root_mod, '__file__', str(_make_root_module_file(canonical_root)))
@@ -73,7 +83,9 @@ def test_repo_root_prefers_current_checkout_root(monkeypatch):
         monkeypatch.chdir(original_cwd)
 
 
-def test_repo_root_falls_back_to_package_checkout_outside_repo(monkeypatch):
+def test_repo_root_falls_back_to_package_checkout_outside_repo(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     original_cwd = Path.cwd()
     with TemporaryDirectory() as temp_dir:
         temp_root = Path(temp_dir)

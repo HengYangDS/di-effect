@@ -7,12 +7,12 @@
 from typing import Dict
 from typing import List
 
-from di_effect_data.cdc.checkpoint import build_checkpoint
-from di_effect_data.cdc.checkpoint import build_watermark
-from di_effect_data.cdc.metrics import compute_cdc_metrics
-from di_effect_data.cdc.zipper import merge_cdc_events
-from di_effect_data.data_map import build_data_map_snapshot
-from di_effect_data.monitoring import build_monitoring_snapshot
+from di_effect_data.artifacts.snapshots.data_map import build_data_map_snapshot
+from di_effect_data.artifacts.snapshots.monitoring import build_monitoring_snapshot
+from di_effect_data.cdc.state.checkpoint import build_checkpoint
+from di_effect_data.cdc.state.checkpoint import build_watermark
+from di_effect_data.cdc.state.metrics import compute_cdc_metrics
+from di_effect_data.cdc.state.zipper import merge_cdc_events
 from examples.advanced_production._monitoring.constants import CHECKPOINT_TABLE
 from examples.advanced_production._monitoring.constants import MERGE_END_TS
 from examples.advanced_production._monitoring.constants import MERGE_START_TS
@@ -26,7 +26,7 @@ from examples.advanced_production._monitoring.pipeline import build_stage1_monit
 from examples.advanced_production._monitoring.types import Event
 
 # ============================================================================
-# Public API
+# Private Helpers
 # ============================================================================
 
 

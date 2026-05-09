@@ -1,1 +1,1 @@
-"""End-to-end data platform examples."""
+"""Quant Scenarios package boundary."""

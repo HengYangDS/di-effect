@@ -12,7 +12,8 @@
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines the core Scope lifecycle abstraction; user-defined
-> lifecycles are out of scope; it applies to [di-effect-core](../../../packages/di-effect-core/README.md).
+> lifecycles are out of scope; it applies to
+> [di-effect-core](../../../packages/di-effect-core/README.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -105,11 +106,8 @@ This ADR defines which budgets apply.
   [ADR-008](adr-008-backports-integration.md).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-1] for simple value
+  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Immutability**: Core DI components follow [ADR-001](adr-001-immutability.md); MapBackend
   selection/semantics follow [ADR-029](adr-029-mapbackend-strategy.md).
 - **Thread Safety**: Scope write paths follow [ADR-012](adr-012-thread-safety.md).
@@ -117,8 +115,8 @@ This ADR defines which budgets apply.
 
 **Continued**:
 
-- **Dependency reuse**: Prefer stdlib/backports and packages listed in [`pyproject.toml`](../../../pyproject.toml) (no custom
-  context stacks).
+- **Dependency reuse**: Prefer stdlib/backports and packages listed in
+  [`pyproject.toml`](../../../pyproject.toml) (no custom context stacks).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -138,9 +136,8 @@ This ADR defines which budgets apply.
 
 - Scope is version-bound; avoid mixed-version instances by requiring a new Scope or explicit reset
   on version changes.
-- Scope storage uses [MapBackend](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py)
-  ([ADR-029](adr-029-mapbackend-strategy.md)) and replaces the internal map on writes
-  (Copy-on-Write).
+- Scope storage uses [MapBackend][ref-3] ([ADR-029](adr-029-mapbackend-strategy.md)) and replaces
+  the internal map on writes (Copy-on-Write).
 - Request scope is managed via context manager APIs that reset ContextVar tokens on exit.
 - Session scope mirrors Request semantics with explicit enter/exit and a `clear_session()` reset for
   tenant lifecycle changes.
@@ -238,7 +235,7 @@ manipulates scope storage directly.
 - **[ADR-029](adr-029-mapbackend-strategy.md)**: MapBackend strategy and diagnostics
 - **[ADR-008](adr-008-backports-integration.md)**: Backports integration
 - **[ADR-012](adr-012-thread-safety.md)**: Thread safety strategy
-- **[ADR-032](adr-032-compatibility-base-boundary.md)**: Compatibility base boundary
+- **[ADR-032](adr-032-python-portability-boundary.md)**: Python portability boundary
 
 ---
 
@@ -254,9 +251,9 @@ from contextvars import ContextVar
 from threading import Lock
 from typing import Any, Optional
 
-import di_effect_compat.attrs as attrs
-from di_effect_compat.map_backend import map_backend
-from di_effect_core.exceptions.contract import ContractError
+import di_effect_compat.runtime.attrs as attrs
+from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.scope.context import ScopeContext
 
 
@@ -361,3 +358,7 @@ Notes:
 | 2.3     | 2026-02-19 | Document session tokens for explicit propagation |
 | 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC  |
 | 1.0     | 2026-01-21 | Initial scope model                              |
+
+[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-3]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py

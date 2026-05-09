@@ -91,7 +91,7 @@ Notes:
 - `ingest_ts` should never be used as the primary ordering key.
 - Represent open-ended rows with `valid_to_ts = FAR_FUTURE_TS` (avoid NULLs).
 - Normalize binlog/LSN offsets into a monotonic `source_seq` for ordering; keep the raw offset in
-  `snapshot_store.binlog_pos` if needed.
+  `snapshot_store.binlog_pos` if the relevant scope requires it.
 
 ### CDC Op Mapping - Common
 
@@ -110,7 +110,7 @@ Notes:
 ### DolphinDB Tables - Minimal
 
 ```text
-// ODS database (partition by pk; adjust bucket count as needed)
+// ODS database (partition by pk; adjust bucket count under the relevant scope)
 db = database("dfs://ods", HASH, [STRING, 16])
 
 raw_schema = table(
@@ -409,8 +409,9 @@ Key takeaways:
 Notes:
 
 - Policy keys live in the policy registry
-  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml))
-  (SSOT);
+  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][ref-1]) (SSOT);
   [Policy DSL - Metadata Keys](../appendix.md#policy-dsl---metadata-keys) is the documentation
   mirror; metrics are emitted by adapters and hooks.
 - Prefer adapter defaults only when metadata is missing.
+
+[ref-1]: ../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

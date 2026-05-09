@@ -13,10 +13,11 @@ import pytest
 
 from di_effect_core.constants import MAX_DEPENDENCY_GRAPH_SIZE
 from di_effect_core.constants import MAX_SINGLETON_CACHE_SIZE
-from di_effect_core.exceptions.resource import CacheSizeExceededError
-from di_effect_core.exceptions.resource import FactoryTimeoutError
-from di_effect_core.exceptions.resource import GraphSizeExceededError
-from di_effect_core.exceptions.resource import ResolutionTimeoutError
+from di_effect_core.exceptions.runtime.capacity import CacheSizeExceededError
+from di_effect_core.exceptions.runtime.capacity import GraphSizeExceededError
+from di_effect_core.exceptions.runtime.depth import ResolutionDepthExceededError
+from di_effect_core.exceptions.runtime.timeouts import FactoryTimeoutError
+from di_effect_core.exceptions.runtime.timeouts import ResolutionTimeoutError
 from di_effect_core.graph.core import DependencyGraph
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
@@ -24,15 +25,20 @@ from di_effect_core.keys.core import TypeKey
 from di_effect_core.scope.manager import ScopeManager
 
 # ============================================================================
-# Helpers
+# Fakes
 # ============================================================================
 
 
 class DummyService:
     """Minimal service for testing."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.value = 42
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def create_dummy_service() -> DummyService:
@@ -50,13 +56,13 @@ def make_type_key(index: int) -> TypeKey:
 # ============================================================================
 
 
-def test_graph_size_limit_enforcement():
+def test_graph_size_limit_enforcement() -> None:
     """Verify MAX_DEPENDENCY_GRAPH_SIZE is enforced when adding edges."""
     graph = DependencyGraph()
 
     # Add nodes up to the limit (each edge adds 2 nodes, but they share the root)
     # We need exactly MAX_DEPENDENCY_GRAPH_SIZE nodes
-    for i in range((MAX_DEPENDENCY_GRAPH_SIZE // 2)):
+    for i in range(MAX_DEPENDENCY_GRAPH_SIZE // 2):
         key1 = make_type_key(i * 2)
         key2 = make_type_key(i * 2 + 1)
         graph = graph.add_edge(key1, key2)
@@ -84,7 +90,7 @@ def test_graph_size_limit_enforcement():
     assert 'exceeds limit' in str(exc_info.value)
 
 
-def test_graph_size_limit_allows_duplicate_edges():
+def test_graph_size_limit_allows_duplicate_edges() -> None:
     """Verify adding duplicate edges does not count against the limit."""
     graph = DependencyGraph()
 
@@ -99,7 +105,7 @@ def test_graph_size_limit_allows_duplicate_edges():
     assert len(graph._nodes) == 2
 
 
-def test_singleton_cache_size_limit_enforcement():
+def test_singleton_cache_size_limit_enforcement() -> None:
     """Verify MAX_SINGLETON_CACHE_SIZE is enforced when caching singletons."""
     scope_manager = ScopeManager(version_id=1, lock=None)
 
@@ -108,7 +114,7 @@ def test_singleton_cache_size_limit_enforcement():
         key = make_type_key(i)
         instance = DummyService()
 
-        def create_instance(inst=instance):
+        def create_instance(inst: object = instance) -> object:
             return inst
 
         scope_manager._get_or_create_singleton(key, create_instance)
@@ -126,7 +132,7 @@ def test_singleton_cache_size_limit_enforcement():
     assert 'exceeds limit' in str(exc_info.value)
 
 
-def test_singleton_cache_allows_repeated_access():
+def test_singleton_cache_allows_repeated_access() -> None:
     """Verify accessing existing singletons does not count against the limit."""
     scope_manager = ScopeManager(version_id=1, lock=None)
 
@@ -134,7 +140,7 @@ def test_singleton_cache_allows_repeated_access():
     original_instance = DummyService()
 
     # First access creates the singleton
-    def create_original_instance():
+    def create_original_instance() -> object:
         return original_instance
 
     instance1 = scope_manager._get_or_create_singleton(key, create_original_instance)
@@ -148,7 +154,7 @@ def test_singleton_cache_allows_repeated_access():
     assert len(scope_manager._singletons) == 1
 
 
-def test_singleton_cache_limit_can_be_disabled():
+def test_singleton_cache_limit_can_be_disabled() -> None:
     """Verify singleton cache limit can be disabled."""
     scope_manager = ScopeManager(version_id=1, lock=None, max_singletons=None)
 
@@ -156,7 +162,7 @@ def test_singleton_cache_limit_can_be_disabled():
         key = make_type_key(i)
         instance = DummyService()
 
-        def create_instance(inst=instance):
+        def create_instance(inst: object = instance) -> object:
             return inst
 
         scope_manager._get_or_create_singleton(key, create_instance)
@@ -165,7 +171,7 @@ def test_singleton_cache_limit_can_be_disabled():
 
 
 @pytest.mark.asyncio
-async def test_singleton_cache_size_limit_enforcement_async():
+async def test_singleton_cache_size_limit_enforcement_async() -> None:
     """Verify MAX_SINGLETON_CACHE_SIZE is enforced in async path."""
     scope_manager = ScopeManager(version_id=1, lock=None)
 
@@ -174,7 +180,7 @@ async def test_singleton_cache_size_limit_enforcement_async():
         key = make_type_key(i)
         instance = DummyService()
 
-        async def create_async(inst=instance):
+        async def create_async(inst: object = instance) -> object:
             return inst
 
         await scope_manager._get_or_create_singleton_async(key, create_async)
@@ -185,7 +191,7 @@ async def test_singleton_cache_size_limit_enforcement_async():
     # Adding one more should raise
     overflow_key = make_type_key(MAX_SINGLETON_CACHE_SIZE)
 
-    async def create_overflow():
+    async def create_overflow() -> object:
         return DummyService()
 
     with pytest.raises(CacheSizeExceededError) as exc_info:
@@ -195,8 +201,8 @@ async def test_singleton_cache_size_limit_enforcement_async():
     assert exc_info.value.limit == MAX_SINGLETON_CACHE_SIZE
 
 
-def test_resource_limit_error_attributes():
-    """Verify ResourceLimitError subclasses have correct attributes."""
+def test_resource_limit_error_attributes() -> None:
+    """Verify resource limit exception classes have correct attributes."""
     # GraphSizeExceededError
     graph_err = GraphSizeExceededError(graph_size=15000, limit=10000)
     assert graph_err.graph_size == 15000
@@ -236,9 +242,8 @@ def test_resource_limit_error_attributes():
     assert factory_err.actual_value == 300.5
 
 
-def test_resolution_depth_limit_with_mocked_stack():
+def test_resolution_depth_limit_with_mocked_stack() -> None:
     """Verify max_resolution_depth is checked during resolution."""
-    from di_effect_core.exceptions.resource import ResolutionDepthExceededError
     from di_effect_core.injector.resolve_ops.resolve import resolve_registered
     from di_effect_core.keys.core import TypeKey
     from di_effect_core.registry.registration import Registration
@@ -246,17 +251,17 @@ def test_resolution_depth_limit_with_mocked_stack():
 
     # Create a mock injector context
     class MockInjectorContext:
-        def __init__(self):
+        def __init__(self) -> None:
             self._hooks = MockHooks()
             self._scope = MockScope()
             self._config = DIConfig(limits=ResourceLimits(max_resolution_depth=2))
 
     class MockHooks:
-        def has_listeners(self):
+        def has_listeners(self) -> bool:
             return False
 
     class MockScope:
-        def get_instance(self, key, reg, create_instance):
+        def get_instance(self, key: object, reg: object, create_instance: object) -> object:
             return create_instance()
 
     # Create a fake deep stack (just past the limit)
@@ -266,7 +271,7 @@ def test_resolution_depth_limit_with_mocked_stack():
     class FinalService:
         pass
 
-    def create_final_service():
+    def create_final_service() -> object:
         return FinalService()
 
     key = TypeKey(FinalService)

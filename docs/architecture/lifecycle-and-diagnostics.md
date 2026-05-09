@@ -10,7 +10,7 @@ health references.
 ## Compilation Optimization and Caching
 
 - **Document Series**: 04 Advanced Features (Part 1/2)
-- **Previous**: [Testing and Acceptance Standards](implementation-reference/testing-and-acceptance-standards.md)
+- **Previous**: [Testing and Acceptance Standards][ref-1]
 - **Next**: [Lifecycle and Diagnostics](lifecycle-and-diagnostics-runtime.md)
 - **Reading Time**: 20 minutes
 
@@ -62,7 +62,7 @@ features are ADR-driven.
 
 ```python
 # Problem: run() repeats dependency analysis every time
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.result.base import Result
 
 
@@ -86,7 +86,8 @@ for i in range(1000):
 **Solution (ADR-013)**:
 
 - Calls 1-2: normal execution (collect profiling data)
-- Call 3+: use compiled ExecutionPlan (speedup targets in [Benchmark Guide](../guides/perf/benchmarks.md))
+- Call 3+: use compiled ExecutionPlan (speedup targets in
+  [Benchmark Guide](../guides/perf/benchmarks.md))
 
 ### Execution flow
 
@@ -131,11 +132,11 @@ flowchart LR
 from cachetools import LRUCache
 import time
 
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import frozen
 from typing import Any, Optional, Tuple
 
 from di_effect_core.computation.core import Computation
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.registration import Registration
 from di_effect_core.result.base import Result
@@ -378,10 +379,10 @@ flowchart LR
 """GlobalCache (ADR-016)."""
 
 from cachetools import TTLCache
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import frozen
 from typing import Any, Callable, Type
 
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
 from di_effect_core.types import T
 
@@ -444,8 +445,8 @@ class CachingInjector(Injector):
 
 > **Section Goal**: Summarize compilation and caching optimizations.
 
-**Note**: Performance targets and validation live in [Benchmark Guide](../guides/perf/benchmarks.md). This section is
-descriptive only.
+**Note**: Performance targets and validation live in
+[Benchmark Guide](../guides/perf/benchmarks.md). This section is descriptive only.
 
 ### Optimization checklist
 
@@ -498,3 +499,5 @@ Read [Lifecycle and Diagnostics](lifecycle-and-diagnostics-runtime.md) for:
 
 Detailed runtime lifecycle behavior, constructor injection, `Lazy[T]`, enhanced diagnostics, and
 completeness checks moved to [Lifecycle and Diagnostics](lifecycle-and-diagnostics-runtime.md).
+
+[ref-1]: implementation-reference/testing-and-acceptance-standards.md

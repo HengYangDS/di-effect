@@ -1,0 +1,6 @@
+# Sidecar metadata for skill_activation_contracts.toml
+owner = "architecture-committee"
+description = "Machine-readable skill activation, routing, and governance-phase contracts."
+doc_type = "machine-policy"
+last_validated = "2026-05-06"
+schema_ref = "resources/schema/docos/policy-toml.schema.json"

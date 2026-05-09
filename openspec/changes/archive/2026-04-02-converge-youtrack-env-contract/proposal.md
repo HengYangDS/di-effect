@@ -24,8 +24,8 @@ In scope:
 - Add `resolve_youtrack_env_config()` as the single public YouTrack env normalization surface.
 - Route provider status, runtime env overlay loading, runtime probes, bootstrap flows, local env
   sync, MCP template env rendering, and YouTrack POC probes through the typed resolver.
-- Converge the tracked local YouTrack default to `DI_EFFECT_YOUTRACK_PORT=8080` and remove
-  redundant YouTrack MCP env passthrough from shared MCP config payloads.
+- Converge the tracked local YouTrack default to `DI_EFFECT_YOUTRACK_PORT=8080` and remove redundant
+  YouTrack MCP env passthrough from shared MCP config payloads.
 - Update docs, examples, and tests so the canonical local YouTrack env contract is explicit.
 
 Out of scope:
@@ -46,10 +46,12 @@ None.
 
 - `runtime-readiness`: change=local YouTrack runtime readiness helpers, env overlays, and proof
   scripts MUST resolve base URL, MCP URL, auth header, and runtime endpoint details through one
-  shared typed env contract; facet:lifecycle=runtime; facet:surface=cli,script; facet:consumer=agent,hybrid; facet:authority=repo-local
+  shared typed env contract; facet:lifecycle=runtime; facet:surface=cli,script;
+  facet:consumer=agent,hybrid; facet:authority=repo-local
 - `mcp-configuration-governance`: change=tracked local MCP template and shared YouTrack payloads
-  MUST derive their YouTrack endpoint and auth values from the shared env contract and MUST NOT
-  keep redundant server-local YouTrack env passthrough fields; facet:surface=config; facet:consumer=local-client; facet:authority=repo-local
+  MUST derive their YouTrack endpoint and auth values from the shared env contract and MUST NOT keep
+  redundant server-local YouTrack env passthrough fields; facet:surface=config;
+  facet:consumer=local-client; facet:authority=repo-local
 
 ---
 
@@ -59,16 +61,46 @@ None.
 
   - `.config/env/tools/.env.tools.example`
   - `.config/tooling/mcp/catalog.toml`
-  - `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/env_contract.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime_env.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime_probe.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/provider.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/_config_template_env.py`
-  - `scripts/maintenance/sync_tools_env_local.py`
-  - `scripts/ops/bootstrap_agentic_team_workspace.py`
-  - `scripts/run/run_youtrack_channel_poc.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime/env_contract.py
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime/runtime_env.py
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime/runtime_probe.py
+    ```
+
+  - `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime/provider.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/_config_template_env.py
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/commands/maintenance/services/tools_env.py
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/commands/ops/bootstrap_agentic_team_workspace.py
+    ```
+
+  - `package-owned YouTrack runtime convergence surface`
   - `tests/unit/di_effect_tooling/*`
-  - `tests/unit/scripts/*`
+  - `tests/unit/di_effect_tooling/`
   - `tools/mcp/mcp.youtrack.shared.example.json`
   - `tools/youtrack/README.md`
 

@@ -4,11 +4,11 @@
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-04-07
-- **Updated**: 2026-04-07
-- **Latest Version**: 1.0
+- **Updated**: 2026-04-19
+- **Latest Version**: 1.1
 - **Scope**: [di-effect](../../../README.md) / Global / Repository Kernel
 - **Constraints**: See [Constraints](#constraints)
-- **Last Updated**: 2026-04-07
+- **Last Updated**: 2026-04-19
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR compresses repo-wide governance, collaboration, and local runtime
@@ -25,8 +25,8 @@ kernel source text, constitution, and Chronicle boundary. At the same time, acti
 contains bootstrap residue, work-tracking residue, fixed-seat residue, and multiple projection
 surfaces that continue to behave like partial semantic centers.
 
-That mismatch is not cosmetic. It causes repeated parallel implementations, repeated prose,
-diffuse ownership, and drift between stated principles and what the system actually makes easy.
+That mismatch is not cosmetic. It causes repeated parallel implementations, repeated prose, diffuse
+ownership, and drift between stated principles and what the system actually supports directly.
 
 ---
 
@@ -47,15 +47,15 @@ hard constraints instead of advisory preferences?
 - **Projection invariant**: GitLab, reports, catalogs, and generated files remain projection, not
   semantic truth.
 - **Runtime boundary invariant**: repo-owned local runtime services remain Docker-first.
-- **Persistence invariant**: repo-owned local PostgreSQL, when canonical to a runtime stack, runs
-  in Docker and persists under `var/tools/<stack>/`; host-native local PostgreSQL is non-canonical.
+- **Persistence invariant**: repo-owned local PostgreSQL, when canonical to a runtime stack, runs in
+  Docker and persists under `var/tools/<stack>/`; host-native local PostgreSQL is non-canonical.
 
 ### Functional Requirements
 
 - Preserve `OpenSpec` as normative change authoring.
 - Preserve `git worktree` as the tracked local parallel mutation substrate.
 - Preserve GitLab as the remote collaboration, CI, review, and rebuild surface.
-- Allow `YouTrack` retirement without damaging kernel integrity.
+- Allow deletion of historical second-authority residue without damaging kernel integrity.
 - Allow dynamic worker counts without a fixed seat ontology.
 - Enforce reuse and compaction earlier than review and scheduled cleanup.
 
@@ -80,7 +80,8 @@ hard constraints instead of advisory preferences?
 
 ## Decision
 
-**Selected Approach**: Adopt one repo-wide kernel composed of `Tao + Subject + Transition + Chronicle`.
+**Selected Approach**: Adopt one repo-wide kernel composed of
+`Tao + Subject + Transition + Chronicle`.
 
 ### Kernel Meaning
 
@@ -104,8 +105,8 @@ hard constraints instead of advisory preferences?
    counts are not architectural truth.
 1. **GitLab Projection**: GitLab is the canonical remote projection surface for branch review, CI,
    merge, and disaster-rebuild assistance.
-1. **Docker-First Local Persistence**: repo-owned local PostgreSQL for canonical runtime stacks
-   runs in Docker and persists to `var/tools/<stack>/`; host-native local database services are
+1. **Docker-First Local Persistence**: repo-owned local PostgreSQL for canonical runtime stacks runs
+   in Docker and persists to `var/tools/<stack>/`; host-native local database services are
    compatibility residue only.
 
 ### Collaboration Model
@@ -113,12 +114,16 @@ hard constraints instead of advisory preferences?
 - `Human + coordinator + dynamic workers` replaces fixed seat counts.
 - Local execution coordination remains worktree-first and lease-based.
 - GitLab remains the remote projection and collaboration plane.
-- `YouTrack` is retired from the canonical architecture and may remain only as compatibility residue
-  until deletion.
+- No second-authority residue is canonical architecture; any remaining historical references stay
+  non-canonical until deletion.
 
 ### Runtime Model
 
 - Temporal remains the durable transition executor.
+- External DAG or asset orchestrators stay on the capability rail as optional adapters and MUST NOT
+  become co-equal repo-kernel runtime owners.
+- A future Argo Workflows adoption is a worker or execution-shell replacement decision over the same
+  execution boundary, not a second durable workflow platform beside Temporal.
 - Canonical local runtime services remain Docker-first.
 - Repo-owned PostgreSQL used by canonical runtime stacks is containerized.
 - Runtime data that must survive container restart belongs under `var/tools/<stack>/`.
@@ -131,15 +136,15 @@ hard constraints instead of advisory preferences?
 
 ### Why Subject Must Be First-Class
 
-Current governance can route paths to claims, but it does not govern semantic duplication strongly
+Current governance can route paths to leases, but it does not govern semantic duplication strongly
 enough. Without `Subject`, the system cannot reliably detect that many files are re-expressing or
 re-implementing the same thing.
 
 ### Why Worktree Beats Fixed Seats
 
 Parallelism is real, but fixed seat counts are not essential. `git worktree` provides the durable
-local mutation boundary. Dynamic worker counts preserve expressiveness without baking historical
-org structure into the kernel.
+local mutation boundary. Dynamic worker counts preserve expressiveness without baking historical org
+structure into the kernel.
 
 ### Why Docker-Managed PostgreSQL Is Canonical
 
@@ -148,11 +153,25 @@ repo-owned local databases float outside the runtime boundary. If PostgreSQL is 
 runtime operation, it must be a Docker-managed service. Otherwise the repository maintains a split
 runtime authority and drift-prone setup path.
 
+### Why Temporal Is Not Airflow Or Dagster
+
+The repo-system rail needs one durable execution owner that can carry judged transitions, worker
+semantics, and Chronicle-aligned runtime facts. Airflow, Dagster, Prefect, and DolphinScheduler are
+useful orchestrator adapters for capability workloads, but they do not own repo-kernel runtime
+truth, schedule authority, or durable transition identity.
+
+### Why Argo Is A Replacement Question, Not A Parallel Addition
+
+Argo Workflows is different from Airflow or Dagster because it is a cluster-native workflow and
+worker substrate. If it is adopted here, it must replace or sit under the same single durable
+execution authority that Temporal owns. Running Argo beside Temporal as another co-equal durable
+executor would recreate the second-platform problem that this ADR rejects.
+
 ### Why GitLab Remains
 
-GitLab is not kernel truth, but it is the right remote projection surface: versioned branches,
-merge requests, pipelines, discussion, and recoverable remote state. Removing GitLab would reduce
-real collaborative capability. Removing `YouTrack` does not.
+GitLab is not kernel truth, but it is the right remote projection surface: versioned branches, merge
+requests, pipelines, discussion, and recoverable remote state. Removing GitLab would reduce real
+collaborative capability. Removing historical second-authority residue does not.
 
 ---
 
@@ -168,12 +187,12 @@ real collaborative capability. Removing `YouTrack` does not.
 
 ### Risks and Mitigations
 
-| Risk                                                    | Impact                        | Level  | Mitigation                                                              |
-| ------------------------------------------------------- | ----------------------------- | ------ | ----------------------------------------------------------------------- |
-| Migration leaves partial residue for a time             | mixed old/new language        | Medium | make residue explicit, bounded, and ordered by migration wave           |
-| Tooling still assumes `YouTrack` or fixed seats         | policy drift during migration | Medium | keep compatibility residue until runtime consumers are removed          |
-| Containerized PostgreSQL bind mount surprises operators | local setup adjustments       | Medium | document canonical path and keep recovery tooling explicit              |
-| Chronicle durability migration takes more than one wave | temporary dual-export period  | Medium | keep JSONL projection during migration while converging canonical store |
+| Risk                                                               | Impact                        | Level  | Mitigation                                                              |
+| ------------------------------------------------------------------ | ----------------------------- | ------ | ----------------------------------------------------------------------- |
+| Migration leaves partial residue for a time                        | mixed old/new language        | Medium | make residue explicit, bounded, and ordered by migration wave           |
+| Tooling still assumes a historical second authority or fixed seats | policy drift during migration | Medium | remove those assumptions instead of extending compatibility residue     |
+| Containerized PostgreSQL bind mount surprises operators            | local setup adjustments       | Medium | document canonical path and keep recovery tooling explicit              |
+| Chronicle durability migration takes more than one wave            | temporary dual-export period  | Medium | keep JSONL projection during migration while converging canonical store |
 
 ---
 
@@ -190,16 +209,22 @@ real collaborative capability. Removing `YouTrack` does not.
 ## References
 
 - [ADR-002](adr-002-effect-five-layer.md): Five-Layer Effect Architecture
-- [ADR-038](adr-038-repo-ontology-and-projection-control-plane.md): Repo Ontology and Projection Control Plane
-- [BP-023](../../operations/blueprint/bp-023-claim-centric-living-system-blueprint.md): Subject-Transition Kernel Blueprint
-- [BP-024](../../operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md): Kernel Coverage And Convergence Map
+- [ADR-038](adr-038-repo-ontology-and-projection-control-plane.md): Repo Ontology and Projection
+  Control Plane
+- [BP-023](../../operations/blueprint/bp-023-subject-transition-kernel-blueprint.md):
+  Subject-Transition Kernel Blueprint
+- [BP-024][ref-1]: Kernel Coverage And Convergence Map
 - [Temporal Runtime Playbook](../../guides/reference/temporal-migration-playbook.md)
-- [Docker FIRST Runtime Governance Roadmap](../../guides/reference/docker-first-runtime-governance-roadmap.md)
+- [Docker FIRST Runtime Governance Roadmap][ref-2]
 
 ---
 
 ## Version History
 
-| Version | Date       | Change                                                              |
-| ------- | ---------- | ------------------------------------------------------------------- |
-| 1.0     | 2026-04-07 | Initial acceptance of the subject-transition kernel and persistence |
+| Version | Date       | Change                                                               |
+| ------- | ---------- | -------------------------------------------------------------------- |
+| 1.1     | 2026-04-19 | Clarify durable execution boundary vs external orchestrator adapters |
+| 1.0     | 2026-04-07 | Initial acceptance of the subject-transition kernel and persistence  |
+
+[ref-1]: ../../operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md
+[ref-2]: ../../guides/reference/docker-first-runtime-governance-roadmap.md

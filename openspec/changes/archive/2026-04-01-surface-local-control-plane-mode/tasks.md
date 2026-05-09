@@ -34,8 +34,8 @@
 
 ## Validation
 
-- [x] 2.1 Run targeted `di_effect_cli`, repo-local MCP bootstrap, and Windows-safe IDE/worktree
-  unit tests without coverage gating.
-- [x] 2.2 Run `python -m ruff check` on changed Python files.
-- [x] 2.3 Run `python -m scripts.run.run_policy --mode fast --changed-only`.
+- [x] 2.1 Run targeted `di_effect_cli`, repo-local MCP bootstrap, and Windows-safe IDE/worktree unit
+  tests without coverage gating.
+- [x] 2.2 Run `di-effect repo check quality ruff check` on changed Python files.
+- [x] 2.3 Run `di-effect policy run --mode fast --changed-only`.
 - [x] 2.4 Archive the change after task-branch integration and live spec synchronization.

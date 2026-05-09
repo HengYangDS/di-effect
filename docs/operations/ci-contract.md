@@ -1,7 +1,7 @@
 # CI Contract
 
 - **Status**: Active
-- **Last Updated**: 2026-03-23
+- **Last Updated**: 2026-04-21
 - **Reference map**: [Docs Index](../README.md)
 
 ## Goal
@@ -20,34 +20,28 @@ Execution steps and pass criteria are captured in [CI Execution Checklist](ci-ch
 
 ## Canonical Entrypoints
 
-- Preferred local gate aliases: `just ci`, `just ci-fast`, `just ci-strict`
-- Preferred local emulator aliases: `just act`, `just gitlab-ci-local`
+- Local full gate: `di-effect ci pipeline --mode full`
+- Local fast gate: `di-effect ci pipeline --mode fast`
+- Local strict gate:
+  `di-effect ci pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
+- Local emulators: `di-effect ci emulation --mode both`, `di-effect ci act`,
+  `di-effect ci gitlab-local`
 - Implementation entrypoints:
-  [`scripts/run/run_ci_pipeline.py`](../../scripts/run/run_ci_pipeline.py),
-  [`scripts/run/run_act.py`](../../scripts/run/run_act.py), and
-  [`scripts/run/run_gitlab_ci_local.py`](../../scripts/run/run_gitlab_ci_local.py)
-- Raw module entrypoints when task-runner aliases are unavailable:
-
-  - Local full gate: `python -m scripts.run.run_ci_pipeline --mode full`
-  - Local fast gate: `python -m scripts.run.run_ci_pipeline --mode fast`
-  - Local strict gate (hosted files must exist and match templates):
-    `python -m scripts.run.run_ci_pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
-  - GitHub Actions: `python -m scripts.run.run_act`
-
-- GitLab CI: `python -m scripts.run.run_gitlab_ci_local`
-- Docker gate compose/project defaults are resolved by [`justfile`](../../justfile) from
-  [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py).
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py` ([source][ref-1]),
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/act.py`][ref-2], and
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/gitlab_local.py`
+  ([source][ref-3])
+- Docker gate compose/project defaults are resolved from
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py` ([source][ref-4]).
 
 Hosted template sync:
 
-- Source implementation:
-  [`scripts/sync/sync_ci_templates.py`](../../scripts/sync/sync_ci_templates.py)
-- Generate GitHub CI: `python -m scripts.sync.sync_ci_templates --target github --force`
-- Generate GitLab CI: `python -m scripts.sync.sync_ci_templates --target gitlab --force`
-- Check template drift:
-  `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`
+- Canonical public entrypoint: `di-effect ci templates sync`
+- Generate GitHub CI: `di-effect ci templates sync --target github --force`
+- Generate GitLab CI: `di-effect ci templates sync --target gitlab --force`
+- Check template drift: `di-effect ci templates sync --target github,gitlab --check`
 - Check drift + require generated files:
-  `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`
+  `di-effect ci templates sync --target github,gitlab --check --require-present`
 
 ---
 
@@ -71,26 +65,32 @@ Default output paths:
 ## Hosted CI Policy
 
 - Source of truth is always the templates documented in
-  [`.config/ci/README.md`](../../.config/ci/README.md)
-  (`.config/ci/*.template`; primary templates:
-  [`.config/ci/github-actions.yml.template`](../../.config/ci/github-actions.yml.template) and
+  [`.config/ci/README.md`](../../.config/ci/README.md) (`.config/ci/*.template`; primary templates:
+  [`.config/ci/github-actions.yml.template`][ref-5] and
   [`.config/ci/gitlab-ci.yml.template`](../../.config/ci/gitlab-ci.yml.template)).
 - Generated hosted files are derived artifacts.
+- Generated vs tracked is decided by governance role, not by generation mechanism alone: reviewable
+  repo projections stay tracked, while local helper/runtime materialization stays ignored.
 - Do not hand-edit generated hosted CI files.
 - Template changes must be followed by sync and drift check.
+- Tracked-under-ignored is a contract violation. If a path is reviewable repo contract, remove the
+  ignore rule; if it is local state, remove it from the index with `git rm --cached -- <path>`.
 
-Current local-only default:
+Current tracked hosted mode:
 
 - [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) and
-  [`.gitlab-ci.yml`](../../.gitlab-ci.yml) are ignored in
-  [`.gitignore`](../../.gitignore).
-- They can be generated locally on demand.
+  [`.gitlab-ci.yml`](../../.gitlab-ci.yml) are tracked generated projections.
+- [`.gitignore`](../../.gitignore) does not ignore hosted CI files.
+- Refresh hosted CI files from templates with
+  `di-effect ci templates sync --target github,gitlab --force`.
+- Strict drift checks should enforce generated file presence with
+  `di-effect ci templates sync --target github,gitlab --check --require-present`.
 
-If you move to tracked hosted CI mode later:
+If you intentionally fall back to local-only mode:
 
-1. Remove ignore rules for hosted files.
-1. Generate files from templates.
-1. Enforce `--require-present` checks in CI/local strict mode.
+1. Reintroduce ignore rules for hosted files.
+1. Remove the tracked hosted CI files from the index.
+1. Use template drift checks without `--require-present`.
 
 ---
 
@@ -99,7 +99,7 @@ If you move to tracked hosted CI mode later:
 ### GitHub Activation
 
 1. Generate [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) from
-   [`.config/ci/github-actions.yml.template`](../../.config/ci/github-actions.yml.template).
+   [`.config/ci/github-actions.yml.template`][ref-6].
 1. Configure required repository secrets/variables.
 1. Run local strict gate.
 1. Open PR with generated workflow and template changes (if any).
@@ -137,3 +137,10 @@ If you move to tracked hosted CI mode later:
 1. Phase 3: enable one hosted platform as primary.
 1. Phase 4: optional dual-platform parallel run with parity checks.
 1. Phase 5: periodic drift audits and test hardening.
+
+[ref-1]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py
+[ref-2]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/act.py
+[ref-3]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/gitlab_local.py
+[ref-4]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py
+[ref-5]: ../../.config/ci/github-actions.yml.template
+[ref-6]: ../../.config/ci/github-actions.yml.template

@@ -20,11 +20,12 @@
 ### Multi-Threading Concurrency
 
 - **Example ID**: `CONCURRENT-001`
-- **Document references**: [Examples and FAQ](../../architecture/framework-overview.md#examples-and-faq),
+- **Document references**:
+  [Examples and FAQ](../../architecture/framework-overview.md#examples-and-faq),
   [Architecture Layers and Concurrency](../../architecture/architecture-layers.md)
 
 ```python
-from di_effect_core.injector.threading import ThreadSafeInjector
+from di_effect_core.injector.variants.threading import ThreadSafeInjector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.registry.scope import Scope
@@ -75,12 +76,13 @@ values = sorted(result.value for result in results if result.is_success())
 ### Async Execution
 
 - **Example ID**: `ASYNC-001`
-- **Document references**: [Examples and FAQ](../../architecture/framework-overview.md#examples-and-faq),
+- **Document references**:
+  [Examples and FAQ](../../architecture/framework-overview.md#examples-and-faq),
   [Architecture Layers and Concurrency](../../architecture/architecture-layers.md)
 
 ```python
 from typing import List, Any
-from di_effect_core.injector.asyncio import AsyncInjector
+from di_effect_core.injector.variants.asyncio import AsyncInjector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
@@ -124,11 +126,12 @@ async def run_async() -> Any:
 ### Constructor Injection
 
 - **Example ID**: `CONSTRUCTOR-001`
-- **Document references**: [Lifecycle and Diagnostics](../../architecture/lifecycle-and-diagnostics.md),
+- **Document references**:
+  [Lifecycle and Diagnostics](../../architecture/lifecycle-and-diagnostics.md),
   [ADR-006](../../adr/accepted/adr-006-constructor-injection.md)
 
 ```python
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
@@ -179,7 +182,7 @@ result = injector.run(use_database)
 
 ```python
 from di_effect_core.computation.core import Computation
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 
@@ -288,11 +291,12 @@ result_error = validate_age(-5).run({})
 ### DI Testing
 
 - **Example ID**: `TEST-DI-001`
-- **Document references**: [Examples and FAQ](../../architecture/framework-overview.md#examples-and-faq)
+- **Document references**:
+  [Examples and FAQ](../../architecture/framework-overview.md#examples-and-faq)
 
 ```python
 from typing import Any
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result

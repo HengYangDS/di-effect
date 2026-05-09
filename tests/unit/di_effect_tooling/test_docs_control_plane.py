@@ -1,36 +1,19 @@
-"""Tests for di_effect_tooling.docs.control_plane."""
+"""Tests for di_effect_tooling.docs.docos.control_plane."""
+
+# ============================================================================
+# Imports
+# ============================================================================
 
 from pathlib import Path
 
-from di_effect_tooling.docs.control_plane import iter_registry_documents
-from di_effect_tooling.docs.control_plane import load_redirect_entries
-from di_effect_tooling.docs.control_plane import load_toml_payload
-from di_effect_tooling.docs.control_plane import resolve_redirect_target
-from di_effect_tooling.docs.control_plane import resolve_repo_path
-from di_effect_tooling.docs.control_plane import utc_now_timestamp
-from di_effect_tooling.docs.control_plane import utc_today
-from di_effect_tooling.docs.control_plane import utc_today_iso
+from di_effect_tooling.docs.docos.control_plane import iter_registry_documents
+from di_effect_tooling.docs.docos.control_plane import load_redirect_entries
+from di_effect_tooling.docs.docos.control_plane import resolve_redirect_target
+from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
-# load_toml_payload
-# ============================================================================
-
-
-class TestLoadTomlPayload:
-    def test_missing_file(self, tmp_path: Path) -> None:
-        result = load_toml_payload(tmp_path / 'missing.toml')
-        assert result == {}
-
-    def test_valid_toml(self, tmp_path: Path) -> None:
-        f = tmp_path / 'test.toml'
-        write_toml_mapping_text_file(f, '[meta]\nversion = 1\n')
-        result = load_toml_payload(f)
-        assert result == {'meta': {'version': 1}}
-
-
-# ============================================================================
-# iter_registry_documents
+# Tests
 # ============================================================================
 
 
@@ -47,10 +30,10 @@ class TestIterRegistryDocuments:
         assert len(result) == 1
 
     def test_entries_fallback_key(self) -> None:
-        payload = {'entries': [{'path': 'legacy.md'}]}
+        payload = {'entries': [{'path': 'retired.md'}]}
         result = iter_registry_documents(payload)
         assert len(result) == 1
-        assert result[0]['path'] == 'legacy.md'
+        assert result[0]['path'] == 'retired.md'
 
     def test_empty_payload(self) -> None:
         assert iter_registry_documents({}) == []
@@ -64,11 +47,6 @@ class TestIterRegistryDocuments:
         payload = {'documents': 'not a list'}
         result = iter_registry_documents(payload)
         assert result == []
-
-
-# ============================================================================
-# load_redirect_entries
-# ============================================================================
 
 
 class TestLoadRedirectEntries:
@@ -117,11 +95,6 @@ class TestLoadRedirectEntries:
         assert result == []
 
 
-# ============================================================================
-# resolve_redirect_target
-# ============================================================================
-
-
 class TestResolveRedirectTarget:
     def test_no_redirects(self) -> None:
         assert resolve_redirect_target('docs/a.md', []) == 'docs/a.md'
@@ -159,34 +132,7 @@ class TestResolveRedirectTarget:
         assert result == '8.md'
 
 
-# ============================================================================
-# resolve_repo_path
-# ============================================================================
-
-
 class TestResolveRepoPath:
     def test_relative(self, tmp_path: Path) -> None:
         result = resolve_repo_path(tmp_path, 'docs/readme.md')
         assert result.is_absolute()
-
-
-# ============================================================================
-# utc helpers
-# ============================================================================
-
-
-class TestUtcHelpers:
-    def test_utc_today_returns_date(self) -> None:
-        from datetime import date
-
-        assert isinstance(utc_today(), date)
-
-    def test_utc_today_iso_format(self) -> None:
-        iso = utc_today_iso()
-        assert len(iso) == 10
-        assert iso[4] == '-'
-
-    def test_utc_now_timestamp_format(self) -> None:
-        ts = utc_now_timestamp()
-        assert ts.endswith('Z')
-        assert 'T' in ts

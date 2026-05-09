@@ -9,38 +9,35 @@ Boundary: Reads local remote-tracking refs only; does not fetch, prune, or delet
 # Imports
 # ============================================================================
 
-import subprocess
 from pathlib import Path
 from typing import List
-from typing import NamedTuple
 from typing import Optional
 from typing import Tuple
 
-from di_effect_tooling.process.commands import run_command
-from di_effect_tooling.repo._branch_naming_common import has_branch_prefix
+from di_effect_compat.runtime.attrs import frozen
+from di_effect_tooling.process.commands.execution.run import run_command
+from di_effect_tooling.process.commands.results.access import command_ok
+from di_effect_tooling.process.commands.results.access import command_stdout
+from di_effect_tooling.process.commands.results.checked import command_failure_detail
+from di_effect_tooling.repo.branch_naming import has_branch_prefix
 from di_effect_tooling.repo.branch_promotion.evaluator import collect_push_publication_violations
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_PROOF_BRANCH_PREFIX
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_TASK_BRANCH_PREFIX
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'ForbiddenRemoteBranchAuditEntry',
-    'ForbiddenRemoteBranchAuditResult',
-    'audit_forbidden_remote_branches',
-]
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
 _REMOTE_REF_PREFIX = 'refs/remotes/'
-_RESTRICTED_BRANCH_PUSH_ENV = 'DI_EFFECT_ALLOW_RESTRICTED_BRANCH_PUSH'
+_BRANCH_POLICY_BYPASS = "DI_EFFECT_HOOKS='push=strict/branch'"
+
+# ============================================================================
+# Public API
+# ============================================================================
 
 
-class ForbiddenRemoteBranchAuditEntry(NamedTuple):
+@frozen
+class ForbiddenRemoteBranchAuditEntry:
     """Structured audit row for one forbidden published remote-tracking branch."""
 
     remote_name: str
@@ -52,18 +49,14 @@ class ForbiddenRemoteBranchAuditEntry(NamedTuple):
     recommended_delete_command: str
 
 
-class ForbiddenRemoteBranchAuditResult(NamedTuple):
+@frozen
+class ForbiddenRemoteBranchAuditResult:
     """Structured audit result for forbidden published remote-tracking branches."""
 
     remote_name: Optional[str]
     scanned_remote_names: Tuple[str, ...]
     scanned_remote_ref_count: int
     entries: Tuple[ForbiddenRemoteBranchAuditEntry, ...]
-
-
-# ============================================================================
-# Public API
-# ============================================================================
 
 
 def audit_forbidden_remote_branches(
@@ -96,7 +89,8 @@ def audit_forbidden_remote_branches(
 # ============================================================================
 
 
-class _RemoteTrackingRef(NamedTuple):
+@frozen
+class _RemoteTrackingRef:
     """Parsed local remote-tracking ref metadata."""
 
     remote_name: str
@@ -106,7 +100,6 @@ class _RemoteTrackingRef(NamedTuple):
 
 
 def _normalize_remote_name(value: Optional[str]) -> Optional[str]:
-    """Return one stripped remote-name filter."""
     token = str(value or '').strip()
     return token or None
 
@@ -116,26 +109,21 @@ def _list_remote_tracking_refs(
     *,
     remote_name: Optional[str],
 ) -> Tuple[_RemoteTrackingRef, ...]:
-    """Return parsed remote-tracking refs for one optional remote scope."""
     scope = _REMOTE_REF_PREFIX.rstrip('/')
     if remote_name:
-        scope = '{0}/{1}'.format(scope, remote_name)
+        scope = f'{scope}/{remote_name}'
     result = run_command(
         ['git', 'for-each-ref', '--format=%(refname) %(objectname)', scope],
         cwd=root,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         encoding='utf-8',
     )
-    if result.returncode != 0:
-        detail = str(result.stderr or result.stdout or '').strip()
-        message = 'Unable to list remote-tracking refs for {0}: {1}'.format(
-            scope,
-            detail or 'unknown error',
-        )
+    if not command_ok(result):
+        detail = command_failure_detail(result)
+        message = f'Unable to list remote-tracking refs for {scope}: {detail}'
         raise RuntimeError(message)
     items: List[_RemoteTrackingRef] = []
-    for raw_line in str(result.stdout or '').splitlines():
+    for raw_line in command_stdout(result).splitlines():
         item = _parse_remote_tracking_ref(raw_line)
         if item is None:
             continue
@@ -144,7 +132,6 @@ def _list_remote_tracking_refs(
 
 
 def _parse_remote_tracking_ref(payload: str) -> Optional[_RemoteTrackingRef]:
-    """Parse one ``git for-each-ref`` row into structured remote metadata."""
     raw_line = str(payload or '').strip()
     if not raw_line:
         return None
@@ -170,21 +157,17 @@ def _parse_remote_tracking_ref(payload: str) -> Optional[_RemoteTrackingRef]:
 
 
 def _build_entry(item: _RemoteTrackingRef) -> ForbiddenRemoteBranchAuditEntry:
-    """Return one forbidden remote-branch audit row."""
     branch_role = _classify_branch_role(item.branch_name)
     if branch_role is None:
         raise RuntimeError('Expected one forbidden local-only branch role.')
     issues = collect_push_publication_violations(
         local_branch='',
         remote_branch=item.branch_name,
-        restricted_branch_push_env=_RESTRICTED_BRANCH_PUSH_ENV,
+        branch_policy_bypass=_BRANCH_POLICY_BYPASS,
     )
     if not issues:
         issues = (
-            'Remote branch {0} publishes one local-only {1} branch role.'.format(
-                item.branch_name,
-                branch_role,
-            ),
+            f'Remote branch {item.branch_name} publishes one local-only {branch_role} branch role.',
         )
     return ForbiddenRemoteBranchAuditEntry(
         remote_name=item.remote_name,
@@ -193,15 +176,11 @@ def _build_entry(item: _RemoteTrackingRef) -> ForbiddenRemoteBranchAuditEntry:
         branch_head=item.branch_head,
         branch_role=branch_role,
         issues=tuple(issues),
-        recommended_delete_command='git push {0} --delete {1}'.format(
-            item.remote_name,
-            item.branch_name,
-        ),
+        recommended_delete_command=f'git push {item.remote_name} --delete {item.branch_name}',
     )
 
 
 def _classify_branch_role(branch_name: str) -> Optional[str]:
-    """Return the forbidden branch role label for one remote branch name."""
     if has_branch_prefix(branch_name, BRANCH_PROMOTION_TASK_BRANCH_PREFIX):
         return 'task'
     if has_branch_prefix(branch_name, BRANCH_PROMOTION_PROOF_BRANCH_PREFIX):

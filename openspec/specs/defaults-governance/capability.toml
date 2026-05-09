@@ -3,7 +3,6 @@ owner_object = "tracked-default-sources"
 primary_invariant = "defaults precedence and tracked override policy"
 routing_question = "Is the change about where tracked defaults come from, how overrides resolve, or which default source is authoritative?"
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
-aliases = []
 
 [recommended_facets]
 lifecycle = ["authoring", "validation"]

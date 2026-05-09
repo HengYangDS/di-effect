@@ -8,9 +8,9 @@ The repository already has two separate compat governance surfaces: `compat_capa
 models which compatibility capabilities are canonical, and `compat_imports` bans direct raw imports
 that should route through those canonical surfaces.
 
-Today those policy files can drift independently. A capability can be marked canonical in the
-authority catalog without proving that `compat_imports` actually bans the underlying stdlib,
-backport, runtime, or script-only raw imports.
+At the documented baseline, those policy files can drift independently. A capability can be marked
+canonical in the authority catalog without proving that `compat_imports` actually bans the
+underlying stdlib, backport, runtime, or wrapper-only raw imports.
 
 ---
 
@@ -18,8 +18,8 @@ backport, runtime, or script-only raw imports.
 
 In scope:
 
-- Extend the compatibility-authority catalog with structured import-governance coverage metadata
-  for compat capabilities.
+- Extend the compatibility-authority catalog with structured import-governance coverage metadata for
+  compat capabilities.
 - Make `check_compat_imports` fail policy drift when canonical compat authorities are missing the
   corresponding raw-import bans in `compat_imports`.
 - Make `check_compat_imports` fail policy drift when `stdlib_same_name` authorities are missing the
@@ -57,11 +57,26 @@ changes or separately classified change units before implementation.
 
   - `.config/tooling/repo/compat_capability_authority.toml`
   - `.config/tooling/repo/compat_imports.toml`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/compat_capability_authority_policy.py`
-  - `scripts/checks/check_compat_imports.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/compat_capability_authority_policy.py
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/imports/portability.py
+    ```
+
   - `tests/unit/di_effect_tooling/test_compat_capability_authority_policy.py`
   - `tests/unit/di_effect_tooling/test_compat_imports_policy.py`
-  - `tests/unit/scripts/test_check_compat_imports.py`
+  - Path:
+
+    ```text
+    tests/unit/di_effect_tooling/repo/governance_kernel/checks/test_check_wrapper_contracts.py
+    ```
+
   - `openspec/specs/proof-baseline/spec.md`
 
 - Interfaces, migrations, or operational risks:

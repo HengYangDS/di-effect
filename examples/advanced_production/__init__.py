@@ -1,1 +1,1 @@
-"""Stage examples for the data platform."""
+"""Advanced Production package boundary."""

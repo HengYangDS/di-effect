@@ -4,7 +4,7 @@
 - **Last Updated**: 2026-03-01
 - **Reference map**: [ADR: Audit Report - di-effect-core End State](../../adr-index.md)
 
-Primary owner is listed first; secondary references follow when needed.
+Primary owner is listed first; secondary references follow when the relevant scope requires it.
 
 | Invariant                                      | SSOT ADR(s)                                                                                                                                                                             |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

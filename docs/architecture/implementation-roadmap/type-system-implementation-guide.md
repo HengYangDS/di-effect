@@ -101,9 +101,9 @@ __all__ = [
 
 Status note (2026-01-28): core
 [TypeVar registry](../../../packages/di-effect-core/src/di_effect_core/types.py) is implemented;
-tooling tasks are optional and may be added later.
+tooling tasks are optional and may be added in a follow-up change.
 
-- [OK] Create [`packages/di-effect-core/src/di_effect_core/types.py`](../../../packages/di-effect-core/src/di_effect_core/types.py) with canonical TypeVars
+- [OK] Create [`packages/di-effect-core/src/di_effect_core/types.py`][ref-1] with canonical TypeVars
   (R/E/T/K/etc)
 - [OK] Add `__all__` export list
 - [OK] Migrate canonical TypeVar definitions into
@@ -142,3 +142,5 @@ Phase 4 completes the production readiness with:
 This phase ensures the framework meets production-grade standards in 5 days.
 
 ### End of Phase 4 Implementation Guide
+
+[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/types.py

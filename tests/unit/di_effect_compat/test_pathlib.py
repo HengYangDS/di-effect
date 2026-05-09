@@ -6,9 +6,9 @@
 
 from pathlib import Path
 
-from di_effect_compat.pathlib import is_relative_to
-from di_effect_compat.pathlib import relative_to_or_none
-from di_effect_compat.pathlib import unlink_missing_ok
+from di_effect_compat.stdlib.pathlib import is_relative_to
+from di_effect_compat.stdlib.pathlib import relative_to_or_none
+from di_effect_compat.stdlib.pathlib import unlink_missing_ok
 
 # ============================================================================
 # Tests

@@ -10,7 +10,7 @@ build-backend = "hatchling.build"
 # ==============================================================================
 [project]
 name = "di-effect-surface"
-version = "0.3.0"
+version = "0.3.1"
 description = "Shared invocation surface contracts for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
@@ -24,9 +24,34 @@ dependencies = [
   # ---------------------------------------------------------------------------
   # Internal Dependencies
   # ---------------------------------------------------------------------------
-  "di-effect-core>=0.3.0",
-  "di-effect-compat>=0.3.0",
-  "di-effect-stdlib>=0.3.0",
+  "di-effect-core>=0.3.1",
+  "di-effect-compat>=0.3.1",
+  "di-effect-stdlib>=0.3.1",
+]
+
+# ==============================================================================
+# Optional Dependencies - Capability Groups
+# ==============================================================================
+[project.optional-dependencies]
+
+# ---------------------------------------------------------------------------
+# Capability Extras
+# ---------------------------------------------------------------------------
+grpc = [
+  "grpcio>=1.48.0; python_version >= '3.7' and python_version < '3.9'",
+  "grpcio>=1.80.0; python_version >= '3.9'",
+]
+
+mcp = [
+  "mcp>=1.27.0; python_version >= '3.10'",
+]
+
+# ---------------------------------------------------------------------------
+# Combined Installation Profiles
+# ---------------------------------------------------------------------------
+all = [
+  "di-effect-surface[grpc]",
+  "di-effect-surface[mcp]",
 ]
 
 # ==============================================================================

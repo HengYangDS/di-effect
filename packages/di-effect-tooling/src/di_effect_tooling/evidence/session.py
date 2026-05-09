@@ -1,8 +1,8 @@
-"""Evidence logging helpers for repo scripts.
+"""Evidence session lifecycle for repo workflow execution.
 
-Responsibility: Capture evidence metadata and write run artifacts.
-Usage: Use EvidenceSession or record_assumption in tooling scripts.
-Boundary: Local filesystem writes only; no external network access.
+Responsibility: capture evidence metadata, stream command output, and finalize run artifacts.
+Usage: use ``EvidenceSession`` or ``finalize_evidence_run`` in package-owned workflow code.
+Boundary: session lifecycle only; evidence-location and assumption records stay in sibling modules.
 """
 
 # ============================================================================
@@ -11,57 +11,43 @@ Boundary: Local filesystem writes only; no external network access.
 
 import os
 import platform
-import queue
-import subprocess
 import sys
-import threading
-import time
+from collections.abc import Mapping as MappingABC
 from pathlib import Path
-from typing import IO
-from typing import Any
-from typing import Callable
 from typing import Dict
-from typing import Iterable
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
 from typing import TextIO
-from typing import Tuple
 from typing import cast
 
-from di_effect_stdlib.config.loaders.files import load_json_document
-from di_effect_stdlib.config.loaders.files import load_json_mapping
-from di_effect_stdlib.config.loaders.files import write_json_document
-from di_effect_stdlib.config.loaders.files import write_json_mapping
+import di_effect_tooling.process.control_plane_authority as control_plane_authority
+import di_effect_tooling.process.control_plane_env as control_plane_env
+from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
+from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
+from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
 from di_effect_stdlib.io.text import open_text
-from di_effect_stdlib.logging.formatting import utc_now
-from di_effect_tooling.cli.output import emit_line
-from di_effect_tooling.cli.runtime import EVIDENCE_DIR_ENV
-from di_effect_tooling.cli.runtime import EVIDENCE_LOG_ENV
-from di_effect_tooling.cli.runtime import typer
-from di_effect_tooling.git.commands import git_head_sha
-from di_effect_tooling.process.commands import EXTERNAL_TEXT_ERRORS
-from di_effect_tooling.repo.paths.directories import (
+from di_effect_stdlib.runtime.time import utc_now
+from di_effect_tooling.cli.reporting.output import emit_line
+from di_effect_tooling.cli.runtime_support.entrypoint import EVIDENCE_DIR_ENV
+from di_effect_tooling.cli.runtime_support.entrypoint import EVIDENCE_LOG_ENV
+from di_effect_tooling.evidence._command_runtime import _run_logged_command
+from di_effect_tooling.evidence.json_safe import safe_json
+from di_effect_tooling.evidence.location import resolve_evidence_dir
+from di_effect_tooling.git.commands.refs import git_head_branch
+from di_effect_tooling.git.commands.refs import git_head_sha
+from di_effect_tooling.repo.branch_promotion.policy import primary_integration_branch
+from di_effect_tooling.repo.control_plane.runtime.coordination import emit_agent_pulse
+from di_effect_tooling.repo.control_plane.runtime.telemetry import emit_telemetry_event
+from di_effect_tooling.repo.paths.state.directories import (
     resolve_evidence_dir as resolve_repo_evidence_dir,
 )
-from di_effect_tooling.repo.agent_coordination import emit_agent_pulse
-from di_effect_tooling.repo.agent_telemetry import emit_telemetry_event
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'EvidenceSession',
-    'EVIDENCE_DIR_OPTION',
-    'EVIDENCE_TAG_OPTION',
-    'assumptions_path',
-    'load_assumptions',
-    'record_assumption',
-    'resolve_evidence_dir',
-    'update_latest_index',
-    'validate_evidence_options',
-]
+from di_effect_tooling.repo.runtime.paths.root import resolve_primary_checkout_root
+from di_effect_tooling.repo.runtime.skill_activation.policy.authority import (
+    load_activation_control_plane_facts,
+)
+from di_effect_tooling.repo.task_worktree.support.paths import same_path
 
 # ============================================================================
 # Types and Constants
@@ -73,157 +59,63 @@ COMMAND_TIMEOUT_SECONDS_ENV = 'DI_EFFECT_COMMAND_TIMEOUT_SECONDS'
 COMMAND_TIMEOUT_SECONDS_DEFAULT = 0.0
 COMMAND_TIMEOUT_EXIT_CODE = 124
 
-EVIDENCE_DIR_OPTION = typer.Option(
-    None,
-    '--evidence-dir',
-    help='Write evidence logs to a specific directory.',
-)
-
-EVIDENCE_TAG_OPTION = typer.Option(
-    None,
-    '--evidence-tag',
-    help='Write evidence logs to var/evidence/<tag>.',
-)
-
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def validate_evidence_options(evidence_dir: Optional[str], evidence_tag: Optional[str]) -> None:
-    """Validate that evidence directory options do not conflict.
-
-    Args:
-        evidence_dir (Optional[str]): Explicit evidence directory.
-        evidence_tag (Optional[str]): Evidence tag for var/evidence/<tag>.
-
-    Raises:
-        typer.BadParameter: If both evidence options are provided.
-    """
-    if evidence_dir and evidence_tag:
-        raise typer.BadParameter('--evidence-dir and --evidence-tag are mutually exclusive')
-
-
-def resolve_evidence_dir(
-    root: Path,
-    evidence_dir: Optional[str],
-    evidence_tag: Optional[str],
-) -> Optional[Path]:
-    """Resolve the evidence directory from args or environment.
-
-    Args:
-        root (Path): Repository root.
-        evidence_dir (Optional[str]): Explicit evidence directory.
-        evidence_tag (Optional[str]): Evidence tag for var/evidence/<tag>.
-
-    Returns:
-        Optional[Path]: Resolved evidence directory path.
-    """
-    if evidence_tag:
-        return resolve_repo_evidence_dir(root) / evidence_tag
-    env_dir = os.environ.get(EVIDENCE_DIR_ENV)
-    env_log = os.environ.get(EVIDENCE_LOG_ENV)
-    raw_path = evidence_dir or env_dir or env_log
-    if not raw_path:
-        return None
-    path = Path(raw_path)
-    if not path.is_absolute():
-        path = root / path
-    return path if (evidence_dir or env_dir) else path.parent
-
-
-def assumptions_path(evidence_dir: Optional[Path]) -> Optional[Path]:
-    """Return the assumptions file path under the evidence directory.
-
-    Args:
-        evidence_dir (Optional[Path]): Evidence directory root.
-
-    Returns:
-        Optional[Path]: Path to the assumptions JSON file.
-    """
-    if not evidence_dir:
-        return None
-    return evidence_dir / 'assumptions.json'
-
-
-def load_assumptions(path: Path) -> list:
-    """Load recorded assumptions from disk.
-
-    Args:
-        path (Path): Assumptions JSON file path.
-
-    Returns:
-        list: List of recorded assumption entries.
-    """
-    if not path.exists():
-        return []
-    try:
-        payload = load_json_document(path)
-    except (OSError, UnicodeDecodeError, ValueError):
-        return []
-    return payload if isinstance(payload, list) else []
-
-
-def record_assumption(
-    evidence_dir: Optional[Path],
-    *,
-    context: str,
-    decision: str,
-    alternatives: Optional[Sequence[str]] = None,
-    reason: str = '',
-    revisit: bool = False,
-) -> None:
-    """Append an assumption record to the evidence log.
-
-    Args:
-        evidence_dir (Optional[Path]): Evidence directory root.
-        context (str): Context description.
-        decision (str): Decision summary.
-        alternatives (Optional[Sequence[str]]): Alternative options considered.
-        reason (str): Reason for the decision.
-        revisit (bool): Whether the decision should be revisited.
-    """
-    path = assumptions_path(evidence_dir)
-    if not path:
-        return
-    assumptions = load_assumptions(path)
-    recorded_at = _utc_now()
-    entry = {
-        'id': '{0}-auto-{1}'.format(recorded_at, len(assumptions) + 1),
-        'timestamp': recorded_at,
-        'context': context,
-        'decision': decision,
-        'alternatives': list(alternatives or []),
-        'reason': reason,
-        'revisit': revisit,
-    }
-    assumptions.append(entry)
-    write_json_document(path, assumptions, ensure_parent=True, sort_keys=True)
-
-
 def update_latest_index(root: Path, name: str, entry: Mapping[str, object]) -> None:
-    """Update the latest evidence index with a named entry.
-
-    Args:
-        root (Path): Repository root.
-        name (str): Entry name.
-        entry (Mapping[str, object]): Entry payload.
-    """
+    """Update the latest evidence index with a named entry."""
     latest_path = resolve_repo_evidence_dir(root) / 'latest.json'
     latest_path.parent.mkdir(parents=True, exist_ok=True)
-    payload: Dict[str, object] = {'updated_at': _utc_now(), 'entries': {}}
+    payload: Dict[str, object] = {'updated_at': utc_now(), 'entries': {}}
     if latest_path.exists():
         try:
-            payload = cast(Dict[str, object], load_json_mapping(latest_path))
+            payload = _string_key_mapping(load_json_mapping(latest_path))
         except (OSError, TypeError, UnicodeDecodeError, ValueError):
-            payload = {'updated_at': _utc_now(), 'entries': {}}
-    entries = payload.get('entries')
-    if not isinstance(entries, dict):
-        entries = {}
-    entries[name] = _safe_json(entry)
+            payload = {'updated_at': utc_now(), 'entries': {}}
+    entries = _string_key_mapping(payload.get('entries'))
+    entries[name] = safe_json(entry)
     payload['entries'] = entries
-    payload['updated_at'] = _utc_now()
+    payload['updated_at'] = utc_now()
     write_json_mapping(latest_path, payload, ensure_parent=True, sort_keys=True)
+
+
+def status_for_exit_code(exit_code: int) -> str:
+    """Return the canonical evidence status for one process exit code."""
+    return 'success' if int(exit_code) == 0 else 'failed'
+
+
+def build_latest_outcome(
+    exit_code: int,
+    *,
+    extra: Optional[Mapping[str, object]] = None,
+) -> Dict[str, object]:
+    """Return one normalized latest-entry payload for a completed run."""
+    payload: Dict[str, object] = {}
+    if extra:
+        normalized = safe_json(extra)
+        normalized_mapping = _string_key_mapping(normalized)
+        if normalized_mapping:
+            payload.update(normalized_mapping)
+        else:
+            payload['extra'] = normalized
+    payload['status'] = status_for_exit_code(exit_code)
+    payload['exit_code'] = int(exit_code)
+    return payload
+
+
+def finalize_evidence_run(
+    evidence: 'EvidenceSession',
+    name: str,
+    *,
+    exit_code: int,
+    extra: Optional[Mapping[str, object]] = None,
+) -> None:
+    """Record one latest outcome entry and close the evidence session."""
+    payload = build_latest_outcome(exit_code, extra=extra)
+    evidence.record_latest(name, extra=payload)
+    evidence.close(status=status_for_exit_code(exit_code), exit_code=exit_code)
 
 
 class EvidenceSession:
@@ -239,45 +131,53 @@ class EvidenceSession:
         metadata: Optional[Mapping[str, object]] = None,
         evidence_tag: Optional[str] = None,
     ) -> None:
-        """Initialize the evidence session.
-
-        Args:
-            root (Path): Repository root.
-            evidence_dir (Optional[Path]): Evidence directory path.
-            log_name (str): Evidence log filename.
-            command (Optional[Sequence[str]]): Command override.
-            metadata (Optional[Mapping[str, object]]): Metadata payload.
-            evidence_tag (Optional[str]): Evidence tag for this session.
-        """
+        """Initialize the evidence session."""
         self._root = root
         self._evidence_dir = evidence_dir
         self._log_name = log_name
         self._log_handle: Optional[TextIO] = None
         self._manifest_path: Optional[Path] = None
         self._manifest: Dict[str, object] = {}
-        self._started_at = _utc_now()
+        self._started_at = utc_now()
         self._evidence_tag = evidence_tag
-        self._agent_id = str((metadata or {}).get('responsible_agent_id') or os.environ.get('DI_EFFECT_AGENT_ID') or '').strip()
-        self._governance_stage = str((metadata or {}).get('governance_stage') or os.environ.get('DI_EFFECT_GOVERNANCE_STAGE') or 'operation').strip()
-        self._claim_ids = list((metadata or {}).get('claim_ids') or [])
-        
+        self._agent_id = str(
+            (metadata or {}).get('responsible_agent_id')
+            or os.environ.get('DI_EFFECT_AGENT_ID')
+            or ''
+        ).strip()
+        self._governance_stage = str(
+            (metadata or {}).get('governance_stage')
+            or os.environ.get('DI_EFFECT_GOVERNANCE_STAGE')
+            or 'operation'
+        ).strip()
+        raw_subject_ids = (metadata or {}).get('subject_ids')
+        if isinstance(raw_subject_ids, Sequence) and not isinstance(
+            raw_subject_ids, (str, bytes, bytearray)
+        ):
+            self._subject_ids = [str(subject_id) for subject_id in raw_subject_ids]
+        else:
+            self._subject_ids = []
+
         if evidence_dir is None:
             return
         os.environ[EVIDENCE_DIR_ENV] = str(evidence_dir)
         os.environ[EVIDENCE_LOG_ENV] = str(evidence_dir / log_name)
         evidence_dir.mkdir(parents=True, exist_ok=True)
         self._manifest_path = evidence_dir / 'manifest.json'
-        self._log_handle = open_text(
-            evidence_dir / log_name,
-            mode='w',
-            encoding='utf-8',
-            newline='\n',
+        self._log_handle = cast(
+            TextIO,
+            open_text(
+                evidence_dir / log_name,
+                mode='w',
+                encoding='utf-8',
+                newline='\n',
+            ),
         )
         self._manifest = {
             'started_at': self._started_at,
             'command': list(command) if command else list(sys.argv),
-            'tool': _safe_json((metadata or {}).get('tool')) if metadata else None,
-            'metadata': _safe_json(metadata or {}),
+            'tool': safe_json((metadata or {}).get('tool')) if metadata else None,
+            'metadata': safe_json(metadata or {}),
             'git_sha': git_head_sha(root),
             'python': sys.version.split()[0],
             'platform': platform.platform(),
@@ -302,22 +202,14 @@ class EvidenceSession:
         return self._log_handle
 
     def write(self, message: str) -> None:
-        """Write a message to the evidence log.
-
-        Args:
-            message (str): Message to write.
-        """
+        """Write a message to the evidence log."""
         if not self._log_handle:
             return
         self._log_handle.write(message + '\n')
         self._log_handle.flush()
 
     def emit(self, message: str) -> None:
-        """Emit a message to stdout and the evidence log.
-
-        Args:
-            message (str): Message to emit.
-        """
+        """Emit a message to stdout and the evidence log."""
         emit_line(message, flush=True)
         self.write(message)
         if self._agent_id:
@@ -336,54 +228,22 @@ class EvidenceSession:
         env: Optional[Mapping[str, str]] = None,
         cwd: Optional[Path] = None,
     ) -> int:
-        """Run a command and capture its output in the evidence log.
-
-        Args:
-            command (Sequence[str]): Command arguments.
-            env (Optional[Mapping[str, str]]): Environment overrides.
-            cwd (Optional[Path]): Working directory override.
-
-        Returns:
-            int: Exit code.
-
-        Raises:
-            RuntimeError: When stdout capture is unavailable for the evidence log.
-        """
-        env_dict = dict(env) if env is not None else None
-        proc = subprocess.Popen(  # noqa: S603
-            list(command),
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            universal_newlines=True,
-            encoding='utf-8',
-            errors=EXTERNAL_TEXT_ERRORS,
-            env=env_dict,
-            cwd=str(cwd) if cwd else None,
-            bufsize=1,
-        )
-        stdout = proc.stdout
-        if stdout is None:
-            raise RuntimeError('Expected stdout pipe for evidence logging')
-        output_queue, reader = _start_output_reader(stdout)
-        preview, heartbeat_seconds, timeout_seconds = _command_controls(command)
-        return _drain_command_output(
-            proc,
-            output_queue=output_queue,
-            reader=reader,
+        """Run a command and capture its output in the evidence log."""
+        return _run_logged_command(
+            command,
+            env=env,
+            cwd=cwd,
             log_handle=self._log_handle,
-            preview=preview,
-            heartbeat_seconds=heartbeat_seconds,
-            timeout_seconds=timeout_seconds,
             pulse_callback=self._pulse,
+            heartbeat_env=COMMAND_HEARTBEAT_SECONDS_ENV,
+            heartbeat_default=COMMAND_HEARTBEAT_SECONDS_DEFAULT,
+            timeout_env=COMMAND_TIMEOUT_SECONDS_ENV,
+            timeout_default=COMMAND_TIMEOUT_SECONDS_DEFAULT,
+            timeout_exit_code=COMMAND_TIMEOUT_EXIT_CODE,
         )
 
     def record_latest(self, name: str, *, extra: Optional[Mapping[str, object]] = None) -> None:
-        """Record the latest evidence entry in the shared index.
-
-        Args:
-            name (str): Entry name.
-            extra (Optional[Mapping[str, object]]): Additional metadata.
-        """
+        """Record the latest evidence entry in the shared index."""
         if not self._evidence_dir:
             return
         entry: Dict[str, object] = {
@@ -395,9 +255,10 @@ class EvidenceSession:
             else None,
         }
         if extra:
-            normalized = _safe_json(extra)
-            if isinstance(normalized, dict):
-                entry.update(normalized)
+            normalized = safe_json(extra)
+            normalized_mapping = _string_key_mapping(normalized)
+            if normalized_mapping:
+                entry.update(normalized_mapping)
             else:
                 entry['extra'] = normalized
         update_latest_index(self._root, name, entry)
@@ -408,20 +269,56 @@ class EvidenceSession:
             emit_agent_pulse(
                 agent_id=self._agent_id,
                 stage=self._governance_stage,
-                claim_ids=self._claim_ids,
+                subject_ids=self._subject_ids,
+                metadata=self._pulse_metadata(),
                 root=self._root,
             )
 
-    def close(self, *, status: str, exit_code: Optional[int] = None) -> None:
-        """Close the evidence session and finalize the manifest.
+    def _pulse_metadata(self) -> Dict[str, object]:
+        """Return canonical pulse metadata for one evidence session."""
+        checkout_root = self._root.resolve()
+        primary_root = resolve_primary_checkout_root(checkout_root).resolve()
+        metadata: Dict[str, object] = {
+            'checkout_root': checkout_root.as_posix(),
+            'checkout_branch': str(git_head_branch(checkout_root) or '').strip(),
+            'checkout_kind': 'primary' if same_path(checkout_root, primary_root) else 'linked',
+            'primary_root': primary_root.as_posix(),
+            'primary_expected_branch': primary_integration_branch(),
+        }
+        provider = os.environ.get('AGENT_PROVIDER')
+        if provider:
+            metadata['provider'] = provider
+        model = os.environ.get('AGENT_MODEL')
+        if model:
+            metadata['model'] = model
+        capabilities = os.environ.get('AGENT_CAPABILITIES')
+        if capabilities:
+            metadata['capabilities'] = capabilities
+        governance_manifest = control_plane_env.governance_facts_manifest_value()
+        changed_scope_authority = control_plane_authority.canonical_changed_scope_authority(
+            env=os.environ
+        )
+        if changed_scope_authority:
+            metadata['changed_scope_authority'] = changed_scope_authority
+        for key, token in (
+            ('governance_facts_manifest', governance_manifest),
+            ('active_skill_manifest', control_plane_env.active_skill_manifest_value()),
+        ):
+            if not token:
+                continue
+            candidate = Path(token)
+            resolved = candidate if candidate.is_absolute() else (checkout_root / candidate)
+            metadata[key] = resolved.resolve().as_posix()
+        metadata.update(load_activation_control_plane_facts(checkout_root, env=os.environ))
+        if self._subject_ids:
+            metadata['active_subject_ids'] = list(self._subject_ids)
+        return metadata
 
-        Args:
-            status (str): Final session status.
-            exit_code (Optional[int]): Optional exit code.
-        """
+    def close(self, *, status: str, exit_code: Optional[int] = None) -> None:
+        """Close the evidence session and finalize the manifest."""
         if not self._log_handle:
             return
-        finished_at = _utc_now()
+        finished_at = utc_now()
         self.write(f'finished_at={finished_at}')
         self._write_manifest(status=status, finished_at=finished_at, exit_code=exit_code)
         self._log_handle.close()
@@ -433,13 +330,7 @@ class EvidenceSession:
         finished_at: Optional[str] = None,
         exit_code: Optional[int] = None,
     ) -> None:
-        """Write the session manifest.
-
-        Args:
-            status (str): Manifest status.
-            finished_at (Optional[str]): Finished timestamp.
-            exit_code (Optional[int]): Exit code.
-        """
+        """Write the session manifest."""
         if not self._manifest_path:
             return
         manifest = dict(self._manifest)
@@ -462,23 +353,12 @@ class EvidenceSession:
         cls,
         *,
         root: Path,
-        args: Any,
+        args: DynamicValue,
         log_name: str,
         command: Optional[Sequence[str]] = None,
         metadata: Optional[Mapping[str, object]] = None,
     ) -> 'EvidenceSession':
-        """Create an evidence session from CLI args.
-
-        Args:
-            root (Path): Repository root.
-            args (Any): Parsed CLI args with evidence options.
-            log_name (str): Evidence log filename.
-            command (Optional[Sequence[str]]): Command override.
-            metadata (Optional[Mapping[str, object]]): Metadata payload.
-
-        Returns:
-            EvidenceSession: Configured evidence session.
-        """
+        """Create an evidence session from CLI args."""
         evidence_dir = resolve_evidence_dir(root, args.evidence_dir, args.evidence_tag)
         return cls(
             root=root,
@@ -495,298 +375,14 @@ class EvidenceSession:
 # ============================================================================
 
 
-def _utc_now() -> str:
-    """Return the current UTC timestamp.
-
-    Returns:
-        str: UTC timestamp string.
-    """
-    return utc_now()
-
-
-def _env_float(name: str, *, default: float, minimum: float = 0.0) -> float:
-    """Return a normalized float value from one environment variable.
-
-    Args:
-        name (str): Environment variable name.
-        default (float): Fallback value when the variable is unset or invalid.
-        minimum (float): Minimum accepted value.
-
-    Returns:
-        float: Normalized float value bounded by ``minimum``.
-    """
-    raw = str(os.environ.get(name, '') or '').strip()
-    try:
-        value = float(raw)
-    except (TypeError, ValueError):
-        value = float(default)
-    return value if value >= minimum else minimum
-
-
-def _command_preview(command: Sequence[str], *, max_parts: int = 6) -> str:
-    """Return a short display string for one command.
-
-    Args:
-        command (Sequence[str]): Command parts to render.
-        max_parts (int): Maximum number of parts to include before truncation.
-
-    Returns:
-        str: Human-readable preview string.
-    """
-    parts = [str(part) for part in command]
-    if len(parts) <= max_parts:
-        return ' '.join(parts)
-    return '{0} ...'.format(' '.join(parts[:max_parts]))
-
-
-def _command_controls(command: Sequence[str]) -> Tuple[str, float, float]:
-    """Return preview and liveness controls for one command.
-
-    Args:
-        command (Sequence[str]): Command parts to inspect.
-
-    Returns:
-        Tuple[str, float, float]: Preview, heartbeat seconds, and timeout seconds.
-    """
-    preview = _command_preview(command)
-    heartbeat_seconds = _env_float(
-        COMMAND_HEARTBEAT_SECONDS_ENV,
-        default=COMMAND_HEARTBEAT_SECONDS_DEFAULT,
-        minimum=0.0,
-    )
-    timeout_seconds = _env_float(
-        COMMAND_TIMEOUT_SECONDS_ENV,
-        default=COMMAND_TIMEOUT_SECONDS_DEFAULT,
-        minimum=0.0,
-    )
-    return preview, heartbeat_seconds, timeout_seconds
-
-
-def _start_output_reader(
-    stdout: IO[str],
-) -> Tuple['queue.Queue[Optional[str]]', threading.Thread]:
-    """Start a background reader for one subprocess stdout pipe.
-
-    Args:
-        stdout (IO[str]): Subprocess stdout stream.
-
-    Returns:
-        Tuple[queue.Queue[Optional[str]], threading.Thread]: Output queue and reader thread.
-    """
-    output_queue: 'queue.Queue[Optional[str]]' = queue.Queue()
-
-    def _reader() -> None:
-        try:
-            for line in stdout:
-                output_queue.put(line)
-        finally:
-            output_queue.put(None)
-            stdout.close()
-
-    reader = threading.Thread(target=_reader, daemon=True)
-    reader.start()
-    return output_queue, reader
-
-
-def _emit_command_log(
-    message: str,
-    *,
-    log_handle: Optional[TextIO],
-    file: Optional[TextIO] = None,
-) -> None:
-    """Emit one command liveness message to stdout or stderr and the log.
-
-    Args:
-        message (str): Message to emit.
-        log_handle (Optional[TextIO]): Optional evidence log handle.
-        file (Optional[TextIO]): Optional output stream override.
-    """
-    emit_line(message, file=file)
-    if not log_handle:
-        return
-    log_handle.write(message + '\n')
-    log_handle.flush()
-
-
-def _terminate_process(proc: subprocess.Popen) -> None:
-    """Terminate one subprocess with a bounded kill fallback.
-
-    Args:
-        proc (subprocess.Popen): Running subprocess.
-    """
-    proc.terminate()
-    try:
-        proc.wait(timeout=5.0)
-    except subprocess.TimeoutExpired:
-        proc.kill()
-        proc.wait(timeout=5.0)
-
-
-def _handle_idle_process(
-    proc: subprocess.Popen,
-    *,
-    reader: threading.Thread,
-    log_handle: Optional[TextIO],
-    preview: str,
-    started: float,
-    last_output: float,
-    last_heartbeat: float,
-    heartbeat_seconds: float,
-    timeout_seconds: float,
-    pulse_callback: Optional[Callable[[], None]] = None,
-) -> Tuple[Optional[int], float]:
-    """Handle one idle poll interval for a running subprocess.
-
-    Args:
-        proc (subprocess.Popen): Running subprocess.
-        reader (threading.Thread): Background output reader thread.
-        log_handle (Optional[TextIO]): Optional evidence log handle.
-        preview (str): Human-readable command preview.
-        started (float): Command start timestamp from ``time.monotonic``.
-        last_output (float): Timestamp of the last observed output line.
-        last_heartbeat (float): Timestamp of the last emitted heartbeat.
-        heartbeat_seconds (float): Idle interval before heartbeats are emitted.
-        timeout_seconds (float): Maximum allowed runtime before forced termination.
-        pulse_callback (Optional[Callable[[], None]]): Optional pulse emission callback.
-
-    Returns:
-        Tuple[Optional[int], float]: Optional timeout exit code and updated heartbeat timestamp.
-    """
-    now = time.monotonic()
-    elapsed = now - started
-    if timeout_seconds > 0 and elapsed >= timeout_seconds:
-        _emit_command_log(
-            'ERROR: Command timed out after {0:.1f}s: {1}'.format(elapsed, preview),
-            log_handle=log_handle,
-            file=sys.stderr,
-        )
-        _terminate_process(proc)
-        reader.join(timeout=1.0)
-        return COMMAND_TIMEOUT_EXIT_CODE, last_heartbeat
-    if (
-        heartbeat_seconds > 0
-        and (now - last_output) >= heartbeat_seconds
-        and (now - last_heartbeat) >= heartbeat_seconds
-    ):
-        _emit_command_log(
-            'Command still running after {0:.1f}s: {1}'.format(elapsed, preview),
-            log_handle=log_handle,
-        )
-        if pulse_callback:
-            pulse_callback()
-        return None, now
-    return None, last_heartbeat
-
-
-def _drain_command_output(
-    proc: subprocess.Popen,
-    *,
-    output_queue: 'queue.Queue[Optional[str]]',
-    reader: threading.Thread,
-    log_handle: Optional[TextIO],
-    preview: str,
-    heartbeat_seconds: float,
-    timeout_seconds: float,
-    pulse_callback: Optional[Callable[[], None]] = None,
-) -> int:
-    """Drain subprocess output while enforcing liveness reporting.
-
-    Args:
-        proc (subprocess.Popen): Running subprocess.
-        output_queue (queue.Queue[Optional[str]]): Queue populated by the reader thread.
-        reader (threading.Thread): Background output reader thread.
-        log_handle (Optional[TextIO]): Optional evidence log handle.
-        preview (str): Human-readable command preview.
-        heartbeat_seconds (float): Idle interval before heartbeats are emitted.
-        timeout_seconds (float): Maximum allowed runtime before forced termination.
-        pulse_callback (Optional[Callable[[], None]]): Optional pulse emission callback.
-
-    Returns:
-        int: Command exit code.
-    """
-    started = time.monotonic()
-    last_output = started
-    last_heartbeat = started
-    poll_timeout = _command_poll_timeout(
-        heartbeat_seconds=heartbeat_seconds,
-        timeout_seconds=timeout_seconds,
-    )
-    while True:
-        try:
-            item = output_queue.get(timeout=poll_timeout)
-        except queue.Empty:
-            timeout_code, last_heartbeat = _handle_idle_process(
-                proc,
-                reader=reader,
-                log_handle=log_handle,
-                preview=preview,
-                started=started,
-                last_output=last_output,
-                last_heartbeat=last_heartbeat,
-                heartbeat_seconds=heartbeat_seconds,
-                timeout_seconds=timeout_seconds,
-                pulse_callback=pulse_callback,
-            )
-            if timeout_code is not None:
-                return timeout_code
-            if proc.poll() is not None and output_queue.empty():
-                break
-            continue
-        if item is None:
-            if proc.poll() is not None:
-                break
-            continue
-        if log_handle:
-            log_handle.write(item)
-            log_handle.flush()
-        sys.stdout.write(item)
-        sys.stdout.flush()
-        last_output = time.monotonic()
-    reader.join(timeout=1.0)
-    return proc.wait()
-
-
-def _command_poll_timeout(*, heartbeat_seconds: float, timeout_seconds: float) -> float:
-    """Return the output-queue poll timeout for command liveness checks."""
-    intervals = [0.5]
-    if heartbeat_seconds > 0:
-        intervals.append(max(heartbeat_seconds / 2.0, 0.01))
-    if timeout_seconds > 0:
-        intervals.append(max(timeout_seconds / 4.0, 0.01))
-    return min(intervals)
-
-
-def _safe_json(value: object) -> object:
-    """Coerce a value into JSON-serializable form.
-
-    Args:
-        value (object): Value to normalize.
-
-    Returns:
-        object: JSON-serializable value.
-    """
-    if value is None:
-        return None
-    if isinstance(value, (str, int, float, bool)):
-        return value
-    if isinstance(value, Mapping):
-        return {str(key): _safe_json(val) for key, val in value.items()}
-    if isinstance(value, Iterable) and not isinstance(value, (bytes, bytearray)):
-        return [_safe_json(item) for item in value]
-    return str(value)
-
-
 def _relative_to_root(root: Path, path: Path) -> str:
-    """Return a path relative to the repo root.
-
-    Args:
-        root (Path): Repository root.
-        path (Path): Target path.
-
-    Returns:
-        str: Relative path when possible.
-    """
     try:
         return str(path.relative_to(root))
     except ValueError:
         return str(path)
+
+
+def _string_key_mapping(value: object) -> Dict[str, object]:
+    if not isinstance(value, MappingABC):
+        return {}
+    return {str(key): item for key, item in value.items()}

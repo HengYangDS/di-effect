@@ -1,7 +1,7 @@
 """Constants for the minute bar example."""
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 PIPELINE_NAME = 'a_share_minute_features'

@@ -1,0 +1,41 @@
+# ============================================================================
+# Changed-Scope Guidance Policy
+# ============================================================================
+
+patterns = []
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-04-23"
+
+[scan]
+targets = [
+  "AGENTS.md",
+  "README.md",
+  ".config/**/*.md",
+  ".config/**/*.toml",
+  ".config/**/*.yml",
+  ".config/**/*.yaml",
+  "docs/**/*.md",
+  "examples/**/*.md",
+  "justfile",
+  "packages/*/src/**/cli/*.py",
+  "packages/*/src/**/cli/**/*.py",
+  "rules/**/*.md",
+  "skills/**/SKILL.md",
+  "skills/**/references/*.md",
+  "skills/**/agents/interface.yaml",
+  "tools/**/*.md",
+]
+
+[[ignore.block]]
+start = "<!-- CLI-INVENTORY:START -->"
+end = "<!-- CLI-INVENTORY:END -->"
+
+[guidance]
+segments = [
+  "for local changed-scope execution, require --working-tree-scope",
+  "for delegated or replayed execution, require --governance-facts-manifest or explicit --base/--head",
+  "treat any bare changed-scope command guidance in docs, templates, skills, or execution wrappers as blocking drift",
+]

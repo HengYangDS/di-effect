@@ -5,7 +5,8 @@
 - **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 - **Back**: [Data Platform Guide](README.md)
 - **Fast Read**: [Data Platform - Fast Read](data-platform-fast-read.md)
-- **Architecture and Contracts**: [Data Platform - Architecture and Contracts](platform-architecture-and-contracts.md)
+- **Architecture and Contracts**:
+  [Data Platform - Architecture and Contracts](platform-architecture-and-contracts.md)
 
 Positioning, first principles, roadmap, and capability coverage extracted from the guide entrypoint.
 
@@ -21,7 +22,7 @@ Positioning, first principles, roadmap, and capability coverage extracted from t
 - [Terminology Alignment](#terminology-alignment)
 - [Runtime Semantics Alignment](#runtime-semantics-alignment)
 - [First Principles](#first-principles)
-- [Dao -> Fa -> Shu -> Yong Map](#dao---fa---shu---yong-map)
+- [Tao -> Contracts -> Tools -> Applications Map][ref-1]
 - [Foundations and Constraints](#foundations-and-constraints)
 - [Optimal Balance - Under Constraints](#optimal-balance---under-constraints)
 
@@ -30,24 +31,21 @@ Positioning, first principles, roadmap, and capability coverage extracted from t
 - [Integration Strategy](#integration-strategy)
 - [Data Platform Positioning](#data-platform-positioning)
 - [Platform Essentials (MECE)](#platform-essentials-mece)
-- [Cross-Scenario Convergence (Dao -> Fa -> Shu ->
-  Yong)](#cross-scenario-convergence-dao---fa---shu---yong)
+- [Cross-Scenario Convergence (Tao -> Contracts -> Tools -> Applications)][ref-2]
 - [Unified Substrate (Shared Contracts)](#unified-substrate-shared-contracts)
 - [Ultimate Form - End-State Architecture](#ultimate-form---end-state-architecture)
-- [Evolution Path - From Data Platform to Multi-Scenario
-  Fabric](#evolution-path---from-data-platform-to-multi-scenario-fabric)
-- [Execution Roadmap - Quant Platform (Batch First, PIT
-  Required)](#execution-roadmap---quant-platform-batch-first-pit-required)
+- [Evolution Path - From Data Platform to Multi-Scenario Fabric][ref-3]
+- [Execution Roadmap - Quant Platform (Batch First, PIT Required)][ref-4]
 - [BI and Consumption](#bi-and-consumption)
 - [Capability Coverage (Minimum)](#capability-coverage-minimum)
 - [Capability Map (Full)](#capability-map-full)
-- [Platform Architecture - Overview](platform-architecture-and-contracts.md#platform-architecture---overview)
+- [Platform Architecture - Overview][ref-5]
 
 **Continued**:
 
 - [Architecture Overview](platform-architecture-and-contracts.md#architecture-overview)
-- [Extensibility Contract](platform-architecture-and-contracts.md#extensibility-contract)
-- [Resolved Questions - Logic](platform-architecture-and-contracts.md#resolved-questions---logic)
+- [Extensibility Contract][ref-6]
+- [Resolved Questions - Logic][ref-7]
 
 ---
 
@@ -163,7 +161,7 @@ end
 
 ---
 
-## Dao -> Fa -> Shu -> Yong Map
+## Tao -> Contracts -> Tools -> Applications Map
 
 - **Status**: Active
 - **Last Updated**: 2026-03-27
@@ -171,7 +169,7 @@ end
 
 > **Goal**: Bind first principles to the data platform reference scenario.
 
-Dao (invariants):
+Tao (invariants):
 
 - Single runtime truth: Result/Effect/Computation is the only execution engine.
 - Deterministic compile: spec -> graph -> plan is stable and repeatable.
@@ -179,21 +177,21 @@ Dao (invariants):
 - Observability contract: hooks/events emit structured data, not log text.
 - No shadow models: DSL/adapters never introduce parallel semantics.
 
-Fa (runtime contracts):
+Contracts (runtime boundary):
 
 - Effect runtime: Result/Effect/Computation define execution semantics.
 - DI graph: DepKey + DependencyGraph define wiring and lifecycle boundaries.
 - Scope + policy: runtime context and enforcement live in core.
 - Event envelope: uniform schema for observability and audit.
 
-Shu (composition tools):
+Tools (composition tools):
 
 - Spec layer: PipelineSpec/StepSpec + MetadataPolicy are the platform model.
 - Plan layer: spec compilation + plan runner are the execution bridge.
 - Adapter layer: db/stream/cloud/orchestration connectors remain external.
 - Utility layer: compat + stdlib enable safe, ergonomic composition.
 
-Yong (data platform solutions):
+Applications (data platform solutions):
 
 - Ingestion + PIT/CDC + backfill as spec-driven pipelines.
 - Quality, governance, and lineage as metadata-backed gates.
@@ -203,9 +201,7 @@ Common substrate across scenarios:
 
 - ML, strategy research, BI, and AI reuse the same spec/plan/runtime substrate.
 - Data platform is the reference scenario because it exercises every layer.
-- See [Architecture Map and Progress Ledger](../../planning/ecosystem/eco-004-architecture-map-and-progress-ledger.md) for
-  the
-  full map.
+- See [Architecture Map and Progress Ledger][ref-8] for the full map.
 
 ---
 
@@ -332,17 +328,17 @@ Platform scope and boundary:
 
 ## Platform Service Map
 
-| Layer         | Service        | Responsibility                    | Extension                                          |
-| ------------- | -------------- | --------------------------------- | -------------------------------------------------- |
-| Ingestion     | connectors     | RDBMS, file, ftp, s3/oss, api     | `di-effect-db`, `di-effect-cloud`, `di-effect-api` |
-| Transform     | SQL/DolphinDB  | `.sql`/`.dos` execution           | `di-effect-db`                                     |
-| Compute       | distributed    | Dask/Ray execution                | `di-effect-distributed`                            |
-| Orchestration | adapters       | Airflow/Dagster/Prefect/DS        | `di-effect-orchestration`                          |
-| Quality       | validation     | Great Expectations, Soda, Pandera | `di-effect-governance`                             |
-| Catalog       | metadata       | DataHub, OpenMetadata             | `di-effect-governance`                             |
-| Lineage       | graph export   | OpenLineage                       | `di-effect-governance`                             |
-| Observability | metrics/traces | hooks + OTel                      | `di-effect-observability`                          |
-| Governance    | policies       | RBAC/ABAC, redaction              | `di-effect-governance`                             |
+| Layer         | Service        | Responsibility                    | Extension                                 |
+| ------------- | -------------- | --------------------------------- | ----------------------------------------- |
+| Ingestion     | connectors     | RDBMS, file, ftp, s3/oss, api     | `di-effect-adapters`, `di-effect-surface` |
+| Transform     | SQL/DolphinDB  | `.sql`/`.dos` execution           | `di-effect-adapters`                      |
+| Compute       | distributed    | Dask/Ray execution                | `di-effect-data`                          |
+| Orchestration | adapters       | Airflow/Dagster/Prefect/DS        | `di-effect-orchestration`                 |
+| Quality       | validation     | Great Expectations, Soda, Pandera | `di-effect-governance`                    |
+| Catalog       | metadata       | DataHub, OpenMetadata             | `di-effect-governance`                    |
+| Lineage       | graph export   | OpenLineage                       | `di-effect-governance`                    |
+| Observability | metrics/traces | hooks + OTel                      | `di-effect-observability`                 |
+| Governance    | policies       | RBAC/ABAC, redaction              | `di-effect-governance`                    |
 
 Notes:
 
@@ -385,17 +381,19 @@ Key takeaways:
 
 ---
 
-## Cross-Scenario Convergence (Dao -> Fa -> Shu -> Yong)
+## Cross-Scenario Convergence (Tao -> Contracts -> Tools -> Applications)
 
 - **Status**: Active
 - **Last Updated**: 2026-03-27
 - **Reference map**: [Data Platform Overview](#data-platform---overview)
 
-> **Goal**: Expand the Dao -> Fa -> Shu -> Yong map across data platform, ML, research, BI, and AI.
+> **Goal**: Expand the Tao -> Contracts -> Tools -> Applications map across data platform, ML,
+> research, BI, and AI.
 
 Key takeaways:
 
-- Each scenario is a different "Yong" surface anchored to the same Dao/Fa/Shu substrate.
+- Each scenario is a different application surface anchored to the same Tao/contracts/tools
+  substrate.
 - Data platform remains the reference because it touches every boundary (PIT/CDC, governance, and
   orchestration).
 - ML, strategy research, BI, and AI are additive layers, not divergent runtimes.
@@ -406,38 +404,38 @@ Key takeaways:
 
 **Data platform (reference)**:
 
-- Dao: deterministic spec -> plan; PIT correctness; explicit policy metadata.
-- Fa: PipelineSpec + MetadataPolicy + AdapterContext.
-- Shu: connectors, PIT/CDC adapters, plan runner, orchestration export.
-- Yong: ingestion, backfill, serving exports, governance audit.
+- Tao: deterministic spec -> plan; PIT correctness; explicit policy metadata.
+- Contracts: PipelineSpec + MetadataPolicy + AdapterContext.
+- Tools: connectors, PIT/CDC adapters, plan runner, orchestration export.
+- Applications: ingestion, backfill, serving exports, governance audit.
 
 **ML platform**:
 
-- Dao: reproducibility, dataset identity, feature lineage, model governance.
-- Fa: dataset/feature metadata keys (`feature.*`, `training.*`, `model.*`).
-- Shu: feature store adapters, training runners, evaluation exporters.
-- Yong: training pipelines, model registry, online/offline feature sync.
+- Tao: reproducibility, dataset identity, feature lineage, model governance.
+- Contracts: dataset/feature metadata keys (`feature.*`, `training.*`, `model.*`).
+- Tools: feature store adapters, training runners, evaluation exporters.
+- Applications: training pipelines, model registry, online/offline feature sync.
 
 **Strategy research (quant)**:
 
-- Dao: point-in-time correctness, deterministic backtests, explicit data scopes.
-- Fa: universe/signal/policy metadata (`universe.*`, `signal.*`, `backtest.*`).
-- Shu: PIT/CDC pipelines + backtest runners + dataset snapshots.
-- Yong: daily research runs, portfolio simulations, strategy promotion gates.
+- Tao: point-in-time correctness, deterministic backtests, explicit data scopes.
+- Contracts: universe/signal/policy metadata (`universe.*`, `signal.*`, `backtest.*`).
+- Tools: PIT/CDC pipelines + backtest runners + dataset snapshots.
+- Applications: daily research runs, portfolio simulations, strategy promotion gates.
 
 **BI/analytics**:
 
-- Dao: semantic layer decoupled from runtime; dataset contracts are stable.
-- Fa: dataset + metric definitions (`dataset.*`, `bi.*`, `metric.*`).
-- Shu: BI adapters, dataset exports, caching and semantic models.
-- Yong: dashboards, self-serve analysis, controlled data sharing.
+- Tao: semantic layer decoupled from runtime; dataset contracts are stable.
+- Contracts: dataset + metric definitions (`dataset.*`, `bi.*`, `metric.*`).
+- Tools: BI adapters, dataset exports, caching and semantic models.
+- Applications: dashboards, self-serve analysis, controlled data sharing.
 
 **AI integration**:
 
-- Dao: auditable prompts and data access; policy-enforced retrieval.
-- Fa: retrieval metadata (`rag.*`, `prompt.*`, `guardrail.*`, `audit.*`).
-- Shu: vector store adapters, LLM clients, MCP integrations.
-- Yong: RAG workflows, policy-gated copilots, audit-ready traces.
+- Tao: auditable prompts and data access; policy-enforced retrieval.
+- Contracts: retrieval metadata (`rag.*`, `prompt.*`, `guardrail.*`, `audit.*`).
+- Tools: vector store adapters, LLM clients, MCP integrations.
+- Applications: RAG workflows, policy-gated copilots, audit-ready traces.
 
 ---
 
@@ -543,7 +541,7 @@ Legend: Sources = RDBMS/Redis/Kafka/FTP/S3/OSS/files. Downstream = BI/API/files.
 
 | Stage | Focus                             | Scope (what must exist)                                                                                                                                                                                                                                                                     | Exit Criteria                                                                                                     |
 | ----- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| 0     | Batch functional closure          | SQL/script registry + hashes; RDBMS (MySQL primary) + file/FTP/S3/OSS batch reads; Redis batch snapshots; schema checkpoint (minimal); DolphinDB sink; multi-sink fanout; CSV/Parquet/Arrow export; minimal quality checks (row_count/schema/drift)                                         | End-to-end batch ETL runs from source to DolphinDB + file sinks and is reproducible                               |
+| 0     | Batch functional closure          | SQL/code artifact registry + hashes; RDBMS (MySQL primary) + file/FTP/S3/OSS batch reads; Redis batch snapshots; schema checkpoint (minimal); DolphinDB sink; multi-sink fanout; CSV/Parquet/Arrow export; minimal quality checks (row_count/schema/drift)                                  | End-to-end batch ETL runs from source to DolphinDB + file sinks and is reproducible                               |
 | 1     | CDC + PIT reliability             | CDC normalization (op/source_ts/source_seq/hash); checkpoints/watermarks; PIT merge (SCD2/zipper); idempotent merges; replay/backfill; multi-source fusion + reconciliation; data map snapshot; monitoring baseline (CDC lag, PIT merge latency, failure rate) with MySQL binlog/redo first | As-of queries correct; overwrite sources retain history; CDC lag within SLA; replay produces consistent PIT state |
 | 2     | Governance + consumption baseline | Catalog ingest + lineage export; data map UI/search; BI consumption from curated/serving; data API/sharing surfaces                                                                                                                                                                         | Datasets searchable; lineage visible; BI consumption stable; governance profile enforceable                       |
 | 3     | Streaming extension               | Kafka/CDC streaming inputs; micro-batch parity with PIT; exactly-once/at-least-once strategy; streaming observability (watermark/backpressure)                                                                                                                                              | Streaming pipelines converge to the same PIT semantics as batch                                                   |
@@ -569,14 +567,14 @@ Notes:
 
 > **Goal**: Provide concrete proof that each stage has a runnable anchor.
 
-| Stage | Evidence anchor (examples)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Verification                                                                                                                                                                   |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 0     | [`examples/data_ingestion/rdbms_connector.py`](../../../examples/data_ingestion/rdbms_connector.py), [`examples/data_fusion/multi_sink.py`](../../../examples/data_fusion/multi_sink.py), [`examples/data_ingestion/hybrid_storage.py`](../../../examples/data_ingestion/hybrid_storage.py), [`examples/data_ingestion/object_store.py`](../../../examples/data_ingestion/object_store.py), [`examples/data_ingestion/redis_snapshot.py`](../../../examples/data_ingestion/redis_snapshot.py), [`examples/data_ingestion/memmap_storage.py`](../../../examples/data_ingestion/memmap_storage.py) | [RUN-21](../reference/runbook-registry.md)                                                                                                                                     |
-| 1     | [`examples/cdc_and_pit/cdc_to_pit.py`](../../../examples/cdc_and_pit/cdc_to_pit.py), [`examples/cdc_and_pit/binlog_realtime.py`](../../../examples/cdc_and_pit/binlog_realtime.py), [`examples/data_fusion/multi_source_pit.py`](../../../examples/data_fusion/multi_source_pit.py), [`examples/advanced_production/monitoring.py`](../../../examples/advanced_production/monitoring.py)                                                                                                                                                                                                         | [`tests/integration/data_platform/test_data_platform_examples.py`](../../../tests/integration/data_platform/test_data_platform_examples.py) (stage1 + CDC/PIT)                 |
-| 2     | [`examples/advanced_production/governance.py`](../../../examples/advanced_production/governance.py)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | [`tests/integration/data_platform/test_data_platform_examples.py::test_stage2_governance_example`](../../../tests/integration/data_platform/test_data_platform_examples.py)    |
-| 3     | [`examples/advanced_production/streaming.py`](../../../examples/advanced_production/streaming.py)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | [`tests/integration/data_platform/test_data_platform_examples.py::test_stage3_streaming_example`](../../../tests/integration/data_platform/test_data_platform_examples.py)     |
-| 4     | [`examples/advanced_production/compliance.py`](../../../examples/advanced_production/compliance.py)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | [`tests/integration/data_platform/test_data_platform_examples.py::test_stage4_compliance_example`](../../../tests/integration/data_platform/test_data_platform_examples.py)    |
-| 5     | [`examples/advanced_production/feature_store.py`](../../../examples/advanced_production/feature_store.py)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | [`tests/integration/data_platform/test_data_platform_examples.py::test_stage5_feature_store_example`](../../../tests/integration/data_platform/test_data_platform_examples.py) |
+| Stage | Evidence anchor (examples)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Verification                                                                                                                                                                   |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0     | [`examples/data_ingestion/connectors/rdbms.py`](../../../examples/data_ingestion/connectors/rdbms.py), [`examples/data_fusion/multi_sink.py`](../../../examples/data_fusion/multi_sink.py), [`examples/data_ingestion/storage/hybrid.py`](../../../examples/data_ingestion/storage/hybrid.py), [`examples/data_ingestion/storage/object_store.py`](../../../examples/data_ingestion/storage/object_store.py), [`examples/data_ingestion/connectors/redis.py`](../../../examples/data_ingestion/connectors/redis.py), [`examples/data_ingestion/storage/memmap.py`](../../../examples/data_ingestion/storage/memmap.py) | [RUN-21](../reference/runbook-registry.md)                                                                                                                                     |
+| 1     | [`examples/cdc_and_pit/cdc_to_pit.py`](../../../examples/cdc_and_pit/cdc_to_pit.py), [`examples/cdc_and_pit/binlog_realtime.py`](../../../examples/cdc_and_pit/binlog_realtime.py), [`examples/data_fusion/multi_source_pit.py`](../../../examples/data_fusion/multi_source_pit.py), [`examples/advanced_production/monitoring.py`](../../../examples/advanced_production/monitoring.py)                                                                                                                                                                                                                               | [`tests/integration/data_platform/test_data_platform_examples.py`](../../../tests/integration/data_platform/test_data_platform_examples.py) (stage1 + CDC/PIT)                 |
+| 2     | [`examples/advanced_production/governance.py`](../../../examples/advanced_production/governance.py)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | [`tests/integration/data_platform/test_data_platform_examples.py::test_stage2_governance_example`](../../../tests/integration/data_platform/test_data_platform_examples.py)    |
+| 3     | [`examples/advanced_production/streaming.py`](../../../examples/advanced_production/streaming.py)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | [`tests/integration/data_platform/test_data_platform_examples.py::test_stage3_streaming_example`](../../../tests/integration/data_platform/test_data_platform_examples.py)     |
+| 4     | [`examples/advanced_production/compliance.py`](../../../examples/advanced_production/compliance.py)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | [`tests/integration/data_platform/test_data_platform_examples.py::test_stage4_compliance_example`](../../../tests/integration/data_platform/test_data_platform_examples.py)    |
+| 5     | [`examples/advanced_production/feature_store.py`](../../../examples/advanced_production/feature_store.py)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | [`tests/integration/data_platform/test_data_platform_examples.py::test_stage5_feature_store_example`](../../../tests/integration/data_platform/test_data_platform_examples.py) |
 
 Local evidence artifact:
 `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
@@ -597,8 +595,7 @@ Key takeaways:
 - Semantic models live in external services and are integrated via adapters.
 - Lineage, quality, and governance remain dataset-centric.
 
-See [Data Platform - BI and Consumption](bi-consumption.md) for the full BI/semantic layer
-contract.
+See [Data Platform - BI and Consumption](bi-consumption.md) for the full BI/semantic layer contract.
 
 ---
 
@@ -656,8 +653,7 @@ Notes:
 
 - “External” means the platform integrates but does not implement the engine.
 - “Extension” means optional adapters provide the capability without core changes.
-- See [Data Platform - Integration Recommendations](integration-recommendations.md) for
-  practical
+- See [Data Platform - Integration Recommendations](integration-recommendations.md) for practical
   integration options.
 
 ---
@@ -674,3 +670,12 @@ Notes:
 
 - The platform owns runtime policy and secrets.
 - Users own scripts and metadata within policy bounds.
+
+[ref-1]: #tao---contracts---tools---applications-map
+[ref-2]: #cross-scenario-convergence-tao---contracts---tools---applications
+[ref-3]: #evolution-path---from-data-platform-to-multi-scenario-fabric
+[ref-4]: #execution-roadmap---quant-platform-batch-first-pit-required
+[ref-5]: platform-architecture-and-contracts.md#platform-architecture---overview
+[ref-6]: platform-architecture-and-contracts.md#extensibility-contract
+[ref-7]: platform-architecture-and-contracts.md#resolved-questions---logic
+[ref-8]: ../../planning/archive/eco-004-architecture-map-and-progress-ledger.md

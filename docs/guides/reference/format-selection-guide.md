@@ -39,7 +39,9 @@ Back: [Guides - Reference](README.md)
 
 These tool-bound files are allowed at repo root (generated files are optional):
 
-- [`.gitlab-ci.yml`](../../../.gitlab-ci.yml) (from [`.config/ci/gitlab-ci.yml.template`](../../../.config/ci/gitlab-ci.yml.template) when GitLab CI is enabled)
+- [`.gitlab-ci.yml`](../../../.gitlab-ci.yml) (from
+  [`.config/ci/gitlab-ci.yml.template`](../../../.config/ci/gitlab-ci.yml.template) when GitLab CI
+  is enabled)
 - [`.pre-commit-config.yaml`](../../../.pre-commit-config.yaml)
 - [`.readthedocs.yml`](../../../.readthedocs.yml)
 - [`tox.ini`](../../../tox.ini)
@@ -54,7 +56,7 @@ These tool-bound files are allowed at repo root (generated files are optional):
   - allowed for snapshot fixtures under `tests/snapshots/**`;
   - allowed under `var/` for runtime evidence artifacts;
   - optional file-level exceptions are allowed only when explicitly listed in
-    [`.config/tooling/repo/format_selection.toml`](../../../.config/tooling/repo/format_selection.toml) and documented in
+    [`.config/tooling/repo/format_selection.toml`][ref-1] and documented in
     `.config/tooling/repo/format_exceptions.toml`.
 
 - `.log` is runtime-only and must live under `var/`.
@@ -93,13 +95,16 @@ flowchart TB
 
 ## Repo Examples
 
-- TOML: [`pyproject.toml`](../../../pyproject.toml), [`resources/packs/examples/manifest.toml`](../../../resources/packs/examples/manifest.toml),
-  [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)
-- JSON: [`resources/schema/`](../../../resources/schema/), [`resources/locks/release.lock.json`](../../../resources/locks/release.lock.json),
+- TOML: [`pyproject.toml`](../../../pyproject.toml),
+  [`resources/packs/examples/manifest.toml`][ref-2],
+  [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml`][ref-3]
+- JSON: [`resources/schema/`](../../../resources/schema/),
+  [`resources/locks/release.lock.json`](../../../resources/locks/release.lock.json),
   [`tests/snapshots/`](../../../tests/snapshots/)
-- YAML: compose files under [`tools/`](../../../tools/), [`tools/dbt/dbt_project.yml`](../../../tools/dbt/dbt_project.yml),
+- YAML: compose files under [`tools/`](../../../tools/),
+  [`tools/dbt/dbt_project.yml`](../../../tools/dbt/dbt_project.yml),
   [`tools/dagster/dagster.yaml`](../../../tools/dagster/dagster.yaml), and per-skill
-  `agents/interface.yaml` files under [`skills/`](../../../skills/README.md)
+  `skills/*/agents/interface.yaml` files under [`skills/`](../../../skills/README.md)
 
 ---
 
@@ -114,9 +119,9 @@ flowchart TB
 
 - When human-friendly TOML is the source of truth and JSON is required by tooling, keep TOML
   canonical and export JSON.
-- Example: [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml) is
-  authoritative; JSON export via [`scripts/generate/export_policy_registry_json.py`](../../../scripts/generate/export_policy_registry_json.py) writes
-  [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json).
+- Example: [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml`][ref-4] is
+  authoritative; JSON export via writes
+  [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json`][ref-5].
 
 ---
 
@@ -128,22 +133,22 @@ flowchart TB
 - Do not introduce ad-hoc `.txt` files for notes/config; use `.md`/`.toml` by intent.
 - Do not commit `.log`/`.jsonl` outside `var/`.
 - Do not add new JSON outside the allowlist below without updating this guide and
-  [`.config/tooling/repo/format_selection.toml`](../../../.config/tooling/repo/format_selection.toml).
+  [`.config/tooling/repo/format_selection.toml`][ref-6].
 
 ---
 
 ## FAQ
 
-**When is JSON allowed?**
+### When is JSON allowed?
 
 JSON is allowed for schemas, locks, test snapshots, and explicit allowlist entries. For new
 human-authored config, default to TOML.
 
-**When can YAML be used?**
+### When can YAML be used?
 
 Only when tooling mandates it and the file lives under a tool-bound prefix.
 
-**What if a tool requires JSON but we want human edits?**
+### What if a tool requires JSON but we want human edits?
 
 Use the dual-format pattern: keep TOML as the source of truth and export JSON for the tool.
 
@@ -167,10 +172,10 @@ These are not default choices. Use only when active ecosystem constraints requir
 
 - Suitable for minimal flat settings.
 - Not expressive enough for nested config; avoid for core configs.
-- Exotic config languages and legacy JSON-adjacent extensions such as `.ndjson`, `.json5`,
-  `.jsonc`, `.hcl`, `.cue`, `.dhall`, `.jsonnet`, `.nickel`, `.proto`, `.avsc`, `.avdl`,
-  `.fbs`, `.capnp`, and `.star` are not active repo contracts and are rejected by policy until a
-  concrete use case, owner, and policy update exist.
+- Exotic config languages and historical JSON-adjacent extensions such as `.ndjson`, `.json5`,
+  `.jsonc`, `.hcl`, `.cue`, `.dhall`, `.jsonnet`, `.nickel`, `.proto`, `.avsc`, `.avdl`, `.fbs`,
+  `.capnp`, and `.star` are not active repo contracts and are rejected by policy until a concrete
+  use case, owner, and policy update exist.
 
 ---
 
@@ -183,8 +188,8 @@ These are not default choices. Use only when active ecosystem constraints requir
 1. Update loaders/adapters (core parsers remain TOML/JSON only).
 1. Add or update [`tests/snapshots/`](../../../tests/snapshots/) to lock behavior.
 1. Regenerate derived artifacts and keep outputs under `var/` unless SSOT requires versioning.
-1. Run `python -m scripts.checks.check_format_selection` (or `python -m scripts.run.run_policy`).
-1. Run `python -m scripts.run.run_doc_checks` when doc references change.
+1. Run `di-effect repo check quality format-selection` (or `di-effect policy run`).
+1. Run `di-effect docs check run` when doc references change.
 
 ---
 
@@ -192,51 +197,54 @@ These are not default choices. Use only when active ecosystem constraints requir
 
 These JSON files remain by policy (tool-bound, schema/lock, or generated artifacts).
 
-Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` to refresh.
+Auto-generated table. Run `di-effect docs sync format-selection-guide` to refresh.
 
 <!-- format-json-allowlist:start -->
 
-| Path                                                                                                                                                                                                | Scope  | Classification | Rationale                                                                       |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------- | ------------------------------------------------------------------------------- |
-| [`.ai/mcp/mcp.json`](../../../.ai/mcp/mcp.json)                                                                                                                                                     | file   | Tool-bound     | Local MCP client configuration.                                                 |
-| [`.config/lint/markdown/mermaid.json`](../../../.config/lint/markdown/mermaid.json)                                                                                                                 | file   | Tool-bound     | Mermaid CLI config.                                                             |
-| [`.config/tooling/agents/team/role-matrix.template.json`](../../../.config/tooling/agents/team/role-matrix.template.json)                                                                           | file   | Tool-bound     | Agent team role matrix template.                                                |
-| [`docs/_meta/agent_manifest.json`](../../_meta/agent_manifest.json)                                                                                                                                 | file   | Generated      | DocOS stable-path and machine-doc manifest export.                              |
-| [`docs/_meta/catalog.json`](../../_meta/catalog.json)                                                                                                                                               | file   | Generated      | DocOS registry and collection catalog export.                                   |
-| [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json)                                       | file   | Generated      | Export from TOML registry.                                                      |
-| [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json`](../../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json) | file   | Generated      | Data-platform MCP segment overlay materialized from the MCP catalog SSOT.       |
-| [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs.shared.json`](../../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs.shared.json)                   | file   | Generated      | Docs MCP segment overlay materialized from the MCP catalog SSOT.                |
-| [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json`](../../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json)               | file   | Generated      | GitLab-first MCP shared overlay materialized from the MCP catalog SSOT.         |
-| [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json`](../../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json)                                           | file   | Tool-bound     | MCP client configuration template.                                              |
-| [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory-base.shared.json`](../../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory-base.shared.json)     | file   | Generated      | Memory-base MCP segment overlay materialized from the MCP catalog SSOT.         |
-| [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory.shared.json`](../../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory.shared.json)               | file   | Generated      | Memory MCP segment overlay materialized from the MCP catalog SSOT.              |
-| [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json`](../../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json)                             | file   | Generated      | Shared MCP client configuration overlay materialized from the MCP catalog SSOT. |
-| [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json`](../../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json)               | file   | Generated      | Skills MCP segment overlay materialized from the MCP catalog SSOT.              |
-| [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.youtrack.shared.json`](../../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.youtrack.shared.json)           | file   | Generated      | YouTrack MCP segment overlay materialized from the MCP catalog SSOT.            |
-| [`resources/locks/format-compliance.baseline.json`](../../../resources/locks/format-compliance.baseline.json)                                                                                       | file   | Baseline       | Tracked format compliance baseline.                                             |
-| [`resources/locks/release.lock.json`](../../../resources/locks/release.lock.json)                                                                                                                   | file   | Lock           | Deterministic machine output.                                                   |
-| [`resources/packs/examples/manifest.json`](../../../resources/packs/examples/manifest.json)                                                                                                         | file   | Dual-format    | JSON export of TOML manifest.                                                   |
-| [`resources/registry/resources.json`](../../../resources/registry/resources.json)                                                                                                                   | file   | Registry       | Generated resource registry.                                                    |
-| [`rules/lint/module_layout.schema.json`](../../../rules/lint/module_layout.schema.json)                                                                                                             | file   | Tool artifacts | Lint schema.                                                                    |
-| [`system/kernel.schema.json`](../../../system/kernel.schema.json)                                                                                                                                   | file   | Schema         | Governance kernel graph schema.                                                 |
-| [`system/pivot.schema.json`](../../../system/pivot.schema.json)                                                                                                                                     | file   | Schema         | Governance pivot-registry schema.                                               |
-| [`tests/allure_categories.json`](../../../tests/allure_categories.json)                                                                                                                             | file   | Tool-bound     | Allure configuration.                                                           |
-| [`tools/likec4/package-lock.json`](../../../tools/likec4/package-lock.json)                                                                                                                         | file   | Tool-bound     | Node lockfile.                                                                  |
-| [`tools/likec4/package.json`](../../../tools/likec4/package.json)                                                                                                                                   | file   | Tool-bound     | Node package metadata.                                                          |
-| [`tools/mcp/mcp.data-platform.shared.example.json`](../../../tools/mcp/mcp.data-platform.shared.example.json)                                                                                       | file   | Generated      | Data-platform MCP segment example generated from packaged overlay.              |
-| [`tools/mcp/mcp.docs.shared.example.json`](../../../tools/mcp/mcp.docs.shared.example.json)                                                                                                         | file   | Generated      | Docs MCP segment example generated from packaged overlay.                       |
-| [`tools/mcp/mcp.example.json`](../../../tools/mcp/mcp.example.json)                                                                                                                                 | file   | Generated      | Base MCP template example generated from packaged template source.              |
-| [`tools/mcp/mcp.gitlab.shared.example.json`](../../../tools/mcp/mcp.gitlab.shared.example.json)                                                                                                     | file   | Generated      | GitLab-first MCP shared overlay example generated from packaged overlay.        |
-| [`tools/mcp/mcp.memory-base.shared.example.json`](../../../tools/mcp/mcp.memory-base.shared.example.json)                                                                                           | file   | Generated      | Memory-base MCP segment example generated from packaged overlay.                |
-| [`tools/mcp/mcp.memory.shared.example.json`](../../../tools/mcp/mcp.memory.shared.example.json)                                                                                                     | file   | Generated      | Memory MCP segment example generated from packaged overlay.                     |
-| [`tools/mcp/mcp.shared.example.json`](../../../tools/mcp/mcp.shared.example.json)                                                                                                                   | file   | Generated      | Shared MCP overlay example generated from packaged template source.             |
-| [`tools/mcp/mcp.skills.shared.example.json`](../../../tools/mcp/mcp.skills.shared.example.json)                                                                                                     | file   | Generated      | Skills MCP segment example generated from packaged overlay.                     |
-| [`tools/mcp/mcp.youtrack.shared.example.json`](../../../tools/mcp/mcp.youtrack.shared.example.json)                                                                                                 | file   | Generated      | YouTrack MCP segment example generated from packaged overlay.                   |
-| `resources/schema/*.json`                                                                                                                                                                           | prefix | Schema         | JSON schemas.                                                                   |
-| `rules/lint/**/*.json`                                                                                                                                                                              | prefix | Tool artifacts | Lint schemas/baselines.                                                         |
-| `tests/snapshots/**/*.json`                                                                                                                                                                         | prefix | Snapshots      | Test artifacts.                                                                 |
-| `tools/likec4/**/*.json`                                                                                                                                                                            | prefix | Tool-bound     | Node tooling artifacts.                                                         |
-| `tools/monitoring/grafana/dashboards/*.json`                                                                                                                                                        | prefix | Tool-bound     | Grafana dashboard provisioning.                                                 |
+| Path                                                                                                                                                                                                | Scope  | Classification    | Rationale                                                                       |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ----------------- | ------------------------------------------------------------------------------- |
+| [`.ai/mcp/mcp.json`](../../../.ai/mcp/mcp.json)                                                                                                                                                     | file   | Tool-bound        | Local MCP client configuration.                                                 |
+| [`.config/lint/markdown/mermaid.json`](../../../.config/lint/markdown/mermaid.json)                                                                                                                 | file   | Tool-bound        | Mermaid CLI config.                                                             |
+| [`.config/lint/markdown/mermaid.puppeteer.json`](../../../.config/lint/markdown/mermaid.puppeteer.json)                                                                                             | file   | Tool-bound        | Puppeteer launch config for Mermaid rendering.                                  |
+| [`.config/tooling/control_plane/team/role-matrix.template.json`](../../../.config/tooling/control_plane/team/role-matrix.template.json)                                                             | file   | Tool-bound        | Agent team role matrix template.                                                |
+| [`docs/_meta/agent_directives/command_plane_convergence.json`](../../_meta/agent_directives/command_plane_convergence.json)                                                                         | file   | Governance        | Active repo-wide command-plane directive payload.                               |
+| [`docs/_meta/agent_manifest.json`](../../_meta/agent_manifest.json)                                                                                                                                 | file   | Generated         | DocOS stable-path and machine-doc manifest export.                              |
+| [`docs/_meta/catalog.json`](../../_meta/catalog.json)                                                                                                                                               | file   | Generated         | DocOS registry and collection catalog export.                                   |
+| [`packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json`](../../../packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json)             | file   | Generated         | Command-plane registry catalog exported for the packaged CLI surface.           |
+| [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json)                                       | file   | Generated         | Export from TOML registry.                                                      |
+| [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json`](../../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json) | file   | Generated         | Data-platform MCP segment overlay materialized from the MCP catalog SSOT.       |
+| [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs.shared.json`](../../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs.shared.json)                   | file   | Generated         | Docs MCP segment overlay materialized from the MCP catalog SSOT.                |
+| [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json`](../../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json)               | file   | Generated         | GitLab-first MCP shared overlay materialized from the MCP catalog SSOT.         |
+| [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json`](../../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json)                                           | file   | Tool-bound        | MCP client configuration template.                                              |
+| [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory-base.shared.json`](../../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory-base.shared.json)     | file   | Generated         | Memory-base MCP segment overlay materialized from the MCP catalog SSOT.         |
+| [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory.shared.json`](../../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory.shared.json)               | file   | Generated         | Memory MCP segment overlay materialized from the MCP catalog SSOT.              |
+| [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json`](../../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json)                             | file   | Generated         | Shared MCP client configuration overlay materialized from the MCP catalog SSOT. |
+| [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json`](../../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json)               | file   | Generated         | Skills MCP segment overlay materialized from the MCP catalog SSOT.              |
+| [`resources/locks/format-compliance.lock.json`](../../../resources/locks/format-compliance.lock.json)                                                                                               | file   | Lock              | Tracked format compliance reference snapshot.                                   |
+| [`resources/locks/release.lock.json`](../../../resources/locks/release.lock.json)                                                                                                                   | file   | Lock              | Deterministic machine output.                                                   |
+| [`resources/packs/examples/manifest.json`](../../../resources/packs/examples/manifest.json)                                                                                                         | file   | Dual-format       | JSON export of TOML manifest.                                                   |
+| [`resources/registry/resources.json`](../../../resources/registry/resources.json)                                                                                                                   | file   | Registry          | Generated resource registry.                                                    |
+| [`rules/lint/module_layout.schema.json`](../../../rules/lint/module_layout.schema.json)                                                                                                             | file   | Tool artifacts    | Lint schema.                                                                    |
+| [`system/kernel.schema.json`](../../../system/kernel.schema.json)                                                                                                                                   | file   | Schema            | Governance kernel graph schema.                                                 |
+| [`system/routing.schema.json`](../../../system/routing.schema.json)                                                                                                                                 | file   | Schema            | Governance subject-routing schema.                                              |
+| [`tests/allure_categories.json`](../../../tests/allure_categories.json)                                                                                                                             | file   | Tool-bound        | Allure configuration.                                                           |
+| [`tools/likec4/package-lock.json`](../../../tools/likec4/package-lock.json)                                                                                                                         | file   | Tool-bound        | Node lockfile.                                                                  |
+| [`tools/likec4/package.json`](../../../tools/likec4/package.json)                                                                                                                                   | file   | Tool-bound        | Node package metadata.                                                          |
+| [`tools/mcp/mcp.data-platform.shared.example.json`](../../../tools/mcp/mcp.data-platform.shared.example.json)                                                                                       | file   | Generated         | Data-platform MCP segment example generated from packaged overlay.              |
+| [`tools/mcp/mcp.docs.shared.example.json`](../../../tools/mcp/mcp.docs.shared.example.json)                                                                                                         | file   | Generated         | Docs MCP segment example generated from packaged overlay.                       |
+| [`tools/mcp/mcp.example.json`](../../../tools/mcp/mcp.example.json)                                                                                                                                 | file   | Generated         | Base MCP template example generated from packaged template source.              |
+| [`tools/mcp/mcp.gitlab.shared.example.json`](../../../tools/mcp/mcp.gitlab.shared.example.json)                                                                                                     | file   | Generated         | GitLab-first MCP shared overlay example generated from packaged overlay.        |
+| [`tools/mcp/mcp.memory-base.shared.example.json`](../../../tools/mcp/mcp.memory-base.shared.example.json)                                                                                           | file   | Generated         | Memory-base MCP segment example generated from packaged overlay.                |
+| [`tools/mcp/mcp.memory.shared.example.json`](../../../tools/mcp/mcp.memory.shared.example.json)                                                                                                     | file   | Generated         | Memory MCP segment example generated from packaged overlay.                     |
+| [`tools/mcp/mcp.shared.example.json`](../../../tools/mcp/mcp.shared.example.json)                                                                                                                   | file   | Generated         | Shared MCP overlay example generated from packaged template source.             |
+| [`tools/mcp/mcp.skills.shared.example.json`](../../../tools/mcp/mcp.skills.shared.example.json)                                                                                                     | file   | Generated         | Skills MCP segment example generated from packaged overlay.                     |
+| `examples/var/artifacts/**/*.json`                                                                                                                                                                  | prefix | Example artifacts | Tracked example runtime artifacts used as deterministic documentation fixtures. |
+| `packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/*.json`                                                                                                         | prefix | Generated         | Command-plane registry extension shards packaged with the CLI catalog.          |
+| `resources/schema/*.json`                                                                                                                                                                           | prefix | Schema            | JSON schemas.                                                                   |
+| `rules/lint/**/*.json`                                                                                                                                                                              | prefix | Tool artifacts    | Lint schemas and custom rule artifacts.                                         |
+| `tests/snapshots/**/*.json`                                                                                                                                                                         | prefix | Snapshots         | Test artifacts.                                                                 |
+| `tools/likec4/**/*.json`                                                                                                                                                                            | prefix | Tool-bound        | Node tooling artifacts.                                                         |
+| `tools/monitoring/grafana/dashboards/*.json`                                                                                                                                                        | prefix | Tool-bound        | Grafana dashboard provisioning.                                                 |
 
 <!-- format-json-allowlist:end -->
 
@@ -244,23 +252,26 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 ## Compliance Report
 
-- Run `python -m scripts.run.run_compliance_report` to write
+- Run `di-effect repo governance report compliance` to write
   `var/reports/compliance/format-compliance.json`.
-- Tracked baseline: [`resources/locks/format-compliance.baseline.json`](../../../resources/locks/format-compliance.baseline.json).
+- Tracked reference snapshot: [`resources/locks/format-compliance.lock.json`][ref-7].
 - Add `--evidence-tag <tag>` to write `var/evidence/<tag>/compliance-report.log`.
-- Diff against a baseline with
-  `python -m scripts.maintenance.diff_compliance_report --baseline resources/locks/format-compliance.baseline.json`
+- Diff against a reference snapshot with
+  `di-effect repo governance report compliance-diff --reference
+  resources/locks/format-compliance.lock.json`
   to write `var/reports/compliance/format-compliance-diff.json`.
-- `python -m scripts.run.run_policy` generates the report during policy runs.
-- JSON allowlist enforcement policy lives in [`.config/tooling/repo/format_selection.toml`](../../../.config/tooling/repo/format_selection.toml)
-  and is consumed by [`scripts/checks/check_format_selection.py`](../../../scripts/checks/check_format_selection.py).
+- `di-effect policy run` generates the report during policy runs.
+- JSON allowlist enforcement policy lives in [`.config/tooling/repo/format_selection.toml`][ref-8]
+  and is consumed by
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/format` `selection.py`
+  ([source][ref-9]).
 
 ---
 
 ## Optional Exception Registry
 
 - Path: `.config/tooling/repo/format_exceptions.toml` (create only when
-  [`.config/tooling/repo/format_selection.toml`](../../../.config/tooling/repo/format_selection.toml) defines non-empty `txt.allowed_files`).
+  [`.config/tooling/repo/format_selection.toml`][ref-10] defines non-empty `txt.allowed_files`).
 - Missing default registry means no active format exceptions.
 - Purpose: track non-default format exceptions with explicit ownership and expiry.
 - Required fields per `[[exceptions]]` entry:
@@ -282,15 +293,16 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 ## Migration Audit
 
-- Run `python -m scripts.maintenance.format_migration_audit` to write
+- Run `di-effect repo governance report format-migration` to write
   `var/reports/compliance/format-migration-audit.json` and a Markdown backlog report.
 - Use `--path <rel>` to scope to a subtree and `--owner <owner>` to filter by owner mapping IDs.
 - The report includes owners per entry and `counts_by_owner` for triage.
 - Use the backlog to prioritize JSON migrations and allowlist updates.
-- `scripts.maintenance.autonomous_evolve` runs this during sync steps.
+- Scheduled policy/reporting workflows run this during sync steps.
 - Owner resolution source priority:
 
-  - [`.config/tooling/repo/owners.toml`](../../../.config/tooling/repo/owners.toml) (preferred, free-form owner IDs);
+  - [`.config/tooling/repo/owners.toml`](../../../.config/tooling/repo/owners.toml) (preferred,
+    free-form owner IDs);
   - fallback to `CODEOWNERS` if no owner registry is present.
 
 - Use `--owner <owner-id>` for owner-scoped backlog views.
@@ -303,29 +315,30 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 - `full` and `scheduled` policy modes run full-repo format checks as blocking gates.
 - Relevant commands:
 
-  - blocking (changed scope): `python -m scripts.checks.check_format_selection --changed-only`
-  - blocking (full scope): `python -m scripts.checks.check_format_selection`
+  - blocking (changed scope): `di-effect repo check quality format-selection --changed-only`
+  - blocking (full scope): `di-effect repo check quality format-selection`
 
 ---
 
 ## Template Scaffolding
 
-- Run `python -m scripts.maintenance.scaffold_format_templates` to generate TOML/YAML templates.
-- Default output: `var/templates/format/` (add `--include-json` for JSON).
+- Keep generated or maintained TOML/YAML templates under governed repository roots, not under
+  disposable `var/` runtime state.
 - YAML templates are tool-bound; keep outputs under [`.config/`](../../../.config/README.md),
-  [`.github/`](../../../.github/), [`rules/`](../../../rules/README.md),
-  [`tools/`](../../../tools/README.md), or `var/`.
-- Tracked TOML example: [`docs/studies/format_templates/config.example.toml`](../../studies/format_templates/config.example.toml) (note: `var/` is not
-  versioned).
-- Validate templates with `python -m scripts.checks.check_format_template_schema` (report:
+  [`.github/`](../../../.github/), [`rules/`](../../../rules/README.md), or
+  [`tools/`](../../../tools/README.md).
+- Tracked TOML example: [`docs/studies/format_templates/config.example.toml`][ref-11] (note: `var/`
+  is not versioned).
+- Validate templates with `di-effect repo check quality format-template-schema` (report:
   `var/reports/compliance/format-template-schema.json`).
 
 ---
 
 ## Audit Cadence
 
-- Run [RUN-59](runbook-registry.md) monthly and before each release to refresh the compliance report.
-- `scripts.maintenance.autonomous_evolve` runs the compliance report during sync steps by default.
+- Run [RUN-59](runbook-registry.md) monthly and before each release to refresh the compliance
+  report.
+- Scheduled policy/reporting workflows run the compliance report during sync steps by default.
 - Use evidence tags like `format-audit-YYYYMM` to keep audit history grouped.
 - Use the report to decide whether any JSON migrations are required.
 - Run [RUN-59B](runbook-registry.md) monthly (or alongside [RUN-59](runbook-registry.md)) to keep
@@ -335,7 +348,20 @@ Auto-generated table. Run `python -m scripts.sync.sync_format_selection_guide` t
 
 ## References
 
-- [ADR-021: Configuration Adapter and Syntax Sugar
-  Specification](../../adr/accepted/adr-021-config-dsl-syntax-sugar.md)
-- [ADR-026: Serde Serialization Strategy](../../adr/accepted/adr-026-serialization-strategy.md)
+- [ADR-021: Configuration Adapter and Syntax Sugar Specification][ref-12]
+- [ADR-026: Serde Serialization Strategy][ref-13]
 - [CLI Config Precedence](cli-config-precedence.md)
+
+[ref-1]: ../../../.config/tooling/repo/format_selection.toml
+[ref-10]: ../../../.config/tooling/repo/format_selection.toml
+[ref-11]: ../../studies/format_templates/config.example.toml
+[ref-12]: ../../adr/accepted/adr-021-config-dsl-syntax-sugar.md
+[ref-13]: ../../adr/accepted/adr-026-serialization-strategy.md
+[ref-2]: ../../../resources/packs/examples/manifest.toml
+[ref-3]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[ref-4]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[ref-5]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json
+[ref-6]: ../../../.config/tooling/repo/format_selection.toml
+[ref-7]: ../../../resources/locks/format-compliance.lock.json
+[ref-8]: ../../../.config/tooling/repo/format_selection.toml
+[ref-9]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/format/selection.py

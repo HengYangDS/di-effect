@@ -2,9 +2,9 @@
 
 ## Why
 
-The `di-effect-tooling` package metadata currently lists `pyyaml>=5.4` twice in
-`[project].dependencies`. The duplicate does not encode a separate marker or install variant, so it
-only creates metadata drift and noisy post-merge validation.
+The `di-effect-tooling` package metadata lists `pyyaml>=5.4` twice in `[project].dependencies`. The
+duplicate does not encode a separate marker or install variant, so it only creates metadata drift
+and noisy post-merge validation.
 
 This change restores one canonical runtime dependency entry so package metadata, local policy
 checks, and install surfaces agree again.
@@ -17,8 +17,7 @@ In scope:
 
 - remove the duplicate `pyyaml>=5.4` runtime dependency from
   `packages/di-effect-tooling/pyproject.toml`
-- add an OpenSpec delta that records the single-entry rule for canonical runtime dependency
-  metadata
+- add an OpenSpec delta that records the single-entry rule for canonical runtime dependency metadata
 
 Out of scope:
 

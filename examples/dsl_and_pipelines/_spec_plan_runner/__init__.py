@@ -1,1 +1,1 @@
-"""Internal modules for the spec/plan/runner example."""
+"""Spec Plan Runner package boundary."""

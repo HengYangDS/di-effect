@@ -1,1 +1,1 @@
-"""CDC examples for the data platform."""
+"""Cdc And Pit package boundary."""

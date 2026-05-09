@@ -13,7 +13,7 @@
 ### Navigation
 
 - **Previous**: [Phase 1: MVP Implementation - 10 Days](phase-1-mvp-implementation.md)
-- **Next**: [Phase 3: Advanced Features Implementation - 8 Days](phase-3-advanced-features-implementation.md)
+- **Next**: [Phase 3: Advanced Features Implementation - 8 Days][ref-1]
 - **Parent**: [Implementation Guide](../implementation-roadmap.md#implementation-guide)
 - **Related**:
 
@@ -79,7 +79,7 @@ flowchart LR
 
 #### Week 1: Five-Layer Architecture Core - L0-L2
 
-##### Day 1-2: Effect (ADR-003)
+#### Day 1-2: Effect (ADR-003)
 
 **Purpose**: Implement the Effect monad for pure function composition with context and Result
 handling.
@@ -87,7 +87,7 @@ handling.
 ```python
 from typing import Callable, Generic, TypeVar, Any
 
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 
@@ -117,7 +117,7 @@ class Effect(Generic[R, E, T]):
 - [OK] Type signatures correct with generic parameters
 - [OK] Integration with Result[E, T] works correctly
 
-##### Day 3-4: Computation (ADR-002)
+#### Day 3-4: Computation (ADR-002)
 
 **Purpose**: Policy wrapper over Effect that carries dependency metadata and extension hooks.
 
@@ -127,9 +127,9 @@ class Effect(Generic[R, E, T]):
 ```python
 import inspect
 from typing import Callable, Dict, Any, Union, Generic, get_type_hints
-from di_effect_compat.attrs import frozen, field
-from di_effect_compat.cache import cached_property
-from di_effect_compat.map_backend import (
+from di_effect_compat.runtime.attrs import frozen, field
+from di_effect_compat.runtime.cache import cached_property
+from di_effect_compat.runtime.map_backend import (
     MapBackend,
     MapBackendSelection,
     map_backend,
@@ -194,7 +194,7 @@ class Computation(Generic[R, E, T]):
 - [OK] Metadata preserved through composition
 - [OK] Integration with Effect layer complete
 
-##### Day 5: AsyncInjector (ADR-010)
+#### Day 5: AsyncInjector (ADR-010)
 
 **Purpose**: Extend Injector with async resolution and parallel dependency gathering.
 
@@ -202,7 +202,7 @@ class Computation(Generic[R, E, T]):
 from typing import Any
 import asyncio
 
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 
 
 class AsyncInjector(Injector):
@@ -236,7 +236,7 @@ class AsyncInjector(Injector):
 
 #### Week 2: Concurrency Support
 
-##### Day 6-8: ThreadSafeInjector (ADR-012)
+#### Day 6-8: ThreadSafeInjector (ADR-012)
 
 **Purpose**: Ensure thread-safe operations with proper locking.
 
@@ -244,7 +244,7 @@ class AsyncInjector(Injector):
 from typing import Any
 import threading
 
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -269,7 +269,7 @@ class ThreadSafeInjector(Injector):
 ```python
 from typing import Any
 import threading
-from di_effect_core.injector.threading import ThreadSafeInjector
+from di_effect_core.injector.variants.threading import ThreadSafeInjector
 
 
 class Counter:
@@ -310,7 +310,7 @@ def test_thread_safety() -> Any:
 - [OK] No race conditions detected
 - [OK] Singleton scope maintains identity across threads
 
-##### Day 9-10: REQUEST/SESSION Scopes (ADR-005)
+#### Day 9-10: REQUEST/SESSION Scopes (ADR-005)
 
 **Purpose**: Implement web-friendly scoping with context isolation.
 
@@ -319,8 +319,8 @@ from typing import Any, Optional
 import contextvars
 from contextlib import asynccontextmanager, contextmanager
 
-import di_effect_compat.attrs as attrs
-from di_effect_compat.map_backend import map_backend
+import di_effect_compat.runtime.attrs as attrs
+from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_core.scope.context import ScopeContext
 
 
@@ -412,20 +412,20 @@ class ScopeManager:
 
 ### Phase 2 Deliverables
 
-| Deliverable        | Description                                                                               |
-| ------------------ | ----------------------------------------------------------------------------------------- |
-| Core modules       | 5 new modules (~600 lines)                                                                |
-| Concurrency tests  | Thread + async test suite                                                                 |
-| Example            | [examples/foundations/injector_async.py](../../../examples/foundations/injector_async.py) |
-| Performance report | Benchmark results                                                                         |
+| Deliverable        | Description                                                                                                                         |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Core modules       | 5 new modules (~600 lines)                                                                                                          |
+| Concurrency tests  | Thread + async test suite                                                                                                           |
+| Example            | [examples/foundations/dependency_injection/injector_async.py](../../../examples/foundations/dependency_injection/injector_async.py) |
+| Performance report | Benchmark results                                                                                                                   |
 
 **Example usage**:
 
 ```python
-## examples/foundations/injector_async.py
+## examples/foundations/dependency_injection/injector_async.py
 import asyncio
 import logging
-from di_effect_core.injector.asyncio import AsyncInjector
+from di_effect_core.injector.variants.asyncio import AsyncInjector
 
 logging.basicConfig(level="INFO", format="%(message)s")
 logger = logging.getLogger(__name__)
@@ -473,3 +473,5 @@ Phase 2 establishes the core competency with:
 This phase produces a production-ready core framework in 15 days.
 
 #### End of Phase 2 Implementation Guide
+
+[ref-1]: phase-3-advanced-features-implementation.md

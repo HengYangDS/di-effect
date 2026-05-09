@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../eco-001-ecosystem-plan.md)
+- **Reference map**:
+  [Ecosystem Plan (Monorepo + Extensions)](../../archive/eco-001-ecosystem-plan.md)
 - **Review date**: 2026-01-25
 - **Format**: Architecture committee paper review Committee:
 - Core architect (DI/Effect)
@@ -19,7 +20,7 @@ Findings:
 - Required explicit DepKey policy with wrappers and alias rules.
 - Required SESSION scope ADR update and tests.
 - Required HybridCache to be optional and performance-gated.
-- Required compat package to avoid core-stdlib coupling.
+- Required python portability package to avoid core-stdlib coupling.
 
 Optimizations applied:
 
@@ -31,4 +32,4 @@ Optimizations applied:
 
 Open review items:
 
-- None (HybridCache activation policy implemented in di-effect-perf).
+- None (HybridCache activation policy implemented in `di-effect-adapters.redis`).

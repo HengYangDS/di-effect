@@ -1,16 +1,16 @@
-# Design: govern-script-private-access-exceptions
+# Design: govern-execution-surface-private-access-exceptions
 
 ---
 
 ## Context
 
-`script_private_access` already behaves like a proof-governed exception system: it blocks new
-private imports and fails stale allowlist residue. The remaining weakness is representational. The
-policy stores exceptions as bare strings, so governance cannot prove who owns them or when they
+`execution_surface_private_access` already behaves like a proof-governed exception system: it blocks
+new private imports and fails stale allowlist residue. The remaining weakness is representational.
+The policy stores exceptions as bare strings, so governance cannot prove who owns them or when they
 must be reviewed.
 
-The repository already has a stronger exception pattern in naming and compatibility-authority
-policy surfaces: exceptions are structured, accountable, and validated against a renewal window.
+The repository already has a stronger exception pattern in naming and compatibility-authority policy
+surfaces: exceptions are structured, accountable, and validated against a renewal window.
 
 ---
 
@@ -18,7 +18,7 @@ policy surfaces: exceptions are structured, accountable, and validated against a
 
 **Goals:**
 
-- Make every script private-access exception explicit, owned, and reviewable.
+- Make every execution-surface private-access exception explicit, owned, and reviewable.
 - Reuse the existing review-window pattern already applied in other policy surfaces.
 - Preserve checker behavior by flattening the structured exceptions back into the current pair set.
 
@@ -42,9 +42,8 @@ policy surfaces: exceptions are structured, accountable, and validated against a
 
 ## Risks / Trade-offs
 
-- Structured exceptions make the policy file more verbose.
-  Mitigation: the surface already carries a small bounded inventory, and the additional metadata is
-  the point of the hardening.
+- Structured exceptions make the policy file more verbose. Mitigation: the surface already carries a
+  small bounded inventory, and the additional metadata is the point of the hardening.
 
 ---
 

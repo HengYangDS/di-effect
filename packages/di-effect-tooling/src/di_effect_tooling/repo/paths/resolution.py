@@ -13,29 +13,12 @@ from pathlib import Path
 from typing import Optional
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'resolve_optional_repo_path',
-    'resolve_repo_path',
-]
-
-# ============================================================================
 # Public API
 # ============================================================================
 
 
 def resolve_repo_path(root: Path, value: str) -> Path:
-    """Resolve a potentially relative path from repository root.
-
-    Args:
-        root (Path): Repository root path.
-        value (str): Path string (absolute or relative).
-
-    Returns:
-        Path: Absolute resolved path.
-    """
+    """Resolve a potentially relative path from repository root."""
     path = Path(value)
     if path.is_absolute():
         return path
@@ -43,16 +26,16 @@ def resolve_repo_path(root: Path, value: str) -> Path:
 
 
 def resolve_optional_repo_path(root: Path, value: str) -> Optional[Path]:
-    """Resolve optional path text into absolute path.
-
-    Args:
-        root (Path): Repository root path.
-        value (str): Optional path text.
-
-    Returns:
-        Optional[Path]: Resolved path when value is non-empty.
-    """
+    """Resolve optional path text into absolute path."""
     text = str(value).strip()
     if not text:
         return None
     return resolve_repo_path(root, text)
+
+
+def resolve_repo_input_path(root: Path, value: str) -> Optional[Path]:
+    """Resolve one CLI path input, returning empty when the OS rejects it."""
+    try:
+        return resolve_optional_repo_path(root, value)
+    except OSError:
+        return None

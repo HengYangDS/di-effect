@@ -31,7 +31,8 @@ timestamp-based strategies, and integrate fusion with CDC/PIT workflows.
 
 **Challenge**: How to automatically select the latest data while maintaining audit trail?
 
-**Solution**: `di_effect_data.fusion.merge_latest_rows()` with timestamp-based conflict resolution.
+**Solution**: `di_effect_data.cdc.multi_source.merge_latest_rows()` with timestamp-based conflict
+resolution.
 
 ---
 
@@ -43,7 +44,6 @@ timestamp-based strategies, and integrate fusion with CDC/PIT workflows.
 # Install all data engineering dependencies
 pip install -e packages/di-effect-core
 pip install -e packages/di-effect-data
-pip install -e packages/di-effect-dataeng
 
 # Optional: For realistic vendor names
 pip install faker
@@ -82,7 +82,7 @@ pip install faker
 #### Key Pattern\*\*: \*\*Timestamp-Based Merge
 
 ```python
-from di_effect_data.fusion import merge_latest_rows
+from di_effect_data.cdc.multi_source import merge_latest_rows
 
 
 @step(name="merge_bars", inputs=("bars_rdbms", "bars_csv"), outputs=("bars_fused",))
@@ -123,7 +123,7 @@ flowchart LR
 **Run**:
 
 ```bash
-python -m examples.data_fusion.multi_source_fusion
+di-effect repo workflow data-platform examples
 
 # Output:
 # name: a_share_daily_multi_source_fusion
@@ -152,9 +152,9 @@ python -m examples.data_fusion.multi_source_fusion
 #### Key Pattern\*\*: \*\*Multi-Source CDC Pipeline
 
 ```python
-from di_effect_data.fusion import build_multi_source_cdc_payload
-from di_effect_data.cdc.zipper import merge_cdc_events
-from di_effect_data.cdc.checkpoint import build_checkpoint
+from di_effect_data.cdc.multi_source import build_multi_source_cdc_payload
+from di_effect_data.cdc.state.zipper import merge_cdc_events
+from di_effect_data.cdc.state.checkpoint import build_checkpoint
 
 
 # Step 1: Normalize to CDC events
@@ -215,7 +215,7 @@ flowchart LR
 **Run**:
 
 ```bash
-python -m examples.data_fusion.multi_source_pit
+di-effect repo workflow data-platform examples
 
 # Output:
 # name: a_share_daily_multi_source_pit
@@ -274,7 +274,7 @@ flowchart LR
 **Run**:
 
 ```bash
-python -m examples.data_fusion.multi_sink
+di-effect repo workflow data-platform examples
 
 # Output:
 # name: a_share_daily_multi_sink
@@ -367,7 +367,7 @@ extract_s3 = extract_step(
 )
 ```
 
-See [`data_ingestion/rdbms_connector.py`](../data_ingestion/README.md#rdbms_connectorpy) for
+See [`data_ingestion/connectors/rdbms.py`](../data_ingestion/README.md#connector-rdbmspy) for
 production database configuration.
 
 ---
@@ -603,8 +603,7 @@ normalize_events(
 
 **Impact**: 10-30% overstatement of returns due to look-ahead bias.
 
-**See Also**:
-[`cdc_and_pit/README.md`](../cdc_and_pit/README.md#-pitfall-1-using-report_date-instead-of-publish_date)
+**See Also**: [`cdc_and_pit/README.md`][ref-1]
 
 ### Pitfall 2: Key Field Cardinality Mismatch
 
@@ -728,8 +727,10 @@ ddb_path.read_text()  # {"database": "dfs://warehouse", "table": "...", "rows": 
 
 ```python
 # Replace mock connector with real DolphinDB connector
-from di_effect_dataeng.io_connectors.registry import register_dolphindb_io
-from di_effect_db.dolphindb.client import DolphinDbSession
+from di_effect_data.io.connectors.registration.database.dolphindb import (
+    register_dolphindb_io,
+)
+from di_effect_adapters.database.dolphindb.sessions.wrapper import DolphinDbSession
 
 io_manager = IOManager()
 ddb_client = DolphinDbSession("localhost:8848", user="admin", password="123456")
@@ -742,14 +743,12 @@ register_dolphindb_io(io_manager, client=ddb_client)
 
 ### API Documentation
 
-- **Fusion API**:
-  [`di_effect_data.fusion`](../../packages/di-effect-data/src/di_effect_data/fusion.py)
+- **Fusion API**: [`di_effect_data.cdc.multi_source`][ref-2]
 
   - `merge_latest_rows()` - Timestamp-based merge
   - `build_multi_source_cdc_payload()` - CDC event normalization
 
-- **CDC/PIT API**:
-  [`di_effect_data.cdc`](../../packages/di-effect-data/src/di_effect_data/cdc/__init__.py)
+- **CDC/PIT API**: [`di_effect_data.cdc`][ref-3]
 
   - `merge_cdc_events()` - Zipper table generation
   - `build_checkpoint()` - Incremental checkpoint
@@ -762,8 +761,7 @@ register_dolphindb_io(io_manager, client=ddb_client)
 
 ### Papers & Articles
 
-- **Point-in-Time Data**:
-  [Look-Ahead Bias and PIT Semantics](../cdc_and_pit/README.md#point-in-time-pit-semantics)
+- **Point-in-Time Data**: [Look-Ahead Bias and PIT Semantics][ref-4]
 - **Data Quality**: [ISO 8000 Data Quality](https://en.wikipedia.org/wiki/ISO_8000)
 - **Multi-Source Fusion**: [Data Fusion](https://en.wikipedia.org/wiki/Data_fusion)
 
@@ -789,3 +787,8 @@ After mastering data fusion:
 - Track data lineage across vendors
 
 **Questions?** Open an issue with the `data-fusion` label in your tracker.
+
+[ref-1]: ../cdc_and_pit/README.md#-pitfall-1-using-report_date-instead-of-publish_date
+[ref-2]: ../../packages/di-effect-data/src/di_effect_data/cdc/multi_source.py
+[ref-3]: ../../packages/di-effect-data/src/di_effect_data/cdc/__init__.py
+[ref-4]: ../cdc_and_pit/README.md#point-in-time-pit-semantics

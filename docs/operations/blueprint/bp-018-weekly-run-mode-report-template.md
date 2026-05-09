@@ -2,11 +2,12 @@
 
 - **Status**: Archived
 - **Last Updated**: 2026-03-24
-- **Superseded by**: [bp-017 Problem-Triggered Operations and SLO](bp-017-run-mode-operations-and-slo.md)
+- **Superseded by**:
+  [bp-017 Problem-Triggered Operations and SLO](bp-017-run-mode-operations-and-slo.md)
 
-> This template was used during the cadence-based weekly reporting period.
-> It has been sealed following the transition to problem-triggered operations
-> (see bp-017). Retained for historical evidence only.
+> This template was used during the cadence-based weekly reporting period. It has been sealed
+> following the transition to problem-triggered operations (see bp-017). Retained for historical
+> evidence only.
 
 ## Template Fields (Frozen)
 

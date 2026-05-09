@@ -17,8 +17,7 @@ YouTrack readiness.
 - AND the local `control_plane` provider is ready
 - WHEN provider resolution runs
 - THEN the effective provider MUST be `control_plane`
-- AND reports MUST record `work_provider_requested=auto`,
-  `work_provider_resolution=auto_ready`, and
+- AND reports MUST record `work_provider_requested=auto`, `work_provider_resolution=auto_ready`, and
   `work_provider_resolution_reason=local_first_control_plane`
 
 #### Scenario: explicit hosted provider override remains explicit
@@ -30,9 +29,9 @@ YouTrack readiness.
 
 ### Requirement: Opportunity Learning Bundle Tunes Skill And Refactor Lanes
 
-The proof lane MUST run opportunity learning through one bundled orchestration that tunes both
-skill and refactor lanes, verifies fresh discovery and sync artifacts, and summarizes
-skip/convergence outcomes before unattended execution is reported.
+The proof lane MUST run opportunity learning through one bundled orchestration that tunes both skill
+and refactor lanes, verifies fresh discovery and sync artifacts, and summarizes skip/convergence
+outcomes before unattended execution is reported.
 
 #### Scenario: unattended bundle uses canary skill sync
 
@@ -62,8 +61,10 @@ skip/convergence outcomes before unattended execution is reported.
 - WHEN the bundle emits operator-facing sync summaries
 - THEN it MUST expose an `open_skips` summary that distinguishes `fresh_open`, `stale_open`, and
   unknown-age already-open skips
-- AND the learning/runtime helper that interprets the sync report MUST preserve the same
-  breakdown for downstream schedule and operator surfaces
+- AND the learning/runtime helper that interprets the sync report MUST preserve the same breakdown
+  for downstream schedule and operator surfaces
+
+---
 
 ## ADDED Requirements
 
@@ -85,8 +86,8 @@ drift, skipping unchanged open tasks, and downgrading unsafe mutation requests t
 - GIVEN an open task already exists and matches the current generated task spec
 - WHEN the planner evaluates the opportunity
 - THEN it MUST skip duplicate creation with reason `already_open`
-- AND downstream skill-opportunity runtime MUST classify that reason as a converged skip rather
-  than a learning sample
+- AND downstream skill-opportunity runtime MUST classify that reason as a converged skip rather than
+  a learning sample
 
 #### Scenario: preview actions stay neutral in dry-run feedback
 

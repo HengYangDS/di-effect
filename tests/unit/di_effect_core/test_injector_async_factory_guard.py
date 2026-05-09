@@ -6,12 +6,12 @@
 
 import pytest
 
-from di_effect_core.exceptions.contract import ContractError
-from di_effect_core.injector.asyncio import AsyncInjector
-from di_effect_core.injector.core import Injector
+from di_effect_core.exceptions.configuration.violation import ContractError
+from di_effect_core.injector.variants.asyncio import AsyncInjector
+from di_effect_core.injector.variants.core import Injector
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -24,7 +24,7 @@ class Foo:
 # ============================================================================
 
 
-def test_sync_injector_rejects_async_factory():
+def test_sync_injector_rejects_async_factory() -> None:
     async def factory() -> Foo:
         return Foo()
 
@@ -34,7 +34,7 @@ def test_sync_injector_rejects_async_factory():
 
 
 @pytest.mark.asyncio
-async def test_async_injector_accepts_async_factory():
+async def test_async_injector_accepts_async_factory() -> None:
     async def factory() -> Foo:
         return Foo()
 

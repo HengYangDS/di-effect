@@ -1,1 +1,1 @@
-"""Internal modules for the factor scheduler example."""
+"""Factor Scheduler package boundary."""

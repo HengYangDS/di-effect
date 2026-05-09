@@ -1,0 +1,70 @@
+"""PostgreSQL adapter helpers for di-effect.
+
+Responsibility: Adapt postgreSQL adapter helpers for di-effect.
+Usage: Use to bridge external systems into di-effect.
+Boundary: No orchestration or lifecycle management beyond the adapter surface.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing import Callable
+from typing import Optional
+
+from di_effect_adapters.integrations.dependencies import adapter_optional_dependency
+from di_effect_adapters.integrations.registry import DEPENDENCY_POSTGRES
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.optional.core import require_callable
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_POSTGRES = adapter_optional_dependency(DEPENDENCY_POSTGRES)
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def create_postgres_connection(
+    dsn: str,
+    *,
+    module: Optional[object] = None,
+    **kwargs: object,
+) -> object:
+    """Create a PostgreSQL connection using psycopg2."""
+    dsn = normalize_non_empty_str(dsn, field='dsn')
+    driver = module or _POSTGRES.require('postgres')
+    connect = getattr(driver, 'connect', None)
+    connect = require_callable(connect, message='psycopg2 connect function not found')
+    return connect(dsn, **kwargs)
+
+
+def create_postgres_pool(
+    dsn: str,
+    *,
+    min_size: int = 1,
+    max_size: int = 5,
+    module: Optional[object] = None,
+    pool_factory: Optional[Callable[..., object]] = None,
+    **kwargs: object,
+) -> object:
+    """Create a PostgreSQL connection pool using psycopg2.pool."""
+    dsn = normalize_non_empty_str(dsn, field='dsn')
+    if not isinstance(min_size, int) or min_size <= 0:
+        raise ValueError('min_size must be a positive integer')
+    if not isinstance(max_size, int) or max_size <= 0:
+        raise ValueError('max_size must be a positive integer')
+    if min_size > max_size:
+        raise ValueError('min_size cannot exceed max_size')
+    driver = module or _POSTGRES.require('postgres')
+    pool_module = getattr(driver, 'pool', None)
+    factory = pool_factory
+    if factory is None and pool_module is not None:
+        factory = getattr(pool_module, 'ThreadedConnectionPool', None) or getattr(
+            pool_module, 'SimpleConnectionPool', None
+        )
+    factory = require_callable(factory, message='psycopg2 pool factory not found')
+    return factory(min_size, max_size, dsn, **kwargs)

@@ -1,1 +1,1 @@
-"""Internal modules for the hybrid storage example."""
+"""Hybrid Storage package boundary."""

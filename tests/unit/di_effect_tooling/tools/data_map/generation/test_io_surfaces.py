@@ -1,0 +1,97 @@
+"""Tests for data-map artifact IO convergence surfaces."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+import pytest
+
+import di_effect_tooling.tools.data_map.generation.health_overrides as health_overrides
+import di_effect_tooling.tools.data_map.generation.snapshot as snapshot
+import di_effect_tooling.tools.data_map.service.app as data_map_app
+from tests._json import load_json_mapping_file
+from tests._json import write_json_mapping_file
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_app_load_snapshot_uses_mapping_helper(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    snapshot_path = tmp_path / 'data_map.json'
+    payload = {
+        'snapshot_time': '2026-04-12T00:00:00Z',
+        'datasets': [{'id': 'ds://market/minute_rt'}],
+        'lineage': [],
+    }
+    write_json_mapping_file(snapshot_path, payload, ensure_parent=True)
+    monkeypatch.setenv('DI_EFFECT_DATA_MAP_PATH', str(snapshot_path))
+
+    assert data_map_app._load_snapshot() == payload  # noqa: SLF001
+
+
+def test_generate_health_overrides_main_writes_json_mapping(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    template_path = tmp_path / 'health_template.json'
+    write_json_mapping_file(template_path, {'health_score': 77}, ensure_parent=True)
+    monkeypatch.setattr(health_overrides, '_REPO_ROOT', tmp_path)
+    monkeypatch.setenv('DI_EFFECT_DATA_MAP_HEALTH_TEMPLATE', str(template_path))
+    monkeypatch.setenv('DI_EFFECT_DATA_MAP_HEALTH_DATASETS', 'ds://alpha,ds://beta')
+    monkeypatch.setenv('DI_EFFECT_DATA_MAP_HEALTH_OUT', 'var/tools/data_map/health_overrides.json')
+
+    assert health_overrides.main() == 0
+
+    payload = load_json_mapping_file(tmp_path / 'var/tools/data_map/health_overrides.json')
+    assert payload['ds://alpha']['health_score'] == 77
+    assert payload['ds://beta']['health_score'] == 77
+
+
+def test_generate_snapshot_load_health_overrides_uses_json_mapping(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    overrides_path = tmp_path / 'health_overrides.json'
+    write_json_mapping_file(
+        overrides_path,
+        {
+            'ds://alpha': {'health_score': 88},
+            'ds://ignored': 'bad',
+        },
+        ensure_parent=True,
+    )
+    monkeypatch.setattr(snapshot, '_REPO_ROOT', tmp_path)
+    monkeypatch.setenv('DI_EFFECT_DATA_MAP_HEALTH_PATH', str(overrides_path))
+
+    assert snapshot._load_health_overrides() == {  # noqa: SLF001
+        'ds://alpha': {'health_score': 88},
+    }
+
+
+def test_generate_snapshot_main_writes_json_document(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    output_dir = tmp_path / 'var' / 'tools' / 'data_map'
+    monkeypatch.setattr(snapshot, '_REPO_ROOT', tmp_path)
+    monkeypatch.delenv('DI_EFFECT_DATA_MAP_HEALTH_PATH', raising=False)
+    monkeypatch.setenv('DI_EFFECT_DATA_MAP_OUT_DIR', str(output_dir))
+
+    assert snapshot.main() == 0
+
+    payload = load_json_mapping_file(output_dir / 'data_map.json')
+    assert payload['snapshot_time']
+    assert isinstance(payload['datasets'], list)
+    assert isinstance(payload['lineage'], list)
+
+
+def test_data_map_python_runtime_is_package_owned() -> None:
+    owned_paths = {
+        Path(health_overrides.__file__).as_posix(),
+        Path(snapshot.__file__).as_posix(),
+    }
+
+    assert all('/di_effect_tooling/tools/data_map/' in path for path in owned_paths)
+    assert all('/tools/data_map/bin/' not in path for path in owned_paths)

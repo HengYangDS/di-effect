@@ -2,10 +2,10 @@
 
 ## Why
 
-The local-first collaboration model already blocks publishing `task/*`, `integration/*`, and
-direct `dev` or `master` updates. One gap remains: operators can still publish remote `submit/*`
-refs from arbitrary local branches, and `HEAD:refs/heads/submit/*` can hide the real local branch
-role from the pre-push guard.
+The local-first collaboration model already blocks publishing `task/*`, `integration/*`, and direct
+`dev` or `master` updates. One gap remains: operators can still publish remote `submit/*` refs from
+arbitrary local branches, and `HEAD:refs/heads/submit/*` can hide the real local branch role from
+the pre-push guard.
 
 That weakens the intended branch contract because remote review publication is supposed to come only
 from a proven local `submit/*` branch materialized by the tracked export flow.
@@ -37,9 +37,9 @@ None.
 
 ### Modified Capabilities
 
-- `control-plane-coordination`: change=pre-push branch publication MUST resolve `HEAD` to the
-  active local branch and MUST allow remote `submit/*` publication only from local `submit/*`
-  branches so reviewed collaboration stays aligned with the local-first proof flow
+- `control-plane-coordination`: change=pre-push branch publication MUST resolve `HEAD` to the active
+  local branch and MUST allow remote `submit/*` publication only from local `submit/*` branches so
+  reviewed collaboration stays aligned with the local-first proof flow
 
 ---
 
@@ -48,7 +48,7 @@ None.
 - Affected code/tests:
 
   - `.githooks/pre-push`
-  - `tests/unit/scripts/test_pre_push_hook.py`
+  - `tests/unit/di_effect_tooling/repo/`
   - `docs/onboarding/contributing.md`
 
 - Interfaces, migrations, or operational risks:

@@ -1,6 +1,15 @@
 # Lychee configuration for documentation link checks.
-# Updated: 2026-03-27
+# Updated: 2026-05-06
 # Keep this file tool-native so the installed lychee binary can read it directly.
+
+max_concurrency = 8
+host_concurrency = 1
+retry_wait_time = 3
+max_retries = 5
+
+remap = [
+  "https://github.com/(.*)/blob/(.*) https://raw.githubusercontent.com/$1/$2",
+]
 
 exclude_path = [
   "(^|/)\\.git(/|$)",

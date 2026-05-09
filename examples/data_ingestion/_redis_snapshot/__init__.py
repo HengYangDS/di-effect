@@ -1,1 +1,1 @@
-"""Internal modules for the Redis snapshot example."""
+"""Redis Snapshot package boundary."""

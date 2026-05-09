@@ -20,8 +20,8 @@ real fast test and policy lanes end to end on a fresh workstation.
 
 **Goals:**
 
-- Keep `python -m scripts.run.run_tests --fast` runnable on Windows without forcing a long
-  repo-local pytest temp root.
+- Keep `di-effect test run --fast` runnable on Windows without forcing a long repo-local pytest temp
+  root.
 - Preserve governed proof compatibility surfaces after helper extraction and structured-report
   cleanup.
 - Keep shared bootstrap and archive helpers aligned on explicit branch upstream resolution and
@@ -44,9 +44,8 @@ real fast test and policy lanes end to end on a fresh workstation.
 
 - Repo-local extensions retained:
 
-  - `scripts.run.run_tests` as the governed fast proof entrypoint
-  - shared bootstrap and archive helpers in `di_effect_tooling.git` and
-    `di_effect_tooling.repo`
+  - `di-effect test run` as the governed fast proof entrypoint
+  - shared bootstrap and archive helpers in `di_effect_tooling.git` and `di_effect_tooling.repo`
   - generated repo policy artifacts refreshed by the existing maintenance commands
 
 - Rejected parallel workflow:
@@ -57,10 +56,10 @@ real fast test and policy lanes end to end on a fresh workstation.
 
 ## Decisions
 
-- Decision: direct Windows `run_tests` without an explicit `--basetemp` defers temp-root
-  selection to pytest or tracked conftest defaults instead of forcing a long repo-local path.
-  This keeps the direct fast entrypoint runnable while preserving the changed-test contract that
-  explicitly passes a short managed temp root when required.
+- Decision: direct Windows `run_tests` without an explicit `--basetemp` defers temp-root selection
+  to pytest or tracked conftest defaults instead of forcing a long repo-local path. This keeps the
+  direct fast entrypoint runnable while preserving the changed-test contract that explicitly passes
+  a short managed temp root when required.
 - Decision: governed proof repairs keep compatibility helper names and structured report payloads
   stable for supported proof callers. Internal refactors may narrow implementations, but the proof
   surface must remain executable without forcing unrelated test retargeting.
@@ -87,7 +86,8 @@ real fast test and policy lanes end to end on a fresh workstation.
 ## Migration Plan
 
 - Land the repair and refreshed generated artifacts together.
-- Keep the OpenSpec change active until `run_policy --mode fast` passes in the task worktree.
+- Keep the OpenSpec change active until `di-effect policy run --mode fast` passes in the task
+  worktree.
 - Archive the change during normal task closeout once the live specs are synchronized.
 
 ---

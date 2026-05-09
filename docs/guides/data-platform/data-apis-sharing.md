@@ -168,7 +168,7 @@ Key takeaways:
 
 Example:
 
-- [`examples/advanced_production/governance.py`](../../../examples/advanced_production/governance.py)
+- [`examples/advanced_production/governance.py`][ref-1]
 
 ---
 
@@ -200,7 +200,7 @@ Minimum rules:
 Notes:
 
 - Versioning is a service contract; do not add new metadata keys outside the registry.
-- Use `release.version` and the script registry hash for audit trails.
+- Use `release.version` and the code artifact registry hash for audit trails.
 
 ---
 
@@ -208,3 +208,5 @@ Notes:
 
 - API gateway implementations or service meshes.
 - Vendor-specific sharing mechanisms.
+
+[ref-1]: ../../../examples/advanced_production/governance.py

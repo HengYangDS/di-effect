@@ -34,37 +34,13 @@ This guide is a `method/use/evidence` surface for the repository `system` rail. 
 truth center.
 
 - [Tao](../../../system/tao.md) remains the source of judgment and constitution.
-- [BP-023](../../operations/blueprint/bp-023-claim-centric-living-system-blueprint.md), [ADR-039](../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md), and [ADR-041](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md) define kernel and ontology constraints.
-- [DEC-009](../../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md) defines the active collaboration and projection contract.
-- This document explains how those constraints compile into policy files, hooks, runners, reports, and audit loops.
-
-Read this guide after the kernel chain, not before it.
-
----
-
-## Position In The Tao System
-
-This guide is a `method/use/evidence` surface for the repository `system` rail. It is not a new
-truth center.
-
-- [Tao](../../../system/tao.md) remains the source of judgment and constitution.
-- [BP-023](../../operations/blueprint/bp-023-claim-centric-living-system-blueprint.md), [ADR-039](../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md), and [ADR-041](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md) define kernel and ontology constraints.
-- [DEC-009](../../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md) defines the active collaboration and projection contract.
-- This document explains how those constraints compile into policy files, hooks, runners, reports, and audit loops.
-
-Read this guide after the kernel chain, not before it.
-
----
-
-## Position In The Tao System
-
-This guide is a `method/use/evidence` surface for the repository `system` rail. It is not a new
-truth center.
-
-- [Tao](../../../system/tao.md) remains the source of judgment and constitution.
-- [BP-023](../../operations/blueprint/bp-023-claim-centric-living-system-blueprint.md), [ADR-039](../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md), and [ADR-041](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md) define kernel and ontology constraints.
-- [DEC-009](../../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md) defines the active collaboration and projection contract.
-- This document explains how those constraints compile into policy files, hooks, runners, reports, and audit loops.
+- [BP-023](../../operations/blueprint/bp-023-subject-transition-kernel-blueprint.md),
+  [ADR-039][ref-1], and
+  [ADR-041](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md) define kernel
+  and ontology constraints.
+- [DEC-009][ref-2] defines the active collaboration and projection contract.
+- This document explains how those constraints compile into policy files, hooks, runners, reports,
+  and audit loops.
 
 Read this guide after the kernel chain, not before it.
 
@@ -93,7 +69,10 @@ Read this guide after the kernel chain, not before it.
 For any proposed governance change, apply this sequence without skipping steps:
 
 1. State the invariant the change protects or improves.
-1. Place the invariant in declarative policy ([`package_metadata.toml`](../../../.config/tooling/repo/package_metadata.toml), [`doc_naming.toml`](../../../.config/tooling/repo/doc_naming.toml), or another `.config/tooling/repo/*.toml` policy) if possible.
+1. Place the invariant in declarative policy
+   ([`package_metadata.toml`](../../../.config/tooling/repo/package_metadata.toml),
+   [`doc_naming.toml`](../../../.config/tooling/repo/doc_naming.toml), or another
+   `.config/tooling/repo/*.toml` policy) if possible.
 1. Implement one runtime consumer for that policy.
 1. Add one enforcing check or orchestration gate.
 1. Emit one auditable artifact or report.
@@ -105,13 +84,13 @@ For any proposed governance change, apply this sequence without skipping steps:
 
 The governance system is implemented as five control planes.
 
-| Plane     | Objective                                  | Primary Sources                                                                                                                                                                                                             | Primary Executors                                                                                                                             | Primary Evidence                                     |
-| --------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Policy    | Declare enforceable rules once             | [`package_metadata.toml`](../../../.config/tooling/repo/package_metadata.toml), [`doc_naming.toml`](../../../.config/tooling/repo/doc_naming.toml), and related `.config/tooling/repo/*.toml` files                         | `di_effect_tooling` policy modules + loaders                                                                                                  | policy logs and policy reports                       |
-| Execution | Route checks through stable entrypoints    | [`justfile`](../../../justfile), [`scripts/README.md`](../../../scripts/README.md) (`scripts/run/*`), [`.githooks/pre-commit`](../../../.githooks/pre-commit), [`.githooks/pre-push`](../../../.githooks/pre-push), CI jobs | local runners + hosted CI runners                                                                                                             | gate execution traces                                |
-| Assurance | Detect defects, drift, and regressions     | lint/test/doc/schema configs                                                                                                                                                                                                | [`scripts/README.md`](../../../scripts/README.md) (`scripts/checks/*`), test runners, [`.githooks/pre-commit`](../../../.githooks/pre-commit) | test/lint/compliance outputs                         |
-| Evidence  | Preserve auditable outputs                 | report/artifact path contracts                                                                                                                                                                                              | gate runners and sync scripts                                                                                                                 | `var/reports/*`, `var/artifacts/*`, `var/evidence/*` |
-| Evolution | Keep control surfaces consistent over time | templates, registries, sync policies                                                                                                                                                                                        | [`scripts/README.md`](../../../scripts/README.md) (`scripts/sync/*`, `scripts/maintenance/*`)                                                 | generated registries, drift checks                   |
+| Plane     | Objective                                  | Primary Sources                                                                                                                                                                                                        | Primary Executors                                                                                                       | Primary Evidence                                     |
+| --------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Policy    | Declare enforceable rules once             | [`package_metadata.toml`](../../../.config/tooling/repo/package_metadata.toml), [`doc_naming.toml`](../../../.config/tooling/repo/doc_naming.toml), and related `.config/tooling/repo/*.toml` files                    | `di_effect_tooling` policy modules + loaders                                                                            | policy logs and policy reports                       |
+| Execution | Route checks through stable entrypoints    | `di-effect ...` command-plane entries, [`.githooks/pre-commit`](../../../.githooks/pre-commit), [`.githooks/pre-push`](../../../.githooks/pre-push), CI jobs, and the local [`justfile`](../../../justfile) projection | local runners + hosted CI runners                                                                                       | gate execution traces                                |
+| Assurance | Detect defects, drift, and regressions     | lint/test/doc/schema configs                                                                                                                                                                                           | `di-effect repo check ...` command-plane entries, test runners, [`.githooks/pre-commit`](../../../.githooks/pre-commit) | test/lint/compliance outputs                         |
+| Evidence  | Preserve auditable outputs                 | report/artifact path contracts                                                                                                                                                                                         | gate runners and command-plane maintenance modules                                                                      | `var/reports/*`, `var/artifacts/*`, `var/evidence/*` |
+| Evolution | Keep control surfaces consistent over time | templates, registries, sync policies                                                                                                                                                                                   | package-owned command-plane sync and maintenance modules                                                                | generated registries, drift checks                   |
 
 ---
 
@@ -120,11 +99,14 @@ The governance system is implemented as five control planes.
 ### Docker-First Gate Contract
 
 - Local CI orchestration is container-first by design.
-- [`scripts/run/run_ci_pipeline.py`](../../../scripts/run/run_ci_pipeline.py) enforces this contract for developer-triggered local CI runs.
-- [`.githooks/pre-commit`](../../../.githooks/pre-commit) and [`.githooks/pre-push`](../../../.githooks/pre-push) route gate execution through Docker services.
-- [`scripts/checks/check_execution_boundary.py`](../../../scripts/checks/check_execution_boundary.py) asserts boundary markers in [`justfile`](../../../justfile), hooks, and
-  CI runner code.
-- Explicit break-glass path: `DI_EFFECT_ALLOW_HOST_GATES=1`.
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py` ([source][ref-3])
+  enforces this contract for developer-triggered local CI runs.
+- [`.githooks/pre-commit`](../../../.githooks/pre-commit) and
+  [`.githooks/pre-push`](../../../.githooks/pre-push) route gate execution through Docker services.
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries`
+  `execution/boundary.py` ([source][ref-4]) asserts boundary markers in
+  [`justfile`](../../../justfile), hooks, and CI runner code.
+- Explicit break-glass path: `DI_EFFECT_HOOKS='runtime=host'`.
 
 ### Rationale
 
@@ -136,16 +118,15 @@ The governance system is implemented as five control planes.
 
 ## Control Surface Map
 
-| Concern                    | Declarative Source                                                                                                                                                                                                          | Runtime Consumer               | Enforcer                                                                                                                                                         | Evidence                                        |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| Execution boundary         | [`.config/tooling/repo/execution_boundary.toml`](../../../.config/tooling/repo/execution_boundary.toml)                                                                                                                     | `execution_boundary_policy.py` | [`run_ci_pipeline.py`](../../../scripts/run/run_ci_pipeline.py), git hooks, [`check_execution_boundary.py`](../../../scripts/checks/check_execution_boundary.py) | gate logs + compliance checks                   |
-| Format selection           | [`.config/tooling/repo/format_selection.toml`](../../../.config/tooling/repo/format_selection.toml)                                                                                                                         | `format/policy.py`             | [`check_format_selection.py`](../../../scripts/checks/check_format_selection.py), formatter hooks                                                                | `var/reports/compliance/format-compliance.json` |
-| Lint modes and scopes      | [`.config/tooling/repo/lint_gates.toml`](../../../.config/tooling/repo/lint_gates.toml)                                                                                                                                     | `lint/gate_policy.py`          | [`run_policy.py`](../../../scripts/run/run_policy.py), pre-commit hooks                                                                                          | policy logs and reports                         |
-| Config/repo shape          | [`.config/tooling/repo/config_layout.toml`](../../../.config/tooling/repo/config_layout.toml)                                                                                                                               | `config_layout_policy.py`      | [`check_config_layout.py`](../../../scripts/checks/check_config_layout.py)                                                                                       | compliance reports                              |
-| Package metadata/layout    | [`package_metadata.toml`](../../../.config/tooling/repo/package_metadata.toml), [`package_data_layout.toml`](../../../.config/tooling/repo/package_data_layout.toml), and other `.config/tooling/repo/package_*.toml` files | `*_policy.py` modules          | package checks + sync scripts                                                                                                                                    | policy report and sync outputs                  |
-| Docs governance            | [`doc_naming.toml`](../../../.config/tooling/repo/doc_naming.toml), [`doc_registry.toml`](../../../.config/tooling/repo/doc_registry.toml), and related `.config/tooling/repo/doc_*.toml` files                             | doc policy modules             | doc checks and runbooks                                                                                                                                          | docs artifacts and metrics                      |
-| Resource governance        | [`.config/tooling/repo/resource_rules.toml`](../../../.config/tooling/repo/resource_rules.toml)                                                                                                                             | `resource_rules_policy.py`     | resource checks and generators                                                                                                                                   | resource registry artifacts                     |
-| Test and coverage contract | [`pyproject.toml`](../../../pyproject.toml), [`tox.ini`](../../../tox.ini)                                                                                                                                                  | test runners                   | [`run_tests.py`](../../../scripts/run/run_tests.py), tox, CI jobs                                                                                                | junit, coverage, test reports                   |
+| Concern                    | Declarative Source                                                                                                                                                                                                          | Runtime Consumer                        | Enforcer                                                                                                                                                                                                                                                        | Evidence                                        |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Execution boundary         | [`.config/tooling/repo/execution_boundary.toml`](../../../.config/tooling/repo/execution_boundary.toml)                                                                                                                     | `surfaces/execution/boundary/policy.py` | [`pipeline.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py), git hooks, [`execution_boundary.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/execution/boundary.py) | gate logs + compliance checks                   |
+| Format selection           | [`.config/tooling/repo/format_selection.toml`](../../../.config/tooling/repo/format_selection.toml)                                                                                                                         | `format/policy/state.py`                | [`selection.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/format/selection.py), formatter hooks                                                                                                                         | `var/reports/compliance/format-compliance.json` |
+| Lint modes and scopes      | [`.config/tooling/repo/lint_gates.toml`](../../../.config/tooling/repo/lint_gates.toml)                                                                                                                                     | `lint/gate_policy.py`                   | `di-effect policy run`, pre-commit hooks                                                                                                                                                                                                                        | policy logs and reports                         |
+| Package metadata/layout    | [`package_metadata.toml`](../../../.config/tooling/repo/package_metadata.toml), [`package_data_layout.toml`](../../../.config/tooling/repo/package_data_layout.toml), and other `.config/tooling/repo/package_*.toml` files | `*_policy.py` modules                   | package checks + command-plane sync modules                                                                                                                                                                                                                     | policy report and sync outputs                  |
+| Docs governance            | [`doc_naming.toml`](../../../.config/tooling/repo/doc_naming.toml), [`doc_registry.toml`](../../../.config/tooling/repo/doc_registry.toml), and related `.config/tooling/repo/doc_*.toml` files                             | doc policy modules                      | doc checks and runbooks                                                                                                                                                                                                                                         | docs artifacts and metrics                      |
+| Resource governance        | [`.config/tooling/repo/resource_rules.toml`](../../../.config/tooling/repo/resource_rules.toml)                                                                                                                             | `repo/resource/governance.py`           | resource checks and generators                                                                                                                                                                                                                                  | resource registry artifacts                     |
+| Test and coverage contract | [`pyproject.toml`](../../../pyproject.toml), [`tox.ini`](../../../tox.ini)                                                                                                                                                  | test runners                            | `di-effect test run`, tox, CI jobs                                                                                                                                                                                                                              | junit, coverage, test reports                   |
 
 ---
 
@@ -156,7 +137,7 @@ scheduled assurance.
 
 | Loop                      | Trigger                  | Primary Action                                                                            | Exit Condition                         | Main Outputs                     |
 | ------------------------- | ------------------------ | ----------------------------------------------------------------------------------------- | -------------------------------------- | -------------------------------- |
-| Developer inner loop      | local edits              | targeted local checks (`just lint`, `just test`, direct runners)                          | local checks pass                      | fast local feedback              |
+| Developer inner loop      | local edits              | targeted local checks (`di-effect` quality/test commands and focused runners)             | local checks pass                      | fast local feedback              |
 | Commit gate loop          | `git commit`             | [`.githooks/pre-commit`](../../../.githooks/pre-commit) runs containerized gate set       | all commit-time gates pass             | validated staged changes         |
 | Push gate loop            | `git push`               | [`.githooks/pre-push`](../../../.githooks/pre-push) runs fast/full CI pipeline entrypoint | push-time gates pass                   | validated branch updates         |
 | Hosted CI loop            | PR/MR/push/scheduled job | policy, pre-commit parity, tests, docs/arch tasks                                         | job matrix passes                      | reports and CI artifacts         |
@@ -166,7 +147,7 @@ scheduled assurance.
 
 ## Proof-Lane Semantic Invariants
 
-- `python -m scripts.run.run_policy --mode full` is a semantic contract, not a best-effort hint.
+- `di-effect policy run --mode full` is a semantic contract, not a best-effort hint.
 - A governed step that is repo-wide in the full lane MUST execute repo-wide when that lane selects
   it, even if the direct step CLI keeps a changed-only ergonomic default.
 - Step-local env flags such as `DI_EFFECT_MODULE_LAYOUT_FULL=1` are orchestration details when the
@@ -179,23 +160,23 @@ scheduled assurance.
 
 ## Operating Commands
 
-| Goal                         | Primary Entry                                 | Notes                                               |
-| ---------------------------- | --------------------------------------------- | --------------------------------------------------- |
-| Full local CI gates          | `just ci`                                     | Containerized full gate orchestration.              |
-| Fast local CI gates          | `just ci-fast`                                | Faster policy/test subset for tight loops.          |
-| Policy-only evaluation       | `just policy`                                 | Runs `scripts.run.run_policy`.                      |
-| Lint and static checks       | `just lint`                                   | Includes boundary and policy-aware checks.          |
-| Formatting and format checks | `just format`, `just format-check`            | Python + markdown + config surfaces.                |
-| Full tests                   | `just test`                                   | Uses `scripts.run.run_tests` and coverage contract. |
-| Changed-scope tests          | `just test-changed`                           | Diff-driven selection with fallback behavior.       |
-| Compliance report            | `python -m scripts.run.run_compliance_report` | Format/resource compliance snapshot.                |
+| Goal                         | Primary Entry                                                                      | Notes                                            |
+| ---------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Full local CI gates          | `di-effect ci pipeline --mode full`                                                | Containerized full gate orchestration.           |
+| Fast local CI gates          | `di-effect ci pipeline --mode fast`                                                | Faster policy/test subset for tight loops.       |
+| Policy-only evaluation       | `di-effect policy run`                                                             | Governance-only evaluation.                      |
+| Lint and static checks       | `di-effect repo check quality mypy`, `di-effect repo check quality ruff check ...` | Includes boundary and policy-aware checks.       |
+| Formatting and format checks | `di-effect repo check quality ruff format ...`, `di-effect docs format markdown`   | Python + markdown + config surfaces.             |
+| Full tests                   | `di-effect test run`                                                               | Uses the canonical test command plane.           |
+| Changed-scope tests          | `di-effect test changed --working-tree-scope`                                      | Diff-driven selection with explicit local scope. |
+| Compliance report            | `di-effect repo governance report compliance`                                      | Format/resource compliance snapshot.             |
 
 Audit commands (to inspect complete step graphs):
 
-- `python -m scripts.run.run_policy --list`
-- `python -m scripts.run.run_ci_pipeline --help`
-- `python -m scripts.run.run_tests --help`
-- `python -m scripts.run.run_changed_tests --help`
+- `di-effect policy run --list`
+- `di-effect ci pipeline --help`
+- `di-effect test run --help`
+- `di-effect test changed --working-tree-scope --help`
 
 ---
 
@@ -219,9 +200,13 @@ Audit commands (to inspect complete step graphs):
 
 When changing governance behavior, apply this sequence:
 
-1. Update declarative policy first ([`package_metadata.toml`](../../../.config/tooling/repo/package_metadata.toml), [`doc_naming.toml`](../../../.config/tooling/repo/doc_naming.toml), or another `.config/tooling/repo/*.toml` policy) when applicable.
+1. Update declarative policy first
+   ([`package_metadata.toml`](../../../.config/tooling/repo/package_metadata.toml),
+   [`doc_naming.toml`](../../../.config/tooling/repo/doc_naming.toml), or another
+   `.config/tooling/repo/*.toml` policy) when applicable.
 1. Update runtime policy modules or check runners to consume the policy change.
-1. Update orchestration surfaces ([`justfile`](../../../justfile), hooks, CI templates) only after policy/runtime alignment.
+1. Update orchestration surfaces ([`justfile`](../../../justfile), hooks, CI templates) only after
+   policy/runtime alignment.
 1. Add or update tests for both policy logic and boundary enforcement.
 1. Regenerate or sync derived artifacts where required (registries, appendices, templates).
 1. Run policy and test gates to confirm local/CI parity.
@@ -230,8 +215,7 @@ When changing governance behavior, apply this sequence:
 
 ## Execution Rollout and Closure
 
-The governance program is operationalized through
-[Runbook: Governance Rollout + Closure](runbook-registry.md#runbook-governance-rollout-closure).
+The governance program is operationalized through [Runbook: Governance Rollout + Closure][ref-5].
 
 Use that runbook as the execution authority for stage-by-stage rollout, evidence requirements, and
 hard closure criteria.
@@ -255,8 +239,17 @@ drift, assumption revisit flags, or registry mismatch.
 
 ## Completeness Appendices
 
-Appendix inventories were extracted into a dedicated companion document to keep this operating model focused and easier to navigate.
+Appendix inventories were extracted into a dedicated companion document to keep this operating model
+focused and easier to navigate.
 
-- [Repository Governance Operating Model: Completeness Appendices](repo-governance-operating-model-appendices.md)
+- [Repository Governance Operating Model: Completeness Appendices][ref-6]
 
-Use that appendix document for filesystem-derived A-K inventories (policy files, lint config, CI templates, hooks, scripts, packages, tests, runtime policy modules, runbooks, and rules).
+Use that appendix document for filesystem-derived A-K inventories (policy files, lint config, CI
+templates, hooks, scripts, packages, tests, runtime policy modules, runbooks, and rules).
+
+[ref-1]: ../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
+[ref-2]: ../../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
+[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py
+[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/execution/boundary.py
+[ref-5]: runbook-registry.md#runbook-governance-rollout-closure
+[ref-6]: repo-governance-operating-model-appendices.md

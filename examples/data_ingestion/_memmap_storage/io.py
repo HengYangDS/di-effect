@@ -4,16 +4,15 @@
 # Imports
 # ============================================================================
 
-from di_effect_data.io_runtime import IOManager
-from di_effect_data.memmap.io import register_memmap_io
+from di_effect_data.io.runtime.manager import IOManager
+from di_effect_data.memmap.runtime.io import register_memmap_io
+from examples._runtime.io import build_io_manager
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
-def _build_io_manager(np) -> IOManager:
+def _build_io_manager(np: object) -> IOManager:
     """Build io manager."""
-    manager = IOManager()
-    register_memmap_io(manager, module=np)
-    return manager
+    return build_io_manager(lambda manager: register_memmap_io(manager, module=np))

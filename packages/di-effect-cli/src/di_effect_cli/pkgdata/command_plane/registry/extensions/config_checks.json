@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/config_checks.json",
+  "groups": [
+    {
+      "path": ["repo", "check", "config"],
+      "help": "Repository config validation workflows."
+    }
+  ],
+  "commands": [
+    {
+      "path": ["repo", "check", "config", "ini-syntax"],
+      "module": "di_effect_tooling.repo.policy.checks.cli.config.ini_syntax",
+      "help": "Validate INI/CFG syntax.",
+      "kind": "typer_app",
+      "load_module": "",
+      "prefix": ["run"],
+      "app_attr": "app",
+      "callable_attr": "main",
+      "doc_module": "",
+      "tool_id": "repo.check.config.ini-syntax",
+      "example": "di-effect repo check config ini-syntax .config",
+      "changed_scope_guidance": null,
+      "bound_module_aliases": []
+    },
+    {
+      "path": ["repo", "check", "config", "layout"],
+      "module": "di_effect_tooling.repo.policy.checks.cli.config.layout",
+      "help": "Validate tracked .config layout against the config-layout policy.",
+      "kind": "typer_app",
+      "load_module": "",
+      "prefix": ["run"],
+      "app_attr": "app",
+      "callable_attr": "main",
+      "doc_module": "",
+      "tool_id": "repo.check.config.layout",
+      "example": "di-effect repo check config layout",
+      "changed_scope_guidance": null,
+      "bound_module_aliases": []
+    },
+    {
+      "path": ["repo", "check", "config", "format-style"],
+      "module": "di_effect_tooling.repo.policy.checks.cli.config.format_style",
+      "help": "Validate formatter configs against the format-style SSOT.",
+      "kind": "typer_app",
+      "load_module": "",
+      "prefix": ["run"],
+      "app_attr": "app",
+      "callable_attr": "main",
+      "doc_module": "",
+      "tool_id": "repo.check.config.format-style",
+      "example": "di-effect repo check config format-style",
+      "changed_scope_guidance": null,
+      "bound_module_aliases": []
+    }
+  ]
+}

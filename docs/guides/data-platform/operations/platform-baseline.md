@@ -10,24 +10,21 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Platform
-  Baseline](platform-baseline.md)
+- **Reference map**: [Data Platform - Operations Runbook - Platform Baseline](platform-baseline.md)
 - [Platform KPIs and SLOs](#platform-kpis-and-slos)
 - [SLI/SLA Dashboard Template (Minimal)](#slisla-dashboard-template-minimal)
 - [Tier-Based Overrides (Minimal)](#tier-based-overrides-minimal)
-- [Data Map SLA and Refresh
-  Cadence](#data-map-sla-and-refresh-cadence)
+- [Data Map SLA and Refresh Cadence](#data-map-sla-and-refresh-cadence)
 - [Data Map SLA Exceptions](#data-map-sla-exceptions)
 - [Unified Resource Policy - Compute + IO](#unified-resource-policy---compute--io)
-- [Workload Classification and Scheduling
-  (Minimal)](#workload-classification-and-scheduling-minimal)
+- [Workload Classification and Scheduling (Minimal)][ref-1]
 - [Tenant Migration and Merge](#tenant-migration-and-merge)
-- [Script Registry and Promotion](#script-registry-and-promotion)
+- [Code Artifact Registry and Promotion](#code-artifact-registry-and-promotion)
 
 **Continued**:
 
-- [Script Hash Pinning and Rollback](#script-hash-pinning-and-rollback)
-- [Script Registry Contract - Minimal](#script-registry-contract---minimal)
+- [Code Artifact Hash Pinning and Rollback](#code-artifact-hash-pinning-and-rollback)
+- [Code Artifact Registry Contract - Minimal][ref-2]
 - [Integration Rollout Runbook (Minimal)](#integration-rollout-runbook-minimal)
 - [RACI - Registry, Orchestration, Runtime](#raci---registry-orchestration-runtime)
 
@@ -37,8 +34,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Platform
-  Baseline](platform-baseline.md)
+- **Reference map**: [Data Platform - Operations Runbook - Platform Baseline](platform-baseline.md)
 
 > **Goal**: Tie platform health to observable contracts.
 
@@ -63,8 +59,8 @@ Key takeaways:
 Notes:
 
 - Metrics listed here are emitted signals; thresholds and policy bounds live in metadata keys.
-- Tier-based expectations are defined in [Tier-to-Threshold Matrix
-  (Minimal)](../appendix.md#tier-to-threshold-matrix-minimal).
+- Tier-based expectations are defined in
+  [Tier-to-Threshold Matrix (Minimal)](../appendix.md#tier-to-threshold-matrix-minimal).
 
 ---
 
@@ -72,8 +68,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Platform
-  Baseline](platform-baseline.md)
+- **Reference map**: [Data Platform - Operations Runbook - Platform Baseline](platform-baseline.md)
 
 > **Goal**: Provide a shared dashboard layout for platform SLI/SLA review.
 
@@ -90,8 +85,8 @@ Panels (minimum):
 
 Notes:
 
-- Use [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md) for L1
-  latency thresholds.
+- Use [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md) for L1 latency
+  thresholds.
 - Keep panels tagged by `catalog.tier` and `ownership.team`.
 
 ---
@@ -100,8 +95,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Platform
-  Baseline](platform-baseline.md)
+- **Reference map**: [Data Platform - Operations Runbook - Platform Baseline](platform-baseline.md)
 
 > **Goal**: Provide tier-specific defaults without expanding policy surface.
 
@@ -115,8 +109,8 @@ Notes:
 
 - Apply overrides by `catalog.tier`.
 - Defaults align with [Default Thresholds (Minimal)](../appendix.md#default-thresholds-minimal).
-- Tier-to-signal mapping lives in [Tier-to-Threshold Matrix
-  (Minimal)](../appendix.md#tier-to-threshold-matrix-minimal).
+- Tier-to-signal mapping lives in
+  [Tier-to-Threshold Matrix (Minimal)](../appendix.md#tier-to-threshold-matrix-minimal).
 
 ---
 
@@ -158,7 +152,7 @@ Notes:
 - Minimal lineage contract: `inputs/outputs`, `catalog.name`, `catalog.owner`.
 - Minimal quality contract: `quality.checks`, `quality.severity`, `quality.profile`.
 - `quality.*` refers to metadata keys; `quality.pass` is a signal emitted by the quality adapter.
-- Data maps consume lineage events; no script content required.
+- Data maps consume lineage events; no code artifact content required.
 - `lineage.emitted` is emitted only when `lineage.emit=true`.
 
 ---
@@ -276,8 +270,7 @@ Completion requires a clean policy lint and visible audit logs.
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Platform
-  Baseline](platform-baseline.md)
+- **Reference map**: [Data Platform - Operations Runbook - Platform Baseline](platform-baseline.md)
 
 > **Goal**: Use one resource model across orchestrators, distributed compute, and IO.
 
@@ -307,8 +300,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Platform
-  Baseline](platform-baseline.md)
+- **Reference map**: [Data Platform - Operations Runbook - Platform Baseline](platform-baseline.md)
 
 > **Goal**: Separate batch, interactive, and hot-path workloads with stable policies.
 
@@ -335,8 +327,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Platform
-  Baseline](platform-baseline.md)
+- **Reference map**: [Data Platform - Operations Runbook - Platform Baseline](platform-baseline.md)
 
 > **Goal**: Allow tenant restructuring with minimal risk.
 
@@ -359,98 +350,105 @@ Notes:
 
 ---
 
-## Script Registry and Promotion
+## Code Artifact Registry and Promotion
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Platform
-  Baseline](platform-baseline.md)
+- **Reference map**: [Data Platform - Operations Runbook - Platform Baseline](platform-baseline.md)
 
 > **Goal**: Allow analysts to submit `.sql` and `.dos` while keeping app code minimal and policies
 > centralized.
 
 Key takeaways:
 
-- Scripts are immutable artifacts with hashes.
+- Code artifacts are immutable artifacts with hashes.
 - Promotion gates are policy-driven and environment-specific.
-- Pipelines reference scripts by id/path, not inline content.
+- Pipelines reference code artifacts by id/path, not inline content.
 
 Model:
 
-- Scripts are immutable artifacts stored in a registry (repo or service).
-- Pipelines reference script ids/paths; the script registry stores hashes (`script.hash`) for audit
-  and rollback.
-- Execution resolves scripts via `SqlExecutor` or `DolphinDbClient` with platform-owned credentials.
+- Code artifacts are immutable artifacts stored in a registry (repo or service).
+- Pipelines reference code artifact ids/paths; the code artifact registry stores hashes
+  (`code.hash`) for audit and rollback.
+- Execution resolves code artifacts via `SqlExecutor` or `DolphinDbClient` with platform-owned
+  credentials.
 
 ---
 
-## Script Registry Fields - Out-of-Band
+## Code Artifact Registry Fields - Out-of-Band
 
-| Field           | Type              | Purpose          | Notes                |
-| --------------- | ----------------- | ---------------- | -------------------- |
-| `script.id`     | str               | Stable reference | Used by pipelines    |
-| `script.path`   | str               | Location         | Repo or object store |
-| `script.hash`   | str               | Integrity        | Validate at run time |
-| `script.owner`  | str               | Ownership        | Audit and review     |
-| `script.params` | Dict[str, object] | Inputs schema    | Validate bindings    |
-| `script.reads`  | List[str]         | Lineage inputs   | Catalog link         |
-| `script.writes` | List[str]         | Lineage outputs  | Catalog link         |
+| Field         | Type              | Purpose          | Notes                |
+| ------------- | ----------------- | ---------------- | -------------------- |
+| `code.id`     | str               | Stable reference | Used by pipelines    |
+| `code.path`   | str               | Location         | Repo or object store |
+| `code.hash`   | str               | Integrity        | Validate at run time |
+| `code.owner`  | str               | Ownership        | Audit and review     |
+| `code.params` | Dict[str, object] | Inputs schema    | Validate bindings    |
+| `code.reads`  | List[str]         | Lineage inputs   | Catalog link         |
+| `code.writes` | List[str]         | Lineage outputs  | Catalog link         |
 
 Implementation anchor (minimal):
 
-- `di_effect_data.script_registry` provides `ScriptArtifact`, `ScriptRegistry`, and SHA-256 helpers.
+- `di_effect_data.artifacts.code.model` provides `CodeArtifact`.
+- `di_effect_data.artifacts.code.registry` provides `CodeArtifactRegistry`.
+- `di_effect_data.artifacts.code.hashing` provides SHA-256 helpers.
 
 ```python
-from di_effect_data.script_registry import ScriptArtifact
-from di_effect_data.script_registry import ScriptRegistry
-from di_effect_data.script_registry import compute_hash_path
+from di_effect_data.artifacts.code.hashing import compute_hash_path
+from di_effect_data.artifacts.code.model import CodeArtifact
+from di_effect_data.artifacts.code.registry import CodeArtifactRegistry
 
-artifact = ScriptArtifact(
-    script_id="orders_extract",
+artifact = CodeArtifact(
+    artifact_id="orders_extract",
     path="res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1",
     hash=compute_hash_path(
         "res://di-effect/examples/sql/postgres/examples/orders/orders_extract@v1"
     ),
     owner="data-platform",
 )
-registry = ScriptRegistry([artifact])
+registry = CodeArtifactRegistry([artifact])
 ```
 
-### Resource Packs (Unified Scripts)
+### Resource Packs (Unified Code Artifacts)
 
-- Scripts live under `resources/packs/<pack>/scripts/...` and are addressed via `res://` URIs.
+- Resources live under `resources/packs/<pack>/<type>/...` and are addressed via `res://` URIs.
 - Pipelines can reference resource URIs directly (e.g.,
   `res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1`).
-- The registry at [`resources/registry/resources.json`](../../../../resources/registry/resources.json) maps URIs to immutable `sha256:` content ids.
-- Release locks in [`resources/locks/release.lock.json`](../../../../resources/locks/release.lock.json) pin hashes for reproducible runs.
-- External or partner packs are added via [`resources/pack-sources.toml`](../../../../resources/pack-sources.toml) or `DI_EFFECT_PACKS_ROOTS`.
-  Absolute paths are allowed and preferred for cross-repo integration.
+- The registry at
+  [`resources/registry/resources.json`](../../../../resources/registry/resources.json) maps URIs to
+  immutable `sha256:` content ids.
+- Release locks in
+  [`resources/locks/release.lock.json`](../../../../resources/locks/release.lock.json) pin hashes
+  for reproducible runs.
+- External or partner packs are added via
+  [`resources/pack-sources.toml`](../../../../resources/pack-sources.toml) or
+  `DI_EFFECT_PACKS_ROOTS`. Absolute paths are allowed and preferred for cross-repo integration.
 
 ### Promotion Stages - Submit -> Prod
 
-| Stage  | Owner       | Inputs                               | Gates                                                                         | Output        |
-| ------ | ----------- | ------------------------------------ | ----------------------------------------------------------------------------- | ------------- |
-| Submit | Analyst     | `.sql`/`.dos` + params schema        | lint (SQL/DOS), param schema                                                  | script hash   |
-| Review | Platform    | script metadata                      | secret scan, allowed functions, resource limits, lineage map, quality profile | approved tag  |
-| Dev    | Developer   | branch or tagged script + dev config | dry-run on sampled data, unit tests                                           | dev results   |
-| Test   | QA/Platform | tagged script + test config          | integration, quality, lineage                                                 | promotion tag |
-| Prod   | Platform    | promotion tag + prod config          | approvals, SLA checks                                                         | deployment    |
+| Stage  | Owner       | Inputs                                      | Gates                                                                         | Output             |
+| ------ | ----------- | ------------------------------------------- | ----------------------------------------------------------------------------- | ------------------ |
+| Submit | Analyst     | `.sql`/`.dos` + params schema               | lint (SQL/DOS), param schema                                                  | code artifact hash |
+| Review | Platform    | code artifact metadata                      | secret scan, allowed functions, resource limits, lineage map, quality profile | approved tag       |
+| Dev    | Developer   | branch or tagged code artifact + dev config | dry-run on sampled data, unit tests                                           | dev results        |
+| Test   | QA/Platform | tagged code artifact + test config          | integration, quality, lineage                                                 | promotion tag      |
+| Prod   | Platform    | promotion tag + prod config                 | approvals, SLA checks                                                         | deployment         |
 
 Rules:
 
-- Pin `release.version` and script hashes per release.
+- Pin `release.version` and code artifact hashes per release.
 - Use YAML or typed config for env-specific `source.*`/`sink.*` and resources.
 - Orchestrators deploy immutable tags; rollbacks re-point to the prior release.
 
 Notes:
 
-- Pipeline graph is unchanged across stages; only script tags and config differ.
-- Script bodies are versioned; pipeline code never embeds SQL or DOS.
+- Pipeline graph is unchanged across stages; only code artifact tags and config differ.
+- Code artifact bodies are versioned; pipeline code never embeds SQL or DOS.
 - Execution policies remain adapter-owned.
-- `release.version` pins script hashes for deterministic replay.
+- `release.version` pins code artifact hashes for deterministic replay.
 - Sequence: Submit -> Review -> Dev -> Test -> Prod.
 
-### Script Promotion Flow - Mermaid
+### Code Artifact Promotion Flow - Mermaid
 
 ```mermaid
 %%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
@@ -484,19 +482,19 @@ graph LR
 Notes:
 
 - The pipeline graph stays unchanged.
-- Only script tags and config values move between environments.
+- Only code artifact tags and config values move between environments.
 
 ### Repo Split and CI Gates
 
-| Repo            | Contents                      | CI Gates                             | Output            |
-| --------------- | ----------------------------- | ------------------------------------ | ----------------- |
-| `scripts-repo`  | `.sql`, `.dos`, params schema | lint, scan, unit SQL tests           | script tag + hash |
-| `pipeline-repo` | DSL code, adapters, policies  | type check, policy lint, integration | pipeline release  |
+| Repo                  | Contents                      | CI Gates                             | Output                   |
+| --------------------- | ----------------------------- | ------------------------------------ | ------------------------ |
+| `code-artifacts-repo` | `.sql`, `.dos`, params schema | lint, scan, unit SQL tests           | code artifact tag + hash |
+| `pipeline-repo`       | DSL code, adapters, policies  | type check, policy lint, integration | pipeline release         |
 
 Directory hints:
 
 ```text
-scripts-repo/
+code-artifacts-repo/
  sql/
  ddb/
  schemas/
@@ -509,30 +507,29 @@ pipeline-repo/
 
 Notes:
 
-- CI in `pipeline-repo` validates script hashes and required params.
-- Prod deploy requires matching script tag and pipeline `release.version`.
+- CI in `pipeline-repo` validates code artifact hashes and required params.
+- Prod deploy requires matching code artifact tag and pipeline `release.version`.
 
 ---
 
-## Script Hash Pinning and Rollback
+## Code Artifact Hash Pinning and Rollback
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Platform
-  Baseline](platform-baseline.md)
+- **Reference map**: [Data Platform - Operations Runbook - Platform Baseline](platform-baseline.md)
 
 > **Goal**: Ensure reproducible runs and safe rollback without code drift.
 
 Key takeaways:
 
-- Script hashes are pinned per release.
+- Code artifact hashes are pinned per release.
 - Rollbacks are hash-based, not code-based.
 - Adapters enforce hash integrity at runtime.
 
 ```python
 from typing import List, Mapping, Optional, Tuple
 
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import frozen
 from typing_extensions import Protocol
 
 from di_effect_data.pipeline.spec.core import PipelineSpec
@@ -548,54 +545,49 @@ class AdapterContext:
 
 
 class OrchestrationAdapter(Protocol):
-    def validate(self, spec: PipelineSpec, strict: bool = True) -> List[str]:
-        raise NotImplementedError("OrchestrationAdapter.validate must be implemented")
-
-    def export(
-        self, spec: PipelineSpec, context: Optional[AdapterContext] = None
-    ) -> Mapping[str, object]:
+    def export(self, source: "CompiledOrchestrationSource") -> Mapping[str, object]:
         raise NotImplementedError("OrchestrationAdapter.export must be implemented")
 ```
 
 Rules:
 
-- Compute hashes in `scripts-repo` CI and publish with tags.
+- Compute hashes in `code-artifacts-repo` CI and publish with tags.
 - `pipeline-repo` references hashes in metadata and rejects mismatches.
 - Rollback re-deploys prior `release.version` with pinned hashes.
-- Adapters validate hashes before execution; audit logs record script hash and runtime context.
+- Adapters validate hashes before execution; audit logs record code artifact hash and runtime
+  context.
 
 ---
 
-## Script Registry Contract - Minimal
+## Code Artifact Registry Contract - Minimal
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Platform
-  Baseline](platform-baseline.md)
+- **Reference map**: [Data Platform - Operations Runbook - Platform Baseline](platform-baseline.md)
 
-> **Goal**: Define a minimal API and event surface for script artifacts.
+> **Goal**: Define a minimal API and event surface for code artifacts.
 
 Key takeaways:
 
-- Pipelines store script ids/paths and hashes only.
+- Pipelines store code artifact ids/paths and hashes only.
 - Registry controls approval and promotion.
 - Events provide auditability.
 
-| Endpoint                    | Method | Purpose               | Fields                                                    |
-| --------------------------- | ------ | --------------------- | --------------------------------------------------------- |
-| `/script-registry/register` | POST   | Register script       | `script.id`, `script.path`, `script.hash`, `script.owner` |
-| `/script-registry/approve`  | POST   | Approve for promotion | `script.id`, `approver`, `tag`                            |
-| `/script-registry/metadata` | GET    | Fetch metadata        | `script.id` -> metadata                                   |
-| `/script-registry/resolve`  | GET    | Resolve content       | `script.id` -> path/hash                                  |
+| Endpoint                           | Method | Purpose                | Fields                                            |
+| ---------------------------------- | ------ | ---------------------- | ------------------------------------------------- |
+| `/code-artifact-registry/register` | POST   | Register code artifact | `code.id`, `code.path`, `code.hash`, `code.owner` |
+| `/code-artifact-registry/approve`  | POST   | Approve for promotion  | `code.id`, `approver`, `tag`                      |
+| `/code-artifact-registry/metadata` | GET    | Fetch metadata         | `code.id` -> metadata                             |
+| `/code-artifact-registry/resolve`  | GET    | Resolve content        | `code.id` -> path/hash                            |
 
 Events:
 
-- `script.registered`, `script.approved`, `script.promoted`
+- `code_artifact.registered`, `code_artifact.approved`, `code_artifact.promoted`
 
 Notes:
 
 - The registry can be a repo + CI or a service.
-- Pipelines store only script id/path and hash.
+- Pipelines store only code artifact id/path and hash.
 - Content access is gated by ACL.
 
 ---
@@ -604,8 +596,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Platform
-  Baseline](platform-baseline.md)
+- **Reference map**: [Data Platform - Operations Runbook - Platform Baseline](platform-baseline.md)
 
 > **Goal**: Provide a short, repeatable rollout path for new integrations.
 
@@ -621,13 +612,10 @@ Notes:
 
 Notes:
 
-- Use [Integration Acceptance Checklist
-  (Minimum)](../appendix.md#integration-acceptance-checklist-minimum) as the acceptance checklist.
-- Reference [Data Platform - Integration Recommendations](../integration-recommendations.md)
-  for landing
-  templates.
-- Use [Canary and Rollback Template
-  (Minimal)](../appendix.md#canary-and-rollback-template-minimal) for canary/rollback template.
+- Use [Integration Acceptance Checklist (Minimum)][ref-3] as the acceptance checklist.
+- Reference [Data Platform - Integration Recommendations](../integration-recommendations.md) for
+  landing templates.
+- Use [Canary and Rollback Template (Minimal)][ref-4] for canary/rollback template.
 
 ---
 
@@ -635,25 +623,24 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Platform
-  Baseline](platform-baseline.md)
+- **Reference map**: [Data Platform - Operations Runbook - Platform Baseline](platform-baseline.md)
 
 > **Goal**: Clarify ownership across submission, promotion, and execution.
 
 Key takeaways:
 
-- Analysts own scripts; developers own orchestration.
+- Analysts own code artifacts; developers own orchestration.
 - Platform owns approval and environment policy.
 - Runtime executes with service accounts.
 
-| Activity               | Analyst | Developer | Platform | Runtime |
-| ---------------------- | ------- | --------- | -------- | ------- |
-| Script authoring       | R/A     | -         | -        | -       |
-| Script approval        | -       | -         | R/A      | -       |
-| Pipeline orchestration | -       | R/A       | C        | -       |
-| Env config             | -       | C         | R/A      | -       |
-| Execution              | -       | -         | C        | R/A     |
-| Audit export           | -       | C         | R/A      | R       |
+| Activity                | Analyst | Developer | Platform | Runtime |
+| ----------------------- | ------- | --------- | -------- | ------- |
+| Code artifact authoring | R/A     | -         | -        | -       |
+| Code artifact approval  | -       | -         | R/A      | -       |
+| Pipeline orchestration  | -       | R/A       | C        | -       |
+| Env config              | -       | C         | R/A      | -       |
+| Execution               | -       | -         | C        | R/A     |
+| Audit export            | -       | C         | R/A      | R       |
 
 Notes:
 
@@ -665,4 +652,10 @@ Notes:
 
 ## Data Platform - Operations Runbook - Performance and Backfill
 
-Complete section: [Data Platform - Operations Runbook - Performance and Backfill](platform-baseline-performance-and-backfill.md).
+Complete section: [Data Platform - Operations Runbook - Performance and Backfill][ref-5].
+
+[ref-1]: #workload-classification-and-scheduling-minimal
+[ref-2]: #code-artifact-registry-contract---minimal
+[ref-3]: ../appendix.md#integration-acceptance-checklist-minimum
+[ref-4]: ../appendix.md#canary-and-rollback-template-minimal
+[ref-5]: platform-baseline-performance-and-backfill.md

@@ -93,15 +93,16 @@ Pack manifests are authored as `manifest.toml` for readability; schemas describe
 ## Registry + Lock Generation
 
 - Source of truth: pack manifests plus pack file layout under `resources/packs/`.
-- Generate: `python -m scripts.generate.generate_resource_registry`
-- Check: `python -m scripts.generate.generate_resource_registry --check`
-- URI lint: `python -m scripts.checks.check_resource_uris`
-- Script location check: `python -m scripts.checks.check_resource_script_locations`
-- Health: `python -m scripts.generate.resource_tool health`
-- Pack init: `python -m scripts.generate.resource_tool init-pack --name <pack>`
-- Metadata overrides: `python -m scripts.generate.resource_tool metadata --uri <res://...>`
-- Pack sources: `python -m scripts.generate.resource_tool sources-list|sources-add`
-- Convenience CLI: `python -m scripts.generate.resource_tool lock|check|add`
+- Canonical pack layout: `resources/packs/<pack>/<type>/...` such as `sql/common/...` or
+  `ddb/examples/...`.
+- Generate: `di-effect repo check resources registry`
+- Check: `di-effect repo check resources registry --check`
+- Resolve: `di-effect resources resolve <res://...>`
+- Schema: `di-effect resources schema`
+- URI lint: `di-effect resources uris`
+- Location check: `di-effect resources locations`
+- Plugin manifest schema: `di-effect resources plugin-manifest-schema`
+- Pack authoring and metadata editing happen directly under `resources/packs/`.
 
 Test-only URIs should use `res://test/<pack>/...` or `res://local/<pack>/...` to avoid registry lint
 failures.

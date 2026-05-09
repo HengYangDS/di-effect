@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-04-07"
+updated = "2026-05-05"
 
 [contracts]
 module_asset_kind = "Module"
@@ -22,45 +22,332 @@ owned_paths = [
 allowed_dependency_ids = []
 
 [[module_scope]]
-module_scope_id = "mod:di-effect-tooling.repo.support"
-module_scope = "di-effect-tooling.repo.support"
+module_scope_id = "mod:di-effect-tooling.package_resources"
+module_scope = "di-effect-tooling.package_resources"
 assembly_id = "pkg:di-effect-tooling"
 assembly = "di-effect-tooling"
 owned_paths = [
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/bootstrap.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/env.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/layout.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/layout_config.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/layout_spec.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/packages.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/paths/",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy_loader.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/pythonpath.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/root.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/python/runtime.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/package_resources.py",
+]
+allowed_dependency_ids = []
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.config"
+module_scope = "di-effect-tooling.repo.config"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/config/",
 ]
 allowed_dependency_ids = [
-  "mod:di-effect-tooling.config",
-  "mod:di-effect-tooling.repo.worktree",
-  "mod:di-effect-tooling.repo.control_plane",
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.kernel",
+  "mod:di-effect-tooling.repo.artifact_defaults",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.tool_stack.defaults",
+  "mod:di-effect-tooling.repo.work_tracking",
 ]
 
 [[module_scope]]
-module_scope_id = "mod:di-effect-tooling.repo.worktree"
-module_scope = "di-effect-tooling.repo.worktree"
+module_scope_id = "mod:di-effect-tooling.repo.infrastructure"
+module_scope = "di-effect-tooling.repo.infrastructure"
 assembly_id = "pkg:di-effect-tooling"
 assembly = "di-effect-tooling"
 owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/env/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/justfile/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/layout/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/layout/config.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/layout/dirnames.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/layout/githooks.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/layout/normalization/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/layout/package_boundary.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/layout/packages.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/layout/spec.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/layout/workspace.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/paths/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/python/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/arguments/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/artifacts/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/changed_scope/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/command_plane_registry/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/commands/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/entrypoints/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/ownership/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/paths/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/policy/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/process/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/profile_defaults/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/publication/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/skill_activation/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/surface_registry/",
+  "packages/di-effect-tooling/src/di_effect_tooling/runtime/schema.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/runtime/shape.py",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.config",
+  "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.package_resources",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.python",
+  "mod:di-effect-tooling.repo.artifact_defaults",
+  "mod:di-effect-tooling.repo.config",
+  "mod:di-effect-tooling.repo.control_plane",
+  "mod:di-effect-tooling.repo.policy",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.layout.cli"
+module_scope = "di-effect-tooling.repo.layout.cli"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/layout/normalization/var_state.py",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.kernel",
+  "mod:di-effect-tooling.repo.artifacts",
+  "mod:di-effect-tooling.repo.infrastructure",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.runtime.checks"
+module_scope = "di-effect-tooling.repo.runtime.checks"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.docs",
+  "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.kernel",
+  "mod:di-effect-tooling.mcp.runtime",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.artifact_defaults",
+  "mod:di-effect-tooling.repo.config",
+  "mod:di-effect-tooling.repo.host_env",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.policy",
+  "mod:di-effect-tooling.repo.tool_stack",
+  "mod:di-effect-tooling.repo.tool_stack.defaults",
+  "mod:di-effect-tooling.repo.work_tracking",
+  "mod:di-effect-tooling.repo.workspace",
+  "mod:di-effect-tooling.work_tracking",
+  "mod:di-effect-tooling.workflow.execution",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.host_env"
+module_scope = "di-effect-tooling.repo.host_env"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/host_env/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.requirements",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.workspace"
+module_scope = "di-effect-tooling.repo.workspace"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.mcp.runtime.configuration.projections",
+  "mod:di-effect-tooling.repo.artifact_defaults",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.host_env",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.task_branch",
+  "mod:di-effect-tooling.repo.task_worktree",
+  "mod:di-effect-tooling.repo.work_tracking",
+  "mod:di-effect-tooling.work_tracking",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.requirements"
+module_scope = "di-effect-tooling.repo.requirements"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/__main__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/control.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/groups/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/runtime/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.config",
+  "mod:di-effect-tooling.repo.host_env",
+  "mod:di-effect-tooling.repo.infrastructure",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.requirements.cli"
+module_scope = "di-effect-tooling.repo.requirements.cli"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/cli/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.config",
+  "mod:di-effect-tooling.repo.host_env",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.package",
+  "mod:di-effect-tooling.repo.requirements",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.changed_scope"
+module_scope = "di-effect-tooling.repo.changed_scope"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/changed_scope/__init__.py",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.mcp.runtime",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.infrastructure",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.changed_scope.cli"
+module_scope = "di-effect-tooling.repo.changed_scope.cli"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/changed_scope/cli/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.repo.changed_scope",
+  "mod:di-effect-tooling.repo.infrastructure",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.integration"
+module_scope = "di-effect-tooling.repo.integration"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/integration/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/integration/runtime/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.kernel",
+  "mod:di-effect-tooling.repo.autonomy",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.policy",
+  "mod:di-effect-tooling.repo.tool_stack",
+  "mod:di-effect-tooling.tests",
+  "mod:di-effect-tooling.workflow.execution",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.integration.cli"
+module_scope = "di-effect-tooling.repo.integration.cli"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/integration/cli/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.kernel",
+  "mod:di-effect-tooling.repo.integration",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.pre_commit"
+module_scope = "di-effect-tooling.repo.pre_commit"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/pre_commit/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/pre_commit/run.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/pre_commit/scoped.py",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.repo.infrastructure",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.pre_commit.cli"
+module_scope = "di-effect-tooling.repo.pre_commit.cli"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/pre_commit/cli/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.repo.pre_commit",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.task_branch"
+module_scope = "di-effect-tooling.repo.task_branch"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/evaluator.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/fast_forward.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/policy.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/integration_branch.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/worktree_runtime.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/remote_audit.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/archive.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/handoff.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/identity.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/integration/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/materialization.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/replay_probe.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/support/",
 ]
 allowed_dependency_ids = [
   "mod:di-effect-tooling.git",
   "mod:di-effect-tooling.process",
-  "mod:di-effect-tooling.repo.support",
   "mod:di-effect-tooling.repo.naming",
-  "mod:di-effect-tooling.repo.worktree_base",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.task_worktree",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.task_branch.cli"
+module_scope = "di-effect-tooling.repo.task_branch.cli"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/cli/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.policy",
+  "mod:di-effect-tooling.repo.task_branch",
 ]
 
 [[module_scope]]
@@ -69,17 +356,249 @@ module_scope = "di-effect-tooling.repo.policy"
 assembly_id = "pkg:di-effect-tooling"
 assembly = "di-effect-tooling"
 owned_paths = [
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_artifact_defaults.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/runbook_registry_inventory.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/compose_metadata.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/registry.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/catalog/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/allowlist_state.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/results.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/artifacts/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/governance/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/quality/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/command_surfaces/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/contracts/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/metadata.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/model/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/runtime/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/scope/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/catalog.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/runtime_surface.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_defaults.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking_policy.py",
 ]
 allowed_dependency_ids = [
-  "mod:di-effect-tooling.repo.support",
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.docs",
+  "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.kernel",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.python.cli",
+  "mod:di-effect-tooling.repo.artifact_defaults",
+  "mod:di-effect-tooling.repo.python_portability",
+  "mod:di-effect-tooling.repo.config",
+  "mod:di-effect-tooling.repo.compliance",
+  "mod:di-effect-tooling.repo.docs",
+  "mod:di-effect-tooling.repo.module",
+  "mod:di-effect-tooling.repo.naming",
+  "mod:di-effect-tooling.repo.openspec_change",
+  "mod:di-effect-tooling.repo.package",
+  "mod:di-effect-tooling.repo.python_ast",
+  "mod:di-effect-tooling.repo.quality_tool_inventory",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.repo_ontology",
+  "mod:di-effect-tooling.repo.resource",
+  "mod:di-effect-tooling.repo.section_governance",
+  "mod:di-effect-tooling.repo.tool_stack.defaults",
+  "mod:di-effect-tooling.repo.work_tracking",
+  "mod:di-effect-tooling.work_tracking",
+  "mod:di-effect-tooling.workflow",
+  "mod:di-effect-tooling.workflow.execution",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.tool_stack"
+module_scope = "di-effect-tooling.repo.tool_stack"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/compose/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/mcp_scope.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/print_default.py",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.tool_stack.defaults",
+  "mod:di-effect-tooling.workflow.execution",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.tool_stack.defaults"
+module_scope = "di-effect-tooling.repo.tool_stack.defaults"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py",
+]
+allowed_dependency_ids = []
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.policy.checks.cli"
+module_scope = "di-effect-tooling.repo.policy.checks.cli"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.docs",
+  "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.kernel",
+  "mod:di-effect-tooling.mcp.runtime",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.artifacts",
+  "mod:di-effect-tooling.repo.autonomy",
+  "mod:di-effect-tooling.repo.python_portability",
+  "mod:di-effect-tooling.repo.artifact_defaults",
+  "mod:di-effect-tooling.repo.config",
+  "mod:di-effect-tooling.repo.control_plane",
+  "mod:di-effect-tooling.repo.host_env",
+  "mod:di-effect-tooling.repo.module",
+  "mod:di-effect-tooling.repo.opportunity",
+  "mod:di-effect-tooling.repo.package",
+  "mod:di-effect-tooling.repo.policy",
+  "mod:di-effect-tooling.repo.python_ast",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.task_worktree",
+  "mod:di-effect-tooling.repo.tool_stack.defaults",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.work_tracking"
+module_scope = "di-effect-tooling.repo.work_tracking"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking/checks/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking/policy.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking/providers.py",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.repo_ontology",
+  "mod:di-effect-tooling.work_tracking",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.work_tracking.reporting"
+module_scope = "di-effect-tooling.repo.work_tracking.reporting"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/work_tracking/reporting/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.mcp.runtime",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.work_tracking",
+  "mod:di-effect-tooling.work_tracking",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.docs"
+module_scope = "di-effect-tooling.repo.docs"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/docs/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.docs",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.artifact_defaults",
+  "mod:di-effect-tooling.repo.policy",
+  "mod:di-effect-tooling.repo.infrastructure",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.module"
+module_scope = "di-effect-tooling.repo.module"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/module/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/module_layout/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.repo.python_ast",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.repo_ontology",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.compliance"
+module_scope = "di-effect-tooling.repo.compliance"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.kernel",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.policy",
+  "mod:di-effect-tooling.workflow",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.quality_tool_inventory"
+module_scope = "di-effect-tooling.repo.quality_tool_inventory"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.docs",
+  "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.kernel",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.ci",
+  "mod:di-effect-tooling.repo.docs",
+  "mod:di-effect-tooling.repo.policy",
+  "mod:di-effect-tooling.repo.infrastructure",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.python_ast"
+module_scope = "di-effect-tooling.repo.python_ast"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/python_ast/",
+]
+allowed_dependency_ids = []
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.opportunity"
+module_scope = "di-effect-tooling.repo.opportunity"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.kernel",
+  "mod:di-effect-tooling.mcp.runtime",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.artifact_defaults",
+  "mod:di-effect-tooling.repo.ci",
+  "mod:di-effect-tooling.repo.config",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.work_tracking",
+  "mod:di-effect-tooling.workflow",
 ]
 
 [[module_scope]]
@@ -92,7 +611,7 @@ owned_paths = [
 ]
 allowed_dependency_ids = [
   "mod:di-effect-tooling.cli",
-  "mod:di-effect-tooling.repo.support",
+  "mod:di-effect-tooling.repo.infrastructure",
 ]
 
 [[module_scope]]
@@ -118,8 +637,207 @@ owned_paths = [
 allowed_dependency_ids = [
   "mod:di-effect-tooling.config",
   "mod:di-effect-tooling.git",
-  "mod:di-effect-tooling.repo.support",
-  "mod:di-effect-tooling.repo.catalog",
+  "mod:di-effect-tooling.repo.package",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.workflow",
+  "mod:di-effect-tooling.workflow.execution",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.docs"
+module_scope = "di-effect-tooling.docs"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/docs/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.kernel",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.python",
+  "mod:di-effect-tooling.repo.artifact_defaults",
+  "mod:di-effect-tooling.repo.docs",
+  "mod:di-effect-tooling.repo.module",
+  "mod:di-effect-tooling.repo.opportunity",
+  "mod:di-effect-tooling.repo.package",
+  "mod:di-effect-tooling.repo.package.cli",
+  "mod:di-effect-tooling.repo.policy",
+  "mod:di-effect-tooling.repo.quality_tool_inventory",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.workflow",
+  "mod:di-effect-tooling.workflow.execution",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.workflow"
+module_scope = "di-effect-tooling.workflow"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/caching/",
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/coercion.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/opportunity/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.kernel",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.chronicle",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.task_worktree",
+  "mod:di-effect-tooling.workflow.execution",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.workflow.execution.planning"
+module_scope = "di-effect-tooling.workflow.execution.planning"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/planning/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.work_tracking",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.workflow.execution.runtime"
+module_scope = "di-effect-tooling.workflow.execution.runtime"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/runtime/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.kernel",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.chronicle",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.task_worktree",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.workflow.execution.summary"
+module_scope = "di-effect-tooling.workflow.execution.summary"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/support/summary.py",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.policy",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.workflow.execution.cli"
+module_scope = "di-effect-tooling.workflow.execution.cli"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/agentic_workflow.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/delivery/control.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/examples.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/orchestration/cli/",
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/snapshots/daily/control.py",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.kernel",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.artifact_defaults",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.policy",
+  "mod:di-effect-tooling.repo.work_tracking",
+  "mod:di-effect-tooling.workflow.execution",
+  "mod:di-effect-tooling.workflow.execution.planning",
+  "mod:di-effect-tooling.workflow.execution.runtime",
+  "mod:di-effect-tooling.workflow.execution.snapshots",
+  "mod:di-effect-tooling.workflow.execution.summary",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.workflow.execution.snapshots"
+module_scope = "di-effect-tooling.workflow.execution.snapshots"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/snapshots/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/snapshots/daily/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/snapshots/daily/defaults.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/snapshots/daily/planning.py",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.kernel",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.artifact_defaults",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.workflow.execution",
+  "mod:di-effect-tooling.workflow.execution.planning",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.workflow.execution"
+module_scope = "di-effect-tooling.workflow.execution"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/collections.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/support/evidence.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/delivery/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/support/identifiers.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/orchestration/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/orchestration/web_flask.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/support/parallel.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/support/policy_runtime.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/support/steps.py",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.kernel",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.artifact_defaults",
+  "mod:di-effect-tooling.repo.infrastructure",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.python"
+module_scope = "di-effect-tooling.python"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/python/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/python/env_roots.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/python/policy.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/python/print_default.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/python/version.py",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.repo.config",
+  "mod:di-effect-tooling.repo.infrastructure",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.python.cli"
+module_scope = "di-effect-tooling.python.cli"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/python/cli/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.kernel",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.python",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.workflow",
+  "mod:di-effect-tooling.workflow.execution",
 ]
 
 [[module_scope]]
@@ -128,13 +846,78 @@ module_scope = "di-effect-tooling.mcp.runtime"
 assembly_id = "pkg:di-effect-tooling"
 assembly = "di-effect-tooling"
 owned_paths = [
-  "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/",
+  "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/assembly/",
+  "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/component_catalog/",
+  "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/payload/",
+  "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/runtime_spec/",
+  "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/schema/",
+  "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/target_rules.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/control_plane/",
+  "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/operations/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/operations/inspection/",
+  "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/operations/smoke/",
+  "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/templating/",
 ]
 allowed_dependency_ids = [
   "mod:di-effect-tooling.config",
+  "mod:di-effect-tooling.package_resources",
+  "mod:di-effect-tooling.mcp.runtime.host",
   "mod:di-effect-tooling.process",
-  "mod:di-effect-tooling.repo.support",
+  "mod:di-effect-tooling.repo.infrastructure",
   "mod:di-effect-tooling.work_tracking",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.mcp.runtime.host"
+module_scope = "di-effect-tooling.mcp.runtime.host"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/host/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.kernel",
+  "mod:di-effect-tooling.mcp.runtime",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.package",
+  "mod:di-effect-tooling.work_tracking",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.mcp.runtime.operations.cli"
+module_scope = "di-effect-tooling.mcp.runtime.operations.cli"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/operations/render_contract.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/operations/service_evidence.py",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.mcp.runtime",
+  "mod:di-effect-tooling.mcp.runtime.configuration.projections",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.tool_stack",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.mcp.runtime.configuration.projections"
+module_scope = "di-effect-tooling.mcp.runtime.configuration.projections"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/projections/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.mcp.runtime",
+  "mod:di-effect-tooling.mcp.runtime.host",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.work_tracking",
 ]
 
 [[module_scope]]
@@ -147,25 +930,15 @@ owned_paths = [
 ]
 allowed_dependency_ids = [
   "mod:di-effect-tooling.cli",
-  "mod:di-effect-tooling.process",
-  "mod:di-effect-tooling.repo.policy",
-  "mod:di-effect-tooling.repo.support",
-]
-
-[[module_scope]]
-module_scope_id = "mod:di-effect-tooling.mcp.cli"
-module_scope = "di-effect-tooling.mcp.cli"
-assembly_id = "pkg:di-effect-tooling"
-assembly = "di-effect-tooling"
-owned_paths = [
-  "packages/di-effect-tooling/src/di_effect_tooling/mcp/__main__.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py",
-]
-allowed_dependency_ids = [
-  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.git",
   "mod:di-effect-tooling.mcp.runtime",
-  "mod:di-effect-tooling.mcp.internal",
+  "mod:di-effect-tooling.mcp.runtime.configuration.projections",
   "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.control_plane",
+  "mod:di-effect-tooling.repo.artifact_defaults",
+  "mod:di-effect-tooling.repo.docs",
+  "mod:di-effect-tooling.repo.policy",
+  "mod:di-effect-tooling.repo.infrastructure",
 ]
 
 [[module_scope]]
@@ -180,7 +953,8 @@ allowed_dependency_ids = [
   "mod:di-effect-tooling.cli",
   "mod:di-effect-tooling.process",
   "mod:di-effect-tooling.repo.policy",
-  "mod:di-effect-tooling.repo.support",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.tool_stack",
 ]
 
 [[module_scope]]
@@ -192,38 +966,130 @@ owned_paths = [
   "packages/di-effect-tooling/src/di_effect_tooling/work_tracking/",
 ]
 allowed_dependency_ids = [
-  "mod:di-effect-tooling.repo.policy",
-  "mod:di-effect-tooling.repo.support",
-  "mod:di-effect-tooling.process",
-]
-
-[[module_scope]]
-module_scope_id = "mod:di-effect-tooling.repo.catalog"
-module_scope = "di-effect-tooling.repo.catalog"
-assembly_id = "pkg:di-effect-tooling"
-assembly = "di-effect-tooling"
-owned_paths = [
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/package_catalog.py",
-]
-allowed_dependency_ids = [
-  "mod:di-effect-tooling.repo.support",
-  "mod:di-effect-tooling.kernel",
-]
-
-[[module_scope]]
-module_scope_id = "mod:di-effect-tooling.mcp.internal"
-module_scope = "di-effect-tooling.mcp.internal"
-assembly_id = "pkg:di-effect-tooling"
-assembly = "di-effect-tooling"
-owned_paths = [
-  "packages/di-effect-tooling/src/di_effect_tooling/mcp/_mcp_cli_internal.py",
-]
-allowed_dependency_ids = [
-  "mod:di-effect-tooling.repo.support",
   "mod:di-effect-tooling.cli",
-  "mod:di-effect-tooling.mcp.runtime",
-  "mod:di-effect-tooling.mcp",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.policy",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.work_tracking",
+  "mod:di-effect-tooling.workflow",
+  "mod:di-effect-tooling.workflow.execution",
 ]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.tests"
+module_scope = "di-effect-tooling.tests"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/tests/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.kernel",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.python",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.package",
+  "mod:di-effect-tooling.repo.policy",
+  "mod:di-effect-tooling.workflow",
+  "mod:di-effect-tooling.workflow.execution",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.package"
+module_scope = "di-effect-tooling.repo.package"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/package/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/package/build/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/package/boundaries/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/package/inventory/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/package/layout/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/access/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/build/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/deployment/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/package/policy/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/package/release_history.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/package/release_history_root.py",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.kernel",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.artifact_defaults",
+  "mod:di-effect-tooling.repo.policy",
+  "mod:di-effect-tooling.repo.python_ast",
+  "mod:di-effect-tooling.repo.requirements",
+  "mod:di-effect-tooling.repo.infrastructure",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.package.metadata.consistency"
+module_scope = "di-effect-tooling.repo.package.metadata.consistency"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.docs",
+  "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.kernel",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.artifact_defaults",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.package",
+  "mod:di-effect-tooling.repo.policy",
+  "mod:di-effect-tooling.repo.requirements",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.package.cli"
+module_scope = "di-effect-tooling.repo.package.cli"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/package/cli/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.kernel",
+  "mod:di-effect-tooling.repo.package.metadata.consistency",
+  "mod:di-effect-tooling.repo.package",
+  "mod:di-effect-tooling.repo.policy",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.workflow",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.artifacts"
+module_scope = "di-effect-tooling.repo.artifacts"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/artifacts/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.kernel",
+  "mod:di-effect-tooling.repo.artifact_defaults",
+  "mod:di-effect-tooling.repo.infrastructure",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.artifact_defaults"
+module_scope = "di-effect-tooling.repo.artifact_defaults"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py",
+]
+allowed_dependency_ids = []
 
 [[module_scope]]
 module_scope_id = "mod:di-effect-tooling.repo.naming"
@@ -231,26 +1097,21 @@ module_scope = "di-effect-tooling.repo.naming"
 assembly_id = "pkg:di-effect-tooling"
 assembly = "di-effect-tooling"
 owned_paths = [
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/_branch_naming_common.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/branch_naming.py",
 ]
 allowed_dependency_ids = [
-  "mod:di-effect-tooling.repo.support",
+  "mod:di-effect-tooling.repo.infrastructure",
 ]
 
 [[module_scope]]
-module_scope_id = "mod:di-effect-tooling.repo.worktree_base"
-module_scope = "di-effect-tooling.repo.worktree_base"
+module_scope_id = "mod:di-effect-tooling.repo.hooks"
+module_scope = "di-effect-tooling.repo.hooks"
 assembly_id = "pkg:di-effect-tooling"
 assembly = "di-effect-tooling"
 owned_paths = [
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/_worktree_common.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/hooks/",
 ]
-allowed_dependency_ids = [
-  "mod:di-effect-tooling.repo.support",
-  "mod:di-effect-tooling.process",
-  "mod:di-effect-tooling.repo.naming",
-  "mod:di-effect-tooling.repo.worktree",
-]
+allowed_dependency_ids = []
 
 [[module_scope]]
 module_scope_id = "mod:di-effect-tooling.repo.control_plane"
@@ -258,10 +1119,145 @@ module_scope = "di-effect-tooling.repo.control_plane"
 assembly_id = "pkg:di-effect-tooling"
 assembly = "di-effect-tooling"
 owned_paths = [
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane_runtime.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/changed_scope.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checkout.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/convergence.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/directives.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/mcp.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/paths.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/presence.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/runtime/",
 ]
 allowed_dependency_ids = [
-  "mod:di-effect-tooling.repo.support",
+  "mod:di-effect-tooling.mcp.runtime",
+  "mod:di-effect-tooling.mcp.runtime.configuration.projections",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.task_branch",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.control_plane.checks"
+module_scope = "di-effect-tooling.repo.control_plane.checks"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.artifact_defaults",
+  "mod:di-effect-tooling.repo.control_plane",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.policy",
+  "mod:di-effect-tooling.repo.repo_ontology",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.ci"
+module_scope = "di-effect-tooling.repo.ci"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/ci/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.changed_scope",
+  "mod:di-effect-tooling.repo.hooks",
+  "mod:di-effect-tooling.repo.policy",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.tool_stack.defaults",
+  "mod:di-effect-tooling.workflow",
+  "mod:di-effect-tooling.workflow.execution",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.resource"
+module_scope = "di-effect-tooling.repo.resource"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/resource/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.infrastructure",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.python_portability"
+module_scope = "di-effect-tooling.repo.python_portability"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/python_portability/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.kernel",
+  "mod:di-effect-tooling.repo.policy",
+  "mod:di-effect-tooling.repo.python_ast",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.workflow",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.section_governance"
+module_scope = "di-effect-tooling.repo.section_governance"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.repo.infrastructure",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.repo_ontology"
+module_scope = "di-effect-tooling.repo.repo_ontology"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/bindings.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/generation.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/identifiers.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/loading.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/model/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/rendering/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/surfaces.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/validation/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/view.py",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.docs",
+  "mod:di-effect-tooling.repo.infrastructure",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.repo_ontology.cli"
+module_scope = "di-effect-tooling.repo.repo_ontology.cli"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/cli/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.repo.host_env",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.repo_ontology",
 ]
 
 [[module_scope]]
@@ -271,24 +1267,30 @@ assembly_id = "pkg:di-effect-tooling"
 assembly = "di-effect-tooling"
 owned_paths = [
   "packages/di-effect-tooling/src/di_effect_tooling/artifacts/",
-  "packages/di-effect-tooling/src/di_effect_tooling/docs/",
   "packages/di-effect-tooling/src/di_effect_tooling/evidence/",
   "packages/di-effect-tooling/src/di_effect_tooling/format/",
   "packages/di-effect-tooling/src/di_effect_tooling/integration/",
   "packages/di-effect-tooling/src/di_effect_tooling/lint/",
   "packages/di-effect-tooling/src/di_effect_tooling/packaging/",
-  "packages/di-effect-tooling/src/di_effect_tooling/workflow/",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/governance_kernel/",
 ]
 allowed_dependency_ids = [
-  "mod:di-effect-tooling.cli",
   "mod:di-effect-tooling.config",
-  "mod:di-effect-tooling.process",
-  "mod:di-effect-tooling.repo.support",
-  "mod:di-effect-tooling.repo.worktree",
-  "mod:di-effect-tooling.repo.chronicle",
-  "mod:di-effect-tooling.repo.task_worktree",
+  "mod:di-effect-tooling.docs",
   "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.artifact_defaults",
+  "mod:di-effect-tooling.repo.chronicle",
+  "mod:di-effect-tooling.repo.config",
+  "mod:di-effect-tooling.repo.control_plane",
+  "mod:di-effect-tooling.repo.openspec_change",
+  "mod:di-effect-tooling.repo.package",
+  "mod:di-effect-tooling.repo.policy",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.task_branch",
+  "mod:di-effect-tooling.repo.task_worktree",
+  "mod:di-effect-tooling.workflow",
+  "mod:di-effect-tooling.workflow.execution",
 ]
 
 [[module_scope]]
@@ -297,17 +1299,12 @@ module_scope = "di-effect-tooling.repo.chronicle"
 assembly_id = "pkg:di-effect-tooling"
 assembly = "di-effect-tooling"
 owned_paths = [
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/_chronicle_runtime_loading.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/_chronicle_runtime_normalization.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/_chronicle_runtime_projection.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/_chronicle_runtime_resolution.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/_chronicle_runtime_shared.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/chronicle_runtime.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/chronicle/",
 ]
 allowed_dependency_ids = [
-  "mod:di-effect-tooling.repo.support",
-  "mod:di-effect-tooling.repo.control_plane",
   "mod:di-effect-tooling.repo.autonomy",
+  "mod:di-effect-tooling.repo.control_plane",
+  "mod:di-effect-tooling.repo.infrastructure",
 ]
 
 [[module_scope]]
@@ -319,7 +1316,6 @@ owned_paths = [
   "packages/di-effect-tooling/src/di_effect_tooling/mcp/__init__.py",
 ]
 allowed_dependency_ids = [
-  "mod:di-effect-tooling.mcp.cli",
   "mod:di-effect-tooling.mcp.runtime",
 ]
 
@@ -329,10 +1325,22 @@ module_scope = "di-effect-tooling.repo.autonomy"
 assembly_id = "pkg:di-effect-tooling"
 assembly = "di-effect-tooling"
 owned_paths = [
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy_defaults.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/",
 ]
 allowed_dependency_ids = [
-  "mod:di-effect-tooling.repo.support",
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.mcp.runtime",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.ci",
+  "mod:di-effect-tooling.repo.opportunity",
+  "mod:di-effect-tooling.repo.policy",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.tool_stack",
+  "mod:di-effect-tooling.repo.tool_stack.defaults",
+  "mod:di-effect-tooling.repo.work_tracking",
+  "mod:di-effect-tooling.work_tracking",
+  "mod:di-effect-tooling.workflow",
+  "mod:di-effect-tooling.workflow.execution",
 ]
 
 [[module_scope]]
@@ -341,12 +1349,240 @@ module_scope = "di-effect-tooling.repo.task_worktree"
 assembly_id = "pkg:di-effect-tooling"
 assembly = "di-effect-tooling"
 owned_paths = [
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/bootstrap/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/branches/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/handoff/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/integration/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/post_create/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/primary/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/retirement.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/support/",
 ]
 allowed_dependency_ids = [
-  "mod:di-effect-tooling.repo.support",
-  "mod:di-effect-tooling.repo.worktree",
+  "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.mcp.runtime",
+  "mod:di-effect-tooling.mcp.runtime.configuration.projections",
+  "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.naming",
+  "mod:di-effect-tooling.repo.task_branch",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.task_worktree.cli"
+module_scope = "di-effect-tooling.repo.task_worktree.cli"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/cli/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.task_worktree",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.task_execution"
+module_scope = "di-effect-tooling.repo.task_execution"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_execution/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_execution/binding.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_execution/reconcile.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_execution/replay.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_execution/store/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_execution/transition_context.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_execution/transitions.py",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.repo.chronicle",
+  "mod:di-effect-tooling.repo.control_plane",
+  "mod:di-effect-tooling.repo.task_branch",
+  "mod:di-effect-tooling.repo.task_closeout",
+  "mod:di-effect-tooling.repo.task_worktree",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.task_execution.cli"
+module_scope = "di-effect-tooling.repo.task_execution.cli"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_execution/cli/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.task_execution",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.task_closeout"
+module_scope = "di-effect-tooling.repo.task_closeout"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_closeout/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.cli",
   "mod:di-effect-tooling.git",
   "mod:di-effect-tooling.process",
-  "mod:di-effect-tooling.repo.worktree_base",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.task_branch",
+  "mod:di-effect-tooling.repo.task_execution",
+  "mod:di-effect-tooling.repo.task_worktree",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.openspec_change"
+module_scope = "di-effect-tooling.repo.openspec_change"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.repo.openspec_spec",
+  "mod:di-effect-tooling.repo.policy",
+  "mod:di-effect-tooling.repo.infrastructure",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.openspec_changed"
+module_scope = "di-effect-tooling.repo.openspec_changed"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_changed/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.repo.openspec_change",
+  "mod:di-effect-tooling.repo.openspec_spec",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.openspec_spec"
+module_scope = "di-effect-tooling.repo.openspec_spec"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/delta/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/sources/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/validation/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.docs",
+  "mod:di-effect-tooling.repo.openspec_change",
+  "mod:di-effect-tooling.repo.openspec_changed",
+  "mod:di-effect-tooling.repo.infrastructure",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.openspec_spec.cli"
+module_scope = "di-effect-tooling.repo.openspec_spec.cli"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.repo.artifact_defaults",
+  "mod:di-effect-tooling.cli",
+  "mod:di-effect-tooling.repo.host_env",
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.openspec_change",
+  "mod:di-effect-tooling.repo.openspec_changed",
+  "mod:di-effect-tooling.repo.openspec_spec",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-orchestration.contracts"
+module_scope = "di-effect-orchestration.contracts"
+assembly_id = "pkg:di-effect-orchestration"
+assembly = "di-effect-orchestration"
+owned_paths = [
+  "packages/di-effect-orchestration/src/di_effect_orchestration/contracts/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-orchestration.runtime.compiled",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-orchestration.runtime.compiled"
+module_scope = "di-effect-orchestration.runtime.compiled"
+assembly_id = "pkg:di-effect-orchestration"
+assembly = "di-effect-orchestration"
+owned_paths = [
+  "packages/di-effect-orchestration/src/di_effect_orchestration/runtime/compiled/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-orchestration.runtime",
+  "mod:di-effect-orchestration.runtime.providers",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-orchestration.runtime.providers"
+module_scope = "di-effect-orchestration.runtime.providers"
+assembly_id = "pkg:di-effect-orchestration"
+assembly = "di-effect-orchestration"
+owned_paths = [
+  "packages/di-effect-orchestration/src/di_effect_orchestration/runtime/providers/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-orchestration.contracts",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-orchestration.runtime"
+module_scope = "di-effect-orchestration.runtime"
+assembly_id = "pkg:di-effect-orchestration"
+assembly = "di-effect-orchestration"
+owned_paths = [
+  "packages/di-effect-orchestration/src/di_effect_orchestration/runtime/__init__.py",
+  "packages/di-effect-orchestration/src/di_effect_orchestration/runtime/compilation.py",
+  "packages/di-effect-orchestration/src/di_effect_orchestration/runtime/events.py",
+  "packages/di-effect-orchestration/src/di_effect_orchestration/runtime/projection_bundle.py",
+  "packages/di-effect-orchestration/src/di_effect_orchestration/runtime/task_invocation.py",
+  "packages/di-effect-orchestration/src/di_effect_orchestration/runtime/web_flask_app.py",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-orchestration.contracts",
+  "mod:di-effect-orchestration.runtime.compiled",
+  "mod:di-effect-orchestration.runtime.providers",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-orchestration.runtime.export"
+module_scope = "di-effect-orchestration.runtime.export"
+assembly_id = "pkg:di-effect-orchestration"
+assembly = "di-effect-orchestration"
+owned_paths = [
+  "packages/di-effect-orchestration/src/di_effect_orchestration/runtime/export.py",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-orchestration.runtime",
+  "mod:di-effect-orchestration.runtime.compiled",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-orchestration.platforms"
+module_scope = "di-effect-orchestration.platforms"
+assembly_id = "pkg:di-effect-orchestration"
+assembly = "di-effect-orchestration"
+owned_paths = [
+  "packages/di-effect-orchestration/src/di_effect_orchestration/platforms/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-orchestration.contracts",
+  "mod:di-effect-orchestration.runtime",
+  "mod:di-effect-orchestration.runtime.compiled",
+  "mod:di-effect-orchestration.runtime.export",
+  "mod:di-effect-orchestration.runtime.providers",
 ]

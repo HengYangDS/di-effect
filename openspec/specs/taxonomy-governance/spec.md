@@ -4,7 +4,8 @@
 
 ## Purpose
 
-OpenSpec capability topology, routing, split and merge rules, explicit boundary distinctions, and how live ownership stays MECE.
+OpenSpec capability topology, routing, split and merge rules, explicit boundary distinctions, and
+how live ownership stays MECE.
 
 ---
 
@@ -12,10 +13,9 @@ OpenSpec capability topology, routing, split and merge rules, explicit boundary 
 
 ### Requirement: Live Capability Ownership Maps Directly To Live Spec Paths
 
-The repository OpenSpec taxonomy MUST keep one direct normative owner per live capability
-by mapping each live capability to exactly one live `openspec/specs/<capability>/spec.md`
-file and by treating any broader concern groupings or support profiles as derived routing
-or navigation aids only.
+The repository OpenSpec taxonomy MUST keep one direct normative owner per live capability by mapping
+each live capability to exactly one live `openspec/specs/<capability>/spec.md` file and by treating
+any broader concern groupings or support profiles as derived routing or navigation aids only.
 
 #### Scenario: Live capability owner is direct
 
@@ -23,29 +23,28 @@ or navigation aids only.
 - WHEN they determine its normative owner
 - THEN the owner MUST be the live capability named by the containing
   `openspec/specs/<capability>/spec.md` path
-- AND the repository MUST NOT require a second normative owner layer such as
-  `Sub-capability`
+- AND the repository MUST NOT require a second normative owner layer such as `Sub-capability`
 
 #### Scenario: Navigation groups and profiles do not become ownership truth
 
-- GIVEN the repository groups capabilities for navigation or publishes local capability
-  profiles
+- GIVEN the repository groups capabilities for navigation or publishes local capability profiles
 - WHEN those groups or profiles are rendered in documentation or evidence
 - THEN they MUST remain derived routing or navigation aids only
 - AND they MUST NOT override or supplement direct live capability ownership
 
 #### Scenario: Work spans multiple independent capability invariants
 
-- GIVEN a proposed work item changes requirements with more than one independent live
-  capability invariant
+- GIVEN a proposed work item changes requirements with more than one independent live capability
+  invariant
 - WHEN those requirements are classified
-- THEN the work MUST be split into separate changes or separately classified change units
-  before implementation
+- THEN the work MUST be split into separate changes or separately classified change units before
+  implementation
 - AND the proposal MUST NOT collapse the work into one ambiguous owner
 
 ### Requirement: Capability Topology Changes Require Explicit Promotion Evidence
 
-The repository MUST introduce a new live capability only when no existing live capability can own the invariant cleanly and the proposal records the new invariant and reason explicitly.
+The repository MUST introduce a new live capability only when no existing live capability can own
+the invariant cleanly and the proposal records the new invariant and reason explicitly.
 
 #### Scenario: New top-level capability is introduced
 
@@ -57,7 +56,8 @@ The repository MUST introduce a new live capability only when no existing live c
 
 #### Scenario: Facet-only variation does not justify a new capability
 
-- GIVEN a maintainer evaluates work that changes lifecycle, surface, execution, consumer, or authority context without changing the owner object or primary invariant
+- GIVEN a maintainer evaluates work that changes lifecycle, surface, execution, consumer, or
+  authority context without changing the owner object or primary invariant
 - WHEN they classify the work
 - THEN the work MUST stay within the existing capability plus optional facets
 - AND the repository MUST NOT require a new capability for facet-only variation
@@ -65,8 +65,8 @@ The repository MUST introduce a new live capability only when no existing live c
 ### Requirement: Capability Boundary Distinctions Stay Explicit
 
 The repository OpenSpec taxonomy MUST keep neighboring capabilities separable through
-capability-local owner tuples and routing questions instead of an exhaustive reciprocal
-boundary matrix.
+capability-local owner tuples and routing questions instead of an exhaustive reciprocal boundary
+matrix.
 
 #### Scenario: Owner tuple stays unique
 
@@ -81,21 +81,21 @@ boundary matrix.
 - GIVEN a capability-local profile publishes routing guidance
 - WHEN maintainers inspect neighboring capabilities under dynamic scenarios
 - THEN the profile MUST provide a routing question that helps confirm the owner
-- AND the repository MUST NOT require every neighboring capability pair to publish
-  reciprocal distinction rules
+- AND the repository MUST NOT require every neighboring capability pair to publish reciprocal
+  distinction rules
 
 #### Scenario: Boundary guidance does not replace ownership
 
 - GIVEN the repository aggregates capability-local routing guidance
 - WHEN maintainers inspect a live requirement
-- THEN the containing `openspec/specs/<capability>/spec.md` path MUST remain the
-  normative owner
-- AND the aggregated guidance MUST clarify routing criteria instead of becoming a second
-  owner layer
+- THEN the containing `openspec/specs/<capability>/spec.md` path MUST remain the normative owner
+- AND the aggregated guidance MUST clarify routing criteria instead of becoming a second owner layer
 
 ### Requirement: Dynamic Routing Facets Stay Orthogonal To Ownership
 
-The repository OpenSpec taxonomy MUST keep dynamic routing context orthogonal to direct capability ownership by allowing optional machine-validated facet metadata on change-routing entries without changing the one live capability owner.
+The repository OpenSpec taxonomy MUST keep dynamic routing context orthogonal to direct capability
+ownership by allowing optional machine-validated facet metadata on change-routing entries without
+changing the one live capability owner.
 
 #### Scenario: Ownership remains single-valued when facets are present
 
@@ -113,38 +113,44 @@ The repository OpenSpec taxonomy MUST keep dynamic routing context orthogonal to
 
 ### Requirement: Historical Route Interpretation Stays Derived
 
-The repository OpenSpec taxonomy MUST interpret archived legacy routes through a tracked history-normalization policy that remains explicitly derived and separate from live ownership.
+The repository OpenSpec taxonomy MUST keep archived route interpretation explicitly derived and
+separate from live ownership.
 
-#### Scenario: Archived history uses one tracked normalization contract
+#### Scenario: Archived noncanonical history stays unresolved
 
-- GIVEN an archived proposal contains a legacy capability label, legacy `via=` token, or legacy facet axis or value
+- GIVEN an archived proposal contains a capability label or facet encoding that is no longer
+  canonical
 - WHEN repository routing evidence interprets that history
-- THEN the interpretation MUST resolve through the tracked history-normalization policy
+- THEN the repository MUST preserve the authored history as derived evidence
 - AND the repository MUST NOT rewrite archived proposal text to current live capability labels
 
-#### Scenario: Ambiguous or demo-only legacy history stays explicit
+#### Scenario: Ambiguous or demo-only historical routing stays explicit
 
-- GIVEN archived route history cannot map cleanly to one live capability or is classified as demo-only evidence
+- GIVEN archived route history cannot map cleanly to one live capability or is classified as
+  demo-only evidence
 - WHEN maintainers review routing history
 - THEN the report MUST classify the entry explicitly as ambiguous or out-of-taxonomy
 - AND the repository MUST NOT force a false live owner just to improve coverage counts
 
 ### Requirement: Taxonomy Health Uses Derived Review Signals
 
-The repository OpenSpec taxonomy MUST publish derived topology-health signals so maintainers can review whether the live capability set remains effective under dynamic change pressure without automating split or merge decisions.
+The repository OpenSpec taxonomy MUST publish derived topology-health signals so maintainers can
+review whether the live capability set remains effective under dynamic change pressure without
+automating split or merge decisions.
 
 #### Scenario: Topology health distinguishes empty, emerging, and history-normalized coverage
 
 - GIVEN the repository generates routing-signal evidence
 - WHEN maintainers inspect topology health
-- THEN the report MUST distinguish live capabilities with no history, active-only history, and history-normalization-heavy coverage
+- THEN the report MUST distinguish live capabilities with no history, active-only history, and
+  history-normalization-heavy coverage
 - AND those signals MUST remain review inputs rather than automatic topology rewrites
 
 ### Requirement: Capability Profiles Stay Co-Located With Live Owners
 
-Repository OpenSpec taxonomy metadata MUST live beside each live capability owner through
-one `openspec/specs/<capability>/capability.toml` file rather than through a separate
-central capability registry.
+Repository OpenSpec taxonomy metadata MUST live beside each live capability owner through one
+`openspec/specs/<capability>/capability.toml` file rather than through a separate central capability
+registry.
 
 #### Scenario: Live capability publishes one local profile
 
@@ -155,8 +161,8 @@ central capability registry.
 
 #### Scenario: Central registry is not canonical truth
 
-- GIVEN repository tooling needs family, owner tuple, routing question, aliases, or
-  facet hints for a live capability
+- GIVEN repository tooling needs family, owner tuple, routing question, or facet hints for a live
+  capability
 - WHEN it resolves capability topology metadata
 - THEN it MUST aggregate the metadata from capability-local profiles
 - AND a central registry file MUST NOT be required as the canonical source of that data

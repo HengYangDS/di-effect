@@ -1,6 +1,6 @@
 # Problem-Triggered Operations and SLO (Non-Cadence Targets)
 
-- **Status**: Frozen
+- **Status**: Archived
 - **Last Updated**: 2026-03-24
 
 Last Updated: 2026-03-20
@@ -21,9 +21,12 @@ This file defines "problem-driven" operational constraints, not new periodic tar
 
 Operational acceptance is executed only when any of the following occurs:
 
-1. Master controller related changes: YouTrack/GitLab provider, task adapter layer, or master lock logic modified.
-1. Runtime related changes: runtime provider, workflow builder, or MCP profile selection logic modified.
-1. Document governance related changes: DocOS batches, authoritative index, or legacy cleanup rules modified.
+1. Master controller related changes: control-plane/GitLab projection layer, task adapter layer, or
+   master lock logic modified.
+1. Runtime related changes: runtime provider, workflow builder, or MCP profile selection logic
+   modified.
+1. Document governance related changes: DocOS batches, authoritative index, or residue cleanup rules
+   modified.
 1. Production anomalies: non-zero drift, master controller switch failure, or critical gate failure.
 
 If not triggered, do not execute; no new weekly/monthly report targets are added.
@@ -35,31 +38,35 @@ If not triggered, do not execute; no new weekly/monthly report targets are added
 ### Code or Script Change Trigger
 
 ```powershell
-python -m scripts.run.run_doc_checks_fast
-python -m scripts.run.run_policy --mode fast --changed-only
+di-effect docs check fast
+di-effect policy run --mode fast --working-tree-scope
 ```
 
 ### Master Controller and Reconciliation Risk Trigger
 
 ```powershell
-python -m scripts.run.run_work_tracking_cutover_dry_run `
-  --stage plan --mirror-dry-run
-python -m scripts.run.run_work_tracking_master_switch_drill `
-  --mirror-dry-run --run-cutover-dry-run `
-  --cutover-stage release
-python -m scripts.run.run_work_tracking_dual_track_reconcile `
+di-effect repo workflow reconcile `
+  --source-provider control_plane `
+  --target-provider gitlab `
   --allow-drift
+di-effect repo workflow projection `
+  --source-provider control_plane `
+  --target-provider gitlab `
+  --dry-run
 ```
 
 ### End-State Level Risk Trigger (High Risk or Anomaly Recurrence)
 
 ```powershell
-python -m scripts.run.run_work_tracking_ops_cycle `
-  --run-master-switch-snapshot
-python -m scripts.run.run_work_tracking_stability_window `
-  --run-daily-reconcile --required-runs 5 `
-  --max-allowed-drift 0 --require-ok-status
-python -m scripts.maintenance.run_cutover_stage_rollout `
+di-effect repo workflow reconcile `
+  --source-provider control_plane `
+  --target-provider gitlab `
+  --allow-drift
+di-effect repo workflow projection `
+  --source-provider control_plane `
+  --target-provider gitlab `
+  --dry-run
+di-effect repo temporal cycle --profile unattended `
   --fast --keep-going --capture-checkpoints
 ```
 
@@ -101,7 +108,8 @@ python -m scripts.maintenance.run_cutover_stage_rollout `
    - `var/evidence/rollout/checkpoints/`
    - `var/evidence/rollout/handoffs/`
 
-1. Historical cadence documents are retained for the record only; they are no longer used as task planning inputs.
+1. Historical cadence documents are retained for the record only; they are no longer used as task
+   planning inputs.
 
 ---
 
@@ -109,5 +117,6 @@ python -m scripts.maintenance.run_cutover_stage_rollout `
 
 1. Writing "execute weekly/monthly" as a new target requirement is forbidden.
 1. Substituting verbal conclusions for evidence files is forbidden.
-1. Marking "skipped execution due to platform differences" as "passed real-machine acceptance" is forbidden.
+1. Marking "skipped execution due to platform differences" as "passed real-machine acceptance" is
+   forbidden.
 1. Bypassing `ControlPlanePort`, DocOS, or policy gates to directly declare completion is forbidden.

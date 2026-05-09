@@ -1,5 +1,5 @@
 ---
-id: DEC-XXX-short-slug
+id: DEC-0000-short-slug
 status: Draft
 owner: '[team or individual]'
 date: YYYY-MM-DD
@@ -10,7 +10,7 @@ superseded_by: ''
 links: []
 ---
 
-# DEC-XXX: [English Title]
+# DEC-0000: [English Title]
 
 - **Last Updated**: 2026-03-31 (replace when creating the DEC)
 - **Decision Makers**: [Team] | [Role]
@@ -73,8 +73,7 @@ Key implementation details or migration steps.
 
 ## Related
 
-- ADRs: [ADR Index](../../adr/README.md); related file example:
-  `../../adr/accepted/adr-nnn-slug.md`
+- ADRs: [ADR Index](../../adr/README.md); related file example: `../../adr/accepted/adr-nnn-slug.md`
 - DECs: [DEC Index](../README.md); sibling file example: `../accepted/dec-nnn-slug.md`
 - OpenSpec changes: [OpenSpec change workflow](../../../openspec/changes/README.md) (if applicable)
 

@@ -1,0 +1,94 @@
+"""Tests for the doc-anchor check command-kernel wrapper."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+import pytest
+from typer.testing import CliRunner
+
+import di_effect_tooling.docs.checks.commands.content as module
+from tests.unit.di_effect_tooling.support.command_kernel import assert_main_delegates_to_run_app
+from tests.unit.di_effect_tooling.support.command_kernel import assert_run_passes_explicit_runner
+from tests.unit.di_effect_tooling.support.command_kernel import (
+    assert_run_prepares_cli_args_before_dispatch,
+)
+
+# ============================================================================
+# Test Data
+# ============================================================================
+
+COMMAND_ATTR = '_doc_anchors'
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_run_prepares_cli_args_before_dispatch(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert_run_prepares_cli_args_before_dispatch(
+        monkeypatch,
+        module,
+        command_attr=COMMAND_ATTR,
+        run_kwargs={
+            'root': 'docs',
+            'include_archive': True,
+            'include_translation_backup': True,
+            'exclude_dirs': 'archive,tmp',
+            'only_readmes': True,
+            'redirects': 'docs/_meta/redirects.toml',
+            'paths': [Path('docs/guide.md')],
+        },
+        expected_fields={
+            'root': 'docs',
+            'include_archive': True,
+            'include_translation_backup': True,
+            'exclude_dirs': 'archive,tmp',
+            'only_readmes': True,
+            'redirects': 'docs/_meta/redirects.toml',
+            'paths': [Path('docs/guide.md')],
+        },
+        dispatch_attr='doc_anchor_validation.run',
+    )
+
+
+def test_run_passes_explicit_runtime_runner(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert_run_passes_explicit_runner(
+        monkeypatch,
+        module,
+        command_attr=COMMAND_ATTR,
+        run_kwargs={
+            'root': 'docs',
+            'include_archive': True,
+            'include_translation_backup': True,
+            'exclude_dirs': 'archive,tmp',
+            'only_readmes': True,
+            'redirects': 'docs/_meta/redirects.toml',
+            'paths': [Path('docs/guide.md')],
+        },
+        expected_fields={
+            'root': 'docs',
+            'include_archive': True,
+            'include_translation_backup': True,
+            'exclude_dirs': 'archive,tmp',
+            'only_readmes': True,
+            'redirects': 'docs/_meta/redirects.toml',
+            'paths': [Path('docs/guide.md')],
+        },
+        runner_attr='doc_anchor_validation.run',
+    )
+
+
+def test_main_delegates_to_run_app(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert_main_delegates_to_run_app(monkeypatch, module)
+
+
+def test_doc_anchors_help_renders_without_typer_context_errors() -> None:
+    result = CliRunner().invoke(module.app, ['doc-anchors', '--help'])
+
+    assert result.exit_code == 0
+    assert result.exception is None
+    assert 'Usage:' in result.output
+    assert '--redirects' in result.output

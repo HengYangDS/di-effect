@@ -50,7 +50,7 @@ loosening proof behavior once runtime source data exists.
 
   - GitLab CI template sync through `.config/ci/gitlab-ci.yml.template` and generated
     `.gitlab-ci.yml`
-  - repo-local proof entrypoints such as `scripts.run.run_taplo_local`
+  - repo-local proof entrypoints such as `scripts.run.quality.taplo_local`
   - repo-local policy checkers for repo ontology and handoff recovery empty-state handling
   - derived runbook and DocOS metadata refreshes required by repository policy
 
@@ -78,24 +78,24 @@ loosening proof behavior once runtime source data exists.
   repair removes false drift without masking real stale-output failures.
 - Refresh generated metadata in the same change: the runbook registry, quality tooling inventory,
   and DocOS catalog must stay synchronized with the repaired proof entrypoints or policy closure
-  simply moves from runtime drift to documentation drift.
+  shifts from runtime drift to documentation drift.
 
 ---
 
 ## Risks / Trade-offs
 
-- Risk: empty-state tolerance could hide a missed generator invocation.
-  Mitigation: only allow absence when the corresponding source runtime root is empty and keep
-  targeted tests for source-present failure behavior.
-- Risk: arm64 bootstrap logic could diverge from other hosted runners.
-  Mitigation: keep the bootstrap in shared tracked CI/proof surfaces and regenerate the canonical
-  `.gitlab-ci.yml` alongside the template change.
+- Risk: empty-state tolerance could hide a missed generator invocation. Mitigation: only allow
+  absence when the corresponding source runtime root is empty and keep targeted tests for
+  source-present failure behavior.
+- Risk: arm64 bootstrap logic could diverge from other hosted runners. Mitigation: keep the
+  bootstrap in shared tracked CI/proof surfaces and regenerate the canonical `.gitlab-ci.yml`
+  alongside the template change.
 - Risk: root-safe Mermaid browser flags could hide genuine sandbox regressions on developer hosts.
   Mitigation: only auto-inject the Puppeteer no-sandbox config when the render check runs as root,
   which matches the hosted CI container case rather than regular local user sessions.
-- Risk: regenerated metadata can drift again on later proof-entrypoint changes.
-  Mitigation: keep metadata refresh in the same tracked change and let policy continue enforcing the
-  generated surfaces.
+- Risk: regenerated metadata can drift again on subsequent proof-entrypoint changes. Mitigation:
+  keep metadata refresh in the same tracked change and let policy continue enforcing the generated
+  surfaces.
 
 ---
 
@@ -111,5 +111,5 @@ loosening proof behavior once runtime source data exists.
 
 ## Open Questions
 
-- None for the current scope; follow-up runner-fleet work, if needed, should land as a separate
-  change.
+- None for the current scope; follow-up runner-fleet work, when the follow-up scope requires it,
+  should land as a separate change.

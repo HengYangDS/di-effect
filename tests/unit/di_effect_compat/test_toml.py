@@ -5,41 +5,33 @@
 # ============================================================================
 
 import builtins
-import importlib
 import sys
-import types
 
-# ============================================================================
-# Helpers
-# ============================================================================
+import pytest
 
-
-def _reload_module(name):
-    """Return reload module."""
-    sys.modules.pop(name, None)
-    return importlib.import_module(name)
-
+from tests._factories import reload_module
+from tests._namespace import module_double
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_tomllib_fallbacks_when_missing(monkeypatch):
-    tomli_stub = types.ModuleType('tomli')
+def test_tomllib_fallbacks_when_missing(monkeypatch: pytest.MonkeyPatch) -> None:
+    tomli_stub = module_double('tomli')
 
     with monkeypatch.context() as patch:
         patch.setitem(sys.modules, 'tomli', tomli_stub)
         original_import = builtins.__import__
 
-        def _import(name, *args, **kwargs):
+        def _import(name: object, *args: object, **kwargs: object) -> object:
             if name == 'tomllib':
                 raise ImportError('missing tomllib')
             return original_import(name, *args, **kwargs)
 
         patch.setattr(builtins, '__import__', _import)
 
-        module = _reload_module('di_effect_compat.toml')
+        module = reload_module('di_effect_compat.packaging.toml')
         assert module.tomllib is tomli_stub
 
-    _reload_module('di_effect_compat.toml')
+    reload_module('di_effect_compat.packaging.toml')

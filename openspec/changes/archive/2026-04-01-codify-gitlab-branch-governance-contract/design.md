@@ -9,15 +9,15 @@ The repository already enforces the collaboration branch model in two strong pla
 - local push guards
 - hosted branch-promotion checks
 
-But the GitLab admin setup that is supposed to surround those rules still lives as plain prose.
-That is weaker than the rest of the hardening because prose can drift without an executable check.
+But the GitLab admin setup that is supposed to surround those rules still lives as plain prose. That
+is weaker than the rest of the hardening because prose can drift without an executable check.
 
 ---
 
 ## Decision
 
-Introduce one tracked policy file for GitLab branch governance and make it the source for a
-rendered contributor-facing baseline block.
+Introduce one tracked policy file for GitLab branch governance and make it the source for a rendered
+contributor-facing baseline block.
 
 The implementation stays local-first:
 

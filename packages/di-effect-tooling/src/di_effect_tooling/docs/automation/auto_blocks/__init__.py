@@ -1,0 +1,1 @@
+"""Auto Blocks package boundary."""

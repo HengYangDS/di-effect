@@ -6,16 +6,22 @@ x-autonomy-build: &autonomy-build
     context: ../..
     dockerfile: tools/autonomy/Dockerfile
 
+x-autonomy-env: &autonomy-env
+  AUTONOMY_REPO_ROOT: /workspace
+  AUTONOMY_GIT_USER_NAME: ${AUTONOMY_GIT_USER_NAME}
+  AUTONOMY_GIT_USER_EMAIL: ${AUTONOMY_GIT_USER_EMAIL}
+  PYTHONPYCACHEPREFIX: /workspace/var/cache/pycache
+  DI_EFFECT_RUNTIME_SCOPE: docker
+  DI_EFFECT_IN_DOCKER_GATE: "1"
+  TEMPORAL_PYTHON_SDK_REQUIREMENT: ${TEMPORAL_PYTHON_SDK_REQUIREMENT}
+
 x-autonomy-common: &autonomy-common
   <<: *autonomy-build
   init: true
   restart: unless-stopped
   working_dir: /workspace
   environment:
-    AUTONOMY_REPO_ROOT: /workspace
-    PYTHONPYCACHEPREFIX: /workspace/var/cache/pycache
-    DI_EFFECT_RUNTIME_SCOPE: docker
-    DI_EFFECT_IN_DOCKER_GATE: "1"
+    <<: *autonomy-env
   volumes:
   - ../../:/workspace
 
@@ -46,31 +52,98 @@ services:
 
   temporal:
     container_name: di-effect-temporal-temporal
-    image: temporalio/auto-setup:1.29.4
+    image: temporalio/server:1.31.0
     restart: unless-stopped
     depends_on:
-      temporal-postgres:
-        condition: service_healthy
+      temporal-schema:
+        condition: service_completed_successfully
     environment:
       DB: postgres12
       DB_PORT: 5432
       POSTGRES_USER: ${TEMPORAL_POSTGRES_USER}
       POSTGRES_PWD: ${TEMPORAL_POSTGRES_PASSWORD}
       POSTGRES_SEEDS: temporal-postgres
-      DYNAMIC_CONFIG_FILE_PATH: config/dynamicconfig/docker.yaml
-      SKIP_DEFAULT_NAMESPACE_CREATION: "false"
-      DEFAULT_NAMESPACE: ${TEMPORAL_NAMESPACE}
-      DEFAULT_NAMESPACE_RETENTION: ${TEMPORAL_NAMESPACE_RETENTION}
+      BIND_ON_IP: 0.0.0.0
+      DYNAMIC_CONFIG_FILE_PATH: config/dynamicconfig/development-sql.yaml
+    healthcheck:
+      test:
+      - CMD
+      - nc
+      - -z
+      - localhost
+      - "7233"
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 30s
     ports:
     - ${TEMPORAL_GRPC_PORT}:7233
+    volumes:
+    - ./temporal/dynamicconfig:/etc/temporal/config/dynamicconfig:ro
+
+  temporal-schema:
+    container_name: di-effect-temporal-temporal-schema
+    <<: *autonomy-common
+    restart: on-failure:6
+    depends_on:
+      temporal-postgres:
+        condition: service_healthy
+    environment:
+      <<: *autonomy-env
+      DB: postgres12
+      DB_PORT: 5432
+      POSTGRES_USER: ${TEMPORAL_POSTGRES_USER}
+      POSTGRES_PWD: ${TEMPORAL_POSTGRES_PASSWORD}
+      SQL_PASSWORD: ${TEMPORAL_POSTGRES_PASSWORD}
+      POSTGRES_SEEDS: temporal-postgres
+    command:
+    - di-effect
+    - repo
+    - temporal
+    - admin
+    - setup-postgres
+
+  temporal-create-namespace:
+    container_name: di-effect-temporal-temporal-create-namespace
+    <<: *autonomy-common
+    restart: on-failure:5
+    depends_on:
+      temporal:
+        condition: service_healthy
+    environment:
+      <<: *autonomy-env
+      TEMPORAL_ADDRESS: temporal:7233
+      DEFAULT_NAMESPACE: ${TEMPORAL_NAMESPACE}
+      DEFAULT_NAMESPACE_RETENTION: ${TEMPORAL_NAMESPACE_RETENTION}
+    command:
+    - di-effect
+    - repo
+    - temporal
+    - admin
+    - create-namespace
+
+  temporal-admin-tools:
+    container_name: di-effect-temporal-temporal-admin-tools
+    image: temporalio/admin-tools:1.31.0
+    restart: unless-stopped
+    depends_on:
+      temporal-create-namespace:
+        condition: service_completed_successfully
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+    entrypoint:
+    - /bin/sh
+    command:
+    - -c
+    - sleep infinity
 
   temporal-ui:
     container_name: di-effect-temporal-temporal-ui
-    image: temporalio/ui:2.48.1
+    image: temporalio/ui:2.49.1
     restart: unless-stopped
     depends_on:
       temporal:
-        condition: service_started
+        condition: service_healthy
     environment:
       TEMPORAL_ADDRESS: temporal:7233
       TEMPORAL_CORS_ORIGINS: ${TEMPORAL_UI_CORS_ORIGINS}
@@ -81,21 +154,22 @@ services:
     container_name: di-effect-temporal-temporal-worker
     <<: [*autonomy-common, *temporal-worker-resources]
     depends_on:
-      temporal:
-        condition: service_started
+      temporal-create-namespace:
+        condition: service_completed_successfully
     environment:
+      <<: *autonomy-env
       TEMPORAL_WORKER_HEARTBEAT_PATH: ${TEMPORAL_WORKER_HEARTBEAT_PATH}
       TEMPORAL_WORKER_HEARTBEAT_SECONDS: ${TEMPORAL_WORKER_HEARTBEAT_SECONDS}
+      TEMPORAL_WORKER_START_TIMEOUT_SECONDS: ${TEMPORAL_WORKER_START_TIMEOUT_SECONDS}
     command:
     - /bin/bash
     - -lc
     - >-
+      set -euo pipefail;
       python -c "import importlib.util,sys;sys.exit(0 if importlib.util.find_spec('temporalio') else 1)" ||
-      pip install --user "temporalio>=1.8,<2";
-      python -m scripts.maintenance.run_temporal_worker
+      pip install --user "${TEMPORAL_PYTHON_SDK_REQUIREMENT}";
+      di-effect repo temporal worker
       --address "${TEMPORAL_WORKER_ADDRESS}"
-      --namespace "${TEMPORAL_NAMESPACE}"
       --task-queue "${TEMPORAL_TASK_QUEUE}"
-      --activity-timeout-seconds "${TEMPORAL_ACTIVITY_TIMEOUT_SECONDS}"
       --heartbeat-path "${TEMPORAL_WORKER_HEARTBEAT_PATH}"
       --heartbeat-seconds "${TEMPORAL_WORKER_HEARTBEAT_SECONDS}"

@@ -4,29 +4,49 @@
 
 ## Profile Mapping
 
-| Profile               | Intended use                                     |
-| --------------------- | ------------------------------------------------ |
-| `default`             | Baseline SSOT + runbook tooling                  |
-| `docs-memory`         | Docs context with memory services                |
-| `agentic-memory`      | Docs + memory + skills discovery/execution       |
-| `agentic-team`        | Agentic memory + YouTrack team coordination      |
-| `agentic-team-gitlab` | Agentic memory + GitLab work-provider alignment  |
-| `data-platform`       | Data-platform verification (DB-focused overlays) |
-| `agentic-verify`      | Alias of `data-platform`                         |
+| Profile          | Intended use                                     |
+| ---------------- | ------------------------------------------------ |
+| `default`        | Baseline SSOT + runbook tooling                  |
+| `docs-memory`    | Docs context with memory services                |
+| `agentic-memory` | Docs + memory + skills discovery/execution       |
+| `agentic-team`   | Agentic memory + GitLab team coordination        |
+| `data-platform`  | Data-platform verification (DB-focused overlays) |
+| `agentic-verify` | Alias of `data-platform`                         |
 
 ---
 
-## Install and Render
+## Validate and Sync
 
 ```bash
-# Install profile
-python -m di_effect_tooling.mcp install --profile agentic-memory
+# Inspect resolved profile composition
+di-effect workspace mcp explain-profile --profile agentic-memory
 
-# Install profile with YouTrack coordination
-python -m di_effect_tooling.mcp install --profile agentic-team
+# Construct a reviewable target-specific payload without syncing client files
+di-effect workspace mcp construct-profile \
+  --profile agentic-memory \
+  --target repo-local \
+  --output var/artifacts/mcp/agentic-memory.repo-local.mcp.json
 
-# Render merged config
-python -m di_effect_tooling.mcp render --output var/artifacts/mcp/rendered.mcp.json
+# Validate rendered profile composition
+di-effect repo check mcp render --profile agentic-memory
+
+# Check generated projections
+di-effect workspace mcp sync-pkgdata --check
+di-effect workspace mcp sync-examples --check
+di-effect workspace mcp sync-local-clients --check --profile agentic-memory
+
+# Refresh local client projections after review
+di-effect workspace mcp sync-local-clients --profile agentic-memory
+```
+
+For GitLab projection, repeat with `--profile agentic-team` and verify work-tracking policy:
+
+```bash
+di-effect repo check runtime work-tracking provider-status \
+  --provider gitlab \
+  --mcp-profile agentic-team \
+  --allow-adapter-mode \
+  --json-output
 ```
 
 ---
@@ -34,35 +54,23 @@ python -m di_effect_tooling.mcp render --output var/artifacts/mcp/rendered.mcp.j
 ## Diagnostics
 
 ```bash
-# Path and server summary
-python -m di_effect_tooling.mcp paths
-python -m di_effect_tooling.mcp list
+# Profile contract
+di-effect repo check mcp render --profile agentic-memory
 
-# Runtime diagnostics
-python -m di_effect_tooling.mcp doctor --json
-python -m di_effect_tooling.mcp doctor --strict --json
-
-# Smoke tests
-python -m di_effect_tooling.mcp smoke
-python -m di_effect_tooling.mcp smoke --use-ai-config
+# Runtime evidence when MCP-sensitive paths changed
+di-effect repo check mcp service-evidence --any-age
 ```
 
----
-
-## Inspector Workflow
-
-```bash
-# Strict inspector + smoke
-python -m scripts.run.run_mcp_inspector --strict --smoke --profile docs-memory
-
-# Agentic memory contract check
-python -m scripts.run.run_mcp_inspector --strict --profile agentic-memory --no-smoke
-```
+Run the same render-contract loop for `agentic-team` only when the work-tracking provider is
+`gitlab` or hosted projection is explicitly selected.
 
 ---
 
 ## Troubleshooting Heuristics
 
-- Failures in `doctor` first indicate environment or executable issues.
-- Failures in `smoke` with passing `doctor` usually indicate server-level config or endpoint issues.
-- Use rendered config diff as the primary artifact when debugging profile merges.
+- Render-contract failures usually indicate assembly, template resolution, memory DB hygiene, or
+  gate-required server coverage drift.
+- Sync-check failures mean generated pkgdata, examples, or local client projections are stale.
+- Use rendered contract output and sync diffs as the primary artifacts when debugging profile merges.
+- Do not sync host configs when the render contract contradicts the intended provider tuple; fix
+  assembly or work-tracking policy first.

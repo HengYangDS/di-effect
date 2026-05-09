@@ -38,7 +38,7 @@ registered `task/*` worktrees and local task refs that operators must actually f
 
   - `openspec new change`
   - `openspec validate`
-  - `python -m scripts.maintenance.archive_openspec_change`
+  - `di-effect repo openspec archive-change`
 
 - Repo-local extensions retained:
 
@@ -56,30 +56,27 @@ registered `task/*` worktrees and local task refs that operators must actually f
 
 ## Decisions
 
-- Add a dedicated task-closeout audit surface instead of widening `audit_worktree_residue`.
-  That existing audit owns sibling/temp residue. Task-closeout classification is a different
-  operator question and needs branch/worktree-specific output.
+- Add a dedicated task-closeout audit surface instead of widening `audit_worktree_residue`. That
+  existing audit owns sibling/temp residue. Task-closeout classification is a different operator
+  question and needs branch/worktree-specific output.
 - Add an explicit `closeout_task_branch` wrapper instead of changing the semantics of
-  `integrate_task_branch`.
-  The wrapper can compose integration, worktree retirement, and ref-only archival while keeping the
-  low-level commands stable and explicit.
-- Classify closeout readiness with patch-equivalent landing semantics.
-  Pure graph ancestry is not enough because task commits may already be landed through replayed or
-  cherry-picked equivalents.
+  `integrate_task_branch`. The wrapper can compose integration, worktree retirement, and ref-only
+  archival while keeping the low-level commands stable and explicit.
+- Classify closeout readiness with patch-equivalent landing semantics. Pure graph ancestry is not
+  enough because task commits may already be landed through replayed or cherry-picked equivalents.
 - Fail closed when the target task worktree is dirty or when the operator is standing inside the
-  worktree that would need to be removed.
-  Closeout should not delete the current checkout or hide uncommitted work.
+  worktree that would need to be removed. Closeout should not delete the current checkout or hide
+  uncommitted work.
 
 ---
 
 ## Risks / Trade-offs
 
-- Risk: another git helper surface could add operator confusion.
-  Mitigation: position `closeout_task_branch` as the default finish path and document the older
-  commands as lower-level building blocks.
-- Risk: audit output could drift from actual cleanup semantics.
-  Mitigation: compute classifications from the same landed/worktree checks used by the closeout
-  helper.
+- Risk: another git helper surface could add operator confusion. Mitigation: position
+  `closeout_task_branch` as the default finish path and document the older commands as lower-level
+  building blocks.
+- Risk: audit output could drift from actual cleanup semantics. Mitigation: compute classifications
+  from the same landed/worktree checks used by the closeout helper.
 
 ---
 
@@ -87,8 +84,8 @@ registered `task/*` worktrees and local task refs that operators must actually f
 
 - add the shared task-closeout helper module and wrapper scripts
 - update docs to recommend `closeout_task_branch` for ordinary local/offline closure
-- keep `integrate_task_branch`, `retire_task_worktree`, and `archive_task_branch_refs` available
-  for advanced or partial flows
+- keep `integrate_task_branch`, `retire_task_worktree`, and `archive_task_branch_refs` available for
+  advanced or partial flows
 
 ---
 

@@ -13,7 +13,7 @@ deployment, package metadata, and governed residue before broader structural fol
   package-metadata surfaces
 - WHEN the slice proof closure runs
 - THEN those changed-scope checks MUST fail the slice before broader convergence continues
-- AND maintainers MUST resolve the residue instead of postponing it to a later mixed batch
+- AND maintainers MUST resolve the residue instead of postponing it to a subsequent mixed batch
 
 #### Scenario: structural package fold waits for supporting proof surfaces
 

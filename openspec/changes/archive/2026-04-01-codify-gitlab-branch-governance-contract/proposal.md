@@ -51,11 +51,21 @@ None.
 - Affected code/tests:
 
   - `.config/tooling/repo/gitlab_branch_governance.toml`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/gitlab_branch_governance_policy.py`
-  - `scripts/checks/check_gitlab_branch_governance_contract.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/gitlab_branch_governance_policy.py
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/cli/gitlab_governance.py
+    ```
+
   - `docs/onboarding/contributing.md`
   - `tests/unit/di_effect_tooling/test_gitlab_branch_governance_policy.py`
-  - `tests/unit/scripts/test_check_gitlab_branch_governance_contract.py`
+  - `tests/unit/di_effect_tooling/repo/test_gitlab_branch_governance_policy.py`
 
 - Interfaces, migrations, or operational risks:
 

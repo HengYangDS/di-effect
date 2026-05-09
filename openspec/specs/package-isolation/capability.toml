@@ -3,7 +3,6 @@ owner_object = "package-boundary-contracts"
 primary_invariant = "package isolation and allowed package shape"
 routing_question = "Is the change about what belongs inside a package boundary or how packages may depend on one another?"
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
-aliases = []
 
 [recommended_facets]
 lifecycle = ["authoring", "validation"]

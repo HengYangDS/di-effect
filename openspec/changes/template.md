@@ -3,10 +3,9 @@
 Each change is a folder under [`openspec/changes/`](./).
 
 The canonical authoring templates live in the default project-local schema at
-[`openspec/schemas/di-effect-spec-driven/templates/`](../schemas/di-effect-spec-driven/templates/).
-Use `openspec instructions <artifact>`
-as the source of truth for the current template and instruction text; use this document as a
-compact reference only.
+[`openspec/schemas/di-effect-spec-driven/templates/`][ref-1]. Use
+`di-effect repo openspec official instructions <artifact>` as the source of truth for the current
+template and instruction text; use this document as a compact reference only.
 
 ---
 
@@ -36,16 +35,17 @@ Every active change folder must contain at least:
 
 Additionally:
 
-- `design.md` is policy-required for new capabilities and for changes that cross meaningful
-  package, runtime, control-plane, or ownership boundaries. It is also required when a proposal
-  declares `reuse=extract`.
+- `design.md` is policy-required for new capabilities and for changes that cross meaningful package,
+  runtime, control-plane, or ownership boundaries. It is also required when a proposal declares
+  `reuse=extract`.
 - `proposal.md` capability bullets must use direct capability routing metadata:
 
-  - new capabilities: `subject=<...>`, `reuse=<new|extract>`, `primary invariant=<...>`, and `reason=<...>`
+  - new capabilities: `subject=<...>`, `reuse=<new|extract>`, `primary invariant=<...>`, and
+    `reason=<...>`
   - modified capabilities: `subject=<...>`, `reuse=<reuse|extend|extract>`, and `change=<...>`
   - optional dynamic context: `facet:<axis>=<value[,value]>`
 
-- active proposals must route directly by live capability name rather than legacy `via=` labels.
+- active proposals must route directly by live capability name rather than retired `via=` labels.
 - choose one stable `subject=` boundary before writing capability bullets; one active subject must
   resolve to one owner surface and one active change at a time.
 - if a work item spans multiple independent live capability invariants, split it into separate
@@ -53,19 +53,31 @@ Additionally:
 - `tasks.md` must include a synchronized `## Status` block with `State`, `Progress`, and
   `Last Updated` lines.
 
-The `check_openspec_change_completeness` gate enforces these rules.
+The `di-effect repo openspec check change-completeness` gate enforces these rules.
+
+---
+
+## Reference Hygiene
+
+- Prefer canonical public command-plane references such as `di-effect ...` when documenting
+  repository entrypoints and proof lanes.
+- When a concrete repo path is required, cite the current semantic path only; do not reference
+  noncanonical flat forms such as
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/check_*.py`,
+  `tests/unit/di_effect_tooling/repo/commands/test_check_*.py`, or retired pre-split
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/tests/...` helper shells.
 
 ---
 
 ## Create And Fill A Change
 
 ```bash
-openspec new change <slug>
-openspec status --change <slug> --json
-openspec instructions proposal --change <slug> --json
-openspec instructions specs --change <slug> --json
-openspec instructions design --change <slug> --json
-openspec instructions tasks --change <slug> --json
+di-effect repo openspec official new change <slug>
+di-effect repo openspec official status --change <slug> --json
+di-effect repo openspec official instructions proposal --change <slug> --json
+di-effect repo openspec official instructions specs --change <slug> --json
+di-effect repo openspec official instructions design --change <slug> --json
+di-effect repo openspec official instructions tasks --change <slug> --json
 ```
 
 ---
@@ -75,14 +87,16 @@ openspec instructions tasks --change <slug> --json
 When all active tasks are complete, prefer:
 
 ```bash
-python -m scripts.maintenance.archive_openspec_change <slug> --yes
+di-effect repo openspec official archive <slug> --yes
 ```
 
-That command runs official `openspec archive` first and then applies the existing archive
-cleanup routines so archived `tasks.md` state and archive layout remain canonical.
+After the official archive succeeds, run `di-effect repo openspec archive-layout --check` so
+repo-local archive shape remains canonical.
 
 If live specs are already synchronized or the change is doc or tooling-only, use:
 
 ```bash
-python -m scripts.maintenance.archive_openspec_change <slug> --yes --skip-specs
+di-effect repo openspec official archive <slug> --yes --skip-specs
 ```
+
+[ref-1]: ../schemas/di-effect-spec-driven/templates/

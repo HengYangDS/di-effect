@@ -45,8 +45,8 @@ None.
   subject=assembly-dependency-contracts; reuse=reuse; facet:authority=repo-local;
   facet:lifecycle=validation; facet:surface=schema,docs
 
-If one work item spans multiple independent live capability invariants, split it into
-separate changes or separately classified change units before implementation.
+If one work item spans multiple independent live capability invariants, split it into separate
+changes or separately classified change units before implementation.
 
 ---
 
@@ -55,13 +55,18 @@ separate changes or separately classified change units before implementation.
 - Affected code/tests:
 
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/tier_dependencies_policy.py`
-  - `scripts/checks/check_tier_dependencies.py`
-  - `tests/unit/scripts/test_check_tier_dependencies.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/policy/contracts/dependencies/assembly.py
+    ```
+
+  - `tests/unit/di_effect_tooling/repo/policy/contracts/test_assembly_dependency.py`
   - `rules/lint/baselines/ruff-strict-baseline.json`
   - `docs/operations/notice.md`
   - `docs/operations/release/CHANGELOG.md`
-  - `docs/planning/ecosystem/eco-002-ssot-alignment-checklist.md`
-  - `docs/planning/ecosystem/eco-003-closed-loop-checklist.md`
+  - `docs/planning/archive/eco-002-ssot-alignment-checklist.md`
+  - `docs/planning/archive/eco-003-closed-loop-checklist.md`
   - `docs/planning/ecosystem/ecosystem-plan/eco-020-next-actions.md`
 
 - Interfaces, migrations, or operational risks:

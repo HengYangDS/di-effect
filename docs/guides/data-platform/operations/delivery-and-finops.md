@@ -10,8 +10,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Delivery and
-  FinOps](#data-platform---operations-runbook---delivery-and-finops)
+- **Reference map**: [Data Platform - Operations Runbook - Delivery and FinOps][ref-1]
 - [Data Product Release Flow (L1/L2/L3)](#data-product-release-flow-l1l2l3)
 - [Cost Controls and FinOps](#cost-controls-and-finops)
 - [Monitoring Dashboard Layout (Minimum)](#monitoring-dashboard-layout-minimum)
@@ -23,8 +22,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Delivery and
-  FinOps](#data-platform---operations-runbook---delivery-and-finops)
+- **Reference map**: [Data Platform - Operations Runbook - Delivery and FinOps][ref-2]
 
 > **Goal**: Catch regressions before production runs.
 
@@ -49,8 +47,7 @@ Replay testing profile:
 Notes:
 
 - Replay configs use policy registry
-  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml))
-  keys (SSOT);
+  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][ref-3]) keys (SSOT);
   [Policy DSL - Metadata Keys](../appendix.md#policy-dsl---metadata-keys) is the documentation
   mirror.
 
@@ -63,7 +60,8 @@ Required artifacts:
 Notes:
 
 - If replay diff exceeds threshold, block promotion.
-- Always include `release.version` plus the script registry hash (`script.hash`) when available.
+- Always include `release.version` plus the code artifact registry hash (`code.hash`) when
+  available.
 
 ---
 
@@ -71,8 +69,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Delivery and
-  FinOps](#data-platform---operations-runbook---delivery-and-finops)
+- **Reference map**: [Data Platform - Operations Runbook - Delivery and FinOps][ref-4]
 
 > **Goal**: Reduce noise while keeping incidents actionable.
 
@@ -116,8 +113,7 @@ Data map alert thresholds:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Delivery and
-  FinOps](#data-platform---operations-runbook---delivery-and-finops)
+- **Reference map**: [Data Platform - Operations Runbook - Delivery and FinOps][ref-5]
 
 > **Goal**: Provide a minimal, repeatable go-live path for integrations.
 
@@ -132,14 +128,10 @@ Data map alert thresholds:
 
 Notes:
 
-- Use [Integration Acceptance Checklist
-  (Minimum)](../appendix.md#integration-acceptance-checklist-minimum) for minimum acceptance
-  evidence.
-- Use [Signal Dictionary (Minimal)](../appendix.md#signal-dictionary-minimal) for signal
-  dictionary.
+- Use [Integration Acceptance Checklist (Minimum)][ref-6] for minimum acceptance evidence.
+- Use [Signal Dictionary (Minimal)](../appendix.md#signal-dictionary-minimal) for signal dictionary.
 - Keep a rollback plan and a single owner (`ownership.team`).
-- Use [Canary and Rollback Template
-  (Minimal)](../appendix.md#canary-and-rollback-template-minimal) for canary/rollback template.
+- Use [Canary and Rollback Template (Minimal)][ref-7] for canary/rollback template.
 
 ---
 
@@ -147,8 +139,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Delivery and
-  FinOps](#data-platform---operations-runbook---delivery-and-finops)
+- **Reference map**: [Data Platform - Operations Runbook - Delivery and FinOps][ref-8]
 
 > **Goal**: Provide a safe release pattern without heavyweight machinery.
 
@@ -162,7 +153,7 @@ Notes:
 Notes:
 
 - Keep canary duration aligned with `obs.freshness_sla_s`.
-- Always retain prior script hashes for immediate rollback.
+- Always retain prior code artifact hashes for immediate rollback.
 - Record canary decisions in the audit sink.
 
 ---
@@ -171,8 +162,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Delivery and
-  FinOps](#data-platform---operations-runbook---delivery-and-finops)
+- **Reference map**: [Data Platform - Operations Runbook - Delivery and FinOps][ref-9]
 
 > **Goal**: Provide a unified gate template for production changes.
 
@@ -237,8 +227,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Delivery and
-  FinOps](#data-platform---operations-runbook---delivery-and-finops)
+- **Reference map**: [Data Platform - Operations Runbook - Delivery and FinOps][ref-10]
 
 > **Goal**: Make L1/L2/L3 release expectations explicit.
 
@@ -268,8 +257,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Delivery and
-  FinOps](#data-platform---operations-runbook---delivery-and-finops)
+- **Reference map**: [Data Platform - Operations Runbook - Delivery and FinOps][ref-11]
 
 > **Goal**: Clarify ownership for L1/L2/L3 operations.
 
@@ -291,8 +279,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Delivery and
-  FinOps](#data-platform---operations-runbook---delivery-and-finops)
+- **Reference map**: [Data Platform - Operations Runbook - Delivery and FinOps][ref-12]
 
 > **Goal**: Reduce release risk by running old and new paths in parallel.
 
@@ -319,8 +306,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Delivery and
-  FinOps](#data-platform---operations-runbook---delivery-and-finops)
+- **Reference map**: [Data Platform - Operations Runbook - Delivery and FinOps][ref-13]
 
 > **Goal**: Ensure downstream consumers acknowledge high-impact changes.
 
@@ -342,8 +328,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Delivery and
-  FinOps](#data-platform---operations-runbook---delivery-and-finops)
+- **Reference map**: [Data Platform - Operations Runbook - Delivery and FinOps][ref-14]
 
 > **Goal**: Standardize signals, actions, owners, and acceptance criteria.
 
@@ -361,8 +346,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Delivery and
-  FinOps](#data-platform---operations-runbook---delivery-and-finops)
+- **Reference map**: [Data Platform - Operations Runbook - Delivery and FinOps][ref-15]
 
 > **Goal**: Make cost visible and controllable.
 
@@ -409,8 +393,7 @@ Optimization levers:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Delivery and
-  FinOps](#data-platform---operations-runbook---delivery-and-finops)
+- **Reference map**: [Data Platform - Operations Runbook - Delivery and FinOps][ref-16]
 
 > **Goal**: Protect L1 hot path from shared-resource contention.
 
@@ -432,8 +415,7 @@ Minimum rules:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Delivery and
-  FinOps](#data-platform---operations-runbook---delivery-and-finops)
+- **Reference map**: [Data Platform - Operations Runbook - Delivery and FinOps][ref-17]
 
 > **Goal**: Detect unexpected cost spikes before they impact budgets.
 
@@ -454,8 +436,7 @@ Notes:
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Delivery and
-  FinOps](#data-platform---operations-runbook---delivery-and-finops)
+- **Reference map**: [Data Platform - Operations Runbook - Delivery and FinOps][ref-18]
 
 > **Goal**: Define minimal performance gates for production.
 
@@ -487,8 +468,7 @@ Trigger actions (when breached):
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Delivery and
-  FinOps](#data-platform---operations-runbook---delivery-and-finops)
+- **Reference map**: [Data Platform - Operations Runbook - Delivery and FinOps][ref-19]
 
 > **Goal**: Provide a baseline platform dashboard layout.
 
@@ -504,8 +484,7 @@ Trigger actions (when breached):
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Delivery and
-  FinOps](#data-platform---operations-runbook---delivery-and-finops)
+- **Reference map**: [Data Platform - Operations Runbook - Delivery and FinOps][ref-20]
 
 > **Goal**: Track product health and adoption.
 
@@ -637,8 +616,7 @@ graph LR
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Delivery and
-  FinOps](#data-platform---operations-runbook---delivery-and-finops)
+- **Reference map**: [Data Platform - Operations Runbook - Delivery and FinOps][ref-21]
 
 > **Goal**: Let users discover and operate data safely.
 
@@ -705,3 +683,25 @@ Portal principles:
 - Template-first, config-not-code.
 - Visible ownership and lineage.
 - Auditable by default.
+
+[ref-1]: #data-platform---operations-runbook---delivery-and-finops
+[ref-10]: #data-platform---operations-runbook---delivery-and-finops
+[ref-11]: #data-platform---operations-runbook---delivery-and-finops
+[ref-12]: #data-platform---operations-runbook---delivery-and-finops
+[ref-13]: #data-platform---operations-runbook---delivery-and-finops
+[ref-14]: #data-platform---operations-runbook---delivery-and-finops
+[ref-15]: #data-platform---operations-runbook---delivery-and-finops
+[ref-16]: #data-platform---operations-runbook---delivery-and-finops
+[ref-17]: #data-platform---operations-runbook---delivery-and-finops
+[ref-18]: #data-platform---operations-runbook---delivery-and-finops
+[ref-19]: #data-platform---operations-runbook---delivery-and-finops
+[ref-2]: #data-platform---operations-runbook---delivery-and-finops
+[ref-20]: #data-platform---operations-runbook---delivery-and-finops
+[ref-21]: #data-platform---operations-runbook---delivery-and-finops
+[ref-3]: ../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[ref-4]: #data-platform---operations-runbook---delivery-and-finops
+[ref-5]: #data-platform---operations-runbook---delivery-and-finops
+[ref-6]: ../appendix.md#integration-acceptance-checklist-minimum
+[ref-7]: ../appendix.md#canary-and-rollback-template-minimal
+[ref-8]: #data-platform---operations-runbook---delivery-and-finops
+[ref-9]: #data-platform---operations-runbook---delivery-and-finops

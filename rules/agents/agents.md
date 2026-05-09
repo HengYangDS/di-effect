@@ -6,13 +6,25 @@ the architecture itself. For engineering principles and system contracts, use SS
 
 ---
 
+## Contract
+
+| Field     | Resolution                                                                                                                                  |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authority | [system/tao.md](../../system/tao.md), [rules/README.md](../README.md), active directive JSON, and the relevant SSOT/ADR/DEC owner.          |
+| Trigger   | Any agent session that reads repo state, mutates tracked files, opens tasks, acquires leases, publishes review branches, or closes work.    |
+| Action    | Resolve the subject, load required authority, use the linked task worktree/control plane when mutating, and apply the rule kernel.          |
+| Evidence  | Concrete file refs, `di-effect control-plane sync-state`, task/lease state, gate output, and `var/evidence/<tag>/` when artifacts are made. |
+| Stop      | Primary-checkout mutation, stale directive/sync-state, missing authority, missing evidence, task-scope mismatch, or unsafe peer overwrite.  |
+
+---
+
 ## Scope
 
 - Repo root: current checkout root (do not hardcode machine-local absolute paths).
 - Implementation checkout: tracked repo changes MUST happen from a linked `task/*` worktree; the
   primary checkout stays on `dev` as the coordination and integration root.
-- Branch-role contract: `task/*` is local execution state, `integration/*` is local proof state,
-  and `submit/*` is the only developer-publishable remote review branch.
+- Branch-role contract: `task/*` is local execution state, `integration/*` is local proof state, and
+  `submit/*` is the only developer-publishable remote review branch.
 - Mission: keep the DI + Effect contracts stable while extending the data-platform ecosystem through
   well-scoped packages.
 - Package boundaries: core stays minimal; extension-only features belong in extension packages
@@ -24,8 +36,10 @@ the architecture itself. For engineering principles and system contracts, use SS
 
 ## Authority Order
 
+1. Tao: [system/tao.md](../../system/tao.md)
 1. Architecture & Guides: [Docs Index](../../docs/README.md)
-1. ADRs: [ADR Index](../../docs/adr/adr-index.md)
+1. ADRs/DECs: [ADR Index](../../docs/adr/adr-index.md) and
+   [Decision Records](../../docs/dec/README.md)
 1. Rules: [rules/README.md](../README.md) (this file is the agent entrypoint)
 1. Local conventions
 
@@ -35,51 +49,104 @@ If conflicts exist, obey the highest authority.
 
 ## Required Reading (SSOT-first)
 
+1. [system/tao.md](../../system/tao.md)
 1. [rules/README.md](../README.md)
 1. [rules/agents/agents.md](./agents.md) (this file)
+1. [rules/agents/directives.md](./directives.md)
 1. [rules/agents/autonomy.md](./autonomy.md)
 1. [rules/agents/coordination.md](./coordination.md)
 1. [rules/guidelines.md](../guidelines.md)
 1. [docs/README.md](../../docs/README.md)
 1. [docs/adr/adr-index.md](../../docs/adr/adr-index.md)
 1. [docs/guides/reference/repo-layout.md](../../docs/guides/reference/repo-layout.md)
-1. [docs/guides/reference/autonomous-execution.md](../../docs/guides/reference/autonomous-execution.md)
-1. [docs/guides/reference/runbook-registry.md](../../docs/guides/reference/runbook-registry.md)
+1. [docs/guides/reference/autonomous-execution.md][ref-1]
+1. [docs/guides/reference/runbook-registry.md][ref-2]
 
 ---
 
-## Execution Baselines
+## Execution Defaults
 
-- Baseline first: read relevant SSOT/ADR and existing code before changing design.
+- Context first: read relevant SSOT/ADR and existing code before changing design.
+- Package and private-namespace boundaries default to docstring-only `__init__.py` files. Do not add
+  `__all__ = []`, package-root re-exports, or forwarding-only imports as boundary markers. If
+  package-level state is required (for example `pytest_plugins`), keep only that state plus the
+  boundary docstring.
+- Concrete modules outside approved compatibility boundaries must omit `__all__` and the Exports
+  section entirely; empty `__all__ = []` shells are repository noise, including under `.githooks/`.
+- Do not introduce re-export shells, alias shims, `retired_*`, or `deprecated_*` surfaces as
+  caller-preservation shields. Move callers to the canonical concrete module; do not preserve
+  non-`py36+` compatibility shims as a second surface.
+- The only repository-approved compatibility boundary is py36+ support under
+  `packages/di-effect-compat` plus `.config/tooling/repo/py36_compat.toml`. Do not add any other
+  compatibility surfaces, split-authority modules, forwarding wrappers, or temporary exception
+  budgets.
+- Canonical symbol names are part of the contract. Do not import canonical compat helpers under
+  removed aliases such as `MapBackend as PMap`, `map_backend as pmap`, or module aliases that retain
+  removed naming.
+- `.githooks/**/*.py` follows the same section-layout and boundary discipline as package code. Treat
+  `.githooks/**/__init__.py` as declaration-only package boundaries, not as forwarding surfaces.
 - Before repo-dependent Python commands on a fresh or drifted machine, converge the checkout with
-  `python -m di_effect_cli.doctor env apply` or validate it with
-  `python -m di_effect_cli.doctor env doctor`.
-  `env doctor` now validates the shared requirements-sync proof in addition to manager and
-  contract drift.
-  Add `--ide pycharm` only when the current checkout is a PyCharm interaction plane or already has
-  local `.idea` state.
-  Resolve the canonical interpreter with `python -m di_effect_cli.doctor env python --ensure`
-  when shell activation is uncertain. Treat `env apply` as the full convergence command;
-  `python --ensure` is for interpreter availability only.
+  `di-effect env apply` or validate it with `di-effect env doctor`. `env doctor` now validates the
+  shared requirements-sync proof in addition to manager and contract drift. Add `--ide pycharm` only
+  when the current checkout is a PyCharm interaction plane or already has local `.idea` state.
+  Resolve the canonical interpreter with `di-effect env python --ensure` when shell activation is
+  uncertain. Treat `env apply` as the full convergence command; `python --ensure` is for interpreter
+  availability only.
+- Repo root is not a `uv` project execution surface. Do not run `uv run`, `uv sync`, `uv lock`,
+  `uv add`, `uv remove`, or `uv venv` at repo root; those commands materialize alternate `.venv/`
+  and `uv.lock` residue. If `uv` is needed at root, limit it to tool/requirements flows such as
+  `uvx`, `uv tool`, `uv pip compile`, `uv pip sync`, and `uv pip install`.
 - If the current checkout is the primary checkout and the task needs tracked repo changes, stop and
   bootstrap or reuse a linked task worktree first. Canonical bootstrap:
-  `python -m scripts.git.create_task_worktree <task-id>`
-  Add `--ide-apply --open-pycharm` only for PyCharm worktrees.
-- Never suggest or perform remote publication of `task/*` or `integration/*`; for remote review,
-  use `python -m scripts.git.export_submit_branch task/<task-id> --push`, and for local closure,
-  use `python -m scripts.git.closeout_task_branch task/<task-id> [--delete] [--promote-master]`.
+  `di-effect repo task-worktree create <task-id>` Add `--ide-apply --open-pycharm` only for PyCharm
+  worktrees.
+- Public `di-effect ...` changed-scope workflows auto-frontload working-tree governance facts,
+  active skills, and phase obligations, including untracked files. Outside that command plane,
+  resolve them explicitly with `di-effect control-plane check skill-activation --working-tree-scope`
+  or `di-effect control-plane check skill-activation [<paths> ...]`; when a contract matches, follow
+  its pre-read, in-flight, and closeout requirements.
+- Load the active repo-wide directive from [rules/agents/directives.md](./directives.md) and its
+  linked JSON payload before task creation, task updates, or lease acquisition.
+- Under the active command-plane directive, new public invocation guidance must converge on
+  `di-effect ...`; do not add noncanonical root-command surfaces, wrapper aliases, or public
+  direct-module script examples.
+- Never suggest or perform remote publication of `task/*` or `integration/*`; for remote review, use
+  `di-effect repo task-branch export-submit task/<task-id> --push`, and for local closure, use
+  `di-effect repo task-branch closeout task/<task-id> [--delete] [--promote-master]`.
 - Evidence required: cite concrete files or sections for decisions and refactors.
 - Stop when evidence conflicts or is missing; do not improvise.
 - Preserve established patterns unless the user explicitly requests change.
 
 ---
 
+## Operating Kernel
+
+Every tracked task follows this loop:
+
+1. Anchor: confirm the checkout role. If mutation is needed, work from a linked `task/*` worktree.
+1. Load: read the relevant SSOT/ADR, this rules entrypoint, the active directive, and matching skill
+   activation contract before changing files.
+1. Synchronize: run or consume `di-effect control-plane sync-state` for the current `AGENT_ID`.
+   Follow `sync_state.followups` before opening unrelated work when `blocked` or `refresh_required`
+   is true.
+1. Claim coordination debt: use `di-effect control-plane coord-ack` for observed debt and
+   `di-effect control-plane coord-claim` before driving shared convergence debt.
+1. Lease: acquire or refresh the local task lease only after task metadata, file scope, directive
+   alignment, and dependency state are current.
+1. Mutate: keep edits inside the task worktree and task file scope; preserve unrelated user or peer
+   changes.
+1. Prove and close: run the narrowest sufficient changed-scope gates, record evidence, release or
+   hand off the task, and project to `submit/*` only when remote review is required.
+
+This kernel is mandatory for parallel, unattended, or cross-boundary work. Single-agent small edits
+collapse steps only when no tracked mutation, coordination debt, or validation gate is involved.
+
+---
+
 ## Autonomy and Reporting
 
 - Follow defaults and output requirements in [rules/agents/autonomy.md](./autonomy.md).
-- Use
-  [docs/guides/reference/autonomous-execution.md](../../docs/guides/reference/autonomous-execution.md)
-  for SSOT protocol.
+- Use [docs/guides/reference/autonomous-execution.md][ref-3] for SSOT protocol.
 - Store evidence under `var/evidence/<tag>/` when required.
 - When providing planning guidance or Next Steps, present a complete multi-phase plan for the
   remaining scope (short-, mid-, long-term) rather than a single incremental step. Keep it concrete
@@ -93,16 +160,19 @@ If conflicts exist, obey the highest authority.
 
 - Control-plane coordination is the standard multi-agent workflow; see
   [rules/agents/coordination.md](./coordination.md).
-- Seat model: 1 Human + 1 Coordinator + 6 Core worker seats + 2 Expansion worker seats.
-- `OpenSpec` owns normative change modeling; `YouTrack` is the policy target for executable task
-  state.
-- `var/tools/agents/` is the local-first runtime surface (leases, telemetry, convenience views);
-  for the current `python -m di_effect_cli.agents.cli` entrypoint it is also the mutation plane,
-  so alignment with the configured authority must be reported explicitly.
-- Provider-backed mutation remains explicit: use the tracked work-tracking scripts when projecting
-  local runtime state into `YouTrack`. `python -m di_effect_cli.agents.cli project` is the tracked
-  explicit projection surface; the other everyday `agents` task/claim/release commands still do not
-  implicitly call provider adapters.
+- Role activation is dynamic; fixed seat counts are not canonical architecture.
+- `OpenSpec` owns normative change modeling; linked `task/*` worktrees plus the local control-plane
+  runtime own executable task state; GitLab is the canonical remote projection surface.
+- `var/tools/control_plane/` is the local-first runtime surface (leases, telemetry, convenience
+  views); for the current `di-effect control-plane` entrypoint it is also the mutation plane, so
+  alignment with the configured authority must be reported explicitly.
+- `var/tools/control_plane/directive.json` is the runtime projection of the tracked active
+  directive; gated task and lease flows must keep it aligned with
+  [rules/agents/directives.md](./directives.md).
+- Provider-backed mutation remains explicit: local control-plane task/lease-acquire/lease-release
+  commands mutate only the local control plane, GitLab review publication happens through
+  `di-effect repo task-branch export-submit task/<task-id> --push`, and historical second-authority
+  tooling is unsupported in active workflows.
 
 ---
 
@@ -110,11 +180,15 @@ If conflicts exist, obey the highest authority.
 
 - Do not add new top-level directories without SSOT approval.
 - Update SSOT/ADR before code when changing public APIs or architecture contracts.
-- Keep changes MECE; avoid duplicating facts across docs.
+- Keep changes MECE; do not duplicate facts across docs.
 
 ---
 
-## Engineering Guidance
+## Engineering Authority
 
 - Engineering principles and decision frameworks live in [rules/guidelines.md](../guidelines.md).
 - Core architecture contracts live in SSOT; do not restate them here.
+
+[ref-1]: ../../docs/guides/reference/autonomous-execution.md
+[ref-2]: ../../docs/guides/reference/runbook-registry.md
+[ref-3]: ../../docs/guides/reference/autonomous-execution.md

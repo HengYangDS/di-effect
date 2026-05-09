@@ -2,22 +2,27 @@
 
 - **Status**: Active
 - **Version**: v11.34 2026-03-31
-- **Last Updated**: 2026-03-31
+- **Last Updated**: 2026-04-21
 - **Scope**: This repository (di-effect)
 - **Primary Audience**: Engineers (agents and humans)
 
 ---
 
-## Purpose
+## Contract
 
-Define the parser-stable metadata contract for governed SSOT markdown.
+| Field     | Resolution                                                                                                                          |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Authority | [docs/README.md](../../docs/README.md), [rules/guidelines.md](../guidelines.md), and SSOT metadata checks.                          |
+| Trigger   | A governed SSOT markdown document is created, split, moved, or edited in a way that changes metadata.                               |
+| Action    | Keep exactly one parser-stable metadata block immediately after H1 and keep reference-map ownership explicit.                       |
+| Evidence  | `di-effect docs check quality ssot-metadata`, `di-effect docs check fast`, and registry/catalog projection checks when docs change. |
+| Stop      | Missing required key, duplicated metadata in body, non-parser-stable block shape, stale reference map, or unregistered doc drift.   |
 
 ---
 
 ## Required SSOT Metadata Block
 
-For governed SSOT markdown under `docs/`, place exactly one metadata block immediately after the
-H1.
+For governed SSOT markdown under `docs/`, place exactly one metadata block immediately after the H1.
 
 - Start the block at the first non-blank line after the H1.
 - Use top-level single-line bullets only: `- **Key**: value`.
@@ -34,13 +39,13 @@ H1.
 - Introductory body text before the metadata block.
 - Indented continuation lines under a metadata bullet.
 - Tables, callouts, or fenced blocks inside the metadata block.
-- Declaring `Status`, `Last Updated`/`Date`, or `Reference map` again later in the body as a
+- Declaring `Status`, `Last Updated`/`Date`, or `Reference map` again subsequent in the body as a
   substitute for the top metadata block.
 
 ---
 
 ## Validation
 
-- Focused lint: `python -m scripts.checks.check_ssot_metadata`
-- Full scan: `python -m scripts.checks.check_ssot_metadata --all --warn-only`
-- Fast doc lane: `python -m scripts.run.run_doc_checks_fast`
+- Focused lint: `di-effect docs check quality ssot-metadata`
+- Full scan: `di-effect docs check quality ssot-metadata --all --warn-only`
+- Fast doc lane: `di-effect docs check fast`

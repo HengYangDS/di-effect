@@ -9,16 +9,19 @@ import sqlite3
 from typing import List
 from typing import Mapping
 
-from di_effect_data.io_runtime import IOManager
-from di_effect_dataeng.io_connectors.registry import register_dolphindb_io
-from di_effect_dataeng.io_connectors.registry import register_file_io
-from di_effect_db.sql_builder import build_select_sql
+from di_effect_adapters.database.sql.builders.statements import build_select_sql
+from di_effect_data.io.connectors.registration.database.dolphindb.register import (
+    register_dolphindb_io,
+)
+from di_effect_data.io.connectors.registration.filesystem.local import register_file_io
+from di_effect_data.io.runtime.manager import IOManager
+from examples._runtime.io import build_io_manager
 from examples.cdc_and_pit._cdc_to_pit.types import Event
 from examples.solutions.data_platform._shared._artifact_io import require
 from examples.solutions.data_platform._shared._artifact_io import resolve_db_path
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -51,8 +54,8 @@ def _read_rdbms_cdc(meta: Mapping[str, object]) -> List[Event]:
 
 def _build_io_manager() -> IOManager:
     """Build io manager."""
-    manager = IOManager()
-    manager.register_source('rdbms', _read_rdbms_cdc)
-    register_dolphindb_io(manager)
-    register_file_io(manager)
-    return manager
+    return build_io_manager(
+        lambda manager: manager.register_source('rdbms', _read_rdbms_cdc),
+        register_dolphindb_io,
+        register_file_io,
+    )

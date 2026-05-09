@@ -1,0 +1,60 @@
+"""Markdown lint command construction runtime."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+from typing import List
+from typing import Optional
+from typing import Sequence
+
+from di_effect_tooling.docs.quality.scan_runtime import expand_markdown_path_selectors
+from di_effect_tooling.lint.paths.markdown import MARKDOWNLINT_CONFIG
+from di_effect_tooling.repo.runtime.paths.globs import matches_any_path_glob
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+DEFAULT_CONFIG = MARKDOWNLINT_CONFIG
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def build_markdownlint_command(
+    rel_paths: Sequence[str],
+    *,
+    config: Optional[str] = None,
+    cache: bool = True,
+    no_globs: bool = True,
+) -> List[str]:
+    """Build a markdownlint-cli2 command for one scoped Markdown path set."""
+    command = [
+        'markdownlint-cli2',
+        '--config',
+        str(config or DEFAULT_CONFIG),
+    ]
+    if cache:
+        command.append('--cache')
+    if no_globs and rel_paths:
+        command.append('--no-globs')
+        command.extend(':' + str(path) for path in rel_paths)
+        return command
+    command.extend(str(path) for path in rel_paths)
+    return command
+
+
+def normalize_markdownlint_literal_paths(paths: Sequence[Path], root: Path) -> List[str]:
+    """Return markdownlint literal-path arguments for concrete files."""
+    literals: List[str] = []
+    for path in expand_markdown_path_selectors(
+        paths,
+        root=root,
+        path_glob_matcher=matches_any_path_glob,
+    ):
+        normalized = path if path.is_absolute() else root / path
+        literals.append(':' + normalized.relative_to(root).as_posix())
+    return literals

@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 
@@ -18,7 +18,7 @@ from di_effect_core.registry.scope import Scope
 
 
 @pytest.mark.benchmark(group='concurrency_graph')
-def test_large_graph_resolution(benchmark):
+def test_large_graph_resolution(benchmark: object) -> None:
     """Benchmark resolution for a moderately large object graph."""
 
     class Leaf0:
@@ -64,7 +64,7 @@ def test_large_graph_resolution(benchmark):
             b: Inject[Leaf1],
             c: Inject[Leaf2],
             d: Inject[Leaf3],
-        ):
+        ) -> None:
             self.count = len((a, b, c, d))
 
     class MidB:
@@ -74,7 +74,7 @@ def test_large_graph_resolution(benchmark):
             b: Inject[Leaf5],
             c: Inject[Leaf6],
             d: Inject[Leaf7],
-        ):
+        ) -> None:
             self.count = len((a, b, c, d))
 
     class MidC:
@@ -84,7 +84,7 @@ def test_large_graph_resolution(benchmark):
             b: Inject[Leaf9],
             c: Inject[Leaf10],
             d: Inject[Leaf11],
-        ):
+        ) -> None:
             self.count = len((a, b, c, d))
 
     class Root:
@@ -96,10 +96,10 @@ def test_large_graph_resolution(benchmark):
             leaf0: Inject[Leaf0],
             leaf6: Inject[Leaf6],
             leaf11: Inject[Leaf11],
-        ):
+        ) -> None:
             self.weight = mid_a.count + mid_b.count + mid_c.count + len((leaf0, leaf6, leaf11))
 
-    def setup():
+    def setup() -> object:
         injector = Injector()
         for dependency in (
             Leaf0,
@@ -122,7 +122,7 @@ def test_large_graph_resolution(benchmark):
             injector.register(dependency, scope=Scope.SINGLETON)
         return (injector,), {}
 
-    def run(injector):
+    def run(injector: object) -> object:
         return injector.resolve(Root)
 
     result = benchmark.pedantic(run, setup=setup, rounds=120)
@@ -130,19 +130,19 @@ def test_large_graph_resolution(benchmark):
 
 
 @pytest.mark.benchmark(group='concurrency_graph')
-def test_singleton_concurrent_resolution(benchmark):
+def test_singleton_concurrent_resolution(benchmark: object) -> None:
     """Benchmark singleton resolution under concurrent thread contention."""
 
     class Shared:
-        def __init__(self):
+        def __init__(self) -> None:
             self.token = 'shared'
 
-    def setup():
+    def setup() -> object:
         injector = Injector()
         injector.register(Shared, scope=Scope.SINGLETON)
         return (injector,), {}
 
-    def run(injector):
+    def run(injector: object) -> object:
         with ThreadPoolExecutor(max_workers=8) as executor:
             instances = list(executor.map(lambda _: injector.resolve(Shared), range(32)))
         return len({id(instance) for instance in instances})

@@ -1,0 +1,395 @@
+"""Package-owned CLI surface for pydoclint.
+
+Responsibility: expose the canonical pydoclint CLI and execute scoped runs.
+Usage: invoke via `di-effect repo check quality pydoclint`.
+Boundary: CLI binding, command execution, and scoped cache logic only.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import os
+import re
+import sys
+from functools import partial
+from pathlib import Path
+from time import perf_counter
+from typing import List
+from typing import Mapping
+from typing import Optional
+from typing import Pattern
+from typing import Sequence
+from typing import Tuple
+
+import di_effect_tooling.repo.python.targets as python_targets
+from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
+from di_effect_tooling.cli.reporting.checks.report import emit_check_error
+from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
+from di_effect_tooling.cli.reporting.output import emit_line
+from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
+from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_DOCSTRING_COVERAGE_TARGET_DIRS
+from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_DOCSTRING_TARGET_DIRS
+from di_effect_tooling.process.commands.execution.run import run_command as run_process_command
+from di_effect_tooling.process.commands.results.access import command_exit_code
+from di_effect_tooling.process.commands.results.access import command_stderr
+from di_effect_tooling.process.commands.results.access import command_stdout
+from di_effect_tooling.process.modules import require_module
+from di_effect_tooling.repo.python.target_files import apply_scoped_target_paths
+from di_effect_tooling.repo.python.target_files import merge_scoped_target_paths
+from di_effect_tooling.repo.runtime.paths.root import repo_root
+from di_effect_tooling.runtime.shape import mapping_or_empty
+from di_effect_tooling.workflow.caching.scoped_batch_cache import ScopedBatchCacheSpec
+from di_effect_tooling.workflow.caching.scoped_batch_cache import compute_file_fingerprint
+from di_effect_tooling.workflow.caching.scoped_batch_cache import run_scoped_batch_cache_if_possible
+from di_effect_tooling.workflow.execution.support.parallel import map_ordered_tasks
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+CACHE_ENV = 'DI_EFFECT_PYDOCLINT_CACHE'
+CACHE_PATH_ENV = 'DI_EFFECT_PYDOCLINT_CACHE_PATH'
+WORKERS_ENV = 'DI_EFFECT_PYDOCLINT_WORKERS'
+CACHE_VERSION = 1
+DEFAULT_CACHE_PATH = Path('var/cache/quality/pydoclint.json')
+_CONFIG_PATH = Path('pyproject.toml')
+_SCOPED_CACHE = ScopedBatchCacheSpec(
+    CACHE_ENV,
+    CACHE_PATH_ENV,
+    DEFAULT_CACHE_PATH,
+    CACHE_VERSION,
+    frozenset(python_targets.PYTHON_CACHEABLE_TARGET_SUFFIXES),
+)
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Run pydoclint with repo defaults.', add_completion=False)
+
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Files or directories to lint (defaults to changed Python files in docstring scope).',
+)
+
+TARGETS_FILE_OPTION = typer.Option(
+    None,
+    '--targets-file',
+    help='File containing newline-delimited target paths.',
+)
+
+EXPLAIN_POLICY_OPTION = typer.Option(
+    False,
+    '--explain-policy',
+    help='Print the repository docstring policy and exit without running pydoclint.',
+)
+
+
+@app.command('run')
+def run_command(
+    ctx: typer.Context,
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+    paths: Optional[List[Path]] = PATHS_ARGUMENT,
+    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    explain_policy: bool = EXPLAIN_POLICY_OPTION,
+) -> int:
+    """Run pydoclint with repo defaults."""
+    return run_local_prepared_command(
+        locals(),
+        runner=run,
+        post_prepare=partial(
+            apply_scoped_target_paths,
+            merge_target_paths=merge_scoped_target_paths,
+        ),
+    )
+
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def run(args: object) -> int:
+    """Execute one prepared pydoclint payload."""
+    root = repo_root()
+    if bool(getattr(args, 'explain_policy', False)):
+        return _emit_policy_explanation(root)
+    if not require_module(
+        'pydoclint',
+        install_hint='pydoclint not installed; install dev requirements to enable',
+    ):
+        return 1
+    targets = _resolve_targets(root, list(getattr(args, 'paths', None) or []))
+    if not targets:
+        emit_line('No Python files to lint.')
+        return 0
+    target_error = _target_validation_error(root, targets)
+    if target_error:
+        emit_check_error('Pydoclint', reason=target_error)
+        return 2
+    cached_code = _run_with_cache_if_possible(root, targets)
+    if cached_code is not None:
+        return cached_code
+    return _run_pydoclint_targets(root, targets)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _resolve_default_targets(root: Path) -> List[str]:
+    return python_targets.resolve_changed_python_targets(
+        root,
+        roots=PYTHON_QUALITY_DOCSTRING_TARGET_DIRS,
+        fallback=PYTHON_QUALITY_DOCSTRING_TARGET_DIRS,
+    )
+
+
+def _resolve_targets(root: Path, paths: List[Path]) -> List[str]:
+    explicit_paths = list(paths or [])
+    if explicit_paths:
+        return python_targets.resolve_python_targets(root, explicit_paths)
+    return _resolve_default_targets(root)
+
+
+def _target_validation_error(root: Path, targets: List[str]) -> str:
+    invalid_targets = _targets_outside_docstring_scope(root, targets)
+    if invalid_targets:
+        return (
+            'pydoclint targets outside configured docstring scope '
+            '(python_quality.docstring_target_dirs): {}'.format(', '.join(invalid_targets))
+        )
+    exclude_pattern, exclude_error = _pydoclint_exclude_pattern(root)
+    if exclude_error:
+        return exclude_error
+    masked_targets = _targets_masked_by_exclude(root, targets, exclude_pattern)
+    if not masked_targets:
+        return ''
+    return 'pyproject.toml tool.pydoclint.exclude masks selected target(s): {}'.format(
+        ', '.join(masked_targets)
+    )
+
+
+def _emit_policy_explanation(root: Path) -> int:
+    config = _pydoclint_config_mapping(root)
+    exclude = config.get('exclude', '<unset>')
+    short_docstrings = config.get('skip-checking-short-docstrings', '<unset>')
+    emit_line('Pydoclint policy')
+    emit_line('Command: di-effect repo check quality pydoclint')
+    emit_line(
+        'Signature scope (python_quality.docstring_target_dirs): '
+        + _format_targets(PYTHON_QUALITY_DOCSTRING_TARGET_DIRS)
+    )
+    emit_line(
+        'Coverage scope (python_quality.docstring_coverage_target_dirs): '
+        + _format_targets(PYTHON_QUALITY_DOCSTRING_COVERAGE_TARGET_DIRS)
+    )
+    emit_line(f'Config: {_CONFIG_PATH.as_posix()} [tool.pydoclint]')
+    emit_line(f'Exclude regex: {exclude}')
+    emit_line(f'Short-docstring mode: skip-checking-short-docstrings={short_docstrings}')
+    emit_line('Rule: concise single-sentence docstrings are valid when they only name intent.')
+    emit_line(
+        'Rule: structured Google docstrings are contracts; Args/Returns/Yields/Raises '
+        'must match the implementation signature and behavior.'
+    )
+    emit_line(
+        'Rule: pydoclint checks docstring signature/style consistency; docstr-coverage '
+        'separately measures public API coverage on the coverage scope.'
+    )
+    emit_line(
+        'Guard: selected targets outside docstring scope or masked by tool.pydoclint.exclude '
+        'fail before pydoclint runs.'
+    )
+    return 0
+
+
+def _format_targets(targets: Sequence[str]) -> str:
+    return ', '.join(targets) if targets else '<empty>'
+
+
+def _targets_masked_by_exclude(
+    root: Path,
+    targets: List[str],
+    exclude_pattern: Optional[Pattern[str]],
+) -> List[str]:
+    if exclude_pattern is None:
+        return []
+    return [
+        normalized
+        for normalized in [_normalize_target(root, target) for target in targets]
+        if exclude_pattern.search(normalized)
+    ]
+
+
+def _targets_outside_docstring_scope(root: Path, targets: List[str]) -> List[str]:
+    return [
+        normalized
+        for normalized in [_normalize_target(root, target) for target in targets]
+        if not _target_in_docstring_scope(normalized)
+    ]
+
+
+def _target_in_docstring_scope(target: str) -> bool:
+    return any(
+        target == scope or target.startswith(scope.rstrip('/') + '/')
+        for scope in PYTHON_QUALITY_DOCSTRING_TARGET_DIRS
+    )
+
+
+def _normalize_target(root: Path, target: str) -> str:
+    candidate = Path(target)
+    if candidate.is_absolute():
+        try:
+            candidate = candidate.resolve().relative_to(root.resolve())
+        except (OSError, RuntimeError, ValueError):
+            return candidate.as_posix()
+    normalized = candidate.as_posix()
+    while normalized.startswith('./'):
+        normalized = normalized[2:]
+    return normalized
+
+
+def _pydoclint_exclude_pattern(root: Path) -> Tuple[Optional[Pattern[str]], str]:
+    exclude = _pydoclint_config_mapping(root).get('exclude')
+    if not isinstance(exclude, str) or not exclude.strip():
+        return None, ''
+    try:
+        return re.compile(exclude), ''
+    except re.error as exc:
+        return None, f'invalid tool.pydoclint.exclude regex in pyproject.toml: {exc}'
+
+
+def _pydoclint_config_mapping(root: Path) -> Mapping[str, object]:
+    config_path = root / _CONFIG_PATH
+    if not config_path.is_file():
+        return {}
+    payload = load_toml_mapping(config_path, encoding='utf-8')
+    tool_mapping = mapping_or_empty(payload.get('tool'))
+    if not tool_mapping:
+        return {}
+    return mapping_or_empty(tool_mapping.get('pydoclint'))
+
+
+def _run_pydoclint_targets(root: Path, targets: List[str]) -> int:
+    existing_targets = python_targets.resolve_python_targets(
+        root, [Path(target) for target in targets]
+    )
+    if not existing_targets:
+        emit_line('No Python files to lint.')
+        return 0
+    return _run_pydoclint_batches(root, _target_batches(existing_targets))
+
+
+def _target_batches(targets: Sequence[str]) -> List[List[str]]:
+    return python_targets.batch_python_targets_by_package(targets) or [list(targets)]
+
+
+def _run_pydoclint_batches(root: Path, batches: List[List[str]]) -> int:
+    batch_count = len(batches)
+    target_count = sum(len(batch) for batch in batches)
+    emit_line(f'Running pydoclint: {target_count} target(s) across {batch_count} batch(es).')
+    worker_count = _pydoclint_workers(batch_count)
+    rows = map_ordered_tasks(
+        batches,
+        runner=lambda batch: _run_pydoclint_batch(root, batch),
+        workers=worker_count,
+    )
+    exit_code = 0
+    for row in rows:
+        code = int(row['exit_code'])
+        if code != 0 and exit_code == 0:
+            exit_code = code
+        if code != 0:
+            _emit_pydoclint_failure(row['result'], code)
+    if exit_code == 0:
+        elapsed = sum(float(row['seconds']) for row in rows)
+        emit_line(
+            f'Pydoclint passed: {target_count} target(s) '
+            f'with {worker_count} worker(s), cumulative subprocess={elapsed:.2f}s.'
+        )
+    return exit_code
+
+
+def _run_pydoclint_batch(root: Path, batch: List[str]) -> dict:
+    """Run one pydoclint batch and return structured timing data."""
+    started = perf_counter()
+    result = run_process_command(
+        [sys.executable, '-m', 'pydoclint.main', '--config', 'pyproject.toml', *batch],
+        cwd=root,
+        capture_output=True,
+    )
+    return {
+        'batch': list(batch),
+        'result': result,
+        'exit_code': command_exit_code(result),
+        'seconds': perf_counter() - started,
+    }
+
+
+def _pydoclint_workers(batch_count: int) -> int:
+    """Return dynamic pydoclint batch parallelism."""
+    count = max(1, int(batch_count or 1))
+    override = _env_int(WORKERS_ENV)
+    if override is not None:
+        return min(count, override)
+    cpu_count = max(1, os.cpu_count() or 1)
+    return min(count, max(1, cpu_count // 3))
+
+
+def _env_int(name: str) -> Optional[int]:
+    raw = os.environ.get(name)
+    if raw is None or not raw.strip() or raw.strip().lower() == 'auto':
+        return None
+    try:
+        value = int(raw)
+    except ValueError:
+        return None
+    return max(1, value)
+
+
+def _emit_pydoclint_failure(result: object, exit_code: int) -> None:
+    emit_line(f'Failed: Running pydoclint (exit code {exit_code})')
+    _emit_captured_output('pydoclint stdout', command_stdout(result))
+    _emit_captured_output('pydoclint stderr', command_stderr(result))
+
+
+def _emit_captured_output(label: str, output: str) -> None:
+    if not output.strip():
+        return
+    emit_line(f'{label}:')
+    for line in output.rstrip().splitlines():
+        emit_line(line)
+
+
+def _compute_fingerprint(root: Path, targets: List[str]) -> Optional[str]:
+    return compute_file_fingerprint(
+        root, targets, static_paths=[root / _CONFIG_PATH, Path(__file__)]
+    )
+
+
+def _run_with_cache_if_possible(root: Path, targets: List[str]) -> Optional[int]:
+    return run_scoped_batch_cache_if_possible(
+        root=root,
+        targets=targets,
+        spec=_SCOPED_CACHE,
+        batch_builder=_target_batches,
+        fingerprint_for_targets=lambda items: _compute_fingerprint(root, list(items)),
+        run_batches=lambda batches: _run_pydoclint_batches(root, batches),
+        emit_cache_hit=lambda: emit_check_skip('Pydoclint', reason='cache hit'),
+    )
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+main = typer_app_main(app)

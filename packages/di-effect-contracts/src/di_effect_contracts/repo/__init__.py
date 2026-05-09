@@ -1,1 +1,1 @@
-"""Repository-facing declarations and normalization contracts."""
+"""Repo package boundary."""

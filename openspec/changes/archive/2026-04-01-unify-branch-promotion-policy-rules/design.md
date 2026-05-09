@@ -8,8 +8,13 @@ The repository now has a stable local-first branch model, but branch-role enforc
 in two places:
 
 - `.githooks/pre-push` evaluates local publication intent from git push payloads
-- `scripts/checks/check_branch_promotion_policy.py` evaluates hosted merge-request and pull-request
-  promotion paths
+- Path:
+
+  ```text
+  packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/cli/promotion_policy.py
+  ```
+
+  evaluates hosted merge-request and pull-request promotion paths
 
 The shared policy constants already live in `di_effect_tooling.repo.branch_promotion.policy`, but
 the decision logic is still duplicated at the call sites.
@@ -29,8 +34,7 @@ The helper will expose two narrow surfaces:
 The helper stays pure and side-effect free. Callers keep their own boundary-specific parsing:
 
 - `.githooks/pre-push` still owns stdin parsing, `HEAD` resolution, and override env handling
-- `check_branch_promotion_policy.py` still owns GitHub/GitLab CI env resolution and report
-  rendering
+- `check_branch_promotion_policy.py` still owns GitHub/GitLab CI env resolution and report rendering
 
 ---
 

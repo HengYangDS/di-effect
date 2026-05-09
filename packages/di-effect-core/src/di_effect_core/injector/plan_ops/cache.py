@@ -12,18 +12,10 @@ Boundary: No plan execution or compilation.
 from typing import TYPE_CHECKING
 
 from di_effect_core.computation.core import Computation
-from di_effect_core.injector.resolution import _comp_key
+from di_effect_core.injector.resolution import comp_key
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'comp_cache_key',
-]
-
-# ============================================================================
-# Types and Constants
+# Type Checking
 # ============================================================================
 
 if TYPE_CHECKING:
@@ -35,19 +27,8 @@ if TYPE_CHECKING:
 
 
 def comp_cache_key(injector: 'InjectorContext', computation: Computation) -> object:
-    """Build a stable cache key for computation plan reuse.
-
-    Args:
-        injector (InjectorContext): Injector providing registry and graph metadata.
-        computation (Computation): Computation to key for caching.
-
-    Returns:
-        object: Hashable cache key for plan cache lookup.
-
-    Examples:
-        >>> key = comp_cache_key(injector, computation)
-    """
-    return _comp_key(
+    """Build a stable cache key for computation plan reuse."""
+    return comp_key(
         computation,
         registry_token=id(injector._registry),
         graph_token=id(injector._graph),

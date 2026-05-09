@@ -9,34 +9,34 @@ from typing import Dict
 from typing import List
 from typing import Mapping
 
-from di_effect_data.cdc.checkpoint import build_checkpoint
-from di_effect_data.cdc.checkpoint import build_watermark
-from di_effect_data.cdc.events import normalize_cdc_events
-from di_effect_data.cdc.zipper import apply_cdc_events
-from di_effect_data.checkpoints import FileCheckpointStore
-from di_effect_data.pipeline.steps import step
-from di_effect_data.runtime import RunContext
+from di_effect_data.cdc.events.normalize import normalize_cdc_events
+from di_effect_data.cdc.state.checkpoint import build_checkpoint
+from di_effect_data.cdc.state.checkpoint import build_watermark
+from di_effect_data.cdc.state.zipper import apply_cdc_events
+from di_effect_data.checkpoints.stores.file import FileCheckpointStore
+from di_effect_data.pipeline.dsl.steps import step
+from di_effect_data.runtime.context import RunContext
+from examples.quant_scenarios._daily_factor_pipeline.artifacts.snapshot import _build_cdc_events
+from examples.quant_scenarios._daily_factor_pipeline.artifacts.zipper import _expand_zipper_rows
+from examples.quant_scenarios._daily_factor_pipeline.artifacts.zipper import _load_zipper_state
+from examples.quant_scenarios._daily_factor_pipeline.artifacts.zipper import _save_zipper_state
 from examples.quant_scenarios._daily_factor_pipeline.constants import CHECKPOINT_KEY
 from examples.quant_scenarios._daily_factor_pipeline.constants import TABLE_NAME
 from examples.quant_scenarios._daily_factor_pipeline.factors import _compute_factors
 from examples.quant_scenarios._daily_factor_pipeline.factors import _quality_factor_report
 from examples.quant_scenarios._daily_factor_pipeline.factors import _quality_snapshot_report
 from examples.quant_scenarios._daily_factor_pipeline.runtime import _ts_for
-from examples.quant_scenarios._daily_factor_pipeline.snapshot import _build_cdc_events
 from examples.quant_scenarios._daily_factor_pipeline.types import Event
 from examples.quant_scenarios._daily_factor_pipeline.types import FactorRow
 from examples.quant_scenarios._daily_factor_pipeline.types import Row
-from examples.quant_scenarios._daily_factor_pipeline.zipper import _expand_zipper_rows
-from examples.quant_scenarios._daily_factor_pipeline.zipper import _load_zipper_state
-from examples.quant_scenarios._daily_factor_pipeline.zipper import _save_zipper_state
 from examples.solutions.data_platform._shared._run_context import as_of_ts_from_context
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
-def _make_quality_snapshot_step():
+def _make_quality_snapshot_step() -> object:
     """Make quality snapshot step."""
 
     @step(name='quality_snapshot', inputs=('daily_snapshot',), outputs=('quality_snapshot',))
@@ -46,7 +46,7 @@ def _make_quality_snapshot_step():
     return quality_snapshot
 
 
-def _make_build_cdc_step(*, checkpoint_path: Path, trade_date: str):
+def _make_build_cdc_step(*, checkpoint_path: Path, trade_date: str) -> object:
     """Make build cdc step."""
 
     @step(name='build_cdc', inputs=('daily_snapshot',), outputs=('cdc_payload',))
@@ -74,7 +74,7 @@ def _make_build_cdc_step(*, checkpoint_path: Path, trade_date: str):
     return build_cdc
 
 
-def _make_select_events_step():
+def _make_select_events_step() -> object:
     """Make select events step."""
 
     @step(name='select_events', inputs=('cdc_payload',), outputs=('cdc_events',))
@@ -84,7 +84,7 @@ def _make_select_events_step():
     return select_events
 
 
-def _make_select_checkpoint_step():
+def _make_select_checkpoint_step() -> object:
     """Make select checkpoint step."""
 
     @step(name='select_checkpoint', inputs=('cdc_payload',), outputs=('cdc_checkpoint',))
@@ -94,7 +94,7 @@ def _make_select_checkpoint_step():
     return select_checkpoint
 
 
-def _make_select_watermark_step():
+def _make_select_watermark_step() -> object:
     """Make select watermark step."""
 
     @step(name='select_watermark', inputs=('cdc_payload',), outputs=('cdc_watermark',))
@@ -104,7 +104,7 @@ def _make_select_watermark_step():
     return select_watermark
 
 
-def _make_merge_zipper_step():
+def _make_merge_zipper_step() -> object:
     """Make merge zipper step."""
 
     @step(name='merge_zipper', inputs=('cdc_payload',), outputs=('zipper_rows',))
@@ -114,7 +114,7 @@ def _make_merge_zipper_step():
     return merge_zipper
 
 
-def _make_expand_zipper_step():
+def _make_expand_zipper_step() -> object:
     """Make expand zipper step."""
 
     @step(name='expand_zipper', inputs=('zipper_rows',), outputs=('zipper_expanded',))
@@ -124,7 +124,7 @@ def _make_expand_zipper_step():
     return expand_zipper
 
 
-def _make_compute_factor_step(*, run_context: RunContext, trade_date: str):
+def _make_compute_factor_step(*, run_context: RunContext, trade_date: str) -> object:
     """Make compute factor step."""
 
     @step(name='compute_factor', inputs=('zipper_expanded',), outputs=('factor_payload',))
@@ -135,7 +135,7 @@ def _make_compute_factor_step(*, run_context: RunContext, trade_date: str):
     return compute_factor
 
 
-def _make_select_factor_rows_step():
+def _make_select_factor_rows_step() -> object:
     """Make select factor rows step."""
 
     @step(name='select_factor_rows', inputs=('factor_payload',), outputs=('factor_rows',))
@@ -145,7 +145,7 @@ def _make_select_factor_rows_step():
     return select_factor_rows
 
 
-def _make_quality_factor_step():
+def _make_quality_factor_step() -> object:
     """Make quality factor step."""
 
     @step(name='quality_factor', inputs=('factor_rows',), outputs=('quality_factor',))
@@ -155,7 +155,7 @@ def _make_quality_factor_step():
     return quality_factor
 
 
-def _make_select_factor_stats_step():
+def _make_select_factor_stats_step() -> object:
     """Make select factor stats step."""
 
     @step(name='select_factor_stats', inputs=('factor_payload',), outputs=('factor_stats',))

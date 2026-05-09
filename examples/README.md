@@ -14,10 +14,10 @@ pip install -e packages/di-effect-core
 pip install -e packages/di-effect-data
 
 # Run your first example
-python -m examples.foundations.injector_basics
+di-effect repo workflow examples --example examples.foundations.dependency_injection.injector_basics
 
 # Run complete quantitative pipeline
-python -m examples.quant_scenarios.daily_factor_pipeline
+di-effect repo workflow data-platform examples --include-e2e
 ```
 
 ---
@@ -115,6 +115,9 @@ Layer focus notes:
 - Layer 7: Data quality, lineage tracking, DataHub integration.
 - Layer 8: Local execution, Airflow export, adapter parity.
 - Layer 9: Real-time streaming, cost optimization, compliance auditing.
+- `foundations/` now routes public entrypoints through `dependency_injection/`, `results/`,
+  `effects/`, and `advanced/`.
+- `data_ingestion/` now routes public entrypoints through `connectors/` and `storage/`.
 
 ---
 
@@ -124,20 +127,20 @@ Layer focus notes:
 
 **Focus**: DI, Result, Effect, Computation core concepts
 
-| File                                                               | Concept              | Dependencies    | Scenario              | Lines |
-| ------------------------------------------------------------------ | -------------------- | --------------- | --------------------- | ----- |
-| [`injector_basics.py`](foundations/injector_basics.py)             | DI fundamentals      | None            | Generic services      | ~100  |
-| [`injector_dependencies.py`](foundations/injector_dependencies.py) | Dependency graph     | injector_basics | Dependency chains     | ~120  |
-| [`injector_scopes.py`](foundations/injector_scopes.py)             | Lifecycle management | injector_basics | SINGLETON/TRANSIENT   | ~130  |
-| [`injector_async.py`](foundations/injector_async.py)               | Async DI             | injector_scopes | Concurrent resolution | ~140  |
-| [`result_basics.py`](foundations/result_basics.py)                 | Result fundamentals  | None            | Error handling        | ~120  |
-| [`result_patterns.py`](foundations/result_patterns.py)             | Result composition   | result_basics   | Railway pattern       | ~130  |
-| [`effect_basics.py`](foundations/effect_basics.py)                 | Effect fundamentals  | result_patterns | Lazy computation      | ~140  |
-| [`effect_patterns.py`](foundations/effect_patterns.py)             | Effect composition   | effect_basics   | Effect chains         | ~230  |
-| [`computation_basics.py`](foundations/computation_basics.py)       | Computation wrapper  | effect_basics   | Function wrapping     | ~130  |
-| [`markers_advanced.py`](foundations/markers_advanced.py)           | Advanced markers     | injector_basics | Param/Value/ConfigKey | ~150  |
-| [`lazy_dependencies.py`](foundations/lazy_dependencies.py)         | Circular deps        | injector_basics | Lazy[T]               | ~140  |
-| [`factory.py`](foundations/factory.py)                             | Factory pattern      | injector_basics | Protocol+DI           | ~170  |
+| File                                                                                                         | Concept              | Dependencies    | Scenario              | Lines |
+| ------------------------------------------------------------------------------------------------------------ | -------------------- | --------------- | --------------------- | ----- |
+| [`dependency_injection/injector_basics.py`](foundations/dependency_injection/injector_basics.py)             | DI fundamentals      | None            | Generic services      | ~100  |
+| [`dependency_injection/injector_dependencies.py`](foundations/dependency_injection/injector_dependencies.py) | Dependency graph     | injector_basics | Dependency chains     | ~120  |
+| [`dependency_injection/injector_scopes.py`](foundations/dependency_injection/injector_scopes.py)             | Lifecycle management | injector_basics | SINGLETON/TRANSIENT   | ~130  |
+| [`dependency_injection/injector_async.py`](foundations/dependency_injection/injector_async.py)               | Async DI             | injector_scopes | Concurrent resolution | ~140  |
+| [`results/result_basics.py`](foundations/results/result_basics.py)                                           | Result fundamentals  | None            | Error handling        | ~120  |
+| [`results/result_patterns.py`](foundations/results/result_patterns.py)                                       | Result composition   | result_basics   | Railway pattern       | ~130  |
+| [`effects/effect_basics.py`](foundations/effects/effect_basics.py)                                           | Effect fundamentals  | result_patterns | Lazy computation      | ~140  |
+| [`effects/effect_patterns.py`](foundations/effects/effect_patterns.py)                                       | Effect composition   | effect_basics   | Effect chains         | ~230  |
+| [`effects/computation_basics.py`](foundations/effects/computation_basics.py)                                 | Computation wrapper  | effect_basics   | Function wrapping     | ~130  |
+| [`advanced/markers.py`](foundations/advanced/markers.py)                                                     | Advanced markers     | injector_basics | Param/Value/ConfigKey | ~150  |
+| [`advanced/lazy_dependencies.py`](foundations/advanced/lazy_dependencies.py)                                 | Circular deps        | injector_basics | Lazy[T]               | ~140  |
+| [`advanced/factory.py`](foundations/advanced/factory.py)                                                     | Factory pattern      | injector_basics | Protocol+DI           | ~170  |
 
 **Time Investment**: ~2 hours
 
@@ -162,14 +165,14 @@ Layer focus notes:
 
 | Data Source  | File                                                                | Scenario            | Key Technologies                | Lines |
 | ------------ | ------------------------------------------------------------------- | ------------------- | ------------------------------- | ----- |
-| RDBMS        | [`rdbms_connector.py`](data_ingestion/rdbms_connector.py)           | MySQL/PostgreSQL    | Connection pooling, SQL queries | ~180  |
-| Redis        | [`redis_snapshot.py`](data_ingestion/redis_snapshot.py)             | Real-time snapshots | Pipeline batch reads            | ~160  |
-| DolphinDB    | [`dolphindb_timeseries.py`](data_ingestion/dolphindb_timeseries.py) | Time-series data    | Columnar storage, partitioning  | ~220  |
-| Memmap       | [`memmap_storage.py`](data_ingestion/memmap_storage.py)             | Memory-mapped files | High-performance I/O            | ~150  |
-| Object Store | [`object_store.py`](data_ingestion/object_store.py)                 | S3/OSS/FTP          | Object storage                  | ~200  |
-| Hybrid       | [`hybrid_storage.py`](data_ingestion/hybrid_storage.py)             | DB → Object Store   | Data migration                  | ~190  |
-| DataFrame    | [`dataframe_io.py`](data_ingestion/dataframe_io.py)                 | Pandas integration  | DataFrame I/O                   | ~140  |
-| Database     | [`database.py`](data_ingestion/database.py)                         | Database factory    | Connection management           | ~150  |
+| RDBMS        | [`connectors/rdbms.py`](data_ingestion/connectors/rdbms.py)         | MySQL/PostgreSQL    | Connection pooling, SQL queries | ~180  |
+| Redis        | [`connectors/redis.py`](data_ingestion/connectors/redis.py)         | Real-time snapshots | Pipeline batch reads            | ~160  |
+| DolphinDB    | [`connectors/dolphindb.py`](data_ingestion/connectors/dolphindb.py) | Time-series data    | Columnar storage, partitioning  | ~220  |
+| Memmap       | [`storage/memmap.py`](data_ingestion/storage/memmap.py)             | Memory-mapped files | High-performance I/O            | ~150  |
+| Object Store | [`storage/object_store.py`](data_ingestion/storage/object_store.py) | S3/OSS/FTP          | Object storage                  | ~200  |
+| Hybrid       | [`storage/hybrid.py`](data_ingestion/storage/hybrid.py)             | DB → Object Store   | Data migration                  | ~190  |
+| DataFrame    | [`connectors/dataframe.py`](data_ingestion/connectors/dataframe.py) | Pandas integration  | DataFrame I/O                   | ~140  |
+| Database     | [`connectors/database.py`](data_ingestion/connectors/database.py)   | Database factory    | Connection management           | ~150  |
 
 **Time Investment**: ~2 hours
 
@@ -371,7 +374,7 @@ injector.register(DatabaseConnection, scope=Scope.SINGLETON)
 # ✅ Created once, reused everywhere (40-60% faster)
 ```
 
-**See**: [`foundations/injector_scopes.py`](foundations/injector_scopes.py)
+**See**: [`foundations/dependency_injection/injector_scopes.py`][ref-1]
 
 ### Tip 2: Leverage Parallel Pipeline Execution
 
@@ -417,7 +420,7 @@ class Service:
         self.logger = logger  # Direct access
 ```
 
-**See**: [`foundations/lazy_dependencies.py`](foundations/lazy_dependencies.py)
+**See**: [`foundations/advanced/lazy_dependencies.py`](foundations/advanced/lazy_dependencies.py)
 
 ### Tip 4: Batch CDC Event Processing
 
@@ -436,8 +439,7 @@ for i in range(0, len(cdc_events), batch_size):
     process_batch(batch)  # 10-50x faster
 ```
 
-**See**:
-[`quant_scenarios/daily_factor_pipeline.py`](quant_scenarios/daily_factor_pipeline.py)
+**See**: [`quant_scenarios/daily_factor_pipeline.py`](quant_scenarios/daily_factor_pipeline.py)
 (apply_cdc_events)
 
 ### Tip 5: Profile Before Optimizing
@@ -465,9 +467,7 @@ stats.print_stats(20)  # Top 20 slowest functions
 - > 10ms per call AND >100 calls/sec, OR
 - User-facing latency >100ms
 
-**See**:
-[`notebooks/quickstart/production_patterns.ipynb`](notebooks/quickstart/production_patterns.ipynb)
-(Pattern 5)
+**See**: [`notebooks/quickstart/production_patterns.ipynb`][ref-2] (Pattern 5)
 
 ### Performance Benchmarks
 
@@ -519,11 +519,25 @@ Use Effect for business logic, Computation for injectable components.
 
 ```bash
 # Individual example
-python -m examples.foundations.injector_basics
+di-effect repo workflow examples --example examples.foundations.dependency_injection.injector_basics
 
 # All foundations examples
-cd examples/foundations
-for f in *.py; do python -m examples.foundations.${f%.py}; done
+for module in \
+  examples.foundations.dependency_injection.injector_basics \
+  examples.foundations.dependency_injection.injector_dependencies \
+  examples.foundations.dependency_injection.injector_providers \
+  examples.foundations.dependency_injection.injector_scopes \
+  examples.foundations.dependency_injection.injector_async \
+  examples.foundations.results.result_basics \
+  examples.foundations.results.result_patterns \
+  examples.foundations.effects.effect_basics \
+  examples.foundations.effects.effect_patterns \
+  examples.foundations.effects.computation_basics \
+  examples.foundations.advanced.factory \
+  examples.foundations.advanced.markers \
+  examples.foundations.advanced.lazy_dependencies; do
+  di-effect repo workflow examples --example "$module"
+done
 
 # Run tests
 pytest tests/integration/examples/ -v
@@ -535,11 +549,10 @@ pytest tests/integration/examples/ -v
 
 ### Documentation
 
-- [Architecture Overview](../docs/guides/data-platform/README.md#data-platform---overview)
+- [Architecture Overview][ref-3]
 - [Spec/Plan/Runner Protocol](../docs/guides/data-platform/spec-plan-runner.md)
 - [ADR-034: Pipeline DSL](../docs/adr/accepted/adr-034-pipeline-dsl-specification.md)
-- [ADR-035: Orchestration Adapter
-  Contract](../docs/adr/accepted/adr-035-orchestration-adapter-contract.md)
+- [ADR-035: Orchestration Adapter Contract][ref-4]
 
 ### External Resources
 
@@ -564,3 +577,8 @@ When adding new examples:
 **Test Coverage**: 8/8 integration tests passing (100%)
 
 **Quality**: Production-grade quantitative data platform reference implementations
+
+[ref-1]: foundations/dependency_injection/injector_scopes.py
+[ref-2]: notebooks/quickstart/production_patterns.ipynb
+[ref-3]: ../docs/guides/data-platform/README.md#data-platform---overview
+[ref-4]: ../docs/adr/accepted/adr-035-orchestration-adapter-contract.md

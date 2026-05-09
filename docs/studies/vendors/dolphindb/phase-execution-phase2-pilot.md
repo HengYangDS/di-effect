@@ -31,10 +31,12 @@ Gate:
 
 - L1/L2 targets met, availability and recovery drills pass
 - governance and audit checks complete (per GOV-04.07 in
-  [../../platform/governance/release-release-acceptance.md](../../platform/governance/release-release-acceptance.md),
-  GOV-06.07 in
-  [../../platform/governance/sla-sla-baselines.md](../../platform/governance/sla-sla-baselines.md))
+  [../../platform/governance/release-release-acceptance.md][ref-1], GOV-06.07 in
+  [../../platform/governance/sla-sla-baselines.md][ref-2])
 
 Timebox:
 
 - at least one full trading month or two release cycles
+
+[ref-1]: ../../platform/governance/release-release-acceptance.md
+[ref-2]: ../../platform/governance/sla-sla-baselines.md

@@ -3,8 +3,9 @@
 **Up:** [..](README.md)
 
 - **Last Updated**: 2026-02-20 **Category**: 04 - Release Management **Documents**:
-  release-release-acceptance.md, release-delivery-package.md, release-maturity.md, release-performance-replay.md,
-  release-cost-attribution.md, release-billing-capacity.md, release-replay-orchestration.md
+  release-release-acceptance.md, release-delivery-package.md, release-maturity.md,
+  release-performance-replay.md, release-cost-attribution.md, release-billing-capacity.md,
+  release-replay-orchestration.md
 
 Release gates, evidence packs, and deployment standards.
 

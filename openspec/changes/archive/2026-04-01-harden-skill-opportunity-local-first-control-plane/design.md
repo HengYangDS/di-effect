@@ -4,9 +4,9 @@
 
 ## Decision
 
-Promote the already-implemented local-first behavior into the existing
-`control-plane-coordination`, `provider-boundaries`, `proof-lane-execution`, and
-`schedule-maintenance` capabilities instead of inventing a parallel opportunity-sync capability.
+Promote the already-implemented local-first behavior into the existing `control-plane-coordination`,
+`provider-boundaries`, `proof-lane-execution`, and `schedule-maintenance` capabilities instead of
+inventing a parallel opportunity-sync capability.
 
 ---
 
@@ -14,9 +14,9 @@ Promote the already-implemented local-first behavior into the existing
 
 The runtime and tests already moved. The remaining gap is governance.
 
-Without a spec update, future work can easily reintroduce hosted-tracker assumptions because the
-live capability language still implies that GitLab/YouTrack may be the ordinary source of truth
-for opportunity sync and unattended schedule flows.
+Without a spec update, future work can reintroduce hosted-tracker assumptions because the live
+capability language still implies that GitLab/YouTrack may be the ordinary source of truth for
+opportunity sync and unattended schedule flows.
 
 The new behavior has two distinct contracts that both need to stay stable:
 
@@ -71,7 +71,7 @@ those existing capabilities rather than a new isolated surface.
   verifies fresh discovery and sync reports, and summarizes preview, refresh, and skip buckets
 - missing or stale reports fail the bundle; warning-only discovery inputs remain visible but
   non-fatal when freshness is intact
-- `manage_temporal_schedules` and Temporal static summary/details propagate
+- `scripts.maintenance.temporal.schedules` and Temporal static summary/details propagate
   `skill_discovery_status` and `skill_discovery_inputs_status` for eligible jobs only
 - doctor output escalates missing reports and blocking degraded inputs, while advisory warning
   inputs stay visible in metadata without failing health on their own
@@ -81,6 +81,6 @@ those existing capabilities rather than a new isolated surface.
 ## Validation Plan
 
 - run `openspec validate --changes`
-- run `python -m scripts.checks.check_openspec_change_completeness`
-- run `python -m scripts.run.run_policy --mode fast --changed-only`
+- run `di-effect repo openspec check change-completeness`
+- run `di-effect policy run --mode fast --changed-only`
 - run `git diff --check`

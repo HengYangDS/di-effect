@@ -7,14 +7,14 @@
 ### Requirement: Guarded Task Worktree Retirement Preserves Local Recovery
 
 The repository MUST provide one explicit local-first task-worktree retirement surface that removes
-only clean landed linked task worktrees and archives the backing local `task/*` ref before
-optional local ref deletion.
+only clean landed linked task worktrees and archives the backing local `task/*` ref before optional
+local ref deletion.
 
 #### Scenario: retirement removes one clean landed task worktree and preserves the local ref by default
 
 - GIVEN `task/example-fix` is checked out in an active linked worktree
 - AND local `dev` already contains the task branch commit ancestry
-- WHEN the operator runs `python -m scripts.git.retire_task_worktree task/example-fix`
+- WHEN the operator runs `di-effect repo task-worktree retire task/example-fix`
 - THEN the runtime MUST remove the linked task worktree
 - AND it MUST archive the local `task/example-fix` ref into an off-repo preservation batch
 - AND it MUST leave the local ref intact unless `--delete` was explicitly requested

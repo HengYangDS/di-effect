@@ -12,9 +12,9 @@ Static layer direction and allowed dependency edges.
 
 ### Requirement: Layer Terminology Stays Core-Semantic
 
-The system MUST reserve `layer` terminology for accepted semantic layers inside `di-effect-core`
-and MUST validate repository-wide static imports through typed source and target contracts rather
-than through one package-tier ladder.
+The system MUST reserve `layer` terminology for accepted semantic layers inside `di-effect-core` and
+MUST validate repository-wide static imports through typed source and target contracts rather than
+through one package-tier ladder.
 
 #### Scenario: Core semantic layers remain explicit
 
@@ -43,25 +43,24 @@ than through one package-tier ladder.
 
 #### Scenario: Non-package import direction uses typed source scopes
 
-- GIVEN a file under [`tests/`](../../../tests/), [`examples/`](../../../examples/),
-  [`scripts/`](../../../scripts/README.md), or [`tools/`](../../../tools/README.md) imports an
-  internal package
+- GIVEN a file under [`tests/`](../../../tests/), [`examples/`](../../../examples/), package-owned
+  command-plane sources, or [`tools/`](../../../tools/README.md) imports an internal package
 - WHEN repository policy evaluates that import
 - THEN the source MUST resolve through a typed source scope bound to RepoOS asset kind and surface
   role metadata
-- AND the allowed targets MUST come from an explicitly authored import-boundary contract rather
-  than from a global layer ladder
+- AND the allowed targets MUST come from an explicitly authored import-boundary contract rather than
+  from a global layer ladder
 
 ### Requirement: Compatibility Wrapper Surfaces Preserve Stable Exports
 
-Repo-local compatibility wrappers and legacy module surfaces MUST continue to expose compatibility
-names that governed callers and proofs still import after helper ownership narrows behind deeper
-modules.
+Repo-local compatibility wrappers and deprecated module surfaces MUST continue to expose
+compatibility names that governed callers still import, and command-plane surfaces MUST continue to
+expose the tracked root CLI entrypoints, after helper ownership narrows behind deeper modules.
 
 #### Scenario: runtime wrappers keep stable compatibility names after helper refactors
 
-- GIVEN repo-local callers import `scripts.run.run_policy`,
-  `di_effect_tooling.mcp.runtime.clients`, or `di_effect_stdlib.logging.core`
+- GIVEN repo-local callers invoke `di-effect policy run`, or import
+  `di_effect_tooling.mcp.runtime.host.clients` and `di_effect_stdlib.logging.core`
 - WHEN helper ownership narrows behind lint, config, or typing modules
 - THEN those wrapper surfaces MUST continue to expose the compatibility names that governed callers
   and proofs still target
@@ -76,7 +75,8 @@ surface directly instead of introducing second shared passthrough wrappers.
 #### Scenario: governed surface reuses the canonical owner directly
 
 - GIVEN a governed compatibility capability is registered to a canonical owner such as
-  `di_effect_compat.metadata.entry_points` or `di_effect_core.concurrency.asyncio.to_thread`
+  `di_effect_compat.packaging.metadata.entry_points` or
+  `di_effect_core.concurrency.asyncio.to_thread`
 - WHEN another governed package, script, tool, or example surface needs that capability
 - THEN it MUST call the canonical owner surface directly
 - AND it MUST NOT add a second shared passthrough wrapper that only forwards parameters unchanged

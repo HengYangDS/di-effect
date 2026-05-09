@@ -32,5 +32,8 @@
 
 ## Validation
 
-- [x] 2.1 Run `python -m pytest --no-cov tests/unit/scripts/test_pre_push_hook.py tests/unit/scripts/test_check_branch_promotion_policy.py`.
-- [x] 2.2 Commit through the pre-commit gate and integrate the task worktree through `integration/dev`.
+- [x] 2.1 Run
+  `di-effect test run --pytest-args "--no-cov tests/unit/di_effect_tooling/repo/
+  tests/unit/di_effect_tooling/repo/branch_promotion/"`.
+- [x] 2.2 Commit through the pre-commit gate and integrate the task worktree through
+  `integration/dev`.

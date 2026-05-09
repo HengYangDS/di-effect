@@ -6,7 +6,8 @@
 - **Decision Date**: 2026-02-26
 - **Updated**: 2026-02-27
 - **Latest Version**: 1.1
-- **Scope**: [di-effect-data](../../../packages/di-effect-data/README.md) / Extension / IR + Governance
+- **Scope**: [di-effect-data](../../../packages/di-effect-data/README.md) / Extension / IR +
+  Governance
 - **Constraints**: See [Constraints](#constraints)
 - **Last Updated**: 2026-03-01
 - **Reference map**: [ADR Index](../adr-index.md)
@@ -15,9 +16,7 @@
 > the core runtime semantics
 > ([`Result`](../../../packages/di-effect-core/src/di_effect_core/result/base.py) /
 > [`Effect`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py) /
-> [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py) /
-> [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py)) remain
-> unchanged.
+> [`Computation`][ref-1] / [`Injector`][ref-2]) remain unchanged.
 >
 > **Ops Note**: Dual-path execution has been retired; IR emission is mandatory.
 >
@@ -74,11 +73,10 @@ execution (Python + Rust) and audit-grade governance without changing core seman
 
 ### Assumptions
 
-- Initial implementation is Python-first; Rust is optional for acceleration later.
+- Initial implementation is Python-first; Rust is optional for future acceleration.
 - Substrait coverage starts with a minimal logical subset and expands over time.
-- Core runtime semantics remain unchanged
-  ([ADR-002](adr-002-effect-five-layer.md), [ADR-023](adr-023-result-type-definition.md),
-  [ADR-028](adr-028-error-channel-policy.md)).
+- Core runtime semantics remain unchanged ([ADR-002](adr-002-effect-five-layer.md),
+  [ADR-023](adr-023-result-type-definition.md), [ADR-028](adr-028-error-channel-policy.md)).
 
 ### Non-Goals
 
@@ -99,13 +97,12 @@ duplicate target values here.
 - **Core boundary**: No changes to
   [`Result`](../../../packages/di-effect-core/src/di_effect_core/result/base.py) /
   [`Effect`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py) /
-  [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py) /
-  [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) semantics.
+  [`Computation`][ref-3] / [`Injector`][ref-4] semantics.
 - **Optional deps**: Heavy dependencies must remain in extensions or extras.
-- **SSOT**: Policy keys are owned by [`di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml) and
-  [Policy DSL - Metadata Keys](../../guides/data-platform/appendix.md#policy-dsl---metadata-keys).
-- **Documentation**: New SSOT docs must be registered in [REGISTRY - Document Registry
-  (SSOT)](../../operations/registry-guide.md).
+- **SSOT**: Policy keys are owned by [`di_effect_data/pkgdata/policy/registry.toml`][ref-5] and
+  [Policy DSL - Metadata Keys][ref-6].
+- **Documentation**: New SSOT docs must be registered in
+  [REGISTRY - Document Registry (SSOT)](../../operations/registry-guide.md).
 
 ---
 
@@ -180,7 +177,6 @@ execution path.
 - **Development cost**: Medium-high initial investment, reduced long-term drift.
 - **Maintenance cost**: Medium, driven by adapter updates and schema evolution.
 - **Impact scope**: [di-effect-data](../../../packages/di-effect-data/README.md),
-  [di-effect-dataeng](../../../packages/di-effect-dataeng/README.md),
   [di-effect-governance](../../../packages/di-effect-governance/README.md), adapters.
 
 ---
@@ -207,8 +203,7 @@ switch; failures in IR emission are treated as errors.
 - [ADR-034](adr-034-pipeline-dsl-specification.md): Pipeline DSL Extension Contract
 - [ADR-035](adr-035-orchestration-adapter-contract.md): Orchestration Adapter Contract
 - [ADR-027](adr-027-hook-contracts.md): Hook Contracts and Event Taxonomy
-- **SSOT**: [Data Platform - Spec/Plan/Runner
-  Architecture](../../guides/data-platform/spec-plan-runner.md)
+- **SSOT**: [Data Platform - Spec/Plan/Runner Architecture][ref-7]
 
 ---
 
@@ -218,3 +213,11 @@ switch; failures in IR emission are treated as errors.
 | ------- | ---------- | ------------------------------------------------ |
 | 1.1     | 2026-02-27 | Remove dual-path IR modes; IR emission mandatory |
 | 1.0     | 2026-02-26 | Initial IR foundation and audit envelope         |
+
+[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
+[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
+[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
+[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
+[ref-5]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[ref-6]: ../../guides/data-platform/appendix.md#policy-dsl---metadata-keys
+[ref-7]: ../../guides/data-platform/spec-plan-runner.md

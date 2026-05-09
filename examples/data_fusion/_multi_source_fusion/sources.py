@@ -10,21 +10,21 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_adapters.database.sql.builders.statements import build_create_table_sql
+from di_effect_adapters.database.sql.builders.statements import build_drop_table_sql
+from di_effect_adapters.database.sql.builders.statements import build_insert_sql
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
-from di_effect_db.sql_builder import build_create_table_sql
-from di_effect_db.sql_builder import build_drop_table_sql
-from di_effect_db.sql_builder import build_insert_sql
 from examples.data_fusion._multi_source_fusion.types import Row
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 FAKER = optional('faker')
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 

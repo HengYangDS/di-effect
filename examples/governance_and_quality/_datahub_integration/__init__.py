@@ -1,1 +1,1 @@
-"""Internal modules for the DataHub integration example."""
+"""Datahub Integration package boundary."""

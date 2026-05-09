@@ -14,9 +14,8 @@
 > **Boundary Statement**: This ADR defines the error channel policy for di-effect-core (exceptions
 > vs Result); domain error modeling and external exception hierarchies are out of scope.
 >
-> **Ops Note**: Result semantics are SSOT in
-> [ADR-023](adr-023-result-type-definition.md); framework exceptions are SSOT in
-> [ADR-007](adr-007-exceptions-implementation.md).
+> **Ops Note**: Result semantics are SSOT in [ADR-023](adr-023-result-type-definition.md); framework
+> exceptions are SSOT in [ADR-007](adr-007-exceptions-implementation.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -96,24 +95,20 @@ This ADR defines which budgets apply.
   [ADR-023](adr-023-result-type-definition.md).
 - **Exception Hierarchy**: Framework exceptions are SSOT in
   [ADR-007](adr-007-exceptions-implementation.md).
-- **Safe encoding**: Structured logs use
-  [ADR-026](adr-026-serialization-strategy.md) safe encoding.
-- **Hook safety**: Hook errors are swallowed
-  ([ADR-027](adr-027-hook-contracts.md)).
+- **Safe encoding**: Structured logs use [ADR-026](adr-026-serialization-strategy.md) safe encoding.
+- **Hook safety**: Hook errors are swallowed ([ADR-027](adr-027-hook-contracts.md)).
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-1] for simple value
+  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 
 **Continued**:
 
-- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
+- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
+  bespoke frameworks.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -133,23 +128,21 @@ failures, with explicit conversion at defined boundaries only.
 
 ### Error Channel Matrix - SSOT
 
-| Scenario                                | Channel        | Notes                                                                                                                                                           |
-| --------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| DI misconfiguration (missing binding)   | Exception      | Raise [`DependencyNotFoundError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/missing.py) ([ADR-007](adr-007-exceptions-implementation.md))  |
-| Scope mismatch / version conflict       | Exception      | Raise [`ContractError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/contract.py) ([ADR-007](adr-007-exceptions-implementation.md))           |
-| Optional dependency missing / mismatch  | Exception      | Raise [`DependencyError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/optional.py) ([ADR-025](adr-025-optional-dependencies.md))             |
-| Config validation failure               | Exception      | Raise config-specific [`ConfigError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/config.py) ([ADR-021](adr-021-config-dsl-syntax-sugar.md)) |
-| Domain/business validation failure      | Result Failure | Return [`Result.failure`](../../../packages/di-effect-core/src/di_effect_core/result/base.py) ([ADR-023](adr-023-result-type-definition.md))                    |
-| User function throws (explicit capture) | Result Failure | Capture via [`attempt`](../../../packages/di-effect-core/src/di_effect_core/result/safe.py) ([ADR-023](adr-023-result-type-definition.md))                      |
-| Hook or plugin failures                 | Swallowed      | Never propagate ([ADR-027](adr-027-hook-contracts.md))                                                                                                          |
+| Scenario                                | Channel        | Notes                                                                                                                                                                         |
+| --------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DI misconfiguration (missing binding)   | Exception      | Raise [`DependencyNotFoundError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/missing.py) ([ADR-007](adr-007-exceptions-implementation.md))     |
+| Scope mismatch / version conflict       | Exception      | Raise [`ContractError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/configuration/violation.py) ([ADR-007](adr-007-exceptions-implementation.md))          |
+| Optional dependency missing / mismatch  | Exception      | Raise [`DependencyError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/optional.py) ([ADR-025](adr-025-optional-dependencies.md))                |
+| Config validation failure               | Exception      | Raise config-specific [`ConfigError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/configuration/config.py) ([ADR-021](adr-021-config-dsl-syntax-sugar.md)) |
+| Domain/business validation failure      | Result Failure | Return [`Result.failure`](../../../packages/di-effect-core/src/di_effect_core/result/base.py) ([ADR-023](adr-023-result-type-definition.md))                                  |
+| User function throws (explicit capture) | Result Failure | Capture via [`attempt`](../../../packages/di-effect-core/src/di_effect_core/result/safe.py) ([ADR-023](adr-023-result-type-definition.md))                                    |
+| Hook or plugin failures                 | Swallowed      | Never propagate ([ADR-027](adr-027-hook-contracts.md))                                                                                                                        |
 
 **Notes**:
 
-- [`Injector.run`](../../../packages/di-effect-core/src/di_effect_core/injector/core.py) returns
-  `Result[E, T]` for business errors and raises framework exceptions
+- [`Injector.run`][ref-3] returns `Result[E, T]` for business errors and raises framework exceptions
   ([ADR-004](adr-004-di-run-return.md)).
-- Framework exceptions must inherit from
-  [`di_effect_core.exceptions.Error`](../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py).
+- Framework exceptions must inherit from [`di_effect_core.exceptions.Error`][ref-4].
 - Result failures are values; exceptions are control flow only for framework errors.
 - Framework error payloads must include key identity and resolution path when available.
 
@@ -276,8 +269,8 @@ exceptions by default.
 ### Design Prototypes - Representative Examples
 
 ```python
-from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.injector.core import Injector
+from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.result.base import Result
 
 
@@ -307,3 +300,8 @@ def price_handler() -> Result[Exception, int]:
 | ------- | ---------- | -------------------------------------------- |
 | 1.1     | 2026-02-28 | Doc maintenance: update Result import paths. |
 | 1.0     | 2026-01-26 | Initial version                              |
+
+[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
+[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/foundation/base.py

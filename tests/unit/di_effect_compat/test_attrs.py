@@ -4,38 +4,33 @@
 # Imports
 # ============================================================================
 
-import types
 import typing
 
-import di_effect_compat.attrs as compat_attrs
+import pytest
 
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def _reset_generic_slots_cache() -> None:
-    """Reset generic slots cache."""
-    compat_attrs._supports_generic_slots.cache_clear()
-
+import di_effect_compat.runtime.attrs as compat_attrs
+from di_effect_core.types import T
+from tests._namespace import TestNamespace
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_is_generic_subclass_handles_non_class():
+def test_is_generic_subclass_handles_non_class() -> None:
     assert compat_attrs._is_generic_subclass(object()) is False
 
 
-def test_is_generic_subclass_handles_non_type_generic(monkeypatch):
+def test_is_generic_subclass_handles_non_type_generic(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(typing, 'Generic', 123)
     assert compat_attrs._is_generic_subclass(str) is False
 
 
-def test_is_generic_subclass_handles_subclasscheck_typeerror(monkeypatch):
+def test_is_generic_subclass_handles_subclasscheck_typeerror(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     class GenericSentinelMeta(type):
-        def __subclasscheck__(cls, subclass):
+        def __subclasscheck__(cls, subclass: object) -> bool:
             raise TypeError('boom')
 
     class GenericSentinel(metaclass=GenericSentinelMeta):
@@ -48,15 +43,14 @@ def test_is_generic_subclass_handles_subclasscheck_typeerror(monkeypatch):
     assert compat_attrs._is_generic_subclass(Sample) is False
 
 
-def test_apply_slots_policy_respects_explicit_slots():
+def test_apply_slots_policy_respects_explicit_slots() -> None:
     options = {'slots': True, 'repr': False}
     result = compat_attrs._apply_slots_policy(str, options)
     assert result is options
 
 
-def test_slots_policy_disables_generic_when_unsupported(monkeypatch):
+def test_slots_policy_disables_generic_when_unsupported(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(compat_attrs, '_supports_generic_slots', lambda: False)
-    T = typing.TypeVar('T')
 
     @compat_attrs.define
     class GenericDefine(typing.Generic[T]):
@@ -75,7 +69,7 @@ def test_slots_policy_disables_generic_when_unsupported(monkeypatch):
     assert '__slots__' not in GenericMutable.__dict__
 
 
-def test_slots_policy_keeps_slots_for_non_generic(monkeypatch):
+def test_slots_policy_keeps_slots_for_non_generic(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(compat_attrs, '_supports_generic_slots', lambda: False)
 
     @compat_attrs.define
@@ -95,35 +89,35 @@ def test_slots_policy_keeps_slots_for_non_generic(monkeypatch):
     assert '__slots__' in PlainMutable.__dict__
 
 
-def test_supports_generic_slots_false_on_typeerror(monkeypatch):
-    _reset_generic_slots_cache()
+def test_supports_generic_slots_false_on_typeerror(monkeypatch: pytest.MonkeyPatch) -> None:
+    compat_attrs._supports_generic_slots.cache_clear()
 
-    def _fail(*args, **kwargs):
+    def _fail(*args: object, **kwargs: object) -> typing.NoReturn:
         raise TypeError('unsupported')
 
-    monkeypatch.setattr(compat_attrs, '_attrs', types.SimpleNamespace(define=_fail))
+    monkeypatch.setattr(compat_attrs, '_attrs', TestNamespace(define=_fail))
     assert compat_attrs._supports_generic_slots() is False
-    _reset_generic_slots_cache()
+    compat_attrs._supports_generic_slots.cache_clear()
 
 
-def test_supports_generic_slots_true(monkeypatch):
-    _reset_generic_slots_cache()
+def test_supports_generic_slots_true(monkeypatch: pytest.MonkeyPatch) -> None:
+    compat_attrs._supports_generic_slots.cache_clear()
 
-    def _define(*_args, **_kwargs):
-        def decorator(cls):
+    def _define(*_args: object, **_kwargs: object) -> object:
+        def decorator(cls: object) -> object:
             return cls
 
         return decorator
 
-    monkeypatch.setattr(compat_attrs, '_attrs', types.SimpleNamespace(define=_define))
+    monkeypatch.setattr(compat_attrs, '_attrs', TestNamespace(define=_define))
     assert compat_attrs._supports_generic_slots() is True
-    _reset_generic_slots_cache()
+    compat_attrs._supports_generic_slots.cache_clear()
 
 
-def test_wrap_attrs_factory_passes_through_non_class():
+def test_wrap_attrs_factory_passes_through_non_class() -> None:
     calls = {}
 
-    def factory(*args, **kwargs):
+    def factory(*args: object, **kwargs: object) -> str:
         calls['args'] = args
         calls['kwargs'] = kwargs
         return 'ok'
@@ -134,7 +128,7 @@ def test_wrap_attrs_factory_passes_through_non_class():
     assert calls['kwargs'] == {'flag': True}
 
 
-def test_define_decorator_path():
+def test_define_decorator_path() -> None:
     decorator = compat_attrs.define()
 
     @decorator

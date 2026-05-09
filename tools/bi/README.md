@@ -10,15 +10,15 @@ Registry posture: `exploratory` tier, `manual` proof lane, opt-in only.
 
 - Metabase compose: [`docker-compose.metabase.yml`](docker-compose.metabase.yml)
 - Superset compose: [`docker-compose.superset.yml`](docker-compose.superset.yml)
-- Helper script: [`scripts/run_superset.sh`](scripts/run_superset.sh)
+- Superset runtime command: `di-effect tools bi superset run`
 
 ---
 
 ## Start
 
 ```bash
-docker compose --env-file .config/env/tools/.env.tools.local -f tools/bi/docker-compose.superset.yml up -d
-docker compose --env-file .config/env/tools/.env.tools.local -f tools/bi/docker-compose.metabase.yml up -d
+di-effect tools stacks up bi --variant superset
+di-effect tools stacks up bi --variant metabase
 ```
 
 ---
@@ -26,8 +26,8 @@ docker compose --env-file .config/env/tools/.env.tools.local -f tools/bi/docker-
 ## Stop
 
 ```bash
-docker compose --env-file .config/env/tools/.env.tools.local -f tools/bi/docker-compose.superset.yml down
-docker compose --env-file .config/env/tools/.env.tools.local -f tools/bi/docker-compose.metabase.yml down
+di-effect tools stacks down bi --variant superset
+di-effect tools stacks down bi --variant metabase
 ```
 
 ---

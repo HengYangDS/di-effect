@@ -12,32 +12,12 @@ Boundary: No policy or IO.
 from typing import Optional
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'normalize_char',
-    'normalize_optional_char',
-]
-
-# ============================================================================
 # Public API
 # ============================================================================
 
 
 def normalize_char(value: object, *, field: str = 'char') -> str:
-    """Normalize a single-character string value.
-
-    Args:
-        value (object): Value to normalize, string or string-coercible.
-        field (str): Field name used in error messages.
-
-    Returns:
-        str: Single-character string.
-
-    Raises:
-        ValueError: If the value is None or not a single character.
-    """
+    """Normalize a single-character string value."""
     if value is None:
         raise ValueError(f'{field} cannot be None')
     text = value if isinstance(value, str) else str(value)
@@ -47,15 +27,7 @@ def normalize_char(value: object, *, field: str = 'char') -> str:
 
 
 def normalize_optional_char(value: object, *, field: str = 'char') -> Optional[str]:
-    """Normalize a single-character string or return None.
-
-    Args:
-        value (object): Value to normalize, string or string-coercible.
-        field (str): Field name used in error messages.
-
-    Returns:
-        Optional[str]: Single-character string or None when missing.
-    """
+    """Normalize a single-character string or return None."""
     if value is None:
         return None
     return normalize_char(value, field=field)

@@ -1,7 +1,7 @@
 """Constants for the fundamental PIT example."""
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 PIPELINE_NAME = 'a_share_fundamental_pit'

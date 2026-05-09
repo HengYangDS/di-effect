@@ -9,8 +9,9 @@ Boundary: No sink selection beyond configured backends.
 # Imports
 # ============================================================================
 
+import importlib
 import sys
-from typing import Any
+from typing import Dict
 from typing import List
 from typing import Optional
 from typing import TextIO
@@ -18,70 +19,42 @@ from typing import cast
 
 from typing_extensions import Protocol
 
-from di_effect_core.optional.core import optional
-from di_effect_stdlib.logging._shared import _level_to_int
-from di_effect_stdlib.logging._state import _state
-from di_effect_stdlib.logging.processors import Processor as LoggingProcessor
-from di_effect_stdlib.logging.processors import _build_default_processors
-
-# ============================================================================
-# Dependency Guard
-# ============================================================================
-
-_STRUCTLOG = optional('structlog')
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'BoundLogger',
-    'FilteringBoundLogger',
-    'Processor',
-    'configure',
-    'configure_defaults',
-    'get_logger',
-    'reset_defaults',
-    'configure_production',
-    'configure_development',
-    'set_auto_configure',
-]
+import di_effect_compat.runtime.attrs as attrs
+from di_effect_stdlib.logging.backends.dependencies import logging_optional_dependency
+from di_effect_stdlib.logging.backends.registry import DEPENDENCY_STRUCTLOG
+from di_effect_stdlib.logging.runtime.levels import level_to_int
+from di_effect_stdlib.logging.runtime.processors import Processor as LoggingProcessor
+from di_effect_stdlib.logging.runtime.processors import StructlogProcessorModule
+from di_effect_stdlib.logging.runtime.processors import build_default_processors
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
 try:
-    from structlog.typing import FilteringBoundLogger
-    from structlog.typing import Processor
+    _structlog_typing = importlib.import_module('structlog.typing')
 except ImportError:
-    FilteringBoundLogger = Any
-    Processor = LoggingProcessor
+    _structlog_typing = sys.modules.get('structlog.typing')
+FilteringBoundLogger = (
+    _structlog_typing.FilteringBoundLogger if _structlog_typing is not None else object
+)
+Processor = _structlog_typing.Processor if _structlog_typing is not None else LoggingProcessor
+_STRUCTLOG = logging_optional_dependency(DEPENDENCY_STRUCTLOG)
+
+# ============================================================================
+# Protocols
+# ============================================================================
 
 
 class BoundLogger(Protocol):
     """Minimal structured logger protocol at the optional-dependency boundary."""
 
-    def bind(self, **new_values: Any) -> 'BoundLogger':
-        """Return a logger with additional bound context.
-
-        Args:
-            **new_values (Any): Context values to bind to the logger.
-
-        Returns:
-            BoundLogger: Logger carrying the additional context.
-        """
+    def bind(self, **new_values: object) -> 'BoundLogger':
+        """Return a logger with additional bound context."""
         ...
 
-    def __getattr__(self, name: str) -> Any:
-        """Return a logging method or attribute exposed by the backend logger.
-
-        Args:
-            name (str): Attribute name requested from the logger.
-
-        Returns:
-            Any: Backend logger attribute or bound logging method.
-        """
+    def __getattr__(self, name: str) -> object:
+        """Return a logging method or attribute exposed by the backend logger."""
         ...
 
 
@@ -97,43 +70,23 @@ def configure(
     stream: TextIO = sys.stdout,
     processors: Optional[List[LoggingProcessor]] = None,
     safe_encode_values: bool = True,
-    **kwargs: Any,
+    **kwargs: object,
 ) -> None:
-    """Configure structlog globally (SSOT).
-
-    Args:
-        log_level (str): Logging level ('DEBUG', 'INFO', 'WARNING', 'ERROR')
-        json_output (bool): Use JSON renderer (True) or console renderer (False)
-        pretty (bool): Pretty-print JSON (only if json_output=True)
-        stream (TextIO): Output stream (default: stdout)
-        processors (Optional[List[Processor]]): Custom processor list (overrides defaults)
-        safe_encode_values (bool): Encode event values via core safe_encode.
-        **kwargs (Any): Additional arguments passed to structlog.configure()
-
-    Examples:
-        # Production (JSON, compact)
-        configure(log_level='INFO', json_output=True, pretty=False)
-
-        # Development (colored console)
-        configure(log_level='DEBUG', json_output=False)
-
-        # Custom processors
-        configure(processors=[
-            structlog.processors.TimeStamper(fmt="iso"),
-            structlog.processors.JSONRenderer(),
-        ])
-    """
+    """Configure structlog globally (SSOT)."""
     structlog_mod = _STRUCTLOG.require('di_effect_stdlib.logging.core')
 
     if processors is None:
-        processors = _build_default_processors(
-            structlog_mod, json_output, pretty, safe_encode_values
+        processors = build_default_processors(
+            cast(StructlogProcessorModule, structlog_mod),
+            json_output,
+            pretty,
+            safe_encode_values,
         )
 
     # noinspection PyArgumentList
     structlog_mod.configure(
         processors=processors,
-        wrapper_class=structlog_mod.make_filtering_bound_logger(_level_to_int(log_level)),
+        wrapper_class=structlog_mod.make_filtering_bound_logger(level_to_int(log_level)),
         context_class=dict,
         logger_factory=structlog_mod.PrintLoggerFactory(file=stream),
         cache_logger_on_first_use=True,
@@ -152,54 +105,30 @@ def configure_defaults(
     safe_encode_values: bool = True,
     *,
     auto_configure: bool = True,
-    **kwargs: Any,
+    **kwargs: object,
 ) -> None:
-    """Set default logging configuration for auto-configure.
-
-    Args:
-        log_level (str): Logging level ('DEBUG', 'INFO', 'WARNING', 'ERROR')
-        json_output (bool): Use JSON renderer (True) or console renderer (False)
-        pretty (bool): Pretty-print JSON (only if json_output=True)
-        stream (TextIO): Output stream (default: stdout)
-        processors (Optional[List[Processor]]): Custom processor list (overrides defaults)
-        safe_encode_values (bool): Encode event values via core safe_encode.
-        auto_configure (bool): Whether get_logger should auto-configure.
-        **kwargs (Any): Additional arguments passed to structlog.configure().
-    """
-    _state.default_config = dict(
+    """Set default logging configuration for auto-configure."""
+    _state.default_config = _LoggingDefaults(
         log_level=log_level,
         json_output=json_output,
         pretty=pretty,
         stream=stream,
         processors=processors,
         safe_encode_values=safe_encode_values,
-        **kwargs,
+        extra_kwargs=dict(kwargs),
     )
     _state.auto_configure = auto_configure
 
 
 def set_auto_configure(enabled: bool) -> None:
-    """Enable or disable auto-configuration for get_logger().
-
-    Args:
-        enabled (bool): Input enabled.
-    """
+    """Enable or disable auto-configuration for get_logger()."""
     _state.auto_configure = bool(enabled)
 
 
 def configure_production(
     log_level: str = 'INFO', stream: TextIO = sys.stdout, safe_encode_values: bool = True
 ) -> None:
-    """Configure logging for production.
-
-    Args:
-        log_level (str): Minimum log level.
-        stream (TextIO): Output stream for log events.
-        safe_encode_values (bool): Whether to JSON-encode values safely.
-
-    Examples:
-        configure_production(log_level='WARNING', safe_encode_values=True)
-    """
+    """Configure logging for production."""
     configure(
         log_level=log_level,
         json_output=True,
@@ -212,16 +141,7 @@ def configure_production(
 def configure_development(
     log_level: str = 'DEBUG', stream: TextIO = sys.stdout, safe_encode_values: bool = True
 ) -> None:
-    """Configure logging for development.
-
-    Args:
-        log_level (str): Minimum log level.
-        stream (TextIO): Output stream for log events.
-        safe_encode_values (bool): Whether to JSON-encode values safely.
-
-    Examples:
-        configure_development()
-    """
+    """Configure logging for development."""
     configure(
         log_level=log_level, json_output=False, stream=stream, safe_encode_values=safe_encode_values
     )
@@ -243,33 +163,26 @@ def get_logger(
     name: Optional[str] = None,
     *,
     auto_configure: Optional[bool] = None,
-    **initial_context: Any,
+    **initial_context: object,
 ) -> BoundLogger:
-    """Get a structlog bound logger.
-
-    Args:
-        name (Optional[str]): Logger name (usually __name__)
-        auto_configure (Optional[bool]): Override auto-configure behavior for this call.
-        **initial_context (Any): Initial context to bind
-
-    Returns:
-        BoundLogger: Bound structlog logger.
-
-    Raises:
-        RuntimeError: If logging is not configured and auto-configure is disabled.
-
-    Example:
-        >>> log = get_logger(__name__, service='trading')
-        >>> log.info('Trade executed', symbol='AAPL')
-    """
+    """Get a structlog bound logger."""
     # Auto-configure with defaults if not configured
     if not _state.configured:
         if auto_configure is None:
             auto_configure = _state.auto_configure
         if not auto_configure:
             raise RuntimeError('Logging not configured; call configure() first.')
-        if _state.default_config:
-            configure(**dict(_state.default_config))
+        defaults = _state.default_config
+        if defaults:
+            configure(
+                log_level=defaults.log_level,
+                json_output=defaults.json_output,
+                pretty=defaults.pretty,
+                stream=defaults.stream,
+                processors=defaults.processors,
+                safe_encode_values=defaults.safe_encode_values,
+                **defaults.extra_kwargs,
+            )
         else:
             configure_production()
 
@@ -281,3 +194,37 @@ def get_logger(
         logger = logger.bind(**initial_context)
 
     return logger
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+@attrs.mutable
+class _LoggingDefaults:
+    """Stored defaults for lazy logging configuration."""
+
+    log_level: str = 'INFO'
+    json_output: bool = True
+    pretty: bool = False
+    stream: TextIO = sys.stdout
+    processors: Optional[List[LoggingProcessor]] = None
+    safe_encode_values: bool = True
+    extra_kwargs: Dict[str, object] = attrs.field(factory=dict)
+
+
+@attrs.mutable
+class _LoggingState:
+    """Mutable logging configuration state owned by the core logging surface."""
+
+    configured: bool = False
+    auto_configure: bool = True
+    default_config: Optional[_LoggingDefaults] = None
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_state = _LoggingState()

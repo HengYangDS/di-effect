@@ -1,17 +1,70 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-31"
+updated = "2026-04-14"
 status = "active"
 description = "Canonical terminology and translation anchors for governance semantics."
 
 [policy]
 require_preferred_terms = true
-forbid_deprecated_aliases = true
+require_kernel_anchors = true
+require_retired_terms = true
+require_active_scope_targets = true
+require_active_scope_context = true
+forbid_retired_aliases = true
+require_retired_replacements = true
 translation_pairs_required = true
 faithfulness_first = true
 clarity_after_faithfulness = true
 style_after_clarity = true
+
+[[kernel_anchor]]
+id = "tao"
+term = "tao"
+scope = "kernel"
+description = "Source invariant from which repo governance law, mechanism, and feedback loops are derived."
+
+[[kernel_anchor]]
+id = "subject"
+term = "subject"
+scope = "kernel"
+description = "Canonical governed concern selected by path resolution and ownership rules."
+
+[[kernel_anchor]]
+id = "contract"
+term = "contract"
+scope = "kernel"
+description = "Explicit invariant surface that binds a subject to verifiable obligations and boundaries."
+
+[[kernel_anchor]]
+id = "ir"
+term = "ir"
+scope = "kernel"
+description = "Intermediate representation that keeps intent stable across implementations and projections."
+
+[[kernel_anchor]]
+id = "transition"
+term = "transition"
+scope = "kernel"
+description = "A stage-bounded state change where subjects, contracts, proof, and exceptions are resolved."
+
+[[kernel_anchor]]
+id = "inscription"
+term = "inscription"
+scope = "kernel"
+description = "Canonical append event written at one transition boundary with enough context to replay or audit."
+
+[[kernel_anchor]]
+id = "chronicle"
+term = "chronicle"
+scope = "kernel"
+description = "Append-only historical fabric composed of inscriptions rather than duplicated narrative state."
+
+[[kernel_anchor]]
+id = "evolve"
+term = "evolve"
+scope = "kernel"
+description = "Feedback loop that updates kernel, contracts, and realizations from proof and chronicle signals."
 
 [[preferred_term]]
 id = "repo-plane"
@@ -31,7 +84,7 @@ forbidden_aliases = ["copied truth", "duplicate ssot"]
 id = "proof-closure"
 term = "proof closure"
 scope = "governance"
-description = "Minimum executable evidence attached to a claim transition."
+description = "Minimum executable evidence attached to a lease transition."
 forbidden_aliases = ["gate pile", "check pile"]
 
 [[preferred_term]]
@@ -56,19 +109,285 @@ description = "Use proven external tooling for generic invariants before custom 
 forbidden_aliases = ["hand-rolled checker by default"]
 
 [[translation_pair]]
-source = "信"
+source = "\u4fe1"
 target = "faithfulness"
 scope = "language-quality"
 description = "Preserve intended meaning before optimizing readability or style."
 
 [[translation_pair]]
-source = "达"
+source = "\u8fbe"
 target = "clarity"
 scope = "language-quality"
 description = "Make the preserved meaning easy to understand and act on."
 
 [[translation_pair]]
-source = "雅"
+source = "\u96c5"
 target = "style"
 scope = "language-quality"
 description = "Apply stylistic refinement only after meaning and clarity hold."
+
+[active_scope]
+target_paths = [
+  ".config/tooling/control_plane/team/README.md",
+  ".config/tooling/repo/work_tracking.toml",
+  "docs/planning/README.md",
+  "docs/planning/cutover/README.md",
+  "docs/operations/blueprint/README.md",
+  "docs/operations/blueprint/bp-020-blueprint-authority-and-historical-entry-map.md",
+  "docs/operations/blueprint/bp-023-subject-transition-kernel-blueprint.md",
+  "docs/operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md",
+  "docs/operations/blueprint/bp-008-execution-wave-status-and-next-batch.md",
+  "docs/operations/agentic-workspace.md",
+  "docs/guides/reference/documentation-system-adoption.md",
+  "docs/guides/reference/ide-tooling.md",
+  "docs/planning/ecosystem/ecosystem-plan/eco-018-multi-agent-coordination-roadmap.md",
+  "openspec/specs/proof-lane-execution/spec.md",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/metadata.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/authority/principles.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/language/retired_terms.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/chronicle/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/coercion.py",
+  "system/kernel.schema.json",
+  "system/routing.toml",
+  "skills/di-effect-agentic-team-bootstrap/references/bootstrap_reference.md",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/provider_contract.py",
+]
+allowed_context_patterns = [
+  '\bhistorical\b',
+  '\btransitional\b',
+  '\bdeprecation\b',
+  '\bdeprecated\b',
+  '\bmigration\b',
+  '\bcompatibility\b',
+]
+allowed_context_tokens_cjk = [
+  "\u5386\u53f2",
+  "\u8fc7\u6e21",
+  "\u517c\u5bb9",
+  "\u8fc1\u79fb",
+  "\u5e9f\u5f03",
+]
+exempt_global_line_tokens = ["bp-023-claim-centric-living-system-blueprint.md"]
+
+[[retired_term]]
+id = "claim-centric-kernel"
+label = "claim-centric kernel"
+scope = "kernel-language"
+description = "The kernel is no longer modeled as claim-centric in active canonical surfaces."
+replacement = "subject-transition kernel"
+patterns = ['\bclaim-centric(?:\s+living\s+system)?\b']
+ignore_case = true
+
+[[retired_term]]
+id = "events-log-ssot"
+label = "historical event-log SSOT canonicalization"
+scope = "chronicle"
+description = "The event log path is not the canonical chronicle abstraction."
+replacement = "chronicle_jsonl canonical chronicle"
+patterns = ['Keep `?events\.log`? as SSOT']
+ignore_case = true
+
+[[retired_term]]
+id = "fixed-seat-numerology"
+label = "fixed seat numerology"
+scope = "collaboration"
+description = "Seat counts are not canonical architecture and must not be frozen into governance truth."
+replacement = "demand-scaled worktree-first parallelism"
+patterns = [
+  '1\s+human\s*\+\s*1\s+coordinator\s*\+\s*\(?6\s+core\s+worker\s+seats?\s*\+\s*2\s+optional\s+expansion\s+seats?\)?',
+]
+ignore_case = true
+
+[[retired_term]]
+id = "stable-worker-seat-model"
+label = "stable worker-seat model"
+scope = "collaboration"
+description = "Seat topology is elastic and should not be treated as an invariant model."
+replacement = "worktree-first elastic parallelism"
+patterns = ['\bstable worker-seat model\b']
+ignore_case = true
+
+[[retired_term]]
+id = "taskmaster"
+label = "TaskMaster"
+scope = "work-control"
+description = "TaskMaster is a noncanonical provider name and not a canonical active-scope term."
+replacement = "provider-agnostic work tracking"
+patterns = ['\btaskmaster(?:\s+ai)?\b']
+ignore_case = true
+
+[[retired_term]]
+id = "principles-layer-romanization"
+label = "\u0044\u0061\u006f"
+scope = "translation-policy"
+description = "Use Tao or an English layer name instead of the non-canonical principles-layer romanization."
+replacement = "Tao or principles"
+enforcement = "block"
+patterns = ['\b\u0064\u0061\u006f\b']
+ignore_case = true
+
+[[retired_term]]
+id = "contracts-layer-romanization"
+label = "\u0046\u0061"
+scope = "translation-policy"
+description = "Use an English layer name instead of the non-canonical contracts-layer romanization."
+replacement = "contracts or contract layer"
+enforcement = "block"
+patterns = ['\b\u0066\u0061\b']
+ignore_case = true
+
+[[retired_term]]
+id = "tools-layer-romanization"
+label = "\u0053\u0068\u0075"
+scope = "translation-policy"
+description = "Use an English layer name instead of the non-canonical tools-layer romanization."
+replacement = "tools or tooling layer"
+enforcement = "block"
+patterns = ['\b\u0073\u0068\u0075\b']
+ignore_case = true
+
+[[retired_term]]
+id = "applications-layer-romanization"
+label = "\u0059\u006f\u006e\u0067"
+scope = "translation-policy"
+description = "Use an English layer name instead of the non-canonical applications-layer romanization."
+replacement = "applications or application layer"
+enforcement = "block"
+patterns = ['\b\u0079\u006f\u006e\u0067\b']
+ignore_case = true
+
+[[retired_term]]
+id = "gsd"
+label = "GSD"
+scope = "work-control"
+description = "GSD is a historical shorthand and not a canonical active-scope term."
+replacement = "provider-agnostic work tracking"
+patterns = ['\bgsd\b']
+ignore_case = true
+
+[[retired_term]]
+id = "historical-type"
+label = "historical_type chronicle shim"
+scope = "chronicle"
+description = "The compatibility field must not remain in active chronicle surfaces."
+replacement = "canonical event_type"
+patterns = ["\\b\\u006cegacy_type\\b"]
+ignore_case = false
+
+[[retired_term]]
+id = "historical-universal-gate-event-type"
+label = "historical universal-gate event type"
+scope = "chronicle"
+description = "Universal gate inscriptions must use the current chronicle taxonomy."
+replacement = "transition-scoped chronicle event taxonomy"
+patterns = ['\buniversal_gate\.(?:plan|run|proof)\b']
+ignore_case = false
+
+[[retired_term]]
+id = "chronicle-events"
+label = "chronicle_events residue"
+scope = "chronicle"
+description = "The historical chronicle_events naming residue must not return to active code."
+replacement = "chronicle helper surface"
+patterns = ['\bchronicle_events\b']
+ignore_case = false
+
+[[retired_term]]
+id = "telemetry-jsonl"
+label = "telemetry_jsonl compiler key"
+scope = "chronicle"
+description = "telemetry_jsonl was retired in favor of chronicle-native naming."
+replacement = "chronicle_jsonl"
+patterns = ['\btelemetry_jsonl\b']
+ignore_case = false
+
+[[retired_term]]
+id = "telemetry-path"
+label = "telemetry_path naming"
+scope = "chronicle"
+description = "telemetry_path was retired in favor of chronicle-native naming."
+replacement = "chronicle_path naming"
+patterns = ['\btelemetry_path\b']
+ignore_case = false
+
+[[retired_term]]
+id = "telemetry-cli-alias"
+label = "telemetry CLI alias"
+scope = "chronicle"
+description = "Telemetry CLI aliases were retired in favor of chronicle-native flags."
+replacement = "chronicle CLI surface"
+patterns = ['--telemetry-(?:path|jsonl)\b']
+ignore_case = false
+
+[[retired_term]]
+id = "workflow-telemetry"
+label = "workflow.telemetry residue"
+scope = "chronicle"
+description = "workflow.telemetry naming residue must not return to active scope."
+replacement = "workflow.chronicle"
+patterns = ['\bworkflow\.telemetry\b']
+ignore_case = false
+
+[[retired_term]]
+id = "opportunity-telemetry"
+label = "opportunity_telemetry residue"
+scope = "chronicle"
+description = "opportunity_telemetry naming residue must not return to active scope."
+replacement = "opportunity_chronicle"
+patterns = ['\bopportunity[_\s-]?telemetry\b']
+ignore_case = true
+
+[[retired_term]]
+id = "generated-at-utc-camel-case"
+label = "generatedAtUtc camelCase residue"
+scope = "naming"
+description = "Active Python and chronicle surfaces must use snake_case timestamp fields."
+replacement = "generated_at_utc"
+patterns = ['\bgeneratedAtUtc\b']
+ignore_case = false
+
+[[retired_term]]
+id = "task-id-camel-case"
+label = "taskId camelCase residue"
+scope = "naming"
+description = "Active Python and chronicle surfaces must use snake_case task identifiers."
+replacement = "task_id"
+patterns = ['\btaskId\b']
+ignore_case = false
+
+[[retired_term]]
+id = "pivot-term"
+label = "pivot ontology residue"
+scope = "kernel-language"
+description = "pivot is a compatibility shell and must retire in favor of subject-native routing."
+replacement = "subject-native routing"
+enforcement = "block"
+patterns = ['\bpivot\b', 'pivots\.toml', 'pivot\.schema\.json']
+ignore_case = true
+target_paths = [
+  "system/tao.md",
+  "system/routing.toml",
+  "system/routing.schema.json",
+  "openspec/specs/kernel/spec.md",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/metadata.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/authority/principles.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/language/retired_terms.py",
+  "docs/operations/blueprint/bp-026-tao-system-full-landing-plan.md",
+]
+
+[[retired_term]]
+id = "pivot-id-fields"
+label = "pivot id residue"
+scope = "kernel-language"
+description = "pivot-native identifiers must retire in favor of subject-native identifiers."
+replacement = "subject_id / subject_ids"
+enforcement = "block"
+patterns = ['pivot_ids', 'pivot_id', 'default_pivot', 'require_pivot_id']
+ignore_case = true
+target_paths = [
+  "system/routing.toml",
+  "system/routing.schema.json",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/metadata.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/authority/principles.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/language/retired_terms.py",
+]

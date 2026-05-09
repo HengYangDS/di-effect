@@ -15,11 +15,12 @@ from typing import List
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
+from typing import Union
 
+from di_effect_adapters.database.dolphindb.script import run_dolphindb_script
+from di_effect_adapters.database.dolphindb.sessions.factory import create_dolphindb_session
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
-from di_effect_db.dolphindb.client import create_dolphindb_session
-from di_effect_db.dolphindb.client import run_dolphindb_script
 from di_effect_stdlib.config.defaults import resolve_default_host
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
@@ -28,7 +29,7 @@ from examples.quant_scenarios._daily_factor_pipeline.types import FactorRow
 from examples.quant_scenarios._daily_factor_pipeline.types import Row
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 DOLPHINDB = optional('dolphindb')
@@ -47,7 +48,7 @@ ENSURE_TABLE_TEMPLATE = TEMPLATE_DIR / 'ensure_table.dos'
 RESET_TABLE_TEMPLATE = TEMPLATE_DIR / 'reset_table.dos'
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -138,7 +139,9 @@ def _ddb_schema_spec(schema: str) -> Dict[str, object]:
     }
 
 
-def _ensure_ddb_table(session, database: str, table_name: str, schema: str) -> Dict[str, object]:
+def _ensure_ddb_table(
+    session: object, database: str, table_name: str, schema: str
+) -> Dict[str, object]:
     """Ensure ddb table."""
     spec = _ddb_schema_spec(schema)
     columns = '`' + '`'.join(spec['columns'])
@@ -155,7 +158,7 @@ def _ensure_ddb_table(session, database: str, table_name: str, schema: str) -> D
     return spec
 
 
-def _reset_ddb_table(session, database: str, table_name: str) -> None:
+def _reset_ddb_table(session: object, database: str, table_name: str) -> None:
     """Reset DDB table."""
     script = _render_ddb_template(
         RESET_TABLE_TEMPLATE,
@@ -165,7 +168,7 @@ def _reset_ddb_table(session, database: str, table_name: str) -> None:
     session.run(script)
 
 
-def _reset_dolphindb_tables(session) -> None:
+def _reset_dolphindb_tables(session: object) -> None:
     """Reset dolphindb tables."""
     _reset_ddb_table(session, 'dfs://ods', 'a_share_daily_zipper')
     _reset_ddb_table(session, 'dfs://factor', 'a_share_factor_daily')
@@ -175,7 +178,7 @@ def _write_dolphindb(
     meta: Mapping[str, object],
     rows: List[Row],
     *,
-    session,
+    session: object,
     table_name: str,
     database: str,
 ) -> int:
@@ -200,18 +203,18 @@ def _write_dolphindb(
     return len(rows)
 
 
-def _run_dolphindb_factor_script(
-    session,
+def _run_dolphindb_factor_code(
+    session: object,
     *,
-    script_path: Path,
+    code_path: Union[str, Path],
     trade_date: str,
     as_of_ts: str,
     source_table: str,
     target_table: str,
 ) -> Optional[List[FactorRow]]:
-    """Run dolphindb factor script."""
+    """Run dolphindb factor code."""
     _ensure_ddb_table(session, 'dfs://factor', target_table, 'factor')
-    run_dolphindb_script(session, str(script_path), params={})
+    run_dolphindb_script(session, str(code_path), params={})
     result = session.run(
         f'calc_daily_factor_asof("{trade_date}", "{source_table}", "{target_table}", "{as_of_ts}")'
     )

@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../eco-001-ecosystem-plan.md)
+- **Reference map**:
+  [Ecosystem Plan (Monorepo + Extensions)](../../archive/eco-001-ecosystem-plan.md)
 
 Core dependencies are minimal and stable:
 
@@ -18,8 +19,12 @@ when missing.
 Compatibility is extracted into a minimal, stable package:
 
 - backports, map_backend, and shared constants live in di-effect-compat.
-- core and stdlib import from `di_effect_compat.*` directly; no re-export layers.
+- core and stdlib import from `di_effect_compat.*` directly; no forwarding-only layers.
 - compat is the only public import path for these symbols.
 - import from
-  `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo,metadata,map_backend,constants}`
-  (no root-level re-exports).
+
+  ```text
+  di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo,metadata,map_backend,constants}
+  ```
+
+  (no root-level forwarding-only surfaces).

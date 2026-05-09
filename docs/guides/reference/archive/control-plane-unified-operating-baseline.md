@@ -15,9 +15,9 @@ authoritative target-state design.
 Authoritative replacement set:
 
 1. [Blueprint README](../../../operations/blueprint/README.md)
-1. [Local-First Pluggable Architecture](../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md)
-1. [Kernel Convergence and Residue Erasure](../../../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md)
-1. [Tool Capability Contract](../../../operations/blueprint/bp-006-tool-capability-contract-openspec.md)
+1. [Local-First Pluggable Architecture][ref-1]
+1. [Kernel Convergence and Residue Erasure][ref-2]
+1. [Tool Capability Contract][ref-3]
 
 Interpretation rule:
 
@@ -31,7 +31,8 @@ Interpretation rule:
 This document records the previous normative operating model for human + agents execution in this
 repo.
 
-- Legacy control-plane baseline semantics define governance, contracts, gates, and learning loops.
+- Historical control-plane baseline semantics define governance, contracts, gates, and learning
+  loops.
 - `control-plane` was used as runtime coordination kernel and automation execution path.
 - [MCP](../../../../tools/mcp/README.md) provides cross-agent and cross-IDE interoperability.
 - [SKILLS](../../../../skills/README.md) provide reusable, tested operational knowledge.
@@ -42,12 +43,16 @@ The design goal is autonomous-by-default execution with bounded risk and full tr
 
 ## Layered Architecture
 
-1. Governance Plane (`legacy control-plane baseline`): policy profiles, SSOT/ADR rules, approval gates.
-1. Contract Plane (`legacy control-plane baseline`): task/change/evidence contracts and required fields.
+1. Governance Plane (`historical control-plane baseline`): policy profiles, SSOT/ADR rules, approval
+   gates.
+1. Contract Plane (`historical control-plane baseline`): task/change/evidence contracts and required
+   fields.
 1. Runtime Plane (`control-plane`): events, claims, locks, doctor/focus/watch/autopilot/commit.
-1. Validation Plane (`legacy baseline` + `control-plane`): policy/test/doc gates and commit plan policy.
+1. Validation Plane (`historical baseline` + `control-plane`): policy/test/doc gates and commit plan
+   policy.
 1. Memory Plane (`MCP` + `SKILLS`): cross-session recall and knowledge promotion.
-1. Learning Plane (`legacy control-plane baseline`): metrics, failure taxonomy, and threshold tuning.
+1. Learning Plane (`historical control-plane baseline`): metrics, failure taxonomy, and threshold
+   tuning.
 
 ---
 
@@ -55,16 +60,16 @@ The design goal is autonomous-by-default execution with bounded risk and full tr
 
 Canonical profiles are stored in:
 
-- [`.config/tooling/agents/profiles/interactive.toml`](../../../../.config/tooling/agents/profiles/interactive.toml)
-- [`.config/tooling/agents/profiles/supervised.toml`](../../../../.config/tooling/agents/profiles/supervised.toml)
-- [`.config/tooling/agents/profiles/unattended.toml`](../../../../.config/tooling/agents/profiles/unattended.toml)
+- [`.config/tooling/control_plane/profiles/interactive.toml`][ref-4]
+- [`.config/tooling/control_plane/profiles/supervised.toml`][ref-5]
+- [`.config/tooling/control_plane/profiles/unattended.toml`][ref-6]
 
 Usage examples:
 
 ```bash
-python -m scripts.run.run_agentic_workflow --profile quick --git-config .config/tooling/agents/profiles/interactive.toml
-python -m scripts.run.run_agentic_workflow --profile standard --git-config .config/tooling/agents/profiles/supervised.toml
-python -m di_effect_cli.agents.cli autopilot --json-lines --git-config .config/tooling/agents/profiles/unattended.toml
+di-effect repo workflow agentic --profile quick --mcp-profile agentic-memory --work-provider control_plane --git-config .config/tooling/control_plane/profiles/interactive.toml
+di-effect repo workflow agentic --profile standard --mcp-profile agentic-memory --work-provider control_plane --git-config .config/tooling/control_plane/profiles/supervised.toml
+di-effect control-plane --agent "$AGENT_ID" autopilot --max-cycles 1 --max-leases 1 --json-lines --git-config .config/tooling/control_plane/profiles/unattended.toml
 ```
 
 Default mapping:
@@ -89,7 +94,7 @@ Required by v1 enforcement:
 
 Historical mapping:
 
-- Legacy `owner` is the old task-accountability field.
+- Historical `owner` is the old task-accountability field.
 - The current live control-plane contract uses `responsible_agent_id`.
 - Do not introduce new live control-plane payloads or docs with the bare task-contract key `owner`.
 
@@ -130,8 +135,8 @@ Target envelope fields:
 Backward compatibility rule:
 
 - Existing control-plane events are valid.
-- New writes are enriched by the runtime writer; legacy lines remain readable and are
-  normalized by loaders.
+- New writes are enriched by the runtime writer; historical lines remain readable and are normalized
+  by loaders.
 
 ---
 
@@ -174,7 +179,7 @@ All other stages execute autonomously under the selected policy profile.
 
 ### L1 Event Memory (default)
 
-- Source: legacy local transition log + `var/evidence/<tag>/`.
+- Source: historical local transition log + `var/evidence/<tag>/`.
 - Output: compact memory cards with links to task, commit, evidence.
 
 ### L2 MCP Memory (lightweight)
@@ -191,7 +196,8 @@ All other stages execute autonomously under the selected policy profile.
 ### L3 Skills Memory
 
 - Promote repeated, high-value memory patterns into [tracked skills](../../../../skills/README.md).
-- Each skill must include trigger guidance, deterministic scripts when needed, and contract tests.
+- Each skill must include trigger guidance, deterministic scripts when the relevant scope requires
+  it, and contract tests.
 
 Memory entry minimum metadata:
 
@@ -208,8 +214,8 @@ Memory entry minimum metadata:
 1. Prefer `commit --plan` before any commit execution.
 1. Use `--json-lines` for machine integrations.
 1. Keep `max_claims=1` for unattended multi-agent runs.
-1. Require `--evidence-tag` for unattended lanes.
-1. Use `--fail-on-revisit` in maintenance automation.
+1. Use command-supported artifact outputs for unattended evidence.
+1. Fail maintenance automation when cycle or handoff-recovery artifacts report revisit work.
 
 ---
 
@@ -218,7 +224,7 @@ Memory entry minimum metadata:
 The model is IDE-agnostic by design:
 
 - Core control surface:
-  [CLI](../../../../packages/di-effect-cli/src/di_effect_cli/agents/cli.py) +
+  [CLI](../../../../packages/di-effect-cli/src/di_effect_cli/control_plane/__main__.py) +
   [MCP](../../../../tools/mcp/README.md) + control-plane state.
 - IDE clients are adapters only.
 - PyCharm, AI Assistant, Junie, and other MCP-capable clients share the same runtime semantics.
@@ -242,3 +248,10 @@ The model is IDE-agnostic by design:
 1. Human approvals occur only at the three defined gates.
 1. Weekly metrics are generated from event streams.
 1. Memory entries are traceable and can be promoted to skills.
+
+[ref-1]: ../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
+[ref-2]: ../../../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md
+[ref-3]: ../../../operations/blueprint/bp-006-tool-capability-contract-openspec.md
+[ref-4]: ../../../../.config/tooling/control_plane/profiles/interactive.toml
+[ref-5]: ../../../../.config/tooling/control_plane/profiles/supervised.toml
+[ref-6]: ../../../../.config/tooling/control_plane/profiles/unattended.toml

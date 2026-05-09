@@ -1,0 +1,24 @@
+"""Tests for dynamic-facet loading owner."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import di_effect_tooling.repo.openspec_spec.sources.dynamic_facets.loading as loading_module
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_repo_dynamic_facet_registry_uses_execution_axis() -> None:
+    loading_module._load_axis_catalog.cache_clear()  # noqa: SLF001
+
+    catalog = loading_module.load_dynamic_facet_catalog()
+    axes = loading_module.load_dynamic_facet_axes()
+
+    assert catalog['execution'].axis == 'execution'
+    assert catalog['execution'].description
+    assert axes['execution'] == ('host', 'container')
+    assert 'docker' not in axes['surface']
+    assert axes['authority'] == ('official', 'repo-local', 'derived')

@@ -1,6 +1,14 @@
 """Tests for di_effect_tooling.domain_model."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import di_effect_tooling.domain_model as domain_model
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_domain_model_contains_cross_package_boundaries() -> None:
@@ -11,13 +19,14 @@ def test_domain_model_contains_cross_package_boundaries() -> None:
 
 def test_domain_owner_for_import() -> None:
     assert (
-        domain_model.domain_owner_for_import('di_effect_orchestration.temporal_autonomy')
+        domain_model.domain_owner_for_import('di_effect_orchestration.workers.temporal.contracts')
         == 'di-effect-orchestration'
     )
     assert (
-        domain_model.domain_owner_for_import('di_effect_governance.temporal_namespace')
+        domain_model.domain_owner_for_import('di_effect_governance.runtime.temporal.namespace')
         == 'di-effect-governance'
     )
     assert (
-        domain_model.domain_owner_for_import('di_effect_tooling.cli.runtime') == 'di-effect-tooling'
+        domain_model.domain_owner_for_import('di_effect_tooling.cli.runtime_support.entrypoint')
+        == 'di-effect-tooling'
     )

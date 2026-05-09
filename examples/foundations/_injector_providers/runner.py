@@ -4,17 +4,17 @@
 # Imports
 # ============================================================================
 
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
-from di_effect_stdlib.logging.output import ConsoleOutput
+from examples._runtime.output import example_module_output
+from examples.foundations._injector_providers.caching import Cache
+from examples.foundations._injector_providers.database import DatabaseConfig
+from examples.foundations._injector_providers.database import DatabaseConnection
+from examples.foundations._injector_providers.pooling import ConnectionPool
 from examples.foundations._injector_providers.providers import provide_cache
 from examples.foundations._injector_providers.providers import provide_connection_pool
 from examples.foundations._injector_providers.providers import provide_database_config
 from examples.foundations._injector_providers.providers import provide_database_connection
-from examples.foundations._injector_providers.services import Cache
-from examples.foundations._injector_providers.services import ConnectionPool
-from examples.foundations._injector_providers.services import DatabaseConfig
-from examples.foundations._injector_providers.services import DatabaseConnection
 from examples.foundations._injector_providers.services import DataService
 
 # ============================================================================
@@ -24,7 +24,7 @@ from examples.foundations._injector_providers.services import DataService
 
 def run_injector_providers_demo() -> int:
     """Demonstrate provider pattern."""
-    output = ConsoleOutput('di-effect.examples.injector_providers')
+    output = example_module_output(__name__)
     output.section('Injector Providers - Factory Functions')
     output.blank()
 
@@ -87,13 +87,7 @@ def run_injector_providers_demo() -> int:
 
     output.info('Resolving ConnectionPool (will trigger DatabaseConfig provider):')
     pool = injector_chain.resolve(ConnectionPool)
-    output.info(
-        'Pool: {0}:{1} with {2} connections'.format(
-            pool.host,
-            pool.port,
-            pool.max_connections,
-        )
-    )
+    output.info(f'Pool: {pool.host}:{pool.port} with {pool.max_connections} connections')
     output.blank()
 
     output.section('Key Takeaways')

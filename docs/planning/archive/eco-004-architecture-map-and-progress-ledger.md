@@ -5,7 +5,7 @@
 - **Next**: -
 - **Reading Time**: 15 minutes
 - **Last Updated**: 2026-03-27
-- **Status**: Active
+- **Status**: Archived
 - **Status Notes**: SSOT progress tracking
 - **Version**: 2.57
 - **Decision Date**: 2026-02-10
@@ -22,7 +22,7 @@ This document binds first-principles design to execution tracking. It answers "w
 
 Key outcomes:
 
-- Dao -> Fa -> Shu -> Yong layers map the philosophy to the implementation.
+- Tao -> Contracts -> Tools -> Applications layers map the philosophy to the implementation.
 - Canonical models are explicit; DSL is sugar, not a second truth.
 - Progress tracking is centralized with clear update rules and evidence pointers.
 - Cross-scenario convergence is explicit (data, ML, research, BI, AI) with a single substrate.
@@ -30,39 +30,39 @@ Key outcomes:
 
 ---
 
-## First-Principles Architecture (Dao -> Fa -> Shu -> Yong)
+## First-Principles Architecture (Tao -> Contracts -> Tools -> Applications)
 
 > **Section Goal**: Map philosophy to implementable layers and package boundaries.
 
 ```mermaid
 %%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
- Dao["Dao Principles"]
- Fa["Fa Contracts"]
- Shu["Shu Tools"]
- Yong["Yong Solutions"]
- Dao --> Fa --> Shu --> Yong
+ Tao["Tao Principles"]
+ Contracts["Contracts Boundary"]
+ Tools["Tools Layer"]
+ Applications["Application Surfaces"]
+ Tao --> Contracts --> Tools --> Applications
  classDef layer1 fill:#fafafa,stroke:#424242,stroke-width:2px,color:#212121
  classDef layer2 fill:#f5f5f5,stroke:#616161,stroke-width:2px,color:#212121
  classDef layer3 fill:#eeeeee,stroke:#757575,stroke-width:2px,color:#212121
  classDef highlight fill:#e8eaf6,stroke:#5c6bc0,stroke-width:2px,color:#1a237e
- class Dao layer1
- class Fa layer2
- class Shu layer3
- class Yong highlight
+ class Tao layer1
+ class Contracts layer2
+ class Tools layer3
+ class Applications highlight
 ```
 
-| Layer | Meaning                      | SSOT Anchors                                                                                    | Primary Artifacts                          |
-| ----- | ---------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Dao   | Principles + invariants      | [Guidelines: Quick Reference (Docs Mirror)](../../../rules/guidelines/quick_reference.md), ADRs | SSOT rules, invariants, scope policies     |
-| Fa    | Contracts + runtime boundary | core docs (01-04)                                                                               | Result/Effect/Computation, DI graph, scope |
-| Shu   | Tools + composition          | compat + stdlib + DSL                                                                           | config, casting, logging, pipeline DSL     |
-| Yong  | Solutions + verticals        | extensions + data platform                                                                      | dataeng, orchestration, observability      |
+| Layer        | Meaning                 | SSOT Anchors                                                                                    | Primary Artifacts                          |
+| ------------ | ----------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Tao          | Principles + invariants | [Guidelines: Quick Reference (Docs Mirror)](../../../rules/guidelines/quick_reference.md), ADRs | SSOT rules, invariants, scope policies     |
+| Contracts    | Runtime boundary        | core docs (01-04)                                                                               | Result/Effect/Computation, DI graph, scope |
+| Tools        | Tools + composition     | compat + stdlib + DSL                                                                           | config, casting, logging, pipeline DSL     |
+| Applications | Solutions + verticals   | extensions + data platform                                                                      | dataeng, orchestration, observability      |
 
-**Rule**: Fa is the only runtime engine. Shu and Yong compile into Fa; they do not add new runtime
-layers.
+**Rule**: The contract layer is the only runtime engine. Tooling and application layers compile into
+the contract layer; they do not add new runtime layers.
 
-### Dao: Invariants (First Principles)
+### Tao: Invariants (First Principles)
 
 - Single runtime truth: Result/Effect/Computation is the only execution engine.
 - Deterministic compile: specs compile to stable graphs and plans (same input, same output).
@@ -70,21 +70,22 @@ layers.
 - Observability is a contract: events and hooks are first-class, not logging afterthoughts.
 - No shadow models: DSL and adapters never introduce new semantics outside canonical artifacts.
 
-### Fa: Runtime Contracts (Non-Negotiable Interfaces)
+### Contracts: Runtime Boundary (Non-Negotiable Interfaces)
 
 - Effect runtime: Result/Effect/Computation define execution semantics.
 - DI graph: DepKey + DependencyGraph define wiring and lifecycle boundaries.
 - Scope + policy: runtime context, policy rules, and enforcement live in core.
 - Event envelope: structured signals are uniform across all tiers.
 
-### Shu: Composition Tools (Canonical Builders)
+### Tools: Composition Tools (Canonical Builders)
 
 - Spec layer: PipelineSpec/StepSpec + MetadataPolicy are the single data-platform model.
-- Adapter layer: connectors (db/stream/cloud) bind external systems without changing Fa.
+- Adapter layer: connectors (db/stream/cloud) bind external systems without changing the contract
+  layer.
 - Utility layer: compat + stdlib provide compatibility and ergonomic composition.
 - Control layer: plan compiler + runner turn specs into executable plans.
 
-### Yong: Scenario Composition (Data Platform as Reference)
+### Applications: Scenario Composition (Data Platform as Reference)
 
 Data platform is the reference scenario because it exercises every layer: spec + compile + policy +
 connectors + governance + observability.
@@ -102,7 +103,7 @@ connectors + governance + observability.
 - Spec -> compile -> plan -> run: one path across all scenarios.
 - Policies and metadata are gates, not optional comments.
 - Observability and lineage trace the same canonical IDs and edges.
-- Adapters are replaceable; semantics stay in Fa.
+- Adapters are replaceable; semantics stay in the contract layer.
 
 ---
 
@@ -125,10 +126,8 @@ SSOT rules:
 - Canonical artifacts carry stable IDs and metadata for observability.
 - No re-export layers; import from the owning package directly.
 
-Data platform execution protocol detail:
-[Data Platform - Spec/Plan/Runner Architecture](../../guides/data-platform/spec-plan-runner.md).
-Reference map for Dao -> Fa -> Shu -> Yong:
-[Data Platform - Overview](../../guides/data-platform/README.md#data-platform---overview).
+Data platform execution protocol detail: [Data Platform - Spec/Plan/Runner Architecture][ref-1].
+Reference map for Tao -> Contracts -> Tools -> Applications: [Data Platform - Overview][ref-2].
 
 ---
 
@@ -204,8 +203,8 @@ Update order:
 1. Refresh doc counts.
 
 **Source of truth**: [`eco-002-ssot-alignment-checklist.md`](eco-002-ssot-alignment-checklist.md)
-for alignment and [`eco-003-closed-loop-checklist.md`](eco-003-closed-loop-checklist.md) for
-closure evidence.
+for alignment and [`eco-003-closed-loop-checklist.md`](eco-003-closed-loop-checklist.md) for closure
+evidence.
 
 ---
 
@@ -231,98 +230,101 @@ Sustainment:
 
 ---
 
-## Ultimate Evolution Path (Dao -> Fa -> Shu -> Yong)
+## Ultimate Evolution Path (Tao -> Contracts -> Tools -> Applications)
 
 > **Section Goal**: Define the long-range path from principles to scalable delivery.
 
 Path (single runtime truth throughout):
 
-1. Dao: lock invariants and canonical artifacts; forbid shadow semantics.
-1. Fa: harden deterministic compile + stable plan IDs; policy gates remain non-negotiable.
-1. Shu: expand evidence tooling (plan diff, profiling, replay) and adapter conformance.
-1. Yong: grow scenario templates (data platform first) without adding semantics.
+1. Tao: lock invariants and canonical artifacts; forbid shadow semantics.
+1. Contracts: harden deterministic compile + stable plan IDs; policy gates remain non-negotiable.
+1. Tools: expand evidence tooling (plan diff, profiling, replay) and adapter conformance.
+1. Applications: grow scenario templates (data platform first) without adding semantics.
 1. Feedback: evidence-driven optimization loops for policy, observability, and performance.
 
 ---
 
 ## Version History
 
-| Version | Date       | Notes                                                                                             |
-| ------- | ---------- | ------------------------------------------------------------------------------------------------- |
-| 2.57    | 2026-02-25 | Refresh CDC/PIT PoC smoke evidence.                                                               |
-| 2.56    | 2026-02-25 | Refresh perf profiling benchmarks + data platform example evidence.                               |
-| 2.55    | 2026-02-25 | Refresh observability label normalization evidence.                                               |
-| 2.54    | 2026-02-24 | Expand migration/enterprise rollout template guidance.                                            |
-| 2.53    | 2026-02-24 | Refresh cache/compilation benchmark evidence (hot path profiling).                                |
-| 2.52    | 2026-02-10 | Add ultimate evolution path and update metadata.                                                  |
-| 2.51    | 2026-02-09 | Refresh daily snapshot evidence (policy + golden path + examples/e2e).                            |
-| 2.50    | 2026-02-09 | Refresh policy gate evidence after readme metadata alignment.                                     |
-| 2.49    | 2026-02-09 | Refresh daily snapshot evidence after patch-level marker alignment.                               |
-| 2.48    | 2026-02-09 | Refresh daily snapshot evidence (policy + golden path + examples/e2e).                            |
-| 2.47    | 2026-02-09 | Refresh policy gate evidence after py36 optional dependency alignment.                            |
-| 2.46    | 2026-02-09 | Refresh daily snapshot evidence (policy + golden path + examples/e2e).                            |
-| 2.45    | 2026-02-09 | Refresh data platform examples evidence (DolphinDB enabled).                                      |
-| 2.44    | 2026-02-09 | Refresh data platform e2e evidence (DolphinDB enabled).                                           |
-| 2.43    | 2026-02-09 | Refresh daily snapshot evidence (policy + golden path).                                           |
-| 2.42    | 2026-02-09 | Refresh data platform examples + e2e evidence.                                                    |
-| 2.41    | 2026-02-09 | Refresh daily snapshot evidence (policy + golden path).                                           |
-| 2.40    | 2026-02-09 | Refresh integration suite evidence (MSSQL healthy).                                               |
-| 2.39    | 2026-02-08 | Add integration stack evidence (heavy profile).                                                   |
-| 2.38    | 2026-02-08 | Refresh data platform examples + e2e evidence.                                                    |
-| 2.37    | 2026-02-08 | Refresh daily snapshot evidence (policy + golden path).                                           |
-| 2.36    | 2026-02-08 | Refresh integration suite evidence (MSSQL enabled).                                               |
-| 2.35    | 2026-02-08 | Replace placeholder evidence IDs for Allure/performance/labels.                                   |
-| 2.34    | 2026-02-08 | Refresh matrix evidence (py36-py313).                                                             |
-| 2.33    | 2026-02-08 | Refresh data platform e2e evidence (DolphinDB optional).                                          |
-| 2.32    | 2026-02-08 | Capture real integration suite evidence (MSSQL skipped).                                          |
-| 2.31    | 2026-02-08 | Split data platform examples vs e2e evidence; refresh examples run.                               |
-| 2.30    | 2026-02-08 | Capture base-profile integration suite evidence.                                                  |
-| 2.29    | 2026-02-08 | Refresh data platform examples + e2e evidence.                                                    |
-| 2.28    | 2026-02-08 | Align policy gate evidence with daily snapshot run.                                               |
-| 2.27    | 2026-02-08 | Capture golden path + daily snapshot evidence.                                                    |
-| 2.26    | 2026-02-08 | Refresh policy gate evidence after golden path + snapshot updates.                                |
-| 2.25    | 2026-02-08 | Add golden path runner + daily snapshot orchestration (pending evidence).                         |
-| 2.24    | 2026-02-08 | Add policy gate evidence tagging and update runbook reference.                                    |
-| 2.23    | 2026-02-08 | DRY script bootstrap and refresh policy gate evidence.                                            |
-| 2.22    | 2026-02-08 | Refresh policy gate evidence after pycache bootstrap.                                             |
-| 2.21    | 2026-02-08 | Fix DolphinDB volume mount and refresh data platform examples evidence (including e2e).           |
-| 2.20    | 2026-02-08 | Refresh data platform examples evidence (including e2e).                                          |
-| 2.19    | 2026-02-08 | Refresh data platform examples evidence after schema contract updates.                            |
-| 2.18    | 2026-02-08 | Add data-platform evidence snapshots, dataset identity checks, and artifact hygiene smoke.        |
-| 2.17    | 2026-02-08 | Generalize evidence paths to `var/evidence/<run_id>/`                                             |
-| 2.16    | 2026-02-08 | Refresh next actions (data-platform gate + artifact hygiene)                                      |
-| 2.15    | 2026-02-08 | Add cross-scenario convergence map and build target policy gate                                   |
-| 2.14    | 2026-02-07 | Refresh policy gate evidence after CSV options SSOT update and doc count update                   |
-| 2.14    | 2026-02-07 | Refresh policy gate evidence after CSV options SSOT update                                        |
-| 2.13    | 2026-02-07 | Expand Dao/Fa/Shu/Yong narrative with scenario substrate and data-platform reference.             |
-| 2.12    | 2026-02-06 | Normalize evidence references to var/evidence                                                     |
-| 2.11    | 2026-02-06 | Reassert var/evidence as canonical evidence root                                                  |
-| 2.10    | 2026-02-06 | Refresh policy gate evidence after progress ledger updates                                        |
-| 2.9     | 2026-02-06 | Refresh policy gate evidence after doc count update + evidence migration                          |
-| 2.8     | 2026-02-06 | Move evidence directories into var/evidence and retire non-canonical artifacts/evidence directory |
-| 2.7     | 2026-02-06 | Normalize evidence paths to var/evidence (canonical)                                              |
-| 2.6     | 2026-02-06 | Refresh policy gate evidence after counts sync                                                    |
-| 2.5     | 2026-02-06 | Refresh matrix/integration/allure evidence + normalize to var/evidence                            |
-| 2.4     | 2026-02-06 | Repoint evidence links to var/evidence after layout normalization                                 |
-| 2.3     | 2026-02-06 | Normalize evidence paths to var/evidence                                                          |
-| 2.2     | 2026-02-06 | Refresh policy gate evidence after doc count update                                               |
-| 2.1     | 2026-02-06 | Refresh policy gate evidence after evidence path update                                           |
-| 2.0     | 2026-02-06 | Refresh policy gate evidence after doc count update                                               |
-| 1.9     | 2026-02-06 | Refresh policy gate evidence after BOM cleanup                                                    |
-| 1.8     | 2026-02-06 | Normalize evidence paths + refresh policy gate pointer                                            |
-| 1.7     | 2026-02-06 | Refresh full Allure evidence after matrix + integration                                           |
-| 1.6     | 2026-02-06 | Refresh policy gate evidence after integration suite                                              |
-| 1.5     | 2026-02-06 | Refresh integration suite evidence after container cleanup                                        |
-| 1.4     | 2026-02-06 | Refresh policy gate evidence after matrix run                                                     |
-| 1.3     | 2026-02-06 | Normalize evidence paths + refresh policy gate evidence                                           |
-| 1.2     | 2026-02-06 | Refresh matrix test evidence after property fix                                                   |
-| 1.1     | 2026-02-06 | Refresh policy gate evidence after BOM fix                                                        |
-| 1.0     | 2026-02-06 | Refresh data platform examples + full Allure evidence                                             |
-| 0.9     | 2026-02-06 | Refresh policy gate evidence after doc count update                                               |
-| 0.8     | 2026-02-06 | Refresh policy gate evidence after script path update                                             |
-| 0.7     | 2026-02-06 | Refresh policy gate evidence after label changes                                                  |
-| 0.6     | 2026-02-06 | Add full Allure evidence for complete test suite                                                  |
-| 0.5     | 2026-02-06 | Add Allure, performance checks, and label normalization evidence                                  |
-| 0.4     | 2026-02-06 | Add policy gate evidence after doc count refresh                                                  |
-| 0.3     | 2026-02-06 | Add integration + data platform example evidence                                                  |
-| 0.1     | 2026-02-03 | Add full-picture map + progress ledger                                                            |
+| Version | Date       | Notes                                                                                                  |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------ |
+| 2.57    | 2026-02-25 | Refresh CDC/PIT PoC smoke evidence.                                                                    |
+| 2.56    | 2026-02-25 | Refresh perf profiling benchmarks + data platform example evidence.                                    |
+| 2.55    | 2026-02-25 | Refresh observability label normalization evidence.                                                    |
+| 2.54    | 2026-02-24 | Expand migration/enterprise rollout template guidance.                                                 |
+| 2.53    | 2026-02-24 | Refresh cache/compilation benchmark evidence (hot path profiling).                                     |
+| 2.52    | 2026-02-10 | Add ultimate evolution path and update metadata.                                                       |
+| 2.51    | 2026-02-09 | Refresh daily snapshot evidence (policy + golden path + examples/e2e).                                 |
+| 2.50    | 2026-02-09 | Refresh policy gate evidence after readme metadata alignment.                                          |
+| 2.49    | 2026-02-09 | Refresh daily snapshot evidence after patch-level marker alignment.                                    |
+| 2.48    | 2026-02-09 | Refresh daily snapshot evidence (policy + golden path + examples/e2e).                                 |
+| 2.47    | 2026-02-09 | Refresh policy gate evidence after py36 optional dependency alignment.                                 |
+| 2.46    | 2026-02-09 | Refresh daily snapshot evidence (policy + golden path + examples/e2e).                                 |
+| 2.45    | 2026-02-09 | Refresh data platform examples evidence (DolphinDB enabled).                                           |
+| 2.44    | 2026-02-09 | Refresh data platform e2e evidence (DolphinDB enabled).                                                |
+| 2.43    | 2026-02-09 | Refresh daily snapshot evidence (policy + golden path).                                                |
+| 2.42    | 2026-02-09 | Refresh data platform examples + e2e evidence.                                                         |
+| 2.41    | 2026-02-09 | Refresh daily snapshot evidence (policy + golden path).                                                |
+| 2.40    | 2026-02-09 | Refresh integration suite evidence (MSSQL healthy).                                                    |
+| 2.39    | 2026-02-08 | Add integration stack evidence (heavy profile).                                                        |
+| 2.38    | 2026-02-08 | Refresh data platform examples + e2e evidence.                                                         |
+| 2.37    | 2026-02-08 | Refresh daily snapshot evidence (policy + golden path).                                                |
+| 2.36    | 2026-02-08 | Refresh integration suite evidence (MSSQL enabled).                                                    |
+| 2.35    | 2026-02-08 | Replace placeholder evidence IDs for Allure/performance/labels.                                        |
+| 2.34    | 2026-02-08 | Refresh matrix evidence (py36-py313).                                                                  |
+| 2.33    | 2026-02-08 | Refresh data platform e2e evidence (DolphinDB optional).                                               |
+| 2.32    | 2026-02-08 | Capture real integration suite evidence (MSSQL skipped).                                               |
+| 2.31    | 2026-02-08 | Split data platform examples vs e2e evidence; refresh examples run.                                    |
+| 2.30    | 2026-02-08 | Capture base-profile integration suite evidence.                                                       |
+| 2.29    | 2026-02-08 | Refresh data platform examples + e2e evidence.                                                         |
+| 2.28    | 2026-02-08 | Align policy gate evidence with daily snapshot run.                                                    |
+| 2.27    | 2026-02-08 | Capture golden path + daily snapshot evidence.                                                         |
+| 2.26    | 2026-02-08 | Refresh policy gate evidence after golden path + snapshot updates.                                     |
+| 2.25    | 2026-02-08 | Add golden path runner + daily snapshot orchestration (pending evidence).                              |
+| 2.24    | 2026-02-08 | Add policy gate evidence tagging and update runbook reference.                                         |
+| 2.23    | 2026-02-08 | DRY script bootstrap and refresh policy gate evidence.                                                 |
+| 2.22    | 2026-02-08 | Refresh policy gate evidence after pycache bootstrap.                                                  |
+| 2.21    | 2026-02-08 | Fix DolphinDB volume mount and refresh data platform examples evidence (including e2e).                |
+| 2.20    | 2026-02-08 | Refresh data platform examples evidence (including e2e).                                               |
+| 2.19    | 2026-02-08 | Refresh data platform examples evidence after schema contract updates.                                 |
+| 2.18    | 2026-02-08 | Add data-platform evidence snapshots, dataset identity checks, and artifact hygiene smoke.             |
+| 2.17    | 2026-02-08 | Generalize evidence paths to `var/evidence/<run_id>/`                                                  |
+| 2.16    | 2026-02-08 | Refresh next actions (data-platform gate + artifact hygiene)                                           |
+| 2.15    | 2026-02-08 | Add cross-scenario convergence map and build target policy gate                                        |
+| 2.14    | 2026-02-07 | Refresh policy gate evidence after CSV options SSOT update and doc count update                        |
+| 2.14    | 2026-02-07 | Refresh policy gate evidence after CSV options SSOT update                                             |
+| 2.13    | 2026-02-07 | Expand Tao/contracts/tools/applications narrative with scenario substrate and data-platform reference. |
+| 2.12    | 2026-02-06 | Normalize evidence references to var/evidence                                                          |
+| 2.11    | 2026-02-06 | Reassert var/evidence as canonical evidence root                                                       |
+| 2.10    | 2026-02-06 | Refresh policy gate evidence after progress ledger updates                                             |
+| 2.9     | 2026-02-06 | Refresh policy gate evidence after doc count update + evidence migration                               |
+| 2.8     | 2026-02-06 | Move evidence directories into var/evidence and retire non-canonical artifacts/evidence directory      |
+| 2.7     | 2026-02-06 | Normalize evidence paths to var/evidence (canonical)                                                   |
+| 2.6     | 2026-02-06 | Refresh policy gate evidence after counts sync                                                         |
+| 2.5     | 2026-02-06 | Refresh matrix/integration/allure evidence + normalize to var/evidence                                 |
+| 2.4     | 2026-02-06 | Repoint evidence links to var/evidence after layout normalization                                      |
+| 2.3     | 2026-02-06 | Normalize evidence paths to var/evidence                                                               |
+| 2.2     | 2026-02-06 | Refresh policy gate evidence after doc count update                                                    |
+| 2.1     | 2026-02-06 | Refresh policy gate evidence after evidence path update                                                |
+| 2.0     | 2026-02-06 | Refresh policy gate evidence after doc count update                                                    |
+| 1.9     | 2026-02-06 | Refresh policy gate evidence after BOM cleanup                                                         |
+| 1.8     | 2026-02-06 | Normalize evidence paths + refresh policy gate pointer                                                 |
+| 1.7     | 2026-02-06 | Refresh full Allure evidence after matrix + integration                                                |
+| 1.6     | 2026-02-06 | Refresh policy gate evidence after integration suite                                                   |
+| 1.5     | 2026-02-06 | Refresh integration suite evidence after container cleanup                                             |
+| 1.4     | 2026-02-06 | Refresh policy gate evidence after matrix run                                                          |
+| 1.3     | 2026-02-06 | Normalize evidence paths + refresh policy gate evidence                                                |
+| 1.2     | 2026-02-06 | Refresh matrix test evidence after property fix                                                        |
+| 1.1     | 2026-02-06 | Refresh policy gate evidence after BOM fix                                                             |
+| 1.0     | 2026-02-06 | Refresh data platform examples + full Allure evidence                                                  |
+| 0.9     | 2026-02-06 | Refresh policy gate evidence after doc count update                                                    |
+| 0.8     | 2026-02-06 | Refresh policy gate evidence after command path update                                                 |
+| 0.7     | 2026-02-06 | Refresh policy gate evidence after label changes                                                       |
+| 0.6     | 2026-02-06 | Add full Allure evidence for complete test suite                                                       |
+| 0.5     | 2026-02-06 | Add Allure, performance checks, and label normalization evidence                                       |
+| 0.4     | 2026-02-06 | Add policy gate evidence after doc count refresh                                                       |
+| 0.3     | 2026-02-06 | Add integration + data platform example evidence                                                       |
+| 0.1     | 2026-02-03 | Add full-picture map + progress ledger                                                                 |
+
+[ref-1]: ../../guides/data-platform/spec-plan-runner.md
+[ref-2]: ../../guides/data-platform/README.md#data-platform---overview

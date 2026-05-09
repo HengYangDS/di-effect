@@ -4,12 +4,11 @@
 # Imports
 # ============================================================================
 
-import functools
 from typing import Dict
 from typing import Optional
 
-from di_effect_data.pipeline.steps import step
-from di_effect_stdlib.logging.output import ConsoleOutput
+from di_effect_data.pipeline.dsl.steps import step
+from examples._runtime.output import example_output
 
 # ============================================================================
 # Public API
@@ -21,7 +20,9 @@ def fetch_stock_price(symbol: str) -> float:
     """Fetch current stock price (source step)."""
     prices = {'AAPL': 150.0, 'GOOGL': 2800.0, 'MSFT': 300.0}
     price = prices.get(symbol, 100.0)
-    _output().info('fetch_stock_price', symbol=symbol, price=price)
+    example_output('di-effect.examples.pipeline_steps').info(
+        'fetch_stock_price', symbol=symbol, price=price
+    )
     return price
 
 
@@ -29,7 +30,7 @@ def fetch_stock_price(symbol: str) -> float:
 def fetch_market_index() -> float:
     """Fetch market index value (source step)."""
     index = 4500.0
-    _output().info('fetch_market_index', index=index)
+    example_output('di-effect.examples.pipeline_steps').info('fetch_market_index', index=index)
     return index
 
 
@@ -39,7 +40,9 @@ def calculate_pe_ratio(symbol: str, price: float) -> float:
     earnings = {'AAPL': 6.0, 'GOOGL': 100.0, 'MSFT': 10.0}
     eps = earnings.get(symbol, 5.0)
     pe_ratio = price / eps
-    _output().info('calculate_pe_ratio', symbol=symbol, pe_ratio=round(pe_ratio, 2))
+    example_output('di-effect.examples.pipeline_steps').info(
+        'calculate_pe_ratio', symbol=symbol, pe_ratio=round(pe_ratio, 2)
+    )
     return pe_ratio
 
 
@@ -47,7 +50,9 @@ def calculate_pe_ratio(symbol: str, price: float) -> float:
 def calculate_relative_strength(price: float, market_index: float) -> float:
     """Calculate relative strength vs market (intermediate step)."""
     relative = (price / 100.0) / (market_index / 4000.0)
-    _output().info('calculate_relative_strength', relative_strength=round(relative, 4))
+    example_output('di-effect.examples.pipeline_steps').info(
+        'calculate_relative_strength', relative_strength=round(relative, 4)
+    )
     return relative
 
 
@@ -76,16 +81,7 @@ def generate_recommendation(
         'risk_profile': risk,
     }
 
-    _output().info('generate_recommendation', symbol=symbol, action=action)
+    example_output('di-effect.examples.pipeline_steps').info(
+        'generate_recommendation', symbol=symbol, action=action
+    )
     return recommendation
-
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-@functools.lru_cache(maxsize=1)
-def _output() -> ConsoleOutput:
-    """Return shared output emitter."""
-    return ConsoleOutput('di-effect.examples.pipeline_steps')

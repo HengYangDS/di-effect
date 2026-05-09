@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_stdlib.logging.output import ConsoleOutput
+from examples._runtime.output import example_module_output
 from examples.dsl_and_pipelines._pipeline_steps.demo import build_analysis_pipeline
 from examples.dsl_and_pipelines._pipeline_steps.demo import run_examples
 from examples.dsl_and_pipelines._pipeline_steps.demo import show_dependency_graph
@@ -17,7 +17,7 @@ from examples.dsl_and_pipelines._pipeline_steps.demo import show_visualization
 
 def run_pipeline_steps_demo() -> int:
     """Demonstrate step composition and dependencies."""
-    output = ConsoleOutput('di-effect.examples.pipeline_steps')
+    output = example_module_output(__name__)
     output.section('Pipeline Steps - Composition and Dependencies')
     output.blank()
 

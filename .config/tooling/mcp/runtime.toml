@@ -14,11 +14,21 @@
 
 # Server defaults
 # Ordered default servers used by MCP CLI flows when no explicit selection is provided.
-default_server_names = ["di-effect-ssot", "di-effect-runbook", "di-effect-agents", "openspec"]
+default_server_names = ["di-effect-ssot", "di-effect-runbook", "di-effect-control-plane", "openspec"]
 
 # Environment package set
 # Repo packages that must be available in the MCP runtime environment.
-repo_packages = ["di-effect-compat", "di-effect-core", "di-effect-stdlib", "di-effect-tooling", "di-effect-cli"]
+repo_packages = [
+  "di-effect-compat",
+  "di-effect-core",
+  "di-effect-stdlib",
+  "di-effect-contracts",
+  "di-effect-adapters",
+  "di-effect-data",
+  "di-effect-orchestration",
+  "di-effect-tooling",
+  "di-effect-cli",
+]
 
 # Repository-specific smoke probes
 # Keep the baseline service probes and strengthen the OpenSpec proof so smoke executes
@@ -29,12 +39,12 @@ tool = "ssot_paths"
 
 [[smoke_tool_calls]]
 server = "di-effect-runbook"
-tool = "runbook_get"
-args = { command = "`python -m di_effect_tooling.mcp`" }
+tool = "runbook_search"
+args = { query = "workspace mcp", limit = 5 }
 
 [[smoke_tool_calls]]
-server = "di-effect-agents"
-tool = "agents_doctor"
+server = "di-effect-control-plane"
+tool = "control_plane_doctor"
 args = { json_lines = true }
 
 [[smoke_tool_calls]]

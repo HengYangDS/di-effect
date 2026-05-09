@@ -1,3 +1,1 @@
-"""Data platform solution helpers for examples."""
-
-__all__ = []
+"""Data Platform package boundary."""

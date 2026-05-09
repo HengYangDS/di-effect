@@ -27,17 +27,17 @@
 ## Implementation
 
 - [x] 1.1 Add shared task-closeout audit and closeout helpers under `di_effect_tooling.repo`.
-- [x] 1.2 Add `python -m scripts.git.audit_task_closeout` with machine-readable report output.
-- [x] 1.3 Add `python -m scripts.git.closeout_task_branch` that composes integration with guarded
+- [x] 1.2 Add `di-effect repo task-branch audit-closeout` with machine-readable report output.
+- [x] 1.3 Add `di-effect repo task-branch closeout` that composes integration with guarded
   retirement or ref-only archival.
-- [x] 1.4 Update local-first workflow docs and script inventories to recommend the explicit
-  closeout command.
+- [x] 1.4 Update local-first workflow docs and script inventories to recommend the explicit closeout
+  command.
 
 ---
 
 ## Validation
 
 - [x] 2.1 Run targeted unit tests for the new helper module and script wrappers.
-- [x] 2.2 Run `openspec validate --changes` and `python -m scripts.sync.sync_cli_inventory`.
+- [x] 2.2 Run `openspec validate --changes` and `di-effect docs inventory sync`.
 - [x] 2.3 Run `git diff --check` and confirm the change leaves the existing low-level helpers
   behavior intact.

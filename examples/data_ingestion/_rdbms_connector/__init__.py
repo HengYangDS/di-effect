@@ -1,1 +1,1 @@
-"""Internal modules for the RDBMS connector example."""
+"""Rdbms Connector package boundary."""

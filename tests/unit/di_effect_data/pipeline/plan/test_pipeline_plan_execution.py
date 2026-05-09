@@ -1,0 +1,81 @@
+"""Tests for pipeline plan compilation, execution, and rendering."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from di_effect_core.computation.core import Computation
+from di_effect_core.markers.injection import Inject
+from di_effect_core.markers.injection import Param
+from di_effect_core.result.base import Result
+from di_effect_core.result.outcomes import Success
+from di_effect_data.pipeline.plan.compiler import compile_pipeline
+from di_effect_data.pipeline.plan.compiler import validate_spec
+from di_effect_data.pipeline.plan.render import export_mermaid
+from di_effect_data.pipeline.plan.runner import run_pipeline_locally
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.pipeline.spec.core import StepSpec
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+class _Svc:
+    pass
+
+
+def _step_a() -> Result[Exception, int]:
+    return Result.success(1)
+
+
+def _step_b(svc: Inject[_Svc], value: Param[int]) -> Result[Exception, int]:
+    _ = svc
+    return Result.success(value + 1)
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_compile_pipeline_builds_computations() -> None:
+    step_a = StepSpec(name='a', fn=_step_a)
+    step_b = StepSpec(name='b', fn=_step_b)
+    spec = PipelineSpec(name='pipe', steps=[step_a, step_b], edges=[('a', 'b')])
+    plan = compile_pipeline(spec)
+    assert isinstance(plan.computations['a'], Computation)
+    assert plan.order == ('a', 'b')
+
+
+def test_pipeline_plan_orders_steps() -> None:
+    step_a = StepSpec(name='a', fn=_step_a)
+    step_b = StepSpec(name='b', fn=_step_b)
+    spec = PipelineSpec(name='pipe', steps=[step_a, step_b], edges=[('a', 'b')])
+    plan = compile_pipeline(spec)
+    assert plan.ordered_steps() == (step_a, step_b)
+
+
+def test_run_pipeline_locally_returns_results() -> None:
+    from di_effect_data.pipeline.dsl.steps import pipeline
+    from di_effect_data.pipeline.dsl.steps import step
+
+    @step
+    def first() -> Result[Exception, int]:
+        return Result.success(1)
+
+    spec = pipeline('simple').steps(first).build()
+    order = validate_spec(spec)
+    assert order == ('first',)
+    results = run_pipeline_locally(spec)
+    assert isinstance(results['first'], Success)
+    assert results['first'].unwrap() == 1
+
+
+def test_export_mermaid_is_deterministic() -> None:
+    step_a = StepSpec(name='a', fn=_step_a)
+    step_b = StepSpec(name='b', fn=_step_b)
+    spec = PipelineSpec(name='pipe', steps=[step_b, step_a], edges=[('a', 'b')])
+    diagram = export_mermaid(spec)
+    assert diagram.splitlines()[0] == 'flowchart TD'
+    assert 'a --> b' in diagram

@@ -15,7 +15,7 @@
 - [Access Review Template (Minimal)](#access-review-template-minimal)
 - [Ops Report Template (Minimal)](#ops-report-template-minimal)
 - [Data Map Health Panel (Minimal)](#data-map-health-panel-minimal)
-- [Integration Acceptance Checklist (Minimum)](#integration-acceptance-checklist-minimum)
+- [Integration Acceptance Checklist (Minimum)][ref-1]
 - [Signal Dictionary (Minimal)](#signal-dictionary-minimal)
 - [Default Thresholds (Minimal)](#default-thresholds-minimal)
 - [Data-Type Quality Thresholds (Minimal)](#data-type-quality-thresholds-minimal)
@@ -98,8 +98,8 @@ Example: JSON data map snapshot (minimal)
 Notes:
 
 - Keep dataset ids stable across releases.
-- If code integrity is needed, capture `script.hash` via the script registry/audit events; keep data
-  map snapshots dataset-centric.
+- If code integrity is needed, capture `code.hash` via the code artifact registry/audit events; keep
+  data map snapshots dataset-centric.
 - Store snapshots in the audit sink for reproducible governance queries.
 
 ---
@@ -120,19 +120,19 @@ Key takeaways:
 
 Impact report fields (minimal):
 
-| Field                 | Type              | Purpose                         |
-| --------------------- | ----------------- | ------------------------------- |
-| `change_id`           | str               | unique change reference         |
-| `pipeline`            | str               | pipeline name                   |
-| `release.version`     | str               | release being promoted          |
-| `impact_score`        | int               | blast radius score              |
-| `risk_level`          | enum              | low/medium/high                 |
-| `schema_change`       | bool              | schema compatibility impact     |
-| `lineage_delta`       | Dict[str, object] | added/removed edges             |
-| `downstream_datasets` | List[str]         | impacted datasets               |
-| `approval.required`   | List[str]         | owners/roles to approve         |
-| `replay.window`       | str               | replay window if needed         |
-| `evidence`            | List[str]         | links to diffs, checks, reports |
+| Field                 | Type              | Purpose                                         |
+| --------------------- | ----------------- | ----------------------------------------------- |
+| `change_id`           | str               | unique change reference                         |
+| `pipeline`            | str               | pipeline name                                   |
+| `release.version`     | str               | release being promoted                          |
+| `impact_score`        | int               | blast radius score                              |
+| `risk_level`          | enum              | low/medium/high                                 |
+| `schema_change`       | bool              | schema compatibility impact                     |
+| `lineage_delta`       | Dict[str, object] | added/removed edges                             |
+| `downstream_datasets` | List[str]         | impacted datasets                               |
+| `approval.required`   | List[str]         | owners/roles to approve                         |
+| `replay.window`       | str               | replay window if the relevant scope requires it |
+| `evidence`            | List[str]         | links to diffs, checks, reports                 |
 
 Example (JSON):
 
@@ -175,7 +175,7 @@ Notes:
 
 - `impact_score` thresholds align with the governance section in
   [governance-observability.md](../governance-observability.md).
-- Use `release.version` plus the script registry hash (`script.hash`) in audit payloads to pin
+- Use `release.version` plus the code artifact registry hash (`code.hash`) in audit payloads to pin
   reproducibility.
 
 ---
@@ -298,9 +298,7 @@ Notes:
 
 - `freshness_sla_s` mirrors `obs.freshness_sla_s` for convenience in the data map UI.
 - `backlog_limit_rows` should be defined in catalog config or data map settings, not metadata keys.
-- For hot path guidance, see
-  [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](../operations.md#data-platform---operations-runbook---hot-path-sla-5s).
+- For hot path guidance, see [Data Platform - Operations Runbook - Hot Path SLA (5s)][ref-2].
 
 ---
 
@@ -541,13 +539,12 @@ Notes:
 
 Notes:
 
-- Use [Integration Acceptance Checklist (Minimum)](#integration-acceptance-checklist-minimum) for
-  acceptance evidence.
+- Use [Integration Acceptance Checklist (Minimum)][ref-3] for acceptance evidence.
 - Use [Canary and Rollback Template (Minimal)](#canary-and-rollback-template-minimal) for
   canary/rollback decisions.
 - This matrix ties tier to acceptance gates; adjust per org policy.
-- Template checklist mapping is in [Template-to-Acceptance Mapping
-  (Minimal)](#template-to-acceptance-mapping-minimal).
+- Template checklist mapping is in
+  [Template-to-Acceptance Mapping (Minimal)](#template-to-acceptance-mapping-minimal).
 
 ---
 
@@ -557,8 +554,8 @@ Notes:
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Appendix](../appendix.md)
 
-> **Goal**: Map template checklist items to [Integration Acceptance Checklist
-> (Minimum)](#integration-acceptance-checklist-minimum) acceptance items.
+> **Goal**: Map template checklist items to [Integration Acceptance Checklist (Minimum)][ref-4]
+> acceptance items.
 
 | Template checklist item                                           | Acceptance item (Integration Acceptance Checklist (Minimum)) |
 | ----------------------------------------------------------------- | ------------------------------------------------------------ |
@@ -580,8 +577,7 @@ Notes:
 
 ## Operational Evidence Mapping (Minimal)
 
-> **Goal**: Tie acceptance artifacts to [Integration Acceptance Checklist
-> (Minimum)](#integration-acceptance-checklist-minimum) checks.
+> **Goal**: Tie acceptance artifacts to [Integration Acceptance Checklist (Minimum)][ref-5] checks.
 
 | Evidence artifact       | Acceptance item (Integration Acceptance Checklist (Minimum)) |
 | ----------------------- | ------------------------------------------------------------ |
@@ -688,9 +684,7 @@ Notes:
 - Always include `run_id`, dataset id, and chosen source (or `null` when degraded).
 - Emit `source.failover.count` and `source.degraded` signals alongside the audit event.
 - Store payloads in append-only audit sinks.
-- Source resilience overview: see
-  [Data Platform - Source Resilience
-  Cheatsheet](../connectors.md#data-platform---source-resilience-cheatsheet).
+- Source resilience overview: see [Data Platform - Source Resilience Cheatsheet][ref-6].
 
 ---
 
@@ -777,3 +771,10 @@ Notes:
 | 3     | Governance hardening (lineage + catalog + audit sinks)              | [governance-observability.md](../governance-observability.md)                                                                                                   |
 | 4     | Scenario expansion (ML/BI/AI/research overlays)                     | [feature-store-ml.md](../feature-store-ml.md) + [bi-consumption.md](../bi-consumption.md) + [data-apis-sharing.md](../data-apis-sharing.md)                     |
 | 5     | Fabric convergence (cross-domain workflows)                         | [integration-recommendations.md](../integration-recommendations.md) + [spec-plan-runner.md](../spec-plan-runner.md)                                             |
+
+[ref-1]: #integration-acceptance-checklist-minimum
+[ref-2]: ../operations.md#data-platform---operations-runbook---hot-path-sla-5s
+[ref-3]: #integration-acceptance-checklist-minimum
+[ref-4]: #integration-acceptance-checklist-minimum
+[ref-5]: #integration-acceptance-checklist-minimum
+[ref-6]: ../connectors.md#data-platform---source-resilience-cheatsheet

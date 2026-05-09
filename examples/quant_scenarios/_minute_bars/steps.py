@@ -9,7 +9,7 @@ from typing import Iterable
 from typing import List
 from typing import Tuple
 
-from di_effect_data.pipeline.steps import step
+from di_effect_data.pipeline.dsl.steps import step
 from examples.quant_scenarios._minute_bars.types import Row
 
 # ============================================================================
@@ -45,7 +45,7 @@ def compute_minute_features(rows: Iterable[Row]) -> List[Row]:
 
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 

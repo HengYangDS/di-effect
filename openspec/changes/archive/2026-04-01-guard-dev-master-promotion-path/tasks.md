@@ -28,8 +28,8 @@
 - [x] 1.2 Add one shared policy helper and one CI-facing branch-promotion check script.
 - [x] 1.3 Wire the guard into `run_policy` so hosted CI and local CI emulation share one execution
   path.
-- [x] 1.4 Update contributor and governance docs to state that `master` only accepts promotions
-  from `dev`.
+- [x] 1.4 Update contributor and governance docs to state that `master` only accepts promotions from
+  `dev`.
 
 ---
 

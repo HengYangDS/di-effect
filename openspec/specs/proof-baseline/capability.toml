@@ -3,7 +3,6 @@ owner_object = "baseline-proof-gates"
 primary_invariant = "minimum proof thresholds"
 routing_question = "Is the change about baseline proof thresholds such as tests, lint, builds, or other minimum acceptance gates?"
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
-aliases = []
 
 [recommended_facets]
 lifecycle = ["validation"]

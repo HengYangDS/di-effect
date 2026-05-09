@@ -1,1 +1,1 @@
-"""Internal modules for the effect patterns example."""
+"""Effect Patterns package boundary."""

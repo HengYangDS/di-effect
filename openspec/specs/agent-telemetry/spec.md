@@ -4,7 +4,8 @@
 
 ## Purpose
 
-Standardize agent liveness and observability signals to ensure reliable coordination in multi-agent environments.
+Standardize agent liveness and observability signals to ensure reliable coordination in multi-agent
+environments.
 
 ---
 
@@ -18,7 +19,8 @@ Active agents MUST emit a standardized AgentPulse heartbeat at least every 300 s
 
 - Given an active agent session
 - When it performs a long-running command via EvidenceSession
-- Then it MUST emit a pulse file to var/tools/agents/pulses/ containing its PID and active claims.
+- Then it MUST emit a pulse file to var/tools/control_plane/pulses/ containing its PID and active
+  claims.
 
 ### Requirement: Structured Telemetry Stream
 
@@ -28,4 +30,4 @@ Autopilot sessions MUST emit structured TelemetryEvent entries to a JSONL stream
 
 - Given an agent emitting messages via EvidenceSession.emit
 - When messages are emitted
-- Then they MUST be captured as structured JSONL entries in var/tools/agents/telemetry/.
+- Then they MUST be captured as structured JSONL entries in var/tools/control_plane/telemetry/.

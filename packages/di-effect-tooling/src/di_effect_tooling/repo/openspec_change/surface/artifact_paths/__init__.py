@@ -1,0 +1,1 @@
+"""Artifact Paths package boundary."""

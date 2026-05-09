@@ -12,7 +12,8 @@
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines core observability hooks and logging boundaries; user
-> logging policy is out of scope; it applies to [di-effect-core](../../../packages/di-effect-core/README.md).
+> logging policy is out of scope; it applies to
+> [di-effect-core](../../../packages/di-effect-core/README.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -68,7 +69,7 @@ specific logging library?
 ### Assumptions
 
 - **Optional sinks**: Users enable and configure observability sinks (structlog, prometheus, OTel)
-  as needed.
+  under the relevant scope.
 - **Hook-driven**: Pluggy hooks are the primary emission mechanism.
 - **Safe encoding**: Payload encoding never raises and is deterministic.
 
@@ -97,11 +98,8 @@ This ADR defines which budgets apply.
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-1] for simple value
+  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 
 **Continued**:
 
@@ -285,3 +283,6 @@ Notes:
 | ------- | ---------- | -------------------------------------- |
 | 2.2     | 2026-01-26 | Clarify sink-agnostic logging boundary |
 | 1.0     | 2026-01-22 | Initial hook strategy                  |
+
+[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

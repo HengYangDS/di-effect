@@ -1,1 +1,1 @@
-"""Internal modules for the quality lineage example."""
+"""Quality Lineage package boundary."""

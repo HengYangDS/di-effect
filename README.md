@@ -2,7 +2,7 @@
 
 Monorepo for the di-effect ecosystem packages.
 
-- **Last Updated**: 2026-03-25
+- **Last Updated**: 2026-04-21
 - **Reference map**: [Docs Index](docs/README.md)
 
 ---
@@ -10,8 +10,8 @@ Monorepo for the di-effect ecosystem packages.
 ## Docs and Entry Points
 
 - [docs/README.md](docs/README.md) - Documentation hub and role-based navigation
-- [docs/onboarding/getting-started.md](docs/onboarding/getting-started.md) - One-page onboarding
-  for new contributors
+- [docs/onboarding/getting-started.md](docs/onboarding/getting-started.md) - One-page onboarding for
+  new contributors
 - [docs/onboarding/contributing.md](docs/onboarding/contributing.md) - Contribution workflow and
   local guardrails
 - [docs/operations/ci-contract.md](docs/operations/ci-contract.md) - Local/hosted CI behavior
@@ -58,7 +58,8 @@ pip install -e packages/di-effect-data
 pip install --index-url <your-package-index-url> di-effect-core==0.3.0
 ```
 
-See [Getting Started](docs/onboarding/getting-started.md) for detailed installation and setup guidance.
+See [Getting Started](docs/onboarding/getting-started.md) for detailed installation and setup
+guidance.
 
 ---
 
@@ -67,7 +68,7 @@ See [Getting Started](docs/onboarding/getting-started.md) for detailed installat
 ```python
 import logging
 
-from di_effect_core.injector.core import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
 
 logging.basicConfig(level="INFO", format="%(message)s")
@@ -104,62 +105,69 @@ See [Code Examples](docs/guides/usage/code-examples.md) for more examples and pa
 
 ## Packages
 
-### Core Runtime
+Canonical package topology lives in
+[`package_metadata.toml`](.config/tooling/repo/package_metadata.toml) and
+[ADR-041](docs/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md).
 
-- di-effect-core: Core runtime (Effect + DI).
-- di-effect-compat: Backports and compatibility boundary.
-- di-effect-stdlib: Optional utilities and helpers.
-- di-effect-validators: Validation primitives and adapters.
-- di-effect-fp: FP adapters (IO/State/Reader/Writer).
-- di-effect-perf: Performance/resilience extensions (caching, retry, optimization).
-- di-effect-async: Async helpers and scoped utilities.
-- di-effect-observability: Logging, metrics, tracing.
-- di-effect-test: Pytest fixtures and test helpers.
+### Shared
 
-### Platform and Integrations
+- di-effect-core: Kernel semantics and canonical shared host.
+- di-effect-compat: Python 3.6 portability boundary for backports and runtime selection.
+- di-effect-stdlib: Generic utility substrate for config, io, text, validation, and parallel
+  helpers.
+- di-effect-contracts: Provider-neutral declarations, schemas, manifests, registries, and event
+  envelopes.
+- di-effect-surface: Shared invocation and transport surfaces.
+- di-effect-adapters: Provider-specific backend bindings, SQL execution, sessions, and other
+  integration adapters.
+- di-effect-test: Shared proof and test support.
 
-- di-effect-data: Pipeline DSL and metadata validation.
-- di-effect-orchestration: Orchestration adapter contract.
-- di-effect-cli: CLI helpers (rich/typer/tqdm).
-- di-effect-text: Text helpers (inflection/humanize).
-- di-effect-security: Security helpers (bcrypt/pyjwt/cryptography).
-- di-effect-serialization: Serialization helpers (orjson/msgpack).
-- di-effect-system: System helpers (filelock).
-- di-effect-collections: Collection helpers (bidict).
-- di-effect-web: Web integration helpers (request scope wrappers).
-- di-effect-db: Database helpers (sessions + Postgres/MySQL/MSSQL/DolphinDB/Redis
-  (protocol-compatible, e.g., Dragonfly)/DuckDB connectors).
-- di-effect-cloud: Cloud environment helpers (credentials and regions).
-- di-effect-stream: Streaming helpers (message scope + Kafka/RabbitMQ connectors).
-- di-effect-distributed: Distributed compute helpers (Dask/Ray).
-- di-effect-dataframe: Dataframe helpers (Pandas/Polars/Arrow IO).
-- di-effect-reactive: Reactive stream helpers (observables/backpressure).
-- di-effect-events: Event sourcing helpers (CQRS/event store).
-- di-effect-saga: Saga orchestration helpers (compensation).
-- di-effect-dataeng: Data engineering helpers (assets, transforms, quality).
-- di-effect-governance: Governance helpers (catalog/lineage).
-- di-effect-ai: AI adapter helpers (prompts/tools).
-- di-effect-api: API integration helpers (gRPC).
+### System
 
-See [docs/planning/archive/eco-001-ecosystem-plan.md](docs/planning/archive/eco-001-ecosystem-plan.md) for planned extension packages.
+- di-effect-governance: Repository governance semantics, chronicle, lineage, and policy meaning.
+- di-effect-cli: Local human and agent interaction surface for the repository system.
+- di-effect-tooling: Automation, packaging, docsops, checks, and quality operations.
+
+### Capability
+
+- di-effect-ai: Agentic and model-integrated semantics.
+- di-effect-data: Data-domain runtime and transforms.
+- di-effect-observability: Metrics, tracing, and runtime observation.
+- di-effect-orchestration: Workflow execution, messaging, reactive flows, saga, and replay
+  semantics.
+- di-effect-security: Security controls and crypto integrations.
+
+See [docs/planning/archive/eco-001-ecosystem-plan.md][ref-1] for historical extension planning
+residue.
 
 ---
 
 ## Layout
 
-- [packages/](packages/): Python packages (src layout, hatchling).
-- [docs/README.md](docs/README.md): Canonical architecture, design, operations, and planning documents.
-- [tests/](tests/): Test suites (unit, integration, e2e, property).
-- [scripts/README.md](scripts/README.md): Repo tooling and automation (see [docs/guides/reference/runbook-registry.md](docs/guides/reference/runbook-registry.md)).
-- [skills/README.md](skills/README.md): Tracked agent-agnostic skills (`SKILL.md`-based reusable workflows).
-- [examples/README.md](examples/README.md): Minimal end-to-end examples (notebooks under [examples/notebooks/](examples/notebooks/)).
+- [.config/README.md](.config/README.md): Root-externalized templates and non-runtime tooling
+  config.
+- [docs/README.md](docs/README.md): Canonical architecture, design, operations, and planning
+  documents.
+- [openspec/README.md](openspec/README.md): Change proposals and live capability specs.
+- [packages/README.md](packages/README.md): Python packages and package-local placement rules.
+- [system/README.md](system/README.md): Governance kernel source surfaces (`tao`, routing, schemas).
+- [tests/README.md](tests/README.md): Test lanes, fixtures, and proof-output routing.
+- [docs/guides/reference/runbook-registry.md][ref-2]: Public `di-effect ...` command-plane runbooks
+  and automation entrypoints.
+- [skills/README.md](skills/README.md): Tracked agent-agnostic skills (`SKILL.md`-based reusable
+  workflows).
+- [examples/README.md](examples/README.md): Minimal end-to-end examples (notebooks under
+  [examples/notebooks/](examples/notebooks/)).
 - [rules/README.md](rules/README.md): Policy guardrails and guidelines.
-- [tools/README.md](tools/README.md): Tool configs and docker-compose definitions (runtime state in `var/tools/`).
-- var/: Runtime artifacts (artifacts/, cache/, data/, evidence/, reports/, tools/, tmp/, venvs/).
+- [tools/README.md](tools/README.md): Tool configs and docker-compose definitions (runtime state in
+  `var/tools/`).
+- `var/`: Runtime artifacts and local state. See
+  [Var Canonical Layout](docs/guides/reference/repo-layout.md#var-canonical-layout).
 - [sitecustomize.py](sitecustomize.py): Runtime hook to route pycache/Hypothesis storage into
   `var/cache/`.
 
-See [docs/guides/reference/repo-layout.md](docs/guides/reference/repo-layout.md) for the full layout and artifact policy.
+See [docs/guides/reference/repo-layout.md](docs/guides/reference/repo-layout.md) for the full layout
+and artifact policy.
 
 ---
 
@@ -167,12 +175,14 @@ See [docs/guides/reference/repo-layout.md](docs/guides/reference/repo-layout.md)
 
 - Supported Python: 3.6-3.13 (tested on 3.6-3.13).
 - Default dev Python: 3.12 (SSOT: `tool.di_effect.python.default`).
-- Compatibility shims live in di-effect-compat; no re-exports.
+- Python 3.6 portability helpers live in di-effect-compat; no re-exports.
 
-  - Use `di_effect_compat.attrs`, `di_effect_compat.cache`, `di_effect_compat.contextlib`,
-    `di_effect_compat.dispatch`, `di_effect_compat.resources`, `di_effect_compat.toml`,
-    `di_effect_compat.zoneinfo` for stdlib/backport shims.
-  - Direct modules: `di_effect_compat.map_backend`, `di_effect_compat.metadata`.
+  - Use `di_effect_compat.runtime.attrs`, `di_effect_compat.runtime.cache`,
+    `di_effect_compat.stdlib.contextlib`, `di_effect_compat.runtime.dispatch`,
+    `di_effect_compat.packaging.resources`, `di_effect_compat.packaging.toml`,
+    `di_effect_compat.stdlib.zoneinfo` for stdlib and backport portability helpers.
+  - Direct modules: `di_effect_compat.runtime.map_backend`,
+    `di_effect_compat.packaging.distribution`.
 
 ---
 
@@ -180,32 +190,39 @@ See [docs/guides/reference/repo-layout.md](docs/guides/reference/repo-layout.md)
 
 ### Environment and Dependencies
 
-- Host env contract:
-  [host_env.toml](.config/tooling/repo/host_env.toml) and
-  [environment.yml](.config/tooling/conda/environment.yml) (substrate only; ENV-01 performs
-  lock-first dependency sync and writes the shared readiness proof).
+- Host env contract: [host_env.toml](.config/tooling/repo/host_env.toml) and [pixi.toml](pixi.toml)
+  plus [pixi.lock](pixi.lock) (single host-env authority; ENV-01 materializes
+  `.pixi/envs/di-effect`, performs lock-first dependency sync, and writes the shared readiness
+  proof).
+- `.pixi/` is a root-local ignored tool materialization, not part of the canonical `var/` output
+  taxonomy.
+- Do not run `uv` project-mode commands such as `uv run`, `uv sync`, `uv lock`, `uv add`,
+  `uv remove`, or `uv venv` at repo root. Those commands create alternate `.venv/` and `uv.lock`
+  residue beside the canonical pixi surfaces. If `uv` is needed at root, keep it to `uvx`,
+  `uv tool`, and `uv pip ...`.
 - Canonical host env bootstrap/apply: [ENV-01](docs/guides/reference/runbook-registry.md).
 - Canonical interpreter discovery: [ENV-02](docs/guides/reference/runbook-registry.md).
 - Dev deps bundle: [ENV-03](docs/guides/reference/runbook-registry.md) (lock-first) and
   [ENV-04](docs/guides/reference/runbook-registry.md) (floating fallback). SSOT:
   [`pyproject.toml`](pyproject.toml) `tool.di_effect.dev_requirements`.
-- Optional deps: [`.config/requirements/requirements-optional-pydantic1.txt`](.config/requirements/requirements-optional-pydantic1.txt) (pydantic\<2).
-- Optional deps (pydantic>=2 base): [`.config/requirements/requirements-optional-pydantic2.txt`](.config/requirements/requirements-optional-pydantic2.txt).
+- Optional deps: [`.config/requirements/requirements-optional-pydantic1.txt`][ref-3] (pydantic\<2).
+- Optional deps (pydantic>=2 base):
+  [`.config/requirements/requirements-optional-pydantic2.txt`][ref-4].
 - Optional deps (pydantic>=2 profiles, install in separate envs):
-  [`.config/requirements/requirements-optional-pydantic2-orchestration.txt`](.config/requirements/requirements-optional-pydantic2-orchestration.txt),
-  [`.config/requirements/requirements-optional-pydantic2-governance.txt`](.config/requirements/requirements-optional-pydantic2-governance.txt),
-  [`.config/requirements/requirements-optional-pydantic2-db.txt`](.config/requirements/requirements-optional-pydantic2-db.txt),
-  [`.config/requirements/requirements-optional-pydantic2-dataeng.txt`](.config/requirements/requirements-optional-pydantic2-dataeng.txt).
+  [`.config/requirements/requirements-optional-pydantic2-orchestration.txt`][ref-5],
+  [`.config/requirements/requirements-optional-pydantic2-governance.txt`][ref-6],
+  [`.config/requirements/requirements-optional-pydantic2-db.txt`][ref-7],
+  [`.config/requirements/requirements-optional-pydantic2-dataeng.txt`][ref-8].
 - Use [RUN-73](docs/guides/reference/runbook-registry.md) for optional lockfiles.
-- Dev lockfile:
-  [`.config/requirements/requirements-dev.lock`](.config/requirements/requirements-dev.lock)
-  (plus optional lockfiles via [RUN-72](docs/guides/reference/runbook-registry.md)).
+- Dev lockfile: [`.config/requirements/requirements-dev.lock`][ref-9] (plus optional lockfiles via
+  [RUN-72](docs/guides/reference/runbook-registry.md)).
 - Build a package: [RUN-97](docs/guides/reference/runbook-registry.md).
 - Install editable: [ENV-12](docs/guides/reference/runbook-registry.md).
 - Optional: install `immutables` for the fastest map backend
-  ([ENV-13](docs/guides/reference/runbook-registry.md); Windows may require Visual
-  C++ Build Tools if no wheel exists).
-- Integration env template: [`.config/env/integration/.env.integration.example`](.config/env/integration/.env.integration.example) (copy to the local `.env.integration.local` override or export vars; keep the local file untracked).
+  ([ENV-13](docs/guides/reference/runbook-registry.md); Windows may require Visual C++ Build Tools
+  if no wheel exists).
+- Integration env template: [`.config/env/integration/.env.integration.example`][ref-10] (copy to
+  the local `.env.integration.local` override or export vars; keep the local file untracked).
 
 ### Quality and Commands
 
@@ -242,24 +259,22 @@ See [docs/guides/reference/repo-layout.md](docs/guides/reference/repo-layout.md)
 
 ### Tooling and IDE
 
-- Local full gate: [`scripts/run/run_ci_pipeline.py`](scripts/run/run_ci_pipeline.py)
-  (`python -m scripts.run.run_ci_pipeline --mode full`; optional alias: `just ci`).
+- Local full gate: [pipeline control][ref-11] (`di-effect ci pipeline --mode full`; optional alias:
+  `just ci`).
 - CI templates: [`.config/ci/README.md`](.config/ci/README.md) (GitLab/GitHub + local CI template).
-- Generate hosted CI files on demand with
-  [`scripts/sync/sync_ci_templates.py`](scripts/sync/sync_ci_templates.py):
-  `python -m scripts.sync.sync_ci_templates --target github --force` or
-  `python -m scripts.sync.sync_ci_templates --target gitlab --force`.
+- Generate hosted CI files on demand with `di-effect ci templates sync --target github --force` or
+  `di-effect ci templates sync --target gitlab --force`.
 - Check hosted CI drift vs templates with
-  [`scripts/sync/sync_ci_templates.py`](scripts/sync/sync_ci_templates.py):
-  `python -m scripts.sync.sync_ci_templates --target github,gitlab --check`.
-- Optional tooling configs: [`.config/tooling/README.md`](.config/tooling/README.md) and [`.pre-commit-config.yaml`](.pre-commit-config.yaml).
-- Command registry: [docs/guides/reference/runbook-registry.md](docs/guides/reference/runbook-registry.md) (ENV/RUN/SSOT IDs +
-  canonical CLI).
+  `di-effect ci templates sync --target github,gitlab --check`.
+- Optional tooling configs: [`.config/tooling/README.md`](.config/tooling/README.md) and
+  [`.pre-commit-config.yaml`](.pre-commit-config.yaml).
+- Command registry:
+  [docs/guides/reference/runbook-registry.md](docs/guides/reference/runbook-registry.md)
+  (ENV/RUN/SSOT IDs + canonical CLI).
 - IDE sync (PyCharm): `just ide-sync` updates the PyCharm settings tree under
-  [`.config/ide/`](.config/ide/README.md); apply locally with
-  [`scripts/run/run_ide_apply.py`](scripts/run/run_ide_apply.py) (or `just ide-apply`, or
-  [`scripts/sync/sync_ide_settings.py`](scripts/sync/sync_ide_settings.py) with `--ide-dir .idea`);
-  check with `just ide-check`.
+  [`.config/ide/`](.config/ide/README.md); apply locally with `di-effect workspace ide apply`
+  ([`control.py`][ref-12]) or `just ide-apply`; use `di-effect workspace ide sync --ide-dir .idea`
+  ([`control.py`][ref-13]) only for low-level direct sync. Check with `just ide-check`.
 - Regenerate requirements (from pyproject), tooling, policy appendices:
   [RUN-61](docs/guides/reference/runbook-registry.md) to
   [RUN-64](docs/guides/reference/runbook-registry.md).
@@ -270,17 +285,17 @@ See [docs/guides/reference/repo-layout.md](docs/guides/reference/repo-layout.md)
 
 ## Autonomous Workflow
 
-- Run unattended maintenance and policy checks with
-  [RUN-53](docs/guides/reference/runbook-registry.md).
-- Summarize and gate assumption defaults with
-  [RUN-54](docs/guides/reference/runbook-registry.md).
-- Review `var/evidence/<tag>/assumptions.json` and `assumptions-summary.txt` for revisit items.
+- Run unattended maintenance with `di-effect repo autonomy single-agent`.
+- Summarize and gate follow-up defaults with
+  `di-effect repo governance report handoff-recovery --check`.
+- Review `var/artifacts/autonomy/latest_cycle.json` and `var/artifacts/autonomy/events.jsonl` for
+  cycle evidence and revisit items.
 
 Example (daily):
 
 ```bash
-python -m scripts.maintenance.autonomous_evolve --profile daily --evidence-tag auto_daily --fail-on-revisit
-python -m scripts.maintenance.summarize_assumptions --path var/evidence --output var/artifacts/assumptions/summary.txt --fail-on-revisit
+di-effect repo autonomy single-agent --profile daily --stage full --invocation-trigger scheduled --invocation-reason auto_daily --enable-opportunity-discovery --verify-mode fast
+di-effect repo governance report handoff-recovery --check
 ```
 
 ---
@@ -289,4 +304,19 @@ python -m scripts.maintenance.summarize_assumptions --path var/evidence --output
 
 - See [examples/README.md](examples/README.md) for a minimal pipeline-to-orchestration adapter flow.
 
-See [docs/planning/archive/eco-001-ecosystem-plan.md](docs/planning/archive/eco-001-ecosystem-plan.md) for the ecosystem plan.
+See [docs/planning/archive/eco-001-ecosystem-plan.md][ref-14] for the ecosystem plan.
+
+[ref-1]: docs/planning/archive/eco-001-ecosystem-plan.md
+[ref-10]: .config/env/integration/.env.integration.example
+[ref-11]: packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py
+[ref-12]: packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
+[ref-13]: packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
+[ref-14]: docs/planning/archive/eco-001-ecosystem-plan.md
+[ref-2]: docs/guides/reference/runbook-registry.md
+[ref-3]: .config/requirements/requirements-optional-pydantic1.txt
+[ref-4]: .config/requirements/requirements-optional-pydantic2.txt
+[ref-5]: .config/requirements/requirements-optional-pydantic2-orchestration.txt
+[ref-6]: .config/requirements/requirements-optional-pydantic2-governance.txt
+[ref-7]: .config/requirements/requirements-optional-pydantic2-db.txt
+[ref-8]: .config/requirements/requirements-optional-pydantic2-dataeng.txt
+[ref-9]: .config/requirements/requirements-dev.lock

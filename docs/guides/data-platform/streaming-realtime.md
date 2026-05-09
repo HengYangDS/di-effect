@@ -235,11 +235,9 @@ on b.symbol = p.symbol and b.minute_ts = p.minute_ts
 
 Reference skeletons:
 
-- Airflow:
-  [tools/airflow/dags/hot_path_reconcile_dag.py](../../../tools/airflow/dags/hot_path_reconcile_dag.py)
-  (nightly reconcile/backfill)
-- Dagster: [tools/dagster/flows/repo.py](../../../tools/dagster/flows/repo.py) (hot path
-  streaming assets)
+- Airflow: [di_effect_tooling.tools.airflow.workflows.hot_path_reconcile.dag][ref-1] (nightly
+  reconcile/backfill)
+- Dagster: [di_effect_tooling.tools.dagster.workflows.repository][ref-2] (hot path streaming assets)
 
 ### SLA Budget + Degradation
 
@@ -256,9 +254,7 @@ Degradation strategy:
 - Increase watermark temporarily to avoid stalls.
 - Defer full quality checks to cold path.
 
-Operational detail:
-[Data Platform - Operations Runbook - Hot Path SLA
-(5s)](operations.md#data-platform---operations-runbook---hot-path-sla-5s).
+Operational detail: [Data Platform - Operations Runbook - Hot Path SLA (5s)][ref-3].
 
 ---
 
@@ -312,10 +308,8 @@ Notes:
 
 - `backlog_limit_rows` is a catalog/data map config value, not a policy key.
 - Health scoring rules live in the runbook; see
-  [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](operations.md#data-platform---operations-runbook---hot-path-sla-5s).
-- For snapshot fields, see
-  [Data Map Health Extension (Optional)](appendix.md#data-map-health-extension-optional).
+  [Data Platform - Operations Runbook - Hot Path SLA (5s)][ref-4].
+- For snapshot fields, see [Data Map Health Extension (Optional)][ref-5].
 
 ---
 
@@ -334,10 +328,12 @@ Notes:
 
 Helper APIs:
 
-- `di_effect_data.streaming.read_kafka_source`: micro-batch read using `source.params` +
-  `source.uri`.
-- `di_effect_data.streaming.register_kafka_io`: register Kafka source in `IOManager`.
-- `di_effect_data.streaming.kafka_source_step`: low-code step spec builder for Kafka ingestion.
+- `di_effect_data.io.streaming.kafka.source.read_kafka_source`: micro-batch read using
+  `source.params` + `source.uri`.
+- `di_effect_data.io.streaming.kafka.registration.register_kafka_io`: register Kafka source in
+  `IOManager`.
+- `di_effect_data.io.streaming.kafka.steps.kafka_source_step`: low-code step spec builder for Kafka
+  ingestion.
 
 ---
 
@@ -353,9 +349,9 @@ Helper APIs:
 
 ## Evidence Bundle
 
-- Example file: [`examples/advanced_production/streaming.py`](../../../examples/advanced_production/streaming.py)
-- Smoke test:
-  [`tests/integration/data_platform/test_data_platform_examples.py::test_stage3_streaming_example`](../../../tests/integration/data_platform/test_data_platform_examples.py)
+- Example file: [`examples/advanced_production/streaming.py`][ref-6]
+- Smoke test: `tests/integration/data_platform`
+  `test_data_platform_examples.py::test_stage3_streaming_example` ([source][ref-7])
 - Optional: set `DI_EFFECT_IT_KAFKA_BOOTSTRAP` to read real Kafka events; otherwise sample events
   are used.
 
@@ -371,10 +367,16 @@ Helper APIs:
 ## Related Guides
 
 - [Data Platform - Quant Blueprint (Centralized, Non-Colo)](quant-platform-blueprint.md) - quant
-  platform blueprint
-  (centralized, non-colo)
-- [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](operations.md#data-platform---operations-runbook---hot-path-sla-5s)
+  platform blueprint (centralized, non-colo)
+- [Data Platform - Operations Runbook - Hot Path SLA (5s)][ref-8]
 
-  - hot path
-    SLA runbook
+  - hot path SLA runbook
+
+[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tools/airflow/workflows/hot_path_reconcile/dag.py
+[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tools/dagster/workflows/repository.py
+[ref-3]: operations.md#data-platform---operations-runbook---hot-path-sla-5s
+[ref-4]: operations.md#data-platform---operations-runbook---hot-path-sla-5s
+[ref-5]: appendix.md#data-map-health-extension-optional
+[ref-6]: ../../../examples/advanced_production/streaming.py
+[ref-7]: ../../../tests/integration/data_platform/test_data_platform_examples.py
+[ref-8]: operations.md#data-platform---operations-runbook---hot-path-sla-5s

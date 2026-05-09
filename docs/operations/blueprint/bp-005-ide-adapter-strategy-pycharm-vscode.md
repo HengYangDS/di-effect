@@ -3,44 +3,51 @@
 - **Status**: Active
 - **Last Updated**: 2026-03-21
 
-## 结论先行
+## Conclusion First
 
-终局设计下，`PyCharm + AI Assistant` 继续作为主交互平面，`VS Code` 作为并行适配平面。
+In the intended end state, `PyCharm + AI Assistant` remains the primary interaction plane, and
+`VS Code` remains the parallel adaptation plane.
 
-本轮已移除该专项路线，不再作为当前蓝图执行输入。
+This dedicated rollout track has already been removed from the active blueprint input and no longer
+runs as a separate execution stream.
 
-前提只有一个：
-IDE 是“交互平面（interaction plane）”，不是“控制面真相（control-plane truth）”。
-
----
-
-## 统一原则
-
-1. 任务生命周期真相只在 `ControlPlanePort`（YouTrack/GitLab provider）。
-1. 规范真相只在 `Spec Plane`（OpenSpec 原生目录 + 官方 CLI 语义）。
-1. 关键执行真相只在 `Runtime Plane`（Docker-first gate-critical paths）。
-1. IDE 只负责交互触发，不直接写绕过路径。
-1. 任意 IDE 可替换，不影响主流程脚本与治理门禁。
-
-迁移模式绑定规则：
-
-1. `Mode-S`（单 worktree 伪多 agents）下，IDE 主要承担高频交互与证据回填。
-1. `Mode-P`（多 worktrees 真多 agents）下，IDE 主要承担并行执行入口，生命周期一致性仍由同一 `ControlPlanePort` 保证。
-1. 两种模式共享同一脚本入口与同一门禁，不允许为模式复制两套实现。
+There is only one premise: The IDE is an interaction plane, not the control-plane source of truth.
 
 ---
 
-## 目标能力与最小契约
+## Unified Principles
 
-每个 IDE adapter 至少满足以下能力：
+1. Task-lifecycle truth lives only in `ControlPlanePort` (`control_plane` authority with GitLab
+   projection).
+1. Specification truth lives only in the `Spec Plane` (native OpenSpec directories plus official CLI
+   semantics).
+1. Critical execution truth lives only in the `Runtime Plane` (Docker-first gate-critical paths).
+1. The IDE triggers interaction only; it must not write through bypass paths.
+1. Any IDE may be replaced without changing the main script chain or governance gates.
 
-1. 文件与工程读写（受仓库规则约束）。
-1. 终端命令执行（调用仓库脚本，不写私有旁路）。
-1. MCP profile 选择与连接（或等价能力桥）。
-1. 结构化证据回填（issue 链接、artifact 路径、checkpoint/handoff）。
-1. 失败可恢复（会话中断后可按 checkpoint 恢复）。
+Migration-mode binding rules:
 
-建议统一契约接口（示意）：
+1. In `Mode-S` (single worktree, pseudo-multi-agent), the IDE mainly carries high-frequency
+   interaction and evidence backfill.
+1. In `Mode-P` (multiple worktrees, true multi-agent), the IDE mainly provides parallel execution
+   entrypoints while lifecycle consistency still depends on the same `ControlPlanePort`.
+1. Both modes share the same `di-effect` command surface and the same gates; duplicating
+   implementation by mode is forbidden.
+
+---
+
+## Target Capabilities and Minimum Contract
+
+Each IDE adapter must provide at least the following:
+
+1. File and project read/write access, constrained by repository rules.
+1. Terminal command execution through the repository command plane, not private bypasses.
+1. MCP profile selection and connection, or an equivalent capability bridge.
+1. Structured evidence backfill, including issue links, artifact paths, and checkpoint / handoff
+   entries.
+1. Recoverability after failure so a session can resume from a checkpoint.
+
+Suggested unified contract surface:
 
 ```text
 IDEAdapterPort
@@ -51,115 +58,123 @@ IDEAdapterPort
   - push_handoff()
 ```
 
-OpenSpec 调用约束（IDE 场景）：
+OpenSpec invocation constraints for IDE scenarios:
 
-1. `CLI-first`：IDE 首选触发官方 CLI 或仓库封装脚本（OpenSpec CLI）。
-1. `Slash/MCP as bridge`：slash 命令（`/opsx:*`）与 MCP 命令仅是交互桥，不是新的规范语义来源。
-1. 若 IDE 不支持 slash 命令或模型能力不足，必须回退到 CLI 路径，而不是复制实现。
-
----
-
-## 支持矩阵（当前）
-
-| 平台                   | 定位     | 推荐模式                     | 支持策略                         | 风险点                   | 缓解方式                             |
-| ---------------------- | -------- | ---------------------------- | -------------------------------- | ------------------------ | ------------------------------------ |
-| PyCharm + AI Assistant | 主力     | Mode-S 起步，逐步支持 Mode-P | MCP + repo script + CLI fallback | IDE 特性升级导致行为漂移 | 固化 adapter contract + 回归用例     |
-| VS Code                | 第一梯队 | Mode-S/Mode-P 均可           | 插件/扩展桥接到 MCP + script     | 插件生态差异大           | 统一“可通过/不可通过”能力清单        |
-| Cursor/Windsurf/其他   | 第二梯队 | 先 Mode-S 后 Mode-P          | 适配最小端口能力 + CLI fallback  | 厂商私有自动化旁路       | 禁止绕过 control-plane/runtime gates |
-| CLI-only               | 保底     | 双模式保底                   | 直接执行标准脚本链               | 交互体验弱               | 保证脚本完整覆盖所有关键流程         |
+1. `CLI-first`: the IDE should trigger the official `di-effect` CLI first.
+1. `Slash/MCP as bridge`: slash commands (`/opsx:*`) and MCP commands are interaction bridges, not
+   new specification semantics.
+1. If an IDE cannot support slash commands or the model capability is insufficient, it must fall
+   back to the CLI path instead of duplicating implementation.
 
 ---
 
-## 参考架构（IDE 无关）
+## Support Matrix (Current)
+
+| Platform                   | Role        | Recommended Mode                    | Support Strategy                       | Primary Risk                       | Mitigation                                       |
+| -------------------------- | ----------- | ----------------------------------- | -------------------------------------- | ---------------------------------- | ------------------------------------------------ |
+| PyCharm + AI Assistant     | Primary     | Start with Mode-S, grow into Mode-P | MCP + `di-effect` command plane        | IDE feature changes drift behavior | Freeze the adapter contract and regression set   |
+| VS Code                    | First tier  | Mode-S and Mode-P                   | Extension bridge to MCP + `di-effect`  | Wide plugin variance               | Keep a strict pass/fail capability matrix        |
+| Cursor / Windsurf / others | Second tier | Mode-S first, then Mode-P           | Minimum-port adaptation + CLI fallback | Vendor-private automation bypasses | Forbid bypassing control-plane and runtime gates |
+| CLI-only                   | Baseline    | Covers both modes                   | Execute the standard command chain     | Weaker interaction ergonomics      | Ensure `di-effect` covers every critical flow    |
+
+---
+
+## Reference Architecture (IDE-Agnostic)
 
 ```text
 IDE Client (PyCharm / VS Code / Others)
   -> IDE Adapter
     -> MCP Profile / Tool Bridge
-      -> Repo Scripts (run_*, check_*, maintenance_*)
-        -> ControlPlanePort (YouTrack/GitLab)
+      -> `di-effect` Command Plane
+        -> ControlPlanePort (control_plane/GitLab projection)
         -> Spec Plane (OpenSpec CLI + repo spec checks)
         -> Runtime Plane (Docker-first)
         -> Doc Governance Plane (DocOS)
 ```
 
-约束：
+Constraints:
 
-1. IDE adapter 不能直接写主控 API 绕过 `ControlPlanePort`。
-1. IDE adapter 不能直接绕过 Docker-first 关键门禁。
-1. IDE adapter 不能建立独立“文档真相”。
-
----
-
-## PyCharm + AI Assistant 落地建议
-
-1. 继续作为默认主交互平面。
-1. 强制所有任务流转命令经过统一脚本入口。
-1. 每次执行记录 profile、provider、mode、evidence tag。
+1. The IDE adapter must not write to the control API directly and bypass `ControlPlanePort`.
+1. The IDE adapter must not bypass Docker-first critical gates.
+1. The IDE adapter must not create an independent documentation truth surface.
 
 ---
 
-## AI Assistant `/` 触发链路说明（本轮打通）
+## PyCharm + AI Assistant Landing Guidance
 
-为何之前不能在会话框里直接 `/` 触发 OpenSpec：
+1. Keep it as the default primary interaction plane.
+1. Require all task-lifecycle commands to flow through the unified `di-effect` command surface.
+1. Record the profile, provider, mode, and evidence tag on every execution.
 
-1. JetBrains AI Assistant 的 `/` 命令来自“已安装并启用的 MCP 工具列表”，不是自动识别仓库脚本。
-1. 旧配置里没有专门暴露 OpenSpec 的 MCP server，因此不会出现对应 `/` 命令。
+---
 
-本轮打通项：
+## AI Assistant `/` Trigger Path (Now Connected)
 
-1. 新增 MCP server：`openspec`。
-1. 新增可触发工具：`openspec`、`spec_bridge_status`、`spec_toolchain_probe`。
-1. 默认 MCP server 列表已加入 `openspec`。
+Why OpenSpec could not previously be triggered directly from the chat panel with `/`:
 
-本地安装/刷新（PyCharm AI Assistant）命令：
+1. JetBrains AI Assistant exposes `/` commands from the installed and enabled MCP tool list; it does
+   not infer repository scripts automatically.
+1. The previous configuration did not expose a dedicated OpenSpec MCP server, so the related `/`
+   commands never appeared.
+
+What this iteration connected:
+
+1. Added the `openspec` MCP server.
+1. Added the callable tools `openspec`, `spec_bridge_status`, and `spec_toolchain_probe`.
+1. Added `openspec` to the default MCP server list.
+
+Local install / refresh commands for PyCharm AI Assistant:
 
 ```powershell
-python -m di_effect_tooling.mcp install --profile default
-python -m di_effect_tooling.mcp smoke --use-ai-config
+di-effect workspace mcp sync-local-clients --profile agentic-memory --ensure-venv
+di-effect repo check mcp render --profile agentic-memory
 ```
 
-如果当前会话里看不到 spec 工具，按以下顺序排查：
+If the current session still cannot see the spec tools, check in this order:
 
-1. `python -m di_effect_tooling.mcp doctor --json`
-1. `python -m di_effect_tooling.mcp list`
-1. 在 AI Assistant 会话里输入 `/mcp`，确认 `openspec` 是否存在且包含 `openspec`、`spec_bridge_status`、`spec_toolchain_probe`
-1. 若配置刚更新：新建 AI Assistant 会话或重启 IDE（现有会话通常不会热加载新增 MCP server）
-1. 说明：该前端模式的顶层 slash 命令通常只显示 `/mcp`、`/skills`、`/status` 等系统命令；具体 MCP 工具通过 `/mcp` 入口展示
-
----
-
-## 对“其他主流 IDE”的一般化策略
-
-不要按产品写死适配，按能力分级适配：
-
-1. L1：可运行命令 + 可读写文件。
-1. L2：可接 MCP + 可回填结构化证据。
-1. L3：可做会话恢复 + 自动化编排。
-
-准入规则：
-
-1. 至少达到 L2 才允许进入日常协作主流程。
-1. 低于 L2 只能做辅助编辑，不得承担生命周期写入。
+1. `di-effect repo check mcp render --profile agentic-memory`
+1. `di-effect repo check mcp service-evidence --service openspec --any-age`
+1. Enter `/mcp` in the AI Assistant session and confirm that `openspec` exists and exposes
+   `openspec`, `spec_bridge_status`, and `spec_toolchain_probe`.
+1. If the configuration was just updated, start a new AI Assistant session or restart the IDE.
+   Existing sessions usually do not hot-load newly added MCP servers.
+1. At this frontend layer the top-level slash surface usually shows only system commands such as
+   `/mcp`, `/skills`, and `/status`; specific MCP tools are displayed through the `/mcp` entrypoint.
 
 ---
 
-## IDE 适配验收门禁
+## Generalized Strategy for Other Mainstream IDEs
 
-每个 IDE adapter 上线前必须通过以下门禁：
+Do not hard-code the strategy by product. Adapt by capability tier:
 
-1. `CP-IDE-01`：主控写入全经 `ControlPlanePort`。
-1. `CP-IDE-02`：provider 切换不改 IDE 侧业务逻辑。
-1. `RT-IDE-01`：关键门禁路径无 host bypass。
-1. `SP-IDE-01`：规范与文档引用完整，且可追溯。
-1. `REC-IDE-01`：中断后 10 分钟内恢复当前阶段与下一动作。
+1. L1: can run commands and read/write files.
+1. L2: can connect to MCP and backfill structured evidence.
+1. L3: can recover sessions and perform automated orchestration.
+
+Admission rules:
+
+1. At least L2 is required before an IDE can participate in the daily collaboration main flow.
+1. Anything below L2 may assist with editing only and must not perform lifecycle writes.
 
 ---
 
-## 与主蓝图的关系
+## IDE Adaptation Acceptance Gates
 
-本文件是 `02` 与 `03` 的 IDE 适配补充约束：
+Every IDE adapter must pass the following before launch:
 
-1. 它不改变终局架构。
-1. 它确保终局架构可被多 IDE 共用。
-1. 它避免“换 IDE 就重写流程”的重复造轮子问题。
+1. `CP-IDE-01`: all control-plane writes go through `ControlPlanePort`.
+1. `CP-IDE-02`: switching providers does not change IDE-side business logic.
+1. `RT-IDE-01`: no host bypass exists on critical runtime gate paths.
+1. `SP-IDE-01`: specifications and documentation references are complete and traceable.
+1. `REC-IDE-01`: the current stage and next action can be restored within 10 minutes after an
+   interruption.
+
+---
+
+## Relationship to the Main Blueprint
+
+This document is a supplementary IDE adaptation constraint for `02` and `03`:
+
+1. It does not change the target architecture.
+1. It ensures that the target architecture can be shared across multiple IDEs.
+1. It prevents the repeated pattern of rewriting the workflow whenever the IDE changes.

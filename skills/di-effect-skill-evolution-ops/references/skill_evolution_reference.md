@@ -2,190 +2,140 @@
 
 ---
 
-## Discovery Signals
+## Evidence Inputs
 
-`discover_skill_opportunities.py` combines these signal sources:
+Use concrete signals before changing the skill portfolio:
 
-- `var/tools/agents/events.log`: task/file activity density by domain.
-- `var/tools/agents/events.log` event text (`title/goal/reason/...`): semantic domain inference for
-  no-file events and `domain=...` hints.
-- `var/tools/agents/events.log` blocked statuses: explicit friction escalation (`blocked_hits`).
-- Cross-domain ambiguity events: conflict tracking (`conflict_hits`) and score penalties to suppress
-  noisy multi-domain over-attribution.
-- Unmapped event paths: dynamic-domain inference with minimum-hit guard to avoid one-off noise.
-- `var/evidence/**/assumptions.json`: `revisit=true` decisions (friction signal).
-- `var/reports/tests/summary.json`: gate failure signal.
-- `var/reports/tests/coverage.xml`: coverage gap and hotspot signal.
-- `var/artifacts/skills/opportunity_tasks.json` (+ history): sync execution pressure/noise
-  (`failed`, promotion/reopen/canary/max-action skips) for automation-friction aware ranking.
-- `var/evidence/*/skill-opportunity-causality.json`: weight/ranking causality feedback
-  (`relation=diverged|aligned`, non-stable ranking deltas) for divergence-aware escalation.
+- Current tracked portfolio: [`skills/README.md`](../../README.md), `skills/*/SKILL.md`,
+  `skills/*/agents/interface.yaml`, and
+  [`.config/tooling/repo/skill_activation_contracts.toml`][ref-1].
+- Execution friction: repeated user corrections, stale command failures, missing pre-reads,
+  ambiguous routing, and quality-gate loops.
+- Runtime evidence when present: `var/tools/control_plane/events.log`,
+  `var/evidence/**/assumptions.json`, test summaries, coverage summaries, and skill opportunity
+  artifacts under `var/artifacts/skills/`.
 
 ---
 
-## Scoring Model (Adaptive)
+## Classification
 
-Per-domain score:
+| Action   | Use when                                                                 | Required closure                                                                 |
+| -------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `update` | Existing skill is useful but stale, too soft, too broad, or missing flow | Patch `SKILL.md`, references, interface prompt, and activation row as needed      |
+| `create` | Repeated evidence shows an uncovered domain with distinct workflow       | Add skill folder, canonical interface, sidecar metadata, README entry, row        |
+| `retire` | Skill is redundant, misleading, or no longer maps to tracked surfaces    | Confirm no live references need it, then remove skill, README entry, and row      |
+| `split`  | Skill mixes unrelated triggers or forces noisy routing                   | Keep common policy small and move domain mechanics into narrower skills/refs      |
 
-- `task_hits * 3`
-- `revisit_hits * 6`
-- `gate_failures * 10`
-- `int(coverage_gap * 100)`
-- `sync_pressure_weight * (sync_pressure_hits + 2 * sync_failed_hits)` with low-signal sync noise
-  penalty
-- `causality_divergence_weight * causality_diverged_hits` plus causality shift/alignment modifiers
-- `+8` when domain has no mapped existing skill (`action=create`)
-- Optional per-domain multiplier from
-  `var/artifacts/skills/opportunity_weights.json` (`domain_multipliers`).
-
-Opportunity metadata (for unattended scheduling):
-
-- `confidence`: evidence reliability from multi-source signal density.
-- `novelty`: exploration value for new/dynamic domains.
-- `expected_roi`: estimated payoff from completion/reopen history + friction penalties.
-- `priority_score`: blended scheduling score used for automation ordering.
-- `stability_runs`: consecutive appearances of the same opportunity id.
-- `promotion_ready`: gating flag for unattended `create` actions (prevents one-shot noise).
-- `novelty_decay`: cross-run novelty attenuation for persistent flat/down opportunities.
-
-Adaptive discovery weighting:
-
-- Discovery consumes historical skill-task sync reports (`opportunity_tasks.json` and history) to
-  learn per-domain adaptive multipliers (bounded drift, evidence minimum sample guard).
-- Domains with repeated successful create/reopen outcomes are moderately boosted.
-- Domains with repeated low-signal skips/failed outcomes are moderately damped.
-- Discovery also fuses direct per-domain sync pressure/noise counts and causality divergence/alignment
-  counts into domain signals before ranking.
-
-Weights are learned weekly by `tune_skill_opportunity_weights.py` from control-plane task outcomes:
-
-- Completion rate
-- Reopen rate
-- Regression rate
-- Sync execution feedback (`opportunity_tasks.json` + history), including
-  success/failure actions and low-signal skip diagnostics.
-- Causality feedback (`var/evidence/*/skill-opportunity-causality.json`), including divergence/
-  alignment and ranking-shift patterns for drift-aware tuning.
-
-Tuner policy presets:
-
-- `interactive`: higher target + faster step updates for manual short feedback loops.
-- `supervised`: balanced target and sample threshold for human-reviewed weekly cadence.
-- `unattended`: conservative drift for autonomous daily loops (default).
-
-Drift guard:
-
-- Global integer weights are capped per run (`max_global_delta`).
-- Domain multipliers are capped per run (`max_domain_delta`).
-- Missing domain multipliers decay back to `1.0` gradually instead of dropping abruptly.
-- Sync feedback is merged conservatively (sample-gated + drift-capped), so unattended loops do not
-  overreact to one-off runs.
-- Causality feedback is merged conservatively (sample-gated + drift-capped), so divergence/shift
-  anomalies influence weights without destabilizing the loop.
-
-Sync policy tuning (`tune_skill_sync_policy.py`):
-
-- Learns unattended sync thresholds (`min_priority_score`, `min_confidence`, `min_expected_roi`)
-  from historical task lifecycle outcomes.
-- Optimizes thresholds against selected success, positive recall, and projected opportunity volume.
-- Applies drift guard caps (`max_priority_delta`, `max_confidence_delta`, `max_roi_delta`) to
-  prevent abrupt threshold swings.
-- Produces `var/artifacts/skills/opportunity_sync_policy.json` for downstream task sync defaults.
-
-Output action:
-
-- `update`: mapped skill exists.
-- `create`: mapped skill missing or unmapped domain.
+Do not retire from a single weak signal. Mark the candidate, search current references, and remove
+only after the second pass confirms the workflow is obsolete.
 
 ---
 
-## Commands
+## Automation Surface
+
+Skill-opportunity automation is optional evidence, not a substitute for checking the tracked skill
+files directly. Before running apply-like automation, verify the public command group and leaf
+surface:
 
 ```bash
-# Learn adaptive scoring weights from recent execution outcomes
-python -m scripts.maintenance.tune_skill_opportunity_weights
-
-# Learn with explicit policy profile (recommended for unattended automation)
-python -m scripts.maintenance.tune_skill_opportunity_weights --profile unattended
-
-# Force more aggressive supervised tuning overrides
-python -m scripts.maintenance.tune_skill_opportunity_weights \
-  --profile supervised \
-  --target-completion 0.76 \
-  --max-global-delta 2 \
-  --max-domain-delta 0.10
-
-# Run discovery with defaults
-python -m scripts.maintenance.discover_skill_opportunities
-
-# Learn unattended sync thresholds from outcomes
-python -m scripts.maintenance.tune_skill_sync_policy --profile unattended
-
-# Validate command signatures before unattended apply
-python -m scripts.maintenance.sync_skill_evolution_tasks --help
-
-# Sync ranked opportunities into control-plane tasks (create/reopen)
-python -m scripts.maintenance.sync_skill_evolution_tasks \
-  --work-provider control_plane \
-  --apply
-
-# Sync with unattended risk filters
-python -m scripts.maintenance.sync_skill_evolution_tasks --apply \
-  --work-provider control_plane \
-  --min-priority-score 20 \
-  --min-confidence 0.45 \
-  --min-expected-roi 0.25
-
-# Sync with learned policy defaults + canary rollout
-python -m scripts.maintenance.sync_skill_evolution_tasks --apply \
-  --work-provider control_plane \
-  --policy-json var/artifacts/skills/opportunity_sync_policy.json \
-  --apply-mode canary \
-  --canary-create-limit 1
-
-# Wider telemetry window
-python -m scripts.maintenance.discover_skill_opportunities --window-days 30 --top 20
-
-# Custom coverage target and output paths
-python -m scripts.maintenance.discover_skill_opportunities \
-  --target-coverage 0.97 \
-  --output-json var/artifacts/skills/opportunities.json \
-  --output-markdown var/artifacts/skills/opportunities.md
+di-effect repo --help
+di-effect repo opportunity skill-scan --help
+di-effect repo opportunity skill-tune-weights --help
+di-effect repo opportunity skill-tune-sync-policy --help
+di-effect repo opportunity skill-sync --help
 ```
 
----
+If the `opportunity` group is absent or any leaf command fails because its module mapping is stale,
+stop using automation output for the current decision. Treat current active skill files and
+activation contracts as primary evidence. Patch active skill guidance immediately so it no longer
+presents the broken command as a normal path; patch the command registry/runtime mapping only in a
+feature-delivery slice that owns the deleted or renamed module.
 
-## Continuous Evolution Loop
+When the command surface resolves, use the conservative loop:
 
-1. Schedule discovery in unattended workflow:
-1. [`scripts/maintenance/autonomous_evolve.py`](../../../scripts/maintenance/autonomous_evolve.py) sync phase runs weight tuning first with
-   profile-aware mapping (`daily->unattended`, `weekly->supervised`, `full->interactive`).
-1. [`scripts/maintenance/autonomous_evolve.py`](../../../scripts/maintenance/autonomous_evolve.py) sync phase already runs discovery.
-1. [`scripts/maintenance/autonomous_evolve.py`](../../../scripts/maintenance/autonomous_evolve.py) sync phase runs sync-policy tuning before task sync.
-1. Schedule opportunity->task sync:
-1. [`scripts/maintenance/autonomous_evolve.py`](../../../scripts/maintenance/autonomous_evolve.py) sync phase runs task sync with
-   `--policy-json ... --apply-mode canary` (profile aware).
-1. Review ranked opportunities:
-1. `var/artifacts/skills/opportunities.md`
-1. Review generated backlog actions:
-1. `var/artifacts/skills/opportunity_tasks.json`
-1. Review skip diagnostics:
-1. `opportunity_tasks.json -> planning.skip_reasons` and `planning.skipped`.
-1. Review autonomous causality summary when running unattended:
-1. `var/evidence/<tag>/skill-opportunity-causality.json` (weight deltas vs ranking deltas).
-1. Inspect `divergence_alerts` and `auto_denoise_recommendations` for persistent unstable domains.
-1. Execute top N items:
-1. Update existing skill or scaffold a new one.
-1. Validate changed skills:
-1. `quick_validate.py <skill_path>`
-1. Re-run discovery and compare trends:
-1. Use `var/artifacts/skills/history/` snapshots.
+```bash
+di-effect repo opportunity skill-tune-weights
+di-effect repo opportunity skill-scan
+di-effect repo opportunity skill-tune-sync-policy
+di-effect repo opportunity skill-sync --apply --provider control_plane
+```
+
+Review `var/artifacts/skills/opportunities.md`, `opportunities.json`, and
+`opportunity_tasks.json` before patching skills.
 
 ---
 
-## Guardrails
+## Validation
 
-- Keep skill frontmatter description trigger-focused.
-- Require command examples to match real CLI `--help`.
-- Validate each touched skill before closure.
-- Track persistent opportunities over multiple cycles before major restructuring.
+Run the smallest checks that prove the touched surfaces:
+
+```bash
+di-effect control-plane check skill-activation --working-tree-scope
+di-effect control-plane check backend
+di-effect docs check fast
+di-effect docs check governance naming
+di-effect docs check governance registry-validation
+```
+
+Use `skill-activation` for routing and stale globs, `backend` for canonical agent-facing surfaces,
+and docs checks for Markdown/reference edits. Prefer `docs check fast` only when it imports cleanly;
+otherwise use reachable governance checks and record the fast-doc command-plane blocker.
+
+---
+
+## Stale Surface Scans
+
+Prefer the productized governance gates before ad hoc `rg` scans when editing skill text,
+activation contracts, command examples, or role/profile references:
+
+```bash
+di-effect repo check policy command-literals --changed-only
+di-effect repo check governance work-tracking-convergence
+di-effect control-plane check skill-activation --working-tree-scope
+```
+
+Use focused scans only as supplemental discovery when a new stale token is not yet covered by a
+gate:
+
+```bash
+rg -n "quick_validate|python\\s+-m\\s+scripts|workflow/execution|repo/skill_discovery|repo/opportunity/cli/skill" skills .config/tooling/repo/skill_activation_contracts.toml
+rg -n "agentic-team-legacy|external-tracker-provider|di_effect_tooling\\.mcp|bootstrap-agentic-workspace" skills .config/tooling docs/operations
+rg -n "seat|fixed|1 human \\+ 1 coordinator \\+ 6|6 core|2 expansion" skills docs/operations .config/tooling/control_plane/team
+```
+
+Finding a token is not automatically a bug: archived docs and historical diagnostics may retain old
+terms. Active skills, activation contracts, runbooks, and bootstrap guides must not present stale
+surfaces as current instructions.
+
+---
+
+## Portfolio Quality Contract
+
+Every retained skill should have these properties:
+
+| Property              | Required proof                                                                  |
+| --------------------- | ------------------------------------------------------------------------------- |
+| Distinct trigger      | Frontmatter names the task shape and excludes neighboring skills where needed   |
+| Authority order       | Body says which repo surfaces or upstream CLIs win when guidance conflicts      |
+| Lean loading          | `SKILL.md` carries only core workflow; detailed mechanics sit in references     |
+| Validation path       | At least one deterministic command or explicit blocker path proves the surface  |
+| Stop conditions       | The skill says when to pause, reroute, repair commands, or retire the workflow  |
+| Interface alignment   | Canonical interface default prompt matches current workflow and trigger         |
+| Activation coverage   | Contract row has tracked globs, pre-reads, phase rules, and closure artifacts   |
+
+Do not optimize wording before these properties are true.
+
+---
+
+## Quality Bar
+
+- Frontmatter descriptions stay trigger-focused and concise.
+- `SKILL.md` carries the core workflow; detailed mechanics live in references.
+- Command examples must be public `di-effect ...` surfaces and must match current `--help`.
+- Activation `path_globs` must match tracked paths; no row should point at deleted packages.
+- Interface prompts must match the updated workflow.
+- New skills need a distinct trigger, a repeatable workflow, and a validation path.
+- Retirement decisions need a second pass over live references, activation contracts, interface
+  prompts, and runbook mentions.
+
+[ref-1]: ../../../.config/tooling/repo/skill_activation_contracts.toml

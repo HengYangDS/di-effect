@@ -17,55 +17,24 @@ from typing import Mapping
 from typing import Optional
 from typing import Union
 
-from di_effect_core.exceptions.config import ConfigError
-from di_effect_stdlib.config.loaders.files import load_json_mapping
-from di_effect_stdlib.config.loaders.files import load_toml_file
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'default_config_loaders',
-    'load_config_mapping',
-    'resolve_config_path',
-    'resolve_config_section',
-]
+from di_effect_core.exceptions.configuration.config import ConfigError
+from di_effect_stdlib.config.loaders.dispatch import build_config_loaders
+from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-_CONFIG_LOADERS = {
-    '.json': load_json_mapping,
-    '.toml': load_toml_file,
-    '.tml': load_toml_file,
-}
+_TOOLING_DEFAULT_LOADER_SUFFIXES = frozenset({'.json', '.toml'})
+_TOOLING_EXTRA_LOADERS = {'.tml': load_toml_mapping}
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def default_config_loaders() -> Dict[str, Callable[[str], Mapping[str, object]]]:
-    """Return the default config loader mapping.
-
-    Returns:
-        Dict[str, Callable[[str], Mapping[str, object]]]: Loader mapping by extension.
-    """
-    return dict(_CONFIG_LOADERS)
-
-
 def resolve_config_path(raw: Union[str, Path], *, base: Optional[Path] = None) -> Path:
-    """Resolve a config path with an optional base directory.
-
-    Args:
-        raw (Union[str, Path]): Raw config path input.
-        base (Optional[Path]): Base directory for relative paths.
-
-    Returns:
-        Path: Resolved config path.
-    """
+    """Resolve a config path with an optional base directory."""
     path = Path(raw).expanduser()
     if path.is_absolute() or base is None:
         return path
@@ -73,18 +42,7 @@ def resolve_config_path(raw: Union[str, Path], *, base: Optional[Path] = None) -
 
 
 def resolve_config_section(data: Mapping[str, Any], section: Optional[str]) -> Dict[str, Any]:
-    """Resolve a config section from a mapping.
-
-    Args:
-        data (Mapping[str, Any]): Parsed config mapping.
-        section (Optional[str]): Dot-delimited section path.
-
-    Returns:
-        Dict[str, Any]: Mapping for the resolved section.
-
-    Raises:
-        ConfigError: If the requested section is missing or not a mapping.
-    """
+    """Resolve a config section from a mapping."""
     if not section:
         if isinstance(data, Mapping):
             return dict(data)
@@ -106,25 +64,12 @@ def load_config_mapping(
     base: Optional[Path] = None,
     loaders: Optional[Mapping[str, Callable[[str], Mapping[str, object]]]] = None,
 ) -> Dict[str, Any]:
-    """Load a config file into a mapping and resolve a section.
-
-    Args:
-        path (Optional[Union[str, Path]]): Config file path.
-        section (Optional[str]): Optional config section path.
-        base (Optional[Path]): Base directory for relative paths.
-        loaders (Optional[Mapping[str, Callable[[str], Mapping[str, object]]]]): Loader overrides.
-
-    Returns:
-        Dict[str, Any]: Mapping of config values.
-
-    Raises:
-        ConfigError: If the file extension is unsupported.
-    """
+    """Load a config file into a mapping and resolve a section."""
     if not path:
         return {}
     config_path = resolve_config_path(path, base=base)
     suffix = config_path.suffix.lower()
-    loader_map = _normalize_loaders(loaders or _CONFIG_LOADERS)
+    loader_map = _build_loader_map(loaders)
     loader = loader_map.get(suffix)
     if loader is None:
         raise ConfigError(
@@ -137,19 +82,19 @@ def load_config_mapping(
     try:
         data = loader(str(config_path))
     except OSError as exc:
-        message = 'Failed to read {0} config file'.format(format_name)
+        message = f'Failed to read {format_name} config file'
         raise ConfigError(
             message,
             path=str(config_path),
         ) from exc
     except TypeError as exc:
-        message = '{0} config file must contain a mapping'.format(format_name)
+        message = f'{format_name} config file must contain a mapping'
         raise ConfigError(
             message,
             path=str(config_path),
         ) from exc
     except (UnicodeDecodeError, ValueError) as exc:
-        message = 'Failed to parse {0} config file'.format(format_name)
+        message = f'Failed to parse {format_name} config file'
         raise ConfigError(
             message,
             path=str(config_path),
@@ -162,30 +107,7 @@ def load_config_mapping(
 # ============================================================================
 
 
-def _normalize_extension(extension: str) -> str:
-    """Normalize a file extension.
-
-    Args:
-        extension (str): File extension.
-
-    Returns:
-        str: Normalized extension (dot-prefixed, lower-case).
-
-    Raises:
-        ConfigError: If the extension is empty after normalization.
-    """
-    if not extension:
-        raise ConfigError('Config file extension is required')
-    ext = extension.strip().lower()
-    if not ext:
-        raise ConfigError('Config file extension is required')
-    if not ext.startswith('.'):
-        ext = '.{0}'.format(ext)
-    return ext
-
-
 def _config_format_name(extension: str) -> str:
-    """Return one display name for a config file extension."""
     if extension == '.json':
         return 'JSON'
     if extension in ('.toml', '.tml'):
@@ -193,18 +115,14 @@ def _config_format_name(extension: str) -> str:
     return extension.lstrip('.').upper() or 'CONFIG'
 
 
-def _normalize_loaders(
-    loaders: Mapping[str, Callable[[str], Mapping[str, object]]],
+def _build_loader_map(
+    loaders: Optional[Mapping[str, Callable[[str], Mapping[str, object]]]],
 ) -> Dict[str, Callable[[str], Mapping[str, object]]]:
-    """Normalize loader extensions to dot-prefixed lower-case keys.
-
-    Args:
-        loaders (Mapping[str, Callable[[str], Mapping[str, object]]]): Loader mapping.
-
-    Returns:
-        Dict[str, Callable[[str], Mapping[str, object]]]: Normalized loader mapping.
-    """
-    normalized: Dict[str, Callable[[str], Mapping[str, object]]] = {}
-    for ext, loader in loaders.items():
-        normalized[_normalize_extension(ext)] = loader
-    return normalized
+    if loaders is None:
+        resolved_defaults = build_config_loaders()
+        loader_map = {
+            suffix: resolved_defaults[suffix] for suffix in _TOOLING_DEFAULT_LOADER_SUFFIXES
+        }
+        loader_map.update(_TOOLING_EXTRA_LOADERS)
+        return loader_map
+    return build_config_loaders(include_defaults=False, extra_loaders=loaders)
