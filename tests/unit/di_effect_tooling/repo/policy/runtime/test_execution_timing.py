@@ -88,6 +88,7 @@ def test_record_timing_telemetry_projects_outcomes_and_reprobe_state(
         'policy_mode': 'fast',
         'step_count': 2,
         'executed_steps': 1,
+        'cache_miss_candidate_steps': 1,
         'cached_steps': 1,
         'failed_steps': 1,
         'cache_state': 'partial',
@@ -99,6 +100,9 @@ def test_record_timing_telemetry_projects_outcomes_and_reprobe_state(
         'budget_exceeded': False,
     }
     assert recorded['row']['performance_trend']['status'] == 'no_baseline'
+    assert recorded['row']['cache_miss_candidate_steps'] == 1
+    assert recorded['row']['slowest_executed'][0]['step_id'] == 'demo.failed'
+    assert recorded['row']['slowest_cached'][0]['step_id'] == 'demo.cached'
 
 
 def test_record_timing_telemetry_includes_recent_performance_trend(
@@ -332,3 +336,4 @@ def test_emit_timing_summary_includes_cache_baseline() -> None:
     assert (
         messages[1] == 'Policy performance baseline: cache=1/2 (50.0%) wall=0.80s step_sum=1.00s.'
     )
+    assert messages[2] == 'Policy cache execution mix: executed=1 cached=1 cache_miss_candidates=1.'

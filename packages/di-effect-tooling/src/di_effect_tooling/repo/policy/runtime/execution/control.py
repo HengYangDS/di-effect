@@ -212,29 +212,6 @@ def _auto_parallel_desired_workers(cpu_count: int, resource_class: str) -> int:
     return max(2, cpu - 1)
 
 
-def _auto_parallel_workers(
-    policy_mode: str,
-    task_count: int,
-    *,
-    resource_class: str,
-    controls_env: Dict[str, str],
-) -> int:
-    count = max(1, int(task_count or 1))
-    cpu_count = _os_cpu_count()
-    resource = _normalized_parallel_resource(resource_class)
-    desired = _auto_parallel_desired_workers(cpu_count, resource)
-    return min(
-        count,
-        desired,
-        _parallel_worker_cap(
-            policy_mode,
-            resource,
-            controls_env,
-            cpu_count=cpu_count,
-        ),
-    )
-
-
 def _parallel_worker_cap(
     policy_mode: str,
     resource_class: str,
@@ -346,6 +323,14 @@ def _env_control_value(controls_env: Dict[str, str], name: str) -> str:
 
 
 def _os_cpu_count() -> int:
+    affinity = getattr(os, 'sched_getaffinity', None)
+    if callable(affinity):
+        try:
+            affinity_count = len(affinity(0))
+        except (OSError, TypeError, ValueError):
+            affinity_count = 0
+        if affinity_count > 0:
+            return affinity_count
     return os.cpu_count() or 1
 
 

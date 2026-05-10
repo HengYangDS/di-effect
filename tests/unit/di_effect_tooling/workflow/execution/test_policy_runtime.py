@@ -8,6 +8,7 @@ import pytest
 
 from di_effect_tooling.workflow.execution.support.policy_runtime import build_step
 from di_effect_tooling.workflow.execution.support.policy_runtime import resolve_step_env
+from di_effect_tooling.workflow.execution.support.policy_runtime import should_run_step
 
 # ============================================================================
 # Tests
@@ -22,6 +23,36 @@ def test_build_step_preserves_stable_step_identity() -> None:
     )
 
     assert step['step_id'] == 'demo.check'
+
+
+def test_should_run_step_can_skip_empty_changed_scope_only() -> None:
+    step = build_step(
+        label='Check demo',
+        command=['python', '-m', 'demo'],
+        skip_when_no_changed_files=True,
+    )
+
+    assert not should_run_step(
+        step,
+        changed_only=True,
+        flags={},
+        changed_files=[],
+        policy_mode='fast',
+    )
+    assert should_run_step(
+        step,
+        changed_only=True,
+        flags={},
+        changed_files=['packages/demo.py'],
+        policy_mode='fast',
+    )
+    assert should_run_step(
+        step,
+        changed_only=False,
+        flags={},
+        changed_files=[],
+        policy_mode='full',
+    )
 
 
 def test_build_step_rejects_unresolved_command() -> None:

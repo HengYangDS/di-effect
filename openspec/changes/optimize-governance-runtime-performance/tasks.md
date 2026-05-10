@@ -5,7 +5,7 @@
 ## Status
 
 - State: in_progress
-- Progress: 68/69 completed
+- Progress: 77/78 completed
 - Last Updated: 2026-05-11
 
 ---
@@ -76,6 +76,19 @@
   declarations for full-scope MCP/work-tracking callers.
 - [x] 1.35 Collapse packaged mypy execution onto the policy cache owner by disabling mypy's parallel
   incremental cache with `--no-incremental`.
+- [x] 1.36 Add an explicit `skip_when_no_changed_files` policy-step contract and apply it to the
+  kernel-convergence close-first regression so empty changed-scope runs do not pay fixed pytest
+  startup cost.
+- [x] 1.37 Extend policy timing telemetry with cache-miss candidate counts plus slowest executed and
+  cached step projections.
+- [x] 1.38 Add `di-effect repo check mcp service-evidence --refresh` to regenerate read-only MCP
+  service evidence for required SSOT, runbook, control-plane, and OpenSpec services.
+- [x] 1.39 Harden surface-migration closure with source/registry text probes for retired root-issue
+  facade call and registry residue.
+- [x] 1.40 Give the changed-scope ty warning ratchet a stable `python.ty` step identity and heavy
+  resource classification for policy timing and scheduling.
+- [x] 1.41 Make policy parallel worker selection respect process CPU affinity when the host exposes
+  an affinity-limited CPU set.
 
 ---
 
@@ -148,6 +161,15 @@
   `di-effect repo check mcp service-evidence`.
 - [x] 2.29 Run final P10 governance profiles: changed quick 122 steps wall 37.29s step sum 78.09s
   cache 17/122; full quick 161 steps wall 72.36s step sum 126.35s cache 32/161.
+- [x] 2.30 Commit the P0-P10 convergence batch locally as
+  `ca4534322 perf(repo): complete kernel convergence governance optimization`, then run post-commit
+  whitespace, retired-facade, Markdown selector, OpenSpec validation, and changed quick probes.
+- [x] 2.31 Run focused P13-P20 validation: 56 unit tests pass, ruff check/format pass on touched
+  runtime surfaces, and `repo check mcp service-evidence --refresh --service ... --any-age` passes
+  for all four MCP services.
+- [x] 2.32 Run final P13-P20 changed/full governance profiles and record the resulting timing
+  baseline: changed quick 108 steps wall 27.81s step sum 61.41s cache 16/108; full quick 159 steps
+  wall 85.31s step sum 138.43s cache 21/159.
 
 ---
 

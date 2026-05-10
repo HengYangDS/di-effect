@@ -189,7 +189,14 @@ def _append_ty_step(
             return
     command = build_policy_tool_command('repo.check.quality.ty')
     _extend_scoped_targets(command, ty_targets, label='ty', root=root)
-    steps.append(build_policy_step('Check ty', command, requires=['python', 'pyproject']))
+    steps.append(
+        build_policy_step(
+            'Check ty',
+            command,
+            requires=['python', 'pyproject'],
+            step_id=policy_step_identity_python.STEP_ID_TY,
+        )
+    )
 
 
 def _build_py36_step(

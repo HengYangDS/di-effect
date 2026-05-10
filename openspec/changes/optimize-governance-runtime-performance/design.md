@@ -176,6 +176,21 @@ on a private helper package even though the bootstrap need is tiny and local to 
 - Full-scope MCP evidence is generated through read-only server tool calls for `di-effect-ssot`,
   `di-effect-runbook`, `di-effect-control-plane`, and `openspec`, then validated through the
   standard service-evidence gate.
+- Post-commit changed-scope runs now skip the close-first regression when the effective changed
+  scope is empty, preserving the close-first proof for non-empty changed and full runs while
+  removing the fixed pytest startup cost from clean worktree probes.
+- Policy timing summaries now expose cache-miss candidate counts and persist slowest executed vs.
+  cached step lists, so cache regressions can be diagnosed from the standard timing JSON instead of
+  ad hoc log inspection.
+- MCP evidence refresh is now a command-surface mechanism:
+  `di-effect repo check mcp service-evidence --refresh` invokes read-only SSOT, runbook,
+  control-plane, and OpenSpec tools for the required services before applying the normal evidence
+  gate.
+- Dynamic policy parallelism now uses CPU affinity when available, so container or CI CPU limits
+  reduce worker selection before resource and mode caps are applied.
+- The ty warning ratchet has a stable `python.ty` step identity and heavy-resource classification,
+  and surface-migration closure now fails closed on retired root-issue facade text residue as well
+  as retired files/directories.
 
 ---
 

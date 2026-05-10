@@ -289,6 +289,23 @@ def test_collect_issues_flags_retired_policy_check_facade_empty_package_on_disk(
     assert issues == [f'removed policy-check facade residue remains present: {retired_path}']
 
 
+def test_collect_issues_flags_retired_policy_check_facade_text_residue(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / 'packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/demo.py'
+    token = 'run_root_' + 'issue_check'
+    write_text_fixture(path, f'CALL = "{token}"\n')
+    _configure_surface_authority(monkeypatch)
+
+    issues = module.collect_surface_migration_closure_issues(tmp_path)
+
+    assert issues == [
+        'removed policy-check facade text residue remains present: '
+        f'packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/demo.py contains {token}'
+    ]
+
+
 def test_collect_issues_flags_retired_mcp_normalize_profile_residue_on_disk(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

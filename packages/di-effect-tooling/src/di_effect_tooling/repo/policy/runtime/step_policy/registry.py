@@ -547,6 +547,10 @@ _POLICY_RUNTIME_STEP_POLICIES: Tuple[PolicyRuntimeStepPolicy, ...] = (
         ),
     ),
     PolicyRuntimeStepPolicy(
+        policy_step_identity_python.STEP_ID_TY,
+        parallel_resource='heavy',
+    ),
+    PolicyRuntimeStepPolicy(
         policy_step_identity_quality.STEP_ID_QUALITY_STRICT_AUDITS,
         fast_env=(('DI_EFFECT_STRICT_AUDITS_CACHE', '1'),),
         preflight=PolicyRuntimePreflightPolicy(

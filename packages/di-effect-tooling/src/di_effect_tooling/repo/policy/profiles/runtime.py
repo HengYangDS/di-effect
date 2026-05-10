@@ -209,12 +209,17 @@ def _build_profile_step(step: Mapping[str, object], *, profile_name: str) -> Pol
     )
     step_id = optional_profile_text(step.get('step_id'))
     env = _optional_string_mapping(step.get('env'), field=f'profiles.{profile_name}.steps.env')
+    skip_when_no_changed_files = optional_profile_bool(
+        step.get('skip_when_no_changed_files'),
+        field=f'profiles.{profile_name}.steps.skip_when_no_changed_files',
+    )
     return build_policy_step(
         label,
         build_required_command_plane_tool_command(tool_id, *args),
         requires=requires,
         env=env,
         step_id=step_id,
+        skip_when_no_changed_files=bool(skip_when_no_changed_files),
     )
 
 

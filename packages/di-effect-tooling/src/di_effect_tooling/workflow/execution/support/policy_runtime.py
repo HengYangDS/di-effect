@@ -117,6 +117,7 @@ def build_step(
     requires: Optional[Sequence[str]] = None,
     modes: Optional[Sequence[str]] = None,
     env: Optional[Mapping[str, str]] = None,
+    skip_when_no_changed_files: bool = False,
 ) -> Dict[str, object]:
     """Build a normalized policy-step mapping."""
     if command is None:
@@ -131,6 +132,8 @@ def build_step(
         step['step_id'] = str(step_id)
     if env:
         step['env'] = dict(env)
+    if skip_when_no_changed_files:
+        step['skip_when_no_changed_files'] = True
     return step
 
 
@@ -151,6 +154,8 @@ def should_run_step(
         return False
     if not changed_only or changed_files is None:
         return True
+    if not changed_files and bool(step.get('skip_when_no_changed_files')):
+        return False
     raw_requires = step.get('requires') or ()
     requires = (
         [str(item) for item in raw_requires] if isinstance(raw_requires, (list, tuple, set)) else ()

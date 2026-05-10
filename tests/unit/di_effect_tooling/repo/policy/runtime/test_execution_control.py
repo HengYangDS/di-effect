@@ -14,10 +14,15 @@ import di_effect_tooling.repo.policy.runtime.execution.control as module
 # ============================================================================
 
 
+def _set_cpu_count(monkeypatch: pytest.MonkeyPatch, value: int) -> None:
+    monkeypatch.setattr(module.os, 'cpu_count', lambda: value)
+    monkeypatch.setattr(module.os, 'sched_getaffinity', None, raising=False)
+
+
 def test_parallel_workers_auto_scales_by_mode_cpu_and_resource(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(module.os, 'cpu_count', lambda: 10)
+    _set_cpu_count(monkeypatch, 10)
 
     assert module._parallel_workers('full', 20, 'standard', {}) == 9  # noqa: SLF001
     assert module._parallel_workers('full', 20, 'heavy', {}) == 3  # noqa: SLF001
@@ -25,7 +30,7 @@ def test_parallel_workers_auto_scales_by_mode_cpu_and_resource(
 
 
 def test_parallel_workers_respect_profile_env_override(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(module.os, 'cpu_count', lambda: 10)
+    _set_cpu_count(monkeypatch, 10)
 
     assert (
         module._parallel_workers(  # noqa: SLF001
@@ -39,7 +44,7 @@ def test_parallel_workers_respect_profile_env_override(monkeypatch: pytest.Monke
 
 
 def test_parallel_workers_respect_dynamic_env_caps(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(module.os, 'cpu_count', lambda: 24)
+    _set_cpu_count(monkeypatch, 24)
 
     assert (
         module._parallel_workers(  # noqa: SLF001
@@ -64,7 +69,7 @@ def test_parallel_workers_respect_dynamic_env_caps(monkeypatch: pytest.MonkeyPat
 def test_parallel_worker_decision_explains_auto_scaling(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(module.os, 'cpu_count', lambda: 24)
+    _set_cpu_count(monkeypatch, 24)
 
     decision = module._parallel_worker_decision(  # noqa: SLF001
         'full',
@@ -89,7 +94,7 @@ def test_parallel_worker_decision_explains_auto_scaling(
 def test_parallel_worker_decision_explains_override(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(module.os, 'cpu_count', lambda: 24)
+    _set_cpu_count(monkeypatch, 24)
 
     decision = module._parallel_worker_decision(  # noqa: SLF001
         'full',
@@ -109,6 +114,15 @@ def test_parallel_worker_decision_explains_override(
         'resource_cap': 5,
         'effective_cap': 5,
     }
+
+
+def test_parallel_workers_respect_cpu_affinity_when_available(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(module.os, 'cpu_count', lambda: 64)
+    monkeypatch.setattr(module.os, 'sched_getaffinity', lambda _pid: set(range(6)), raising=False)
+
+    assert module._parallel_workers('full', 20, 'standard', {}) == 5  # noqa: SLF001
 
 
 def test_parallel_resource_uses_declared_runtime_step_policy() -> None:

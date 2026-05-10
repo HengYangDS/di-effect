@@ -17,6 +17,7 @@ from typing import List
 from typing import Tuple
 
 import di_effect_tooling.repo.runtime.surface_registry.catalog as surface_path_registry
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_stderr
@@ -83,6 +84,25 @@ _RETIRED_POLICY_CHECK_FACADE_PATHS = frozenset(
     }
 )
 _RETIRED_POLICY_CHECK_FACADE_PREFIXES = (_POLICY_CHECK_CLI_ROOT / _RETIRED_ROOT_ISSUE_FACADE_STEM,)
+_RETIRED_POLICY_CHECK_FACADE_TEXT_ROOTS = (
+    Path('packages/di-effect-cli/src'),
+    Path('packages/di-effect-tooling/src'),
+    Path('.config'),
+    Path('.githooks'),
+)
+_RETIRED_POLICY_CHECK_FACADE_TEXT_SUFFIXES = frozenset(('.json', '.py', '.toml'))
+_RETIRED_POLICY_CHECK_FACADE_TEXT_TOKENS = (
+    'repo.policy.checks.cli.' + _RETIRED_ROOT_ISSUE_FACADE_STEM,
+    'policy/checks/cli/' + _RETIRED_ROOT_ISSUE_FACADE_STEM,
+    _RETIRED_ROOT_ISSUE_FACADE_STEM + '.py',
+    _RETIRED_ROOT_ISSUE_FACADE_STEM + '/checks',
+    'run_root_' + 'issue_check',
+    'direct_root_' + 'issue_check_calls',
+    'max_direct_root_' + 'issue_check_calls',
+    '"callable_attr": "CLI_' + 'CHECK"',
+    'CLI_' + 'CHECK(argv',
+    'CLI_' + 'CHECK(',
+)
 _RETIRED_MCP_NORMALIZE_PROFILE_PATHS = frozenset(
     {
         'packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/assembly/normalize/profiles/names.py',
@@ -133,6 +153,7 @@ def collect_surface_migration_closure_issues(root: Path) -> List[str]:
     issues.extend(_collect_retired_nested_surface_residue_issues(tracked_paths))
     issues.extend(_collect_retired_alias_surface_residue_issues(root, tracked_paths))
     issues.extend(_collect_retired_policy_check_facade_residue_issues(root, tracked_paths))
+    issues.extend(_collect_retired_policy_check_facade_text_residue_issues(root))
     issues.extend(_collect_retired_mcp_schema_flat_residue_issues(root, tracked_paths))
     issues.extend(_collect_retired_mcp_normalize_profile_residue_issues(root, tracked_paths))
     issues.extend(_collect_retired_split_model_residue_issues(root, tracked_paths))
@@ -284,6 +305,31 @@ def _collect_retired_policy_check_facade_residue_issues(
                 residue_label='removed policy-check facade residue',
             )
         )
+    return issues
+
+
+def _collect_retired_policy_check_facade_text_residue_issues(root: Path) -> List[str]:
+    issues: List[str] = []
+    for scan_root in _RETIRED_POLICY_CHECK_FACADE_TEXT_ROOTS:
+        base = root / scan_root
+        if not base.exists():
+            continue
+        candidates = [base] if base.is_file() else list(base.rglob('*'))
+        for path in candidates:
+            if not path.is_file() or path.suffix not in _RETIRED_POLICY_CHECK_FACADE_TEXT_SUFFIXES:
+                continue
+            try:
+                text = read_text(path, encoding='utf-8')
+            except (OSError, UnicodeDecodeError):
+                continue
+            for token in _RETIRED_POLICY_CHECK_FACADE_TEXT_TOKENS:
+                if token not in text:
+                    continue
+                rel_path = path.relative_to(root).as_posix()
+                issues.append(
+                    'removed policy-check facade text residue remains present: '
+                    f'{rel_path} contains {token}'
+                )
     return issues
 
 

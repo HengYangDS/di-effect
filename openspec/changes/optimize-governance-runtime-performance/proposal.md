@@ -64,6 +64,14 @@ In scope:
   `--no-incremental` when mypy fails before producing regular diagnostics.
 - Refresh full-scope MCP service evidence for the repo-local SSOT, runbook, control-plane, and
   OpenSpec bridges so full governance can prove MCP-sensitive changes.
+- Add a command-surface MCP evidence refresh mode so full-scope evidence regeneration no longer
+  depends on an ad hoc Python snippet.
+- Skip close-first regression in changed-scope runs when the effective changed file set is empty,
+  while preserving the regression in non-empty changed and full runs.
+- Persist richer cache diagnostics in policy timing summaries and harden retired root-issue facade
+  text probes as part of surface-migration closure.
+- Make policy worker selection respect CPU affinity where available and give the changed-scope ty
+  warning ratchet a stable runtime step identity.
 - Add focused tests and validation evidence for the changed behavior.
 
 Out of scope:

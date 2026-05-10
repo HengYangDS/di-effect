@@ -195,6 +195,7 @@ def test_python_policy_steps_skip_docstring_gates_when_collectors_have_no_target
         'packages/demo/src/demo.py',
         python_executable=sys.executable,
     )
+    assert ty_steps[0]['step_id'] == 'python.ty'
 
 
 def test_docstring_scope_collectors_split_signature_and_coverage_targets(tmp_path: Path) -> None:

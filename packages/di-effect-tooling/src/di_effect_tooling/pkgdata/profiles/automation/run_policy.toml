@@ -100,6 +100,7 @@ args = [
   "--skip-registry-sync",
 ]
 requires = []
+skip_when_no_changed_files = true
 
 [[profiles."kernel-convergence-closure".steps]]
 label = "Check repo-local MCP client projections"
@@ -190,6 +191,7 @@ args = [
   "--skip-registry-sync",
 ]
 requires = []
+skip_when_no_changed_files = true
 
 [[profiles."kernel-convergence-quick".steps]]
 label = "Check repo-local MCP client projections"
@@ -271,6 +273,7 @@ args = [
   "--skip-registry-sync",
 ]
 requires = []
+skip_when_no_changed_files = true
 
 [[profiles."kernel-convergence-closure-uncached".steps]]
 label = "Check repo-local MCP client projections"

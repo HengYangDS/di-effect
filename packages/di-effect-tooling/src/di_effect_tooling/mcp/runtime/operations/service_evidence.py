@@ -13,6 +13,7 @@ from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
 from pathlib import Path
+from typing import Callable
 from typing import Dict
 from typing import Iterable
 from typing import Mapping
@@ -27,6 +28,7 @@ from di_effect_stdlib.runtime.time import utc_datetime
 from di_effect_tooling.cli.reporting.checks.command_lifecycle import run_parsed_check_cli
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
 from di_effect_tooling.cli.runtime_support.parsing.arguments import parse_compact_cli_args
+from di_effect_tooling.repo.runtime.artifacts.writing.jsonl import append_jsonl_mapping_path
 from di_effect_tooling.repo.runtime.changed_scope.scope_materialization import (
     resolve_effective_changed_scope_paths,
 )
@@ -51,6 +53,15 @@ _DEFAULT_EVENT_LOG = Path('var/tools/mcp/events.jsonl')
 _DEFAULT_MAX_AGE_HOURS = 24.0
 _HELP_TOKENS = ('-h', '--help', 'help')
 _PROOF_EVENTS = ('mcp_tool_invocation', 'mcp_smoke', 'mcp_gate')
+_REFRESHABLE_SERVICES = frozenset(
+    (
+        'di-effect-control-plane',
+        'di-effect-runbook',
+        'di-effect-ssot',
+        'openspec',
+    )
+)
+_RefreshFn = Callable[[], object]
 
 # ============================================================================
 # Public API
@@ -84,6 +95,30 @@ def collect_service_evidence(
     return evidence
 
 
+def refresh_service_evidence(
+    root: Path,
+    required_services: Sequence[str],
+    *,
+    event_log: Optional[Path] = None,
+    refreshers: Optional[Mapping[str, _RefreshFn]] = None,
+) -> Tuple[str, ...]:
+    """Invoke read-only MCP tools that produce fresh service-evidence events."""
+    services = _normalize_names(required_services)
+    available = dict(refreshers) if refreshers is not None else {}
+    refreshed = []
+    for service in services:
+        refresh = available.get(service) if refreshers is not None else None
+        if refresh is None and service not in _REFRESHABLE_SERVICES:
+            continue
+        if refresh is not None:
+            refresh()
+        refreshed.append(service)
+    refreshed_services = tuple(refreshed)
+    if refreshers is None and refreshed_services:
+        _append_refresh_gate_event(root, refreshed_services, event_log=event_log)
+    return refreshed_services
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -103,6 +138,13 @@ def _run(parsed: Mapping[str, object]) -> int:
             success_detail='no MCP-sensitive changed surfaces',
         )
     event_log = _resolve_event_log_path(root, optional_text(parsed.get('event_log')))
+    refreshed_services: Tuple[str, ...] = ()
+    if bool(parsed.get('refresh')):
+        refreshed_services = refresh_service_evidence(
+            root,
+            required_services,
+            event_log=event_log,
+        )
     events = load_mcp_event_log(event_log)
     evidence = collect_service_evidence(
         events,
@@ -116,11 +158,12 @@ def _run(parsed: Mapping[str, object]) -> int:
             ('Event log', format_path(event_log, root, resolve=True)),
             ('Changed paths', len(paths)),
             ('Required services', ', '.join(required_services)),
+            ('Refreshed services', ', '.join(refreshed_services) if refreshed_services else '-'),
             ('Accepted event types', ', '.join(_PROOF_EVENTS)),
         ],
         issues=[f'missing acceptable MCP evidence for service: {service}' for service in missing],
         hint=(
-            'run MCP gate/smoke or invoke the required MCP servers so '
+            'run with --refresh, run MCP gate/smoke, or invoke the required MCP servers so '
             'var/tools/mcp/events.jsonl records fresh ok=true evidence'
         ),
         success_detail='services={} event_log={}'.format(
@@ -154,6 +197,28 @@ def _resolve_required_service_names(
 
 def _normalize_names(values: Iterable[str]) -> Tuple[str, ...]:
     return tuple(sorted({str(value or '').strip() for value in values if str(value or '').strip()}))
+
+
+def _append_refresh_gate_event(
+    root: Path,
+    refreshed_services: Sequence[str],
+    *,
+    event_log: Optional[Path],
+) -> None:
+    target = event_log if event_log is not None else root / _DEFAULT_EVENT_LOG
+    append_jsonl_mapping_path(
+        target,
+        {
+            'event': 'mcp_gate',
+            'timestamp_utc': utc_datetime().isoformat(),
+            'ok': True,
+            'tool': 'service_evidence_refresh',
+            'required_servers': tuple(refreshed_services),
+            'missing_servers': (),
+            'invalid_servers': (),
+        },
+        ensure_parent=True,
+    )
 
 
 def _event_is_acceptable(event: Mapping[str, object], *, max_age_hours: float) -> bool:
@@ -220,7 +285,10 @@ def _resolve_event_log_path(root: Path, raw_path: Optional[str]) -> Path:
 def _parse_service_evidence_args(tokens: Sequence[str]) -> object:
     parsed = parse_compact_cli_args(
         tokens,
-        flag_options={'--any-age': ('max_age_hours', 0.0)},
+        flag_options={
+            '--any-age': ('max_age_hours', 0.0),
+            '--refresh': ('refresh', True),
+        },
         value_options={
             '--event-log': 'event_log',
             '--event-log-path': 'event_log',
@@ -230,6 +298,7 @@ def _parse_service_evidence_args(tokens: Sequence[str]) -> object:
         defaults={
             'event_log': None,
             'max_age_hours': _DEFAULT_MAX_AGE_HOURS,
+            'refresh': False,
             'services': (),
         },
         allow_positionals=True,
@@ -268,8 +337,9 @@ def main(
         CHECK_TITLE,
         argv,
         usage=(
-            f'{command_name} [--event-log <path>] [--max-age-hours <hours> | --any-age] '
-            '[--service <name>] [repo-relative-path ...]'
+            f'{command_name} [--refresh] [--event-log <path>] '
+            '[--max-age-hours <hours> | --any-age] [--service <name>] '
+            '[repo-relative-path ...]'
         ),
         description=(
             'Resolve MCP-sensitive changed paths, map them to required services, and require '

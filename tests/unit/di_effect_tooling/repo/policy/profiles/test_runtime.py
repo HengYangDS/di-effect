@@ -39,6 +39,7 @@ def _profiles() -> dict:
                         '--skip-registry-sync',
                     ],
                     'requires': [],
+                    'skip_when_no_changed_files': True,
                 }
             ],
         },
@@ -128,6 +129,7 @@ def test_build_policy_profile_steps_uses_registered_command_plane_tool() -> None
             ],
             'requires': [],
             'modes': [],
+            'skip_when_no_changed_files': True,
         }
     ]
 

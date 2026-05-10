@@ -197,6 +197,7 @@ def _timing_baseline_record(
         'policy_mode': str(policy_mode or ''),
         'step_count': step_count,
         'executed_steps': executed_steps,
+        'cache_miss_candidate_steps': executed_steps,
         'cached_steps': cached_steps,
         'failed_steps': failed_steps,
         'cache_state': _cache_state(cached_steps, step_count),
@@ -438,11 +439,22 @@ def _record_timing_telemetry(
         'reprobe_states': _count_rows(rows, 'reprobe_state'),
         'cached_steps': baseline['cached_steps'],
         'executed_steps': baseline['executed_steps'],
+        'cache_miss_candidate_steps': baseline['cache_miss_candidate_steps'],
         'failed_steps': baseline['failed_steps'],
         'cache_state': baseline['cache_state'],
         'cache_hit_ratio': baseline['cache_hit_ratio'],
         'performance_baseline': baseline,
         'slowest': sorted(rows, key=lambda item: float(item['seconds']), reverse=True)[:8],
+        'slowest_executed': sorted(
+            (row for row in rows if not bool(row['cached'])),
+            key=lambda item: float(item['seconds']),
+            reverse=True,
+        )[:8],
+        'slowest_cached': sorted(
+            (row for row in rows if bool(row['cached'])),
+            key=lambda item: float(item['seconds']),
+            reverse=True,
+        )[:8],
     }
     events_path = _events_path(root)
     record['performance_trend'] = _timing_trend_record(
@@ -497,6 +509,7 @@ def _emit_timing_summary(
     total = sum(float(entry['seconds']) for entry in rows)
     effective_wall_seconds = float(wall_seconds) if wall_seconds is not None else float(total)
     cached_steps = sum(1 for entry in rows if bool(entry['cached']))
+    executed_steps = len(rows) - cached_steps
     if wall_seconds is None:
         evidence.emit(f'Policy timing total: {total:.2f}s across {len(rows)} step(s).')
     else:
@@ -506,6 +519,10 @@ def _emit_timing_summary(
     evidence.emit(
         f'Policy performance baseline: cache={_format_cache_ratio(cached_steps, len(rows))} '
         f'wall={effective_wall_seconds:.2f}s step_sum={total:.2f}s.'
+    )
+    evidence.emit(
+        f'Policy cache execution mix: executed={executed_steps} cached={cached_steps} '
+        f'cache_miss_candidates={executed_steps}.'
     )
     ordered_rows = sorted(rows, key=lambda entry: float(entry['seconds']), reverse=True)
     evidence.emit('Slowest policy steps:')

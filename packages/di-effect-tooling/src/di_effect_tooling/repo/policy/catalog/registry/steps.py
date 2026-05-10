@@ -42,6 +42,7 @@ def build_policy_step(
     modes: Optional[Sequence[str]] = None,
     env: Optional[Mapping[str, str]] = None,
     step_id: Optional[str] = None,
+    skip_when_no_changed_files: bool = False,
 ) -> Dict[str, object]:
     """Build one policy step using the catalog declaration style."""
     return build_step(
@@ -51,6 +52,7 @@ def build_policy_step(
         modes=modes,
         env=env,
         step_id=step_id,
+        skip_when_no_changed_files=skip_when_no_changed_files,
     )
 
 
@@ -62,6 +64,7 @@ def build_policy_tool_step(
     modes: Optional[Sequence[str]] = None,
     env: Optional[Mapping[str, str]] = None,
     step_id: Optional[str] = None,
+    skip_when_no_changed_files: bool = False,
 ) -> Dict[str, object]:
     """Build one policy step backed by a registered semantic command-plane tool."""
     return build_policy_step(
@@ -71,6 +74,7 @@ def build_policy_tool_step(
         modes=modes,
         env=env,
         step_id=step_id,
+        skip_when_no_changed_files=skip_when_no_changed_files,
     )
 
 
@@ -82,6 +86,7 @@ def build_policy_module_step(
     modes: Optional[Sequence[str]] = None,
     env: Optional[Mapping[str, str]] = None,
     step_id: Optional[str] = None,
+    skip_when_no_changed_files: bool = False,
 ) -> Dict[str, object]:
     """Build one policy step backed by a registered command-plane module."""
     return build_policy_step(
@@ -91,6 +96,7 @@ def build_policy_module_step(
         modes=modes,
         env=env,
         step_id=step_id,
+        skip_when_no_changed_files=skip_when_no_changed_files,
     )
 
 
