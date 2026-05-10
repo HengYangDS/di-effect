@@ -106,6 +106,35 @@ def test_parsed_python_module_cache_reuses_source_for_later_parse(
     assert calls == [path]
 
 
+def test_parsed_python_module_cache_reuses_source_for_token_checks(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / 'pkg' / 'module.py'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text('value = read_text(path)\n', encoding='utf-8')
+    calls = []
+    real_read_text = module.read_text
+
+    def _read_text_spy(
+        source: object,
+        *,
+        encoding: str = 'utf-8',
+        errors: Optional[str] = None,
+    ) -> str:
+        calls.append(source)
+        return real_read_text(source, encoding=encoding, errors=errors)
+
+    monkeypatch.setattr(module, 'read_text', _read_text_spy)
+    cache = module.ParsedPythonModuleCache(tmp_path)
+
+    assert cache.source_contains(path, 'read_text')
+    assert cache.source_contains_any(path, ('missing', 'value'))
+    assert cache.source_contains_all(path, ('value', 'read_text'))
+    assert not cache.source_contains(path, 'write_text')
+    assert calls == [path]
+
+
 def test_parsed_python_module_cache_reuses_repo_path_sets(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

@@ -26,10 +26,22 @@ import di_effect_tooling.repo.policy.model.step_identity.workflow.python as poli
 import di_effect_tooling.repo.policy.model.step_identity.workflow.quality as policy_step_identity_quality
 from di_effect_tooling.repo.policy.model.step_identity.resolution import resolve_policy_step_id
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.checks import (
-    import_boundary_contracts_preflight_cache_hit,
+    GENERIC_PRIVATE_SLABS_PREFLIGHT_CACHE_HIT,
 )
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.checks import (
-    import_style_preflight_cache_hit,
+    IMPORT_STYLE_PREFLIGHT_CACHE_HIT,
+)
+from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.checks import (
+    PRIVATE_SYMBOL_ACCESS_PREFLIGHT_CACHE_HIT,
+)
+from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.checks import (
+    PUBLIC_IMPORT_CONTRACTS_PREFLIGHT_CACHE_HIT,
+)
+from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.checks import (
+    PYTHON_PORTABILITY_AUTHORITY_PREFLIGHT_CACHE_HIT,
+)
+from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.checks import (
+    import_boundary_contracts_preflight_cache_hit,
 )
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.checks import (
     module_dependency_contracts_preflight_cache_hit,
@@ -39,12 +51,6 @@ from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.checks import (
 )
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.checks import (
     portability_imports_preflight_cache_hit,
-)
-from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.checks import (
-    private_symbol_access_preflight_cache_hit,
-)
-from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.checks import (
-    public_import_contracts_preflight_cache_hit,
 )
 from di_effect_tooling.repo.policy.runtime.preflight.cli import cli_smoke_preflight_cache_hit
 from di_effect_tooling.repo.policy.runtime.preflight.docs import markdown_format_preflight_cache_hit
@@ -65,10 +71,16 @@ from di_effect_tooling.repo.policy.runtime.preflight.docs import mermaid_render_
 from di_effect_tooling.repo.policy.runtime.preflight.docs import ssot_metadata_preflight_cache_hit
 from di_effect_tooling.repo.policy.runtime.preflight.docs import version_history_preflight_cache_hit
 from di_effect_tooling.repo.policy.runtime.preflight.governance import (
-    agent_directives_preflight_cache_hit,
+    AGENT_DIRECTIVES_PREFLIGHT_CACHE_HIT,
 )
 from di_effect_tooling.repo.policy.runtime.preflight.governance import (
-    command_literals_preflight_cache_hit,
+    COMMAND_LITERALS_PREFLIGHT_CACHE_HIT,
+)
+from di_effect_tooling.repo.policy.runtime.preflight.governance import (
+    OPENSPEC_ARTIFACT_PATHS_PREFLIGHT_CACHE_HIT,
+)
+from di_effect_tooling.repo.policy.runtime.preflight.governance import (
+    SEMANTIC_IDENTIFIER_REVIEW_PREFLIGHT_CACHE_HIT,
 )
 from di_effect_tooling.repo.policy.runtime.preflight.governance import (
     compliance_report_preflight_cache_hit,
@@ -80,13 +92,13 @@ from di_effect_tooling.repo.policy.runtime.preflight.governance import (
     doc_registry_sync_preflight_cache_hit,
 )
 from di_effect_tooling.repo.policy.runtime.preflight.governance import (
-    openspec_artifact_paths_preflight_cache_hit,
-)
-from di_effect_tooling.repo.policy.runtime.preflight.governance import (
-    semantic_identifier_review_preflight_cache_hit,
-)
-from di_effect_tooling.repo.policy.runtime.preflight.governance import (
     text_boundary_preflight_cache_hit,
+)
+from di_effect_tooling.repo.policy.runtime.preflight.governance_surface_checks import (
+    AI_SIGNATURE_RESIDUE_PREFLIGHT_CACHE_HIT,
+)
+from di_effect_tooling.repo.policy.runtime.preflight.governance_surface_checks import (
+    PUBLIC_PRIVATE_ALIAS_PREFLIGHT_CACHE_HIT,
 )
 from di_effect_tooling.repo.policy.runtime.preflight.layout import module_layout_preflight_cache_hit
 from di_effect_tooling.repo.policy.runtime.preflight.python import (
@@ -223,7 +235,7 @@ _POLICY_RUNTIME_STEP_POLICIES: Tuple[PolicyRuntimeStepPolicy, ...] = (
         policy_step_identity_contracts.STEP_ID_IMPORT_STYLE,
         fast_env=(('DI_EFFECT_IMPORT_STYLE_CACHE', '1'),),
         preflight=PolicyRuntimePreflightPolicy(
-            checker=import_style_preflight_cache_hit,
+            checker=IMPORT_STYLE_PREFLIGHT_CACHE_HIT,
             messages=('Import style skipped: cache hit.',),
         ),
     ),
@@ -231,7 +243,7 @@ _POLICY_RUNTIME_STEP_POLICIES: Tuple[PolicyRuntimeStepPolicy, ...] = (
         policy_step_identity_contracts.STEP_ID_PUBLIC_IMPORT_CONTRACTS,
         fast_env=(('DI_EFFECT_PUBLIC_IMPORT_CONTRACTS_CACHE', '1'),),
         preflight=PolicyRuntimePreflightPolicy(
-            checker=public_import_contracts_preflight_cache_hit,
+            checker=PUBLIC_IMPORT_CONTRACTS_PREFLIGHT_CACHE_HIT,
             messages=('Public import contract skipped: cache hit.',),
         ),
     ),
@@ -239,7 +251,7 @@ _POLICY_RUNTIME_STEP_POLICIES: Tuple[PolicyRuntimeStepPolicy, ...] = (
         policy_step_identity_governance.STEP_ID_COMMAND_LITERALS,
         fast_env=(('DI_EFFECT_COMMAND_LITERALS_CACHE', '1'),),
         preflight=PolicyRuntimePreflightPolicy(
-            checker=command_literals_preflight_cache_hit,
+            checker=COMMAND_LITERALS_PREFLIGHT_CACHE_HIT,
             messages=('Command literals skipped: cache hit.',),
         ),
     ),
@@ -247,8 +259,16 @@ _POLICY_RUNTIME_STEP_POLICIES: Tuple[PolicyRuntimeStepPolicy, ...] = (
         policy_step_identity_governance.STEP_ID_SEMANTIC_IDENTIFIER_REVIEW,
         fast_env=(('DI_EFFECT_SEMANTIC_IDENTIFIER_REVIEW_CACHE', '1'),),
         preflight=PolicyRuntimePreflightPolicy(
-            checker=semantic_identifier_review_preflight_cache_hit,
+            checker=SEMANTIC_IDENTIFIER_REVIEW_PREFLIGHT_CACHE_HIT,
             messages=('Semantic identifier review skipped: cache hit.',),
+        ),
+    ),
+    PolicyRuntimeStepPolicy(
+        policy_step_identity_governance.STEP_ID_AI_SIGNATURE_RESIDUE,
+        fast_env=(('DI_EFFECT_AI_SIGNATURE_RESIDUE_CACHE', '1'),),
+        preflight=PolicyRuntimePreflightPolicy(
+            checker=AI_SIGNATURE_RESIDUE_PREFLIGHT_CACHE_HIT,
+            messages=('AI signature residue skipped: cache hit.',),
         ),
     ),
     PolicyRuntimeStepPolicy(
@@ -263,7 +283,7 @@ _POLICY_RUNTIME_STEP_POLICIES: Tuple[PolicyRuntimeStepPolicy, ...] = (
         policy_step_identity_governance.STEP_ID_AGENT_DIRECTIVES,
         fast_env=(('DI_EFFECT_AGENT_DIRECTIVES_CACHE', '1'),),
         preflight=PolicyRuntimePreflightPolicy(
-            checker=agent_directives_preflight_cache_hit,
+            checker=AGENT_DIRECTIVES_PREFLIGHT_CACHE_HIT,
             messages=('Agent directives skipped: cache hit.',),
         ),
     ),
@@ -407,8 +427,16 @@ _POLICY_RUNTIME_STEP_POLICIES: Tuple[PolicyRuntimeStepPolicy, ...] = (
         policy_step_identity_contracts.STEP_ID_PRIVATE_SYMBOL_ACCESS,
         fast_env=(('DI_EFFECT_PRIVATE_SYMBOL_ACCESS_CACHE', '1'),),
         preflight=PolicyRuntimePreflightPolicy(
-            checker=private_symbol_access_preflight_cache_hit,
+            checker=PRIVATE_SYMBOL_ACCESS_PREFLIGHT_CACHE_HIT,
             messages=('Private symbol access skipped: cache hit.',),
+        ),
+    ),
+    PolicyRuntimeStepPolicy(
+        policy_step_identity_governance.STEP_ID_GENERIC_PRIVATE_SLABS,
+        fast_env=(('DI_EFFECT_GENERIC_PRIVATE_SLABS_CACHE', '1'),),
+        preflight=PolicyRuntimePreflightPolicy(
+            checker=GENERIC_PRIVATE_SLABS_PREFLIGHT_CACHE_HIT,
+            messages=('Generic private slabs skipped: cache hit.',),
         ),
     ),
     PolicyRuntimeStepPolicy(
@@ -419,7 +447,7 @@ _POLICY_RUNTIME_STEP_POLICIES: Tuple[PolicyRuntimeStepPolicy, ...] = (
         policy_step_identity_openspec.STEP_ID_OPENSPEC_ARTIFACT_PATHS,
         fast_env=(('DI_EFFECT_OPENSPEC_ARTIFACT_PATHS_CACHE', '1'),),
         preflight=PolicyRuntimePreflightPolicy(
-            checker=openspec_artifact_paths_preflight_cache_hit,
+            checker=OPENSPEC_ARTIFACT_PATHS_PREFLIGHT_CACHE_HIT,
             messages=('OpenSpec artifact path contract skipped: cache hit.',),
         ),
     ),
@@ -449,6 +477,14 @@ _POLICY_RUNTIME_STEP_POLICIES: Tuple[PolicyRuntimeStepPolicy, ...] = (
         fast_env=(('DI_EFFECT_RESIDUE_BOUNDARY_CACHE', '1'),),
     ),
     PolicyRuntimeStepPolicy(
+        policy_step_identity_governance.STEP_ID_PUBLIC_PRIVATE_ALIAS_BOUNDARY,
+        fast_env=(('DI_EFFECT_PUBLIC_PRIVATE_ALIAS_CACHE', '1'),),
+        preflight=PolicyRuntimePreflightPolicy(
+            checker=PUBLIC_PRIVATE_ALIAS_PREFLIGHT_CACHE_HIT,
+            messages=('Public/private alias boundary skipped: cache hit.',),
+        ),
+    ),
+    PolicyRuntimeStepPolicy(
         policy_step_identity_python.STEP_ID_PYTHON_DOCSTRING_COVERAGE,
         fast_env=(('DI_EFFECT_DOCSTR_COVERAGE_CACHE', '1'),),
         parallel_resource='heavy',
@@ -466,6 +502,14 @@ _POLICY_RUNTIME_STEP_POLICIES: Tuple[PolicyRuntimeStepPolicy, ...] = (
         preflight=PolicyRuntimePreflightPolicy(
             checker=py36_compat_preflight_cache_hit,
             messages=('Python 3.6 compatibility skipped: cache hit.',),
+        ),
+    ),
+    PolicyRuntimeStepPolicy(
+        policy_step_identity_python.STEP_ID_PYTHON_PORTABILITY_AUTHORITY,
+        fast_env=(('DI_EFFECT_PYTHON_PORTABILITY_AUTHORITY_CACHE', '1'),),
+        preflight=PolicyRuntimePreflightPolicy(
+            checker=PYTHON_PORTABILITY_AUTHORITY_PREFLIGHT_CACHE_HIT,
+            messages=('Python portability authority skipped: cache hit.',),
         ),
     ),
     PolicyRuntimeStepPolicy(

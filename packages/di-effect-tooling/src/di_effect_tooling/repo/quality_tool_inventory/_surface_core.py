@@ -82,10 +82,6 @@ _EXACT_TOOL_IDS_BY_MODULE_TOKEN = {
     'di_effect_tooling.repo.policy.checks.cli.layout.filesystem.githooks': 'repo.check.layout.githooks',
     'di_effect_tooling.repo.policy.checks.cli.layout.pyproject.package_pyproject': 'repo.check.layout.package-pyproject',
     'di_effect_tooling.repo.policy.checks.cli.layout.python.python_blank_lines': 'repo.check.layout.python-blank-lines',
-    'di_effect_tooling.repo.policy.checks.cli.layout.filesystem.repo_root': 'repo.check.layout.repo-root',
-    'di_effect_tooling.repo.policy.checks.cli.layout.pyproject.root_pyproject': 'repo.check.layout.root-pyproject',
-    'di_effect_tooling.repo.policy.checks.cli.layout.filesystem.tests': 'repo.check.layout.tests',
-    'di_effect_tooling.repo.policy.checks.cli.layout.filesystem.var': 'repo.check.layout.var',
 }
 _EXACT_RESIDUE_PATHS_BY_MODULE_TOKEN = {}
 _REPO_LITERAL_PATTERNS = (

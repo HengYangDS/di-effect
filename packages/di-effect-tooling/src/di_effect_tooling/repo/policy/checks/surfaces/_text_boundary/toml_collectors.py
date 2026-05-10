@@ -60,10 +60,7 @@ def collect_direct_toml_parser_issues(
         ),
         allowed_paths=set(state.direct_toml_parser_allowed_paths),
         module_cache=module_cache,
-        source_filter=lambda source: _source_has_any(
-            source,
-            ('tomllib', 'di_effect_compat.packaging.toml'),
-        ),
+        source_contains_any=('tomllib', 'di_effect_compat.packaging.toml'),
     )
 
 
@@ -85,7 +82,7 @@ def collect_toml_file_write_issues(
             allow_markers=state.direct_toml_write_allow_markers,
         ),
         include_extensionless_roots=state.githook_python_scope_roots,
-        source_filter=lambda source: _source_has_all(source, ('.toml', 'write_text')),
+        source_contains_all=('.toml', 'write_text'),
     )
     return collector(root, module_cache=module_cache)
 
@@ -108,6 +105,7 @@ def collect_test_toml_boundary_issues(
             test_boundary_attribute_chains=state.test_boundary_attribute_chains,
         ),
         include_extensionless_roots=state.githook_python_scope_roots,
+        source_contains_all=('loads',),
         source_filter=lambda source: (
             'loads' in source
             and _source_has_any(

@@ -10,24 +10,15 @@ Boundary: No terminal rendering or cache persistence.
 # ============================================================================
 
 import os
+import re
 import shlex
 import sys
-import tempfile
 from functools import partial
-from json import JSONDecodeError
-from math import ceil
 from pathlib import Path
-from typing import Any
-from typing import Dict
 from typing import List
-from typing import Mapping
 from typing import Optional
-from typing import Sequence
 from typing import Tuple
-from typing import cast
 
-from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
-from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 from di_effect_tooling.cli.metadata.inventory.entry import CliEntry
 from di_effect_tooling.cli.metadata.smoke_cache import cache_entry_key
 from di_effect_tooling.cli.metadata.smoke_cache import cache_hit
@@ -38,7 +29,6 @@ from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.repo.runtime.arguments.access import namespace_bool
 from di_effect_tooling.repo.runtime.arguments.access import namespace_optional_float
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
-from di_effect_tooling.repo.runtime.checks.cli.smoke.version import should_check_version
 from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
     COMMAND_PLANE_PUBLIC_ENTRYPOINT,
 )
@@ -58,10 +48,12 @@ SMOKE_JOB_LIMIT_LARGE = 24
 SMOKE_JOB_CPU_RESERVE = 1
 SMOKE_JOB_LARGE_MAX_CPU_RESERVE = 4
 SMOKE_JOB_LARGE_RESERVE_DIVISOR = 8
-SMOKE_BATCH_MIN_ENTRIES = 2
-SMOKE_BATCH_DISABLED_VALUES = frozenset({'0', 'false', 'no', 'off'})
-SMOKE_BATCH_ENV = 'DI_EFFECT_CLI_SMOKE_BATCH'
-SMOKE_BATCH_WORKER_MODULE = 'di_effect_cli.doctor.runtime._smoke.batch_worker'
+_VERSION_FLAG_RE = re.compile(r'(?<![\w-])--version(?![\w-])')
+_NO_VERSION_FLAG_RE = re.compile(r'(?<![\w-])--no-version(?![\w-])')
+_VERSION_VALUE_OPTION_RE = re.compile(
+    r'(?<![\w-])--version(?![\w-])\s+'
+    r'(?:TEXT|INTEGER|FLOAT|PATH|FILE|DIRECTORY|UUID|DATE|DATETIME|CHOICE)\b'
+)
 
 # ============================================================================
 # Public API
@@ -99,6 +91,15 @@ def resolve_check_version(value: bool) -> bool:
     return raw.strip().lower() not in {'0', 'false', 'no', 'off'}
 
 
+def should_check_version(output: str) -> bool:
+    """Return whether help output advertises a standalone ``--version`` flag."""
+    if _VERSION_FLAG_RE.search(output) is None:
+        return False
+    if _NO_VERSION_FLAG_RE.search(output) is not None:
+        return False
+    return _VERSION_VALUE_OPTION_RE.search(output) is None
+
+
 def check_entries(
     entries: List[CliEntry],
     *,
@@ -110,20 +111,6 @@ def check_entries(
     use_cache: bool,
 ) -> Tuple[List[Failure], List[str], List[Timing]]:
     """Run smoke checks with ordered result collation."""
-    timeout = namespace_optional_float(args, 'timeout')
-    if _can_use_batch(entries, timeout=timeout):
-        failures, logs, timings = _check_entries_batched(
-            entries,
-            env=env,
-            root=root,
-            args=args,
-            jobs=jobs,
-            cache_entries=cache_entries,
-            use_cache=use_cache,
-        )
-        _annotate_worker_telemetry(timings, jobs=jobs)
-        return failures, logs, timings
-
     runner = partial(
         _check_entry_task,
         env=env,
@@ -142,266 +129,6 @@ def check_entries(
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _can_use_batch(entries: Sequence[CliEntry], *, timeout: Optional[float]) -> bool:
-    """Return whether this run can use process-batched command-plane probing."""
-    if timeout is not None:
-        return False
-    if len(entries) < SMOKE_BATCH_MIN_ENTRIES:
-        return False
-    return os.environ.get(SMOKE_BATCH_ENV, '').strip().lower() not in SMOKE_BATCH_DISABLED_VALUES
-
-
-def _check_entries_batched(
-    entries: List[CliEntry],
-    *,
-    env: dict,
-    root: Path,
-    args: RuntimeNamespace,
-    jobs: int,
-    cache_entries: Optional[dict],
-    use_cache: bool,
-) -> Tuple[List[Failure], List[str], List[Timing]]:
-    """Run cache misses through batch workers while preserving input ordering."""
-    indexed_results: Dict[int, Tuple[List[Failure], List[str], Timing]] = {}
-    batch_payloads: List[Tuple[int, Dict[str, object]]] = []
-    fallback_entries: List[Tuple[int, CliEntry]] = []
-    for index, entry in enumerate(entries):
-        cached = _cached_result(entry, root=root, cache_entries=cache_entries, use_cache=use_cache)
-        if cached is not None:
-            indexed_results[index] = cached
-            continue
-        metadata = _entry_cache_metadata(entry, root)
-        if _is_batchable_entry(entry):
-            batch_payloads.append((index, _batch_payload(entry, metadata)))
-        else:
-            fallback_entries.append((index, entry))
-
-    if batch_payloads:
-        chunks = _chunk_payloads(batch_payloads, workers=jobs)
-        runner = partial(
-            _check_batch_task,
-            env=env,
-            root=root,
-            verbose=namespace_bool(args, 'verbose'),
-            check_version=namespace_bool(args, 'check_version', True),
-        )
-        for chunk_results in map_ordered_tasks(chunks, runner=runner, workers=jobs):
-            indexed_results.update(chunk_results)
-
-    if fallback_entries:
-        runner = partial(
-            _check_indexed_entry_task,
-            env=env,
-            root=root,
-            args=args,
-            cache_entries=cache_entries,
-            use_cache=False,
-        )
-        indexed_results.update(map_ordered_tasks(fallback_entries, runner=runner, workers=jobs))
-
-    return _collect_results([indexed_results[index] for index in range(len(entries))])
-
-
-def _cached_result(
-    entry: CliEntry,
-    *,
-    root: Path,
-    cache_entries: Optional[dict],
-    use_cache: bool,
-) -> Optional[Tuple[List[Failure], List[str], Timing]]:
-    """Return the cached success result for one entry, when fresh."""
-    if not use_cache:
-        return None
-    cache_key = cache_entry_key(entry)
-    fingerprint = entry_fingerprint(entry, root)
-    if not cache_hit(cache_entries, key=cache_key, fingerprint=fingerprint):
-        return None
-    timing = _timing(entry)
-    timing.update(
-        {
-            'cached': True,
-            'cache_key': cache_key,
-            'fingerprint': fingerprint,
-            'ok': True,
-        }
-    )
-    return [], [], timing
-
-
-def _entry_cache_metadata(entry: CliEntry, root: Path) -> Dict[str, object]:
-    """Return cache metadata shared by subprocess and batch smoke paths."""
-    return {
-        'cache_key': cache_entry_key(entry),
-        'fingerprint': entry_fingerprint(entry, root),
-    }
-
-
-def _batch_payload(entry: CliEntry, metadata: Mapping[str, object]) -> Dict[str, object]:
-    """Return the serializable worker payload for one CLI entry."""
-    return {
-        'command': entry.command,
-        'source': entry.source,
-        'cache_key': metadata['cache_key'],
-        'fingerprint': metadata['fingerprint'],
-    }
-
-
-def _is_batchable_entry(entry: CliEntry) -> bool:
-    tokens = _command_tokens(entry.command)
-    return bool(tokens and tokens[0] == COMMAND_PLANE_PUBLIC_ENTRYPOINT)
-
-
-def _command_tokens(command: str) -> Optional[List[str]]:
-    try:
-        tokens = shlex.split(command.strip())
-    except ValueError:
-        return None
-    return tokens or None
-
-
-def _chunk_payloads(
-    payloads: Sequence[Tuple[int, Dict[str, object]]], *, workers: int
-) -> List[List[Tuple[int, Dict[str, object]]]]:
-    """Split worker payloads into at most ``workers`` stable ordered chunks."""
-    if not payloads:
-        return []
-    chunk_count = min(max(1, int(workers or 1)), len(payloads))
-    chunk_size = max(1, ceil(len(payloads) / chunk_count))
-    return [
-        list(payloads[index : index + chunk_size]) for index in range(0, len(payloads), chunk_size)
-    ]
-
-
-def _check_batch_task(
-    payloads: Sequence[Tuple[int, Dict[str, object]]],
-    *,
-    env: dict,
-    root: Path,
-    verbose: bool,
-    check_version: bool,
-) -> Dict[int, Tuple[List[Failure], List[str], Timing]]:
-    """Run one batch worker chunk, falling back to isolated subprocess checks on worker errors."""
-    try:
-        results = _run_batch_worker(
-            [payload for _, payload in payloads],
-            env=env,
-            root=root,
-            verbose=verbose,
-            check_version=check_version,
-        )
-        return {index: result for (index, _), result in zip(payloads, results)}
-    except (OSError, RuntimeError, TypeError, ValueError, JSONDecodeError):
-        return {
-            index: _check_entry_task(
-                CliEntry(
-                    command=str(payload['command']),
-                    purpose='',
-                    source=str(payload['source']),
-                ),
-                env=env,
-                root=root,
-                args=RuntimeNamespace(verbose=verbose, timeout=None, check_version=check_version),
-                cache_entries=None,
-                use_cache=False,
-            )
-            for index, payload in payloads
-        }
-
-
-def _run_batch_worker(
-    payloads: Sequence[Mapping[str, object]],
-    *,
-    env: dict,
-    root: Path,
-    verbose: bool,
-    check_version: bool,
-) -> List[Tuple[List[Failure], List[str], Timing]]:
-    """Run one external batch worker and decode ordered smoke results."""
-    request = {
-        'root': str(root),
-        'verbose': bool(verbose),
-        'check_version': bool(check_version),
-        'entries': list(payloads),
-    }
-    with tempfile.TemporaryDirectory(prefix='di-effect-cli-smoke-') as tmp:
-        tmp_path = Path(tmp)
-        input_path = tmp_path / 'request.json'
-        output_path = tmp_path / 'response.json'
-        write_json_document(input_path, request, encoding='utf-8')
-        result = run_timed_command(
-            [
-                sys.executable,
-                '-m',
-                SMOKE_BATCH_WORKER_MODULE,
-                '--input',
-                str(input_path),
-                '--output',
-                str(output_path),
-            ],
-            cwd=root,
-            env=env,
-            timeout=None,
-        )
-        exit_code = command_exit_code(result)
-        if exit_code != 0:
-            output = (result.stdout + result.stderr).strip()
-            raise RuntimeError(output or f'CLI smoke batch worker failed: {exit_code}')
-        if not output_path.is_file():
-            raise RuntimeError('CLI smoke batch worker did not write a response.')
-        response = load_json_mapping(output_path, encoding='utf-8')
-    return _decode_batch_response(response, expected_count=len(payloads))
-
-
-def _decode_batch_response(
-    response: Mapping[str, Any], *, expected_count: int
-) -> List[Tuple[List[Failure], List[str], Timing]]:
-    """Decode and validate one batch worker response."""
-    raw_results = response.get('results')
-    if not isinstance(raw_results, list) or len(raw_results) != expected_count:
-        raise RuntimeError('CLI smoke batch worker returned an invalid result count.')
-    return [_decode_batch_result(item) for item in raw_results]
-
-
-def _decode_batch_result(item: object) -> Tuple[List[Failure], List[str], Timing]:
-    if not isinstance(item, dict):
-        raise TypeError('CLI smoke batch worker returned a non-mapping result.')
-    item_mapping = cast(Mapping[str, object], item)
-    failures = [
-        (str(command), str(flag), str(output))
-        for command, flag, output in _as_list(item_mapping.get('failures'))
-    ]
-    logs = [str(value) for value in _as_list(item_mapping.get('logs'))]
-    timing = item_mapping.get('timing')
-    if not isinstance(timing, dict):
-        raise TypeError('CLI smoke batch worker returned a result without timing.')
-    return failures, logs, timing
-
-
-def _as_list(value: object) -> List[Any]:
-    if isinstance(value, list):
-        return value
-    return []
-
-
-def _check_indexed_entry_task(
-    item: Tuple[int, CliEntry],
-    env: dict,
-    root: Path,
-    args: RuntimeNamespace,
-    cache_entries: Optional[dict],
-    use_cache: bool,
-) -> Tuple[int, Tuple[List[Failure], List[str], Timing]]:
-    index, entry = item
-    return index, _check_entry_task(
-        entry,
-        env=env,
-        root=root,
-        args=args,
-        cache_entries=cache_entries,
-        use_cache=use_cache,
-    )
 
 
 def _check_entry_task(

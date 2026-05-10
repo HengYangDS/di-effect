@@ -10,6 +10,7 @@ Boundary: internal AST visitor logic only; no CLI or report emission.
 # ============================================================================
 
 import ast
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Callable
@@ -63,7 +64,7 @@ def collect_repo_text_line_read_issues(
         ),
         include_extensionless_roots=state.githook_python_scope_roots,
         allowed_paths=set(state.direct_line_read_allowed_paths),
-        source_filter=lambda source: _source_has_all(source, ('read_text', 'splitlines')),
+        source_contains_all=('read_text', 'splitlines'),
     )
     return collector(root, module_cache=module_cache)
 
@@ -86,7 +87,7 @@ def collect_repo_direct_text_io_issues(
         ),
         include_extensionless_roots=state.githook_python_scope_roots,
         allowed_paths=set(state.direct_text_io_allowed_paths),
-        source_filter=lambda source: _source_has_any(source, ('read_text', 'write_text')),
+        source_contains_any=('read_text', 'write_text'),
     )
     return collector(root, module_cache=module_cache)
 
@@ -113,7 +114,8 @@ def collect_repo_direct_text_handle_open_issues(
         ),
         include_extensionless_roots=state.githook_python_scope_roots,
         allowed_paths=set(state.direct_text_handle_allowed_paths),
-        source_filter=lambda source: 'open' in source,
+        source_contains_all=('open',),
+        source_filter=_source_has_direct_open_call,
     )
     return collector(root, module_cache=module_cache)
 
@@ -133,7 +135,7 @@ def collect_repo_lossy_external_text_issues(
             issue_label_resolver=_lossy_external_text_issue_label,
         ),
         include_extensionless_roots=state.githook_python_scope_roots,
-        source_filter=lambda source: 'replace' in source,
+        source_contains_all=('replace',),
     )
     return collector(root, module_cache=module_cache)
 
@@ -176,6 +178,10 @@ def _source_has_any(source: str, tokens: Tuple[str, ...]) -> bool:
 
 def _source_has_all(source: str, tokens: Tuple[str, ...]) -> bool:
     return all(token in source for token in tokens)
+
+
+def _source_has_direct_open_call(source: str) -> bool:
+    return _DIRECT_TEXT_OPEN_CALL_RE.search(source) is not None
 
 
 def _call_mode_value(node: ast.Call) -> Optional[str]:
@@ -482,6 +488,7 @@ _TEXT_LINE_READ_TAINT_ISSUE = 'line read via variable sourced from read_text(...
 _PATH_LINE_READ_TAINT_ISSUE = 'line read via variable sourced from path.read_text(...)'
 _LOSSY_TEXT_ERRORS_ISSUE = 'direct text-boundary call with errors="replace"'
 _LOSSY_BYTES_DECODE_ISSUE = 'direct bytes decode via value.decode(..., errors="replace")'
+_DIRECT_TEXT_OPEN_CALL_RE = re.compile(r'(?<![A-Za-z0-9_])open\s*\(|\.\s*open\s*\(')
 _text_read_function_aliases = bind_imported_symbol_alias_resolver(
     module=_TEXT_IO_MODULE,
     symbol='read_text',

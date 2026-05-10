@@ -9,9 +9,6 @@ from pathlib import Path
 
 import di_effect_tooling.repo.policy.cli.run as run_policy_module
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
-    build_command_plane_module_command,
-)
-from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_command,
 )
 from di_effect_tooling.repo.runtime.commands.assets.resources import build_resources_command
@@ -75,8 +72,8 @@ def test_policy_steps_use_public_entrypoints_for_static_foundation_checks(tmp_pa
             *build_repo_governance_check_command('tooling-core-authority'),
         ],
         'Check entrypoint bootstrap': [
-            *build_command_plane_module_command(
-                'di_effect_tooling.repo.policy.checks.cli.command_surfaces.entrypoint_bootstrap',
+            *build_command_plane_tool_command(
+                'repo.check.policy.entrypoint-bootstrap',
                 python_executable=sys.executable,
             ),
         ],

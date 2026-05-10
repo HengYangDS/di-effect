@@ -11,8 +11,6 @@ Boundary: Probe governance caches only; evidence emission stays outside this mod
 
 from pathlib import Path
 from typing import Dict
-from typing import Optional
-from typing import Sequence
 
 import di_effect_tooling.docs.docos.registry.cache as registry_sync_cache
 import di_effect_tooling.docs.docos.registry.sync as registry_sync
@@ -26,11 +24,11 @@ import di_effect_tooling.repo.policy.checks.surfaces.text_boundary as text_bound
 from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
+from .cache_hits.bindings import EntrypointCacheHitCheck
 from .cache_hits.core import CommandCacheContext
 from .cache_hits.core import bound_cache_entry_matches
 from .cache_hits.core import cache_entry_matches
 from .cache_hits.core import step_command
-from .cache_hits.entrypoints import entrypoint_cache_hit
 from .cache_hits.entrypoints import resolve_probe_payload
 from .cache_hits.model import PreflightCacheBindingSpec
 from .cache_hits.model import PythonEntryPointProbeSpec
@@ -88,24 +86,6 @@ _TEXT_BOUNDARY_CACHE_BINDING = PreflightCacheBindingSpec.from_authority(text_bou
 # ============================================================================
 # Public API
 # ============================================================================
-
-
-def openspec_artifact_paths_preflight_cache_hit(
-    root: Path,
-    step: dict,
-    step_env: Dict[str, str],
-) -> bool:
-    """Return whether OpenSpec artifact-path cache can skip this step before spawn."""
-    return entrypoint_cache_hit(
-        root,
-        step,
-        step_env,
-        spec=_OPENSPEC_ARTIFACT_PATHS_PROBE,
-        load_entries=load_cache_entries,
-        key=artifact_paths_cache.CACHE_KEY,
-        fingerprint=artifact_paths_cache.compute_fingerprint,
-        allow_payload=True,
-    )
 
 
 def doc_registry_sync_preflight_cache_hit(
@@ -175,7 +155,23 @@ def compliance_report_preflight_cache_hit(
     payload = resolve_probe_payload(step, step_env, spec=_COMPLIANCE_REPORT_PROBE)
     if payload is None:
         return False
-    output_path = _compliance_report_output_from_payload(payload)
+    output_path = None
+    index = 0
+    tokens = list(payload)
+    while index < len(tokens):
+        arg_value = str(tokens[index])
+        if arg_value == '--output':
+            if index + 1 >= len(tokens):
+                return False
+            output_path = Path(str(tokens[index + 1]))
+            index += 2
+            continue
+        if arg_value.startswith('--output='):
+            output_path = Path(arg_value.split('=', 1)[1])
+            index += 1
+            continue
+        return False
+    output_path = output_path or compliance_report.DEFAULT_OUTPUT_REL
     if output_path is None:
         return False
     output_fingerprint = compliance_report.compute_compliance_report_output_fingerprint(
@@ -220,40 +216,6 @@ def text_boundary_preflight_cache_hit(
     )
 
 
-def command_literals_preflight_cache_hit(
-    root: Path,
-    step: dict,
-    step_env: Dict[str, str],
-) -> bool:
-    """Return whether command-literal cache can skip this step before spawn."""
-    return entrypoint_cache_hit(
-        root,
-        step,
-        step_env,
-        spec=_COMMAND_LITERALS_PROBE,
-        load_entries=load_cache_entries,
-        key=command_literals.CACHE_KEY,
-        fingerprint=command_literals.compute_command_literal_fingerprint,
-    )
-
-
-def semantic_identifier_review_preflight_cache_hit(
-    root: Path,
-    step: dict,
-    step_env: Dict[str, str],
-) -> bool:
-    """Return whether semantic-identifier review cache can skip this step before spawn."""
-    return entrypoint_cache_hit(
-        root,
-        step,
-        step_env,
-        spec=_SEMANTIC_IDENTIFIER_REVIEW_PROBE,
-        load_entries=load_cache_entries,
-        key=identifier_review_cache.CACHE_KEY,
-        fingerprint=identifier_review_cache.compute_semantic_identifier_review_fingerprint,
-    )
-
-
 def convergence_shape_preflight_cache_hit(
     root: Path,
     step: dict,
@@ -280,43 +242,32 @@ def convergence_shape_preflight_cache_hit(
     )
 
 
-def agent_directives_preflight_cache_hit(
-    root: Path,
-    step: dict,
-    step_env: Dict[str, str],
-) -> bool:
-    """Return whether agent-directives cache can skip this step before spawn."""
-    return entrypoint_cache_hit(
-        root,
-        step,
-        step_env,
-        spec=_AGENT_DIRECTIVES_PROBE,
-        load_entries=load_cache_entries,
-        key=agent_directives.CACHE_KEY,
-        fingerprint=agent_directives.compute_agent_directives_fingerprint,
-    )
-
-
 # ============================================================================
-# Private Helpers
+# Module State
 # ============================================================================
 
-
-def _compliance_report_output_from_payload(payload: Sequence[str]) -> Optional[Path]:
-    output = None
-    index = 0
-    tokens = list(payload)
-    while index < len(tokens):
-        arg_value = str(tokens[index])
-        if arg_value == '--output':
-            if index + 1 >= len(tokens):
-                return None
-            output = Path(str(tokens[index + 1]))
-            index += 2
-            continue
-        if arg_value.startswith('--output='):
-            output = Path(arg_value.split('=', 1)[1])
-            index += 1
-            continue
-        return None
-    return output or compliance_report.DEFAULT_OUTPUT_REL
+OPENSPEC_ARTIFACT_PATHS_PREFLIGHT_CACHE_HIT = EntrypointCacheHitCheck(
+    _OPENSPEC_ARTIFACT_PATHS_PROBE,
+    artifact_paths_cache.CACHE_KEY,
+    artifact_paths_cache,
+    'compute_fingerprint',
+    allow_payload=True,
+)
+COMMAND_LITERALS_PREFLIGHT_CACHE_HIT = EntrypointCacheHitCheck(
+    _COMMAND_LITERALS_PROBE,
+    command_literals.CACHE_KEY,
+    command_literals,
+    'compute_command_literal_fingerprint',
+)
+SEMANTIC_IDENTIFIER_REVIEW_PREFLIGHT_CACHE_HIT = EntrypointCacheHitCheck(
+    _SEMANTIC_IDENTIFIER_REVIEW_PROBE,
+    identifier_review_cache.CACHE_KEY,
+    identifier_review_cache,
+    'compute_semantic_identifier_review_fingerprint',
+)
+AGENT_DIRECTIVES_PREFLIGHT_CACHE_HIT = EntrypointCacheHitCheck(
+    _AGENT_DIRECTIVES_PROBE,
+    agent_directives.CACHE_KEY,
+    agent_directives,
+    'compute_agent_directives_fingerprint',
+)

@@ -10,6 +10,7 @@ Boundary: protocol only; scanner-specific behavior stays in each semantic owner 
 
 from importlib import import_module
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict
 from typing import List
 from typing import NoReturn
@@ -44,6 +45,7 @@ class RootIssueCliCase:
 
     name: str
     module_path: str
+    check_attr: str = 'CLI_CHECK'
     issues: Tuple[str, ...] = ('sample root issue',)
     argv: Tuple[str, ...] = ()
     require_sections: bool = True
@@ -212,8 +214,8 @@ SCOPED_CASES = (
 # ============================================================================
 
 
-def _declared_check(module: object) -> RootIssueCheck:
-    check = module.CLI_CHECK
+def _declared_check(module: object, check_attr: str = 'CLI_CHECK') -> RootIssueCheck:
+    check = getattr(module, check_attr)
     assert isinstance(check, RootIssueCheck)
     assert check.collect_issues or check.collect_issues_with_args
     assert check.usage
@@ -243,9 +245,13 @@ def _expected_rows(check: RootIssueCheck, root: object) -> Tuple[Tuple[str, obje
 
 
 def _patch_check_runtime(
-    monkeypatch: pytest.MonkeyPatch, module: object, tmp_path: Path, issues: Optional[List[str]]
+    monkeypatch: pytest.MonkeyPatch,
+    module: object,
+    check_attr: str,
+    tmp_path: Path,
+    issues: Optional[List[str]],
 ) -> None:
-    check = _declared_check(module)
+    check = _declared_check(module, check_attr)
     if issues is None:
         collector = lambda *args: (_ for _ in ()).throw(AssertionError(args))
     else:
@@ -263,12 +269,16 @@ def _patch_check_runtime(
             collect_issues=collector,
             resolve_root=lambda: tmp_path,
         )
-    monkeypatch.setattr(module, 'CLI_CHECK', patched)
+    monkeypatch.setattr(module, check_attr, patched)
 
 
-def _run_declared_check(module: object, argv: Tuple[str, ...]) -> int:
+def _run_declared_check(module: object, check_attr: str, argv: Tuple[str, ...]) -> int:
     """Invoke a declared root-issue check through its command-plane callable."""
-    return module.CLI_CHECK(list(argv))
+    return getattr(module, check_attr)(list(argv))
+
+
+def _check_report_module(module: object, check_attr: str) -> object:
+    return SimpleNamespace(CLI_CHECK=getattr(module, check_attr))
 
 
 def _patch_scoped_runtime(
@@ -307,16 +317,16 @@ def test_declared_root_issue_cli_emits_failure_report(
 ) -> None:
     """A declared check emits the standard failure report when its collector finds issues."""
     module = import_module(case.module_path)
-    check = _declared_check(module)
+    check = _declared_check(module, case.check_attr)
     reports = capture_reports(monkeypatch)
     issues = list(case.issues)
 
-    _patch_check_runtime(monkeypatch, module, tmp_path, issues)
+    _patch_check_runtime(monkeypatch, module, case.check_attr, tmp_path, issues)
 
-    assert _run_declared_check(module, case.argv) == 1
+    assert _run_declared_check(module, case.check_attr, case.argv) == 1
     assert_failure_report(
         reports,
-        module,
+        _check_report_module(module, case.check_attr),
         issues,
         hint=_expected_hint(check),
         require_sections=case.require_sections,
@@ -332,12 +342,12 @@ def test_declared_root_issue_cli_emits_success(
 ) -> None:
     """A declared check emits the standard success line when its collector is clean."""
     module = import_module(case.module_path)
-    check = _declared_check(module)
+    check = _declared_check(module, case.check_attr)
     messages = capture_lines(monkeypatch)
 
-    _patch_check_runtime(monkeypatch, module, tmp_path, [])
+    _patch_check_runtime(monkeypatch, module, case.check_attr, tmp_path, [])
 
-    assert _run_declared_check(module, case.argv) == 0
+    assert _run_declared_check(module, case.check_attr, case.argv) == 0
     assert messages == [
         rendering_module.render_check_success(
             check.success_title or _expected_title(check),
@@ -356,10 +366,10 @@ def test_declared_root_issue_cli_emits_usage_without_scanning(
     module = import_module(case.module_path)
     reports = capture_reports(monkeypatch)
 
-    _patch_check_runtime(monkeypatch, module, tmp_path, None)
+    _patch_check_runtime(monkeypatch, module, case.check_attr, tmp_path, None)
 
-    assert _run_declared_check(module, ('--help',)) == 0
-    assert_usage_report(reports, module)
+    assert _run_declared_check(module, case.check_attr, ('--help',)) == 0
+    assert_usage_report(reports, _check_report_module(module, case.check_attr))
 
 
 @pytest.mark.parametrize('case', CASES, ids=lambda case: case.name)
@@ -370,12 +380,12 @@ def test_declared_root_issue_cli_rejects_unexpected_arguments_without_scanning(
 ) -> None:
     """A declared check rejects unsupported options before root resolution or scanning."""
     module = import_module(case.module_path)
-    check = _declared_check(module)
+    check = _declared_check(module, case.check_attr)
     messages = capture_lines(monkeypatch)
 
-    _patch_check_runtime(monkeypatch, module, tmp_path, None)
+    _patch_check_runtime(monkeypatch, module, case.check_attr, tmp_path, None)
 
-    assert _run_declared_check(module, ('--unknown',)) == 2
+    assert _run_declared_check(module, case.check_attr, ('--unknown',)) == 2
     assert messages == [
         rendering_module.render_check_error(
             _expected_title(check),

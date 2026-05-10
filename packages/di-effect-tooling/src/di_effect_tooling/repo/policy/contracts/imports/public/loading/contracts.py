@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+from functools import lru_cache
 from typing import Dict
 from typing import List
 from typing import Tuple
@@ -53,7 +54,7 @@ def __getattr__(name: str) -> object:
     if name not in SCAN_CONTRACT_ATTRIBUTE_NAMES:
         msg = f'module {__name__!r} has no attribute {name!r}'
         raise AttributeError(msg)
-    return _resolve_scan_contract_state(load_policy_payload())[name]
+    return _scan_contract_state()[name]
 
 
 def __dir__() -> List[str]:
@@ -105,6 +106,12 @@ def _as_module_contracts(raw: object) -> Tuple[PublicImportModuleContract, ...]:
         seen.add(module)
         contracts.append(PublicImportModuleContract(module=module))
     return tuple(contracts)
+
+
+@lru_cache(maxsize=1)
+def _scan_contract_state() -> Dict[str, object]:
+    """Return cached public-import scan contract state for this process."""
+    return _resolve_scan_contract_state(load_policy_payload())
 
 
 def _resolve_scan_contract_state(payload: Dict[str, object]) -> Dict[str, object]:

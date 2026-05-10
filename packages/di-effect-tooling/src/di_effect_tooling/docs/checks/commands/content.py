@@ -13,17 +13,8 @@ from pathlib import Path
 from typing import List
 from typing import Optional
 
-import di_effect_tooling.docs.content.markdown.anchors.validation as doc_anchor_validation
-import di_effect_tooling.docs.content.markdown.format.validation as doc_format_validation
-import di_effect_tooling.docs.content.markdown.heading_numbering.validation as heading_numbering_validation
 import di_effect_tooling.docs.content.markdown.line_breaks.validation as markdown_line_break_validation
-import di_effect_tooling.docs.content.markdown.math_formulas.validation as markdown_math_formula_validation
-import di_effect_tooling.docs.content.markdown.native_markdown.validation as native_markdown_validation
-import di_effect_tooling.docs.content.markdown.structure.validation as markdown_structure_validation
-import di_effect_tooling.docs.content.mermaid.label_length.validation as label_length_validation
-import di_effect_tooling.docs.content.python.commands.validation as doc_module_command_validation
-import di_effect_tooling.docs.content.python.imports.validation as doc_import_validation
-import di_effect_tooling.docs.content.sidecars.validation as sidecar_validation
+import di_effect_tooling.docs.content.runtime as content_runtime
 from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.cli.runtime_support.cache import CACHE_PATH_OPTION
@@ -55,6 +46,34 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # Types and Constants
 # ============================================================================
 
+
+def _validation_surface(title: str) -> RuntimeNamespace:
+    def _run_content_scan(args: object) -> int:
+        return content_runtime.run_content_scan(args, title=title)
+
+    return RuntimeNamespace(
+        DEFAULT_ROOT=content_runtime.DEFAULT_ROOT,
+        DEFAULT_INCLUDE_ARCHIVE=content_runtime.DEFAULT_INCLUDE_ARCHIVE,
+        DEFAULT_INCLUDE_TRANSLATION_BACKUP=content_runtime.DEFAULT_INCLUDE_TRANSLATION_BACKUP,
+        DEFAULT_EXCLUDE_DIRS=content_runtime.DEFAULT_EXCLUDE_DIRS,
+        DEFAULT_ONLY_READMES=content_runtime.DEFAULT_ONLY_READMES,
+        DEFAULT_REDIRECTS=content_runtime.DEFAULT_REDIRECTS,
+        DEFAULT_BASELINE=content_runtime.DEFAULT_BASELINE,
+        DEFAULT_REGISTRY=Path(content_runtime.DEFAULT_REGISTRY),
+        run=_run_content_scan,
+    )
+
+
+doc_anchor_validation = _validation_surface('Documentation anchor validation')
+doc_format_validation = _validation_surface('Documentation format validation')
+heading_numbering_validation = _validation_surface('Documentation heading-numbering validation')
+markdown_math_formula_validation = _validation_surface('Markdown math-formula validation')
+native_markdown_validation = _validation_surface('Native Markdown validation')
+markdown_structure_validation = _validation_surface('Markdown structure validation')
+label_length_validation = _validation_surface('Mermaid label-length validation')
+doc_module_command_validation = _validation_surface('Documentation command validation')
+doc_import_validation = _validation_surface('Documentation import validation')
+sidecar_validation = _validation_surface('Documentation sidecar validation')
 _DOC_ANCHOR_DEFAULTS = RuntimeNamespace(
     root=doc_anchor_validation.DEFAULT_ROOT,
     include_archive=doc_anchor_validation.DEFAULT_INCLUDE_ARCHIVE,

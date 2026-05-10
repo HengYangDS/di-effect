@@ -22,6 +22,10 @@ from typing import Set
 from typing import Tuple
 
 from di_effect_compat.runtime.attrs import frozen
+from di_effect_core.runtime.fingerprints.content import digest_tokens
+from di_effect_stdlib.io.paths import existing_files
+from di_effect_stdlib.io.paths import stable_paths
+from di_effect_tooling.repo.policy.contracts.fingerprint import compute_path_fingerprint
 from di_effect_tooling.repo.python_ast.files import iter_repo_python_paths
 from di_effect_tooling.repo.python_ast.files import parse_python_module
 
@@ -34,6 +38,11 @@ CHECK_HINT = (
     'merge placeholder private slabs such as _shared.py and _support.py into semantic owner '
     'modules; true shared kernels must use semantic domain names rather than generic private names'
 )
+CACHE_ENV = 'DI_EFFECT_GENERIC_PRIVATE_SLABS_CACHE'
+CACHE_PATH_ENV = 'DI_EFFECT_GENERIC_PRIVATE_SLABS_CACHE_PATH'
+CACHE_VERSION = 1
+CACHE_KEY = 'generic_private_slabs.full'
+DEFAULT_CACHE_PATH = Path('var/cache/repo/generic_private_slabs.json')
 _SCAN_ROOTS = (
     Path('packages'),
     Path('tools'),
@@ -95,6 +104,15 @@ def collect_generic_private_slab_issues(root: Path) -> List[str]:
     return issues
 
 
+def compute_generic_private_slab_fingerprint(root: Path) -> Optional[str]:
+    """Return a fingerprint for full-scope generic private-slab inputs."""
+    paths = _generic_private_slab_fingerprint_paths(root)
+    scope_fingerprint = compute_path_fingerprint(paths)
+    if not scope_fingerprint:
+        return None
+    return digest_tokens(('generic_private_slabs', str(CACHE_VERSION), scope_fingerprint))
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -125,6 +143,15 @@ def _index_modules(root: Path) -> Dict[str, _IndexedModule]:
                 is_package_boundary=path.name == '__init__.py',
             )
     return dict(sorted(records.items(), key=lambda item: item[0]))
+
+
+def _generic_private_slab_fingerprint_paths(root: Path) -> Tuple[Path, ...]:
+    return existing_files(
+        (
+            *stable_paths(iter_repo_python_paths(root, _SCAN_ROOTS)),
+            Path(__file__),
+        )
+    )
 
 
 def _module_token_for_rel_path(rel_path_text: str) -> Optional[str]:

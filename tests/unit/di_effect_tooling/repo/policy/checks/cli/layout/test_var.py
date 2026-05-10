@@ -5,10 +5,11 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
-import di_effect_tooling.repo.policy.checks.cli.layout.filesystem.var as module
+import di_effect_tooling.repo.policy.checks.cli.layout.checks as module
 import di_effect_tooling.repo.policy.checks.surfaces.layout.var as surface_module
 from di_effect_compat.runtime.attrs import evolve
 from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import assert_failure_report
@@ -18,6 +19,18 @@ from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import captur
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def _report_module() -> object:
+    return SimpleNamespace(CLI_CHECK=module.VAR_CHECK)
+
+
+def _patch_repo_root(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(
+        module,
+        'VAR_CHECK',
+        evolve(module.VAR_CHECK, resolve_root=lambda: tmp_path),
+    )
 
 
 def test_main_emits_failure_report_for_unexpected_var_entries(
@@ -31,11 +44,9 @@ def test_main_emits_failure_report_for_unexpected_var_entries(
     (var_root / 'alpha').mkdir()
     (var_root / 'zeta').mkdir()
 
-    monkeypatch.setattr(
-        module, 'CLI_CHECK', evolve(module.CLI_CHECK, resolve_root=lambda: tmp_path)
-    )
+    _patch_repo_root(monkeypatch, tmp_path)
 
-    exit_code = module.main([])
+    exit_code = module.var_main([])
 
     assert exit_code == 1
     expected_issues = sorted(
@@ -47,7 +58,7 @@ def test_main_emits_failure_report_for_unexpected_var_entries(
     )
     assert_failure_report(
         reports,
-        module,
+        _report_module(),
         expected_issues,
         hint=surface_module.render_var_layout_failure_hint(expected_issues),
         issue_title='Unexpected entries',
@@ -64,17 +75,15 @@ def test_main_emits_failure_report_for_artifact_root_residue(
     (artifacts_root / '.DS_Store').write_text('', encoding='utf-8')
     (artifacts_root / 'rogue').mkdir()
 
-    monkeypatch.setattr(
-        module, 'CLI_CHECK', evolve(module.CLI_CHECK, resolve_root=lambda: tmp_path)
-    )
+    _patch_repo_root(monkeypatch, tmp_path)
 
-    exit_code = module.main([])
+    exit_code = module.var_main([])
 
     assert exit_code == 1
     issues = ['var/artifacts/.DS_Store', 'var/artifacts/rogue']
     assert_failure_report(
         reports,
-        module,
+        _report_module(),
         issues,
         hint=surface_module.render_var_layout_failure_hint(issues),
         issue_title='Unexpected entries',
@@ -94,17 +103,15 @@ def test_main_emits_failure_report_for_reports_and_evidence_root_residue(
     (evidence_root / 'cli_plugins.json').write_text('{}', encoding='utf-8')
     (evidence_root / 'latest.json').write_text('{}', encoding='utf-8')
 
-    monkeypatch.setattr(
-        module, 'CLI_CHECK', evolve(module.CLI_CHECK, resolve_root=lambda: tmp_path)
-    )
+    _patch_repo_root(monkeypatch, tmp_path)
 
-    exit_code = module.main([])
+    exit_code = module.var_main([])
 
     assert exit_code == 1
     issues = ['var/evidence/cli_plugins.json', 'var/reports/rogue', 'var/reports/rogue.json']
     assert_failure_report(
         reports,
-        module,
+        _report_module(),
         issues,
         hint=surface_module.render_var_layout_failure_hint(issues),
         issue_title='Unexpected entries',
@@ -120,17 +127,15 @@ def test_main_emits_failure_report_for_report_singleton_duplicates(
     (reports_system_root / 'cli_plugins.json').write_text('{}', encoding='utf-8')
     (reports_system_root / 'cli_plugins_1.json').write_text('{}', encoding='utf-8')
 
-    monkeypatch.setattr(
-        module, 'CLI_CHECK', evolve(module.CLI_CHECK, resolve_root=lambda: tmp_path)
-    )
+    _patch_repo_root(monkeypatch, tmp_path)
 
-    exit_code = module.main([])
+    exit_code = module.var_main([])
 
     assert exit_code == 1
     issues = ['var/reports/system/cli_plugins_1.json']
     assert_failure_report(
         reports,
-        module,
+        _report_module(),
         issues,
         hint=surface_module.render_var_layout_failure_hint(issues),
         issue_title='Unexpected entries',
@@ -148,17 +153,15 @@ def test_main_emits_failure_report_for_unregistered_tools_runtime_subject(
     (tools_root / 'agents').mkdir()
     (tools_root / 'notes.txt').write_text('', encoding='utf-8')
 
-    monkeypatch.setattr(
-        module, 'CLI_CHECK', evolve(module.CLI_CHECK, resolve_root=lambda: tmp_path)
-    )
+    _patch_repo_root(monkeypatch, tmp_path)
 
-    exit_code = module.main([])
+    exit_code = module.var_main([])
 
     assert exit_code == 1
     issues = ['var/tools/agents', 'var/tools/notes.txt']
     assert_failure_report(
         reports,
-        module,
+        _report_module(),
         issues,
         hint=surface_module.render_var_layout_failure_hint(issues),
         issue_title='Unexpected entries',
@@ -194,11 +197,9 @@ def test_main_emits_success_when_var_layout_is_clean(
     (tmp_path / 'var' / 'evidence').mkdir(parents=True)
     (tmp_path / 'var' / 'evidence' / 'latest.json').write_text('{}', encoding='utf-8')
 
-    monkeypatch.setattr(
-        module, 'CLI_CHECK', evolve(module.CLI_CHECK, resolve_root=lambda: tmp_path)
-    )
+    _patch_repo_root(monkeypatch, tmp_path)
 
-    exit_code = module.main([])
+    exit_code = module.var_main([])
 
     assert exit_code == 0
     assert messages == ['Var layout passed.']

@@ -43,6 +43,8 @@ def collect_direct_toml_parser_usage_issues(
     module_cache: Optional[ParsedPythonModuleCache] = None,
     module_filter: Optional['_ParsedPythonFilter'] = None,
     source_filter: Optional['_SourceFilter'] = None,
+    source_contains_any: Iterable[str] = (),
+    source_contains_all: Iterable[str] = (),
 ) -> List[str]:
     """Collect direct ``tomllib`` import/call issues from targeted Python files."""
     allowed_rel_paths = _normalize_allowed_paths(root, allowed_paths)
@@ -58,6 +60,8 @@ def collect_direct_toml_parser_usage_issues(
             (path for path in target_paths if path.relative_to(root) not in allowed_rel_paths),
             module_cache=module_cache,
             source_filter=source_filter,
+            source_contains_any=tuple(source_contains_any),
+            source_contains_all=tuple(source_contains_all),
         ),
         collector=_collect_one,
         module_cache=module_cache,
@@ -86,25 +90,44 @@ def _iter_source_filtered_paths(
     *,
     module_cache: Optional[ParsedPythonModuleCache],
     source_filter: Optional['_SourceFilter'],
+    source_contains_any: Iterable[str] = (),
+    source_contains_all: Iterable[str] = (),
 ) -> Iterable[Path]:
-    if source_filter is None:
+    any_tokens = tuple(source_contains_any)
+    all_tokens = tuple(source_contains_all)
+    if source_filter is None and not any_tokens and not all_tokens:
         yield from paths
         return
     for path in paths:
         try:
-            source = (
-                module_cache.source(path)
-                if module_cache is not None
-                else read_text(
+            if module_cache is not None:
+                source = module_cache.source(path)
+                if all_tokens and not _source_has_all(source, all_tokens):
+                    continue
+                if any_tokens and not _source_has_any(source, any_tokens):
+                    continue
+            else:
+                source = read_text(
                     path,
                     encoding='utf-8',
                 )
-            )
+                if all_tokens and not _source_has_all(source, all_tokens):
+                    continue
+                if any_tokens and not _source_has_any(source, any_tokens):
+                    continue
         except (OSError, UnicodeError):
             yield path
             continue
-        if source_filter(source):
+        if source_filter is None or source_filter(source or ''):
             yield path
+
+
+def _source_has_any(source: str, tokens: Iterable[str]) -> bool:
+    return any(token in source for token in tokens)
+
+
+def _source_has_all(source: str, tokens: Iterable[str]) -> bool:
+    return all(token in source for token in tokens)
 
 
 def _collect_direct_toml_parser_issues_for_module(module: ParsedPythonModule) -> Iterable[str]:

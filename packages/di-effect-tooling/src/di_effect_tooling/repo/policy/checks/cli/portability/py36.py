@@ -5,6 +5,7 @@
 # ============================================================================
 
 import ast
+import re
 import sys
 from pathlib import Path
 from typing import Dict
@@ -40,7 +41,6 @@ from di_effect_tooling.repo.layout.githooks import is_extensionless_githook_entr
 from di_effect_tooling.repo.paths.packages import package_src_paths
 from di_effect_tooling.repo.python.target_files import apply_scoped_target_paths
 from di_effect_tooling.repo.python_ast.files import iter_repo_python_paths
-from di_effect_tooling.repo.python_ast.inspection import iter_annotation_nodes
 from di_effect_tooling.repo.python_portability.py36 import PY36_COMPAT_DEFAULT_BASE
 from di_effect_tooling.repo.python_portability.py36 import (
     PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS,
@@ -139,21 +139,54 @@ class _Py36CompatArgs(Protocol):
     head: Optional[str]
 
 
-def _annotation_import_context(tree: ast.AST) -> Tuple[bool, Dict[str, str], Dict[str, str]]:
-    has_future_annotations = False
-    module_aliases: Dict[str, str] = {}
-    imported_names: Dict[str, str] = {}
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            _record_module_import_aliases(node, module_aliases)
-            continue
-        if not isinstance(node, ast.ImportFrom):
-            continue
+class _AnnotationCompatScanVisitor(ast.NodeVisitor):
+    """Collect imports and annotations with one module walk."""
+
+    def __init__(self) -> None:
+        """Initialize an empty annotation compatibility scan."""
+        self.has_future_annotations = False
+        self.module_aliases: Dict[str, str] = {}
+        self.imported_names: Dict[str, str] = {}
+        self.annotations: List[ast.AST] = []
+
+    def visit_Import(self, node: ast.Import) -> None:
+        _record_module_import_aliases(node, self.module_aliases)
+
+    def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
         if _records_future_annotations_import(node):
-            has_future_annotations = True
-            continue
-        _record_imported_name_aliases(node, imported_names)
-    return has_future_annotations, module_aliases, imported_names
+            self.has_future_annotations = True
+            return
+        _record_imported_name_aliases(node, self.imported_names)
+
+    def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
+        self.annotations.append(node.annotation)
+        self.generic_visit(node)
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
+        self._record_function_annotations(node)
+        self.generic_visit(node)
+
+    def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
+        self._record_function_annotations(node)
+        self.generic_visit(node)
+
+    def _record_function_annotations(self, node: ast.AST) -> None:
+        returns = getattr(node, 'returns', None)
+        if returns is not None:
+            self.annotations.append(returns)
+        args = getattr(node, 'args', None)
+        if args is None:
+            return
+        arg_nodes = list(args.args) + list(args.kwonlyargs)
+        if hasattr(args, 'posonlyargs'):
+            arg_nodes.extend(args.posonlyargs)
+        if args.vararg is not None:
+            arg_nodes.append(args.vararg)
+        if args.kwarg is not None:
+            arg_nodes.append(args.kwarg)
+        for arg in arg_nodes:
+            if arg.annotation is not None:
+                self.annotations.append(arg.annotation)
 
 
 def _record_module_import_aliases(node: ast.Import, module_aliases: Dict[str, str]) -> None:
@@ -199,29 +232,49 @@ def _qualified_annotation_target(
 
 
 def _annotation_compat_issue(tree: ast.AST) -> Optional[str]:
-    has_future_annotations, module_aliases, imported_names = _annotation_import_context(tree)
-    if has_future_annotations:
+    scan = _collect_annotation_compat_scan(tree)
+    if scan.has_future_annotations:
         return 'from __future__ import annotations requires Python 3.7+'
     if not _DISALLOWED_ANNOTATION_GENERIC_TARGETS and not _PEP585_BUILTIN_GENERICS:
         return None
-    for annotation in iter_annotation_nodes(tree):
-        for token in ast.walk(annotation):
-            if isinstance(token, ast.BinOp) and isinstance(token.op, ast.BitOr):
-                line = int(getattr(token, 'lineno', getattr(annotation, 'lineno', 1)))
-                return f'PEP 604 union annotations (X | Y) require Python 3.10+ (line {line})'
-            if not isinstance(token, ast.Subscript):
-                continue
+    for annotation in scan.annotations:
+        issue = _annotation_node_compat_issue(
+            annotation,
+            module_aliases=scan.module_aliases,
+            imported_names=scan.imported_names,
+        )
+        if issue is not None:
+            return issue
+    return None
+
+
+def _collect_annotation_compat_scan(tree: ast.AST) -> _AnnotationCompatScanVisitor:
+    scan = _AnnotationCompatScanVisitor()
+    scan.visit(tree)
+    return scan
+
+
+def _annotation_node_compat_issue(
+    annotation: ast.AST,
+    *,
+    module_aliases: Dict[str, str],
+    imported_names: Dict[str, str],
+) -> Optional[str]:
+    for token in ast.walk(annotation):
+        if isinstance(token, ast.BinOp) and isinstance(token.op, ast.BitOr):
             line = int(getattr(token, 'lineno', getattr(annotation, 'lineno', 1)))
-            if isinstance(token.value, ast.Name) and token.value.id in _PEP585_BUILTIN_GENERICS:
-                return (
-                    f'PEP 585 built-in generic annotation {token.value.id}[...] '
-                    f'requires Python 3.9+ (line {line})'
-                )
-            target = _qualified_annotation_target(token.value, module_aliases, imported_names)
-            if target in _DISALLOWED_ANNOTATION_GENERIC_TARGETS:
-                return (
-                    f'{target}[...] is unavailable on Python 3.6 runtime annotations (line {line})'
-                )
+            return f'PEP 604 union annotations (X | Y) require Python 3.10+ (line {line})'
+        if not isinstance(token, ast.Subscript):
+            continue
+        line = int(getattr(token, 'lineno', getattr(annotation, 'lineno', 1)))
+        if isinstance(token.value, ast.Name) and token.value.id in _PEP585_BUILTIN_GENERICS:
+            return (
+                f'PEP 585 built-in generic annotation {token.value.id}[...] '
+                f'requires Python 3.9+ (line {line})'
+            )
+        target = _qualified_annotation_target(token.value, module_aliases, imported_names)
+        if target in _DISALLOWED_ANNOTATION_GENERIC_TARGETS:
+            return f'{target}[...] is unavailable on Python 3.6 runtime annotations (line {line})'
     return None
 
 
@@ -230,13 +283,26 @@ def _check_syntax_py36(path: Path) -> Optional[str]:
         text = read_text(path, encoding='utf-8')
     except UnicodeDecodeError:
         text = read_text(path, encoding='utf-8', errors='ignore')
+    needs_annotation_scan = _source_needs_annotation_compat_scan(text)
 
     try:
         tree = _parse_py36_tree(text, filename=str(path))
     except SyntaxError as exc:
         return str(exc)
 
-    return _annotation_compat_issue(tree)
+    return _annotation_compat_issue(tree) if needs_annotation_scan else None
+
+
+def _source_needs_annotation_compat_scan(source: str) -> bool:
+    if '__future__' in source and 'annotations' in source:
+        return True
+    if '|' in source:
+        return True
+    if '[' not in source:
+        return False
+    if _PEP585_BUILTIN_GENERIC_SOURCE_RE.search(source) is not None:
+        return True
+    return _DISALLOWED_ANNOTATION_GENERIC_SOURCE_RE.search(source) is not None
 
 
 def _parse_py36_tree(text: str, *, filename: str) -> ast.AST:
@@ -512,6 +578,19 @@ _PEP585_BUILTIN_GENERICS = {
     'type',
 }
 _DISALLOWED_ANNOTATION_GENERIC_TARGETS = set(PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS)
+_PEP585_BUILTIN_GENERIC_SOURCE_RE = re.compile(
+    r'\b(?:' + '|'.join(sorted(_PEP585_BUILTIN_GENERICS)) + r')\s*\['
+)
+_DISALLOWED_ANNOTATION_GENERIC_SOURCE_RE = re.compile(
+    r'\b(?:'
+    + '|'.join(
+        sorted(
+            re.escape(target.rsplit('.', 1)[-1])
+            for target in _DISALLOWED_ANNOTATION_GENERIC_TARGETS
+        )
+    )
+    + r')\b'
+)
 _POLICY_DIFF_BASE_FALLBACK = (PY36_COMPAT_DEFAULT_BASE,) if PY36_COMPAT_DEFAULT_BASE else None
 
 # ============================================================================

@@ -183,12 +183,13 @@ def _resolve_target_files(
             CHECK_TITLE, notice='unable to resolve git diff; falling back to full scan'
         )
         return _iter_package_python_files(package_roots)
+    ownership = _PackageOwnership(package_roots)
     targets = []
     for rel_path in changed:
         if not str(rel_path).endswith('.py'):
             continue
         path = (root / rel_path).resolve()
-        if path.is_file() and _owning_package(path, package_roots) is not None:
+        if path.is_file() and ownership.owner(path) is not None:
             targets.append(path)
     return stable_paths(targets)
 
@@ -208,10 +209,11 @@ def _collect_private_symbol_access_issues(
     targets: Sequence[Path],
 ) -> List[str]:
     issues = []
+    ownership = _PackageOwnership(package_roots)
     for path in targets:
         if not path.is_file():
             continue
-        importer = _owning_package(path, package_roots)
+        importer = ownership.owner(path)
         if importer is None:
             continue
         try:
@@ -283,17 +285,45 @@ def _module_owner(module_name: str, package_roots: Dict[str, Path]) -> Optional[
     return head if head in package_roots else None
 
 
-def _owning_package(path: Path, package_roots: Dict[str, Path]) -> Optional[str]:
-    owners = []
-    for module_name, module_path in package_roots.items():
-        try:
-            path.resolve().relative_to(module_path)
-        except ValueError:
-            continue
-        owners.append((len(module_path.parts), module_name))
-    if not owners:
+class _PackageOwnership:
+    """Fast package-owner lookup for repeated path checks."""
+
+    def __init__(self, package_roots: Dict[str, Path]) -> None:
+        """Build a longest-prefix package ownership index."""
+        self._roots = tuple(
+            sorted(
+                (
+                    (module_name, module_path.resolve().as_posix().rstrip('/'))
+                    for module_name, module_path in package_roots.items()
+                ),
+                key=lambda item: len(item[1]),
+                reverse=True,
+            )
+        )
+        self._owner_by_path: Dict[str, Optional[str]] = {}
+
+    def owner(self, path: Path) -> Optional[str]:
+        """Return the package owner for one path."""
+        path_text = _path_text(path)
+        if path_text in self._owner_by_path:
+            return self._owner_by_path[path_text]
+        owner = self._resolve_owner(path_text)
+        self._owner_by_path[path_text] = owner
+        return owner
+
+    def _resolve_owner(self, path_text: str) -> Optional[str]:
+        for module_name, module_root in self._roots:
+            if path_text == module_root or path_text.startswith(module_root + '/'):
+                return module_name
         return None
-    return sorted(owners, reverse=True)[0][1]
+
+
+def _path_text(path: Path) -> str:
+    return path.as_posix() if path.is_absolute() else path.resolve().as_posix()
+
+
+def _owning_package(path: Path, package_roots: Dict[str, Path]) -> Optional[str]:
+    return _PackageOwnership(package_roots).owner(path)
 
 
 # ============================================================================

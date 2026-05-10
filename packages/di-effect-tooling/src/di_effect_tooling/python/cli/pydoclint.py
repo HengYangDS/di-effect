@@ -281,7 +281,9 @@ def _pydoclint_config_mapping(root: Path) -> Mapping[str, object]:
 
 def _run_pydoclint_targets(root: Path, targets: List[str]) -> int:
     existing_targets = python_targets.resolve_python_targets(
-        root, [Path(target) for target in targets]
+        root,
+        [Path(target) for target in targets],
+        expand_directories=True,
     )
     if not existing_targets:
         emit_line('No Python files to lint.')

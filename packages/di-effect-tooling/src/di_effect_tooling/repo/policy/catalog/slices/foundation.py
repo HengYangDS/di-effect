@@ -17,6 +17,7 @@ import di_effect_tooling.repo.policy.model.step_identity.repo.governance as poli
 import di_effect_tooling.repo.policy.model.step_identity.repo.resources as policy_step_identity_resources
 import di_effect_tooling.repo.policy.model.step_identity.repo.text as policy_step_identity_text
 import di_effect_tooling.repo.policy.model.step_identity.workflow.cli as policy_step_identity_cli
+import di_effect_tooling.repo.policy.model.step_identity.workflow.python as policy_step_identity_python
 import di_effect_tooling.repo.policy.model.step_identity.workflow.quality as policy_step_identity_quality
 from di_effect_tooling.lint.gate_policy import POLICY_GATE_DEPTRY_MODES
 from di_effect_tooling.lint.gate_policy import POLICY_GATE_IMPORT_LINTER_MODES
@@ -92,9 +93,9 @@ def build_foundation_steps(context: PolicyStepContext) -> List[PolicyStep]:
             build_repo_governance_check_command('tooling-core-authority'),
             requires=['packages', 'policy'],
         ),
-        build_policy_module_step(
+        build_policy_tool_step(
             'Check entrypoint bootstrap',
-            'di_effect_tooling.repo.policy.checks.cli.command_surfaces.entrypoint_bootstrap',
+            'repo.check.policy.entrypoint-bootstrap',
             requires=['packages'],
         ),
         build_policy_tool_step(
@@ -365,6 +366,7 @@ def build_foundation_steps(context: PolicyStepContext) -> List[PolicyStep]:
             'Check python portability authority',
             build_repo_portability_check_command('capability-authority'),
             requires=['packages', 'tools', 'examples'],
+            step_id=policy_step_identity_python.STEP_ID_PYTHON_PORTABILITY_AUTHORITY,
         ),
         build_policy_step(
             'Check assembly dependency contracts',

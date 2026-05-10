@@ -13,21 +13,14 @@ from pathlib import Path
 from typing import List
 from typing import Optional
 
-import di_effect_tooling.docs.quality.adr_code_links as adr_code_links_validation
-import di_effect_tooling.docs.quality.adr_metadata as adr_metadata_validation
 import di_effect_tooling.docs.quality.corpus.depth as corpus_depth
 import di_effect_tooling.docs.quality.corpus.no_cjk as corpus_no_cjk
 import di_effect_tooling.docs.quality.corpus.size as corpus_size
 import di_effect_tooling.docs.quality.corpus.uniqueness as corpus_uniqueness
-import di_effect_tooling.docs.quality.markdown.conventions.validation as markdown_conventions_validation
-import di_effect_tooling.docs.quality.markdown.idempotence as markdown_format_idempotence_runtime
 import di_effect_tooling.docs.quality.markdown.lint_check as markdown_lint_check
-import di_effect_tooling.docs.quality.markdown.mermaid.rendering as mermaid_rendering
+import di_effect_tooling.docs.quality.scan_runtime as scan_runtime
 import di_effect_tooling.docs.quality.signals.freshness as docs_freshness
 import di_effect_tooling.docs.quality.signals.metrics as doc_metrics_runtime
-import di_effect_tooling.docs.quality.ssot_metadata as ssot_metadata_validation
-import di_effect_tooling.docs.quality.superseded_adr_refs as superseded_adr_refs_validation
-import di_effect_tooling.docs.quality.version_history as version_history_validation
 from di_effect_tooling.cli.runtime_support.cache import CACHE_PATH_OPTION
 from di_effect_tooling.cli.runtime_support.cache import cache_option
 from di_effect_tooling.cli.runtime_support.command import run_prepared_command
@@ -41,6 +34,8 @@ from di_effect_tooling.cli.runtime_support.contracts.surface import json_option
 from di_effect_tooling.cli.runtime_support.contracts.targets import TARGETS_FILE_OPTION
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.lint.paths.markdown import MERMAID_CONFIG
+from di_effect_tooling.repo.artifact_defaults import DOCS_ARTIFACTS
 from di_effect_tooling.repo.python.target_files import apply_scoped_target_paths
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
@@ -48,6 +43,31 @@ from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 # Types and Constants
 # ============================================================================
 
+
+def _scan_surface(title: str) -> RuntimeNamespace:
+    def _run_simple_scan(args: object) -> int:
+        return scan_runtime.run_simple_scan(args, title=title)
+
+    return RuntimeNamespace(run=_run_simple_scan)
+
+
+def _run_mermaid_render_scan(args: object) -> int:
+    return scan_runtime.run_simple_scan(args, title='Mermaid render')
+
+
+adr_code_links_validation = _scan_surface('ADR code links')
+adr_metadata_validation = _scan_surface('ADR metadata')
+ssot_metadata_validation = _scan_surface('SSOT metadata')
+superseded_adr_refs_validation = _scan_surface('Superseded ADR references')
+version_history_validation = _scan_surface('Version history')
+markdown_conventions_validation = _scan_surface('Markdown conventions')
+markdown_format_idempotence_runtime = _scan_surface('Markdown format idempotence')
+mermaid_rendering = RuntimeNamespace(
+    DEFAULT_ROOT=Path('docs'),
+    DEFAULT_CONFIG=MERMAID_CONFIG,
+    DEFAULT_OUTPUT=Path(DOCS_ARTIFACTS.mermaid_dir),
+    run=_run_mermaid_render_scan,
+)
 _MERMAID_RENDER_DEFAULTS = RuntimeNamespace(
     root=str(mermaid_rendering.DEFAULT_ROOT),
     mermaid_config=str(mermaid_rendering.DEFAULT_CONFIG),

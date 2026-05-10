@@ -217,6 +217,7 @@ def build_governance_steps(context: PolicyStepContext) -> List[PolicyStep]:
             'Check AI signature residue',
             build_repo_governance_check_command('ai-signature-residue'),
             requires=['text'],
+            step_id=policy_step_identity_governance.STEP_ID_AI_SIGNATURE_RESIDUE,
         ),
         build_policy_tool_step(
             'Check MCP render contract',
@@ -370,6 +371,7 @@ def build_governance_steps(context: PolicyStepContext) -> List[PolicyStep]:
             'Check generic private slabs',
             'repo.check.boundaries.generic-private-slabs',
             requires=['python'],
+            step_id=policy_step_identity_governance.STEP_ID_GENERIC_PRIVATE_SLABS,
         ),
         build_policy_tool_step(
             'Check convergence volume',
@@ -398,6 +400,7 @@ def build_governance_steps(context: PolicyStepContext) -> List[PolicyStep]:
             'Check public/private alias boundary',
             build_repo_governance_check_command('public-private-alias-boundary'),
             requires=['python'],
+            step_id=policy_step_identity_governance.STEP_ID_PUBLIC_PRIVATE_ALIAS_BOUNDARY,
         ),
         build_policy_tool_step(
             'Check tracked backup/residual artifacts',

@@ -67,3 +67,21 @@ those optimizations preserve stable diagnostics, cache controls, and command ent
 - THEN the scanner MAY skip AST parsing for that file
 - AND the token family MUST be broad enough to include every supported diagnostic form
 - AND files containing possible diagnostics MUST still flow into the existing AST rule logic
+
+#### Scenario: repeated module and ownership lookups are indexed per scan
+
+- GIVEN a governance scanner repeatedly resolves package ownership, module scope, or imported target
+  module metadata for many files
+- WHEN the lookup inputs are stable for a single scanner invocation
+- THEN the scanner MAY build a per-run lookup index or cache for those inputs
+- AND the cache MUST preserve existing diagnostics and policy allowlist semantics
+- AND changed files, explicit path scopes, and full scans MUST all use the same lookup semantics
+
+#### Scenario: full pydoclint directory scans use package-batched execution
+
+- GIVEN a pydoclint proof lane receives broad directory targets for a full scan
+- WHEN scoped target caching is not eligible for those original directory targets
+- THEN the lane MAY expand the directories into concrete Python file targets for execution
+- AND it SHOULD batch those files by package so host-scaled workers can run independent pydoclint
+  subprocesses
+- AND cache eligibility MUST still be decided from the original targets before expansion

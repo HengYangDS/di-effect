@@ -59,7 +59,7 @@ def collect_repo_json_file_boundary_issues(
         call_matcher=_loads_call_matcher,
         source_matcher=_is_file_read_boundary_source_expr,
         include_extensionless_roots=state.githook_python_scope_roots,
-        source_filter=lambda source: _source_has_all(source, ('loads', 'read_text')),
+        source_contains_all=('loads', 'read_text'),
     )
     return collector(root, module_cache=module_cache)
 
@@ -83,6 +83,7 @@ def collect_repo_json_file_write_issues(
             text_write_module_aliases=_text_io_module_aliases(module.tree),
         ),
         include_extensionless_roots=state.githook_python_scope_roots,
+        source_contains_any=('dump', 'dumps'),
         source_filter=_json_file_write_source_filter,
     )
     return collector(root, module_cache=module_cache)
@@ -106,6 +107,7 @@ def collect_test_json_boundary_issues(
             test_boundary_attribute_chains=state.test_boundary_attribute_chains,
         ),
         include_extensionless_roots=state.githook_python_scope_roots,
+        source_contains_any=('loads', 'json'),
         source_filter=lambda source: (
             _source_has_any(source, ('loads', 'json'))
             and _source_has_any(

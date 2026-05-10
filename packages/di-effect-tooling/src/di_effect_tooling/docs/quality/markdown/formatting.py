@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import List
 from typing import Optional
 
-import di_effect_tooling.docs.quality.markdown.conventions.validation as validation
 from di_effect_tooling.cli.runtime_support.cache import CACHE_PATH_OPTION
 from di_effect_tooling.cli.runtime_support.cache import cache_option
 from di_effect_tooling.cli.runtime_support.command import run_prepared_command
@@ -19,6 +18,7 @@ from di_effect_tooling.cli.runtime_support.contracts.surface import check_option
 from di_effect_tooling.cli.runtime_support.contracts.targets import TARGETS_FILE_OPTION
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.docs.quality.scan_runtime import run_simple_scan
 from di_effect_tooling.repo.python.target_files import apply_scoped_target_paths
 from di_effect_tooling.repo.runtime.paths.globs import matches_any_path_glob
 
@@ -51,8 +51,17 @@ def run(
         locals(),
         overrides={'path_glob_matcher': matches_any_path_glob},
         post_prepare=apply_scoped_target_paths,
-        runner=validation.run,
+        runner=_run_markdown_conventions_scan,
     )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _run_markdown_conventions_scan(args: object) -> int:
+    return run_simple_scan(args, title='Markdown conventions')
 
 
 # ============================================================================

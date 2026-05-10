@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+from functools import lru_cache
 from typing import Dict
 from typing import Tuple
 
@@ -41,7 +42,7 @@ def __getattr__(name: str) -> object:
     if name not in IMPORT_STYLE_ATTRIBUTE_NAMES:
         msg = f'module {__name__!r} has no attribute {name!r}'
         raise AttributeError(msg)
-    return _resolve_style_contract_state(load_policy_payload())[name]
+    return _style_contract_state()[name]
 
 
 def __dir__() -> list:
@@ -67,6 +68,12 @@ def _build_import_style_check_hint(
     if not allowed_relative_projection_examples:
         return hint
     return f'{hint}; relative same-package forms such as `{allowed_relative_projection_examples[0]}` remain allowed'
+
+
+@lru_cache(maxsize=1)
+def _style_contract_state() -> Dict[str, object]:
+    """Return cached public-import style contract state for this process."""
+    return _resolve_style_contract_state(load_policy_payload())
 
 
 def _resolve_style_contract_state(payload: Dict[str, object]) -> Dict[str, object]:

@@ -432,11 +432,64 @@ def test_repo_openspec_family_command_plane_specs_publish_public_paths() -> None
     )
 
 
+def test_root_issue_family_command_plane_specs_use_semantic_cli_modules() -> None:
+    expected = {
+        'repo.check.boundaries.execution': (
+            ('repo', 'check', 'boundaries', 'execution'),
+            'di_effect_tooling.repo.policy.checks.cli.boundaries.execution.boundary',
+        ),
+        'repo.check.boundaries.generic-private-slabs': (
+            ('repo', 'check', 'boundaries', 'generic-private-slabs'),
+            'di_effect_tooling.repo.policy.checks.cli.boundaries.privacy.generic_slabs',
+        ),
+        'repo.check.policy.entrypoint-bootstrap': (
+            ('repo', 'check', 'policy', 'entrypoint-bootstrap'),
+            'di_effect_tooling.repo.policy.checks.cli.command_surfaces.entrypoint_bootstrap',
+        ),
+        'repo.check.policy.tool-shells': (
+            ('repo', 'check', 'policy', 'tool-shells'),
+            'di_effect_tooling.repo.policy.checks.cli.command_surfaces.tool_shells',
+        ),
+        'repo.check.paths.glob-selectors': (
+            ('repo', 'check', 'paths', 'glob-selectors'),
+            'di_effect_tooling.repo.policy.checks.cli.paths.glob_selectors',
+        ),
+        'repo.check.paths.resolution-wrappers': (
+            ('repo', 'check', 'paths', 'resolution-wrappers'),
+            'di_effect_tooling.repo.policy.checks.cli.paths.resolution_wrappers',
+        ),
+        'repo.check.governance.control-plane-transport-access': (
+            ('repo', 'check', 'governance', 'control-plane-transport-access'),
+            'di_effect_tooling.repo.policy.checks.cli.governance.access.facts',
+        ),
+        'repo.check.governance.tooling-core-authority': (
+            ('repo', 'check', 'governance', 'tooling-core-authority'),
+            'di_effect_tooling.repo.policy.checks.cli.governance.authority.tooling_core',
+        ),
+        'repo.check.governance.allowlist-runtime-adoption': (
+            ('repo', 'check', 'governance', 'allowlist-runtime-adoption'),
+            'di_effect_tooling.repo.policy.checks.cli.governance.migration.allowlist',
+        ),
+        'repo.check.governance.surface-migration-closure': (
+            ('repo', 'check', 'governance', 'surface-migration-closure'),
+            'di_effect_tooling.repo.policy.checks.cli.governance.migration.closure',
+        ),
+        'repo.check.governance.changed-scope-access': (
+            ('repo', 'check', 'governance', 'changed-scope-access'),
+            'di_effect_tooling.repo.policy.checks.cli.governance.scope.access',
+        ),
+    }
+    specs = [
+        _tool_spec(tool_id, path=path, module=module)
+        for tool_id, (path, module) in expected.items()
+    ]
+
+    assert {spec.callable_attr for spec in specs} == {'CLI_CHECK'}
+    assert [spec.tool_id for spec in specs if spec.bound_module_aliases] == []
+
+
 def test_command_plane_module_lookup_resolves_canonical_modules() -> None:
     expected = {
-        'di_effect_tooling.repo.policy.checks.cli.boundaries.execution.boundary': (
-            'repo.check.boundaries.execution'
-        ),
         'di_effect_tooling.repo.package.build.control': 'repo.package.build',
         'di_effect_tooling.repo.package.cli.metadata.requirements': ('repo.package.requirements'),
         'di_effect_tooling.repo.package.metadata.build.sync_targets': (
@@ -475,9 +528,6 @@ def test_command_plane_module_lookup_resolves_canonical_modules() -> None:
         'di_effect_tooling.mcp.servers.runbook': 'workspace.mcp.server.runbook',
         'di_effect_tooling.mcp.servers.spec_native': ('workspace.mcp.server.spec-native'),
         'di_effect_tooling.mcp.servers.ssot': 'workspace.mcp.server.ssot',
-        'di_effect_tooling.repo.policy.checks.cli.governance.authority.tooling_core': (
-            'repo.check.governance.tooling-core-authority'
-        ),
         'di_effect_tooling.openspec.cli.official': 'repo.openspec.official',
         'di_effect_tooling.docs.docos.registry.cli.create': 'docs.create',
         'di_effect_tooling.repo.workspace.ide.control': 'workspace.ide.apply',
@@ -498,7 +548,6 @@ def test_command_plane_module_lookup_resolves_canonical_modules() -> None:
         ),
         'di_effect_tooling.python.cli.ruff': 'repo.check.quality.ruff',
     }
-
     for module_name, tool_id in expected.items():
         _module_spec(module_name, tool_id=tool_id)
 

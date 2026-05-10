@@ -88,7 +88,7 @@ def collect_canonical_surface_issues(
             allowed_helpers=allowed_helpers,
         ),
         include_extensionless_roots=state.githook_python_scope_roots,
-        source_filter=lambda source: _source_has_any(source, source_tokens),
+        source_contains_any=source_tokens,
     )
     return collector(root, module_cache=module_cache)
 
@@ -112,7 +112,7 @@ def collect_retired_module_surface_issues(
         retired_modules=retired_modules,
         retired_module_alias_resolvers=retired_module_alias_resolvers,
         include_extensionless_roots=state.githook_python_scope_roots,
-        source_filter=lambda source: _source_has_any(source, source_tokens),
+        source_contains_any=source_tokens,
     )
     return collector(root, module_cache=module_cache)
 
@@ -278,7 +278,7 @@ def _bound_retired_module(
     return candidate if candidate in retired_modules else None
 
 
-def _collect_retired_module_surface_issues_impl(  # noqa: C901
+def _collect_retired_module_surface_issues_impl(  # noqa: C901, PLR0913
     root: Path,
     *,
     rel_roots: Iterable[Path],
@@ -289,6 +289,8 @@ def _collect_retired_module_surface_issues_impl(  # noqa: C901
     module_cache: Optional[ParsedPythonModuleCache] = None,
     module_filter: Optional[_ParsedPythonFilter] = None,
     source_filter: Optional[_SourceFilter] = None,
+    source_contains_any: Iterable[str] = (),
+    source_contains_all: Iterable[str] = (),
 ) -> List[str]:
     def _collect_one(module: ParsedPythonModule) -> Iterable[str]:  # noqa: C901
         issues: List[str] = []
@@ -351,6 +353,8 @@ def _collect_retired_module_surface_issues_impl(  # noqa: C901
         module_cache=module_cache,
         module_filter=module_filter,
         source_filter=source_filter,
+        source_contains_any=source_contains_any,
+        source_contains_all=source_contains_all,
     )
 
 

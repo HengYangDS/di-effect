@@ -14,6 +14,7 @@ from typing import List
 from typing import Optional
 
 import di_effect_tooling.repo.module.cache_inputs as module_dependency_cache_inputs
+import di_effect_tooling.repo.module.dependency_policy as module_dependency_contracts
 import di_effect_tooling.repo.policy.contracts.dependencies.modules as module_dependency_policy
 import di_effect_tooling.repo.policy.scope.targets as policy_targets
 from di_effect_tooling.cli.reporting.checks.command_lifecycle import changed_scope_check_main
@@ -86,9 +87,15 @@ def _run(args: ChangedScopeCliArgs) -> int:
     if args.changed_only and requested_paths == []:
         emit_check_skip(CHECK_TITLE, reason='no changed governed files')
         return 0
+    policy_state = module_dependency_contracts.load_module_dependency_contracts(root)
+    allowed_target_ids_by_scope_id = {
+        scope_id: set(target_ids)
+        for scope_id, target_ids in policy_state.allowed_target_ids_by_scope_id.items()
+    }
     governed_files = module_dependency_policy.iter_governed_python_files(
         root,
         requested_paths or None,
+        scope_rows=policy_state.scope_rows,
     )
     cache_key = module_dependency_policy.cache_key(governed_files)
     return run_fingerprint_issue_check(
@@ -105,9 +112,11 @@ def _run(args: ChangedScopeCliArgs) -> int:
             input_paths=module_dependency_cache_inputs.MODULE_DEPENDENCY_CONTRACTS_CACHE_INPUT_PATHS,
             script_path=_ENTRYPOINT_PATH,
         ),
-        collect_issues=lambda: module_dependency_policy.collect_module_scope_violations(
+        collect_issues=lambda: module_dependency_policy.collect_module_scope_violations_for_files(
             root,
-            requested_paths or None,
+            governed_files,
+            scope_rows=policy_state.scope_rows,
+            allowed_target_ids_by_scope_id=allowed_target_ids_by_scope_id,
         ),
         hint=CHECK_HINT,
         emit_skip=emit_check_skip,

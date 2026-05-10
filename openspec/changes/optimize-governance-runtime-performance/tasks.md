@@ -4,8 +4,8 @@
 
 ## Status
 
-- State: validated
-- Progress: 35/36 completed
+- State: in_progress
+- Progress: 42/44 completed
 - Last Updated: 2026-05-10
 
 ---
@@ -47,6 +47,15 @@
   projections.
 - [x] 1.18 Retune CLI smoke large-scope default workers for process-batch command-plane probes and
   report neutral probe timing instead of per-entry subprocess timing.
+- [x] 1.19 Add per-run module-dependency scan context caches for target module resolution and
+  module-scope lookup.
+- [x] 1.20 Remove empty-allowlist path-relative overhead and avoid realpath cache keys for already
+  absolute repo Python AST scan paths.
+- [x] 1.21 Cache public-import contract and style policy state per process.
+- [x] 1.22 Add a package ownership prefix index for private-symbol access scans.
+- [x] 1.23 Add a conservative source prefilter before Python 3.6 annotation compatibility AST walks.
+- [x] 1.24 Expand pydoclint directory targets to package-batched file targets during execution while
+  preserving directory-target cache eligibility semantics.
 
 ---
 
@@ -73,6 +82,10 @@
   stale local refactor weights.
 - [x] 2.13 Run CLI smoke worker-count timing sweeps, cache-hit verification, and batch-disabled
   fallback verification after the process-batch worker change.
+- [x] 2.14 Run focused ruff, mypy, ty, and unit tests for module-dependency, text-boundary,
+  public-import, private-symbol, Python 3.6, and pydoclint optimizations.
+- [ ] 2.15 Rerun `kernel-convergence-quick` and closure profiles after the latest optimization
+  batch.
 
 ---
 

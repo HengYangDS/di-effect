@@ -95,20 +95,12 @@ _POLICY_CHECK_CLI_SOURCE_ROOT = (
 )
 _TRACKED_NON_POLICY_CHECK_CLI_MODULES = (
     *_prefixed_modules(
-        'di_effect_tooling.repo.policy.checks.cli.boundaries.privacy.',
-        ('generic_slabs',),
-    ),
-    *_prefixed_modules(
         'di_effect_tooling.repo.policy.checks.cli.format.',
         ('template_schema',),
     ),
     *_prefixed_modules(
         'di_effect_tooling.repo.policy.checks.cli.governance.',
-        (
-            'migration.allowlist',
-            'migration.closure',
-            'naming.semantic',
-        ),
+        ('naming.semantic',),
     ),
     *_prefixed_modules(
         'di_effect_tooling.repo.policy.checks.cli.imports.',
@@ -117,14 +109,6 @@ _TRACKED_NON_POLICY_CHECK_CLI_MODULES = (
             'public',
             'style',
         ),
-    ),
-    *_prefixed_modules(
-        'di_effect_tooling.repo.policy.checks.cli.paths.',
-        ('glob_selectors',),
-    ),
-    *_prefixed_modules(
-        'di_effect_tooling.repo.policy.checks.cli.command_surfaces.',
-        ('entrypoint_bootstrap',),
     ),
 )
 _TRACKED_POLICY_CHECK_CLI_MODULES = (

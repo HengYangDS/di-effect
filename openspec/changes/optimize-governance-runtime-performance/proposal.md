@@ -28,8 +28,21 @@ In scope:
   per-line regex work for files that cannot match.
 - Add safe whole-file token prefilters before public-import, private-symbol, and module-dependency
   scans so full runs avoid AST or line-level work for files that cannot match.
+- Add per-run module-dependency scan context caches so target-module resolution and module-scope
+  matching are computed once per imported module/path instead of once per import occurrence.
+- Add shared Python AST scan cache hardening so empty allowlists avoid path-relative checks and
+  already absolute repo paths avoid repeated realpath cache keys.
+- Cache public-import contract/style policy state per process so line scanners do not repeatedly
+  parse the same TOML policy payload.
+- Add a private-symbol package ownership prefix index so full scans avoid repeated
+  `resolve().relative_to()` checks for every package root and target file.
+- Add a conservative source prefilter before Python 3.6 annotation compatibility walks so full
+  syntax scans still parse every file but skip annotation visitors for files with no relevant
+  annotation trigger tokens.
 - Add a safe authority-token prefilter before Python portability authority wrapper scans so files
   without canonical portability targets or retired alias tokens avoid AST work.
+- Expand pydoclint directory targets into file targets during execution so full runs can reuse the
+  existing package-batched worker path while keeping directory-target cache eligibility unchanged.
 - Tune CLI smoke large-scope default workers dynamically for batch-worker command-plane probes while
   preserving explicit environment overrides, entry-count caps, and isolated subprocess fallback.
 - Add CLI smoke process-batch workers for command-plane probes so help checks can reuse one
@@ -86,8 +99,12 @@ None.
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/module_layout/runtime.py`
   - Private symbol access policy surface: `boundaries/privacy/symbol_access.py`
   - Public-import policy surface: `imports/public.py`
+  - Public-import policy loading: `contracts/imports/public/loading/{contracts,style}.py`
   - Module-dependency contract surface: `contracts/dependencies/modules.py`
+  - Shared Python AST scan helpers: `repo/python_ast/{collectors,files}.py`
   - Python portability authority surface: `portability/capability_authority.py`
+  - Python 3.6 compatibility surface: `checks/cli/portability/py36.py`
+  - Pydoclint CLI surface: `python/cli/pydoclint.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/smoke/execution.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/smoke/reporting.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/smoke/version.py`

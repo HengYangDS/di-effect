@@ -13,7 +13,10 @@ import di_effect_tooling.repo.policy.checks.governance.semantic_identifier_revie
 import di_effect_tooling.repo.policy.checks.surfaces.command_surfaces.literals as command_literals
 import di_effect_tooling.repo.policy.checks.surfaces.governance.convergence.shape as convergence_shape
 import di_effect_tooling.repo.policy.checks.surfaces.governance.directives.policy as agent_directives
+import di_effect_tooling.repo.policy.checks.surfaces.governance.language.ai_signature_residue as ai_signature_residue
+import di_effect_tooling.repo.policy.checks.surfaces.governance.policy.boundaries.public_private_alias as public_private_alias
 import di_effect_tooling.repo.policy.runtime.preflight.governance as module
+import di_effect_tooling.repo.policy.runtime.preflight.governance_surface_checks as surface_module
 from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import preflight_cache_env
 from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import (
     write_preflight_cache_hit,
@@ -40,7 +43,7 @@ def test_command_literals_preflight_cache_hit(
         lambda _root: 'fresh',
     )
 
-    assert module.command_literals_preflight_cache_hit(
+    assert module.COMMAND_LITERALS_PREFLIGHT_CACHE_HIT(
         tmp_path,
         {
             'command': [
@@ -67,7 +70,7 @@ def test_command_literals_preflight_miss_for_scoped_payload(
         lambda _root: 'fresh',
     )
 
-    assert not module.command_literals_preflight_cache_hit(
+    assert not module.COMMAND_LITERALS_PREFLIGHT_CACHE_HIT(
         tmp_path,
         {
             'command': [
@@ -137,7 +140,7 @@ def test_semantic_identifier_review_preflight_cache_hit(
         lambda _root: 'fresh',
     )
 
-    assert module.semantic_identifier_review_preflight_cache_hit(
+    assert module.SEMANTIC_IDENTIFIER_REVIEW_PREFLIGHT_CACHE_HIT(
         tmp_path,
         {
             'command': [
@@ -150,6 +153,72 @@ def test_semantic_identifier_review_preflight_cache_hit(
             cache_path,
             enabled_env=identifier_review_cache.CACHE_ENV,
             path_env=identifier_review_cache.CACHE_PATH_ENV,
+        ),
+    )
+
+
+def test_ai_signature_residue_preflight_cache_hit(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    cache_path = tmp_path / 'ai_signature_residue.json'
+    write_preflight_cache_hit(
+        cache_path,
+        version=ai_signature_residue.CACHE_VERSION,
+        key=ai_signature_residue.CACHE_KEY,
+    )
+    monkeypatch.setattr(
+        ai_signature_residue,
+        'compute_ai_signature_residue_fingerprint',
+        lambda _root: 'fresh',
+    )
+
+    assert surface_module.AI_SIGNATURE_RESIDUE_PREFLIGHT_CACHE_HIT(
+        tmp_path,
+        {
+            'command': [
+                'python',
+                '-m',
+                'di_effect_tooling.repo.policy.checks.cli.governance.language.ai_signature_residue',
+            ],
+        },
+        preflight_cache_env(
+            cache_path,
+            enabled_env=ai_signature_residue.CACHE_ENV,
+            path_env=ai_signature_residue.CACHE_PATH_ENV,
+        ),
+    )
+
+
+def test_public_private_alias_preflight_cache_hit(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    cache_path = tmp_path / 'public_private_alias.json'
+    write_preflight_cache_hit(
+        cache_path,
+        version=public_private_alias.CACHE_VERSION,
+        key=public_private_alias.CACHE_KEY,
+    )
+    monkeypatch.setattr(
+        public_private_alias,
+        'compute_public_private_alias_fingerprint',
+        lambda _root: 'fresh',
+    )
+
+    assert surface_module.PUBLIC_PRIVATE_ALIAS_PREFLIGHT_CACHE_HIT(
+        tmp_path,
+        {
+            'command': [
+                'python',
+                '-m',
+                'di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.public_private_alias',
+            ],
+        },
+        preflight_cache_env(
+            cache_path,
+            enabled_env=public_private_alias.CACHE_ENV,
+            path_env=public_private_alias.CACHE_PATH_ENV,
         ),
     )
 
@@ -205,7 +274,7 @@ def test_agent_directives_preflight_cache_hit(
         lambda _root: 'fresh',
     )
 
-    assert module.agent_directives_preflight_cache_hit(
+    assert module.AGENT_DIRECTIVES_PREFLIGHT_CACHE_HIT(
         tmp_path,
         {
             'command': [

@@ -10,14 +10,11 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+import di_effect_tooling.repo.policy.checks.surfaces.governance.policy.boundaries.public_private_alias as public_private_alias
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.reporting.checks.result.cache import FingerprintIssueCheckCache
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
-from di_effect_tooling.git.commands.files import git_ls_files
-from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_ENTRYPOINT_PATHS
-from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_SCAN_ROOTS
 from di_effect_tooling.repo.paths.strings import relative_posix_path_or_empty
-from di_effect_tooling.repo.python_ast.files import has_python_shebang
-from di_effect_tooling.repo.python_ast.files import iter_repo_python_paths
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -31,64 +28,11 @@ DEFAULT_COMMAND = build_command_plane_tool_text(
     'repo.check.governance.public-private-alias-boundary'
 )
 CHECK_DESCRIPTION = 'Fail on governed Python surfaces that alias private implementations via top-level alias indirection.'
-_SCAN_ROOTS = (
-    Path('packages'),
-    Path('tests'),
-    Path('tools'),
-    Path('examples'),
-    Path('.githooks'),
-)
-_GIT_SCAN_PATHSPECS = tuple(path.as_posix() for path in _SCAN_ROOTS)
-_GIT_EXTENSIONLESS_GITHOOK_PATHSPECS = tuple(
-    path.as_posix() for path in GITHOOK_EXTENSIONLESS_ENTRYPOINT_PATHS
-)
-SCAN_SUFFIXES = ('.py',)
+SCAN_SUFFIXES = public_private_alias.SCAN_SUFFIXES
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _iter_scan_paths(root: Path) -> List[Path]:
-    if not (root / '.git').exists():
-        return _iter_filesystem_scan_paths(root)
-    git_python_paths = git_ls_files(
-        root,
-        _GIT_SCAN_PATHSPECS,
-        include_untracked=True,
-        suffixes=SCAN_SUFFIXES,
-    )
-    git_githook_paths = git_ls_files(
-        root,
-        _GIT_EXTENSIONLESS_GITHOOK_PATHSPECS,
-        include_untracked=True,
-        suffixes=None,
-    )
-    if git_python_paths is None or git_githook_paths is None:
-        return _iter_filesystem_scan_paths(root)
-    found = {}
-    for path in git_python_paths:
-        rel = relative_posix_path_or_empty(root, path)
-        if not rel:
-            continue
-        found[rel] = path
-    for path in git_githook_paths:
-        rel = relative_posix_path_or_empty(root, path)
-        if not rel or not has_python_shebang(path):
-            continue
-        found.setdefault(rel, path)
-    return [found[key] for key in sorted(found)]
-
-
-def _iter_filesystem_scan_paths(root: Path) -> List[Path]:
-    return sorted(
-        iter_repo_python_paths(
-            root,
-            _SCAN_ROOTS,
-            include_extensionless_roots=GITHOOK_EXTENSIONLESS_SCAN_ROOTS,
-        ),
-        key=lambda item: item.as_posix(),
-    )
 
 
 def _assignment_alias_issue(public_name: str) -> str:
@@ -343,7 +287,7 @@ def _iter_module_issues(tree: ast.AST) -> List[Tuple[int, str]]:  # noqa: C901, 
 
 def _collect_issues(root: Path) -> List[str]:
     issues: List[str] = []
-    for path in _iter_scan_paths(root):
+    for path in public_private_alias.resolve_public_private_alias_scan_paths(root):
         if not path.is_file():
             continue
         rel = relative_posix_path_or_empty(root, path)
@@ -368,4 +312,12 @@ CLI_CHECK = RootIssueCheck(
     collect_issues=_collect_issues,
     usage=DEFAULT_COMMAND,
     description=CHECK_DESCRIPTION,
+    cache=FingerprintIssueCheckCache(
+        cache_env=public_private_alias.CACHE_ENV,
+        cache_path_env=public_private_alias.CACHE_PATH_ENV,
+        default_path=public_private_alias.DEFAULT_CACHE_PATH,
+        version=public_private_alias.CACHE_VERSION,
+        key=public_private_alias.CACHE_KEY,
+        fingerprint_provider=public_private_alias.compute_public_private_alias_fingerprint,
+    ),
 )

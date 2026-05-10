@@ -12,6 +12,7 @@ Boundary: coordinates root resolution and report emission only; no check logic.
 from pathlib import Path
 from typing import Any
 from typing import Callable
+from typing import Mapping
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
@@ -192,6 +193,30 @@ def issue_check_main(
     return main
 
 
+def issue_check_dispatch_main(
+    checks_by_command: Mapping[str, Union[RootIssueCheck, Callable[[], RootIssueCheck]]],
+) -> Callable[..., int]:
+    """Return one ``main(argv=None)`` callable for a family of declared issue checks."""
+    checks = {_normalize_command_name(key): value for key, value in checks_by_command.items()}
+
+    def main(
+        argv: Optional[Sequence[str]] = None,
+        *,
+        command_name: Optional[str] = None,
+    ) -> int:
+        """CLI entrypoint."""
+        check = checks.get(_normalize_command_name(command_name or ''))
+        if check is None and len(checks) == 1:
+            check = next(iter(checks.values()))
+        if check is None:
+            emit_check_error('Declared issue check', reason=f'unknown command: {command_name}')
+            return 2
+        declared_check = check if isinstance(check, RootIssueCheck) else check()
+        return declared_check.run(argv=argv, usage=command_name or declared_check.usage)
+
+    return main
+
+
 def run_root_issue_check(
     title: str,
     *,
@@ -260,6 +285,13 @@ def run_root_issue_check(
 
 class _IssueCollectionAlreadyReportedError(Exception):
     """Raised when a collector already emitted its own blocking error."""
+
+
+def _normalize_command_name(command_name: str) -> str:
+    tokens = tuple(str(command_name or '').strip().split())
+    if tokens[:1] == ('di-effect',):
+        return ' '.join(tokens[1:])
+    return ' '.join(tokens)
 
 
 def _evaluate_root_issue_check(

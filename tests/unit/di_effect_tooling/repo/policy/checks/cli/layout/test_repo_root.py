@@ -5,10 +5,11 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
-import di_effect_tooling.repo.policy.checks.cli.layout.filesystem.repo_root as module
+import di_effect_tooling.repo.policy.checks.cli.layout.checks as module
 import di_effect_tooling.repo.policy.checks.surfaces.layout.repo_root as surface_module
 from di_effect_compat.runtime.attrs import evolve
 from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import assert_failure_report
@@ -18,6 +19,18 @@ from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import captur
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def _report_module() -> object:
+    return SimpleNamespace(CLI_CHECK=module.REPO_ROOT_CHECK)
+
+
+def _patch_repo_root(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(
+        module,
+        'REPO_ROOT_CHECK',
+        evolve(module.REPO_ROOT_CHECK, resolve_root=lambda: tmp_path),
+    )
 
 
 def test_collect_root_entries_splits_directories_and_files(tmp_path: Path) -> None:
@@ -41,9 +54,7 @@ def test_main_emits_failure_report_for_unexpected_root_entries(
     rogue_file = tmp_path / 'rogue.txt'
     docs_file = tmp_path / 'docs' / 'guide.md'
 
-    monkeypatch.setattr(
-        module, 'CLI_CHECK', evolve(module.CLI_CHECK, resolve_root=lambda: tmp_path)
-    )
+    _patch_repo_root(monkeypatch, tmp_path)
     monkeypatch.setattr(surface_module, 'REPO_ROOT_REQUIRED_ENTRYPOINT_READMES', ())
     monkeypatch.setattr(
         surface_module,
@@ -51,12 +62,12 @@ def test_main_emits_failure_report_for_unexpected_root_entries(
         lambda _root: [docs_file, rogue_dir_file, rogue_file],
     )
 
-    exit_code = module.main([])
+    exit_code = module.repo_root_main([])
 
     assert exit_code == 1
     assert_failure_report(
         reports,
-        module,
+        _report_module(),
         ['dir: rogue', 'file: rogue.txt'],
         issue_title='Unexpected entries',
     )
@@ -67,18 +78,16 @@ def test_main_emits_failure_report_when_git_listing_is_unavailable(
 ) -> None:
     reports = capture_reports(monkeypatch)
 
-    monkeypatch.setattr(
-        module, 'CLI_CHECK', evolve(module.CLI_CHECK, resolve_root=lambda: tmp_path)
-    )
+    _patch_repo_root(monkeypatch, tmp_path)
     monkeypatch.setattr(surface_module, 'REPO_ROOT_REQUIRED_ENTRYPOINT_READMES', ())
     monkeypatch.setattr(surface_module, 'git_visible_repo_paths', lambda _root: None)
 
-    exit_code = module.main([])
+    exit_code = module.repo_root_main([])
 
     assert exit_code == 1
     assert_failure_report(
         reports,
-        module,
+        _report_module(),
         ['unable to resolve git-visible repository files'],
         issue_title='Unexpected entries',
     )
@@ -96,9 +105,7 @@ def test_main_emits_success_when_root_layout_is_clean(
     docs_readme.parent.mkdir(parents=True, exist_ok=True)
     docs_readme.write_text('# Docs\n', encoding='utf-8')
 
-    monkeypatch.setattr(
-        module, 'CLI_CHECK', evolve(module.CLI_CHECK, resolve_root=lambda: tmp_path)
-    )
+    _patch_repo_root(monkeypatch, tmp_path)
     monkeypatch.setattr(
         surface_module,
         'REPO_ROOT_REQUIRED_ENTRYPOINT_READMES',
@@ -110,7 +117,7 @@ def test_main_emits_success_when_root_layout_is_clean(
         lambda _root: [docs_file, readme_file, aiassistant_rule],
     )
 
-    exit_code = module.main([])
+    exit_code = module.repo_root_main([])
 
     assert exit_code == 0
     assert messages == ['Repo root layout passed.']
@@ -123,9 +130,7 @@ def test_main_emits_failure_report_for_missing_entrypoint_readmes(
     docs_file = tmp_path / 'docs' / 'guide.md'
     readme_file = tmp_path / 'README.md'
 
-    monkeypatch.setattr(
-        module, 'CLI_CHECK', evolve(module.CLI_CHECK, resolve_root=lambda: tmp_path)
-    )
+    _patch_repo_root(monkeypatch, tmp_path)
     monkeypatch.setattr(
         surface_module,
         'REPO_ROOT_REQUIRED_ENTRYPOINT_READMES',
@@ -137,12 +142,12 @@ def test_main_emits_failure_report_for_missing_entrypoint_readmes(
         lambda _root: [docs_file, readme_file],
     )
 
-    exit_code = module.main([])
+    exit_code = module.repo_root_main([])
 
     assert exit_code == 1
     assert_failure_report(
         reports,
-        module,
+        _report_module(),
         [
             'entrypoint-readme: docs/README.md',
             'entrypoint-readme: system/README.md',

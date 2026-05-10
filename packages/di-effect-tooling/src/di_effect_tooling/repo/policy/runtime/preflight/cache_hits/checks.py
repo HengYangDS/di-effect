@@ -11,10 +11,9 @@ Boundary: concrete check bindings only; cache mechanics live in core, entrypoint
 
 from pathlib import Path
 from typing import Dict
-from typing import List
-from typing import Optional
 
 import di_effect_tooling.repo.package.boundaries.imports.cache_inputs as package_import_contracts_cache_inputs
+import di_effect_tooling.repo.policy.checks.surfaces.boundaries.generic_private_slabs as generic_private_slabs
 import di_effect_tooling.repo.policy.checks.surfaces.boundaries.private_symbol_access as private_symbol_access
 import di_effect_tooling.repo.policy.checks.surfaces.imports.public as public_import_contracts
 import di_effect_tooling.repo.policy.checks.surfaces.imports.style as import_style
@@ -22,6 +21,7 @@ import di_effect_tooling.repo.policy.contracts.imports.boundary.policy.settings 
 import di_effect_tooling.repo.policy.contracts.imports.boundary.scope.files as import_boundary_scope
 import di_effect_tooling.repo.policy.contracts.imports.packages as package_import_contracts_policy
 import di_effect_tooling.repo.policy.contracts.imports.portability as portability_imports_policy
+import di_effect_tooling.repo.python_portability.capability_authority_cache as capability_authority_cache
 import di_effect_tooling.repo.python_portability.imports.policy as portability_imports_state
 from di_effect_tooling.cli.metadata.package import collect_package_records_or_raise
 from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
@@ -33,15 +33,18 @@ from di_effect_tooling.repo.policy.contracts.imports.boundary.scope.fingerprint 
 from di_effect_tooling.repo.policy.contracts.imports.boundary.scope.fingerprint import (
     compute_fingerprint as compute_import_boundary_fingerprint,
 )
+from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.bindings import (
+    EntrypointCacheHitCheck,
+)
+from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.bindings import (
+    PathEntrypointCacheHitCheck,
+)
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import (
     bound_cache_entry_matches,
 )
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import cache_entry_matches
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import (
     resolve_bound_cache_entries,
-)
-from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.entrypoints import (
-    entrypoint_cache_hit,
 )
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.entrypoints import (
     resolve_probe_payload,
@@ -61,6 +64,12 @@ _IMPORT_BOUNDARY_CONTRACTS_MODULE = (
 )
 _PRIVATE_SYMBOL_ACCESS_MODULE = (
     'di_effect_tooling.repo.policy.checks.cli.boundaries.privacy.symbol_access'
+)
+_GENERIC_PRIVATE_SLABS_MODULE = (
+    'di_effect_tooling.repo.policy.checks.cli.boundaries.privacy.generic_slabs'
+)
+_PYTHON_PORTABILITY_AUTHORITY_MODULE = (
+    'di_effect_tooling.repo.policy.checks.cli.portability.capability_authority'
 )
 _MODULE_DEPENDENCY_CONTRACTS_MODULE = (
     'di_effect_tooling.repo.policy.checks.cli.dependencies.module_contracts'
@@ -86,6 +95,14 @@ _IMPORT_BOUNDARY_PROBE = PythonEntryPointProbeSpec.from_authority(
 _PRIVATE_SYMBOL_ACCESS_PROBE = PythonEntryPointProbeSpec.from_authority(
     private_symbol_access,
     module=_PRIVATE_SYMBOL_ACCESS_MODULE,
+)
+_GENERIC_PRIVATE_SLABS_PROBE = PythonEntryPointProbeSpec.from_authority(
+    generic_private_slabs,
+    module=_GENERIC_PRIVATE_SLABS_MODULE,
+)
+_PYTHON_PORTABILITY_AUTHORITY_PROBE = PythonEntryPointProbeSpec.from_authority(
+    capability_authority_cache,
+    module=_PYTHON_PORTABILITY_AUTHORITY_MODULE,
 )
 _PACKAGE_IMPORT_PROBE = PythonEntryPointProbeSpec.from_authority(
     package_import_contracts_cache_inputs,
@@ -142,23 +159,6 @@ def import_boundary_contracts_preflight_cache_hit(
         load_entries=load_cache_entries,
         key=import_boundary_cache_key(boundary_files),
         fingerprint=fingerprint,
-    )
-
-
-def private_symbol_access_preflight_cache_hit(
-    root: Path,
-    step: dict,
-    step_env: Dict[str, str],
-) -> bool:
-    """Return whether private-symbol access cache can skip this step before spawn."""
-    return entrypoint_cache_hit(
-        root,
-        step,
-        step_env,
-        spec=_PRIVATE_SYMBOL_ACCESS_PROBE,
-        load_entries=load_cache_entries,
-        key=private_symbol_access.CACHE_KEY,
-        fingerprint=private_symbol_access.compute_private_symbol_access_fingerprint,
     )
 
 
@@ -298,61 +298,37 @@ def portability_imports_preflight_cache_hit(
     )
 
 
-def import_style_preflight_cache_hit(
-    root: Path,
-    step: dict,
-    step_env: Dict[str, str],
-) -> bool:
-    """Return whether import-style cache can skip this step before spawn."""
-    paths = _resolve_probe_paths(step, step_env, spec=_IMPORT_STYLE_PROBE)
-    if paths is None:
-        return False
-    return bound_cache_entry_matches(
-        root,
-        step_env,
-        binding=_IMPORT_STYLE_PROBE.binding,
-        load_entries=load_cache_entries,
-        key=import_style.CACHE_KEY,
-        fingerprint=import_style.compute_import_style_fingerprint(root, paths),
-    )
-
-
-def public_import_contracts_preflight_cache_hit(
-    root: Path,
-    step: dict,
-    step_env: Dict[str, str],
-) -> bool:
-    """Return whether public-import-contract cache can skip this step before spawn."""
-    paths = _resolve_probe_paths(step, step_env, spec=_PUBLIC_IMPORT_CONTRACTS_PROBE)
-    if paths is None:
-        return False
-    return bound_cache_entry_matches(
-        root,
-        step_env,
-        binding=_PUBLIC_IMPORT_CONTRACTS_PROBE.binding,
-        load_entries=load_cache_entries,
-        key=public_import_contracts.CACHE_KEY,
-        fingerprint=public_import_contracts.compute_public_import_contract_fingerprint(
-            root,
-            paths,
-        ),
-    )
-
-
 # ============================================================================
-# Private Helpers
+# Module State
 # ============================================================================
 
-
-def _resolve_probe_paths(
-    step: dict,
-    step_env: Dict[str, str],
-    *,
-    spec: PythonEntryPointProbeSpec,
-) -> Optional[List[str]]:
-    payload = resolve_probe_payload(step, step_env, spec=spec)
-    if payload is None:
-        return None
-    if any(str(token).startswith('-') for token in payload):
-        return None
-    return [str(token) for token in payload if str(token).strip()]
+PRIVATE_SYMBOL_ACCESS_PREFLIGHT_CACHE_HIT = EntrypointCacheHitCheck(
+    _PRIVATE_SYMBOL_ACCESS_PROBE,
+    private_symbol_access.CACHE_KEY,
+    private_symbol_access,
+    'compute_private_symbol_access_fingerprint',
+)
+GENERIC_PRIVATE_SLABS_PREFLIGHT_CACHE_HIT = EntrypointCacheHitCheck(
+    _GENERIC_PRIVATE_SLABS_PROBE,
+    generic_private_slabs.CACHE_KEY,
+    generic_private_slabs,
+    'compute_generic_private_slab_fingerprint',
+)
+PYTHON_PORTABILITY_AUTHORITY_PREFLIGHT_CACHE_HIT = EntrypointCacheHitCheck(
+    _PYTHON_PORTABILITY_AUTHORITY_PROBE,
+    capability_authority_cache.CACHE_KEY,
+    capability_authority_cache,
+    'compute_python_portability_authority_fingerprint',
+)
+IMPORT_STYLE_PREFLIGHT_CACHE_HIT = PathEntrypointCacheHitCheck(
+    _IMPORT_STYLE_PROBE,
+    import_style.CACHE_KEY,
+    import_style,
+    'compute_import_style_fingerprint',
+)
+PUBLIC_IMPORT_CONTRACTS_PREFLIGHT_CACHE_HIT = PathEntrypointCacheHitCheck(
+    _PUBLIC_IMPORT_CONTRACTS_PROBE,
+    public_import_contracts.CACHE_KEY,
+    public_import_contracts,
+    'compute_public_import_contract_fingerprint',
+)

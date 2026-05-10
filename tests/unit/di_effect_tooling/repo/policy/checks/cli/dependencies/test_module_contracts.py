@@ -27,6 +27,21 @@ def _main_no_args() -> int:
     return module.main([])
 
 
+class _PolicyState:
+    """Minimal module-dependency policy state for CLI orchestration tests."""
+
+    scope_rows = ()
+    allowed_target_ids_by_scope_id = {}
+
+
+def _stub_policy_state(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        module.module_dependency_contracts,
+        'load_module_dependency_contracts',
+        lambda root: _PolicyState(),
+    )
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -41,13 +56,14 @@ def test_main_emits_failure_report_when_violations_are_found(
     ]
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    _stub_policy_state(monkeypatch)
     monkeypatch.setattr(
         module_dependency_policy, 'iter_governed_python_files', lambda *args, **kwargs: []
     )
     monkeypatch.setattr(
         module_dependency_policy,
-        'collect_module_scope_violations',
-        lambda root, paths=None: violations,
+        'collect_module_scope_violations_for_files',
+        lambda *args, **kwargs: violations,
     )
 
     exit_code = _main_no_args()
@@ -62,13 +78,14 @@ def test_main_emits_success_when_no_violations_are_found(
     messages = capture_lines(monkeypatch)
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    _stub_policy_state(monkeypatch)
     monkeypatch.setattr(
         module_dependency_policy, 'iter_governed_python_files', lambda *args, **kwargs: []
     )
     monkeypatch.setattr(
         module_dependency_policy,
-        'collect_module_scope_violations',
-        lambda root, paths=None: [],
+        'collect_module_scope_violations_for_files',
+        lambda *args, **kwargs: [],
     )
 
     exit_code = _main_no_args()
@@ -84,16 +101,19 @@ def test_main_passes_requested_paths_to_violation_collection(
     messages = capture_lines(monkeypatch)
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(
-        module_dependency_policy, 'iter_governed_python_files', lambda *args, **kwargs: []
-    )
+    _stub_policy_state(monkeypatch)
 
-    def _fake_collect(root: object, paths: object = None) -> object:  # noqa: ANN001
+    def _fake_iter(root: object, requested_paths: object = None, **kwargs: object) -> object:
         captured['root'] = root
-        captured['paths'] = list(paths or [])
+        captured['paths'] = list(requested_paths or [])
         return []
 
-    monkeypatch.setattr(module_dependency_policy, 'collect_module_scope_violations', _fake_collect)
+    monkeypatch.setattr(module_dependency_policy, 'iter_governed_python_files', _fake_iter)
+    monkeypatch.setattr(
+        module_dependency_policy,
+        'collect_module_scope_violations_for_files',
+        lambda *args, **kwargs: [],
+    )
 
     exit_code = module.main(
         ['packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/safe.py']
@@ -114,6 +134,7 @@ def test_main_scopes_changed_only_to_changed_targets(
     messages = capture_lines(monkeypatch)
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    _stub_policy_state(monkeypatch)
     monkeypatch.setattr(
         module,
         'git_changed_files',
@@ -133,16 +154,18 @@ def test_main_scopes_changed_only_to_changed_targets(
             'packages/di-effect-tooling/src/di_effect_tooling/repo/demo.py'
         ],
     )
-    monkeypatch.setattr(
-        module_dependency_policy, 'iter_governed_python_files', lambda *args, **kwargs: []
-    )
 
-    def _fake_collect(root: object, paths: object = None) -> object:  # noqa: ANN001
+    def _fake_iter(root: object, requested_paths: object = None, **kwargs: object) -> object:
         captured['root'] = root
-        captured['paths'] = list(paths or [])
+        captured['paths'] = list(requested_paths or [])
         return []
 
-    monkeypatch.setattr(module_dependency_policy, 'collect_module_scope_violations', _fake_collect)
+    monkeypatch.setattr(module_dependency_policy, 'iter_governed_python_files', _fake_iter)
+    monkeypatch.setattr(
+        module_dependency_policy,
+        'collect_module_scope_violations_for_files',
+        lambda *args, **kwargs: [],
+    )
 
     exit_code = module.main(['--changed-only'])
 
@@ -177,9 +200,9 @@ def test_main_skips_when_changed_only_has_no_governed_targets(
     )
     monkeypatch.setattr(
         module_dependency_policy,
-        'collect_module_scope_violations',
+        'collect_module_scope_violations_for_files',
         lambda *args, **kwargs: (_ for _ in ()).throw(
-            AssertionError('collect_module_scope_violations should not run')
+            AssertionError('collect_module_scope_violations_for_files should not run')
         ),
     )
 
@@ -230,6 +253,7 @@ def test_main_skips_on_cache_hit(monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 
     monkeypatch.setenv(module.CACHE_ENV, '1')
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    _stub_policy_state(monkeypatch)
     monkeypatch.setattr(
         module_dependency_policy,
         'iter_governed_python_files',
@@ -247,9 +271,9 @@ def test_main_skips_on_cache_hit(monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     )
     monkeypatch.setattr(
         module_dependency_policy,
-        'collect_module_scope_violations',
+        'collect_module_scope_violations_for_files',
         lambda *args, **kwargs: (_ for _ in ()).throw(
-            AssertionError('collect_module_scope_violations should not run')
+            AssertionError('collect_module_scope_violations_for_files should not run')
         ),
     )
 
@@ -280,6 +304,7 @@ def test_main_only_saves_cache_after_success(
 
     monkeypatch.setenv(module.CACHE_ENV, '1')
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    _stub_policy_state(monkeypatch)
     monkeypatch.setattr(
         module_dependency_policy,
         'iter_governed_python_files',
@@ -292,7 +317,7 @@ def test_main_only_saves_cache_after_success(
     )
     monkeypatch.setattr(
         module_dependency_policy,
-        'collect_module_scope_violations',
+        'collect_module_scope_violations_for_files',
         lambda *args, **kwargs: ['packages/demo.py:1: violation'],
     )
     monkeypatch.setattr(
@@ -309,7 +334,7 @@ def test_main_only_saves_cache_after_success(
 
     monkeypatch.setattr(
         module_dependency_policy,
-        'collect_module_scope_violations',
+        'collect_module_scope_violations_for_files',
         lambda *args, **kwargs: [],
     )
 

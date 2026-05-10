@@ -11,6 +11,7 @@ Boundary: Repo scanning, AST analysis, and fingerprinting; no direct CLI interac
 
 import ast
 from pathlib import Path
+from typing import Dict
 from typing import List
 from typing import Mapping
 from typing import Optional
@@ -20,7 +21,10 @@ from typing import Tuple
 from typing import Union
 from typing import cast
 
+from typing_extensions import TypeGuard
+
 import di_effect_tooling.repo.module.dependency_policy as module_dependency_contracts
+from di_effect_compat.runtime.attrs import frozen
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.paths import safe_resolve
 from di_effect_stdlib.io.text import read_text
@@ -178,16 +182,19 @@ def collect_module_scope_violations_for_files(
         allowed_target_ids_by_scope_id,
         default_policy_state=default_policy_state,
     )
+    scan_context = _ModuleDependencyScanContext(
+        root=root,
+        resolved_scope_rows=resolved_scope_rows,
+        resolved_allowed_target_ids=resolved_allowed_target_ids,
+    )
     violations: Set[str] = set()
     for path in governed_files:
         if not path.is_file():
             continue
         violations.update(
             _file_module_scope_violations(
-                root,
                 path,
-                resolved_scope_rows=resolved_scope_rows,
-                resolved_allowed_target_ids=resolved_allowed_target_ids,
+                scan_context=scan_context,
             )
         )
     return sorted(violations)
@@ -244,26 +251,143 @@ def _resolved_allowed_target_ids(
     }
 
 
+@frozen
+class _SourceModuleContext:
+    """Resolved source-module dependency context for one governed file."""
+
+    rel: str
+    source_scope: ModuleDependencyContract
+    allowed_target_ids: Set[str]
+
+
+@frozen
+class _TargetModuleContext:
+    """Resolved target-module dependency context for one import target."""
+
+    target_module: str
+    target_assembly: Optional[str]
+    target_scope: Optional[ModuleDependencyContract]
+
+
+class _ModuleDependencyScanContext:
+    """Per-run caches for module dependency contract scans."""
+
+    def __init__(
+        self,
+        *,
+        root: Path,
+        resolved_scope_rows: Sequence[object],
+        resolved_allowed_target_ids: Mapping[str, Set[str]],
+    ) -> None:
+        """Initialize cached lookup state for one module dependency scan."""
+        self._root = root
+        self._scope_rows = cast(Sequence[ModuleDependencyContract], resolved_scope_rows)
+        self._allowed_target_ids = resolved_allowed_target_ids
+        self._scope_by_relpath: Dict[str, Optional[ModuleDependencyContract]] = {}
+        self._source_by_path: Dict[str, Optional[Union[Set[str], _SourceModuleContext]]] = {}
+        self._target_by_module: Dict[str, Optional[_TargetModuleContext]] = {}
+
+    def scope_for_relpath(self, rel_path: str) -> Optional[ModuleDependencyContract]:
+        """Return the best dependency scope for a repo-relative path."""
+        cached = self._scope_by_relpath.get(rel_path)
+        if cached is not None or rel_path in self._scope_by_relpath:
+            return cached
+        resolved = cast(
+            Optional[ModuleDependencyContract],
+            best_module_scope_for_relpath(rel_path, self._scope_rows),
+        )
+        self._scope_by_relpath[rel_path] = resolved
+        return resolved
+
+    def source_context(
+        self,
+        path: Path,
+    ) -> Optional[Union[Set[str], _SourceModuleContext]]:
+        """Return source-module context or immediate source-level violations."""
+        cache_key = path.as_posix()
+        if cache_key in self._source_by_path:
+            return self._source_by_path[cache_key]
+        resolved = self._build_source_context(path)
+        self._source_by_path[cache_key] = resolved
+        return resolved
+
+    def target_context(self, target_module_name: str) -> Optional[_TargetModuleContext]:
+        """Return target-module context for one import target."""
+        if target_module_name in self._target_by_module:
+            return self._target_by_module[target_module_name]
+        resolved = self._build_target_context(target_module_name)
+        self._target_by_module[target_module_name] = resolved
+        return resolved
+
+    def _build_source_context(
+        self,
+        path: Path,
+    ) -> Optional[Union[Set[str], _SourceModuleContext]]:
+        rel = relative_posix_path_or_empty(self._root, path)
+        if not rel:
+            return None
+        source_scope = self.scope_for_relpath(rel)
+        if source_scope is None:
+            return None
+        source_module = module_name_for_path(self._root, path)
+        if source_module is None:
+            return {f'{rel}:1: source module name could not be resolved; check owned path coverage'}
+        source_assembly = package_name_for_module(source_module)
+        if source_assembly != source_scope.assembly:
+            return {
+                (
+                    f'{rel}:1: source assembly mismatch for "{source_module}"; expected {source_scope.assembly} from '
+                    'module dependency contracts'
+                )
+            }
+        allowed_target_ids = self._allowed_target_ids.get(source_scope.module_scope_id)
+        if allowed_target_ids is None:
+            return {
+                (
+                    f'{rel}:1: allowed dependency contract is missing for "{source_scope.module_scope_id}"; '
+                    'update module_dependency_contracts.toml [module_scope]'
+                )
+            }
+        return _SourceModuleContext(
+            rel=rel,
+            source_scope=source_scope,
+            allowed_target_ids=allowed_target_ids,
+        )
+
+    def _build_target_context(self, target_module_name: str) -> Optional[_TargetModuleContext]:
+        target_file = resolve_module_file(self._root, target_module_name)
+        if target_file is None:
+            return None
+        target_rel = relative_posix_path_or_empty(self._root, target_file)
+        if not target_rel:
+            return None
+        target_module = module_name_for_path(self._root, target_file) or target_module_name
+        return _TargetModuleContext(
+            target_module=target_module,
+            target_assembly=package_name_for_module(target_module),
+            target_scope=self.scope_for_relpath(target_rel),
+        )
+
+
+def _is_source_issue_set(
+    source_context: Optional[Union[Set[str], _SourceModuleContext]],
+) -> TypeGuard[Set[str]]:
+    return isinstance(source_context, set)
+
+
 def _file_module_scope_violations(
-    root: Path,
     path: Path,
     *,
-    resolved_scope_rows: Sequence[object],
-    resolved_allowed_target_ids: Mapping[str, Set[str]],
+    scan_context: _ModuleDependencyScanContext,
 ) -> Set[str]:
     if not path.is_file():
         return set()
-    source_context = _source_scope_context(
-        root,
-        path,
-        resolved_scope_rows=resolved_scope_rows,
-        resolved_allowed_target_ids=resolved_allowed_target_ids,
-    )
+    source_context = scan_context.source_context(path)
     if source_context is None:
         return set()
-    if isinstance(source_context, set):
+    if _is_source_issue_set(source_context):
         return source_context
-    rel, source_scope, allowed_target_ids = source_context
+    resolved_source_context = cast(_SourceModuleContext, source_context)
     text = read_text(path, encoding='utf-8', errors='ignore')
     if 'import' not in text:
         return set()
@@ -274,13 +398,12 @@ def _file_module_scope_violations(
     violations: Set[str] = set()
     for target in iter_import_targets(tree):
         violation = _target_module_scope_violation(
-            root,
-            rel,
+            resolved_source_context.rel,
             target.module,
             target.lineno,
-            source_scope=source_scope,
-            allowed_target_ids=allowed_target_ids,
-            resolved_scope_rows=resolved_scope_rows,
+            source_scope=resolved_source_context.source_scope,
+            allowed_target_ids=resolved_source_context.allowed_target_ids,
+            scan_context=scan_context,
         )
         if violation is not None:
             violations.add(violation)
@@ -323,36 +446,27 @@ def _source_scope_context(
 
 
 def _target_module_scope_violation(
-    root: Path,
     rel: str,
     target_module_name: str,
     lineno: int,
     *,
     source_scope: ModuleDependencyContract,
     allowed_target_ids: Set[str],
-    resolved_scope_rows: Sequence[object],
+    scan_context: _ModuleDependencyScanContext,
 ) -> Optional[str]:
-    target_file = resolve_module_file(root, target_module_name)
-    if target_file is None:
+    target_context = scan_context.target_context(target_module_name)
+    if target_context is None:
         return None
-    target_rel = relative_posix_path_or_empty(root, target_file)
-    if not target_rel:
+    if target_context.target_assembly != source_scope.assembly:
         return None
-    target_module = module_name_for_path(root, target_file) or target_module_name
-    target_assembly = package_name_for_module(target_module)
-    if target_assembly != source_scope.assembly:
-        return None
-    target_scope = _scope_for_relpath(
-        target_rel,
-        resolved_scope_rows,
-    )
+    target_scope = target_context.target_scope
     if target_scope is None:
         return (
-            f'{rel}:{lineno}: target module scope is undefined for "{target_module}" in {source_scope.assembly}; '
+            f'{rel}:{lineno}: target module scope is undefined for "{target_context.target_module}" in {source_scope.assembly}; '
             'update module_dependency_contracts.toml [module_scope]'
         )
     if target_scope.module_scope_id == source_scope.module_scope_id:
         return None
     if target_scope.module_scope_id in allowed_target_ids:
         return None
-    return f'{rel}:{lineno}: module dependency contract violation for "{source_scope.module_scope}" ({source_scope.module_scope_id}): {target_scope.module_scope} ({target_scope.module_scope_id}) via {target_module}'
+    return f'{rel}:{lineno}: module dependency contract violation for "{source_scope.module_scope}" ({source_scope.module_scope_id}): {target_scope.module_scope} ({target_scope.module_scope_id}) via {target_context.target_module}'

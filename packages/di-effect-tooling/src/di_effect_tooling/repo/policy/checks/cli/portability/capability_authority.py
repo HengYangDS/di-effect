@@ -19,8 +19,10 @@ from typing import Optional
 from typing import Set
 from typing import Tuple
 
+import di_effect_tooling.repo.python_portability.capability_authority_cache as capability_authority_cache
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.reporting.checks.result.cache import FingerprintIssueCheckCache
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.repo.paths.strings import relative_posix_path_or_empty
 from di_effect_tooling.repo.python_ast._passthrough import function_passthrough_target
@@ -259,5 +261,15 @@ CLI_CHECK = RootIssueCheck(
     usage=DEFAULT_COMMAND,
     description=(
         'Detect forwarding wrappers and retired local alias names around canonical Python portability authorities.'
+    ),
+    cache=FingerprintIssueCheckCache(
+        cache_env=capability_authority_cache.CACHE_ENV,
+        cache_path_env=capability_authority_cache.CACHE_PATH_ENV,
+        default_path=capability_authority_cache.DEFAULT_CACHE_PATH,
+        version=capability_authority_cache.CACHE_VERSION,
+        key=capability_authority_cache.CACHE_KEY,
+        fingerprint_provider=(
+            capability_authority_cache.compute_python_portability_authority_fingerprint
+        ),
     ),
 )

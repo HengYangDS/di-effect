@@ -130,7 +130,7 @@ _POLICY_SURFACE_REGISTRY: Dict[str, Dict[str, Tuple[str, ...]]] = {
         modules=_tooling('repo.policy.checks.governance.agent_guide'),
     ),
     'artifacts.toml': _surface_entry(
-        checks=_tooling('repo.policy.checks.cli.layout.filesystem.var'),
+        checks=_tooling('repo.policy.checks.cli.layout.checks'),
         modules=_tooling('artifacts.policy'),
     ),
     'assembly_dependency_contracts.toml': _surface_entry(
@@ -285,7 +285,7 @@ _POLICY_SURFACE_REGISTRY: Dict[str, Dict[str, Tuple[str, ...]]] = {
     'layout.toml': _surface_entry(
         checks=_tooling(
             'repo.policy.checks.cli.layout.python.governed_python',
-            'repo.policy.checks.cli.layout.filesystem.repo_root',
+            'repo.policy.checks.cli.layout.checks',
         ),
         modules=_tooling('repo.config.layout_policy', 'repo.package.layout.policy'),
     ),
@@ -351,7 +351,7 @@ _POLICY_SURFACE_REGISTRY: Dict[str, Dict[str, Tuple[str, ...]]] = {
         modules=_tooling('repo.python_portability.py36'),
     ),
     'repo_root_layout.toml': _surface_entry(
-        checks=_tooling('repo.policy.checks.cli.layout.filesystem.repo_root'),
+        checks=_tooling('repo.policy.checks.cli.layout.checks'),
         modules=_tooling('repo.policy.checks.artifacts.root.layout'),
     ),
     'resource_rules.toml': _surface_entry(

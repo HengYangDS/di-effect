@@ -5,11 +5,12 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Optional
 
 import pytest
 
-import di_effect_tooling.repo.policy.checks.cli.layout.pyproject.root_pyproject as module
+import di_effect_tooling.repo.policy.checks.cli.layout.checks as module
 from di_effect_compat.runtime.attrs import evolve
 from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
 from tests._toml import write_toml_text_file
@@ -65,8 +66,14 @@ def _write_root_pyproject(
 def _patch_repo_root(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Point the declarative CLI check at one temporary repo root."""
     monkeypatch.setattr(
-        module, 'CLI_CHECK', evolve(module.CLI_CHECK, resolve_root=lambda: tmp_path)
+        module,
+        'ROOT_PYPROJECT_CHECK',
+        evolve(module.ROOT_PYPROJECT_CHECK, resolve_root=lambda: tmp_path),
     )
+
+
+def _report_module() -> object:
+    return SimpleNamespace(CLI_CHECK=module.ROOT_PYPROJECT_CHECK)
 
 
 # ============================================================================
@@ -114,12 +121,12 @@ def test_main_emits_failure_report_for_root_pyproject_contract_drift(
 
     _patch_repo_root(monkeypatch, tmp_path)
 
-    exit_code = module.main([])
+    exit_code = module.root_pyproject_main([])
 
     assert exit_code == 1
     assert_failure_report(
         reports,
-        module,
+        _report_module(),
         [
             'tool.uv.managed: expected false, got True',
         ],
@@ -134,7 +141,7 @@ def test_main_emits_error_when_root_pyproject_is_invalid(
 
     _patch_repo_root(monkeypatch, tmp_path)
 
-    exit_code = module.main([])
+    exit_code = module.root_pyproject_main([])
 
     assert exit_code == 2
     assert len(messages) == 1
@@ -150,7 +157,7 @@ def test_main_emits_success_when_root_pyproject_contract_holds(
 
     _patch_repo_root(monkeypatch, tmp_path)
 
-    exit_code = module.main([])
+    exit_code = module.root_pyproject_main([])
 
     assert exit_code == 0
     assert messages == [

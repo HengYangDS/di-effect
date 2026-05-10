@@ -18,6 +18,7 @@ from typing import Iterator
 from typing import List
 from typing import Optional
 from typing import Set
+from typing import Tuple
 
 from typing_extensions import Protocol
 
@@ -103,6 +104,9 @@ def iter_governed_python_paths(
             include_extensionless_roots=include_extensionless_roots,
         )
     )
+    if not allowed_rel_paths:
+        yield from paths
+        return
     for path in paths:
         if path.relative_to(root) in allowed_rel_paths:
             continue
@@ -119,6 +123,8 @@ def collect_governed_python_issues(
     module_cache: Optional[ParsedPythonModuleCache] = None,
     module_filter: Optional['_ParsedPythonFilter'] = None,
     source_filter: Optional['_SourceFilter'] = None,
+    source_contains_any: Iterable[str] = (),
+    source_contains_all: Iterable[str] = (),
 ) -> List[str]:
     """Collect issues from governed parsed Python modules."""
 
@@ -139,6 +145,8 @@ def collect_governed_python_issues(
             ),
             module_cache=module_cache,
             source_filter=source_filter,
+            source_contains_any=tuple(source_contains_any),
+            source_contains_all=tuple(source_contains_all),
         ),
         collector=_collect_one,
         module_cache=module_cache,
@@ -155,6 +163,8 @@ def collect_visitor_issues(
     module_cache: Optional[ParsedPythonModuleCache] = None,
     module_filter: Optional['_ParsedPythonFilter'] = None,
     source_filter: Optional['_SourceFilter'] = None,
+    source_contains_any: Iterable[str] = (),
+    source_contains_all: Iterable[str] = (),
 ) -> List[str]:
     """Collect issues by building one AST visitor per parsed module."""
 
@@ -172,6 +182,8 @@ def collect_visitor_issues(
         module_cache=module_cache,
         module_filter=module_filter,
         source_filter=source_filter,
+        source_contains_any=source_contains_any,
+        source_contains_all=source_contains_all,
     )
 
 
@@ -185,6 +197,8 @@ def collect_pattern_rule_issues(
     module_cache: Optional[ParsedPythonModuleCache] = None,
     module_filter: Optional['_ParsedPythonFilter'] = None,
     source_filter: Optional['_SourceFilter'] = None,
+    source_contains_any: Iterable[str] = (),
+    source_contains_all: Iterable[str] = (),
 ) -> List[str]:
     """Collect issues by building one ordered pattern-rule sequence per parsed module."""
 
@@ -204,6 +218,8 @@ def collect_pattern_rule_issues(
         module_cache=module_cache,
         module_filter=module_filter,
         source_filter=source_filter,
+        source_contains_any=source_contains_any,
+        source_contains_all=source_contains_all,
     )
 
 
@@ -221,6 +237,8 @@ def collect_boundary_parse_issues(  # noqa: PLR0913
     module_cache: Optional[ParsedPythonModuleCache] = None,
     module_filter: Optional['_ParsedPythonFilter'] = None,
     source_filter: Optional['_SourceFilter'] = None,
+    source_contains_any: Iterable[str] = (),
+    source_contains_all: Iterable[str] = (),
 ) -> List[str]:
     """Collect boundary parsing drift issues for one parser family."""
 
@@ -243,6 +261,8 @@ def collect_boundary_parse_issues(  # noqa: PLR0913
         module_cache=module_cache,
         module_filter=module_filter,
         source_filter=source_filter,
+        source_contains_any=source_contains_any,
+        source_contains_all=source_contains_all,
     )
 
 
@@ -256,25 +276,42 @@ def _iter_source_filtered_python_paths(
     *,
     module_cache: Optional[ParsedPythonModuleCache],
     source_filter: Optional['_SourceFilter'],
+    source_contains_any: Tuple[str, ...] = (),
+    source_contains_all: Tuple[str, ...] = (),
 ) -> Iterator[Path]:
-    if source_filter is None:
+    if source_filter is None and not source_contains_any and not source_contains_all:
         yield from paths
         return
     for path in paths:
         try:
-            source = (
-                module_cache.source(path)
-                if module_cache is not None
-                else read_text(
+            if module_cache is not None:
+                source = module_cache.source(path)
+                if source_contains_all and not _source_has_all(source, source_contains_all):
+                    continue
+                if source_contains_any and not _source_has_any(source, source_contains_any):
+                    continue
+            else:
+                source = read_text(
                     path,
                     encoding='utf-8',
                 )
-            )
+                if source_contains_all and not _source_has_all(source, source_contains_all):
+                    continue
+                if source_contains_any and not _source_has_any(source, source_contains_any):
+                    continue
         except (OSError, UnicodeError):
             yield path
             continue
-        if source_filter(source):
+        if source_filter is None or source_filter(source or ''):
             yield path
+
+
+def _source_has_any(source: str, tokens: Tuple[str, ...]) -> bool:
+    return any(token in source for token in tokens)
+
+
+def _source_has_all(source: str, tokens: Tuple[str, ...]) -> bool:
+    return all(token in source for token in tokens)
 
 
 class _ParsedPythonCollector(Protocol):

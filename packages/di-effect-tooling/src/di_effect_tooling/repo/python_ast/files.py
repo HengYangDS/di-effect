@@ -47,11 +47,12 @@ class ParsedPythonModuleCache:
         self._root = root
         self._modules: Dict[Path, ParsedPythonModule] = {}
         self._sources: Dict[Path, str] = {}
+        self._source_token_hits: Dict[Path, Dict[str, bool]] = {}
         self._path_sets: Dict[Tuple[Tuple[str, ...], Tuple[str, ...]], Tuple[Path, ...]] = {}
 
     def parse(self, path: Path) -> ParsedPythonModule:
         """Return one parsed module, reusing earlier reads in this cache."""
-        key = path.resolve()
+        key = _cache_key_for_path(path)
         cached = self._modules.get(key)
         if cached is not None:
             return cached
@@ -62,7 +63,7 @@ class ParsedPythonModuleCache:
 
     def source(self, path: Path) -> str:
         """Return one module source string, reusing earlier reads in this cache."""
-        key = path.resolve()
+        key = _cache_key_for_path(path)
         cached_module = self._modules.get(key)
         if cached_module is not None:
             return cached_module.source
@@ -72,6 +73,41 @@ class ParsedPythonModuleCache:
         source = read_text(path, encoding='utf-8')
         self._sources[key] = source
         return source
+
+    def source_matches_tokens(
+        self,
+        path: Path,
+        *,
+        contains_any: Iterable[str] = (),
+        contains_all: Iterable[str] = (),
+    ) -> bool:
+        """Return whether one module source satisfies token containment constraints."""
+        any_tokens = tuple(contains_any)
+        all_tokens = tuple(contains_all)
+        key = _cache_key_for_path(path)
+        hits = self._source_token_hits.setdefault(key, {})
+        unresolved_tokens = [
+            token for token in dict.fromkeys(all_tokens + any_tokens) if token not in hits
+        ]
+        if unresolved_tokens:
+            source = self.source(path)
+            for token in unresolved_tokens:
+                hits[token] = token in source
+        if all_tokens and not all(hits[token] for token in all_tokens):
+            return False
+        return not any_tokens or any(hits[token] for token in any_tokens)
+
+    def source_contains(self, path: Path, token: str) -> bool:
+        """Return whether one module source contains a token, caching the answer."""
+        return self.source_matches_tokens(path, contains_all=(token,))
+
+    def source_contains_any(self, path: Path, tokens: Iterable[str]) -> bool:
+        """Return whether one module source contains any token."""
+        return self.source_matches_tokens(path, contains_any=tokens)
+
+    def source_contains_all(self, path: Path, tokens: Iterable[str]) -> bool:
+        """Return whether one module source contains every token."""
+        return self.source_matches_tokens(path, contains_all=tokens)
 
     def repo_python_paths(
         self,
@@ -195,6 +231,11 @@ def collect_python_ast_issues(
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _cache_key_for_path(path: Path) -> Path:
+    """Return a stable cache key without resolving already absolute repo paths."""
+    return path if path.is_absolute() else path.resolve()
 
 
 def _iter_rel_root_python_paths(

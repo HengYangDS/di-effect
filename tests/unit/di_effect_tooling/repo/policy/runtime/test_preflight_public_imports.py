@@ -37,7 +37,7 @@ def test_import_style_preflight_cache_hit(
         lambda _root, paths: 'fresh' if paths == ['docs/example.md'] else 'stale',
     )
 
-    assert module.import_style_preflight_cache_hit(
+    assert module.IMPORT_STYLE_PREFLIGHT_CACHE_HIT(
         tmp_path,
         {
             'command': [
@@ -71,7 +71,7 @@ def test_public_import_contracts_preflight_cache_hit(
         lambda _root, paths: 'fresh' if paths == [] else 'stale',
     )
 
-    assert module.public_import_contracts_preflight_cache_hit(
+    assert module.PUBLIC_IMPORT_CONTRACTS_PREFLIGHT_CACHE_HIT(
         tmp_path,
         {
             'command': [
@@ -89,7 +89,7 @@ def test_public_import_contracts_preflight_cache_hit(
 
 
 def test_public_import_contracts_preflight_miss_when_disabled(tmp_path: Path) -> None:
-    assert not module.public_import_contracts_preflight_cache_hit(
+    assert not module.PUBLIC_IMPORT_CONTRACTS_PREFLIGHT_CACHE_HIT(
         tmp_path,
         {
             'command': [
