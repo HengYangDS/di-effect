@@ -5,7 +5,7 @@
 ## Status
 
 - State: in_progress
-- Progress: 49/50 completed
+- Progress: 51/52 completed
 - Last Updated: 2026-05-10
 
 ---
@@ -60,6 +60,8 @@
   latest policy timing summary as JSON.
 - [x] 1.26 Extend generated-artifact reprobe coverage to quality-tool inventory sync/check pairs.
 - [x] 1.27 Harden command-plane registry tests against removed root-issue facade regressions.
+- [x] 1.28 Remove unreferenced convergence-residue modules and retire their stale live authority
+  references.
 
 ---
 
@@ -97,6 +99,9 @@
 - [x] 2.18 Rerun final `kernel-convergence-quick`, cached closure, and uncached closure profiles:
   quick 107 steps wall 45.61s; cached full 160 steps wall 107.47s; uncached full 160 steps wall
   100.95s.
+- [x] 2.19 Run focused lint/compile/unit checks, `kernel-convergence-quick`, and full uncached
+  closure after the final dead-module deletion sweep: quick 113 steps wall 36.63s; uncached full
+  160 steps wall 102.50s.
 
 ---
 

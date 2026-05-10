@@ -73,7 +73,6 @@ IDE_CONFIG_SCOPE_PATHS = frozenset(
 CONFIG_SCOPE_PATHS = frozenset(
     {
         surface_module_source_path('di_effect_tooling.repo.config.layout_policy'),
-        surface_module_source_path('di_effect_tooling.repo.config.layout_runtime.scope'),
     }
 )
 HOSTED_CI_SCOPE_PATHS = frozenset(

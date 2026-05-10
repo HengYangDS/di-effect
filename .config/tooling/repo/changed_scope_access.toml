@@ -17,7 +17,6 @@ suffixes = [".py"]
 [allow]
 git_reader_paths = [
   "packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/guidance/skill_activation.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/config/layout_runtime/scope.py",
   "packages/di-effect-tooling/src/di_effect_tooling/docs/automation/optimize/agentic/ci_gate.py",
   "packages/di-effect-tooling/src/di_effect_tooling/docs/automation/optimize/scope.py",
   "packages/di-effect-tooling/src/di_effect_tooling/docs/checks/fast.py",
