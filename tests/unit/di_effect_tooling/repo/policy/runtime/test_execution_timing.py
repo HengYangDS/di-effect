@@ -25,10 +25,16 @@ def test_record_timing_telemetry_projects_outcomes_and_reprobe_state(
     messages, emit = capture_message_sink()
     evidence = TestNamespace(messages=messages, emit=emit)
     recorded = {}
+    summary = {}
     monkeypatch.setattr(
         module,
         'append_jsonl_mapping_path',
         lambda path, row: recorded.update({'path': path, 'row': row}),
+    )
+    monkeypatch.setattr(
+        module,
+        'write_json_mapping',
+        lambda path, row, **kwargs: summary.update({'path': path, 'row': row, 'kwargs': kwargs}),
     )
     timings = [
         result_construction.build_policy_step_preflight_cache_hit_result(
@@ -54,6 +60,12 @@ def test_record_timing_telemetry_projects_outcomes_and_reprobe_state(
 
     assert exit_code == 3
     assert recorded['path'] == tmp_path / 'var/reports/quality/policy-step-timings.jsonl'
+    assert summary['path'] == tmp_path / 'var/reports/quality/policy-performance-summary.json'
+    assert summary['row'] == recorded['row']
+    assert summary['kwargs'] == {
+        'ensure_parent': True,
+        'sort_keys': True,
+    }
     assert recorded['row']['outcomes'] == {
         'failed': 1,
         'preflight_cache_hit': 1,

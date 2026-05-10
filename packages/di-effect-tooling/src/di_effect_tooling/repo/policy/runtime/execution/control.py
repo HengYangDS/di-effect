@@ -33,6 +33,8 @@ from di_effect_tooling.workflow.execution.support.parallel import map_ordered_ta
 from di_effect_tooling.workflow.execution.support.steps import run_labeled_command
 
 from .environment import build_policy_step_env
+from .progress import emit_policy_step_progress
+from .progress import policy_step_progress_enabled
 from .reprobe import _reprobe_failed_generated_artifact_result
 from .result.construction import build_policy_step_preflight_cache_hit_result
 from .result.construction import build_policy_step_result
@@ -568,6 +570,15 @@ def _run_group_steps(
                 return parallel_exit, timings
             continue
 
+        if policy_step_progress_enabled(step):
+            emit_policy_step_progress(
+                step,
+                args=args,
+                evidence=evidence,
+                step_index=index + 1,
+                step_count=len(group_run),
+                resource_class=_parallel_resource_class(step),
+            )
         record = _run_step_result(
             step,
             args=args,

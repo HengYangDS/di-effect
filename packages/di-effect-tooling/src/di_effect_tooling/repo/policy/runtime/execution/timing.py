@@ -16,6 +16,7 @@ from typing import List
 from typing import Optional
 
 from di_effect_core.result.base import Result
+from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
 from di_effect_stdlib.runtime.time import utc_now as stdlib_utc_now
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.repo.runtime.artifacts.writing.jsonl import append_jsonl_mapping_path
@@ -30,6 +31,8 @@ from .result.projection import policy_step_result_row
 
 _POLICY_TIMING_EVENTS_ENV = 'DI_EFFECT_POLICY_TIMING_EVENTS'
 _POLICY_TIMING_EVENTS_DEFAULT = 'var/reports/quality/policy-step-timings.jsonl'
+_POLICY_TIMING_SUMMARY_ENV = 'DI_EFFECT_POLICY_TIMING_SUMMARY_JSON'
+_POLICY_TIMING_SUMMARY_DEFAULT = 'var/reports/quality/policy-performance-summary.json'
 _POLICY_PERF_ENFORCE_ENV = 'DI_EFFECT_POLICY_PERF_ENFORCE'
 _POLICY_TOTAL_BUDGET_SECONDS_ENV = 'DI_EFFECT_POLICY_TOTAL_BUDGET_SECONDS'
 _POLICY_FAST_BUDGET_SECONDS_ENV = 'DI_EFFECT_POLICY_FAST_BUDGET_SECONDS'
@@ -79,6 +82,16 @@ def _events_path(root: Path) -> Path:
     raw = str(os.environ.get(_POLICY_TIMING_EVENTS_ENV, '') or '').strip()
     if not raw:
         return root / _POLICY_TIMING_EVENTS_DEFAULT
+    path = Path(raw)
+    if path.is_absolute():
+        return path
+    return root / path
+
+
+def _summary_path(root: Path) -> Path:
+    raw = str(os.environ.get(_POLICY_TIMING_SUMMARY_ENV, '') or '').strip()
+    if not raw:
+        return root / _POLICY_TIMING_SUMMARY_DEFAULT
     path = Path(raw)
     if path.is_absolute():
         return path
@@ -253,6 +266,15 @@ def _record_timing_telemetry(
         append_jsonl_mapping_path(_events_path(root), record)
     except OSError as exc:
         evidence.emit(f'WARN: failed to persist policy timing telemetry: {exc}')
+    try:
+        write_json_mapping(
+            _summary_path(root),
+            record,
+            ensure_parent=True,
+            sort_keys=True,
+        )
+    except OSError as exc:
+        evidence.emit(f'WARN: failed to persist policy timing summary: {exc}')
     if not budget_exceeded:
         return int(exit_code)
     warning_prefix = 'WARN' if enforce and int(exit_code) == 0 else 'ADVISORY'

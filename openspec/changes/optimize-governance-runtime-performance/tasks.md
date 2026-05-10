@@ -5,7 +5,7 @@
 ## Status
 
 - State: in_progress
-- Progress: 43/44 completed
+- Progress: 47/48 completed
 - Last Updated: 2026-05-10
 
 ---
@@ -56,6 +56,10 @@
 - [x] 1.23 Add a conservative source prefilter before Python 3.6 annotation compatibility AST walks.
 - [x] 1.24 Expand pydoclint directory targets to package-batched file targets during execution while
   preserving directory-target cache eligibility semantics.
+- [x] 1.25 Emit targeted sequential policy progress before preflight-cache probes and persist the
+  latest policy timing summary as JSON.
+- [x] 1.26 Extend generated-artifact reprobe coverage to quality-tool inventory sync/check pairs.
+- [x] 1.27 Harden command-plane registry tests against removed root-issue facade regressions.
 
 ---
 
@@ -86,6 +90,8 @@
   public-import, private-symbol, Python 3.6, and pydoclint optimizations.
 - [x] 2.15 Rerun `kernel-convergence-quick` and closure profiles after the latest optimization
   batch.
+- [x] 2.16 Run focused pytest without coverage, ruff check, ruff format check, and official focused
+  mypy for the final non-integration sweep.
 
 ---
 

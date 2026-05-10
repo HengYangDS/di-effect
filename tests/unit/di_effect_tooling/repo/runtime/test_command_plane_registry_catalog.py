@@ -438,9 +438,17 @@ def test_root_issue_family_command_plane_specs_use_semantic_cli_modules() -> Non
             ('repo', 'check', 'boundaries', 'execution'),
             'di_effect_tooling.repo.policy.checks.cli.boundaries.execution.boundary',
         ),
+        'repo.check.boundaries.execution-surface-private-access': (
+            ('repo', 'check', 'boundaries', 'execution-surface-private-access'),
+            'di_effect_tooling.repo.policy.checks.cli.boundaries.execution.surface_private_access',
+        ),
         'repo.check.boundaries.generic-private-slabs': (
             ('repo', 'check', 'boundaries', 'generic-private-slabs'),
             'di_effect_tooling.repo.policy.checks.cli.boundaries.privacy.generic_slabs',
+        ),
+        'repo.check.boundaries.text': (
+            ('repo', 'check', 'boundaries', 'text'),
+            'di_effect_tooling.repo.policy.checks.cli.boundaries.content.text',
         ),
         'repo.check.policy.entrypoint-bootstrap': (
             ('repo', 'check', 'policy', 'entrypoint-bootstrap'),
@@ -457,6 +465,10 @@ def test_root_issue_family_command_plane_specs_use_semantic_cli_modules() -> Non
         'repo.check.paths.resolution-wrappers': (
             ('repo', 'check', 'paths', 'resolution-wrappers'),
             'di_effect_tooling.repo.policy.checks.cli.paths.resolution_wrappers',
+        ),
+        'repo.check.governance.agent-directives': (
+            ('repo', 'check', 'governance', 'agent-directives'),
+            'di_effect_tooling.repo.policy.checks.cli.governance.policy.authority.directives',
         ),
         'repo.check.governance.control-plane-transport-access': (
             ('repo', 'check', 'governance', 'control-plane-transport-access'),
@@ -478,14 +490,80 @@ def test_root_issue_family_command_plane_specs_use_semantic_cli_modules() -> Non
             ('repo', 'check', 'governance', 'changed-scope-access'),
             'di_effect_tooling.repo.policy.checks.cli.governance.scope.access',
         ),
+        'repo.check.imports.public': (
+            ('repo', 'check', 'imports', 'public'),
+            'di_effect_tooling.repo.policy.checks.cli.imports.public',
+        ),
+        'repo.check.imports.style': (
+            ('repo', 'check', 'imports', 'style'),
+            'di_effect_tooling.repo.policy.checks.cli.imports.style',
+        ),
     }
     specs = [
         _tool_spec(tool_id, path=path, module=module)
         for tool_id, (path, module) in expected.items()
     ]
 
-    assert {spec.callable_attr for spec in specs} == {'CLI_CHECK'}
+    assert {spec.tool_id: spec.callable_attr for spec in specs} == dict.fromkeys(
+        expected, 'CLI_CHECK'
+    )
     assert [spec.tool_id for spec in specs if spec.bound_module_aliases] == []
+
+
+def test_command_plane_specs_reject_removed_root_issue_facade() -> None:
+    forbidden_module = '.'.join(
+        (
+            'di_effect_tooling',
+            'repo',
+            'policy',
+            'checks',
+            'cli',
+            'root_' + 'issues',
+        )
+    )
+    forbidden_path = Path(
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli'
+    ) / ('root_' + 'issues.py')
+
+    assert not forbidden_path.exists()
+    assert [
+        spec.tool_id
+        for spec in iter_command_plane_command_specs()
+        if forbidden_module in spec.bound_modules
+    ] == []
+
+
+def test_governance_authority_files_reject_removed_root_issue_facade() -> None:
+    forbidden_module = '.'.join(
+        (
+            'di_effect_tooling',
+            'repo',
+            'policy',
+            'checks',
+            'cli',
+            'root_' + 'issues',
+        )
+    )
+    authority_paths = (
+        CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH,
+        *Path('packages/di-effect-tooling/src/di_effect_tooling/repo/policy/catalog').rglob('*.py'),
+        *Path(
+            'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/runtime/preflight'
+        ).rglob('*.py'),
+        *Path('packages/di-effect-tooling/src/di_effect_tooling/repo/policy/scope/surfaces').rglob(
+            '*.py'
+        ),
+        *Path(
+            'packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/surface_registry'
+        ).rglob('*.py'),
+    )
+    issues = [
+        path.as_posix()
+        for path in authority_paths
+        if path.is_file() and forbidden_module in read_text(path, encoding='utf-8')
+    ]
+
+    assert issues == []
 
 
 def test_command_plane_module_lookup_resolves_canonical_modules() -> None:

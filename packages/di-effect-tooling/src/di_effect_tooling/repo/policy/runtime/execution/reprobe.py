@@ -64,6 +64,15 @@ _REPROBE_RULES: Tuple[_ReprobeRule, ...] = (
         'check_label': 'Reprobe CLI inventory check',
         'check_module': 'di_effect_tooling.repo.docs.governance.cli.runbook_inventory_check',
     },
+    {
+        'check_path': ('repo', 'quality-inventory', 'generate'),
+        'check_args': ('--check',),
+        'sync_label': 'Reprobe quality tooling inventory sync',
+        'sync_module': 'di_effect_tooling.repo.quality_tool_inventory.cli.generate',
+        'sync_args': (),
+        'check_label': 'Reprobe quality tooling inventory check',
+        'check_module': 'di_effect_tooling.repo.quality_tool_inventory.cli.generate',
+    },
 )
 
 # ============================================================================
