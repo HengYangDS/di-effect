@@ -9,40 +9,36 @@ from typing import Dict
 from typing import Optional
 from typing import Sequence
 
+from di_effect_compat.runtime.attrs import field
+from di_effect_compat.runtime.attrs import mutable
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
+@mutable
 class _RunState:
     """Mutable state shared across pre-push orchestration helpers."""
 
-    def __init__(
-        self,
-        *,
-        root: Path,
-        started_total: float,
-        host_mode: bool,
-        force_docker_mode: bool,
-        strict_mode: bool,
-        run_hardening: bool,
-    ) -> None:
-        self.root = root
-        self.started_total = started_total
-        self.host_mode = host_mode
-        self.force_docker_mode = force_docker_mode
-        self.strict_mode = strict_mode
-        self.run_hardening = run_hardening
-        self.changed_files: Optional[Sequence[str]] = None
-        self.template_checks_required: bool = True
-        self.full_policy_required: bool = False
-        self.governance_manifest_rel_path: Optional[str] = None
-        self.stage_seconds: Dict[str, float] = {
+    root: Path
+    started_total: float
+    host_mode: bool
+    force_docker_mode: bool
+    strict_mode: bool
+    run_hardening: bool
+    changed_files: Optional[Sequence[str]] = None
+    template_checks_required: bool = True
+    full_policy_required: bool = False
+    governance_manifest_rel_path: Optional[str] = None
+    stage_seconds: Dict[str, float] = field(
+        factory=lambda: {
             'docker_gate': 0.0,
             'serial_steps': 0.0,
             'template_steps': 0.0,
             'total': 0.0,
         }
+    )
 
 
 def _build_state(

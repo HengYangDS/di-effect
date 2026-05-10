@@ -9,6 +9,8 @@ from pathlib import Path
 from typing import List
 from typing import Tuple
 
+from tests._factories import repository_root
+
 # ============================================================================
 # Test Data
 # ============================================================================
@@ -32,22 +34,12 @@ _RESIDUAL_SCAN_ROOTS: Tuple[Path, ...] = (
 )
 
 # ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _repo_root() -> Path:
-    """Return the repository root."""
-    return Path(__file__).resolve().parents[5]
-
-
-# ============================================================================
 # Tests
 # ============================================================================
 
 
 def test_chronicle_package_boundaries_remain_docstring_only() -> None:
-    root = _repo_root()
+    root = repository_root()
 
     for rel_path in _PACKAGE_BOUNDARIES:
         tree = ast.parse(
@@ -62,7 +54,7 @@ def test_chronicle_package_boundaries_remain_docstring_only() -> None:
 
 
 def test_chronicle_shared_shell_stays_deleted_and_unreferenced() -> None:
-    root = _repo_root()
+    root = repository_root()
     violations: List[str] = []
     self_path = Path(__file__).resolve().relative_to(root)
 

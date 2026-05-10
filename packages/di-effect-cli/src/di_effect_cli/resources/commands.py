@@ -71,6 +71,11 @@ def build_resources_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
         '--root',
         help='Additional search root (repeatable).',
     )
+    targets_file_opt = typer.Option(
+        None,
+        '--targets-file',
+        help='File containing newline-delimited target paths.',
+    )
     strict_opt = typer.Option(
         False,
         '--strict/--no-strict',
@@ -145,13 +150,17 @@ def build_resources_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
 
     @resources.command('uris')
     def uris_command(
+        targets_file: Optional[Path] = targets_file_opt,
         paths: Optional[List[Path]] = typer.Argument(  # noqa: B008
             None,
             help='Optional files or directories to scan instead of the default repo scope.',
         ),
     ) -> None:
         """Validate resource URIs referenced in repo files."""
-        argv = [path.as_posix() for path in paths or []]
+        argv: List[str] = []
+        if targets_file is not None:
+            argv.extend(['--targets-file', targets_file.as_posix()])
+        argv.extend(path.as_posix() for path in paths or [])
         code = resource_uri_check.main(argv)
         if code != 0:
             raise typer.Exit(code)

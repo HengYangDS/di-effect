@@ -32,7 +32,7 @@ def test_resolve_activation_payload_for_scope_prefers_matching_manifest(
     payload, manifest_rel = payload_module.materialize_activation_manifest(
         tmp_path,
         paths=['packages/demo.py'],
-        output_path='var/tools/autonomous/cache/active-skills.json',
+        output_path='var/tools/autonomy/cache/active-skills.json',
     )
 
     loaded, source = module.resolve_activation_payload_for_scope(
@@ -56,7 +56,7 @@ def test_resolve_activation_payload_for_scope_recomputes_when_manifest_scope_dri
     payload_module.materialize_activation_manifest(
         tmp_path,
         paths=['packages/demo.py'],
-        output_path='var/tools/autonomous/cache/active-skills.json',
+        output_path='var/tools/autonomy/cache/active-skills.json',
     )
 
     loaded, source = module.resolve_activation_payload_for_scope(
@@ -64,7 +64,7 @@ def test_resolve_activation_payload_for_scope_recomputes_when_manifest_scope_dri
         paths=['docs/guide.md'],
         env={
             control_plane_env.ACTIVE_SKILL_MANIFEST_ENV: (
-                'var/tools/autonomous/cache/active-skills.json'
+                'var/tools/autonomy/cache/active-skills.json'
             )
         },
     )
@@ -146,14 +146,14 @@ def test_resolve_activation_payload_for_scope_fails_when_governance_facts_scope_
         tmp_path,
         paths=['packages/demo.py'],
         activation_payload=activation_payload,
-        output_path='var/tools/autonomous/cache/governance-facts.json',
+        output_path='var/tools/autonomy/cache/governance-facts.json',
     )
 
     with pytest.raises(
         RuntimeError,
         match=(
             'governance-facts authority is required for activation scope resolution but '
-            'var/tools/autonomous/cache/governance-facts.json covers packages/demo.py instead '
+            'var/tools/autonomy/cache/governance-facts.json covers packages/demo.py instead '
             'of docs/guide.md'
         ),
     ):
@@ -185,7 +185,7 @@ def test_resolve_activation_payload_for_scope_prefers_governance_facts_manifest(
         tmp_path,
         paths=['packages/demo.py'],
         activation_payload=activation_payload,
-        output_path='var/tools/autonomous/cache/governance-facts.json',
+        output_path='var/tools/autonomy/cache/governance-facts.json',
     )
 
     loaded, source = module.resolve_activation_payload_for_scope(
@@ -214,7 +214,7 @@ def test_resolve_activation_payload_for_scope_result_prefers_governance_facts_ma
         tmp_path,
         paths=['packages/demo.py'],
         activation_payload=activation_payload,
-        output_path='var/tools/autonomous/cache/governance-facts.json',
+        output_path='var/tools/autonomy/cache/governance-facts.json',
     )
 
     result = module.resolve_activation_payload_for_scope_result(
@@ -274,7 +274,7 @@ def test_resolve_activation_payload_for_scope_result_fails_for_invalid_governanc
         tmp_path,
         paths=['packages/demo.py'],
         activation_payload=activation_payload,
-        output_path='var/tools/autonomous/cache/governance-facts.json',
+        output_path='var/tools/autonomy/cache/governance-facts.json',
     )
     manifest_path = tmp_path / governance_manifest_rel
     written = load_json_mapping_file(manifest_path)
@@ -317,7 +317,7 @@ def test_load_activation_payload_normalizes_governance_manifest_projection(
         tmp_path,
         paths=['packages/demo.py'],
         activation_payload=activation_payload,
-        output_path='var/tools/autonomous/cache/governance-facts.json',
+        output_path='var/tools/autonomy/cache/governance-facts.json',
     )
 
     facts = module.load_activation_control_plane_facts(

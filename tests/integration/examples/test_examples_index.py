@@ -8,6 +8,8 @@ from pathlib import Path
 
 import pytest
 
+from tests._factories import repository_root
+
 # ============================================================================
 # Test Data
 # ============================================================================
@@ -20,7 +22,7 @@ pytestmark = pytest.mark.integration
 
 
 def test_examples_readme_lists_files() -> None:
-    root = Path(__file__).resolve().parents[3]
+    root = repository_root()
     examples_dir = root / 'examples'
     readme_path = examples_dir / 'README.md'
 

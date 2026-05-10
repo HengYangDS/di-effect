@@ -4,17 +4,7 @@
 # Imports
 # ============================================================================
 
-from pathlib import Path
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _repo_root() -> Path:
-    """Return the repository root."""
-    return Path(__file__).resolve().parents[5]
-
+from tests._factories import repository_root
 
 # ============================================================================
 # Tests
@@ -22,7 +12,7 @@ def _repo_root() -> Path:
 
 
 def test_changed_test_impact_map_surfaces_are_retired() -> None:
-    root = _repo_root()
+    root = repository_root()
 
     assert (root / '.config' / 'ci' / 'test-impact-map.toml').exists() is False
     assert (root / '.config' / 'ci' / 'test-impact-map.json').exists() is False

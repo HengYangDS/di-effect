@@ -102,10 +102,10 @@ def test_materialize_governance_facts_manifest_writes_canonical_payload(tmp_path
         tmp_path,
         paths=['docs/guide.md'],
         activation_payload=activation_payload,
-        output_path='var/tools/autonomous/cache/governance-facts.json',
+        output_path='var/tools/autonomy/cache/governance-facts.json',
     )
 
-    assert manifest_rel == 'var/tools/autonomous/cache/governance-facts.json'
+    assert manifest_rel == 'var/tools/autonomy/cache/governance-facts.json'
     assert payload['summary'] == {
         'path_count': 1,
         'activation_skill_count': 1,
@@ -145,7 +145,7 @@ def test_load_governance_facts_payload_normalizes_and_matches_paths(tmp_path: Pa
             ],
             'summary': {'skill_count': 1, 'unmatched_path_count': 0},
         },
-        output_path='var/tools/autonomous/cache/governance-facts.json',
+        output_path='var/tools/autonomy/cache/governance-facts.json',
     )
 
     loaded = manifest_module.load_governance_facts_payload(
@@ -170,7 +170,7 @@ def test_load_governance_fact_paths_returns_optional_scope(tmp_path: Path) -> No
         tmp_path,
         paths=[' docs/guide.md ', r'packages\\demo.py'],
         activation_payload={'skills': []},
-        output_path='var/tools/autonomous/cache/governance-facts.json',
+        output_path='var/tools/autonomy/cache/governance-facts.json',
     )
 
     loaded_paths = manifest_module.load_governance_fact_paths(
@@ -204,7 +204,7 @@ def test_load_governance_facts_control_plane_facts_projects_canonical_summary(
             ],
             'summary': {'skill_count': 1, 'unmatched_path_count': 0},
         },
-        output_path='var/tools/autonomous/cache/governance-facts.json',
+        output_path='var/tools/autonomy/cache/governance-facts.json',
     )
 
     facts = manifest_module.load_governance_facts_control_plane_facts(
@@ -247,7 +247,7 @@ def test_materialize_governance_facts_manifest_includes_active_directive_when_pr
         tmp_path,
         paths=['docs/guide.md'],
         activation_payload={},
-        output_path='var/tools/autonomous/cache/governance-facts.json',
+        output_path='var/tools/autonomy/cache/governance-facts.json',
     )
 
     directive = _mapping_value(payload, 'directive')
@@ -333,7 +333,7 @@ def test_resolve_governance_directive_for_scope_prefers_matching_governance_fact
         tmp_path,
         paths=['docs/guide.md'],
         activation_payload={},
-        output_path='var/tools/autonomous/cache/governance-facts.json',
+        output_path='var/tools/autonomy/cache/governance-facts.json',
     )
 
     directive, source = directive_module.resolve_governance_directive_for_scope(
@@ -359,7 +359,7 @@ def test_resolve_governance_facts_for_scope_prefers_matching_manifest(
             'skills': [],
             'unmatched_paths': [],
         },
-        output_path='var/tools/autonomous/cache/governance-facts.json',
+        output_path='var/tools/autonomy/cache/governance-facts.json',
     )
 
     resolved, source, activation_source, directive_source = (

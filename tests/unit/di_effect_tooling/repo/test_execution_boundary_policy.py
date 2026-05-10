@@ -11,6 +11,7 @@ import pytest
 
 import di_effect_tooling.repo.policy.checks.surfaces.execution._boundary.policy.loading as execution_boundary_policy
 from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_ENTRYPOINT_PATHS
+from tests._factories import repository_root
 from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
@@ -200,7 +201,7 @@ def test_apply_payload_defaults_missing_hooks_to_empty_tuples() -> None:
 
 
 def test_commit_msg_hook_uses_canonical_control_plane_git_policy_path() -> None:
-    root = Path(__file__).resolve().parents[4]
+    root = repository_root()
     text = (root / '.githooks' / '_commit_msg' / 'entrypoint.py').read_text(encoding='utf-8')
 
     assert ".config' / 'tooling' / 'control_plane' / 'git.toml'" in text

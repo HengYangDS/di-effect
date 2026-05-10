@@ -16,6 +16,7 @@ from typing import Tuple
 
 from di_effect_compat.runtime.attrs import field
 from di_effect_compat.runtime.attrs import frozen
+from di_effect_compat.runtime.attrs import mutable
 from di_effect_core.graph.kernel.graph import GraphKernel
 from di_effect_core.graph.kernel.models import GraphEdge
 from di_effect_core.graph.kernel.models import GraphNode
@@ -52,12 +53,11 @@ class LineageEdge:
         object.__setattr__(self, 'metadata', dict(self.metadata))
 
 
+@mutable
 class LineageGraph:
     """In-memory lineage graph with upstream and downstream lookups."""
 
-    def __init__(self) -> None:
-        """Initialize an empty lineage graph."""
-        self._kernel = GraphKernel()
+    _kernel: GraphKernel = field(factory=GraphKernel)
 
     def add_edge(self, edge: LineageEdge) -> None:
         """Add one lineage edge to the graph."""

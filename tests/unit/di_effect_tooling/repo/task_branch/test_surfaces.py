@@ -9,6 +9,8 @@ from pathlib import Path
 from typing import List
 from typing import Tuple
 
+from tests._factories import repository_root
+
 # ============================================================================
 # Test Data
 # ============================================================================
@@ -51,22 +53,12 @@ _IMPLEMENTATION_MODULES: Tuple[Path, ...] = (
 )
 
 # ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _repo_root() -> Path:
-    """Return the repository root."""
-    return Path(__file__).resolve().parents[5]
-
-
-# ============================================================================
 # Tests
 # ============================================================================
 
 
 def test_task_branch_package_boundaries_remain_docstring_only() -> None:
-    root = _repo_root()
+    root = repository_root()
 
     for rel_path in _PACKAGE_BOUNDARIES:
         tree = ast.parse(
@@ -81,7 +73,7 @@ def test_task_branch_package_boundaries_remain_docstring_only() -> None:
 
 
 def test_task_branch_modules_do_not_declare_export_noise() -> None:
-    root = _repo_root()
+    root = repository_root()
     violations: List[str] = []
 
     for rel_path in _IMPLEMENTATION_MODULES:

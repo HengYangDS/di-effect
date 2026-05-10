@@ -10,19 +10,8 @@ import pytest
 
 import di_effect_tooling.repo.policy.checks.surfaces.execution.boundary as boundary_module
 import di_effect_tooling.repo.policy.checks.surfaces.execution.repo_python_subprocess_env as module
+from tests._factories import repository_root
 from tests._factories import write_text_fixture
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _repo_root() -> Path:
-    for parent in Path(__file__).resolve().parents:
-        if (parent / 'repo_path_bootstrap.py').is_file():
-            return parent
-    raise RuntimeError('Unable to locate repo root for real-file regression test.')
-
 
 # ============================================================================
 # Tests
@@ -280,4 +269,4 @@ def test_collect_execution_boundary_issues_includes_repo_python_subprocess_env_i
 
 
 def test_repo_has_no_repo_python_subprocesses_without_explicit_env() -> None:
-    assert module.collect_repo_python_subprocess_env_issues(_repo_root()) == []
+    assert module.collect_repo_python_subprocess_env_issues(repository_root()) == []

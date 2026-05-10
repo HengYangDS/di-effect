@@ -27,6 +27,8 @@ from cachetools import LRUCache
 from cachetools import TTLCache
 from typing_extensions import Protocol
 
+from di_effect_compat.runtime.attrs import field
+from di_effect_compat.runtime.attrs import mutable
 from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.concurrency.asyncio import get_loop_resource
 from di_effect_core.result.base import Result
@@ -308,12 +310,11 @@ def memoize(func: Callable) -> Callable:
     return cast(Callable[..., object], cached(maxsize=sys.maxsize, strategy='lru')(func))
 
 
+@mutable
 class CacheInvalidator:
     """Helper for cache invalidation patterns."""
 
-    def __init__(self) -> None:
-        """Initialize invalidator."""
-        self.caches = {}
+    caches: dict = field(factory=dict)
 
     def register(self, namespace: str) -> Callable:
         """Register a cached function in a namespace."""

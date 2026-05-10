@@ -17,6 +17,8 @@ from typing import List
 from typing import Mapping
 from typing import Optional
 
+from di_effect_compat.runtime.attrs import field
+from di_effect_compat.runtime.attrs import frozen
 from di_effect_stdlib.casting.core import cast
 from di_effect_stdlib.config._env_support import _cast_list_items
 from di_effect_stdlib.config._env_support import _get_env_collection
@@ -29,18 +31,12 @@ from di_effect_stdlib.constants.strings import DEFAULT_DELIMITER
 # ============================================================================
 
 
+@frozen
 class EnvReader:
     """Read environment values from a mapping."""
 
-    def __init__(
-        self,
-        environ: Optional[Mapping[str, str]] = None,
-        *,
-        case_insensitive: bool = True,
-    ) -> None:
-        """Initialize an environment reader."""
-        self._environ = environ
-        self._case_insensitive = case_insensitive
+    _environ: Optional[Mapping[str, str]] = None
+    _case_insensitive: bool = field(default=True, converter=bool)
 
     def _get_scalar(self, key: str, default: object, value_type: type) -> object:
         """Read one scalar environment value from the reader mapping."""

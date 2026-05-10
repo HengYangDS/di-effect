@@ -4,14 +4,15 @@
 # Imports
 # ============================================================================
 
-from pathlib import Path
 from typing import List
+
+from tests._factories import repository_root
 
 # ============================================================================
 # Test Data
 # ============================================================================
 
-_REPO_ROOT = Path(__file__).resolve().parents[6]
+_REPO_ROOT = repository_root()
 _SURFACE_ROOT = (
     _REPO_ROOT
     / 'packages'

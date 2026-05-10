@@ -5,25 +5,21 @@
 # ============================================================================
 
 import ast
-from pathlib import Path
 from typing import Any
 from typing import Dict
 from typing import List
 from typing import Optional
+
+from tests._factories import repository_root
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _repo_root() -> Path:
-    """Return the current repository root."""
-    return Path(__file__).resolve().parents[4]
-
-
 def _parse_module(rel_path: str) -> ast.Module:
     """Parse one tracked repo-relative Python module."""
-    root = _repo_root()
+    root = repository_root()
     path = root / rel_path
     return ast.parse(path.read_text(encoding='utf-8'), filename=rel_path)
 

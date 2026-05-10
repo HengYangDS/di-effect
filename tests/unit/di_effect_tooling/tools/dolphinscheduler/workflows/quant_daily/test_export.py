@@ -10,6 +10,7 @@ import pytest
 
 import di_effect_tooling.tools.dolphinscheduler.workflows.quant_daily.export as module
 from tests._factories import capture_run_local_prepared_command
+from tests._factories import repository_root
 from tests._namespace import TestNamespace
 from tests.unit.di_effect_tooling.support.reporting import silence_emit_lines
 
@@ -54,7 +55,7 @@ def test_run_delegates_through_prepared_command(monkeypatch: pytest.MonkeyPatch)
 
 
 def test_dolphinscheduler_package_command_does_not_use_retired_entrypoint() -> None:
-    root = Path(__file__).resolve().parents[7]
+    root = repository_root()
     offenders = []
     token = ''.join(('apply_', 'cli_', 'options('))
     command_root = (
@@ -123,7 +124,7 @@ def test_run_exports_precompiled_source(monkeypatch: pytest.MonkeyPatch, tmp_pat
 
 
 def test_tools_dolphinscheduler_flows_delegate_through_compiled_projection_surfaces() -> None:
-    root = Path(__file__).resolve().parents[7]
+    root = repository_root()
     command_root = (
         root
         / 'packages'

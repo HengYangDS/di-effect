@@ -29,6 +29,8 @@ from typing import TypeVar
 from typing import Union
 from typing import cast
 
+from di_effect_compat.runtime.attrs import field
+from di_effect_compat.runtime.attrs import mutable
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Success
 from di_effect_core.result.predicates import is_result_instance
@@ -121,19 +123,21 @@ async def map_async(
     return await gather_with_limit(coros, limit=limit)
 
 
+@mutable
 class BatchExecutor:
     """Batch executor for async tasks with concurrency control."""
 
-    def __init__(self, max_concurrent: int = 10) -> None:
-        """Initialize the executor."""
-        self.max_concurrent = max_concurrent
-        self._semaphores = weakref.WeakKeyDictionary()
-        self._semaphores_lock = threading.Lock()
-        self._stats = {
+    max_concurrent: int = 10
+    _semaphores: weakref.WeakKeyDictionary = field(factory=weakref.WeakKeyDictionary, init=False)
+    _semaphores_lock: threading.Lock = field(factory=threading.Lock, init=False)
+    _stats: Dict[str, int] = field(
+        init=False,
+        factory=lambda: {
             'total': 0,
             'successful': 0,
             'failed': 0,
-        }
+        },
+    )
 
     def _get_semaphore(self) -> asyncio.Semaphore:
         """Return the active loop-local semaphore."""

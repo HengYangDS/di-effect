@@ -29,6 +29,7 @@ import di_effect_tooling.repo.section_governance.runtime.targets as section_gove
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_ENTRYPOINT_PATHS
 from di_effect_tooling.repo.layout.githooks import GITHOOK_PRIVATE_NAMESPACE_PATHS
+from tests._factories import repository_root
 from tests._githooks import HOOK_REPO_SETTINGS_SURFACE_MODULE_PATH
 from tests._githooks import load_repo_githook_module
 
@@ -86,11 +87,6 @@ _OLD_HOOK_OPERATOR_ENVS = (
 # ============================================================================
 
 
-def _repo_root() -> Path:
-    """Return the current repository root."""
-    return Path(__file__).resolve().parents[4]
-
-
 def _tracked_githook_python_files(root: Path) -> List[Path]:
     """Return tracked `.githooks/**/*.py` files in stable order."""
     return sorted(
@@ -127,7 +123,7 @@ def _expected_githook_python_profile(path: Path) -> str:
 
 
 def test_tracked_githook_entrypoints_satisfy_section_governance_profile() -> None:
-    root = _repo_root()
+    root = repository_root()
     policy = section_governance_policy.load_policy(
         root / section_governance_policy.SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH
     )
@@ -151,7 +147,7 @@ def test_tracked_githook_entrypoints_satisfy_section_governance_profile() -> Non
 
 
 def test_tracked_githook_python_files_satisfy_githook_section_governance_profiles() -> None:
-    root = _repo_root()
+    root = repository_root()
     policy = section_governance_policy.load_policy(
         root / section_governance_policy.SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH
     )
@@ -175,7 +171,7 @@ def test_tracked_githook_python_files_satisfy_githook_section_governance_profile
 
 
 def test_tracked_githook_surfaces_satisfy_exclusive_profile_closure() -> None:
-    root = _repo_root()
+    root = repository_root()
     policy = section_governance_policy.load_policy(
         root / section_governance_policy.SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH
     )
@@ -188,7 +184,7 @@ def test_tracked_githook_surfaces_satisfy_exclusive_profile_closure() -> None:
 
 
 def test_tracked_githook_package_boundaries_remain_docstring_only() -> None:
-    root = _repo_root()
+    root = repository_root()
 
     for path in _tracked_githook_python_files(root):
         if path.name != '__init__.py':
@@ -204,7 +200,7 @@ def test_tracked_githook_package_boundaries_remain_docstring_only() -> None:
 
 
 def test_tracked_githook_private_modules_do_not_declare_export_noise() -> None:
-    root = _repo_root()
+    root = repository_root()
     violations: List[str] = []
 
     for path in _tracked_githook_python_files(root):
@@ -221,13 +217,13 @@ def test_tracked_githook_private_modules_do_not_declare_export_noise() -> None:
 
 
 def test_tracked_top_level_githook_python_files_match_layout_policy() -> None:
-    assert githook_layout_check.collect_githook_layout_issues(_repo_root()) == []
+    assert githook_layout_check.collect_githook_layout_issues(repository_root()) == []
 
 
 def test_tracked_githook_entrypoints_match_execution_surface_private_access_policy() -> None:
     assert (
         execution_surface_private_access_check.collect_execution_surface_private_access_issues(
-            _repo_root(),
+            repository_root(),
             list(GITHOOK_EXTENSIONLESS_ENTRYPOINT_PATHS),
         )
         == []
@@ -235,7 +231,7 @@ def test_tracked_githook_entrypoints_match_execution_surface_private_access_poli
 
 
 def test_tracked_top_level_githook_surfaces_avoid_alias_boundary_findings() -> None:
-    root = _repo_root()
+    root = repository_root()
 
     for path in GITHOOK_EXTENSIONLESS_ENTRYPOINT_PATHS:
         rel_path = path.as_posix()
@@ -246,7 +242,7 @@ def test_tracked_top_level_githook_surfaces_avoid_alias_boundary_findings() -> N
 
 
 def test_tracked_githook_private_namespace_modules_avoid_alias_boundary_findings() -> None:
-    root = _repo_root()
+    root = repository_root()
 
     for path in _tracked_githook_python_files(root):
         if len(path.parts) < 3:
@@ -259,7 +255,7 @@ def test_tracked_githook_private_namespace_modules_avoid_alias_boundary_findings
 
 
 def test_tracked_githook_surfaces_avoid_compatibility_marker_findings() -> None:
-    root = _repo_root()
+    root = repository_root()
     line_map = {}
     rel_paths = [path.as_posix() for path in _tracked_top_level_githook_files(root)]
     rel_paths.extend(path.as_posix() for path in _tracked_githook_python_files(root))
@@ -272,7 +268,7 @@ def test_tracked_githook_surfaces_avoid_compatibility_marker_findings() -> None:
 
 
 def test_tracked_githooks_use_single_operator_switch() -> None:
-    text = _tracked_githook_text(_repo_root())
+    text = _tracked_githook_text(repository_root())
     env_tokens = set(re.findall(r'DI_EFFECT_[A-Z0-9_]+', text))
 
     assert 'DI_EFFECT_HOOKS' in env_tokens
@@ -357,18 +353,18 @@ def test_hook_repo_settings_surface_loads_canonical_parser() -> None:
 
 
 def test_tracked_githooks_satisfy_execution_boundary_markers() -> None:
-    assert execution_boundary_check.collect_execution_boundary_issues(_repo_root()) == []
+    assert execution_boundary_check.collect_execution_boundary_issues(repository_root()) == []
 
 
 def test_tracked_githook_directories_exist() -> None:
-    root = _repo_root()
+    root = repository_root()
 
     for path in GITHOOK_PRIVATE_NAMESPACE_PATHS:
         assert (root / path).is_dir()
 
 
 def test_tracked_top_level_githook_files_match_canonical_surface_sets() -> None:
-    root = _repo_root()
+    root = repository_root()
     expected_files = sorted(
         [
             Path('.githooks/README.md'),
@@ -381,7 +377,7 @@ def test_tracked_top_level_githook_files_match_canonical_surface_sets() -> None:
 
 
 def test_tracked_githooks_readme_satisfies_doc_contract() -> None:
-    root = _repo_root()
+    root = repository_root()
     rel_path = '.githooks/README.md'
     payload = load_toml_mapping(root / 'docs/_meta/contracts.toml')
     contracts = [item for item in payload.get('contracts', []) if isinstance(item, dict)]
@@ -399,7 +395,7 @@ def test_tracked_githooks_readme_satisfies_doc_contract() -> None:
 
 
 def test_tracked_githooks_readme_mentions_canonical_layout_surfaces() -> None:
-    text = (_repo_root() / '.githooks/README.md').read_text(encoding='utf-8')
+    text = (repository_root() / '.githooks/README.md').read_text(encoding='utf-8')
 
     assert '.githooks/<hook-name>' in text
     assert '.githooks/*.py' in text
@@ -410,13 +406,13 @@ def test_tracked_githooks_readme_mentions_canonical_layout_surfaces() -> None:
 
 
 def test_tracked_githooks_readme_mentions_layout_enforcement_entrypoints() -> None:
-    text = (_repo_root() / '.githooks/README.md').read_text(encoding='utf-8')
+    text = (repository_root() / '.githooks/README.md').read_text(encoding='utf-8')
 
     assert 'di-effect repo check layout githooks' in text
 
 
 def test_tracked_githooks_readme_avoids_noncanonical_module_invocation_examples() -> None:
-    text = (_repo_root() / '.githooks/README.md').read_text(encoding='utf-8')
+    text = (repository_root() / '.githooks/README.md').read_text(encoding='utf-8')
 
     assert 'python -m' not in text
 
@@ -424,7 +420,7 @@ def test_tracked_githooks_readme_avoids_noncanonical_module_invocation_examples(
 def test_tracked_githooks_readme_satisfies_path_guidance() -> None:
     assert (
         doc_navigation_check._collect_scoped_path_guidance_issues(  # noqa: SLF001
-            _repo_root(),
+            repository_root(),
             targets=('.githooks/README.md',),
         )
         == []

@@ -4,10 +4,11 @@
 
 ## Context
 
-Kernel-convergence proof runtime is dominated by repeated file-local work. The slow paths in this
-batch were strict mdformat, full module-layout checks, command-literal scanning, and import-style
-scanning. The checks are semantically simple at the file level, but the previous implementations
-paid repeated setup and per-line scan costs across the whole repository.
+Kernel-convergence proof runtime is dominated by repeated file-local work and repeated command-plane
+startup. The slow paths in this batch were strict mdformat, full module-layout checks,
+command-literal scanning, import-style scanning, and CLI smoke. The checks are semantically simple
+at the file or command-entry level, but the previous implementations paid repeated setup, per-line
+scan, parse, or Python startup costs across the whole repository.
 
 The repository also rejects host-specific bootstrap truth. That matters for Git hook entrypoints:
 keeping a public facade in `.githooks/_hook/repo/loading.py` made extensionless hook scripts depend
@@ -66,16 +67,30 @@ on a private helper package even though the bootstrap need is tiny and local to 
   parent process because they reason across the selected path set.
 - Command-literal scanning reads text once with the governed text-boundary helper and applies a
   conservative content prefilter before expensive per-line pattern scans.
+- Public import, private-symbol, and module-dependency checks apply conservative whole-file token
+  prefilters before line-level or AST scanning so files that cannot produce diagnostics avoid parse
+  work.
+- Python portability authority scans apply the same pattern with canonical authority and retired
+  alias tokens before wrapper AST analysis.
 - Import-style scanning skips files that contain no `from` import token before markdown/code
   specific scanning, and full scans may use the same host-scaled process chunking pattern as other
   file-local proof lanes.
-- CLI smoke uses a dynamic large-scope worker default that can modestly exceed CPU count for
-  subprocess-startup-bound checks, while small and medium scopes keep conservative caps and every
-  run remains capped by entry count plus the explicit environment override.
+- CLI smoke uses a dynamic large-scope worker default tuned for process-batch command-plane probes.
+  Large scopes reserve host CPU capacity and keep a hard cap because each worker initializes a
+  reusable command-plane runtime; small and medium scopes keep conservative caps, and every run
+  remains capped by entry count plus the explicit environment override.
+- CLI smoke command-plane probes can run through process-batch workers that initialize the Typer
+  command-plane runtime once per worker chunk. Timeout-bound runs and non-command-plane entries keep
+  the isolated subprocess path, batch workers reset cwd/environment around each probe, and batch
+  worker failures fall back to isolated entry checks.
 - Text-boundary collectors use narrower source filters for JSON file-write and retired-module
   surface checks so they avoid parsing files that cannot contain those issue families.
 - Hook entrypoints inline only the minimal import-path setup they require. This deliberately
   duplicates a tiny bootstrap block to avoid retaining an authority-confusing facade.
+- Hook runtime cache and lock paths use the registered `var/tools/autonomy/` runtime subject instead
+  of recreating the non-canonical `var/tools/autonomous/` tree during policy runs.
+- Opportunity artifact commands construct JSON and Markdown outputs as canonical artifact
+  projections, so check and write modes share one comparison/rendering path and one report contract.
 - IDE settings sync refreshes the Git index after writes, and tests inject the Git runner so the
   behavior is covered without shelling out in unit tests.
 - Pytest retained report finalization accepts terminal reporter stats and uses them as the public
@@ -92,6 +107,10 @@ on a private helper package even though the bootstrap need is tiny and local to 
 - Content prefilters can create false negatives if triggers are incomplete. Mitigation: trigger
   tokens are deliberately broader than the final regex rules and focused tests cover governed
   command-literal behavior.
+- CLI smoke worker reuse can expose hidden assumptions that each command owns a real process
+  stdout/stderr or mutable process state. Mitigation: batch workers capture text plus binary
+  `.buffer` writes, reset cwd/environment around each probe, and retain the old isolated subprocess
+  path for timeout-bound runs and worker infrastructure failures.
 - Inlined hook bootstrap repeats a small code block. Mitigation: this is intentional because it
   keeps each extensionless hook entrypoint self-contained and avoids another public facade.
 
@@ -102,8 +121,9 @@ on a private helper package even though the bootstrap need is tiny and local to 
 - Land runtime optimizations for strict mdformat, module layout, command literals, and import style.
 - Land hook bootstrap hardening and remove the public hook-loading function.
 - Land IDE sync Git-index refresh and pytest retained-count fixes with unit tests.
-- Run focused unit tests and changed/full governance profiles, including CLI smoke no-cache coverage
-  for the dynamic worker default.
+- Run focused unit tests and changed/full governance profiles, including CLI smoke no-cache
+  coverage, cache-hit coverage, batch-disabled fallback coverage, and worker-count timing sweeps for
+  the dynamic worker default.
 - Inspect timing reports for remaining hotspots after this batch.
 
 ---

@@ -70,6 +70,28 @@ def test_collect_private_symbol_access_issues_ignores_missing_targets(tmp_path: 
     assert issues == []
 
 
+def test_collect_private_symbol_access_issues_skips_files_without_private_attr_token(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    package_root = tmp_path / 'packages' / 'sample' / 'src' / 'sample'
+    target = package_root / 'consumer.py'
+    write_text_fixture(target, 'import other as other_module\nother_module.public()\n')
+
+    def _unexpected_parse(_text: str) -> object:
+        raise AssertionError('AST parse should be skipped when no private attr token exists')
+
+    monkeypatch.setattr(module.ast, 'parse', _unexpected_parse)
+
+    issues = module._collect_private_symbol_access_issues(  # noqa: SLF001
+        tmp_path,
+        {'sample': package_root},
+        [target],
+    )
+
+    assert issues == []
+
+
 def test_compute_private_symbol_access_fingerprint_tracks_full_scope_files(
     tmp_path: Path,
 ) -> None:

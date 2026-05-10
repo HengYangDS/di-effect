@@ -19,6 +19,8 @@ from di_effect_adapters.integrations.dependencies import adapter_optional_depend
 from di_effect_adapters.integrations.dependencies import require_adapter_dependency
 from di_effect_adapters.integrations.registry import DEPENDENCY_KAFKA
 from di_effect_adapters.messaging.payload import serialize_event
+from di_effect_compat.runtime.attrs import field
+from di_effect_compat.runtime.attrs import frozen
 from di_effect_contracts.events import Event
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import require_callable
@@ -60,13 +62,12 @@ def kafka_publish_event(
     return send(normalized_topic, value=payload, key=key, headers=headers)
 
 
+@frozen
 class KafkaEventPublisher:
     """Kafka event publisher wrapper."""
 
-    def __init__(self, producer: object, *, topic: str) -> None:
-        """Initialize a Kafka event publisher."""
-        self._producer = producer
-        self._topic = normalize_non_empty_str(topic, field='topic')
+    _producer: object
+    _topic: str = field(converter=lambda topic: normalize_non_empty_str(topic, field='topic'))
 
     def publish(self, event: Event) -> object:
         """Publish an event to Kafka."""

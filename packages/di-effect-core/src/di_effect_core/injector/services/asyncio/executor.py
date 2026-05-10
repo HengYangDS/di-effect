@@ -17,6 +17,7 @@ from typing import Mapping
 from typing import Union
 from typing import cast
 
+from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.computation.core import Computation
 from di_effect_core.events.payloads import computation_event
 from di_effect_core.exceptions.configuration.violation import ContractError
@@ -33,17 +34,12 @@ from di_effect_core.scope.manager import current_scope_name
 # ============================================================================
 
 
+@frozen
 class AsyncExecutor:
     """Async execution helpers bound to an injector context."""
 
-    def __init__(
-        self,
-        ctx: AsyncInjectorContext,
-        resolver: _AsyncResolveOps,
-    ) -> None:
-        """Initialize the async executor."""
-        self._ctx = ctx
-        self._resolver = resolver
+    _ctx: AsyncInjectorContext
+    _resolver: _AsyncResolveOps
 
     async def run(
         self,

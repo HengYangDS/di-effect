@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-from pathlib import Path
 from typing import List
 
 import pytest
@@ -15,26 +14,13 @@ import di_effect_data.metadata.keys.resource as resource_keys
 from di_effect_data.metadata.registry.catalog import MetadataRegistry
 from di_effect_data.metadata.registry.defaults import DEFAULT_METADATA_REGISTRY
 from di_effect_data.metadata.registry.defaults import load_policy_registry
+from tests._factories import repository_root
 
 # ============================================================================
 # Test Data
 # ============================================================================
 
 _RESOURCE_TYPE_VALUE_CONSTANTS = frozenset({'RESOURCE_TYPE_DDB', 'RESOURCE_TYPE_SQL'})
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _repo_root() -> Path:
-    root = Path(__file__).resolve()
-    while root != root.parent:
-        if (root / 'pyproject.toml').exists():
-            return root
-        root = root.parent
-    raise RuntimeError('repo root not found')
-
 
 # ============================================================================
 # Tests
@@ -55,7 +41,7 @@ def test_default_registry_contains_profiles_and_keys() -> None:
 
 def test_load_policy_registry_from_path() -> None:
     registry_path = (
-        _repo_root()
+        repository_root()
         / 'packages'
         / 'di-effect-data'
         / 'src'

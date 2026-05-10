@@ -13,6 +13,7 @@ Boundary: CLI surface only; authority detection and policy loading stay package-
 import ast
 from pathlib import Path
 from typing import Dict
+from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Set
@@ -93,6 +94,25 @@ def _matches_retired_alias_target(target: str) -> bool:
     )
 
 
+def _authority_source_tokens() -> Tuple[str, ...]:
+    tokens: List[str] = []
+    tokens.extend(_RETIRED_ALIAS_MODULE_PREFIXES)
+    tokens.extend(_RETIRED_ALIAS_TOKENS)
+    for target in CANONICAL_TARGETS:
+        token = str(target or '').strip()
+        if not token:
+            continue
+        tokens.append(token)
+        module, separator, _symbol = token.rpartition('.')
+        if separator and module:
+            tokens.append(module)
+    return tuple(dict.fromkeys(item for item in tokens if item))
+
+
+def _source_has_any_token(source: str, tokens: Iterable[str]) -> bool:
+    return any(token in source for token in tokens)
+
+
 def _retired_alias_issue(rel: str, line_no: int, local_name: str, target: str) -> str:
     return f'retired_capability_alias:{rel}:{line_no}:{local_name}->{target}'
 
@@ -152,27 +172,49 @@ def _resolve_wrapper_target(
     return _resolve_wrapper_target(target, passthrough_targets, resolving=active)
 
 
-def _collect_wrappers(root: Path) -> Tuple[Dict[str, str], List[str]]:
-    wrappers: Dict[str, str] = {}
-    issues: List[str] = []
-    for path in _iter_scan_paths(root):
-        if not path.is_file():
-            continue
-        rel = relative_posix_path_or_empty(root, path)
-        try:
-            text = read_text(path, encoding='utf-8')
-        except FileNotFoundError:
-            continue
-        try:
-            tree = ast.parse(text, filename=rel)
-        except SyntaxError as exc:
-            issues.append(
+def _parse_authority_candidate(
+    root: Path,
+    path: Path,
+    *,
+    source_tokens: Tuple[str, ...],
+) -> Tuple[str, Optional[ast.Module], List[str]]:
+    rel = relative_posix_path_or_empty(root, path)
+    try:
+        text = read_text(path, encoding='utf-8')
+    except FileNotFoundError:
+        return rel, None, []
+    if not _source_has_any_token(text, source_tokens):
+        return rel, None, []
+    try:
+        return rel, ast.parse(text, filename=rel), []
+    except SyntaxError as exc:
+        return (
+            rel,
+            None,
+            [
                 'parse_error:{}:{}:{}'.format(
                     rel,
                     int(exc.lineno or 1),
                     str(exc.msg or 'syntax error'),
                 )
-            )
+            ],
+        )
+
+
+def _collect_wrappers(root: Path) -> Tuple[Dict[str, str], List[str]]:
+    wrappers: Dict[str, str] = {}
+    issues: List[str] = []
+    source_tokens = _authority_source_tokens()
+    for path in _iter_scan_paths(root):
+        if not path.is_file():
+            continue
+        rel, tree, parse_issues = _parse_authority_candidate(
+            root,
+            path,
+            source_tokens=source_tokens,
+        )
+        issues.extend(parse_issues)
+        if tree is None:
             continue
         issues.extend(_retired_alias_issues(tree, rel=rel))
         aliases = module_import_aliases(tree, include_relative=False)

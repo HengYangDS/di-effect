@@ -265,6 +265,8 @@ def _file_module_scope_violations(
         return source_context
     rel, source_scope, allowed_target_ids = source_context
     text = read_text(path, encoding='utf-8', errors='ignore')
+    if 'import' not in text:
+        return set()
     try:
         tree = ast.parse(text)
     except SyntaxError:

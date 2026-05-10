@@ -4,27 +4,11 @@
 # Imports
 # ============================================================================
 
-from pathlib import Path
-
 import di_effect_tooling.repo.runtime.surface_registry.catalog as registry
 import di_effect_tooling.repo.runtime.surface_registry.module_paths as module_paths
 import di_effect_tooling.repo.runtime.surface_registry.policy_surfaces as governance_surfaces
 import di_effect_tooling.repo.runtime.surface_registry.projection as module
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _repo_root() -> Path:
-    """Return repository root by walking to the bootstrap marker."""
-    path = Path(__file__).resolve()
-    for parent in path.parents:
-        if (parent / 'repo_path_bootstrap.py').is_file():
-            return parent
-    message = f'Unable to locate repo root from {path}'
-    raise RuntimeError(message)
-
+from tests._factories import repository_root
 
 # ============================================================================
 # Tests
@@ -70,7 +54,7 @@ def test_tracked_package_cli_surface_modules_are_canonical_sources_only() -> Non
 
 
 def test_repo_policy_check_cli_surfaces_are_inventoried_as_canonical_sources() -> None:
-    root = _repo_root()
+    root = repository_root()
     cli_root = root / 'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli'
     missing = sorted(
         path.relative_to(root).as_posix()

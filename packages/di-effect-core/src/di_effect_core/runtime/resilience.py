@@ -21,6 +21,7 @@ from typing import cast
 
 from di_effect_compat.runtime.attrs import field
 from di_effect_compat.runtime.attrs import frozen
+from di_effect_compat.runtime.attrs import mutable
 from di_effect_core.concurrency.asyncio import bulkhead
 from di_effect_core.optional.probes import core_optional_dependency
 from di_effect_core.optional.registry import DEPENDENCY_TENACITY
@@ -80,22 +81,16 @@ class RetryStrategy:
         return kwargs
 
 
+@mutable
 class CircuitBreaker:
     """Circuit breaker pattern implementation."""
 
-    def __init__(
-        self,
-        failure_threshold: int = 5,
-        recovery_timeout: float = 60.0,
-        expected_exception: Type[Exception] = Exception,
-    ) -> None:
-        """Initialize circuit breaker."""
-        self.failure_threshold = failure_threshold
-        self.recovery_timeout = recovery_timeout
-        self.expected_exception = expected_exception
-        self.state = _CIRCUIT_BREAKER_CLOSED
-        self.failure_count = 0
-        self.last_failure_time = None
+    failure_threshold: int = 5
+    recovery_timeout: float = 60.0
+    expected_exception: Type[Exception] = Exception
+    state: str = field(default=_CIRCUIT_BREAKER_CLOSED, init=False)
+    failure_count: int = field(default=0, init=False)
+    last_failure_time: Optional[float] = field(default=None, init=False)
 
     def _should_allow_request(self) -> bool:
         """Check if a request should be allowed."""

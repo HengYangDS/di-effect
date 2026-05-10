@@ -171,6 +171,45 @@ def test_collect_module_scope_violations_ignores_cross_assembly_imports(
     assert violations == []
 
 
+def test_collect_module_scope_violations_skips_ast_for_files_without_imports(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    source = (
+        tmp_path
+        / 'packages'
+        / 'di-effect-tooling'
+        / 'src'
+        / 'di_effect_tooling'
+        / 'mcp'
+        / 'runtime'
+        / 'demo.py'
+    )
+    write_text_fixture(source, 'value = "di_effect_tooling.cli"\n')
+    scope_rows = [
+        TestNamespace(
+            module_scope='di-effect-tooling.mcp.runtime',
+            module_scope_id='mod:di-effect-tooling.mcp.runtime',
+            assembly='di-effect-tooling',
+            owned_paths=('packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/',),
+        ),
+    ]
+    allowed_target_ids = {'mod:di-effect-tooling.mcp.runtime': set()}
+
+    def _unexpected_parse(_text: str) -> object:
+        raise AssertionError('AST parse should be skipped when no import token exists')
+
+    monkeypatch.setattr(module_dependency_policy.ast, 'parse', _unexpected_parse)
+
+    violations = module_dependency_policy.collect_module_scope_violations(
+        tmp_path,
+        scope_rows=scope_rows,
+        allowed_target_ids_by_scope_id=allowed_target_ids,
+    )
+
+    assert violations == []
+
+
 def test_iter_governed_python_files_scopes_to_requested_paths(tmp_path: Path) -> None:
     scoped = (
         tmp_path

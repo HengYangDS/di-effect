@@ -54,8 +54,8 @@ def render_failure_report(failures: List[Failure], timings: List[dict]) -> str:
                 ('Workers', workers),
                 ('Failures', len(failures)),
                 ('Cached entries', cached_entries),
-                ('Cumulative subprocess time', f'{total_elapsed:.2f}s'),
-                ('Average subprocess time', f'{avg_elapsed:.2f}s'),
+                ('Cumulative probe time', f'{total_elapsed:.2f}s'),
+                ('Average probe time', f'{avg_elapsed:.2f}s'),
             ],
         ),
         render_section('Failed commands', bullets=_failure_bullets(failures)),
@@ -82,7 +82,7 @@ def _success_detail(timings: List[dict]) -> str:
     detail = (
         f'checked {entry_count} CLI entry point(s); '
         f'workers={_worker_count(timings)}; '
-        f'cumulative subprocess={total_elapsed:.2f}s ({avg_elapsed:.2f}s avg'
+        f'cumulative probe={total_elapsed:.2f}s ({avg_elapsed:.2f}s avg'
     )
     if cached_entries:
         detail += f', {cached_entries} cached'

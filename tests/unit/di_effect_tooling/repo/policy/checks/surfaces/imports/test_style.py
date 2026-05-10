@@ -10,6 +10,7 @@ import pytest
 
 import di_effect_tooling.repo.policy.checks.surfaces.imports.style as module
 from di_effect_stdlib.io.text import write_text
+from tests._factories import repository_root
 
 # ============================================================================
 # Private Helpers
@@ -33,14 +34,6 @@ def _write_module(root: Path, package: str, module_name: str, content: str) -> P
             write_text(init_file, '"""Boundary-only package."""\n', encoding='utf-8')
     write_text(module_file, content, encoding='utf-8')
     return module_file
-
-
-def _repo_root() -> Path:
-    """Return the repository root for real-module markdown examples."""
-    for candidate in Path(__file__).resolve().parents:
-        if (candidate / 'pyproject.toml').is_file():
-            return candidate
-    raise AssertionError('repository root not found')
 
 
 # ============================================================================
@@ -235,7 +228,7 @@ def test_collect_issues_allows_relative_subpackage_module_imports(tmp_path: Path
 
 def test_scan_markdown_flags_top_level_package_child_module_imports() -> None:
     issues = module._scan_markdown(  # noqa: SLF001
-        _repo_root(),
+        repository_root(),
         'README.md',
         '\n'.join(
             [
@@ -256,7 +249,7 @@ def test_scan_markdown_flags_top_level_package_child_module_imports() -> None:
 
 def test_scan_markdown_allows_negative_example_context() -> None:
     issues = module._scan_markdown(  # noqa: SLF001
-        _repo_root(),
+        repository_root(),
         'README.md',
         '\n'.join(
             [

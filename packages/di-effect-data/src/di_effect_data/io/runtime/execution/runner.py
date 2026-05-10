@@ -12,6 +12,7 @@ Boundary: Delegates execution to sibling modules.
 from typing import MutableMapping
 from typing import Optional
 
+from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.policy.engine import PolicyEngine
 from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
 from di_effect_data.io.runtime.manager import IOManager
@@ -24,12 +25,11 @@ from di_effect_data.pipeline.spec.core import PipelineSpec
 # ============================================================================
 
 
+@frozen
 class PipelineIORunner:
     """Low-code IO runner for pipeline specs."""
 
-    def __init__(self, io_manager: IOManager) -> None:
-        """Initialize a pipeline IO runner."""
-        self._io_manager = io_manager
+    _io_manager: IOManager
 
     def run(
         self,

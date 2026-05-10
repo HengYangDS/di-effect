@@ -144,6 +144,14 @@ def test_collect_issues_skips_target_removed_after_resolution(
     assert issues == []
 
 
+def test_collect_issues_skips_files_without_import_tokens(tmp_path: Path) -> None:
+    source = _write(tmp_path / 'demo.py', 'value = "di_effect_core Result"\n')
+
+    issues = module.collect_public_import_contract_issues(tmp_path, [source.as_posix()])
+
+    assert issues == []
+
+
 def test_collect_issues_ignores_module_namespace_style_cases(tmp_path: Path) -> None:
     _write_module(
         tmp_path,

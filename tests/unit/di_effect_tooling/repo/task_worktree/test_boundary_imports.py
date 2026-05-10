@@ -4,17 +4,17 @@
 # Imports
 # ============================================================================
 
-from pathlib import Path
 from typing import List
 
 import di_effect_tooling.repo.policy.checks.surfaces.imports.public as public_imports
 import di_effect_tooling.repo.policy.checks.surfaces.imports.style as import_style
+from tests._factories import repository_root
 
 # ============================================================================
 # Test Data
 # ============================================================================
 
-REPO_ROOT = Path(__file__).resolve().parents[5]
+REPO_ROOT = repository_root()
 BOUNDARY_ROOTS = (
     'di_effect_tooling.repo.task_worktree.bootstrap',
     'di_effect_tooling.repo.task_worktree.integration',

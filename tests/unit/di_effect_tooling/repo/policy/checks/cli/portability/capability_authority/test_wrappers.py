@@ -93,6 +93,31 @@ def test_collect_issues_skips_non_passthrough_wrapper(
     assert issues == []
 
 
+def test_collect_issues_skips_ast_for_files_without_authority_tokens(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    write_text_fixture(
+        tmp_path / 'packages' / 'sample_pkg' / 'sample.py',
+        ('def normalize(value):\n    return str(value).strip()\n'),
+    )
+    monkeypatch.setattr(
+        module,
+        'CANONICAL_TARGETS',
+        {'di_effect_compat.packaging.distribution.entry_points': 'python_portability.metadata'},
+    )
+    monkeypatch.setattr(module, 'OWNER_PATHS', frozenset())
+
+    def _unexpected_parse(*_args: object, **_kwargs: object) -> object:
+        raise AssertionError('AST parse should be skipped when no authority token exists')
+
+    monkeypatch.setattr(module.ast, 'parse', _unexpected_parse)
+
+    issues = module._collect_issues(tmp_path)  # noqa: SLF001
+
+    assert issues == []
+
+
 def test_collect_issues_flags_entire_transitive_wrapper_chain(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

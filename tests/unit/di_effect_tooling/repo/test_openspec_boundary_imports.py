@@ -5,13 +5,14 @@
 # ============================================================================
 
 import ast
-from pathlib import Path
+
+from tests._factories import repository_root
 
 # ============================================================================
 # Test Data
 # ============================================================================
 
-REPO_ROOT = Path(__file__).resolve().parents[4]
+REPO_ROOT = repository_root()
 SOURCE_ROOT = REPO_ROOT / 'packages' / 'di-effect-tooling' / 'src'
 BOUNDARY_CASES = (
     {

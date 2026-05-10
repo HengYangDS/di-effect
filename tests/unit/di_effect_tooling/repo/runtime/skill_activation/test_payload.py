@@ -32,10 +32,10 @@ def test_materialize_activation_manifest_writes_canonical_payload(
     payload, manifest_rel = module.materialize_activation_manifest(
         tmp_path,
         paths=['docs/guide.md', 'packages/demo.py'],
-        output_path='var/tools/autonomous/cache/active-skills.json',
+        output_path='var/tools/autonomy/cache/active-skills.json',
     )
 
-    assert manifest_rel == 'var/tools/autonomous/cache/active-skills.json'
+    assert manifest_rel == 'var/tools/autonomy/cache/active-skills.json'
     assert payload['summary'] == {
         'path_count': 2,
         'skill_count': 2,
@@ -67,7 +67,7 @@ def test_materialize_activation_manifest_fails_on_unmatched_scope(
         module.materialize_activation_manifest(
             tmp_path,
             paths=['openspec/changes/demo/proposal.md'],
-            output_path='var/tools/autonomous/cache/active-skills.json',
+            output_path='var/tools/autonomy/cache/active-skills.json',
         )
 
 

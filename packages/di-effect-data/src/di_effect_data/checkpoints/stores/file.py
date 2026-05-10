@@ -13,6 +13,8 @@ from pathlib import Path
 from typing import Mapping
 from typing import Optional
 
+from di_effect_compat.runtime.attrs import field
+from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.checkpoints.store import CheckpointStore
 from di_effect_data.checkpoints.stores.validation import require_checkpoint_mapping
@@ -24,12 +26,11 @@ from di_effect_stdlib.config.loaders.formats.json.write import write_json_mappin
 # ============================================================================
 
 
+@frozen
 class FileCheckpointStore(CheckpointStore):
     """File-backed checkpoint store."""
 
-    def __init__(self, path: str) -> None:
-        """Initialize a file-backed checkpoint store."""
-        self._path = Path(normalize_non_empty_str(path, field='path'))
+    _path: Path = field(converter=lambda path: Path(normalize_non_empty_str(path, field='path')))
 
     def load(self, key: str) -> Optional[Mapping[str, object]]:
         """Load a checkpoint payload from disk."""

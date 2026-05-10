@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+from tests._factories import repository_root
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -31,7 +33,7 @@ def _workflow_root(root: Path, name: str) -> Path:
 
 
 def test_orchestration_tool_entrypoints_are_projection_only() -> None:
-    root = Path(__file__).resolve().parents[5]
+    root = repository_root()
     entrypoint_dirs = (
         _workflow_root(root, 'airflow'),
         _workflow_root(root, 'dagster'),

@@ -19,19 +19,7 @@ from di_effect_core.normalize.tokens.booleans import bool_token
 from di_effect_core.normalize.tokens.numbers import non_negative_int_token
 from di_effect_core.normalize.tokens.text import collapsed_text_token
 from di_effect_core.normalize.tokens.text import text_token
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _repo_root() -> Path:
-    """Return the repository root for layout assertions."""
-    for parent in Path(__file__).resolve().parents:
-        if (parent / 'packages').is_dir() and (parent / 'tests').is_dir():
-            return parent
-    raise AssertionError('repository root not found')
-
+from tests._factories import repository_root
 
 # ============================================================================
 # Tests
@@ -118,7 +106,7 @@ def test_projection_helpers_normalize_mapping_rows_and_field_groups() -> None:
 
 
 def test_projection_namespace_stays_semantic_package_without_root_facade() -> None:
-    root = _repo_root()
+    root = repository_root()
     old_aggregate_module = root.joinpath(
         'packages',
         'di-effect-core',

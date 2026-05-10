@@ -10,6 +10,7 @@ import pytest
 
 import di_effect_tooling.tests.cli.benchmark_baseline as baseline
 import di_effect_tooling.tests.cli.benchmark_compare as compare
+from tests._factories import repository_root
 from tests._namespace import TestNamespace
 
 # ============================================================================
@@ -48,7 +49,7 @@ def test_benchmark_callbacks_prepare_cli_args(
 
 
 def test_benchmark_command_modules_do_not_use_retired_option_kernel() -> None:
-    root = Path(__file__).resolve().parents[5]
+    root = repository_root()
     offenders = []
     token = ''.join(('apply_', 'cli_', 'options('))
     benchmark_root = (

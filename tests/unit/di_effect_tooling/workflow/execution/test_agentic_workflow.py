@@ -21,6 +21,7 @@ from di_effect_tooling.repo.policy.checks.governance.agent_guide import (
     load_agent_guide_contract_policy,
 )
 from di_effect_tooling.repo.work_tracking.policy import mcp_profile_for_provider
+from tests._factories import repository_root
 from tests._json import load_json_mapping_file
 from tests._json import write_json_document_file
 from tests._json import write_json_mapping_file
@@ -35,7 +36,7 @@ from tests._namespace import command_result
 _AGENT_GUIDE_REQUIRED_READING = load_agent_guide_contract_policy().AGENT_GUIDE_REQUIRED_READING
 GITLAB_PROFILE = mcp_profile_for_provider('gitlab')
 CONTROL_PLANE_PROFILE = mcp_profile_for_provider('control_plane')
-REPO_ROOT = Path(__file__).resolve().parents[5]
+REPO_ROOT = repository_root()
 
 # ============================================================================
 # Private Helpers

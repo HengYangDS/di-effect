@@ -131,7 +131,7 @@ Enforcement path:
 Manual human window lock:
 
 - Humans can temporarily block unattended commit/push flows by creating
-  `var/tools/autonomous/locks/manual-window.lock`.
+  `var/tools/autonomy/locks/manual-window.lock`.
 - While the lock exists, unattended
   `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/single_agent`
   `__main__.py` ([source][ref-6]) with `--commit` skips auto-commit.

@@ -11,6 +11,7 @@ from pathlib import Path
 import di_effect_tooling.repo.host_env.contract as module
 from di_effect_stdlib.config.loaders.formats.toml import write_toml_text
 from di_effect_tooling.repo.runtime.paths.root import repo_root
+from tests._factories import repository_root
 
 # ============================================================================
 # Private Helpers
@@ -228,7 +229,7 @@ def test_repo_host_env_contract_forbids_retired_var_venv_alias() -> None:
 
 
 def test_import_does_not_require_stdlib_extension_modules() -> None:
-    root = Path(__file__).resolve().parents[3]
+    root = repository_root()
     compat_src = root / 'packages' / 'di-effect-compat' / 'src'
     tooling_src = root / 'packages' / 'di-effect-tooling' / 'src'
     code = '\n'.join(

@@ -4,11 +4,10 @@
 # Imports
 # ============================================================================
 
-from pathlib import Path
-
 import di_effect_tooling.repo.section_governance.policy.loading as section_governance_policy
 import di_effect_tooling.repo.section_governance.runtime.targets as section_governance_targets
 from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_ENTRYPOINT_STRINGS
+from tests._factories import repository_root
 
 # ============================================================================
 # Private Helpers
@@ -16,7 +15,7 @@ from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_ENTRYPO
 
 
 def _load_policy() -> object:
-    root = Path(__file__).resolve().parents[4]
+    root = repository_root()
     return section_governance_policy.load_policy(
         root / '.config/tooling/automation/section-governance.toml'
     )

@@ -11,14 +11,11 @@ from typing import Tuple
 from di_effect_tooling.repo.runtime.command_plane_registry.catalog import (
     iter_command_plane_command_specs,
 )
+from tests._factories import repository_root
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _repo_root() -> Path:
-    return Path(__file__).resolve().parents[5]
 
 
 def _single_command_entrypoint_modules(root: Path) -> Tuple[Path, ...]:
@@ -50,7 +47,7 @@ def _module_name(root: Path, path: Path) -> str:
 
 
 def test_single_command_entrypoint_modules_are_command_plane_registered() -> None:
-    root = _repo_root()
+    root = repository_root()
     registered_modules = _registered_modules()
     missing = []
     for path in _single_command_entrypoint_modules(root):

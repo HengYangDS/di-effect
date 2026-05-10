@@ -15,6 +15,7 @@ from typing import Callable
 from typing import ContextManager
 from typing import Mapping
 
+from di_effect_compat.runtime.attrs import frozen
 from di_effect_compat.stdlib.contextlib import asynccontextmanager
 from di_effect_core.events.context import event_context
 from di_effect_core.events.context import new_scope_id
@@ -29,12 +30,11 @@ from di_effect_core.scope.manager import ScopeManager
 # ============================================================================
 
 
+@frozen
 class AsyncScopes:
     """Async scope helpers bound to an injector context."""
 
-    def __init__(self, ctx: AsyncInjectorContext) -> None:
-        """Initialize async scope helpers."""
-        self._ctx = ctx
+    _ctx: AsyncInjectorContext
 
     @asynccontextmanager
     async def scope(self, **bindings: object) -> AsyncIterator[AsyncInjectorContext]:

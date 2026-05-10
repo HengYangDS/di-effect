@@ -11,6 +11,7 @@ import pytest
 
 import di_effect_tooling.repo.policy.checks.surfaces.governance.access._facts.policy as policy_module
 from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
+from tests._factories import repository_root
 
 # ============================================================================
 # Tests
@@ -113,7 +114,7 @@ def test_defaults_are_loaded() -> None:
 
 
 def test_default_allowlisted_paths_exist_in_repo() -> None:
-    root = Path(__file__).resolve().parents[4]
+    root = repository_root()
     policy = policy_module.load_governance_fact_access_policy()
 
     missing = [path.as_posix() for path in policy.allowed_paths if not (root / path).is_file()]

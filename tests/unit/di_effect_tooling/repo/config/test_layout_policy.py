@@ -11,6 +11,7 @@ import pytest
 
 import di_effect_tooling.repo.config.layout_policy as config_layout_policy
 from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
+from tests._factories import repository_root
 
 # ============================================================================
 # Tests
@@ -92,7 +93,7 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
 
 
 def test_tooling_config_tree_uses_toml_except_explicit_json_templates() -> None:
-    root = Path(__file__).resolve().parents[5]
+    root = repository_root()
     json_files = sorted(
         path.relative_to(root).as_posix() for path in (root / '.config' / 'tooling').rglob('*.json')
     )

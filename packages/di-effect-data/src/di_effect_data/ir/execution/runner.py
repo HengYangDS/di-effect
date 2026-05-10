@@ -13,6 +13,7 @@ from typing import Optional
 
 from typing_extensions import Protocol
 
+from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.ir.audit import AuditEnvelope
 from di_effect_core.ir.base import PipelineIR
 from di_effect_data.ir.translation.builder import translate_spec_to_ir
@@ -40,13 +41,12 @@ class IRSupportAdapter(Protocol):
 # ============================================================================
 
 
+@frozen
 class IRRunner:
     """Translate pipeline specs to IR and dispatch them to one adapter."""
 
-    def __init__(self, adapter: IRSupportAdapter, origin: str = 'ir-runner') -> None:
-        """Initialize the runner."""
-        self._adapter = adapter
-        self._origin = origin
+    _adapter: IRSupportAdapter
+    _origin: str = 'ir-runner'
 
     def run(self, spec: PipelineSpec, context: Optional[AdapterContext] = None) -> object:
         """Execute one pipeline spec through the IR-first path."""

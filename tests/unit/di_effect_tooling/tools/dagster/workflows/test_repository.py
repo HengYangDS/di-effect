@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from tests._factories import repository_root
 from tests._namespace import module_double
 
 # ============================================================================
@@ -125,7 +126,7 @@ def test_repo_builds_definitions_through_projection_bundles(
 
 
 def test_dagster_workflows_do_not_hand_roll_provider_primitives() -> None:
-    root = Path(__file__).resolve().parents[6]
+    root = repository_root()
     offenders = []
     forbidden = (
         'from dagster import',
@@ -148,7 +149,7 @@ def test_dagster_workflows_do_not_hand_roll_provider_primitives() -> None:
 
 
 def test_dagster_workflows_delegate_through_compiled_projection_surfaces() -> None:
-    root = Path(__file__).resolve().parents[6]
+    root = repository_root()
 
     for path in sorted(_dagster_workflow_root(root).rglob('*.py')):
         if path.name == '__init__.py':

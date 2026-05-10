@@ -11,6 +11,7 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
+from tests._factories import repository_root
 
 # ============================================================================
 # Private Helpers
@@ -23,7 +24,7 @@ def run_capture(args: Sequence[str]) -> subprocess.CompletedProcess:
         list(args),
         capture_output=True,
         check=False,
-        cwd=_repo_root(),
+        cwd=repository_root(),
         env=_entrypoint_env(),
         text=True,
         timeout=30,
@@ -77,7 +78,7 @@ def assert_import_module(module_name: str) -> None:
 
 def discover_run_app_entrypoints(relative_root: str) -> Tuple[Tuple[str, str], ...]:
     """Return direct/module pairs for docs entrypoints that use ``run_app``."""
-    root = _repo_root() / relative_root
+    root = repository_root() / relative_root
     pairs = []
     for path in sorted(root.rglob('*.py')):
         if path.name == '__init__.py':
@@ -85,21 +86,14 @@ def discover_run_app_entrypoints(relative_root: str) -> Tuple[Tuple[str, str], .
         text = path.read_text(encoding='utf-8')
         if 'run_app(' not in text or "if __name__ == '__main__':" not in text:
             continue
-        rel_path = path.relative_to(_repo_root()).as_posix()
+        rel_path = path.relative_to(repository_root()).as_posix()
         pairs.append((rel_path, rel_path[:-3].replace('/', '.')))
     return tuple(pairs)
 
 
-def _repo_root() -> object:
-    """Return the repository root for entrypoint smoke tests."""
-    from pathlib import Path
-
-    return Path(__file__).resolve().parents[4]
-
-
 def _entrypoint_env() -> Dict[str, str]:
     """Return a subprocess env with repo package sources activated."""
-    return apply_pythonpath(root=_repo_root())
+    return apply_pythonpath(root=repository_root())
 
 
 def _assert_help(args: Sequence[str], *, target: str, kind: str) -> None:

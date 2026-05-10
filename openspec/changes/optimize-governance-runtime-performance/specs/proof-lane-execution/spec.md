@@ -20,14 +20,27 @@ those optimizations preserve stable diagnostics, cache controls, and command ent
   override for that lane
 - AND it MUST fall back to serial execution for small target sets or unsupported process contexts
 
-#### Scenario: startup-bound subprocess proof lanes may use mixed worker sizing
+#### Scenario: large command-plane smoke lanes use dynamic batch worker sizing
 
-- GIVEN a full governance proof lane spends meaningful wall time starting short-lived subprocesses
+- GIVEN a full CLI smoke proof lane has many command-plane entries to probe
 - WHEN the host has enough CPU capacity and the target set is larger than the medium-scope threshold
-- THEN the lane MAY choose a dynamic default worker count above CPU-minus-reserve sizing
+- THEN the lane MAY choose a dynamic default worker count from current CPU capacity, reserved host
+  capacity, a large-scope worker cap, and the selected entry count
 - AND the default MUST remain capped by target count
 - AND an explicit lane environment override MUST still take precedence
 - AND small and medium target sets MUST keep conservative worker caps
+
+#### Scenario: command-plane smoke probes may reuse worker runtimes
+
+- GIVEN a CLI smoke proof lane checks multiple command-plane entries without a per-entry timeout
+- WHEN the lane can group command-plane help probes into worker chunks
+- THEN it MAY initialize the command-plane runtime once per worker process and run multiple probes
+  in that process
+- AND non-command-plane entries and timeout-bound runs MUST keep isolated subprocess execution
+- AND the worker MUST preserve probe isolation by restoring cwd and environment state around each
+  command and by capturing both text output and binary stream buffer writes
+- AND batch worker errors MUST fall back to isolated entry checks without changing ordered result
+  collation
 
 #### Scenario: cached runtime setup preserves diagnostics
 
@@ -45,3 +58,12 @@ those optimizations preserve stable diagnostics, cache controls, and command ent
 - THEN the scanner MAY skip deeper line-level pattern matching for that file
 - AND the prefilter MUST be conservative enough that files containing possible diagnostics still
   flow into the existing rule logic
+
+#### Scenario: AST prefilters only skip impossible imports, private access, or authority usage
+
+- GIVEN a governance scanner parses Python files only to inspect imports or private attribute access
+- OR it parses Python files only to inspect canonical authority wrapper usage
+- WHEN a file does not contain the syntax token family required for any possible diagnostic
+- THEN the scanner MAY skip AST parsing for that file
+- AND the token family MUST be broad enough to include every supported diagnostic form
+- AND files containing possible diagnostics MUST still flow into the existing AST rule logic

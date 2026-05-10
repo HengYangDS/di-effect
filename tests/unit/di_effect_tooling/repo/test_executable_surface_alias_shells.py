@@ -10,15 +10,11 @@ from typing import List
 import di_effect_tooling.repo.module_layout.checker as module_layout_checker
 import di_effect_tooling.repo.module_layout.topology.targets.selection as module_layout_target_selection
 import di_effect_tooling.repo.policy.checks.cli.layout.module_layout as check_module_layout
+from tests._factories import repository_root
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _repo_root() -> Path:
-    """Return the current repository root."""
-    return Path(__file__).resolve().parents[4]
 
 
 def _schema() -> dict:
@@ -60,4 +56,4 @@ def _collect_alias_shell_issues(root: Path) -> List[str]:
 
 
 def test_tracked_executable_surfaces_avoid_alias_shells() -> None:
-    assert _collect_alias_shell_issues(_repo_root()) == []
+    assert _collect_alias_shell_issues(repository_root()) == []

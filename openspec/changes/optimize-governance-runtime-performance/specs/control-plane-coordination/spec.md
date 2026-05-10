@@ -38,3 +38,16 @@ subsequent check-only or policy runs observe current filesystem state.
 - WHEN the target directory differs from the tracked template
 - THEN the runtime MUST report drift without copying files
 - AND it MUST NOT refresh the Git index as a side effect
+
+### Requirement: Hook Runtime State Uses Registered Var Subjects
+
+Repo-local hook runtimes that persist transient cache files or lock files MUST write them under a
+registered `var/tools/` runtime subject so hook execution cannot create non-canonical var-layout
+residue before policy validation runs.
+
+#### Scenario: hook cache and lock files stay under the autonomy runtime subject
+
+- GIVEN pre-commit or pre-push hook runtime state is materialized locally
+- WHEN the hook writes cache, governance-facts, or lock files
+- THEN those files MUST live under `var/tools/autonomy/`
+- AND the hook runtime MUST NOT recreate `var/tools/autonomous/`

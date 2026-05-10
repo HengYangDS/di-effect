@@ -9,6 +9,7 @@ from pathlib import Path
 import di_effect_tooling.repo.section_governance.policy.loading as section_governance_policy
 import di_effect_tooling.repo.section_governance.runtime.governed_file as section_governance_file
 import di_effect_tooling.repo.section_governance.runtime.targets as section_governance_targets
+from tests._factories import repository_root
 from tests._githooks import HOOK_WORKTREE_PRIMARY_MODULE_TEXT
 from tests._githooks import PRE_COMMIT_ENTRYPOINT_PATH
 from tests._githooks import PRE_COMMIT_ENTRYPOINT_TEXT
@@ -21,7 +22,7 @@ from tests._githooks import PRE_COMMIT_RUNTIME_ENTRYPOINT_TEXT
 
 def _default_policy() -> object:
     """Load the repository-default section-governance policy."""
-    root = Path(__file__).resolve().parents[4]
+    root = repository_root()
     config_path = root / section_governance_policy.SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH
     return section_governance_policy.load_policy(config_path)
 

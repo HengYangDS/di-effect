@@ -22,13 +22,13 @@ from _pre_push.runtime.bootstrap import _PrePushEntrypointConfig
 _PRE_PUSH_HOOK_ROOT = Path(__file__).resolve().parents[2]
 _DOCKER_GATE_SERVICE = 'gate-dev'
 _DOCKER_SHADOW_EXEC_MODULE = 'di_effect_tooling.repo.autonomy.runtime.docker.shadow'
-_PRE_PUSH_GUARD_RELATIVE = Path('var/tools/autonomous/locks/pre-push.lock')
-_GIT_OPS_GUARD_RELATIVE = Path('var/tools/autonomous/locks/git-ops.lock')
+_PRE_PUSH_GUARD_RELATIVE = Path('var/tools/autonomy/locks/pre-push.lock')
+_GIT_OPS_GUARD_RELATIVE = Path('var/tools/autonomy/locks/git-ops.lock')
 _GIT_OPS_GUARD_TIMEOUT_SECONDS = 300.0
 _GIT_OPS_GUARD_STALE_SECONDS = 600.0
 _PRE_PUSH_INDEX_LOCK_STALE_SECONDS = 120.0
 _PRE_PUSH_GOVERNANCE_FACTS_MANIFEST_RELATIVE = Path(
-    'var/tools/autonomous/cache/pre-push-governance-facts.json'
+    'var/tools/autonomy/cache/pre-push-governance-facts.json'
 )
 _PRE_PUSH_TIMING_EVENTS_RELATIVE = Path('var/reports/hooks/pre-push.events.jsonl')
 _PRE_PUSH_TOTAL_BUDGET_SECONDS = 180.0

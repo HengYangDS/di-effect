@@ -17,6 +17,7 @@ from typing import Tuple
 
 from di_effect_compat.runtime.attrs import field
 from di_effect_compat.runtime.attrs import frozen
+from di_effect_compat.runtime.attrs import mutable
 from di_effect_governance.catalog.assets import DataAssetRef
 
 # ============================================================================
@@ -42,12 +43,11 @@ class CatalogEntry:
         object.__setattr__(self, 'metadata', dict(self.metadata))
 
 
+@mutable
 class Catalog:
     """In-memory catalog for data assets."""
 
-    def __init__(self) -> None:
-        """Initialize an empty catalog."""
-        self._entries: Dict[str, CatalogEntry] = {}
+    _entries: Dict[str, CatalogEntry] = field(factory=dict, init=False)
 
     def register(self, entry: CatalogEntry) -> None:
         """Register a catalog entry."""

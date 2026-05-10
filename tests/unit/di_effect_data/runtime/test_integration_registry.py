@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from pathlib import Path
-
 import pytest
 
 from di_effect_core.optional.catalog import ecosystem_package_record
@@ -15,15 +13,11 @@ from di_effect_data.runtime.integrations.registry import dependency_descriptor
 from di_effect_data.runtime.integrations.registry import dependency_requirement
 from di_effect_data.runtime.integrations.registry import package_dependency_ids
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
+from tests._factories import repository_root
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _repo_root() -> Path:
-    """Return the repository root."""
-    return Path(__file__).resolve().parents[4]
 
 
 def _requirements_profile_for_extra(extra: str) -> str:
@@ -66,7 +60,7 @@ def test_data_runtime_optional_dependencies_are_derived_from_registry() -> None:
 
 def test_data_runtime_registry_is_pyproject_optional_dependency_authority() -> None:
     pyproject = load_toml_mapping(
-        _repo_root() / 'packages/di-effect-data/pyproject.toml',
+        repository_root() / 'packages/di-effect-data/pyproject.toml',
         encoding='utf-8',
     )
     optional_dependencies = pyproject['project']['optional-dependencies']
@@ -80,7 +74,7 @@ def test_data_runtime_registry_is_pyproject_optional_dependency_authority() -> N
 
 
 def test_generated_requirements_follow_data_runtime_registry() -> None:
-    root = _repo_root()
+    root = repository_root()
     profile_text = {}
     for dependency in package_dependency_ids():
         descriptor = dependency_descriptor(dependency)
@@ -98,7 +92,7 @@ def test_generated_requirements_follow_data_runtime_registry() -> None:
 
 
 def test_data_runtime_surfaces_do_not_redeclare_optional_dependency_facts() -> None:
-    root = _repo_root()
+    root = repository_root()
     paths = (
         root / 'packages/di-effect-data/src/di_effect_data/io/storage/delta.py',
         root / 'packages/di-effect-data/src/di_effect_data/io/storage/filesystem.py',

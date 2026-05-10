@@ -73,20 +73,13 @@ class AccessRule:
         return not (self.envs and (env is None or env not in self.envs))
 
 
+@frozen
 class AccessPolicy:
     """Access policy with ordered allow/deny rules."""
 
-    def __init__(
-        self,
-        *,
-        allow: Sequence[AccessRule] = (),
-        deny: Sequence[AccessRule] = (),
-        default_allow: bool = False,
-    ) -> None:
-        """Initialize an access policy."""
-        self._allow = tuple(allow)
-        self._deny = tuple(deny)
-        self._default_allow = bool(default_allow)
+    allow: Tuple[AccessRule, ...] = field(factory=tuple, converter=tuple)
+    deny: Tuple[AccessRule, ...] = field(factory=tuple, converter=tuple)
+    default_allow: bool = field(default=False, converter=bool)
 
     def evaluate(
         self,
@@ -98,18 +91,18 @@ class AccessPolicy:
         env: Optional[str] = None,
     ) -> AccessDecision:
         """Evaluate access against policy rules."""
-        for rule in self._deny:
+        for rule in self.deny:
             if rule.matches(
                 role=role, tier=tier, classification=classification, region=region, env=env
             ):
                 return AccessDecision(False, rule=rule, reason=rule.reason or 'denied')
-        for rule in self._allow:
+        for rule in self.allow:
             if rule.matches(
                 role=role, tier=tier, classification=classification, region=region, env=env
             ):
                 return AccessDecision(True, rule=rule, reason=rule.reason or 'allowed')
         return AccessDecision(
-            self._default_allow, reason='default_allow' if self._default_allow else 'default_deny'
+            self.default_allow, reason='default_allow' if self.default_allow else 'default_deny'
         )
 
 

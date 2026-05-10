@@ -8,6 +8,8 @@ import re
 from pathlib import Path
 from typing import List
 
+from tests._factories import repository_root
+
 # ============================================================================
 # Test Data
 # ============================================================================
@@ -35,15 +37,10 @@ _TRACKED_ACTIVE_SURFACES = (
 # ============================================================================
 
 
-def _repo_root() -> Path:
-    """Return the current repository root."""
-    return Path(__file__).resolve().parents[4]
-
-
 def _collect_forbidden_term_hits(path: Path) -> List[str]:
     """Return sorted residue-term hits for one tracked package-boundary surface."""
     hits: List[str] = []
-    lines = (_repo_root() / path).read_text(encoding='utf-8').splitlines()
+    lines = (repository_root() / path).read_text(encoding='utf-8').splitlines()
 
     for line_no, line in enumerate(lines, 1):
         for pattern in _FORBIDDEN_TERMS:

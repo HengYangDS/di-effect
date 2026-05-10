@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from pathlib import Path
+from tests._factories import repository_root
 
 # ============================================================================
 # Tests
@@ -12,7 +12,7 @@ from pathlib import Path
 
 
 def test_orchestrator_docs_and_examples_precompile_before_projection() -> None:
-    root = Path(__file__).resolve().parents[3]
+    root = repository_root()
     guarded_surfaces = {
         'docs/guides/data-platform/appendix.md',
         'docs/guides/data-platform/connectors/quant-daily-e2e.md',

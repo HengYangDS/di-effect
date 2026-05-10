@@ -14,20 +14,12 @@ from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
 from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
     COMMAND_PLANE_PUBLIC_ENTRYPOINT,
 )
+from tests._factories import repository_root
 from tests._json import load_json_mapping_file
 
 # ============================================================================
 # Tests
 # ============================================================================
-
-
-def _repo_root() -> Path:
-    path = Path(__file__).resolve()
-    for parent in path.parents:
-        if (parent / 'repo_path_bootstrap.py').is_file():
-            return parent
-    message = f'Unable to locate repo root from {path}'
-    raise RuntimeError(message)
 
 
 def test_defaults_are_loaded() -> None:
@@ -73,7 +65,7 @@ def test_defaults_are_loaded() -> None:
 
 def test_command_catalog_examples_do_not_publish_stale_agentic_workflow_forms() -> None:
     catalog_path = (
-        _repo_root()
+        repository_root()
         / 'packages'
         / 'di-effect-cli'
         / 'src'

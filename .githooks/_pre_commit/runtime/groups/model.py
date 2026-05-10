@@ -12,6 +12,7 @@ from typing import Sequence
 from typing import TextIO
 
 from di_effect_compat.runtime.attrs import frozen
+from di_effect_compat.runtime.attrs import mutable
 
 # ============================================================================
 # Private Helpers
@@ -47,18 +48,12 @@ class _GroupExecutionContext:
     runtime: _PreCommitStepGroupRuntime
 
 
+@mutable
 class _SharedShadowState:
     """Mutable reusable shadow-root state for one grouped run."""
 
-    __slots__ = ('root', 'stage_key')
-
-    def __init__(
-        self,
-        root: Optional[str] = None,
-        stage_key: Optional[str] = None,
-    ) -> None:
-        self.root = root
-        self.stage_key = stage_key
+    root: Optional[str] = None
+    stage_key: Optional[str] = None
 
 
 @frozen

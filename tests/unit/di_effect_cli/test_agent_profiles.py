@@ -4,9 +4,8 @@
 # Imports
 # ============================================================================
 
-from pathlib import Path
-
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
+from tests._factories import repository_root
 
 # ============================================================================
 # Private Helpers
@@ -14,7 +13,7 @@ from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 
 
 def _load_profile(name: str) -> dict:
-    root = Path(__file__).resolve().parents[3]
+    root = repository_root()
     path = root / '.config' / 'tooling' / 'control_plane' / 'profiles' / f'{name}.toml'
     return load_toml_mapping(path)
 

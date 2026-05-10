@@ -18,7 +18,7 @@ from typing import Sequence
 from typing import Tuple
 
 import di_effect_tooling.repo.policy.contracts.imports.public.loading.contracts as public_import_contracts
-from di_effect_stdlib.io.text import read_text_lines
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.policy.checks.surfaces.imports.scanning import comment_fragment
 from di_effect_tooling.repo.policy.checks.surfaces.imports.scanning import (
     compute_supported_targets_fingerprint,
@@ -79,10 +79,9 @@ def collect_public_import_contract_issues(
     issues: List[str] = []
     for path in iter_supported_targets(root, paths or ()):
         rel = path.relative_to(root).as_posix()
-        read_result = _read_existing_target_lines(path)
-        if read_result is None:
+        text = _read_existing_target_text(path)
+        if text is None or not _contains_import_token(text):
             continue
-        text, lines = read_result
         if path.suffix == '.md':
             issues.extend(
                 _scan_markdown(
@@ -94,6 +93,7 @@ def collect_public_import_contract_issues(
                 )
             )
             continue
+        lines = text.splitlines()
         numbered_lines = [(idx, line) for idx, line in enumerate(lines, 1)]
         issues.extend(
             _scan_numbered_lines(
@@ -125,13 +125,17 @@ def compute_public_import_contract_fingerprint(
 # ============================================================================
 
 
-def _read_existing_target_lines(path: Path) -> Optional[Tuple[str, List[str]]]:
+def _read_existing_target_text(path: Path) -> Optional[str]:
     if not path.is_file():
         return None
     try:
-        return read_text_lines(path, encoding='utf-8')
+        return read_text(path, encoding='utf-8')
     except FileNotFoundError:
         return None
+
+
+def _contains_import_token(text: str) -> bool:
+    return 'import' in text.lower()
 
 
 def _allow_context_tokens() -> Tuple[str, ...]:

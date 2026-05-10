@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from pathlib import Path
+from tests._factories import repository_root
 
 # ============================================================================
 # Test Data
@@ -40,7 +40,7 @@ def _is_scan_excluded(relative: str) -> bool:
 
 
 def test_build_export_payload_is_private_runtime_primitive() -> None:
-    root = Path(__file__).resolve().parents[3]
+    root = repository_root()
     needle = 'build_export_payload('
     allowed = {
         'packages/di-effect-orchestration/src/di_effect_orchestration/runtime/export.py',
@@ -67,7 +67,7 @@ def test_build_export_payload_is_private_runtime_primitive() -> None:
 
 
 def test_build_provider_export_payload_stays_with_runtime_and_platform_projection_layers() -> None:
-    root = Path(__file__).resolve().parents[3]
+    root = repository_root()
     needle = 'build_provider_export_payload('
     allowed = {
         'packages/di-effect-orchestration/src/di_effect_orchestration/runtime/export.py',
@@ -97,7 +97,7 @@ def test_build_provider_export_payload_stays_with_runtime_and_platform_projectio
 
 
 def test_export_helpers_do_not_depend_on_compilation_module() -> None:
-    root = Path(__file__).resolve().parents[3]
+    root = repository_root()
     path = (
         root
         / 'packages'
@@ -113,7 +113,7 @@ def test_export_helpers_do_not_depend_on_compilation_module() -> None:
 
 
 def test_platform_adapters_do_not_import_pipeline_spec() -> None:
-    root = Path(__file__).resolve().parents[3]
+    root = repository_root()
     platform_dir = (
         root
         / 'packages'
@@ -133,7 +133,7 @@ def test_platform_adapters_do_not_import_pipeline_spec() -> None:
 
 
 def test_compiled_source_model_does_not_import_pipeline_spec() -> None:
-    root = Path(__file__).resolve().parents[3]
+    root = repository_root()
     path = (
         root
         / 'packages'
@@ -151,7 +151,7 @@ def test_compiled_source_model_does_not_import_pipeline_spec() -> None:
 
 
 def test_platform_adapters_do_not_reach_into_source_spec_directly() -> None:
-    root = Path(__file__).resolve().parents[3]
+    root = repository_root()
     platform_dir = (
         root
         / 'packages'
@@ -171,7 +171,7 @@ def test_platform_adapters_do_not_reach_into_source_spec_directly() -> None:
 
 
 def test_platform_adapters_do_not_define_provider_policy_mapping_helpers() -> None:
-    root = Path(__file__).resolve().parents[3]
+    root = repository_root()
     platform_dir = (
         root
         / 'packages'

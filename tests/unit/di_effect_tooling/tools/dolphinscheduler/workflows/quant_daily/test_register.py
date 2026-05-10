@@ -4,11 +4,10 @@
 # Imports
 # ============================================================================
 
-from pathlib import Path
-
 import pytest
 
 import di_effect_tooling.tools.dolphinscheduler.workflows.quant_daily.register as module
+from tests._factories import repository_root
 from tests._namespace import TestNamespace
 
 # ============================================================================
@@ -71,7 +70,7 @@ def test_main_registers_definition_through_adapter(monkeypatch: pytest.MonkeyPat
 
 
 def test_dolphinscheduler_register_does_not_build_raw_task_graphs() -> None:
-    root = Path(__file__).resolve().parents[7]
+    root = repository_root()
     text = (
         root
         / 'packages'

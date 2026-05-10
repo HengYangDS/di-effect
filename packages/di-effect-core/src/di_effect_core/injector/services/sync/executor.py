@@ -17,6 +17,7 @@ from typing import Optional
 from typing import Tuple
 from typing import Union
 
+from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.compiler.core import ExecutionPlan
 from di_effect_core.computation.core import Computation
 from di_effect_core.injector.plan_cache.core import PlanCacheEntry
@@ -43,12 +44,11 @@ from di_effect_core.result.base import Result
 # ============================================================================
 
 
+@frozen
 class Executor:
     """Plan execution helpers bound to an injector context."""
 
-    def __init__(self, ctx: InjectorContext) -> None:
-        """Initialize execution helpers."""
-        self._ctx = ctx
+    _ctx: InjectorContext
 
     def run(
         self,

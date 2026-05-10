@@ -18,3 +18,17 @@ fallback for direct helper use and runtimes that do not provide terminal stats.
 - AND public `outcomes` counts MUST match the terminal-visible outcome totals
 - AND the existing in-memory aggregation remains available as a fallback when terminal stats are
   absent
+
+### Requirement: Generated Opportunity Artifacts Use Canonical Projection Checks
+
+Opportunity artifact commands that support check and write modes MUST construct their generated JSON
+and Markdown outputs through the repository artifact projection lifecycle so comparison, rendering
+options, and report messages stay identical between check and write paths.
+
+#### Scenario: opportunity artifact check and write share one projection
+
+- GIVEN an opportunity command can emit a generated JSON or Markdown artifact
+- WHEN the command runs in check mode
+- THEN it MUST compare the existing file against the same projection that write mode would persist
+- AND drift messages MUST identify the projection label
+- AND write mode MUST persist that same projection without using a separate JSON or text writer path

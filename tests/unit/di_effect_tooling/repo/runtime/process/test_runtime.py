@@ -5,16 +5,16 @@
 # ============================================================================
 
 import ast
-from pathlib import Path
 from typing import List
 
 from di_effect_stdlib.io.text import read_text
+from tests._factories import repository_root
 
 # ============================================================================
 # Test Data
 # ============================================================================
 
-_REPO_ROOT = Path(__file__).resolve().parents[5]
+_REPO_ROOT = repository_root()
 _FORBIDDEN_IMPORT_MODULES = (
     'di_effect_tooling.repo.runtime.process.checked',
     'di_effect_tooling.repo.runtime.process.execution',

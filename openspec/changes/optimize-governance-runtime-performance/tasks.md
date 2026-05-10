@@ -5,7 +5,7 @@
 ## Status
 
 - State: validated
-- Progress: 23/24 completed
+- Progress: 35/36 completed
 - Last Updated: 2026-05-10
 
 ---
@@ -34,8 +34,19 @@
 - [x] 1.10 Add dynamic process chunking for import-style full scans while keeping small scopes
   serial.
 - [x] 1.11 Narrow text-boundary JSON-write and retired-module source filters.
-- [x] 1.12 Tune CLI smoke large-scope default jobs dynamically for subprocess-startup-bound proof
-  lanes.
+- [x] 1.12 Tune CLI smoke large-scope default jobs dynamically for command-plane smoke proof lanes.
+- [x] 1.13 Add conservative token prefilters before public-import, private-symbol, and
+  module-dependency full scans.
+- [x] 1.14 Move hook runtime cache and lock paths to the registered `var/tools/autonomy/` subject so
+  hooks no longer recreate non-canonical `var/tools/autonomous/` state.
+- [x] 1.15 Add a conservative authority-token prefilter before Python portability authority AST
+  scans.
+- [x] 1.16 Add CLI smoke process-batch workers so command-plane help probes can reuse one
+  initialized runtime per worker chunk.
+- [x] 1.17 Route opportunity JSON/Markdown artifact check/write paths through canonical artifact
+  projections.
+- [x] 1.18 Retune CLI smoke large-scope default workers for process-batch command-plane probes and
+  report neutral probe timing instead of per-entry subprocess timing.
 
 ---
 
@@ -52,6 +63,16 @@
   reports for remaining hotspots.
 - [x] 2.7 Run focused CLI smoke unit tests and no-cache smoke execution with the dynamic large-scope
   worker default.
+- [x] 2.8 Run focused unit tests and full public-import, private-symbol, and module-dependency
+  checks for the additional prefilters.
+- [x] 2.9 Run var-layout validation after normalizing the stale non-canonical hook runtime tree.
+- [x] 2.10 Run focused Python portability authority unit tests and changed policy after adding the
+  authority-token prefilter.
+- [x] 2.11 Run focused CLI smoke unit tests and full no-cache CLI smoke with batch workers enabled.
+- [x] 2.12 Run focused opportunity command tests and opportunity artifact check commands, refreshing
+  stale local refactor weights.
+- [x] 2.13 Run CLI smoke worker-count timing sweeps, cache-hit verification, and batch-disabled
+  fallback verification after the process-batch worker change.
 
 ---
 

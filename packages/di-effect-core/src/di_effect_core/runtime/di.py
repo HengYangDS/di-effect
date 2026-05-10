@@ -15,6 +15,7 @@ from typing import overload
 
 from typing_extensions import Protocol
 
+from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.computation.core import Computation
 from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.scope import Scope
@@ -66,14 +67,11 @@ class _InjectorLike(Protocol):
 # ============================================================================
 
 
+@frozen
 class DiContext:
     """Bound DI facade with an explicit Injector."""
 
-    __slots__ = ('_injector',)
-
-    def __init__(self, injector: _InjectorLike) -> None:
-        """Initialize a DI context bound to an injector."""
-        self._injector = injector
+    _injector: _InjectorLike
 
     @property
     def injector(self) -> _InjectorLike:

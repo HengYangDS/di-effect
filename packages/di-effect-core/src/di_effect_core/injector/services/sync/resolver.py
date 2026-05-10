@@ -16,6 +16,7 @@ from typing import Tuple
 from typing import Union
 
 import di_effect_core.injector.resolve_ops.resolve as resolve_ops
+from di_effect_compat.runtime.attrs import frozen
 from di_effect_compat.runtime.map_backend import MapBackend
 from di_effect_core.injector.protocols import InjectorContext
 from di_effect_core.injector.resolution_metrics import ResolutionMetrics
@@ -28,12 +29,11 @@ from di_effect_core.registry.registration import Registration
 # ============================================================================
 
 
+@frozen
 class Resolver:
     """Resolution helpers bound to an injector context."""
 
-    def __init__(self, ctx: InjectorContext) -> None:
-        """Initialize resolution helpers."""
-        self._ctx = ctx
+    _ctx: InjectorContext
 
     def resolve(self, dep_key: DepKey) -> object:
         """Resolve a dependency by key."""

@@ -10,6 +10,7 @@ Boundary: cross-package private symbol access only; import-level privacy stays i
 # ============================================================================
 
 import ast
+import re
 from pathlib import Path
 from typing import Dict
 from typing import List
@@ -53,6 +54,7 @@ CACHE_PATH_ENV = private_symbol_cache.CACHE_PATH_ENV
 CACHE_VERSION = private_symbol_cache.CACHE_VERSION
 CACHE_KEY = private_symbol_cache.CACHE_KEY
 DEFAULT_CACHE_PATH = private_symbol_cache.DEFAULT_CACHE_PATH
+_PRIVATE_ATTRIBUTE_TOKEN_RE = re.compile(r'\.\s*_(?!_)')
 
 # ============================================================================
 # CLI
@@ -213,7 +215,10 @@ def _collect_private_symbol_access_issues(
         if importer is None:
             continue
         try:
-            tree = ast.parse(read_text(path, encoding='utf-8'))
+            text = read_text(path, encoding='utf-8')
+            if _PRIVATE_ATTRIBUTE_TOKEN_RE.search(text) is None:
+                continue
+            tree = ast.parse(text)
         except (OSError, SyntaxError, UnicodeDecodeError) as exc:
             issues.append(f'{path.relative_to(root).as_posix()}: parse error: {exc}')
             continue

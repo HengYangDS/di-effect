@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from tests._factories import repository_root
 from tests._namespace import TestNamespace
 from tests._namespace import module_double
 
@@ -135,13 +136,13 @@ def test_quant_daily_deploy_writes_registration_payload(
 
 
 def test_tools_prefect_flow_shim_stays_deleted() -> None:
-    root = Path(__file__).resolve().parents[7]
+    root = repository_root()
 
     assert not any((root / 'tools' / 'prefect').rglob('quant_daily_*.py'))
 
 
 def test_prefect_flow_owner_delegates_through_compiled_projection_surface() -> None:
-    root = Path(__file__).resolve().parents[7]
+    root = repository_root()
     owner = (
         root
         / 'packages'

@@ -220,3 +220,32 @@ def test_resources_command_uris_forwards_requested_paths(monkeypatch: pytest.Mon
 
     assert result.exit_code == 0
     assert captured == {'argv': ['docs/guide.md', 'rules/README.md']}
+
+
+def test_resources_command_uris_forwards_targets_file(monkeypatch: pytest.MonkeyPatch) -> None:
+    from di_effect_tooling.cli.runtime_support.entrypoint import typer
+
+    captured = {}
+
+    def _fake_main(argv: object = None, **_kwargs: object) -> int:
+        captured['argv'] = list(argv or [])
+        return 0
+
+    monkeypatch.setattr(resources_commands.resource_uri_check, 'main', _fake_main)
+    app = typer.Typer()
+    resources_commands.register_resources_command(app, typer)
+
+    result = CliRunner().invoke(
+        app,
+        [
+            'resources',
+            'uris',
+            '--targets-file',
+            'var/cache/policy/scoped_targets/resource_uris.txt',
+        ],
+    )
+
+    assert result.exit_code == 0
+    assert captured == {
+        'argv': ['--targets-file', 'var/cache/policy/scoped_targets/resource_uris.txt']
+    }

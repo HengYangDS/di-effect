@@ -13,6 +13,7 @@ import importlib
 from collections.abc import Mapping as MappingABC
 from pathlib import Path
 from typing import Any
+from typing import Callable
 from typing import Dict
 from typing import List
 from typing import Mapping
@@ -44,8 +45,12 @@ from di_effect_tooling.repo.runtime.arguments.access import namespace_bool
 from di_effect_tooling.repo.runtime.arguments.access import namespace_path
 from di_effect_tooling.repo.runtime.arguments.access import namespace_str
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
+from di_effect_tooling.repo.runtime.artifacts.sync import ArtifactCheckReport
+from di_effect_tooling.repo.runtime.artifacts.sync import ArtifactProjection
+from di_effect_tooling.repo.runtime.artifacts.sync import check_artifact_projections
+from di_effect_tooling.repo.runtime.artifacts.sync import json_document_artifact_projection
+from di_effect_tooling.repo.runtime.artifacts.sync import run_artifact_sync
 from di_effect_tooling.repo.runtime.artifacts.sync import text_artifact_projection
-from di_effect_tooling.repo.runtime.artifacts.writing.json_mapping import write_json_mapping_path
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
@@ -74,6 +79,10 @@ _DEFAULT_SYNC_POLICY = {
     'task_state': 'planned',
     'max_tasks': 20,
 }
+_ARTIFACT_CHECK_REPORT = ArtifactCheckReport(
+    failure_message='Artifact drift: {label}',
+    match_message='Artifact up to date: {label}',
+)
 _LONG_SKILL_LINE_THRESHOLD = 120
 _FRONTMATTER_MIN_LINES = 3
 
@@ -460,37 +469,28 @@ def _run_skill_scan(args: RuntimeNamespace) -> int:
         skills_root=namespace_path(args, 'skills_root'),
     )
     markdown = render_skill_opportunity_markdown(payload)
-    if namespace_bool(args, 'check'):
-        return _check_outputs(root, output, payload, markdown_output, markdown)
-    _write_mapping_output(root, output, payload)
-    _write_text_output(root, markdown_output, markdown)
-    emit_line(f'Wrote skill opportunities: {output.as_posix()}')
-    return 0
+    return _write_or_check_outputs(
+        root,
+        _resolve_repo_relative(root, output),
+        payload,
+        markdown_output,
+        markdown,
+        check=namespace_bool(args, 'check'),
+        write_message=f'Wrote skill opportunities: {output.as_posix()}',
+    )
 
 
 def _run_skill_tune_weights(args: RuntimeNamespace) -> int:
-    root = repo_root()
-    output = namespace_path(args, 'output')
-    payload = {'version': 1, 'weights': dict(_DEFAULT_WEIGHTS)}
-    return _write_or_check_mapping(
-        root,
-        output,
-        payload,
-        check=namespace_bool(args, 'check'),
-        label='skill weights',
+    return _run_static_mapping(
+        args, {'version': 1, 'weights': dict(_DEFAULT_WEIGHTS)}, 'skill weights'
     )
 
 
 def _run_skill_tune_sync_policy(args: RuntimeNamespace) -> int:
-    root = repo_root()
-    output = namespace_path(args, 'output')
-    payload = {'version': 1, 'policy': dict(_DEFAULT_SYNC_POLICY)}
-    return _write_or_check_mapping(
-        root,
-        output,
-        payload,
-        check=namespace_bool(args, 'check'),
-        label='skill sync policy',
+    return _run_static_mapping(
+        args,
+        {'version': 1, 'policy': dict(_DEFAULT_SYNC_POLICY)},
+        'skill sync policy',
     )
 
 
@@ -504,11 +504,11 @@ def _run_skill_sync(args: RuntimeNamespace) -> int:
         provider=namespace_str(args, 'provider', 'control_plane'),
     )
     if namespace_bool(args, 'check'):
-        return _check_mapping(root, output, payload)
+        return _check_mapping_output(root, output, payload)
     if not namespace_bool(args, 'apply'):
         _emit_task_projection_summary(payload, preview=True)
         return 0
-    _write_mapping_output(root, output, payload)
+    _mapping_projection(root, output, payload).write()
     _emit_task_projection_summary(payload, preview=False)
     return 0
 
@@ -519,59 +519,37 @@ def _run_refactor_scan(args: RuntimeNamespace) -> int:
     markdown_output = namespace_path(args, 'markdown_output')
     payload = build_refactor_opportunity_report(root)
     markdown = render_refactor_opportunity_markdown(payload)
-    if namespace_bool(args, 'check'):
-        return _check_outputs(root, output, payload, markdown_output, markdown)
-    _write_mapping_output(root, output, payload)
-    _write_text_output(root, markdown_output, markdown)
-    emit_line(
-        'Wrote refactor opportunities: {} ({} opportunity rows)'.format(
-            output.as_posix(),
-            payload.get('opportunity_count', 0),
-        )
-    )
-    return 0
-
-
-def _run_refactor_recommendations(args: RuntimeNamespace) -> int:
-    root = repo_root()
-    opportunities = _refactor_opportunities(root, namespace_path(args, 'opportunities'))
-    output = namespace_path(args, 'output')
-    payload = build_refactor_recommendation_report(opportunities)
-    return _write_or_check_mapping(
+    return _write_or_check_outputs(
         root,
         output,
         payload,
+        markdown_output,
+        markdown,
         check=namespace_bool(args, 'check'),
-        label='refactor recommendations',
+        write_message='Wrote refactor opportunities: {} ({} opportunity rows)'.format(
+            output.as_posix(), payload.get('opportunity_count', 0)
+        ),
+    )
+
+
+def _run_refactor_recommendations(args: RuntimeNamespace) -> int:
+    return _run_refactor_artifact(
+        args,
+        build_refactor_recommendation_report,
+        'refactor recommendations',
     )
 
 
 def _run_refactor_destructive_lane(args: RuntimeNamespace) -> int:
-    root = repo_root()
-    opportunities = _refactor_opportunities(root, namespace_path(args, 'opportunities'))
-    output = namespace_path(args, 'output')
-    payload = build_refactor_destructive_lane(opportunities)
-    return _write_or_check_mapping(
-        root,
-        output,
-        payload,
-        check=namespace_bool(args, 'check'),
-        label='refactor destructive lane',
+    return _run_refactor_artifact(
+        args,
+        build_refactor_destructive_lane,
+        'refactor destructive lane',
     )
 
 
 def _run_refactor_graph_index(args: RuntimeNamespace) -> int:
-    root = repo_root()
-    opportunities = _refactor_opportunities(root, namespace_path(args, 'opportunities'))
-    output = namespace_path(args, 'output')
-    payload = build_refactor_graph_index(opportunities)
-    return _write_or_check_mapping(
-        root,
-        output,
-        payload,
-        check=namespace_bool(args, 'check'),
-        label='refactor graph index',
-    )
+    return _run_refactor_artifact(args, build_refactor_graph_index, 'refactor graph index')
 
 
 def _run_refactor_sync(args: RuntimeNamespace) -> int:
@@ -583,36 +561,51 @@ def _run_refactor_sync(args: RuntimeNamespace) -> int:
         provider=namespace_str(args, 'provider', 'control_plane'),
     )
     if namespace_bool(args, 'check'):
-        return _check_mapping(root, output, payload)
+        return _check_mapping_output(root, output, payload)
     if not namespace_bool(args, 'apply'):
         _emit_task_projection_summary(payload, preview=True, label='refactor')
         return 0
-    _write_mapping_output(root, output, payload)
+    _mapping_projection(root, output, payload).write()
     _emit_task_projection_summary(payload, preview=False, label='refactor')
     return 0
 
 
 def _run_refactor_tune_weights(args: RuntimeNamespace) -> int:
-    root = repo_root()
-    output = namespace_path(args, 'output')
-    return _write_or_check_mapping(
-        root,
-        output,
-        refactor_opportunity_weights(),
-        check=namespace_bool(args, 'check'),
-        label='refactor weights',
-    )
+    return _run_static_mapping(args, refactor_opportunity_weights(), 'refactor weights')
 
 
 def _run_refactor_tune_sync_policy(args: RuntimeNamespace) -> int:
+    return _run_static_mapping(args, refactor_sync_policy(), 'refactor sync policy')
+
+
+def _run_static_mapping(
+    args: RuntimeNamespace,
+    payload: Mapping[str, object],
+    label: str,
+) -> int:
     root = repo_root()
-    output = namespace_path(args, 'output')
     return _write_or_check_mapping(
         root,
-        output,
-        refactor_sync_policy(),
+        namespace_path(args, 'output'),
+        payload,
         check=namespace_bool(args, 'check'),
-        label='refactor sync policy',
+        label=label,
+    )
+
+
+def _run_refactor_artifact(
+    args: RuntimeNamespace,
+    builder: Callable[[Mapping[str, object]], Mapping[str, object]],
+    label: str,
+) -> int:
+    root = repo_root()
+    opportunities = _refactor_opportunities(root, namespace_path(args, 'opportunities'))
+    return _write_or_check_mapping(
+        root,
+        namespace_path(args, 'output'),
+        builder(opportunities),
+        check=namespace_bool(args, 'check'),
+        label=label,
     )
 
 
@@ -680,58 +673,57 @@ def _write_or_check_mapping(
     check: bool,
     label: str,
 ) -> int:
-    if check:
-        return _check_mapping(root, output, payload)
-    _write_mapping_output(root, output, payload)
-    emit_line(f'Wrote {label}: {output.as_posix()}')
-    return 0
+    return run_artifact_sync(
+        [_mapping_projection(root, output, payload)],
+        check=check,
+        report=_ARTIFACT_CHECK_REPORT,
+        write_message=f'Wrote {label}: {{label}}',
+    )
 
 
-def _check_outputs(
+def _write_or_check_outputs(
     root: Path,
     output: Path,
     payload: Mapping[str, object],
     markdown_output: Path,
     markdown: str,
+    *,
+    check: bool,
+    write_message: str,
 ) -> int:
-    json_status = _check_mapping(root, output, payload)
-    markdown_path = _resolve_repo_relative(root, markdown_output)
-    projection = text_artifact_projection(root, markdown_path, markdown)
-    if projection.is_mismatched():
-        emit_line(f'Skill opportunity Markdown drift: {markdown_output.as_posix()}')
-        return 1
-    return json_status
-
-
-def _check_mapping(root: Path, output: Path, payload: Mapping[str, object]) -> int:
-    path = _resolve_repo_relative(root, output)
-    if not path.is_file():
-        emit_line(f'Missing artifact: {output.as_posix()}')
-        return 1
-    try:
-        current = load_json_mapping(path)
-    except (OSError, ValueError) as exc:
-        emit_line(f'Invalid artifact {output.as_posix()}: {exc}')
-        return 1
-    if dict(current) != dict(payload):
-        emit_line(f'Artifact drift: {output.as_posix()}')
-        return 1
-    emit_line(f'Artifact up to date: {output.as_posix()}')
-    return 0
-
-
-def _write_mapping_output(root: Path, output: Path, payload: Mapping[str, object]) -> None:
-    write_json_mapping_path(
-        _resolve_repo_relative(root, output),
-        payload,
-        ensure_parent=True,
-        indent=2,
-        sort_keys=True,
+    return run_artifact_sync(
+        (
+            _mapping_projection(root, output, payload),
+            text_artifact_projection(
+                root,
+                _resolve_repo_relative(root, markdown_output),
+                markdown,
+                label=markdown_output.as_posix(),
+            ),
+        ),
+        check=check,
+        report=_ARTIFACT_CHECK_REPORT,
+        after_write=lambda: emit_line(write_message),
     )
 
 
-def _write_text_output(root: Path, output: Path, text: str) -> None:
-    text_artifact_projection(root, _resolve_repo_relative(root, output), text).write()
+def _check_mapping_output(root: Path, output: Path, payload: Mapping[str, object]) -> int:
+    return check_artifact_projections(
+        [_mapping_projection(root, output, payload)], report=_ARTIFACT_CHECK_REPORT
+    )
+
+
+def _mapping_projection(
+    root: Path, output: Path, payload: Mapping[str, object]
+) -> ArtifactProjection:
+    return json_document_artifact_projection(
+        root,
+        output,
+        payload,
+        indent=2,
+        sort_keys=True,
+        label=output.as_posix(),
+    )
 
 
 def _load_mapping_output(root: Path, path: Path) -> Mapping[str, object]:

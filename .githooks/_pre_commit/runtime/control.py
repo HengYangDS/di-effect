@@ -19,7 +19,9 @@ from _hook.planning.steps import _HookStep
 
 from _pre_commit.runtime.groups.execution import _build_step_group_runtime
 from _pre_commit.runtime.groups.execution import _run_pre_commit_step_groups
+from di_effect_compat.runtime.attrs import field
 from di_effect_compat.runtime.attrs import frozen
+from di_effect_compat.runtime.attrs import mutable
 
 # ============================================================================
 # Private Helpers
@@ -65,29 +67,24 @@ class _PreCommitRuntime:
     git_ops_guard_relative: Path
 
 
+@mutable
 class _RunState:
     """Mutable state shared across pre-commit orchestration helpers."""
 
-    def __init__(
-        self,
-        *,
-        repo_root: Path,
-        host_mode: bool,
-        force_docker_mode: bool,
-        started_total: float,
-    ) -> None:
-        self.repo_root = repo_root
-        self.host_mode = host_mode
-        self.force_docker_mode = force_docker_mode
-        self.started_total = started_total
-        self.stage_seconds: Dict[str, float] = {
+    repo_root: Path
+    host_mode: bool
+    force_docker_mode: bool
+    started_total: float
+    stage_seconds: Dict[str, float] = field(
+        factory=lambda: {
             'docker_gate': 0.0,
             'root_artifact': 0.0,
             'hook_stage': 0.0,
             'total': 0.0,
         }
-        self.staged_paths: List[str] = []
-        self.governance_manifest_rel_path: Optional[str] = None
+    )
+    staged_paths: List[str] = field(factory=list)
+    governance_manifest_rel_path: Optional[str] = None
 
 
 def _build_state(*, runtime: _PreCommitRuntime) -> _RunState:

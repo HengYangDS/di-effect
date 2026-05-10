@@ -7,6 +7,8 @@
 import re
 from pathlib import Path
 
+from tests._factories import repository_root
+
 # ============================================================================
 # Test Data
 # ============================================================================
@@ -38,10 +40,6 @@ _PACKAGE_ROOTS = (
 # ============================================================================
 
 
-def _repo_root() -> Path:
-    return Path(__file__).resolve().parents[5]
-
-
 def _iter_package_files(root: Path) -> None:
     for package_root in _PACKAGE_ROOTS:
         yield from sorted((root / package_root).rglob('*.py'))
@@ -53,7 +51,7 @@ def _iter_package_files(root: Path) -> None:
 
 
 def test_package_owned_helpers_do_not_reintroduce_returncode_language() -> None:
-    root = _repo_root()
+    root = repository_root()
     offenders = {}
     for path in _iter_package_files(root):
         relative = path.relative_to(root)
@@ -69,7 +67,7 @@ def test_package_owned_helpers_do_not_reintroduce_returncode_language() -> None:
 
 
 def test_package_owned_helpers_do_not_read_returncode_directly() -> None:
-    root = _repo_root()
+    root = repository_root()
     offenders = {}
     for path in _iter_package_files(root):
         relative = path.relative_to(root)
@@ -85,7 +83,7 @@ def test_package_owned_helpers_do_not_read_returncode_directly() -> None:
 
 
 def test_repo_owned_helpers_do_not_read_raw_command_text_directly() -> None:
-    root = _repo_root()
+    root = repository_root()
     offenders = {}
     for path in _iter_package_files(root):
         relative = path.relative_to(root)

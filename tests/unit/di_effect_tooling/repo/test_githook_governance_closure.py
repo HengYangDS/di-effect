@@ -11,6 +11,7 @@ import di_effect_tooling.repo.section_governance.policy.loading as section_gover
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_ENTRYPOINT_STRINGS
 from di_effect_tooling.tests.changed.selection import _collect_precise_targets
+from tests._factories import repository_root
 
 # ============================================================================
 # Test Data
@@ -35,14 +36,9 @@ _GITHOOK_DIRECT_ENTRYPOINT_REPO_TEST = Path(
 # ============================================================================
 
 
-def _repo_root() -> Path:
-    """Return the repository root."""
-    return Path(__file__).resolve().parents[4]
-
-
 def _policy_profiles(path: str) -> Dict[str, object]:
     """Return loaded section-governance profiles keyed by name."""
-    policy = section_governance_policy.load_policy(_repo_root() / path)
+    policy = section_governance_policy.load_policy(repository_root() / path)
     return {profile.name: profile for profile in policy.profiles}
 
 
@@ -70,7 +66,9 @@ def test_repo_and_automation_githook_profiles_stay_in_lockstep() -> None:
 
 
 def test_public_import_contract_scan_covers_all_tracked_githook_surfaces() -> None:
-    payload = load_toml_mapping(_repo_root() / '.config/tooling/repo/public_import_contracts.toml')
+    payload = load_toml_mapping(
+        repository_root() / '.config/tooling/repo/public_import_contracts.toml'
+    )
     scan = payload['scan']
     targets = tuple(scan['targets'])
 
@@ -80,7 +78,7 @@ def test_public_import_contract_scan_covers_all_tracked_githook_surfaces() -> No
 
 
 def test_changed_selection_routes_githook_changes_to_core_repo_regressions() -> None:
-    repo_root = _repo_root()
+    repo_root = repository_root()
     expected = {repo_root / path for path in _GITHOOK_CORE_REPO_TESTS}
 
     for changed_path in (
@@ -95,7 +93,7 @@ def test_changed_selection_routes_githook_changes_to_core_repo_regressions() -> 
 def test_changed_selection_routes_direct_githook_entrypoints_to_entrypoint_shape_regression() -> (
     None
 ):
-    repo_root = _repo_root()
+    repo_root = repository_root()
     expected = repo_root / _GITHOOK_DIRECT_ENTRYPOINT_REPO_TEST
 
     for changed_path in (

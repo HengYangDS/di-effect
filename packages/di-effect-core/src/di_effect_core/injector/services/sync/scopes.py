@@ -12,6 +12,7 @@ Boundary: No registry or plan execution logic.
 from typing import Callable
 from typing import cast
 
+from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.injector.protocols import InjectorContext
 from di_effect_core.injector.scopes import request_scope_context
@@ -29,12 +30,11 @@ _PRE_DESTROY_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
 # ============================================================================
 
 
+@frozen
 class Scopes:
     """Scope helpers bound to an injector context."""
 
-    def __init__(self, ctx: InjectorContext) -> None:
-        """Initialize scope helpers."""
-        self._ctx = ctx
+    _ctx: InjectorContext
 
     def scope(self, **bindings: object) -> object:
         """Enter a request scope context."""

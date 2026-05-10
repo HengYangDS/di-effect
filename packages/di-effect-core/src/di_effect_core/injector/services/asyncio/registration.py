@@ -16,6 +16,7 @@ from typing import Optional
 from typing import Type
 
 import di_effect_core.keys.core as keys
+from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
 from di_effect_core.injector.protocols import AsyncInjectorContext
 from di_effect_core.injector.resolve_ops.factory import build_ctor_factory_async
@@ -30,12 +31,11 @@ from di_effect_core.scope.manager import current_scope_name
 # ============================================================================
 
 
+@frozen
 class AsyncRegistryOps:
     """Registration and graph mutation helpers bound to an async injector context."""
 
-    def __init__(self, ctx: AsyncInjectorContext) -> None:
-        """Initialize registry operations."""
-        self._ctx = ctx
+    _ctx: AsyncInjectorContext
 
     def add_dependency(
         self,

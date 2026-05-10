@@ -17,21 +17,19 @@ import _hook.runtime.shadow as hook_shadow_module
 import _hook.runtime.timing as hook_timing
 from _hook.planning.steps import _HookStep
 
+from di_effect_compat.runtime.attrs import mutable
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
+@mutable
 class _SerialShadowState:
-    __slots__ = ('root', 'stage_key')
+    """Mutable reusable shadow-root state for serial pre-push execution."""
 
-    def __init__(
-        self,
-        root: Optional[str] = None,
-        stage_key: Optional[str] = None,
-    ) -> None:
-        self.root = root
-        self.stage_key = stage_key
+    root: Optional[str] = None
+    stage_key: Optional[str] = None
 
 
 def _uses_shared_shadow(step: Mapping[str, object]) -> bool:

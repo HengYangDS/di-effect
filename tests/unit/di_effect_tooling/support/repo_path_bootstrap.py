@@ -10,6 +10,8 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from tests._factories import repository_root
+
 # ============================================================================
 # Test Data
 # ============================================================================
@@ -26,7 +28,7 @@ _BOOTSTRAP_CALL_TOKENS = ('bootstrap_entrypoint(_SCRIPT_PATH)',)
 
 def collect_repo_path_bootstrap_offenders(relative_root: str) -> Tuple[str, ...]:
     """Return direct-entrypoint bootstrap-contract violations under one script root."""
-    root = _repo_root()
+    root = repository_root()
     offenders: List[str] = []
     for path in sorted((root / relative_root).rglob('*.py')):
         if path.name == '__init__.py':
@@ -94,8 +96,3 @@ def _entrypoint_bootstrap_issues(path: Path) -> Tuple[str, ...]:
     ):
         issues.append('bootstrap call missing before first top-level repo package import')
     return tuple(issues)
-
-
-def _repo_root() -> Path:
-    """Return the repository root for static entrypoint-contract checks."""
-    return Path(__file__).resolve().parents[4]

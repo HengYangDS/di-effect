@@ -4,16 +4,15 @@
 # Imports
 # ============================================================================
 
-from pathlib import Path
-
 from di_effect_tooling.tests.changed.targets.tool import _collect_tool_test_files
 from di_effect_tooling.tests.changed.targets.tool import _map_tool_tests
+from tests._factories import repository_root
 
 # ============================================================================
 # Test Data
 # ============================================================================
 
-ROOT = Path(__file__).resolve().parents[5]
+ROOT = repository_root()
 
 # ============================================================================
 # Tests

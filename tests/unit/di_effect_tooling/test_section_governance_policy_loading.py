@@ -11,6 +11,7 @@ import pytest
 
 import di_effect_tooling.repo.section_governance.policy.loading as section_governance_policy
 from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_ENTRYPOINT_STRINGS
+from tests._factories import repository_root
 from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
@@ -29,7 +30,7 @@ def test_defaults_are_loaded() -> None:
 
 
 def test_default_policy_covers_all_tracked_extensionless_githook_entrypoints() -> None:
-    root = Path(__file__).resolve().parents[3]
+    root = repository_root()
     policy = section_governance_policy.load_policy(
         root / section_governance_policy.SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH
     )
@@ -39,7 +40,7 @@ def test_default_policy_covers_all_tracked_extensionless_githook_entrypoints() -
 
 
 def test_default_policy_marks_dedicated_profiles_route_exclusive() -> None:
-    root = Path(__file__).resolve().parents[3]
+    root = repository_root()
     policy = section_governance_policy.load_policy(
         root / section_governance_policy.SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH
     )

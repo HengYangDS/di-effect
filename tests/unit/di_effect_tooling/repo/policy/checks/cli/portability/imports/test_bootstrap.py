@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from pathlib import Path
+from tests._factories import repository_root
 
 # ============================================================================
 # Tests
@@ -12,7 +12,7 @@ from pathlib import Path
 
 
 def test_portability_command_surfaces_do_not_use_root_path_bootstrap() -> None:
-    root = Path(__file__).resolve().parents[9]
+    root = repository_root()
     portability_dir = (
         root
         / 'packages'

@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from tests._factories import repository_root
 from tests._namespace import module_double
 
 # ============================================================================
@@ -108,7 +109,7 @@ def test_hot_path_reconcile_dag_builds_through_projection_bundle(
 
 
 def test_airflow_workflows_do_not_hand_roll_provider_primitives() -> None:
-    root = Path(__file__).resolve().parents[6]
+    root = repository_root()
     offenders = []
     forbidden = (
         'from airflow import',
@@ -133,7 +134,7 @@ def test_airflow_workflows_do_not_hand_roll_provider_primitives() -> None:
 
 
 def test_airflow_workflows_delegate_through_compiled_projection_surfaces() -> None:
-    root = Path(__file__).resolve().parents[6]
+    root = repository_root()
 
     for path in sorted(_airflow_workflow_root(root).rglob('*.py')):
         if path.name == '__init__.py':

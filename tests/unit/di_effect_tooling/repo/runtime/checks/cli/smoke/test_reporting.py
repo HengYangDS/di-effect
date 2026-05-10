@@ -11,7 +11,7 @@ import di_effect_tooling.repo.runtime.checks.cli.smoke.reporting as module
 # ============================================================================
 
 
-def test_success_detail_reports_cumulative_subprocess_time() -> None:
+def test_success_detail_reports_cumulative_probe_time() -> None:
     detail = module._success_detail(  # noqa: SLF001
         [
             {
@@ -29,6 +29,4 @@ def test_success_detail_reports_cumulative_subprocess_time() -> None:
         ]
     )
 
-    assert detail == (
-        'checked 2 CLI entry point(s); workers=4; cumulative subprocess=6.00s (3.00s avg)'
-    )
+    assert detail == ('checked 2 CLI entry point(s); workers=4; cumulative probe=6.00s (3.00s avg)')

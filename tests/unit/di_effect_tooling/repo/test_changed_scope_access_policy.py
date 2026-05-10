@@ -11,6 +11,7 @@ import pytest
 
 import di_effect_tooling.repo.policy.checks.surfaces.governance.scope._access.policy as policy_module
 from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
+from tests._factories import repository_root
 
 # ============================================================================
 # Tests
@@ -45,7 +46,7 @@ def test_defaults_are_loaded() -> None:
 
 
 def test_default_allowlisted_paths_exist_in_repo() -> None:
-    root = Path(__file__).resolve().parents[4]
+    root = repository_root()
     policy = policy_module.load_changed_scope_access_policy()
 
     missing = [

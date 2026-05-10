@@ -22,6 +22,7 @@ from typing import Union
 from typing import cast
 
 import di_effect_core.keys.core as keys
+from di_effect_compat.runtime.attrs import frozen
 from di_effect_compat.runtime.map_backend import MapBackend
 from di_effect_core.concurrency.asyncio import run_sync_callable
 from di_effect_core.events.payloads import dependency_event
@@ -61,12 +62,11 @@ _EMPTY_ASYNC_RESOLUTION_STACK = cast(Tuple[keys.DepKey, ...], ())
 # ============================================================================
 
 
+@frozen
 class AsyncResolver:
     """Async resolution helpers bound to an injector context."""
 
-    def __init__(self, ctx: AsyncInjectorContext) -> None:
-        """Initialize the async resolver."""
-        self._ctx = ctx
+    _ctx: AsyncInjectorContext
 
     async def resolve(self, dep_key: keys.DepKey) -> object:
         """Resolve a dependency asynchronously."""

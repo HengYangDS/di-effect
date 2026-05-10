@@ -88,13 +88,12 @@ class Effect(Generic[R, E, T]):
         return self.zip(other)
 
 
+@attrs.mutable
 class FusionOptimizer:
     """Tracks map-fusion usage for optional instrumentation."""
 
-    def __init__(self) -> None:
-        """Initialize fusion stats tracking."""
-        self._enabled = False
-        self._fusion_count = 0
+    _enabled: bool = False
+    _fusion_count: int = 0
 
     def enable(self) -> None:
         """Enable fusion statistics tracking."""

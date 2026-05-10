@@ -22,14 +22,12 @@ _DOCKER_GATE_SERVICE = 'gate-dev'
 _PRE_COMMIT_FAST_CONFIG_RELATIVE = Path('.pre-commit-fast.yaml')
 _SCOPED_PRE_COMMIT_RUNNER_TOOL_ID = 'repo.pre-commit.scoped'
 _DEFAULT_ROOT_ARTIFACT_CHECK_TTL_SECONDS = 900.0
-_ROOT_ARTIFACT_CHECK_CACHE_RELATIVE = Path(
-    'var/tools/autonomous/cache/pre-commit-root-artifacts.ok'
-)
-_GIT_OPS_GUARD_RELATIVE = Path('var/tools/autonomous/locks/git-ops.lock')
+_ROOT_ARTIFACT_CHECK_CACHE_RELATIVE = Path('var/tools/autonomy/cache/pre-commit-root-artifacts.ok')
+_GIT_OPS_GUARD_RELATIVE = Path('var/tools/autonomy/locks/git-ops.lock')
 _GIT_OPS_GUARD_TIMEOUT_SECONDS = 300.0
 _GIT_OPS_GUARD_STALE_SECONDS = 600.0
 _PRE_COMMIT_GOVERNANCE_FACTS_MANIFEST_RELATIVE = Path(
-    'var/tools/autonomous/cache/pre-commit-governance-facts.json'
+    'var/tools/autonomy/cache/pre-commit-governance-facts.json'
 )
 _PRE_COMMIT_TIMING_EVENTS_RELATIVE = Path('var/reports/hooks/pre-commit.events.jsonl')
 _PRE_COMMIT_TOTAL_BUDGET_SECONDS = 120.0

@@ -6,7 +6,8 @@
 
 Kernel-convergence governance runs were still spending too much wall time in full proof lanes and
 uncached scans. The main hotspots were file-local checks that repeated expensive runtime setup for
-every file or scanned every line even when the file content could not match the rule.
+every file, scanned every line even when the file content could not match the rule, or started a
+fresh Python command-plane process for every CLI smoke entry.
 
 During the same batch, validation exposed two governance hardening issues: extensionless Git hook
 entrypoints were depending on a private hook-loading facade, and pytest's retained public report
@@ -25,13 +26,23 @@ In scope:
   validation and diagnostics.
 - Add safe whole-content prefilters for command-literal and import-style scans so full runs avoid
   per-line regex work for files that cannot match.
-- Tune CLI smoke large-scope default workers dynamically for subprocess-startup-bound checks while
-  preserving explicit environment overrides and entry-count caps.
+- Add safe whole-file token prefilters before public-import, private-symbol, and module-dependency
+  scans so full runs avoid AST or line-level work for files that cannot match.
+- Add a safe authority-token prefilter before Python portability authority wrapper scans so files
+  without canonical portability targets or retired alias tokens avoid AST work.
+- Tune CLI smoke large-scope default workers dynamically for batch-worker command-plane probes while
+  preserving explicit environment overrides, entry-count caps, and isolated subprocess fallback.
+- Add CLI smoke process-batch workers for command-plane probes so help checks can reuse one
+  initialized runtime per worker chunk while preserving isolated fallback behavior.
 - Remove the public hook-loading facade from extensionless Git hook entrypoints by keeping the
   minimal import-path bootstrap in each governed hook surface.
 - Refresh the Git index after IDE settings sync writes so check mode observes current file metadata.
+- Route hook runtime cache and lock files to registered `var/tools/autonomy/` state so pre-policy
+  hook activity cannot recreate non-canonical `var/tools/autonomous/` residue.
 - Make pytest retained reports derive public outcome and collection counts from terminal reporter
   stats when available.
+- Route opportunity JSON and Markdown artifact check/write paths through the canonical artifact
+  projection lifecycle.
 - Add focused tests and validation evidence for the changed behavior.
 
 Out of scope:
@@ -73,7 +84,16 @@ None.
   - `packages/di-effect-tooling/src/di_effect_tooling/docs/quality/strict/modes/mdformat.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/docs/runtime/mdformat.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/module_layout/runtime.py`
+  - Private symbol access policy surface: `boundaries/privacy/symbol_access.py`
+  - Public-import policy surface: `imports/public.py`
+  - Module-dependency contract surface: `contracts/dependencies/modules.py`
+  - Python portability authority surface: `portability/capability_authority.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/smoke/execution.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/smoke/reporting.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/smoke/version.py`
+  - `packages/di-effect-cli/src/di_effect_cli/doctor/runtime/_smoke/batch_worker.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/smoke/reporting.py`
   - Command-literals policy surface: `command_surfaces/literals.py`
   - Import-style policy surface: `imports/style.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py`
@@ -85,10 +105,22 @@ None.
   - `.githooks/pre-push`
   - `.githooks/prepare-commit-msg`
   - `.githooks/_hook/repo/loading.py`
+  - `.githooks/_pre_commit/entrypoint.py`
+  - `.githooks/_pre_push/entrypoint.py`
   - `.config/ide/pycharm/vcs.xml`
+  - `docs/guides/reference/autonomous-execution.md`
   - `tests/_pytest_reporting_helpers.py`
   - `tests/conftest.py`
+  - `tests/unit/di_effect_tooling/repo/policy/checks/cli/boundaries/privacy/test_symbol_access.py`
+  - `tests/unit/di_effect_tooling/repo/policy/checks/surfaces/imports/test_public.py`
+  - `tests/unit/di_effect_tooling/repo/policy/contracts/test_module_dependency_contracts.py`
+  - Python portability authority wrapper tests under
+    `tests/unit/di_effect_tooling/repo/policy/checks/cli/portability/`
   - `tests/unit/di_effect_tooling/repo/runtime/checks/cli/smoke/test_execution.py`
+  - `tests/unit/di_effect_tooling/repo/runtime/checks/cli/smoke/test_reporting.py`
+  - `tests/unit/di_effect_tooling/repo/runtime/changed_scope/test_governance_facts.py`
+  - `tests/unit/di_effect_tooling/repo/runtime/skill_activation/test_authority.py`
+  - `tests/unit/di_effect_tooling/repo/runtime/skill_activation/test_payload.py`
   - `tests/unit/di_effect_tooling/repo/workspace/ide/test_control.py`
   - `tests/unit/di_effect_tooling/repo/test_githook_entrypoint_surfaces.py`
   - `tests/unit/di_effect_tooling/repo/test_githooks_command_plane.py`
@@ -101,7 +133,7 @@ None.
 
   - The new process-pool paths only activate for multi-file lanes and fall back to serial execution
     when fork context is unavailable or the target set is small.
-  - Worker counts are host-scaled by default and remain overrideable with lane-specific environment
-    variables.
+  - Worker counts are host-scaled by default, tuned for the current batch-worker runtime shape, and
+    remain overrideable with lane-specific environment variables.
   - Content prefilters are conservative and must only skip files when none of the rule-specific
     trigger tokens are present.
