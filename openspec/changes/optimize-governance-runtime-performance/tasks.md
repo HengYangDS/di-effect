@@ -5,7 +5,7 @@
 ## Status
 
 - State: in_progress
-- Progress: 47/48 completed
+- Progress: 49/50 completed
 - Last Updated: 2026-05-10
 
 ---
@@ -92,6 +92,11 @@
   batch.
 - [x] 2.16 Run focused pytest without coverage, ruff check, ruff format check, and official focused
   mypy for the final non-integration sweep.
+- [x] 2.17 Run removed root-issue facade exact probes and 11 semantic CLI smoke commands after the
+  final registry hardening.
+- [x] 2.18 Rerun final `kernel-convergence-quick`, cached closure, and uncached closure profiles:
+  quick 107 steps wall 45.61s; cached full 160 steps wall 107.47s; uncached full 160 steps wall
+  100.95s.
 
 ---
 
