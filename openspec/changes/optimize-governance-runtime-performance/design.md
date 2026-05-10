@@ -126,6 +126,35 @@ on a private helper package even though the bootstrap need is tiny and local to 
   the dynamic worker default.
 - Inspect timing reports for remaining hotspots after this batch.
 
+## Latest Baseline and Residual Hotspots
+
+- Integration-candidate commit `d307e6891` keeps the runtime convergence work local to
+  `task/kernel-convergence`; no `task/*` remote publication is part of this change.
+- Changed quick profile baseline: 136 steps, 71.98s wall, 139.52s step sum, 0/136 cache hits. The
+  slowest changed steps are text-boundary usage, close-first regression, module-dependency
+  contracts, agent directives, Python portability authority, package-import contracts,
+  public/private alias boundary, and module layout.
+- Full quick profile baseline: 161 steps, 68.50s wall, 115.49s step sum, 25/161 cache hits (15.5%).
+  The remaining full hotspots are quality inventory, compliance report generation, command-literal
+  checks, close-first regression, semantic identifier review, docstring coverage, process-lifecycle
+  governance, and tool-stack drift.
+- Dynamic parallelism is intentionally host-scaled rather than fixed: file-local proof lanes and
+  CLI-smoke batch workers derive worker counts from available CPU, cap by target count and lane
+  shape, and retain explicit environment overrides for reproducible sweeps.
+- The full-mode residual hotspots are now dominated by required reporting, proof, or cross-file
+  governance work. Further low-risk reductions in this change are limited to cache-hit correctness,
+  target materialization, and worker selection; deeper cuts would require a separate semantic
+  redesign of reporting inventories or proof-lane composition.
+- Cache correctness and regression hardening are covered by repo-state preflight cache hits for
+  compliance, quality inventory, strict audits, command literals, and JSON rendering; deleted-scope
+  materialization tests; command-plane registry catalog tests; and exact probes that forbid the
+  retired `root_issues` facade.
+- The warning sweep exposed a formatter reachability gap: explicit OpenSpec Markdown paths passed to
+  `di-effect docs format markdown` were still filtered through the default `docs/` root. The
+  selector now keeps the docs-only default for empty path sets, but explicit repo Markdown files and
+  directories resolve from the repository root so governance docs can be checked without falling
+  back to private formatter APIs.
+
 ---
 
 ## Open Questions

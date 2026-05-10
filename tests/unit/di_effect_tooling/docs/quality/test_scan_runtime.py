@@ -74,6 +74,20 @@ def test_selected_markdown_paths_accepts_cli_string_paths(
     assert [path.relative_to(tmp_path).as_posix() for path in paths] == ['docs/guide.md']
 
 
+def test_selected_markdown_paths_accepts_explicit_repo_markdown_outside_docs(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Explicit Markdown paths are not discarded just because they are outside docs/."""
+    _write(tmp_path / 'openspec' / 'changes' / 'demo' / 'tasks.md')
+    monkeypatch.setattr(scan_runtime, 'repo_root', lambda: tmp_path)
+
+    paths = scan_runtime.selected_markdown_paths(['openspec/changes/demo/tasks.md'])
+
+    assert [path.relative_to(tmp_path).as_posix() for path in paths] == [
+        'openspec/changes/demo/tasks.md'
+    ]
+
+
 def test_emit_findings_carries_report_context(monkeypatch: pytest.MonkeyPatch) -> None:
     """Docs-quality scanners share one finding report owner, including rich success context."""
     calls = []

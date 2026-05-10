@@ -57,16 +57,18 @@ def selected_markdown_paths(
     resolved_root = root or repo_root()
     scan_root = resolved_root / default_root if not default_root.is_absolute() else default_root
     raw_paths = [path if isinstance(path, Path) else Path(str(path)) for path in paths or ()]
-    selected_paths = (
-        expand_markdown_path_selectors(
-            raw_paths,
-            root=resolved_root,
-            path_glob_matcher=path_glob_matcher,
-        )
-        if raw_paths
-        else [scan_root]
+    if not raw_paths:
+        return resolve_doc_paths(scan_root, paths=[scan_root], repo_root=resolved_root)
+    selected_paths = expand_markdown_path_selectors(
+        raw_paths,
+        root=resolved_root,
+        path_glob_matcher=path_glob_matcher,
     )
-    return resolve_doc_paths(scan_root, paths=selected_paths, repo_root=resolved_root)
+    return _resolve_explicit_markdown_paths(
+        resolved_root,
+        selected_paths,
+        extensions=DOC_EXTENSIONS,
+    )
 
 
 def expand_markdown_path_selectors(
@@ -187,6 +189,23 @@ def run_simple_scan(
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _resolve_explicit_markdown_paths(
+    root: Path,
+    paths: Sequence[Path],
+    *,
+    extensions: Sequence[str],
+) -> List[Path]:
+    """Return explicit Markdown selections without forcing them under docs/."""
+    normalized_exts = {ext.lower() for ext in extensions}
+    if not normalized_exts:
+        return []
+    return iter_repo_paths_by_suffix(
+        root,
+        paths,
+        suffixes=sorted(normalized_exts),
+    )
 
 
 def _is_path_glob_selector(selector: str) -> bool:

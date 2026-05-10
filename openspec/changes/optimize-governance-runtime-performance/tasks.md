@@ -5,8 +5,8 @@
 ## Status
 
 - State: in_progress
-- Progress: 55/56 completed
-- Last Updated: 2026-05-10
+- Progress: 59/60 completed
+- Last Updated: 2026-05-11
 
 ---
 
@@ -67,6 +67,9 @@
 - [x] 1.30 Add repo-state preflight cache hits for compliance reports, quality inventory, strict
   audits, command literals, and JSON rendering.
 - [x] 1.31 Add policy timing trend summaries and retired policy-check facade residue closure.
+- [x] 1.32 Harden explicit Markdown selector resolution so
+  `di-effect docs format markdown <openspec-file>` and other explicit repo Markdown paths are not
+  silently discarded by the default `docs/` root filter.
 
 ---
 
@@ -110,6 +113,18 @@
 - [x] 2.20 Run focused githook, timing-trend, surface-migration closure, command-plane registry,
   deleted-scope, CLI-smoke, compliance, inventory, strict-audit, command-literal, JSON-rendering,
   preflight, ruff, and root-facade exact-probe validation after the P0-P9 batch.
+- [x] 2.21 Record the P0-P10 integration-candidate baseline and residual-hotspot decision: changed
+  quick 136 steps wall 71.98s, step sum 139.52s, cache 0/136; full quick 161 steps wall 68.50s, step
+  sum 115.49s, cache 25/161 (15.5%); local-only runtime convergence commit `d307e6891`; remaining
+  full hotspots are reporting/proof lanes already covered by repo-state caches, host-scaled worker
+  selection, and retired-facade regression probes.
+- [x] 2.22 Run P7 warning/debt sweep for the OpenSpec documentation update: `git diff --check`,
+  retired `root_issues` exact probes, and
+  `di-effect repo openspec official validate --changes optimize-governance-runtime-performance` all
+  pass.
+- [x] 2.23 Run targeted selector-hardening validation: ruff on the changed scan runtime/tests,
+  focused pytest for docs-quality scan runtime and markdown preflight cache probes, and
+  `di-effect docs format markdown --check` against the OpenSpec change files all pass.
 
 ---
 
