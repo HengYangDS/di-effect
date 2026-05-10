@@ -119,3 +119,44 @@ def test_python_portability_authority_preflight_cache_hit(
             path_env=capability_authority_cache.CACHE_PATH_ENV,
         ),
     )
+
+
+def test_python_portability_authority_preflight_repo_state_hit_avoids_full_fingerprint(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    repo_state = {'head': 'abc', 'dirty': 'def'}
+    cache_path = tmp_path / 'python_portability_authority.json'
+    write_preflight_cache_hit(
+        cache_path,
+        version=capability_authority_cache.CACHE_VERSION,
+        key=capability_authority_cache.CACHE_KEY,
+        fingerprint='stale',
+        entry_extra={'repo_state': repo_state},
+    )
+    monkeypatch.setattr(
+        capability_authority_cache,
+        'compute_python_portability_authority_repo_state',
+        lambda _root, *, env=None: repo_state,
+    )
+    monkeypatch.setattr(
+        capability_authority_cache,
+        'compute_python_portability_authority_fingerprint',
+        lambda _root: (_ for _ in ()).throw(AssertionError('fingerprint should not run')),
+    )
+
+    assert module.PYTHON_PORTABILITY_AUTHORITY_PREFLIGHT_CACHE_HIT(
+        tmp_path,
+        {
+            'command': [
+                'python',
+                '-m',
+                'di_effect_tooling.repo.policy.checks.cli.portability.capability_authority',
+            ],
+        },
+        preflight_cache_env(
+            cache_path,
+            enabled_env=capability_authority_cache.CACHE_ENV,
+            path_env=capability_authority_cache.CACHE_PATH_ENV,
+        ),
+    )

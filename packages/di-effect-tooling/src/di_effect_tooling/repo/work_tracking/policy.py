@@ -10,11 +10,13 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Dict
+from typing import Mapping
 from typing import Tuple
 from typing import cast
 
-from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
+from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
@@ -23,18 +25,31 @@ from di_effect_tooling.runtime.shape import mapping_or_empty
 
 _WORK_TRACKING_POLICY_ENV = 'DI_EFFECT_WORK_TRACKING_POLICY_PATH'
 _WORK_TRACKING_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/work_tracking.toml')
-WORK_TRACKING_DEFAULT_PROVIDER: str = ''
-WORK_TRACKING_ALLOWED_PROVIDERS: Tuple[str, ...] = ()
-_WORK_TRACKING_REQUIRED_ENV_BY_PROVIDER: Dict[str, Tuple[str, ...]] = {}
-WORK_TRACKING_SINGLE_MASTER_PROVIDER: str = ''
-WORK_TRACKING_ADAPTER_ONLY_PROVIDERS: Tuple[str, ...] = ()
-WORK_TRACKING_DEFAULT_MCP_PROFILE: str = ''
-WORK_TRACKING_MCP_PROFILE_BY_PROVIDER: Dict[str, str] = {}
-_WORK_TRACKING_PROVIDER_BY_MCP_PROFILE: Dict[str, str] = {}
 WORK_TRACKING_ARTIFACTS_ROOT = 'var/artifacts/work_tracking'
 WORK_TRACKING_CONTROL_PLANE_LOCK_CHECK_JSON = '/'.join(
     (WORK_TRACKING_ARTIFACTS_ROOT, 'control_plane_lock_check.json')
 )
+
+_LAZY_POLICY_ATTRIBUTE_NAMES = (
+    'WORK_TRACKING_DEFAULT_PROVIDER',
+    'WORK_TRACKING_ALLOWED_PROVIDERS',
+    '_WORK_TRACKING_REQUIRED_ENV_BY_PROVIDER',
+    'WORK_TRACKING_SINGLE_MASTER_PROVIDER',
+    'WORK_TRACKING_ADAPTER_ONLY_PROVIDERS',
+    'WORK_TRACKING_DEFAULT_MCP_PROFILE',
+    'WORK_TRACKING_MCP_PROFILE_BY_PROVIDER',
+    '_WORK_TRACKING_PROVIDER_BY_MCP_PROFILE',
+)
+
+if TYPE_CHECKING:
+    WORK_TRACKING_DEFAULT_PROVIDER: str
+    WORK_TRACKING_ALLOWED_PROVIDERS: Tuple[str, ...]
+    _WORK_TRACKING_REQUIRED_ENV_BY_PROVIDER: Dict[str, Tuple[str, ...]]
+    WORK_TRACKING_SINGLE_MASTER_PROVIDER: str
+    WORK_TRACKING_ADAPTER_ONLY_PROVIDERS: Tuple[str, ...]
+    WORK_TRACKING_DEFAULT_MCP_PROFILE: str
+    WORK_TRACKING_MCP_PROFILE_BY_PROVIDER: Dict[str, str]
+    _WORK_TRACKING_PROVIDER_BY_MCP_PROFILE: Dict[str, str]
 
 # ============================================================================
 # Public API
@@ -44,29 +59,37 @@ WORK_TRACKING_CONTROL_PLANE_LOCK_CHECK_JSON = '/'.join(
 def required_env_for_provider(provider: str) -> Tuple[str, ...]:
     """Return required environment variable names for one provider."""
     key = provider.strip().lower()
-    return _WORK_TRACKING_REQUIRED_ENV_BY_PROVIDER.get(key, ())
+    return _work_tracking_policy_tuple_mapping('_WORK_TRACKING_REQUIRED_ENV_BY_PROVIDER').get(
+        key, ()
+    )
 
 
 def single_master_provider() -> str:
     """Return canonical single-master control-plane provider name."""
-    return str(WORK_TRACKING_SINGLE_MASTER_PROVIDER)
+    return _work_tracking_policy_text('WORK_TRACKING_SINGLE_MASTER_PROVIDER')
 
 
 def is_adapter_only_provider(provider: str) -> bool:
     """Return whether provider is adapter-only in control-plane policy."""
     token = provider.strip().lower()
-    return token in WORK_TRACKING_ADAPTER_ONLY_PROVIDERS
+    return token in _work_tracking_policy_tuple('WORK_TRACKING_ADAPTER_ONLY_PROVIDERS')
 
 
 def mcp_profile_for_provider(provider: str) -> str:
     """Return preferred MCP profile for one work-tracking provider."""
     token = provider.strip().lower()
-    return WORK_TRACKING_MCP_PROFILE_BY_PROVIDER.get(token, WORK_TRACKING_DEFAULT_MCP_PROFILE)
+    return _work_tracking_policy_text_mapping('WORK_TRACKING_MCP_PROFILE_BY_PROVIDER').get(
+        token,
+        _work_tracking_policy_text('WORK_TRACKING_DEFAULT_MCP_PROFILE'),
+    )
 
 
 def provider_for_mcp_profile(profile: str) -> str:
     """Return the configured work-tracking provider for one MCP profile."""
-    return _WORK_TRACKING_PROVIDER_BY_MCP_PROFILE.get(str(profile or '').strip(), '')
+    return _work_tracking_policy_text_mapping('_WORK_TRACKING_PROVIDER_BY_MCP_PROFILE').get(
+        str(profile or '').strip(),
+        '',
+    )
 
 
 # ============================================================================
@@ -234,8 +257,24 @@ def _invert_mcp_profile_mapping(mcp_profile_by_provider: Dict[str, str]) -> Dict
     return provider_by_mcp_profile
 
 
-def _apply_payload(payload: dict) -> None:
-    module_globals = globals()
+def _work_tracking_policy_tuple(name: str) -> Tuple[str, ...]:
+    return cast(Tuple[str, ...], _BOUND_POLICY_VALUES()[name])
+
+
+def _work_tracking_policy_text(name: str) -> str:
+    return cast(str, _BOUND_POLICY_VALUES()[name])
+
+
+def _work_tracking_policy_tuple_mapping(name: str) -> Mapping[str, Tuple[str, ...]]:
+    return cast(Mapping[str, Tuple[str, ...]], _BOUND_POLICY_VALUES()[name])
+
+
+def _work_tracking_policy_text_mapping(name: str) -> Mapping[str, str]:
+    return cast(Mapping[str, str], _BOUND_POLICY_VALUES()[name])
+
+
+def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
+    module_globals = namespace
     defaults = payload['defaults']
     providers = payload['providers']
     mcp_raw = payload.get('mcp', {})
@@ -283,8 +322,10 @@ def _apply_payload(payload: dict) -> None:
 # Module State
 # ============================================================================
 
-_POLICY_PAYLOAD = load_toml_policy_strict(
+_BOUND_POLICY_VALUES = bind_lazy_toml_policy_attributes(
+    globals(),
+    names=_LAZY_POLICY_ATTRIBUTE_NAMES,
     env_key=_WORK_TRACKING_POLICY_ENV,
     default_rel=_WORK_TRACKING_POLICY_DEFAULT_PATH,
+    apply_payload=_apply_payload,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)

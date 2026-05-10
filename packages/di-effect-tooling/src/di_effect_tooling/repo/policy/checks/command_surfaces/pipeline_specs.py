@@ -28,10 +28,13 @@ PIPELINE_SPECS_POLICY_ENV = 'DI_EFFECT_PIPELINE_SPECS_POLICY_PATH'
 PIPELINE_SPECS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/pipeline_specs.toml')
 PIPELINE_SPECS_POLICY_PATH = PIPELINE_SPECS_POLICY_DEFAULT_PATH.as_posix()
 _ALLOWED_BUILDER_MODES = ('base_dir', 'base_dir_db_csv', 'no_args')
-PIPELINE_SPECS_VALIDATION_STRICT: bool
-PIPELINE_SPECS_VALIDATION_PROFILE: str
-PIPELINE_SPECS_IGNORED_ISSUE_KEYS: Tuple[str, ...]
-PIPELINE_SPECS_BUILDERS: Tuple[Tuple[str, str, str, str], ...]
+
+_LAZY_POLICY_ATTRIBUTE_NAMES = (
+    'PIPELINE_SPECS_VALIDATION_STRICT',
+    'PIPELINE_SPECS_VALIDATION_PROFILE',
+    'PIPELINE_SPECS_IGNORED_ISSUE_KEYS',
+    'PIPELINE_SPECS_BUILDERS',
+)
 
 # ============================================================================
 # Private Helpers
@@ -87,12 +90,6 @@ def _apply_payload(namespace: Dict[str, object], payload: object) -> None:
 # Module State
 # ============================================================================
 
-_LAZY_POLICY_ATTRIBUTE_NAMES = (
-    'PIPELINE_SPECS_VALIDATION_STRICT',
-    'PIPELINE_SPECS_VALIDATION_PROFILE',
-    'PIPELINE_SPECS_IGNORED_ISSUE_KEYS',
-    'PIPELINE_SPECS_BUILDERS',
-)
 _BOUND_POLICY_VALUES = bind_lazy_toml_policy_attributes(
     globals(),
     names=_LAZY_POLICY_ATTRIBUTE_NAMES,

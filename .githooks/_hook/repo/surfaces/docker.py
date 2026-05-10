@@ -17,8 +17,6 @@ import _hook.repo.loading as repo_loading
 _DOCKER_SHADOW_HOST_MODULE_NAME = 'di_effect_tooling.repo.autonomy.runtime.docker.shadow.host'
 _SHADOW_ENV_MODULE_NAME = 'di_effect_tooling.repo.autonomy.runtime.docker.shadow_env'
 _AUTONOMY_DEFAULTS_MODULE_NAME = 'di_effect_tooling.repo.tool_stack.defaults'
-AUTONOMY_COMPOSE_PROJECT_NAME: str
-AUTONOMY_COMPOSE_RELATIVE: Path
 
 # ============================================================================
 # Public API

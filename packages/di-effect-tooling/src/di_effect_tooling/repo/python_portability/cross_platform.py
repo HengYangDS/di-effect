@@ -10,14 +10,15 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 from pathlib import Path
+from typing import TYPE_CHECKING
+from typing import Any
 from typing import Dict
-from typing import Optional
 from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
+from di_effect_tooling.repo.runtime.policy.loading import apply_toml_policy
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_policy_attributes
-from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
 from di_effect_tooling.repo.runtime.policy.paths import resolve_policy_path
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
@@ -33,8 +34,9 @@ _CROSS_PLATFORM_PORTABILITY_POLICY_SOURCE_PATH = resolve_policy_path(
     default_rel=_CROSS_PLATFORM_PORTABILITY_POLICY_DEFAULT_PATH,
 ).as_posix()
 _FIX_PAIR_SIZE = 2
-DEFAULTS: Optional[RuntimeNamespace]
 _LAZY_POLICY_ATTRIBUTE_NAMES = ('DEFAULTS',)
+if TYPE_CHECKING:
+    DEFAULTS: Any
 
 # ============================================================================
 # Private Helpers
@@ -168,11 +170,10 @@ def _build_defaults(payload: dict) -> RuntimeNamespace:
 
 def _load_default_policy_values() -> Dict[str, object]:
     return {
-        'DEFAULTS': _build_defaults(
-            load_toml_policy_strict(
-                env_key=_CROSS_PLATFORM_PORTABILITY_POLICY_ENV,
-                default_rel=_CROSS_PLATFORM_PORTABILITY_POLICY_DEFAULT_PATH,
-            )
+        'DEFAULTS': apply_toml_policy(
+            _build_defaults,
+            _CROSS_PLATFORM_PORTABILITY_POLICY_ENV,
+            _CROSS_PLATFORM_PORTABILITY_POLICY_DEFAULT_PATH,
         )
     }
 

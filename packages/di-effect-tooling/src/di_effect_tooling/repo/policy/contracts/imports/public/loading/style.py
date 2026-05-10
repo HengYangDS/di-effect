@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-from functools import lru_cache
 from typing import Dict
 from typing import Tuple
 
@@ -18,36 +17,13 @@ from di_effect_tooling.repo.policy.contracts.imports.public.loading.settings imp
     IMPORT_STYLE_STRING_TUPLE_BINDINGS,
 )
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
+from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_policy_attributes
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
-# Types and Constants
-# ============================================================================
-
-PUBLIC_IMPORT_STYLE_CHECK_TITLE: str
-PUBLIC_IMPORT_STYLE_CHECK_HINT: str
-PUBLIC_IMPORT_STYLE_SYMBOL_IMPORT_FORM: str
-PUBLIC_IMPORT_STYLE_MODULE_IMPORT_FORM: str
-PUBLIC_IMPORT_STYLE_FORBID_ABSOLUTE_MODULE_PROJECTION_EXAMPLES: Tuple[str, ...]
-PUBLIC_IMPORT_STYLE_ALLOWED_RELATIVE_MODULE_PROJECTION_EXAMPLES: Tuple[str, ...]
-
-# ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def __getattr__(name: str) -> object:
-    """Resolve public-import style attributes from the strict policy payload."""
-    if name not in IMPORT_STYLE_ATTRIBUTE_NAMES:
-        msg = f'module {__name__!r} has no attribute {name!r}'
-        raise AttributeError(msg)
-    return _style_contract_state()[name]
-
-
-def __dir__() -> list:
-    """Return module attributes including policy-backed public import style names."""
-    return sorted(set(globals()) | set(IMPORT_STYLE_ATTRIBUTE_NAMES))
 
 
 def _build_import_style_check_hint(
@@ -70,8 +46,7 @@ def _build_import_style_check_hint(
     return f'{hint}; relative same-package forms such as `{allowed_relative_projection_examples[0]}` remain allowed'
 
 
-@lru_cache(maxsize=1)
-def _style_contract_state() -> Dict[str, object]:
+def _load_style_contract_state() -> Dict[str, object]:
     """Return cached public-import style contract state for this process."""
     return _resolve_style_contract_state(load_policy_payload())
 
@@ -117,3 +92,14 @@ def _state_string_tuple(state: Dict[str, object], key: str) -> Tuple[str, ...]:
     if not isinstance(value, (list, tuple)):
         return ()
     return tuple(str(item) for item in value)
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_STYLE_CONTRACT_VALUES = bind_lazy_policy_attributes(
+    globals(),
+    names=IMPORT_STYLE_ATTRIBUTE_NAMES,
+    values_loader=_load_style_contract_state,
+)

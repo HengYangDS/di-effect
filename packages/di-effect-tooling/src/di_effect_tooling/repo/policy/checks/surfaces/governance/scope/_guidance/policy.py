@@ -21,7 +21,7 @@ from di_effect_compat.runtime.attrs import frozen
 from di_effect_tooling.repo.runtime.command_plane_registry.catalog import (
     iter_command_plane_command_specs,
 )
-from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
+from di_effect_tooling.repo.runtime.policy.loading import apply_toml_policy
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_guidance_hint
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
@@ -58,15 +58,11 @@ class ChangedScopeGuidancePolicy:
 @lru_cache(maxsize=1)
 def load_changed_scope_guidance_policy() -> ChangedScopeGuidancePolicy:
     """Return the cached changed-scope guidance policy."""
-    payload = mapping_or_empty(
-        load_toml_policy_strict(
-            env_key=CHANGED_SCOPE_GUIDANCE_POLICY_ENV,
-            default_rel=CHANGED_SCOPE_GUIDANCE_POLICY_DEFAULT_PATH,
-        )
+    return apply_toml_policy(
+        _apply_payload,
+        CHANGED_SCOPE_GUIDANCE_POLICY_ENV,
+        CHANGED_SCOPE_GUIDANCE_POLICY_DEFAULT_PATH,
     )
-    if not payload:
-        raise TypeError('Changed-scope guidance policy must load as a dict payload.')
-    return _apply_payload(payload)
 
 
 # ============================================================================

@@ -11,7 +11,6 @@ Boundary: Parse policy file with strict validation.
 
 from pathlib import Path
 from typing import Dict
-from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_int_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_path_fields
@@ -28,11 +27,6 @@ NONCANONICAL_ARTIFACT_PATHS_POLICY_DEFAULT_PATH = Path(
     '.config/tooling/repo/noncanonical_artifact_paths.toml'
 )
 NONCANONICAL_ARTIFACT_PATHS_POLICY_PATH = NONCANONICAL_ARTIFACT_PATHS_POLICY_DEFAULT_PATH.as_posix()
-NONCANONICAL_ARTIFACT_PATHS_MARKERS: Tuple[str, ...]
-NONCANONICAL_ARTIFACT_PATHS_CACHE_ENV: str
-NONCANONICAL_ARTIFACT_PATHS_CACHE_PATH_ENV: str
-NONCANONICAL_ARTIFACT_PATHS_CACHE_VERSION: int
-NONCANONICAL_ARTIFACT_PATHS_DEFAULT_CACHE_PATH: Path
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'NONCANONICAL_ARTIFACT_PATHS_MARKERS',
     'NONCANONICAL_ARTIFACT_PATHS_CACHE_ENV',

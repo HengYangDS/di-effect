@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Sync JSON allowlist table in the format selection guide."""
 
 # ============================================================================

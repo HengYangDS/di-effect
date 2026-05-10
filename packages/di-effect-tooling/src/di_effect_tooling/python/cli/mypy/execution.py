@@ -99,18 +99,16 @@ def run_mypy(
             module.emit_line('dmypy failed; falling back to mypy.', file=module.sys.stderr)
         else:
             module.emit_line('dmypy not available; falling back to mypy.', file=module.sys.stderr)
-    result = module.run_command(
-        [
-            python_exe_arg,
-            '-m',
-            'mypy',
-            '--python-version',
-            f'{python_version[0]}.{python_version[1]}',
-            *targets,
-        ],
-        cwd=root,
-        env=env,
-    )
+    command = [
+        python_exe_arg,
+        '-m',
+        'mypy',
+        '--no-incremental',
+        '--python-version',
+        f'{python_version[0]}.{python_version[1]}',
+        *targets,
+    ]
+    result = module.run_command(command, cwd=root, env=env)
     return command_exit_code(result)
 
 

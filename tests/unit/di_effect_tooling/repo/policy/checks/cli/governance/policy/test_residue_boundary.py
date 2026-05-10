@@ -209,10 +209,6 @@ def test_run_changed_only_skips_when_changed_files_cannot_be_resolved(
     assert messages == [expected]
 
 
-def test_defaults_include_tests_for_full_framework_scope() -> None:
-    assert check_residue_boundary._DEFAULTS.include_tests is True  # noqa: SLF001
-
-
 def test_allowlist_tracks_policy_self_surface_only() -> None:
     assert (  # noqa: SLF001
         'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/boundaries/residue.py'

@@ -5,6 +5,9 @@
 # ============================================================================
 
 from pathlib import Path
+from typing import Callable
+from typing import Sequence
+from typing import cast
 
 import pytest
 
@@ -14,17 +17,25 @@ import di_effect_tooling.cli.reporting.checks.root_issue_check as module
 from tests.unit.di_effect_tooling.support.reporting import capture_issue_check_calls
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _run_declared_check(title: str, **kwargs: object) -> int:
+    argv = cast(Sequence[str], kwargs.pop('argv', []))
+    return module.RootIssueCheck(title, **kwargs).run(argv)
+
+
+# ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_run_root_issue_check_emits_success(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
+def test_root_issue_check_emits_success(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Successful checks should emit the standard success contract."""
     calls = capture_issue_check_calls(monkeypatch, module)
 
-    exit_code = module.run_root_issue_check(
+    exit_code = _run_declared_check(
         'Repo layout',
         collect_issues=lambda _root: [],
         resolve_root=lambda: tmp_path,
@@ -64,13 +75,13 @@ def test_issue_check_main_resolves_declared_check_at_call_time(
     assert calls[0][0] == 'New title'
 
 
-def test_run_root_issue_check_supports_issue_derived_hint(
+def test_root_issue_check_supports_issue_derived_hint(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     """Dynamic hints can depend on the final visible issue messages."""
     calls = capture_issue_check_calls(monkeypatch, module)
 
-    exit_code = module.run_root_issue_check(
+    exit_code = _run_declared_check(
         'Repo layout',
         collect_issues=lambda _root: ['var/rogue'],
         hint_from_issues=lambda _root, issues: 'remove {}'.format(', '.join(issues)),
@@ -80,10 +91,11 @@ def test_run_root_issue_check_supports_issue_derived_hint(
 
     assert exit_code == 1
     _, subject, kwargs = calls[0]
-    assert kwargs['hint_provider'](subject, ('var/rogue',)) == 'remove var/rogue'
+    hint_provider = cast(Callable[[object, Sequence[str]], str], kwargs['hint_provider'])
+    assert hint_provider(subject, ('var/rogue',)) == 'remove var/rogue'
 
 
-def test_run_root_issue_check_skips_before_scanning(
+def test_root_issue_check_skips_before_scanning(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     """Skip predicates express absent optional surfaces without local control-flow shells."""
@@ -94,7 +106,7 @@ def test_run_root_issue_check_skips_before_scanning(
         lambda title, *, reason: skips.append((title, reason)),
     )
 
-    exit_code = module.run_root_issue_check(
+    exit_code = _run_declared_check(
         'Repo layout',
         collect_issues=lambda _root: (_ for _ in ()).throw(AssertionError('should not scan')),
         resolve_root=lambda: tmp_path,
@@ -107,13 +119,13 @@ def test_run_root_issue_check_skips_before_scanning(
     assert skips == [('Repo layout', 'repo surface is absent')]
 
 
-def test_run_root_issue_check_allows_positional_args_when_enabled(
+def test_root_issue_check_allows_positional_args_when_enabled(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     """Scoped check CLIs may opt into positional target arguments."""
     calls = capture_issue_check_calls(monkeypatch, module)
 
-    exit_code = module.run_root_issue_check(
+    exit_code = _run_declared_check(
         'Repo layout',
         collect_issues=lambda _root: [],
         resolve_root=lambda: tmp_path,
@@ -147,7 +159,7 @@ def test_root_issue_check_expands_targets_file_for_positional_collectors(tmp_pat
     assert calls == [('packages/scoped.py',)]
 
 
-def test_run_root_issue_check_rejects_options_even_when_positional_args_are_enabled(
+def test_root_issue_check_rejects_options_even_when_positional_args_are_enabled(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
@@ -157,7 +169,7 @@ def test_run_root_issue_check_rejects_options_even_when_positional_args_are_enab
         lifecycle_module, 'emit_check_error', lambda title, reason: errors.append((title, reason))
     )
 
-    exit_code = module.run_root_issue_check(
+    exit_code = _run_declared_check(
         'Repo layout',
         collect_issues=lambda _root: [],
         resolve_root=lambda: tmp_path,

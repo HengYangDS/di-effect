@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Sync package metadata policy extras tables from package pyprojects."""
 
 # ============================================================================

@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Validate single-master work-tracking control-plane lock semantics."""
 
 # ruff: noqa: I001

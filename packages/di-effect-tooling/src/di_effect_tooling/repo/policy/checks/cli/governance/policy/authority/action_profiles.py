@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Enforce canonical action profile contracts for governed command surfaces."""
 
 # ============================================================================
@@ -10,12 +9,12 @@ from pathlib import Path
 from typing import List
 from typing import Optional
 from typing import Tuple
-from typing import cast
 
 import di_effect_tooling.repo.policy.contracts.action_profiles as action_profile_contracts
 from di_effect_compat.runtime.attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
+from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -56,10 +55,7 @@ class ActionProfileUsage:
 
 
 def _action_profile_contract_rows() -> Tuple[action_profile_contracts.ActionProfileContract, ...]:
-    return cast(
-        Tuple[action_profile_contracts.ActionProfileContract, ...],
-        action_profile_contracts.ACTION_PROFILE_CONTRACT_ROWS,
-    )
+    return action_profile_contracts.ACTION_PROFILE_CONTRACT_ROWS
 
 
 def _call_name(node: ast.AST) -> Optional[str]:
@@ -293,3 +289,6 @@ CLI_CHECK = RootIssueCheck(
     usage=build_command_plane_tool_text('repo.check.governance.action-profile-contracts'),
     description='Enforce action profile contracts for governed automation surfaces.',
 )
+
+
+main = issue_check_main(lambda: CLI_CHECK)

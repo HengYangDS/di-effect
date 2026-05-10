@@ -44,17 +44,20 @@ _SCAN_OPTIONAL_PATH_BINDINGS = (
     ('SKIP_SEGMENTS', 'skip_segments'),
 )
 _FORBIDDEN_TOKEN_BINDINGS = (('FORBIDDEN_TOKENS', 'tokens'),)
-SCAN_MARKDOWN_ROOTS: Tuple[str, ...]
-SCAN_CODE_ROOTS: Tuple[str, ...]
-SCAN_CHANGE_ROOTS: Tuple[str, ...]
-SKIP_PREFIXES: Tuple[str, ...]
-SKIP_SEGMENTS: Tuple[str, ...]
-EXCEPTION_REVIEW_WINDOW_DAYS: int
-FORBIDDEN_TOKENS: Tuple[str, ...]
-FORBIDDEN_PATTERNS: Tuple['_SemanticNamingPattern', ...]
-SERIES_PREFIX_PATTERN: str
-REGISTERED_SERIES_PREFIXES: Tuple['_SemanticNamingSeriesPrefix', ...]
-EXCEPTIONS: Tuple['_SemanticNamingException', ...]
+
+_LAZY_POLICY_ATTRIBUTE_NAMES = (
+    'SCAN_MARKDOWN_ROOTS',
+    'SCAN_CODE_ROOTS',
+    'SCAN_CHANGE_ROOTS',
+    'SKIP_PREFIXES',
+    'SKIP_SEGMENTS',
+    'EXCEPTION_REVIEW_WINDOW_DAYS',
+    'FORBIDDEN_TOKENS',
+    'SERIES_PREFIX_PATTERN',
+    'FORBIDDEN_PATTERNS',
+    'REGISTERED_SERIES_PREFIXES',
+    'EXCEPTIONS',
+)
 
 # ============================================================================
 # Private Helpers
@@ -326,19 +329,6 @@ def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
 # Module State
 # ============================================================================
 
-_LAZY_POLICY_ATTRIBUTE_NAMES = (
-    'SCAN_MARKDOWN_ROOTS',
-    'SCAN_CODE_ROOTS',
-    'SCAN_CHANGE_ROOTS',
-    'SKIP_PREFIXES',
-    'SKIP_SEGMENTS',
-    'EXCEPTION_REVIEW_WINDOW_DAYS',
-    'FORBIDDEN_TOKENS',
-    'SERIES_PREFIX_PATTERN',
-    'FORBIDDEN_PATTERNS',
-    'REGISTERED_SERIES_PREFIXES',
-    'EXCEPTIONS',
-)
 _BOUND_POLICY_VALUES = bind_lazy_toml_policy_attributes(
     globals(),
     names=_LAZY_POLICY_ATTRIBUTE_NAMES,

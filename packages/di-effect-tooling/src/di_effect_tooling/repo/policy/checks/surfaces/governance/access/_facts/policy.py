@@ -17,7 +17,7 @@ from typing import cast
 
 from di_effect_compat.runtime.attrs import field
 from di_effect_compat.runtime.attrs import frozen
-from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
+from di_effect_tooling.repo.runtime.policy.loading import apply_toml_policy
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_bool
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_guidance_hint
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_rel_path_tuple
@@ -63,13 +63,11 @@ class GovernanceFactAccessPolicy:
 @lru_cache(maxsize=1)
 def load_governance_fact_access_policy() -> GovernanceFactAccessPolicy:
     """Return the cached governance-fact access policy."""
-    payload = load_toml_policy_strict(
-        env_key=GOVERNANCE_FACT_ACCESS_POLICY_ENV,
-        default_rel=GOVERNANCE_FACT_ACCESS_POLICY_DEFAULT_PATH,
+    return apply_toml_policy(
+        _apply_payload,
+        GOVERNANCE_FACT_ACCESS_POLICY_ENV,
+        GOVERNANCE_FACT_ACCESS_POLICY_DEFAULT_PATH,
     )
-    if not isinstance(payload, dict):
-        raise TypeError('Governance fact access policy must load as a dict payload.')
-    return _apply_payload(payload)
 
 
 # ============================================================================

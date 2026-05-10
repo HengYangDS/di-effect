@@ -12,7 +12,7 @@ Boundary: Parse policy file with strict validation.
 from pathlib import Path
 from typing import Tuple
 
-from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
+from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
 
 # ============================================================================
@@ -22,13 +22,16 @@ from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
 SPEC_DELTAS_POLICY_ENV = 'DI_EFFECT_SPEC_DELTAS_POLICY_PATH'
 SPEC_DELTAS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/spec_deltas.toml')
 SPEC_DELTAS_POLICY_PATH = SPEC_DELTAS_POLICY_DEFAULT_PATH.as_posix()
-SPEC_PREFIXES: Tuple[str, ...]
-CODE_PREFIXES: Tuple[str, ...]
-IGNORED_PREFIXES: Tuple[str, ...]
 _PREFIX_BINDINGS = (
     ('SPEC_PREFIXES', 'spec_prefixes'),
     ('CODE_PREFIXES', 'code_prefixes'),
     ('IGNORED_PREFIXES', 'ignored_prefixes'),
+)
+
+_LAZY_POLICY_ATTRIBUTE_NAMES = (
+    'SPEC_PREFIXES',
+    'CODE_PREFIXES',
+    'IGNORED_PREFIXES',
 )
 
 # ============================================================================
@@ -62,9 +65,9 @@ def _bind_prefix_tuple_fields(
         namespace[target_name] = _as_prefix_tuple(table[key])
 
 
-def _apply_payload(payload: dict) -> None:
+def _apply_payload(namespace: dict, payload: dict) -> None:
     _bind_prefix_tuple_fields(
-        globals(),
+        namespace,
         payload['paths'],
         bindings=_PREFIX_BINDINGS,
     )
@@ -74,8 +77,10 @@ def _apply_payload(payload: dict) -> None:
 # Module State
 # ============================================================================
 
-_POLICY_PAYLOAD = load_toml_policy_strict(
+_BOUND_POLICY_VALUES = bind_lazy_toml_policy_attributes(
+    globals(),
+    names=_LAZY_POLICY_ATTRIBUTE_NAMES,
     env_key=SPEC_DELTAS_POLICY_ENV,
     default_rel=SPEC_DELTAS_POLICY_DEFAULT_PATH,
+    apply_payload=_apply_payload,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)

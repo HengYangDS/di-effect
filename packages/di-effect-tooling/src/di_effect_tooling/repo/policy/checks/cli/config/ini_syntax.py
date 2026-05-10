@@ -105,7 +105,6 @@ def _skip_path(root: Path, path: Path) -> bool:
 # Module State
 # ============================================================================
 
-CLI_CHECK: RootIssueCheck
 CLI_CHECK = RootIssueCheck(
     'INI syntax',
     collect_issues_with_args=collect_ini_syntax_issues,

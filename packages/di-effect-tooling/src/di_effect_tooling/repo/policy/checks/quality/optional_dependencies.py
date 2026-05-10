@@ -25,8 +25,11 @@ from di_effect_tooling.repo.runtime.policy.require_sequence import require_strin
 OPTIONAL_DEPENDENCIES_POLICY_ENV = 'DI_EFFECT_OPTIONAL_DEPENDENCIES_POLICY_PATH'
 OPTIONAL_DEPENDENCIES_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/optional_dependencies.toml')
 OPTIONAL_DEPENDENCIES_POLICY_PATH = OPTIONAL_DEPENDENCIES_POLICY_DEFAULT_PATH.as_posix()
-OPTIONAL_DEPENDENCIES_SOURCE_HINTS: Tuple[str, ...]
-OPTIONAL_DEPENDENCIES_IGNORE_UNUSED: Dict[str, Tuple[str, ...]]
+
+_LAZY_POLICY_ATTRIBUTE_NAMES = (
+    'OPTIONAL_DEPENDENCIES_SOURCE_HINTS',
+    'OPTIONAL_DEPENDENCIES_IGNORE_UNUSED',
+)
 
 # ============================================================================
 # Private Helpers
@@ -67,10 +70,6 @@ def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
 # Module State
 # ============================================================================
 
-_LAZY_POLICY_ATTRIBUTE_NAMES = (
-    'OPTIONAL_DEPENDENCIES_SOURCE_HINTS',
-    'OPTIONAL_DEPENDENCIES_IGNORE_UNUSED',
-)
 _BOUND_POLICY_VALUES = bind_lazy_toml_policy_attributes(
     globals(),
     names=_LAZY_POLICY_ATTRIBUTE_NAMES,

@@ -11,7 +11,9 @@ Boundary: scan-scope and fingerprinting only; AST wrapper detection stays in the
 
 from pathlib import Path
 from typing import Dict
+from typing import Mapping
 from typing import Optional
+from typing import Tuple
 
 from di_effect_core.runtime.fingerprints.content import digest_tokens
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
@@ -30,6 +32,7 @@ from di_effect_tooling.repo.python_portability.capability_authority_policy impor
 from di_effect_tooling.repo.python_portability.capability_authority_policy import (
     PYTHON_PORTABILITY_AUTHORITY_SCAN_SUFFIXES,
 )
+from di_effect_tooling.repo.runtime.changed_scope.repo_state import compute_globbed_repo_state
 
 # ============================================================================
 # Types and Constants
@@ -48,6 +51,11 @@ _CLI_ENTRYPOINT_PATH = Path(
     'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/'
     'portability/capability_authority.py'
 )
+_POLICY_MODULE_PATH = Path(
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/python_portability/'
+    'capability_authority_policy.py'
+)
+_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/python_portability_authority.toml')
 
 # ============================================================================
 # Public API
@@ -76,6 +84,8 @@ def compute_python_portability_authority_fingerprint(root: Path) -> Optional[str
             (
                 *resolve_python_portability_authority_scan_paths(root).values(),
                 root / _CLI_ENTRYPOINT_PATH,
+                root / _POLICY_MODULE_PATH,
+                root / _POLICY_DEFAULT_PATH,
                 Path(__file__),
             )
         )
@@ -83,3 +93,31 @@ def compute_python_portability_authority_fingerprint(root: Path) -> Optional[str
     if not scope_fingerprint:
         return None
     return digest_tokens(('python_portability_authority', str(CACHE_VERSION), scope_fingerprint))
+
+
+def compute_python_portability_authority_repo_state(
+    root: Path,
+    *,
+    env: Optional[Mapping[str, str]] = None,
+) -> Optional[Dict[str, str]]:
+    """Return a cheap repo-state summary for full-scope authority cache hits."""
+    return compute_globbed_repo_state(
+        root,
+        path_globs=_python_portability_authority_repo_state_globs(),
+        exclude_globs=tuple(sorted(EXCLUDE_PATHS | OWNER_PATHS)),
+        static_paths=(
+            root / _CLI_ENTRYPOINT_PATH,
+            root / _POLICY_MODULE_PATH,
+            root / _POLICY_DEFAULT_PATH,
+            Path(__file__).resolve(),
+        ),
+        env=env,
+    )
+
+
+def _python_portability_authority_repo_state_globs() -> Tuple[str, ...]:
+    return tuple(
+        f'{str(rel_root).strip().strip("/")}/**/*{suffix}'
+        for rel_root in sorted(SCAN_ROOTS)
+        for suffix in SCAN_SUFFIXES
+    )

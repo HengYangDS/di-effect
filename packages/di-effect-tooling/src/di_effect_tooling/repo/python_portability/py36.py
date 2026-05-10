@@ -14,8 +14,7 @@ from typing import Dict
 from typing import Tuple
 
 from di_effect_compat.runtime.attrs import frozen
-from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_policy_attributes
-from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
+from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
 
@@ -26,14 +25,17 @@ from di_effect_tooling.repo.runtime.policy.require_sequence import require_strin
 PY36_COMPAT_POLICY_ENV = 'DI_EFFECT_PY36_COMPAT_POLICY_PATH'
 PY36_COMPAT_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/py36_compat.toml')
 PY36_COMPAT_POLICY_PATH = PY36_COMPAT_POLICY_DEFAULT_PATH.as_posix()
-PY36_COMPAT_EXTRA_ROOTS: Tuple[str, ...]
-PY36_COMPAT_EXCLUDE_GLOBS: Tuple[str, ...]
-PY36_COMPAT_DEFAULT_BASE: str
-PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS: Tuple[str, ...]
-PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS: Tuple[Tuple[str, str], ...]
-PY36_COMPAT_DISALLOWED_METHOD_CALLS: Tuple[Tuple[str, str], ...]
-PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS: Tuple[Tuple[str, str], ...]
-PY36_COMPAT_TYPING_BACKPORT_POLICY: '_Py36CompatTypingBackportPolicy'
+
+_LAZY_POLICY_ATTRIBUTE_NAMES = (
+    'PY36_COMPAT_EXTRA_ROOTS',
+    'PY36_COMPAT_EXCLUDE_GLOBS',
+    'PY36_COMPAT_DEFAULT_BASE',
+    'PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS',
+    'PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS',
+    'PY36_COMPAT_DISALLOWED_METHOD_CALLS',
+    'PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS',
+    'PY36_COMPAT_TYPING_BACKPORT_POLICY',
+)
 
 # ============================================================================
 # Private Helpers
@@ -123,34 +125,14 @@ def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
     )
 
 
-def _load_default_policy_values() -> Dict[str, object]:
-    values: Dict[str, object] = {}
-    _apply_payload(
-        values,
-        load_toml_policy_strict(
-            env_key=PY36_COMPAT_POLICY_ENV,
-            default_rel=PY36_COMPAT_POLICY_DEFAULT_PATH,
-        ),
-    )
-    return values
-
-
 # ============================================================================
 # Module State
 # ============================================================================
 
-_LAZY_POLICY_ATTRIBUTE_NAMES = (
-    'PY36_COMPAT_EXTRA_ROOTS',
-    'PY36_COMPAT_EXCLUDE_GLOBS',
-    'PY36_COMPAT_DEFAULT_BASE',
-    'PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS',
-    'PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS',
-    'PY36_COMPAT_DISALLOWED_METHOD_CALLS',
-    'PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS',
-    'PY36_COMPAT_TYPING_BACKPORT_POLICY',
-)
-_BOUND_POLICY_VALUES = bind_lazy_policy_attributes(
+_BOUND_POLICY_VALUES = bind_lazy_toml_policy_attributes(
     globals(),
     names=_LAZY_POLICY_ATTRIBUTE_NAMES,
-    values_loader=_load_default_policy_values,
+    env_key=PY36_COMPAT_POLICY_ENV,
+    default_rel=PY36_COMPAT_POLICY_DEFAULT_PATH,
+    apply_payload=_apply_payload,
 )

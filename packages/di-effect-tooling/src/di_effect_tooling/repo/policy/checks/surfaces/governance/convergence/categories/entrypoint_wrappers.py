@@ -91,11 +91,7 @@ def has_declared_issue_main_wrapper_copy(tree: ast.Module) -> bool:
     if main is None:
         return False
     body = _body_without_docstring(main)
-    return (
-        len(body) == 1
-        and isinstance(body[0], ast.Return)
-        and (_is_cli_check_run_return(body[0]) or _is_cli_check_call_return(body[0]))
-    )
+    return len(body) == 1 and isinstance(body[0], ast.Return) and _is_cli_check_run_return(body[0])
 
 
 def has_test_run_app_main_wrapper_copy(rel: str, tree: ast.Module) -> bool:
@@ -173,18 +169,6 @@ def _is_cli_check_run_return(node: ast.Return) -> bool:
         return False
     return not value.args and any(
         keyword.arg == 'argv' and _is_argv_name(keyword.value) for keyword in value.keywords
-    )
-
-
-def _is_cli_check_call_return(node: ast.Return) -> bool:
-    value = node.value
-    return (
-        isinstance(value, ast.Call)
-        and isinstance(value.func, ast.Name)
-        and value.func.id == 'CLI_CHECK'
-        and len(value.args) == 1
-        and _is_argv_name(value.args[0])
-        and not value.keywords
     )
 
 

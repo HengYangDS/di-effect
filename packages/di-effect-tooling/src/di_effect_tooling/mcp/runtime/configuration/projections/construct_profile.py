@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Construct one governed MCP profile payload from tracked SSOT."""
 
 # ============================================================================

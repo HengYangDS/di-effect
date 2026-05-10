@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from functools import lru_cache
+from typing import TYPE_CHECKING
 from typing import Dict
 from typing import List
 from typing import Tuple
@@ -30,36 +30,21 @@ from di_effect_tooling.repo.policy.contracts.imports.public.loading.settings imp
 )
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_path_tuple_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
+from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_policy_attributes
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-PUBLIC_IMPORT_CONTRACTS_TARGETS: Tuple[str, ...]
-PUBLIC_IMPORT_CONTRACTS_CODE_FENCE_LANGUAGES: Tuple[str, ...]
-PUBLIC_IMPORT_CONTRACTS_ALLOW_CONTEXT_TOKENS: Tuple[str, ...]
-PUBLIC_IMPORT_CONTRACTS_CONTRACTS: Tuple[PublicImportContract, ...]
-PUBLIC_IMPORT_MODULE_CONTRACTS: Tuple[PublicImportModuleContract, ...]
+if TYPE_CHECKING:
+    PUBLIC_IMPORT_CONTRACTS_TARGETS: Tuple[str, ...]
+    PUBLIC_IMPORT_CONTRACTS_CODE_FENCE_LANGUAGES: Tuple[str, ...]
+    PUBLIC_IMPORT_CONTRACTS_ALLOW_CONTEXT_TOKENS: Tuple[str, ...]
+    PUBLIC_IMPORT_CONTRACTS_CONTRACTS: Tuple[PublicImportContract, ...]
+    PUBLIC_IMPORT_MODULE_CONTRACTS: Tuple[PublicImportModuleContract, ...]
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def __getattr__(name: str) -> object:
-    """Resolve public-import contract attributes from the strict policy payload."""
-    if name not in SCAN_CONTRACT_ATTRIBUTE_NAMES:
-        msg = f'module {__name__!r} has no attribute {name!r}'
-        raise AttributeError(msg)
-    return _scan_contract_state()[name]
-
-
-def __dir__() -> List[str]:
-    """Return module attributes including policy-backed public import contract names."""
-    return sorted(set(globals()) | set(SCAN_CONTRACT_ATTRIBUTE_NAMES))
 
 
 def _as_contracts(raw: object) -> Tuple[PublicImportContract, ...]:
@@ -108,8 +93,7 @@ def _as_module_contracts(raw: object) -> Tuple[PublicImportModuleContract, ...]:
     return tuple(contracts)
 
 
-@lru_cache(maxsize=1)
-def _scan_contract_state() -> Dict[str, object]:
+def _load_scan_contract_state() -> Dict[str, object]:
     """Return cached public-import scan contract state for this process."""
     return _resolve_scan_contract_state(load_policy_payload())
 
@@ -134,3 +118,14 @@ def _resolve_scan_contract_state(payload: Dict[str, object]) -> Dict[str, object
         payload.get('module_contract', [])
     )
     return state
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+_SCAN_CONTRACT_VALUES = bind_lazy_policy_attributes(
+    globals(),
+    names=SCAN_CONTRACT_ATTRIBUTE_NAMES,
+    values_loader=_load_scan_contract_state,
+)

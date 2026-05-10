@@ -18,8 +18,8 @@ from typing import cast
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_path_tuple_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
-from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
 from di_effect_tooling.repo.runtime.policy.loading import stabilize_current_module_spec
+from di_effect_tooling.repo.runtime.policy.loading import toml_policy_values
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_int
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
@@ -41,15 +41,13 @@ AGENT_GUIDE_CONTRACT_POLICY_PATH = _AGENT_GUIDE_CONTRACT_POLICY_DEFAULT_PATH.as_
 def load_agent_guide_contract_policy() -> RuntimeNamespace:
     """Return the cached agent guide contract policy projection."""
     stabilize_current_module_spec(globals())
-    values: Dict[str, object] = {}
-    _apply_payload(
-        values,
-        load_toml_policy_strict(
-            env_key=_AGENT_GUIDE_CONTRACT_POLICY_ENV,
-            default_rel=_AGENT_GUIDE_CONTRACT_POLICY_DEFAULT_PATH,
-        ),
+    return RuntimeNamespace(
+        **toml_policy_values(
+            _apply_payload,
+            _AGENT_GUIDE_CONTRACT_POLICY_ENV,
+            _AGENT_GUIDE_CONTRACT_POLICY_DEFAULT_PATH,
+        )
     )
-    return RuntimeNamespace(**values)
 
 
 # ============================================================================

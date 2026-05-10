@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Update design-doc line counts in docs README and architecture overview."""
 
 # ============================================================================

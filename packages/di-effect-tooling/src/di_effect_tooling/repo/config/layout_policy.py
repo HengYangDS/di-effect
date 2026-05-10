@@ -10,11 +10,12 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Dict
 from typing import Tuple
 from typing import cast
 
-from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
+from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
 
@@ -25,19 +26,37 @@ from di_effect_tooling.repo.runtime.policy.require_sequence import require_strin
 _CONFIG_LAYOUT_POLICY_ENV = 'DI_EFFECT_CONFIG_LAYOUT_POLICY_PATH'
 _CONFIG_LAYOUT_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/config_layout.toml')
 CONFIG_LAYOUT_POLICY_PATH = _CONFIG_LAYOUT_POLICY_DEFAULT_PATH.as_posix()
-CONFIG_ALLOWED_DIRS: object
-CONFIG_ALLOWED_FILES: object
-LINT_ALLOWED_FILES: object
-LINT_ALLOWED_DIRS: object
-LINT_ALLOWED_SUBDIR_FILES: object
-LINT_REQUIRED_FILES: object
-LINT_FORBIDDEN_PATHS: object
-AGENT_AUTOMATION_ALLOWED_SUFFIXES: object
-CONFIG_INI_SYNTAX_SUFFIXES: Tuple[str, ...]
-CONFIG_INI_SYNTAX_SKIP_DIRS: Tuple[str, ...]
-CONFIG_INI_SYNTAX_SKIP_PATHS: Tuple[str, ...]
-TOOLING_REPO_DIR: object
-TOOLING_REPO_REQUIRED_FILES: object
+
+_LAZY_POLICY_ATTRIBUTE_NAMES = (
+    'CONFIG_ALLOWED_DIRS',
+    'CONFIG_ALLOWED_FILES',
+    'LINT_ALLOWED_FILES',
+    'LINT_ALLOWED_DIRS',
+    'LINT_ALLOWED_SUBDIR_FILES',
+    'LINT_REQUIRED_FILES',
+    'LINT_FORBIDDEN_PATHS',
+    'AGENT_AUTOMATION_ALLOWED_SUFFIXES',
+    'CONFIG_INI_SYNTAX_SUFFIXES',
+    'CONFIG_INI_SYNTAX_SKIP_DIRS',
+    'CONFIG_INI_SYNTAX_SKIP_PATHS',
+    'TOOLING_REPO_DIR',
+    'TOOLING_REPO_REQUIRED_FILES',
+)
+
+if TYPE_CHECKING:
+    CONFIG_ALLOWED_DIRS: Tuple[str, ...]
+    CONFIG_ALLOWED_FILES: Tuple[str, ...]
+    LINT_ALLOWED_FILES: Tuple[str, ...]
+    LINT_ALLOWED_DIRS: Tuple[str, ...]
+    LINT_ALLOWED_SUBDIR_FILES: Dict[str, Tuple[str, ...]]
+    LINT_REQUIRED_FILES: Tuple[str, ...]
+    LINT_FORBIDDEN_PATHS: Tuple[str, ...]
+    AGENT_AUTOMATION_ALLOWED_SUFFIXES: Tuple[str, ...]
+    CONFIG_INI_SYNTAX_SUFFIXES: Tuple[str, ...]
+    CONFIG_INI_SYNTAX_SKIP_DIRS: Tuple[str, ...]
+    CONFIG_INI_SYNTAX_SKIP_PATHS: Tuple[str, ...]
+    TOOLING_REPO_DIR: Path
+    TOOLING_REPO_REQUIRED_FILES: Tuple[Tuple[str, str], ...]
 
 # ============================================================================
 # Private Helpers
@@ -85,8 +104,8 @@ def _parse_required_entries(raw: object) -> Tuple[Tuple[str, str], ...]:
     return tuple(parsed)
 
 
-def _apply_payload(payload: dict) -> None:
-    module_globals = globals()
+def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
+    module_globals = namespace
     config_root = payload['config_root']
     module_globals['CONFIG_ALLOWED_DIRS'] = require_string_tuple(
         config_root['allowed_dirs'],
@@ -154,8 +173,10 @@ def _apply_payload(payload: dict) -> None:
 # Module State
 # ============================================================================
 
-_POLICY_PAYLOAD = load_toml_policy_strict(
+_BOUND_POLICY_VALUES = bind_lazy_toml_policy_attributes(
+    globals(),
+    names=_LAZY_POLICY_ATTRIBUTE_NAMES,
     env_key=_CONFIG_LAYOUT_POLICY_ENV,
     default_rel=_CONFIG_LAYOUT_POLICY_DEFAULT_PATH,
+    apply_payload=_apply_payload,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)

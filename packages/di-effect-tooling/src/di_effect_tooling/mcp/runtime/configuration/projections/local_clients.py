@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Sync repo-local project MCP configs from SSOT profile rendering."""
 
 # ============================================================================

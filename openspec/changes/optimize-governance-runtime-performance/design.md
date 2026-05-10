@@ -95,6 +95,9 @@ on a private helper package even though the bootstrap need is tiny and local to 
   behavior is covered without shelling out in unit tests.
 - Pytest retained report finalization accepts terminal reporter stats and uses them as the public
   count source when available, while preserving the previous in-memory fallback for direct unit use.
+- Runtime-heavy TOML policy modules expose lazy attributes through source-level `__getattr__`
+  functions typed as dynamic values. This keeps process startup and cache-hit preflights cheap
+  without hiding policy constants from static analyzers or direct import callers.
 
 ---
 
@@ -154,6 +157,25 @@ on a private helper package even though the bootstrap need is tiny and local to 
   selector now keeps the docs-only default for empty path sets, but explicit repo Markdown files and
   directories resolve from the repository root so governance docs can be checked without falling
   back to private formatter APIs.
+- Latest changed quick validation after the lazy-policy and root-facade batch: 122 steps, 58.63s
+  wall, 149.12s step sum, 2/122 cache hits. The remaining changed hotspots are still proof-lane
+  scanners rather than fixed worker-count bottlenecks.
+- The latest warning/debt sweep reduced changed-scope ty diagnostics from 43 to 0 by typing lazy
+  policy `__getattr__` returns as dynamic values and casting test-only monkeypatch helpers at their
+  boundary. Ruff, module-layout, mypy no-daemon, ty warn-only, `git diff --check`, and retired
+  root-facade exact probes all pass after the fix.
+- Dynamic parallelism coverage now directly asserts CPU-scaled policy worker decisions, mode and
+  resource caps, CLI-smoke large-scope default workers, worker telemetry propagation, import-style
+  dynamic overrides, and pydoclint CPU-derived worker counts.
+- Final P10 validation after the cache-crash hardening and full-scope MCP evidence regeneration:
+  changed quick 122 steps, 37.29s wall, 78.09s step sum, 17/122 cache hits; full quick 161 steps,
+  72.36s wall, 126.35s step sum, 32/161 cache hits.
+- Mypy is now hardened against a stale internal cache assertion path by capturing the first mypy run
+  and retrying once with `--no-incremental` only when the output is an internal traceback/assertion,
+  preserving normal diagnostic failures.
+- Full-scope MCP evidence is generated through read-only server tool calls for `di-effect-ssot`,
+  `di-effect-runbook`, `di-effect-control-plane`, and `openspec`, then validated through the
+  standard service-evidence gate.
 
 ---
 

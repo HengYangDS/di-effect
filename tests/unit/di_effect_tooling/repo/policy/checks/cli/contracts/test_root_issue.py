@@ -16,6 +16,7 @@ from typing import List
 from typing import NoReturn
 from typing import Optional
 from typing import Tuple
+from typing import cast
 
 import pytest
 
@@ -27,6 +28,7 @@ from di_effect_stdlib.config.loaders.formats.json.write import write_json_docume
 from di_effect_tooling.cli.reporting.checks.result.cache import FingerprintIssueCheckCache
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.cli.reporting.checks.root_issue_check import ScopedIssueCheck
+from tests._json import load_json_mapping_file
 from tests._namespace import TestNamespace
 from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import assert_failure_report
 from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import assert_usage_report
@@ -237,7 +239,7 @@ def _expected_hint(check: RootIssueCheck) -> Optional[str]:
     return check.hint_provider()
 
 
-def _expected_rows(check: RootIssueCheck, root: object) -> Tuple[Tuple[str, object], ...]:
+def _expected_rows(check: RootIssueCheck, root: Path) -> Tuple[Tuple[str, object], ...]:
     if check.rows_provider is not None:
         return tuple(check.rows_provider(root))
     return tuple(check.rows)
@@ -272,11 +274,12 @@ def _patch_check_runtime(
 
 
 def _run_declared_check(module: object, check_attr: str, argv: Tuple[str, ...]) -> int:
-    """Invoke a declared root-issue check through its command-plane callable."""
-    return getattr(module, check_attr)(list(argv))
+    """Invoke a declared root-issue check through its declaration."""
+    check = _declared_check(module, check_attr)
+    return check.run(list(argv))
 
 
-def _check_report_module(module: object, check_attr: str) -> object:
+def _check_report_module(module: object, check_attr: str) -> SimpleNamespace:
     return SimpleNamespace(CLI_CHECK=getattr(module, check_attr))
 
 
@@ -289,7 +292,7 @@ def _patch_scoped_runtime(
     captured: Optional[Dict[str, object]] = None,
 ) -> ScopedIssueCheck:
     """Patch one scoped issue CLI declaration while preserving the public module surface."""
-    check = module.CLI_CHECK
+    check = vars(module)['CLI_CHECK']
     assert isinstance(check, ScopedIssueCheck)
 
     def _collect(root: object, **kwargs: object) -> object:  # noqa: ANN001, ANN003
@@ -298,7 +301,10 @@ def _patch_scoped_runtime(
             captured.update(kwargs)
         return result
 
-    patched = evolve(check, collect_result=_collect, resolve_root=lambda: tmp_path)
+    patched = cast(
+        ScopedIssueCheck,
+        evolve(check, collect_result=_collect, resolve_root=lambda: tmp_path),
+    )
     monkeypatch.setattr(module, 'CLI_CHECK', patched)
     return patched
 
@@ -477,6 +483,40 @@ def test_scoped_issue_check_cache_skips_collector(
 
     assert check.run(TestNamespace(paths=None, changed_only=False, base=None, head=None)) == 0
     assert messages == [rendering_module.render_check_skip('Demo', reason='cache hit')]
+
+
+def test_scoped_issue_check_persists_cache_extra_on_success(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """ScopedIssueCheck preserves repo-state extras for hot preflight cache hits."""
+    cache_path = tmp_path / 'cache.json'
+    monkeypatch.setenv('DI_EFFECT_DEMO_CACHE', '1')
+    monkeypatch.setenv('DI_EFFECT_DEMO_CACHE_PATH', str(cache_path))
+    capture_lines(monkeypatch)
+    repo_state = {'head': 'abc', 'dirty': 'def'}
+    check = ScopedIssueCheck(
+        'Demo',
+        collect_result=lambda *_args, **_kwargs: ScopedIssueCliResult(),
+        resolve_root=lambda: tmp_path,
+        cache_provider=lambda _args: FingerprintIssueCheckCache(
+            cache_env='DI_EFFECT_DEMO_CACHE',
+            cache_path_env='DI_EFFECT_DEMO_CACHE_PATH',
+            default_path=Path('var/cache/demo.json'),
+            version=1,
+            key='demo',
+            fingerprint_provider=lambda _root: 'fresh',
+            save_extra_provider=lambda _root: {'repo_state': repo_state},
+        ),
+    )
+
+    assert check.run(TestNamespace(paths=None, changed_only=False, base=None, head=None)) == 0
+
+    payload = load_json_mapping_file(cache_path)
+    entries = payload['entries']
+    assert isinstance(entries, dict)
+    typed_entries = cast(Dict[str, object], entries)
+    assert typed_entries['demo'] == {'fingerprint': 'fresh', 'repo_state': repo_state}
 
 
 @pytest.mark.parametrize('case', SCOPED_CASES, ids=lambda case: case.name)

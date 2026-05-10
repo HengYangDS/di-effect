@@ -63,15 +63,6 @@ class RootIssueCheck:
     cache: Optional[FingerprintIssueCheckCache] = None
     cache_provider: Optional[Callable[[Sequence[str]], FingerprintIssueCheckCache]] = None
 
-    def __call__(
-        self,
-        argv: Optional[Sequence[str]] = None,
-        *,
-        command_name: Optional[str] = None,
-    ) -> int:
-        """Execute this check as a command-plane callable."""
-        return self.run(argv=argv, usage=command_name)
-
     def run(
         self,
         argv: Optional[Sequence[str]] = None,
@@ -80,9 +71,7 @@ class RootIssueCheck:
         description: Optional[str] = None,
     ) -> int:
         """Execute this declared issue-check CLI."""
-        title = self.title
-        if self.title_provider is not None:
-            title = self.title_provider()
+        title = self.title_provider() if self.title_provider is not None else self.title
         if title is None:
             message = 'root issue check title is required'
             raise ValueError(message)
@@ -97,30 +86,40 @@ class RootIssueCheck:
             positional_args = tuple(token for token in tokens if not token.startswith('-'))
             collect_issues_with_args = self.collect_issues_with_args
 
-            def _collect_issues_with_args(root: Path) -> Sequence[str]:
+            def _collect_positional(root: Path) -> Sequence[str]:
                 return collect_issues_with_args(root, positional_args)
 
-            collect_issues = _collect_issues_with_args
+            collect_issues = _collect_positional
 
         hint = self.hint_provider() if self.hint_provider is not None else self.hint
         cache = self.cache_provider(tokens) if self.cache_provider is not None else self.cache
-        return run_root_issue_check(
+        cli_exit_code = handle_no_arg_check_cli(
             title,
-            collect_issues=collect_issues,
-            rows=self.rows,
-            rows_provider=self.rows_provider,
-            hint=hint,
-            hint_from_issues=self.hint_from_issues,
-            issue_title=self.issue_title,
-            success_title=self.success_title,
-            success_detail=self.success_detail,
-            skip_when=self.skip_when,
-            skip_reason=self.skip_reason,
-            resolve_root=self.resolve_root,
             argv=tokens,
             usage=usage or self.usage,
             description=description or self.description,
             allow_positional_args=self.allow_positional_args,
+        )
+        if cli_exit_code is not None:
+            return cli_exit_code
+        if collect_issues is None:
+            message = 'root issue check collector is required'
+            raise ValueError(message)
+        root = (self.resolve_root or repo_root)()
+        if self.skip_when is not None and self.skip_when(root):
+            emit_check_skip(title, reason=self.skip_reason or 'not applicable')
+            return 0
+        return _evaluate_root_issue_check(
+            title=title,
+            root=root,
+            issue_collector=collect_issues,
+            rows=self.rows,
+            row_collector=self.rows_provider,
+            hint=hint,
+            issue_hint_provider=self.hint_from_issues,
+            issue_title=self.issue_title,
+            success_title=self.success_title,
+            success_detail=self.success_detail,
             error_exit_code=self.error_exit_code,
             cache=cache,
         )
@@ -164,6 +163,7 @@ class ScopedIssueCheck:
         cache = self.cache_provider(args) if self.cache_provider is not None else None
         if cache is None:
             return _run_check()
+        cache_save_extra_provider = cache.save_extra_provider
         return run_fingerprint_check(
             title=self.title,
             root=root,
@@ -174,6 +174,11 @@ class ScopedIssueCheck:
             cache_key=cache.key,
             fingerprint_provider=lambda: cache.fingerprint_provider(root),
             run_check=lambda _cache_state: _run_check(),
+            save_extra_provider=(
+                (lambda _cache_state: cache_save_extra_provider(root))
+                if cache_save_extra_provider is not None
+                else None
+            ),
         )
 
 
@@ -236,67 +241,6 @@ def scoped_issue_check_main(
         usage=usage,
         description=description,
         run_check=_run,
-    )
-
-
-def run_root_issue_check(
-    title: str,
-    *,
-    collect_issues: Optional[Callable[[Path], Sequence[str]]] = None,
-    rows: Sequence[Tuple[str, Any]] = (),
-    rows_provider: Optional[Callable[[Path], Sequence[Tuple[str, Any]]]] = None,
-    hint: Optional[str] = None,
-    hint_from_issues: Optional[Callable[[Path, Sequence[str]], Optional[str]]] = None,
-    issue_title: str = 'Issues',
-    success_title: Optional[str] = None,
-    success_detail: Optional[str] = None,
-    skip_when: Optional[Callable[[Path], bool]] = None,
-    skip_reason: Optional[str] = None,
-    resolve_root: Optional[Callable[[], Path]] = None,
-    argv: Optional[Sequence[str]] = None,
-    usage: Optional[str] = None,
-    description: Optional[str] = None,
-    allow_positional_args: bool = False,
-    error_exit_code: int = 2,
-    cache: Optional[FingerprintIssueCheckCache] = None,
-) -> int:
-    """Run one repo-root issue collector and emit the standard success/failure contract."""
-    tokens = tuple(() if argv is None else argv)
-    tokens, targets_file_error = expand_targets_file_args(tokens)
-    if targets_file_error is not None:
-        emit_check_error(title, reason=targets_file_error)
-        return error_exit_code
-    cli_exit_code = handle_no_arg_check_cli(
-        title,
-        argv=tokens,
-        usage=usage,
-        description=description,
-        allow_positional_args=allow_positional_args,
-    )
-    if cli_exit_code is not None:
-        return cli_exit_code
-
-    if collect_issues is None:
-        message = 'root issue check collector is required'
-        raise ValueError(message)
-
-    root = (resolve_root or repo_root)()
-    if skip_when is not None and skip_when(root):
-        emit_check_skip(title, reason=skip_reason or 'not applicable')
-        return 0
-    return _evaluate_root_issue_check(
-        title=title,
-        root=root,
-        issue_collector=collect_issues,
-        rows=rows,
-        row_collector=rows_provider,
-        hint=hint,
-        issue_hint_provider=hint_from_issues,
-        issue_title=issue_title,
-        success_title=success_title,
-        success_detail=success_detail,
-        error_exit_code=error_exit_code,
-        cache=cache,
     )
 
 

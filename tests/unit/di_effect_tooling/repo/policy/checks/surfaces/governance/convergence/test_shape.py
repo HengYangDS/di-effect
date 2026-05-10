@@ -254,10 +254,6 @@ def test_collect_convergence_shape_snapshot_detects_structural_boilerplate(
         ),
     )
     write_text_fixture(
-        tmp_path / 'pkg' / 'direct_root_issue.py',
-        'def main(argv=None):\n    return run_root_issue_check("Demo", argv=argv)\n',
-    )
-    write_text_fixture(
         tmp_path / 'pkg' / 'direct_container_plan.py',
         'def main(argv=None):\n    return run_container_plan(_PLAN, argv, command_name="demo")\n',
     )
@@ -337,6 +333,10 @@ def test_collect_convergence_shape_snapshot_detects_structural_boilerplate(
                 'from di_effect_tooling.repo.runtime.entrypoints.bootstrap import bootstrap_repo_paths\n'
                 'ROOT = bootstrap_repo_paths(Path(__file__))\n',
             ),
+            (
+                'pkg/lazy_policy_annotation.py',
+                "_LAZY_POLICY_ATTRIBUTE_NAMES = ('VALUE',)\nVALUE: str\n",
+            ),
         ),
     )
     write_text_fixture(
@@ -413,7 +413,6 @@ def test_collect_convergence_shape_snapshot_detects_structural_boilerplate(
         'test_run_app_main_wrapper_copies': (
             'packages/di-effect-tooling/src/di_effect_tooling/tests/cli/main_copy.py',
         ),
-        'direct_root_issue_check_calls': ('pkg/direct_root_issue.py',),
         'direct_container_plan_calls': ('pkg/direct_container_plan.py',),
         'policy_catalog_command_builder_copies': (
             'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/catalog/slices/copy.py',
@@ -421,6 +420,7 @@ def test_collect_convergence_shape_snapshot_detects_structural_boilerplate(
         'command_plane_required_lookup_copies': ('pkg/command_required_lookup.py',),
         'artifact_sync_lifecycle_copies': ('pkg/artifact_sync_copy.py',),
         'local_shape_normalizer_copies': ('pkg/shape_normalizer_copy.py',),
+        'lazy_policy_attribute_annotation_copies': ('pkg/lazy_policy_annotation.py',),
         'generated_docstring_boilerplate_copies': (
             'pkg/generated_attribute_docstring.py',
             'pkg/generated_docstring.py',
@@ -567,7 +567,7 @@ def test_convergence_shape_strict_budget_reports_findings(tmp_path: Path) -> Non
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'issue_main_wrapper.py',
-        'def main(argv=None):\n    return CLI_CHECK(argv)\n',
+        'def main(argv=None):\n    return CLI_CHECK.run(argv=argv)\n',
     )
     _write_specs(
         tmp_path,
@@ -593,10 +593,6 @@ def test_convergence_shape_strict_budget_reports_findings(tmp_path: Path) -> Non
                 'def main():\n    return run_app(app)\n',
             ),
         ),
-    )
-    write_text_fixture(
-        tmp_path / 'pkg' / 'direct_root_issue.py',
-        'def main(argv=None):\n    return run_root_issue_check("Demo", argv=argv)\n',
     )
     write_text_fixture(
         tmp_path / 'pkg' / 'direct_container_plan.py',
@@ -708,7 +704,6 @@ def test_convergence_shape_strict_budget_reports_findings(tmp_path: Path) -> Non
         'test_run_app_main_wrapper_copies': (
             'packages/di-effect-tooling/src/di_effect_tooling/tests/cli/main_copy.py',
         ),
-        'direct_root_issue_check_calls': ('pkg/direct_root_issue.py',),
         'direct_container_plan_calls': ('pkg/direct_container_plan.py',),
         'policy_catalog_command_builder_copies': (
             'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/catalog/step_builder/copy.py',

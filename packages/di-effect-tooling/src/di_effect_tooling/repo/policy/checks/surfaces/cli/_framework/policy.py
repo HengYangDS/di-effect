@@ -11,7 +11,6 @@ Boundary: parse policy file with strict validation only.
 
 from pathlib import Path
 from typing import Dict
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_path_tuple_fields
@@ -25,9 +24,6 @@ from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_
 CLI_FRAMEWORK_POLICY_ENV = 'DI_EFFECT_CLI_FRAMEWORK_POLICY_PATH'
 CLI_FRAMEWORK_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/cli_framework.toml')
 CLI_FRAMEWORK_POLICY_PATH = CLI_FRAMEWORK_POLICY_DEFAULT_PATH.as_posix()
-CLI_FRAMEWORK_DEFAULT_PATHS: Tuple[str, ...]
-CLI_FRAMEWORK_ADAPTER_ENFORCED_PREFIXES: Tuple[str, ...]
-CLI_FRAMEWORK_EXCLUDED_DIRS: Tuple[str, ...]
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'CLI_FRAMEWORK_DEFAULT_PATHS',
     'CLI_FRAMEWORK_ADAPTER_ENFORCED_PREFIXES',

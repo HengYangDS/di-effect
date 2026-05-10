@@ -10,6 +10,8 @@ Boundary: strict policy loading only; no CLI, subprocess, or repo mutation behav
 # ============================================================================
 
 from pathlib import Path
+from typing import TYPE_CHECKING
+from typing import Any
 from typing import Dict
 from typing import Tuple
 from typing import cast
@@ -26,12 +28,13 @@ from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 QUALITY_ADVISORY_POLICY_ENV = 'DI_EFFECT_LINT_GATES_POLICY_PATH'
 QUALITY_ADVISORY_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/lint_gates.toml')
 QUALITY_ADVISORY_POLICY_PATH = QUALITY_ADVISORY_POLICY_DEFAULT_PATH.as_posix()
-QUALITY_ADVISORY_DIFF_COVERAGE_JSON: str
-QUALITY_ADVISORY_MODES: Tuple[str, ...]
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'QUALITY_ADVISORY_DIFF_COVERAGE_JSON',
     'QUALITY_ADVISORY_MODES',
 )
+if TYPE_CHECKING:
+    QUALITY_ADVISORY_DIFF_COVERAGE_JSON: Any
+    QUALITY_ADVISORY_MODES: Any
 
 # ============================================================================
 # Private Helpers

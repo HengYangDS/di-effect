@@ -412,24 +412,6 @@ decision = "retain"
 reason = "current identifies the live example release-notes link rendered into the release history hub."
 
 [[symbol_entries]]
-path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/command_surfaces/execution_surface_private_access.py"
-symbol = "EXECUTION_SURFACE_PRIVATE_ACCESS_EXCEPTION_REVIEW_WINDOW_DAYS"
-decision = "retain"
-reason = "name states the exact exception review-window constant for execution-surface private-access policy."
-
-[[symbol_entries]]
-path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/contracts/imports/public/loading/style.py"
-symbol = "PUBLIC_IMPORT_STYLE_ALLOWED_RELATIVE_MODULE_PROJECTION_EXAMPLES"
-decision = "retain"
-reason = "name is a precise contract constant for allowed relative public-import style examples."
-
-[[symbol_entries]]
-path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/contracts/imports/public/loading/style.py"
-symbol = "PUBLIC_IMPORT_STYLE_FORBID_ABSOLUTE_MODULE_PROJECTION_EXAMPLES"
-decision = "retain"
-reason = "name is a precise contract constant for forbidden public-import style examples."
-
-[[symbol_entries]]
 path = "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/policy/loading.py"
 symbol = "stabilize_current_module_spec"
 decision = "retain"

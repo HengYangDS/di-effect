@@ -20,7 +20,7 @@ from di_effect_tooling.repo.docs.governance.naming.normalization import as_patte
 from di_effect_tooling.repo.docs.governance.naming.normalization import normalize_rel_dir_path
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_int_fields
-from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
+from di_effect_tooling.repo.runtime.policy.loading import toml_policy_values
 from di_effect_tooling.runtime.shape import int_value
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
@@ -28,7 +28,6 @@ from di_effect_tooling.runtime.shape import mapping_or_empty
 # Types and Constants
 # ============================================================================
 
-DEFAULTS: RuntimeNamespace
 _DOC_NAMING_POLICY_ENV = 'DI_EFFECT_DOC_NAMING_POLICY_PATH'
 _DOC_NAMING_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_naming.toml')
 _GOVERNANCE_INT_BINDINGS = (('exception_review_window_days', 'review_window_days', 1),)
@@ -84,15 +83,11 @@ _EXCEPTION_BINDINGS = (
 
 def build_defaults() -> RuntimeNamespace:
     """Return doc-naming policy defaults as one namespace."""
-    values: Dict[str, object] = {}
-    _apply_payload(
-        values,
-        load_toml_policy_strict(
-            env_key=_DOC_NAMING_POLICY_ENV,
-            default_rel=_DOC_NAMING_POLICY_DEFAULT_PATH,
-        ),
+    return RuntimeNamespace(
+        **toml_policy_values(
+            _apply_payload, _DOC_NAMING_POLICY_ENV, _DOC_NAMING_POLICY_DEFAULT_PATH
+        )
     )
-    return RuntimeNamespace(**values)
 
 
 # ============================================================================

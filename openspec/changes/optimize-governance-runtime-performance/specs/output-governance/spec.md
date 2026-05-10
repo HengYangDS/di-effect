@@ -2,33 +2,36 @@
 
 ---
 
-## ADDED Requirements
+## MODIFIED Requirements
 
-### Requirement: Retained Pytest Reports Match Terminal Outcome Counts
+### Requirement: Retained Pytest Reports Match Terminal-Visible Counts
 
-Retained pytest public reports MUST use terminal reporter stats as the authoritative public outcome
-and collection count source when those stats are available, while preserving the in-memory session
-fallback for direct helper use and runtimes that do not provide terminal stats.
+Retained pytest public reports MUST derive outcome and collection counts from terminal reporter
+statistics when those statistics are available, while preserving the existing in-memory fallback for
+direct unit invocation.
 
-#### Scenario: terminal stats override partial in-memory node counts
+#### Scenario: retained report uses terminal reporter stats
 
-- GIVEN pytest terminal reporter stats include selected outcome lists and deselected items
-- WHEN the retained public pytest report is finalized
-- THEN public `collection` counts MUST be derived from the terminal stats
-- AND public `outcomes` counts MUST match the terminal-visible outcome totals
-- AND the existing in-memory aggregation remains available as a fallback when terminal stats are
-  absent
+- GIVEN pytest has a terminal reporter with final outcome and collection statistics
+- WHEN the retained public report is finalized
+- THEN the report MUST use those terminal-visible counts as the public count source
+- AND persisted evidence MUST match the counts shown to the operator
 
-### Requirement: Generated Opportunity Artifacts Use Canonical Projection Checks
+#### Scenario: retained report keeps fallback counts
 
-Opportunity artifact commands that support check and write modes MUST construct their generated JSON
-and Markdown outputs through the repository artifact projection lifecycle so comparison, rendering
-options, and report messages stay identical between check and write paths.
+- GIVEN the retained report finalizer runs without terminal reporter statistics
+- WHEN it computes public counts
+- THEN it MUST fall back to the prior in-memory count source
+- AND the report MUST still include the expected public outcome and collection fields
 
-#### Scenario: opportunity artifact check and write share one projection
+### Requirement: Generated Opportunity Reports Use Canonical Artifact Projections
 
-- GIVEN an opportunity command can emit a generated JSON or Markdown artifact
-- WHEN the command runs in check mode
-- THEN it MUST compare the existing file against the same projection that write mode would persist
-- AND drift messages MUST identify the projection label
-- AND write mode MUST persist that same projection without using a separate JSON or text writer path
+Opportunity JSON and Markdown reports MUST use the canonical artifact projection lifecycle for both
+check and write modes so the two modes share rendering, comparison, and output-path semantics.
+
+#### Scenario: check and write share one projection
+
+- GIVEN an opportunity command can emit JSON or Markdown evidence
+- WHEN the command runs in check mode and write mode for the same inputs
+- THEN both modes MUST construct the report through the same canonical artifact projection
+- AND check-mode drift MUST describe the same file content that write mode would materialize

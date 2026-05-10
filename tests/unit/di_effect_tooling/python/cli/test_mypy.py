@@ -59,13 +59,21 @@ def test_run_mypy_includes_python_version_flag(
 ) -> None:
     captured = {}
 
-    def _fake_run(command: object, cwd: object = None, env: object = None) -> object:  # noqa: ANN001
+    def _fake_run(  # noqa: ANN001
+        command: object,
+        cwd: object = None,
+        env: object = None,
+        **kwargs: object,
+    ) -> object:
         captured['command'] = list(command)
         captured['cwd'] = cwd
         captured['env'] = dict(env or {})
+        captured['kwargs'] = dict(kwargs)
 
         class _Result:
             returncode = 0
+            stdout = 'Success: no issues found\n'
+            stderr = ''
 
         return _Result()
 
@@ -83,9 +91,49 @@ def test_run_mypy_includes_python_version_flag(
         '/usr/local/bin/python',
         '-m',
         'mypy',
+        '--no-incremental',
         '--python-version',
         '3.8',
         'packages/demo.py',
+    ]
+    assert captured['kwargs'] == {}
+
+
+def test_run_mypy_uses_policy_cache_as_incremental_owner(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Direct mypy execution disables mypy's parallel incremental cache."""
+    calls = []
+
+    class _Result:
+        returncode = 0
+
+    def _fake_run(command: object, **_kwargs: object) -> object:
+        calls.append(list(command))
+        return _Result()
+
+    monkeypatch.setattr(run_mypy, 'run_command', _fake_run)
+
+    code = run_mypy._run_mypy(  # noqa: SLF001
+        tmp_path,
+        {},
+        Path('/usr/local/bin/python'),
+        ['packages/demo.py'],
+        use_daemon=False,
+        python_version=(3, 8),
+    )
+
+    assert code == 0
+    assert calls == [
+        [
+            '/usr/local/bin/python',
+            '-m',
+            'mypy',
+            '--no-incremental',
+            '--python-version',
+            '3.8',
+            'packages/demo.py',
+        ],
     ]
 
 

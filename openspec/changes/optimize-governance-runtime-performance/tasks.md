@@ -5,7 +5,7 @@
 ## Status
 
 - State: in_progress
-- Progress: 59/60 completed
+- Progress: 68/69 completed
 - Last Updated: 2026-05-11
 
 ---
@@ -70,6 +70,12 @@
 - [x] 1.32 Harden explicit Markdown selector resolution so
   `di-effect docs format markdown <openspec-file>` and other explicit repo Markdown paths are not
   silently discarded by the default `docs/` root filter.
+- [x] 1.33 Preserve static analyzer visibility for lazy TOML policy constants by exposing
+  source-level dynamic `__getattr__` bindings and tightening test-only monkeypatch type boundaries.
+- [x] 1.34 Harden lazy work-tracking policy constants with analyzer-visible `TYPE_CHECKING`
+  declarations for full-scope MCP/work-tracking callers.
+- [x] 1.35 Collapse packaged mypy execution onto the policy cache owner by disabling mypy's parallel
+  incremental cache with `--no-incremental`.
 
 ---
 
@@ -125,6 +131,23 @@
 - [x] 2.23 Run targeted selector-hardening validation: ruff on the changed scan runtime/tests,
   focused pytest for docs-quality scan runtime and markdown preflight cache probes, and
   `di-effect docs format markdown --check` against the OpenSpec change files all pass.
+- [x] 2.24 Run P5/P6 validation for docs quality runtime, Markdown/OpenSpec selectors, strict
+  audits, JSON rendering, and quality inventory repo-state cache paths; all focused tests and
+  command surfaces pass.
+- [x] 2.25 Run P7 warning/debt sweep after lazy policy static-visibility fixes: ruff, module-layout,
+  mypy no-daemon, ty warn-only, `git diff --check`, MCP evidence, semantic-review stale probes, and
+  retired root-facade exact probes all pass.
+- [x] 2.26 Run P8 dynamic parallelism validation for policy worker decisions, CLI-smoke worker
+  selection/reporting, import-style dynamic workers, and pydoclint CPU-derived workers; 43 focused
+  unit tests pass.
+- [x] 2.27 Run focused validation for mypy cache-owner convergence and lazy work-tracking static
+  visibility: mypy command surface, ty target checks, ruff, module-layout, and 20 mypy runtime unit
+  tests pass.
+- [x] 2.28 Generate fresh MCP evidence for `di-effect-ssot`, `di-effect-runbook`,
+  `di-effect-control-plane`, and `openspec`, then validate
+  `di-effect repo check mcp service-evidence`.
+- [x] 2.29 Run final P10 governance profiles: changed quick 122 steps wall 37.29s step sum 78.09s
+  cache 17/122; full quick 161 steps wall 72.36s step sum 126.35s cache 32/161.
 
 ---
 

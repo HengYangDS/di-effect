@@ -83,6 +83,43 @@ def load_toml_policy_strict(
     return merged_payload
 
 
+def apply_toml_policy(
+    apply_payload: Callable[[dict], _PolicyT],
+    env_key: str,
+    default_rel: Path,
+    *,
+    open_list_paths: Tuple[Tuple[str, ...], ...] = (),
+) -> _PolicyT:
+    """Load one strict TOML policy and project it through a module-owned parser."""
+    return apply_payload(
+        load_toml_policy_strict(
+            env_key=env_key,
+            default_rel=default_rel,
+            open_list_paths=open_list_paths,
+        )
+    )
+
+
+def toml_policy_values(
+    apply_payload: Callable[[Dict[str, object], dict], object],
+    env_key: str,
+    default_rel: Path,
+    *,
+    open_list_paths: Tuple[Tuple[str, ...], ...] = (),
+) -> Dict[str, object]:
+    """Load one strict TOML policy into a fresh string-keyed value namespace."""
+    values: Dict[str, object] = {}
+    apply_payload(
+        values,
+        load_toml_policy_strict(
+            env_key=env_key,
+            default_rel=default_rel,
+            open_list_paths=open_list_paths,
+        ),
+    )
+    return values
+
+
 def load_parsed_toml_policy(
     *,
     root: Optional[Path],
@@ -226,16 +263,12 @@ def bind_lazy_toml_policy_attributes(
     """Bind lazy attributes loaded from one strict TOML policy file."""
 
     def _load_policy_values() -> Dict[str, object]:
-        values: Dict[str, object] = {}
-        apply_payload(
-            values,
-            load_toml_policy_strict(
-                env_key=env_key,
-                default_rel=default_rel,
-                open_list_paths=open_list_paths,
-            ),
+        return toml_policy_values(
+            apply_payload,
+            env_key,
+            default_rel,
+            open_list_paths=open_list_paths,
         )
-        return values
 
     return bind_lazy_policy_attributes(
         namespace,

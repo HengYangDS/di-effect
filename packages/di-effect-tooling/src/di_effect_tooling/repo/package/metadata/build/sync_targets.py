@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Sync Hatch build targets in package pyproject.toml files."""
 
 # ============================================================================

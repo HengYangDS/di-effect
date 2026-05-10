@@ -6,6 +6,7 @@
 
 from pathlib import Path
 from typing import Dict
+from typing import cast
 
 import pytest
 
@@ -15,8 +16,10 @@ from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_int_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_path_object_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_path_tuple_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
+from di_effect_tooling.repo.runtime.policy.loading import apply_toml_policy
 from di_effect_tooling.repo.runtime.policy.loading import load_toml_pkgdata_profile_strict
 from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
+from di_effect_tooling.repo.runtime.policy.loading import toml_policy_values
 from di_effect_tooling.repo.runtime.policy.paths import load_toml_policy
 from di_effect_tooling.repo.runtime.policy.paths import load_toml_policy_default
 from di_effect_tooling.repo.runtime.policy.paths import load_toml_policy_override
@@ -204,6 +207,50 @@ def test_load_toml_policy_strict_uses_default_payload(
         default_rel=Path('.config/tooling/repo/strict.toml'),
     )
     assert payload == {'limits': {'max': 10}}
+
+
+def test_apply_toml_policy_projects_strict_payload(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    repo = tmp_path / 'repo'
+    nested = repo / 'packages' / 'di-effect-tooling'
+    nested.mkdir(parents=True)
+    default_path = repo / '.config' / 'tooling' / 'repo' / 'strict.toml'
+    default_path.parent.mkdir(parents=True)
+    write_toml_mapping_text_file(default_path, '[limits]\nmax = 10\n')
+    monkeypatch.chdir(nested)
+    monkeypatch.delenv('TEST_POLICY_PATH', raising=False)
+
+    assert (
+        apply_toml_policy(
+            lambda payload: int(payload['limits']['max']) + 1,
+            'TEST_POLICY_PATH',
+            Path('.config/tooling/repo/strict.toml'),
+        )
+        == 11
+    )
+
+
+def test_toml_policy_values_projects_into_fresh_namespace(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    repo = tmp_path / 'repo'
+    nested = repo / 'packages' / 'di-effect-tooling'
+    nested.mkdir(parents=True)
+    default_path = repo / '.config' / 'tooling' / 'repo' / 'strict.toml'
+    default_path.parent.mkdir(parents=True)
+    write_toml_mapping_text_file(default_path, '[limits]\nmax = 10\n')
+    monkeypatch.chdir(nested)
+    monkeypatch.delenv('TEST_POLICY_PATH', raising=False)
+
+    def _apply(values: Dict[str, object], payload: dict) -> None:
+        values['LIMIT_MAX'] = payload['limits']['max']
+
+    assert toml_policy_values(
+        _apply,
+        'TEST_POLICY_PATH',
+        Path('.config/tooling/repo/strict.toml'),
+    ) == {'LIMIT_MAX': 10}
 
 
 def test_load_toml_policy_strict_merges_partial_override(
@@ -435,7 +482,8 @@ def test_load_toml_pkgdata_profile_strict_normalizes_override_payload(
     def _normalize(payload: Dict[object, object]) -> Dict[object, object]:
         defaults = payload.get('defaults')
         if isinstance(defaults, dict) and removed_key in defaults:
-            defaults['include_examples'] = defaults.pop(removed_key)
+            defaults_map = cast(Dict[str, object], defaults)
+            defaults_map['include_examples'] = defaults_map.pop(removed_key)
         return payload
 
     payload = load_toml_pkgdata_profile_strict(

@@ -10,6 +10,7 @@ Boundary: Parse policy file with strict validation and RepoOS cross-checks.
 # ============================================================================
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Dict
 from typing import Tuple
 from typing import cast
@@ -34,11 +35,6 @@ ACTION_PROFILE_CONTRACTS_POLICY_DEFAULT_PATH = Path(
     '.config/tooling/repo/action_profile_contracts.toml'
 )
 ACTION_PROFILE_CONTRACTS_POLICY_PATH = ACTION_PROFILE_CONTRACTS_POLICY_DEFAULT_PATH.as_posix()
-ACTION_PROFILE_CONTRACTS_ACTION_ASSET_KIND: object
-ACTION_PROFILE_CONTRACTS_ACTION_SURFACE_ROLE: object
-ACTION_PROFILE_CONTRACTS_PROFILE_ASSET_KIND: object
-ACTION_PROFILE_CONTRACTS_LOADER_PACKAGE: object
-ACTION_PROFILE_CONTRACT_ROWS: object
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'ACTION_PROFILE_CONTRACTS_ACTION_ASSET_KIND',
     'ACTION_PROFILE_CONTRACTS_ACTION_SURFACE_ROLE',
@@ -62,6 +58,13 @@ class ActionProfileContract:
     repo_profile: str
     pkgdata_rel: Tuple[str, ...]
 
+
+if TYPE_CHECKING:
+    ACTION_PROFILE_CONTRACTS_ACTION_ASSET_KIND: str
+    ACTION_PROFILE_CONTRACTS_ACTION_SURFACE_ROLE: str
+    ACTION_PROFILE_CONTRACTS_PROFILE_ASSET_KIND: str
+    ACTION_PROFILE_CONTRACTS_LOADER_PACKAGE: str
+    ACTION_PROFILE_CONTRACT_ROWS: Tuple[ActionProfileContract, ...]
 
 # ============================================================================
 # Private Helpers

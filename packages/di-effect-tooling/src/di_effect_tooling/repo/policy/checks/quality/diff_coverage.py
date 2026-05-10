@@ -25,11 +25,14 @@ from di_effect_tooling.repo.runtime.policy.require_sequence import require_strin
 DIFF_COVERAGE_POLICY_ENV = 'DI_EFFECT_DIFF_COVERAGE_POLICY_PATH'
 DIFF_COVERAGE_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/diff_coverage.toml')
 DIFF_COVERAGE_POLICY_PATH = DIFF_COVERAGE_POLICY_DEFAULT_PATH.as_posix()
-DIFF_COVERAGE_DEFAULT_COVERAGE_JSON: str
-DIFF_COVERAGE_DEFAULT_HEAD: str
-DIFF_COVERAGE_DEFAULT_FAIL_UNDER: float
-DIFF_COVERAGE_DEFAULT_SHOW_MISSING: bool
-DIFF_COVERAGE_IGNORED_PREFIXES: Tuple[str, ...]
+
+_LAZY_POLICY_ATTRIBUTE_NAMES = (
+    'DIFF_COVERAGE_DEFAULT_COVERAGE_JSON',
+    'DIFF_COVERAGE_DEFAULT_HEAD',
+    'DIFF_COVERAGE_DEFAULT_FAIL_UNDER',
+    'DIFF_COVERAGE_DEFAULT_SHOW_MISSING',
+    'DIFF_COVERAGE_IGNORED_PREFIXES',
+)
 
 # ============================================================================
 # Private Helpers
@@ -93,13 +96,6 @@ def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
 # Module State
 # ============================================================================
 
-_LAZY_POLICY_ATTRIBUTE_NAMES = (
-    'DIFF_COVERAGE_DEFAULT_COVERAGE_JSON',
-    'DIFF_COVERAGE_DEFAULT_HEAD',
-    'DIFF_COVERAGE_DEFAULT_FAIL_UNDER',
-    'DIFF_COVERAGE_DEFAULT_SHOW_MISSING',
-    'DIFF_COVERAGE_IGNORED_PREFIXES',
-)
 _default_policy_values = bind_lazy_toml_policy_attributes(
     globals(),
     names=_LAZY_POLICY_ATTRIBUTE_NAMES,

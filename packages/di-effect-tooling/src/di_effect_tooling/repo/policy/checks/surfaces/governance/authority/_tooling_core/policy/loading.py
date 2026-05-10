@@ -38,7 +38,7 @@ from di_effect_tooling.repo.policy.checks.surfaces.governance.authority._tooling
 from di_effect_tooling.repo.policy.checks.surfaces.governance.authority._tooling_core.policy.validation import (
     validate_policy,
 )
-from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
+from di_effect_tooling.repo.runtime.policy.loading import apply_toml_policy
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_int
 
 # ============================================================================
@@ -49,13 +49,11 @@ from di_effect_tooling.repo.runtime.policy.require_scalar import require_int
 @lru_cache(maxsize=1)
 def load_tooling_core_authority_policy() -> ToolingCoreAuthorityPolicy:
     """Return the cached tooling core-authority policy."""
-    payload = load_toml_policy_strict(
-        env_key=TOOLING_CORE_AUTHORITY_POLICY_ENV,
-        default_rel=TOOLING_CORE_AUTHORITY_POLICY_DEFAULT_PATH,
+    return apply_toml_policy(
+        _apply_payload,
+        TOOLING_CORE_AUTHORITY_POLICY_ENV,
+        TOOLING_CORE_AUTHORITY_POLICY_DEFAULT_PATH,
     )
-    if not isinstance(payload, dict):
-        raise TypeError('Tooling core authority policy must load as a dict payload.')
-    return _apply_payload(payload)
 
 
 # ============================================================================

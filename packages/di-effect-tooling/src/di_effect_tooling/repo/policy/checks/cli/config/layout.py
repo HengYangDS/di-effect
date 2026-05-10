@@ -20,7 +20,6 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # Types and Constants
 # ============================================================================
 
-CLI_CHECK: RootIssueCheck
 CLI_CHECK = RootIssueCheck(
     CHECK_TITLE,
     collect_issues=collect_config_layout_issues,

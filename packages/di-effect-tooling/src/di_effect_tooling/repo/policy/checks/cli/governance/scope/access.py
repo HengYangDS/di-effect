@@ -11,6 +11,7 @@ Boundary: CLI/report orchestration only; repository issue collection lives in pa
 # ============================================================================
 
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
+from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.policy.checks.surfaces.governance.scope.access import CHECK_TITLE
 from di_effect_tooling.repo.policy.checks.surfaces.governance.scope.access import (
     collect_changed_scope_access_issues,
@@ -33,3 +34,6 @@ CLI_CHECK = RootIssueCheck(
         'Reject new direct low-level changed-scope readers outside sanctioned owner surfaces, including raw git diff readers and control-plane scope readers.'
     ),
 )
+
+
+main = issue_check_main(lambda: CLI_CHECK)

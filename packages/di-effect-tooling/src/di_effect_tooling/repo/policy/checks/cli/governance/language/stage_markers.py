@@ -14,6 +14,7 @@ from typing import Sequence
 from typing import Tuple
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
+from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -108,3 +109,6 @@ CLI_CHECK = RootIssueCheck(
     usage=CHECK_USAGE,
     description=CHECK_DESCRIPTION,
 )
+
+
+main = issue_check_main(lambda: CLI_CHECK)

@@ -8,12 +8,8 @@
 
 import re
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
 from di_effect_core.runtime.fingerprints.filesystem import path_stat_token
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
@@ -22,23 +18,24 @@ from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_check
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import base_ref_option
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import changed_only_option
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import head_ref_option
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.git.commands.changes import git_changed_files
-from di_effect_tooling.git.commands.changes import resolve_diff_base
+from di_effect_tooling.cli.runtime_support.config import (
+    CONFIG_OPTION,
+    CONFIG_SECTION_OPTION,
+    LOG_JSON_OPTION,
+)
+from di_effect_tooling.cli.runtime_support.contracts.changed_scope import (
+    base_ref_option,
+    changed_only_option,
+    head_ref_option,
+)
+from di_effect_tooling.cli.runtime_support.entrypoint import typer, typer_app_main
+from di_effect_tooling.git.commands.changes import git_changed_files, resolve_diff_base
 from di_effect_tooling.process.commands.execution.run import run_command
+from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_ENTRYPOINT_STRINGS
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 from di_effect_tooling.repo.runtime.paths.root import repo_root
-from di_effect_tooling.process.commands.results.access import command_exit_code
-from di_effect_compat.runtime.attrs import frozen
 
 # ============================================================================
 # CLI
@@ -77,21 +74,6 @@ def run(
         locals(),
         runner=_run_residue_boundary_check,
     )
-
-
-# ============================================================================
-# Public API
-# ============================================================================
-
-
-@frozen
-class _ResidueBoundaryDefaults:
-    """Default residue-boundary CLI option values."""
-
-    changed_only: bool = True
-    base: Optional[str] = None
-    head: str = 'HEAD'
-    include_tests: bool = True
 
 
 def _run_residue_boundary_check(args: object) -> int:
@@ -193,18 +175,10 @@ def _resolve_changed_paths(
     head: Optional[str],
 ) -> Optional[List[str]]:
     resolved_base = resolve_diff_base(root, base) if base else None
-    changed = (
-        git_changed_files(root, resolved_base, head)
-        if resolved_base
-        else git_changed_files(
-            root,
-            None,
-            None,
-        )
-    )
-    if changed is None and resolved_base:
-        changed = git_changed_files(root, None, None)
-    return changed
+    changed = git_changed_files(root, resolved_base, head) if resolved_base else None
+    if changed is not None:
+        return changed
+    return git_changed_files(root, None, None)
 
 
 def _collect_changed_only_lines(
@@ -217,12 +191,7 @@ def _collect_changed_only_lines(
     # Use explicit base/head only when caller provides --base.
     # Otherwise, inspect local staged + unstaged changes.
     resolved_base = resolve_diff_base(root, base) if base else None
-    if resolved_base:
-        changed = git_changed_files(root, resolved_base, head)
-    else:
-        changed = git_changed_files(root, None, None)
-    if changed is None and resolved_base:
-        changed = git_changed_files(root, None, None)
+    changed = _resolve_changed_paths(root, base=base, head=head)
     if changed is None:
         return None
     targets = _filter_scan_paths(changed, include_tests=include_tests)
@@ -231,44 +200,20 @@ def _collect_changed_only_lines(
 
     pathspecs = _diff_scan_pathspecs(include_tests=include_tests)
     line_map: Dict[str, List[Tuple[int, str]]] = {}
-    if resolved_base:
-        _merge_line_map(
-            line_map,
-            _parse_unified_diff_added_lines(
-                _git_diff_patch(
-                    root=root,
-                    base=resolved_base,
-                    head=head,
-                    cached=False,
-                    pathspecs=pathspecs,
-                )
-            ),
+    diff_requests = (
+        ((resolved_base, head, False),)
+        if resolved_base
+        else ((None, None, False), (None, None, True))
+    )
+    for diff_base, diff_head, cached in diff_requests:
+        patch = _git_diff_patch(
+            root=root,
+            base=diff_base,
+            head=diff_head,
+            cached=cached,
+            pathspecs=pathspecs,
         )
-    else:
-        _merge_line_map(
-            line_map,
-            _parse_unified_diff_added_lines(
-                _git_diff_patch(
-                    root=root,
-                    base=None,
-                    head=None,
-                    cached=False,
-                    pathspecs=pathspecs,
-                )
-            ),
-        )
-        _merge_line_map(
-            line_map,
-            _parse_unified_diff_added_lines(
-                _git_diff_patch(
-                    root=root,
-                    base=None,
-                    head=None,
-                    cached=True,
-                    pathspecs=pathspecs,
-                )
-            ),
-        )
+        _merge_line_map(line_map, _parse_unified_diff_added_lines(patch))
 
     filtered: Dict[str, List[Tuple[int, str]]] = {}
     for path in targets:
@@ -394,20 +339,14 @@ def _git_diff_patch(
     cached: bool,
     pathspecs: Sequence[str] = (),
 ) -> str:
-    command = ['git', 'diff', '--no-color', '--unified=0']
-    if cached and base is None:
-        command.append('--cached')
-    if base:
-        command.append(base)
-        if head:
-            command.append(head)
-    if pathspecs:
-        command.append('--')
-        command.extend(pathspecs)
-    result = run_command(command, cwd=root, check=False, capture_output=True)
-    if int(command_exit_code(result)) != 0:
-        return ''
-    return str(result.stdout or '')
+    return _git_diff_output(
+        root,
+        options=('--no-color', '--unified=0'),
+        base=base,
+        head=head,
+        cached=cached,
+        pathspecs=pathspecs,
+    )
 
 
 def _diff_state_tokens(
@@ -419,9 +358,8 @@ def _diff_state_tokens(
 ) -> Tuple[str, ...]:
     resolved_base = resolve_diff_base(root, base) if base else None
     pathspecs = _diff_scan_pathspecs(include_tests=include_tests)
-    tokens: List[str] = []
     if resolved_base:
-        tokens.append(
+        return (
             'diff:'
             + _git_diff_raw(
                 root,
@@ -429,16 +367,12 @@ def _diff_state_tokens(
                 head=head,
                 cached=False,
                 pathspecs=pathspecs,
-            )
+            ),
         )
-        return tuple(tokens)
-    tokens.append(
-        'diff:' + _git_diff_raw(root, base=None, head=None, cached=False, pathspecs=pathspecs)
+    return (
+        'diff:' + _git_diff_raw(root, base=None, head=None, cached=False, pathspecs=pathspecs),
+        'cached:' + _git_diff_raw(root, base=None, head=None, cached=True, pathspecs=pathspecs),
     )
-    tokens.append(
-        'cached:' + _git_diff_raw(root, base=None, head=None, cached=True, pathspecs=pathspecs)
-    )
-    return tuple(tokens)
 
 
 def _git_diff_raw(
@@ -449,7 +383,26 @@ def _git_diff_raw(
     cached: bool,
     pathspecs: Sequence[str],
 ) -> str:
-    command = ['git', 'diff', '--raw', '--ignore-cr-at-eol']
+    return _git_diff_output(
+        root,
+        options=('--raw', '--ignore-cr-at-eol'),
+        base=base,
+        head=head,
+        cached=cached,
+        pathspecs=pathspecs,
+    )
+
+
+def _git_diff_output(
+    root: Path,
+    *,
+    options: Sequence[str],
+    base: Optional[str],
+    head: Optional[str],
+    cached: bool,
+    pathspecs: Sequence[str],
+) -> str:
+    command = ['git', 'diff', *options]
     if cached and base is None:
         command.append('--cached')
     if base:
@@ -475,12 +428,11 @@ def _path_tokens(root: Path, paths: Iterable[Path]) -> Tuple[str, ...]:
 
 
 def _diff_scan_pathspecs(*, include_tests: bool) -> Tuple[str, ...]:
-    pathspecs: List[str] = []
-    for prefix in _INCLUDE_PREFIXES:
-        if not include_tests and prefix == 'tests/':
-            continue
-        pathspecs.append(f'{prefix.rstrip("/")}/**')
-    return tuple(pathspecs)
+    return tuple(
+        f'{prefix.rstrip("/")}/**'
+        for prefix in _INCLUDE_PREFIXES
+        if include_tests or prefix != 'tests/'
+    )
 
 
 def _parse_unified_diff_added_lines(patch: str) -> Dict[str, List[Tuple[int, str]]]:
@@ -502,7 +454,7 @@ def _parse_unified_diff_added_lines(patch: str) -> Dict[str, List[Tuple[int, str
         if not current:
             continue
         if line.startswith('+') and not line.startswith('+++'):
-            _append_line(line_map, current, new_line, line[1:])
+            line_map.setdefault(current, []).append((new_line, line[1:]))
             new_line += 1
             continue
         if line.startswith('-') and not line.startswith('---'):
@@ -510,15 +462,6 @@ def _parse_unified_diff_added_lines(patch: str) -> Dict[str, List[Tuple[int, str
         if line.startswith(' '):
             new_line += 1
     return line_map
-
-
-def _append_line(
-    line_map: Dict[str, List[Tuple[int, str]]],
-    path: str,
-    line_no: int,
-    text: str,
-) -> None:
-    line_map.setdefault(path, []).append((line_no, text))
 
 
 def _merge_line_map(
@@ -565,8 +508,6 @@ def _to_rel(root: Path, path: Path) -> str:
 # Module State
 # ============================================================================
 
-_DEFAULTS = _ResidueBoundaryDefaults()
-DEFAULT_INCLUDE_TESTS = bool(_DEFAULTS.include_tests)
 CHECK_TITLE = 'Residue boundary'
 CHECK_HINT = 'remove residue surface instead of extending it'
 CACHE_ENV = 'DI_EFFECT_RESIDUE_BOUNDARY_CACHE'
@@ -603,57 +544,27 @@ _PY36_COMPAT_PATH_PREFIXES: Sequence[str] = (
 _COMPAT_PATH_RE = re.compile(r'(^|[/_.-])compat(?:ibility)?([/_.-]|$)')
 _OWNER_ALIAS_RE = re.compile(r'--owner\b|\bowner\b')
 _MARKERS: Tuple[Tuple[str, re.Pattern], ...] = (
-    (
-        'residue-boundary marker',
-        re.compile(r'\bcompat(?:ibility)?\s+shim(?:s)?\b', re.IGNORECASE),
-    ),
-    (
-        'forwarding-layer marker',
-        re.compile(r'\bshim\s+layer(?:s)?\b', re.IGNORECASE),
-    ),
-    (
-        'forwarding-only marker',
-        re.compile(r'\bre-?export(?:ed|s|ing|[-\s]only)?\b', re.IGNORECASE),
-    ),
-    (
-        'obsolete-alias marker',
-        re.compile(r'\bdeprecated\s+alias(?:es)?\b', re.IGNORECASE),
-    ),
-    (
-        'retired-alias marker',
-        re.compile(r'\bretired\s+alias(?:es)?\b', re.IGNORECASE),
-    ),
-    (
-        'non-py36 compat module marker',
-        re.compile(r'\bdi_effect_tooling\.repo\.compat\b'),
-    ),
-    (
-        'non-py36 compat path marker',
-        re.compile(r'\b(?:repo|cli)/compat\b'),
-    ),
+    ('residue-boundary marker', re.compile(r'\bcompat(?:ibility)?\s+shim(?:s)?\b', re.I)),
+    ('forwarding-layer marker', re.compile(r'\bshim\s+layer(?:s)?\b', re.I)),
+    ('forwarding-only marker', re.compile(r'\bre-?export(?:ed|s|ing|[-\s]only)?\b', re.I)),
+    ('obsolete-alias marker', re.compile(r'\bdeprecated\s+alias(?:es)?\b', re.I)),
+    ('retired-alias marker', re.compile(r'\bretired\s+alias(?:es)?\b', re.I)),
+    ('non-py36 compat module marker', re.compile(r'\bdi_effect_tooling\.repo\.compat\b')),
+    ('non-py36 compat path marker', re.compile(r'\b(?:repo|cli)/compat\b')),
     (
         'split compat path segment marker',
         re.compile(r"(?:Path\([^)]*['\"]compat['\"]|/\s*['\"]compat['\"])"),
     ),
-    (
-        'compat-cli-option marker',
-        re.compile(r'--compat-[a-z0-9-]+'),
-    ),
-    (
-        'compat-provider marker',
-        re.compile(r'\bcompat-provider\b'),
-    ),
+    ('compat-cli-option marker', re.compile(r'--compat-[a-z0-9-]+')),
+    ('compat-provider marker', re.compile(r'\bcompat-provider\b')),
     (
         'compatibility-option marker',
         re.compile(
             r'\bDeprecated compatibility option\b|\bcompatibility flag\b|\bcompatibility-only fallback\b',
-            re.IGNORECASE,
+            re.I,
         ),
     ),
-    (
-        'root-scripts fixture marker',
-        re.compile(r"\btmp_path\s*/\s*['\"]scripts['\"]"),
-    ),
+    ('root-scripts fixture marker', re.compile(r"\btmp_path\s*/\s*['\"]scripts['\"]")),
 )
 _HUNK_NEW_LINE_RE = re.compile(r'\+(\d+)(?:,\d+)?')
 

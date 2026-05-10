@@ -11,13 +11,11 @@ Boundary: parse policy file with strict validation only.
 
 from pathlib import Path
 from typing import Dict
-from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_path_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_string_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
-from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_policy_attributes
-from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
+from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_int
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
@@ -28,14 +26,6 @@ from di_effect_tooling.runtime.shape import mapping_or_empty
 CLI_CONFIG_POLICY_ENV = 'DI_EFFECT_CLI_CONFIG_POLICY_PATH'
 CLI_CONFIG_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/cli_config.toml')
 CLI_CONFIG_POLICY_PATH = CLI_CONFIG_POLICY_DEFAULT_PATH.as_posix()
-CLI_CONFIG_REQUIRED_TOKENS: Tuple[str, ...]
-CLI_CONFIG_ENTRYPOINT_TOKENS: Tuple[str, ...]
-CLI_CONFIG_SCRIPT_PATH_GUIDANCE: str
-CLI_CONFIG_DOC_PATH: str
-CLI_CONFIG_CACHE_ENABLE_ENV: str
-CLI_CONFIG_CACHE_PATH_ENV: str
-CLI_CONFIG_DEFAULT_CACHE_PATH: str
-CLI_CONFIG_CACHE_VERSION: int
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'CLI_CONFIG_REQUIRED_TOKENS',
     'CLI_CONFIG_ENTRYPOINT_TOKENS',
@@ -99,24 +89,14 @@ def _apply_payload(namespace: Dict[str, object], payload: Dict[str, object]) -> 
     )
 
 
-def _default_policy_values() -> Dict[str, object]:
-    values: Dict[str, object] = {}
-    _apply_payload(
-        values,
-        load_toml_policy_strict(
-            env_key=CLI_CONFIG_POLICY_ENV,
-            default_rel=CLI_CONFIG_POLICY_DEFAULT_PATH,
-        ),
-    )
-    return values
-
-
 # ============================================================================
 # Module State
 # ============================================================================
 
-_BOUND_POLICY_VALUES = bind_lazy_policy_attributes(
+_BOUND_POLICY_VALUES = bind_lazy_toml_policy_attributes(
     globals(),
     names=_LAZY_POLICY_ATTRIBUTE_NAMES,
-    values_loader=_default_policy_values,
+    env_key=CLI_CONFIG_POLICY_ENV,
+    default_rel=CLI_CONFIG_POLICY_DEFAULT_PATH,
+    apply_payload=_apply_payload,
 )

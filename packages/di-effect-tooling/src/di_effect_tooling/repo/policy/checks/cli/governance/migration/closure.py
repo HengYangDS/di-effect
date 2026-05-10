@@ -12,6 +12,7 @@ policy helpers.
 # ============================================================================
 
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
+from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.policy.checks.surfaces.governance.migration.closure import CHECK_HINT
 from di_effect_tooling.repo.policy.checks.surfaces.governance.migration.closure import CHECK_TITLE
 from di_effect_tooling.repo.policy.checks.surfaces.governance.migration.closure import (
@@ -34,3 +35,6 @@ CLI_CHECK = RootIssueCheck(
         'Fail closed on governed surface migration drift by requiring package-owned policy check CLIs to be inventoried, governance surface registries to resolve to tracked files, and retired flat/residual surface paths to be removed from git.'
     ),
 )
+
+
+main = issue_check_main(lambda: CLI_CHECK)

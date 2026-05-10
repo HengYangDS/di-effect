@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Check opportunity discovery scope coverage across framework surfaces.
 
 Exit codes:
@@ -12,6 +11,7 @@ Exit codes:
 # Imports
 # ============================================================================
 
+from inspect import signature
 from pathlib import Path
 from typing import Dict
 from typing import Iterable
@@ -23,9 +23,7 @@ from typing import Tuple
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_outcome
 from di_effect_tooling.cli.reporting.presentation import section_payload
-from di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.residue import (
-    DEFAULT_INCLUDE_TESTS as RESIDUE_BOUNDARY_DEFAULT_INCLUDE_TESTS,
-)
+import di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.residue as residue_boundary_check
 from di_effect_tooling.repo.autonomy.runtime.lifecycle_audit import (
     DEFAULT_INCLUDE_TESTS as AUDIT_PROCESS_LIFECYCLE_DEFAULT_INCLUDE_TESTS,
 )
@@ -52,7 +50,7 @@ FULL_SCOPE_DEFAULTS: Tuple[Tuple[str, bool], ...] = (
         True,
     ),
     (
-        'di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.residue.DEFAULT_INCLUDE_TESTS',
+        'di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.residue.run.include_tests',
         True,
     ),
 )
@@ -131,6 +129,11 @@ def _covers_required_surface(*, prefixes: Sequence[str], required: str) -> bool:
     return any(prefix.startswith(required) or required.startswith(prefix) for prefix in prefixes)
 
 
+def _residue_boundary_include_tests_default() -> bool:
+    option = signature(residue_boundary_check.run).parameters['include_tests'].default
+    return bool(getattr(option, 'default', option))
+
+
 def _collect_issues(
     *,
     coverage_prefixes: Optional[Sequence[str]] = None,
@@ -163,8 +166,8 @@ def _collect_issues(
             bool(AUDIT_PROCESS_LIFECYCLE_DEFAULT_INCLUDE_TESTS),
         ),
         (
-            'di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.residue.DEFAULT_INCLUDE_TESTS',
-            bool(RESIDUE_BOUNDARY_DEFAULT_INCLUDE_TESTS),
+            'di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.residue.run.include_tests',
+            _residue_boundary_include_tests_default(),
         ),
     )
     expected_map = dict(FULL_SCOPE_DEFAULTS)
@@ -182,7 +185,7 @@ def _format_scope_snapshot(root: Optional[Path] = None) -> Dict[str, object]:
         'skill_path_prefixes': list(_skill_path_prefixes(payload)),
         'include_tests_defaults': {
             'audit_process_lifecycle': bool(AUDIT_PROCESS_LIFECYCLE_DEFAULT_INCLUDE_TESTS),
-            'check_residue_boundary': bool(RESIDUE_BOUNDARY_DEFAULT_INCLUDE_TESTS),
+            'check_residue_boundary': _residue_boundary_include_tests_default(),
         },
     }
 

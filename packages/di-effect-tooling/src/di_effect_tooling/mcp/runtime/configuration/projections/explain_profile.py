@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Explain one governed MCP profile from tracked assembly truth."""
 
 # ============================================================================

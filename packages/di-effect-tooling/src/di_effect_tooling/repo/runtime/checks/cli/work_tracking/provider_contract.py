@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Validate work-tracking provider contract completeness.
 
 Exit codes:

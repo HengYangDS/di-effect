@@ -22,8 +22,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.model.constants impor
 )
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_path_tuple_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
-from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_policy_attributes
-from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
+from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 
 # ============================================================================
 # Types and Constants
@@ -32,18 +31,21 @@ from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_stric
 COMMAND_LITERALS_POLICY_ENV = 'DI_EFFECT_COMMAND_LITERALS_POLICY_PATH'
 COMMAND_LITERALS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/command_literals.toml')
 COMMAND_LITERALS_POLICY_PATH = COMMAND_LITERALS_POLICY_DEFAULT_PATH.as_posix()
-COMMAND_LITERALS_SCAN_SUFFIXES: Tuple[str, ...]
-COMMAND_LITERALS_SCAN_EXACT_PATHS: Tuple[str, ...]
-COMMAND_LITERALS_ALLOWED_PATHS: Tuple[str, ...]
-COMMAND_LITERALS_KEY_PATTERNS: Tuple[Tuple[str, Pattern[str]], ...]
-COMMAND_LITERALS_PATH_PATTERNS: Tuple[Tuple[str, Pattern[str]], ...]
-COMMAND_LITERALS_COMMAND_PLANE_ENTRYPOINT: str
-COMMAND_LITERALS_ALLOWED_PREBUILT_PREFIXES: Tuple[Tuple[str, ...], ...]
-COMMAND_LITERALS_COMMAND_PLANE_VALIDATED_PATHS: Tuple[str, ...]
-COMMAND_LITERALS_COMMAND_PLANE_NONCANONICAL_VALIDATED_PATHS: Tuple[str, ...]
-COMMAND_LITERALS_COMMAND_PLANE_NONCANONICAL_PATTERNS: Tuple[Tuple[str, Pattern[str], str], ...]
-COMMAND_LITERALS_COMMAND_PLANE_DERIVED_TEXT_VALIDATED_PATHS: Tuple[str, ...]
-COMMAND_LITERALS_COMMAND_PLANE_DERIVED_TEXT_PATTERNS: Tuple[Tuple[str, Pattern[str], str], ...]
+
+_LAZY_POLICY_ATTRIBUTE_NAMES = (
+    'COMMAND_LITERALS_SCAN_SUFFIXES',
+    'COMMAND_LITERALS_SCAN_EXACT_PATHS',
+    'COMMAND_LITERALS_ALLOWED_PATHS',
+    'COMMAND_LITERALS_KEY_PATTERNS',
+    'COMMAND_LITERALS_PATH_PATTERNS',
+    'COMMAND_LITERALS_COMMAND_PLANE_ENTRYPOINT',
+    'COMMAND_LITERALS_ALLOWED_PREBUILT_PREFIXES',
+    'COMMAND_LITERALS_COMMAND_PLANE_VALIDATED_PATHS',
+    'COMMAND_LITERALS_COMMAND_PLANE_NONCANONICAL_VALIDATED_PATHS',
+    'COMMAND_LITERALS_COMMAND_PLANE_NONCANONICAL_PATTERNS',
+    'COMMAND_LITERALS_COMMAND_PLANE_DERIVED_TEXT_VALIDATED_PATHS',
+    'COMMAND_LITERALS_COMMAND_PLANE_DERIVED_TEXT_PATTERNS',
+)
 
 # ============================================================================
 # Private Helpers
@@ -194,38 +196,14 @@ def _string_key_mapping(raw: object, *, label: str) -> Dict[str, object]:
     return parsed
 
 
-def _default_policy_values() -> Dict[str, object]:
-    values: Dict[str, object] = {}
-    _apply_payload(
-        values,
-        load_toml_policy_strict(
-            env_key=COMMAND_LITERALS_POLICY_ENV,
-            default_rel=COMMAND_LITERALS_POLICY_DEFAULT_PATH,
-        ),
-    )
-    return values
-
-
 # ============================================================================
 # Module State
 # ============================================================================
 
-_LAZY_POLICY_ATTRIBUTE_NAMES = (
-    'COMMAND_LITERALS_SCAN_SUFFIXES',
-    'COMMAND_LITERALS_SCAN_EXACT_PATHS',
-    'COMMAND_LITERALS_ALLOWED_PATHS',
-    'COMMAND_LITERALS_KEY_PATTERNS',
-    'COMMAND_LITERALS_PATH_PATTERNS',
-    'COMMAND_LITERALS_COMMAND_PLANE_ENTRYPOINT',
-    'COMMAND_LITERALS_ALLOWED_PREBUILT_PREFIXES',
-    'COMMAND_LITERALS_COMMAND_PLANE_VALIDATED_PATHS',
-    'COMMAND_LITERALS_COMMAND_PLANE_NONCANONICAL_VALIDATED_PATHS',
-    'COMMAND_LITERALS_COMMAND_PLANE_NONCANONICAL_PATTERNS',
-    'COMMAND_LITERALS_COMMAND_PLANE_DERIVED_TEXT_VALIDATED_PATHS',
-    'COMMAND_LITERALS_COMMAND_PLANE_DERIVED_TEXT_PATTERNS',
-)
-_BOUND_POLICY_VALUES = bind_lazy_policy_attributes(
+_BOUND_POLICY_VALUES = bind_lazy_toml_policy_attributes(
     globals(),
     names=_LAZY_POLICY_ATTRIBUTE_NAMES,
-    values_loader=_default_policy_values,
+    env_key=COMMAND_LITERALS_POLICY_ENV,
+    default_rel=COMMAND_LITERALS_POLICY_DEFAULT_PATH,
+    apply_payload=_apply_payload,
 )

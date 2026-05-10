@@ -27,7 +27,7 @@ from di_effect_tooling.repo.policy.checks.governance.semantic_identifier_review.
 from di_effect_tooling.repo.policy.checks.governance.semantic_identifier_review.policy.model.symbol import (
     SemanticIdentifierSymbolReview,
 )
-from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
+from di_effect_tooling.repo.runtime.policy.loading import apply_toml_policy
 from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_int
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
@@ -63,13 +63,11 @@ _RETIRED_COMPATIBILITY_MODULE_FIELDS = (
 @lru_cache(maxsize=1)
 def load_semantic_identifier_review_policy() -> SemanticIdentifierReviewPolicy:
     """Return the cached semantic identifier review policy."""
-    payload = load_toml_policy_strict(
-        env_key=_SEMANTIC_IDENTIFIER_REVIEW_POLICY_ENV,
-        default_rel=_SEMANTIC_IDENTIFIER_REVIEW_POLICY_DEFAULT_PATH,
+    return apply_toml_policy(
+        _apply_payload,
+        _SEMANTIC_IDENTIFIER_REVIEW_POLICY_ENV,
+        _SEMANTIC_IDENTIFIER_REVIEW_POLICY_DEFAULT_PATH,
     )
-    if not isinstance(payload, dict):
-        raise TypeError('Semantic identifier review policy must load as a dict payload.')
-    return _apply_payload(payload)
 
 
 # ============================================================================

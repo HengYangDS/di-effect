@@ -16,7 +16,7 @@ from typing import Tuple
 from typing import cast
 
 from di_effect_compat.runtime.attrs import frozen
-from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
+from di_effect_tooling.repo.runtime.policy.loading import apply_toml_policy
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_guidance_hint
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_rel_path_tuple
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
@@ -60,13 +60,11 @@ class TextBoundaryUsagePolicy:
 @lru_cache(maxsize=1)
 def load_text_boundary_usage_policy() -> TextBoundaryUsagePolicy:
     """Return the cached text-boundary usage policy."""
-    payload = load_toml_policy_strict(
-        env_key=TEXT_BOUNDARY_USAGE_POLICY_ENV,
-        default_rel=TEXT_BOUNDARY_USAGE_POLICY_DEFAULT_PATH,
+    return apply_toml_policy(
+        _apply_payload,
+        TEXT_BOUNDARY_USAGE_POLICY_ENV,
+        TEXT_BOUNDARY_USAGE_POLICY_DEFAULT_PATH,
     )
-    if not isinstance(payload, dict):
-        raise TypeError('Text boundary usage policy must load as a dict payload.')
-    return _apply_payload(payload)
 
 
 # ============================================================================

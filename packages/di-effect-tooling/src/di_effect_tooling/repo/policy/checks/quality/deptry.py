@@ -30,16 +30,19 @@ from di_effect_tooling.repo.runtime.policy.require_sequence import require_strin
 _DEPTRY_POLICY_ENV = 'DI_EFFECT_DEPTRY_POLICY_PATH'
 _DEPTRY_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/deptry.toml')
 _DEPTRY_POLICY_PATH = _DEPTRY_POLICY_DEFAULT_PATH.as_posix()
-DEPTRY_PACKAGE_ROOT: object
-DEPTRY_SRC_DIR_NAME: object
-DEPTRY_PYPROJECT_FILENAME: object
-DEPTRY_IGNORE_NOTEBOOKS: object
-DEPTRY_ENFORCED_ISSUE_CODES: object
-DEPTRY_IGNORE_ISSUE_CODES: object
-DEPTRY_KNOWN_FIRST_PARTY_MODULES: object
-DEPTRY_GLOBAL_TRIGGER_PATHS: object
-DEPTRY_PACKAGE_MODULE_NAME_MAP: object
-_DEPTRY_PACKAGE_RULE_IGNORES: Dict[str, Dict[str, Tuple[str, ...]]]
+
+_LAZY_POLICY_ATTRIBUTE_NAMES = (
+    'DEPTRY_PACKAGE_ROOT',
+    'DEPTRY_SRC_DIR_NAME',
+    'DEPTRY_PYPROJECT_FILENAME',
+    'DEPTRY_IGNORE_NOTEBOOKS',
+    'DEPTRY_ENFORCED_ISSUE_CODES',
+    'DEPTRY_IGNORE_ISSUE_CODES',
+    'DEPTRY_KNOWN_FIRST_PARTY_MODULES',
+    'DEPTRY_GLOBAL_TRIGGER_PATHS',
+    'DEPTRY_PACKAGE_MODULE_NAME_MAP',
+    '_DEPTRY_PACKAGE_RULE_IGNORES',
+)
 
 # ============================================================================
 # Public API
@@ -150,18 +153,6 @@ def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
 # Module State
 # ============================================================================
 
-_LAZY_POLICY_ATTRIBUTE_NAMES = (
-    'DEPTRY_PACKAGE_ROOT',
-    'DEPTRY_SRC_DIR_NAME',
-    'DEPTRY_PYPROJECT_FILENAME',
-    'DEPTRY_IGNORE_NOTEBOOKS',
-    'DEPTRY_ENFORCED_ISSUE_CODES',
-    'DEPTRY_IGNORE_ISSUE_CODES',
-    'DEPTRY_KNOWN_FIRST_PARTY_MODULES',
-    'DEPTRY_GLOBAL_TRIGGER_PATHS',
-    'DEPTRY_PACKAGE_MODULE_NAME_MAP',
-    '_DEPTRY_PACKAGE_RULE_IGNORES',
-)
 _default_policy_values = bind_lazy_toml_policy_attributes(
     globals(),
     names=_LAZY_POLICY_ATTRIBUTE_NAMES,

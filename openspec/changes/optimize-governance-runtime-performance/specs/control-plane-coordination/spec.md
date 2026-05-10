@@ -2,52 +2,49 @@
 
 ---
 
-## ADDED Requirements
+## MODIFIED Requirements
 
-### Requirement: Repo-Local Entry Points Avoid Bootstrap Facades
+### Requirement: Hook Entrypoints Avoid Authority-Confusing Facades
 
-Repo-local executable entrypoints that must run before package imports are available MUST keep their
-minimal bootstrap logic local to the entrypoint when introducing a shared helper would create a
-public facade over private hook runtime authority.
+Extensionless Git hook entrypoints MUST remain self-contained command surfaces and MUST NOT depend
+on a public helper facade solely to load private hook runtime code.
 
-#### Scenario: extensionless Git hooks bootstrap directly
+#### Scenario: hook entrypoint bootstraps its own import path
 
-- GIVEN an extensionless Git hook entrypoint needs repository package import roots before loading
-  its hook family
-- WHEN the hook starts from `.githooks`
-- THEN it MUST derive the repository root from its own file path
-- AND it MUST prepend the repository root plus package `src` roots before importing the hook family
-- AND it MUST NOT import a public facade whose only purpose is to expose private hook-loading
-  behavior
+- GIVEN an extensionless tracked Git hook entrypoint executes from the repository root
+- WHEN it needs to import its private hook implementation
+- THEN it MUST perform only the minimal local import-path bootstrap in the entrypoint
+- AND it MUST call the private implementation directly
+- AND the repository MUST NOT retain a public hook-loading facade for that purpose
 
-### Requirement: IDE Settings Sync Refreshes Git Metadata After Writes
+#### Scenario: retired hook facade stays absent
 
-IDE settings synchronization MUST refresh Git index metadata after it writes tracked settings so
-subsequent check-only or policy runs observe current filesystem state.
+- GIVEN repository facade-residue probes scan tracked hook and policy surfaces
+- WHEN the probes look for the retired hook-loading facade pattern
+- THEN they MUST find no live facade import or wrapper path
+- AND hook command-plane validation MUST still pass
 
-#### Scenario: apply mode refreshes the Git index after copying settings
+### Requirement: Generated IDE State Refreshes Git-Observed Metadata
 
-- GIVEN IDE settings sync copies tracked template files into the IDE settings directory
-- WHEN the copy operation succeeds
-- THEN the runtime MUST request a Git index refresh for the checkout
-- AND expected refresh exit codes that report ordinary stat drift MUST NOT fail the sync operation
+Generated IDE settings sync MUST refresh the Git index after writing tracked settings so governance
+checks in the same run observe current file metadata.
 
-#### Scenario: check mode does not mutate Git metadata
+#### Scenario: IDE sync write refreshes Git index
 
-- GIVEN IDE settings sync runs in check-only mode
-- WHEN the target directory differs from the tracked template
-- THEN the runtime MUST report drift without copying files
-- AND it MUST NOT refresh the Git index as a side effect
+- GIVEN the IDE settings sync command writes a tracked settings file
+- WHEN the write completes
+- THEN the runtime MUST refresh the Git index for the written path
+- AND subsequent changed-scope checks MUST see current metadata without requiring manual Git refresh
+  commands
 
-### Requirement: Hook Runtime State Uses Registered Var Subjects
+### Requirement: Local Runtime Residue Uses Registered Var Subjects
 
-Repo-local hook runtimes that persist transient cache files or lock files MUST write them under a
-registered `var/tools/` runtime subject so hook execution cannot create non-canonical var-layout
-residue before policy validation runs.
+Hook runtime cache and lock files MUST be written under registered `var/` subjects so pre-policy
+hook activity cannot recreate noncanonical runtime trees.
 
-#### Scenario: hook cache and lock files stay under the autonomy runtime subject
+#### Scenario: hook runtime state uses canonical var path
 
-- GIVEN pre-commit or pre-push hook runtime state is materialized locally
-- WHEN the hook writes cache, governance-facts, or lock files
-- THEN those files MUST live under `var/tools/autonomy/`
-- AND the hook runtime MUST NOT recreate `var/tools/autonomous/`
+- GIVEN a hook runtime needs cache or lock state before the full policy profile starts
+- WHEN it computes the runtime state path
+- THEN the path MUST resolve under the registered autonomy runtime subject
+- AND var-layout governance MUST NOT observe noncanonical hook runtime residue

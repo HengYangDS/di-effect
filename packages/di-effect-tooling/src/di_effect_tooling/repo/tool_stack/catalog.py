@@ -39,7 +39,6 @@ TOOL_STACK_POLICY_ALLOWED_LAUNCHERS = (
 )
 TOOL_STACK_POLICY_ALLOWED_TIERS = ('primary', 'extended', 'exploratory')
 TOOL_STACK_POLICY_ALLOWED_PROOF_LANES = ('default', 'scheduled', 'manual')
-TOOL_STACK_REGISTRY: Tuple['ToolStackRegistryEntry', ...]
 
 # ============================================================================
 # Public API

@@ -11,6 +11,7 @@ Boundary: CLI/report orchestration only; repository issue collection lives in pa
 # ============================================================================
 
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
+from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.policy.checks.surfaces.governance.access.facts import CHECK_TITLE
 from di_effect_tooling.repo.policy.checks.surfaces.governance.access.facts import (
     collect_governance_fact_access_issues,
@@ -33,3 +34,6 @@ CLI_CHECK = RootIssueCheck(
         'Reject direct control-plane transport references, weak activation field literals outside sanctioned owner/projection modules, and retired governance-fact transport tokens repository-wide.'
     ),
 )
+
+
+main = issue_check_main(lambda: CLI_CHECK)

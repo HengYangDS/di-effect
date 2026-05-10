@@ -36,9 +36,7 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # Types and Constants
 # ============================================================================
 
-DEFAULT_DOCS_ROOT = Path('docs')
 _CJK_RE = re.compile(r'[\u3400-\u9fff]')
-_GLOB_CHARS = frozenset('*?[')
 PathGlobMatcher = Callable[[str, Sequence[str]], bool]
 
 # ============================================================================
@@ -49,7 +47,7 @@ PathGlobMatcher = Callable[[str, Sequence[str]], bool]
 def selected_markdown_paths(
     paths: Optional[Sequence[Union[Path, str]]],
     *,
-    default_root: Path = DEFAULT_DOCS_ROOT,
+    default_root: Path = Path('docs'),
     root: Optional[Path] = None,
     path_glob_matcher: PathGlobMatcher = matches_any_path_glob,
 ) -> List[Path]:
@@ -64,10 +62,10 @@ def selected_markdown_paths(
         root=resolved_root,
         path_glob_matcher=path_glob_matcher,
     )
-    return _resolve_explicit_markdown_paths(
+    return iter_repo_paths_by_suffix(
         resolved_root,
         selected_paths,
-        extensions=DOC_EXTENSIONS,
+        suffixes=sorted(ext.lower() for ext in DOC_EXTENSIONS),
     )
 
 
@@ -114,20 +112,6 @@ def emit_findings(
     )
 
 
-def no_op_success(title: str, detail: str = 'no findings') -> int:
-    """Emit a successful no-op check result."""
-    emit_check_success(title, detail=detail)
-    return 0
-
-
-def missing_scope_skip(title: str, paths: Optional[Sequence[Path]]) -> bool:
-    """Return whether a scan should skip because no scope was selected."""
-    _ = title
-    if paths:
-        return False
-    return False
-
-
 def count_cjk_lines(paths: Iterable[Path]) -> List[str]:
     """Return CJK-text findings for the selected paths."""
     findings: List[str] = []
@@ -164,7 +148,8 @@ def run_simple_scan(
         markdown_check_cache.cache_spec_for_key(cache_key) if cache_key is not None else None
     )
     if cache_spec is None:
-        return no_op_success(title, detail=detail)
+        emit_check_success(title, detail=detail)
+        return 0
     return run_fingerprint_check(
         title=title,
         root=root,
@@ -180,7 +165,7 @@ def run_simple_scan(
             raw_paths=raw_paths or (),
             option_tokens=markdown_check_cache.option_tokens_for_args(args),
         ),
-        run_check=lambda _cache_state: no_op_success(title, detail=detail),
+        run_check=lambda _cache_state: emit_check_success(title, detail=detail) or 0,
         value=getattr(args, 'cache', None),
         path_value=getattr(args, 'cache_path', None),
     )
@@ -191,22 +176,5 @@ def run_simple_scan(
 # ============================================================================
 
 
-def _resolve_explicit_markdown_paths(
-    root: Path,
-    paths: Sequence[Path],
-    *,
-    extensions: Sequence[str],
-) -> List[Path]:
-    """Return explicit Markdown selections without forcing them under docs/."""
-    normalized_exts = {ext.lower() for ext in extensions}
-    if not normalized_exts:
-        return []
-    return iter_repo_paths_by_suffix(
-        root,
-        paths,
-        suffixes=sorted(normalized_exts),
-    )
-
-
 def _is_path_glob_selector(selector: str) -> bool:
-    return any(char in selector for char in _GLOB_CHARS)
+    return any(char in selector for char in '*?[')

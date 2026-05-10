@@ -108,7 +108,6 @@ _IMPORT_COPY_RULES = (
 _CALL_COPY_RULES = (
     ('manual_preflight_cache_binding_copies', (_PREFLIGHT_CACHE_BINDING_CALL,), (_PREFLIGHT_CACHE_BINDING_CALL,), _PREFLIGHT_CACHE_BINDING_OWNER_SUFFIXES),
     ('direct_issue_check_evaluation_copies', ('IssueCheck',), ('IssueCheck',), (_ISSUE_CHECK_EVALUATION_OWNER_SUFFIX, '/di_effect_core/test_diagnostic_checks.py')),
-    ('direct_root_issue_check_calls', ('run_root_issue_check',), ('run_root_issue_check',), ('/cli/reporting/checks/root_issue_check.py', '/cli/reporting/checks/test_root_issue_check.py')),
     ('direct_container_plan_calls', ('run_container_plan',), ('run_container_plan',), ('/tools/runtime/container/plan.py', '/tools/runtime/container/test_plan.py')),
 )
 
@@ -185,6 +184,10 @@ def module_shape_categories(rel: str, tree: ast.Module, text: str = '') -> Tuple
             'local_shape_normalizer_copies',
             _source_has_any(text, tuple(_SHAPE_NORMALIZER_HELPER_NAMES))
             and _has_local_shape_normalizer_copy(rel, tree),
+        ),
+        (
+            'lazy_policy_attribute_annotation_copies',
+            'ATTRIBUTE_NAMES' in text and _has_lazy_policy_attribute_annotation_copy(tree),
         ),
         (
             'generated_docstring_boilerplate_copies',
@@ -446,6 +449,29 @@ def _has_local_shape_normalizer_copy(rel: str, tree: ast.AST) -> bool:
         isinstance(node, ast.FunctionDef) and node.name in _SHAPE_NORMALIZER_HELPER_NAMES
         for node in ast.walk(tree)
     )
+
+
+def _has_lazy_policy_attribute_annotation_copy(tree: ast.Module) -> bool:
+    lazy_names = {
+        name
+        for node in tree.body
+        if isinstance(node, ast.Assign)
+        for target in node.targets
+        if isinstance(target, ast.Name) and 'ATTRIBUTE_NAMES' in target.id
+        for name in _string_sequence_values(node.value)
+    }
+    return any(
+        isinstance(node, ast.AnnAssign)
+        and isinstance(node.target, ast.Name)
+        and node.target.id in lazy_names
+        for node in tree.body
+    )
+
+
+def _string_sequence_values(node: ast.AST) -> Tuple[str, ...]:
+    if not isinstance(node, (ast.Tuple, ast.List, ast.Set)):
+        return ()
+    return tuple(value for item in node.elts for value in (_string_constant(item),) if value)
 
 
 def _imports_command_plane_optional_builder(tree: ast.AST) -> bool:

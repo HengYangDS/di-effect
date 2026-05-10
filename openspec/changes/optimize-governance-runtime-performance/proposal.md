@@ -34,6 +34,8 @@ In scope:
   already absolute repo paths avoid repeated realpath cache keys.
 - Cache public-import contract/style policy state per process so line scanners do not repeatedly
   parse the same TOML policy payload.
+- Convert runtime-heavy TOML policy modules to lazy process-local loading while preserving
+  analyzer-visible dynamic attributes for `from ... import POLICY_CONSTANT` callers.
 - Add a private-symbol package ownership prefix index so full scans avoid repeated
   `resolve().relative_to()` checks for every package root and target file.
 - Add a conservative source prefilter before Python 3.6 annotation compatibility walks so full
@@ -56,6 +58,12 @@ In scope:
   stats when available.
 - Route opportunity JSON and Markdown artifact check/write paths through the canonical artifact
   projection lifecycle.
+- Harden root issue check tests and lazy policy modules so ruff, mypy, and ty warning sweeps report
+  zero diagnostics on the changed Python scope.
+- Harden the packaged mypy runner against stale internal mypy cache crashes by retrying once with
+  `--no-incremental` when mypy fails before producing regular diagnostics.
+- Refresh full-scope MCP service evidence for the repo-local SSOT, runbook, control-plane, and
+  OpenSpec bridges so full governance can prove MCP-sensitive changes.
 - Add focused tests and validation evidence for the changed behavior.
 
 Out of scope:

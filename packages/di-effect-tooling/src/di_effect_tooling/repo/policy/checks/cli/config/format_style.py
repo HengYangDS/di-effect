@@ -177,7 +177,6 @@ def _check_ruff_config(issues: List[str], root: Path, style_python: dict) -> Non
 # Module State
 # ============================================================================
 
-CLI_CHECK: RootIssueCheck
 CLI_CHECK = RootIssueCheck(
     'Format-style consistency',
     collect_issues=collect_format_style_issues,

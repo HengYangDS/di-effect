@@ -16,7 +16,7 @@ from typing import cast
 
 from di_effect_compat.runtime.attrs import frozen
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_path_fields
-from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
+from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 
 # ============================================================================
@@ -27,8 +27,11 @@ DOC_REDIRECT_MAPPING_POLICY_ENV = 'DI_EFFECT_DOC_REDIRECT_MAPPING_POLICY_PATH'
 DOC_REDIRECT_MAPPING_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_redirect_mapping.toml')
 DOC_REDIRECT_MAPPING_POLICY_PATH = DOC_REDIRECT_MAPPING_POLICY_DEFAULT_PATH.as_posix()
 _REDIRECT_PATH_BINDINGS = (('DOC_REDIRECT_MAPPING_REDIRECTS_PATH', 'path'),)
-DOC_REDIRECT_MAPPING_REDIRECTS_PATH: str = ''
-DOC_REDIRECT_MAPPING_SOURCES: Tuple['DocRedirectMappingSource', ...] = ()
+
+_LAZY_POLICY_ATTRIBUTE_NAMES = (
+    'DOC_REDIRECT_MAPPING_REDIRECTS_PATH',
+    'DOC_REDIRECT_MAPPING_SOURCES',
+)
 
 # ============================================================================
 # Public API
@@ -78,8 +81,8 @@ def _as_source_tuple(raw: object) -> Tuple[DocRedirectMappingSource, ...]:
     return tuple(entries)
 
 
-def _apply_payload(payload: dict) -> None:
-    module_globals = globals()
+def _apply_payload(namespace: dict, payload: dict) -> None:
+    module_globals = namespace
     redirects = payload['redirects']
     bind_path_fields(
         module_globals,
@@ -96,8 +99,10 @@ def _apply_payload(payload: dict) -> None:
 # Module State
 # ============================================================================
 
-_POLICY_PAYLOAD = load_toml_policy_strict(
+_BOUND_POLICY_VALUES = bind_lazy_toml_policy_attributes(
+    globals(),
+    names=_LAZY_POLICY_ATTRIBUTE_NAMES,
     env_key=DOC_REDIRECT_MAPPING_POLICY_ENV,
     default_rel=DOC_REDIRECT_MAPPING_POLICY_DEFAULT_PATH,
+    apply_payload=_apply_payload,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)

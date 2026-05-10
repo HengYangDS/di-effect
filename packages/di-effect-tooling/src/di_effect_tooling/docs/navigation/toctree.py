@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Generate a complete docs toctree for linkcheck inputs."""
 
 # ruff: noqa: I001

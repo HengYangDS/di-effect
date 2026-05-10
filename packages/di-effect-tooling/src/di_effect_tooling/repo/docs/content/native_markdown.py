@@ -12,7 +12,7 @@ Boundary: Parse policy file with strict validation.
 from pathlib import Path
 
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_pattern_fields
-from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
+from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 
 # ============================================================================
 # Types and Constants
@@ -21,12 +21,6 @@ from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_stric
 DOC_NATIVE_MARKDOWN_POLICY_ENV = 'DI_EFFECT_DOC_NATIVE_MARKDOWN_POLICY_PATH'
 DOC_NATIVE_MARKDOWN_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_native_markdown.toml')
 DOC_NATIVE_MARKDOWN_POLICY_PATH = DOC_NATIVE_MARKDOWN_POLICY_DEFAULT_PATH.as_posix()
-DOC_NATIVE_MARKDOWN_FENCE_RE: object
-DOC_NATIVE_MARKDOWN_MYST_FENCE_RE: object
-DOC_NATIVE_MARKDOWN_RST_DIRECTIVE_RE: object
-DOC_NATIVE_MARKDOWN_MYST_DIRECTIVE_RE: object
-DOC_NATIVE_MARKDOWN_ROLE_RE: object
-DOC_NATIVE_MARKDOWN_MYST_ROLE_RE: object
 _PATTERN_BINDINGS = (
     ('DOC_NATIVE_MARKDOWN_FENCE_RE', 'fence', 0),
     ('DOC_NATIVE_MARKDOWN_MYST_FENCE_RE', 'myst_fence', 0),
@@ -36,14 +30,23 @@ _PATTERN_BINDINGS = (
     ('DOC_NATIVE_MARKDOWN_MYST_ROLE_RE', 'myst_role', 0),
 )
 
+_LAZY_POLICY_ATTRIBUTE_NAMES = (
+    'DOC_NATIVE_MARKDOWN_FENCE_RE',
+    'DOC_NATIVE_MARKDOWN_MYST_FENCE_RE',
+    'DOC_NATIVE_MARKDOWN_RST_DIRECTIVE_RE',
+    'DOC_NATIVE_MARKDOWN_MYST_DIRECTIVE_RE',
+    'DOC_NATIVE_MARKDOWN_ROLE_RE',
+    'DOC_NATIVE_MARKDOWN_MYST_ROLE_RE',
+)
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _apply_payload(payload: dict) -> None:
+def _apply_payload(namespace: dict, payload: dict) -> None:
     bind_pattern_fields(
-        globals(),
+        namespace,
         payload['patterns'],
         section='patterns',
         bindings=_PATTERN_BINDINGS,
@@ -54,8 +57,10 @@ def _apply_payload(payload: dict) -> None:
 # Module State
 # ============================================================================
 
-_POLICY_PAYLOAD = load_toml_policy_strict(
+_BOUND_POLICY_VALUES = bind_lazy_toml_policy_attributes(
+    globals(),
+    names=_LAZY_POLICY_ATTRIBUTE_NAMES,
     env_key=DOC_NATIVE_MARKDOWN_POLICY_ENV,
     default_rel=DOC_NATIVE_MARKDOWN_POLICY_DEFAULT_PATH,
+    apply_payload=_apply_payload,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)

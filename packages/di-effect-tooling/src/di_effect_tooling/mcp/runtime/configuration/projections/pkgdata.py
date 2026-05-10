@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Sync generated MCP pkgdata component overlays from catalog SSOT."""
 
 # ============================================================================

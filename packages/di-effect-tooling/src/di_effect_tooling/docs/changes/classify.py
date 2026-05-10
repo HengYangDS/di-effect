@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Classify Markdown changes as format-only or content updates."""
 
 # ruff: noqa: I001

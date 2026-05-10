@@ -15,7 +15,7 @@ from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_int_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
-from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
+from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
 
 # ============================================================================
@@ -25,17 +25,6 @@ from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
 _DOC_FORMAT_POLICY_ENV = 'DI_EFFECT_DOC_FORMAT_POLICY_PATH'
 _DOC_FORMAT_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_format.toml')
 _DOC_FORMAT_POLICY_PATH = _DOC_FORMAT_POLICY_DEFAULT_PATH.as_posix()
-DOC_FORMAT_MAX_ISSUES_PER_FILE: object
-DOC_FORMAT_MAX_FILES: object
-DOC_FORMAT_DEFAULT_MAX_JOBS: object
-DOC_FORMAT_BASELINE_PATH: object
-DOC_FORMAT_MIN_TABLE_COLS: object
-DOC_FORMAT_MAX_TABLE_COLS: object
-DOC_FORMAT_ORDERED_LIST_SUBITEM_INDENT: object
-DOC_FORMAT_ALLOWED_FENCE_LANGS: object
-DOC_FORMAT_COMMAND_FENCE_LANGS: object
-DOC_FORMAT_BASH_PROMPT_PREFIXES: object
-DOC_FORMAT_POWERSHELL_PROMPT_PREFIXES: object
 _LIMIT_BINDINGS = (
     ('DOC_FORMAT_MAX_ISSUES_PER_FILE', 'max_issues_per_file', 1),
     ('DOC_FORMAT_MAX_FILES', 'max_files', 1),
@@ -49,6 +38,20 @@ _TABLE_BINDINGS = (
 _LANGUAGE_BINDINGS = (
     ('DOC_FORMAT_ALLOWED_FENCE_LANGS', 'allowed_languages'),
     ('DOC_FORMAT_COMMAND_FENCE_LANGS', 'command_languages'),
+)
+
+_LAZY_POLICY_ATTRIBUTE_NAMES = (
+    'DOC_FORMAT_MAX_ISSUES_PER_FILE',
+    'DOC_FORMAT_MAX_FILES',
+    'DOC_FORMAT_DEFAULT_MAX_JOBS',
+    'DOC_FORMAT_BASELINE_PATH',
+    'DOC_FORMAT_MIN_TABLE_COLS',
+    'DOC_FORMAT_MAX_TABLE_COLS',
+    'DOC_FORMAT_ORDERED_LIST_SUBITEM_INDENT',
+    'DOC_FORMAT_ALLOWED_FENCE_LANGS',
+    'DOC_FORMAT_COMMAND_FENCE_LANGS',
+    'DOC_FORMAT_BASH_PROMPT_PREFIXES',
+    'DOC_FORMAT_POWERSHELL_PROMPT_PREFIXES',
 )
 
 # ============================================================================
@@ -77,8 +80,8 @@ def _as_optional_rel_path(raw: object) -> Optional[Path]:
     return Path(token)
 
 
-def _apply_payload(payload: dict) -> None:
-    module_globals = globals()
+def _apply_payload(namespace: dict, payload: dict) -> None:
+    module_globals = namespace
     limits = payload['limits']
     bind_int_fields(
         module_globals,
@@ -115,8 +118,10 @@ def _apply_payload(payload: dict) -> None:
 # Module State
 # ============================================================================
 
-_POLICY_PAYLOAD = load_toml_policy_strict(
+_BOUND_POLICY_VALUES = bind_lazy_toml_policy_attributes(
+    globals(),
+    names=_LAZY_POLICY_ATTRIBUTE_NAMES,
     env_key=_DOC_FORMAT_POLICY_ENV,
     default_rel=_DOC_FORMAT_POLICY_DEFAULT_PATH,
+    apply_payload=_apply_payload,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)

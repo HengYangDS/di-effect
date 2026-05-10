@@ -10,6 +10,7 @@ Boundary: terminal/report orchestration only; repository scanning lives in packa
 # ============================================================================
 
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
+from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.policy.checks.surfaces.governance.migration.allowlist import CHECK_HINT
 from di_effect_tooling.repo.policy.checks.surfaces.governance.migration.allowlist import CHECK_TITLE
 from di_effect_tooling.repo.policy.checks.surfaces.governance.migration.allowlist import (
@@ -32,3 +33,6 @@ CLI_CHECK = RootIssueCheck(
         'Reject path-keyed allowlist policy surfaces that reimplement stale/missing allowlist logic instead of reusing the shared allowlist runtime.'
     ),
 )
+
+
+main = issue_check_main(lambda: CLI_CHECK)

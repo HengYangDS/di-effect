@@ -11,7 +11,6 @@ Boundary: Parse policy file with strict validation.
 
 from pathlib import Path
 from typing import Dict
-from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_int_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_path_fields
@@ -25,10 +24,6 @@ from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_
 COMMIT_MESSAGE_POLICY_ENV = 'DI_EFFECT_COMMIT_MESSAGE_POLICY_PATH'
 COMMIT_MESSAGE_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/commit_message.toml')
 COMMIT_MESSAGE_POLICY_PATH = COMMIT_MESSAGE_POLICY_DEFAULT_PATH.as_posix()
-COMMIT_TYPES: Tuple[str, ...]
-COMMIT_SUBJECT_MAX: int
-MR_TITLE_DRAFT_PREFIXES: Tuple[str, ...]
-PROJECT_OVERRIDE_FILE: Path
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'COMMIT_TYPES',
     'COMMIT_SUBJECT_MAX',

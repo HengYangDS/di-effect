@@ -57,9 +57,6 @@ _PACKAGE_TOPOLOGY_KEYS = frozenset(
     )
 )
 _DEFAULT_STRING_BINDINGS = (('canonical_package', 'canonical_package'),)
-PACKAGE_METADATA_CANONICAL_PACKAGE: str
-PACKAGE_TOPOLOGY_ROWS: Tuple['PackageTopologyRecord', ...]
-PACKAGE_TOPOLOGY_BY_NAME: Dict[str, 'PackageTopologyRecord']
 
 # ============================================================================
 # Public API

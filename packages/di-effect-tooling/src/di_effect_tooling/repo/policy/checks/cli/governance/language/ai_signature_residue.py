@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Fail when tracked AI signature residue appears in repository files."""
 
 # ============================================================================

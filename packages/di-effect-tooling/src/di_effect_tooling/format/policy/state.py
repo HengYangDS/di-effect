@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Dict
 from typing import Set
 
-from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
+from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
 
 # ============================================================================
@@ -23,20 +23,23 @@ from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
 _FORMAT_SELECTION_POLICY_ENV = 'DI_EFFECT_FORMAT_SELECTION_POLICY_PATH'
 _FORMAT_SELECTION_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/format_selection.toml')
 _FORMAT_SELECTION_POLICY_PATH = _FORMAT_SELECTION_POLICY_DEFAULT_PATH.as_posix()
-ROOT_ALLOWED_FILES: Set[str]
-_YAML_PREFIXES: Set[str]
-_XML_PREFIXES: Set[str]
-_INI_PREFIXES: Set[str]
-TOOL_PREFIXES: Set[str]
-_LOG_PREFIXES: Set[str]
-_JSONL_PREFIXES: Set[str]
-TXT_PREFIXES: Set[str]
-TXT_ALLOWED_FILES: Set[str]
-DISALLOWED_EXTENSIONS: Set[str]
-DISALLOWED_JSON: Dict[str, str]
-JSON_ALLOWED_FILES: Set[str]
-JSON_ALLOWED_PREFIXES: Set[str]
-EXT_ALLOWLIST: Dict[str, Set[str]]
+
+_LAZY_POLICY_ATTRIBUTE_NAMES = (
+    'ROOT_ALLOWED_FILES',
+    '_YAML_PREFIXES',
+    '_XML_PREFIXES',
+    '_INI_PREFIXES',
+    'TOOL_PREFIXES',
+    '_LOG_PREFIXES',
+    '_JSONL_PREFIXES',
+    'TXT_PREFIXES',
+    'TXT_ALLOWED_FILES',
+    'DISALLOWED_EXTENSIONS',
+    'DISALLOWED_JSON',
+    'JSON_ALLOWED_FILES',
+    'JSON_ALLOWED_PREFIXES',
+    'EXT_ALLOWLIST',
+)
 
 # ============================================================================
 # Private Helpers
@@ -140,8 +143,10 @@ def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
 # Module State
 # ============================================================================
 
-_POLICY_PAYLOAD = load_toml_policy_strict(
+_BOUND_POLICY_VALUES = bind_lazy_toml_policy_attributes(
+    globals(),
+    names=_LAZY_POLICY_ATTRIBUTE_NAMES,
     env_key=_FORMAT_SELECTION_POLICY_ENV,
     default_rel=_FORMAT_SELECTION_POLICY_DEFAULT_PATH,
+    apply_payload=_apply_payload,
 )
-_POLICY_APPLY_RESULT = _apply_payload(globals(), _POLICY_PAYLOAD)

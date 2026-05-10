@@ -11,20 +11,30 @@ Boundary: Parse tracked policy only; no repository scanning here.
 
 import re
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Dict
 from typing import Set
 from typing import Tuple
 from typing import cast
 
 from di_effect_compat.runtime.attrs import frozen
-from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_policy_attributes
-from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
+from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
 
 # ============================================================================
-# Private Helpers
+# Types and Constants
 # ============================================================================
+
+_LAZY_POLICY_ATTRIBUTE_NAMES = (
+    'PYTHON_PORTABILITY_AUTHORITY_SCAN_ROOTS',
+    'PYTHON_PORTABILITY_AUTHORITY_SCAN_SUFFIXES',
+    'PYTHON_PORTABILITY_AUTHORITY_EXCLUDE_PATHS',
+    'PYTHON_PORTABILITY_AUTHORITIES',
+    'PYTHON_PORTABILITY_AUTHORITY_CANONICAL_MODULES',
+    'PYTHON_PORTABILITY_AUTHORITY_CANONICAL_SOURCE_PATHS',
+    'PYTHON_PORTABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP',
+)
 
 
 @frozen
@@ -48,6 +58,20 @@ class _PythonPortabilityAuthority:
     canonical_symbols: Tuple[str, ...]
     raw_external_dependencies: Tuple[str, ...]
     import_policy: _PythonPortabilityAuthorityImportPolicy
+
+
+if TYPE_CHECKING:
+    PYTHON_PORTABILITY_AUTHORITY_SCAN_ROOTS: Tuple[str, ...]
+    PYTHON_PORTABILITY_AUTHORITY_SCAN_SUFFIXES: Tuple[str, ...]
+    PYTHON_PORTABILITY_AUTHORITY_EXCLUDE_PATHS: Tuple[str, ...]
+    PYTHON_PORTABILITY_AUTHORITIES: Tuple['_PythonPortabilityAuthority', ...]
+    PYTHON_PORTABILITY_AUTHORITY_CANONICAL_MODULES: Tuple[str, ...]
+    PYTHON_PORTABILITY_AUTHORITY_CANONICAL_SOURCE_PATHS: Tuple[str, ...]
+    PYTHON_PORTABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP: Dict[str, Tuple[str, str]]
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _as_module_symbol_pairs(raw: object, *, field: str) -> Tuple[Tuple[str, str], ...]:
@@ -309,31 +333,10 @@ def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
     )
 
 
-def _load_default_policy_values() -> Dict[str, object]:
-    values: Dict[str, object] = {}
-    _apply_payload(
-        values,
-        load_toml_policy_strict(
-            env_key=_PYTHON_PORTABILITY_AUTHORITY_POLICY_ENV,
-            default_rel=_PYTHON_PORTABILITY_AUTHORITY_POLICY_DEFAULT_PATH,
-        ),
-    )
-    return values
-
-
 # ============================================================================
 # Module State
 # ============================================================================
 
-_LAZY_POLICY_ATTRIBUTE_NAMES = (
-    'PYTHON_PORTABILITY_AUTHORITY_SCAN_ROOTS',
-    'PYTHON_PORTABILITY_AUTHORITY_SCAN_SUFFIXES',
-    'PYTHON_PORTABILITY_AUTHORITY_EXCLUDE_PATHS',
-    'PYTHON_PORTABILITY_AUTHORITIES',
-    'PYTHON_PORTABILITY_AUTHORITY_CANONICAL_MODULES',
-    'PYTHON_PORTABILITY_AUTHORITY_CANONICAL_SOURCE_PATHS',
-    'PYTHON_PORTABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP',
-)
 _PYTHON_PORTABILITY_AUTHORITY_POLICY_ENV = 'DI_EFFECT_PYTHON_PORTABILITY_AUTHORITY_POLICY_PATH'
 _PYTHON_PORTABILITY_AUTHORITY_POLICY_DEFAULT_PATH = Path(
     '.config/tooling/repo/python_portability_authority.toml'
@@ -346,15 +349,10 @@ _PORTABILITY_PACKAGE_NAME = 'di-effect-compat'
 _PORTABILITY_SRC_ROOT = 'packages/di-effect-compat/src'
 _AUTHORITY_KINDS = frozenset({'python_portability', 'stdlib_same_name'})
 _DOTTED_MODULE_NAME_RE = re.compile(r'^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$')
-PYTHON_PORTABILITY_AUTHORITY_SCAN_ROOTS: Tuple[str, ...]
-PYTHON_PORTABILITY_AUTHORITY_SCAN_SUFFIXES: Tuple[str, ...]
-PYTHON_PORTABILITY_AUTHORITY_EXCLUDE_PATHS: Tuple[str, ...]
-PYTHON_PORTABILITY_AUTHORITIES: 'Tuple[_PythonPortabilityAuthority, ...]'
-PYTHON_PORTABILITY_AUTHORITY_CANONICAL_MODULES: Tuple[str, ...]
-PYTHON_PORTABILITY_AUTHORITY_CANONICAL_SOURCE_PATHS: Tuple[str, ...]
-PYTHON_PORTABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP: 'Dict[str, Tuple[str, str]]'
-_BOUND_POLICY_VALUES = bind_lazy_policy_attributes(
+_BOUND_POLICY_VALUES = bind_lazy_toml_policy_attributes(
     globals(),
     names=_LAZY_POLICY_ATTRIBUTE_NAMES,
-    values_loader=_load_default_policy_values,
+    env_key=_PYTHON_PORTABILITY_AUTHORITY_POLICY_ENV,
+    default_rel=_PYTHON_PORTABILITY_AUTHORITY_POLICY_DEFAULT_PATH,
+    apply_payload=_apply_payload,
 )

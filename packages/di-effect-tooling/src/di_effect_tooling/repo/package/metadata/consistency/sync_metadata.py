@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Sync package metadata fields from the canonical package across packages."""
 
 # ============================================================================

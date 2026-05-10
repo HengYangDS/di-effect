@@ -22,6 +22,7 @@ from typing import Tuple
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
+from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.mcp.runtime.assembly.load import load_mcp_assembly
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
@@ -272,3 +273,6 @@ CLI_CHECK = RootIssueCheck(
     usage=build_command_plane_tool_text('repo.check.governance.policy-ssot'),
     description='Check policy modules for SSOT/DRY anti-patterns.',
 )
+
+
+main = issue_check_main(lambda: CLI_CHECK)

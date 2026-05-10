@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Sync generated MCP example projections from packaged MCP materializations."""
 
 # ============================================================================

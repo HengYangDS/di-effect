@@ -15,6 +15,7 @@ from typing import Optional
 
 from di_effect_tooling.cli.reporting.checks.result.cache import FingerprintIssueCheckCache
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
+from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.policy.checks.surfaces.text_boundary import CACHE_ENV
 from di_effect_tooling.repo.policy.checks.surfaces.text_boundary import CACHE_KEY
 from di_effect_tooling.repo.policy.checks.surfaces.text_boundary import CACHE_PATH_ENV
@@ -66,3 +67,6 @@ CLI_CHECK = RootIssueCheck(
         save_extra_provider=_text_boundary_cache_extra,
     ),
 )
+
+
+main = issue_check_main(lambda: CLI_CHECK)

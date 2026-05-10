@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Generate DocOS rebalance suggestions for document structure health."""
 
 # ruff: noqa: I001

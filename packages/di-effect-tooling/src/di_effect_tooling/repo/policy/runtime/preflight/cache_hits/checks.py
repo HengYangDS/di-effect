@@ -298,6 +298,40 @@ def portability_imports_preflight_cache_hit(
     )
 
 
+def python_portability_authority_preflight_cache_hit(
+    root: Path,
+    step: dict,
+    step_env: Dict[str, str],
+) -> bool:
+    """Return whether portability-authority cache can skip without a full scan."""
+    payload = resolve_probe_payload(step, step_env, spec=_PYTHON_PORTABILITY_AUTHORITY_PROBE)
+    if payload is None or payload:
+        return False
+    cache_entries = resolve_bound_cache_entries(
+        root,
+        step_env,
+        binding=_PYTHON_PORTABILITY_AUTHORITY_PROBE.binding,
+        load_entries=load_cache_entries,
+    )
+    cached = mapping_or_empty(cache_entries.get(capability_authority_cache.CACHE_KEY))
+    if cached:
+        repo_state = capability_authority_cache.compute_python_portability_authority_repo_state(
+            root,
+            env=step_env,
+        )
+        if repo_state is not None and cached.get('repo_state') == repo_state:
+            return True
+
+    fingerprint = capability_authority_cache.compute_python_portability_authority_fingerprint(root)
+    if not fingerprint:
+        return False
+    return cache_entry_matches(
+        cache_entries,
+        capability_authority_cache.CACHE_KEY,
+        fingerprint,
+    )
+
+
 # ============================================================================
 # Module State
 # ============================================================================
@@ -314,12 +348,7 @@ GENERIC_PRIVATE_SLABS_PREFLIGHT_CACHE_HIT = EntrypointCacheHitCheck(
     generic_private_slabs,
     'compute_generic_private_slab_fingerprint',
 )
-PYTHON_PORTABILITY_AUTHORITY_PREFLIGHT_CACHE_HIT = EntrypointCacheHitCheck(
-    _PYTHON_PORTABILITY_AUTHORITY_PROBE,
-    capability_authority_cache.CACHE_KEY,
-    capability_authority_cache,
-    'compute_python_portability_authority_fingerprint',
-)
+PYTHON_PORTABILITY_AUTHORITY_PREFLIGHT_CACHE_HIT = python_portability_authority_preflight_cache_hit
 IMPORT_STYLE_PREFLIGHT_CACHE_HIT = PathEntrypointCacheHitCheck(
     _IMPORT_STYLE_PROBE,
     import_style.CACHE_KEY,

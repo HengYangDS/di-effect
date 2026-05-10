@@ -43,7 +43,6 @@ from di_effect_tooling.workflow.execution.support.steps import run_labeled_comma
 
 _AuditPlanRow = Tuple[str, List[str], str]
 _EmitFn = Callable[[str], None]
-DEFAULTS: object
 
 # ============================================================================
 # Public API

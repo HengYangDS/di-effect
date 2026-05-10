@@ -10,13 +10,15 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 from pathlib import Path
+from typing import Dict
 from typing import Tuple
+from typing import cast
 
 from di_effect_tooling.repo.branch_naming import has_branch_prefix
 from di_effect_tooling.repo.branch_naming import normalize_branch_name
 from di_effect_tooling.repo.branch_naming import normalize_branch_prefix
 from di_effect_tooling.repo.branch_naming import normalize_branch_tuple
-from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
+from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 
 # ============================================================================
 # Types and Constants
@@ -25,12 +27,6 @@ from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_stric
 _BRANCH_PROMOTION_POLICY_ENV = 'DI_EFFECT_BRANCH_PROMOTION_POLICY_PATH'
 _BRANCH_PROMOTION_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/branch_promotion.toml')
 _BRANCH_PROMOTION_POLICY_PATH = _BRANCH_PROMOTION_POLICY_DEFAULT_PATH.as_posix()
-BRANCH_PROMOTION_RELEASE_BRANCHES: Tuple[str, ...] = ()
-BRANCH_PROMOTION_INTEGRATION_BRANCHES: Tuple[str, ...] = ()
-BRANCH_PROMOTION_TASK_BRANCH_PREFIX = ''
-BRANCH_PROMOTION_PROOF_BRANCH_PREFIX = ''
-BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX = ''
-BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES: Tuple[str, ...] = ()
 _BRANCH_TUPLE_BINDINGS = (
     ('BRANCH_PROMOTION_RELEASE_BRANCHES', 'release'),
     ('BRANCH_PROMOTION_INTEGRATION_BRANCHES', 'integration'),
@@ -41,6 +37,15 @@ _PREFIX_BINDINGS = (
     ('BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX', 'review_prefix'),
 )
 
+_LAZY_POLICY_ATTRIBUTE_NAMES = (
+    'BRANCH_PROMOTION_RELEASE_BRANCHES',
+    'BRANCH_PROMOTION_INTEGRATION_BRANCHES',
+    'BRANCH_PROMOTION_TASK_BRANCH_PREFIX',
+    'BRANCH_PROMOTION_PROOF_BRANCH_PREFIX',
+    'BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX',
+    'BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES',
+)
+
 # ============================================================================
 # Public API
 # ============================================================================
@@ -48,22 +53,26 @@ _PREFIX_BINDINGS = (
 
 def is_release_branch(branch: object) -> bool:
     """Return True when the branch is a protected release target."""
-    return normalize_branch_name(branch) in BRANCH_PROMOTION_RELEASE_BRANCHES
+    return normalize_branch_name(branch) in _branch_policy_tuple(
+        'BRANCH_PROMOTION_RELEASE_BRANCHES'
+    )
 
 
 def is_integration_branch(branch: object) -> bool:
     """Return True when the branch is an allowed integration source."""
-    return normalize_branch_name(branch) in BRANCH_PROMOTION_INTEGRATION_BRANCHES
+    return normalize_branch_name(branch) in _branch_policy_tuple(
+        'BRANCH_PROMOTION_INTEGRATION_BRANCHES'
+    )
 
 
 def is_review_branch(branch: object) -> bool:
     """Return True when the branch is a tracked review-candidate branch."""
-    return has_branch_prefix(branch, BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX)
+    return has_branch_prefix(branch, _branch_policy_text('BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX'))
 
 
 def is_local_only_branch(branch: object) -> bool:
     """Return True when the branch uses one local-only execution/proof prefix."""
-    for prefix in BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES:
+    for prefix in _branch_policy_tuple('BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES'):
         if has_branch_prefix(branch, prefix):
             return True
     return False
@@ -71,9 +80,10 @@ def is_local_only_branch(branch: object) -> bool:
 
 def primary_integration_branch() -> str:
     """Return the canonical primary integration branch token."""
-    if not BRANCH_PROMOTION_INTEGRATION_BRANCHES:
+    integration_branches = _branch_policy_tuple('BRANCH_PROMOTION_INTEGRATION_BRANCHES')
+    if not integration_branches:
         raise RuntimeError('Branch promotion policy must declare at least one integration branch.')
-    token = normalize_branch_name(BRANCH_PROMOTION_INTEGRATION_BRANCHES[0])
+    token = normalize_branch_name(integration_branches[0])
     if not token:
         raise RuntimeError('First integration branch token resolved to empty.')
     return token
@@ -106,9 +116,17 @@ def _bind_branch_prefix_fields(
         namespace[target_name] = normalize_branch_prefix(table[key], label=f'{section}.{key}')
 
 
-def _apply_payload(payload: dict) -> None:
+def _branch_policy_tuple(name: str) -> Tuple[str, ...]:
+    return cast(Tuple[str, ...], _BOUND_POLICY_VALUES()[name])
+
+
+def _branch_policy_text(name: str) -> str:
+    return str(_BOUND_POLICY_VALUES()[name])
+
+
+def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
     """Apply policy payload values into module constants."""
-    module_globals = globals()
+    module_globals = namespace
     branches = payload['branches']
     _bind_branch_tuple_fields(
         module_globals,
@@ -145,8 +163,10 @@ def _apply_payload(payload: dict) -> None:
 # Module State
 # ============================================================================
 
-_POLICY_PAYLOAD = load_toml_policy_strict(
+_BOUND_POLICY_VALUES = bind_lazy_toml_policy_attributes(
+    globals(),
+    names=_LAZY_POLICY_ATTRIBUTE_NAMES,
     env_key=_BRANCH_PROMOTION_POLICY_ENV,
     default_rel=_BRANCH_PROMOTION_POLICY_DEFAULT_PATH,
+    apply_payload=_apply_payload,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)  # type: ignore[func-returns-value]

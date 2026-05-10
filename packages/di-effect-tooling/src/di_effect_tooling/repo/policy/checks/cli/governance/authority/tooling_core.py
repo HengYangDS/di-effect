@@ -11,6 +11,7 @@ Boundary: terminal/report orchestration only; repository scanning lives in packa
 # ============================================================================
 
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
+from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.policy.checks.surfaces.governance.authority.tooling_core import (
     CHECK_TITLE,
 )
@@ -37,3 +38,6 @@ CLI_CHECK = RootIssueCheck(
         'Govern runtime-heavy tooling authority lanes so every lane is explicitly declared as migration inventory or as a converged di-effect-core consumer.'
     ),
 )
+
+
+main = issue_check_main(lambda: CLI_CHECK)

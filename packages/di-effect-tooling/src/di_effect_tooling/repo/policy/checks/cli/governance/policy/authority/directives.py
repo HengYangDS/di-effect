@@ -11,6 +11,7 @@ Boundary: CLI/report orchestration only; directive inspection lives in package r
 
 from di_effect_tooling.cli.reporting.checks.result.cache import FingerprintIssueCheckCache
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
+from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.policy.checks.surfaces.governance.directives.policy import CACHE_ENV
 from di_effect_tooling.repo.policy.checks.surfaces.governance.directives.policy import CACHE_KEY
 from di_effect_tooling.repo.policy.checks.surfaces.governance.directives.policy import (
@@ -53,3 +54,6 @@ CLI_CHECK = RootIssueCheck(
         fingerprint_provider=compute_agent_directives_fingerprint,
     ),
 )
+
+
+main = issue_check_main(lambda: CLI_CHECK)

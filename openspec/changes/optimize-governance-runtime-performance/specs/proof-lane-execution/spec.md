@@ -2,86 +2,68 @@
 
 ---
 
-## ADDED Requirements
+## MODIFIED Requirements
 
-### Requirement: Governance Proof Lanes Preserve Semantics While Pruning Runtime Cost
+### Requirement: Governance Proof Lanes Preserve Semantics While Reducing Repeated Work
 
-Repository governance proof lanes that process many independent files MUST be able to use
-machine-scaled process chunking, cached runtime setup, and conservative content prefilters when
-those optimizations preserve stable diagnostics, cache controls, and command entrypoints.
+Governance proof lanes MUST preserve the same governed target scope, diagnostics, and failure
+behavior as the uncached serial implementation, and MAY use repo-state cache hits, host-scaled
+worker selection, shared per-process policy state, and conservative source prefilters to reduce
+repeated runtime work.
 
-#### Scenario: full file-local proof lanes use dynamic host-scaled chunks
+#### Scenario: repo-state cache hit skips a stable expensive proof
 
-- GIVEN a full governance proof lane has many independent file-local checks to run
-- WHEN the host supports the required process start method and the target set is large enough to
-  amortize process-pool overhead
-- THEN the lane MAY split work into ordered process-owned chunks sized from the current machine
-- AND it MUST cap worker count by the selected file count and support an explicit environment
-  override for that lane
-- AND it MUST fall back to serial execution for small target sets or unsupported process contexts
+- GIVEN a proof lane has a repo-state fingerprint that covers its policy inputs, source inputs, and
+  output contract
+- AND those inputs have not changed since the prior successful run
+- WHEN the policy runner evaluates the lane preflight
+- THEN it MAY skip the expensive proof command
+- AND it MUST report the skip as a cache hit instead of silently omitting the lane
+- AND a changed fingerprint MUST force the command to execute again
 
-#### Scenario: large command-plane smoke lanes use dynamic batch worker sizing
+#### Scenario: host-scaled workers preserve explicit overrides
 
-- GIVEN a full CLI smoke proof lane has many command-plane entries to probe
-- WHEN the host has enough CPU capacity and the target set is larger than the medium-scope threshold
-- THEN the lane MAY choose a dynamic default worker count from current CPU capacity, reserved host
-  capacity, a large-scope worker cap, and the selected entry count
-- AND the default MUST remain capped by target count
-- AND an explicit lane environment override MUST still take precedence
-- AND small and medium target sets MUST keep conservative worker caps
+- GIVEN a file-local proof lane has enough targets to benefit from process chunking
+- WHEN no lane-specific worker override is set
+- THEN the lane MAY derive worker count from available host CPU and target count
+- AND it MUST cap worker count by the lane resource class
+- AND an explicit environment override MUST remain authoritative for reproducible sweeps
 
-#### Scenario: command-plane smoke probes may reuse worker runtimes
+#### Scenario: conservative prefilter cannot hide a diagnostic
 
-- GIVEN a CLI smoke proof lane checks multiple command-plane entries without a per-entry timeout
-- WHEN the lane can group command-plane help probes into worker chunks
-- THEN it MAY initialize the command-plane runtime once per worker process and run multiple probes
-  in that process
-- AND non-command-plane entries and timeout-bound runs MUST keep isolated subprocess execution
-- AND the worker MUST preserve probe isolation by restoring cwd and environment state around each
-  command and by capturing both text output and binary stream buffer writes
-- AND batch worker errors MUST fall back to isolated entry checks without changing ordered result
-  collation
+- GIVEN a proof lane applies a whole-file token prefilter before AST or line-level scanning
+- WHEN a file lacks every token that can introduce that issue family
+- THEN the lane MAY skip the expensive scanner for that file
+- BUT if any trigger token is present, the lane MUST run the governed scanner and preserve existing
+  diagnostics
 
-#### Scenario: cached runtime setup preserves diagnostics
+### Requirement: Lazy Policy State Remains Import-Light And Analyzer-Visible
 
-- GIVEN a proof lane repeatedly formats or analyzes files through an expensive runtime dependency
-- WHEN the dependency imports or configuration can be reused safely inside the same process
-- THEN the lane MAY cache those runtime handles and configuration reads
-- AND changed configuration files MUST invalidate cached options through path or stat-derived cache
-  tokens
-- AND diagnostics and formatted output MUST remain equivalent to the uncached path
+TOML-backed policy modules used by proof lanes MUST keep import-time policy loading lazy while still
+exposing their lazy module attributes to static analyzers and from-import users.
 
-#### Scenario: content prefilters only skip impossible matches
+#### Scenario: importing a policy module does not parse TOML
 
-- GIVEN a governance scanner applies expensive line-level checks
-- WHEN a file contains none of the rule-specific trigger tokens required for any possible issue
-- THEN the scanner MAY skip deeper line-level pattern matching for that file
-- AND the prefilter MUST be conservative enough that files containing possible diagnostics still
-  flow into the existing rule logic
+- GIVEN a TOML-backed policy module declares lazy policy attributes
+- WHEN a caller imports the module without reading one of those attributes
+- THEN the module MUST NOT parse the policy TOML file
+- AND the first attribute access MUST load and cache the policy values for that process
 
-#### Scenario: AST prefilters only skip impossible imports, private access, or authority usage
+#### Scenario: lazy attributes have static declarations
 
-- GIVEN a governance scanner parses Python files only to inspect imports or private attribute access
-- OR it parses Python files only to inspect canonical authority wrapper usage
-- WHEN a file does not contain the syntax token family required for any possible diagnostic
-- THEN the scanner MAY skip AST parsing for that file
-- AND the token family MUST be broad enough to include every supported diagnostic form
-- AND files containing possible diagnostics MUST still flow into the existing AST rule logic
+- GIVEN a lazy policy module declares `_LAZY_POLICY_ATTRIBUTE_NAMES`
+- WHEN mypy or ty analyzes a caller that imports one of those module attributes
+- THEN the attribute MUST be statically visible to the analyzer
+- AND the declaration MUST NOT bind a runtime default that bypasses module `__getattr__`
 
-#### Scenario: repeated module and ownership lookups are indexed per scan
+### Requirement: Changed And Full Target Materialization Avoids Stale Deleted Paths
 
-- GIVEN a governance scanner repeatedly resolves package ownership, module scope, or imported target
-  module metadata for many files
-- WHEN the lookup inputs are stable for a single scanner invocation
-- THEN the scanner MAY build a per-run lookup index or cache for those inputs
-- AND the cache MUST preserve existing diagnostics and policy allowlist semantics
-- AND changed files, explicit path scopes, and full scans MUST all use the same lookup semantics
+Changed and full governance target materialization MUST account for deleted paths so removed files
+do not force stale file reads, stale diagnostics, or missed cleanup governance.
 
-#### Scenario: full pydoclint directory scans use package-batched execution
+#### Scenario: deleted source path is represented without stale file reads
 
-- GIVEN a pydoclint proof lane receives broad directory targets for a full scan
-- WHEN scoped target caching is not eligible for those original directory targets
-- THEN the lane MAY expand the directories into concrete Python file targets for execution
-- AND it SHOULD batch those files by package so host-scaled workers can run independent pydoclint
-  subprocesses
-- AND cache eligibility MUST still be decided from the original targets before expansion
+- GIVEN a changed scope contains a deleted governed source path
+- WHEN policy scoped target files are materialized
+- THEN the deleted path MUST remain available to checks that reason about removals
+- AND file-content checks MUST NOT try to read the deleted path as an existing file

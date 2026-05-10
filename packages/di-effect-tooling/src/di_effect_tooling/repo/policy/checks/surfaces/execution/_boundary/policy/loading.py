@@ -17,8 +17,7 @@ from typing import Tuple
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_path_object_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_string_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
-from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_policy_attributes
-from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
+from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
 
 # ============================================================================
@@ -28,31 +27,6 @@ from di_effect_tooling.repo.runtime.policy.require_sequence import require_strin
 EXECUTION_BOUNDARY_POLICY_ENV = 'DI_EFFECT_EXECUTION_BOUNDARY_POLICY_PATH'
 EXECUTION_BOUNDARY_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/execution_boundary.toml')
 EXECUTION_BOUNDARY_POLICY_PATH = EXECUTION_BOUNDARY_POLICY_DEFAULT_PATH.as_posix()
-JUSTFILE_PATH: Path
-PRE_COMMIT_HOOK_PATH: Path
-PRE_PUSH_HOOK_PATH: Path
-CI_PIPELINE_PATH: Path
-GIT_POLICY_PATH: Path
-UNATTENDED_GIT_POLICY_PATH: Path
-INTERACTIVE_PROFILE_PATH: Path
-UNATTENDED_PROFILE_PATH: Path
-DOCKER_REQUIRED_RECIPES: Tuple[str, ...]
-DOCKER_GATE_DEFAULT_SERVICE: str
-DOCKER_GATE_SERVICES: Tuple[str, ...]
-RECIPE_DOCKER_SERVICE_MAP: Dict[str, str]
-PRE_COMMIT_HOST_SAFE_STEPS: Tuple[str, ...]
-PRE_PUSH_HOST_SAFE_STEPS: Tuple[str, ...]
-PRE_COMMIT_REQUIRED_MARKERS: Tuple[str, ...]
-PRE_PUSH_REQUIRED_MARKERS: Tuple[str, ...]
-CI_PIPELINE_REQUIRED_MARKERS: Tuple[str, ...]
-UNATTENDED_POLICY_EXPECTED: Dict[str, object]
-COLLABORATION_PROFILE_SHARED_EXPECTED: Dict[str, object]
-COLLABORATION_PROFILE_UNATTENDED_ALIGNMENT_KEYS: Tuple[str, ...]
-INTERACTIVE_PROFILE_REQUIRED_PRE_COMMIT_COMMAND: str
-UNATTENDED_PROFILE_REQUIRED_PRE_COMMIT_COMMAND: str
-MODULE_EXECUTION_PACKAGE_SRC_GLOBS: Tuple[str, ...]
-MODULE_EXECUTION_TEXT_SURFACE_GLOBS: Tuple[str, ...]
-MODULE_EXECUTION_RUN_CONFIGURATION_GLOBS: Tuple[str, ...]
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'JUSTFILE_PATH',
     'PRE_COMMIT_HOOK_PATH',
@@ -301,24 +275,14 @@ def _apply_payload(
     )
 
 
-def _default_policy_values() -> Dict[str, object]:
-    values: Dict[str, object] = {}
-    _apply_payload(
-        values,
-        load_toml_policy_strict(
-            env_key=EXECUTION_BOUNDARY_POLICY_ENV,
-            default_rel=EXECUTION_BOUNDARY_POLICY_DEFAULT_PATH,
-        ),
-    )
-    return values
-
-
 # ============================================================================
 # Module State
 # ============================================================================
 
-_BOUND_POLICY_VALUES = bind_lazy_policy_attributes(
+_BOUND_POLICY_VALUES = bind_lazy_toml_policy_attributes(
     globals(),
     names=_LAZY_POLICY_ATTRIBUTE_NAMES,
-    values_loader=_default_policy_values,
+    env_key=EXECUTION_BOUNDARY_POLICY_ENV,
+    default_rel=EXECUTION_BOUNDARY_POLICY_DEFAULT_PATH,
+    apply_payload=_apply_payload,
 )

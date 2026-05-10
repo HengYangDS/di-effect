@@ -17,7 +17,7 @@ from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_int_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_path_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_pattern_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
-from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
+from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 
 # ============================================================================
 # Types and Constants
@@ -26,15 +26,6 @@ from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_stric
 DOC_UNIQUENESS_POLICY_ENV = 'DI_EFFECT_DOC_UNIQUENESS_POLICY_PATH'
 DOC_UNIQUENESS_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_uniqueness.toml')
 DOC_UNIQUENESS_POLICY_PATH = DOC_UNIQUENESS_POLICY_DEFAULT_PATH.as_posix()
-DOC_UNIQUENESS_DEFAULT_ROOT: object
-DOC_UNIQUENESS_DEFAULT_THRESHOLD: object
-DOC_UNIQUENESS_DEFAULT_MAX_PAIRS: object
-DOC_UNIQUENESS_MIN_LENGTH_RATIO: object
-DOC_UNIQUENESS_SKIP_FILENAMES: object
-DOC_UNIQUENESS_SKIP_PATH_SUBSTRINGS: object
-DOC_UNIQUENESS_CODE_FENCE_RE: object
-DOC_UNIQUENESS_LINK_RE: object
-DOC_UNIQUENESS_SPACE_RE: object
 _DEFAULT_PATH_BINDINGS = (('DOC_UNIQUENESS_DEFAULT_ROOT', 'root'),)
 _DEFAULT_FLOAT_BINDINGS = (
     ('DOC_UNIQUENESS_DEFAULT_THRESHOLD', 'threshold', 0.0, 1.0),
@@ -51,13 +42,25 @@ _PATTERN_BINDINGS = (
     ('DOC_UNIQUENESS_SPACE_RE', 'space', 0),
 )
 
+_LAZY_POLICY_ATTRIBUTE_NAMES = (
+    'DOC_UNIQUENESS_DEFAULT_ROOT',
+    'DOC_UNIQUENESS_DEFAULT_THRESHOLD',
+    'DOC_UNIQUENESS_DEFAULT_MAX_PAIRS',
+    'DOC_UNIQUENESS_MIN_LENGTH_RATIO',
+    'DOC_UNIQUENESS_SKIP_FILENAMES',
+    'DOC_UNIQUENESS_SKIP_PATH_SUBSTRINGS',
+    'DOC_UNIQUENESS_CODE_FENCE_RE',
+    'DOC_UNIQUENESS_LINK_RE',
+    'DOC_UNIQUENESS_SPACE_RE',
+)
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _apply_payload(payload: dict) -> None:
-    module_globals = globals()
+def _apply_payload(namespace: dict, payload: dict) -> None:
+    module_globals = namespace
     defaults = payload['defaults']
     bind_path_fields(
         module_globals,
@@ -96,8 +99,10 @@ def _apply_payload(payload: dict) -> None:
 # Module State
 # ============================================================================
 
-_POLICY_PAYLOAD = load_toml_policy_strict(
+_BOUND_POLICY_VALUES = bind_lazy_toml_policy_attributes(
+    globals(),
+    names=_LAZY_POLICY_ATTRIBUTE_NAMES,
     env_key=DOC_UNIQUENESS_POLICY_ENV,
     default_rel=DOC_UNIQUENESS_POLICY_DEFAULT_PATH,
+    apply_payload=_apply_payload,
 )
-_POLICY_APPLY_RESULT = _apply_payload(_POLICY_PAYLOAD)
