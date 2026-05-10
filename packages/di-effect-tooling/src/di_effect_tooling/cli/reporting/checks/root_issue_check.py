@@ -20,8 +20,9 @@ from typing import Union
 
 from di_effect_compat.runtime.attrs import field
 from di_effect_compat.runtime.attrs import frozen
-from di_effect_tooling.cli.reporting.checks.command_lifecycle import expand_targets_file_args
 from di_effect_tooling.cli.reporting.checks.command_lifecycle import handle_no_arg_check_cli
+from di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope import changed_scope_check_main
+from di_effect_tooling.cli.reporting.checks.lifecycle.targets import expand_targets_file_args
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.result.cache import FingerprintIssueCheckCache
@@ -215,6 +216,27 @@ def issue_check_dispatch_main(
         return declared_check.run(argv=argv, usage=command_name or declared_check.usage)
 
     return main
+
+
+def scoped_issue_check_main(
+    title: str,
+    check: Union[ScopedIssueCheck, Callable[[], ScopedIssueCheck]],
+    *,
+    usage: str,
+    description: str,
+) -> Callable[[Optional[Sequence[str]]], int]:
+    """Return the standard ``main(argv=None)`` callable for one scoped issue check."""
+
+    def _run(args: object) -> int:
+        declared_check = check if isinstance(check, ScopedIssueCheck) else check()
+        return declared_check.run(args)
+
+    return changed_scope_check_main(
+        title,
+        usage=usage,
+        description=description,
+        run_check=_run,
+    )
 
 
 def run_root_issue_check(

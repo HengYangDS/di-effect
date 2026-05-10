@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 from di_effect_stdlib.logging.output import emit_payload_summary
 from examples.quant_scenarios._minute_bars.runner import build_a_share_minute_payload
 
@@ -14,8 +12,8 @@ from examples.quant_scenarios._minute_bars.runner import build_a_share_minute_pa
 # ============================================================================
 
 
-def main() -> Dict[str, object]:
-    """Build the example summary payload."""
+def main() -> object:
+    """Run the example."""
     return build_a_share_minute_payload()
 
 

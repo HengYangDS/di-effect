@@ -119,6 +119,30 @@ def test_collect_command_literals_falls_back_on_cache_miss(
     }
 
 
+def test_compute_compliance_report_repo_state_uses_globbed_state(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    captured = {}
+
+    def _fake_repo_state(root: Path, **kwargs: object) -> object:
+        captured['root'] = root
+        captured.update(kwargs)
+        return {'head': 'abc', 'dirty': 'def'}
+
+    monkeypatch.setattr(module, 'compute_globbed_repo_state', _fake_repo_state)
+
+    result = module.compute_compliance_report_repo_state(tmp_path, env={'CACHE': '1'})
+
+    assert result == {'head': 'abc', 'dirty': 'def'}
+    assert captured['root'] == tmp_path
+    assert 'var/templates/format/*.toml' in captured['path_globs']
+    assert any(
+        str(path).endswith('resources/registry/resources.json') for path in captured['static_paths']
+    )
+    assert captured['env'] == {'CACHE': '1'}
+
+
 def test_collect_format_selection_excludes_runtime_artifact_json(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

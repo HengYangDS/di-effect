@@ -143,15 +143,7 @@ def test_run_skips_when_no_changed_githook_python_layout_targets(
         lambda root, base, head: [],  # noqa: ARG005
     )
 
-    exit_code = module.run(  # type: ignore[misc]
-        None,
-        changed_only=True,
-        base='origin/main',
-        head='HEAD',
-        config_path=None,
-        config_section=None,
-        log_json=False,
-    )
+    exit_code = module.main(['--changed-only', '--base', 'origin/main', '--head', 'HEAD'])
 
     assert exit_code == 0
     assert messages == ['Githook layout skipped: no changed .githooks Python layout targets.']
@@ -166,15 +158,7 @@ def test_run_emits_failure_report_for_noncanonical_top_level_githook_python_file
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
 
-    exit_code = module.run(  # type: ignore[misc]
-        None,
-        changed_only=False,
-        base=None,
-        head=None,
-        config_path=None,
-        config_section=None,
-        log_json=False,
-    )
+    exit_code = module.main([])
 
     assert exit_code == 1
     assert_failure_report(
@@ -199,15 +183,7 @@ def test_run_emits_success_when_no_top_level_githook_python_files_exist(
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
 
-    exit_code = module.run(  # type: ignore[misc]
-        None,
-        changed_only=False,
-        base=None,
-        head=None,
-        config_path=None,
-        config_section=None,
-        log_json=False,
-    )
+    exit_code = module.main([])
 
     assert exit_code == 0
     assert messages == ['Githook layout passed.']

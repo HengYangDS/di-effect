@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Set
 from typing import Tuple
 
+import _hook.repo.loading as repo_loading
 from _hook.repo.surfaces.settings import load_repo_hook_settings_module
 
 import _pre_push.runtime.control as pre_push_control
@@ -19,7 +20,6 @@ from _pre_push.runtime.bootstrap import _PrePushEntrypointConfig
 # Types and Constants
 # ============================================================================
 
-_PRE_PUSH_HOOK_ROOT = Path(__file__).resolve().parents[2]
 _DOCKER_GATE_SERVICE = 'gate-dev'
 _DOCKER_SHADOW_EXEC_MODULE = 'di_effect_tooling.repo.autonomy.runtime.docker.shadow'
 _PRE_PUSH_GUARD_RELATIVE = Path('var/tools/autonomy/locks/pre-push.lock')
@@ -96,7 +96,7 @@ def _pre_push_branch_policy_bypassed() -> bool:
 def _build_pre_push_entrypoint_config() -> _PrePushEntrypointConfig:
     """Return the stable entrypoint projection for pre-push runtime bootstrap."""
     return _PrePushEntrypointConfig(
-        hook_root=_PRE_PUSH_HOOK_ROOT,
+        hook_root=repo_loading.REPO_ROOT,
         docker_gate_service=_DOCKER_GATE_SERVICE,
         docker_shadow_exec_module=_DOCKER_SHADOW_EXEC_MODULE,
         pre_push_guard_relative=_PRE_PUSH_GUARD_RELATIVE,

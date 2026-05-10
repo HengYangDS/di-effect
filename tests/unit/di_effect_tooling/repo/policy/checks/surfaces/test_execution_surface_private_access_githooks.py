@@ -52,6 +52,22 @@ def test_collect_issues_ignores_extensionless_githook_entrypoint_without_python_
     assert issues == []
 
 
+def test_collect_issues_allows_canonical_extensionless_githook_bootstrap(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    write_text_fixture(
+        tmp_path / PRE_COMMIT_ENTRYPOINT_PATH,
+        '#!/usr/bin/env python\nimport _hook.repo.loading as repo_loading\n',
+    )
+    monkeypatch.setattr(module, 'ALLOWED_PAIRS', frozenset())
+    monkeypatch.setattr(module, 'FAIL_ON_STALE_ALLOWLIST', False)
+
+    issues = module.collect_execution_surface_private_access_issues(tmp_path)
+
+    assert issues == []
+
+
 def test_collect_issues_scopes_to_requested_githook_entrypoint(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

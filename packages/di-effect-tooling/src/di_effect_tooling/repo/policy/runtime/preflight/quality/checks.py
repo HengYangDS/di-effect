@@ -13,6 +13,7 @@ import shutil
 from pathlib import Path
 from typing import Dict
 from typing import List
+from typing import cast
 
 import di_effect_tooling.docs.quality.strict.cache as strict_audit_cache
 import di_effect_tooling.lint.cli.deptry as deptry_check
@@ -58,32 +59,25 @@ def strict_audits_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str
         QUALITY_STRICT_MDFORMAT_CONFIG
     )
     vale_config = cache_context.option_value('--vale-config') or str(QUALITY_STRICT_VALE_CONFIG)
-    fingerprint = strict_audit_cache.compute_fingerprint(
-        root,
+    if _strict_audit_cache_hit(
+        cache_entries,
+        root=root,
         modes=modes,
         ruff_config=ruff_config,
         markdownlint_config=markdownlint_config,
         mdformat_config=mdformat_config,
         vale_config=vale_config,
-    )
-    if strict_audit_cache.cache_hit(
-        cache_entries,
-        key=strict_audit_cache.cache_key(modes),
-        fingerprint=fingerprint,
     ):
         return True
     return all(
-        strict_audit_cache.cache_hit(
+        _strict_audit_cache_hit(
             cache_entries,
-            key=strict_audit_cache.cache_key([mode]),
-            fingerprint=strict_audit_cache.compute_fingerprint(
-                root,
-                modes=[mode],
-                ruff_config=ruff_config,
-                markdownlint_config=markdownlint_config,
-                mdformat_config=mdformat_config,
-                vale_config=vale_config,
-            ),
+            root=root,
+            modes=[mode],
+            ruff_config=ruff_config,
+            markdownlint_config=markdownlint_config,
+            mdformat_config=mdformat_config,
+            vale_config=vale_config,
         )
         for mode in modes
     )
@@ -95,10 +89,22 @@ def json_rendering_preflight_cache_hit(root: Path, step: dict, step_env: Dict[st
     cache_context = CommandCacheContext(command, step_env, _JSON_RENDERING_CACHE_BINDING)
     if not cache_context.enabled():
         return False
+    explicit_paths = _json_rendering_positional_paths(command) or None
+    changed_only = '--changed-only' in command
+    if (
+        not explicit_paths
+        and not changed_only
+        and _json_rendering_repo_state_cache_hit(
+            root,
+            step_env=step_env,
+            cache_context=cache_context,
+        )
+    ):
+        return True
     fingerprint = json_rendering.compute_json_rendering_fingerprint(
         root,
-        explicit_paths=_json_rendering_positional_paths(command) or None,
-        changed_only='--changed-only' in command,
+        explicit_paths=explicit_paths,
+        changed_only=changed_only,
         base=cache_context.option_value('--base'),
         head=cache_context.option_value('--head'),
     )
@@ -132,6 +138,62 @@ def deptry_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, str])
         load_entries=load_cache_entries,
         key=deptry_check.CACHE_KEY,
         fingerprint=fingerprint,
+    )
+
+
+def _strict_audit_cache_hit(
+    cache_entries: Dict[str, object],
+    *,
+    root: Path,
+    modes: List[str],
+    ruff_config: str,
+    markdownlint_config: str,
+    mdformat_config: str,
+    vale_config: str,
+) -> bool:
+    key = strict_audit_cache.cache_key(modes)
+    cached = cache_entries.get(key)
+    repo_state = strict_audit_cache.compute_repo_state(
+        root,
+        modes=modes,
+        ruff_config=ruff_config,
+        markdownlint_config=markdownlint_config,
+        mdformat_config=mdformat_config,
+        vale_config=vale_config,
+    )
+    if (
+        isinstance(cached, dict)
+        and repo_state is not None
+        and cast(Dict[str, object], cached).get('repo_state') == repo_state
+    ):
+        return True
+    return strict_audit_cache.cache_hit(
+        cache_entries,
+        key=key,
+        fingerprint=strict_audit_cache.compute_fingerprint(
+            root,
+            modes=modes,
+            ruff_config=ruff_config,
+            markdownlint_config=markdownlint_config,
+            mdformat_config=mdformat_config,
+            vale_config=vale_config,
+        ),
+    )
+
+
+def _json_rendering_repo_state_cache_hit(
+    root: Path,
+    *,
+    step_env: Dict[str, str],
+    cache_context: CommandCacheContext,
+) -> bool:
+    cache_entries = cache_context.entries(root, load_entries=load_cache_entries)
+    cached = cache_entries.get(json_rendering.CACHE_KEY)
+    repo_state = json_rendering.compute_json_rendering_repo_state(root, env=step_env)
+    return (
+        isinstance(cached, dict)
+        and repo_state is not None
+        and cast(Dict[str, object], cached).get('repo_state') == repo_state
     )
 
 

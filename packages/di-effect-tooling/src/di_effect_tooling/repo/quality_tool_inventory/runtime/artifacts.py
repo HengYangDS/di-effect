@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Dict
 from typing import Iterable
 from typing import List
+from typing import Mapping
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
@@ -26,6 +27,15 @@ from di_effect_tooling.repo.quality_tool_inventory.policy.principles import (
 )
 from di_effect_tooling.repo.quality_tool_inventory.rendering.markdown import (
     render_quality_tool_inventory_markdown,
+)
+from di_effect_tooling.repo.quality_tool_inventory.runtime._side_artifacts import (
+    collect_quality_tool_inventory_side_artifact_issues,
+)
+from di_effect_tooling.repo.quality_tool_inventory.runtime._side_artifacts import (
+    normalize_quality_tool_inventory_side_artifacts,
+)
+from di_effect_tooling.repo.quality_tool_inventory.runtime._side_artifacts import (
+    reserved_quality_tool_inventory_artifact_tokens,
 )
 from di_effect_tooling.repo.quality_tool_inventory.runtime.surface_coverage import (
     collect_surface_inventory,
@@ -58,7 +68,7 @@ from di_effect_tooling.repo.runtime.artifacts.sync import json_document_artifact
 from di_effect_tooling.repo.runtime.artifacts.sync import resolve_artifact_path
 from di_effect_tooling.repo.runtime.artifacts.sync import text_artifact_projection
 from di_effect_tooling.repo.runtime.artifacts.sync import write_artifact_projections
-from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_output
+from di_effect_tooling.repo.runtime.changed_scope.repo_state import compute_globbed_repo_state
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.tool_stack.catalog import TOOL_STACK_REGISTRY
 from di_effect_tooling.repo.tool_stack.runtime_surface import TOOL_STACK_LAUNCHER_KINDS
@@ -77,13 +87,6 @@ CACHE_PATH_ENV = 'DI_EFFECT_QUALITY_TOOL_INVENTORY_CACHE_PATH'
 CACHE_VERSION = 1
 CACHE_KEY = 'quality-tool-inventory'
 DEFAULT_CACHE_PATH = Path('var/cache/repo/quality_tool_inventory.json')
-_DEPRECATED_ARTIFACT_PATHS = (
-    Path('docs/_generated/quality_tooling_inventory.host.md'),
-    Path('docs/_generated/quality_tooling_inventory.json'),
-)
-_PLACEHOLDER_PATHS = (Path('docs/_static/.gitkeep'), Path('docs/_templates/.gitkeep'))
-_RESERVED_ARTIFACT_PATHS = (*_DEPRECATED_ARTIFACT_PATHS, *_PLACEHOLDER_PATHS)
-_RESERVED_ARTIFACT_TOKENS = frozenset(path.as_posix() for path in _RESERVED_ARTIFACT_PATHS)
 _ROOT_COMPONENT_BUILDERS = (
     ('policy', 'collect_policy_inventory', collect_policy_inventory),
     ('pre_commit', 'collect_pre_commit_inventory', collect_pre_commit_inventory),
@@ -128,26 +131,6 @@ def build_quality_tool_inventory_markdown(
         return markdown if markdown.endswith('\n') else markdown + '\n'
 
 
-def collect_quality_tool_inventory_side_artifact_issues(root: Path) -> List[str]:
-    """Return deprecated-artifact and placeholder drift issues."""
-    issues = [
-        f'deprecated_artifact_present:{rel.as_posix()}'
-        for rel in _DEPRECATED_ARTIFACT_PATHS
-        if (root / rel).exists()
-    ]
-    issues.extend(
-        (
-            f'missing_placeholder:{rel.as_posix()}'
-            if not path.exists()
-            else f'placeholder_not_empty:{rel.as_posix()}'
-        )
-        for rel in _PLACEHOLDER_PATHS
-        for path in (root / rel,)
-        if not path.exists() or path.stat().st_size > 0
-    )
-    return issues
-
-
 def collect_reserved_output_target_issues(
     *,
     output_json: Path,
@@ -155,13 +138,14 @@ def collect_reserved_output_target_issues(
     root: Path,
 ) -> List[str]:
     """Reject output targets that overlap reserved compatibility artifacts."""
+    reserved_tokens = reserved_quality_tool_inventory_artifact_tokens()
     issues: List[str] = []
     for label, candidate in (('output_json', output_json), ('output_md', output_md)):
         try:
             rel = resolve_artifact_path(root, candidate).relative_to(root).as_posix()
         except ValueError:
             continue
-        if rel in _RESERVED_ARTIFACT_TOKENS:
+        if rel in reserved_tokens:
             issues.append(f'reserved_output_target:{label}:{rel}')
     return issues
 
@@ -195,6 +179,20 @@ def compute_quality_tool_inventory_output_fingerprints(
             return None
         fingerprints[path.resolve().as_posix()] = digest
     return fingerprints
+
+
+def compute_quality_tool_inventory_repo_state(
+    root: Path,
+    *,
+    env: Optional[Mapping[str, str]] = None,
+) -> Optional[Dict[str, str]]:
+    """Return a cheap repo-state summary for quality-inventory preflight cache hits."""
+    return compute_globbed_repo_state(
+        root,
+        path_globs=('**',),
+        exclude_globs=('var/**',),
+        env=env,
+    )
 
 
 def check_quality_tool_inventory_artifacts(
@@ -244,7 +242,7 @@ def write_quality_tool_inventory_artifacts(
             output_md=output_md,
         )
     )
-    _normalize_side_artifacts(active_root)
+    normalize_quality_tool_inventory_side_artifacts(active_root)
 
 
 # ============================================================================
@@ -356,12 +354,3 @@ def _quality_tool_inventory_artifact_projections(
             normalize=normalize_stripped_artifact_text,
         ),
     )
-
-
-def _normalize_side_artifacts(root: Path) -> None:
-    for rel in _DEPRECATED_ARTIFACT_PATHS:
-        path = root / rel
-        if path.exists():
-            path.unlink()
-    for rel in _PLACEHOLDER_PATHS:
-        write_text_output(root, rel, '', encoding='utf-8')

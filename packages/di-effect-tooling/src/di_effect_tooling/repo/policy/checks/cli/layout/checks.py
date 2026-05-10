@@ -12,9 +12,8 @@ Boundary: CLI declarations only; layout semantics stay in layout surface modules
 from pathlib import Path
 from typing import Sequence
 
-from di_effect_tooling.cli.reporting.checks.issue_check_apps import root_issue_check_app
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.layout.dirnames import VAR_DIRNAME
 from di_effect_tooling.repo.policy.checks.surfaces.layout.repo_root import (
     CHECK_HINT as REPO_ROOT_HINT,
@@ -63,8 +62,8 @@ def _hint_for_var_issues(_root: Path, issues: Sequence[str]) -> str:
     return render_var_layout_failure_hint(list(issues))
 
 
-def _app(check_name: str, help_text: str) -> object:
-    return root_issue_check_app(lambda: globals()[check_name], help_text=help_text)
+def _main(check_name: str) -> object:
+    return issue_check_main(lambda: globals()[check_name])
 
 
 # ============================================================================
@@ -103,21 +102,7 @@ ROOT_PYPROJECT_CHECK = RootIssueCheck(
     resolve_root=repo_root,
 )
 
-repo_root_app = _app(
-    'REPO_ROOT_CHECK',
-    'Fail if git-visible repo-root entries drift outside the approved layout policy.',
-)
-tests_app = _app('TESTS_CHECK', 'Fail if tests are not organized under component subdirectories.')
-var_app = _app(
-    'VAR_CHECK',
-    'Fail if var/ contains non-canonical top-level entries or unregistered artifact buckets.',
-)
-root_pyproject_app = _app(
-    'ROOT_PYPROJECT_CHECK',
-    'Fail when the repo-root pyproject drifts from the host-env contract.',
-)
-
-repo_root_main = typer_app_main(repo_root_app)
-tests_main = typer_app_main(tests_app)
-var_main = typer_app_main(var_app)
-root_pyproject_main = typer_app_main(root_pyproject_app)
+repo_root_main = _main('REPO_ROOT_CHECK')
+tests_main = _main('TESTS_CHECK')
+var_main = _main('VAR_CHECK')
+root_pyproject_main = _main('ROOT_PYPROJECT_CHECK')

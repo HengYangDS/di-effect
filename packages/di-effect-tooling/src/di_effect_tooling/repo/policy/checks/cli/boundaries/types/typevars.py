@@ -22,17 +22,16 @@ from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.cli.reporting.checks.command_lifecycle import parsed_check_main
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.parsing.arguments import compact_namespace_parser
 from di_effect_tooling.repo.python_ast.inspection import iter_typevar_definitions
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 from di_effect_tooling.repo.runtime.arguments.sequences import namespace_str_list
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
@@ -40,27 +39,9 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # ============================================================================
 
 _CANONICAL_TYPES_PATH = Path('packages/di-effect-core/src/di_effect_core/types.py')
-
-# ============================================================================
-# CLI
-# ============================================================================
-
-app = typer.Typer(help='Check canonical TypeVar imports.', add_completion=False)
-
-PATHS_ARG = typer.Argument(..., help='Paths to scan.')
-
-
-@app.command()
-def run(
-    ctx: typer.Context,
-    paths: List[str] = PATHS_ARG,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-) -> int:
-    """Run the command."""
-    return run_local_prepared_command(locals(), runner=_run_typevar_import_check)
-
+CHECK_TITLE = 'TypeVar imports'
+CHECK_USAGE = build_command_plane_tool_text('repo.check.boundaries.typevars') + ' PATH [PATH ...]'
+CHECK_HINT = 'define canonical TypeVars in types.py and import them instead of redefining them'
 
 # ============================================================================
 # Private Helpers
@@ -80,6 +61,13 @@ class _Violation:
 def _run_typevar_import_check(args: object) -> int:
     cli_args = require_runtime_namespace(args)
     return _run(namespace_str_list(cli_args, 'paths'))
+
+
+def _require_paths(value: object) -> object:
+    paths = tuple(value) if isinstance(value, tuple) else (value,)
+    if not paths:
+        raise ValueError('unexpected argument: missing path')
+    return paths
 
 
 def _extract_typevar_names(types_path: Path) -> Set[str]:
@@ -189,19 +177,29 @@ def _run(paths: List[str]) -> int:
     try:
         violations = _check_files(paths)
     except (FileNotFoundError, RuntimeError) as exc:
-        emit_check_error('TypeVar imports', reason=str(exc))
+        emit_check_error(CHECK_TITLE, reason=str(exc))
         return 2
 
     return emit_issue_check_outcome(
-        'TypeVar imports',
+        CHECK_TITLE,
         rows=[('Files', len({violation.file.resolve() for violation in violations}))],
         issues=[_render_violation(violation) for violation in violations],
-        hint='define canonical TypeVars in types.py and import them instead of redefining them',
+        hint=CHECK_HINT,
     )
 
 
 # ============================================================================
-# Main
+# Module State
 # ============================================================================
 
-main = typer_app_main(app)
+main = parsed_check_main(
+    CHECK_TITLE,
+    usage=CHECK_USAGE,
+    description='Check canonical TypeVar imports.',
+    parse_args=compact_namespace_parser(
+        allow_positionals=True,
+        positional_name='paths',
+        value_converters={'paths': _require_paths},
+    ),
+    run_check=lambda args: _run_typevar_import_check(require_runtime_namespace(args)),
+)

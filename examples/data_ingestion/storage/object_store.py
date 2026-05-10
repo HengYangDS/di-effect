@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 from di_effect_stdlib.logging.output import emit_payload_summary
 from examples.data_ingestion._object_store.runner import build_object_store_payload
 
@@ -14,8 +12,8 @@ from examples.data_ingestion._object_store.runner import build_object_store_payl
 # ============================================================================
 
 
-def main() -> Dict[str, object]:
-    """Build the example summary payload."""
+def main() -> object:
+    """Run the example."""
     return build_object_store_payload()
 
 

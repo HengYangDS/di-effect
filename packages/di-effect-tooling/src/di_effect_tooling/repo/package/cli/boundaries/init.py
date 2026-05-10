@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Optional
 from typing import Sequence
 
-from di_effect_tooling.cli.reporting.checks.command_lifecycle import changed_scope_check_main
+from di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope import changed_scope_check_main
 from di_effect_tooling.cli.reporting.checks.root_issue_check import ScopedIssueCheck
 from di_effect_tooling.repo.package.boundaries.init.collection import (
     collect_package_init_boundary_issues_from_targets,

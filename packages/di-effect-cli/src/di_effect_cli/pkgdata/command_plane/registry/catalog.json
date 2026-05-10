@@ -2385,11 +2385,9 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.boundaries.types.typevars",
       "help": "Check canonical TypeVar imports.",
-      "kind": "typer_app",
+      "kind": "callable",
       "load_module": "",
-      "prefix": [
-        "run"
-      ],
+      "prefix": [],
       "app_attr": "app",
       "callable_attr": "main",
       "doc_module": "",
@@ -2451,11 +2449,9 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.interface.framework",
       "help": "Validate tracked CLI framework rules.",
-      "kind": "typer_app",
+      "kind": "callable",
       "load_module": "",
-      "prefix": [
-        "run"
-      ],
+      "prefix": [],
       "app_attr": "app",
       "callable_attr": "main",
       "doc_module": "",
@@ -2559,11 +2555,9 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.dependencies.lock_markers",
       "help": "Ensure platform-specific packages in lock files include platform markers.",
-      "kind": "typer_app",
+      "kind": "callable",
       "load_module": "",
-      "prefix": [
-        "run"
-      ],
+      "prefix": [],
       "app_attr": "app",
       "callable_attr": "main",
       "doc_module": "",
@@ -2601,11 +2595,9 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.dependencies.optional.extras",
       "help": "Validate optional dependency groups for SSOT/MECE.",
-      "kind": "typer_app",
+      "kind": "callable",
       "load_module": "",
-      "prefix": [
-        "run"
-      ],
+      "prefix": [],
       "app_attr": "app",
       "callable_attr": "main",
       "doc_module": "",
@@ -2755,11 +2747,9 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.scope.guidance",
       "help": "Validate changed-scope command guidance rules.",
-      "kind": "typer_app",
+      "kind": "callable",
       "load_module": "",
-      "prefix": [
-        "run"
-      ],
+      "prefix": [],
       "app_attr": "app",
       "callable_attr": "main",
       "doc_module": "",
@@ -2931,11 +2921,9 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.policy.authority.registry",
       "help": "Validate the policy registry TOML.",
-      "kind": "typer_app",
+      "kind": "callable",
       "load_module": "",
-      "prefix": [
-        "run"
-      ],
+      "prefix": [],
       "app_attr": "app",
       "callable_attr": "main",
       "doc_module": "",
@@ -2975,11 +2963,9 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.policy.authority.principles",
       "help": "Validate tracked governance principle coverage metadata.",
-      "kind": "typer_app",
+      "kind": "callable",
       "load_module": "",
-      "prefix": [
-        "coverage"
-      ],
+      "prefix": [],
       "app_attr": "app",
       "callable_attr": "main",
       "doc_module": "",
@@ -2997,11 +2983,9 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.policy.authority.principles",
       "help": "Validate tracked governance principle registry metadata.",
-      "kind": "typer_app",
+      "kind": "callable",
       "load_module": "",
-      "prefix": [
-        "registry"
-      ],
+      "prefix": [],
       "app_attr": "app",
       "callable_attr": "main",
       "doc_module": "",
@@ -3299,11 +3283,9 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.layout.filesystem.githooks",
       "help": "Check `.githooks` layout shells and private-module boundaries.",
-      "kind": "typer_app",
+      "kind": "callable",
       "load_module": "",
-      "prefix": [
-        "run"
-      ],
+      "prefix": [],
       "app_attr": "app",
       "callable_attr": "main",
       "doc_module": "",
@@ -3321,11 +3303,9 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.layout.python.governed_python",
       "help": "Check that Python files are covered by module-layout governance.",
-      "kind": "typer_app",
+      "kind": "callable",
       "load_module": "",
-      "prefix": [
-        "run"
-      ],
+      "prefix": [],
       "app_attr": "app",
       "callable_attr": "main",
       "doc_module": "",
@@ -3365,11 +3345,9 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.layout.python.python_blank_lines",
       "help": "Check Python files for excessive consecutive blank lines.",
-      "kind": "typer_app",
+      "kind": "callable",
       "load_module": "",
-      "prefix": [
-        "run"
-      ],
+      "prefix": [],
       "app_attr": "app",
       "callable_attr": "main",
       "doc_module": "",
@@ -3387,11 +3365,9 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.layout.pyproject.package_pyproject",
       "help": "Check package pyproject.toml layout ordering against the canonical formatter.",
-      "kind": "typer_app",
+      "kind": "callable",
       "load_module": "",
-      "prefix": [
-        "run"
-      ],
+      "prefix": [],
       "app_attr": "app",
       "callable_attr": "main",
       "doc_module": "",
@@ -3409,11 +3385,9 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.layout.checks",
       "help": "Check repository root layout against the governed allowlist.",
-      "kind": "typer_app",
+      "kind": "callable",
       "load_module": "",
-      "prefix": [
-        "run"
-      ],
+      "prefix": [],
       "app_attr": "repo_root_app",
       "callable_attr": "repo_root_main",
       "doc_module": "",
@@ -3431,11 +3405,9 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.layout.checks",
       "help": "Check the repo-root pyproject host-environment contract.",
-      "kind": "typer_app",
+      "kind": "callable",
       "load_module": "",
-      "prefix": [
-        "run"
-      ],
+      "prefix": [],
       "app_attr": "root_pyproject_app",
       "callable_attr": "root_pyproject_main",
       "doc_module": "",
@@ -3453,11 +3425,9 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.layout.checks",
       "help": "Check repository test-tree layout nesting.",
-      "kind": "typer_app",
+      "kind": "callable",
       "load_module": "",
-      "prefix": [
-        "run"
-      ],
+      "prefix": [],
       "app_attr": "tests_app",
       "callable_attr": "tests_main",
       "doc_module": "",
@@ -3475,11 +3445,9 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.layout.checks",
       "help": "Check repository var/ layout buckets and singleton roots.",
-      "kind": "typer_app",
+      "kind": "callable",
       "load_module": "",
-      "prefix": [
-        "run"
-      ],
+      "prefix": [],
       "app_attr": "var_app",
       "callable_attr": "var_main",
       "doc_module": "",
@@ -3577,11 +3545,9 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.command_surfaces.literals",
       "help": "Validate hard-coded noncanonical command literal rules.",
-      "kind": "typer_app",
+      "kind": "callable",
       "load_module": "",
-      "prefix": [
-        "run"
-      ],
+      "prefix": [],
       "app_attr": "app",
       "callable_attr": "main",
       "doc_module": "",
@@ -3921,11 +3887,9 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.format.selection",
       "help": "Check format-selection policy.",
-      "kind": "typer_app",
+      "kind": "callable",
       "load_module": "",
-      "prefix": [
-        "run"
-      ],
+      "prefix": [],
       "app_attr": "app",
       "callable_attr": "main",
       "doc_module": "",
@@ -3943,11 +3907,9 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.format.template_schema",
       "help": "Validate tracked format templates against the canonical schema.",
-      "kind": "typer_app",
+      "kind": "callable",
       "load_module": "",
-      "prefix": [
-        "run"
-      ],
+      "prefix": [],
       "app_attr": "app",
       "callable_attr": "main",
       "doc_module": "",
@@ -4009,11 +3971,9 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.rendering.json",
       "help": "Check canonical JSON rendering policy.",
-      "kind": "typer_app",
+      "kind": "callable",
       "load_module": "",
-      "prefix": [
-        "run"
-      ],
+      "prefix": [],
       "app_attr": "app",
       "callable_attr": "main",
       "doc_module": "",

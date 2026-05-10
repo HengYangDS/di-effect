@@ -230,6 +230,24 @@ def test_tracked_githook_entrypoints_match_execution_surface_private_access_poli
     )
 
 
+def test_tracked_githook_entrypoints_delegate_repo_import_bootstrap() -> None:
+    root = repository_root()
+    forbidden_tokens = (
+        '_ensure_repo_import_paths',
+        'sys.path',
+        'Path(__file__).resolve().parents',
+        "repo_root / 'packages'",
+        'repo_root / "packages"',
+    )
+
+    for path in GITHOOK_EXTENSIONLESS_ENTRYPOINT_PATHS:
+        text = (root / path).read_text(encoding='utf-8')
+
+        assert 'repo_loading.ensure_repo_import_paths()' in text
+        for token in forbidden_tokens:
+            assert token not in text
+
+
 def test_tracked_top_level_githook_surfaces_avoid_alias_boundary_findings() -> None:
     root = repository_root()
 

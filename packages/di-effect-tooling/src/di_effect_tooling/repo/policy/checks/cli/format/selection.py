@@ -13,19 +13,12 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope import changed_scope_check_main
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_outcome
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import BASE_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import CHANGED_ONLY_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import HEAD_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.parsing.changed_scope import ChangedScopeCliArgs
 from di_effect_tooling.format.policy.state import EXT_ALLOWLIST
 from di_effect_tooling.format.policy.state import ROOT_ALLOWED_FILES
 from di_effect_tooling.repo.policy.checks.surfaces.format.selection import (
@@ -37,9 +30,9 @@ from di_effect_tooling.repo.policy.checks.surfaces.format.selection import (
 from di_effect_tooling.repo.policy.checks.surfaces.format.selection import (
     has_format_selection_issues,
 )
-from di_effect_tooling.repo.runtime.arguments.access import namespace_bool
-from di_effect_tooling.repo.runtime.arguments.access import namespace_optional_str
-from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
@@ -47,28 +40,11 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # ============================================================================
 
 CHECK_TITLE = 'Format selection'
+CHECK_USAGE = (
+    build_command_plane_tool_text('repo.check.quality.format-selection')
+    + ' [--changed-only] [--base REF] [--head REF]'
+)
 _CHECK_HINT = 'see docs/guides/reference/format-selection-guide.md for policy'
-
-# ============================================================================
-# CLI
-# ============================================================================
-
-app = typer.Typer(help='Check format selection policy.', add_completion=False)
-
-
-@app.command()
-def run(
-    ctx: typer.Context,
-    changed_only: bool = CHANGED_ONLY_OPTION,
-    base: Optional[str] = BASE_OPTION,
-    head: Optional[str] = HEAD_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-) -> int:
-    """Run the format-selection policy check."""
-    return run_local_prepared_command(locals(), runner=_run_format_selection_check)
-
 
 # ============================================================================
 # Public API
@@ -92,18 +68,17 @@ def render_failure_report(
 # ============================================================================
 
 
-def _run_format_selection_check(args: RuntimeNamespace) -> int:
-    changed_only = namespace_bool(args, 'changed_only')
+def _run_format_selection_check(args: ChangedScopeCliArgs) -> int:
     result = collect_format_selection_check_result(
         repo_root(),
-        changed_only=changed_only,
-        base=namespace_optional_str(args, 'base'),
-        head=namespace_optional_str(args, 'head'),
+        changed_only=args.changed_only,
+        base=args.base,
+        head=args.head,
     )
     if result.scope_error:
         emit_check_error(CHECK_TITLE, reason=result.scope_error)
         return 2
-    return _emit_result(result, changed_only=changed_only)
+    return _emit_result(result, changed_only=args.changed_only)
 
 
 def _render_allowed_prefix_bullets() -> List[str]:
@@ -218,7 +193,13 @@ def _emit_result(
 
 
 # ============================================================================
-# Main
+# Module State
 # ============================================================================
 
-main = typer_app_main(app)
+main = changed_scope_check_main(
+    CHECK_TITLE,
+    usage=CHECK_USAGE,
+    description='Check format selection policy.',
+    run_check=_run_format_selection_check,
+    allow_positionals=False,
+)

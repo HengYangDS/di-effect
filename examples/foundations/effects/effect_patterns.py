@@ -14,9 +14,9 @@ from examples.foundations._effect_patterns.runner import run_effect_patterns_dem
 # ============================================================================
 
 
-def main() -> None:
-    """Run all effect composition examples."""
-    run_effect_patterns_demo()
+def main() -> object:
+    """Run the example."""
+    return run_effect_patterns_demo()
 
 
 # ============================================================================

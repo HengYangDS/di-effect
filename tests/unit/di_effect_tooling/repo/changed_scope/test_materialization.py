@@ -128,7 +128,7 @@ def test_resolve_changed_scope_paths_uses_commit_root_diff_when_base_is_missing(
         '--root',
         '--no-commit-id',
         '--name-only',
-        '--diff-filter=ACMRT',
+        '--diff-filter=ACDMRT',
         '-r',
         'head-sha',
     )

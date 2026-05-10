@@ -21,21 +21,16 @@ from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
 from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.paths import stable_paths
 from di_effect_stdlib.io.text import read_text_lines
+from di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope import changed_scope_check_main
 from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import BASE_SCAN_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import CHANGED_ONLY_PYTHON_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import HEAD_SCAN_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
-from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
+from di_effect_tooling.cli.runtime_support.parsing.changed_scope import ChangedScopeCliArgs
 from di_effect_tooling.repo.runtime.changed_scope.scope_materialization import (
     resolve_changed_scope_paths,
+)
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
 )
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -45,56 +40,29 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 CHECK_TITLE = 'Python blank-line layout'
 CHECK_HINT = 'remove unowned blank-line runs; formatters may own up to two top-level blanks'
+CHECK_USAGE = (
+    build_command_plane_tool_text('repo.check.layout.python-blank-lines')
+    + ' [--changed-only] [--base REF] [--head REF] [PATH ...]'
+)
 MAX_CONSECUTIVE_BLANK_LINES = 2
-
-# ============================================================================
-# CLI
-# ============================================================================
-
-app = typer.Typer(
-    help='Check Python files for excessive consecutive blank lines.',
-    add_completion=False,
-)
-
-PATHS_ARGUMENT = typer.Argument(
-    None,
-    help='Explicit Python files or directories to check.',
-)
-
-
-@app.command()
-def run(
-    ctx: typer.Context,
-    changed_only: bool = CHANGED_ONLY_PYTHON_OPTION,
-    base: Optional[str] = BASE_SCAN_OPTION,
-    head: Optional[str] = HEAD_SCAN_OPTION,
-    paths: Optional[List[Path]] = PATHS_ARGUMENT,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-) -> int:
-    """Run the Python blank-line layout check."""
-    return run_local_prepared_command(locals(), runner=_run_python_blank_lines_check)
-
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _run_python_blank_lines_check(args: object) -> int:
-    cli_args = require_runtime_namespace(args)
+def _run_python_blank_lines_check(args: ChangedScopeCliArgs) -> int:
     root = repo_root()
     targets = _resolve_target_files(
         root,
-        explicit_paths=tuple(cli_args.paths or ()),
-        changed_only=bool(cli_args.changed_only),
-        base=cli_args.base,
-        head=cli_args.head,
+        explicit_paths=tuple(Path(path) for path in args.paths),
+        changed_only=args.changed_only,
+        base=args.base,
+        head=args.head,
     )
     if targets is None:
         return 1
-    if cli_args.changed_only and not targets:
+    if args.changed_only and not targets:
         emit_check_skip(CHECK_TITLE, reason='no changed Python files')
         return 0
     return emit_issue_check_outcome(
@@ -213,7 +181,12 @@ def _file_blank_line_issues(root: Path, path: Path, lines: Sequence[str]) -> Lis
 
 
 # ============================================================================
-# Main
+# Module State
 # ============================================================================
 
-main = typer_app_main(app)
+main = changed_scope_check_main(
+    CHECK_TITLE,
+    usage=CHECK_USAGE,
+    description='Check Python files for excessive consecutive blank lines.',
+    run_check=_run_python_blank_lines_check,
+)

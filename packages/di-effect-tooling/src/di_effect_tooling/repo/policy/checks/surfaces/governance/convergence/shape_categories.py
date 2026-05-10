@@ -335,6 +335,7 @@ def _has_changed_scope_lifecycle_copy(rel: str, tree: ast.AST) -> bool:
         (
             '/cli/reporting/checks/root_issue_check.py',
             '/cli/reporting/checks/command_lifecycle.py',
+            '/cli/reporting/checks/lifecycle/changed_scope.py',
             '/cli/reporting/checks/status.py',
             '/cli/runtime_support/parsing/arguments.py',
         ),

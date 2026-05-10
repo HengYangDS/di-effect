@@ -82,10 +82,9 @@ def _success_detail(timings: List[dict]) -> str:
     detail = (
         f'checked {entry_count} CLI entry point(s); '
         f'workers={_worker_count(timings)}; '
+        f'cache={cached_entries}/{entry_count}; '
         f'cumulative probe={total_elapsed:.2f}s ({avg_elapsed:.2f}s avg'
     )
-    if cached_entries:
-        detail += f', {cached_entries} cached'
     return detail + ')'
 
 

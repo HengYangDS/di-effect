@@ -9,6 +9,7 @@ Boundary: token classification only; no report emission, root resolution, or che
 # Imports
 # ============================================================================
 
+from typing import Callable
 from typing import Dict
 from typing import Mapping
 from typing import Optional
@@ -19,6 +20,7 @@ from typing import Union
 from di_effect_tooling.cli.runtime_support.parsing.changed_scope import ChangedScopeCliArgs
 from di_effect_tooling.cli.runtime_support.parsing.compact import CompactCliArgs
 from di_effect_tooling.cli.runtime_support.parsing.compact import CompactCliArgsWithIntegerOptions
+from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================
 # Types and Constants
@@ -192,6 +194,43 @@ def parse_integer_option_values(
         except ValueError:
             return f'{option} must be an integer: {raw}'
     return parsed
+
+
+def compact_namespace_parser(
+    *,
+    flag_options: Optional[Mapping[str, Tuple[str, object]]] = None,
+    value_options: Optional[Mapping[str, str]] = None,
+    append_value_options: Optional[Mapping[str, str]] = None,
+    defaults: Optional[Mapping[str, object]] = None,
+    allow_positionals: bool = False,
+    positional_name: Optional[str] = None,
+    value_converters: Optional[Mapping[str, Callable[[object], object]]] = None,
+) -> Callable[[Sequence[str]], object]:
+    """Build a compact parser that projects values into ``RuntimeNamespace``."""
+
+    def parse_tokens(tokens: Sequence[str]) -> object:
+        parsed = parse_compact_cli_args(
+            tokens,
+            flag_options=flag_options,
+            value_options=value_options,
+            append_value_options=append_value_options,
+            defaults=defaults,
+            allow_positionals=allow_positionals,
+        )
+        if parsed.error is not None:
+            return parsed.error
+        values = dict(parsed.values)
+        if positional_name is not None:
+            values[positional_name] = tuple(parsed.positionals)
+        for name, converter in (value_converters or {}).items():
+            if values.get(name) is not None:
+                try:
+                    values[name] = converter(values[name])
+                except (TypeError, ValueError) as exc:
+                    return str(exc)
+        return RuntimeNamespace(**values)
+
+    return parse_tokens
 
 
 # ============================================================================

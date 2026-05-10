@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 from di_effect_stdlib.logging.output import emit_payload_summary
 from examples.advanced_production._feature_store.runtime.runner import (
     _build_stage5_feature_store_payload_summary,
@@ -16,8 +14,8 @@ from examples.advanced_production._feature_store.runtime.runner import (
 # ============================================================================
 
 
-def main() -> Dict[str, object]:
-    """Build the example summary payload."""
+def main() -> object:
+    """Run the example."""
     return _build_stage5_feature_store_payload_summary()
 
 

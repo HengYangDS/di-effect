@@ -13,6 +13,7 @@ import ast
 from pathlib import Path
 from typing import Iterable
 from typing import List
+from typing import Mapping
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
@@ -25,6 +26,7 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.git.commands.changes import git_changed_files
 from di_effect_tooling.repo.paths.resolution import resolve_repo_input_path
 from di_effect_tooling.repo.policy.checks.results import ScopedIssueResult
+from di_effect_tooling.repo.runtime.changed_scope.repo_state import compute_globbed_repo_state
 
 from ._json.policy import JSON_RENDERING_ALLOWED_PATHS
 from ._json.policy import JSON_RENDERING_FORBIDDEN_BOOL
@@ -161,9 +163,31 @@ def compute_json_rendering_fingerprint(
     return fingerprint_tokens(tokens)
 
 
+def compute_json_rendering_repo_state(
+    root: Path,
+    *,
+    env: Optional[Mapping[str, str]] = None,
+) -> Optional[dict]:
+    """Return a cheap repo-state summary for full JSON-rendering cache hits."""
+    return compute_globbed_repo_state(
+        root,
+        path_globs=_json_rendering_repo_state_globs(),
+        static_paths=(root / JSON_RENDERING_POLICY_DEFAULT_PATH, Path(__file__).resolve()),
+        env=env,
+    )
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _json_rendering_repo_state_globs() -> Tuple[str, ...]:
+    return tuple(
+        f'{str(rel_root).strip().strip("/")}/**/*{suffix}'
+        for rel_root in sorted(SCOPE_ROOTS)
+        for suffix in SUPPORTED_SUFFIXES
+    )
 
 
 def _iter_scope_paths(root: Path) -> Iterable[Path]:

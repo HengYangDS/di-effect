@@ -20,17 +20,16 @@ from typing import Set
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
+from di_effect_tooling.cli.reporting.checks.command_lifecycle import parsed_check_main
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.parsing.arguments import compact_namespace_parser
 from di_effect_tooling.packaging.project_dependencies import extract_project_optional_dependencies
 from di_effect_tooling.packaging.pyproject_io import load_project_table
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
@@ -38,33 +37,14 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # ============================================================================
 
 EXCLUDED_PARTS: Set[str] = set(DEFAULT_SKIP_PARTS)
-
-# ============================================================================
-# CLI
-# ============================================================================
-
-app = typer.Typer(
-    help='Validate optional-dependencies groups for SSOT/MECE.',
-    add_completion=False,
+CHECK_TITLE = 'Optional extras'
+CHECK_USAGE = (
+    build_command_plane_tool_text('repo.check.dependencies.optional-extras') + ' [--root PATH]'
 )
-
-
-@app.command()
-def run(
-    ctx: typer.Context,
-    root: Optional[str] = typer.Option(
-        None, '--root', help='Repo root to scan (default: auto-detect).'
-    ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-) -> int:
-    """Validate optional dependency groups for SSOT/MECE."""
-    return run_local_prepared_command(
-        locals(),
-        runner=_run_optional_extras_check,
-    )
-
+CHECK_HINT = (
+    'keep optional-dependencies groups mutually exclusive and keep the all extra '
+    'aligned with declared extras'
+)
 
 # ============================================================================
 # Private Helpers
@@ -201,7 +181,7 @@ def _run_optional_extras_check(args: object) -> int:
         try:
             project = load_project_table(path, required=False)
         except ValueError as exc:
-            emit_check_error('Optional extras', reason=_format_pyproject_error(rel_path, exc))
+            emit_check_error(CHECK_TITLE, reason=_format_pyproject_error(rel_path, exc))
             return 2
         if project is None:
             continue
@@ -226,20 +206,26 @@ def _run_optional_extras_check(args: object) -> int:
         )
 
     return emit_issue_check_outcome(
-        'Optional extras',
+        CHECK_TITLE,
         rows=[('Projects', checked_projects)],
         issues=errors,
-        hint=(
-            'keep optional-dependencies groups mutually exclusive and keep the all extra '
-            'aligned with declared extras'
-        ),
+        hint=CHECK_HINT,
         issue_title='Validation errors',
         success_detail='all optional-dependencies groups satisfy SSOT/MECE rules',
     )
 
 
 # ============================================================================
-# Main
+# Module State
 # ============================================================================
 
-main = typer_app_main(app)
+main = parsed_check_main(
+    CHECK_TITLE,
+    usage=CHECK_USAGE,
+    description='Validate optional dependency groups for SSOT/MECE.',
+    parse_args=compact_namespace_parser(
+        value_options={'--root': 'root'},
+        defaults={'root': None},
+    ),
+    run_check=lambda args: _run_optional_extras_check(require_runtime_namespace(args)),
+)

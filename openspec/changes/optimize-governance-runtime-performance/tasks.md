@@ -5,7 +5,7 @@
 ## Status
 
 - State: in_progress
-- Progress: 51/52 completed
+- Progress: 55/56 completed
 - Last Updated: 2026-05-10
 
 ---
@@ -62,6 +62,11 @@
 - [x] 1.27 Harden command-plane registry tests against removed root-issue facade regressions.
 - [x] 1.28 Remove unreferenced convergence-residue modules and retire their stale live authority
   references.
+- [x] 1.29 Add deleted-path-aware changed/full scope materialization so removed files do not force
+  stale or missed governance work.
+- [x] 1.30 Add repo-state preflight cache hits for compliance reports, quality inventory, strict
+  audits, command literals, and JSON rendering.
+- [x] 1.31 Add policy timing trend summaries and retired policy-check facade residue closure.
 
 ---
 
@@ -100,8 +105,11 @@
   quick 107 steps wall 45.61s; cached full 160 steps wall 107.47s; uncached full 160 steps wall
   100.95s.
 - [x] 2.19 Run focused lint/compile/unit checks, `kernel-convergence-quick`, and full uncached
-  closure after the final dead-module deletion sweep: quick 113 steps wall 36.63s; uncached full
-  160 steps wall 102.50s.
+  closure after the final dead-module deletion sweep: quick 113 steps wall 36.63s; uncached full 160
+  steps wall 102.50s.
+- [x] 2.20 Run focused githook, timing-trend, surface-migration closure, command-plane registry,
+  deleted-scope, CLI-smoke, compliance, inventory, strict-audit, command-literal, JSON-rendering,
+  preflight, ruff, and root-facade exact-probe validation after the P0-P9 batch.
 
 ---
 

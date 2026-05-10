@@ -16,15 +16,16 @@ from typing import Sequence
 
 import di_effect_tooling.repo.quality_tool_inventory.runtime.artifacts as quality_inventory
 from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
-from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import (
-    bound_cache_entry_matches,
-)
+from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import CommandCacheContext
+from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import cache_entry_matches
+from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import step_command
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.entrypoints import (
     resolve_probe_payload,
 )
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import (
     PythonEntryPointProbeSpec,
 )
+from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
 # Types and Constants
@@ -61,13 +62,28 @@ def quality_tool_inventory_preflight_cache_hit(
     )
     if output_fingerprints is None:
         return False
-    return bound_cache_entry_matches(
-        root,
+    cache_context = CommandCacheContext(
+        step_command(step),
         step_env,
-        binding=_QUALITY_TOOL_INVENTORY_PROBE.binding,
-        load_entries=load_cache_entries,
-        key=quality_inventory.CACHE_KEY,
-        fingerprint=quality_inventory.compute_quality_tool_inventory_fingerprint(root),
+        _QUALITY_TOOL_INVENTORY_PROBE.binding,
+    )
+    if not cache_context.enabled():
+        return False
+    cache_entries = cache_context.entries(root, load_entries=load_cache_entries)
+    if _quality_tool_inventory_repo_state_cache_hit(
+        root,
+        step_env=step_env,
+        cache_entries=cache_entries,
+        output_fingerprints=output_fingerprints,
+    ):
+        return True
+    fingerprint = quality_inventory.compute_quality_tool_inventory_fingerprint(root)
+    if not fingerprint:
+        return False
+    return cache_entry_matches(
+        cache_entries,
+        quality_inventory.CACHE_KEY,
+        fingerprint,
         outputs=output_fingerprints,
     )
 
@@ -109,3 +125,19 @@ def _outputs_from_payload(payload: Sequence[str]) -> Optional[Sequence[Path]]:
             continue
         return None
     return (output_json, output_md)
+
+
+def _quality_tool_inventory_repo_state_cache_hit(
+    root: Path,
+    *,
+    step_env: Dict[str, str],
+    cache_entries: Dict[str, object],
+    output_fingerprints: Dict[str, str],
+) -> bool:
+    cached = mapping_or_empty(cache_entries.get(quality_inventory.CACHE_KEY))
+    repo_state = quality_inventory.compute_quality_tool_inventory_repo_state(root, env=step_env)
+    return (
+        repo_state is not None
+        and cached.get('repo_state') == repo_state
+        and cached.get('outputs') == output_fingerprints
+    )

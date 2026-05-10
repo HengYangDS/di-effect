@@ -19,10 +19,8 @@ from typing import Union
 
 from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.text import open_text
-from di_effect_tooling.cli.reporting.checks.issue_check_apps import root_issue_check_app
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.repo.config.layout_policy import CONFIG_INI_SYNTAX_SKIP_DIRS
 from di_effect_tooling.repo.config.layout_policy import CONFIG_INI_SYNTAX_SKIP_PATHS
 from di_effect_tooling.repo.config.layout_policy import CONFIG_INI_SYNTAX_SUFFIXES
@@ -38,16 +36,6 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 _INI_SUFFIXES = tuple(str(item).lower() for item in CONFIG_INI_SYNTAX_SUFFIXES)
 _SKIP_DIRS = frozenset(str(item) for item in CONFIG_INI_SYNTAX_SKIP_DIRS)
 _SKIP_PATHS = frozenset(str(item) for item in CONFIG_INI_SYNTAX_SKIP_PATHS)
-
-# ============================================================================
-# CLI
-# ============================================================================
-
-_INI_PATHS_ARGUMENT = typer.Argument(None, help='INI/CFG files or directories.')
-
-# ============================================================================
-# Public API
-# ============================================================================
 
 
 def collect_ini_syntax_issues(
@@ -118,11 +106,6 @@ def _skip_path(root: Path, path: Path) -> bool:
 # ============================================================================
 
 CLI_CHECK: RootIssueCheck
-app = root_issue_check_app(
-    lambda: CLI_CHECK,
-    help_text='Check INI/CFG syntax.',
-    paths_argument=_INI_PATHS_ARGUMENT,
-)
 CLI_CHECK = RootIssueCheck(
     'INI syntax',
     collect_issues_with_args=collect_ini_syntax_issues,

@@ -33,6 +33,15 @@ from di_effect_tooling.repo.runtime.command_plane_registry.catalog import (
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_group_text,
 )
+from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
+    CLI_COMMAND_PLANE_REGISTRY_CATALOG_REL_PATH,
+)
+from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
+    CLI_COMMAND_PLANE_REGISTRY_EXTENSION_DIR_REL_PATH,
+)
+from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
+    CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH,
+)
 from di_effect_tooling.repo.runtime.command_plane_registry.model.command_spec import (
     CommandPlaneCommandSpec,
 )
@@ -66,7 +75,9 @@ def filter_cli_inventory_entries(
     paths: List[Path],
 ) -> List[CliEntry]:
     """Filter CLI inventory entries by repo path targets."""
-    targets, include_cli_package = _normalize_targets(root, paths)
+    targets, include_cli_package, include_registry = _normalize_targets(root, paths)
+    if include_registry:
+        return entries
     if not targets and not include_cli_package:
         return entries
     return [
@@ -202,20 +213,35 @@ def _module_command_plane_candidates(module: str) -> List[str]:
     return candidates
 
 
-def _normalize_targets(root: Path, paths: List[Path]) -> Tuple[List[Tuple[str, bool]], bool]:
+def _normalize_targets(root: Path, paths: List[Path]) -> Tuple[List[Tuple[str, bool]], bool, bool]:
     targets: List[Tuple[str, bool]] = []
     include_cli_package = False
+    include_registry = False
+    root_resolved = root.resolve()
     for raw in paths:
-        path = raw if raw.is_absolute() else (root / raw).resolve()
-        if not path.exists():
+        normalized = str(raw or '').strip().replace('\\', '/').lstrip('./')
+        if not normalized:
             continue
+        path = raw.expanduser() if raw.is_absolute() else root_resolved / normalized
         try:
-            rel = path.relative_to(root).as_posix()
-        except ValueError:
+            resolved = path.resolve()
+            rel = resolved.relative_to(root_resolved).as_posix()
+        except (OSError, ValueError):
             continue
+        include_registry = include_registry or _is_command_plane_registry_target(rel)
         include_cli_package = include_cli_package or rel.startswith('packages/di-effect-cli/')
-        targets.append((rel.rstrip('/') + '/', True) if path.is_dir() else (rel, False))
-    return targets, include_cli_package
+        is_dir = path.is_dir() if path.exists() else normalized.endswith('/')
+        targets.append((rel.rstrip('/') + '/', True) if is_dir else (rel, False))
+    return targets, include_cli_package, include_registry
+
+
+def _is_command_plane_registry_target(rel: str) -> bool:
+    normalized = str(rel or '').strip().replace('\\', '/').lstrip('./')
+    extension_dir = CLI_COMMAND_PLANE_REGISTRY_EXTENSION_DIR_REL_PATH.as_posix().rstrip('/') + '/'
+    return normalized in {
+        CLI_COMMAND_PLANE_REGISTRY_CATALOG_REL_PATH.as_posix(),
+        CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH.as_posix(),
+    } or normalized.startswith(extension_dir)
 
 
 def _entry_matches_targets(

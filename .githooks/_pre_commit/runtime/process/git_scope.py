@@ -30,7 +30,7 @@ def _staged_files(
 ) -> List[str]:
     """Return staged file paths from the git index."""
     result = run_command(
-        ['git', 'diff', '--cached', '--name-only', '-z', '--diff-filter=ACMR'],
+        ['git', 'diff', '--cached', '--name-only', '-z', '--diff-filter=ACDMR'],
         check=True,
     )
     return _decode_diff_names(result)

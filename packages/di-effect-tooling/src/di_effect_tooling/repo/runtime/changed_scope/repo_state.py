@@ -42,6 +42,7 @@ def compute_globbed_repo_state(
     root: Path,
     *,
     path_globs: Sequence[str],
+    exclude_globs: Sequence[str] = (),
     static_paths: Sequence[Path] = (),
     env: Optional[Mapping[str, str]] = None,
 ) -> Optional[RepoState]:
@@ -58,6 +59,7 @@ def compute_globbed_repo_state(
         changed_paths=changed_paths,
         static_paths=static_rel_paths,
         path_globs=tuple(normalize_repo_paths(path_globs)),
+        exclude_globs=tuple(normalize_repo_paths(exclude_globs)),
     )
     if dirty_hash is None:
         return None
@@ -108,9 +110,12 @@ def _hash_relevant_dirty_paths(
     changed_paths: Iterable[str],
     static_paths: Set[str],
     path_globs: Sequence[str],
+    exclude_globs: Sequence[str],
 ) -> Optional[str]:
     tokens = []
     for rel in normalize_repo_paths(changed_paths):
+        if exclude_globs and matches_any_path_glob(rel, exclude_globs):
+            continue
         if rel not in static_paths and not matches_any_path_glob(rel, path_globs):
             continue
         token = _dirty_token(root, rel)

@@ -245,6 +245,50 @@ def test_collect_issues_flags_retired_alias_surface_residue_when_tracked(
     ]
 
 
+def test_collect_issues_flags_retired_policy_check_facade_file_on_disk(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    retired_path = (
+        module._POLICY_CHECK_CLI_ROOT / (module._RETIRED_ROOT_ISSUE_FACADE_STEM + '.py')
+    ).as_posix()
+    write_text_fixture(tmp_path / retired_path)
+    _configure_surface_authority(monkeypatch)
+
+    issues = module.collect_surface_migration_closure_issues(tmp_path)
+
+    assert issues == [f'removed policy-check facade residue remains present: {retired_path}']
+
+
+def test_collect_issues_flags_retired_policy_check_facade_package_when_tracked(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    retired_path = (
+        module._POLICY_CHECK_CLI_ROOT / module._RETIRED_ROOT_ISSUE_FACADE_STEM / 'checks.py'
+    ).as_posix()
+    _configure_surface_authority(monkeypatch, tracked_paths=(retired_path,))
+
+    issues = module.collect_surface_migration_closure_issues(tmp_path)
+
+    assert issues == [f'removed policy-check facade residue remains tracked: {retired_path}']
+
+
+def test_collect_issues_flags_retired_policy_check_facade_empty_package_on_disk(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    retired_path = (
+        module._POLICY_CHECK_CLI_ROOT / module._RETIRED_ROOT_ISSUE_FACADE_STEM
+    ).as_posix()
+    (tmp_path / retired_path).mkdir(parents=True)
+    _configure_surface_authority(monkeypatch)
+
+    issues = module.collect_surface_migration_closure_issues(tmp_path)
+
+    assert issues == [f'removed policy-check facade residue remains present: {retired_path}']
+
+
 def test_collect_issues_flags_retired_mcp_normalize_profile_residue_on_disk(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

@@ -5,6 +5,7 @@
 # ============================================================================
 
 import importlib
+import importlib.util
 from pathlib import Path
 from typing import Optional
 from typing import Tuple
@@ -60,6 +61,22 @@ from tests._json import load_json_mapping_file
 # Private Helpers
 # ============================================================================
 
+_REMOVED_ROOT_ISSUE_FACADE_STEM = 'root_' + 'issues'
+_REMOVED_POLICY_CHECK_CLI_MODULE_ROOT = '.'.join(
+    ('di_effect_tooling', 'repo', 'policy', 'checks', 'cli')
+)
+_REMOVED_ROOT_ISSUE_FACADE_MODULES = (
+    _REMOVED_POLICY_CHECK_CLI_MODULE_ROOT + '.' + _REMOVED_ROOT_ISSUE_FACADE_STEM,
+    _REMOVED_POLICY_CHECK_CLI_MODULE_ROOT + '.' + _REMOVED_ROOT_ISSUE_FACADE_STEM + '.checks',
+)
+_REMOVED_POLICY_CHECK_CLI_PATH_ROOT = Path(
+    'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli'
+)
+_REMOVED_ROOT_ISSUE_FACADE_PATHS = (
+    _REMOVED_POLICY_CHECK_CLI_PATH_ROOT / (_REMOVED_ROOT_ISSUE_FACADE_STEM + '.py'),
+    _REMOVED_POLICY_CHECK_CLI_PATH_ROOT / _REMOVED_ROOT_ISSUE_FACADE_STEM,
+)
+
 
 def _tool_spec(
     tool_id: str,
@@ -97,6 +114,13 @@ def _module_spec(
     if path is not None:
         assert spec.path == path
     return spec
+
+
+def _module_is_importable(module_name: str) -> bool:
+    try:
+        return importlib.util.find_spec(module_name) is not None
+    except (ImportError, AttributeError, ValueError):
+        return False
 
 
 # ============================================================================
@@ -510,42 +534,50 @@ def test_root_issue_family_command_plane_specs_use_semantic_cli_modules() -> Non
     assert [spec.tool_id for spec in specs if spec.bound_module_aliases] == []
 
 
-def test_command_plane_specs_reject_removed_root_issue_facade() -> None:
-    forbidden_module = '.'.join(
-        (
-            'di_effect_tooling',
-            'repo',
-            'policy',
-            'checks',
-            'cli',
-            'root_' + 'issues',
-        )
+def test_callable_policy_check_specs_do_not_require_typer_apps() -> None:
+    tool_ids = (
+        'repo.check.boundaries.typevars',
+        'repo.check.cli.framework',
+        'repo.check.dependencies.optional-extras',
+        'repo.check.governance.policy-registry',
+        'repo.check.governance.principle-coverage',
+        'repo.check.governance.principle-registry',
+        'repo.check.layout.githooks',
+        'repo.check.layout.governed-python',
+        'repo.check.layout.package-pyproject',
+        'repo.check.layout.python-blank-lines',
+        'repo.check.quality.format-selection',
+        'repo.check.quality.format-template-schema',
     )
-    forbidden_path = Path(
-        'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli'
-    ) / ('root_' + 'issues.py')
 
-    assert not forbidden_path.exists()
+    for tool_id in tool_ids:
+        spec = resolve_command_plane_command_spec_for_tool(tool_id)
+        assert spec is not None
+        assert spec.kind == 'callable'
+        assert spec.prefix == ()
+        module = importlib.import_module(spec.load_module or spec.module)
+        assert hasattr(module, spec.callable_attr)
+
+
+def test_command_plane_specs_reject_removed_root_issue_facades() -> None:
     assert [
-        spec.tool_id
+        (spec.tool_id, module_name)
         for spec in iter_command_plane_command_specs()
-        if forbidden_module in spec.bound_modules
+        for module_name in _REMOVED_ROOT_ISSUE_FACADE_MODULES
+        if module_name in spec.bound_modules
     ] == []
+    for module_name in _REMOVED_ROOT_ISSUE_FACADE_MODULES:
+        assert resolve_command_plane_command_spec_for_module(module_name) is None
+        assert not _module_is_importable(module_name)
+    for path in _REMOVED_ROOT_ISSUE_FACADE_PATHS:
+        assert not path.exists()
 
 
-def test_governance_authority_files_reject_removed_root_issue_facade() -> None:
-    forbidden_module = '.'.join(
-        (
-            'di_effect_tooling',
-            'repo',
-            'policy',
-            'checks',
-            'cli',
-            'root_' + 'issues',
-        )
-    )
+def test_governance_authority_files_reject_removed_root_issue_facades() -> None:
     authority_paths = (
+        Path('docs/guides/reference/runbook-registry.md'),
         CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH,
+        *sorted(CLI_COMMAND_PLANE_REGISTRY_EXTENSION_DIR_REL_PATH.glob('*.json')),
         *Path('packages/di-effect-tooling/src/di_effect_tooling/repo/policy/catalog').rglob('*.py'),
         *Path(
             'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/runtime/preflight'
@@ -557,10 +589,15 @@ def test_governance_authority_files_reject_removed_root_issue_facade() -> None:
             'packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/surface_registry'
         ).rglob('*.py'),
     )
+    forbidden_tokens = (
+        *_REMOVED_ROOT_ISSUE_FACADE_MODULES,
+        *[path.as_posix() for path in _REMOVED_ROOT_ISSUE_FACADE_PATHS],
+    )
     issues = [
-        path.as_posix()
+        f'{path.as_posix()}:{token}'
         for path in authority_paths
-        if path.is_file() and forbidden_module in read_text(path, encoding='utf-8')
+        for token in forbidden_tokens
+        if path.is_file() and token in read_text(path, encoding='utf-8')
     ]
 
     assert issues == []

@@ -15,12 +15,6 @@ import _hook.repo.loading as repo_loading
 from _hook.repo.env import _read_hook_text_lines
 
 # ============================================================================
-# Bootstrap
-# ============================================================================
-
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-
-# ============================================================================
 # Types and Constants
 # ============================================================================
 
@@ -56,7 +50,7 @@ def run_commit_msg_validation() -> int:
     subject = _first_subject(_read_hook_text_lines(message_path, encoding='utf-8'))
     if not subject or subject.startswith(_SKIP_SUBJECT_PREFIXES):
         return 0
-    types, subject_max = _load_config(_REPO_ROOT)
+    types, subject_max = _load_config(repo_loading.REPO_ROOT)
     if subject_max and len(subject) > subject_max:
         sys.stderr.write(f'ERROR: Commit subject too long (max {subject_max}).\n')
         sys.stderr.write(f'Got: {subject}\n')

@@ -62,6 +62,7 @@ EXCLUDE_PATHS = frozenset(EXECUTION_SURFACE_PRIVATE_ACCESS_EXCLUDE_PATHS)
 ALLOWED_PAIRS = frozenset(EXECUTION_SURFACE_PRIVATE_ACCESS_ALLOWED_PAIRS)
 FAIL_ON_STALE_ALLOWLIST = EXECUTION_SURFACE_PRIVATE_ACCESS_FAIL_ON_STALE_ALLOWLIST
 EXTENSIONLESS_PATHS = frozenset(EXECUTION_SURFACE_PRIVATE_ACCESS_EXTENSIONLESS_PATHS)
+_GITHOOK_BOOTSTRAP_MODULE = '_hook.repo.loading'
 _EXTENSIONLESS_SCAN_ROOTS = tuple(
     sorted({Path(item).parent for item in EXTENSIONLESS_PATHS}, key=lambda item: item.as_posix())
 )
@@ -425,7 +426,7 @@ def _is_forbidden_private_access(
     is_extensionless_entrypoint: bool,
 ) -> bool:
     if is_extensionless_entrypoint:
-        return module.startswith('_')
+        return module.startswith('_') and module != _GITHOOK_BOOTSTRAP_MODULE
     source_root = source_module.split('.', 1)[0]
     return (
         module.startswith(source_root + '.')

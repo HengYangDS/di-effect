@@ -18,8 +18,8 @@ from examples.foundations._factory.runner import run_factory_demo
 # ============================================================================
 
 
-def main() -> int:
-    """Demonstrate factory pattern with DI."""
+def main() -> object:
+    """Run the example."""
     return run_factory_demo()
 
 

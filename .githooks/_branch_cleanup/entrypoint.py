@@ -4,15 +4,8 @@
 # Imports
 # ============================================================================
 
-from pathlib import Path
-
+import _hook.repo.loading as repo_loading
 from _hook.repo.surfaces.runtime import load_repo_workspace_branch_cleanup_module
-
-# ============================================================================
-# Bootstrap
-# ============================================================================
-
-_REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # ============================================================================
 # Public API
@@ -24,7 +17,7 @@ def run_branch_cleanup(*, quiet_default: bool = False) -> int:
     branch_cleanup_module = load_repo_workspace_branch_cleanup_module()
     return int(
         branch_cleanup_module.run_branch_cleanup(
-            _REPO_ROOT,
+            repo_loading.REPO_ROOT,
             dry_run=False,
             quiet=bool(quiet_default),
             require_protected_branch=True,

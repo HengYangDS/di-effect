@@ -23,6 +23,9 @@ from di_effect_core.runtime.fingerprints.filesystem import path_stat_token
 from di_effect_tooling.cli.metadata.inventory.entry import CliEntry
 from di_effect_tooling.repo.layout.packages import CLI_PACKAGE
 from di_effect_tooling.repo.paths.packages import package_module_path
+from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
+    iter_cli_command_plane_registry_payload_paths,
+)
 
 # ============================================================================
 # Types and Constants
@@ -30,7 +33,7 @@ from di_effect_tooling.repo.paths.packages import package_module_path
 
 CACHE_ENV = 'DI_EFFECT_CLI_SMOKE_CACHE'
 CACHE_PATH_ENV = 'DI_EFFECT_CLI_SMOKE_CACHE_PATH'
-CACHE_VERSION = 2
+CACHE_VERSION = 3
 DEFAULT_CACHE_PATH = Path('var/cache/cli_smoke.json')
 ENV_FINGERPRINT_SOURCES = (
     '.config/requirements/requirements-dev.lock',
@@ -123,8 +126,25 @@ def _environment_fingerprint(root: Path) -> str:
         return _ENV_FINGERPRINT
     tokens = [sys.version, sys.executable]
     tokens.extend(_existing_path_tokens(root, ENV_FINGERPRINT_SOURCES))
+    tokens.extend(_path_tokens(root, iter_cli_command_plane_registry_payload_paths()))
     _ENV_FINGERPRINT = fingerprint_tokens(tokens) or ''
     return _ENV_FINGERPRINT
+
+
+def _path_tokens(root: Path, paths: Iterable[Path]) -> Tuple[str, ...]:
+    tokens = []
+    for path in paths:
+        token = path_stat_token(path, label=_path_label(root, path))
+        if token is not None:
+            tokens.append(token)
+    return tuple(tokens)
+
+
+def _path_label(root: Path, path: Path) -> str:
+    try:
+        return path.resolve().relative_to(root.resolve()).as_posix()
+    except (OSError, ValueError):
+        return path.as_posix()
 
 
 def _existing_path_tokens(root: Path, paths: Iterable[str]) -> Tuple[str, ...]:

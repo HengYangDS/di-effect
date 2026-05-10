@@ -45,7 +45,7 @@ def load_shadow_env_module() -> ModuleType:
 
 def _load_autonomy_defaults_module() -> ModuleType:
     """Load tracked autonomy defaults."""
-    with repo_loading._repo_import_scope(repo_loading._REPO_ROOT):
+    with repo_loading._repo_import_scope(repo_loading.REPO_ROOT):
         return importlib.import_module(_AUTONOMY_DEFAULTS_MODULE_NAME)
 
 

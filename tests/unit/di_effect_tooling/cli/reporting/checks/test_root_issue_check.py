@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.cli.reporting.checks.command_lifecycle as lifecycle_module
+import di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope as changed_lifecycle_module
 import di_effect_tooling.cli.reporting.checks.root_issue_check as module
 from tests.unit.di_effect_tooling.support.reporting import capture_issue_check_calls
 
@@ -230,7 +231,7 @@ def test_run_changed_scope_check_cli_expands_targets_file(tmp_path: Path) -> Non
     targets_file.write_text('packages/demo/src/demo/__init__.py\n', encoding='utf-8')
     calls = []
 
-    exit_code = lifecycle_module.run_changed_scope_check_cli(
+    exit_code = changed_lifecycle_module.run_changed_scope_check_cli(
         'Module dependency contracts',
         ['--changed-only', '--targets-file', targets_file.as_posix()],
         usage='repo check dependencies module-contracts',

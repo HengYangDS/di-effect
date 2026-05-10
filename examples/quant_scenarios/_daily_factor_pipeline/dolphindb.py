@@ -27,6 +27,7 @@ from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.io.text import read_text
 from examples.quant_scenarios._daily_factor_pipeline.types import FactorRow
 from examples.quant_scenarios._daily_factor_pipeline.types import Row
+from examples.solutions.data_platform._shared._runtime_environment import REPO_ROOT
 
 # ============================================================================
 # Types and Constants
@@ -35,7 +36,7 @@ from examples.quant_scenarios._daily_factor_pipeline.types import Row
 DOLPHINDB = optional('dolphindb')
 PANDAS = optional('pandas')
 TEMPLATE_DIR = (
-    Path(__file__).resolve().parents[3]
+    REPO_ROOT
     / 'resources'
     / 'packs'
     / 'examples'

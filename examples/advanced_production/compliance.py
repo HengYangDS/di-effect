@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 from di_effect_stdlib.logging.output import emit_payload_summary
 from examples.advanced_production._compliance.runner import build_stage4_compliance_payload_summary
 
@@ -14,8 +12,8 @@ from examples.advanced_production._compliance.runner import build_stage4_complia
 # ============================================================================
 
 
-def main() -> Dict[str, object]:
-    """Build the example summary payload."""
+def main() -> object:
+    """Run the example."""
     return build_stage4_compliance_payload_summary()
 
 

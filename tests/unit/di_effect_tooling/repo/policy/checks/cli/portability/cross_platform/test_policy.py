@@ -11,7 +11,7 @@ from typing import Sequence
 
 import pytest
 
-import di_effect_tooling.cli.reporting.checks.command_lifecycle as command_lifecycle_module
+import di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope as changed_lifecycle_module
 import di_effect_tooling.cli.reporting.checks.rendering as rendering_module
 import di_effect_tooling.cli.reporting.checks.report as reporting_module
 import di_effect_tooling.repo.policy.checks.cli.portability.cross_platform as check_cross_platform_portability
@@ -190,7 +190,7 @@ def test_main_declares_cross_platform_options_to_changed_scope_runner(
         captured.update(kwargs)
         return 0
 
-    monkeypatch.setattr(command_lifecycle_module, 'run_changed_scope_check_cli', _fake_runner)
+    monkeypatch.setattr(changed_lifecycle_module, 'run_changed_scope_check_cli', _fake_runner)
 
     exit_code = check_cross_platform_portability.main(
         ['--fix', '--report-path', 'var/reports/compliance/cross-platform.json']

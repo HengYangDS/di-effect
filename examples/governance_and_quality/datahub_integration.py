@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 from di_effect_stdlib.logging.output import emit_payload_summary
 from examples.governance_and_quality._datahub_integration.runner import _run_datahub_emit_poc
 
@@ -14,8 +12,8 @@ from examples.governance_and_quality._datahub_integration.runner import _run_dat
 # ============================================================================
 
 
-def main() -> Dict[str, object]:
-    """Build the example summary payload."""
+def main() -> object:
+    """Run the example."""
     return _run_datahub_emit_poc()
 
 

@@ -24,9 +24,9 @@ from examples.dsl_and_pipelines._spec_plan_runner.runner import run_spec_plan_de
 # ============================================================================
 
 
-def main() -> None:
-    """Demonstrate Spec/Plan/Runner separation."""
-    run_spec_plan_demo()
+def main() -> object:
+    """Run the example."""
+    return run_spec_plan_demo()
 
 
 # ============================================================================

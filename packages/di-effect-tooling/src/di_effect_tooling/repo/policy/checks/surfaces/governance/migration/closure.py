@@ -75,6 +75,14 @@ _RETIRED_ALIAS_SURFACE_PATHS = frozenset(
         'packages/di-effect-tooling/src/di_effect_tooling/repo/host_env/runtime/commands.py',
     }
 )
+_RETIRED_ROOT_ISSUE_FACADE_STEM = 'root_' + 'issues'
+_POLICY_CHECK_CLI_ROOT_TEXT = _POLICY_CHECK_CLI_ROOT.as_posix()
+_RETIRED_POLICY_CHECK_FACADE_PATHS = frozenset(
+    {
+        _POLICY_CHECK_CLI_ROOT_TEXT + '/' + _RETIRED_ROOT_ISSUE_FACADE_STEM + '.py',
+    }
+)
+_RETIRED_POLICY_CHECK_FACADE_PREFIXES = (_POLICY_CHECK_CLI_ROOT / _RETIRED_ROOT_ISSUE_FACADE_STEM,)
 _RETIRED_MCP_NORMALIZE_PROFILE_PATHS = frozenset(
     {
         'packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/assembly/normalize/profiles/names.py',
@@ -124,6 +132,7 @@ def collect_surface_migration_closure_issues(root: Path) -> List[str]:
     issues.extend(_collect_flat_surface_residue_issues(tracked_paths))
     issues.extend(_collect_retired_nested_surface_residue_issues(tracked_paths))
     issues.extend(_collect_retired_alias_surface_residue_issues(root, tracked_paths))
+    issues.extend(_collect_retired_policy_check_facade_residue_issues(root, tracked_paths))
     issues.extend(_collect_retired_mcp_schema_flat_residue_issues(root, tracked_paths))
     issues.extend(_collect_retired_mcp_normalize_profile_residue_issues(root, tracked_paths))
     issues.extend(_collect_retired_split_model_residue_issues(root, tracked_paths))
@@ -255,6 +264,29 @@ def _collect_retired_alias_surface_residue_issues(
     )
 
 
+def _collect_retired_policy_check_facade_residue_issues(
+    root: Path,
+    tracked_paths: FrozenSet[str],
+) -> List[str]:
+    issues = _collect_retired_path_residue_issues(
+        root,
+        tracked_paths,
+        _RETIRED_POLICY_CHECK_FACADE_PATHS,
+        residue_label='removed policy-check facade residue',
+    )
+    for prefix in _RETIRED_POLICY_CHECK_FACADE_PREFIXES:
+        residue_paths = _collect_prefix_residue_paths(root, tracked_paths, prefix)
+        issues.extend(
+            _collect_retired_path_residue_issues(
+                root,
+                tracked_paths,
+                frozenset(residue_paths),
+                residue_label='removed policy-check facade residue',
+            )
+        )
+    return issues
+
+
 def _collect_retired_mcp_normalize_profile_residue_issues(
     root: Path,
     tracked_paths: FrozenSet[str],
@@ -297,24 +329,48 @@ def _collect_retired_directory_split_residue_issues(
 ) -> List[str]:
     issues: List[str] = []
     for prefix, residue_label in _RETIRED_DIRECTORY_SPLIT_PREFIXES:
-        prefix_token = prefix.as_posix().rstrip('/') + '/'
-        residue_paths = {
-            rel_path for rel_path in tracked_paths if rel_path.startswith(prefix_token)
-        }
-        base = root / prefix
-        if base.is_dir():
-            residue_paths.update(
-                path.relative_to(root).as_posix() for path in base.rglob('*') if path.is_file()
-            )
         issues.extend(
             _collect_retired_path_residue_issues(
                 root,
                 tracked_paths,
-                frozenset(residue_paths),
+                frozenset(_collect_prefix_residue_paths(root, tracked_paths, prefix)),
                 residue_label=residue_label,
             )
         )
     return issues
+
+
+def _collect_prefix_residue_paths(
+    root: Path,
+    tracked_paths: FrozenSet[str],
+    prefix: Path,
+) -> FrozenSet[str]:
+    prefix_path = prefix.as_posix().rstrip('/')
+    prefix_token = prefix_path + '/'
+    residue_paths = {rel_path for rel_path in tracked_paths if rel_path.startswith(prefix_token)}
+    base = root / prefix
+    if base.exists() and not base.is_dir():
+        residue_paths.add(prefix_path)
+    if base.is_dir():
+        file_paths = frozenset(
+            path.relative_to(root).as_posix() for path in base.rglob('*') if path.is_file()
+        )
+        if file_paths:
+            residue_paths.update(file_paths)
+        else:
+            residue_paths.add(prefix_path)
+    return frozenset(residue_paths)
+
+
+def _is_retired_policy_check_facade_path(rel_path: str) -> bool:
+    normalized = _normalize_path(rel_path)
+    if normalized in _RETIRED_POLICY_CHECK_FACADE_PATHS:
+        return True
+    return any(
+        normalized == prefix.as_posix()
+        or normalized.startswith(prefix.as_posix().rstrip('/') + '/')
+        for prefix in _RETIRED_POLICY_CHECK_FACADE_PREFIXES
+    )
 
 
 def _collect_retired_path_residue_issues(
@@ -362,7 +418,9 @@ def _iter_policy_check_cli_surface_paths(root: Path) -> Tuple[str, ...]:
         sorted(
             path.relative_to(root).as_posix()
             for path in base.rglob('*.py')
-            if path.name != '__init__.py' and not _has_private_path_part(path.relative_to(base))
+            if path.name != '__init__.py'
+            and not _has_private_path_part(path.relative_to(base))
+            and not _is_retired_policy_check_facade_path(path.relative_to(root).as_posix())
         )
     )
 
@@ -384,6 +442,7 @@ def _iter_boundary_root_module_paths(
             path.relative_to(root).as_posix()
             for path in base.glob('*.py')
             if path.name != '__init__.py'
+            and not _is_retired_policy_check_facade_path(path.relative_to(root).as_posix())
         )
     )
 

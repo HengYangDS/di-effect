@@ -1,44 +1,30 @@
 """Validate the policy registry TOML."""
 
-# ruff: noqa: I001
-
 # ============================================================================
 # Imports
 # ============================================================================
 
-from typing import Optional
 from typing import Any
 from typing import Callable
+from typing import Optional
+
+from di_effect_tooling.cli.reporting.checks.command_lifecycle import parsed_check_main
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime_support.parsing.arguments import compact_namespace_parser
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.pythonpath import apply_sys_path
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
-# CLI
+# Types and Constants
 # ============================================================================
 
-app = typer.Typer(help='Validate the policy registry TOML.', add_completion=False)
-
-
-@app.command()
-def run(
-    ctx: typer.Context,
-    path: Optional[str] = typer.Argument(None, help='Optional registry path.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-) -> int:
-    """Run the command."""
-    return run_local_prepared_command(locals(), runner=_run_policy_registry_check)
-
+CHECK_TITLE = 'Policy registry'
+CHECK_USAGE = build_command_plane_tool_text('repo.check.governance.policy-registry') + ' [PATH]'
 
 # ============================================================================
 # Private Helpers
@@ -48,6 +34,16 @@ def run(
 def _run_policy_registry_check(args: object) -> int:
     cli_args = require_runtime_namespace(args)
     return _run(cli_args.path)
+
+
+def _optional_single_path(value: object) -> Optional[str]:
+    paths = tuple(value) if isinstance(value, tuple) else (value,)
+    if not paths:
+        return None
+    if len(paths) > 1:
+        message = f'unexpected argument: {paths[1]}'
+        raise ValueError(message)
+    return str(paths[0])
 
 
 def _bootstrap_paths() -> None:
@@ -65,9 +61,7 @@ def _run(path: Optional[str]) -> int:
     try:
         load_policy_registry = _load_policy_registry_loader()
     except ImportError as exc:
-        emit_check_error(
-            'Policy registry', reason=f'unable to import policy registry loader: {exc}'
-        )
+        emit_check_error(CHECK_TITLE, reason=f'unable to import policy registry loader: {exc}')
         return 1
 
     try:
@@ -75,20 +69,30 @@ def _run(path: Optional[str]) -> int:
     except (OSError, TypeError, ValueError) as exc:
         location = path or 'default registry'
         emit_check_error(
-            'Policy registry',
+            CHECK_TITLE,
             reason=f'failed to load {location}: {exc}',
         )
         return 1
 
     emit_check_success(
-        'Policy registry',
+        CHECK_TITLE,
         detail=f'version {registry.version}; keys={len(registry.keys)}; profiles={len(registry.profiles)}',
     )
     return 0
 
 
 # ============================================================================
-# Main
+# Module State
 # ============================================================================
 
-main = typer_app_main(app)
+main = parsed_check_main(
+    CHECK_TITLE,
+    usage=CHECK_USAGE,
+    description='Validate the policy registry TOML.',
+    parse_args=compact_namespace_parser(
+        allow_positionals=True,
+        positional_name='path',
+        value_converters={'path': _optional_single_path},
+    ),
+    run_check=lambda args: _run_policy_registry_check(require_runtime_namespace(args)),
+)

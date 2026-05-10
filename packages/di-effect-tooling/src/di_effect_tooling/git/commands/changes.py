@@ -29,7 +29,7 @@ from .refs import resolve_upstream
 # ============================================================================
 
 _GENERIC_DIFF_BASE_FALLBACK = ('HEAD~1', 'HEAD')
-_CHANGED_SCOPE_DIFF_FILTER = '--diff-filter=ACMRT'
+_CHANGED_SCOPE_DIFF_FILTER = '--diff-filter=ACDMRT'
 
 # ============================================================================
 # Public API

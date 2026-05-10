@@ -11,18 +11,12 @@ Boundary: CLI option binding and report emission only; report logic lives in pac
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
 from di_effect_stdlib.io.paths import format_path
+from di_effect_tooling.cli.reporting.checks.command_lifecycle import parsed_check_main
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.surface import check_option
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.parsing.arguments import compact_namespace_parser
 from di_effect_tooling.repo.policy.checks.surfaces.format.template_schema import DEFAULT_OUTPUT_REL
 from di_effect_tooling.repo.policy.checks.surfaces.format.template_schema import (
     build_format_template_schema_report,
@@ -42,7 +36,12 @@ from di_effect_tooling.repo.policy.checks.surfaces.format.template_schema import
 from di_effect_tooling.repo.policy.checks.surfaces.format.template_schema import (
     write_format_template_schema_report,
 )
+from di_effect_tooling.repo.runtime.arguments.access import namespace_bool
+from di_effect_tooling.repo.runtime.arguments.access import namespace_path
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
@@ -50,48 +49,32 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # ============================================================================
 
 CHECK_TITLE = 'Format template schema'
+CHECK_USAGE = (
+    build_command_plane_tool_text('repo.check.quality.format-template-schema')
+    + ' [--output PATH] [--check]'
+)
 _CHECK_HINT = 'fix template/schema violations and regenerate the report'
 DEFAULT_OUTPUT = repo_root() / DEFAULT_OUTPUT_REL
-
-# ============================================================================
-# CLI
-# ============================================================================
-
-app = typer.Typer(help='Validate format templates against schema.', add_completion=False)
-
-_OUTPUT_OPTION = typer.Option(DEFAULT_OUTPUT, '--output', help='Output JSON report path.')
-
-_CHECK_OPTION = check_option(help_text='Check without writing output.')
-
-
-@app.command()
-def run(
-    ctx: typer.Context,
-    output: Path = _OUTPUT_OPTION,
-    check: bool = _CHECK_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-) -> int:
-    """Run the format-template schema validation."""
-    return run_local_prepared_command(locals(), runner=_run_format_template_schema_check)
-
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _run_format_template_schema_check(args: object) -> int:
-    cli_args = require_runtime_namespace(args)
+def _path_value(value: object) -> Path:
+    return Path(str(value))
+
+
+def _run_format_template_schema_check(cli_args: object) -> int:
     root = repo_root()
+    args = require_runtime_namespace(cli_args)
     try:
-        output = Path(cli_args.output)
+        output = namespace_path(args, 'output', DEFAULT_OUTPUT)
         report = build_format_template_schema_report(root)
         output_status = write_format_template_schema_report(
             report,
             output,
-            check=bool(cli_args.check),
+            check=namespace_bool(args, 'check'),
         )
     except (OSError, TypeError, UnicodeDecodeError, ValueError) as exc:
         emit_check_error(CHECK_TITLE, reason=str(exc))
@@ -120,7 +103,18 @@ def _run_format_template_schema_check(args: object) -> int:
 
 
 # ============================================================================
-# Main
+# Module State
 # ============================================================================
 
-main = typer_app_main(app)
+main = parsed_check_main(
+    CHECK_TITLE,
+    usage=CHECK_USAGE,
+    description='Validate format templates against schema.',
+    parse_args=compact_namespace_parser(
+        flag_options={'--check': ('check', True)},
+        value_options={'--output': 'output'},
+        defaults={'check': False, 'output': DEFAULT_OUTPUT},
+        value_converters={'output': _path_value},
+    ),
+    run_check=_run_format_template_schema_check,
+)

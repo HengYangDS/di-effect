@@ -22,17 +22,35 @@ from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import captur
 def test_main_binds_check_and_output(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     captured = {}
 
-    def _fake_run(args: object) -> int:  # noqa: ANN001
-        captured['output'] = args.output
-        captured['check'] = args.check
-        return 17
+    def _fake_write(report: object, output: Path, check: bool) -> str:
+        captured['output'] = output
+        captured['check'] = check
+        return 'current'
 
-    monkeypatch.setattr(module, '_run_format_template_schema_check', _fake_run)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'build_format_template_schema_report', lambda root: {})
+    monkeypatch.setattr(module, 'write_format_template_schema_report', _fake_write)
+    monkeypatch.setattr(module, 'collect_format_template_schema_issues', lambda report: [])
+    monkeypatch.setattr(
+        module,
+        'render_format_template_schema_output_issue',
+        lambda status, output_label: None,
+    )
+    monkeypatch.setattr(
+        module,
+        'render_format_template_schema_summary_rows',
+        lambda report, output_label, output_status: [],
+    )
+    monkeypatch.setattr(
+        module,
+        'render_format_template_schema_success_detail',
+        lambda output_status, output_label: 'ok',
+    )
 
     output = tmp_path / 'report.json'
     exit_code = module.main(['--check', '--output', str(output)])
 
-    assert exit_code == 17
+    assert exit_code == 0
     assert captured == {
         'output': output,
         'check': True,

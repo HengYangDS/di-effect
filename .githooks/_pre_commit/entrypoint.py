@@ -7,6 +7,7 @@
 from pathlib import Path
 from typing import Sequence
 
+import _hook.repo.loading as repo_loading
 from _hook.repo.surfaces.settings import load_repo_hook_settings_module
 
 import _pre_commit.runtime.control as pre_commit_control
@@ -17,7 +18,6 @@ from _pre_commit.runtime.bootstrap import _PreCommitEntrypointConfig
 # Types and Constants
 # ============================================================================
 
-_PRE_COMMIT_HOOK_ROOT = Path(__file__).resolve().parents[2]
 _DOCKER_GATE_SERVICE = 'gate-dev'
 _PRE_COMMIT_FAST_CONFIG_RELATIVE = Path('.pre-commit-fast.yaml')
 _SCOPED_PRE_COMMIT_RUNNER_TOOL_ID = 'repo.pre-commit.scoped'
@@ -106,7 +106,7 @@ def _pre_commit_profile_forces_root_artifact_check() -> bool:
 def _build_pre_commit_entrypoint_config() -> _PreCommitEntrypointConfig:
     """Return the stable entrypoint projection for pre-commit runtime bootstrap."""
     return _PreCommitEntrypointConfig(
-        hook_root=_PRE_COMMIT_HOOK_ROOT,
+        hook_root=repo_loading.REPO_ROOT,
         docker_gate_service=_DOCKER_GATE_SERVICE,
         fast_config_relative=_PRE_COMMIT_FAST_CONFIG_RELATIVE,
         scoped_pre_commit_runner_tool_id=_SCOPED_PRE_COMMIT_RUNNER_TOOL_ID,

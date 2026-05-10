@@ -42,7 +42,7 @@ def test_hook_branch_cleanup_delegates_to_workspace_runtime(
     assert module.run_branch_cleanup(quiet_default=True) == 7
     assert calls == [
         (
-            module._REPO_ROOT,  # noqa: SLF001
+            module.repo_loading.REPO_ROOT,
             {
                 'dry_run': False,
                 'quiet': True,

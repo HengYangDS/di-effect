@@ -45,6 +45,7 @@ from di_effect_tooling.repo.compliance.reporting.sources import (
 from di_effect_tooling.repo.compliance.reporting.sources import (
     compute_compliance_report_output_fingerprint,
 )
+from di_effect_tooling.repo.compliance.reporting.sources import compute_compliance_report_repo_state
 from di_effect_tooling.repo.compliance.reporting.sources import write_compliance_report
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.runtime.shape import optional_text
@@ -147,7 +148,8 @@ def run(args: DynamicValue, *, root: Optional[Path] = None) -> int:
                 'outputs': compute_compliance_report_output_fingerprint(
                     base_root,
                     Path(args.output),
-                )
+                ),
+                'repo_state': compute_compliance_report_repo_state(base_root),
             },
         )
         exit_code = result

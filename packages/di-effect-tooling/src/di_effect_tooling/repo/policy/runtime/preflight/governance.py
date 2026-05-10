@@ -11,6 +11,7 @@ Boundary: Probe governance caches only; evidence emission stays outside this mod
 
 from pathlib import Path
 from typing import Dict
+from typing import Optional
 
 import di_effect_tooling.docs.docos.registry.cache as registry_sync_cache
 import di_effect_tooling.docs.docos.registry.sync as registry_sync
@@ -155,23 +156,7 @@ def compliance_report_preflight_cache_hit(
     payload = resolve_probe_payload(step, step_env, spec=_COMPLIANCE_REPORT_PROBE)
     if payload is None:
         return False
-    output_path = None
-    index = 0
-    tokens = list(payload)
-    while index < len(tokens):
-        arg_value = str(tokens[index])
-        if arg_value == '--output':
-            if index + 1 >= len(tokens):
-                return False
-            output_path = Path(str(tokens[index + 1]))
-            index += 2
-            continue
-        if arg_value.startswith('--output='):
-            output_path = Path(arg_value.split('=', 1)[1])
-            index += 1
-            continue
-        return False
-    output_path = output_path or compliance_report.DEFAULT_OUTPUT_REL
+    output_path = _compliance_report_output_path(payload)
     if output_path is None:
         return False
     output_fingerprint = compliance_report.compute_compliance_report_output_fingerprint(
@@ -180,13 +165,28 @@ def compliance_report_preflight_cache_hit(
     )
     if output_fingerprint is None:
         return False
-    return bound_cache_entry_matches(
-        root,
+    cache_context = CommandCacheContext(
+        step_command(step),
         step_env,
-        binding=_COMPLIANCE_REPORT_PROBE.binding,
-        load_entries=load_cache_entries,
-        key=compliance_report.CACHE_KEY,
-        fingerprint=compliance_report.compute_compliance_report_fingerprint(root),
+        _COMPLIANCE_REPORT_PROBE.binding,
+    )
+    if not cache_context.enabled():
+        return False
+    cache_entries = cache_context.entries(root, load_entries=load_cache_entries)
+    if _compliance_report_repo_state_cache_hit(
+        root,
+        step_env=step_env,
+        cache_entries=cache_entries,
+        output_fingerprint=output_fingerprint,
+    ):
+        return True
+    fingerprint = compliance_report.compute_compliance_report_fingerprint(root)
+    if not fingerprint:
+        return False
+    return cache_entry_matches(
+        cache_entries,
+        compliance_report.CACHE_KEY,
+        fingerprint,
         outputs=output_fingerprint,
     )
 
@@ -216,6 +216,33 @@ def text_boundary_preflight_cache_hit(
     )
 
 
+def command_literals_preflight_cache_hit(
+    root: Path,
+    step: dict,
+    step_env: Dict[str, str],
+) -> bool:
+    """Return whether command-literal validation can be skipped because cache is fresh."""
+    payload = resolve_probe_payload(step, step_env, spec=_COMMAND_LITERALS_PROBE)
+    if payload is None or payload:
+        return False
+    cache_context = CommandCacheContext(
+        step_command(step),
+        step_env,
+        _COMMAND_LITERALS_PROBE.binding,
+    )
+    if not cache_context.enabled():
+        return False
+    cache_entries = cache_context.entries(root, load_entries=load_cache_entries)
+    cached = mapping_or_empty(cache_entries.get(command_literals.CACHE_KEY))
+    repo_state = command_literals.compute_command_literal_repo_state(root, env=step_env)
+    if repo_state is not None and cached.get('repo_state') == repo_state:
+        return True
+    fingerprint = command_literals.compute_command_literal_fingerprint(root)
+    if not fingerprint:
+        return False
+    return cache_entry_matches(cache_entries, command_literals.CACHE_KEY, fingerprint)
+
+
 def convergence_shape_preflight_cache_hit(
     root: Path,
     step: dict,
@@ -243,6 +270,49 @@ def convergence_shape_preflight_cache_hit(
 
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _compliance_report_output_path(payload: object) -> Optional[Path]:
+    if not isinstance(payload, (list, tuple)):
+        return None
+    output_path = None
+    index = 0
+    tokens = [str(item) for item in payload]
+    while index < len(tokens):
+        arg_value = str(tokens[index])
+        if arg_value == '--output':
+            if index + 1 >= len(tokens):
+                return None
+            output_path = Path(str(tokens[index + 1]))
+            index += 2
+            continue
+        if arg_value.startswith('--output='):
+            output_path = Path(arg_value.split('=', 1)[1])
+            index += 1
+            continue
+        return None
+    return output_path or compliance_report.DEFAULT_OUTPUT_REL
+
+
+def _compliance_report_repo_state_cache_hit(
+    root: Path,
+    *,
+    step_env: Dict[str, str],
+    cache_entries: Dict[str, object],
+    output_fingerprint: Dict[str, str],
+) -> bool:
+    cached = mapping_or_empty(cache_entries.get(compliance_report.CACHE_KEY))
+    repo_state = compliance_report.compute_compliance_report_repo_state(root, env=step_env)
+    return (
+        repo_state is not None
+        and cached.get('repo_state') == repo_state
+        and cached.get('outputs') == output_fingerprint
+    )
+
+
+# ============================================================================
 # Module State
 # ============================================================================
 
@@ -253,12 +323,7 @@ OPENSPEC_ARTIFACT_PATHS_PREFLIGHT_CACHE_HIT = EntrypointCacheHitCheck(
     'compute_fingerprint',
     allow_payload=True,
 )
-COMMAND_LITERALS_PREFLIGHT_CACHE_HIT = EntrypointCacheHitCheck(
-    _COMMAND_LITERALS_PROBE,
-    command_literals.CACHE_KEY,
-    command_literals,
-    'compute_command_literal_fingerprint',
-)
+COMMAND_LITERALS_PREFLIGHT_CACHE_HIT = command_literals_preflight_cache_hit
 SEMANTIC_IDENTIFIER_REVIEW_PREFLIGHT_CACHE_HIT = EntrypointCacheHitCheck(
     _SEMANTIC_IDENTIFIER_REVIEW_PROBE,
     identifier_review_cache.CACHE_KEY,

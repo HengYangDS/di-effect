@@ -10,18 +10,12 @@ Boundary: CLI option binding and report emission only; inspection logic lives in
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_tooling.cli.reporting.checks.command_lifecycle import parsed_check_main
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_issue_check
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.parsing.arguments import compact_namespace_parser
 from di_effect_tooling.repo.policy.checks.surfaces.cli._framework.policy import (
     CLI_FRAMEWORK_DEFAULT_PATHS,
 )
@@ -40,39 +34,20 @@ from di_effect_tooling.repo.policy.checks.surfaces.cli.framework import (
 )
 from di_effect_tooling.repo.runtime.arguments.access import namespace_optional_str
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
+from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 from di_effect_tooling.repo.runtime.arguments.sequences import namespace_str_list
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
-# CLI
+# Types and Constants
 # ============================================================================
 
-app = typer.Typer(
-    help='Ensure CLI modules avoid argparse and direct click/typer imports.',
-    add_completion=False,
+CHECK_USAGE = (
+    build_command_plane_tool_text('repo.check.cli.framework') + ' [--root PATH] [--path PATH]...'
 )
-
-ROOT_OPT = typer.Option(None, '--root', help='Repo root to inspect (default: auto-detect).')
-
-PATHS_OPT = typer.Option(
-    None,
-    '--path',
-    help='Paths to inspect (defaults to {}).'.format(', '.join(CLI_FRAMEWORK_DEFAULT_PATHS)),
-)
-
-
-@app.command()
-def run(
-    ctx: typer.Context,
-    root: Optional[str] = ROOT_OPT,
-    paths: Optional[List[str]] = PATHS_OPT,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-) -> int:
-    """Run the CLI framework check."""
-    return run_local_prepared_command(locals(), runner=_run_cli_framework_import_check)
-
 
 # ============================================================================
 # Private Helpers
@@ -106,7 +81,17 @@ def _framework_issues(root: Path, pathspecs: Sequence[str]) -> Tuple[str, ...]:
 
 
 # ============================================================================
-# Main
+# Module State
 # ============================================================================
 
-main = typer_app_main(app)
+main = parsed_check_main(
+    CHECK_TITLE,
+    usage=CHECK_USAGE,
+    description='Ensure CLI modules avoid argparse and direct click/typer imports.',
+    parse_args=compact_namespace_parser(
+        value_options={'--root': 'root'},
+        append_value_options={'--path': 'paths'},
+        defaults={'root': None, 'paths': ()},
+    ),
+    run_check=lambda args: _run_cli_framework_import_check(require_runtime_namespace(args)),
+)

@@ -31,6 +31,7 @@ from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_CONFIG
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_SCOPE
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_VALE_CONFIG
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_VALE_SCOPE
+from di_effect_tooling.repo.runtime.changed_scope.repo_state import compute_globbed_repo_state
 
 # ============================================================================
 # Types and Constants
@@ -117,21 +118,64 @@ def compute_fingerprint(
     return fingerprint_tokens(tokens)
 
 
+def compute_repo_state(
+    root: Path,
+    *,
+    modes: Sequence[str],
+    ruff_config: str = str(QUALITY_STRICT_RUFF_CONFIG),
+    markdownlint_config: str = str(QUALITY_STRICT_MARKDOWNLINT_CONFIG),
+    mdformat_config: str = str(QUALITY_STRICT_MDFORMAT_CONFIG),
+    vale_config: str = str(QUALITY_STRICT_VALE_CONFIG),
+) -> Optional[Dict[str, str]]:
+    """Return a cheap repo-state summary for strict-audit cache hits."""
+    selected_modes = _normalize_modes(modes)
+    state = compute_globbed_repo_state(
+        root,
+        path_globs=_repo_state_globs(selected_modes),
+    )
+    if state is None:
+        return None
+    runtime = fingerprint_tokens(
+        (
+            'strict-audits-runtime',
+            str(CACHE_VERSION),
+            *selected_modes,
+            *_path_tokens(root, _ENV_FINGERPRINT_SOURCES),
+            *_config_tokens(
+                root,
+                selected_modes,
+                ruff_config,
+                markdownlint_config,
+                mdformat_config,
+                vale_config,
+            ),
+            *_tool_tokens(selected_modes),
+        )
+    )
+    if not runtime:
+        return None
+    return {**state, 'runtime': runtime}
+
+
 def update_strict_audit_cache(
     *,
     cache_path: Optional[Path],
     cache_entries: Optional[Dict[str, object]],
     key: str,
     fingerprint: Optional[str],
+    extra: Optional[Mapping[str, object]] = None,
 ) -> None:
     """Persist a clean strict-audit fingerprint."""
+    entry_extra: Dict[str, object] = {'timestamp': int(time.time())}
+    if extra:
+        entry_extra.update(dict(extra))
     workflow_cache.save_cache_fingerprint(
         path=cache_path,
         entries=cache_entries,
         key=key,
         fingerprint=fingerprint,
         version=CACHE_VERSION,
-        extra={'timestamp': int(time.time())},
+        extra=entry_extra,
     )
 
 
@@ -199,6 +243,15 @@ def _scope_tokens(root: Path, modes: Sequence[str]) -> Tuple[str, ...]:
                 _scoped_file_tokens(root, QUALITY_STRICT_VALE_SCOPE, suffixes=_MARKDOWN_SUFFIXES)
             )
     return tuple(tokens)
+
+
+def _repo_state_globs(modes: Sequence[str]) -> Tuple[str, ...]:
+    globs = []
+    if 'ruff' in modes:
+        globs.extend(('**/*.py', '**/*.pyi'))
+    if bool(set(modes) & _MARKDOWN_MODES):
+        globs.append('**/*.md')
+    return tuple(globs or ('**',))
 
 
 def _scoped_file_tokens(

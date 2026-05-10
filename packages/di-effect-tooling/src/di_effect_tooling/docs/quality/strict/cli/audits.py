@@ -170,12 +170,13 @@ def run_strict_audits(args: object, *, root: Optional[Path] = None) -> int:
                 mode=str(row.get('mode') or ''),
             )
     _emit_summary(rows)
-    if cache_enabled and exit_code == 0:
+    if cache_enabled and exit_code == 0 and executed_rows:
         strict_audit_cache.update_strict_audit_cache(
             cache_path=cache_path,
             cache_entries=cache_entries,
             key=cache_key,
             fingerprint=_cache_fingerprint(root_path, args=args, modes=modes),
+            extra=_cache_extra(root_path, args=args, modes=modes),
         )
     return exit_code
 
@@ -210,6 +211,25 @@ def _cache_fingerprint(root: Path, *, args: object, modes: Sequence[str]) -> Opt
     )
 
 
+def _cache_repo_state(root: Path, *, args: object, modes: Sequence[str]) -> Optional[dict]:
+    """Return the strict-audit repo-state cache summary for current runtime inputs."""
+    return strict_audit_cache.compute_repo_state(
+        root,
+        modes=modes,
+        ruff_config=str(getattr(args, 'ruff_config', QUALITY_STRICT_RUFF_CONFIG)),
+        markdownlint_config=str(
+            getattr(args, 'markdownlint_config', QUALITY_STRICT_MARKDOWNLINT_CONFIG)
+        ),
+        mdformat_config=str(getattr(args, 'mdformat_config', QUALITY_STRICT_MDFORMAT_CONFIG)),
+        vale_config=str(getattr(args, 'vale_config', QUALITY_STRICT_VALE_CONFIG)),
+    )
+
+
+def _cache_extra(root: Path, *, args: object, modes: Sequence[str]) -> dict:
+    repo_state = _cache_repo_state(root, args=args, modes=modes)
+    return {} if repo_state is None else {'repo_state': repo_state}
+
+
 def _mode_cache_hit(
     cache_entries: Optional[dict],
     *,
@@ -219,6 +239,14 @@ def _mode_cache_hit(
 ) -> bool:
     """Return whether one strict audit mode has a fresh clean cache entry."""
     key = strict_audit_cache.cache_key([mode])
+    repo_state = _cache_repo_state(root, args=args, modes=[mode])
+    cached = (cache_entries or {}).get(key)
+    if (
+        isinstance(cached, dict)
+        and repo_state is not None
+        and cached.get('repo_state') == repo_state
+    ):
+        return True
     fingerprint = _cache_fingerprint(root, args=args, modes=[mode])
     return strict_audit_cache.cache_hit(
         cache_entries,
@@ -242,6 +270,7 @@ def _update_mode_cache(
         cache_entries=cache_entries,
         key=strict_audit_cache.cache_key([mode]),
         fingerprint=fingerprint,
+        extra=_cache_extra(root, args=args, modes=[mode]),
     )
 
 

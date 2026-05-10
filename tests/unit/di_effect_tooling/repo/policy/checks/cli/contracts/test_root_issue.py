@@ -18,7 +18,6 @@ from typing import Optional
 from typing import Tuple
 
 import pytest
-from typer.testing import CliRunner
 
 import di_effect_tooling.cli.reporting.checks.rendering as rendering_module
 from di_effect_compat.runtime.attrs import evolve
@@ -558,8 +557,9 @@ def test_declared_scoped_issue_cli_emits_help_without_scanning(
     case: ScopedIssueCliCase,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """A declared scoped issue check lets Typer render help before invoking the collector."""
+    """A declared scoped issue check emits usage before invoking the collector."""
     module = import_module(case.module_path)
+    reports = capture_reports(monkeypatch)
 
     def _blocked_collect(*_args: object, **_kwargs: object) -> NoReturn:  # noqa: ANN002, ANN003
         raise AssertionError('collector should not run for help')
@@ -568,7 +568,7 @@ def test_declared_scoped_issue_cli_emits_help_without_scanning(
         module, 'CLI_CHECK', evolve(module.CLI_CHECK, collect_result=_blocked_collect)
     )
 
-    result = CliRunner().invoke(module.app, ['--help'])
+    assert module.main(['--help']) == 0
 
-    assert result.exit_code == 0
-    assert '--changed-only' in result.output
+    assert_usage_report(reports, module)
+    assert '--changed-only' in reports[0][0]

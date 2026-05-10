@@ -17,7 +17,7 @@ import di_effect_tooling.repo.module.cache_inputs as module_dependency_cache_inp
 import di_effect_tooling.repo.module.dependency_policy as module_dependency_contracts
 import di_effect_tooling.repo.policy.contracts.dependencies.modules as module_dependency_policy
 import di_effect_tooling.repo.policy.scope.targets as policy_targets
-from di_effect_tooling.cli.reporting.checks.command_lifecycle import changed_scope_check_main
+from di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope import changed_scope_check_main
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip

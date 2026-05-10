@@ -25,7 +25,7 @@ from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import read_text_lines
 from di_effect_stdlib.runtime.time import utc_now_iso
-from di_effect_tooling.cli.reporting.checks.command_lifecycle import changed_scope_check_main
+from di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope import changed_scope_check_main
 from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
 from di_effect_tooling.cli.runtime_support.parsing.changed_scope import ChangedScopeCliArgs

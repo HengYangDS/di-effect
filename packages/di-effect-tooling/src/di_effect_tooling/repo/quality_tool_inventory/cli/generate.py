@@ -105,6 +105,9 @@ def _run(args: RuntimeNamespace) -> int:
         compute_quality_tool_inventory_output_fingerprints,
     )
     from di_effect_tooling.repo.quality_tool_inventory.runtime.artifacts import (
+        compute_quality_tool_inventory_repo_state,
+    )
+    from di_effect_tooling.repo.quality_tool_inventory.runtime.artifacts import (
         write_quality_tool_inventory_artifacts,
     )
 
@@ -171,7 +174,8 @@ def _run(args: RuntimeNamespace) -> int:
                 root,
                 output_json=output,
                 output_md=output_md,
-            )
+            ),
+            'repo_state': compute_quality_tool_inventory_repo_state(root),
         },
     )
 

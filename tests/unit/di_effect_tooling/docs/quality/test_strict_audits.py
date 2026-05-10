@@ -157,6 +157,60 @@ def test_run_strict_audits_skips_when_cache_is_fresh(
     assert result == 0
 
 
+def test_run_strict_audits_skips_when_repo_state_is_fresh(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    cache_path = tmp_path / 'strict_audits.json'
+    cache_key = strict_audit_cache.cache_key(['ruff'])
+    repo_state = {'head': 'abc', 'dirty': 'def', 'runtime': 'ghi'}
+    write_json_document(
+        cache_path,
+        {
+            'version': strict_audit_cache.CACHE_VERSION,
+            'entries': {cache_key: {'repo_state': repo_state}},
+        },
+        indent=2,
+        sort_keys=True,
+        encoding='utf-8',
+        ensure_parent=True,
+    )
+    monkeypatch.setattr(
+        strict_audit_cache,
+        'compute_repo_state',
+        lambda *_args, **_kwargs: repo_state,
+    )
+    monkeypatch.setattr(
+        strict_audit_cache,
+        'compute_fingerprint',
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            AssertionError('strict audit fingerprint should not run on repo-state hit')
+        ),
+    )
+
+    def _run_mode_should_not_run(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError('strict audit mode should be skipped on repo-state hit')
+
+    monkeypatch.setattr(strict_audits, '_run_mode', _run_mode_should_not_run)
+
+    result = strict_audits.run_strict_audits(
+        TestNamespace(
+            mode=['ruff'],
+            refresh_baselines=False,
+            continue_on_failure=False,
+            ruff_config='ruff.toml',
+            markdownlint_config='markdownlint.yaml',
+            mdformat_config='mdformat.toml',
+            vale_config='vale.ini',
+            cache=True,
+            cache_path=str(cache_path),
+        ),
+        root=tmp_path,
+    )
+
+    assert result == 0
+
+
 def test_run_strict_audits_skips_cached_mode_only(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

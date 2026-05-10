@@ -700,6 +700,40 @@ def test_build_cli_inventory_prefers_public_command_plane_entry(
     )
 
 
+def test_filter_cli_inventory_entries_treats_registry_targets_as_global() -> None:
+    entries = [
+        CliEntry('di-effect repo demo', 'Demo command.', 'packages/demo/cli.py'),
+        CliEntry('di-effect docs demo', 'Docs command.', 'packages/docs/cli.py'),
+    ]
+
+    filtered = build_mod.filter_cli_inventory_entries(
+        entries,
+        repo_root(),
+        [
+            Path(
+                'packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json'
+            )
+        ],
+    )
+
+    assert filtered == entries
+
+
+def test_filter_cli_inventory_entries_matches_deleted_file_targets() -> None:
+    entries = [
+        CliEntry('di-effect repo demo', 'Demo command.', 'packages/demo/deleted.py'),
+        CliEntry('di-effect docs demo', 'Docs command.', 'packages/docs/live.py'),
+    ]
+
+    filtered = build_mod.filter_cli_inventory_entries(
+        entries,
+        repo_root(),
+        [Path('packages/demo/deleted.py')],
+    )
+
+    assert filtered == [entries[0]]
+
+
 def test_resolve_command_plane_source_path_prefers_canonical_source_for_command_module() -> None:
     root = repo_root()
 

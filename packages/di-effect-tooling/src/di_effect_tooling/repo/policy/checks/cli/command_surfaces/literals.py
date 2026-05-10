@@ -9,15 +9,20 @@ Boundary: CLI declaration only; inspection logic lives in package runtime.
 # Imports
 # ============================================================================
 
+from pathlib import Path
+from typing import Optional
+
 import di_effect_tooling.repo.policy.checks.surfaces.command_surfaces.literals as command_literals
-from di_effect_tooling.cli.reporting.checks.issue_check_apps import scoped_issue_check_app
 from di_effect_tooling.cli.reporting.checks.result.cache import FingerprintIssueCheckCache
 from di_effect_tooling.cli.reporting.checks.root_issue_check import ScopedIssueCheck
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.reporting.checks.root_issue_check import scoped_issue_check_main
 from di_effect_tooling.repo.policy.checks.surfaces.command_surfaces.literals import CHECK_HINT
 from di_effect_tooling.repo.policy.checks.surfaces.command_surfaces.literals import CHECK_TITLE
 from di_effect_tooling.repo.policy.checks.surfaces.command_surfaces.literals import (
     collect_command_literal_check_result,
+)
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
 )
 
 # ============================================================================
@@ -43,7 +48,28 @@ def _cache_for_args(args: object) -> FingerprintIssueCheckCache:
             base=base,
             head=head,
         ),
+        save_extra_provider=lambda root: _cache_extra(
+            root,
+            paths=paths,
+            changed_only=changed_only,
+            base=base,
+            head=head,
+        ),
     )
+
+
+def _cache_extra(
+    root: Path,
+    *,
+    paths: object,
+    changed_only: bool,
+    base: object,
+    head: object,
+) -> Optional[dict]:
+    if paths or changed_only or base or head:
+        return None
+    repo_state = command_literals.compute_command_literal_repo_state(root)
+    return None if repo_state is None else {'repo_state': repo_state}
 
 
 CLI_CHECK = ScopedIssueCheck(
@@ -52,13 +78,20 @@ CLI_CHECK = ScopedIssueCheck(
     hint=CHECK_HINT,
     cache_provider=_cache_for_args,
 )
-app = scoped_issue_check_app(
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+main = scoped_issue_check_main(
+    CHECK_TITLE,
     lambda: CLI_CHECK,
-    help_text='Check hard-coded command literals policy.',
+    usage=build_command_plane_tool_text(
+        'repo.check.policy.command-literals',
+        '[--changed-only]',
+        '[--base REF]',
+        '[--head REF]',
+        '[PATH ...]',
+    ),
+    description='Check hard-coded command literals policy.',
 )
-
-# ============================================================================
-# Main
-# ============================================================================
-
-main = typer_app_main(app)

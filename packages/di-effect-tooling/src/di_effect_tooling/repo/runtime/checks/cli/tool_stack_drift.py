@@ -19,7 +19,7 @@ from di_effect_compat.runtime.attrs import frozen
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text_lines
-from di_effect_tooling.cli.reporting.checks.command_lifecycle import changed_scope_check_main
+from di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope import changed_scope_check_main
 from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
 from di_effect_tooling.cli.runtime_support.parsing.changed_scope import ChangedScopeCliArgs

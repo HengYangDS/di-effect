@@ -89,28 +89,24 @@ def _assert_bootstrapped_entrypoint_shape(
     module = _parse_module(rel_path)
     body = _body_without_docstring(module)
 
-    assert len(body) == 6
-    sys_import, pathlib_import, root_assign, main_node, helper_node, guard_node = body
-    assert isinstance(sys_import, ast.Import)
-    assert [alias.name for alias in sys_import.names] == ['sys']
-    assert isinstance(pathlib_import, ast.ImportFrom)
-    assert pathlib_import.module == 'pathlib'
-    assert [alias.name for alias in pathlib_import.names] == ['Path']
-    assert isinstance(root_assign, ast.Assign)
-    assert isinstance(root_assign.targets[0], ast.Name)
-    assert root_assign.targets[0].id == '_REPO_ROOT'
+    assert len(body) == 3
+    repo_loading_import, main_node, guard_node = body
+    assert isinstance(repo_loading_import, ast.Import)
+    assert [(alias.name, alias.asname) for alias in repo_loading_import.names] == [
+        ('_hook.repo.loading', 'repo_loading')
+    ]
     assert isinstance(main_node, ast.FunctionDef)
     assert main_node.name == 'main'
-    assert isinstance(helper_node, ast.FunctionDef)
-    assert helper_node.name == '_ensure_repo_import_paths'
 
     main_body = _statements_without_docstring(list(main_node.body))
     assert len(main_body) == 3
     bootstrap_call, import_node, return_node = main_body
     assert isinstance(bootstrap_call, ast.Expr)
     assert isinstance(bootstrap_call.value, ast.Call)
-    assert isinstance(bootstrap_call.value.func, ast.Name)
-    assert bootstrap_call.value.func.id == '_ensure_repo_import_paths'
+    assert isinstance(bootstrap_call.value.func, ast.Attribute)
+    assert bootstrap_call.value.func.attr == 'ensure_repo_import_paths'
+    assert isinstance(bootstrap_call.value.func.value, ast.Name)
+    assert bootstrap_call.value.func.value.id == 'repo_loading'
     assert isinstance(import_node, ast.ImportFrom)
     assert import_node.level == 0
     assert import_node.module == target_module

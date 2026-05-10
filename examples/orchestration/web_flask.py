@@ -18,8 +18,8 @@ from examples.orchestration._web_flask.runner import run_web_flask_demo
 # ============================================================================
 
 
-def main() -> int:
-    """Exercise the app without a server."""
+def main() -> object:
+    """Run the example."""
     return run_web_flask_demo()
 
 

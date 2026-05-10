@@ -15,7 +15,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.cli.reporting.checks.command_lifecycle import changed_scope_check_main
+from di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope import changed_scope_check_main
 from di_effect_tooling.cli.reporting.checks.root_issue_check import ScopedIssueCheck
 from di_effect_tooling.git.commands.changes import git_changed_files
 from di_effect_tooling.git.commands.changes import resolve_diff_base

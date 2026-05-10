@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.docs.quality.strict.cache as strict_audit_cache
+import di_effect_tooling.repo.policy.checks.surfaces.rendering.json as json_rendering
 import di_effect_tooling.repo.policy.runtime.preflight.quality.checks as module
 from tests._json import write_json_mapping_file
 from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import preflight_cache_env
@@ -34,6 +35,53 @@ def test_strict_audits_preflight_cache_hit(
     )
     monkeypatch.setattr(
         strict_audit_cache, 'compute_fingerprint', lambda *_args, **_kwargs: 'fresh'
+    )
+
+    assert module.strict_audits_preflight_cache_hit(
+        tmp_path,
+        {
+            'command': [
+                'di-effect',
+                'repo',
+                'check',
+                'quality',
+                'strict-audits',
+                '--mode',
+                'ruff',
+            ],
+        },
+        preflight_cache_env(
+            cache_path,
+            enabled_env=strict_audit_cache.CACHE_ENV,
+            path_env=strict_audit_cache.CACHE_PATH_ENV,
+        ),
+    )
+
+
+def test_strict_audits_preflight_repo_state_hit_avoids_full_fingerprint(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    repo_state = {'head': 'abc', 'dirty': 'def', 'runtime': 'ghi'}
+    cache_path = tmp_path / 'strict_audits.json'
+    cache_key = strict_audit_cache.cache_key(['ruff'])
+    write_preflight_cache_hit(
+        cache_path,
+        version=strict_audit_cache.CACHE_VERSION,
+        key=cache_key,
+        entry_extra={'repo_state': repo_state},
+    )
+    monkeypatch.setattr(
+        strict_audit_cache,
+        'compute_repo_state',
+        lambda *_args, **_kwargs: repo_state,
+    )
+    monkeypatch.setattr(
+        strict_audit_cache,
+        'compute_fingerprint',
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            AssertionError('strict audit fingerprint should not run on repo-state hit')
+        ),
     )
 
     assert module.strict_audits_preflight_cache_hit(
@@ -95,4 +143,40 @@ def test_strict_audits_preflight_cache_miss_when_disabled(tmp_path: Path) -> Non
         tmp_path,
         {'command': ['di-effect', 'repo', 'check', 'quality', 'strict-audits']},
         {},
+    )
+
+
+def test_json_rendering_preflight_repo_state_hit_avoids_full_fingerprint(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    repo_state = {'head': 'abc', 'dirty': 'def'}
+    cache_path = tmp_path / 'json_rendering.json'
+    write_preflight_cache_hit(
+        cache_path,
+        version=json_rendering.CACHE_VERSION,
+        key=json_rendering.CACHE_KEY,
+        entry_extra={'repo_state': repo_state},
+    )
+    monkeypatch.setattr(
+        json_rendering,
+        'compute_json_rendering_repo_state',
+        lambda _root, env=None: repo_state,
+    )
+    monkeypatch.setattr(
+        json_rendering,
+        'compute_json_rendering_fingerprint',
+        lambda _root, **_kwargs: (_ for _ in ()).throw(
+            AssertionError('JSON-rendering fingerprint should not run on repo-state hit')
+        ),
+    )
+
+    assert module.json_rendering_preflight_cache_hit(
+        tmp_path,
+        {'command': ['di-effect', 'repo', 'check', 'quality', 'json-rendering']},
+        preflight_cache_env(
+            cache_path,
+            enabled_env=json_rendering.CACHE_ENV,
+            path_env=json_rendering.CACHE_PATH_ENV,
+        ),
     )

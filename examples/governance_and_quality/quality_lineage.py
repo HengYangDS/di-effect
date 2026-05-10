@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 from di_effect_stdlib.logging.output import emit_payload_summary
 from examples.governance_and_quality._quality_lineage.runner import _run_quality_lineage_poc
 
@@ -14,8 +12,8 @@ from examples.governance_and_quality._quality_lineage.runner import _run_quality
 # ============================================================================
 
 
-def main() -> Dict[str, object]:
-    """Build the example summary payload."""
+def main() -> object:
+    """Run the example."""
     return _run_quality_lineage_poc()
 
 

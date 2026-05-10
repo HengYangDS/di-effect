@@ -11,8 +11,6 @@ Run: di-effect repo workflow data-platform examples
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 from di_effect_stdlib.logging.output import emit_payload_summary
 from examples.data_ingestion._database.demo import build_connector_demo
 
@@ -21,8 +19,8 @@ from examples.data_ingestion._database.demo import build_connector_demo
 # ============================================================================
 
 
-def main() -> Dict[str, object]:
-    """Build the example summary payload."""
+def main() -> object:
+    """Run the example."""
     return build_connector_demo()
 
 

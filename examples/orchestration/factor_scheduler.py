@@ -18,8 +18,8 @@ from examples.orchestration._factor_scheduler.runner import run_factor_scheduler
 # ============================================================================
 
 
-def main() -> int:
-    """Run the factor scheduler demo."""
+def main() -> object:
+    """Run the example."""
     return run_factor_scheduler_demo()
 
 

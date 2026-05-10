@@ -5,14 +5,7 @@
 # Imports
 # ============================================================================
 
-import sys
-from pathlib import Path
-
-# ============================================================================
-# Bootstrap
-# ============================================================================
-
-_REPO_ROOT = Path(__file__).resolve().parents[1]
+import _hook.repo.loading as repo_loading
 
 # ============================================================================
 # Public API
@@ -21,29 +14,10 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 
 def main() -> int:
     """Run post-rewrite cleanup with repository import roots available."""
-    _ensure_repo_import_paths()
+    repo_loading.ensure_repo_import_paths()
     from _branch_cleanup.entrypoint import run_branch_cleanup
 
     return int(run_branch_cleanup(quiet_default=True))
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _ensure_repo_import_paths() -> None:
-    """Prepend canonical repo import roots before loading the hook family."""
-    paths = [str(_REPO_ROOT)]
-    packages_dir = _REPO_ROOT / 'packages'
-    if packages_dir.is_dir():
-        for entry in sorted(packages_dir.iterdir()):
-            src = entry / 'src'
-            if src.is_dir():
-                paths.append(str(src))
-    for path in reversed(paths):
-        if path not in sys.path:
-            sys.path.insert(0, path)
 
 
 # ============================================================================

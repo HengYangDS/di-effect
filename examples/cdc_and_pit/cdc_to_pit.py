@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 from di_effect_stdlib.logging.output import emit_payload_summary
 from examples.cdc_and_pit._cdc_to_pit.runner import _build_cdc_pit_payload
 
@@ -14,8 +12,8 @@ from examples.cdc_and_pit._cdc_to_pit.runner import _build_cdc_pit_payload
 # ============================================================================
 
 
-def main() -> Dict[str, object]:
-    """Build the example summary payload."""
+def main() -> object:
+    """Run the example."""
     return _build_cdc_pit_payload()
 
 

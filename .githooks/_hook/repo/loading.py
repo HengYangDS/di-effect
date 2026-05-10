@@ -20,15 +20,15 @@ from typing import Tuple
 # Types and Constants
 # ============================================================================
 
-_REPO_ROOT = Path(__file__).resolve().parents[3]
-_PACKAGES_DIR = _REPO_ROOT / 'packages'
+REPO_ROOT = Path(__file__).resolve().parents[3]
+_PACKAGES_DIR = REPO_ROOT / 'packages'
 _STDLIB_TEXT_MODULE_NAME = 'di_effect_stdlib.io.text'
 _TOOLING_COMMANDS_MODULE_NAME = 'di_effect_tooling.process.commands.results.access'
 _MODULE_FILENAME_SUFFIX = '.py'
 _PACKAGE_INIT_FILENAME = '__init__.py'
 _REPO_IMPORT_PATHS = (
     tuple(
-        [str(_REPO_ROOT)]
+        [str(REPO_ROOT)]
         + [
             str(src)
             for entry in sorted(_PACKAGES_DIR.iterdir())
@@ -37,8 +37,18 @@ _REPO_IMPORT_PATHS = (
         ]
     )
     if _PACKAGES_DIR.is_dir()
-    else (str(_REPO_ROOT),)
+    else (str(REPO_ROOT),)
 )
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def ensure_repo_import_paths(root: Optional[Path] = None) -> None:
+    """Prepend canonical repo import roots for hook-side module loading."""
+    _prepend_repo_import_paths(root)
+
 
 # ============================================================================
 # Private Helpers
@@ -118,11 +128,7 @@ def _import_repo_module(import_name: str, *, root: Optional[Path] = None) -> Mod
 @contextmanager
 def _repo_import_scope(root: Optional[Path] = None) -> Iterator[None]:
     """Temporarily prepend canonical repo import roots for hook-side module loading."""
-    added: List[str] = []
-    for path in reversed(_repo_import_paths(root)):
-        if path not in sys.path:
-            sys.path.insert(0, path)
-            added.append(path)
+    added = _prepend_repo_import_paths(root)
     try:
         yield
     finally:
@@ -131,11 +137,21 @@ def _repo_import_scope(root: Optional[Path] = None) -> Iterator[None]:
                 sys.path.remove(path)
 
 
+def _prepend_repo_import_paths(root: Optional[Path] = None) -> List[str]:
+    """Prepend canonical repo import roots and return paths added by this call."""
+    added: List[str] = []
+    for path in reversed(_repo_import_paths(root)):
+        if path not in sys.path:
+            sys.path.insert(0, path)
+            added.append(path)
+    return added
+
+
 def _repo_import_paths(root: Optional[Path] = None) -> Tuple[str, ...]:
     """Return canonical repo import roots for hook-side module loading."""
     if root is None:
         return _REPO_IMPORT_PATHS
-    repo_root = (root or _REPO_ROOT).resolve()
+    repo_root = (root or REPO_ROOT).resolve()
     paths = [str(repo_root)]
     packages_dir = repo_root / 'packages'
     if not packages_dir.is_dir():

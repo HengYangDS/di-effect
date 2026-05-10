@@ -13,6 +13,7 @@ import re
 from pathlib import Path
 from typing import Iterable
 from typing import List
+from typing import Mapping
 from typing import Optional
 from typing import Sequence
 from typing import Set
@@ -64,6 +65,7 @@ from di_effect_tooling.repo.policy.checks.results import ScopedIssueResult
 from di_effect_tooling.repo.policy.contracts.fingerprint import (
     compute_path_fingerprint as fingerprint_path_fingerprint,
 )
+from di_effect_tooling.repo.runtime.changed_scope.repo_state import compute_globbed_repo_state
 from di_effect_tooling.repo.runtime.command_plane_registry.catalog import (
     iter_command_plane_group_specs,
 )
@@ -239,6 +241,21 @@ def compute_command_literal_fingerprint(
     return digest_tokens(('command_literals', str(CACHE_VERSION), scope_fingerprint))
 
 
+def compute_command_literal_repo_state(
+    root: Path,
+    *,
+    env: Optional[Mapping[str, str]] = None,
+) -> Optional[dict]:
+    """Return a cheap repo-state summary for full command-literal cache hits."""
+    return compute_globbed_repo_state(
+        root,
+        path_globs=_command_literal_repo_state_globs(),
+        exclude_globs=(RUNTIME_ARTIFACT_PREFIX + '**',),
+        static_paths=_command_literal_repo_state_static_paths(root),
+        env=env,
+    )
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -273,6 +290,20 @@ def _command_literal_fingerprint_paths(root: Path, scope_paths: Sequence[Path]) 
     for path in iter_cli_command_plane_registry_payload_paths():
         _add(path)
     return tuple(sorted(paths))
+
+
+def _command_literal_repo_state_globs() -> Tuple[str, ...]:
+    return tuple(f'**/*{suffix}' for suffix in SUPPORTED_SUFFIXES)
+
+
+def _command_literal_repo_state_static_paths(root: Path) -> Tuple[Path, ...]:
+    paths: List[Path] = [root / rel for rel in sorted(SCAN_EXACT_PATHS)]
+    paths.append(root / command_literals_policy.COMMAND_LITERALS_POLICY_PATH)
+    module_file = getattr(command_literals_policy, '__file__', None)
+    if module_file:
+        paths.append(Path(str(module_file)))
+    paths.extend(iter_cli_command_plane_registry_payload_paths())
+    return tuple(sorted({path.resolve() for path in paths}, key=lambda item: item.as_posix()))
 
 
 def _filter_scope_paths(candidates: Sequence[Optional[Path]], *, root: Path) -> Tuple[Path, ...]:

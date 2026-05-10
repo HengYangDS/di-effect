@@ -45,7 +45,7 @@ from di_effect_tooling.repo.runtime.skill_activation.model.scope import normaliz
 # Types and Constants
 # ============================================================================
 
-_DIFF_FILTER = 'ACMRT'
+_DIFF_FILTER = 'ACDMRT'
 _NULL_SHA = '0' * 40
 
 # ============================================================================

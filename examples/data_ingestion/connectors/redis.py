@@ -4,8 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 from di_effect_stdlib.logging.output import emit_payload_summary
 from examples.data_ingestion._redis_snapshot.runner import _build_redis_snapshot_payload
 
@@ -14,8 +12,8 @@ from examples.data_ingestion._redis_snapshot.runner import _build_redis_snapshot
 # ============================================================================
 
 
-def main() -> Dict[str, object]:
-    """Build the example summary payload."""
+def main() -> object:
+    """Run the example."""
     return _build_redis_snapshot_payload()
 
 

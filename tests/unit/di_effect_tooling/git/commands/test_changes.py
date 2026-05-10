@@ -118,14 +118,14 @@ def test_git_changed_files_skips_untracked_query_when_disabled() -> None:
         'diff',
         '--name-only',
         '--ignore-cr-at-eol',
-        '--diff-filter=ACMRT',
+        '--diff-filter=ACDMRT',
     ) in calls
     assert (
         'diff',
         '--name-only',
         '--ignore-cr-at-eol',
         '--cached',
-        '--diff-filter=ACMRT',
+        '--diff-filter=ACDMRT',
     ) in calls
     assert not any(args[:2] == ('ls-files', '--others') for args in calls)
 
@@ -181,6 +181,27 @@ def test_git_changed_files_can_bypass_bound_scope_for_explicit_working_tree() ->
         )
 
     assert files == ['tracked.py', 'tracked_cached.py', 'untracked.py']
+
+
+def test_git_changed_files_working_tree_scope_includes_deleted_paths() -> None:
+    _clear_changed_scope_cache()
+
+    def _fake_git_lines(_root: object, args: object) -> object:  # noqa: ANN001
+        if args[:2] == ['ls-files', '--others']:
+            return []
+        if '--cached' in args:
+            return ['deleted_staged.py']
+        return ['deleted_unstaged.py']
+
+    with patch.object(git_changes, '_git_lines', side_effect=_fake_git_lines):
+        files = git_changes.git_changed_files(
+            ROOT,
+            base=None,
+            head=None,
+            allow_bound_scope=False,
+        )
+
+    assert files == ['deleted_unstaged.py', 'deleted_staged.py']
 
 
 def test_git_changed_files_prefers_governance_facts_scope(

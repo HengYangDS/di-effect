@@ -60,6 +60,48 @@ def test_command_literals_preflight_cache_hit(
     )
 
 
+def test_command_literals_preflight_repo_state_hit_avoids_full_fingerprint(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    cache_path = tmp_path / 'command_literals.json'
+    repo_state = {'head': 'abc', 'dirty': 'def'}
+    write_preflight_cache_hit(
+        cache_path,
+        version=command_literals.CACHE_VERSION,
+        key=command_literals.CACHE_KEY,
+        entry_extra={'repo_state': repo_state},
+    )
+    monkeypatch.setattr(
+        command_literals,
+        'compute_command_literal_repo_state',
+        lambda _root, env=None: repo_state,
+    )
+    monkeypatch.setattr(
+        command_literals,
+        'compute_command_literal_fingerprint',
+        lambda _root: (_ for _ in ()).throw(
+            AssertionError('command literal fingerprint should not run on repo-state hit')
+        ),
+    )
+
+    assert module.COMMAND_LITERALS_PREFLIGHT_CACHE_HIT(
+        tmp_path,
+        {
+            'command': [
+                'python',
+                '-m',
+                'di_effect_tooling.repo.policy.checks.cli.command_surfaces.literals',
+            ],
+        },
+        preflight_cache_env(
+            cache_path,
+            enabled_env=command_literals.CACHE_ENV,
+            path_env=command_literals.CACHE_PATH_ENV,
+        ),
+    )
+
+
 def test_command_literals_preflight_miss_for_scoped_payload(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
@@ -105,6 +147,54 @@ def test_compliance_report_preflight_cache_hit(
         compliance_report,
         'compute_compliance_report_output_fingerprint',
         lambda _root, _output=compliance_report.DEFAULT_OUTPUT_REL: outputs,
+    )
+
+    assert module.compliance_report_preflight_cache_hit(
+        tmp_path,
+        {
+            'command': [
+                'python',
+                '-m',
+                'di_effect_tooling.repo.compliance.reporting.control',
+            ],
+        },
+        preflight_cache_env(
+            cache_path,
+            enabled_env=compliance_report.CACHE_ENV,
+            path_env=compliance_report.CACHE_PATH_ENV,
+        ),
+    )
+
+
+def test_compliance_report_preflight_repo_state_hit_avoids_full_fingerprint(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    cache_path = tmp_path / 'compliance_report.json'
+    outputs = {'report.json': 'digest'}
+    repo_state = {'head': 'abc', 'dirty': 'def'}
+    write_preflight_cache_hit(
+        cache_path,
+        version=compliance_report.CACHE_VERSION,
+        key=compliance_report.CACHE_KEY,
+        entry_extra={'outputs': outputs, 'repo_state': repo_state},
+    )
+    monkeypatch.setattr(
+        compliance_report,
+        'compute_compliance_report_repo_state',
+        lambda _root, env=None: repo_state,
+    )
+    monkeypatch.setattr(
+        compliance_report,
+        'compute_compliance_report_output_fingerprint',
+        lambda _root, _output=compliance_report.DEFAULT_OUTPUT_REL: outputs,
+    )
+    monkeypatch.setattr(
+        compliance_report,
+        'compute_compliance_report_fingerprint',
+        lambda _root: (_ for _ in ()).throw(
+            AssertionError('full compliance fingerprint should not run on repo-state hit')
+        ),
     )
 
     assert module.compliance_report_preflight_cache_hit(

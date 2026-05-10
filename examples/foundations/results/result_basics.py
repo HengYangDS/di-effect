@@ -32,9 +32,9 @@ from examples.foundations._result_basics.runner import run_result_basics_demo
 # ============================================================================
 
 
-def main() -> None:
-    """Demonstrate Result contract basics with comprehensive examples."""
-    run_result_basics_demo()
+def main() -> object:
+    """Run the example."""
+    return run_result_basics_demo()
 
 
 # ============================================================================

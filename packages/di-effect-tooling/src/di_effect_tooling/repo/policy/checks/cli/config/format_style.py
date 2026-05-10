@@ -13,7 +13,6 @@ from pathlib import Path
 from typing import List
 
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.reporting.checks.issue_check_apps import root_issue_check_app
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.config.format_style.engines.loading import int_value
@@ -179,10 +178,6 @@ def _check_ruff_config(issues: List[str], root: Path, style_python: dict) -> Non
 # ============================================================================
 
 CLI_CHECK: RootIssueCheck
-app = root_issue_check_app(
-    lambda: CLI_CHECK,
-    help_text='Check format-style SSOT consistency.',
-)
 CLI_CHECK = RootIssueCheck(
     'Format-style consistency',
     collect_issues=collect_format_style_issues,

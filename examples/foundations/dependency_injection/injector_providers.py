@@ -20,8 +20,8 @@ from examples.foundations._injector_providers.runner import run_injector_provide
 # ============================================================================
 
 
-def main() -> int:
-    """Demonstrate provider pattern."""
+def main() -> object:
+    """Run the example."""
     return run_injector_providers_demo()
 
 

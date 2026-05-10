@@ -13,24 +13,23 @@ Boundary: CLI binding only; package layout normalization lives in packaging help
 from pathlib import Path
 from typing import Iterable
 from typing import List
-from typing import Optional
 
 from di_effect_stdlib.io.text import read_text_optional
 from di_effect_tooling.cli.metadata.package import PACKAGE_METADATA_ERROR_EXIT_CODE
 from di_effect_tooling.cli.metadata.package import collect_package_records_or_raise
 from di_effect_tooling.cli.metadata.package import resolve_package_records_or_raise
+from di_effect_tooling.cli.reporting.checks.command_lifecycle import parsed_check_main
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.parsing.arguments import compact_namespace_parser
 from di_effect_tooling.packaging.pyproject_layout.normalization import load_ecosystem_order
 from di_effect_tooling.packaging.pyproject_layout.normalization import render_pyproject
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
+from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 from di_effect_tooling.repo.runtime.arguments.sequences import namespace_str_list
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
@@ -39,36 +38,10 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 CHECK_TITLE = 'Pyproject.toml layout'
 CHECK_HINT = 'run the SSOT pyproject formatter to restore canonical ordering and layout'
-
-# ============================================================================
-# CLI
-# ============================================================================
-
-app = typer.Typer(
-    help='Check package pyproject.toml layout against the canonical formatter.',
-    add_completion=False,
+CHECK_USAGE = (
+    build_command_plane_tool_text('repo.check.layout.package-pyproject')
+    + ' [--package NAME_OR_DIR]...'
 )
-
-PACKAGE_OPTION = typer.Option(
-    None,
-    '--package',
-    '-p',
-    help='Package name or directory (repeatable). Defaults to all packages.',
-)
-
-
-@app.command()
-def run(
-    ctx: typer.Context,
-    package: Optional[List[str]] = PACKAGE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-) -> int:
-    """Check package pyproject.toml layout against the canonical formatter."""
-    package = package or []
-    return run_local_prepared_command(locals(), runner=_run_package_pyproject_layout_check)
-
 
 # ============================================================================
 # Private Helpers
@@ -116,7 +89,16 @@ def _run_package_pyproject_layout_check(args: RuntimeNamespace) -> int:
 
 
 # ============================================================================
-# Main
+# Module State
 # ============================================================================
 
-main = typer_app_main(app)
+main = parsed_check_main(
+    CHECK_TITLE,
+    usage=CHECK_USAGE,
+    description='Check package pyproject.toml layout against the canonical formatter.',
+    parse_args=compact_namespace_parser(
+        append_value_options={'--package': 'package', '-p': 'package'},
+        defaults={'package': ()},
+    ),
+    run_check=lambda args: _run_package_pyproject_layout_check(require_runtime_namespace(args)),
+)

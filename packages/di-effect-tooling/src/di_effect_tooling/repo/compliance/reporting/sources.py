@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Callable
 from typing import Dict
 from typing import Iterable
+from typing import Mapping
 from typing import Optional
 from typing import Sequence
 
@@ -44,8 +45,12 @@ from di_effect_tooling.repo.policy.checks.surfaces.format.template_schema import
     build_format_template_schema_report,
 )
 from di_effect_tooling.repo.runtime.artifacts.writing.json_mapping import write_json_mapping_path
+from di_effect_tooling.repo.runtime.changed_scope.repo_state import compute_globbed_repo_state
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
+)
+from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
+    iter_cli_command_plane_registry_payload_paths,
 )
 from di_effect_tooling.runtime.shape import mapping_or_empty
 from di_effect_tooling.runtime.shape import mapping_sequence
@@ -157,6 +162,20 @@ def compute_compliance_report_output_fingerprint(
     if digest is None:
         return None
     return {path.as_posix(): digest}
+
+
+def compute_compliance_report_repo_state(
+    root: Path,
+    *,
+    env: Optional[Mapping[str, str]] = None,
+) -> Optional[Dict[str, str]]:
+    """Return a cheap repo-state summary for compliance-report preflight cache hits."""
+    return compute_globbed_repo_state(
+        root,
+        path_globs=_compliance_report_repo_state_globs(),
+        static_paths=_compliance_report_static_paths(root),
+        env=env,
+    )
 
 
 def write_compliance_report(
@@ -343,6 +362,30 @@ def _iter_compliance_report_fingerprint_paths(root: Path) -> Sequence[Path]:
     candidates.extend(_module_file_paths(__file__, format_template_schema, format_policy_state))
     candidates.extend(_module_file_paths(format_policy_exceptions))
     return _dedupe_paths(candidates)
+
+
+def _compliance_report_repo_state_globs() -> Sequence[str]:
+    suffixes = tuple(sorted(format_policy_state.EXT_ALLOWLIST))
+    return (*(f'**/*{suffix}' for suffix in suffixes), format_template_schema.TEMPLATE_GLOB)
+
+
+def _compliance_report_static_paths(root: Path) -> Sequence[Path]:
+    paths = [
+        root / rel
+        for rel in (
+            '.config/tooling/repo/format_selection.toml',
+            format_policy_exceptions.FORMAT_EXCEPTION_REGISTRY_PATH.as_posix(),
+            format_template_schema.SCHEMA_REL_PATH.as_posix(),
+            'resources/registry/resources.json',
+            'packages/di-effect-data/src/di_effect_data/ir/runtime.py',
+            'packages/di-effect-data/src/di_effect_data/ir/query.py',
+        )
+    ]
+    paths.extend(root / rel for rel in format_template_schema.DEFAULT_TEMPLATES)
+    paths.extend(root / rel for rel in iter_cli_command_plane_registry_payload_paths())
+    paths.extend(_module_file_paths(__file__, format_template_schema, format_policy_state))
+    paths.extend(_module_file_paths(format_policy_exceptions))
+    return _dedupe_paths(paths)
 
 
 def _filter_compliance_report_input_paths(root: Path, paths: Iterable[Path]) -> Sequence[Path]:

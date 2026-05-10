@@ -28,8 +28,8 @@ from examples.dsl_and_pipelines._pipeline_steps.runner import run_pipeline_steps
 # ============================================================================
 
 
-def main() -> int:
-    """Demonstrate step composition and dependencies."""
+def main() -> object:
+    """Run the example."""
     return run_pipeline_steps_demo()
 
 

@@ -19,24 +19,19 @@ from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
 from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
 from di_effect_stdlib.io.paths import stable_paths
+from di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope import changed_scope_check_main
 from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import BASE_SCAN_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import CHANGED_ONLY_PYTHON_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import HEAD_SCAN_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.parsing.changed_scope import ChangedScopeCliArgs
 from di_effect_tooling.repo.module_layout.checker import load_schema
 from di_effect_tooling.repo.module_layout.normalization.control import DEFAULT_SCHEMA_RELATIVE_PATH
 from di_effect_tooling.repo.module_layout.topology.targets.context import is_module_layout_target
-from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 from di_effect_tooling.repo.runtime.changed_scope.scope_materialization import (
     resolve_changed_scope_paths,
+)
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
 )
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -45,49 +40,28 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # ============================================================================
 
 CHECK_TITLE = 'Governed Python coverage'
-
-# ============================================================================
-# CLI
-# ============================================================================
-
-app = typer.Typer(
-    help='Check that Python files are covered by module-layout governance.',
-    add_completion=False,
+CHECK_USAGE = (
+    build_command_plane_tool_text('repo.check.layout.governed-python')
+    + ' [--changed-only] [--base REF] [--head REF]'
 )
-
-
-@app.command()
-def run(
-    ctx: typer.Context,
-    changed_only: bool = CHANGED_ONLY_PYTHON_OPTION,
-    base: Optional[str] = BASE_SCAN_OPTION,
-    head: Optional[str] = HEAD_SCAN_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-) -> int:
-    """Run the governed Python coverage check."""
-    return run_local_prepared_command(locals(), runner=_run_governed_python_check)
-
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _run_governed_python_check(args: object) -> int:
-    cli_args = require_runtime_namespace(args)
+def _run_governed_python_check(args: ChangedScopeCliArgs) -> int:
     root = repo_root()
     schema = load_schema(root / DEFAULT_SCHEMA_RELATIVE_PATH, root=root)
     targets = _resolve_target_files(
         root,
-        changed_only=bool(cli_args.changed_only),
-        base=cli_args.base,
-        head=cli_args.head,
+        changed_only=args.changed_only,
+        base=args.base,
+        head=args.head,
     )
     if targets is None:
         return 1
-    if cli_args.changed_only and not targets:
+    if args.changed_only and not targets:
         emit_check_skip(CHECK_TITLE, reason='no changed Python files')
         return 0
     issues = _collect_ungoverned_python_files(root, schema, targets=targets)
@@ -166,7 +140,13 @@ def _collect_ungoverned_python_files(
 
 
 # ============================================================================
-# Main
+# Module State
 # ============================================================================
 
-main = typer_app_main(app)
+main = changed_scope_check_main(
+    CHECK_TITLE,
+    usage=CHECK_USAGE,
+    description='Check that Python files are covered by module-layout governance.',
+    run_check=_run_governed_python_check,
+    allow_positionals=False,
+)

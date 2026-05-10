@@ -47,7 +47,12 @@ MAIN_IMPORT_BOUND_CONTEXTS = BOOTSTRAP_FRIENDLY_CONTEXTS | {
     'cli_aggregator',
     'package_cli',
 }
-MAIN_FACTORY_CALL_NAMES = {'container_plan_main', 'issue_check_main', 'typer_app_main'}
+MAIN_FACTORY_CALL_NAMES = {
+    'container_plan_main',
+    'issue_check_dispatch_main',
+    'issue_check_main',
+    'typer_app_main',
+}
 _BOOTSTRAP_CALL_NAMES = {
     'bootstrap_analysis_entrypoint',
     'bootstrap_autonomy_entrypoint',

@@ -12,7 +12,7 @@ Boundary: CLI/report orchestration only; source inspection lives in the surface 
 from typing import Optional
 from typing import Sequence
 
-from di_effect_tooling.cli.reporting.checks.command_lifecycle import run_snapshot_issue_check_cli
+from di_effect_tooling.cli.reporting.checks.snapshot import run_snapshot_issue_check_cli
 from di_effect_tooling.repo.policy.checks.surfaces.governance.convergence.shape import CACHE_ENV
 from di_effect_tooling.repo.policy.checks.surfaces.governance.convergence.shape import CACHE_KEY
 from di_effect_tooling.repo.policy.checks.surfaces.governance.convergence.shape import (

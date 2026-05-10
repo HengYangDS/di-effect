@@ -10,6 +10,7 @@ import pytest
 
 import di_effect_tooling.repo.policy.runtime.execution.result.construction as result_construction
 import di_effect_tooling.repo.policy.runtime.execution.timing as module
+from tests._json import write_jsonl_documents_file
 from tests._namespace import TestNamespace
 from tests.unit.di_effect_tooling.support.reporting import capture_message_sink
 
@@ -96,6 +97,94 @@ def test_record_timing_telemetry_projects_outcomes_and_reprobe_state(
         'budget_seconds': 120.0,
         'budget_env': 'DI_EFFECT_POLICY_FAST_BUDGET_SECONDS',
         'budget_exceeded': False,
+    }
+    assert recorded['row']['performance_trend']['status'] == 'no_baseline'
+
+
+def test_record_timing_telemetry_includes_recent_performance_trend(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    messages, emit = capture_message_sink()
+    evidence = TestNamespace(messages=messages, emit=emit)
+    recorded = {}
+    summary = {}
+    events_path = tmp_path / 'var/reports/quality/policy-step-timings.jsonl'
+    write_jsonl_documents_file(
+        events_path,
+        [
+            {
+                'event': 'policy_timing',
+                'policy_mode': 'full',
+                'changed_only': False,
+                'run_shape': 'full',
+                'wall_seconds': 99.0,
+                'cache_hit_ratio': 0.0,
+            },
+            {
+                'event': 'policy_timing',
+                'policy_mode': 'fast',
+                'changed_only': True,
+                'run_shape': 'changed',
+                'wall_seconds': 1.0,
+                'cache_hit_ratio': 0.25,
+            },
+            {
+                'event': 'policy_timing',
+                'policy_mode': 'fast',
+                'changed_only': True,
+                'run_shape': 'changed',
+                'wall_seconds': 2.0,
+                'cache_hit_ratio': 0.75,
+            },
+        ],
+        ensure_parent=True,
+    )
+    monkeypatch.setattr(
+        module,
+        'append_jsonl_mapping_path',
+        lambda path, row: recorded.update({'path': path, 'row': row}),
+    )
+    monkeypatch.setattr(
+        module,
+        'write_json_mapping',
+        lambda path, row, **kwargs: summary.update({'path': path, 'row': row, 'kwargs': kwargs}),
+    )
+    timings = [
+        result_construction.build_policy_step_result(
+            {'label': 'Current step', 'step_id': 'demo.current'},
+            seconds=1.2,
+            exit_code=0,
+        ),
+    ]
+
+    exit_code = module._record_timing_telemetry(
+        evidence=evidence,
+        root=tmp_path,
+        policy_mode='fast',
+        changed_only=True,
+        timings=timings,
+        wall_seconds=1.2,
+        exit_code=0,
+    )
+
+    assert exit_code == 0
+    assert summary['row'] == recorded['row']
+    assert recorded['row']['performance_trend'] == {
+        'window_size': 20,
+        'comparable_runs': 2,
+        'current_wall_seconds': 1.2,
+        'previous_wall_seconds': 2.0,
+        'window_avg_wall_seconds': 1.5,
+        'best_wall_seconds': 1.0,
+        'worst_wall_seconds': 2.0,
+        'wall_seconds_delta_from_previous': -0.8,
+        'wall_seconds_delta_ratio_from_previous': -0.4,
+        'wall_seconds_delta_from_window_avg': -0.3,
+        'wall_seconds_delta_ratio_from_window_avg': -0.2,
+        'cache_hit_ratio_window_avg': 0.5,
+        'cache_hit_ratio_delta_from_window_avg': -0.5,
+        'status': 'improved',
     }
 
 

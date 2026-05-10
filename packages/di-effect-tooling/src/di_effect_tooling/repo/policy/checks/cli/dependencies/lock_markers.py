@@ -20,7 +20,6 @@ from typing import Tuple
 
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_stdlib.io.text import read_lines
-from di_effect_tooling.cli.reporting.checks.issue_check_apps import root_issue_check_app
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
@@ -111,10 +110,6 @@ def _collect_issues(lock_files: Sequence[Path], root: Path) -> List[str]:
 # ============================================================================
 
 CLI_CHECK: RootIssueCheck
-app = root_issue_check_app(
-    lambda: CLI_CHECK,
-    help_text=CHECK_DESCRIPTION,
-)
 CLI_CHECK = RootIssueCheck(
     CHECK_TITLE,
     collect_issues=lambda root: _collect_issues(_iter_lock_files(root), root),

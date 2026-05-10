@@ -43,7 +43,7 @@ def main_section_violations(
     ):
         return []
     issues: List[str] = []
-    alias_issue = _main_alias_shell_issue(tree)
+    alias_issue = _main_alias_shell_issue(tree, context=context)
     if alias_issue is not None:
         issues.append(alias_issue)
         return issues
@@ -52,11 +52,13 @@ def main_section_violations(
     entrypoint_start, entrypoint_end = section_bounds(lines, 'Entrypoint')
     main_def_start = main_def_line(tree)
     main_import_start = main_import_line(tree)
+    main_alias_start = _main_assignment_alias_line(tree) if context == 'example' else None
     guard_start, _guard_end = main_guard_span(tree)
 
     issue = _main_entrypoint_section_presence_issue(
         main_def_start=main_def_start,
         main_import_start=main_import_start,
+        main_alias_start=main_alias_start,
         guard_start=guard_start,
         imports_start=imports_start,
         imports_end=imports_end,
@@ -70,7 +72,12 @@ def main_section_violations(
         return issues
 
     if main_start is not None and main_end is not None:
-        issue = _main_section_content_issue(tree, main_start=main_start, main_end=main_end)
+        issue = _main_section_content_issue(
+            tree,
+            context=context,
+            main_start=main_start,
+            main_end=main_end,
+        )
         if issue:
             issues.append(issue)
     if entrypoint_start is not None and entrypoint_end is not None:
@@ -110,35 +117,47 @@ def _main_import_alias_issue(node: ast.AST) -> Optional[str]:
 
 
 def _main_assignment_alias_issue(node: ast.AST) -> Optional[str]:
+    if not _is_main_assignment_alias(node):
+        return None
+    return (
+        'do not bind main via alias assignment; define main() or call the canonical '
+        'callable directly'
+    )
+
+
+def _is_main_assignment_alias(node: ast.AST) -> bool:
     target = None
     value = None
     if isinstance(node, ast.Assign):
         if len(node.targets) != 1:
-            return None
+            return False
         target = node.targets[0]
         value = node.value
     elif isinstance(node, ast.AnnAssign):
         target = node.target
         value = node.value
     else:
-        return None
+        return False
     if not isinstance(target, ast.Name) or target.id != 'main' or value is None:
-        return None
-    if isinstance(value, (ast.Name, ast.Attribute)):
-        return (
-            'do not bind main via alias assignment; define main() or call the canonical '
-            'callable directly'
-        )
-    return None
+        return False
+    return isinstance(value, (ast.Name, ast.Attribute))
 
 
-def _main_alias_shell_issue(tree: ast.Module) -> Optional[str]:
+def _main_alias_shell_issue(tree: ast.Module, *, context: str) -> Optional[str]:
     if not has_main_guard(tree):
         return None
     for node in tree.body:
-        issue = _main_import_alias_issue(node) or _main_assignment_alias_issue(node)
+        assignment_issue = None if context == 'example' else _main_assignment_alias_issue(node)
+        issue = _main_import_alias_issue(node) or assignment_issue
         if issue is not None:
             return issue
+    return None
+
+
+def _main_assignment_alias_line(tree: ast.Module) -> Optional[int]:
+    for node in tree.body:
+        if _is_main_assignment_alias(node):
+            return getattr(node, 'lineno', None)
     return None
 
 
@@ -146,6 +165,7 @@ def _main_entrypoint_section_presence_issue(
     *,
     main_def_start: Optional[int],
     main_import_start: Optional[int],
+    main_alias_start: Optional[int],
     guard_start: Optional[int],
     imports_start: Optional[int],
     imports_end: Optional[int],
@@ -157,6 +177,7 @@ def _main_entrypoint_section_presence_issue(
     guard_issue = _main_guard_section_issue(
         main_def_start=main_def_start,
         main_import_start=main_import_start,
+        main_alias_start=main_alias_start,
         guard_start=guard_start,
         entrypoint_start=entrypoint_start,
         entrypoint_end=entrypoint_end,
@@ -172,9 +193,10 @@ def _main_entrypoint_section_presence_issue(
         main_end=main_end,
     ):
         return None
-    if main_def_start is None or main_start is None or main_end is None:
+    definition_start = main_def_start or main_alias_start
+    if definition_start is None or main_start is None or main_end is None:
         return None
-    if not (main_start <= main_def_start <= main_end):
+    if not (main_start <= definition_start <= main_end):
         return 'main() must be defined in the Main section'
     return None
 
@@ -183,13 +205,14 @@ def _main_guard_section_issue(
     *,
     main_def_start: Optional[int],
     main_import_start: Optional[int],
+    main_alias_start: Optional[int],
     guard_start: Optional[int],
     entrypoint_start: Optional[int],
     entrypoint_end: Optional[int],
 ) -> Optional[str]:
     if guard_start is None:
         return None
-    if main_def_start is None and main_import_start is None:
+    if main_def_start is None and main_import_start is None and main_alias_start is None:
         return 'Missing main() for __main__ block'
     if entrypoint_start is None or entrypoint_end is None:
         return 'Missing Entrypoint section for __main__ block'
@@ -224,6 +247,7 @@ def _line_in_span(line: int, *, start: Optional[int], end: Optional[int]) -> boo
 def _main_section_content_issue(
     tree: ast.Module,
     *,
+    context: str,
     main_start: int,
     main_end: int,
 ) -> Optional[str]:
@@ -235,7 +259,9 @@ def _main_section_content_issue(
             continue
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == 'main':
             continue
-        if is_main_factory_assignment(node):
+        if is_main_factory_assignment(node) or (
+            context == 'example' and _is_main_assignment_alias(node)
+        ):
             continue
         return 'Main section must only contain main() or a canonical main declaration'
     return None
