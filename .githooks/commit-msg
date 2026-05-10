@@ -5,7 +5,14 @@
 # Imports
 # ============================================================================
 
-from _hook.repo.loading import ensure_repo_import_paths
+import sys
+from pathlib import Path
+
+# ============================================================================
+# Bootstrap
+# ============================================================================
+
+_REPO_ROOT = Path(__file__).resolve().parents[1]
 
 # ============================================================================
 # Public API
@@ -14,10 +21,29 @@ from _hook.repo.loading import ensure_repo_import_paths
 
 def main() -> int:
     """Run commit-message validation with repository import roots available."""
-    ensure_repo_import_paths()
+    _ensure_repo_import_paths()
     from _commit_msg.entrypoint import run_commit_msg_validation
 
     return int(run_commit_msg_validation())
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _ensure_repo_import_paths() -> None:
+    """Prepend canonical repo import roots before loading the hook family."""
+    paths = [str(_REPO_ROOT)]
+    packages_dir = _REPO_ROOT / 'packages'
+    if packages_dir.is_dir():
+        for entry in sorted(packages_dir.iterdir()):
+            src = entry / 'src'
+            if src.is_dir():
+                paths.append(str(src))
+    for path in reversed(paths):
+        if path not in sys.path:
+            sys.path.insert(0, path)
 
 
 # ============================================================================

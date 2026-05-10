@@ -12,6 +12,7 @@ Boundary: No filesystem writes; formatting is in-memory only.
 
 import importlib
 import re
+from functools import lru_cache
 from pathlib import Path
 from types import MappingProxyType
 from typing import List
@@ -19,8 +20,10 @@ from typing import Mapping
 from typing import Match
 from typing import Optional
 from typing import Tuple
+from typing import Type
 
 from di_effect_compat.runtime.attrs import define
+from di_effect_compat.runtime.attrs import frozen
 from di_effect_compat.runtime.boundaries.sdk import call_sdk
 from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_compat.typing.dynamic import as_dynamic
@@ -103,35 +106,26 @@ def format_markdown(
 ) -> str:
     """Format markdown text using repo config."""
     try:
-        mdformat_plugins = _import_mdformat_module('mdformat.plugins')
-        mdformat_api = _import_mdformat_module('mdformat._api')
-        mdformat_conf = _import_mdformat_module('mdformat._conf')
-        mdformat_util = _import_mdformat_module('mdformat._util')
-        default_opts = mdformat_conf.DEFAULT_OPTS
-        invalid_conf_error = mdformat_conf.InvalidConfError
-        detect_newline_type = mdformat_util.detect_newline_type
-
-        override_thematic_break_renderer()
-
-        toml_opts, _ = _read_toml_opts(
-            mdformat_conf,
+        runtime = _load_mdformat_runtime()
+    except ModuleNotFoundError as exc:
+        raise _build_mdformat_runtime_error(exc) from exc
+    try:
+        toml_opts, _ = _read_cached_toml_opts(
             config_dir=config_dir or path.parent,
             config_path=config_path,
         )
-    except ModuleNotFoundError as exc:
-        raise _build_mdformat_runtime_error(exc) from exc
-    except invalid_conf_error as exc:
+    except runtime.invalid_conf_error as exc:
         raise RuntimeError(str(exc)) from exc
-    opts = {**default_opts, **toml_opts}
+    opts = {**runtime.default_opts, **toml_opts}
     extensions_value = opts.get('extensions')
     codeformatters_value = opts.get('codeformatters')
     extensions = (
-        list(mdformat_plugins.PARSER_EXTENSIONS)
+        list(runtime.plugins.PARSER_EXTENSIONS)
         if extensions_value is None
         else _string_list(extensions_value)
     )
     codeformatters = (
-        list(mdformat_plugins.CODEFORMATTERS)
+        list(runtime.plugins.CODEFORMATTERS)
         if codeformatters_value is None
         else _string_list(codeformatters_value)
     )
@@ -140,7 +134,7 @@ def format_markdown(
     try:
         formatted = str(
             call_sdk(
-                mdformat_api.text,
+                runtime.api.text,
                 protected_content,
                 options=opts,
                 extensions=extensions,
@@ -155,7 +149,7 @@ def format_markdown(
     restored = _restore_math_blocks(formatted, protected_math_blocks)
     normalized = _collapse_extra_blank_lines(restored)
     stabilized = _restore_required_blank_lines(normalized)
-    newline = detect_newline_type(content, opts['end_of_line'])
+    newline = runtime.detect_newline_type(content, opts['end_of_line'])
     return stabilized.replace('\n', newline)
 
 
@@ -194,6 +188,44 @@ def _import_mdformat_module(module_name: str) -> DynamicValue:
     return as_dynamic(importlib.import_module(module_name))
 
 
+@frozen
+class _MdformatRuntime:
+    """Cached mdformat SDK handles for one process."""
+
+    plugins: DynamicValue
+    api: DynamicValue
+    conf: DynamicValue
+    util: DynamicValue
+    default_opts: Mapping[str, object]
+    invalid_conf_error: Type[Exception]
+    detect_newline_type: DynamicValue
+
+
+def _load_mdformat_runtime() -> _MdformatRuntime:
+    """Return cached mdformat imports and stable SDK handles."""
+    return _load_mdformat_runtime_keyed(id(importlib.import_module))
+
+
+@lru_cache(maxsize=4)
+def _load_mdformat_runtime_keyed(import_module_identity: int) -> _MdformatRuntime:
+    """Return cached mdformat imports for the active import-module function."""
+    _ = import_module_identity
+    mdformat_plugins = _import_mdformat_module('mdformat.plugins')
+    mdformat_api = _import_mdformat_module('mdformat._api')
+    mdformat_conf = _import_mdformat_module('mdformat._conf')
+    mdformat_util = _import_mdformat_module('mdformat._util')
+    override_thematic_break_renderer()
+    return _MdformatRuntime(
+        plugins=mdformat_plugins,
+        api=mdformat_api,
+        conf=mdformat_conf,
+        util=mdformat_util,
+        default_opts=mdformat_conf.DEFAULT_OPTS,
+        invalid_conf_error=mdformat_conf.InvalidConfError,
+        detect_newline_type=mdformat_util.detect_newline_type,
+    )
+
+
 def _build_mdformat_runtime_error(exc: ModuleNotFoundError) -> RuntimeError:
     missing = str(getattr(exc, 'name', '') or '').strip() or 'mdformat runtime dependency'
     return RuntimeError(
@@ -226,6 +258,70 @@ def _read_toml_opts(
     if config_path is not None:
         return _read_explicit_toml_opts(mdformat_conf, config_path)
     return _read_supported_toml_opts(mdformat_conf, config_dir)
+
+
+def _read_cached_toml_opts(
+    *,
+    config_dir: Path,
+    config_path: Optional[Path],
+) -> Tuple[Mapping[str, object], Optional[Path]]:
+    """Return mdformat TOML options with per-process path/stat caching."""
+    return _read_cached_toml_opts_keyed(
+        _path_cache_key(config_dir),
+        _optional_path_cache_key(config_path),
+        _toml_opts_cache_token(config_dir=config_dir, config_path=config_path),
+    )
+
+
+@lru_cache(maxsize=32)
+def _read_cached_toml_opts_keyed(
+    config_dir_key: str,
+    config_path_key: str,
+    cache_token: Tuple[str, ...],
+) -> Tuple[Mapping[str, object], Optional[Path]]:
+    _ = cache_token
+    runtime = _load_mdformat_runtime()
+    config_dir = Path(config_dir_key)
+    config_path = Path(config_path_key) if config_path_key else None
+    return _read_toml_opts(
+        runtime.conf,
+        config_dir=config_dir,
+        config_path=config_path,
+    )
+
+
+def _toml_opts_cache_token(
+    *,
+    config_dir: Path,
+    config_path: Optional[Path],
+) -> Tuple[str, ...]:
+    """Return stat tokens for config files that can influence mdformat options."""
+    if config_path is not None and not config_path.is_dir():
+        return (_path_stat_cache_token(config_path),)
+    return tuple(
+        _path_stat_cache_token(directory / name)
+        for directory in _config_search_dirs(config_path or config_dir)
+        for name in _MDFORMAT_CONFIG_NAMES
+    )
+
+
+def _path_cache_key(path: Path) -> str:
+    try:
+        return path.resolve().as_posix()
+    except OSError:
+        return path.as_posix()
+
+
+def _optional_path_cache_key(path: Optional[Path]) -> str:
+    return '' if path is None else _path_cache_key(path)
+
+
+def _path_stat_cache_token(path: Path) -> str:
+    try:
+        stat = path.stat()
+    except OSError:
+        return path.as_posix() + ':missing'
+    return f'{path.as_posix()}:{stat.st_mtime_ns}:{stat.st_size}'
 
 
 def _read_explicit_toml_opts(

@@ -5,7 +5,14 @@
 # Imports
 # ============================================================================
 
-from _hook.repo.loading import ensure_repo_import_paths
+import sys
+from pathlib import Path
+
+# ============================================================================
+# Bootstrap
+# ============================================================================
+
+_REPO_ROOT = Path(__file__).resolve().parents[1]
 
 # Boundary markers: DOCKER_GATE_SERVICE, coordination.ensure_docker_gate,
 # hook_settings.hook_pre_commit_proof, _run_with_index_lock_retry.
@@ -17,10 +24,29 @@ from _hook.repo.loading import ensure_repo_import_paths
 
 def main() -> int:
     """Run the pre-commit hook with repository import roots available."""
-    ensure_repo_import_paths()
+    _ensure_repo_import_paths()
     from _pre_commit.entrypoint import run_pre_commit_hook
 
     return int(run_pre_commit_hook())
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _ensure_repo_import_paths() -> None:
+    """Prepend canonical repo import roots before loading the hook family."""
+    paths = [str(_REPO_ROOT)]
+    packages_dir = _REPO_ROOT / 'packages'
+    if packages_dir.is_dir():
+        for entry in sorted(packages_dir.iterdir()):
+            src = entry / 'src'
+            if src.is_dir():
+                paths.append(str(src))
+    for path in reversed(paths):
+        if path not in sys.path:
+            sys.path.insert(0, path)
 
 
 # ============================================================================

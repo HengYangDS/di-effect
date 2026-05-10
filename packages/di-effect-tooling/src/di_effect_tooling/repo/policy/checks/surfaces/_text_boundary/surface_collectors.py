@@ -101,18 +101,7 @@ def collect_retired_module_surface_issues(
     """Collect retired module import and call usage issues."""
     state = _load_module_state()
     retired_modules = frozenset(state.retired_modules)
-    source_tokens = tuple(
-        dict.fromkeys(
-            token
-            for module_name in retired_modules
-            for token in (
-                module_name,
-                module_name.rsplit('.', 1)[-1],
-                module_name.rsplit('.', 2)[0],
-            )
-            if token
-        )
-    )
+    source_tokens = _retired_module_source_tokens(retired_modules)
     retired_module_alias_resolvers = {
         module_name: _bind_retired_module_projected_alias_resolver(module_name)
         for module_name in retired_modules
@@ -158,6 +147,20 @@ def _load_module_state() -> _SurfaceCollectorsModuleState:
 
 def _source_has_any(source: str, tokens: Tuple[str, ...]) -> bool:
     return any(token in source for token in tokens)
+
+
+def _retired_module_source_tokens(retired_modules: Iterable[str]) -> Tuple[str, ...]:
+    tokens: List[str] = []
+    for module_name in retired_modules:
+        parts = tuple(part for part in str(module_name or '').split('.') if part)
+        if not parts:
+            continue
+        tokens.append('.'.join(parts))
+        if len(parts) > 1:
+            tokens.append('.'.join(parts[:-1]))
+        for index in range(1, max(1, len(parts) - 1)):
+            tokens.append('.'.join(parts[index:]))
+    return tuple(dict.fromkeys(token for token in tokens if token))
 
 
 def _private_writer_wrapper_issue_label(helper_name: str) -> str:

@@ -49,10 +49,10 @@ def test_should_check_version_rejects_boolean_pair() -> None:
     assert module._should_check_version(output) is False  # noqa: SLF001
 
 
-def test_default_jobs_large_scope_uses_cpu_minus_one(monkeypatch) -> None:  # noqa: ANN001
+def test_default_jobs_large_scope_uses_mixed_startup_worker_count(monkeypatch) -> None:  # noqa: ANN001
     monkeypatch.setattr(module.os, 'cpu_count', lambda: 18)
 
-    assert module._default_jobs(333) == 17  # noqa: SLF001
+    assert module._default_jobs(333) == 24  # noqa: SLF001
 
 
 def test_default_jobs_small_scope_keeps_small_cap(monkeypatch) -> None:  # noqa: ANN001

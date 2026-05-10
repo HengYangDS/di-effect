@@ -387,7 +387,7 @@ def pytest_terminal_summary(terminalreporter: object, exitstatus: object, config
     warning_state['by_category'] = category_counts
     state['warnings'] = warning_state
 
-    payload = _finalize_report(state, exitstatus)
+    payload = _finalize_report(state, exitstatus, terminal_stats=terminalreporter.stats)
     report_base = state.get('_report_base')
     if report_base:
         report_base.parent.mkdir(parents=True, exist_ok=True)

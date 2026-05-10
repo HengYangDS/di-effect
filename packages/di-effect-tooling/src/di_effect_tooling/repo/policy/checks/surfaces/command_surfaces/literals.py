@@ -21,7 +21,7 @@ from typing import Tuple
 import di_effect_tooling.repo.policy.checks.command_surfaces.command_literals as command_literals_policy
 from di_effect_core.runtime.fingerprints.content import digest_tokens
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
-from di_effect_stdlib.io.text import read_lines
+from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.git.commands.changes import git_changed_files
 from di_effect_tooling.repo.paths.resolution import resolve_repo_input_path
 from di_effect_tooling.repo.policy.checks.command_surfaces.command_literals import (
@@ -122,6 +122,26 @@ _KNOWN_DIEFFECT_ROOTS = frozenset(
 ) | frozenset(prefix[0] for prefix in ALLOWED_PREBUILT_PREFIXES if prefix)
 _KNOWN_DIEFFECT_GROUP_PATHS = frozenset(
     tuple(group.path) for group in iter_command_plane_group_specs() if group.path
+)
+_GENERAL_LITERAL_TRIGGER_TOKENS = (
+    ''.join(('sql.', 'path')),
+    ''.join(('ddb.script.', 'path')),
+    ''.join(('sql', '/')),
+    ''.join(('sql', '\\')),
+    ''.join(('ddb', '/')),
+    ''.join(('ddb', '\\')),
+)
+_NONCANONICAL_COMMAND_TRIGGER_TOKENS = (
+    'python',
+    '<repo-module>',
+    'gitlab-first',
+    COMMAND_PLANE_ENTRYPOINT,
+)
+_DERIVED_COMMAND_TRIGGER_TOKENS = (
+    COMMAND_PLANE_ENTRYPOINT,
+    ''.join(('build_public_tool_', 'command_text')),
+    ''.join(('build_di_effect_', 'command_text')),
+    ''.join(('build_di_effect_', 'command')),
 )
 
 # ============================================================================
@@ -305,23 +325,72 @@ def _collect_path_issues(
     if rel in ALLOWED_PATHS:
         return []
     try:
-        lines = read_lines(path, encoding='utf-8')
+        text, lines = read_text_lines(path, encoding='utf-8')
     except OSError:
+        return []
+    if not _content_may_contain_issue(rel, text, force_command_plane=force_command_plane):
         return []
     issues: List[str] = []
     for idx, line in enumerate(lines, start=1):
-        for label, pattern in PATTERNS:
-            if pattern.search(line):
-                issues.append(f"{rel}:{idx} contains hard-coded '{label}'")
-        if force_command_plane or _is_noncanonical_command_plane_validated_path(rel):
-            issues.extend(_collect_noncanonical_command_plane_issues(rel, idx, line))
-        if _is_derived_text_validated_path(rel):
-            issues.extend(_collect_derived_command_text_issues(rel, idx, line))
-        if (force_command_plane or _is_command_plane_validated_path(rel)) and not (
-            _is_derived_text_validated_path(rel) and _has_command_argv_entrypoint_literal(line)
-        ):
-            issues.extend(_collect_dieffect_command_issues(rel, idx, line))
+        issues.extend(
+            _collect_line_issues(
+                rel,
+                idx,
+                line,
+                force_command_plane=force_command_plane,
+            )
+        )
     return issues
+
+
+def _collect_line_issues(
+    rel: str,
+    line_number: int,
+    line: str,
+    *,
+    force_command_plane: bool,
+) -> List[str]:
+    """Collect command-literal issues from one prefiltered line."""
+    issues: List[str] = []
+    for label, pattern in PATTERNS:
+        if pattern.search(line):
+            issues.append(f"{rel}:{line_number} contains hard-coded '{label}'")
+    if force_command_plane or _is_noncanonical_command_plane_validated_path(rel):
+        issues.extend(_collect_noncanonical_command_plane_issues(rel, line_number, line))
+    if _is_derived_text_validated_path(rel):
+        issues.extend(_collect_derived_command_text_issues(rel, line_number, line))
+    if (force_command_plane or _is_command_plane_validated_path(rel)) and not (
+        _is_derived_text_validated_path(rel) and _has_command_argv_entrypoint_literal(line)
+    ):
+        issues.extend(_collect_dieffect_command_issues(rel, line_number, line))
+    return issues
+
+
+def _content_may_contain_issue(
+    rel: str,
+    text: str,
+    *,
+    force_command_plane: bool,
+) -> bool:
+    """Return whether one file contains cheap triggers for expensive regex scans."""
+    if _contains_any(text, _GENERAL_LITERAL_TRIGGER_TOKENS):
+        return True
+    if (force_command_plane or _is_noncanonical_command_plane_validated_path(rel)) and (
+        _contains_any(text, _NONCANONICAL_COMMAND_TRIGGER_TOKENS)
+    ):
+        return True
+    if _is_derived_text_validated_path(rel) and _contains_any(
+        text,
+        _DERIVED_COMMAND_TRIGGER_TOKENS,
+    ):
+        return True
+    return (force_command_plane or _is_command_plane_validated_path(rel)) and (
+        COMMAND_PLANE_ENTRYPOINT in text
+    )
+
+
+def _contains_any(text: str, tokens: Tuple[str, ...]) -> bool:
+    return any(token in text for token in tokens)
 
 
 def _collect_noncanonical_command_plane_issues(

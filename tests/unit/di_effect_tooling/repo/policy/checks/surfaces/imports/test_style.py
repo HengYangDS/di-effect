@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import pytest
+
 import di_effect_tooling.repo.policy.checks.surfaces.imports.style as module
 from di_effect_stdlib.io.text import write_text
 
@@ -63,6 +65,20 @@ def test_collect_issues_flags_python_package_root_child_module_imports(tmp_path:
     assert issues == [
         'demo.py:1: module namespace imports must use `import di_effect_demo.constants as constants` instead of `from di_effect_demo import constants`'
     ]
+
+
+def test_import_style_workers_use_dynamic_override(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv('DI_EFFECT_IMPORT_STYLE_JOBS', '3')
+
+    assert module._import_style_workers(1000) == 3  # noqa: SLF001
+
+
+def test_import_style_workers_keep_small_scopes_serial(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv('DI_EFFECT_IMPORT_STYLE_JOBS', '8')
+
+    assert module._import_style_workers(4) == 1  # noqa: SLF001
 
 
 def test_collect_issues_flags_boundary_subpackage_child_module_imports(tmp_path: Path) -> None:

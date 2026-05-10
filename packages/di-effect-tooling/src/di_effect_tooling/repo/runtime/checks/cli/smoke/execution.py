@@ -45,6 +45,7 @@ SMOKE_JOB_TIER_MEDIUM = 32
 SMOKE_JOB_LIMIT_SMALL = 4
 SMOKE_JOB_LIMIT_MEDIUM = 8
 SMOKE_JOB_CPU_RESERVE = 1
+SMOKE_JOB_LARGE_CPU_DIVISOR = 3
 _VERSION_FLAG_RE = re.compile(r'(?<![\w-])--version(?![\w-])')
 _NO_VERSION_FLAG_RE = re.compile(r'(?<![\w-])--no-version(?![\w-])')
 _VERSION_VALUE_OPTION_RE = re.compile(
@@ -297,4 +298,8 @@ def _default_jobs(entry_count: int) -> int:
         return min(SMOKE_JOB_LIMIT_SMALL, available_workers)
     if entry_count < SMOKE_JOB_TIER_MEDIUM:
         return min(SMOKE_JOB_LIMIT_MEDIUM, available_workers)
-    return available_workers
+    mixed_startup_workers = max(
+        available_workers,
+        cpu_count + max(1, cpu_count // SMOKE_JOB_LARGE_CPU_DIVISOR),
+    )
+    return min(entry_count, mixed_startup_workers)

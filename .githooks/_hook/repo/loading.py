@@ -41,18 +41,6 @@ _REPO_IMPORT_PATHS = (
 )
 
 # ============================================================================
-# Public API
-# ============================================================================
-
-
-def ensure_repo_import_paths(root: Optional[Path] = None) -> None:
-    """Prepend canonical repo import roots for Git hook entrypoint imports."""
-    for path in reversed(_repo_import_paths(root)):
-        if path not in sys.path:
-            sys.path.insert(0, path)
-
-
-# ============================================================================
 # Private Helpers
 # ============================================================================
 

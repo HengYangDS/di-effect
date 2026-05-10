@@ -11,9 +11,13 @@ Boundary: repository scan logic only; no script bootstrap or report emission.
 
 import ast
 import doctest
+import multiprocessing
+import os
 import re
 import textwrap
+from concurrent.futures import ProcessPoolExecutor
 from importlib.machinery import PathFinder
+from multiprocessing.context import BaseContext
 from pathlib import Path
 from typing import Dict
 from typing import List
@@ -68,21 +72,17 @@ def collect_import_style_issues(
     paths: Optional[Sequence[str]] = None,
 ) -> List[str]:
     """Collect import-style drift issues."""
-    issues: List[str] = []
-    for path in iter_supported_targets(root, paths or ()):
-        if not path.is_file():
-            continue
-        rel = path.relative_to(root).as_posix()
-        try:
-            text, lines = read_text_lines(path, encoding='utf-8')
-        except FileNotFoundError:
-            continue
-        if path.suffix == '.md':
-            issues.extend(_scan_markdown(root, rel, text))
-            continue
-        numbered_lines = [(idx, line) for idx, line in enumerate(lines, 1)]
-        issues.extend(_scan_numbered_python_source(root, rel, text, numbered_lines))
-    return issues
+    target_paths = _import_style_target_paths(root, paths or ())
+    workers = _import_style_workers(len(target_paths))
+    context = _fork_process_context()
+    if workers > 1 and context is not None:
+        return _collect_import_style_issues_parallel(
+            root=root,
+            paths=target_paths,
+            workers=workers,
+            context=context,
+        )
+    return _collect_import_style_issues_serial(root=root, paths=target_paths)
 
 
 def compute_import_style_fingerprint(
@@ -102,6 +102,107 @@ def compute_import_style_fingerprint(
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _collect_import_style_issues_serial(
+    *,
+    root: Path,
+    paths: Sequence[Path],
+) -> List[str]:
+    """Collect import-style issues in the current process."""
+    issues: List[str] = []
+    for path in paths:
+        issues.extend(_collect_path_import_style_issues(root, path))
+    return issues
+
+
+def _collect_import_style_issues_parallel(
+    *,
+    root: Path,
+    paths: Sequence[Path],
+    workers: int,
+    context: BaseContext,
+) -> List[str]:
+    """Collect import-style issues with process-level file chunking."""
+    chunks = _chunk_paths(paths, chunk_count=workers * _IMPORT_STYLE_CHUNKS_PER_WORKER)
+    task_args = [(root.as_posix(), tuple(path.as_posix() for path in chunk)) for chunk in chunks]
+    issues: List[str] = []
+    with _open_process_pool(workers=workers, context=context) as executor:
+        for chunk_issues in executor.map(_collect_import_style_issue_chunk, task_args):
+            issues.extend(chunk_issues)
+    return issues
+
+
+def _collect_import_style_issue_chunk(args: Tuple[str, Tuple[str, ...]]) -> List[str]:
+    """Return import-style issues for one process-owned path chunk."""
+    root_text, path_texts = args
+    root = Path(root_text)
+    issues: List[str] = []
+    for path_text in path_texts:
+        issues.extend(_collect_path_import_style_issues(root, Path(path_text)))
+    return issues
+
+
+def _collect_path_import_style_issues(root: Path, path: Path) -> List[str]:
+    """Collect import-style issues for one governed path."""
+    if not path.is_file():
+        return []
+    rel = path.relative_to(root).as_posix()
+    try:
+        text, lines = read_text_lines(path, encoding='utf-8')
+    except OSError:
+        return []
+    if 'from ' not in text and 'from\t' not in text:
+        return []
+    if path.suffix == '.md':
+        return _scan_markdown(root, rel, text)
+    numbered_lines = [(idx, line) for idx, line in enumerate(lines, 1)]
+    return _scan_numbered_python_source(root, rel, text, numbered_lines)
+
+
+def _import_style_target_paths(root: Path, paths: Sequence[str]) -> List[Path]:
+    """Return existing import-style target paths in stable scan order."""
+    return [path for path in iter_supported_targets(root, paths) if path.is_file()]
+
+
+def _import_style_workers(file_count: int) -> int:
+    """Return dynamic process worker count for import-style full scans."""
+    count = max(0, int(file_count or 0))
+    if count <= _IMPORT_STYLE_PARALLEL_THRESHOLD:
+        return 1
+    override = _env_int('DI_EFFECT_IMPORT_STYLE_JOBS')
+    if override is not None:
+        return min(count, max(1, override))
+    cpu_count = max(1, os.cpu_count() or 1)
+    return min(count, max(1, cpu_count // 3))
+
+
+def _env_int(name: str) -> Optional[int]:
+    raw = os.environ.get(name)
+    if not raw:
+        return None
+    try:
+        return int(raw)
+    except ValueError:
+        return None
+
+
+def _chunk_paths(paths: Sequence[Path], *, chunk_count: int) -> List[List[Path]]:
+    if not paths:
+        return []
+    size = max(1, (len(paths) + max(1, chunk_count) - 1) // max(1, chunk_count))
+    return [list(paths[index : index + size]) for index in range(0, len(paths), size)]
+
+
+def _open_process_pool(*, workers: int, context: BaseContext) -> ProcessPoolExecutor:
+    """Return a process pool using fork context on runtimes that support it."""
+    return ProcessPoolExecutor(max_workers=workers, mp_context=context)
+
+
+def _fork_process_context() -> Optional[BaseContext]:
+    if 'fork' not in multiprocessing.get_all_start_methods():
+        return None
+    return multiprocessing.get_context('fork')
 
 
 def _scan_markdown(root: Path, rel_path: str, text: str) -> List[str]:
@@ -506,3 +607,5 @@ _MODULE_ORIGIN_REPO = 'repo'
 _MODULE_ORIGIN_INSTALLED = 'installed'
 _PYTHON_SUFFIXES = ('.py', '.pyi')
 _MODULE_ORIGIN_CACHE: Dict[Tuple[str, str], Optional[str]] = {}
+_IMPORT_STYLE_CHUNKS_PER_WORKER = 4
+_IMPORT_STYLE_PARALLEL_THRESHOLD = 128

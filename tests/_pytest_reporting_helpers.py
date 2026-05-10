@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 from typing import Dict
 from typing import List
+from typing import Mapping
 from typing import Optional
 
 from di_effect_stdlib.config.env import get_env
@@ -250,6 +251,36 @@ def _normalize_label_audit_payload(payload: Dict[str, object]) -> Dict[str, obje
     }
 
 
+def _count_terminal_stat_items(stats: Mapping[str, object], key: str) -> int:
+    """Return the number of terminal-reporter items for one pytest stat key."""
+    value = stats.get(key)
+    if isinstance(value, (list, tuple, set)):
+        return len(value)
+    return _count_or_zero(value)
+
+
+def _terminal_outcome_counts(stats: Mapping[str, object]) -> Dict[str, int]:
+    """Return outcome counts from pytest terminal reporter stats."""
+    return {outcome: _count_terminal_stat_items(stats, outcome) for outcome in REPORT_OUTCOMES}
+
+
+def _terminal_collection_payload(stats: Mapping[str, object]) -> Dict[str, int]:
+    """Return collection counts from pytest terminal reporter stats."""
+    outcomes = _terminal_outcome_counts(stats)
+    selected = sum(outcomes.values())
+    deselected = _count_terminal_stat_items(stats, 'deselected')
+    return {
+        'selected': selected,
+        'deselected': deselected,
+        'total': selected + deselected,
+    }
+
+
+def _has_terminal_collection_payload(payload: Mapping[str, int]) -> bool:
+    """Return whether terminal stats contain public collection information."""
+    return bool(payload.get('selected') or payload.get('deselected') or payload.get('total'))
+
+
 def _merge_worker_report_payloads(
     state: Dict[str, object],
     *,
@@ -321,7 +352,12 @@ def _merge_worker_report_payloads(
             )
 
 
-def _finalize_report(state: Dict[str, object], exitstatus: int) -> Dict[str, object]:
+def _finalize_report(
+    state: Dict[str, object],
+    exitstatus: int,
+    *,
+    terminal_stats: Optional[Mapping[str, object]] = None,
+) -> Dict[str, object]:
     """Build the final public pytest report payload from in-memory session state."""
     run = state.get('run', {})
     start_ts = state.get('_start_ts')
@@ -392,6 +428,12 @@ def _finalize_report(state: Dict[str, object], exitstatus: int) -> Dict[str, obj
     )
 
     slow_tests.sort(key=lambda item: item['duration_s'], reverse=True)
+
+    if terminal_stats is not None:
+        terminal_collection = _terminal_collection_payload(terminal_stats)
+        if _has_terminal_collection_payload(terminal_collection):
+            state['collection'] = terminal_collection
+            outcomes = _terminal_outcome_counts(terminal_stats)
 
     state['outcomes'] = outcomes
     state['by_layer'] = by_layer

@@ -235,17 +235,21 @@ def test_root_artifact_actions_use_public_command_plane(
     assert captured['kwargs']['cwd'] == tmp_path
 
 
-def test_primary_worktree_guards_use_public_command_plane(tmp_path: Path) -> None:
+def test_primary_worktree_guards_use_public_command_plane(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     module = load_repo_githook_module(
         '_test_hook_worktree_primary',
         HOOK_WORKTREE_PRIMARY_MODULE_PATH,
     )
     captured = {}
 
-    def _run_command(command: object, *, cwd: object) -> int:
+    def _run_command(command: object, **kwargs: object) -> int:
         captured['command'] = command
-        captured['cwd'] = cwd
+        captured['kwargs'] = kwargs
         return 0
+
+    monkeypatch.setattr(module, '_repo_python_env', lambda _root: {})  # noqa: SLF001
 
     assert (
         module._run_primary_worktree_branch_guard(  # noqa: SLF001
@@ -256,5 +260,5 @@ def test_primary_worktree_guards_use_public_command_plane(tmp_path: Path) -> Non
     )
     assert captured == {
         'command': ['di-effect', 'repo', 'check', 'worktree', 'primary-branch'],
-        'cwd': tmp_path,
+        'kwargs': {'cwd': tmp_path, 'env': {}},
     }

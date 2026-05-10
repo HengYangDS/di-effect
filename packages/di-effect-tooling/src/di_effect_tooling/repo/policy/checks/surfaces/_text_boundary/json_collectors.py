@@ -83,10 +83,7 @@ def collect_repo_json_file_write_issues(
             text_write_module_aliases=_text_io_module_aliases(module.tree),
         ),
         include_extensionless_roots=state.githook_python_scope_roots,
-        source_filter=lambda source: _source_has_any(
-            source,
-            ('dump', 'dumps', 'write_text', '.write'),
-        ),
+        source_filter=_json_file_write_source_filter,
     )
     return collector(root, module_cache=module_cache)
 
@@ -154,6 +151,13 @@ def _source_has_any(source: str, tokens: Tuple[str, ...]) -> bool:
 
 def _source_has_all(source: str, tokens: Tuple[str, ...]) -> bool:
     return all(token in source for token in tokens)
+
+
+def _json_file_write_source_filter(source: str) -> bool:
+    return _source_has_any(source, ('dump', 'dumps')) and _source_has_any(
+        source,
+        ('write_text', '.write', 'open', 'fdopen'),
+    )
 
 
 def _build_test_boundary_source_expr_matcher(
