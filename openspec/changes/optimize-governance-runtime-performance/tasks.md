@@ -5,7 +5,7 @@
 ## Status
 
 - State: in_progress
-- Progress: 42/44 completed
+- Progress: 43/44 completed
 - Last Updated: 2026-05-10
 
 ---
@@ -84,7 +84,7 @@
   fallback verification after the process-batch worker change.
 - [x] 2.14 Run focused ruff, mypy, ty, and unit tests for module-dependency, text-boundary,
   public-import, private-symbol, Python 3.6, and pydoclint optimizations.
-- [ ] 2.15 Rerun `kernel-convergence-quick` and closure profiles after the latest optimization
+- [x] 2.15 Rerun `kernel-convergence-quick` and closure profiles after the latest optimization
   batch.
 
 ---
