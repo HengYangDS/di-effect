@@ -75,6 +75,7 @@ owned_paths = [
   "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/command_plane_registry/",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/commands/",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/entrypoints/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/markdown/",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/ownership/",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/paths/",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/policy/",

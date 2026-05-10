@@ -10,6 +10,8 @@ Boundary: visitor state only; no filesystem, policy loading, or scan orchestrati
 # ============================================================================
 
 import ast
+from abc import ABC
+from abc import abstractmethod
 from typing import Callable
 from typing import Generic
 from typing import Iterable
@@ -65,11 +67,12 @@ class _ScopedIssueVisitor(IssueCollectingVisitor):
 # ============================================================================
 
 
-class AssignmentTrackingVisitor(_ScopedIssueVisitor):
+class AssignmentTrackingVisitor(_ScopedIssueVisitor, ABC):
     """Base visitor that taints assignment targets before walking child nodes."""
 
+    @abstractmethod
     def _mark_targets(self, targets: Iterable[ast.AST], value: ast.AST) -> None:
-        raise NotImplementedError
+        """Mark assignment targets derived from one value expression."""
 
     def visit_Assign(self, node: ast.Assign) -> None:
         """Mark assignment targets before traversing child nodes."""

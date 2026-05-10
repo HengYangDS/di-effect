@@ -58,19 +58,21 @@ def emit_check_failure_report(
     )
 
 
-def emit_structured_check_failure(
+def emit_structured_check_report(
     title: str,
     sections: Sequence[dict],
     *,
+    level: str,
     report_type: str,
+    report_title: Optional[str] = None,
 ) -> None:
-    """Emit a failure report from pre-built structured sections."""
+    """Emit one structured check report from pre-built sections."""
     materialized_sections = list(sections)
     emit_report(
         render_report_payload(title, materialized_sections),
-        level='error',
+        level=level,
         report_type=report_type,
-        report_title=title,
+        report_title=report_title or title,
         report_sections=materialized_sections,
     )
 
@@ -86,9 +88,10 @@ def emit_structured_check_outcome(
 ) -> int:
     """Emit a structured failure or standard success and return its command exit code."""
     if failed:
-        emit_structured_check_failure(
+        emit_structured_check_report(
             failure_title or title,
             sections,
+            level='error',
             report_type=report_type,
         )
         return 1

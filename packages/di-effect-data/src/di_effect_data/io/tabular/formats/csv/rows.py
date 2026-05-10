@@ -10,6 +10,7 @@ Boundary: Does not manage storage locations.
 # ============================================================================
 
 import csv
+from contextlib import suppress
 from io import StringIO
 from pathlib import Path
 from typing import Iterable
@@ -84,14 +85,11 @@ def _infer_scalar(value: object) -> object:
     text = value.strip()
     if text == '':
         return value
-    try:
+    with suppress(ValueError):
         return int(text)
-    except ValueError:
-        pass
-    try:
+    with suppress(ValueError):
         return float(text)
-    except ValueError:
-        return value
+    return value
 
 
 def _render_csv_rows(

@@ -81,8 +81,12 @@ def load_command_plane_manifest(
     """Load command-plane group and command specs from one registry manifest."""
     payload = _load_manifest_payload(path)
     group_rows = _require_mapping_list(payload, 'groups')
-    command_rows = _require_mapping_list(payload, 'commands')
-    extension_group_rows, extension_command_rows = _load_extension_rows(path)
+    command_defaults = _optional_mapping(payload, 'command_defaults')
+    command_rows = _command_rows_from_payload(payload, command_defaults)
+    extension_group_rows, extension_command_rows = _load_extension_rows(
+        path,
+        command_defaults=command_defaults,
+    )
     group_rows = group_rows + extension_group_rows
     command_rows = command_rows + extension_command_rows
     groups = tuple(_group_spec_from_mapping(item) for item in group_rows)
@@ -143,6 +147,8 @@ def _load_manifest_payload(path: Path) -> Mapping[str, object]:
 
 def _load_extension_rows(
     path: Path,
+    *,
+    command_defaults: Mapping[str, object],
 ) -> Tuple[Tuple[Mapping[str, object], ...], Tuple[Mapping[str, object], ...]]:
     extension_dir = path.parent / 'extensions'
     if not extension_dir.is_dir():
@@ -151,8 +157,12 @@ def _load_extension_rows(
     command_rows = []
     for extension_path in sorted(extension_dir.glob('*.json')):
         payload = _load_extension_payload(extension_path)
+        extension_defaults = _merge_mapping(
+            command_defaults,
+            _optional_mapping(payload, 'command_defaults'),
+        )
         group_rows.extend(_optional_mapping_list(payload, 'groups'))
-        command_rows.extend(_require_mapping_list(payload, 'commands'))
+        command_rows.extend(_command_rows_from_payload(payload, extension_defaults))
     return tuple(group_rows), tuple(command_rows)
 
 
@@ -199,8 +209,9 @@ def _group_spec_from_mapping(item: Mapping[str, object]) -> CommandPlaneGroupSpe
 
 
 def _command_spec_from_mapping(item: Mapping[str, object]) -> CommandPlaneCommandSpec:
+    path = _require_string_tuple(item, 'path')
     return CommandPlaneCommandSpec(
-        path=_require_string_tuple(item, 'path'),
+        path=path,
         module=_require_string(item, 'module'),
         help=_require_string(item, 'help'),
         kind=_require_string(item, 'kind'),
@@ -209,7 +220,7 @@ def _command_spec_from_mapping(item: Mapping[str, object]) -> CommandPlaneComman
         app_attr=_require_string(item, 'app_attr'),
         callable_attr=_require_string(item, 'callable_attr'),
         doc_module=_require_string(item, 'doc_module'),
-        tool_id=_require_string(item, 'tool_id'),
+        tool_id=_optional_string(item, 'tool_id') or '.'.join(path),
         example=_require_string(item, 'example'),
         changed_scope_guidance=_optional_guidance_spec(item.get('changed_scope_guidance')),
         bound_module_aliases=_require_string_tuple(item, 'bound_module_aliases'),
@@ -253,6 +264,15 @@ def _require_mapping_list(
     return tuple(rows)
 
 
+def _command_rows_from_payload(
+    payload: Mapping[str, object],
+    defaults: Mapping[str, object],
+) -> Tuple[Mapping[str, object], ...]:
+    return tuple(
+        _merge_mapping(defaults, item) for item in _require_mapping_list(payload, 'commands')
+    )
+
+
 def _optional_mapping_list(
     payload: Mapping[str, object], field: str
 ) -> Tuple[Mapping[str, object], ...]:
@@ -261,8 +281,35 @@ def _optional_mapping_list(
     return _require_mapping_list(payload, field)
 
 
+def _optional_mapping(payload: Mapping[str, object], field: str) -> Mapping[str, object]:
+    if field not in payload:
+        return {}
+    value = payload.get(field)
+    if not isinstance(value, dict):
+        raise TypeError(f'{field} must be an object')
+    return cast(Mapping[str, object], value)
+
+
+def _merge_mapping(
+    base: Mapping[str, object],
+    override: Mapping[str, object],
+) -> Mapping[str, object]:
+    merged = dict(base)
+    merged.update(override)
+    return merged
+
+
 def _require_string(item: Mapping[str, object], field: str) -> str:
     value = item.get(field)
+    if not isinstance(value, str):
+        raise TypeError(f'{field} must be a string')
+    return value
+
+
+def _optional_string(item: Mapping[str, object], field: str) -> str:
+    value = item.get(field)
+    if value is None:
+        return ''
     if not isinstance(value, str):
         raise TypeError(f'{field} must be a string')
     return value

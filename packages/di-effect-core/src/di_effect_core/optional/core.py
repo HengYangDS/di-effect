@@ -177,9 +177,7 @@ def optional(  # noqa: C901
         with state.lock:
             if state.resolved:
                 return _result()
-            if state.importing:
-                pass
-            else:
+            if not state.importing:
                 state.importing = True
                 should_import = True
 

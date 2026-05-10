@@ -17,6 +17,8 @@ import pickle  # nosec B403
 import sys
 import threading
 import weakref
+from abc import ABC
+from abc import abstractmethod
 from typing import Awaitable
 from typing import Callable
 from typing import Optional
@@ -69,7 +71,7 @@ def is_cache_hit_not_none(value: object) -> bool:
     return value is not None
 
 
-class AsyncCacheBase:
+class AsyncCacheBase(ABC):
     """Async cache base with a shared ``cached()`` implementation."""
 
     cache_feature = 'runtime.cached_async'
@@ -79,13 +81,13 @@ class AsyncCacheBase:
         """Return True when the value represents a cache hit."""
         return is_cache_hit_not_none(value)
 
+    @abstractmethod
     async def get(self, key: str) -> Optional[object]:
         """Fetch a cached value by key."""
-        raise NotImplementedError
 
+    @abstractmethod
     async def set(self, key: str, value: object, ttl: Optional[int] = None) -> None:
         """Store a cached value by key."""
-        raise NotImplementedError
 
     def cached(
         self,

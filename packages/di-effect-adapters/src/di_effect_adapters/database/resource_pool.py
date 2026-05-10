@@ -76,6 +76,19 @@ class ResourcePool:
             raise RuntimeError('ResourcePool is closed')
         try:
             resource, last_used = self._queue.get_nowait()
+        except queue.Empty:
+            with self._lock:
+                if self._closed:
+                    raise RuntimeError('ResourcePool is closed') from None
+                if self._created < self._max_size:
+                    self._created += 1
+                    return self._factory()
+
+            try:
+                resource, last_used = self._queue.get(timeout=timeout)
+            except queue.Empty as exc:
+                raise TimeoutError('ResourcePool acquire timeout') from exc
+        else:
             if _should_refresh_resource(
                 keepalive_s=self._keepalive_s,
                 last_used=last_used,
@@ -84,20 +97,6 @@ class ResourcePool:
                 _close_resource(resource, self._close)
                 return self._factory()
             return resource
-        except queue.Empty:
-            pass
-
-        with self._lock:
-            if self._closed:
-                raise RuntimeError('ResourcePool is closed')
-            if self._created < self._max_size:
-                self._created += 1
-                return self._factory()
-
-        try:
-            resource, last_used = self._queue.get(timeout=timeout)
-        except queue.Empty as exc:
-            raise TimeoutError('ResourcePool acquire timeout') from exc
 
         if _should_refresh_resource(
             keepalive_s=self._keepalive_s,

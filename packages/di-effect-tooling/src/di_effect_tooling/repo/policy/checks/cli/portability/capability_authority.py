@@ -22,9 +22,8 @@ from typing import Tuple
 import di_effect_tooling.repo.python_portability.capability_authority_cache as capability_authority_cache
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.reporting.checks.result.cache import FingerprintIssueCheckCache
+from di_effect_tooling.cli.reporting.checks.result.cache import fingerprint_issue_check_cache
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
-from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.paths.strings import relative_posix_path_or_empty
 from di_effect_tooling.repo.python_ast._passthrough import function_passthrough_target
 from di_effect_tooling.repo.python_ast._passthrough import module_function_names
@@ -249,13 +248,6 @@ def _collect_issues(root: Path) -> List[str]:
     return issues
 
 
-def _cache_extra(root: Path) -> Optional[Dict[str, object]]:
-    repo_state = capability_authority_cache.compute_python_portability_authority_repo_state(root)
-    if repo_state is None:
-        return None
-    return {'repo_state': repo_state}
-
-
 # ============================================================================
 # Module State
 # ============================================================================
@@ -270,18 +262,16 @@ CLI_CHECK = RootIssueCheck(
     description=(
         'Detect forwarding wrappers and retired local alias names around canonical Python portability authorities.'
     ),
-    cache=FingerprintIssueCheckCache(
-        cache_env=capability_authority_cache.CACHE_ENV,
-        cache_path_env=capability_authority_cache.CACHE_PATH_ENV,
-        default_path=capability_authority_cache.DEFAULT_CACHE_PATH,
-        version=capability_authority_cache.CACHE_VERSION,
-        key=capability_authority_cache.CACHE_KEY,
+    cache=fingerprint_issue_check_cache(
+        capability_authority_cache,
         fingerprint_provider=(
             capability_authority_cache.compute_python_portability_authority_fingerprint
         ),
-        save_extra_provider=_cache_extra,
+        repo_state_provider=(
+            capability_authority_cache.compute_python_portability_authority_repo_state
+        ),
     ),
 )
 
 
-main = issue_check_main(lambda: CLI_CHECK)
+main = CLI_CHECK

@@ -14,12 +14,11 @@ from pathlib import Path
 from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success
-from di_effect_tooling.cli.reporting.output import emit_report
+from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_report
 from di_effect_tooling.repo.docs.governance.registry.orphans import DEFAULT_ZONES
 from di_effect_tooling.repo.docs.governance.registry.orphans import find_orphans
 from di_effect_tooling.repo.docs.governance.registry.orphans import load_registry_paths
 from di_effect_tooling.repo.docs.governance.registry.orphans import orphan_report_sections
-from di_effect_tooling.repo.docs.governance.registry.orphans import render_orphan_report
 
 # ============================================================================
 # Public API
@@ -49,15 +48,10 @@ def run(args: DynamicValue) -> int:
         registered=registered,
         orphans=orphans,
     )
-    emit_report(
-        render_orphan_report(
-            zones=zones,
-            registered=registered,
-            orphans=orphans,
-        ),
+    emit_structured_check_report(
+        'Doc Orphan Check',
+        report_sections,
         level='error',
         report_type='doc_orphan',
-        report_title='Doc Orphan Check',
-        report_sections=report_sections,
     )
     return 1

@@ -13,7 +13,6 @@ from pathlib import Path
 from typing import Sequence
 
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
-from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.layout.dirnames import VAR_DIRNAME
 from di_effect_tooling.repo.policy.checks.surfaces.layout.repo_root import (
     CHECK_HINT as REPO_ROOT_HINT,
@@ -63,7 +62,7 @@ def _hint_for_var_issues(_root: Path, issues: Sequence[str]) -> str:
 
 
 def _main(check_name: str) -> object:
-    return issue_check_main(lambda: globals()[check_name])
+    return globals()[check_name]
 
 
 # ============================================================================

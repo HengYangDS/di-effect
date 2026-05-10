@@ -9,20 +9,11 @@ Boundary: CLI/report orchestration only; directive inspection lives in package r
 # Imports
 # ============================================================================
 
-from di_effect_tooling.cli.reporting.checks.result.cache import FingerprintIssueCheckCache
+import di_effect_tooling.repo.policy.checks.surfaces.governance.directives.policy as directives_policy
+from di_effect_tooling.cli.reporting.checks.result.cache import fingerprint_issue_check_cache
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
-from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
-from di_effect_tooling.repo.policy.checks.surfaces.governance.directives.policy import CACHE_ENV
-from di_effect_tooling.repo.policy.checks.surfaces.governance.directives.policy import CACHE_KEY
-from di_effect_tooling.repo.policy.checks.surfaces.governance.directives.policy import (
-    CACHE_PATH_ENV,
-)
-from di_effect_tooling.repo.policy.checks.surfaces.governance.directives.policy import CACHE_VERSION
 from di_effect_tooling.repo.policy.checks.surfaces.governance.directives.policy import CHECK_HINT
 from di_effect_tooling.repo.policy.checks.surfaces.governance.directives.policy import CHECK_TITLE
-from di_effect_tooling.repo.policy.checks.surfaces.governance.directives.policy import (
-    DEFAULT_CACHE_PATH,
-)
 from di_effect_tooling.repo.policy.checks.surfaces.governance.directives.policy import (
     collect_agent_directive_issues,
 )
@@ -45,15 +36,11 @@ CLI_CHECK = RootIssueCheck(
     hint=CHECK_HINT,
     usage=_USAGE,
     description=_DESCRIPTION,
-    cache=FingerprintIssueCheckCache(
-        cache_env=CACHE_ENV,
-        cache_path_env=CACHE_PATH_ENV,
-        default_path=DEFAULT_CACHE_PATH,
-        version=CACHE_VERSION,
-        key=CACHE_KEY,
+    cache=fingerprint_issue_check_cache(
+        directives_policy,
         fingerprint_provider=compute_agent_directives_fingerprint,
     ),
 )
 
 
-main = issue_check_main(lambda: CLI_CHECK)
+main = CLI_CHECK

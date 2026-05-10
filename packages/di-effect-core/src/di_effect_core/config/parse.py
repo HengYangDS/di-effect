@@ -10,6 +10,7 @@ Boundary: No heavy parsing or IO.
 # ============================================================================
 
 import json
+from contextlib import suppress
 from typing import List
 from typing import Optional
 from typing import cast
@@ -68,9 +69,7 @@ def parse_list_from_str(s: str, delim: str, max_size: int = JSON_MAX_SIZE) -> Li
         return []
 
     if value.startswith('['):
-        try:
+        with suppress(*_JSON_PARSE_EXCEPTIONS):
             return cast(List[object], parse_json_safe(value, list, max_size))
-        except _JSON_PARSE_EXCEPTIONS:
-            pass
 
     return [item.strip() for item in value.split(delim) if item.strip()]

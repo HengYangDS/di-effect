@@ -1,6 +1,10 @@
 {
   "version": 1,
   "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/doctor_runtime.json",
+  "command_defaults": {
+    "load_module": "di_effect_cli.doctor.runtime.app",
+    "app_attr": "doctor_app"
+  },
   "groups": [
     {
       "path": [
@@ -17,18 +21,10 @@
       ],
       "module": "di_effect_cli.doctor.commands.graph",
       "help": "Inspect dependency graph diagnostics.",
-      "kind": "typer_app",
-      "load_module": "di_effect_cli.doctor.runtime.app",
       "prefix": [
         "graph"
       ],
-      "app_attr": "doctor_app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "doctor.graph",
-      "example": "di-effect doctor graph --json",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect doctor graph --json"
     },
     {
       "path": [
@@ -37,18 +33,10 @@
       ],
       "module": "di_effect_cli.doctor.commands.plan",
       "help": "Inspect plan cache diagnostics.",
-      "kind": "typer_app",
-      "load_module": "di_effect_cli.doctor.runtime.app",
       "prefix": [
         "plan"
       ],
-      "app_attr": "doctor_app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "doctor.plan",
-      "example": "di-effect doctor plan --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect doctor plan --check"
     },
     {
       "path": [
@@ -57,18 +45,10 @@
       ],
       "module": "di_effect_cli.doctor.commands.plugins",
       "help": "Inspect CLI plugin registration status.",
-      "kind": "typer_app",
-      "load_module": "di_effect_cli.doctor.runtime.app",
       "prefix": [
         "plugins"
       ],
-      "app_attr": "doctor_app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "doctor.plugins",
-      "example": "di-effect doctor plugins --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect doctor plugins --check"
     },
     {
       "path": [
@@ -77,18 +57,10 @@
       ],
       "module": "di_effect_cli.doctor.commands.config_command",
       "help": "Inspect CLI configuration resolution.",
-      "kind": "typer_app",
-      "load_module": "di_effect_cli.doctor.runtime.app",
       "prefix": [
         "config"
       ],
-      "app_attr": "doctor_app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "doctor.config",
-      "example": "di-effect doctor config --surface policy.run --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect doctor config --surface policy.run --check"
     },
     {
       "path": [
@@ -97,18 +69,10 @@
       ],
       "module": "di_effect_cli.doctor.commands.format",
       "help": "Inspect a path and report format policy guidance.",
-      "kind": "typer_app",
-      "load_module": "di_effect_cli.doctor.runtime.app",
       "prefix": [
         "format"
       ],
-      "app_attr": "doctor_app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "doctor.format",
-      "example": "di-effect doctor format --path README.md",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect doctor format --path README.md"
     }
   ]
 }

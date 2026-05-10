@@ -51,28 +51,67 @@ def test_root_issue_check_emits_success(monkeypatch: pytest.MonkeyPatch, tmp_pat
     assert kwargs['success_detail'] == 'clean tree'
 
 
-def test_issue_check_main_resolves_declared_check_at_call_time(
+def test_root_issue_check_callable_uses_command_name_as_usage(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """Declaration-backed main callables must honor monkeypatched check declarations."""
-    calls = capture_issue_check_calls(monkeypatch, module)
-    current = {
-        'check': module.RootIssueCheck(
-            'Old title',
-            collect_issues=lambda _root: [],
-            resolve_root=lambda: tmp_path,
-        )
-    }
-    main = module.issue_check_main(lambda: current['check'])
+    """RootIssueCheck declarations are callable command-plane entrypoints."""
+    usages = []
+    monkeypatch.setattr(
+        lifecycle_module,
+        'emit_check_usage',
+        lambda title, *, usage, description=None: usages.append((title, usage, description)),
+    )
+    check = module.RootIssueCheck(
+        'Repo layout',
+        collect_issues=lambda _root: [],
+        resolve_root=lambda: tmp_path,
+        description='check repo layout',
+    )
 
-    current['check'] = module.RootIssueCheck(
-        'New title',
+    assert check(['--help'], command_name='di-effect repo check layout repo-root') == 0
+    assert usages == [('Repo layout', 'di-effect repo check layout repo-root', 'check repo layout')]
+
+
+def test_root_issue_check_is_directly_command_plane_callable(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Command-plane callables can bind the declaration directly without a local wrapper."""
+    calls = capture_issue_check_calls(monkeypatch, module)
+    check = module.RootIssueCheck(
+        'Repo layout',
         collect_issues=lambda _root: [],
         resolve_root=lambda: tmp_path,
     )
 
-    assert main([]) == 0
-    assert calls[0][0] == 'New title'
+    assert check([], command_name='di-effect repo check layout repo-root') == 0
+    assert calls[0][0] == 'Repo layout'
+
+
+def test_scoped_issue_check_callable_uses_command_name_as_usage(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """ScopedIssueCheck declarations are callable command-plane entrypoints."""
+    usages = []
+    monkeypatch.setattr(
+        changed_lifecycle_module,
+        'emit_check_usage',
+        lambda title, *, usage, description: usages.append((title, usage, description)),
+    )
+    check = module.ScopedIssueCheck(
+        'Command literals',
+        collect_result=lambda *_args, **_kwargs: object(),
+        resolve_root=lambda: tmp_path,
+        description='check command literals',
+    )
+
+    assert check(['--help'], command_name='di-effect repo check policy command-literals') == 0
+    assert usages == [
+        (
+            'Command literals',
+            'di-effect repo check policy command-literals',
+            'check command literals',
+        )
+    ]
 
 
 def test_root_issue_check_supports_issue_derived_hint(
@@ -278,3 +317,15 @@ def test_run_parsed_check_cli_handles_custom_help_token(monkeypatch: pytest.Monk
     assert usages == [
         ('MCP render contract', 'di-effect repo check mcp render', 'render mcp payloads')
     ]
+
+
+def test_parse_flag_check_args_returns_runtime_namespace() -> None:
+    parsed = lifecycle_module.parse_flag_check_args(['--repair'], flag='--repair', attr='repair')
+
+    assert parsed.repair is True
+
+
+def test_parse_flag_check_args_rejects_unknown_tokens() -> None:
+    parsed = lifecycle_module.parse_flag_check_args(['--fast'], flag='--repair', attr='repair')
+
+    assert parsed == 'unsupported argument(s): --fast'

@@ -10,6 +10,7 @@ Boundary: Does not configure logging handlers.
 # ============================================================================
 
 import logging
+from contextlib import suppress
 from typing import Mapping
 from typing import Optional
 
@@ -41,11 +42,9 @@ _STRUCTLOG = observability_optional_dependency(DEPENDENCY_STRUCTLOG)
 def get_logger(name: str = 'di-effect') -> DynamicValue:
     """Return a structured logger if available."""
     if optional_available(_STDLIB_LOGGING) and optional_available(_STRUCTLOG):
-        try:
+        with suppress(DependencyError, RuntimeError):
             stdlib_logging = _STDLIB_LOGGING.require('StructuredLoggingPlugin')
             return stdlib_logging.get_logger(name)
-        except (DependencyError, RuntimeError):
-            pass
     if optional_available(_STRUCTLOG):
         structlog = _STRUCTLOG.require('StructuredLoggingPlugin')
         return structlog.get_logger(name)

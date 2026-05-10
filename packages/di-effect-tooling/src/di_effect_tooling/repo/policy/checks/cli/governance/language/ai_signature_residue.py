@@ -13,9 +13,8 @@ from typing import Tuple
 
 import di_effect_tooling.repo.policy.checks.surfaces.governance.language.ai_signature_residue as ai_signature_residue
 from di_effect_stdlib.io.text import read_lines
-from di_effect_tooling.cli.reporting.checks.result.cache import FingerprintIssueCheckCache
+from di_effect_tooling.cli.reporting.checks.result.cache import fingerprint_issue_check_cache
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
-from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -52,12 +51,8 @@ CLI_CHECK = RootIssueCheck(
     resolve_root=repo_root,
     usage=CHECK_USAGE,
     description=CHECK_DESCRIPTION,
-    cache=FingerprintIssueCheckCache(
-        cache_env=ai_signature_residue.CACHE_ENV,
-        cache_path_env=ai_signature_residue.CACHE_PATH_ENV,
-        default_path=ai_signature_residue.DEFAULT_CACHE_PATH,
-        version=ai_signature_residue.CACHE_VERSION,
-        key=ai_signature_residue.CACHE_KEY,
+    cache=fingerprint_issue_check_cache(
+        ai_signature_residue,
         fingerprint_provider=ai_signature_residue.compute_ai_signature_residue_fingerprint,
     ),
 )
@@ -96,4 +91,4 @@ def _collect_issues(root: Path, paths: Sequence[str]) -> List[str]:
 # Main
 # ============================================================================
 
-main = issue_check_main(lambda: CLI_CHECK)
+main = CLI_CHECK

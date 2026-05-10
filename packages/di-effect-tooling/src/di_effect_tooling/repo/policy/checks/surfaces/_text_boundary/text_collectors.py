@@ -170,14 +170,6 @@ def _load_module_state() -> _TextCollectorsModuleState:
     )
 
 
-def _source_has_any(source: str, tokens: Tuple[str, ...]) -> bool:
-    return any(token in source for token in tokens)
-
-
-def _source_has_all(source: str, tokens: Tuple[str, ...]) -> bool:
-    return all(token in source for token in tokens)
-
-
 def _source_has_direct_open_call(source: str) -> bool:
     return _DIRECT_TEXT_OPEN_CALL_RE.search(source) is not None
 

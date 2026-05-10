@@ -10,6 +10,7 @@ Boundary: Example-only; not part of library APIs.
 # ============================================================================
 
 import os
+from contextlib import suppress
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
@@ -120,12 +121,10 @@ def _resolve_airflow_try_number(context: Mapping[str, object]) -> int:
     """Resolve airflow try number."""
     raw = get_env('AIRFLOW_CTX_TRY_NUMBER')
     if raw:
-        try:
+        with suppress(ValueError):
             value = int(raw)
             if value > 0:
                 return value
-        except ValueError:
-            pass
     ti = context.get('ti')
     if ti is not None:
         value = getattr(ti, 'try_number', None)

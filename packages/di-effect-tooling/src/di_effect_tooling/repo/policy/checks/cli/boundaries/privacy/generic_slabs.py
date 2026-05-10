@@ -10,9 +10,8 @@ Boundary: CLI/report orchestration only; repository issue collection lives in pa
 # ============================================================================
 
 import di_effect_tooling.repo.policy.checks.surfaces.boundaries.generic_private_slabs as generic_private_slabs
-from di_effect_tooling.cli.reporting.checks.result.cache import FingerprintIssueCheckCache
+from di_effect_tooling.cli.reporting.checks.result.cache import fingerprint_issue_check_cache
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
-from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.policy.checks.surfaces.boundaries.generic_private_slabs import (
     CHECK_HINT,
 )
@@ -41,15 +40,11 @@ CLI_CHECK = RootIssueCheck(
     hint=CHECK_HINT,
     usage=_USAGE,
     description=_DESCRIPTION,
-    cache=FingerprintIssueCheckCache(
-        cache_env=generic_private_slabs.CACHE_ENV,
-        cache_path_env=generic_private_slabs.CACHE_PATH_ENV,
-        default_path=generic_private_slabs.DEFAULT_CACHE_PATH,
-        version=generic_private_slabs.CACHE_VERSION,
-        key=generic_private_slabs.CACHE_KEY,
+    cache=fingerprint_issue_check_cache(
+        generic_private_slabs,
         fingerprint_provider=generic_private_slabs.compute_generic_private_slab_fingerprint,
     ),
 )
 
 
-main = issue_check_main(lambda: CLI_CHECK)
+main = CLI_CHECK

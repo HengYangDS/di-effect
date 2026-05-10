@@ -20,7 +20,6 @@ from typing import Union
 from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.text import open_text
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
-from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.config.layout_policy import CONFIG_INI_SYNTAX_SKIP_DIRS
 from di_effect_tooling.repo.config.layout_policy import CONFIG_INI_SYNTAX_SKIP_PATHS
 from di_effect_tooling.repo.config.layout_policy import CONFIG_INI_SYNTAX_SUFFIXES
@@ -119,4 +118,4 @@ CLI_CHECK = RootIssueCheck(
 # Main
 # ============================================================================
 
-main = issue_check_main(lambda: CLI_CHECK)
+main = CLI_CHECK

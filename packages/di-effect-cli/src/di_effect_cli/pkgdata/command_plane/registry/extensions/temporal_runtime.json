@@ -3,79 +3,57 @@
   "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/temporal_runtime.json",
   "commands": [
     {
-      "path": ["repo", "temporal", "runtime"],
+      "path": [
+        "repo",
+        "temporal",
+        "runtime"
+      ],
       "module": "di_effect_tooling.repo.temporal_runtime.__main__",
       "help": "Operate the governed Temporal runtime lifecycle.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.temporal.runtime",
-      "example": "di-effect repo temporal runtime doctor --require-running --require-healthy",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo temporal runtime doctor --require-running --require-healthy"
     },
     {
-      "path": ["repo", "temporal", "cycle"],
+      "path": [
+        "repo",
+        "temporal",
+        "cycle"
+      ],
       "module": "di_effect_tooling.repo.temporal_runtime.governance_cycle.__main__",
       "help": "Materialize one Temporal governance cycle.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": ["run"],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.temporal.cycle",
-      "example": "di-effect repo temporal cycle --profile unattended",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo temporal cycle --profile unattended"
     },
     {
-      "path": ["repo", "temporal", "admin"],
+      "path": [
+        "repo",
+        "temporal",
+        "admin"
+      ],
       "module": "di_effect_tooling.repo.temporal_runtime.admin.__main__",
       "help": "Administer Temporal runtime schema and namespace.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.temporal.admin",
-      "example": "di-effect repo temporal admin create-namespace",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo temporal admin create-namespace"
     },
     {
-      "path": ["repo", "temporal", "schedules"],
+      "path": [
+        "repo",
+        "temporal",
+        "schedules"
+      ],
       "module": "di_effect_tooling.repo.temporal_runtime.schedules.__main__",
       "help": "Reconcile governed Temporal schedules.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.temporal.schedules",
-      "example": "di-effect repo temporal schedules doctor --require-present --require-active",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo temporal schedules doctor --require-present --require-active"
     },
     {
-      "path": ["repo", "temporal", "worker"],
+      "path": [
+        "repo",
+        "temporal",
+        "worker"
+      ],
       "module": "di_effect_tooling.repo.temporal_runtime.worker.__main__",
       "help": "Materialize Temporal worker runtime evidence.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": ["run"],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.temporal.worker",
-      "example": "di-effect repo temporal worker --heartbeat-seconds 30",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo temporal worker --heartbeat-seconds 30"
     }
   ]
 }

@@ -192,11 +192,9 @@ def test_cli_skips_full_scope_command_literals_on_cache_hit(
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
     monkeypatch.setenv(inspection_module.CACHE_ENV, '1')
     monkeypatch.setenv(inspection_module.CACHE_PATH_ENV, str(cache_path))
-    monkeypatch.setattr(
-        cli_module,
-        'CLI_CHECK',
-        evolve(cli_module.CLI_CHECK, resolve_root=lambda: tmp_path),
-    )
+    patched_check = evolve(cli_module.CLI_CHECK, resolve_root=lambda: tmp_path)
+    monkeypatch.setattr(cli_module, 'CLI_CHECK', patched_check)
+    monkeypatch.setattr(cli_module, 'main', patched_check)
 
     assert cli_module.main([]) == 0
     assert messages == ['Command literals skipped: cache hit.']

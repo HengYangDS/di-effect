@@ -314,6 +314,24 @@ def test_main_section_accepts_canonical_typer_main_declaration() -> None:
     assert divider_spacing_violations(lines, tree) == []
 
 
+def test_main_section_accepts_canonical_parsed_check_main_declaration() -> None:
+    text = '\n'.join(
+        [
+            '"""Parsed check module."""',
+            '',
+            DIVIDER_LINE,
+            '# Main',
+            DIVIDER_LINE,
+            '',
+            'main = parsed_check_main("Check", usage="check", description="check", parse_args=parse, run_check=run)',
+        ]
+    )
+    lines = text.splitlines()
+    tree = ast.parse(text)
+
+    assert main_section_violations(tree, lines, 'package_cli') == []
+
+
 def test_command_main_surface_promotes_library_target_to_package_cli(tmp_path: Path) -> None:
     module_path = write_text_fixture(
         tmp_path
@@ -335,19 +353,19 @@ def test_command_main_surface_promotes_library_target_to_package_cli(tmp_path: P
                 '# Imports',
                 DIVIDER_LINE,
                 '',
-                'from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main',
+                'from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck',
                 '',
                 DIVIDER_LINE,
                 '# Types and Constants',
                 DIVIDER_LINE,
                 '',
-                '_CHECK = object()',
+                'CLI_CHECK = RootIssueCheck("Demo", collect_issues=lambda _root: [])',
                 '',
                 DIVIDER_LINE,
                 '# Main',
                 DIVIDER_LINE,
                 '',
-                'main = issue_check_main(lambda: _CHECK)',
+                'main = CLI_CHECK',
                 '',
             ]
         ),

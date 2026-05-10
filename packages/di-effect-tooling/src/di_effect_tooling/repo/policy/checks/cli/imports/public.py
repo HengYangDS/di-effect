@@ -14,8 +14,10 @@ from typing import Sequence
 
 import di_effect_tooling.repo.policy.checks.surfaces.imports.public as public_import_surface
 from di_effect_tooling.cli.reporting.checks.result.cache import FingerprintIssueCheckCache
+from di_effect_tooling.cli.reporting.checks.result.cache import (
+    positional_fingerprint_issue_check_cache,
+)
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
-from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.policy.checks.surfaces.imports.public import CHECK_HINT
 from di_effect_tooling.repo.policy.checks.surfaces.imports.public import CHECK_TITLE
 from di_effect_tooling.repo.policy.checks.surfaces.imports.public import (
@@ -38,22 +40,11 @@ def _collect_issues(root: Path, paths: Sequence[str]) -> Sequence[str]:
     return collect_public_import_contract_issues(root, paths or None)
 
 
-def _positional_args(argv: Sequence[str]) -> Sequence[str]:
-    return tuple(token for token in argv if not str(token).startswith('-'))
-
-
 def _cache_for_args(argv: Sequence[str]) -> FingerprintIssueCheckCache:
-    positional_args = tuple(_positional_args(argv))
-    return FingerprintIssueCheckCache(
-        cache_env=public_import_surface.CACHE_ENV,
-        cache_path_env=public_import_surface.CACHE_PATH_ENV,
-        default_path=public_import_surface.DEFAULT_CACHE_PATH,
-        version=public_import_surface.CACHE_VERSION,
-        key=public_import_surface.CACHE_KEY,
-        fingerprint_provider=lambda root: compute_public_import_contract_fingerprint(
-            root,
-            positional_args,
-        ),
+    return positional_fingerprint_issue_check_cache(
+        argv,
+        public_import_surface,
+        fingerprint_provider=compute_public_import_contract_fingerprint,
     )
 
 
@@ -76,4 +67,4 @@ CLI_CHECK = RootIssueCheck(
 # Main
 # ============================================================================
 
-main = issue_check_main(lambda: CLI_CHECK)
+main = CLI_CHECK

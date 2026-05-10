@@ -1,6 +1,11 @@
 {
   "version": 1,
   "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/config_checks.json",
+  "command_defaults": {
+    "kind": "callable",
+    "prefix": [],
+    "callable_attr": "CLI_CHECK"
+  },
   "groups": [
     {
       "path": [
@@ -21,16 +26,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.config.ini_syntax",
       "help": "Validate INI/CFG syntax.",
-      "kind": "callable",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.config.ini-syntax",
-      "example": "di-effect repo check config ini-syntax .config",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo check config ini-syntax .config"
     },
     {
       "path": [
@@ -41,16 +37,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.config.layout",
       "help": "Validate tracked .config layout against the config-layout policy.",
-      "kind": "callable",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.config.layout",
-      "example": "di-effect repo check config layout",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo check config layout"
     },
     {
       "path": [
@@ -61,16 +48,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.config.format_style",
       "help": "Validate formatter configs against the format-style SSOT.",
-      "kind": "callable",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.config.format-style",
-      "example": "di-effect repo check config format-style",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo check config format-style"
     }
   ]
 }

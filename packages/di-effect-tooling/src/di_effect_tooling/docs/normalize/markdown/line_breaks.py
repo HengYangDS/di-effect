@@ -26,7 +26,7 @@ from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.docs.runtime.paths import resolve_doc_paths
-from di_effect_tooling.docs.normalize.markdown.fences import update_fence_state
+from di_effect_tooling.repo.runtime.markdown.fences import update_fence_state
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.runtime.shape import mapping_or_empty

@@ -96,6 +96,14 @@ _ENTRYPOINT_SCRIPT_PATH_CALLS = frozenset(
 )
 _ENTRYPOINT_SCRIPT_PATH_OWNER_SUFFIX = '/cli/runtime_support/command.py'
 _BOOTSTRAP_REPO_PATH_OWNER_SUFFIX = '/repo/runtime/entrypoints/bootstrap.py'
+_DIRECT_CHECK_REPORT_OWNER_SUFFIX = '/cli/reporting/checks/report.py'
+_DIRECT_CHECK_REPORT_SCAN_MARKERS = (
+    '/repo/policy/checks/cli/',
+    '/repo/runtime/checks/cli/',
+    '/docs/content/',
+    '/docs/governance/',
+    '/docs/quality/',
+)
 _IMPORT_COPY_RULES = (
     ('scoped_batch_cache_lifecycle_copies', _SCOPED_BATCH_CACHE_LIFECYCLE_IMPORTS, 'di_effect_tooling.workflow.caching.scoped_batch_cache', _SCOPED_BATCH_CACHE_LIFECYCLE_IMPORTS, (_SCOPED_BATCH_CACHE_OWNER_SUFFIX,)),
     ('compact_integer_parser_copies', (_COMPACT_INTEGER_PARSER_IMPORT,), 'di_effect_tooling.cli.runtime_support.parsing.arguments', (_COMPACT_INTEGER_PARSER_IMPORT,), ('/cli/runtime_support/parsing/arguments.py',)),
@@ -207,6 +215,11 @@ def module_shape_categories(rel: str, tree: ast.Module, text: str = '') -> Tuple
             _source_has_any(text, ('bootstrap_repo_paths(Path(__file__))',))
             and _has_explicit_bootstrap_repo_path_copy(rel, tree),
         ),
+        (
+            'direct_check_report_emission_copies',
+            _source_has_any(text, ('emit_report',))
+            and _has_direct_check_report_emission_copy(rel, tree),
+        ),
         ('export_noise_files', _has_export_noise(rel, tree)),
     )
     return tuple(category for category, present in detected if present)
@@ -268,6 +281,14 @@ def _has_explicit_bootstrap_repo_path_copy(rel: str, tree: ast.AST) -> bool:
         if node.args and _is_path_file_expr(node.args[0]):
             return True
     return False
+
+
+def _has_direct_check_report_emission_copy(rel: str, tree: ast.AST) -> bool:
+    if rel.endswith(_DIRECT_CHECK_REPORT_OWNER_SUFFIX):
+        return False
+    if not any(marker in rel for marker in _DIRECT_CHECK_REPORT_SCAN_MARKERS):
+        return False
+    return _imports_any(tree, 'di_effect_tooling.cli.reporting.output', ('emit_report',))
 
 
 def _is_path_file_expr(node: ast.AST) -> bool:

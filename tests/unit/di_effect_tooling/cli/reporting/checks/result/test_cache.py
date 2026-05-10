@@ -43,6 +43,68 @@ def test_run_fingerprint_check_skips_usable_cache_hit(
     assert calls == [('skip', 'Demo', 'cache hit')]
 
 
+def test_fingerprint_issue_check_cache_builds_from_surface_contract(tmp_path: Path) -> None:
+    """Cache declarations should not duplicate surface-owned env/path constants."""
+    surface = TestNamespace(
+        CACHE_ENV='DEMO_CACHE',
+        CACHE_PATH_ENV='DEMO_CACHE_PATH',
+        DEFAULT_CACHE_PATH=Path('var/cache/demo.json'),
+        CACHE_VERSION=3,
+        CACHE_KEY='demo',
+    )
+
+    cache = module.fingerprint_issue_check_cache(
+        surface,
+        fingerprint_provider=lambda root: root.name,
+        repo_state_provider=lambda root: {'root': root.name},
+    )
+
+    assert cache.cache_env == 'DEMO_CACHE'
+    assert cache.cache_path_env == 'DEMO_CACHE_PATH'
+    assert cache.default_path == Path('var/cache/demo.json')
+    assert cache.version == 3
+    assert cache.key == 'demo'
+    assert cache.fingerprint_provider(tmp_path) == tmp_path.name
+    assert cache.save_extra_provider is not None
+    assert cache.save_extra_provider(tmp_path) == {'repo_state': {'root': tmp_path.name}}
+
+
+def test_scoped_fingerprint_issue_check_cache_suppresses_repo_state_for_scoped_runs(
+    tmp_path: Path,
+) -> None:
+    """Changed or explicit scopes should not persist full-scope repo-state metadata."""
+    surface = TestNamespace(
+        CACHE_ENV='DEMO_CACHE',
+        CACHE_PATH_ENV='DEMO_CACHE_PATH',
+        DEFAULT_CACHE_PATH=Path('var/cache/demo.json'),
+        CACHE_VERSION=1,
+        CACHE_KEY='demo',
+    )
+    calls = []
+
+    cache = module.scoped_fingerprint_issue_check_cache(
+        TestNamespace(paths=('pkg/demo.py',), changed_only=True, base='base', head='head'),
+        surface,
+        fingerprint_provider=lambda root, **kwargs: calls.append((root, kwargs)) or 'abc',
+        repo_state_provider=lambda _root: {'full': True},
+    )
+
+    assert cache.fingerprint_provider(tmp_path) == 'abc'
+    assert calls == [
+        (
+            tmp_path,
+            {
+                'explicit_paths': ('pkg/demo.py',),
+                'changed_only': True,
+                'base': 'base',
+                'head': 'head',
+            },
+        )
+    ]
+    assert cache.save_extra_provider is not None
+    assert cache.save_extra_provider(tmp_path) is None
+
+
 def test_run_fingerprint_check_can_reject_unusable_cache_hit(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

@@ -1,6 +1,9 @@
 {
   "version": 1,
   "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/env_runtime.json",
+  "command_defaults": {
+    "load_module": "di_effect_cli.doctor.commands.bootstrap"
+  },
   "groups": [
     {
       "path": [
@@ -17,18 +20,10 @@
       ],
       "module": "di_effect_cli.doctor.commands.bootstrap",
       "help": "Apply the canonical local workspace bootstrap sequence.",
-      "kind": "typer_app",
-      "load_module": "di_effect_cli.doctor.commands.bootstrap",
       "prefix": [
         "apply"
       ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "env.apply",
-      "example": "di-effect env apply",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect env apply"
     },
     {
       "path": [
@@ -37,18 +32,10 @@
       ],
       "module": "di_effect_cli.doctor.commands.bootstrap",
       "help": "Run the canonical workspace doctor sequence.",
-      "kind": "typer_app",
-      "load_module": "di_effect_cli.doctor.commands.bootstrap",
       "prefix": [
         "doctor"
       ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "env.doctor",
-      "example": "di-effect env doctor",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect env doctor"
     },
     {
       "path": [
@@ -57,18 +44,10 @@
       ],
       "module": "di_effect_cli.doctor.commands.bootstrap",
       "help": "Print the canonical host-environment Python path.",
-      "kind": "typer_app",
-      "load_module": "di_effect_cli.doctor.commands.bootstrap",
       "prefix": [
         "python"
       ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "env.python",
-      "example": "di-effect env python --ensure",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect env python --ensure"
     },
     {
       "path": [
@@ -77,18 +56,10 @@
       ],
       "module": "di_effect_cli.doctor.commands.bootstrap",
       "help": "Resolve and install one requirements group.",
-      "kind": "typer_app",
-      "load_module": "di_effect_cli.doctor.commands.bootstrap",
       "prefix": [
         "install"
       ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "env.install",
-      "example": "di-effect env install --group dev",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect env install --group dev"
     }
   ]
 }

@@ -18,7 +18,6 @@ from di_effect_compat.runtime.attrs import field
 from di_effect_compat.runtime.attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
-from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.git.commands.files import git_ls_files
 from di_effect_tooling.repo.policy.checks.governance.agent_guide import (
     AGENT_GUIDE_CONTRACT_POLICY_PATH,
@@ -35,23 +34,28 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
     build_command_plane_tool_text,
 )
 from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import DOCTOR_ROOT_MODULE
+from di_effect_tooling.repo.runtime.markdown.structure import iter_visible_markdown_lines
+from di_effect_tooling.repo.runtime.markdown.structure import markdown_section_lines
+from di_effect_tooling.repo.runtime.markdown.structure import markdown_section_tables
+from di_effect_tooling.repo.runtime.markdown.structure import markdown_section_titles
+from di_effect_tooling.repo.runtime.markdown.structure import normalize_markdown_literal
+from di_effect_tooling.repo.runtime.markdown.structure import render_markdown_table_row
 from di_effect_tooling.repo.runtime.paths.globs import matches_any_path_glob
 from di_effect_tooling.repo.runtime.paths.root import repo_root  # noqa: F401
 from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
-
-ROOT_AGENTS_PATH = Path('AGENTS.md')
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
+ROOT_AGENTS_PATH = Path('AGENTS.md')
 RULES_ROOT_PATH = Path('rules/README.md')
 AGENT_GUIDE_PATH = Path('rules/agents/agents.md')
 HEADING_RE = re.compile(r'^(?P<level>#{1,6})\s+(?P<title>.+?)\s*$')
 SECTION_RE = re.compile(r'^##\s+(?P<title>.+?)\s*$')
 LINK_RE = re.compile(r'\[[^\]]+\]\((?P<target>[^)#]+)(?:#[^)]+)?\)')
 REFERENCE_LINK_RE = re.compile(r'\[[^\]]+\]\[(?P<label>[^\]]+)\]')
-REFERENCE_DEFINITION_RE = re.compile(r'^\[(?P<label>[^\]]+)\]:\s*(?P<target>\S+)')
+REFERENCE_DEFINITION_RE = re.compile(r'^\[(?P<label>[^\]]+)\]:\s*(?P<target>\S+)', re.MULTILINE)
 NEGATIVE_RETIRED_CONTEXT_TOKENS = (
     'do not',
     'historical',
@@ -69,8 +73,6 @@ _STATIC_RETIRED_PUBLIC_GUIDANCE_RULES: Tuple[Tuple[Pattern[str], str], ...] = (
     ),
 )
 RETIRED_PUBLIC_GUIDANCE_RULES: Tuple[Tuple[Pattern[str], str], ...] = ()
-_MIN_MARKDOWN_TABLE_LINES = 2
-MARKDOWN_ESCAPED_LITERAL_RE = re.compile(r'\\([\\`*_{}\[\]()#+\-.!<>|])')
 _COVERAGE_MATRIX_START = '<!-- repoos:surface-coverage:start -->'
 _COVERAGE_MATRIX_END = '<!-- repoos:surface-coverage:end -->'
 
@@ -93,10 +95,6 @@ class _DocumentContract:
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _read_repo_file(root: Path, rel_path: Path) -> str:
-    return read_text(root / rel_path, encoding='utf-8')
 
 
 def _build_command_plane_retired_public_guidance_rules() -> Sequence[Tuple[Pattern[str], str]]:
@@ -128,57 +126,6 @@ def _build_command_plane_retired_public_guidance_rules() -> Sequence[Tuple[Patte
     return tuple(rules)
 
 
-def _section_titles(text: str) -> List[str]:
-    headings: List[str] = []
-    for _, line in _markdown_lines_outside_fences(text):
-        match = SECTION_RE.match(line)
-        if match is not None:
-            headings.append(str(match.group('title')).strip())
-    return headings
-
-
-def _section_lines(text: str, heading: str) -> List[str]:
-    active = False
-    lines: List[str] = []
-    in_fence = False
-    for line in text.splitlines():
-        fence = _markdown_fence_marker(line)
-        if fence:
-            if active:
-                lines.append(line)
-            in_fence = not in_fence
-            continue
-        match = None if in_fence else SECTION_RE.match(line)
-        if match is not None:
-            current = str(match.group('title')).strip()
-            if current == heading:
-                active = True
-                continue
-            if active:
-                break
-        if active:
-            lines.append(line)
-    return lines
-
-
-def _markdown_lines_outside_fences(text: str) -> List[Tuple[int, str]]:
-    lines: List[Tuple[int, str]] = []
-    in_fence = False
-    for line_no, line in enumerate(text.splitlines(), start=1):
-        if _markdown_fence_marker(line):
-            in_fence = not in_fence
-            continue
-        if in_fence:
-            continue
-        lines.append((line_no, line))
-    return lines
-
-
-def _markdown_fence_marker(line: str) -> bool:
-    stripped = line.lstrip()
-    return stripped.startswith(('```', '~~~'))
-
-
 def _resolve_link_target(*, source_rel: str, target: str) -> str:
     raw_target = str(target).strip().split('#', maxsplit=1)[0]
     if not raw_target:
@@ -195,16 +142,14 @@ def _reference_label(raw: str) -> str:
 
 
 def _reference_targets(*, source_rel: str, text: str) -> Dict[str, str]:
-    targets: Dict[str, str] = {}
-    for line in text.splitlines():
-        match = REFERENCE_DEFINITION_RE.match(line)
-        if match is None:
-            continue
-        label = _reference_label(str(match.group('label')))
-        target = _resolve_link_target(source_rel=source_rel, target=str(match.group('target')))
-        if label and target:
-            targets[label] = target
-    return targets
+    pairs = (
+        (
+            _reference_label(str(match.group('label'))),
+            _resolve_link_target(source_rel=source_rel, target=str(match.group('target'))),
+        )
+        for match in REFERENCE_DEFINITION_RE.finditer(text)
+    )
+    return {label: target for label, target in pairs if label and target}
 
 
 def _section_targets(
@@ -258,7 +203,7 @@ def _check_section_targets(
 ) -> List[str]:
     actual = _section_targets(
         source_rel=rel_path,
-        lines=_section_lines(text, section),
+        lines=markdown_section_lines(text, section, SECTION_RE),
         reference_targets=_reference_targets(source_rel=rel_path, text=text),
     )
     if tuple(actual) == tuple(expected):
@@ -267,11 +212,11 @@ def _check_section_targets(
 
 
 def _check_markers(*, rel_path: str, text: str, markers: Sequence[str]) -> List[str]:
-    normalized_text = _normalize_markdown_contract_literal(text)
+    normalized_text = normalize_markdown_literal(text)
     return [
         f'{rel_path} missing required marker {marker!r}'
         for marker in markers
-        if _normalize_markdown_contract_literal(marker) not in normalized_text
+        if normalize_markdown_literal(marker) not in normalized_text
     ]
 
 
@@ -282,70 +227,8 @@ def _check_section_markers(
     section: str,
     markers: Sequence[str],
 ) -> List[str]:
-    section_text = '\n'.join(_section_lines(text, section))
+    section_text = '\n'.join(markdown_section_lines(text, section, SECTION_RE))
     return _check_markers(rel_path=f'{rel_path}#{section}', text=section_text, markers=markers)
-
-
-def _split_markdown_table_row(line: str) -> Tuple[str, ...]:
-    stripped = line.strip()
-    if not stripped.startswith('|') or not stripped.endswith('|'):
-        return ()
-    return tuple(
-        _normalize_markdown_contract_literal(cell) for cell in stripped.strip('|').split('|')
-    )
-
-
-def _normalize_markdown_contract_literal(value: object) -> str:
-    collapsed = ' '.join(str(value).strip().split())
-    return MARKDOWN_ESCAPED_LITERAL_RE.sub(r'\1', collapsed)
-
-
-def _is_markdown_separator_row(cells: Sequence[str]) -> bool:
-    if not cells:
-        return False
-    for cell in cells:
-        token = str(cell).replace(':', '').replace('-', '').strip()
-        if token:
-            return False
-    return True
-
-
-def _section_tables(
-    text: str, section: str
-) -> List[Tuple[Tuple[str, ...], Tuple[Tuple[str, ...], ...]]]:
-    tables: List[Tuple[Tuple[str, ...], Tuple[Tuple[str, ...], ...]]] = []
-    lines = _section_lines(text, section)
-    index = 0
-    while index < len(lines):
-        line = lines[index]
-        if not line.strip().startswith('|'):
-            index += 1
-            continue
-        table_lines = []
-        while index < len(lines) and lines[index].strip().startswith('|'):
-            table_lines.append(lines[index])
-            index += 1
-        if len(table_lines) < _MIN_MARKDOWN_TABLE_LINES:
-            continue
-        header = _split_markdown_table_row(table_lines[0])
-        separator = _split_markdown_table_row(table_lines[1])
-        if not header or not _is_markdown_separator_row(separator):
-            continue
-        rows = tuple(
-            row
-            for row in (_split_markdown_table_row(table_line) for table_line in table_lines[2:])
-            if row
-        )
-        tables.append((header, rows))
-    return tables
-
-
-def _coverage_cell(values: Sequence[str]) -> str:
-    return '; '.join(str(value) for value in values)
-
-
-def _markdown_table_cell(value: object) -> str:
-    return str(value).replace('|', '\\|').replace('*', '\\*')
 
 
 def _expected_rules_root_coverage_rows(root: Path) -> Tuple[Tuple[str, ...], ...]:
@@ -353,22 +236,19 @@ def _expected_rules_root_coverage_rows(root: Path) -> Tuple[Tuple[str, ...], ...
     coverage_by_path = {
         entry.surface_path: entry for entry in getattr(ontology, 'surface_coverages', ())
     }
-    rows: List[Tuple[str, ...]] = []
-    for surface in ontology.surface_roles:
-        coverage = coverage_by_path.get(surface.path)
-        if coverage is None:
-            continue
-        rows.append(
-            (
-                surface.path,
-                coverage.subject,
-                _coverage_cell(coverage.contracts),
-                coverage.transition,
-                _coverage_cell(coverage.evidence),
-                coverage.stop,
-            )
+    return tuple(
+        (
+            surface.path,
+            coverage.subject,
+            '; '.join(str(value) for value in coverage.contracts),
+            coverage.transition,
+            '; '.join(str(value) for value in coverage.evidence),
+            coverage.stop,
         )
-    return tuple(rows)
+        for surface in ontology.surface_roles
+        for coverage in (coverage_by_path.get(surface.path),)
+        if coverage is not None
+    )
 
 
 def _render_rules_root_coverage_matrix(root: Path) -> str:
@@ -377,18 +257,14 @@ def _render_rules_root_coverage_matrix(root: Path) -> str:
     separator = tuple('---' for _ in header)
     rendered = [
         _COVERAGE_MATRIX_START,
-        _render_markdown_table_row(header),
-        _render_markdown_table_row(separator),
+        render_markdown_table_row(header),
+        render_markdown_table_row(separator),
     ]
     rendered.extend(
-        _render_markdown_table_row(row) for row in _expected_rules_root_coverage_rows(root)
+        render_markdown_table_row(row) for row in _expected_rules_root_coverage_rows(root)
     )
     rendered.append(_COVERAGE_MATRIX_END)
     return '\n'.join(rendered)
-
-
-def _render_markdown_table_row(cells: Sequence[object]) -> str:
-    return '| {} |'.format(' | '.join(_markdown_table_cell(cell) for cell in cells))
 
 
 def _check_rules_root_coverage_matrix(*, root: Path, text: str) -> List[str]:
@@ -403,7 +279,7 @@ def _check_rules_root_coverage_matrix(*, root: Path, text: str) -> List[str]:
         expected_rows = _expected_rules_root_coverage_rows(root)
     except ValueError as exc:
         return [f'{RULES_ROOT_PATH.as_posix()}#Coverage Contract RepoOS coverage invalid: {exc}']
-    for header, rows in _section_tables(text, 'Coverage Contract'):
+    for header, rows in markdown_section_tables(text, 'Coverage Contract', SECTION_RE):
         if header != expected_header:
             continue
         if rows == expected_rows:
@@ -445,7 +321,7 @@ def _coverage_matrix_diff(
 
 def _check_max_heading_level(*, rel_path: str, text: str, max_level: int) -> List[str]:
     issues: List[str] = []
-    for line_no, line in _markdown_lines_outside_fences(text):
+    for line_no, line in iter_visible_markdown_lines(text):
         match = HEADING_RE.match(line)
         if match is None:
             continue
@@ -462,7 +338,7 @@ def _check_max_heading_level(*, rel_path: str, text: str, max_level: int) -> Lis
 def _check_duplicate_headings(*, rel_path: str, text: str) -> List[str]:
     issues: List[str] = []
     seen: Dict[Tuple[int, str], int] = {}
-    for line_no, line in _markdown_lines_outside_fences(text):
+    for line_no, line in iter_visible_markdown_lines(text):
         match = HEADING_RE.match(line)
         if match is None:
             continue
@@ -494,21 +370,15 @@ def _check_retired_public_guidance(*, rel_path: str, text: str) -> List[str]:
 
 
 def _fallback_visible_repo_paths(root: Path) -> List[str]:
-    rel_paths: List[str] = []
-    for path in root.rglob('*'):
-        if not path.is_file():
-            continue
-        try:
-            relative = path.relative_to(root)
-        except ValueError:
-            continue
-        if '.git' in relative.parts:
-            continue
-        rel_path = normalize_rel_path(relative.as_posix())
-        if not rel_path or rel_path == '.':
-            continue
-        rel_paths.append(rel_path)
-    return sorted(set(rel_paths))
+    return sorted(
+        {
+            rel_path
+            for path in root.rglob('*')
+            if path.is_file() and '.git' not in path.relative_to(root).parts
+            for rel_path in (normalize_rel_path(path.relative_to(root).as_posix()),)
+            if rel_path and rel_path != '.'
+        }
+    )
 
 
 def _visible_repo_paths(root: Path) -> List[str]:
@@ -529,20 +399,23 @@ def _visible_repo_paths(root: Path) -> List[str]:
 
 def _looks_like_agent_protocol_surface(rel_path: str) -> bool:
     parts = tuple(part for part in normalize_rel_path(rel_path).split('/') if part)
-    if not parts:
-        return False
-    if parts[-1] == 'AGENTS.md':
-        return True
-    return 'agents' in parts or 'agent_directives' in parts or parts[-1] == 'agent_manifest.json'
+    return bool(parts) and (
+        parts[-1] == 'AGENTS.md'
+        or 'agents' in parts
+        or 'agent_directives' in parts
+        or parts[-1] == 'agent_manifest.json'
+    )
 
 
 def _matches_allowed_agent_protocol_surface(rel_path: str, policy: RuntimeNamespace) -> bool:
     normalized = normalize_rel_path(rel_path)
-    if normalized in policy.AGENT_PROTOCOL_SURFACE_EXACT_PATHS:
-        return True
-    if any(normalized.startswith(prefix) for prefix in policy.AGENT_PROTOCOL_SURFACE_PREFIX_PATHS):
-        return True
-    return matches_any_path_glob(normalized, policy.AGENT_PROTOCOL_SURFACE_GLOB_PATHS)
+    return (
+        normalized in policy.AGENT_PROTOCOL_SURFACE_EXACT_PATHS
+        or any(
+            normalized.startswith(prefix) for prefix in policy.AGENT_PROTOCOL_SURFACE_PREFIX_PATHS
+        )
+        or matches_any_path_glob(normalized, policy.AGENT_PROTOCOL_SURFACE_GLOB_PATHS)
+    )
 
 
 def _collect_agent_protocol_surface_issues(
@@ -566,17 +439,11 @@ def _rule_contract_paths(
     visible_paths: Sequence[str],
     policy: RuntimeNamespace,
 ) -> List[str]:
-    if not policy.RULE_CONTRACT_PATH_GLOBS:
-        return []
     return [
         rel_path
         for rel_path in visible_paths
         if matches_any_path_glob(rel_path, policy.RULE_CONTRACT_PATH_GLOBS)
     ]
-
-
-def _is_reference_rule_contract_path(rel_path: str, policy: RuntimeNamespace) -> bool:
-    return matches_any_path_glob(rel_path, policy.RULE_CONTRACT_REFERENCE_PATH_GLOBS)
 
 
 def _collect_rule_tree_contract_issues(
@@ -597,7 +464,7 @@ def _collect_rule_tree_contract_issues(
             continue
         text = documents.get(rel_path)
         if text is None:
-            text = _read_repo_file(root, Path(rel_path))
+            text = read_text(root / Path(rel_path), encoding='utf-8')
             documents[rel_path] = text
         issues.extend(
             _check_max_heading_level(
@@ -686,7 +553,9 @@ def _rule_contract_document_contracts(
             rel_path=rel_path,
             sections=('Contract',),
             section_markers=(('Contract', contract_markers),),
-            markers=reference_markers if _is_reference_rule_contract_path(rel_path, policy) else (),
+            markers=reference_markers
+            if matches_any_path_glob(rel_path, policy.RULE_CONTRACT_REFERENCE_PATH_GLOBS)
+            else (),
             max_heading_level=max_heading_level,
             retired_public_guidance=True,
         )
@@ -706,7 +575,7 @@ def _collect_document_contract_issues(
         issues.extend(
             _check_section_sequence(
                 rel_path=rel_path,
-                actual=_section_titles(text),
+                actual=markdown_section_titles(text, SECTION_RE),
                 expected=contract.sections,
             )
         )
@@ -752,7 +621,7 @@ def _collect_issues(root: Path) -> List[str]:
     issues.extend(_collect_agent_protocol_surface_issues(visible_paths, policy))
     rule_contract_paths = _rule_contract_paths(visible_paths, policy)
     documents: Dict[str, str] = {
-        rel_path: _read_repo_file(root, Path(rel_path))
+        rel_path: read_text(root / Path(rel_path), encoding='utf-8')
         for rel_path in (
             ROOT_AGENTS_PATH.as_posix(),
             RULES_ROOT_PATH.as_posix(),
@@ -806,4 +675,4 @@ CLI_CHECK = RootIssueCheck(
 # Main
 # ============================================================================
 
-main = issue_check_main(lambda: CLI_CHECK)
+main = CLI_CHECK

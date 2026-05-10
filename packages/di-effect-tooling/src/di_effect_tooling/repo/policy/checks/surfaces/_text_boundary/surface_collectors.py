@@ -139,10 +139,6 @@ def _load_module_state() -> _SurfaceCollectorsModuleState:
     )
 
 
-def _source_has_any(source: str, tokens: Tuple[str, ...]) -> bool:
-    return any(token in source for token in tokens)
-
-
 def _retired_module_source_tokens(retired_modules: Iterable[str]) -> Tuple[str, ...]:
     tokens: List[str] = []
     for module_name in retired_modules:

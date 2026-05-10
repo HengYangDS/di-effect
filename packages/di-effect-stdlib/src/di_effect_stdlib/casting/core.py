@@ -9,6 +9,7 @@ Boundary: No schema inference or IO.
 # Imports
 # ============================================================================
 
+from contextlib import suppress
 from typing import Dict
 from typing import FrozenSet
 from typing import List
@@ -107,11 +108,9 @@ def cast(
     args = getattr(target, '__args__', ()) if origin else ()
 
     for strategy in casting_strategies.CUSTOM_STRATEGY_REGISTRY:
-        try:
+        with suppress(*_CAST_STRATEGY_EXCEPTIONS):
             if strategy.can_cast(value, target):
                 return typing_cast(T, strategy.cast(value, target))
-        except _CAST_STRATEGY_EXCEPTIONS:
-            pass
 
     canonical_target = _canonical_target(target)
     canonical_origin = _canonical_origin(origin)

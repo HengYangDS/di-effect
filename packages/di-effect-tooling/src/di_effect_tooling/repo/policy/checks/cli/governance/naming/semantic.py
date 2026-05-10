@@ -15,7 +15,6 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope import changed_scope_check_main
 from di_effect_tooling.cli.reporting.checks.root_issue_check import ScopedIssueCheck
 from di_effect_tooling.git.commands.changes import git_changed_files
 from di_effect_tooling.git.commands.changes import resolve_diff_base
@@ -130,10 +129,7 @@ CLI_CHECK = ScopedIssueCheck(
     title=CHECK_TITLE,
     collect_result=_collect_check_result,
     resolve_root=repo_root,
-)
-main = changed_scope_check_main(
-    CHECK_TITLE,
     usage=CHECK_USAGE,
     description=CHECK_DESCRIPTION,
-    run_check=CLI_CHECK.run,
 )
+main = CLI_CHECK

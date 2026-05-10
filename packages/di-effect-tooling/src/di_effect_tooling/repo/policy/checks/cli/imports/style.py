@@ -14,8 +14,10 @@ from typing import Sequence
 
 import di_effect_tooling.repo.policy.checks.surfaces.imports.style as import_style_surface
 from di_effect_tooling.cli.reporting.checks.result.cache import FingerprintIssueCheckCache
+from di_effect_tooling.cli.reporting.checks.result.cache import (
+    positional_fingerprint_issue_check_cache,
+)
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
-from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.policy.checks.surfaces.imports.style import collect_import_style_issues
 from di_effect_tooling.repo.policy.checks.surfaces.imports.style import (
     compute_import_style_fingerprint,
@@ -49,19 +51,11 @@ def _collect_issues(root: Path, paths: Sequence[str]) -> Sequence[str]:
     return collect_import_style_issues(root, paths or None)
 
 
-def _positional_args(argv: Sequence[str]) -> Sequence[str]:
-    return tuple(token for token in argv if not str(token).startswith('-'))
-
-
 def _cache_for_args(argv: Sequence[str]) -> FingerprintIssueCheckCache:
-    positional_args = tuple(_positional_args(argv))
-    return FingerprintIssueCheckCache(
-        cache_env=import_style_surface.CACHE_ENV,
-        cache_path_env=import_style_surface.CACHE_PATH_ENV,
-        default_path=import_style_surface.DEFAULT_CACHE_PATH,
-        version=import_style_surface.CACHE_VERSION,
-        key=import_style_surface.CACHE_KEY,
-        fingerprint_provider=lambda root: compute_import_style_fingerprint(root, positional_args),
+    return positional_fingerprint_issue_check_cache(
+        argv,
+        import_style_surface,
+        fingerprint_provider=compute_import_style_fingerprint,
     )
 
 
@@ -84,4 +78,4 @@ CLI_CHECK = RootIssueCheck(
 # Main
 # ============================================================================
 
-main = issue_check_main(lambda: CLI_CHECK)
+main = CLI_CHECK

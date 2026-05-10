@@ -18,7 +18,6 @@ from typing import Tuple
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
-from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.paths.packages import iter_package_dirs
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
@@ -85,4 +84,4 @@ CLI_CHECK = RootIssueCheck(
 )
 
 
-main = issue_check_main(lambda: CLI_CHECK)
+main = CLI_CHECK

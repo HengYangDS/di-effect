@@ -11,6 +11,7 @@ Boundary: Does not emit telemetry.
 
 import os
 import threading
+from contextlib import suppress
 from typing import Optional
 
 from di_effect_core.exceptions.resolution.optional import DependencyError
@@ -34,13 +35,13 @@ _PSUTIL = observability_optional_dependency(DEPENDENCY_PSUTIL)
 def cpu_count() -> int:
     """Return logical CPU count, using psutil when available."""
     if optional_available(_PSUTIL):
-        try:
+        with suppress(
+            AttributeError, DependencyError, OSError, RuntimeError, TypeError, ValueError
+        ):
             psutil = _PSUTIL.require('cpu_count')
             count = psutil.cpu_count()
             if isinstance(count, int):
                 return count
-        except (AttributeError, DependencyError, OSError, RuntimeError, TypeError, ValueError):
-            pass
     return os.cpu_count() or 0
 
 

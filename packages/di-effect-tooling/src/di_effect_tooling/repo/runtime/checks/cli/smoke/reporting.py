@@ -13,10 +13,10 @@ from typing import List
 from typing import Tuple
 
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success
+from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_report
 from di_effect_tooling.cli.reporting.output import emit_passthrough
-from di_effect_tooling.cli.reporting.output import emit_report
-from di_effect_tooling.cli.reporting.presentation import render_report
-from di_effect_tooling.cli.reporting.presentation import render_section
+from di_effect_tooling.cli.reporting.presentation import render_report_payload
+from di_effect_tooling.cli.reporting.presentation import section_payload
 from di_effect_tooling.repo.runtime.checks.cli.smoke.execution import Failure
 
 # ============================================================================
@@ -35,7 +35,12 @@ def emit_logs(verbose: bool, logs: List[str]) -> None:
 def emit_results(failures: List[Failure], timings: List[dict]) -> int:
     """Emit CLI smoke results and return the process status."""
     if failures:
-        emit_report(render_failure_report(failures, timings), level='error')
+        emit_structured_check_report(
+            'CLI smoke',
+            failure_report_sections(failures, timings),
+            level='error',
+            report_type='cli_smoke',
+        )
         return 1
     emit_check_success('CLI smoke', detail=_success_detail(timings))
     return 0
@@ -43,10 +48,15 @@ def emit_results(failures: List[Failure], timings: List[dict]) -> int:
 
 def render_failure_report(failures: List[Failure], timings: List[dict]) -> str:
     """Render one structured CLI smoke failure report."""
+    return render_report_payload('CLI smoke', failure_report_sections(failures, timings))
+
+
+def failure_report_sections(failures: List[Failure], timings: List[dict]) -> List[dict]:
+    """Build structured CLI smoke failure-report sections."""
     entry_count, total_elapsed, avg_elapsed, cached_entries = _timing_stats(timings)
     workers = _worker_count(timings)
     sections = [
-        render_section(
+        section_payload(
             'Summary',
             rows=[
                 ('Status', 'failed'),
@@ -58,18 +68,18 @@ def render_failure_report(failures: List[Failure], timings: List[dict]) -> str:
                 ('Average probe time', f'{avg_elapsed:.2f}s'),
             ],
         ),
-        render_section('Failed commands', bullets=_failure_bullets(failures)),
+        section_payload('Failed commands', bullets=_failure_bullets(failures)),
     ]
     timing_bullets = _timing_bullets(timings)
     if timing_bullets:
-        sections.append(render_section('Slowest commands', bullets=timing_bullets))
+        sections.append(section_payload('Slowest commands', bullets=timing_bullets))
     sections.append(
-        render_section(
+        section_payload(
             'Hint',
             bullets=['rerun with --verbose to inspect stdout/stderr for failing commands'],
         )
     )
-    return render_report('CLI smoke', sections)
+    return sections
 
 
 # ============================================================================

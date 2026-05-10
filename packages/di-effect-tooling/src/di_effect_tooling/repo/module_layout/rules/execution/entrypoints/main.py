@@ -14,7 +14,7 @@ from typing import List
 from typing import Optional
 
 from di_effect_tooling.repo.module_layout.rules.bootstrap import has_main_guard
-from di_effect_tooling.repo.module_layout.rules.bootstrap import is_main_factory_assignment
+from di_effect_tooling.repo.module_layout.rules.bootstrap import is_main_assignment_declaration
 from di_effect_tooling.repo.module_layout.rules.bootstrap import main_def_line
 from di_effect_tooling.repo.module_layout.rules.bootstrap import main_guard_span
 from di_effect_tooling.repo.module_layout.rules.bootstrap import main_import_line
@@ -259,7 +259,7 @@ def _main_section_content_issue(
             continue
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == 'main':
             continue
-        if is_main_factory_assignment(node) or (
+        if is_main_assignment_declaration(node) or (
             context == 'example' and _is_main_assignment_alias(node)
         ):
             continue

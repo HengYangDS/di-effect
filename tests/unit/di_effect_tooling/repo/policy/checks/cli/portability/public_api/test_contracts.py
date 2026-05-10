@@ -85,9 +85,9 @@ def test_main_emits_failure_report_when_violations_detected(
     reports = capture_reports(monkeypatch)
     target = tmp_path / 'packages' / 'di-effect-compat' / 'src' / 'di_effect_compat' / 'alpha.py'
 
-    monkeypatch.setattr(
-        module, 'CLI_CHECK', evolve(module.CLI_CHECK, resolve_root=lambda: tmp_path)
-    )
+    patched_check = evolve(module.CLI_CHECK, resolve_root=lambda: tmp_path)
+    monkeypatch.setattr(module, 'CLI_CHECK', patched_check)
+    monkeypatch.setattr(module, 'main', patched_check)
     monkeypatch.setattr(module, '_iter_targets', lambda root: [target])  # noqa: ARG005
     monkeypatch.setattr(module, '_scan', lambda path: [(7, 'private import alias "_zone"')])
 
@@ -108,9 +108,9 @@ def test_main_emits_success_when_scan_is_clean(
 ) -> None:
     messages = capture_lines(monkeypatch)
 
-    monkeypatch.setattr(
-        module, 'CLI_CHECK', evolve(module.CLI_CHECK, resolve_root=lambda: tmp_path)
-    )
+    patched_check = evolve(module.CLI_CHECK, resolve_root=lambda: tmp_path)
+    monkeypatch.setattr(module, 'CLI_CHECK', patched_check)
+    monkeypatch.setattr(module, 'main', patched_check)
     monkeypatch.setattr(module, '_iter_targets', lambda root: [])
 
     exit_code = module.main()

@@ -14,7 +14,6 @@ from pathlib import Path
 from typing import Optional
 from typing import Sequence
 
-from di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope import changed_scope_check_main
 from di_effect_tooling.cli.reporting.checks.root_issue_check import ScopedIssueCheck
 from di_effect_tooling.repo.package.boundaries.init.collection import (
     collect_package_init_boundary_issues_from_targets,
@@ -78,10 +77,7 @@ CLI_CHECK = ScopedIssueCheck(
     collect_result=_collect_check_result,
     hint=_HINT,
     resolve_root=repo_root,
-)
-main = changed_scope_check_main(
-    CHECK_TITLE,
     usage=_USAGE,
     description=_DESCRIPTION,
-    run_check=CLI_CHECK.run,
 )
+main = CLI_CHECK

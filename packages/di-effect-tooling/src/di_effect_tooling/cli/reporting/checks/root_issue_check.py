@@ -63,6 +63,15 @@ class RootIssueCheck:
     cache: Optional[FingerprintIssueCheckCache] = None
     cache_provider: Optional[Callable[[Sequence[str]], FingerprintIssueCheckCache]] = None
 
+    def __call__(
+        self,
+        argv: Optional[Sequence[str]] = None,
+        *,
+        command_name: Optional[str] = None,
+    ) -> int:
+        """Execute this declaration as a command-plane callable."""
+        return self.run(argv=argv, usage=command_name)
+
     def run(
         self,
         argv: Optional[Sequence[str]] = None,
@@ -137,6 +146,28 @@ class ScopedIssueCheck:
     success_detail: Optional[str] = None
     resolve_root: Callable[[], Path] = repo_root
     cache_provider: Optional[Callable[[object], Optional[FingerprintIssueCheckCache]]] = None
+    usage: Optional[str] = None
+    description: Optional[str] = None
+    error_exit_code: int = 2
+
+    def __call__(
+        self,
+        argv: Optional[Sequence[str]] = None,
+        *,
+        command_name: Optional[str] = None,
+    ) -> int:
+        """Execute this declaration as a command-plane callable."""
+        usage = command_name or self.usage
+        if usage is None:
+            message = 'scoped issue check usage is required'
+            raise ValueError(message)
+        return changed_scope_check_main(
+            self.title,
+            usage=usage,
+            description=self.description or '',
+            run_check=self.run,
+            error_exit_code=self.error_exit_code,
+        )(argv)
 
     def run(self, args: object) -> int:
         """Execute this scoped issue check from prepared Typer arguments."""
@@ -182,23 +213,6 @@ class ScopedIssueCheck:
         )
 
 
-def issue_check_main(
-    check: Union[RootIssueCheck, Callable[[], RootIssueCheck]],
-) -> Callable[..., int]:
-    """Return the standard ``main(argv=None)`` callable for one root issue check."""
-
-    def main(
-        argv: Optional[Sequence[str]] = None,
-        *,
-        command_name: Optional[str] = None,
-    ) -> int:
-        """CLI entrypoint."""
-        declared_check = check if isinstance(check, RootIssueCheck) else check()
-        return declared_check.run(argv=argv, usage=command_name)
-
-    return main
-
-
 def issue_check_dispatch_main(
     checks_by_command: Mapping[str, Union[RootIssueCheck, Callable[[], RootIssueCheck]]],
 ) -> Callable[..., int]:
@@ -221,27 +235,6 @@ def issue_check_dispatch_main(
         return declared_check.run(argv=argv, usage=command_name or declared_check.usage)
 
     return main
-
-
-def scoped_issue_check_main(
-    title: str,
-    check: Union[ScopedIssueCheck, Callable[[], ScopedIssueCheck]],
-    *,
-    usage: str,
-    description: str,
-) -> Callable[[Optional[Sequence[str]]], int]:
-    """Return the standard ``main(argv=None)`` callable for one scoped issue check."""
-
-    def _run(args: object) -> int:
-        declared_check = check if isinstance(check, ScopedIssueCheck) else check()
-        return declared_check.run(args)
-
-    return changed_scope_check_main(
-        title,
-        usage=usage,
-        description=description,
-        run_check=_run,
-    )
 
 
 # ============================================================================

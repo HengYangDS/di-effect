@@ -14,15 +14,17 @@ Boundary: inspects interpreter readiness and optional repair commands only; it d
 
 import importlib.util
 import sys
+from functools import partial
 from pathlib import Path
-from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from typing import List
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
+from di_effect_tooling.cli.reporting.checks.command_lifecycle import parse_flag_check_args
 from di_effect_tooling.cli.reporting.checks.report import emit_check_failure_report
 from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success
+from di_effect_tooling.cli.reporting.checks.command_lifecycle import parsed_check_main
 from di_effect_tooling.docs.runtime.mdformat import ensure_mdformat_runtime
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
@@ -40,9 +42,8 @@ from di_effect_tooling.process.commands.results.access import command_stderr
 # ============================================================================
 
 CHECK_TITLE = 'Dev toolchain runtime'
-_HELP_TEXT = 'Usage: {}'.format(
-    build_command_plane_tool_text('repo.check.runtime.dev-toolchain', '[--repair]')
-)
+_USAGE = build_command_plane_tool_text('repo.check.runtime.dev-toolchain', '[--repair]')
+_DESCRIPTION = 'Validate and optionally repair the baseline Python dev toolchain.'
 _HOST_ENV_APPLY_COMMAND = build_command_plane_tool_text('env.apply')
 _HOST_ENV_PYTHON_ENSURE_COMMAND = build_command_plane_tool_text('env.python', '--ensure')
 DEV_REQUIREMENTS_LOCK = Path('.config/requirements/requirements-dev.lock')
@@ -194,18 +195,7 @@ def _repair_incomplete_hint(root: Path) -> str:
     )
 
 
-# ============================================================================
-# Main
-# ============================================================================
-
-
-def main(argv: Optional[Sequence[str]] = None) -> int:
-    """CLI entrypoint."""
-    tokens = list(sys.argv[1:] if argv is None else argv)
-    if any(token in {'-h', '--help'} for token in tokens):
-        return 0
-    args = RuntimeNamespace(repair='--repair' in tokens)
-
+def _run(args: object) -> int:
     root = repo_root()
     issues = _collect_issues(root)
     if not issues:
@@ -265,3 +255,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     emit_check_success(CHECK_TITLE, detail='active interpreter repaired')
     return 0
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+main = parsed_check_main(
+    CHECK_TITLE,
+    usage=_USAGE,
+    description=_DESCRIPTION,
+    parse_args=partial(parse_flag_check_args, flag='--repair', attr='repair'),
+    run_check=_run,
+)

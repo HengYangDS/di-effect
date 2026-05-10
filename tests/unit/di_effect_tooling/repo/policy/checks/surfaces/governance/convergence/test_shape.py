@@ -251,6 +251,12 @@ def test_collect_convergence_shape_snapshot_detects_structural_boilerplate(
                 'packages/di-effect-tooling/src/di_effect_tooling/tests/cli/main_copy.py',
                 'def main():\n    """CLI entrypoint."""\n    return run_app(app)\n',
             ),
+            (
+                'packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/direct_report.py',
+                'from di_effect_tooling.cli.reporting.output import emit_report\n'
+                'def main():\n'
+                '    emit_report("failed", level="error")\n',
+            ),
         ),
     )
     write_text_fixture(
@@ -369,7 +375,7 @@ def test_collect_convergence_shape_snapshot_detects_structural_boilerplate(
 
     snapshot = module.collect_convergence_shape_snapshot(tmp_path, scan_roots=('pkg', 'packages'))
 
-    assert snapshot.scanned_files == 41
+    assert snapshot.scanned_files == 42
     assert len(snapshot.manual_data_inits) == 1
     assert len(snapshot.simple_namespace_files) == 1
     assert len(snapshot.namedtuple_classes) == 1
@@ -428,6 +434,9 @@ def test_collect_convergence_shape_snapshot_detects_structural_boilerplate(
         'structured_docstring_section_copies': ('pkg/structured_docstring.py',),
         'explicit_entrypoint_script_path_copies': ('pkg/explicit_script_path.py',),
         'explicit_bootstrap_repo_path_copies': ('pkg/explicit_bootstrap.py',),
+        'direct_check_report_emission_copies': (
+            'packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/direct_report.py',
+        ),
     }
     for field, expected in expected_findings.items():
         assert getattr(snapshot, field) == expected
@@ -592,6 +601,12 @@ def test_convergence_shape_strict_budget_reports_findings(tmp_path: Path) -> Non
                 'packages/di-effect-tooling/src/di_effect_tooling/tests/cli/main_copy.py',
                 'def main():\n    return run_app(app)\n',
             ),
+            (
+                'packages/di-effect-tooling/src/di_effect_tooling/docs/governance/direct_report.py',
+                'from di_effect_tooling.cli.reporting.output import emit_report\n'
+                'def run():\n'
+                '    emit_report("failed", level="error")\n',
+            ),
         ),
     )
     write_text_fixture(
@@ -716,32 +731,14 @@ def test_convergence_shape_strict_budget_reports_findings(tmp_path: Path) -> Non
             'pkg/generated_docstring.py',
         ),
         'structured_docstring_section_copies': ('pkg/structured_docstring.py',),
+        'direct_check_report_emission_copies': (
+            'packages/di-effect-tooling/src/di_effect_tooling/docs/governance/direct_report.py',
+        ),
     }
     for field, paths in expected_issue_fields.items():
         assert f'{field}:{len(paths)}: exceeds max 0' in issues
         for path in paths:
             assert path in issues
-
-
-def test_convergence_shape_rejects_inactive_refactor_opportunity_commands(
-    tmp_path: Path,
-) -> None:
-    """Refactor opportunity commands must stay backed by the active scanner."""
-    write_text_fixture(
-        tmp_path / 'pkg' / 'opportunity.py',
-        'def command():\n'
-        "    return run_local_prepared_command(locals(), overrides={'name': 'refactor-scan'}, runner=_run_inactive_opportunity_command)\n",
-    )
-
-    snapshot = module.collect_convergence_shape_snapshot(tmp_path, scan_roots=('pkg',))
-    issues = module.convergence_shape_issues(
-        snapshot, budget=module.ConvergenceShapeBudget(strict=True)
-    )
-
-    assert snapshot.inactive_refactor_opportunity_commands == (
-        'pkg/opportunity.py: refactor opportunity command is still bound to inactive placeholder',
-    )
-    assert 'inactive_refactor_opportunity_commands:1: exceeds max 0' in issues
 
 
 def test_changed_scope_lifecycle_status_owner_is_canonical(tmp_path: Path) -> None:

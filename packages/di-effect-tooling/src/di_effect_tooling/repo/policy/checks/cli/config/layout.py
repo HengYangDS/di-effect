@@ -10,7 +10,6 @@ Boundary: CLI binding only; issue collection lives in the layout policy check mo
 # ============================================================================
 
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
-from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.policy.checks.surfaces.layout.config import CHECK_HINT
 from di_effect_tooling.repo.policy.checks.surfaces.layout.config import CHECK_TITLE
 from di_effect_tooling.repo.policy.checks.surfaces.layout.config import collect_config_layout_issues
@@ -32,4 +31,4 @@ CLI_CHECK = RootIssueCheck(
 # Main
 # ============================================================================
 
-main = issue_check_main(lambda: CLI_CHECK)
+main = CLI_CHECK

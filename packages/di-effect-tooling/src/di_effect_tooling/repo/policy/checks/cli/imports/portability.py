@@ -16,7 +16,7 @@ from typing import Optional
 
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success
-from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_failure
+from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_report
 from di_effect_tooling.cli.runtime_support.binding import resolve_runtime_path
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -88,7 +88,7 @@ def _run_portability_import_check(args: object) -> int:
         or result.disallowed_portability_module_paths
         or result.dependency_violations
     ):
-        emit_structured_check_failure(
+        emit_structured_check_report(
             CHECK_TITLE,
             build_failure_report_sections(
                 root,
@@ -96,6 +96,7 @@ def _run_portability_import_check(args: object) -> int:
                 disallowed_portability_module_paths=result.disallowed_portability_module_paths,
                 dependency_violations=result.dependency_violations,
             ),
+            level='error',
             report_type='portability_imports',
         )
         return 1

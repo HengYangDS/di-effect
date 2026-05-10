@@ -42,9 +42,9 @@ def test_main_reports_style_violations(tmp_path: Path, monkeypatch: pytest.Monke
     )
     reports = capture_reports(monkeypatch)
 
-    monkeypatch.setattr(
-        module, 'CLI_CHECK', evolve(module.CLI_CHECK, resolve_root=lambda: tmp_path)
-    )
+    patched_check = evolve(module.CLI_CHECK, resolve_root=lambda: tmp_path)
+    monkeypatch.setattr(module, 'CLI_CHECK', patched_check)
+    monkeypatch.setattr(module, 'main', patched_check)
 
     exit_code = module.main(['demo.py'])
 

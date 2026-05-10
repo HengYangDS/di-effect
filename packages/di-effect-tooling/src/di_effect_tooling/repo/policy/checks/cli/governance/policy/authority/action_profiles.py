@@ -14,7 +14,6 @@ import di_effect_tooling.repo.policy.contracts.action_profiles as action_profile
 from di_effect_compat.runtime.attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
-from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -291,4 +290,4 @@ CLI_CHECK = RootIssueCheck(
 )
 
 
-main = issue_check_main(lambda: CLI_CHECK)
+main = CLI_CHECK

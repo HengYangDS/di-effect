@@ -14,7 +14,6 @@ from typing import List
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
-from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.config.format_style.engines.loading import int_value
 from di_effect_tooling.repo.config.format_style.engines.loading import load_toml_payload
 from di_effect_tooling.repo.config.format_style.engines.loading import load_yaml_payload
@@ -191,4 +190,4 @@ CLI_CHECK = RootIssueCheck(
 # Main
 # ============================================================================
 
-main = issue_check_main(lambda: CLI_CHECK)
+main = CLI_CHECK

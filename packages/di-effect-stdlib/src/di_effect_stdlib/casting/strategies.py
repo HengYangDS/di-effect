@@ -10,6 +10,9 @@ Boundary: No external adapters.
 # ============================================================================
 
 import datetime
+from abc import ABC
+from abc import abstractmethod
+from contextlib import suppress
 from typing import Callable
 from typing import Dict
 from typing import Iterable
@@ -60,7 +63,7 @@ class CastContext:
     caster: _NestedCaster
 
 
-class CastStrategyBase:
+class CastStrategyBase(ABC):
     """Base class for cast strategies with auto-registration.
 
     Subclasses are automatically registered unless register=False is specified.
@@ -77,13 +80,13 @@ class CastStrategyBase:
         if register:
             register_cast_strategy(cls(), priority=priority)
 
+    @abstractmethod
     def can_cast(self, value: object, target: type) -> bool:
         """Check if this strategy can convert value to target type."""
-        raise NotImplementedError(f'{type(self).__name__} must implement can_cast()')
 
+    @abstractmethod
     def cast(self, value: object, target: type) -> object:
         """Convert value to target type."""
-        raise NotImplementedError(f'{type(self).__name__} must implement cast()')
 
 
 def register_cast_strategy(strategy: object, *, priority: int = 0) -> None:
@@ -161,11 +164,9 @@ def _try_identity_cast(value: object, target: type) -> Tuple[bool, object]:
     if isinstance(value, bool) and target in (int, float):
         return False, value
 
-    try:
+    with suppress(TypeError):
         if isinstance(value, target):
             return True, value
-    except TypeError:
-        pass
     return False, value
 
 

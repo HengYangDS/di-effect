@@ -12,9 +12,8 @@ from typing import Tuple
 
 import di_effect_tooling.repo.policy.checks.surfaces.governance.policy.boundaries.public_private_alias as public_private_alias
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.cli.reporting.checks.result.cache import FingerprintIssueCheckCache
+from di_effect_tooling.cli.reporting.checks.result.cache import fingerprint_issue_check_cache
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
-from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.paths.strings import relative_posix_path_or_empty
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
@@ -313,15 +312,11 @@ CLI_CHECK = RootIssueCheck(
     collect_issues=_collect_issues,
     usage=DEFAULT_COMMAND,
     description=CHECK_DESCRIPTION,
-    cache=FingerprintIssueCheckCache(
-        cache_env=public_private_alias.CACHE_ENV,
-        cache_path_env=public_private_alias.CACHE_PATH_ENV,
-        default_path=public_private_alias.DEFAULT_CACHE_PATH,
-        version=public_private_alias.CACHE_VERSION,
-        key=public_private_alias.CACHE_KEY,
+    cache=fingerprint_issue_check_cache(
+        public_private_alias,
         fingerprint_provider=public_private_alias.compute_public_private_alias_fingerprint,
     ),
 )
 
 
-main = issue_check_main(lambda: CLI_CHECK)
+main = CLI_CHECK

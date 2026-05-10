@@ -23,11 +23,11 @@ from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success
-from di_effect_tooling.cli.reporting.output import emit_report
-from di_effect_tooling.cli.reporting.presentation import render_report_payload
+from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_report
 from di_effect_tooling.cli.reporting.presentation import section_payload
 from di_effect_tooling.docs.runtime.paths import resolve_doc_paths
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
+from di_effect_tooling.repo.runtime.markdown.structure import iter_visible_markdown_lines
 from di_effect_tooling.repo.runtime.paths.globs import matches_any_path_glob
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.runtime.shape import int_value
@@ -43,7 +43,6 @@ DEFAULT_ROOT = '.'
 DEFAULT_CONTRACTS = 'docs/_meta/contracts.toml'
 FIELD_RE = re.compile(r'^\s*-\s*\*\*([^*]+)\*\*\s*:', re.IGNORECASE)
 HEADING_RE = re.compile(r'^(#{1,6})\s+')
-FENCE_RE = re.compile(r'^\s*(`{3,}|~{3,})')
 
 # ============================================================================
 # Public API
@@ -73,12 +72,11 @@ def run(args: DynamicValue) -> int:
             contracts_label=contracts_label,
             warn_only=args.warn_only,
         )
-        emit_report(
-            render_report_payload('Doc contracts', report_sections),
+        emit_structured_check_report(
+            'Doc contracts',
+            report_sections,
             level='warning' if args.warn_only else 'error',
             report_type='doc_contracts',
-            report_title='Doc contracts',
-            report_sections=report_sections,
         )
         if args.warn_only:
             return 0
@@ -91,22 +89,6 @@ def run(args: DynamicValue) -> int:
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _render_findings_report(
-    *,
-    findings: Sequence[str],
-    contracts_label: str,
-    warn_only: bool,
-) -> str:
-    return render_report_payload(
-        'Doc contracts',
-        _findings_report_sections(
-            findings=findings,
-            contracts_label=contracts_label,
-            warn_only=warn_only,
-        ),
-    )
 
 
 def _findings_report_sections(
@@ -228,7 +210,7 @@ def _check_document(rel: str, text: str, contract: Mapping[str, object]) -> List
 
 def _extract_fields(text: str) -> List[str]:
     fields: List[str] = []
-    for line in _iter_non_fenced_lines(text):
+    for _, line in iter_visible_markdown_lines(text):
         match = FIELD_RE.match(line)
         if match:
             fields.append(match.group(1).strip())
@@ -238,7 +220,7 @@ def _extract_fields(text: str) -> List[str]:
 def _heading_stats(text: str) -> tuple:
     h1_count = 0
     max_level = 0
-    for line in _iter_non_fenced_lines(text):
+    for _, line in iter_visible_markdown_lines(text):
         match = HEADING_RE.match(line)
         if not match:
             continue
@@ -251,7 +233,7 @@ def _heading_stats(text: str) -> tuple:
 
 def _extract_headings(text: str) -> List[str]:
     headings: List[str] = []
-    for line in _iter_non_fenced_lines(text):
+    for _, line in iter_visible_markdown_lines(text):
         match = HEADING_RE.match(line)
         if not match:
             continue
@@ -268,29 +250,3 @@ def _heading_sequence_drifted(headings: Sequence[str], ordered_headings: Sequenc
             return False
         positions.append(headings.index(heading))
     return positions != sorted(positions)
-
-
-def _iter_non_fenced_lines(text: str) -> Sequence[str]:
-    in_fence = False
-    fence_char = ''
-    fence_len = 0
-    visible: List[str] = []
-    for line in text.splitlines():
-        fence_match = FENCE_RE.match(line)
-        if fence_match:
-            marker = fence_match.group(1)
-            marker_char = marker[0]
-            marker_len = len(marker)
-            if not in_fence:
-                in_fence = True
-                fence_char = marker_char
-                fence_len = marker_len
-                continue
-            if marker_char == fence_char and marker_len >= fence_len:
-                in_fence = False
-                fence_char = ''
-                fence_len = 0
-                continue
-        if not in_fence:
-            visible.append(line)
-    return visible

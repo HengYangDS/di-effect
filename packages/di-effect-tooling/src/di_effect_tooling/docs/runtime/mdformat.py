@@ -32,6 +32,7 @@ from di_effect_tooling.lint.paths.markdown import MDFORMAT_CONFIG
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
+from di_effect_tooling.repo.runtime.markdown.fences import update_fence_state
 
 # ============================================================================
 # Types and Constants
@@ -393,22 +394,16 @@ def _restore_math_blocks(markdown: str, blocks: List[str]) -> str:
 @define(slots=True)
 class _MarkdownProtectionState:
     in_frontmatter: bool = False
-    in_fence: bool = False
-    fence_char: str = ''
+    fence: Optional[str] = None
     fence_len: int = 0
 
     def consume_collapsed(self, idx: int, stripped: str, line: str, lines: List[str]) -> bool:
         if self._consume_frontmatter(idx, stripped, line, lines):
             return True
-        fence_match = _FENCE_RE.match(line)
-        if fence_match is None:
-            if self.in_fence:
-                lines.append(line)
-                return True
+        is_fence = self._consume_fence_line(line)
+        if not is_fence and self.fence is None:
             return False
-        fence_chars = fence_match.group(1)
         lines.append(line)
-        self._consume_fence_chars(fence_chars)
         return True
 
     def consume_restored(
@@ -422,23 +417,21 @@ class _MarkdownProtectionState:
     ) -> Optional[str]:
         if self._consume_frontmatter(idx, stripped, line, lines):
             return 'frontmatter'
-        fence_match = _FENCE_RE.match(line)
-        if fence_match is None:
-            if self.in_fence:
+        active_fence = self.fence
+        is_fence = self._consume_fence_line(line)
+        if not is_fence:
+            if self.fence is not None:
                 lines.append(line)
                 return ''
             return None
-        fence_chars = fence_match.group(1)
-        if not self.in_fence:
+        if active_fence is None:
             _append_required_blank_line(lines)
             lines.append(line)
-            self._consume_fence_chars(fence_chars)
             return 'opening_fence'
-        if fence_chars[0] != self.fence_char or len(fence_chars) < self.fence_len:
+        if self.fence is not None:
             lines.append(line)
             return ''
         lines.append(line)
-        self._consume_fence_chars(fence_chars)
         if next_nonblank:
             _append_required_blank_line(lines)
         return 'closing_fence'
@@ -460,17 +453,13 @@ class _MarkdownProtectionState:
         self.in_frontmatter = stripped != '---'
         return True
 
-    def _consume_fence_chars(self, fence_chars: str) -> None:
-        if not self.in_fence:
-            self.in_fence = True
-            self.fence_char = fence_chars[0]
-            self.fence_len = len(fence_chars)
-            return
-        if fence_chars[0] != self.fence_char or len(fence_chars) < self.fence_len:
-            return
-        self.in_fence = False
-        self.fence_char = ''
-        self.fence_len = 0
+    def _consume_fence_line(self, line: str) -> bool:
+        self.fence, self.fence_len, is_fence = update_fence_state(
+            line,
+            self.fence,
+            self.fence_len,
+        )
+        return is_fence
 
 
 def _build_next_nonblank_lines(lines: List[str]) -> List[str]:
@@ -656,5 +645,4 @@ def _needs_blank_before_other(
 # Module State
 # ============================================================================
 
-_FENCE_RE = re.compile(r'^\s*([`~]{3,})(.*)$')
 _LIST_ITEM_RE = re.compile(r'^(?P<indent>\s*)(?:(?P<ul>[-*+])\s+|(?P<ol>\d+\.)\s+)')

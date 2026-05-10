@@ -17,6 +17,7 @@ import pathlib
 import sys
 import threading
 import uuid
+from contextlib import suppress
 from functools import singledispatch
 from typing import Callable
 from typing import Dict
@@ -147,21 +148,17 @@ def _safe_encode_dispatcher(
 
     encoder = _get_encoder(obj_type)
     if encoder is not None:
-        try:
+        with suppress(*_ENCODER_CALL_EXCEPTIONS):
             return encoder(obj)
-        except _ENCODER_CALL_EXCEPTIONS:
-            pass
 
     if hasattr(obj, '__attrs_attrs__'):
-        try:
+        with suppress(*_ACCESS_EXCEPTIONS):
             return _encode_collection(
                 attrs.asdict(obj, recurse=False),
                 _seen or set(),
                 _max_collection_size,
                 _depth,
             )
-        except _ACCESS_EXCEPTIONS:
-            pass
 
     return _encode_external(obj, obj_type)
 
@@ -289,12 +286,10 @@ def _get_encoder(obj_type: type) -> Optional[_EncoderFunc]:
             return _RESOLVED_ENCODERS_CACHE[obj_type]
 
         for type_, encoder in _CUSTOM_ENCODERS.items():
-            try:
+            with suppress(TypeError):
                 if issubclass(obj_type, type_):
                     _RESOLVED_ENCODERS_CACHE[obj_type] = encoder
                     return encoder
-            except TypeError:
-                pass
 
         _RESOLVED_ENCODERS_CACHE[obj_type] = None
         return None
@@ -387,10 +382,8 @@ def _try_encode_numpy(obj: object, np: object) -> object:
 
     scalars = cast(Tuple[type, ...], cache['_scalars'])
     if scalars and isinstance(obj, scalars):
-        try:
+        with suppress(*_EXTERNAL_ENCODE_EXCEPTIONS):
             return cast(DynamicValue, obj).item()
-        except _EXTERNAL_ENCODE_EXCEPTIONS:
-            pass
 
     return obj
 

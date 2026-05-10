@@ -17,7 +17,6 @@ from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
-from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.python_portability.capability_authority_policy import (
     PYTHON_PORTABILITY_AUTHORITY_CANONICAL_SOURCE_PATHS,
 )
@@ -125,4 +124,4 @@ CLI_CHECK = RootIssueCheck(
 # Main
 # ============================================================================
 
-main = issue_check_main(lambda: CLI_CHECK)
+main = CLI_CHECK

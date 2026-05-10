@@ -10,18 +10,7 @@
       ],
       "module": "di_effect_tooling.mcp.runtime.configuration.projections.construct_profile",
       "help": "Construct a governed MCP profile payload from tracked SSOT.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "workspace.mcp.construct-profile",
-      "example": "di-effect workspace mcp construct-profile --profile agentic-memory --target repo-local --output var/artifacts/mcp/agentic-memory.repo-local.mcp.json",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect workspace mcp construct-profile --profile agentic-memory --target repo-local --output var/artifacts/mcp/agentic-memory.repo-local.mcp.json"
     },
     {
       "path": [
@@ -31,18 +20,7 @@
       ],
       "module": "di_effect_tooling.mcp.runtime.configuration.projections.explain_profile",
       "help": "Explain resolved MCP profile providers, components, exports, and gates.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "workspace.mcp.explain-profile",
-      "example": "di-effect workspace mcp explain-profile --profile agentic-memory",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect workspace mcp explain-profile --profile agentic-memory"
     }
   ]
 }

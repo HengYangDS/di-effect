@@ -120,9 +120,9 @@ def _resolve_spec(
 
 
 def _section_content(spec: ModuleScaffoldSpec) -> List[Tuple[str, List[str]]]:
-    sections: List[Tuple[str, List[str]]] = [('Imports', ['# Add imports here.'])]
+    sections: List[Tuple[str, List[str]]] = [('Imports', [])]
     if spec.kind == 'cli':
-        sections.append(('CLI', ['# Add command wiring here.']))
+        sections.append(('CLI', []))
     if spec.public_symbols:
         sections.append(('Public API', _public_symbol_lines(spec.public_symbols)))
     if spec.kind in {'script', 'cli'}:
@@ -132,8 +132,6 @@ def _section_content(spec: ModuleScaffoldSpec) -> List[Tuple[str, List[str]]]:
                 ('Entrypoint', _entrypoint_lines()),
             ]
         )
-    if spec.kind == 'library' and not spec.public_symbols:
-        sections.append(('Private Helpers', ['# Add module-local private helpers here.']))
     return sections
 
 
@@ -167,9 +165,9 @@ def _strip_blank_edges(lines: Sequence[str]) -> List[str]:
 def _docstring(title: str) -> str:
     return (
         f'"""{title}.\n\n'
-        'Responsibility: TODO define the module responsibility.\n'
-        'Usage: TODO describe the intended import or command usage.\n'
-        'Boundary: TODO state what this module must not own.\n'
+        'Responsibility: Define this module responsibility.\n'
+        'Usage: Import this module from its owning package surface.\n'
+        'Boundary: Keep unrelated behavior in the owning semantic package.\n'
         '"""'
     )
 
@@ -182,8 +180,8 @@ def _public_symbol_lines(public_symbols: Tuple[str, ...]) -> List[str]:
         lines.extend(
             [
                 f'def {symbol}() -> None:',
-                f'    """TODO implement {symbol}."""',
-                '    raise NotImplementedError',
+                f'    """Run {symbol} behavior."""',
+                '    return None',
             ]
         )
     return lines

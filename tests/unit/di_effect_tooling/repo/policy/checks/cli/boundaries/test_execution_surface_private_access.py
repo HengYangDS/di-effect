@@ -33,9 +33,9 @@ def test_main_scopes_to_requested_paths(monkeypatch: pytest.MonkeyPatch, tmp_pat
         observed['requested_paths'] = requested_paths
         return issues
 
-    monkeypatch.setattr(
-        module, 'CLI_CHECK', evolve(module.CLI_CHECK, resolve_root=lambda: tmp_path)
-    )
+    patched_check = evolve(module.CLI_CHECK, resolve_root=lambda: tmp_path)
+    monkeypatch.setattr(module, 'CLI_CHECK', patched_check)
+    monkeypatch.setattr(module, 'main', patched_check)
     monkeypatch.setattr(
         module,
         'collect_execution_surface_private_access_issues',

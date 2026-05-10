@@ -109,10 +109,17 @@ def collect_test_json_boundary_issues(
         include_extensionless_roots=state.githook_python_scope_roots,
         source_contains_any=('loads', 'json'),
         source_filter=lambda source: (
-            _source_has_any(source, ('loads', 'json'))
-            and _source_has_any(
-                source,
-                ('read_text', 'decode', 'getvalue', 'splitlines', 'captured.', 'result.output'),
+            any(token in source for token in ('loads', 'json'))
+            and any(
+                token in source
+                for token in (
+                    'read_text',
+                    'decode',
+                    'getvalue',
+                    'splitlines',
+                    'captured.',
+                    'result.output',
+                )
             )
         ),
     )
@@ -145,18 +152,9 @@ def _load_module_state() -> _JsonCollectorsModuleState:
     )
 
 
-def _source_has_any(source: str, tokens: Tuple[str, ...]) -> bool:
-    return any(token in source for token in tokens)
-
-
-def _source_has_all(source: str, tokens: Tuple[str, ...]) -> bool:
-    return all(token in source for token in tokens)
-
-
 def _json_file_write_source_filter(source: str) -> bool:
-    return _source_has_any(source, ('dump', 'dumps')) and _source_has_any(
-        source,
-        ('write_text', '.write', 'open', 'fdopen'),
+    return any(token in source for token in ('dump', 'dumps')) and any(
+        token in source for token in ('write_text', '.write', 'open', 'fdopen')
     )
 
 

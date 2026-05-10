@@ -67,7 +67,7 @@ def test_refactor_opportunity_report_covers_global_lanes(tmp_path: Path) -> None
             'def run():',
             '    return run_local_prepared_command({}, runner=lambda _: 0)',
             'def report():',
-            '    return emit_structured_check_failure("title", ())',
+            '    return emit_structured_check_report("title", ())',
         ]
     )
     for index in range(4):

@@ -15,6 +15,8 @@ from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.repo.policy.contracts.root_guidance import ROOT_GUIDANCE_DOC_TARGETS
 from tests._namespace import TestNamespace
 from tests._toml import write_toml_mapping_text_file
+from tests.unit.di_effect_tooling.docs.reporting.checks import assert_structured_report
+from tests.unit.di_effect_tooling.docs.reporting.checks import capture_reports
 from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
 
 # ============================================================================
@@ -51,7 +53,7 @@ def test_run_emits_failure_report_when_contract_findings_exist(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    reports = []
+    reports = capture_reports(monkeypatch)
     contracts_path = _contracts_path(tmp_path)
     findings = ['docs/guide.md: missing metadata field "Status" (docs)']
 
@@ -63,41 +65,30 @@ def test_run_emits_failure_report_when_contract_findings_exist(
     )
     monkeypatch.setattr(module, 'resolve_doc_paths', lambda *args, **kwargs: [tmp_path / 'docs'])
     monkeypatch.setattr(module, '_collect_findings', lambda root, docs, contracts: findings)
-    monkeypatch.setattr(
-        module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
-    )
 
     exit_code = module.run(
         TestNamespace(root='.', contracts='docs/_meta/contracts.toml', warn_only=False, paths=[])
     )
 
     assert exit_code == 1
-    assert reports == [
-        (
-            module._render_findings_report(
-                findings=findings,
-                contracts_label='docs/_meta/contracts.toml',
-                warn_only=False,
-            ),
-            {
-                'level': 'error',
-                'report_type': 'doc_contracts',
-                'report_title': 'Doc contracts',
-                'report_sections': module._findings_report_sections(
-                    findings=findings,
-                    contracts_label='docs/_meta/contracts.toml',
-                    warn_only=False,
-                ),
-            },
-        )
-    ]
+    assert_structured_report(
+        reports,
+        'Doc contracts',
+        level='error',
+        report_type='doc_contracts',
+        sections=module._findings_report_sections(
+            findings=findings,
+            contracts_label='docs/_meta/contracts.toml',
+            warn_only=False,
+        ),
+    )
 
 
 def test_run_emits_warning_report_when_warn_only_is_enabled(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    reports = []
+    reports = capture_reports(monkeypatch)
     contracts_path = _contracts_path(tmp_path)
     findings = ['docs/guide.md: heading depth H4 exceeds max H3 (docs)']
 
@@ -109,34 +100,23 @@ def test_run_emits_warning_report_when_warn_only_is_enabled(
     )
     monkeypatch.setattr(module, 'resolve_doc_paths', lambda *args, **kwargs: [tmp_path / 'docs'])
     monkeypatch.setattr(module, '_collect_findings', lambda root, docs, contracts: findings)
-    monkeypatch.setattr(
-        module, 'emit_report', lambda report, **kwargs: reports.append((report, kwargs))
-    )
 
     exit_code = module.run(
         TestNamespace(root='.', contracts='docs/_meta/contracts.toml', warn_only=True, paths=[])
     )
 
     assert exit_code == 0
-    assert reports == [
-        (
-            module._render_findings_report(
-                findings=findings,
-                contracts_label='docs/_meta/contracts.toml',
-                warn_only=True,
-            ),
-            {
-                'level': 'warning',
-                'report_type': 'doc_contracts',
-                'report_title': 'Doc contracts',
-                'report_sections': module._findings_report_sections(
-                    findings=findings,
-                    contracts_label='docs/_meta/contracts.toml',
-                    warn_only=True,
-                ),
-            },
-        )
-    ]
+    assert_structured_report(
+        reports,
+        'Doc contracts',
+        level='warning',
+        report_type='doc_contracts',
+        sections=module._findings_report_sections(
+            findings=findings,
+            contracts_label='docs/_meta/contracts.toml',
+            warn_only=True,
+        ),
+    )
 
 
 def test_run_emits_success_when_doc_contracts_pass(

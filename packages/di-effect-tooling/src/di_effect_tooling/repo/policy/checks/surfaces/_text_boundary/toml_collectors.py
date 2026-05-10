@@ -108,9 +108,16 @@ def collect_test_toml_boundary_issues(
         source_contains_all=('loads',),
         source_filter=lambda source: (
             'loads' in source
-            and _source_has_any(
-                source,
-                ('read_text', 'decode', 'getvalue', 'splitlines', 'captured.', 'result.output'),
+            and any(
+                token in source
+                for token in (
+                    'read_text',
+                    'decode',
+                    'getvalue',
+                    'splitlines',
+                    'captured.',
+                    'result.output',
+                )
             )
         ),
     )
@@ -143,14 +150,6 @@ def _load_module_state() -> _TomlCollectorsModuleState:
         direct_toml_write_allow_markers=policy.direct_toml_write_allow_markers,
         test_boundary_attribute_chains=policy.test_boundary_attribute_chains,
     )
-
-
-def _source_has_any(source: str, tokens: Tuple[str, ...]) -> bool:
-    return any(token in source for token in tokens)
-
-
-def _source_has_all(source: str, tokens: Tuple[str, ...]) -> bool:
-    return all(token in source for token in tokens)
 
 
 def _build_test_boundary_source_expr_matcher(

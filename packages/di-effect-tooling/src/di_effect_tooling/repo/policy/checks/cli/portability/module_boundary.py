@@ -15,7 +15,6 @@ from typing import List
 from typing import Tuple
 
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
-from di_effect_tooling.cli.reporting.checks.root_issue_check import issue_check_main
 from di_effect_tooling.repo.layout.packages import COMPAT_PACKAGE
 from di_effect_tooling.repo.paths.packages import package_module_path
 from di_effect_tooling.repo.python_portability.capability_authority_policy import (
@@ -110,4 +109,4 @@ CLI_CHECK = RootIssueCheck(
 # Main
 # ============================================================================
 
-main = issue_check_main(lambda: CLI_CHECK)
+main = CLI_CHECK

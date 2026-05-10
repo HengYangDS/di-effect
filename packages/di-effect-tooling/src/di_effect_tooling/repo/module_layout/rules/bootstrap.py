@@ -50,9 +50,10 @@ MAIN_IMPORT_BOUND_CONTEXTS = BOOTSTRAP_FRIENDLY_CONTEXTS | {
 MAIN_FACTORY_CALL_NAMES = {
     'container_plan_main',
     'issue_check_dispatch_main',
-    'issue_check_main',
+    'parsed_check_main',
     'typer_app_main',
 }
+MAIN_DECLARATION_NAMES = {'CLI_CHECK'}
 _BOOTSTRAP_CALL_NAMES = {
     'bootstrap_analysis_entrypoint',
     'bootstrap_autonomy_entrypoint',
@@ -100,7 +101,7 @@ def main_def_line(tree: ast.Module) -> Optional[int]:
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == 'main':
             return getattr(node, 'lineno', None)
-        if is_main_factory_assignment(node):
+        if is_main_assignment_declaration(node):
             return getattr(node, 'lineno', None)
         if callable_name and _import_binds_name(node, callable_name):
             return getattr(node, 'lineno', None)
@@ -165,29 +166,37 @@ def is_bootstrap_statement(node: ast.AST, *, allowed_calls: Sequence[str] = ()) 
     return False
 
 
-def is_main_factory_assignment(node: ast.AST) -> bool:
+def is_main_assignment_declaration(node: ast.AST) -> bool:
     """Return whether one assignment declares the canonical ``main`` callable."""
+    target, value = _main_assignment_parts(node)
+    if target is None or value is None:
+        return False
+    if isinstance(value, ast.Name):
+        return value.id in MAIN_DECLARATION_NAMES
+    if isinstance(value, ast.Call):
+        return top_level_call_name(value.func) in MAIN_FACTORY_CALL_NAMES
+    return False
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _main_assignment_parts(node: ast.AST) -> Tuple[Optional[ast.Name], Optional[ast.AST]]:
     target = None
     value = None
     if isinstance(node, ast.Assign):
         if len(node.targets) != 1:
-            return False
+            return None, None
         target = node.targets[0]
         value = node.value
     elif isinstance(node, ast.AnnAssign):
         target = node.target
         value = node.value
     if not isinstance(target, ast.Name) or target.id != 'main':
-        return False
-    if not isinstance(value, ast.Call):
-        return False
-    call_name = top_level_call_name(value.func)
-    return call_name in MAIN_FACTORY_CALL_NAMES
-
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
+        return None, None
+    return target, value
 
 
 def _import_binds_name(node: ast.AST, name: str) -> bool:

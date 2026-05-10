@@ -59,11 +59,9 @@ def test_ini_syntax_main_passes_positional_paths_to_declared_check(
     ignored = tmp_path / 'ignored.ini'
     ignored.write_text('also = invalid\n', encoding='utf-8')
     calls = capture_issue_check_calls(monkeypatch, root_issue_check_module)
-    monkeypatch.setattr(
-        module,
-        'CLI_CHECK',
-        evolve(module.CLI_CHECK, resolve_root=lambda: tmp_path),
-    )
+    patched_check = evolve(module.CLI_CHECK, resolve_root=lambda: tmp_path)
+    monkeypatch.setattr(module, 'CLI_CHECK', patched_check)
+    monkeypatch.setattr(module, 'main', patched_check)
 
     assert module.main(['selected.ini']) == 1
 

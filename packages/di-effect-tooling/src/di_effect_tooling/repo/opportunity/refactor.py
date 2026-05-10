@@ -71,7 +71,7 @@ _PROTOCOL_PATTERNS = (
     (
         'policy_cli_lifecycle',
         'policy',
-        ('run_local_prepared_command', 'emit_structured_check_failure', 'cache'),
+        ('run_local_prepared_command', 'emit_structured_check_report', 'cache'),
         'move bespoke policy CLI lifecycle into declared check runners',
     ),
     (

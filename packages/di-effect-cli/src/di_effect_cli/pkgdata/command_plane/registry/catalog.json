@@ -2,6 +2,19 @@
   "version": 1,
   "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json",
   "public_entrypoint": "di-effect",
+  "command_defaults": {
+    "kind": "typer_app",
+    "load_module": "",
+    "prefix": [
+      "run"
+    ],
+    "app_attr": "app",
+    "callable_attr": "main",
+    "doc_module": "",
+    "example": "",
+    "changed_scope_guidance": null,
+    "bound_module_aliases": []
+  },
   "groups": [
     {
       "path": [
@@ -638,18 +651,7 @@
       ],
       "module": "di_effect_tooling.repo.ci.emulation.act",
       "help": "Run GitHub Actions locally with act.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "ci.act",
-      "example": "di-effect ci act",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect ci act"
     },
     {
       "path": [
@@ -658,18 +660,7 @@
       ],
       "module": "di_effect_tooling.repo.ci.emulation.control",
       "help": "Run local CI emulators with readiness checks.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "ci.emulation",
-      "example": "di-effect ci emulation --mode both",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect ci emulation --mode both"
     },
     {
       "path": [
@@ -678,18 +669,7 @@
       ],
       "module": "di_effect_tooling.repo.ci.emulation.gitlab_local",
       "help": "Run GitLab CI locally with gitlab-ci-local.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "ci.gitlab-local",
-      "example": "di-effect ci gitlab-local",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect ci gitlab-local"
     },
     {
       "path": [
@@ -698,18 +678,7 @@
       ],
       "module": "di_effect_tooling.repo.ci.pipeline.control",
       "help": "Run local CI gates through the canonical pipeline control surface.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "ci.pipeline",
-      "example": "di-effect ci pipeline --mode full",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect ci pipeline --mode full"
     },
     {
       "path": [
@@ -718,19 +687,7 @@
         "sync"
       ],
       "module": "di_effect_tooling.repo.ci.cli.templates",
-      "help": "Sync hosted CI files from tracked templates.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "ci.templates.sync",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Sync hosted CI files from tracked templates."
     },
     {
       "path": [
@@ -741,15 +698,7 @@
       "module": "di_effect_tooling.repo.control_plane.checks.guidance.backend",
       "help": "Fail when workflow guidance reintroduces backend-specific contracts.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "control-plane.check.backend",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": []
     },
     {
       "path": [
@@ -760,15 +709,8 @@
       "module": "di_effect_tooling.repo.control_plane.checks.guidance.guide",
       "help": "Validate tracked agent entrypoint guidance against the contract policy.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "control-plane.check.guide",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -779,15 +721,7 @@
       "module": "di_effect_tooling.repo.control_plane.checks.runtime.handoff_recovery",
       "help": "Validate handoff recovery contract artifact integrity.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "control-plane.check.handoff-recovery",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": []
     },
     {
       "path": [
@@ -798,12 +732,7 @@
       "module": "di_effect_tooling.repo.control_plane.checks.guidance.skill_activation",
       "help": "Validate tracked skill-activation contracts and resolve path matches.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "control-plane.check.skill-activation",
       "example": "di-effect control-plane check skill-activation --working-tree-scope",
       "changed_scope_guidance": {
         "label": "skill-activation changed-scope guidance without explicit source",
@@ -840,8 +769,7 @@
         "subject": "skill-activation changed-scope execution",
         "allow_frontloaded_scope": true,
         "publishes_governance_facts_manifest_authority": false
-      },
-      "bound_module_aliases": []
+      }
     },
     {
       "path": [
@@ -852,15 +780,7 @@
       "module": "di_effect_tooling.repo.control_plane.checks.runtime.workflow_summary",
       "help": "Validate workflow summary contract evidence for the control plane.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "control-plane.check.workflow-summary",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": []
     },
     {
       "path": [
@@ -869,18 +789,7 @@
       ],
       "module": "di_effect_tooling.docs.metadata.add_dates",
       "help": "Backfill missing Last Updated metadata for SSOT documents.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.add-dates",
-      "example": "di-effect docs add-dates --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs add-dates --check"
     },
     {
       "path": [
@@ -890,18 +799,7 @@
       ],
       "module": "di_effect_tooling.docs.artifacts.control",
       "help": "Generate the tracked DocOS machine artifacts.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.artifacts.control",
-      "example": "di-effect docs artifacts control --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs artifacts control --check"
     },
     {
       "path": [
@@ -911,18 +809,7 @@
       ],
       "module": "di_effect_tooling.docs.artifacts.toctree",
       "help": "Generate or validate the tracked DocOS toctree artifacts.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.artifacts.toctree",
-      "example": "di-effect docs artifacts toctree --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs artifacts toctree --check"
     },
     {
       "path": [
@@ -931,18 +818,7 @@
       ],
       "module": "di_effect_tooling.docs.automation.auto_blocks.__main__",
       "help": "Update auto-generated documentation blocks.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.auto-blocks",
-      "example": "di-effect docs auto-blocks --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs auto-blocks --check"
     },
     {
       "path": [
@@ -950,19 +826,7 @@
         "build"
       ],
       "module": "di_effect_tooling.docs.cli.build",
-      "help": "Build documentation with Sphinx.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.build",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Build documentation with Sphinx."
     },
     {
       "path": [
@@ -971,18 +835,7 @@
       ],
       "module": "di_effect_tooling.docs.guidelines.bundle",
       "help": "Generate the bundled repository guidelines document.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.bundle-guidelines",
-      "example": "di-effect docs bundle-guidelines --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs bundle-guidelines --check"
     },
     {
       "path": [
@@ -992,16 +845,7 @@
       ],
       "module": "di_effect_tooling.docs.checks.commands.content",
       "help": "Run focused documentation content checks.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.check.content",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": []
     },
     {
       "path": [
@@ -1010,19 +854,7 @@
         "fast"
       ],
       "module": "di_effect_tooling.docs.checks.cli.fast",
-      "help": "Run the fast documentation check lane.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.check.fast",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Run the fast documentation check lane."
     },
     {
       "path": [
@@ -1032,16 +864,7 @@
       ],
       "module": "di_effect_tooling.docs.checks.commands.governance",
       "help": "Run focused documentation governance checks.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.check.governance",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": []
     },
     {
       "path": [
@@ -1051,18 +874,7 @@
       ],
       "module": "di_effect_tooling.docs.quality.prose.vale",
       "help": "Run prose lint with the canonical Vale configuration.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.check.prose",
-      "example": "di-effect docs check prose --include-ssot",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs check prose --include-ssot"
     },
     {
       "path": [
@@ -1072,16 +884,8 @@
       ],
       "module": "di_effect_tooling.docs.checks.commands.quality",
       "help": "Run focused documentation quality checks.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.check.quality",
-      "example": "di-effect docs check quality markdown-lint",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs check quality markdown-lint"
     },
     {
       "path": [
@@ -1090,19 +894,7 @@
         "run"
       ],
       "module": "di_effect_tooling.docs.checks.cli.run",
-      "help": "Run the full documentation check lane.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.check.run",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Run the full documentation check lane."
     },
     {
       "path": [
@@ -1111,18 +903,7 @@
       ],
       "module": "di_effect_tooling.docs.changes.classify",
       "help": "Classify Markdown changes as format-only or content updates.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.classify",
-      "example": "di-effect docs classify --base HEAD~1",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs classify --base HEAD~1"
     },
     {
       "path": [
@@ -1131,18 +912,7 @@
       ],
       "module": "di_effect_tooling.docs.docos.registry.cli.create",
       "help": "Create and register a new governed document.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.create",
-      "example": "di-effect docs create --title \"Kernel Convergence\" --path guides/kernel-convergence.md",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs create --title \"Kernel Convergence\" --path guides/kernel-convergence.md"
     },
     {
       "path": [
@@ -1152,18 +922,7 @@
       ],
       "module": "di_effect_tooling.docs.quality.markdown.formatting",
       "help": "Format Markdown files with the canonical repository formatter.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.format.markdown",
-      "example": "di-effect docs format markdown --include-ssot docs",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs format markdown --include-ssot docs"
     },
     {
       "path": [
@@ -1174,15 +933,7 @@
       "module": "di_effect_tooling.repo.docs.governance.cli.runbook_inventory_check",
       "help": "Validate the runbook CLI inventory against tracked command surfaces.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.inventory.check",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": []
     },
     {
       "path": [
@@ -1191,19 +942,7 @@
         "sync"
       ],
       "module": "di_effect_tooling.repo.docs.governance.cli.runbook_inventory",
-      "help": "Sync the runbook CLI inventory block from the tracked command registry.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.inventory.sync",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Sync the runbook CLI inventory block from the tracked command registry."
     },
     {
       "path": [
@@ -1213,18 +952,7 @@
       ],
       "module": "di_effect_tooling.docs.automation.optimize.agentic.ci_gate",
       "help": "Run the Agentic Mermaid CI gate workflow.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.mermaid.gate",
-      "example": "di-effect docs mermaid gate --run-workflow --workflow-skip-likec4 --compare-cache --max-warnings 0",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs mermaid gate --run-workflow --workflow-skip-likec4 --compare-cache --max-warnings 0"
     },
     {
       "path": [
@@ -1234,18 +962,7 @@
       ],
       "module": "di_effect_tooling.docs.mermaid.layout_compare",
       "help": "Compare Mermaid layout outputs for one documentation scope.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.mermaid.layout-compare",
-      "example": "di-effect docs mermaid layout-compare --root examples examples/README.md",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs mermaid layout-compare --root examples examples/README.md"
     },
     {
       "path": [
@@ -1255,18 +972,7 @@
       ],
       "module": "di_effect_tooling.docs.automation.optimize.agentic.pipeline",
       "help": "Run the Agentic Mermaid optimization pipeline.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.mermaid.pipeline",
-      "example": "di-effect docs mermaid pipeline --run-workflow --apply --checks docs examples README.md",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs mermaid pipeline --run-workflow --apply --checks docs examples README.md"
     },
     {
       "path": [
@@ -1276,18 +982,7 @@
       ],
       "module": "di_effect_tooling.docs.mermaid.render",
       "help": "Run Mermaid render checks for one documentation scope.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.mermaid.render",
-      "example": "di-effect docs mermaid render --root docs",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs mermaid render --root docs"
     },
     {
       "path": [
@@ -1297,18 +992,7 @@
       ],
       "module": "di_effect_tooling.docs.automation.optimize.agentic.workflow.control",
       "help": "Run the Agentic Mermaid workflow controller.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.mermaid.workflow",
-      "example": "di-effect docs mermaid workflow --models-dir tools/likec4/models",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs mermaid workflow --models-dir tools/likec4/models"
     },
     {
       "path": [
@@ -1319,18 +1003,7 @@
       ],
       "module": "di_effect_tooling.docs.normalize.markdown.compact_metrics",
       "help": "Normalize compact markdown metric lines into canonical bullet lists.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.normalize.markdown.compact-metrics",
-      "example": "di-effect docs normalize markdown compact-metrics --check docs",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs normalize markdown compact-metrics --check docs"
     },
     {
       "path": [
@@ -1341,18 +1014,7 @@
       ],
       "module": "di_effect_tooling.docs.normalize.markdown.eof",
       "help": "Normalize trailing blank lines in Markdown files.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.normalize.markdown.eof",
-      "example": "di-effect docs normalize markdown eof --check docs",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs normalize markdown eof --check docs"
     },
     {
       "path": [
@@ -1363,18 +1025,7 @@
       ],
       "module": "di_effect_tooling.docs.normalize.markdown.reference_breaks",
       "help": "Normalize reference line breaks in Markdown headers, footers, and reference lists.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.normalize.markdown.reference-breaks",
-      "example": "di-effect docs normalize markdown reference-breaks --check docs",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs normalize markdown reference-breaks --check docs"
     },
     {
       "path": [
@@ -1385,18 +1036,7 @@
       ],
       "module": "di_effect_tooling.docs.normalize.markdown.thematic_breaks",
       "help": "Normalize thematic breaks in Markdown files.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.normalize.markdown.thematic-breaks",
-      "example": "di-effect docs normalize markdown thematic-breaks --check docs",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs normalize markdown thematic-breaks --check docs"
     },
     {
       "path": [
@@ -1407,18 +1047,7 @@
       ],
       "module": "di_effect_tooling.docs.normalize.mermaid.inline_renderer",
       "help": "Normalize redundant Mermaid inline renderer overrides.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.normalize.mermaid.inline-renderer",
-      "example": "di-effect docs normalize mermaid inline-renderer --check docs",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs normalize mermaid inline-renderer --check docs"
     },
     {
       "path": [
@@ -1429,18 +1058,7 @@
       ],
       "module": "di_effect_tooling.docs.normalize.mermaid.long_labels",
       "help": "Normalize Mermaid long labels by inserting deterministic line breaks.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.normalize.mermaid.long-labels",
-      "example": "di-effect docs normalize mermaid long-labels --check docs",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs normalize mermaid long-labels --check docs"
     },
     {
       "path": [
@@ -1451,18 +1069,7 @@
       ],
       "module": "di_effect_tooling.docs.normalize.mermaid.spacing",
       "help": "Normalize Mermaid flowchart spacing overrides to the canonical baseline.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.normalize.mermaid.spacing",
-      "example": "di-effect docs normalize mermaid spacing --check docs",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs normalize mermaid spacing --check docs"
     },
     {
       "path": [
@@ -1472,18 +1079,7 @@
       ],
       "module": "di_effect_tooling.docs.normalize.semantic_links",
       "help": "Normalize repository documentation links to the current semantic file layout.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.normalize.semantic-links",
-      "example": "di-effect docs normalize semantic-links",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs normalize semantic-links"
     },
     {
       "path": [
@@ -1492,18 +1088,7 @@
       ],
       "module": "di_effect_tooling.docs.automation.optimize.__main__",
       "help": "Discover and optionally apply Markdown and Mermaid optimization opportunities.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.optimize",
-      "example": "di-effect docs optimize --detect-only --no-checks",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs optimize --detect-only --no-checks"
     },
     {
       "path": [
@@ -1512,18 +1097,7 @@
       ],
       "module": "di_effect_tooling.docs.quality.placeholders",
       "help": "Scan documentation for placeholder tokens outside allowed template roots.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.placeholders",
-      "example": "di-effect docs placeholders --root docs",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs placeholders --root docs"
     },
     {
       "path": [
@@ -1532,18 +1106,7 @@
       ],
       "module": "di_effect_tooling.docs.structure.rebalance",
       "help": "Generate DocOS rebalance suggestions for documentation structure health.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.rebalance",
-      "example": "di-effect docs rebalance --config .config/tooling/docs/rebalance.toml",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs rebalance --config .config/tooling/docs/rebalance.toml"
     },
     {
       "path": [
@@ -1553,18 +1116,7 @@
       ],
       "module": "di_effect_tooling.docs.release.bump",
       "help": "Align tracked release-train versions from the canonical package source.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.release.bump",
-      "example": "di-effect docs release bump patch",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs release bump patch"
     },
     {
       "path": [
@@ -1574,18 +1126,7 @@
       ],
       "module": "di_effect_tooling.docs.release.prepare",
       "help": "Prepare local release surfaces from the central changelog.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.release.prepare",
-      "example": "di-effect docs release prepare 0.3.1",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs release prepare 0.3.1"
     },
     {
       "path": [
@@ -1595,18 +1136,7 @@
       ],
       "module": "di_effect_tooling.docs.docos.rollout.control",
       "help": "Run the DocOS rollout workflow from the canonical command plane.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.release.rollout",
-      "example": "di-effect docs release rollout --mode check --from batch-04 --to batch-04",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs release rollout --mode check --from batch-04 --to batch-04"
     },
     {
       "path": [
@@ -1616,18 +1146,7 @@
       ],
       "module": "di_effect_tooling.docs.release.scaffold",
       "help": "Scaffold one versioned release-notes document from the central changelog.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.release.scaffold",
-      "example": "di-effect docs release scaffold 0.3.1",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs release scaffold 0.3.1"
     },
     {
       "path": [
@@ -1637,18 +1156,7 @@
       ],
       "module": "di_effect_tooling.repo.docs.governance.archive_candidate_queue",
       "help": "Generate the archive-candidate queue for governed documentation.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.sync.archive-candidate-queue",
-      "example": "di-effect docs sync archive-candidate-queue --no-run-gates",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs sync archive-candidate-queue --no-run-gates"
     },
     {
       "path": [
@@ -1658,18 +1166,7 @@
       ],
       "module": "di_effect_tooling.repo.docs.governance.sync.design_doc_counts",
       "help": "Sync tracked design-document line counts in current reference docs.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.sync.design-doc-counts",
-      "example": "di-effect docs sync design-doc-counts --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs sync design-doc-counts --check"
     },
     {
       "path": [
@@ -1679,18 +1176,7 @@
       ],
       "module": "di_effect_tooling.repo.docs.governance.sync.format_selection_guide",
       "help": "Sync the format-selection guide JSON allowlist table.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.sync.format-selection-guide",
-      "example": "di-effect docs sync format-selection-guide --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs sync format-selection-guide --check"
     },
     {
       "path": [
@@ -1700,18 +1186,7 @@
       ],
       "module": "di_effect_tooling.docs.docos.registry.cli.sync",
       "help": "Sync the documentation registry from canonical filesystem sources.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.sync.registry",
-      "example": "di-effect docs sync registry --source filesystem --prune --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs sync registry --source filesystem --prune --check"
     },
     {
       "path": [
@@ -1720,18 +1195,7 @@
       ],
       "module": "di_effect_tooling.docs.navigation.toctree",
       "help": "Generate or validate the docs linkcheck toctree.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "docs.toctree",
-      "example": "di-effect docs toctree --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect docs toctree --check"
     },
     {
       "path": [
@@ -1742,15 +1206,8 @@
       "module": "di_effect_orchestration.runtime.task_invocation",
       "help": "Run one compiled di-effect orchestration task.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "orchestration.task.invoke",
-      "example": "di-effect orchestration task invoke --task extract --callable package.module.callable",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect orchestration task invoke --task extract --callable package.module.callable"
     },
     {
       "path": [
@@ -1759,15 +1216,6 @@
       ],
       "module": "di_effect_tooling.repo.policy.cli.run",
       "help": "Run policy gates.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "policy.run",
       "example": "di-effect policy run --mode fast --working-tree-scope",
       "changed_scope_guidance": {
         "label": "policy changed-scope guidance without explicit scope",
@@ -1804,8 +1252,7 @@
         "subject": "policy changed-only execution",
         "allow_frontloaded_scope": true,
         "publishes_governance_facts_manifest_authority": false
-      },
-      "bound_module_aliases": []
+      }
     },
     {
       "path": [
@@ -1815,18 +1262,7 @@
       ],
       "module": "di_effect_tooling.repo.architecture.cli.architecture_graphs",
       "help": "Generate architecture graphs with repository defaults.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.architecture.graphs",
-      "example": "di-effect repo architecture graphs --skip-likec4",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo architecture graphs --skip-likec4"
     },
     {
       "path": [
@@ -1836,18 +1272,7 @@
       ],
       "module": "di_effect_tooling.repo.architecture.cli.grimp",
       "help": "Build Grimp import graphs for repository modules.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.architecture.grimp",
-      "example": "di-effect repo architecture grimp",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo architecture grimp"
     },
     {
       "path": [
@@ -1857,18 +1282,7 @@
       ],
       "module": "di_effect_tooling.repo.architecture.cli.pyan",
       "help": "Generate pyan call graphs with repository defaults.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.architecture.pyan",
-      "example": "di-effect repo architecture pyan",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo architecture pyan"
     },
     {
       "path": [
@@ -1878,18 +1292,7 @@
       ],
       "module": "di_effect_tooling.repo.architecture.cli.pydeps",
       "help": "Generate pydeps dependency graphs with repository defaults.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.architecture.pydeps",
-      "example": "di-effect repo architecture pydeps",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo architecture pydeps"
     },
     {
       "path": [
@@ -1899,18 +1302,7 @@
       ],
       "module": "di_effect_tooling.repo.architecture.cli.pyreverse",
       "help": "Generate Pyreverse class diagrams with repository defaults.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.architecture.pyreverse",
-      "example": "di-effect repo architecture pyreverse",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo architecture pyreverse"
     },
     {
       "path": [
@@ -1921,18 +1313,7 @@
       ],
       "module": "di_effect_tooling.repo.autonomy.acceptance.problem_triggered.control",
       "help": "Run one problem-triggered autonomy acceptance bundle.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.autonomy.acceptance.problem-triggered",
-      "example": "di-effect repo autonomy acceptance problem-triggered --trigger code_change",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo autonomy acceptance problem-triggered --trigger code_change"
     },
     {
       "path": [
@@ -1941,19 +1322,7 @@
         "lifecycle-audit"
       ],
       "module": "di_effect_tooling.repo.autonomy.runtime.lifecycle_audit",
-      "help": "Audit process lifecycle governance for autonomy runtime surfaces.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.autonomy.lifecycle-audit",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Audit process lifecycle governance for autonomy runtime surfaces."
     },
     {
       "path": [
@@ -1962,19 +1331,7 @@
         "commit-messages"
       ],
       "module": "di_effect_tooling.repo.branch_promotion.cli.commit_messages",
-      "help": "Validate commit subjects against Conventional Commit rules.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.branch.commit-messages",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Validate commit subjects against Conventional Commit rules."
     },
     {
       "path": [
@@ -1983,19 +1340,7 @@
         "gitlab-admin"
       ],
       "module": "di_effect_tooling.repo.policy.checks.governance.gitlab.cli.branch_admin",
-      "help": "Render the GitLab branch governance admin baseline.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.branch.gitlab-admin",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Render the GitLab branch governance admin baseline."
     },
     {
       "path": [
@@ -2004,19 +1349,7 @@
         "gitlab-governance"
       ],
       "module": "di_effect_tooling.repo.branch_promotion.cli.gitlab_governance",
-      "help": "Validate the tracked GitLab branch governance contract.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.branch.gitlab-governance",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Validate the tracked GitLab branch governance contract."
     },
     {
       "path": [
@@ -2025,19 +1358,7 @@
         "promotion-policy"
       ],
       "module": "di_effect_tooling.repo.branch_promotion.cli.promotion_policy",
-      "help": "Validate the canonical promotion path into integration and release branches.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.branch.promotion-policy",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Validate the canonical promotion path into integration and release branches."
     },
     {
       "path": [
@@ -2047,15 +1368,6 @@
       ],
       "module": "di_effect_tooling.repo.changed_scope.cli.materialize_governance_facts",
       "help": "Materialize one canonical governance-facts manifest for a resolved changed scope.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.changed-scope.materialize-governance-facts",
       "example": "di-effect repo changed-scope materialize-governance-facts --working-tree-scope",
       "changed_scope_guidance": {
         "label": "governance-facts materialization guidance without explicit scope",
@@ -2081,8 +1393,7 @@
         "subject": "changed-scope governance-facts materialization",
         "allow_frontloaded_scope": false,
         "publishes_governance_facts_manifest_authority": true
-      },
-      "bound_module_aliases": []
+      }
     },
     {
       "path": [
@@ -2093,18 +1404,9 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.artifacts.backup_residue",
       "help": "Fail when tracked backup artifacts or runtime residue remain in the repository.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.artifacts.backup-residue",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "kind": "callable",
+      "prefix": [],
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -2114,19 +1416,7 @@
         "defaults"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.artifacts.defaults",
-      "help": "Enforce shared artifact-path defaults for migrated autonomy and opportunity code.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.artifacts.defaults",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Enforce shared artifact-path defaults for migrated autonomy and opportunity code."
     },
     {
       "path": [
@@ -2136,19 +1426,7 @@
         "noncanonical"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.artifacts.noncanonical",
-      "help": "Fail when repository docs mention noncanonical artifact paths.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.artifacts.noncanonical",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Fail when repository docs mention noncanonical artifact paths."
     },
     {
       "path": [
@@ -2158,19 +1436,7 @@
         "root"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.artifacts.root",
-      "help": "Fail when repo-root artifacts or tracked-under-ignored drift violate hygiene.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.artifacts.root",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Fail when repo-root artifacts or tracked-under-ignored drift violate hygiene."
     },
     {
       "path": [
@@ -2182,15 +1448,9 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.boundaries.execution.boundary",
       "help": "Validate the governed execution boundary for repo workflows.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.boundaries.execution",
       "example": "di-effect repo check boundaries execution",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -2202,15 +1462,9 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.boundaries.execution.surface_private_access",
       "help": "Validate execution-surface private-access boundaries.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.boundaries.execution-surface-private-access",
       "example": "di-effect repo check boundaries execution-surface-private-access",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -2222,15 +1476,9 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.boundaries.privacy.generic_slabs",
       "help": "Validate generic private-slab boundaries.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.boundaries.generic-private-slabs",
       "example": "di-effect repo check boundaries generic-private-slabs",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -2242,15 +1490,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.boundaries.imports.contracts",
       "help": "Validate typed import boundary contracts and core internal boundary rules.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.boundaries.import-contracts",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": []
     },
     {
       "path": [
@@ -2262,15 +1502,8 @@
       "module": "di_effect_tooling.repo.package.cli.boundaries.imports",
       "help": "Check package import-contract policy.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.boundaries.package-imports",
-      "example": "di-effect repo check boundaries package-imports packages/di-effect-core",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo check boundaries package-imports packages/di-effect-core"
     },
     {
       "path": [
@@ -2282,15 +1515,9 @@
       "module": "di_effect_tooling.repo.package.cli.boundaries.init",
       "help": "Check tracked package init boundaries.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.boundaries.package-init",
       "example": "di-effect repo check boundaries package-init",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -2300,19 +1527,7 @@
         "private-imports"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.boundaries.privacy.imports",
-      "help": "Check for private module imports across packages.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.boundaries.private-imports",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Check for private module imports across packages."
     },
     {
       "path": [
@@ -2322,19 +1537,7 @@
         "private-symbol-access"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.boundaries.privacy.symbol_access",
-      "help": "Check cross-package private symbol access through imported module aliases.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.boundaries.private-symbol-access",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Check cross-package private symbol access through imported module aliases."
     },
     {
       "path": [
@@ -2346,15 +1549,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.boundaries.callables.requirements",
       "help": "Enforce require_callable usage in adapters/plugins.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.boundaries.require-callable",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -2366,15 +1562,9 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.boundaries.content.text",
       "help": "Validate text-boundary usage.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.boundaries.text",
       "example": "di-effect repo check boundaries text",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -2386,15 +1576,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.boundaries.types.typevars",
       "help": "Check canonical TypeVar imports.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.boundaries.typevars",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": []
     },
     {
       "path": [
@@ -2404,19 +1586,7 @@
         "completions"
       ],
       "module": "di_effect_tooling.repo.runtime.checks.cli.completions",
-      "help": "Validate generated CLI completion artifacts with cache-aware freshness checks.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.cli.completions",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Validate generated CLI completion artifacts with cache-aware freshness checks."
     },
     {
       "path": [
@@ -2427,18 +1597,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.interface.config",
       "help": "Validate CLI config wiring.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.cli.config",
-      "example": "di-effect repo check cli config",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo check cli config"
     },
     {
       "path": [
@@ -2450,15 +1609,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.interface.framework",
       "help": "Validate tracked CLI framework rules.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.cli.framework",
-      "example": "di-effect repo check cli framework",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo check cli framework"
     },
     {
       "path": [
@@ -2468,19 +1620,7 @@
         "smoke"
       ],
       "module": "di_effect_tooling.repo.runtime.checks.cli.smoke.control",
-      "help": "Smoke test tracked CLI entrypoints.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.cli.smoke",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Smoke test tracked CLI entrypoints."
     },
     {
       "path": [
@@ -2492,15 +1632,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.dependencies.assembly_contracts",
       "help": "Validate internal package dependencies against assembly dependency contracts.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.dependencies.assembly-contracts",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": []
     },
     {
       "path": [
@@ -2510,19 +1642,7 @@
         "consistency"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.dependencies.consistency",
-      "help": "Check dependency version consistency across tracked package metadata.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.dependencies.consistency",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Check dependency version consistency across tracked package metadata."
     },
     {
       "path": [
@@ -2532,19 +1652,7 @@
         "floor"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.dependencies.floor",
-      "help": "Check dependency floor coverage for tracked requirements files.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.dependencies.floor",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Check dependency floor coverage for tracked requirements files."
     },
     {
       "path": [
@@ -2556,15 +1664,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.dependencies.lock_markers",
       "help": "Ensure platform-specific packages in lock files include platform markers.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.dependencies.lock-markers",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -2576,15 +1677,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.dependencies.module_contracts",
       "help": "Validate module dependency contracts for same-assembly imports.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.dependencies.module-contracts",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": []
     },
     {
       "path": [
@@ -2596,15 +1689,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.dependencies.optional.extras",
       "help": "Validate optional dependency groups for SSOT/MECE.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.dependencies.optional-extras",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": []
     },
     {
       "path": [
@@ -2614,19 +1699,7 @@
         "optional-usage"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.dependencies.optional.usage",
-      "help": "Validate optional() usage against package optional-dependencies.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.dependencies.optional-usage",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Validate optional() usage against package optional-dependencies."
     },
     {
       "path": [
@@ -2638,17 +1711,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.policy.authority.action_profiles",
       "help": "Enforce action profile contracts for governed automation command surfaces.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.action-profile-contracts",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": [],
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -2660,17 +1724,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.policy.authority.directives",
       "help": "Validate tracked agent directive payloads and their rules projection.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.agent-directives",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": [],
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -2682,17 +1737,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.language.ai_signature_residue",
       "help": "Fail when tracked AI-signature residue appears in repository files.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.ai-signature-residue",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": [],
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -2704,17 +1750,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.migration.allowlist",
       "help": "Validate shared allowlist-runtime adoption across governed policy surfaces.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.allowlist-runtime-adoption",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": [],
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -2726,17 +1763,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.scope.access",
       "help": "Validate changed-scope reader access rules.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.changed-scope-access",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": [],
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -2748,15 +1776,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.scope.guidance",
       "help": "Validate changed-scope command guidance rules.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.changed-scope-guidance",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -2768,17 +1789,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.access.facts",
       "help": "Validate control-plane transport access rules.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.control-plane-transport-access",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": [],
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -2789,18 +1801,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.convergence.shape",
       "help": "Report structural convergence-shape pressure.",
-      "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.convergence-shape",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "kind": "callable"
     },
     {
       "path": [
@@ -2811,18 +1812,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.convergence.volume",
       "help": "Report or enforce repository convergence-volume budgets.",
-      "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.convergence-volume",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "kind": "callable"
     },
     {
       "path": [
@@ -2832,19 +1822,7 @@
         "exception-budget"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.policy.budget.exception",
-      "help": "Check that baseline, allowlist, and exemption budgets do not grow without explicit approval.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.exception-budget",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Check that baseline, allowlist, and exemption budgets do not grow without explicit approval."
     },
     {
       "path": [
@@ -2855,18 +1833,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.language.identifier_review",
       "help": "Require explicit semantic review for vague module, symbol, and key names.",
-      "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.identifier-review",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "kind": "callable"
     },
     {
       "path": [
@@ -2877,18 +1844,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.policy.scope.opportunity_discovery",
       "help": "Check opportunity-discovery scope coverage across framework surfaces.",
-      "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.opportunity-discovery-scope",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "kind": "callable"
     },
     {
       "path": [
@@ -2900,17 +1856,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.language.phase_selector_residue",
       "help": "Block phase-selector residue in active autonomy execution surfaces.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.phase-selector-residue",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": [],
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -2922,15 +1869,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.policy.authority.registry",
       "help": "Validate the policy registry TOML.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.policy-registry",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": []
     },
     {
       "path": [
@@ -2942,17 +1881,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.policy.authority.ssot",
       "help": "Check policy modules for SSOT and DRY anti-patterns.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.policy-ssot",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": [],
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -2964,15 +1894,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.policy.authority.principles",
       "help": "Validate tracked governance principle coverage metadata.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.principle-coverage",
-      "example": "di-effect repo check governance principle-coverage",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo check governance principle-coverage"
     },
     {
       "path": [
@@ -2984,15 +1907,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.policy.authority.principles",
       "help": "Validate tracked governance principle registry metadata.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.principle-registry",
-      "example": "di-effect repo check governance principle-registry",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo check governance principle-registry"
     },
     {
       "path": [
@@ -3002,19 +1918,7 @@
         "public-api-registry"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.policy.public_api.registry",
-      "help": "Check that public Python export contracts are registered to an owning public API surface.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.public-api-registry",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Check that public Python export contracts are registered to an owning public API surface."
     },
     {
       "path": [
@@ -3026,15 +1930,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.public_private_alias",
       "help": "Fail on public/private alias boundary across governed Python surfaces.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.public-private-alias-boundary",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -3044,19 +1941,7 @@
         "residue-boundary"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.residue",
-      "help": "Fail when residue-boundary markers are introduced.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.residue-boundary",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Fail when residue-boundary markers are introduced."
     },
     {
       "path": [
@@ -3067,18 +1952,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.language.retired_terms",
       "help": "Block retired kernel terms in active canonical surfaces.",
-      "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.retired-terms",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "kind": "callable"
     },
     {
       "path": [
@@ -3089,18 +1963,7 @@
       ],
       "module": "di_effect_tooling.repo.section_governance.cli.root_sections",
       "help": "Run the root-critical section-governance profile.",
-      "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.root-sections",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "kind": "callable"
     },
     {
       "path": [
@@ -3110,19 +1973,7 @@
         "sections"
       ],
       "module": "di_effect_tooling.repo.section_governance.cli.sections",
-      "help": "Check or fix section governance for non-Markdown text files.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.sections",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Check or fix section governance for non-Markdown text files."
     },
     {
       "path": [
@@ -3134,17 +1985,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.naming.semantic",
       "help": "Validate governed semantic naming rules.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.semantic-naming",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -3156,17 +1997,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.language.stage_markers",
       "help": "Block opaque stage markers in active governance control-plane documents.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.stage-markers",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": [],
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -3178,17 +2010,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.migration.closure",
       "help": "Validate governed surface-migration closure across registered policy checks.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.surface-migration-closure",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": [],
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -3200,17 +2023,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.authority.tooling_core",
       "help": "Govern runtime-heavy tooling lanes as explicit core-authority debt or converged authority.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.tooling-core-authority",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": [],
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -3222,17 +2036,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.language.work_tracking_convergence",
       "help": "Block retired work-tracking and MCP convergence residue in active canonical surfaces.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.governance.work-tracking-convergence",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": [],
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -3244,15 +2049,9 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.imports.public",
       "help": "Validate public import contracts.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.imports.public",
       "example": "di-effect repo check imports public packages/di-effect-core",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -3264,15 +2063,9 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.imports.style",
       "help": "Validate import style policy.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.imports.style",
       "example": "di-effect repo check imports style packages/di-effect-core/src/di_effect_core",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -3284,15 +2077,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.layout.filesystem.githooks",
       "help": "Check `.githooks` layout shells and private-module boundaries.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.layout.githooks",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": []
     },
     {
       "path": [
@@ -3304,15 +2089,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.layout.python.governed_python",
       "help": "Check that Python files are covered by module-layout governance.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.layout.governed-python",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": []
     },
     {
       "path": [
@@ -3322,19 +2099,7 @@
         "module-layout"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.layout.module_layout",
-      "help": "Fail if module layout rules are violated in key paths.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.layout.module-layout",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Fail if module layout rules are violated in key paths."
     },
     {
       "path": [
@@ -3346,15 +2111,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.layout.python.python_blank_lines",
       "help": "Check Python files for excessive consecutive blank lines.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.layout.python-blank-lines",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": []
     },
     {
       "path": [
@@ -3366,15 +2123,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.layout.pyproject.package_pyproject",
       "help": "Check package pyproject.toml layout ordering against the canonical formatter.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.layout.package-pyproject",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": []
     },
     {
       "path": [
@@ -3386,15 +2135,9 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.layout.checks",
       "help": "Check repository root layout against the governed allowlist.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
       "app_attr": "repo_root_app",
-      "callable_attr": "repo_root_main",
-      "doc_module": "",
-      "tool_id": "repo.check.layout.repo-root",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "callable_attr": "repo_root_main"
     },
     {
       "path": [
@@ -3406,15 +2149,9 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.layout.checks",
       "help": "Check the repo-root pyproject host-environment contract.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
       "app_attr": "root_pyproject_app",
-      "callable_attr": "root_pyproject_main",
-      "doc_module": "",
-      "tool_id": "repo.check.layout.root-pyproject",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "callable_attr": "root_pyproject_main"
     },
     {
       "path": [
@@ -3426,15 +2163,9 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.layout.checks",
       "help": "Check repository test-tree layout nesting.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
       "app_attr": "tests_app",
-      "callable_attr": "tests_main",
-      "doc_module": "",
-      "tool_id": "repo.check.layout.tests",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "callable_attr": "tests_main"
     },
     {
       "path": [
@@ -3446,15 +2177,9 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.layout.checks",
       "help": "Check repository var/ layout buckets and singleton roots.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
       "app_attr": "var_app",
-      "callable_attr": "var_main",
-      "doc_module": "",
-      "tool_id": "repo.check.layout.var",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "callable_attr": "var_main"
     },
     {
       "path": [
@@ -3466,15 +2191,7 @@
       "module": "di_effect_tooling.mcp.runtime.operations.render_contract",
       "help": "Validate rendered MCP config contracts for governed profiles.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.mcp.render",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": []
     },
     {
       "path": [
@@ -3486,15 +2203,7 @@
       "module": "di_effect_tooling.mcp.runtime.operations.service_evidence",
       "help": "Validate recent MCP service invocation evidence.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.mcp.service-evidence",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": []
     },
     {
       "path": [
@@ -3506,15 +2215,9 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.paths.glob_selectors",
       "help": "Validate repo path-glob selector policy.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.paths.glob-selectors",
       "example": "di-effect repo check paths glob-selectors",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -3526,15 +2229,9 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.paths.resolution_wrappers",
       "help": "Validate path-resolution wrappers.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.paths.resolution-wrappers",
       "example": "di-effect repo check paths resolution-wrappers",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -3546,15 +2243,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.command_surfaces.literals",
       "help": "Validate hard-coded noncanonical command literal rules.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.policy.command-literals",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -3566,17 +2256,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.command_surfaces.entrypoint_bootstrap",
       "help": "Validate noncanonical direct-run entrypoint bootstrap residue.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.policy.entrypoint-bootstrap",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": [],
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -3588,17 +2269,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.command_surfaces.tool_shells",
       "help": "Validate remaining tool shell surfaces are projection-only.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.policy.tool-shells",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": [],
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -3610,15 +2282,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.portability.capability_authority",
       "help": "Check redundant wrappers around canonical Python portability authorities.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.portability.capability-authority",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -3630,15 +2295,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.portability.cross_platform",
       "help": "Guard cross-platform portability for core repo workflows.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.portability.cross-platform",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": []
     },
     {
       "path": [
@@ -3649,18 +2306,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.imports.portability",
       "help": "Validate tracked portability-import rules.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.portability.imports",
-      "example": "di-effect repo check portability imports",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo check portability imports"
     },
     {
       "path": [
@@ -3672,15 +2318,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.portability.module_boundary",
       "help": "Check python portability module boundaries against the governed authority policy.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.portability.module-boundary",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -3692,15 +2331,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.portability.public_api",
       "help": "Check python portability public exports for private alias boundary.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.portability.public-api",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -3710,19 +2342,7 @@
         "py36"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.portability.py36",
-      "help": "Check Python 3.6 compatibility for governed repository Python files.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.portability.py36",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Check Python 3.6 compatibility for governed repository Python files."
     },
     {
       "path": [
@@ -3732,19 +2352,7 @@
         "advisory"
       ],
       "module": "di_effect_tooling.repo.ci.quality.cli.advisory",
-      "help": "Run advisory quality audit profiles.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.quality.advisory",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Run advisory quality audit profiles."
     },
     {
       "path": [
@@ -3754,19 +2362,7 @@
         "bandit"
       ],
       "module": "di_effect_tooling.lint.cli.bandit",
-      "help": "Run Bandit security checks with repository defaults.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.quality.bandit",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Run Bandit security checks with repository defaults."
     },
     {
       "path": [
@@ -3776,19 +2372,7 @@
         "bom"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.quality.bom",
-      "help": "Fail on UTF-8 BOM markers and CRLF/CR line endings in governed text files.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.quality.bom",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Fail on UTF-8 BOM markers and CRLF/CR line endings in governed text files."
     },
     {
       "path": [
@@ -3798,19 +2382,7 @@
         "deptry"
       ],
       "module": "di_effect_tooling.lint.cli.deptry",
-      "help": "Run deptry dependency audits with repository defaults.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.quality.deptry",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Run deptry dependency audits with repository defaults."
     },
     {
       "path": [
@@ -3820,19 +2392,7 @@
         "diff-coverage"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.quality.diff_coverage",
-      "help": "Check coverage on changed lines using one coverage JSON report.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.quality.diff-coverage",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Check coverage on changed lines using one coverage JSON report."
     },
     {
       "path": [
@@ -3842,19 +2402,7 @@
         "docformatter"
       ],
       "module": "di_effect_tooling.python.cli.docformatter",
-      "help": "Run docformatter with repository defaults.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.quality.docformatter",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Run docformatter with repository defaults."
     },
     {
       "path": [
@@ -3864,19 +2412,7 @@
         "docstr-coverage"
       ],
       "module": "di_effect_tooling.python.cli.docstr_coverage",
-      "help": "Run docstring coverage checks with repository defaults.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.quality.docstr-coverage",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Run docstring coverage checks with repository defaults."
     },
     {
       "path": [
@@ -3888,15 +2424,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.format.selection",
       "help": "Check format-selection policy.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.quality.format-selection",
-      "example": "di-effect repo check quality format-selection --changed-only",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo check quality format-selection --changed-only"
     },
     {
       "path": [
@@ -3908,15 +2437,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.format.template_schema",
       "help": "Validate tracked format templates against the canonical schema.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.quality.format-template-schema",
-      "example": "di-effect repo check quality format-template-schema --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo check quality format-template-schema --check"
     },
     {
       "path": [
@@ -3926,19 +2448,7 @@
         "gitleaks"
       ],
       "module": "di_effect_tooling.lint.cli.gitleaks_local",
-      "help": "Run the repository gitleaks security scan.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.quality.gitleaks",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Run the repository gitleaks security scan."
     },
     {
       "path": [
@@ -3948,19 +2458,7 @@
         "import-linter"
       ],
       "module": "di_effect_tooling.lint.cli.import_linter",
-      "help": "Run Import Linter with repository defaults.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.quality.import-linter",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Run Import Linter with repository defaults."
     },
     {
       "path": [
@@ -3972,15 +2470,8 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.rendering.json",
       "help": "Check canonical JSON rendering policy.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.quality.json-rendering",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -3991,18 +2482,8 @@
       ],
       "module": "di_effect_tooling.python.cli.mypy.control",
       "help": "Run mypy with repository defaults.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
       "doc_module": "di_effect_tooling.python.cli.mypy.control",
-      "tool_id": "repo.check.quality.mypy",
-      "example": "di-effect repo check quality mypy --no-daemon",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo check quality mypy --no-daemon"
     },
     {
       "path": [
@@ -4012,19 +2493,7 @@
         "pip-audit"
       ],
       "module": "di_effect_tooling.lint.cli.pip_audit",
-      "help": "Run pip-audit with repository defaults.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.quality.pip-audit",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Run pip-audit with repository defaults."
     },
     {
       "path": [
@@ -4034,19 +2503,7 @@
         "pydoclint"
       ],
       "module": "di_effect_tooling.python.cli.pydoclint",
-      "help": "Run pydoclint with repository defaults.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.quality.pydoclint",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Run pydoclint with repository defaults."
     },
     {
       "path": [
@@ -4057,18 +2514,7 @@
       ],
       "module": "di_effect_tooling.python.cli.ruff",
       "help": "Run Ruff with repository defaults.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.quality.ruff",
-      "example": "di-effect repo check quality ruff format --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo check quality ruff format --check"
     },
     {
       "path": [
@@ -4079,18 +2525,7 @@
       ],
       "module": "di_effect_tooling.docs.quality.strict.cli.audits",
       "help": "Run strict quality profile audits.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.quality.strict-audits",
-      "example": "di-effect repo check quality strict-audits --refresh-baselines",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo check quality strict-audits --refresh-baselines"
     },
     {
       "path": [
@@ -4101,18 +2536,7 @@
       ],
       "module": "di_effect_tooling.format.cli.taplo_local",
       "help": "Run taplo format and lint checks with repository defaults.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.quality.taplo",
-      "example": "di-effect repo check quality taplo format pyproject.toml --taplo-config .config/lint/toml/taplo.toml",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo check quality taplo format pyproject.toml --taplo-config .config/lint/toml/taplo.toml"
     },
     {
       "path": [
@@ -4123,18 +2547,7 @@
       ],
       "module": "di_effect_tooling.python.cli.ty",
       "help": "Run ty type checks with repository defaults.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.quality.ty",
-      "example": "di-effect repo check quality ty",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo check quality ty"
     },
     {
       "path": [
@@ -4145,18 +2558,7 @@
       ],
       "module": "di_effect_tooling.repo.resource.cli.registry",
       "help": "Generate or verify tracked resource registry artifacts.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.resources.registry",
-      "example": "di-effect repo check resources registry --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo check resources registry --check"
     },
     {
       "path": [
@@ -4168,17 +2570,8 @@
       "module": "di_effect_tooling.repo.runtime.checks.cli.agentic_toolchain",
       "help": "Validate the Docker-first runtime contract for external agentic tools.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.runtime.agentic-toolchain",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": [],
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -4189,18 +2582,7 @@
       ],
       "module": "di_effect_tooling.repo.runtime.checks.cli.dev_toolchain",
       "help": "Validate or repair the active interpreter against the canonical dev toolchain.",
-      "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.runtime.dev-toolchain",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "kind": "callable"
     },
     {
       "path": [
@@ -4213,17 +2595,8 @@
       "module": "di_effect_tooling.repo.runtime.checks.cli.temporal.domain_boundaries",
       "help": "Enforce Temporal domain boundaries and remove residue-boundary imports.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.runtime.temporal.domain-boundaries",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": [],
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -4235,18 +2608,7 @@
       ],
       "module": "di_effect_tooling.repo.runtime.checks.cli.temporal.governance",
       "help": "Enforce Temporal-only runtime surfaces and block non-Temporal scheduler residue.",
-      "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.runtime.temporal.governance",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "kind": "callable"
     },
     {
       "path": [
@@ -4257,18 +2619,7 @@
       ],
       "module": "di_effect_tooling.repo.runtime.checks.cli.tool_stack_drift",
       "help": "Fail when tool-stack literals or posture registry drift from canonical surfaces.",
-      "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.runtime.tool-stack-drift",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "kind": "callable"
     },
     {
       "path": [
@@ -4280,17 +2631,8 @@
       "module": "di_effect_tooling.repo.runtime.checks.cli.tools_state",
       "help": "Detect tool state and cache directories that leaked under tools/.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.runtime.tools-state",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": [],
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -4301,19 +2643,7 @@
         "control-plane-lock"
       ],
       "module": "di_effect_tooling.repo.runtime.checks.cli.work_tracking.control_plane_lock",
-      "help": "Validate single-master work-tracking control-plane lock semantics.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.runtime.work-tracking.control-plane-lock",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Validate single-master work-tracking control-plane lock semantics."
     },
     {
       "path": [
@@ -4326,17 +2656,8 @@
       "module": "di_effect_tooling.repo.runtime.checks.cli.work_tracking.provider_contract",
       "help": "Validate work-tracking provider contract completeness.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.runtime.work-tracking.provider-contract",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": [],
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -4348,18 +2669,7 @@
       ],
       "module": "di_effect_tooling.work_tracking.runtime.cli.provider",
       "help": "Report work-tracking provider readiness and runtime status.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.runtime.work-tracking.provider-status",
-      "example": "di-effect repo check runtime work-tracking provider-status --provider gitlab --json-output",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo check runtime work-tracking provider-status --provider gitlab --json-output"
     },
     {
       "path": [
@@ -4369,19 +2679,7 @@
         "primary-branch"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.worktree.primary_branch",
-      "help": "Check that the primary worktree stays on the canonical integration branch.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.worktree.primary-branch",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Check that the primary worktree stays on the canonical integration branch."
     },
     {
       "path": [
@@ -4391,19 +2689,7 @@
         "primary-mutation"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.worktree.primary_mutation",
-      "help": "Check that tracked repo changes are not committed from the primary checkout.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.worktree.primary-mutation",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Check that tracked repo changes are not committed from the primary checkout."
     },
     {
       "path": [
@@ -4413,19 +2699,7 @@
         "single-writer"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.worktree.single_writer",
-      "help": "Check that one checkout root has at most one active local agent session.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.check.worktree.single-writer",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Check that one checkout root has at most one active local agent session."
     },
     {
       "path": [
@@ -4434,19 +2708,7 @@
         "artifacts"
       ],
       "module": "di_effect_tooling.repo.artifacts.cleanup",
-      "help": "Clean non-canonical repository artifacts.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.cleanup.artifacts",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Clean non-canonical repository artifacts."
     },
     {
       "path": [
@@ -4457,18 +2719,7 @@
       ],
       "module": "di_effect_tooling.repo.compliance.reporting.control",
       "help": "Generate or verify the repository compliance report.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.governance.report.compliance",
-      "example": "di-effect repo governance report compliance --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo governance report compliance --check"
     },
     {
       "path": [
@@ -4479,18 +2730,7 @@
       ],
       "module": "di_effect_tooling.repo.compliance.reporting.diff",
       "help": "Diff repository compliance reports against one reference.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.governance.report.compliance-diff",
-      "example": "di-effect repo governance report compliance-diff --reference resources/locks/format-compliance.lock.json",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo governance report compliance-diff --reference resources/locks/format-compliance.lock.json"
     },
     {
       "path": [
@@ -4501,18 +2741,7 @@
       ],
       "module": "di_effect_tooling.repo.compliance.reporting.format_migration",
       "help": "Generate or verify the format-migration backlog report.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.governance.report.format-migration",
-      "example": "di-effect repo governance report format-migration --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo governance report format-migration --check"
     },
     {
       "path": [
@@ -4522,16 +2751,7 @@
       ],
       "module": "di_effect_tooling.repo.integration.cli.stack",
       "help": "Manage the integration docker compose stack.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.integration.stack",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": []
     },
     {
       "path": [
@@ -4541,16 +2761,7 @@
       ],
       "module": "di_effect_tooling.repo.integration.cli.suite",
       "help": "Run the integration stack plus integration suite workflow.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.integration.suite",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": []
     },
     {
       "path": [
@@ -4559,19 +2770,7 @@
         "layout-state-var"
       ],
       "module": "di_effect_tooling.repo.layout.normalization.var_state",
-      "help": "Normalize non-canonical var layout state.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.normalize.layout-state-var",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Normalize non-canonical var layout state."
     },
     {
       "path": [
@@ -4580,19 +2779,7 @@
         "module-layout"
       ],
       "module": "di_effect_tooling.repo.module_layout.normalization.cli",
-      "help": "Normalize module layout sections.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.normalize.module-layout",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Normalize module layout sections."
     },
     {
       "path": [
@@ -4602,30 +2789,9 @@
       ],
       "module": "di_effect_tooling.repo.repo_ontology.cli.generate",
       "help": "Generate or validate RepoOS compiled-view artifacts.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.ontology.generate",
-      "example": "di-effect repo ontology generate --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo ontology generate --check"
     },
     {
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": [],
       "path": [
         "repo",
         "openspec",
@@ -4633,7 +2799,6 @@
       ],
       "module": "di_effect_tooling.repo.openspec_spec.cli.archive.layout",
       "help": "Validate canonical OpenSpec archive layout.",
-      "tool_id": "repo.openspec.archive-layout",
       "example": "di-effect repo openspec archive-layout --check"
     },
     {
@@ -4645,18 +2810,7 @@
       ],
       "module": "di_effect_tooling.repo.openspec_spec.cli.checks.artifact_paths",
       "help": "Fail when noncanonical OpenSpec artifact or workflow paths appear in governed text files.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.openspec.check.artifact-paths",
-      "example": "di-effect repo openspec check artifact-paths",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo openspec check artifact-paths"
     },
     {
       "path": [
@@ -4667,18 +2821,7 @@
       ],
       "module": "di_effect_tooling.repo.openspec_spec.cli.checks.capability_profiles",
       "help": "Fail when tracked OpenSpec capability-local profiles drift from live specs.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.openspec.check.capability-profiles",
-      "example": "di-effect repo openspec check capability-profiles",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo openspec check capability-profiles"
     },
     {
       "path": [
@@ -4689,18 +2832,7 @@
       ],
       "module": "di_effect_tooling.repo.openspec_spec.cli.checks.change_completeness",
       "help": "Enforce OpenSpec active change completeness and proposal-capability consistency.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.openspec.check.change-completeness",
-      "example": "di-effect repo openspec check change-completeness",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo openspec check change-completeness"
     },
     {
       "path": [
@@ -4711,18 +2843,7 @@
       ],
       "module": "di_effect_tooling.openspec.cli.container_mcp_smoke",
       "help": "Run the OpenSpec container MCP smoke workflow.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.openspec.check.container-mcp-smoke",
-      "example": "di-effect repo openspec check container-mcp-smoke",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo openspec check container-mcp-smoke"
     },
     {
       "path": [
@@ -4733,18 +2854,7 @@
       ],
       "module": "di_effect_tooling.repo.openspec_spec.cli.checks.spec_deltas",
       "help": "Require OpenSpec capability deltas when code changes.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.openspec.check.spec-deltas",
-      "example": "di-effect repo openspec check spec-deltas",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo openspec check spec-deltas"
     },
     {
       "path": [
@@ -4755,18 +2865,7 @@
       ],
       "module": "di_effect_tooling.openspec.cli.toolchain_probe",
       "help": "Probe the OpenSpec toolchain from the canonical command plane.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.openspec.check.toolchain-probe",
-      "example": "di-effect repo openspec check toolchain-probe --report-json var/artifacts/openspec/spec_toolchain_probe.live.json",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo openspec check toolchain-probe --report-json var/artifacts/openspec/spec_toolchain_probe.live.json"
     },
     {
       "path": [
@@ -4776,18 +2875,7 @@
       ],
       "module": "di_effect_tooling.openspec.cli.full_chain_drill",
       "help": "Run retained OpenSpec full-chain drill.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.openspec.full-chain-drill",
-      "example": "di-effect repo openspec full-chain-drill",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo openspec full-chain-drill"
     },
     {
       "path": [
@@ -4798,17 +2886,7 @@
       "module": "di_effect_tooling.openspec.cli.official",
       "help": "Delegate to the official OpenSpec CLI through the canonical repo command plane.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.openspec.official",
-      "example": "di-effect repo openspec official new change <slug>",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo openspec official new change <slug>"
     },
     {
       "path": [
@@ -4818,18 +2896,7 @@
       ],
       "module": "di_effect_tooling.repo.openspec_spec.cli.routing.signals",
       "help": "Generate advisory OpenSpec routing-signal reports from tracked changes.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.openspec.routing-signals",
-      "example": "di-effect repo openspec routing-signals",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo openspec routing-signals"
     },
     {
       "path": [
@@ -4840,18 +2907,10 @@
       ],
       "module": "di_effect_tooling.repo.openspec_spec.cli.taxonomy.check",
       "help": "Validate the published OpenSpec taxonomy overview against live capability specs.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.openspec.taxonomy.check",
       "example": "di-effect repo openspec taxonomy check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "kind": "callable",
+      "prefix": [],
+      "callable_attr": "CLI_CHECK"
     },
     {
       "path": [
@@ -4862,18 +2921,7 @@
       ],
       "module": "di_effect_tooling.repo.openspec_spec.cli.taxonomy.sync",
       "help": "Regenerate the published OpenSpec taxonomy overview from live capability specs.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.openspec.taxonomy.sync",
-      "example": "di-effect repo openspec taxonomy sync",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo openspec taxonomy sync"
     },
     {
       "path": [
@@ -4883,18 +2931,10 @@
       ],
       "module": "di_effect_tooling.repo.opportunity.cli.command",
       "help": "Report cross-opportunity learning tune availability.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [
         "learning-tune"
       ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.opportunity.learning-tune",
-      "example": "di-effect repo opportunity learning-tune",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo opportunity learning-tune"
     },
     {
       "path": [
@@ -4904,18 +2944,10 @@
       ],
       "module": "di_effect_tooling.repo.opportunity.cli.command",
       "help": "Report destructive refactor lane availability.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [
         "refactor-destructive-lane"
       ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.opportunity.refactor-destructive-lane",
-      "example": "di-effect repo opportunity refactor-destructive-lane",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo opportunity refactor-destructive-lane"
     },
     {
       "path": [
@@ -4925,18 +2957,10 @@
       ],
       "module": "di_effect_tooling.repo.opportunity.cli.command",
       "help": "Report refactor graph indexing availability.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [
         "refactor-graph-index"
       ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.opportunity.refactor-graph-index",
-      "example": "di-effect repo opportunity refactor-graph-index",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo opportunity refactor-graph-index"
     },
     {
       "path": [
@@ -4946,18 +2970,10 @@
       ],
       "module": "di_effect_tooling.repo.opportunity.cli.command",
       "help": "Report refactor recommendation availability.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [
         "refactor-recommendations"
       ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.opportunity.refactor-recommendations",
-      "example": "di-effect repo opportunity refactor-recommendations",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo opportunity refactor-recommendations"
     },
     {
       "path": [
@@ -4967,18 +2983,10 @@
       ],
       "module": "di_effect_tooling.repo.opportunity.cli.command",
       "help": "Report refactor opportunity discovery availability.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [
         "refactor-scan"
       ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.opportunity.refactor-scan",
-      "example": "di-effect repo opportunity refactor-scan",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo opportunity refactor-scan"
     },
     {
       "path": [
@@ -4988,18 +2996,10 @@
       ],
       "module": "di_effect_tooling.repo.opportunity.cli.command",
       "help": "Report refactor opportunity sync availability.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [
         "refactor-sync"
       ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.opportunity.refactor-sync",
-      "example": "di-effect repo opportunity refactor-sync",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo opportunity refactor-sync"
     },
     {
       "path": [
@@ -5009,18 +3009,10 @@
       ],
       "module": "di_effect_tooling.repo.opportunity.cli.command",
       "help": "Report refactor opportunity sync-policy tuning availability.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [
         "refactor-tune-sync-policy"
       ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.opportunity.refactor-tune-sync-policy",
-      "example": "di-effect repo opportunity refactor-tune-sync-policy",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo opportunity refactor-tune-sync-policy"
     },
     {
       "path": [
@@ -5030,18 +3022,10 @@
       ],
       "module": "di_effect_tooling.repo.opportunity.cli.command",
       "help": "Report refactor opportunity weight tuning availability.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [
         "refactor-tune-weights"
       ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.opportunity.refactor-tune-weights",
-      "example": "di-effect repo opportunity refactor-tune-weights",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo opportunity refactor-tune-weights"
     },
     {
       "path": [
@@ -5051,18 +3035,10 @@
       ],
       "module": "di_effect_tooling.repo.opportunity.cli.command",
       "help": "Scan tracked skills for actionable improvement opportunities.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [
         "skill-scan"
       ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.opportunity.skill-scan",
-      "example": "di-effect repo opportunity skill-scan",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo opportunity skill-scan"
     },
     {
       "path": [
@@ -5072,18 +3048,10 @@
       ],
       "module": "di_effect_tooling.repo.opportunity.cli.command",
       "help": "Project skill opportunities into local task records.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [
         "skill-sync"
       ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.opportunity.skill-sync",
-      "example": "di-effect repo opportunity skill-sync",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo opportunity skill-sync"
     },
     {
       "path": [
@@ -5093,18 +3061,10 @@
       ],
       "module": "di_effect_tooling.repo.opportunity.cli.command",
       "help": "Write deterministic skill-opportunity sync policy.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [
         "skill-tune-sync-policy"
       ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.opportunity.skill-tune-sync-policy",
-      "example": "di-effect repo opportunity skill-tune-sync-policy",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo opportunity skill-tune-sync-policy"
     },
     {
       "path": [
@@ -5114,18 +3074,10 @@
       ],
       "module": "di_effect_tooling.repo.opportunity.cli.command",
       "help": "Write deterministic skill-opportunity scoring weights.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [
         "skill-tune-weights"
       ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.opportunity.skill-tune-weights",
-      "example": "di-effect repo opportunity skill-tune-weights",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo opportunity skill-tune-weights"
     },
     {
       "path": [
@@ -5135,18 +3087,10 @@
       ],
       "module": "di_effect_tooling.repo.opportunity.cli.command",
       "help": "Report style autopilot opportunity availability.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [
         "style-autopilot"
       ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.opportunity.style-autopilot",
-      "example": "di-effect repo opportunity style-autopilot",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo opportunity style-autopilot"
     },
     {
       "path": [
@@ -5156,18 +3100,7 @@
       ],
       "module": "di_effect_tooling.repo.package.build.control",
       "help": "Build canonical package wheel and sdist artifacts.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.package.build",
-      "example": "di-effect repo package build --package di-effect-core",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo package build --package di-effect-core"
     },
     {
       "path": [
@@ -5177,18 +3110,7 @@
       ],
       "module": "di_effect_tooling.repo.package.metadata.build.sync_targets",
       "help": "Sync Hatch build targets across package pyproject files.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.package.build-targets",
-      "example": "di-effect repo package build-targets --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo package build-targets --check"
     },
     {
       "path": [
@@ -5199,15 +3121,7 @@
       "module": "di_effect_tooling.repo.package.cli.metadata.checks",
       "help": "Validate canonical package build, install, and release surfaces.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.package.deployment-contract",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "prefix": []
     },
     {
       "path": [
@@ -5219,15 +3133,8 @@
       "module": "di_effect_tooling.repo.package.cli.layout.checks",
       "help": "Validate packaged static payload placement and pkgdata wheel coverage.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.package.layout.pkgdata",
-      "example": "di-effect repo package layout pkgdata",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo package layout pkgdata"
     },
     {
       "path": [
@@ -5238,18 +3145,7 @@
       ],
       "module": "di_effect_tooling.repo.package.cli.layout.pyproject",
       "help": "Generate canonical package pyproject layouts.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.package.layout.pyproject",
-      "example": "di-effect repo package layout pyproject --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo package layout pyproject --check"
     },
     {
       "path": [
@@ -5261,15 +3157,8 @@
       "module": "di_effect_tooling.repo.package.cli.layout.checks",
       "help": "Validate package root-layout boundaries.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.package.layout.root",
-      "example": "di-effect repo package layout root",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo package layout root"
     },
     {
       "path": [
@@ -5281,15 +3170,8 @@
       "module": "di_effect_tooling.repo.package.cli.metadata.checks",
       "help": "Validate restricted package metadata access boundaries.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.package.metadata.access",
-      "example": "di-effect repo package metadata access",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo package metadata access"
     },
     {
       "path": [
@@ -5301,15 +3183,8 @@
       "module": "di_effect_tooling.repo.package.cli.metadata.checks",
       "help": "Validate canonical Hatch build targets across tracked packages.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.package.metadata.build",
-      "example": "di-effect repo package metadata build",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo package metadata build"
     },
     {
       "path": [
@@ -5321,15 +3196,8 @@
       "module": "di_effect_tooling.repo.package.cli.metadata.checks",
       "help": "Validate canonical package metadata consistency across tracked packages.",
       "kind": "callable",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.package.metadata.consistency",
-      "example": "di-effect repo package metadata consistency",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo package metadata consistency"
     },
     {
       "path": [
@@ -5340,18 +3208,7 @@
       ],
       "module": "di_effect_tooling.repo.package.metadata.consistency.sync_policy",
       "help": "Sync package metadata policy tables from tracked package pyprojects.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.package.metadata.policy",
-      "example": "di-effect repo package metadata policy --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo package metadata policy --check"
     },
     {
       "path": [
@@ -5362,18 +3219,7 @@
       ],
       "module": "di_effect_tooling.repo.package.metadata.consistency.sync_metadata",
       "help": "Sync canonical package metadata fields across packages.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.package.metadata.sync",
-      "example": "di-effect repo package metadata sync --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo package metadata sync --check"
     },
     {
       "path": [
@@ -5383,18 +3229,7 @@
       ],
       "module": "di_effect_tooling.repo.package.cli.metadata.requirements",
       "help": "Generate package requirements.txt artifacts from package metadata.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.package.requirements",
-      "example": "di-effect repo package requirements --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo package requirements --check"
     },
     {
       "path": [
@@ -5404,18 +3239,7 @@
       ],
       "module": "di_effect_tooling.repo.pre_commit.cli.run",
       "help": "Run pre-commit with canonical repository defaults.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.pre-commit.run",
-      "example": "di-effect repo pre-commit run --all-files --hook-stage manual --color",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo pre-commit run --all-files --hook-stage manual --color"
     },
     {
       "path": [
@@ -5425,18 +3249,7 @@
       ],
       "module": "di_effect_tooling.repo.pre_commit.cli.scoped",
       "help": "Run pre-commit on an explicit scoped manifest without repository-wide git diff probes.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.pre-commit.scoped",
-      "example": "di-effect repo pre-commit scoped --files packages/demo/module.py",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo pre-commit scoped --files packages/demo/module.py"
     },
     {
       "path": [
@@ -5445,19 +3258,7 @@
         "check"
       ],
       "module": "di_effect_tooling.repo.quality_tool_inventory.cli.coverage",
-      "help": "Validate repository quality inventory coverage.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.quality-inventory.check",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Validate repository quality inventory coverage."
     },
     {
       "path": [
@@ -5466,19 +3267,7 @@
         "generate"
       ],
       "module": "di_effect_tooling.repo.quality_tool_inventory.cli.generate",
-      "help": "Generate repository quality inventory artifacts.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.quality-inventory.generate",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Generate repository quality inventory artifacts."
     },
     {
       "path": [
@@ -5488,18 +3277,7 @@
       ],
       "module": "di_effect_tooling.repo.requirements.cli.dev",
       "help": "Generate the canonical dev requirements artifact.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.requirements.dev",
-      "example": "di-effect repo requirements dev --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo requirements dev --check"
     },
     {
       "path": [
@@ -5509,18 +3287,7 @@
       ],
       "module": "di_effect_tooling.repo.requirements.cli.optional_groups",
       "help": "Generate grouped optional requirements artifacts.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.requirements.optional-groups",
-      "example": "di-effect repo requirements optional-groups --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo requirements optional-groups --check"
     },
     {
       "path": [
@@ -5530,18 +3297,7 @@
       ],
       "module": "di_effect_tooling.repo.scaffold.module",
       "help": "Scaffold a governed Python module with module-layout sections.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.scaffold.module",
-      "example": "di-effect repo scaffold module packages/di-effect-tooling/src/di_effect_tooling/example.py",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo scaffold module packages/di-effect-tooling/src/di_effect_tooling/example.py"
     },
     {
       "path": [
@@ -5551,18 +3307,7 @@
       ],
       "module": "di_effect_tooling.repo.task_branch.cli.archive_task_branch_refs",
       "help": "Archive local task-branch refs into preservation bundles.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.task-branch.archive-refs",
-      "example": "di-effect repo task-branch archive-refs task/demo",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo task-branch archive-refs task/demo"
     },
     {
       "path": [
@@ -5572,18 +3317,7 @@
       ],
       "module": "di_effect_tooling.repo.task_closeout.cli.audit_task_closeout",
       "help": "Audit local task-branch closeout backlog.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.task-branch.audit-closeout",
-      "example": "di-effect repo task-branch audit-closeout --strict",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo task-branch audit-closeout --strict"
     },
     {
       "path": [
@@ -5593,18 +3327,7 @@
       ],
       "module": "di_effect_tooling.repo.task_closeout.cli.closeout_task_branch",
       "help": "Integrate and close out one local task branch.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.task-branch.closeout",
-      "example": "di-effect repo task-branch closeout task/demo",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo task-branch closeout task/demo"
     },
     {
       "path": [
@@ -5614,18 +3337,7 @@
       ],
       "module": "di_effect_tooling.repo.task_branch.cli.export_submit_branch",
       "help": "Replay one finished task branch and export one tracked submit branch.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.task-branch.export-submit",
-      "example": "di-effect repo task-branch export-submit task/demo",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo task-branch export-submit task/demo"
     },
     {
       "path": [
@@ -5635,18 +3347,7 @@
       ],
       "module": "di_effect_tooling.repo.task_branch.cli.integrate_task_branch",
       "help": "Replay one finished task branch through the dedicated local integration worktree.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.task-branch.integrate",
-      "example": "di-effect repo task-branch integrate task/demo",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo task-branch integrate task/demo"
     },
     {
       "path": [
@@ -5656,18 +3357,7 @@
       ],
       "module": "di_effect_tooling.repo.task_branch.cli.materialize_slice_branch",
       "help": "Materialize one local integration branch from a pathspec-defined slice.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.task-branch.materialize-slice",
-      "example": "di-effect repo task-branch materialize-slice task/demo --path packages",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo task-branch materialize-slice task/demo --path packages"
     },
     {
       "path": [
@@ -5677,18 +3367,7 @@
       ],
       "module": "di_effect_tooling.repo.task_branch.cli.probe_replay",
       "help": "Probe whether one task branch can replay cleanly onto the primary branch.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.task-branch.probe-replay",
-      "example": "di-effect repo task-branch probe-replay task/demo",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo task-branch probe-replay task/demo"
     },
     {
       "path": [
@@ -5698,18 +3377,7 @@
       ],
       "module": "di_effect_tooling.repo.task_closeout.cli.promote_preserved_task_worktree",
       "help": "Promote preserved local state back into productive task work.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.task-branch.promote-preserved-worktree",
-      "example": "di-effect repo task-branch promote-preserved-worktree task/demo",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo task-branch promote-preserved-worktree task/demo"
     },
     {
       "path": [
@@ -5719,18 +3387,7 @@
       ],
       "module": "di_effect_tooling.repo.task_execution.cli.reconcile_task_executions",
       "help": "Materialize missing task-execution authority for local task branches.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.task-branch.reconcile-executions",
-      "example": "di-effect repo task-branch reconcile-executions task/demo",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo task-branch reconcile-executions task/demo"
     },
     {
       "path": [
@@ -5740,18 +3397,7 @@
       ],
       "module": "di_effect_tooling.repo.task_worktree.cli.worktree.create",
       "help": "Create one task worktree with optional local bootstrap actions.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.task-worktree.create",
-      "example": "di-effect repo task-worktree create kernel-convergence",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo task-worktree create kernel-convergence"
     },
     {
       "path": [
@@ -5761,18 +3407,7 @@
       ],
       "module": "di_effect_tooling.repo.task_worktree.cli.worktree.handoff_task",
       "help": "Hand off dirty task-worktree changes into a clean linked task worktree.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.task-worktree.handoff",
-      "example": "di-effect repo task-worktree handoff task/demo",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo task-worktree handoff task/demo"
     },
     {
       "path": [
@@ -5782,18 +3417,7 @@
       ],
       "module": "di_effect_tooling.repo.task_worktree.cli.worktree.handoff_primary",
       "help": "Hand off dirty primary-checkout changes into a linked task worktree.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.task-worktree.handoff-primary",
-      "example": "di-effect repo task-worktree handoff-primary",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo task-worktree handoff-primary"
     },
     {
       "path": [
@@ -5803,18 +3427,7 @@
       ],
       "module": "di_effect_tooling.repo.task_worktree.cli.worktree.retire",
       "help": "Retire one landed task worktree and archive the local task ref.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.task-worktree.retire",
-      "example": "di-effect repo task-worktree retire task/demo",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo task-worktree retire task/demo"
     },
     {
       "path": [
@@ -5824,18 +3437,7 @@
       ],
       "module": "di_effect_tooling.repo.task_closeout.cli.retire_landed_task_worktrees",
       "help": "Retire landed active task worktrees through one canonical local-only surface.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.task-worktree.retire-landed",
-      "example": "di-effect repo task-worktree retire-landed task/demo",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo task-worktree retire-landed task/demo"
     },
     {
       "path": [
@@ -5845,18 +3447,7 @@
       ],
       "module": "di_effect_tooling.repo.tool_stack.sync.lists",
       "help": "Sync tooling package lists and Python targets in root pyproject.toml.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.tool-stack.sync-lists",
-      "example": "di-effect repo tool-stack sync-lists --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo tool-stack sync-lists --check"
     },
     {
       "path": [
@@ -5866,18 +3457,7 @@
       ],
       "module": "di_effect_tooling.workflow.execution.agentic_workflow",
       "help": "Run the agentic workflow automation lane.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.workflow.agentic",
-      "example": "di-effect repo workflow agentic --profile standard --mcp-profile agentic-memory --work-provider control_plane",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo workflow agentic --profile standard --mcp-profile agentic-memory --work-provider control_plane"
     },
     {
       "path": [
@@ -5887,18 +3467,7 @@
       ],
       "module": "di_effect_tooling.workflow.execution.snapshots.daily.control",
       "help": "Run the daily evidence snapshot workflow.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.workflow.daily-snapshot",
-      "example": "di-effect repo workflow daily-snapshot --evidence-tag daily_snapshot",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo workflow daily-snapshot --evidence-tag daily_snapshot"
     },
     {
       "path": [
@@ -5908,16 +3477,8 @@
       ],
       "module": "di_effect_tooling.workflow.execution.delivery.control",
       "help": "Run data-platform workflow commands.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.workflow.data-platform",
-      "example": "di-effect repo workflow data-platform --help",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo workflow data-platform --help"
     },
     {
       "path": [
@@ -5928,18 +3489,10 @@
       ],
       "module": "di_effect_tooling.workflow.execution.delivery.control",
       "help": "Run the data-platform examples workflow.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [
         "examples"
       ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.workflow.data-platform.examples",
-      "example": "di-effect repo workflow data-platform examples",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo workflow data-platform examples"
     },
     {
       "path": [
@@ -5950,18 +3503,10 @@
       ],
       "module": "di_effect_tooling.workflow.execution.delivery.control",
       "help": "Run the data-platform golden-path workflow.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [
         "golden-path"
       ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.workflow.data-platform.golden-path",
-      "example": "di-effect repo workflow data-platform golden-path --run-id local-demo",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo workflow data-platform golden-path --run-id local-demo"
     },
     {
       "path": [
@@ -5971,30 +3516,9 @@
       ],
       "module": "di_effect_tooling.workflow.execution.examples",
       "help": "Run the repository examples sweep.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.workflow.examples",
-      "example": "di-effect repo workflow examples",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo workflow examples"
     },
     {
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": [],
       "path": [
         "repo",
         "workflow",
@@ -6002,20 +3526,9 @@
       ],
       "module": "di_effect_tooling.work_tracking.sync.project",
       "help": "Project canonical work-tracking state between providers.",
-      "tool_id": "repo.workflow.projection",
       "example": "di-effect repo workflow projection --source-provider control_plane --target-provider gitlab --dry-run"
     },
     {
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": [],
       "path": [
         "repo",
         "workflow",
@@ -6023,7 +3536,6 @@
       ],
       "module": "di_effect_tooling.work_tracking.sync.reconcile",
       "help": "Reconcile canonical work-tracking state between providers.",
-      "tool_id": "repo.workflow.reconcile",
       "example": "di-effect repo workflow reconcile --source-provider control_plane --target-provider gitlab --allow-drift"
     },
     {
@@ -6034,16 +3546,8 @@
       ],
       "module": "di_effect_tooling.workflow.execution.orchestration.cli.web_flask",
       "help": "Run or smoke-test the WSGI example service.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.workflow.wsgi-service",
-      "example": "di-effect repo workflow wsgi-service --smoke-test",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo workflow wsgi-service --smoke-test"
     },
     {
       "path": [
@@ -6053,18 +3557,7 @@
       ],
       "module": "di_effect_tooling.repo.workspace.cli.clean_branches",
       "help": "Delete merged local branch residue outside protected and active worktree branches.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.workspace.clean-branches",
-      "example": "di-effect repo workspace clean-branches --dry-run",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect repo workspace clean-branches --dry-run"
     },
     {
       "path": [
@@ -6073,19 +3566,7 @@
         "completions"
       ],
       "module": "di_effect_tooling.repo.workspace.cli.completions",
-      "help": "Generate or validate tracked shell completion artifacts.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.workspace.completions",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Generate or validate tracked shell completion artifacts."
     },
     {
       "path": [
@@ -6094,19 +3575,7 @@
         "setup-git"
       ],
       "module": "di_effect_tooling.repo.workspace.cli.setup_git",
-      "help": "Configure tracked git hooks, prune defaults, and maintenance for this repo.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.workspace.setup-git",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Configure tracked git hooks, prune defaults, and maintenance for this repo."
     },
     {
       "path": [
@@ -6116,16 +3585,8 @@
       ],
       "module": "di_effect_tooling.tests.cli.benchmark_baseline",
       "help": "Manage benchmark baseline snapshots.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "test.benchmark.baseline",
-      "example": "di-effect test benchmark baseline save release",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect test benchmark baseline save release"
     },
     {
       "path": [
@@ -6135,18 +3596,7 @@
       ],
       "module": "di_effect_tooling.tests.cli.benchmark_compare",
       "help": "Compare benchmark results against baseline.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "test.benchmark.compare",
-      "example": "di-effect test benchmark compare --fail",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect test benchmark compare --fail"
     },
     {
       "path": [
@@ -6154,19 +3604,7 @@
         "benchmarks"
       ],
       "module": "di_effect_tooling.tests.cli.benchmarks",
-      "help": "Run pytest benchmarks.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "test.benchmarks",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Run pytest benchmarks."
     },
     {
       "path": [
@@ -6175,15 +3613,6 @@
       ],
       "module": "di_effect_tooling.tests.changed.cli.run",
       "help": "Run the changed-scope test workflow.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "test.changed",
       "example": "di-effect test changed --working-tree-scope",
       "changed_scope_guidance": {
         "label": "changed-tests guidance without explicit scope",
@@ -6220,8 +3649,7 @@
         "subject": "changed-tests execution",
         "allow_frontloaded_scope": true,
         "publishes_governance_facts_manifest_authority": false
-      },
-      "bound_module_aliases": []
+      }
     },
     {
       "path": [
@@ -6229,19 +3657,7 @@
         "matrix"
       ],
       "module": "di_effect_tooling.tests.matrix.cli.run",
-      "help": "Run the test suite across a Python matrix.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "test.matrix",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Run the test suite across a Python matrix."
     },
     {
       "path": [
@@ -6249,19 +3665,7 @@
         "mutation"
       ],
       "module": "di_effect_tooling.tests.cli.mutation",
-      "help": "Run mutation tests.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "test.mutation",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Run mutation tests."
     },
     {
       "path": [
@@ -6269,19 +3673,7 @@
         "run"
       ],
       "module": "di_effect_tooling.tests.cli.run",
-      "help": "Run the default test workflow.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "test.run",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Run the default test workflow."
     },
     {
       "path": [
@@ -6290,18 +3682,7 @@
       ],
       "module": "di_effect_tooling.tests.matrix.tox",
       "help": "Run the tox compatibility matrix inside Docker.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "test.tox-matrix",
-      "example": "di-effect test tox-matrix --pull",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect test tox-matrix --pull"
     },
     {
       "path": [
@@ -6312,17 +3693,7 @@
       "module": "di_effect_tooling.tools.airflow.runtime.container",
       "help": "Run the package-owned Airflow container entry runtime.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "tools.airflow.run",
-      "example": "di-effect tools airflow run",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect tools airflow run"
     },
     {
       "path": [
@@ -6334,17 +3705,7 @@
       "module": "di_effect_tooling.tools.bi.superset.runtime.container",
       "help": "Run the package-owned Superset container runtime.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "tools.bi.superset.run",
-      "example": "di-effect tools bi superset run",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect tools bi superset run"
     },
     {
       "path": [
@@ -6355,17 +3716,7 @@
       "module": "di_effect_tooling.tools.dagster.runtime.container",
       "help": "Exec a Dagster provider command with repo package paths configured.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "tools.dagster.exec",
-      "example": "di-effect tools dagster exec -- dagster-webserver -w tools/dagster/workspace.yaml",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect tools dagster exec -- dagster-webserver -w tools/dagster/workspace.yaml"
     },
     {
       "path": [
@@ -6374,18 +3725,7 @@
       ],
       "module": "di_effect_tooling.tools.data_map.runtime.local",
       "help": "Generate and serve local data-map snapshots.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "tools.data-map",
-      "example": "di-effect tools data-map --serve",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect tools data-map --serve"
     },
     {
       "path": [
@@ -6396,17 +3736,7 @@
       "module": "di_effect_tooling.tools.dbt.runtime.container",
       "help": "Run the package-owned dbt local docs runtime.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "tools.dbt.run",
-      "example": "di-effect tools dbt run",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect tools dbt run"
     },
     {
       "path": [
@@ -6417,17 +3747,7 @@
       "module": "di_effect_tooling.tools.dolphindb.admin.bootstrap",
       "help": "Bootstrap DolphinDB admin credentials from environment variables.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "tools.dolphindb.bootstrap-admin",
-      "example": "di-effect tools dolphindb bootstrap-admin",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect tools dolphindb bootstrap-admin"
     },
     {
       "path": [
@@ -6438,17 +3758,7 @@
       "module": "di_effect_tooling.tools.dolphinscheduler.admin.bootstrap",
       "help": "Bootstrap DolphinScheduler admin credentials from environment variables.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "tools.dolphinscheduler.bootstrap-admin",
-      "example": "di-effect tools dolphinscheduler bootstrap-admin",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect tools dolphinscheduler bootstrap-admin"
     },
     {
       "path": [
@@ -6459,18 +3769,7 @@
       ],
       "module": "di_effect_tooling.tools.dolphinscheduler.workflows.quant_daily.export",
       "help": "Export the quant-daily DolphinScheduler payload.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "tools.dolphinscheduler.quant-daily.export",
-      "example": "di-effect tools dolphinscheduler quant-daily export --output var/artifacts/dolphinscheduler/quant_daily_payload.json",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect tools dolphinscheduler quant-daily export --output var/artifacts/dolphinscheduler/quant_daily_payload.json"
     },
     {
       "path": [
@@ -6482,17 +3781,7 @@
       "module": "di_effect_tooling.tools.dolphinscheduler.workflows.quant_daily.register",
       "help": "Register the quant-daily workflow in DolphinScheduler.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "tools.dolphinscheduler.quant-daily.register",
-      "example": "di-effect tools dolphinscheduler quant-daily register",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect tools dolphinscheduler quant-daily register"
     },
     {
       "path": [
@@ -6504,17 +3793,7 @@
       "module": "di_effect_tooling.tools.integration.mysql.admin.bootstrap",
       "help": "Bootstrap integration MySQL database and service accounts.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "tools.integration.mysql.bootstrap",
-      "example": "di-effect tools integration mysql bootstrap",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect tools integration mysql bootstrap"
     },
     {
       "path": [
@@ -6523,18 +3802,7 @@
       ],
       "module": "di_effect_tooling.tools.likec4.command",
       "help": "Run LikeC4 with repository-standard paths and configuration.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "tools.likec4",
-      "example": "di-effect tools likec4 --cwd tools/likec4/models -- gen mermaid",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect tools likec4 --cwd tools/likec4/models -- gen mermaid"
     },
     {
       "path": [
@@ -6545,17 +3813,7 @@
       "module": "di_effect_tooling.tools.lineage.emit_openlineage",
       "help": "Emit a sample OpenLineage event to the configured endpoint.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "tools.lineage.emit-openlineage",
-      "example": "di-effect tools lineage emit-openlineage",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect tools lineage emit-openlineage"
     },
     {
       "path": [
@@ -6567,17 +3825,8 @@
       "module": "di_effect_tooling.tools.prefect.workflows.quant_daily.flow",
       "help": "Write the quant-daily Prefect deployment registration payload.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
       "callable_attr": "deploy_main",
-      "doc_module": "",
-      "tool_id": "tools.prefect.quant-daily.deploy",
-      "example": "di-effect tools prefect quant-daily deploy --output var/artifacts/prefect/quant_daily_deployment_registration.json",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect tools prefect quant-daily deploy --output var/artifacts/prefect/quant_daily_deployment_registration.json"
     },
     {
       "path": [
@@ -6589,17 +3838,7 @@
       "module": "di_effect_tooling.tools.prefect.workflows.quant_daily.flow",
       "help": "Run the quant-daily Prefect flow.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "tools.prefect.quant-daily.run",
-      "example": "di-effect tools prefect quant-daily run",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect tools prefect quant-daily run"
     },
     {
       "path": [
@@ -6610,17 +3849,7 @@
       "module": "di_effect_tooling.tools.prefect.runtime.server",
       "help": "Run the package-owned Prefect server container runtime.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "tools.prefect.server",
-      "example": "di-effect tools prefect server",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect tools prefect server"
     },
     {
       "path": [
@@ -6631,17 +3860,7 @@
       "module": "di_effect_tooling.tools.prefect.runtime.worker",
       "help": "Run the package-owned Prefect worker container runtime.",
       "kind": "callable",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "tools.prefect.worker",
-      "example": "di-effect tools prefect worker",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect tools prefect worker"
     },
     {
       "path": [
@@ -6650,16 +3869,8 @@
       ],
       "module": "di_effect_tooling.tools.stacks.command",
       "help": "Operate tracked tool stacks from the canonical registry.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "tools.stacks",
-      "example": "di-effect tools stacks list",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect tools stacks list"
     },
     {
       "path": [
@@ -6669,18 +3880,9 @@
       ],
       "module": "di_effect_tooling.repo.workspace.ide.control",
       "help": "Apply the tracked PyCharm template to a local IDE settings directory.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [
         "apply"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "workspace.ide.apply",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      ]
     },
     {
       "path": [
@@ -6690,18 +3892,10 @@
       ],
       "module": "di_effect_tooling.repo.workspace.ide.control",
       "help": "Sync tracked PyCharm settings into one target IDE directory.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [
         "sync"
       ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "workspace.ide.sync",
-      "example": "di-effect workspace ide sync --check --ide-dir .config/ide/pycharm",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect workspace ide sync --check --ide-dir .config/ide/pycharm"
     },
     {
       "path": [
@@ -6712,16 +3906,8 @@
       ],
       "module": "di_effect_tooling.mcp.servers.control_plane",
       "help": "Run the control-plane MCP server.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "workspace.mcp.server.control-plane",
-      "example": "di-effect workspace mcp server control-plane",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect workspace mcp server control-plane"
     },
     {
       "path": [
@@ -6732,16 +3918,8 @@
       ],
       "module": "di_effect_tooling.mcp.servers.runbook",
       "help": "Run the runbook-registry MCP server.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "workspace.mcp.server.runbook",
-      "example": "di-effect workspace mcp server runbook",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect workspace mcp server runbook"
     },
     {
       "path": [
@@ -6752,16 +3930,8 @@
       ],
       "module": "di_effect_tooling.mcp.servers.spec_native",
       "help": "Run the native OpenSpec MCP server.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "workspace.mcp.server.spec-native",
-      "example": "di-effect workspace mcp server spec-native",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect workspace mcp server spec-native"
     },
     {
       "path": [
@@ -6772,16 +3942,8 @@
       ],
       "module": "di_effect_tooling.mcp.servers.ssot",
       "help": "Run the SSOT/rules MCP server.",
-      "kind": "typer_app",
-      "load_module": "",
       "prefix": [],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "workspace.mcp.server.ssot",
-      "example": "di-effect workspace mcp server ssot",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect workspace mcp server ssot"
     },
     {
       "path": [
@@ -6791,18 +3953,7 @@
       ],
       "module": "di_effect_tooling.mcp.runtime.configuration.projections.examples",
       "help": "Sync tracked tools/mcp example projections from packaged MCP overlays.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "workspace.mcp.sync-examples",
-      "example": "di-effect workspace mcp sync-examples --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect workspace mcp sync-examples --check"
     },
     {
       "path": [
@@ -6812,18 +3963,7 @@
       ],
       "module": "di_effect_tooling.mcp.runtime.configuration.projections.local_clients",
       "help": "Sync repo-local MCP client configs for the current workspace checkout.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "workspace.mcp.sync-local-clients",
-      "example": "di-effect workspace mcp sync-local-clients",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect workspace mcp sync-local-clients"
     },
     {
       "path": [
@@ -6833,18 +3973,7 @@
       ],
       "module": "di_effect_tooling.mcp.runtime.configuration.projections.pkgdata",
       "help": "Sync packaged MCP component overlays from the tracked catalog.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": [
-        "run"
-      ],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "workspace.mcp.sync-pkgdata",
-      "example": "di-effect workspace mcp sync-pkgdata --check",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "example": "di-effect workspace mcp sync-pkgdata --check"
     }
   ]
 }

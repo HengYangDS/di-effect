@@ -71,122 +71,60 @@ class ScopedIssueCliResult:
     scope_notice: Optional[str] = None
 
 
-CASES = (
-    RootIssueCliCase(
-        'artifacts.backup_residue',
-        'di_effect_tooling.repo.policy.checks.cli.artifacts.backup_residue',
-    ),
-    RootIssueCliCase(
-        'boundaries.generic_private_slabs',
-        'di_effect_tooling.repo.policy.checks.cli.boundaries.privacy.generic_slabs',
-    ),
-    RootIssueCliCase(
-        'boundaries.require_callable',
-        'di_effect_tooling.repo.policy.checks.cli.boundaries.callables.requirements',
-    ),
-    RootIssueCliCase(
-        'boundaries.text',
-        'di_effect_tooling.repo.policy.checks.cli.boundaries.content.text',
-    ),
-    RootIssueCliCase(
-        'boundaries.execution',
-        'di_effect_tooling.repo.policy.checks.cli.boundaries.execution.boundary',
-    ),
-    RootIssueCliCase(
+_CLI_ROOT = 'di_effect_tooling.repo.policy.checks.cli'
+_ROOT_CASE_ROWS = (
+    ('artifacts.backup_residue', 'artifacts.backup_residue', ()),
+    ('boundaries.generic_private_slabs', 'boundaries.privacy.generic_slabs', ()),
+    ('boundaries.require_callable', 'boundaries.callables.requirements', ()),
+    ('boundaries.text', 'boundaries.content.text', ()),
+    ('boundaries.execution', 'boundaries.execution.boundary', ()),
+    (
         'boundaries.execution_surface_private_access',
-        'di_effect_tooling.repo.policy.checks.cli.boundaries.execution.surface_private_access',
-        argv=('packages/demo/src/demo.py',),
+        'boundaries.execution.surface_private_access',
+        ('packages/demo/src/demo.py',),
     ),
-    RootIssueCliCase(
-        'command_surfaces.entrypoint_bootstrap',
-        'di_effect_tooling.repo.policy.checks.cli.command_surfaces.entrypoint_bootstrap',
-    ),
-    RootIssueCliCase(
-        'command_surfaces.tool_shells',
-        'di_effect_tooling.repo.policy.checks.cli.command_surfaces.tool_shells',
-    ),
-    RootIssueCliCase(
-        'dependencies.lock_markers',
-        'di_effect_tooling.repo.policy.checks.cli.dependencies.lock_markers',
-    ),
-    RootIssueCliCase(
-        'governance.access.facts',
-        'di_effect_tooling.repo.policy.checks.cli.governance.access.facts',
-    ),
-    RootIssueCliCase(
-        'governance.authority.tooling_core',
-        'di_effect_tooling.repo.policy.checks.cli.governance.authority.tooling_core',
-    ),
-    RootIssueCliCase(
+    ('command_surfaces.entrypoint_bootstrap', 'command_surfaces.entrypoint_bootstrap', ()),
+    ('command_surfaces.tool_shells', 'command_surfaces.tool_shells', ()),
+    ('dependencies.lock_markers', 'dependencies.lock_markers', ()),
+    ('governance.access.facts', 'governance.access.facts', ()),
+    ('governance.authority.tooling_core', 'governance.authority.tooling_core', ()),
+    (
         'governance.language.phase_selector_residue',
-        'di_effect_tooling.repo.policy.checks.cli.governance.language.phase_selector_residue',
+        'governance.language.phase_selector_residue',
+        (),
     ),
-    RootIssueCliCase(
-        'governance.language.stage_markers',
-        'di_effect_tooling.repo.policy.checks.cli.governance.language.stage_markers',
-    ),
-    RootIssueCliCase(
+    ('governance.language.stage_markers', 'governance.language.stage_markers', ()),
+    (
         'governance.language.work_tracking_convergence',
-        'di_effect_tooling.repo.policy.checks.cli.governance.language.work_tracking_convergence',
+        'governance.language.work_tracking_convergence',
+        (),
     ),
-    RootIssueCliCase(
-        'governance.migration.allowlist',
-        'di_effect_tooling.repo.policy.checks.cli.governance.migration.allowlist',
-    ),
-    RootIssueCliCase(
-        'governance.migration.closure',
-        'di_effect_tooling.repo.policy.checks.cli.governance.migration.closure',
-    ),
-    RootIssueCliCase(
-        'governance.policy.authority.directives',
-        'di_effect_tooling.repo.policy.checks.cli.governance.policy.authority.directives',
-    ),
-    RootIssueCliCase(
+    ('governance.migration.allowlist', 'governance.migration.allowlist', ()),
+    ('governance.migration.closure', 'governance.migration.closure', ()),
+    ('governance.policy.authority.directives', 'governance.policy.authority.directives', ()),
+    (
         'governance.policy.authority.action_profiles',
-        'di_effect_tooling.repo.policy.checks.cli.governance.policy.authority.action_profiles',
+        'governance.policy.authority.action_profiles',
+        (),
     ),
-    RootIssueCliCase(
-        'governance.policy.authority.ssot',
-        'di_effect_tooling.repo.policy.checks.cli.governance.policy.authority.ssot',
-    ),
-    RootIssueCliCase(
+    ('governance.policy.authority.ssot', 'governance.policy.authority.ssot', ()),
+    (
         'governance.policy.boundaries.public_private_alias',
-        'di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.public_private_alias',
+        'governance.policy.boundaries.public_private_alias',
+        (),
     ),
-    RootIssueCliCase(
-        'governance.scope.access',
-        'di_effect_tooling.repo.policy.checks.cli.governance.scope.access',
-    ),
-    RootIssueCliCase(
-        'paths.glob_selectors',
-        'di_effect_tooling.repo.policy.checks.cli.paths.glob_selectors',
-    ),
-    RootIssueCliCase(
-        'paths.resolution_wrappers',
-        'di_effect_tooling.repo.policy.checks.cli.paths.resolution_wrappers',
-    ),
-    RootIssueCliCase(
-        'imports.public',
-        'di_effect_tooling.repo.policy.checks.cli.imports.public',
-        argv=('demo.py',),
-    ),
-    RootIssueCliCase(
-        'imports.style',
-        'di_effect_tooling.repo.policy.checks.cli.imports.style',
-        argv=('demo.py',),
-    ),
-    RootIssueCliCase(
-        'portability.capability_authority',
-        'di_effect_tooling.repo.policy.checks.cli.portability.capability_authority',
-    ),
-    RootIssueCliCase(
-        'portability.module_boundary',
-        'di_effect_tooling.repo.policy.checks.cli.portability.module_boundary',
-    ),
-    RootIssueCliCase(
-        'portability.public_api',
-        'di_effect_tooling.repo.policy.checks.cli.portability.public_api',
-    ),
+    ('governance.scope.access', 'governance.scope.access', ()),
+    ('paths.glob_selectors', 'paths.glob_selectors', ()),
+    ('paths.resolution_wrappers', 'paths.resolution_wrappers', ()),
+    ('imports.public', 'imports.public', ('demo.py',)),
+    ('imports.style', 'imports.style', ('demo.py',)),
+    ('portability.capability_authority', 'portability.capability_authority', ()),
+    ('portability.module_boundary', 'portability.module_boundary', ()),
+    ('portability.public_api', 'portability.public_api', ()),
+)
+CASES = tuple(
+    RootIssueCliCase(name, f'{_CLI_ROOT}.{module_suffix}', argv=argv)
+    for name, module_suffix, argv in _ROOT_CASE_ROWS
 )
 SCOPED_CASES = (
     ScopedIssueCliCase(
@@ -306,6 +244,8 @@ def _patch_scoped_runtime(
         evolve(check, collect_result=_collect, resolve_root=lambda: tmp_path),
     )
     monkeypatch.setattr(module, 'CLI_CHECK', patched)
+    if isinstance(getattr(module, 'main', None), ScopedIssueCheck):
+        monkeypatch.setattr(module, 'main', patched)
     return patched
 
 
@@ -604,9 +544,10 @@ def test_declared_scoped_issue_cli_emits_help_without_scanning(
     def _blocked_collect(*_args: object, **_kwargs: object) -> NoReturn:  # noqa: ANN002, ANN003
         raise AssertionError('collector should not run for help')
 
-    monkeypatch.setattr(
-        module, 'CLI_CHECK', evolve(module.CLI_CHECK, collect_result=_blocked_collect)
-    )
+    patched_check = evolve(module.CLI_CHECK, collect_result=_blocked_collect)
+    monkeypatch.setattr(module, 'CLI_CHECK', patched_check)
+    if isinstance(getattr(module, 'main', None), ScopedIssueCheck):
+        monkeypatch.setattr(module, 'main', patched_check)
 
     assert module.main(['--help']) == 0
 

@@ -61,7 +61,6 @@ _REQUIRED_SURFACE_SNIPPETS: Dict[Path, Tuple[str, ...]] = {
 }
 _RUNTIME_HINT_FILES = (
     Path('packages/di-effect-tooling/src/di_effect_tooling/docs/runtime/mdformat.py'),
-    Path('packages/di-effect-tooling/src/di_effect_tooling/docs/quality/markdown/idempotence.py'),
     Path('packages/di-effect-tooling/src/di_effect_tooling/repo/package/build/execution.py'),
     Path(
         'packages/di-effect-tooling/src/di_effect_tooling/repo/host_env/runtime/requirements_sync.py'

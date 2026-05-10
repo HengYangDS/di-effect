@@ -79,5 +79,4 @@ class DuckDBEngineAdapter:
             input_sql = self._translate_node(node.input_node)
             return f'SELECT * FROM ({input_sql}) AS _filter WHERE {node.condition}'  # noqa: S608
 
-        message = f'Unsupported IR node type: {type(node)}'
-        raise NotImplementedError(message)
+        raise TypeError(f'Unsupported IR node type: {type(node)}')

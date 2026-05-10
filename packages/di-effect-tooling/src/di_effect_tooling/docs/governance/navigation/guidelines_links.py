@@ -21,6 +21,7 @@ from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check
+from di_effect_tooling.repo.runtime.markdown.fences import update_fence_state
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.runtime.shape import path_sequence
 
@@ -46,7 +47,6 @@ _GUIDELINES_TARGET_RE = re.compile(r'rules/guidelines(?:/[^\s)\]]+)?\.md')
 _GUIDELINES_INLINE_LINK_RE = re.compile(r'\[[^\]]+\]\([^\)]+\)')
 _GUIDELINES_REF_LINK_RE = re.compile(r'\[[^\]]+\]\[[^\]]+\]')
 _GUIDELINES_REF_DEF_RE = re.compile(r'^\[[^\]]+\]:\s*\S+')
-_GUIDELINES_FENCE_RE = re.compile(r'^\s*(```|~~~)')
 
 # ============================================================================
 # Public API
@@ -134,12 +134,13 @@ def _collect_guidelines_link_issues(path: Path, root: Path) -> List[str]:
         return []
 
     issues: List[str] = []
-    in_fence = False
+    fence = None
+    fence_len = 0
     for idx, line in enumerate(lines, 1):
-        if _GUIDELINES_FENCE_RE.match(line):
-            in_fence = not in_fence
+        fence, fence_len, is_fence = update_fence_state(line, fence, fence_len)
+        if is_fence:
             continue
-        if in_fence:
+        if fence is not None:
             continue
         if _GUIDELINES_REF_DEF_RE.match(line):
             continue

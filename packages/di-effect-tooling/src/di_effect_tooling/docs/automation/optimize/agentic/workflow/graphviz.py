@@ -91,10 +91,7 @@ def _iter_graphviz_bin_candidates() -> List[Path]:
 def _path_from_text(raw: str) -> Path:
     if os.name == 'nt' and sys.platform != 'win32':
         return PosixPath(raw)
-    try:
-        return Path(raw)
-    except NotImplementedError:
-        return PosixPath(raw)
+    return Path(raw)
 
 
 def _resolve_graphviz_bin_candidate(candidate: Path) -> Optional[Path]:

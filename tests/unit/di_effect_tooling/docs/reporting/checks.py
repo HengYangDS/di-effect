@@ -17,6 +17,7 @@ import pytest
 
 import di_effect_tooling.cli.reporting.checks.rendering as rendering_module
 import di_effect_tooling.cli.reporting.checks.report as reporting_module
+from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
 
 # ============================================================================
@@ -107,6 +108,27 @@ def assert_failure_metadata(reports: Sequence[ReportRecord], subject: object) ->
     assert isinstance(kwargs['report_sections'], list)
     assert kwargs['report_sections']
     return report
+
+
+def assert_structured_report(
+    reports: Sequence[ReportRecord],
+    title: str,
+    *,
+    level: str,
+    report_type: str,
+    sections: Sequence[dict],
+) -> None:
+    """Assert one structured check report and metadata payload."""
+    assert len(reports) == 1
+    report, kwargs = reports[0]
+    materialized_sections = list(sections)
+    assert report == render_report_payload(title, materialized_sections)
+    assert kwargs == {
+        'level': level,
+        'report_type': report_type,
+        'report_title': title,
+        'report_sections': materialized_sections,
+    }
 
 
 def _check_name(subject: object) -> str:

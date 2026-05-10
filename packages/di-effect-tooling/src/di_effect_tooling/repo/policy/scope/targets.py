@@ -233,9 +233,9 @@ def _collect_package_import_contract_targets(
             continue
         package_dir = Path(parts[0]) / parts[1]
         package_dir_text = package_dir.as_posix()
-        if path == f'{package_dir_text}/pyproject.toml':
-            pass
-        elif not (path.startswith(f'{package_dir_text}/src/') and path.endswith('.py')):
+        if path != f'{package_dir_text}/pyproject.toml' and not (
+            path.startswith(f'{package_dir_text}/src/') and path.endswith('.py')
+        ):
             continue
         full_path = (root / package_dir).resolve()
         if not full_path.is_dir():

@@ -68,6 +68,7 @@ _CONVERGENCE_SHAPE_FIELDS = (
     'manual_data_inits',
     'simple_namespace_files',
     'namedtuple_classes',
+    'dead_code_residue_copies',
     'local_parse_args',
     'cache_protocol_copies',
     'scoped_batch_cache_lifecycle_copies',
@@ -108,6 +109,7 @@ _CONVERGENCE_SHAPE_FIELDS = (
     'structured_docstring_section_copies',
     'explicit_entrypoint_script_path_copies',
     'explicit_bootstrap_repo_path_copies',
+    'direct_check_report_emission_copies',
     'example_output_owner_bypasses',
     'inactive_refactor_opportunity_commands',
 )
@@ -263,6 +265,7 @@ def collect_convergence_shape_snapshot(
             findings['manual_data_inits'].extend(_manual_data_init_findings(rel, tree))
         if 'NamedTuple' in text:
             findings['namedtuple_classes'].extend(_namedtuple_class_findings(rel, tree))
+        findings['dead_code_residue_copies'].extend(_dead_code_residue_findings(rel, tree))
     findings['verbose_package_boundary_inits'].extend(
         _verbose_package_boundary_init_findings(
             root,
@@ -503,6 +506,32 @@ def _namedtuple_class_findings(rel: str, tree: ast.AST) -> List[str]:
                 f'{rel}:{node.lineno}: class {node.name} uses NamedTuple; prefer canonical attrs for evolving data holders'
             )
     return findings
+
+
+def _dead_code_residue_findings(rel: str, tree: ast.AST) -> List[str]:
+    findings: List[str] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Pass):
+            findings.append(f'{rel}:{node.lineno}: bare pass hides missing semantics')
+            continue
+        if (
+            isinstance(node, ast.Raise)
+            and _raised_exception_name(node.exc) == 'NotImplementedError'
+        ):
+            findings.append(
+                f'{rel}:{node.lineno}: NotImplementedError residue; use abstractmethod or a precise runtime exception'
+            )
+    return findings
+
+
+def _raised_exception_name(node: Optional[ast.AST]) -> str:
+    if isinstance(node, ast.Call):
+        node = node.func
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        return node.attr
+    return ''
 
 
 def _base_name(base: ast.AST) -> str:

@@ -3,34 +3,22 @@
   "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/branch_workflows.json",
   "commands": [
     {
-      "path": ["repo", "branch", "audit-forbidden-remote"],
+      "path": [
+        "repo",
+        "branch",
+        "audit-forbidden-remote"
+      ],
       "module": "di_effect_tooling.repo.branch_promotion.cli.audit_forbidden_remote_branches",
-      "help": "Audit forbidden published remote-tracking branches.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": ["run"],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.branch.audit-forbidden-remote",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Audit forbidden published remote-tracking branches."
     },
     {
-      "path": ["repo", "branch", "fast-forward"],
+      "path": [
+        "repo",
+        "branch",
+        "fast-forward"
+      ],
       "module": "di_effect_tooling.repo.branch_promotion.cli.fast_forward_master",
-      "help": "Fast-forward a managed target branch from one integration source ref.",
-      "kind": "typer_app",
-      "load_module": "",
-      "prefix": ["run"],
-      "app_attr": "app",
-      "callable_attr": "main",
-      "doc_module": "",
-      "tool_id": "repo.branch.fast-forward",
-      "example": "",
-      "changed_scope_guidance": null,
-      "bound_module_aliases": []
+      "help": "Fast-forward a managed target branch from one integration source ref."
     }
   ]
 }

@@ -19,6 +19,7 @@ from typing import Tuple
 from di_effect_tooling.cli.reporting.checks.lifecycle.targets import expand_targets_file_args
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.report import emit_check_usage
+from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================
 # Public API
@@ -158,6 +159,19 @@ def run_parsed_check_cli(
     except (OSError, TypeError, ValueError, RuntimeError) as exc:
         emit_check_error(title, reason=str(exc))
         return error_exit_code
+
+
+def parse_flag_check_args(
+    argv: Sequence[str],
+    *,
+    flag: str,
+    attr: str,
+) -> object:
+    """Parse one boolean flag for a standard parsed check."""
+    unsupported = tuple(arg for arg in argv if arg != flag)
+    if unsupported:
+        return 'unsupported argument(s): {}'.format(' '.join(unsupported))
+    return RuntimeNamespace(**{attr: flag in argv})
 
 
 def parsed_check_main(

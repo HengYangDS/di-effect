@@ -227,6 +227,35 @@ def test_command_plane_command_specs_have_explicit_tool_ids() -> None:
     assert missing == []
 
 
+def test_command_plane_manifest_defaults_apply_to_catalog_and_extensions() -> None:
+    """Registry payloads can omit common command fields without changing loaded specs."""
+    base_spec = _tool_spec('ci.act', path=('ci', 'act'))
+    assert base_spec.kind == 'typer_app'
+    assert base_spec.prefix == ('run',)
+    assert base_spec.callable_attr == 'main'
+    assert base_spec.tool_id == 'ci.act'
+
+    extension_spec = _tool_spec('resources.resolve', path=('resources', 'resolve'))
+    assert extension_spec.kind == 'typer_app'
+    assert extension_spec.load_module == 'di_effect_cli.resources.commands'
+    assert extension_spec.prefix == ('resolve',)
+    assert extension_spec.app_attr == 'app'
+    assert extension_spec.callable_attr == 'main'
+    assert extension_spec.tool_id == 'resources.resolve'
+
+
+def test_scoped_issue_check_specs_bind_declarations_directly() -> None:
+    """Changed-scope issue checks should not need module-local callable wrappers."""
+    for tool_id in (
+        'repo.check.boundaries.package-init',
+        'repo.check.governance.changed-scope-guidance',
+        'repo.check.governance.semantic-naming',
+        'repo.check.policy.command-literals',
+        'repo.check.quality.json-rendering',
+    ):
+        assert _tool_spec(tool_id).callable_attr == 'CLI_CHECK'
+
+
 def test_command_plane_command_specs_bind_only_importable_current_modules() -> None:
     stale_modules = []
     import_failures = []
@@ -340,11 +369,34 @@ def test_command_plane_authority_files_do_not_reference_removed_repo_commands() 
 def test_command_plane_registry_manifest_is_cli_owned() -> None:
     manifest_path = resolve_cli_command_plane_registry_manifest_path()
     payload = load_json_mapping_file(manifest_path)
+    extension_paths = sorted((manifest_path.parent / 'extensions').glob('*.json'))
 
     assert manifest_path.as_posix().endswith(
         CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH.as_posix()
     )
     assert payload['public_entrypoint'] == COMMAND_PLANE_PUBLIC_ENTRYPOINT
+    defaults = payload['command_defaults']
+    assert defaults['kind'] == 'typer_app'
+
+    repeated_defaults = []
+    for path in (manifest_path, *extension_paths):
+        payload = load_json_mapping_file(path)
+        payload_defaults = payload.get('command_defaults') or {}
+        inherited_defaults = {} if path == manifest_path else defaults
+        effective_defaults = {**inherited_defaults, **payload_defaults}
+        commands = payload['commands']
+        assert isinstance(commands, list)
+        for index, command in enumerate(commands):
+            assert isinstance(command, dict)
+            if 'tool_id' in command:
+                repeated_defaults.append(f'{path.name}:{index}: tool_id must be derived')
+            repeated_defaults.extend(
+                f'{path.name}:{index}: {key}'
+                for key, value in effective_defaults.items()
+                if key in command and command[key] == value
+            )
+
+    assert repeated_defaults == []
 
 
 def test_command_plane_specs_without_override_fall_back_to_public_command() -> None:

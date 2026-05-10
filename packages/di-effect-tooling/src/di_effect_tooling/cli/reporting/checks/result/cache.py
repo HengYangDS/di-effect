@@ -43,6 +43,75 @@ class FingerprintIssueCheckCache:
     save_extra_provider: Optional[Callable[[Path], Optional[Mapping[str, object]]]] = None
 
 
+def fingerprint_issue_check_cache(
+    surface: object,
+    *,
+    fingerprint_provider: Callable[[Path], Optional[str]],
+    repo_state_provider: Optional[Callable[[Path], Optional[object]]] = None,
+    save_extra_provider: Optional[Callable[[Path], Optional[Mapping[str, object]]]] = None,
+) -> FingerprintIssueCheckCache:
+    """Build one cache declaration from a surface-owned cache contract."""
+    extra_provider = save_extra_provider or _repo_state_extra_provider(repo_state_provider)
+    return FingerprintIssueCheckCache(
+        cache_env=_surface_str(surface, 'CACHE_ENV'),
+        cache_path_env=_surface_str(surface, 'CACHE_PATH_ENV'),
+        default_path=_surface_path(surface, 'DEFAULT_CACHE_PATH'),
+        version=_surface_int(surface, 'CACHE_VERSION'),
+        key=_surface_str(surface, 'CACHE_KEY'),
+        fingerprint_provider=fingerprint_provider,
+        save_extra_provider=extra_provider,
+    )
+
+
+def positional_fingerprint_issue_check_cache(
+    argv: Sequence[str],
+    surface: object,
+    *,
+    fingerprint_provider: Callable[[Path, Sequence[str]], Optional[str]],
+) -> FingerprintIssueCheckCache:
+    """Build a root cache declaration scoped by positional path arguments."""
+    positional_args = tuple(token for token in argv if not str(token).startswith('-'))
+    return fingerprint_issue_check_cache(
+        surface,
+        fingerprint_provider=lambda root: fingerprint_provider(root, positional_args),
+    )
+
+
+def scoped_fingerprint_issue_check_cache(
+    args: object,
+    surface: object,
+    *,
+    fingerprint_provider: Callable[..., Optional[str]],
+    repo_state_provider: Optional[Callable[[Path], Optional[object]]] = None,
+) -> FingerprintIssueCheckCache:
+    """Build a changed-scope cache declaration from parsed check arguments."""
+    paths = tuple(getattr(args, 'paths', ()) or ())
+    changed_only = bool(getattr(args, 'changed_only', False))
+    base = getattr(args, 'base', None)
+    head = getattr(args, 'head', None)
+
+    def _fingerprint(root: Path) -> Optional[str]:
+        return fingerprint_provider(
+            root,
+            explicit_paths=paths or None,
+            changed_only=changed_only,
+            base=base,
+            head=head,
+        )
+
+    def _cache_extra(root: Path) -> Optional[Mapping[str, object]]:
+        if repo_state_provider is None or paths or changed_only or base or head:
+            return None
+        repo_state = repo_state_provider(root)
+        return None if repo_state is None else {'repo_state': repo_state}
+
+    return fingerprint_issue_check_cache(
+        surface,
+        fingerprint_provider=_fingerprint,
+        save_extra_provider=_cache_extra if repo_state_provider is not None else None,
+    )
+
+
 def run_fingerprint_check(
     *,
     title: str,
@@ -235,3 +304,37 @@ def _run_fingerprint_check_result(
                 extra=save_extra_provider(cache_state),
             )
     return exit_code
+
+
+def _surface_str(surface: object, name: str) -> str:
+    value = getattr(surface, name)
+    if not isinstance(value, str):
+        raise TypeError(f'{name} must be a string')
+    return value
+
+
+def _repo_state_extra_provider(
+    repo_state_provider: Optional[Callable[[Path], Optional[object]]],
+) -> Optional[Callable[[Path], Optional[Mapping[str, object]]]]:
+    if repo_state_provider is None:
+        return None
+
+    def _extra(root: Path) -> Optional[Mapping[str, object]]:
+        repo_state = repo_state_provider(root)
+        return None if repo_state is None else {'repo_state': repo_state}
+
+    return _extra
+
+
+def _surface_int(surface: object, name: str) -> int:
+    value = getattr(surface, name)
+    if not isinstance(value, int):
+        raise TypeError(f'{name} must be an int')
+    return value
+
+
+def _surface_path(surface: object, name: str) -> Path:
+    value = getattr(surface, name)
+    if not isinstance(value, Path):
+        raise TypeError(f'{name} must be a path')
+    return value

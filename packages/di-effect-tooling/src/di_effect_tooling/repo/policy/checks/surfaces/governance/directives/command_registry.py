@@ -27,10 +27,12 @@ from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
 from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
     CLI_COMMAND_PLANE_REGISTRY_OWNER_REL_PATH,
 )
+from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
+    load_command_plane_manifest,
+)
 from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
     COMMAND_PLANE_PUBLIC_ENTRYPOINT,
 )
-from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
 # Types and Constants
@@ -165,20 +167,21 @@ def _collect_command_registry_manifest_issues(rel_path: Path, manifest_path: Pat
         issues.append(
             f'{rel_path.as_posix()}: CLI command registry manifest public_entrypoint must be {COMMAND_PLANE_PUBLIC_ENTRYPOINT}'
         )
-    commands = payload.get('commands')
-    if not isinstance(commands, list) or not commands:
+    if issues:
+        return issues
+    try:
+        _groups, commands = load_command_plane_manifest(manifest_path)
+    except (OSError, TypeError, ValueError) as exc:
+        issues.append(
+            f'{rel_path.as_posix()}: invalid CLI command registry manifest {CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH.as_posix()}: {exc}'
+        )
+        return issues
+    if not commands:
         issues.append(
             f'{rel_path.as_posix()}: CLI command registry manifest must publish non-empty commands'
         )
         return issues
-    tool_ids = set()
-    for item in commands:
-        if not isinstance(item, Mapping):
-            continue
-        item_mapping = mapping_or_empty(item)
-        tool_id = item_mapping.get('tool_id')
-        if isinstance(tool_id, str):
-            tool_ids.add(tool_id)
+    tool_ids = {command.tool_id for command in commands}
     for tool_id in _REQUIRED_COMMAND_REGISTRY_TOOLS:
         if tool_id not in tool_ids:
             issues.append(
