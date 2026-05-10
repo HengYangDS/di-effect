@@ -179,8 +179,6 @@ def build_routing_signal_snapshot(root: Path) -> Dict[str, object]:
 
 @define
 class _RoutingAccumulator:
-    """Mutable accumulator for one live capability signal row."""
-
     capability: str
     family: Optional[str]
     owner_object: Optional[str]
@@ -226,16 +224,12 @@ class _RoutingAccumulator:
 
 @define
 class _FacetValueUsage:
-    """Accumulated usage for one facet value."""
-
     count: int = 0
     capabilities: Set[str] = field(factory=set)
 
 
 @define
 class _RoutingSnapshotAccumulator:
-    """Mutable aggregate diagnostics accumulated across routing entries."""
-
     unresolved_routes: List[Dict[str, object]] = field(factory=list)
     missing_change_entries: List[Dict[str, object]] = field(factory=list)
     invalid_facet_entries: List[Dict[str, object]] = field(factory=list)

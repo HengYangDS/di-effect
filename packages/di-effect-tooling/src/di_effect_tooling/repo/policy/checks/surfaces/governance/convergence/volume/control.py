@@ -223,8 +223,6 @@ def convergence_volume_summary_rows(
 
 @frozen
 class _MutableOwnerVolume:
-    """Internal owner-volume accumulator."""
-
     files: int
     added: int
     removed: int

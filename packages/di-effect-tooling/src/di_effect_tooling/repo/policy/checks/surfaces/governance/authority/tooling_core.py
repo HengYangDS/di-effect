@@ -84,8 +84,6 @@ def collect_tooling_core_authority_issues(root: Path) -> List[str]:
 
 @frozen
 class _ToolingCoreAuthorityModuleState:
-    """One immutable tooling core-authority module-state snapshot."""
-
     check_hint: str
     supported_suffixes: Tuple[str, ...]
     minimum_python_files: int

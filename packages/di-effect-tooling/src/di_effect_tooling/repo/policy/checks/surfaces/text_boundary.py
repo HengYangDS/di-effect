@@ -21,7 +21,7 @@ from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
 from di_effect_core.runtime.fingerprints.filesystem import file_content_digest
 from di_effect_tooling.repo.python_ast.files import ParsedPythonModuleCache
 from di_effect_tooling.repo.python_ast.files import iter_repo_python_paths
-from di_effect_tooling.repo.runtime.changed_scope.repo_state import compute_globbed_repo_state
+from di_effect_tooling.repo.runtime.changed_scope.repo_state import RepoStateScope
 
 from ._text_boundary.json_collectors import collect_repo_json_file_boundary_issues
 from ._text_boundary.json_collectors import collect_repo_json_file_write_issues
@@ -80,15 +80,18 @@ def compute_text_boundary_repo_state(
     env: Optional[Mapping[str, str]] = None,
 ) -> Optional[Dict[str, str]]:
     """Return a cheap repo-state summary for text-boundary cache hits."""
+    return text_boundary_repo_state_scope(root).compute(root, env=env)
+
+
+def text_boundary_repo_state_scope(root: Path) -> RepoStateScope:
+    """Return the text-boundary repo-state scope."""
     policy = load_text_boundary_usage_policy()
-    return compute_globbed_repo_state(
-        root,
+    return RepoStateScope(
         path_globs=_text_boundary_repo_state_globs(policy),
         static_paths=(
             root / TEXT_BOUNDARY_USAGE_POLICY_DEFAULT_PATH,
             Path(__file__).resolve(),
         ),
-        env=env,
     )
 
 

@@ -190,8 +190,6 @@ def _import_mdformat_module(module_name: str) -> DynamicValue:
 
 @frozen
 class _MdformatRuntime:
-    """Cached mdformat SDK handles for one process."""
-
     plugins: DynamicValue
     api: DynamicValue
     conf: DynamicValue
@@ -202,13 +200,11 @@ class _MdformatRuntime:
 
 
 def _load_mdformat_runtime() -> _MdformatRuntime:
-    """Return cached mdformat imports and stable SDK handles."""
     return _load_mdformat_runtime_keyed(id(importlib.import_module))
 
 
 @lru_cache(maxsize=4)
 def _load_mdformat_runtime_keyed(import_module_identity: int) -> _MdformatRuntime:
-    """Return cached mdformat imports for the active import-module function."""
     _ = import_module_identity
     mdformat_plugins = _import_mdformat_module('mdformat.plugins')
     mdformat_api = _import_mdformat_module('mdformat._api')
@@ -265,7 +261,6 @@ def _read_cached_toml_opts(
     config_dir: Path,
     config_path: Optional[Path],
 ) -> Tuple[Mapping[str, object], Optional[Path]]:
-    """Return mdformat TOML options with per-process path/stat caching."""
     return _read_cached_toml_opts_keyed(
         _path_cache_key(config_dir),
         _optional_path_cache_key(config_path),
@@ -295,7 +290,6 @@ def _toml_opts_cache_token(
     config_dir: Path,
     config_path: Optional[Path],
 ) -> Tuple[str, ...]:
-    """Return stat tokens for config files that can influence mdformat options."""
     if config_path is not None and not config_path.is_dir():
         return (_path_stat_cache_token(config_path),)
     return tuple(

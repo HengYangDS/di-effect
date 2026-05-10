@@ -29,6 +29,8 @@ from di_effect_tooling.repo.package.inventory.dependencies import extract_packag
 from di_effect_tooling.repo.package.inventory.dependencies import (
     extract_package_optional_dependencies,
 )
+from di_effect_tooling.repo.package.inventory.dependencies import has_minimum_version
+from di_effect_tooling.repo.package.inventory.dependencies import parse_dependency_requirement
 from di_effect_tooling.repo.package.inventory.records import PackageRecord
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -37,15 +39,9 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # ============================================================================
 
 CHECK_TITLE = 'Dependency consistency'
-try:
-    from packaging.requirements import InvalidRequirement
-    from packaging.requirements import Requirement
-except ImportError as exc:  # pragma: no cover - optional in minimal envs
-    raise SystemExit('packaging is required to validate dependency specifiers') from exc
 Entry = Tuple[str, str]
 MarkerSet = Set[Optional[str]]
 GroupMarkerUsage = Dict[str, Dict[str, Dict[str, MarkerSet]]]
-MIN_VERSION_OPERATORS = {'>=', '>', '==', '~=', '==='}
 app, run, _run_app = build_prepared_command_entrypoint(
     app_help='Check dependency version consistency across tracked package metadata.',
     runner_attr='_run_dependency_consistency_check',
@@ -62,8 +58,6 @@ def _run_dependency_consistency_check(_args: object) -> int:
 
 
 class _RequirementState:
-    """Track dependency specs and validation issues."""
-
     def __init__(self, *, internal: Set[str]) -> None:
         """Initialize state with internal package names."""
         self.internal = internal
@@ -111,14 +105,6 @@ def _is_self_extra(requirement: str, project_name: str) -> bool:
     return base.endswith(']')
 
 
-def _has_min_version(requirement: Requirement) -> bool:
-    if requirement.url:
-        return True
-    if not requirement.specifier:
-        return False
-    return any(spec.operator in MIN_VERSION_OPERATORS for spec in requirement.specifier)
-
-
 def _process_requirement(
     requirement: str,
     *,
@@ -132,11 +118,11 @@ def _process_requirement(
     if req_name and req_name.lower() in state.internal:
         return
     try:
-        parsed = Requirement(requirement)
-    except InvalidRequirement:
+        parsed = parse_dependency_requirement(requirement)
+    except ValueError:
         state.invalid_requirements.append(f'{package_name}: {requirement}')
     else:
-        if not _has_min_version(parsed):
+        if not has_minimum_version(parsed):
             state.missing_min_versions.append(f'{package_name}: {requirement}')
     name, marker, spec = _parse_requirement(requirement)
     if not name:

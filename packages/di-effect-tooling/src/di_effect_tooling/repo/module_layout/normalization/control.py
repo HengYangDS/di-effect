@@ -19,7 +19,6 @@ from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.git.commands.changes import git_changed_files
-from di_effect_tooling.repo.layout.package_boundary import package_boundary_title
 from di_effect_tooling.repo.layout.package_boundary import render_package_boundary_text
 from di_effect_tooling.repo.module_layout.checker import load_schema as runtime_load_schema
 from di_effect_tooling.repo.module_layout.context.calls import context_allowed_top_level_calls
@@ -309,13 +308,14 @@ def _normalized_package_boundary_text(
     tree: Optional[ast.Module],
     context: str,
 ) -> Optional[str]:
+    _ = path
     if context != 'package_boundary' or tree is None:
         return None
     if _has_package_boundary_runtime_body(tree):
         return None
-    if not _package_boundary_docstring_needs_normalization(path, tree):
+    if _package_boundary_docstring_value(tree) is None:
         return None
-    return render_package_boundary_text(package_boundary_title(path))
+    return render_package_boundary_text('')
 
 
 def _has_package_boundary_runtime_body(tree: ast.Module) -> bool:
@@ -323,13 +323,6 @@ def _has_package_boundary_runtime_body(tree: ast.Module) -> bool:
     if _package_boundary_docstring_value(tree) is not None:
         body = body[1:]
     return bool(body)
-
-
-def _package_boundary_docstring_needs_normalization(path: Path, tree: ast.Module) -> bool:
-    value = _package_boundary_docstring_value(tree)
-    if value is None:
-        return True
-    return value.strip() != f'{package_boundary_title(path)} package boundary.'
 
 
 def _package_boundary_docstring_value(tree: ast.Module) -> Optional[str]:

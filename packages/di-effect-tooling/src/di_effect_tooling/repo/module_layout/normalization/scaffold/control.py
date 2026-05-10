@@ -97,8 +97,6 @@ def scaffold_sections(
 
 @frozen
 class _ScaffoldContext:
-    """Resolved scaffold classification context."""
-
     order: Tuple[str, ...]
     helper_section: str
     first_def_line: Optional[int]

@@ -12,6 +12,7 @@ import di_effect_tooling.repo.policy.checks.surfaces.boundaries.generic_private_
 import di_effect_tooling.repo.policy.checks.surfaces.boundaries.private_symbol_access as private_symbol_access
 import di_effect_tooling.repo.policy.runtime.preflight.cache_hits.checks as module
 import di_effect_tooling.repo.python_portability.capability_authority_cache as capability_authority_cache
+from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import fail_if_called
 from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import preflight_cache_env
 from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import (
     write_preflight_cache_hit,
@@ -142,7 +143,7 @@ def test_python_portability_authority_preflight_repo_state_hit_avoids_full_finge
     monkeypatch.setattr(
         capability_authority_cache,
         'compute_python_portability_authority_fingerprint',
-        lambda _root: (_ for _ in ()).throw(AssertionError('fingerprint should not run')),
+        fail_if_called('fingerprint should not run'),
     )
 
     assert module.PYTHON_PORTABILITY_AUTHORITY_PREFLIGHT_CACHE_HIT(

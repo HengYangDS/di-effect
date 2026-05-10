@@ -1,1 +1,0 @@
-"""Result Basics package boundary."""

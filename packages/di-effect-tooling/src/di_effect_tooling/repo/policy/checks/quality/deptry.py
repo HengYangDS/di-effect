@@ -10,6 +10,7 @@ Boundary: Parse policy file with strict validation only.
 # ============================================================================
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Dict
 from typing import Tuple
 from typing import cast
@@ -43,6 +44,18 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'DEPTRY_PACKAGE_MODULE_NAME_MAP',
     '_DEPTRY_PACKAGE_RULE_IGNORES',
 )
+
+if TYPE_CHECKING:
+    DEPTRY_PACKAGE_ROOT: str
+    DEPTRY_SRC_DIR_NAME: str
+    DEPTRY_PYPROJECT_FILENAME: str
+    DEPTRY_IGNORE_NOTEBOOKS: bool
+    DEPTRY_ENFORCED_ISSUE_CODES: Tuple[str, ...]
+    DEPTRY_IGNORE_ISSUE_CODES: Tuple[str, ...]
+    DEPTRY_KNOWN_FIRST_PARTY_MODULES: Tuple[str, ...]
+    DEPTRY_GLOBAL_TRIGGER_PATHS: Tuple[str, ...]
+    DEPTRY_PACKAGE_MODULE_NAME_MAP: Dict[str, Tuple[str, ...]]
+    _DEPTRY_PACKAGE_RULE_IGNORES: Dict[str, Dict[str, Tuple[str, ...]]]
 
 # ============================================================================
 # Public API

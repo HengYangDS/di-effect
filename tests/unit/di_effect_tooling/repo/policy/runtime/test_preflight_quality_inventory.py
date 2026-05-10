@@ -10,6 +10,7 @@ import pytest
 
 import di_effect_tooling.repo.policy.runtime.preflight.quality.inventory as module
 import di_effect_tooling.repo.quality_tool_inventory.runtime.artifacts as quality_inventory
+from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import fail_if_called
 from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import preflight_cache_env
 from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import (
     write_preflight_cache_hit,
@@ -87,9 +88,7 @@ def test_quality_tool_inventory_preflight_repo_state_hit_avoids_full_fingerprint
     monkeypatch.setattr(
         quality_inventory,
         'compute_quality_tool_inventory_fingerprint',
-        lambda _root: (_ for _ in ()).throw(
-            AssertionError('full quality inventory fingerprint should not run on repo-state hit')
-        ),
+        fail_if_called('full quality inventory fingerprint should not run on repo-state hit'),
     )
 
     assert module.quality_tool_inventory_preflight_cache_hit(

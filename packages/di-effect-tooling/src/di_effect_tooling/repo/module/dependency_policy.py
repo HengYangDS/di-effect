@@ -324,7 +324,6 @@ def _load_policy_payload() -> Dict[str, object]:
 
 
 def _load_policy_payload_for_root(root: Optional[Path]) -> Dict[str, object]:
-    """Return one current policy payload for the requested root."""
     if root is None or os.environ.get(MODULE_DEPENDENCY_CONTRACTS_POLICY_ENV, '').strip():
         return _load_policy_payload()
 
@@ -410,7 +409,6 @@ def _policy_state_from_payload(
 
 @lru_cache(maxsize=1)
 def _load_default_policy_state_cached() -> ModuleDependencyPolicyState:
-    """Return the lazy default policy state for module attributes."""
     return load_module_dependency_contracts()
 
 

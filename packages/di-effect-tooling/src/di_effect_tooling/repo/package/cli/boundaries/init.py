@@ -34,10 +34,10 @@ _USAGE = (
     'di-effect repo check boundaries package-init '
     '[--changed-only] [--base REF] [--head REF] [PATH ...]'
 )
-_DESCRIPTION = 'Reject any repo-owned __init__ surface that is not docstring-only.'
+_DESCRIPTION = 'Reject any repo-owned __init__ surface with runtime behavior.'
 _FALLBACK_NOTICE = 'unable to resolve git diff; falling back to full scan'
 _HINT = (
-    'use concrete module imports; keep repo-owned __init__.py files docstring-only and encode true '
+    'use concrete module imports; keep repo-owned __init__.py files runtime-free and encode true '
     'exceptions through package_init_boundaries.toml exempt_paths'
 )
 

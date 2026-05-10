@@ -1,1 +1,0 @@
-"""Full package boundary."""

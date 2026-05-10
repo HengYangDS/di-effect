@@ -1,1 +1,0 @@
-"""Duckdb package boundary."""

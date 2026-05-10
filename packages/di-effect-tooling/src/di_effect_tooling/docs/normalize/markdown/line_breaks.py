@@ -41,7 +41,6 @@ FALLBACK_LINE_LENGTH_LIMIT = 100
 
 
 def _load_markdown_line_length(path: Path) -> int:
-    """Return the Markdown line length from the format-style SSOT."""
     try:
         payload = load_toml_mapping(path, encoding='utf-8')
     except OSError:
@@ -136,8 +135,6 @@ def normalize_markdown_line_breaks(
 
 
 class _RunArgs(Protocol):
-    """Runtime arguments used by this command."""
-
     check: bool
     paths: List[Path]
     line_length: int

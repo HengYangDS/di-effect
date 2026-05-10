@@ -134,7 +134,6 @@ class _McpRuntimeDeps:
 
 
 def _require_mcp() -> _McpRuntimeDeps:
-    """Ensure MCP client dependencies are available."""
     try:
         anyio_module = importlib.import_module('anyio')
         session_module = importlib.import_module('mcp.client.session')
@@ -155,7 +154,6 @@ def _require_mcp() -> _McpRuntimeDeps:
 
 
 def _load_config_from_path(path: str) -> Dict[str, object]:
-    """Load MCP config from a file path."""
     expanded = Path(path).expanduser()
     if not Path(expanded).exists():
         message = f'MCP config not found: {expanded}'
@@ -174,7 +172,6 @@ def _load_config_from_path(path: str) -> Dict[str, object]:
 
 
 def _load_config_from_template(repo_root_path: str, mcp_python: str) -> Dict[str, object]:
-    """Load MCP config from the packaged template."""
     try:
         template = load_template_text()
     except FileNotFoundError as exc:
@@ -276,13 +273,6 @@ def _is_ignorable_stdio_shutdown_error(
     *,
     runtime: Optional[_McpRuntimeDeps] = None,
 ) -> bool:
-    """Return whether an MCP stdio shutdown error is safe to ignore.
-
-    Notes:
-        Some Node-backed MCP servers complete initialize/list-tools successfully but surface
-        ``BrokenResourceError`` during stdio teardown. That close-path noise should not convert a
-        successful smoke handshake into a false failure.
-    """
     runtime_deps = runtime or _require_mcp()
     broken_resource_error = getattr(runtime_deps.anyio, 'BrokenResourceError', None)
     if not isinstance(broken_resource_error, type):
@@ -327,16 +317,10 @@ def _normalize_argv(value: List[str]) -> List[str]:
 
 
 def _expand_env_value(value: str) -> str:
-    """Expand env placeholders in a value.
-
-    Notes:
-        Supports ``${NAME}``, ``$NAME``, and ``%NAME%`` forms. Unresolved placeholders are preserved.
-    """
     if not value:
         return value
 
     def _replace(match: Match[str]) -> str:
-        """Handle the replace helper logic."""
         groups = match.groups()
         name = groups[0] or groups[1] or groups[2]
         if not name:
@@ -548,7 +532,6 @@ async def _collect_smoke_results(
     results_by_name: Dict[str, Dict[str, object]] = {}
 
     async def _run_one(server_name: str) -> None:
-        """Handle the run one helper logic."""
         results_by_name[server_name] = await _run_smoke_server(
             server_name=server_name,
             server_config=mcp_servers[server_name],

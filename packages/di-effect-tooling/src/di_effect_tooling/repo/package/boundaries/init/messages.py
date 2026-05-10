@@ -10,6 +10,6 @@ Boundary: constants only; no AST traversal, repository walking, or policy loadin
 # ============================================================================
 
 DOCSTRING_ONLY_MESSAGE = (
-    'package __init__ must contain one declaration docstring and no runtime body; move imports, '
+    'package __init__ must be empty or contain one declaration docstring and no runtime body; move imports, '
     'definitions, and package state to concrete modules or add an explicit policy exemption'
 )

@@ -13,8 +13,10 @@ import re
 from datetime import date
 from datetime import timedelta
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Dict
 from typing import Mapping
+from typing import Pattern
 from typing import Tuple
 from typing import cast
 
@@ -66,8 +68,6 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
 
 @frozen
 class _SemanticNamingPattern:
-    """One forbidden naming pattern."""
-
     name: str
     regex: str
     reason: str
@@ -75,8 +75,6 @@ class _SemanticNamingPattern:
 
 @frozen
 class _SemanticNamingSeriesPrefix:
-    """One registered series-prefix family."""
-
     prefix: str
     roots: Tuple[str, ...] = field(converter=tuple)
     meaning: str
@@ -85,8 +83,6 @@ class _SemanticNamingSeriesPrefix:
 
 @frozen
 class _SemanticNamingException:
-    """One registered historical naming exception."""
-
     path: str
     owner: str
     reason: str
@@ -94,6 +90,20 @@ class _SemanticNamingException:
     change_slug: str
     tokens: Tuple[str, ...] = field(converter=tuple)
     patterns: Tuple[str, ...] = field(converter=tuple)
+
+
+if TYPE_CHECKING:
+    SCAN_MARKDOWN_ROOTS: Tuple[str, ...]
+    SCAN_CODE_ROOTS: Tuple[str, ...]
+    SCAN_CHANGE_ROOTS: Tuple[str, ...]
+    SKIP_PREFIXES: Tuple[str, ...]
+    SKIP_SEGMENTS: Tuple[str, ...]
+    EXCEPTION_REVIEW_WINDOW_DAYS: int
+    FORBIDDEN_TOKENS: Tuple[str, ...]
+    SERIES_PREFIX_PATTERN: Pattern[str]
+    FORBIDDEN_PATTERNS: Tuple[_SemanticNamingPattern, ...]
+    REGISTERED_SERIES_PREFIXES: Tuple[_SemanticNamingSeriesPrefix, ...]
+    EXCEPTIONS: Tuple[_SemanticNamingException, ...]
 
 
 def _require_table_items(raw: object, *, label: str) -> Tuple[Mapping[str, object], ...]:

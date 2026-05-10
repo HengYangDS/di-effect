@@ -216,7 +216,6 @@ def _resolve_host_env_manager_state(
 
 
 def _resolve_host_env_manager(contract: HostEnvContract, override: str = '') -> str:
-    """Resolve the active single-authority tool for the host environment."""
     explicit = str(override or os.environ.get(_HOST_ENV_TOOL_ENV, '') or '').strip()
     if explicit:
         resolved = shutil.which(explicit)
@@ -281,7 +280,6 @@ def _normalize_manager_identity(value: str) -> str:
 
 
 def _hash_file(path: Path) -> str:
-    """Return one SHA-256 digest for a file."""
     digest = file_content_digest(path)
     if digest is None:
         message = f'Failed to read host env requirements file: {path}'
@@ -290,7 +288,6 @@ def _hash_file(path: Path) -> str:
 
 
 def _python_fingerprint(python_path: str) -> str:
-    """Return one stable fingerprint for the resolved host-env interpreter."""
     candidate = Path(python_path).expanduser()
     try:
         resolved = candidate.resolve(strict=True)

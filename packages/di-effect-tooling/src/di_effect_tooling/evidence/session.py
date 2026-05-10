@@ -264,7 +264,6 @@ class EvidenceSession:
         update_latest_index(self._root, name, entry)
 
     def _pulse(self) -> None:
-        """Emit one standardized agent heartbeat pulse if agent identity is available."""
         if self._agent_id:
             emit_agent_pulse(
                 agent_id=self._agent_id,
@@ -275,7 +274,6 @@ class EvidenceSession:
             )
 
     def _pulse_metadata(self) -> Dict[str, object]:
-        """Return canonical pulse metadata for one evidence session."""
         checkout_root = self._root.resolve()
         primary_root = resolve_primary_checkout_root(checkout_root).resolve()
         metadata: Dict[str, object] = {
@@ -330,7 +328,6 @@ class EvidenceSession:
         finished_at: Optional[str] = None,
         exit_code: Optional[int] = None,
     ) -> None:
-        """Write the session manifest."""
         if not self._manifest_path:
             return
         manifest = dict(self._manifest)

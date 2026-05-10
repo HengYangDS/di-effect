@@ -102,7 +102,6 @@ def resolve_mcp_python(
 
 
 def _python_version(python_cmd: str) -> Tuple[int, int]:
-    """Return the major/minor version for a Python executable."""
     result = run_command(
         [python_cmd, '-c', "import sys; print('%s.%s' % sys.version_info[:2])"],
         capture_output=True,

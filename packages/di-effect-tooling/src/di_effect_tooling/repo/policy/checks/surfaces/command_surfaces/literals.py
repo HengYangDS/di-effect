@@ -65,7 +65,7 @@ from di_effect_tooling.repo.policy.checks.results import ScopedIssueResult
 from di_effect_tooling.repo.policy.contracts.fingerprint import (
     compute_path_fingerprint as fingerprint_path_fingerprint,
 )
-from di_effect_tooling.repo.runtime.changed_scope.repo_state import compute_globbed_repo_state
+from di_effect_tooling.repo.runtime.changed_scope.repo_state import RepoStateScope
 from di_effect_tooling.repo.runtime.command_plane_registry.catalog import (
     iter_command_plane_group_specs,
 )
@@ -247,12 +247,15 @@ def compute_command_literal_repo_state(
     env: Optional[Mapping[str, str]] = None,
 ) -> Optional[dict]:
     """Return a cheap repo-state summary for full command-literal cache hits."""
-    return compute_globbed_repo_state(
-        root,
+    return command_literal_repo_state_scope(root).compute(root, env=env)
+
+
+def command_literal_repo_state_scope(root: Path) -> RepoStateScope:
+    """Return the command-literal repo-state scope."""
+    return RepoStateScope(
         path_globs=_command_literal_repo_state_globs(),
         exclude_globs=(RUNTIME_ARTIFACT_PREFIX + '**',),
         static_paths=_command_literal_repo_state_static_paths(root),
-        env=env,
     )
 
 
@@ -381,7 +384,6 @@ def _collect_line_issues(
     *,
     force_command_plane: bool,
 ) -> List[str]:
-    """Collect command-literal issues from one prefiltered line."""
     issues: List[str] = []
     for label, pattern in PATTERNS:
         if pattern.search(line):
@@ -403,7 +405,6 @@ def _content_may_contain_issue(
     *,
     force_command_plane: bool,
 ) -> bool:
-    """Return whether one file contains cheap triggers for expensive regex scans."""
     if _contains_any(text, _GENERAL_LITERAL_TRIGGER_TOKENS):
         return True
     if (force_command_plane or _is_noncanonical_command_plane_validated_path(rel)) and (

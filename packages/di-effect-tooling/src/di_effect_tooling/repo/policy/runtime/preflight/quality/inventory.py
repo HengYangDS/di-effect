@@ -18,6 +18,7 @@ import di_effect_tooling.repo.quality_tool_inventory.runtime.artifacts as qualit
 from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import CommandCacheContext
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import cache_entry_matches
+from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import repo_state_entry_matches
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import step_command
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.entrypoints import (
     resolve_probe_payload,
@@ -25,7 +26,6 @@ from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.entrypoints impo
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import (
     PythonEntryPointProbeSpec,
 )
-from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
 # Types and Constants
@@ -134,10 +134,12 @@ def _quality_tool_inventory_repo_state_cache_hit(
     cache_entries: Dict[str, object],
     output_fingerprints: Dict[str, str],
 ) -> bool:
-    cached = mapping_or_empty(cache_entries.get(quality_inventory.CACHE_KEY))
     repo_state = quality_inventory.compute_quality_tool_inventory_repo_state(root, env=step_env)
-    return (
-        repo_state is not None
-        and cached.get('repo_state') == repo_state
-        and cached.get('outputs') == output_fingerprints
+    return repo_state_entry_matches(
+        root,
+        cache_entries,
+        key=quality_inventory.CACHE_KEY,
+        scope=quality_inventory.QUALITY_TOOL_INVENTORY_REPO_STATE_SCOPE,
+        current_state=repo_state,
+        outputs=output_fingerprints,
     )

@@ -10,7 +10,6 @@ Boundary: mdformat comparison only; scope expansion and mode selection stay in t
 # ============================================================================
 
 import multiprocessing
-import os
 from concurrent.futures import ProcessPoolExecutor
 from multiprocessing.context import BaseContext
 from pathlib import Path
@@ -20,6 +19,7 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.runtime.parallel import available_cpu_count
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.docs.runtime.mdformat import format_strict_markdown
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
@@ -83,7 +83,6 @@ def _run_strict_mdformat_serial(
     files: Sequence[str],
     check: bool,
 ) -> int:
-    """Check or write strict mdformat output in the current process."""
     exit_code = 0
     for raw_path in files:
         result = _run_strict_mdformat_file(
@@ -108,7 +107,6 @@ def _run_strict_mdformat_parallel(
     check: bool,
     workers: int,
 ) -> int:
-    """Check or write strict mdformat output with process-level file parallelism."""
     chunks = _chunk_sequence(list(files), chunk_count=workers * _MDFORMAT_CHUNKS_PER_WORKER)
     if not chunks:
         return 0
@@ -135,7 +133,6 @@ def _run_strict_mdformat_parallel(
 def _run_strict_mdformat_chunk(
     args: Tuple[str, str, Tuple[str, ...], bool],
 ) -> List[Tuple[int, str]]:
-    """Return strict mdformat results for one process-owned file chunk."""
     root_text, config_text, files, check = args
     return [
         _run_strict_mdformat_file(
@@ -155,7 +152,6 @@ def _run_strict_mdformat_file(
     raw_path: str,
     check: bool,
 ) -> Tuple[int, str]:
-    """Return one strict mdformat file result as ``(exit_code, message)``."""
     root = Path(root_text)
     config_path = Path(config_text)
     path = _resolve_file_path(root, raw_path)
@@ -169,24 +165,28 @@ def _run_strict_mdformat_file(
     if formatted == text:
         return 0, ''
     if check:
-        return 1, f'Error: File "{path}" is not formatted.'
+        return (
+            1,
+            f'Error: File "{path}" is not formatted; use `di-effect docs format markdown`, not raw mdformat.',
+        )
     write_text_path(path, formatted, encoding='utf-8', newline='\n')
     return 0, f'Formatted: {path.relative_to(root)}'
 
 
 def _strict_mdformat_workers(file_count: int) -> int:
-    """Return dynamic strict-mdformat worker count."""
     count = max(0, int(file_count or 0))
     if count <= 1:
         return 1
     override = _env_int('DI_EFFECT_STRICT_MDFORMAT_JOBS')
     if override is not None:
         return min(count, max(1, override))
-    cpu_count = max(1, os.cpu_count() or 1)
+    cpu_count = available_cpu_count()
     return min(count, max(1, cpu_count // 3))
 
 
 def _env_int(name: str) -> Optional[int]:
+    import os
+
     raw = os.environ.get(name)
     if not raw:
         return None
@@ -197,7 +197,6 @@ def _env_int(name: str) -> Optional[int]:
 
 
 def _chunk_sequence(items: Sequence[str], *, chunk_count: int) -> List[List[str]]:
-    """Return ordered chunks sized for stable process-pool scheduling."""
     if not items:
         return []
     size = max(1, (len(items) + max(1, chunk_count) - 1) // max(1, chunk_count))
@@ -205,12 +204,10 @@ def _chunk_sequence(items: Sequence[str], *, chunk_count: int) -> List[List[str]
 
 
 def _open_process_pool(*, workers: int, context: BaseContext) -> ProcessPoolExecutor:
-    """Return a process pool using fork context on runtimes that support it."""
     return ProcessPoolExecutor(max_workers=workers, mp_context=context)
 
 
 def _fork_process_context() -> Optional[BaseContext]:
-    """Return a fork process context when the host supports safe CLI-local forking."""
     if 'fork' not in multiprocessing.get_all_start_methods():
         return None
     return multiprocessing.get_context('fork')

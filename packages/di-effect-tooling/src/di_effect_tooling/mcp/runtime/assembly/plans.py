@@ -35,7 +35,6 @@ def resolve_profile_provider_selection(
     visiting: Set[str] = set()
 
     def _resolve(profile_name: str) -> Dict[str, str]:
-        """Handle the resolve helper logic."""
         if profile_name in cache:
             return dict(cache[profile_name])
         if profile_name in visiting:

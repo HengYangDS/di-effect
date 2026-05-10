@@ -172,7 +172,6 @@ def _has_optional_dependency_probe_helper(src_dir: Path) -> bool:
 
 
 def _has_optional_dependency_probe_helper_text(text: str) -> bool:
-    """Return whether text builds optional probes from registry package facets."""
     return (
         'build_optional_dependency_probe(' in text
         or 'build_optional_dependency_probe_record(' in text

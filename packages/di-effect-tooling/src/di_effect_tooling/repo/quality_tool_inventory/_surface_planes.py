@@ -103,8 +103,6 @@ _SURFACE_GROUP_RULE_ROWS = (
 
 @frozen
 class _SurfaceGroupRule:
-    """One ordered semantic-group rule over canonical source paths."""
-
     group: str
     canonical_prefixes: Tuple[str, ...] = ()
 

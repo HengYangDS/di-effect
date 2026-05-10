@@ -10,6 +10,8 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 from pathlib import Path
+from typing import TYPE_CHECKING
+from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_path_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
@@ -37,6 +39,11 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'CI_TEMPLATE_CONSISTENCY_GITLAB_TEMPLATE_PATH',
     'CI_TEMPLATE_CONSISTENCY_SHARED_REQUIRED_TOKENS',
 )
+
+if TYPE_CHECKING:
+    CI_TEMPLATE_CONSISTENCY_GITHUB_TEMPLATE_PATH: str
+    CI_TEMPLATE_CONSISTENCY_GITLAB_TEMPLATE_PATH: str
+    CI_TEMPLATE_CONSISTENCY_SHARED_REQUIRED_TOKENS: Tuple[str, ...]
 
 # ============================================================================
 # Private Helpers

@@ -42,15 +42,11 @@ class ChangeRoutingEntry:
 
 @frozen
 class _RouteResolution:
-    """Internal canonical route resolution result."""
-
     normalized_capability: Optional[str]
     route_resolution: str
 
 
 @frozen
 class _FacetResolution:
-    """Internal normalized facet resolution result."""
-
     dynamic_facets: Dict[str, Tuple[str, ...]]
     facet_issues: Tuple[str, ...]

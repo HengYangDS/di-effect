@@ -10,7 +10,9 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Dict
+from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_int_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_path_fields
@@ -30,6 +32,12 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'MR_TITLE_DRAFT_PREFIXES',
     'PROJECT_OVERRIDE_FILE',
 )
+
+if TYPE_CHECKING:
+    COMMIT_TYPES: Tuple[str, ...]
+    COMMIT_SUBJECT_MAX: int
+    MR_TITLE_DRAFT_PREFIXES: Tuple[str, ...]
+    PROJECT_OVERRIDE_FILE: str
 
 # ============================================================================
 # Private Helpers

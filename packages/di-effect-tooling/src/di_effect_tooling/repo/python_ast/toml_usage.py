@@ -74,14 +74,10 @@ def collect_direct_toml_parser_usage_issues(
 
 
 class _ParsedPythonFilter(Protocol):
-    """Protocol for one parsed-module eligibility predicate."""
-
     def __call__(self, module: ParsedPythonModule) -> bool: ...
 
 
 class _SourceFilter(Protocol):
-    """Protocol for one source-only eligibility predicate."""
-
     def __call__(self, source: str) -> bool: ...
 
 

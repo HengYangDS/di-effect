@@ -117,7 +117,6 @@ def _resolve_runtime_execution_root(
     evidence: EvidenceSession,
     runtime_provider: str,
 ) -> Path:
-    """Return the runtime execution root for one workflow run."""
     if runtime_provider != 'control_plane':
         return root
     status = evaluate_primary_worktree_branch(root, current_root=root)

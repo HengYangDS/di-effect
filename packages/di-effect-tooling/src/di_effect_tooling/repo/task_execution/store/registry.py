@@ -290,8 +290,6 @@ def upsert_task_execution_record(
 
 
 class _FileLock:
-    """File-based lock with stale-lock cleanup."""
-
     def __init__(self, path: Path, timeout: int = _LOCK_WAIT_SECONDS) -> None:
         self._path = path
         self._timeout = timeout

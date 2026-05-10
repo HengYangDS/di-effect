@@ -201,11 +201,6 @@ def _score_sort_key(item: Dict[str, object]) -> tuple:
 
 
 def _iter_targets(include_rules: bool) -> List[Path]:
-    """Collect markdown targets under SSOT and optional rules.
-
-    Notes:
-        Helper.
-    """
     roots = [REPO_PATHS.docs_root]
     if include_rules:
         roots.append(REPO_PATHS.rules_root)

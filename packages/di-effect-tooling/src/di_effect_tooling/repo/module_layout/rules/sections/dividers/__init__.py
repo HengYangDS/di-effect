@@ -1,1 +1,0 @@
-"""Dividers package boundary."""

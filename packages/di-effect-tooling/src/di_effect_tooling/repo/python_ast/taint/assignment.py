@@ -31,24 +31,18 @@ _ScopeT = TypeVar('_ScopeT')
 
 
 class _ScopedIssueVisitor(IssueCollectingVisitor):
-    """Base visitor that pushes inherited scopes for nested function/class bodies."""
-
     def _scope_stacks(self) -> Sequence[InheritedScopes]:
-        """Return the inherited scope stacks managed by this visitor."""
         return ()
 
     def _push_scopes(self) -> None:
-        """Push all inherited scopes in declaration order."""
         for scope in self._scope_stacks():
             scope.push()
 
     def _pop_scopes(self) -> None:
-        """Pop all inherited scopes in reverse declaration order."""
         for scope in reversed(self._scope_stacks()):
             scope.pop()
 
     def _visit_with_new_scope(self, node: ast.AST) -> None:
-        """Visit one nested scope with inherited visitor state."""
         self._push_scopes()
         self.generic_visit(node)
         self._pop_scopes()
@@ -75,7 +69,6 @@ class AssignmentTrackingVisitor(_ScopedIssueVisitor):
     """Base visitor that taints assignment targets before walking child nodes."""
 
     def _mark_targets(self, targets: Iterable[ast.AST], value: ast.AST) -> None:
-        """Mark targets from one value expression."""
         raise NotImplementedError
 
     def visit_Assign(self, node: ast.Assign) -> None:
@@ -113,5 +106,4 @@ class SingleScopeAssignmentTrackingVisitor(AssignmentTrackingVisitor, Generic[_S
         return self._tracked_scopes.current
 
     def _scope_stacks(self) -> Sequence[InheritedScopes]:
-        """Return the inherited scope stacks managed by this visitor."""
         return (self._tracked_scopes,)

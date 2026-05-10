@@ -226,6 +226,8 @@ def _source_has_any(source: str, tokens: Iterable[str]) -> bool:
 def _has_generated_docstring_boilerplate(rel: str, text: str) -> bool:
     if rel.endswith(_GENERATED_DOCSTRING_BOILERPLATE_OWNER_SUFFIX):
         return False
+    if not text.strip():
+        return False
     return _source_has_any(text, _GENERATED_DOCSTRING_BOILERPLATE_TOKENS) or all(
         token in text for token in _GENERATED_ATTRIBUTE_DOCSTRING_TOKENS
     )
@@ -233,6 +235,8 @@ def _has_generated_docstring_boilerplate(rel: str, text: str) -> bool:
 
 def _has_structured_docstring_section(rel: str, text: str) -> bool:
     if rel.endswith(_STRUCTURED_DOCSTRING_SECTION_OWNER_SUFFIX):
+        return False
+    if not text.strip():
         return False
     if _has_generated_docstring_boilerplate(rel, text):
         return False

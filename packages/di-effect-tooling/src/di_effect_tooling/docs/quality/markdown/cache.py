@@ -38,8 +38,6 @@ KEY_VERSION_HISTORY = 'version-history'
 
 @frozen
 class _MarkdownCheckCacheSpec:
-    """Cache binding for one Markdown check surface."""
-
     key: str
     cache_env: str
     cache_path_env: str

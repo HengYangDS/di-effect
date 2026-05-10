@@ -106,6 +106,7 @@ def run_mypy(
         '--no-incremental',
         '--python-version',
         f'{python_version[0]}.{python_version[1]}',
+        *(['--no-warn-unused-configs'] if targets else []),
         *targets,
     ]
     result = module.run_command(command, cwd=root, env=env)

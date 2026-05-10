@@ -191,6 +191,27 @@ on a private helper package even though the bootstrap need is tiny and local to 
 - The ty warning ratchet has a stable `python.ty` step identity and heavy-resource classification,
   and surface-migration closure now fails closed on retired root-issue facade text residue as well
   as retired files/directories.
+- Repo-state cache hits now compare scoped dirty tokens separately from `HEAD`. When dirty-state
+  tokens match but `HEAD` changes, cache owners ask git whether the cached and current commits
+  differ under their declared pathspecs before falling back to expensive fingerprints or full scans.
+  This applies to strict audits, reporting/inventory gates, JSON rendering, command literals, module
+  layout, text boundary, and portability preflights.
+- Affinity-aware CPU selection is now centralized in the shared runtime parallel support layer and
+  reused by policy execution, strict mdformat, module layout, import style, pydoclint, CLI smoke,
+  documentation, test-suite, completions, and generic workflow step parallelism.
+- Portability-import runtime cache persistence now records repo-state on cold successful cache
+  writes, so the next run can use scoped repo-state validation before falling back to fingerprint
+  comparison.
+- Strict mdformat failures now point operators back to `di-effect docs format markdown` so the
+  repository wrapper remains the recovery mechanism for thematic-break normalization and other local
+  Markdown conventions.
+- Final cross-HEAD cache-scope validation after lazy-policy static visibility, strict mdformat
+  wrapper convergence, affinity-aware shared CPU selection, scoped mypy warning suppression, and
+  full module-layout normalization: changed quick 142 steps, 42.52s wall, 101.53s step sum, 20/142
+  cache hits; full quick 161 steps, 132.78s wall, 256.13s step sum, 7/161 cache hits.
+- The final warning/debt sweep eliminated package-scope ty diagnostics and scoped mypy unused-config
+  warnings. Full-scope module-layout was normalized with the repository normalizer after policy
+  inputs correctly triggered a full layout scan.
 
 ---
 

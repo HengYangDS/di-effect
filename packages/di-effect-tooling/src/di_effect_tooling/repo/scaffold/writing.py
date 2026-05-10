@@ -71,4 +71,6 @@ def _write_target(target: ScaffoldTarget, *, root: Path, emit: _Emit) -> None:
 
 
 def _ensure_newline(content: str) -> str:
+    if not content:
+        return ''
     return content if content.endswith('\n') else content + '\n'

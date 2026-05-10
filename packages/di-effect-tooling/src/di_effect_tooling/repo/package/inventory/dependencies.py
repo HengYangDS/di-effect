@@ -19,6 +19,16 @@ from di_effect_tooling.packaging.project_dependencies import extract_project_opt
 from di_effect_tooling.repo.package.inventory.records import PackageRecord
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+try:
+    from packaging.requirements import Requirement
+except ImportError as exc:  # pragma: no cover - optional in minimal envs
+    raise SystemExit('packaging is required to validate dependency specifiers') from exc
+MINIMUM_VERSION_OPERATORS = frozenset({'>=', '>', '==', '~=', '==='})
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -26,6 +36,20 @@ from di_effect_tooling.repo.package.inventory.records import PackageRecord
 def collect_internal_package_names(packages: Sequence[PackageRecord]) -> Set[str]:
     """Return normalized internal package names from package records."""
     return {package.name.lower() for package in packages if package.name.strip()}
+
+
+def has_minimum_version(requirement: Requirement) -> bool:
+    """Return whether a parsed requirement carries a dependency floor or direct URL."""
+    if requirement.url:
+        return True
+    if not requirement.specifier:
+        return False
+    return any(spec.operator in MINIMUM_VERSION_OPERATORS for spec in requirement.specifier)
+
+
+def parse_dependency_requirement(value: str) -> Requirement:
+    """Parse one external dependency requirement using the repo-wide parser owner."""
+    return Requirement(value)
 
 
 def extract_package_dependencies(package: PackageRecord) -> List[str]:

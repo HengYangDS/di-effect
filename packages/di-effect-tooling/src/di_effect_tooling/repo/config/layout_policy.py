@@ -64,7 +64,6 @@ if TYPE_CHECKING:
 
 
 def _parse_subdirs(raw: object) -> Dict[str, Tuple[str, ...]]:
-    """Parse lint subdir allowed-file rules."""
     if not isinstance(raw, dict):
         raise TypeError(f'Expected dict, got {type(raw).__name__}')
     parsed: Dict[str, Tuple[str, ...]] = {}
@@ -84,7 +83,6 @@ def _parse_subdirs(raw: object) -> Dict[str, Tuple[str, ...]]:
 
 
 def _parse_required_entries(raw: object) -> Tuple[Tuple[str, str], ...]:
-    """Parse tooling repo required entries from array-of-table rows."""
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
     parsed = []

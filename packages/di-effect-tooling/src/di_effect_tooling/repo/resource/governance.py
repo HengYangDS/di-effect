@@ -10,6 +10,8 @@ Boundary: parse policy file with strict validation.
 # ============================================================================
 
 from pathlib import Path
+from typing import TYPE_CHECKING
+from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_int_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_path_object_fields
@@ -48,6 +50,16 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'RESOURCE_URI_ALLOWED_TEST_ORGS',
     'RESOURCE_URI_REGISTRY_PATH',
 )
+
+if TYPE_CHECKING:
+    RESOURCE_LOCATION_SUFFIXES: Tuple[str, ...]
+    RESOURCE_LOCATION_PACKS_ROOT: Path
+    RESOURCE_LOCATION_REGISTRY_PATH: Path
+    RESOURCE_LOCATION_ALLOWED_NON_PACK_PREFIXES: Tuple[str, ...]
+    RESOURCE_LOCATION_MIN_PACK_PARTS: int
+    RESOURCE_URI_SCAN_SUFFIXES: Tuple[str, ...]
+    RESOURCE_URI_ALLOWED_TEST_ORGS: Tuple[str, ...]
+    RESOURCE_URI_REGISTRY_PATH: Path
 
 # ============================================================================
 # Private Helpers

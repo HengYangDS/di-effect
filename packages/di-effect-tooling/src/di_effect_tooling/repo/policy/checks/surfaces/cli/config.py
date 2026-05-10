@@ -139,7 +139,6 @@ def _compute_fingerprint(root: Path) -> Optional[str]:
 
 
 def _effective_policy_path(root: Path) -> Path:
-    """Return the effective CLI config policy path for cache fingerprinting."""
     raw_path = str(os.environ.get(CLI_CONFIG_POLICY_ENV) or CLI_CONFIG_POLICY_DEFAULT_PATH)
     path = Path(raw_path)
     if path.is_absolute():

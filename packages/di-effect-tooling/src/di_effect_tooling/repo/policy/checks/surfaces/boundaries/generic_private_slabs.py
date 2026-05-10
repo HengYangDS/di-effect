@@ -120,8 +120,6 @@ def compute_generic_private_slab_fingerprint(root: Path) -> Optional[str]:
 
 @frozen
 class _IndexedModule:
-    """One indexed Python module for generic private-slab inspection."""
-
     path: Path
     rel_path_text: str
     module: str

@@ -1,1 +1,0 @@
-"""Adr Metadata package boundary."""

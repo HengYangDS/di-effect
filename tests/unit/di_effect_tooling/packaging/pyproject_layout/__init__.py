@@ -1,1 +1,0 @@
-"""Pyproject Layout package boundary."""

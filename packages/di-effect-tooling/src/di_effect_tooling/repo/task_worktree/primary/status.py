@@ -144,7 +144,6 @@ def _parse_worktree_list(payload: str) -> Tuple[WorktreeInfo, ...]:
 
 
 def _build_worktree_info(payload: dict) -> WorktreeInfo:
-    """Build one structured worktree row from parsed porcelain fields."""
     raw_path = str(payload.get('path', '') or '').strip()
     if not raw_path:
         raise RuntimeError('Malformed git worktree list output: missing worktree path.')
@@ -166,7 +165,6 @@ def _build_worktree_info(payload: dict) -> WorktreeInfo:
 
 
 def _primary_worktree(worktrees: Tuple[WorktreeInfo, ...]) -> WorktreeInfo:
-    """Return the canonical primary worktree row."""
     for worktree in worktrees:
         if worktree.is_primary:
             return worktree

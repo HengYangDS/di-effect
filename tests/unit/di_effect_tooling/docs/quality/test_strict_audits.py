@@ -12,6 +12,7 @@ import pytest
 import di_effect_tooling.docs.quality.strict.cache as strict_audit_cache
 import di_effect_tooling.docs.quality.strict.cli.audits as strict_audits
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
+from di_effect_tooling.cli.runtime_support.cache import cache_entry_matches_fingerprint
 from tests._namespace import TestNamespace
 from tests._toml import write_toml_mapping_text_file
 
@@ -259,7 +260,7 @@ def test_run_strict_audits_skips_cached_mode_only(
     assert result == 0
     assert calls == ['ruff']
     cache_entries = strict_audit_cache.load_strict_audit_cache(cache_path)
-    assert strict_audit_cache.cache_hit(
+    assert cache_entry_matches_fingerprint(
         cache_entries,
         key=strict_audit_cache.cache_key(['ruff']),
         fingerprint='ruff-fresh',

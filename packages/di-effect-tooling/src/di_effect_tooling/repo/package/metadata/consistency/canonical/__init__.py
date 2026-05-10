@@ -1,1 +1,0 @@
-"""Canonical package boundary."""

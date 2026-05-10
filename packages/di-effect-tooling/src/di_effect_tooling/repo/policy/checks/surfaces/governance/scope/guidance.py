@@ -118,8 +118,6 @@ def resolve_changed_scope_guidance_scope_paths(
 
 @frozen
 class _ChangedScopeGuidanceModuleState:
-    """One immutable changed-scope guidance module-state snapshot."""
-
     check_hint: str
     targets: Tuple[str, ...]
     ignore_blocks: Tuple[Tuple[str, str], ...]

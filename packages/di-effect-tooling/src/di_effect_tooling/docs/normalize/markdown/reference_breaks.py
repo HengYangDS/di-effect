@@ -111,8 +111,6 @@ def run(
 
 
 class _RunArgs(Protocol):
-    """Runtime arguments used by this command."""
-
     check: bool
     paths: List[Path]
     header_lines: int
@@ -121,8 +119,6 @@ class _RunArgs(Protocol):
 
 @frozen
 class _Paragraph:
-    """Represent a paragraph with start/end indices and lines."""
-
     start: int
     end: int
     lines: Tuple[str, ...]

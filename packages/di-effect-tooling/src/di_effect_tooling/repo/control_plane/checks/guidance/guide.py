@@ -77,8 +77,6 @@ _COVERAGE_MATRIX_END = '<!-- repoos:surface-coverage:end -->'
 
 @frozen
 class _DocumentContract:
-    """Declarative guide checks for one tracked markdown document."""
-
     rel_path: str
     sections: Tuple[str, ...] = field(factory=tuple, converter=tuple)
     targets: Tuple[Tuple[str, Tuple[str, ...]], ...] = field(factory=tuple, converter=tuple)
@@ -298,7 +296,6 @@ def _split_markdown_table_row(line: str) -> Tuple[str, ...]:
 
 
 def _normalize_markdown_contract_literal(value: object) -> str:
-    """Normalize Markdown-rendered literals before comparing contract payloads."""
     collapsed = ' '.join(str(value).strip().split())
     return MARKDOWN_ESCAPED_LITERAL_RE.sub(r'\1', collapsed)
 

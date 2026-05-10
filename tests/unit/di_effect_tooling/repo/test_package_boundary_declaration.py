@@ -45,8 +45,10 @@ def _declaration_issue(path: Path) -> str:
     """Return a declaration-only issue for one package init, or an empty string."""
     tree = ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
     body = list(tree.body)
-    if not body or not _is_docstring_expr(body[0]):
-        return 'missing declaration docstring'
+    if not body:
+        return ''
+    if not _is_docstring_expr(body[0]):
+        return 'runtime body present'
     if len(body) > 1:
         return 'runtime body present'
     value = str(getattr(getattr(body[0], 'value', None), 'value', '') or '')

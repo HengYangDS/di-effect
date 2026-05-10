@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+from typing import TYPE_CHECKING
 from typing import Dict
 from typing import Tuple
 
@@ -20,6 +21,14 @@ from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tup
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_policy_attributes
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 from di_effect_tooling.runtime.shape import mapping_or_empty
+
+if TYPE_CHECKING:
+    PUBLIC_IMPORT_STYLE_CHECK_TITLE: str
+    PUBLIC_IMPORT_STYLE_CHECK_HINT: str
+    PUBLIC_IMPORT_STYLE_SYMBOL_IMPORT_FORM: str
+    PUBLIC_IMPORT_STYLE_MODULE_IMPORT_FORM: str
+    PUBLIC_IMPORT_STYLE_FORBID_ABSOLUTE_MODULE_PROJECTION_EXAMPLES: Tuple[str, ...]
+    PUBLIC_IMPORT_STYLE_ALLOWED_RELATIVE_MODULE_PROJECTION_EXAMPLES: Tuple[str, ...]
 
 # ============================================================================
 # Private Helpers
@@ -47,7 +56,6 @@ def _build_import_style_check_hint(
 
 
 def _load_style_contract_state() -> Dict[str, object]:
-    """Return cached public-import style contract state for this process."""
     return _resolve_style_contract_state(load_policy_payload())
 
 

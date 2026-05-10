@@ -35,7 +35,8 @@ def package_boundary_title(path: Path) -> str:
 
 def render_package_boundary_text(title: str) -> str:
     """Render canonical declaration-only package boundary module text."""
-    return f'"""{title} package boundary."""\n'
+    _ = title
+    return ''
 
 
 def package_boundary_docstring_is_verbose_template(value: str) -> bool:

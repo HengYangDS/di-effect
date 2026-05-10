@@ -234,7 +234,6 @@ def collect_python_ast_issues(
 
 
 def _cache_key_for_path(path: Path) -> Path:
-    """Return a stable cache key without resolving already absolute repo paths."""
     return path if path.is_absolute() else path.resolve()
 
 

@@ -36,8 +36,6 @@ from di_effect_tooling.process.commands.results.access import EXTERNAL_TEXT_ERRO
 
 @frozen
 class _IdleProcessState:
-    """Runtime state for one idle streamed evidence subprocess poll."""
-
     proc: subprocess.Popen
     reader: threading.Thread
     log_handle: Optional[TextIO]

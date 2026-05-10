@@ -179,16 +179,12 @@ def map_inline_script_lineno(
 
 @frozen
 class _ImportTarget:
-    """Imported module target with location."""
-
     module: str
     lineno: int
 
 
 @frozen
 class _SymbolDefinition:
-    """Top-level symbol definition with location and kind."""
-
     name: str
     lineno: int
     kind: str
@@ -196,16 +192,12 @@ class _SymbolDefinition:
 
 @frozen
 class _TypeVarDefinition:
-    """TypeVar variable definition with location."""
-
     name: str
     lineno: int
 
 
 @frozen
 class _InlinePythonCommand:
-    """Static ``python -c`` payload extracted from an AST."""
-
     script_text: str
     line_map: Tuple[int, ...]
     call_lineno: int

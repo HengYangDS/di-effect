@@ -23,12 +23,12 @@ import di_effect_tooling.repo.policy.checks.surfaces.governance.convergence.shap
 import di_effect_tooling.repo.policy.checks.surfaces.governance.directives.policy as agent_directives
 import di_effect_tooling.repo.policy.checks.surfaces.text_boundary as text_boundary
 from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
-from di_effect_tooling.runtime.shape import mapping_or_empty
 
 from .cache_hits.bindings import EntrypointCacheHitCheck
 from .cache_hits.core import CommandCacheContext
 from .cache_hits.core import bound_cache_entry_matches
 from .cache_hits.core import cache_entry_matches
+from .cache_hits.core import repo_state_entry_matches
 from .cache_hits.core import step_command
 from .cache_hits.entrypoints import resolve_probe_payload
 from .cache_hits.model import PreflightCacheBindingSpec
@@ -205,9 +205,14 @@ def text_boundary_preflight_cache_hit(
     if not cache_context.enabled():
         return False
     cache_entries = cache_context.entries(root, load_entries=load_cache_entries)
-    cached = mapping_or_empty(cache_entries.get(text_boundary.CACHE_KEY))
     repo_state = text_boundary.compute_text_boundary_repo_state(root, env=step_env)
-    if repo_state is not None and cached.get('repo_state') == repo_state:
+    if repo_state_entry_matches(
+        root,
+        cache_entries,
+        key=text_boundary.CACHE_KEY,
+        scope=text_boundary.text_boundary_repo_state_scope(root),
+        current_state=repo_state,
+    ):
         return True
     return cache_entry_matches(
         cache_entries,
@@ -233,9 +238,14 @@ def command_literals_preflight_cache_hit(
     if not cache_context.enabled():
         return False
     cache_entries = cache_context.entries(root, load_entries=load_cache_entries)
-    cached = mapping_or_empty(cache_entries.get(command_literals.CACHE_KEY))
     repo_state = command_literals.compute_command_literal_repo_state(root, env=step_env)
-    if repo_state is not None and cached.get('repo_state') == repo_state:
+    if repo_state_entry_matches(
+        root,
+        cache_entries,
+        key=command_literals.CACHE_KEY,
+        scope=command_literals.command_literal_repo_state_scope(root),
+        current_state=repo_state,
+    ):
         return True
     fingerprint = command_literals.compute_command_literal_fingerprint(root)
     if not fingerprint:
@@ -303,12 +313,14 @@ def _compliance_report_repo_state_cache_hit(
     cache_entries: Dict[str, object],
     output_fingerprint: Dict[str, str],
 ) -> bool:
-    cached = mapping_or_empty(cache_entries.get(compliance_report.CACHE_KEY))
     repo_state = compliance_report.compute_compliance_report_repo_state(root, env=step_env)
-    return (
-        repo_state is not None
-        and cached.get('repo_state') == repo_state
-        and cached.get('outputs') == output_fingerprint
+    return repo_state_entry_matches(
+        root,
+        cache_entries,
+        key=compliance_report.CACHE_KEY,
+        scope=compliance_report.compliance_report_repo_state_scope(root),
+        current_state=repo_state,
+        outputs=output_fingerprint,
     )
 
 

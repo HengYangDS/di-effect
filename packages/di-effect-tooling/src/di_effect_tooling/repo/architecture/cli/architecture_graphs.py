@@ -374,8 +374,6 @@ def run(args: DynamicValue) -> int:
 
 
 class _StepSpec(TypedDict):
-    """Architecture workflow step specification."""
-
     name: str
     skip: bool
     command: List[str]

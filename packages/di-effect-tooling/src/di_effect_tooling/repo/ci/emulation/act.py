@@ -160,8 +160,6 @@ def build_command(*, executable: str, root: Path, args: RuntimeNamespace) -> Lis
 
 @attrs.define(frozen=True, slots=False)
 class _ActRuntimeSettings:
-    """Normalized act runtime settings parsed from the compact CLI surface."""
-
     dry_run: bool = False
     verbose: bool = False
     actor: str = ''

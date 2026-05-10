@@ -1,1 +1,0 @@
-"""Hotpath Monitoring package boundary."""

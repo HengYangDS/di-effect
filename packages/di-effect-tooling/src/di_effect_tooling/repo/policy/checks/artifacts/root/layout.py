@@ -10,6 +10,7 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Dict
 from typing import Tuple
 
@@ -41,13 +42,27 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'REPO_ROOT_REQUIRED_ENTRYPOINT_READMES',
 )
 
+if TYPE_CHECKING:
+    REPO_ROOT_ALLOWED_DIRS: Tuple[str, ...]
+    REPO_ROOT_ALLOWED_FILES: Tuple[str, ...]
+    REPO_ROOT_ENTRY_GROUPS: Dict[str, str]
+    _REPO_ROOT_GROUP_ADMISSION_RULES: Dict[str, str]
+    _REPO_ROOT_GROUP_ORDER: Tuple[str, ...]
+    REPO_ROOT_GROUP_SUMMARIES: Dict[str, str]
+    _REPO_ROOT_LOCAL_HOST_STATE_ADMISSION: str
+    REPO_ROOT_LOCAL_HOST_STATE_DIRS: Tuple[str, ...]
+    _REPO_ROOT_LOCAL_HOST_STATE_SUMMARY: str
+    _REPO_ROOT_LOCAL_RUNTIME_EXCEPTION_ADMISSION: str
+    REPO_ROOT_LOCAL_RUNTIME_EXCEPTION_DIRS: Tuple[str, ...]
+    _REPO_ROOT_LOCAL_RUNTIME_EXCEPTION_SUMMARY: str
+    REPO_ROOT_REQUIRED_ENTRYPOINT_READMES: Tuple[str, ...]
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
 def _as_root_entry_tuple(raw: object) -> Tuple[str, ...]:
-    """Convert a raw list into a normalized tuple of root-entry names."""
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
     values = []
@@ -203,7 +218,6 @@ def _parse_local_root_host_state(raw: object) -> Tuple[Tuple[str, ...], str, str
 
 
 def _apply_payload(namespace: Dict[str, object], payload: object) -> None:
-    """Apply loaded policy payload to module globals."""
     module_globals = namespace
     payload_mapping = mapping_or_empty(payload)
     repo_root = mapping_or_empty(payload_mapping.get('repo_root'))

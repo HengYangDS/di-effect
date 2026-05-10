@@ -110,8 +110,6 @@ def compute_semantic_identifier_review_fingerprint(
 
 @frozen
 class _ModuleCandidate:
-    """One Python module path that hit a reviewed naming bucket."""
-
     path: str
     tokens: Tuple[str, ...]
     name_length: int
@@ -119,8 +117,6 @@ class _ModuleCandidate:
 
 @frozen
 class _SymbolCandidate:
-    """One public Python symbol that hit a reviewed naming bucket."""
-
     path: str
     symbol: str
     line: int

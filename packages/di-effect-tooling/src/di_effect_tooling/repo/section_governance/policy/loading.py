@@ -243,7 +243,6 @@ def _as_bool(value: object, default: bool) -> bool:
 
 
 def _read_toml(path: Path) -> dict:
-    """Read a TOML payload from disk."""
     try:
         return load_toml_mapping(path, encoding='utf-8')
     except (OSError, TypeError, ValueError) as exc:

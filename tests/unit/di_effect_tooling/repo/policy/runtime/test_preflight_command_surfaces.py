@@ -17,6 +17,7 @@ import di_effect_tooling.repo.policy.checks.surfaces.governance.language.ai_sign
 import di_effect_tooling.repo.policy.checks.surfaces.governance.policy.boundaries.public_private_alias as public_private_alias
 import di_effect_tooling.repo.policy.runtime.preflight.governance as module
 import di_effect_tooling.repo.policy.runtime.preflight.governance_surface_checks as surface_module
+from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import fail_if_called
 from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import preflight_cache_env
 from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import (
     write_preflight_cache_hit,
@@ -80,9 +81,7 @@ def test_command_literals_preflight_repo_state_hit_avoids_full_fingerprint(
     monkeypatch.setattr(
         command_literals,
         'compute_command_literal_fingerprint',
-        lambda _root: (_ for _ in ()).throw(
-            AssertionError('command literal fingerprint should not run on repo-state hit')
-        ),
+        fail_if_called('command literal fingerprint should not run on repo-state hit'),
     )
 
     assert module.COMMAND_LITERALS_PREFLIGHT_CACHE_HIT(
@@ -192,9 +191,7 @@ def test_compliance_report_preflight_repo_state_hit_avoids_full_fingerprint(
     monkeypatch.setattr(
         compliance_report,
         'compute_compliance_report_fingerprint',
-        lambda _root: (_ for _ in ()).throw(
-            AssertionError('full compliance fingerprint should not run on repo-state hit')
-        ),
+        fail_if_called('full compliance fingerprint should not run on repo-state hit'),
     )
 
     assert module.compliance_report_preflight_cache_hit(

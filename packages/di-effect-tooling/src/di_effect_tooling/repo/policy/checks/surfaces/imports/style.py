@@ -28,6 +28,7 @@ from typing import Tuple
 import di_effect_tooling.repo.policy.contracts.imports.public.loading.contracts as public_import_contracts
 import di_effect_tooling.repo.policy.contracts.imports.public.loading.style as public_import_style
 from di_effect_stdlib.io.text import read_text_lines
+from di_effect_stdlib.runtime.parallel import available_cpu_count
 from di_effect_tooling.repo.layout.githooks import githook_private_namespace_path
 from di_effect_tooling.repo.module.import_surface import resolve_module_file
 from di_effect_tooling.repo.policy.checks.surfaces.imports.scanning import comment_fragment
@@ -109,7 +110,6 @@ def _collect_import_style_issues_serial(
     root: Path,
     paths: Sequence[Path],
 ) -> List[str]:
-    """Collect import-style issues in the current process."""
     issues: List[str] = []
     for path in paths:
         issues.extend(_collect_path_import_style_issues(root, path))
@@ -123,7 +123,6 @@ def _collect_import_style_issues_parallel(
     workers: int,
     context: BaseContext,
 ) -> List[str]:
-    """Collect import-style issues with process-level file chunking."""
     chunks = _chunk_paths(paths, chunk_count=workers * _IMPORT_STYLE_CHUNKS_PER_WORKER)
     task_args = [(root.as_posix(), tuple(path.as_posix() for path in chunk)) for chunk in chunks]
     issues: List[str] = []
@@ -134,7 +133,6 @@ def _collect_import_style_issues_parallel(
 
 
 def _collect_import_style_issue_chunk(args: Tuple[str, Tuple[str, ...]]) -> List[str]:
-    """Return import-style issues for one process-owned path chunk."""
     root_text, path_texts = args
     root = Path(root_text)
     issues: List[str] = []
@@ -144,7 +142,6 @@ def _collect_import_style_issue_chunk(args: Tuple[str, Tuple[str, ...]]) -> List
 
 
 def _collect_path_import_style_issues(root: Path, path: Path) -> List[str]:
-    """Collect import-style issues for one governed path."""
     if not path.is_file():
         return []
     rel = path.relative_to(root).as_posix()
@@ -161,19 +158,17 @@ def _collect_path_import_style_issues(root: Path, path: Path) -> List[str]:
 
 
 def _import_style_target_paths(root: Path, paths: Sequence[str]) -> List[Path]:
-    """Return existing import-style target paths in stable scan order."""
     return [path for path in iter_supported_targets(root, paths) if path.is_file()]
 
 
 def _import_style_workers(file_count: int) -> int:
-    """Return dynamic process worker count for import-style full scans."""
     count = max(0, int(file_count or 0))
     if count <= _IMPORT_STYLE_PARALLEL_THRESHOLD:
         return 1
     override = _env_int('DI_EFFECT_IMPORT_STYLE_JOBS')
     if override is not None:
         return min(count, max(1, override))
-    cpu_count = max(1, os.cpu_count() or 1)
+    cpu_count = available_cpu_count()
     return min(count, max(1, cpu_count // 3))
 
 
@@ -195,7 +190,6 @@ def _chunk_paths(paths: Sequence[Path], *, chunk_count: int) -> List[List[Path]]
 
 
 def _open_process_pool(*, workers: int, context: BaseContext) -> ProcessPoolExecutor:
-    """Return a process pool using fork context on runtimes that support it."""
     return ProcessPoolExecutor(max_workers=workers, mp_context=context)
 
 
@@ -405,7 +399,6 @@ def _split_imported_bindings(raw: str) -> Tuple[Tuple[str, str], ...]:
 
 
 def _allow_context_tokens() -> Tuple[str, ...]:
-    """Return normalized allow-context tokens once per scanned source."""
     return tuple(
         str(token).strip().lower()
         for token in public_import_contracts.PUBLIC_IMPORT_CONTRACTS_ALLOW_CONTEXT_TOKENS
@@ -417,7 +410,6 @@ def _allows_context(
     previous_line: str,
     allow_context_tokens: Tuple[str, ...],
 ) -> bool:
-    """Return whether surrounding text marks one import as intentionally invalid."""
     haystack = '\n'.join(part for part in (previous_line, comment_fragment_text) if part)
     return any(token in haystack for token in allow_context_tokens)
 

@@ -29,7 +29,9 @@ from di_effect_tooling.repo.policy.contracts.fingerprint import (
     compute_path_fingerprint as fingerprint_path_fingerprint,
 )
 from di_effect_tooling.repo.python_portability.imports.cache import compute_repo_state
+from di_effect_tooling.repo.python_portability.imports.cache import repo_state_scope
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
+from di_effect_tooling.repo.runtime.changed_scope.repo_state import RepoStateScope
 
 # ============================================================================
 # Types and Constants
@@ -102,6 +104,22 @@ def compute_portability_repo_state(
         cache_input_paths=PORTABILITY_IMPORT_DEFAULTS.portability_import_cache_input_paths,
         script_path=script_path,
         env=env,
+    )
+
+
+def portability_repo_state_scope(
+    root: Path,
+    targets: Sequence[Path],
+    package_targets: Sequence[Tuple[Path, Path]],
+    script_path: Path,
+) -> RepoStateScope:
+    """Return the portability-import repo-state scope with policy defaults bound."""
+    return repo_state_scope(
+        root=root,
+        targets=targets,
+        package_targets=package_targets,
+        cache_input_paths=PORTABILITY_IMPORT_DEFAULTS.portability_import_cache_input_paths,
+        script_path=script_path,
     )
 
 

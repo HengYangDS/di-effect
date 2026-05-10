@@ -1,1 +1,0 @@
-"""Capability Authority package boundary."""

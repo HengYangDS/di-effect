@@ -26,7 +26,7 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.git.commands.changes import git_changed_files
 from di_effect_tooling.repo.paths.resolution import resolve_repo_input_path
 from di_effect_tooling.repo.policy.checks.results import ScopedIssueResult
-from di_effect_tooling.repo.runtime.changed_scope.repo_state import compute_globbed_repo_state
+from di_effect_tooling.repo.runtime.changed_scope.repo_state import RepoStateScope
 
 from ._json.policy import JSON_RENDERING_ALLOWED_PATHS
 from ._json.policy import JSON_RENDERING_FORBIDDEN_BOOL
@@ -169,11 +169,14 @@ def compute_json_rendering_repo_state(
     env: Optional[Mapping[str, str]] = None,
 ) -> Optional[dict]:
     """Return a cheap repo-state summary for full JSON-rendering cache hits."""
-    return compute_globbed_repo_state(
-        root,
+    return json_rendering_repo_state_scope(root).compute(root, env=env)
+
+
+def json_rendering_repo_state_scope(root: Path) -> RepoStateScope:
+    """Return the JSON-rendering repo-state scope."""
+    return RepoStateScope(
         path_globs=_json_rendering_repo_state_globs(),
         static_paths=(root / JSON_RENDERING_POLICY_DEFAULT_PATH, Path(__file__).resolve()),
-        env=env,
     )
 
 

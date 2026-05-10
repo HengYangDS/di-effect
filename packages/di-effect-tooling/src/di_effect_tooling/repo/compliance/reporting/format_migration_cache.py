@@ -21,7 +21,7 @@ from di_effect_core.runtime.fingerprints.filesystem import file_content_digest
 from di_effect_tooling.git.commands.files import git_ls_files
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.paths.strings import normalize_repo_path
-from di_effect_tooling.repo.runtime.changed_scope.repo_state import compute_globbed_repo_state
+from di_effect_tooling.repo.runtime.changed_scope.repo_state import RepoStateScope
 from di_effect_tooling.repo.runtime.ownership.mapping import OWNER_MAPPING_POLICY_PATH
 
 # ============================================================================
@@ -85,11 +85,14 @@ def compute_repo_state(
     env: Optional[Mapping[str, str]] = None,
 ) -> Optional[Dict[str, str]]:
     """Return a cheap repo-state summary for format-migration cache hits."""
-    return compute_globbed_repo_state(
-        root,
+    return repo_state_scope(root).compute(root, env=env)
+
+
+def repo_state_scope(root: Path) -> RepoStateScope:
+    """Return the format-migration repo-state scope."""
+    return RepoStateScope(
         path_globs=('**/*.json', OWNER_MAPPING_POLICY_PATH.as_posix(), 'CODEOWNERS'),
         static_paths=_static_paths(root),
-        env=env,
     )
 
 

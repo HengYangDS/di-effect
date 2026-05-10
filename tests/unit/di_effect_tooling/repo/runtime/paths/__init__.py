@@ -1,1 +1,0 @@
-"""Paths package boundary."""

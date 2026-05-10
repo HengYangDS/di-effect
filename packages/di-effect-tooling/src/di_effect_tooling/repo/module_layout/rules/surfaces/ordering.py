@@ -75,7 +75,6 @@ def module_state_violations(tree: ast.Module) -> List[str]:
 
 
 def _is_type_declaration_definition(node: ast.AST) -> bool:
-    """Return whether one top-level class is typing-only definition support."""
     if not isinstance(node, ast.ClassDef):
         return False
     if node.name.endswith('Protocol'):

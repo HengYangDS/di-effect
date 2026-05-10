@@ -98,7 +98,6 @@ def provider_for_mcp_profile(profile: str) -> str:
 
 
 def _as_lower_name(value: object, *, key: str) -> str:
-    """Convert one provider token into a normalized lowercase string."""
     if not isinstance(value, str):
         raise TypeError(f'Expected {key} as str, got {type(value).__name__}')
     token = value.strip().lower()
@@ -108,7 +107,6 @@ def _as_lower_name(value: object, *, key: str) -> str:
 
 
 def _as_name_tuple(raw: object, *, key: str) -> Tuple[str, ...]:
-    """Convert a raw provider list into normalized lowercase tuple."""
     if not isinstance(raw, list):
         raise TypeError(f'Expected {key} list, got {type(raw).__name__}')
     values = []
@@ -122,7 +120,6 @@ def _as_name_tuple(raw: object, *, key: str) -> Tuple[str, ...]:
 
 
 def _as_non_empty_text(value: object, *, key: str) -> str:
-    """Convert one required text field into a normalized non-empty string."""
     if not isinstance(value, str):
         raise TypeError(f'Expected {key} as str, got {type(value).__name__}')
     text = value.strip()
@@ -132,7 +129,6 @@ def _as_non_empty_text(value: object, *, key: str) -> str:
 
 
 def _as_optional_name_tuple(raw: object, *, key: str) -> Tuple[str, ...]:
-    """Convert an optional provider list into normalized lowercase tuple."""
     if raw is None:
         return ()
     if not isinstance(raw, list):
@@ -150,7 +146,6 @@ def _as_required_env_mapping(
     *,
     allowed: Tuple[str, ...],
 ) -> Dict[str, Tuple[str, ...]]:
-    """Convert provider required-env payload into normalized mapping."""
     if not isinstance(raw, dict):
         raise TypeError(f'Expected providers.required_env table, got {type(raw).__name__}')
     raw_mapping = cast(Dict[str, object], raw)
@@ -184,7 +179,6 @@ def _as_mcp_profile_mapping(
     *,
     allowed: Tuple[str, ...],
 ) -> Dict[str, str]:
-    """Convert provider-to-MCP-profile payload into a validated mapping."""
     if not isinstance(raw, dict):
         raise TypeError(f'Expected mcp.profile_by_provider table, got {type(raw).__name__}')
     raw_mapping = cast(Dict[str, object], raw)

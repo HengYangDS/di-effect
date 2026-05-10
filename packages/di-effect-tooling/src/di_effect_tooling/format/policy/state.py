@@ -10,6 +10,7 @@ Boundary: strict policy loading and parsing only; no path classification or sele
 # ============================================================================
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Dict
 from typing import Set
 
@@ -40,6 +41,22 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'JSON_ALLOWED_PREFIXES',
     'EXT_ALLOWLIST',
 )
+
+if TYPE_CHECKING:
+    ROOT_ALLOWED_FILES: Set[str]
+    _YAML_PREFIXES: Set[str]
+    _XML_PREFIXES: Set[str]
+    _INI_PREFIXES: Set[str]
+    TOOL_PREFIXES: Set[str]
+    _LOG_PREFIXES: Set[str]
+    _JSONL_PREFIXES: Set[str]
+    TXT_PREFIXES: Set[str]
+    TXT_ALLOWED_FILES: Set[str]
+    DISALLOWED_EXTENSIONS: Set[str]
+    DISALLOWED_JSON: Dict[str, str]
+    JSON_ALLOWED_FILES: Set[str]
+    JSON_ALLOWED_PREFIXES: Set[str]
+    EXT_ALLOWLIST: Dict[str, Set[str]]
 
 # ============================================================================
 # Private Helpers

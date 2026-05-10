@@ -1,1 +1,0 @@
-"""Stores package boundary."""

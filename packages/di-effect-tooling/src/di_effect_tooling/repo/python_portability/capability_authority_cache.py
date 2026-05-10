@@ -32,7 +32,7 @@ from di_effect_tooling.repo.python_portability.capability_authority_policy impor
 from di_effect_tooling.repo.python_portability.capability_authority_policy import (
     PYTHON_PORTABILITY_AUTHORITY_SCAN_SUFFIXES,
 )
-from di_effect_tooling.repo.runtime.changed_scope.repo_state import compute_globbed_repo_state
+from di_effect_tooling.repo.runtime.changed_scope.repo_state import RepoStateScope
 
 # ============================================================================
 # Types and Constants
@@ -101,8 +101,12 @@ def compute_python_portability_authority_repo_state(
     env: Optional[Mapping[str, str]] = None,
 ) -> Optional[Dict[str, str]]:
     """Return a cheap repo-state summary for full-scope authority cache hits."""
-    return compute_globbed_repo_state(
-        root,
+    return repo_state_scope(root).compute(root, env=env)
+
+
+def repo_state_scope(root: Path) -> RepoStateScope:
+    """Return the portability-authority repo-state scope."""
+    return RepoStateScope(
         path_globs=_python_portability_authority_repo_state_globs(),
         exclude_globs=tuple(sorted(EXCLUDE_PATHS | OWNER_PATHS)),
         static_paths=(
@@ -111,7 +115,6 @@ def compute_python_portability_authority_repo_state(
             root / _POLICY_DEFAULT_PATH,
             Path(__file__).resolve(),
         ),
-        env=env,
     )
 
 

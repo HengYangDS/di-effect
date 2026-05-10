@@ -41,7 +41,7 @@ def test_normalize_package_boundary_hardens_legacy_docstring(tmp_path: Path) -> 
     text = target.read_text(encoding='utf-8')
     assert changed is True
     assert issues == []
-    assert text == '"""Runtime package boundary."""\n'
+    assert text == ''
     assert '__all__' not in text
 
 

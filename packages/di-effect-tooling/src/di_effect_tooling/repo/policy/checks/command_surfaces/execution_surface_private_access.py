@@ -12,6 +12,7 @@ Boundary: Parse policy file with strict validation.
 from datetime import date
 from datetime import timedelta
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Dict
 from typing import Mapping
 from typing import Tuple
@@ -68,6 +69,18 @@ class ExecutionSurfacePrivateAccessException:
     reason: str
     expires_on: date
 
+
+if TYPE_CHECKING:
+    EXECUTION_SURFACE_PRIVATE_ACCESS_SCAN_ROOTS: Tuple[str, ...]
+    EXECUTION_SURFACE_PRIVATE_ACCESS_SCAN_SUFFIXES: Tuple[str, ...]
+    EXECUTION_SURFACE_PRIVATE_ACCESS_EXCLUDE_PATHS: Tuple[str, ...]
+    EXECUTION_SURFACE_PRIVATE_ACCESS_EXCEPTION_REVIEW_WINDOW_DAYS: int
+    EXECUTION_SURFACE_PRIVATE_ACCESS_ALLOWED_PAIR_EXCEPTIONS: Tuple[
+        ExecutionSurfacePrivateAccessException,
+        ...,
+    ]
+    EXECUTION_SURFACE_PRIVATE_ACCESS_ALLOWED_PAIRS: Tuple[str, ...]
+    EXECUTION_SURFACE_PRIVATE_ACCESS_FAIL_ON_STALE_ALLOWLIST: bool
 
 # ============================================================================
 # Private Helpers

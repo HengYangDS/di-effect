@@ -41,8 +41,10 @@ def scan_package_init_text(
     """Return package-init boundary issues for one source string."""
     tree = ast.parse(text, filename=filename)
     body = list(tree.body)
-    if not body or not is_docstring_expr(body[0]):
-        return [(1, DOCSTRING_ONLY_MESSAGE)]
+    if not body:
+        return []
+    if not is_docstring_expr(body[0]):
+        return [(line_no, DOCSTRING_ONLY_MESSAGE) for line_no in _statement_lines(body)]
     return [(line_no, DOCSTRING_ONLY_MESSAGE) for line_no in _runtime_statement_lines(body)]
 
 
@@ -92,4 +94,8 @@ def _read_python_text(path: Path) -> str:
 
 def _runtime_statement_lines(body: List[ast.stmt]) -> List[int]:
     body = body[1:]
+    return _statement_lines(body)
+
+
+def _statement_lines(body: List[ast.stmt]) -> List[int]:
     return sorted({int(getattr(node, 'lineno', 1)) for node in body})

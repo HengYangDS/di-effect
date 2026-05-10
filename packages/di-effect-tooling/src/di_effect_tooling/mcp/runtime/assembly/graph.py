@@ -443,7 +443,6 @@ class McpAssembly:
         }
 
     def _profile_inheritance_chain(self, profile: str) -> List[str]:
-        """Return profile inheritance chain from root to concrete profile."""
         chain: List[str] = []
         current = profile
         while True:
@@ -456,7 +455,6 @@ class McpAssembly:
         return chain
 
     def _provider_source_profile(self, profile: str, capability: str) -> str:
-        """Return profile name where a capability/provider was explicitly selected."""
         current = profile
         while True:
             providers_raw = self.profiles[current].get('providers', {})

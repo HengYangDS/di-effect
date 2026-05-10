@@ -15,10 +15,10 @@ from typing import Sequence
 
 import di_effect_tooling.repo.compliance.reporting.format_migration_cache as format_migration_cache
 from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
-from di_effect_tooling.runtime.shape import mapping_or_empty
 
 from .cache_hits.core import CommandCacheContext
 from .cache_hits.core import cache_entry_matches
+from .cache_hits.core import repo_state_entry_matches
 from .cache_hits.core import step_command
 from .cache_hits.model import PreflightCacheBindingSpec
 
@@ -44,12 +44,18 @@ def format_migration_report_preflight_cache_hit(
     if not cache_context.enabled() or not _format_migration_payload_supported(command):
         return False
     cache_entries = cache_context.entries(root, load_entries=load_cache_entries)
-    cached = mapping_or_empty(cache_entries.get(format_migration_cache.CACHE_KEY))
     outputs = format_migration_cache.compute_output_fingerprints(root)
-    if outputs is None or cached.get('outputs') != outputs:
+    if outputs is None:
         return False
     repo_state = format_migration_cache.compute_repo_state(root, env=step_env)
-    if repo_state is not None and cached.get('repo_state') == repo_state:
+    if repo_state_entry_matches(
+        root,
+        cache_entries,
+        key=format_migration_cache.CACHE_KEY,
+        scope=format_migration_cache.repo_state_scope(root),
+        current_state=repo_state,
+        outputs=outputs,
+    ):
         return True
     fingerprint = format_migration_cache.compute_fingerprint(root)
     if not fingerprint:

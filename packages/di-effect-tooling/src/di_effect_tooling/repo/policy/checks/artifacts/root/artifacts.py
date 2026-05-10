@@ -10,7 +10,9 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Dict
+from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
@@ -30,6 +32,13 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'ROOT_MEMORY_PLACEHOLDER_GLOBS',
     'ROOT_PRESERVE_FIRST_ARTIFACTS',
 )
+
+if TYPE_CHECKING:
+    ROOT_ARTIFACTS: Tuple[str, ...]
+    ROOT_GLOBS: Tuple[str, ...]
+    ROOT_SQLITE_GLOBS: Tuple[str, ...]
+    ROOT_MEMORY_PLACEHOLDER_GLOBS: Tuple[str, ...]
+    ROOT_PRESERVE_FIRST_ARTIFACTS: Tuple[str, ...]
 
 # ============================================================================
 # Private Helpers

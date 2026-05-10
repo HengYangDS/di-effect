@@ -43,6 +43,7 @@ from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import (
     bound_cache_entry_matches,
 )
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import cache_entry_matches
+from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import repo_state_entry_matches
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import (
     resolve_bound_cache_entries,
 )
@@ -53,7 +54,6 @@ from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import (
     PythonEntryPointProbeSpec,
 )
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
-from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
 # Types and Constants
@@ -272,17 +272,27 @@ def portability_imports_preflight_cache_hit(
         binding=_PORTABILITY_IMPORTS_PROBE.binding,
         load_entries=load_cache_entries,
     )
-    cached = mapping_or_empty(cache_entries.get(portability_imports_policy.cache_key(targets)))
-    if cached:
-        repo_state = portability_imports_policy.compute_portability_repo_state(
+    cache_key = portability_imports_policy.cache_key(targets)
+    repo_state = portability_imports_policy.compute_portability_repo_state(
+        root,
+        targets,
+        package_targets,
+        script_path=root / _PORTABILITY_IMPORTS_SCRIPT_REL,
+        env=step_env,
+    )
+    if repo_state_entry_matches(
+        root,
+        cache_entries,
+        key=cache_key,
+        scope=portability_imports_policy.portability_repo_state_scope(
             root,
             targets,
             package_targets,
-            script_path=root / _PORTABILITY_IMPORTS_SCRIPT_REL,
-            env=step_env,
-        )
-        if repo_state is not None and cached.get('repo_state') == repo_state:
-            return True
+            root / _PORTABILITY_IMPORTS_SCRIPT_REL,
+        ),
+        current_state=repo_state,
+    ):
+        return True
     fingerprint = portability_imports_policy.compute_fingerprint(
         root,
         targets,
@@ -293,7 +303,7 @@ def portability_imports_preflight_cache_hit(
         return False
     return cache_entry_matches(
         cache_entries,
-        portability_imports_policy.cache_key(targets),
+        cache_key,
         fingerprint,
     )
 
@@ -313,14 +323,18 @@ def python_portability_authority_preflight_cache_hit(
         binding=_PYTHON_PORTABILITY_AUTHORITY_PROBE.binding,
         load_entries=load_cache_entries,
     )
-    cached = mapping_or_empty(cache_entries.get(capability_authority_cache.CACHE_KEY))
-    if cached:
-        repo_state = capability_authority_cache.compute_python_portability_authority_repo_state(
-            root,
-            env=step_env,
-        )
-        if repo_state is not None and cached.get('repo_state') == repo_state:
-            return True
+    repo_state = capability_authority_cache.compute_python_portability_authority_repo_state(
+        root,
+        env=step_env,
+    )
+    if repo_state_entry_matches(
+        root,
+        cache_entries,
+        key=capability_authority_cache.CACHE_KEY,
+        scope=capability_authority_cache.repo_state_scope(root),
+        current_state=repo_state,
+    ):
+        return True
 
     fingerprint = capability_authority_cache.compute_python_portability_authority_fingerprint(root)
     if not fingerprint:

@@ -1,1 +1,0 @@
-"""Data Platform package boundary."""

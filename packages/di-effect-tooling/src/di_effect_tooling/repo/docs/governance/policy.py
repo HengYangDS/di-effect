@@ -11,7 +11,9 @@ Boundary: Parse policy file with strict validation.
 
 import re
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Dict
+from typing import Pattern
 from typing import Tuple
 from typing import cast
 
@@ -56,13 +58,23 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'DOC_REGISTRY_DEFAULT_DOMAIN_MAP',
 )
 
+if TYPE_CHECKING:
+    DOC_REGISTRY_DEFAULT_ROOT: str
+    DOC_REGISTRY_DEFAULT_REGISTRY: str
+    DOC_REGISTRY_DOC_ID_PATTERN: str
+    DOC_REGISTRY_DOC_ID_RE: Pattern[str]
+    DOC_REGISTRY_ALLOWED_STATUS: Tuple[str, ...]
+    DOC_REGISTRY_DOMAIN_MAP_COLS: int
+    DOC_REGISTRY_REGISTRY_COLS: int
+    DOC_REGISTRY_COVERAGE_EXCLUDE_DIRS: Tuple[str, ...]
+    DOC_REGISTRY_DEFAULT_DOMAIN_MAP: Tuple[Tuple[str, str], ...]
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
 def _parse_domain_map(raw: object) -> Tuple[Tuple[str, str], ...]:
-    """Parse fallback domain map rows."""
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
     rows = []

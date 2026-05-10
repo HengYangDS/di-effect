@@ -10,6 +10,7 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Dict
 
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_int_fields
@@ -31,6 +32,12 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'BOM_DEFAULT_CACHE_PATH',
     'BOM_CACHE_VERSION',
 )
+
+if TYPE_CHECKING:
+    BOM_CACHE_ENABLE_ENV: str
+    BOM_CACHE_PATH_ENV: str
+    BOM_DEFAULT_CACHE_PATH: str
+    BOM_CACHE_VERSION: int
 
 # ============================================================================
 # Private Helpers

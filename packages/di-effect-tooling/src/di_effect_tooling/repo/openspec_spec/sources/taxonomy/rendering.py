@@ -97,7 +97,6 @@ def render_live_taxonomy_overview(
 
 
 def _normalize_taxonomy_overview_markdown(root: Path, content: str) -> str:
-    """Return one mdformat-normalized taxonomy overview block."""
     path = root / OPENSPEC_TAXONOMY_README_PATH
     try:
         normalized = format_markdown(

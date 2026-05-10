@@ -1,1 +1,0 @@
-"""Consistency package boundary."""

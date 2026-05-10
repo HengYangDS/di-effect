@@ -79,7 +79,6 @@ def run(args: object) -> int:
 
 
 def _collect_line_break_findings(paths: Sequence[Path]) -> List[str]:
-    """Return Markdown line-break normalization findings for selected paths."""
     findings = []
     for path in paths:
         try:

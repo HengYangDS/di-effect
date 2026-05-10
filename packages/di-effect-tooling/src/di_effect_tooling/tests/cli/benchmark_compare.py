@@ -113,7 +113,6 @@ def run(
 
 
 def _load_results(path: Path) -> Dict:
-    """Load pytest-benchmark JSON results."""
     if not path.exists():
         raise CLIError(
             f'Results not found: {path}',
@@ -124,11 +123,6 @@ def _load_results(path: Path) -> Dict:
 
 
 def _extract_benchmarks(data: Dict) -> Dict[str, float]:
-    """Extract benchmark name->median time mapping.
-
-    Notes:
-        Internal helper to keep CLI comparison logic focused.
-    """
     results: Dict[str, float] = {}
     for bench in data.get('benchmarks', []):
         name = bench['name']
@@ -144,11 +138,6 @@ def _compare_results(
     baseline: Dict[str, float],
     threshold: float,
 ) -> Tuple[List[Dict], List[Dict], List[Dict]]:
-    """Compare current results against baseline.
-
-    Notes:
-        Internal helper to normalize comparison output for reporting.
-    """
     regressions: List[Dict] = []
     improvements: List[Dict] = []
     unchanged: List[Dict] = []
@@ -183,11 +172,6 @@ def _compare_results(
 def _print_results(
     regressions: List[Dict], improvements: List[Dict], unchanged: List[Dict]
 ) -> None:
-    """Print comparison results.
-
-    Notes:
-        Formats output for the CLI summary block.
-    """
     emit_line('\n' + '=' * 80)
     emit_line('BENCHMARK COMPARISON')
     emit_line('=' * 80)

@@ -1,1 +1,0 @@
-"""Tick Snapshot package boundary."""

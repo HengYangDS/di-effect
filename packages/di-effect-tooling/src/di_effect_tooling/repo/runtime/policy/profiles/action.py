@@ -16,7 +16,6 @@ from typing import Dict
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
-from typing import cast
 
 import di_effect_tooling.repo.policy.contracts.action_profiles as action_profile_contracts
 from di_effect_tooling.repo.runtime.policy.loading import load_toml_pkgdata_profile_strict
@@ -29,10 +28,7 @@ from di_effect_tooling.repo.runtime.policy.loading import load_toml_pkgdata_prof
 def action_profile_contract(action_id: str) -> action_profile_contracts.ActionProfileContract:
     """Return the tracked action-profile contract row for one action id."""
     token = str(action_id or '').strip()
-    rows = cast(
-        Tuple[action_profile_contracts.ActionProfileContract, ...],
-        action_profile_contracts.ACTION_PROFILE_CONTRACT_ROWS,
-    )
+    rows = action_profile_contracts.ACTION_PROFILE_CONTRACT_ROWS
     for row in rows:
         if row.action_id == token:
             return row
@@ -48,10 +44,7 @@ def action_profile_env_key(action_id: str) -> str:
 def action_profile_env_key_for_surface(surface: str) -> str:
     """Return the override env key declared for one command surface."""
     token = str(surface or '').strip()
-    rows = cast(
-        Tuple[action_profile_contracts.ActionProfileContract, ...],
-        action_profile_contracts.ACTION_PROFILE_CONTRACT_ROWS,
-    )
+    rows = action_profile_contracts.ACTION_PROFILE_CONTRACT_ROWS
     for row in rows:
         if row.surface == token:
             return row.env_key

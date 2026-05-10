@@ -134,15 +134,6 @@ def _add_package_paths(repo_root: Path) -> None:
 
 
 def _sanitize_sys_path(repo_root: Path) -> None:
-    """Demote nested repo subdirectories behind external interpreter paths.
-
-    Notes:
-        Direct entrypoint execution prepends one nested script directory to ``sys.path``.
-        That makes repo-internal folders able to shadow stdlib or site-packages
-        modules. Keep the canonical repo root and tracked package ``src/`` entries at
-        the front, preserve external interpreter paths next, and move remaining
-        repo-internal nested directories after canonical roots for bootstrap lookup only.
-    """
     canonical_entries = {
         _normalized_sys_path_entry(str(repo_root)),
         *(_normalized_sys_path_entry(str(src)) for src in package_src_paths(repo_root)),

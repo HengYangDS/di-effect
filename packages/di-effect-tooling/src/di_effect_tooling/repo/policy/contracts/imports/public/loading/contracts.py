@@ -94,7 +94,6 @@ def _as_module_contracts(raw: object) -> Tuple[PublicImportModuleContract, ...]:
 
 
 def _load_scan_contract_state() -> Dict[str, object]:
-    """Return cached public-import scan contract state for this process."""
     return _resolve_scan_contract_state(load_policy_payload())
 
 

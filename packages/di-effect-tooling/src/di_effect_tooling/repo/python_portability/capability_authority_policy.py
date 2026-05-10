@@ -39,8 +39,6 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
 
 @frozen
 class _PythonPortabilityAuthorityImportPolicy:
-    """Canonical import-governance coverage for one python portability capability."""
-
     disallowed_runtime_modules: Tuple[str, ...]
     disallowed_stdlib_module_symbols: Tuple[Tuple[str, str], ...]
     disallowed_backports: Tuple[str, ...]
@@ -50,8 +48,6 @@ class _PythonPortabilityAuthorityImportPolicy:
 
 @frozen
 class _PythonPortabilityAuthority:
-    """Canonical authority contract for one python portability capability."""
-
     name: str
     authority_kind: str
     canonical_module: str

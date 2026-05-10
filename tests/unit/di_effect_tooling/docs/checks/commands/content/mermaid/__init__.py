@@ -1,1 +1,0 @@
-"""Mermaid package boundary."""

@@ -19,6 +19,7 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
+from di_effect_stdlib.runtime.parallel import available_cpu_count
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
 
@@ -205,7 +206,6 @@ def run_labeled_steps_partitioned(
 
 
 def _normalize_step(step: Mapping[str, object]) -> Tuple[str, Tuple[str, ...]]:
-    """Validate and normalize a raw step mapping."""
     try:
         label_value = step['label']
         command_value = step['command']
@@ -239,6 +239,4 @@ def _default_execute(
 
 
 def _os_cpu_count() -> int:
-    from os import cpu_count
-
-    return cpu_count() or _MAX_WORKER_CAP
+    return available_cpu_count(fallback=_MAX_WORKER_CAP)

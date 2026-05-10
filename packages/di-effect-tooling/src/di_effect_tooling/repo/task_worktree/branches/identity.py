@@ -85,8 +85,6 @@ def describe_task_worktree_binding(
 
 @frozen
 class _TaskWorktreeBinding:
-    """Resolved task-branch and worktree binding for one checkout context."""
-
     current_root: Path
     current_branch: str
     current_checkout_kind: str

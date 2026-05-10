@@ -116,7 +116,6 @@ def _replace_list(
     key: str,
     values: Sequence[str],
 ) -> None:
-    """Replace a TOML list value inside a section."""
     start, end = require_section(lines, section)
     key_line_idx = None
     for idx in range(start, end):
@@ -182,7 +181,6 @@ def _replace_scalar(
     key: str,
     value: str,
 ) -> None:
-    """Replace a scalar value inside a TOML section."""
     start, end = require_section(lines, section)
     for idx in range(start, end):
         if lines[idx].lstrip().startswith(f'{key} ='):
@@ -211,7 +209,6 @@ def _to_ruff_target(value: str) -> str:
 
 
 def _run(args: object) -> int:
-    """Execute the tooling list sync."""
     root = repo_root()
     pyproject_path = root / 'pyproject.toml'
     testing_policy = load_testing_policy(root)

@@ -113,8 +113,6 @@ def available_client_names() -> List[str]:
 
 @frozen
 class _ClientSpec:
-    """One canonical MCP client registry entry."""
-
     key: str
     label: str
     target_name: str

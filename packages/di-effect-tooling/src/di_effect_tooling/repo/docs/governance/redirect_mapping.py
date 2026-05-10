@@ -10,6 +10,7 @@ Boundary: Parse policy only; enforcement belongs to calling checks.
 # ============================================================================
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Mapping
 from typing import Tuple
 from typing import cast
@@ -47,6 +48,10 @@ class DocRedirectMappingSource:
     attribute: str
     file_path: str
 
+
+if TYPE_CHECKING:
+    DOC_REDIRECT_MAPPING_REDIRECTS_PATH: str
+    DOC_REDIRECT_MAPPING_SOURCES: Tuple[DocRedirectMappingSource, ...]
 
 # ============================================================================
 # Private Helpers

@@ -1,1 +1,0 @@
-"""Entries package boundary."""

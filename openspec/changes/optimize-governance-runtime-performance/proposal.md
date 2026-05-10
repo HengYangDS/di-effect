@@ -72,6 +72,13 @@ In scope:
   text probes as part of surface-migration closure.
 - Make policy worker selection respect CPU affinity where available and give the changed-scope ty
   warning ratchet a stable runtime step identity.
+- Allow repo-state cache owners to preserve hits across unrelated `HEAD` changes by comparing the
+  cached and current commits on each owner's declared pathspec scope before paying full fingerprint
+  or scan cost.
+- Centralize affinity-aware CPU discovery and reuse it across policy, docs, tests, smoke, pydoclint,
+  strict mdformat, module-layout, import-style, completions, and workflow parallelism.
+- Add a strict mdformat failure hint that directs recovery through `di-effect docs format markdown`
+  instead of raw `mdformat`.
 - Add focused tests and validation evidence for the changed behavior.
 
 Out of scope:

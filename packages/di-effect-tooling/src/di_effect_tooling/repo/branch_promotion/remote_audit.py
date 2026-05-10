@@ -91,8 +91,6 @@ def audit_forbidden_remote_branches(
 
 @frozen
 class _RemoteTrackingRef:
-    """Parsed local remote-tracking ref metadata."""
-
     remote_name: str
     remote_ref: str
     branch_name: str

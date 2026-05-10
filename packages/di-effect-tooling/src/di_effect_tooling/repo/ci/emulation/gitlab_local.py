@@ -174,8 +174,6 @@ def build_command(*, args: RuntimeNamespace) -> List[str]:
 
 @attrs.define(frozen=True, slots=False)
 class _ValidationSettings:
-    """Normalized validation settings parsed from the compact CLI surface."""
-
     backend: str = 'none'
     dry_run: bool = False
     include_jobs: bool = False

@@ -1,1 +1,0 @@
-"""Sync State package boundary."""

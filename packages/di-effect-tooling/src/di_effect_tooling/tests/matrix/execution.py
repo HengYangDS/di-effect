@@ -325,8 +325,6 @@ def _copy_matrix_summary(reports_root: Path, evidence_dir: Optional[Path]) -> No
 
 @frozen
 class _RunContext:
-    """Run context."""
-
     python_exe: str
     report_dir: Path
     reports_root: Path

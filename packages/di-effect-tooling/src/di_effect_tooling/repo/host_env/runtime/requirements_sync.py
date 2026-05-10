@@ -82,7 +82,6 @@ def resolve_host_env_requirements_state(
 
 
 def _sync_host_env_requirements(contract: HostEnvContract, python_path: str) -> None:
-    """Reinstall the tracked locked requirements into the canonical host env."""
     exit_code = install_requirements_group(
         root=contract.root,
         group=contract.requirements_group,

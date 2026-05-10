@@ -13,7 +13,6 @@ import shutil
 from pathlib import Path
 from typing import Dict
 from typing import List
-from typing import cast
 
 import di_effect_tooling.docs.quality.strict.cache as strict_audit_cache
 import di_effect_tooling.lint.cli.deptry as deptry_check
@@ -25,6 +24,8 @@ from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_MDFORMAT_CONFIG
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_CONFIG
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_VALE_CONFIG
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import CommandCacheContext
+from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import cache_entry_matches
+from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import repo_state_entry_matches
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import step_command
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import (
     PreflightCacheBindingSpec,
@@ -152,7 +153,6 @@ def _strict_audit_cache_hit(
     vale_config: str,
 ) -> bool:
     key = strict_audit_cache.cache_key(modes)
-    cached = cache_entries.get(key)
     repo_state = strict_audit_cache.compute_repo_state(
         root,
         modes=modes,
@@ -161,23 +161,26 @@ def _strict_audit_cache_hit(
         mdformat_config=mdformat_config,
         vale_config=vale_config,
     )
-    if (
-        isinstance(cached, dict)
-        and repo_state is not None
-        and cast(Dict[str, object], cached).get('repo_state') == repo_state
-    ):
-        return True
-    return strict_audit_cache.cache_hit(
+    if repo_state_entry_matches(
+        root,
         cache_entries,
         key=key,
-        fingerprint=strict_audit_cache.compute_fingerprint(
-            root,
-            modes=modes,
-            ruff_config=ruff_config,
-            markdownlint_config=markdownlint_config,
-            mdformat_config=mdformat_config,
-            vale_config=vale_config,
-        ),
+        scope=strict_audit_cache.repo_state_scope(modes),
+        current_state=repo_state,
+    ):
+        return True
+    fingerprint = strict_audit_cache.compute_fingerprint(
+        root,
+        modes=modes,
+        ruff_config=ruff_config,
+        markdownlint_config=markdownlint_config,
+        mdformat_config=mdformat_config,
+        vale_config=vale_config,
+    )
+    return bool(fingerprint) and cache_entry_matches(
+        cache_entries,
+        key=key,
+        fingerprint=fingerprint,
     )
 
 
@@ -188,12 +191,13 @@ def _json_rendering_repo_state_cache_hit(
     cache_context: CommandCacheContext,
 ) -> bool:
     cache_entries = cache_context.entries(root, load_entries=load_cache_entries)
-    cached = cache_entries.get(json_rendering.CACHE_KEY)
     repo_state = json_rendering.compute_json_rendering_repo_state(root, env=step_env)
-    return (
-        isinstance(cached, dict)
-        and repo_state is not None
-        and cast(Dict[str, object], cached).get('repo_state') == repo_state
+    return repo_state_entry_matches(
+        root,
+        cache_entries,
+        key=json_rendering.CACHE_KEY,
+        scope=json_rendering.json_rendering_repo_state_scope(root),
+        current_state=repo_state,
     )
 
 

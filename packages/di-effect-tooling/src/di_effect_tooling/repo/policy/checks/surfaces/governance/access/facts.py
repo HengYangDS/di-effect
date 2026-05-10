@@ -114,8 +114,6 @@ def collect_governance_fact_access_issues(root: Path) -> List[str]:
 
 @frozen
 class _GovernanceFactAccessModuleState:
-    """One immutable governance-fact access module-state snapshot."""
-
     check_hint: str
     scope_roots: Tuple[Path, ...]
     supported_suffixes: Tuple[str, ...]

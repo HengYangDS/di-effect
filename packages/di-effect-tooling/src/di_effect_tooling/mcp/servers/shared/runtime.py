@@ -124,8 +124,6 @@ def ensure_env(env: Optional[Mapping[str, str]] = None) -> Dict[str, str]:
 
 
 class _MCPCallbackArgs(Protocol):
-    """Prepared MCP callback argument shape used by server runtime routing."""
-
     root: Optional[str]
 
 

@@ -10,6 +10,7 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Dict
 from typing import Tuple
 
@@ -44,11 +45,20 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
 
 @frozen
 class _Py36CompatTypingBackportPolicy:
-    """Canonical typing-backport governance owned by python-version compatibility policy."""
-
     canonical_module: str
     disallowed_stdlib_symbols: Tuple[str, ...]
     required_dependency: str
+
+
+if TYPE_CHECKING:
+    PY36_COMPAT_EXTRA_ROOTS: Tuple[str, ...]
+    PY36_COMPAT_EXCLUDE_GLOBS: Tuple[str, ...]
+    PY36_COMPAT_DEFAULT_BASE: str
+    PY36_COMPAT_DISALLOWED_ANNOTATION_GENERICS: Tuple[str, ...]
+    PY36_COMPAT_DISALLOWED_FUNCTION_KEYWORD_CALLS: Tuple[Tuple[str, str], ...]
+    PY36_COMPAT_DISALLOWED_METHOD_CALLS: Tuple[Tuple[str, str], ...]
+    PY36_COMPAT_DISALLOWED_METHOD_KEYWORD_CALLS: Tuple[Tuple[str, str], ...]
+    PY36_COMPAT_TYPING_BACKPORT_POLICY: _Py36CompatTypingBackportPolicy
 
 
 def _as_string_pairs(raw: object) -> Tuple[Tuple[str, str], ...]:

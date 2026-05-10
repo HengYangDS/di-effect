@@ -111,7 +111,6 @@ def _as_launcher_profiles(
     launcher: str,
     field: str,
 ) -> Tuple[ToolStackLauncherProfile, ...]:
-    """Return normalized launcher profiles for one registry entry."""
     if not isinstance(raw, list):
         raise TypeError(f'Expected {field} list[dict], got {type(raw).__name__}')
     profiles: List[ToolStackLauncherProfile] = []
@@ -298,7 +297,6 @@ def _validate_tool_stack_posture(entry: ToolStackRegistryEntry) -> Tuple[str, ..
 
 
 def _as_entries(raw: object) -> Tuple[ToolStackRegistryEntry, ...]:
-    """Return normalized registry entries."""
     if not isinstance(raw, list):
         raise TypeError(f'Expected stack list, got {type(raw).__name__}')
     entries: List[ToolStackRegistryEntry] = []

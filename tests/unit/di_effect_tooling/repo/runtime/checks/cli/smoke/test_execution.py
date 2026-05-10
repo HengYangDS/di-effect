@@ -50,13 +50,13 @@ def test_should_check_version_rejects_boolean_pair() -> None:
 
 
 def test_default_jobs_large_scope_keeps_cpu_bound_worker_count(monkeypatch) -> None:  # noqa: ANN001
-    monkeypatch.setattr(module.os, 'cpu_count', lambda: 18)
+    monkeypatch.setattr(module, 'available_cpu_count', lambda fallback=1: 18)
 
     assert module._default_jobs(333) == 16  # noqa: SLF001
 
 
 def test_default_jobs_small_scope_keeps_small_cap(monkeypatch) -> None:  # noqa: ANN001
-    monkeypatch.setattr(module.os, 'cpu_count', lambda: 18)
+    monkeypatch.setattr(module, 'available_cpu_count', lambda fallback=1: 18)
 
     assert module._default_jobs(7) == 4  # noqa: SLF001
 

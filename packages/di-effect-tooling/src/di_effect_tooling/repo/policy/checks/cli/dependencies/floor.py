@@ -22,18 +22,14 @@ from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_outcome
 from di_effect_tooling.cli.reporting.presentation import section_payload
 from di_effect_tooling.cli.runtime_support.command import build_prepared_command_entrypoint
+from di_effect_tooling.repo.package.inventory.dependencies import has_minimum_version
+from di_effect_tooling.repo.package.inventory.dependencies import parse_dependency_requirement
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-try:
-    from packaging.requirements import InvalidRequirement
-    from packaging.requirements import Requirement
-except ImportError as exc:  # pragma: no cover - optional in minimal envs
-    raise SystemExit('packaging is required to validate dependency specifiers') from exc
-MIN_VERSION_OPERATORS = {'>=', '>', '==', '~=', '==='}
 app, run, _run_app = build_prepared_command_entrypoint(
     app_help='Check dependency floor coverage for tracked requirements files.',
     runner_attr='_run_dependency_floor_scan',
@@ -66,14 +62,6 @@ def _iter_requirements(path: Path) -> Iterable[str]:
         if stripped.startswith('-e '):
             continue
         yield stripped
-
-
-def _has_min_version(requirement: Requirement) -> bool:
-    if requirement.url:
-        return True
-    if not requirement.specifier:
-        return False
-    return any(spec.operator in MIN_VERSION_OPERATORS for spec in requirement.specifier)
 
 
 def _failure_report_sections(
@@ -122,11 +110,11 @@ def _run_dependency_floor_scan(_args: object = None) -> int:
         rel_path = format_path(req_file, root)
         for requirement in _iter_requirements(req_file):
             try:
-                parsed = Requirement(requirement)
-            except InvalidRequirement:
+                parsed = parse_dependency_requirement(requirement)
+            except ValueError:
                 invalid_requirements.append(f'{rel_path}: {requirement}')
                 continue
-            if not _has_min_version(parsed):
+            if not has_minimum_version(parsed):
                 missing_min_versions.append(f'{rel_path}: {requirement}')
 
     if invalid_requirements:

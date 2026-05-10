@@ -1,1 +1,0 @@
-"""Minute Bars package boundary."""

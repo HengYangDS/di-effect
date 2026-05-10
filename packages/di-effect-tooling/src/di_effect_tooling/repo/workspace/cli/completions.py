@@ -24,6 +24,7 @@ from typing import Tuple
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
+from di_effect_stdlib.runtime.parallel import available_cpu_count
 from di_effect_tooling.cli.metadata.inventory.build import build_cli_inventory
 from di_effect_tooling.cli.metadata.inventory.discovery import is_completion_cli_command_source
 from di_effect_tooling.cli.metadata.inventory.entry import CliEntry
@@ -275,7 +276,7 @@ def _resolve_jobs(entry_count: int, requested: Optional[int]) -> int:
             except ValueError:
                 value = None
     if value is None:
-        value = min(os.cpu_count() or 1, 4)
+        value = min(available_cpu_count(), 4)
     return min(max(int(value), 1), entry_count)
 
 

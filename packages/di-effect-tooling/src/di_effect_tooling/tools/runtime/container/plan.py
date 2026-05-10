@@ -196,8 +196,6 @@ def _resolve_cwd(raw: str, root: Path) -> Path:
 
 
 class _EnvFormat(dict):
-    """Strict environment formatter for plan command templates."""
-
     def __init__(self, env: Mapping[str, str]) -> None:
         super().__init__()
         self._env = env

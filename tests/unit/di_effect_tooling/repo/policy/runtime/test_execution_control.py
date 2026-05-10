@@ -6,6 +6,7 @@
 
 import pytest
 
+import di_effect_stdlib.runtime.parallel as parallel_runtime
 import di_effect_tooling.repo.policy.model.step_identity.repo.layout as layout_step_ids
 import di_effect_tooling.repo.policy.runtime.execution.control as module
 
@@ -15,8 +16,8 @@ import di_effect_tooling.repo.policy.runtime.execution.control as module
 
 
 def _set_cpu_count(monkeypatch: pytest.MonkeyPatch, value: int) -> None:
-    monkeypatch.setattr(module.os, 'cpu_count', lambda: value)
-    monkeypatch.setattr(module.os, 'sched_getaffinity', None, raising=False)
+    monkeypatch.setattr(parallel_runtime.os, 'cpu_count', lambda: value)
+    monkeypatch.setattr(parallel_runtime.os, 'sched_getaffinity', None, raising=False)
 
 
 def test_parallel_workers_auto_scales_by_mode_cpu_and_resource(
@@ -119,8 +120,13 @@ def test_parallel_worker_decision_explains_override(
 def test_parallel_workers_respect_cpu_affinity_when_available(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(module.os, 'cpu_count', lambda: 64)
-    monkeypatch.setattr(module.os, 'sched_getaffinity', lambda _pid: set(range(6)), raising=False)
+    monkeypatch.setattr(parallel_runtime.os, 'cpu_count', lambda: 64)
+    monkeypatch.setattr(
+        parallel_runtime.os,
+        'sched_getaffinity',
+        lambda _pid: set(range(6)),
+        raising=False,
+    )
 
     assert module._parallel_workers('full', 20, 'standard', {}) == 5  # noqa: SLF001
 

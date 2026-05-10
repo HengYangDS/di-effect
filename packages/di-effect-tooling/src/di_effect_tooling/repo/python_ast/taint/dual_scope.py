@@ -68,7 +68,6 @@ class DualScopeAssignmentTrackingVisitor(
         return self._secondary_scopes.current
 
     def _scope_stacks(self) -> Sequence[InheritedScopes]:
-        """Return the inherited scope stacks managed by this visitor."""
         return (self._primary_scopes, self._secondary_scopes)
 
     def _visit_with_pushed_scopes(
@@ -78,7 +77,6 @@ class DualScopeAssignmentTrackingVisitor(
         primary_mutate: Optional[Callable[[_ScopeT], None]] = None,
         secondary_mutate: Optional[Callable[[_AuxScopeT], None]] = None,
     ) -> None:
-        """Visit one node after pushing both tracked scopes with optional mutations."""
         self._primary_scopes.push(mutate=primary_mutate)
         self._secondary_scopes.push(mutate=secondary_mutate)
         self.generic_visit(node)

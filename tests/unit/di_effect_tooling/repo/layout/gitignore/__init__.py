@@ -1,1 +1,0 @@
-"""Gitignore package boundary."""

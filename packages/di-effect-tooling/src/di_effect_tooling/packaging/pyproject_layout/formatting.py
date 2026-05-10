@@ -57,14 +57,12 @@ _COMPAT_GROUPS = [
 
 
 def _require_mapping_key(project: Mapping[str, object], key: str, path: Path) -> object:
-    """Require presence of a key in a mapping."""
     if key not in project:
         raise ValueError(f'Missing project.{key} in {path}')
     return project[key]
 
 
 def _require_str(project: Mapping[str, object], key: str, path: Path) -> str:
-    """Require a non-empty string in the project table."""
     value = _require_mapping_key(project, key, path)
     if not isinstance(value, str) or not value:
         raise ValueError(f'Missing or invalid project.{key} in {path}')
@@ -72,7 +70,6 @@ def _require_str(project: Mapping[str, object], key: str, path: Path) -> str:
 
 
 def _require_string_list(value: object, *, label: str, path: Path) -> List[str]:
-    """Return one validated list of strings."""
     if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
         raise TypeError(f'Invalid {label} in {path}')
     return [str(item) for item in value]
@@ -84,7 +81,6 @@ def _require_string_mapping(
     label: str,
     path: Path,
 ) -> Mapping[str, str]:
-    """Return one validated string-to-string mapping."""
     if not isinstance(value, Mapping) or not all(
         isinstance(key, str) and isinstance(item, str) for key, item in value.items()
     ):
@@ -148,7 +144,6 @@ def _minor(title: str, indent: int = 0) -> List[str]:
 
 
 def _format_authors(authors: object) -> List[str]:  # noqa: C901
-    """Format author entries for TOML output."""
     if not isinstance(authors, list):
         raise TypeError('project.authors must be a list of tables')
     fragments: List[str] = []
@@ -317,7 +312,6 @@ def _format_scripts(scripts: Mapping[str, object]) -> List[str]:
 
 
 def _format_optional(package: str, optional_deps: Mapping[str, object]) -> List[str]:
-    """Format optional dependency sections."""
     if not optional_deps:
         return []
 
@@ -361,7 +355,6 @@ def _project_core_fields(project: Mapping[str, object], path: Path) -> Tuple[str
 
 
 def _render_readme_line(readme: object, path: Path) -> str:
-    """Render the project readme line."""
     if isinstance(readme, Mapping):
         readme_mapping = mapping_or_empty(readme)
         if 'file' not in readme_mapping or 'content-type' not in readme_mapping:
@@ -384,7 +377,6 @@ def _render_readme_line(readme: object, path: Path) -> str:
 
 
 def _render_license_line(license_value: object, path: Path) -> str:
-    """Render the project license line."""
     if isinstance(license_value, Mapping):
         license_mapping = mapping_or_empty(license_value)
         if 'text' not in license_mapping:
@@ -405,7 +397,6 @@ def _require_nested_mapping(
     *,
     table: str,
 ) -> Mapping[str, object]:
-    """Return one required nested mapping."""
     value = mapping.get(key)
     if not isinstance(value, Mapping):
         raise TypeError(f'Missing [{table}] table in {path}')

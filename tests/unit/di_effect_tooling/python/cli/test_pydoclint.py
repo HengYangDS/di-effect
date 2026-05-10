@@ -244,7 +244,7 @@ def test_run_pydoclint_replays_upstream_output_only_on_failure(
 def test_pydoclint_workers_scales_from_cpu_for_heavy_batches(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(run_pydoclint.os, 'cpu_count', lambda: 18)
+    monkeypatch.setattr(run_pydoclint, 'available_cpu_count', lambda: 18)
     monkeypatch.delenv(run_pydoclint.WORKERS_ENV, raising=False)
 
     assert run_pydoclint._pydoclint_workers(12) == 6  # noqa: SLF001
@@ -253,7 +253,7 @@ def test_pydoclint_workers_scales_from_cpu_for_heavy_batches(
 def test_pydoclint_workers_respects_env_override(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(run_pydoclint.os, 'cpu_count', lambda: 18)
+    monkeypatch.setattr(run_pydoclint, 'available_cpu_count', lambda: 18)
     monkeypatch.setenv(run_pydoclint.WORKERS_ENV, '2')
 
     assert run_pydoclint._pydoclint_workers(12) == 2  # noqa: SLF001

@@ -146,7 +146,6 @@ def _resolve_local_range(root: Path) -> str:
 
 
 def _collect_subjects(root: Path, rev_range: str, *, max_count: int = 0) -> List[Tuple[str, str]]:
-    """Collect commit subjects for a given git range."""
     command = ['git', 'log', '--format=%H%x00%s']
     if max_count:
         command.append(f'--max-count={max_count}')

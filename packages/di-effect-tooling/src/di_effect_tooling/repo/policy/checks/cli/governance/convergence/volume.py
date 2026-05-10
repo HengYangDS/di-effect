@@ -89,8 +89,6 @@ _INTEGER_VALUE_OPTIONS = {
 
 @frozen
 class _ParsedArgs:
-    """Parsed convergence-volume CLI arguments."""
-
     base_ref: str
     budget: ConvergenceBudget
     top: int

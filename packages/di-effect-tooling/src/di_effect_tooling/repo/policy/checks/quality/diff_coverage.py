@@ -10,6 +10,7 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Dict
 from typing import Tuple
 
@@ -34,20 +35,25 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'DIFF_COVERAGE_IGNORED_PREFIXES',
 )
 
+if TYPE_CHECKING:
+    DIFF_COVERAGE_DEFAULT_COVERAGE_JSON: str
+    DIFF_COVERAGE_DEFAULT_HEAD: str
+    DIFF_COVERAGE_DEFAULT_FAIL_UNDER: float
+    DIFF_COVERAGE_DEFAULT_SHOW_MISSING: bool
+    DIFF_COVERAGE_IGNORED_PREFIXES: Tuple[str, ...]
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
 def _as_string(raw: object) -> str:
-    """Return non-empty string value with fallback."""
     if not isinstance(raw, str):
         raise TypeError(f'Expected str, got {type(raw).__name__}')
     return raw.strip()
 
 
 def _as_prefix_tuple(raw: object) -> Tuple[str, ...]:
-    """Convert raw list into normalized prefix tuple."""
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
     for item in raw:

@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from typing import Callable
 from typing import Dict
 from typing import Mapping
 from typing import Optional
@@ -62,3 +63,8 @@ def preflight_cache_binding(
         default_cache_path=default_cache_path,
         cache_version=cache_version,
     )
+
+
+def fail_if_called(message: str) -> Callable[..., object]:
+    """Return a callable that fails the test when an avoided path runs."""
+    return lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError(message))

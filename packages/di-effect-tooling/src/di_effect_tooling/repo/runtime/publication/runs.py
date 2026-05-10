@@ -122,7 +122,6 @@ class RunPublication:
         latest_key: str = 'latest_path',
         archive_key: str = 'archive_path',
     ) -> Dict[str, str]:
-        """Build relative publication path fields for this run."""
         return build_publication_path_fields(
             root,
             latest_path=self.latest_path,
@@ -137,7 +136,6 @@ class RunPublication:
         payload: Mapping[str, object],
         index_entry: Mapping[str, object],
     ) -> Dict[str, object]:
-        """Publish this run from one in-memory payload."""
         write_json_mapping_publication(
             self.latest_path,
             self.archive_path,
@@ -156,7 +154,6 @@ class RunPublication:
         spec: SummaryIndexSpec,
         fields: Optional[Mapping[str, object]] = None,
     ) -> Dict[str, object]:
-        """Build one summary-derived index row for this publication."""
         summary = _summary_mapping(payload)
         entry_fields: Dict[str, object] = dict(fields or {})
         for index_key, payload_key in spec.payload_fields:
@@ -200,7 +197,6 @@ class RunPublication:
         missing_output_message: str,
         build_index_entry: Callable[[Mapping[str, object]], Mapping[str, object]],
     ) -> Dict[str, object]:
-        """Publish this run from one already-written archive payload."""
         if not self.archive_path.is_file():
             raise RuntimeError(missing_output_message.format(self.archive_path))
         _, built_index_entry = write_archived_json_mapping_publication(

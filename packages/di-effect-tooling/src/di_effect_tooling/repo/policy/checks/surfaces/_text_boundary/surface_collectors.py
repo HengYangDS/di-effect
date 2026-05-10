@@ -49,14 +49,10 @@ from .policy import load_text_boundary_usage_policy
 
 
 class _ParsedPythonFilter(Protocol):
-    """Protocol for one parsed-module eligibility predicate."""
-
     def __call__(self, module: ParsedPythonModule) -> bool: ...
 
 
 class _SourceFilter(Protocol):
-    """Protocol for one source-only eligibility predicate."""
-
     def __call__(self, source: str) -> bool: ...
 
 
@@ -124,8 +120,6 @@ def collect_retired_module_surface_issues(
 
 @frozen
 class _SurfaceCollectorsModuleState:
-    """One immutable canonical-surface collector module-state snapshot."""
-
     repo_python_scope_roots: Tuple[Path, ...]
     githook_python_scope_roots: Tuple[Path, ...]
     test_python_scope_roots: Tuple[Path, ...]

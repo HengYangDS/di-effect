@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+from typing import Set
+
 import pytest
 
 import di_effect_stdlib.runtime.parallel as parallel_module
@@ -76,3 +78,36 @@ def test_parallel_chunks_joblib(monkeypatch: pytest.MonkeyPatch) -> None:
 
     chunks = [(1, 2), (3, 4)]
     assert parallel_module.parallel_chunks(total, chunks) == [3, 7]
+
+
+def test_available_cpu_count_prefers_process_affinity(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(parallel_module.os, 'cpu_count', lambda: 64)
+    monkeypatch.setattr(
+        parallel_module.os,
+        'sched_getaffinity',
+        lambda _pid: set(range(5)),
+        raising=False,
+    )
+
+    assert parallel_module.available_cpu_count() == 5
+
+
+def test_available_cpu_count_falls_back_when_affinity_probe_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def _raise_affinity(_pid: int) -> Set[int]:
+        raise OSError('affinity unavailable')
+
+    monkeypatch.setattr(parallel_module.os, 'cpu_count', lambda: 8)
+    monkeypatch.setattr(parallel_module.os, 'sched_getaffinity', _raise_affinity, raising=False)
+
+    assert parallel_module.available_cpu_count() == 8
+
+
+def test_available_cpu_count_uses_positive_fallback_when_cpu_count_is_missing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(parallel_module.os, 'cpu_count', lambda: None)
+    monkeypatch.setattr(parallel_module.os, 'sched_getaffinity', None, raising=False)
+
+    assert parallel_module.available_cpu_count(fallback=3) == 3

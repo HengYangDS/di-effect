@@ -79,7 +79,6 @@ def _resolve_override_path(
 
 
 def _coerce_layout_mapping(data: Mapping[str, object]) -> Dict[str, str]:
-    """Validate and coerce layout override values to strings."""
     resolved: Dict[str, str] = {}
     for key, value in data.items():
         if key == 'meta' and isinstance(value, Mapping):

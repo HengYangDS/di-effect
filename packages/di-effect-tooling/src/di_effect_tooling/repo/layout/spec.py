@@ -108,7 +108,6 @@ def load_repo_layout(
 
 
 def _validate_overrides(overrides: Mapping[str, str]) -> None:
-    """Validate layout override keys."""
     for key in overrides:
         if key not in _DEFAULTS:
             raise ConfigError('Unknown layout override key', key=key)

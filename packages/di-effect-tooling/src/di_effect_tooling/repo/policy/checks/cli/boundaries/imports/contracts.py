@@ -69,27 +69,22 @@ _ENTRYPOINT_PATH = Path(__file__).resolve()
 
 
 def _package_topology_by_name() -> dict:
-    """Return package topology rows keyed by package name."""
     return load_package_topology_policy().by_name
 
 
 def _scan_roots() -> Tuple[str, ...]:
-    """Return roots scanned by the import-boundary contract."""
     return tuple(import_boundary_policy.IMPORT_BOUNDARY_SCAN_ROOTS)
 
 
 def _exempt_path_prefixes() -> Tuple[str, ...]:
-    """Return path prefixes exempt from internal import checks."""
     return tuple(import_boundary_policy.IMPORT_BOUNDARY_INTERNAL_MODULE_EXEMPT_PATH_PREFIXES)
 
 
 def _forbidden_internal_prefixes() -> Tuple[str, ...]:
-    """Return forbidden internal module prefixes."""
     return tuple(import_boundary_policy.IMPORT_BOUNDARY_FORBIDDEN_INTERNAL_MODULE_PREFIXES)
 
 
 def _forbidden_core_primitives() -> Set[str]:
-    """Return core primitive names that cannot be shadowed locally."""
     return set(
         cast(
             Tuple[str, ...],
@@ -99,12 +94,10 @@ def _forbidden_core_primitives() -> Set[str]:
 
 
 def _forbidden_module_import_rows() -> Tuple[ImportBoundaryForbiddenModuleImportContract, ...]:
-    """Return owner-bound module import prohibition rows."""
     return tuple(import_boundary_policy.IMPORT_BOUNDARY_FORBIDDEN_MODULE_IMPORT_ROWS)
 
 
 def _ordered_source_scope_rows() -> Tuple[ImportBoundarySourceScopeContract, ...]:
-    """Return source-scope rows ordered from most specific to least specific."""
     return tuple(
         sorted(
             import_boundary_policy.IMPORT_BOUNDARY_SOURCE_SCOPE_ROWS,
@@ -115,7 +108,6 @@ def _ordered_source_scope_rows() -> Tuple[ImportBoundarySourceScopeContract, ...
 
 
 def _allowed_target_packages_by_path_prefix() -> Dict[str, Set[str]]:
-    """Return allowed target packages keyed by source path prefix."""
     return {
         path_prefix: set(packages)
         for path_prefix, packages in (
@@ -125,7 +117,6 @@ def _allowed_target_packages_by_path_prefix() -> Dict[str, Set[str]]:
 
 
 def _module_internal_prefix(module: str) -> Optional[str]:
-    """Return the forbidden internal prefix matched by one module."""
     for prefix in _forbidden_internal_prefixes():
         if module == prefix or module.startswith(prefix + '.'):
             return prefix
@@ -135,7 +126,6 @@ def _module_internal_prefix(module: str) -> Optional[str]:
 def _matched_forbidden_module_import(
     module: str,
 ) -> Optional[ImportBoundaryForbiddenModuleImportContract]:
-    """Return the exact forbidden module-import row matched by one module."""
     for row in _forbidden_module_import_rows():
         row_module = str(getattr(row, 'module', '') or '')
         if module == row_module:
@@ -147,7 +137,6 @@ def _is_allowed_forbidden_module_import_path(
     rel_path: str,
     row: ImportBoundaryForbiddenModuleImportContract,
 ) -> bool:
-    """Return whether one path is allowed to import a forbidden owner-bound module."""
     return any(
         rel_path.startswith(str(prefix or ''))
         for prefix in tuple(getattr(row, 'allowed_path_prefixes', ()) or ())
@@ -155,7 +144,6 @@ def _is_allowed_forbidden_module_import_path(
 
 
 def _is_exempt_path(path: Path, root: Path) -> bool:
-    """Return whether one path is exempt from internal import checks."""
     try:
         rel = path.relative_to(root).as_posix()
     except ValueError:
@@ -164,7 +152,6 @@ def _is_exempt_path(path: Path, root: Path) -> bool:
 
 
 def _source_scope_for_relpath(rel_path: str) -> Optional[ImportBoundarySourceScopeContract]:
-    """Return the source-scope row governing one repository-relative path."""
     for row in _ordered_source_scope_rows():
         if rel_path.startswith(row.path_prefix):
             return row
@@ -175,7 +162,6 @@ def _collect_boundary_violations(  # noqa: C901
     root: Path,
     boundary_files: Optional[Iterable[Path]] = None,
 ) -> Tuple[List[str], List[str]]:
-    """Return internal-boundary and source-scope import violations."""
     internal_violations: List[str] = []
     source_scope_violations: List[str] = []
     files = (
@@ -264,7 +250,6 @@ def _non_package_parent_import_violations(
     module: str,
     lineno: int,
 ) -> List[str]:
-    """Return violations for imports that extend repository ``.py`` modules."""
     non_package_parent = resolve_non_package_parent_module_file(root, module)
     if non_package_parent is None:
         return []
@@ -275,17 +260,14 @@ def _non_package_parent_import_violations(
 
 
 def _collect_internal_module_boundary_violations(root: Path) -> List[str]:
-    """Return forbidden internal module import violations."""
     return _collect_boundary_violations(root)[0]
 
 
 def _collect_source_scope_violations(root: Path) -> List[str]:
-    """Return source-scope target package violations."""
     return _collect_boundary_violations(root)[1]
 
 
 def _collect_contract_topology_violations() -> List[str]:
-    """Return contract rows that reference unknown package topology."""
     violations: List[str] = []
     seen = set()
     topology_by_name = _package_topology_by_name()
@@ -314,7 +296,6 @@ def _failure_report_sections(
     internal_violations: List[str],
     source_scope_violations: List[str],
 ) -> List[dict]:
-    """Return structured report sections for import-boundary failures."""
     sections = [
         section_payload(
             'Summary',
@@ -361,7 +342,6 @@ def _render_failure_report(
     internal_violations: List[str],
     source_scope_violations: List[str],
 ) -> str:
-    """Render a human-facing import-boundary failure report."""
     return render_report_payload(
         'Import boundary contracts',
         _failure_report_sections(
@@ -373,7 +353,6 @@ def _render_failure_report(
 
 
 def _run_contract_check(root: Path, boundary_files: Sequence[Path]) -> int:
-    """Run import-boundary validation for resolved boundary files."""
     policy_violations = _collect_contract_topology_violations()
     internal_boundary_violations, source_scope_violations = _collect_boundary_violations(
         root,

@@ -45,7 +45,7 @@ from di_effect_tooling.repo.policy.checks.surfaces.format.template_schema import
     build_format_template_schema_report,
 )
 from di_effect_tooling.repo.runtime.artifacts.writing.json_mapping import write_json_mapping_path
-from di_effect_tooling.repo.runtime.changed_scope.repo_state import compute_globbed_repo_state
+from di_effect_tooling.repo.runtime.changed_scope.repo_state import RepoStateScope
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -170,11 +170,14 @@ def compute_compliance_report_repo_state(
     env: Optional[Mapping[str, str]] = None,
 ) -> Optional[Dict[str, str]]:
     """Return a cheap repo-state summary for compliance-report preflight cache hits."""
-    return compute_globbed_repo_state(
-        root,
+    return compliance_report_repo_state_scope(root).compute(root, env=env)
+
+
+def compliance_report_repo_state_scope(root: Path) -> RepoStateScope:
+    """Return the compliance-report repo-state scope."""
+    return RepoStateScope(
         path_globs=_compliance_report_repo_state_globs(),
         static_paths=_compliance_report_static_paths(root),
-        env=env,
     )
 
 

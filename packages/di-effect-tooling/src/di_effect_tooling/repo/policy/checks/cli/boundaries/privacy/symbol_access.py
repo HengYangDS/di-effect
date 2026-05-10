@@ -286,8 +286,6 @@ def _module_owner(module_name: str, package_roots: Dict[str, Path]) -> Optional[
 
 
 class _PackageOwnership:
-    """Fast package-owner lookup for repeated path checks."""
-
     def __init__(self, package_roots: Dict[str, Path]) -> None:
         """Build a longest-prefix package ownership index."""
         self._roots = tuple(

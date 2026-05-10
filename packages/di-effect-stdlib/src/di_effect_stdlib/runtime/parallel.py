@@ -9,6 +9,7 @@ Boundary: No distributed execution or runtime policy semantics.
 # Imports
 # ============================================================================
 
+import os
 from typing import Callable
 from typing import Iterable
 from typing import List
@@ -31,6 +32,19 @@ _JOBLIB = stdlib_optional_dependency(DEPENDENCY_JOBLIB)
 # ============================================================================
 # Public API
 # ============================================================================
+
+
+def available_cpu_count(*, fallback: int = 1) -> int:
+    """Return logical CPUs available to this process, honoring CPU affinity when exposed."""
+    affinity = getattr(os, 'sched_getaffinity', None)
+    if callable(affinity):
+        try:
+            affinity_count = len(affinity(0))
+        except (OSError, TypeError, ValueError):
+            affinity_count = 0
+        if affinity_count > 0:
+            return affinity_count
+    return os.cpu_count() or max(1, int(fallback or 1))
 
 
 def parallel_map(

@@ -112,8 +112,6 @@ def run(  # noqa: PLR0913
 
 
 class _ReleaseScaffoldArgs(Protocol):
-    """Prepared argument payload consumed by the release scaffold runner."""
-
     version: str
     release_date: Optional[str]
     last_updated: Optional[str]

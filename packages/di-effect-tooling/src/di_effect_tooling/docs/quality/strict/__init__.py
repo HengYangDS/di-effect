@@ -1,1 +1,0 @@
-"""Strict package boundary."""

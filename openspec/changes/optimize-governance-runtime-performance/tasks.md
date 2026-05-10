@@ -5,7 +5,7 @@
 ## Status
 
 - State: in_progress
-- Progress: 77/78 completed
+- Progress: 82/83 completed
 - Last Updated: 2026-05-11
 
 ---
@@ -89,6 +89,13 @@
   resource classification for policy timing and scheduling.
 - [x] 1.41 Make policy parallel worker selection respect process CPU affinity when the host exposes
   an affinity-limited CPU set.
+- [x] 1.42 Add a reusable repo-state scope contract so cache owners can keep hits across unrelated
+  `HEAD` changes when dirty-state tokens match and scoped git pathspecs show no committed changes.
+- [x] 1.43 Route strict mdformat, module-layout, import-style, pydoclint, CLI smoke, docs, test
+  suite, completions, workflow, and policy worker decisions through a shared affinity-aware CPU
+  helper.
+- [x] 1.44 Harden strict mdformat failures with a repo-wrapper hint so raw `mdformat` cannot
+  silently become the recommended recovery path.
 
 ---
 
@@ -170,6 +177,14 @@
 - [x] 2.32 Run final P13-P20 changed/full governance profiles and record the resulting timing
   baseline: changed quick 108 steps wall 27.81s step sum 61.41s cache 16/108; full quick 159 steps
   wall 85.31s step sum 138.43s cache 21/159.
+- [x] 2.33 Run focused repo-state, strict-audit preflight, dynamic worker, pydoclint, docs path,
+  CLI-smoke, and policy execution-control validation; 69 focused tests plus 12 affinity/repo-state
+  tests pass, and touched-surface ruff check passes.
+- [x] 2.34 Run final cross-HEAD cache-scope changed/full governance profiles and record the
+  resulting timing baseline: changed quick 142 steps wall 42.52s step sum 101.53s cache 20/142; full
+  quick 161 steps wall 132.78s step sum 256.13s cache 7/161. The final sweep also normalized 739
+  module-layout files after full-scope module-layout was triggered, removed scoped mypy
+  unused-config warning noise, and verified 54 focused runtime/unit tests.
 
 ---
 

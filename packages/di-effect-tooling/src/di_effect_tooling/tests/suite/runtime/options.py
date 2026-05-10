@@ -16,6 +16,7 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_stdlib.runtime.parallel import available_cpu_count
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
@@ -104,7 +105,7 @@ def apply_env_workers(args: RuntimeNamespace, evidence: EvidenceSession) -> None
     if not value:
         return
     if value.lower() == 'auto':
-        resolved = os.cpu_count() or 1
+        resolved = available_cpu_count()
         args.workers = max(1, resolved)
         evidence.emit(f'Using DI_EFFECT_TEST_WORKERS=auto -> {args.workers}')
         return

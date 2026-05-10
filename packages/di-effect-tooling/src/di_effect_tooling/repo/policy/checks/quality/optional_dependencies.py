@@ -10,6 +10,7 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Dict
 from typing import Tuple
 from typing import cast
@@ -30,6 +31,10 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'OPTIONAL_DEPENDENCIES_SOURCE_HINTS',
     'OPTIONAL_DEPENDENCIES_IGNORE_UNUSED',
 )
+
+if TYPE_CHECKING:
+    OPTIONAL_DEPENDENCIES_SOURCE_HINTS: Tuple[str, ...]
+    OPTIONAL_DEPENDENCIES_IGNORE_UNUSED: Dict[str, Tuple[str, ...]]
 
 # ============================================================================
 # Private Helpers

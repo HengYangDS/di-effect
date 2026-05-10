@@ -31,7 +31,7 @@ from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_CONFIG
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_SCOPE
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_VALE_CONFIG
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_VALE_SCOPE
-from di_effect_tooling.repo.runtime.changed_scope.repo_state import compute_globbed_repo_state
+from di_effect_tooling.repo.runtime.changed_scope.repo_state import RepoStateScope
 
 # ============================================================================
 # Types and Constants
@@ -88,13 +88,6 @@ def cache_key(modes: Sequence[str]) -> str:
     return '{}:{}'.format(_CACHE_KEY_PREFIX, ','.join(_normalize_modes(modes)))
 
 
-def cache_hit(
-    entries: Optional[Mapping[str, object]], *, key: str, fingerprint: Optional[str]
-) -> bool:
-    """Return whether strict-audit cache contains a fresh clean result."""
-    return workflow_cache.cache_entry_matches_fingerprint(entries or {}, key, fingerprint)
-
-
 def compute_fingerprint(
     root: Path,
     *,
@@ -129,10 +122,7 @@ def compute_repo_state(
 ) -> Optional[Dict[str, str]]:
     """Return a cheap repo-state summary for strict-audit cache hits."""
     selected_modes = _normalize_modes(modes)
-    state = compute_globbed_repo_state(
-        root,
-        path_globs=_repo_state_globs(selected_modes),
-    )
+    state = repo_state_scope(selected_modes).compute(root)
     if state is None:
         return None
     runtime = fingerprint_tokens(
@@ -155,6 +145,11 @@ def compute_repo_state(
     if not runtime:
         return None
     return {**state, 'runtime': runtime}
+
+
+def repo_state_scope(modes: Sequence[str]) -> RepoStateScope:
+    """Return the repo-state scope for selected strict-audit modes."""
+    return RepoStateScope(path_globs=_repo_state_globs(_normalize_modes(modes)))
 
 
 def update_strict_audit_cache(

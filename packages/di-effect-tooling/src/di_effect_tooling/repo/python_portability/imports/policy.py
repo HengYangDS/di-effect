@@ -45,8 +45,6 @@ DEFAULTS: Optional[RuntimeNamespace] = None
 
 
 class _PortabilityImportPolicyLike(Protocol):
-    """Structural view of authority import-policy data used by this module."""
-
     disallowed_runtime_modules: Tuple[str, ...]
     disallowed_stdlib_module_symbols: Tuple[Tuple[str, str], ...]
     disallowed_backports: Tuple[str, ...]
@@ -55,8 +53,6 @@ class _PortabilityImportPolicyLike(Protocol):
 
 
 class _PortabilityAuthorityLike(Protocol):
-    """Structural view of Python portability authorities used by derived state."""
-
     authority_kind: str
     canonical_module: str
     import_policy: _PortabilityImportPolicyLike

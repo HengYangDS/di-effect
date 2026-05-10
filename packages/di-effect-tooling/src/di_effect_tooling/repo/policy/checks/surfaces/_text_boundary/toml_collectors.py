@@ -124,8 +124,6 @@ def collect_test_toml_boundary_issues(
 
 @frozen
 class _TomlCollectorsModuleState:
-    """One immutable TOML collector module-state snapshot."""
-
     repo_python_scope_roots: Tuple[Path, ...]
     githook_python_scope_roots: Tuple[Path, ...]
     test_python_scope_roots: Tuple[Path, ...]
@@ -168,8 +166,6 @@ def _build_test_boundary_source_expr_matcher(
 
 
 class _TomlFileWriteVisitor(SingleScopeAssignmentTrackingVisitor[Set[str]]):
-    """Collect direct TOML file write drift issues."""
-
     def __init__(
         self,
         *,
@@ -186,7 +182,6 @@ class _TomlFileWriteVisitor(SingleScopeAssignmentTrackingVisitor[Set[str]]):
         self._allow_markers = allow_markers
 
     def _mark_targets(self, targets: Iterable[ast.AST], value: ast.AST) -> None:
-        """Mark assignment targets tainted by TOML path expressions."""
         if not _is_toml_path_expr(value, tainted_names=self.current_scope):
             return
         scope = self.current_scope
@@ -194,7 +189,6 @@ class _TomlFileWriteVisitor(SingleScopeAssignmentTrackingVisitor[Set[str]]):
             scope.update(iter_target_names(target))
 
     def _is_allowed(self, lineno: int) -> bool:
-        """Return whether one direct TOML write is explicitly allowed."""
         start = max(0, lineno - 3)
         window = '\n'.join(self._source_lines[start:lineno])
         return any(marker in window for marker in self._allow_markers)

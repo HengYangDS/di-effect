@@ -30,7 +30,6 @@ from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 
 def _validate_list_mode(args: RuntimeNamespace) -> None:
-    """Validate list-mode CLI flags."""
     if args.list_json and not args.list_gates:
         raise typer.BadParameter('--json requires --list.')
     if args.list_verbose and not args.list_gates:
@@ -38,7 +37,6 @@ def _validate_list_mode(args: RuntimeNamespace) -> None:
 
 
 def _normalize_policy_mode(raw: Optional[str]) -> Optional[str]:
-    """Normalize policy mode aliases."""
     if not raw:
         return None
     value = raw.strip().lower()
@@ -75,7 +73,6 @@ def _apply_policy_mode(args: RuntimeNamespace) -> None:
 
 
 def _normalize_section_governance_stage(raw: Optional[str]) -> Optional[str]:
-    """Normalize section-governance stage aliases."""
     if not raw:
         return None
     value = raw.strip().lower()

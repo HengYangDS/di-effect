@@ -4,13 +4,18 @@
 # Imports
 # ============================================================================
 
+from typing import TYPE_CHECKING
 from typing import Dict
+from typing import FrozenSet
 from typing import Mapping
 from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.policy.contracts.imports.boundary.model import (
     ImportBoundaryForbiddenModuleImportContract,
+)
+from di_effect_tooling.repo.policy.contracts.imports.boundary.model import (
+    ImportBoundarySourceScopeContract,
 )
 from di_effect_tooling.repo.policy.contracts.imports.boundary.ontology.relations import (
     allowed_target_node_ids,
@@ -39,6 +44,21 @@ from di_effect_tooling.repo.repo_ontology.identifiers import name_from_prefixed_
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
+
+if TYPE_CHECKING:
+    IMPORT_BOUNDARY_SCAN_ROOTS: Tuple[str, ...]
+    IMPORT_BOUNDARY_INTERNAL_MODULE_EXEMPT_PATH_PREFIXES: Tuple[str, ...]
+    IMPORT_BOUNDARY_FORBIDDEN_INTERNAL_MODULE_PREFIXES: Tuple[str, ...]
+    IMPORT_BOUNDARY_FORBIDDEN_CORE_PRIMITIVE_CLASS_NAMES: FrozenSet[str]
+    IMPORT_BOUNDARY_FORBIDDEN_MODULE_IMPORT_ROWS: Tuple[
+        ImportBoundaryForbiddenModuleImportContract,
+        ...,
+    ]
+    IMPORT_BOUNDARY_CONTRACTS_TARGET_ASSET_KIND: str
+    IMPORT_BOUNDARY_CONTRACTS_TARGET_SURFACE_ROLE: str
+    IMPORT_BOUNDARY_SOURCE_SCOPE_ROWS: Tuple[ImportBoundarySourceScopeContract, ...]
+    IMPORT_BOUNDARY_ALLOWED_TARGET_IDS_BY_PATH_PREFIX: Dict[str, Tuple[str, ...]]
+    IMPORT_BOUNDARY_ALLOWED_TARGET_PACKAGES_BY_PATH_PREFIX: Dict[str, Tuple[str, ...]]
 
 # ============================================================================
 # Public API

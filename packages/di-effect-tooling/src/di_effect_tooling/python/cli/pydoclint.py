@@ -24,6 +24,7 @@ from typing import Tuple
 
 import di_effect_tooling.repo.python.targets as python_targets
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
+from di_effect_stdlib.runtime.parallel import available_cpu_count
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -322,7 +323,6 @@ def _run_pydoclint_batches(root: Path, batches: List[List[str]]) -> int:
 
 
 def _run_pydoclint_batch(root: Path, batch: List[str]) -> dict:
-    """Run one pydoclint batch and return structured timing data."""
     started = perf_counter()
     result = run_process_command(
         [sys.executable, '-m', 'pydoclint.main', '--config', 'pyproject.toml', *batch],
@@ -338,12 +338,11 @@ def _run_pydoclint_batch(root: Path, batch: List[str]) -> dict:
 
 
 def _pydoclint_workers(batch_count: int) -> int:
-    """Return dynamic pydoclint batch parallelism."""
     count = max(1, int(batch_count or 1))
     override = _env_int(WORKERS_ENV)
     if override is not None:
         return min(count, override)
-    cpu_count = max(1, os.cpu_count() or 1)
+    cpu_count = available_cpu_count()
     return min(count, max(1, cpu_count // 3))
 
 

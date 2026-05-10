@@ -20,8 +20,6 @@ from di_effect_compat.runtime.attrs import frozen
 
 @frozen
 class _NamedReportArtifacts:
-    """Canonical artifact paths for one named report family."""
-
     prefix: str
     report_json: str
     report_markdown: Optional[str] = None
@@ -42,8 +40,6 @@ class _NamedReportArtifacts:
 
 @frozen
 class _OpenSpecArtifactDefaults:
-    """Canonical OpenSpec artifact paths."""
-
     root: str
     full_chain_drill: _NamedReportArtifacts
     mcp_smoke: _NamedReportArtifacts
@@ -54,8 +50,6 @@ class _OpenSpecArtifactDefaults:
 
 @frozen
 class _DocsArtifactDefaults:
-    """Canonical documentation artifact paths."""
-
     root: str
     html_dir: str
     linkcheck_dir: str

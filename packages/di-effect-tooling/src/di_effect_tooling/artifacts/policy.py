@@ -37,8 +37,6 @@ TOOLS_POLICY = cast('_ToolsPolicy', None)
 
 @frozen
 class _VarPolicy:
-    """Canonical var-layout policy payload."""
-
     canonical_dirs: Tuple[str, ...]
     artifact_class_dirs: Tuple[str, ...]
     artifact_subdirs: Tuple[str, ...]
@@ -56,15 +54,11 @@ class _VarPolicy:
 
 @frozen
 class _RepoPolicy:
-    """Canonical repo-artifact cleanup policy payload."""
-
     cache_patterns: Tuple[str, ...]
 
 
 @frozen
 class _ToolsPolicy:
-    """Canonical tool-state cleanup policy payload."""
-
     state_patterns: Tuple[str, ...]
     cache_patterns: Tuple[str, ...]
 

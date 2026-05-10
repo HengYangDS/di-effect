@@ -147,8 +147,6 @@ def collect_repo_lossy_external_text_issues(
 
 @frozen
 class _TextCollectorsModuleState:
-    """One immutable text collector module-state snapshot."""
-
     repo_python_scope_roots: Tuple[Path, ...]
     githook_python_scope_roots: Tuple[Path, ...]
     direct_line_read_allowed_paths: Tuple[Path, ...]
@@ -300,8 +298,6 @@ def _tainted_line_read_issue_label_for_source_expr(
 
 
 class _TextLineReadVisitor(SingleScopeLoopAssignmentTrackingVisitor[Dict[str, str]]):
-    """Collect file-backed text splitlines drift issues, including taint chains."""
-
     def __init__(
         self,
         *,
@@ -314,7 +310,6 @@ class _TextLineReadVisitor(SingleScopeLoopAssignmentTrackingVisitor[Dict[str, st
         self._module_aliases = module_aliases
 
     def _mark_targets(self, targets: Iterable[ast.AST], value: ast.AST) -> None:
-        """Mark assignment targets tainted by file-backed text reads."""
         issue_label = _tainted_line_read_issue_label_for_source_expr(
             value,
             function_aliases=self._function_aliases,
@@ -360,8 +355,6 @@ class _TextLineReadVisitor(SingleScopeLoopAssignmentTrackingVisitor[Dict[str, st
 
 
 class _DirectTextIoVisitor(SingleScopeAssignmentTrackingVisitor[Set[str]]):
-    """Collect direct text IO drift issues outside the canonical helper layer."""
-
     def __init__(
         self,
         *,
@@ -376,7 +369,6 @@ class _DirectTextIoVisitor(SingleScopeAssignmentTrackingVisitor[Set[str]]):
         self._loader_module_aliases = loader_module_aliases
 
     def _mark_targets(self, targets: Iterable[ast.AST], value: ast.AST) -> None:
-        """Mark names that resolve to the hook-side stdlib text module."""
         if not _text_module_loader_call_matcher(
             value,
             function_aliases=self._loader_function_aliases,
@@ -388,7 +380,6 @@ class _DirectTextIoVisitor(SingleScopeAssignmentTrackingVisitor[Set[str]]):
             scope.update(iter_target_names(target))
 
     def _is_canonical_text_module_expr(self, node: ast.AST) -> bool:
-        """Return whether one expression resolves to the canonical text IO module."""
         if _text_module_loader_call_matcher(
             node,
             function_aliases=self._loader_function_aliases,
@@ -418,8 +409,6 @@ class _DirectTextIoVisitor(SingleScopeAssignmentTrackingVisitor[Set[str]]):
 
 
 class _CallIssueLabelVisitor(IssueCollectingVisitor):
-    """Collect call issues from one local call-to-label resolver."""
-
     def __init__(
         self,
         *,

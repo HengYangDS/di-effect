@@ -9,7 +9,6 @@ Boundary: No doc build execution; path filtering only.
 # Imports
 # ============================================================================
 
-import os
 from pathlib import Path
 from typing import Iterable
 from typing import List
@@ -20,6 +19,7 @@ from typing import Tuple
 
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
+from di_effect_stdlib.runtime.parallel import available_cpu_count
 from di_effect_tooling.repo.layout.workspace import DOCS_DIRNAME
 from di_effect_tooling.repo.paths.docs_scope import is_ssot_doc_path
 
@@ -89,7 +89,7 @@ def resolve_worker_count(jobs: int, total: int, *, default_max: int) -> int:
     env_jobs = _read_env_jobs()
     if env_jobs is not None and env_jobs > 0:
         return min(env_jobs, total)
-    cpu_count = os.cpu_count() or 1
+    cpu_count = available_cpu_count()
     return max(1, min(default_max, cpu_count, total))
 
 

@@ -303,7 +303,6 @@ def _resolve_extra_search_paths(root: Path) -> List[str]:
 
 
 def _python_environment_search_paths() -> List[Path]:
-    """Return installed-package paths visible to the active Python runtime."""
     candidates: List[Path] = []
     for raw_path in _site_package_paths():
         path = Path(raw_path)

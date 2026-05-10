@@ -1,1 +1,0 @@
-"""Resolve Ops package boundary."""

@@ -106,8 +106,6 @@ def collect_changed_scope_access_issues(root: Path) -> List[str]:
 
 @frozen
 class _ChangedScopeAccessModuleState:
-    """One immutable changed-scope access module-state snapshot."""
-
     check_hint: str
     scope_roots: Tuple[Path, ...]
     supported_suffixes: Tuple[str, ...]

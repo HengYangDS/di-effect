@@ -166,8 +166,6 @@ def _is_disallowed_portability_path(module: str) -> bool:
 
 
 class _PortabilityImportVisitor(ast.NodeVisitor):
-    """Collect portability-import violations from one parsed Python tree."""
-
     def __init__(self, text: str, *, is_script: bool) -> None:
         self.text = text
         self.is_script = is_script
@@ -179,11 +177,9 @@ class _PortabilityImportVisitor(ast.NodeVisitor):
         self.has_inline_python_command = False
 
     def _record_hit(self, *, lineno: int) -> None:
-        """Record one violation line for the current source file."""
         _record_hit(self.hits, self.seen, lineno=lineno, text=self.text)
 
     def _record_if_module_disallowed(self, module: str, *, lineno: int) -> bool:
-        """Record one hit when a direct module import violates policy."""
         if _is_disallowed_portability_path(module):
             self._record_hit(lineno=lineno)
             return True
@@ -211,7 +207,6 @@ class _PortabilityImportVisitor(ast.NodeVisitor):
         *,
         lineno: int,
     ) -> bool:
-        """Record one hit when the module or any import target matches candidates."""
         if any(_module_matches(target, candidates) for target in combined_targets):
             self._record_hit(lineno=lineno)
             return True
@@ -227,7 +222,6 @@ class _PortabilityImportVisitor(ast.NodeVisitor):
         *,
         lineno: int,
     ) -> bool:
-        """Record one hit or short-circuit for typing import-from statements."""
         if module != 'typing':
             return False
         if any(
@@ -244,7 +238,6 @@ class _PortabilityImportVisitor(ast.NodeVisitor):
         *,
         lineno: int,
     ) -> bool:
-        """Record one hit or short-circuit for symbol-restricted import-from statements."""
         disallowed_symbols = _module_disallowed_symbols(module)
         if disallowed_symbols:
             if any(alias.name in disallowed_symbols for alias in node.names):
@@ -265,7 +258,6 @@ class _PortabilityImportVisitor(ast.NodeVisitor):
         *,
         lineno: int,
     ) -> bool:
-        """Record one hit when direct portability-path imports violate policy."""
         if any(_is_disallowed_portability_path(target) for target in combined_targets):
             self._record_hit(lineno=lineno)
             return True
@@ -281,7 +273,6 @@ class _PortabilityImportVisitor(ast.NodeVisitor):
         *,
         lineno: int,
     ) -> bool:
-        """Record one hit when script-only TOML imports are present."""
         if not self.is_script:
             return False
         return self._record_if_module_or_targets_match(

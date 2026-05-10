@@ -316,11 +316,4 @@ def _unique_candidates(candidates: Iterable[Tuple[str, Path]]) -> List[Tuple[str
 
 
 def _prefer_repo_local_chronicle_root() -> bool:
-    """Return whether Chronicle should stay inside the active checkout root.
-
-    Notes:
-        Docker gate containers mount the task worktree at ``/workspace`` but may not
-        expose the primary checkout root. Redirecting Chronicle output to the primary
-        worktree in that environment would escape the mounted filesystem and fail.
-    """
     return str(os.environ.get('DI_EFFECT_IN_DOCKER_GATE') or '').strip() == '1'

@@ -12,6 +12,7 @@ import di_effect_tooling.docs.quality.strict.cache as strict_audit_cache
 import di_effect_tooling.repo.policy.checks.surfaces.rendering.json as json_rendering
 import di_effect_tooling.repo.policy.runtime.preflight.quality.checks as module
 from tests._json import write_json_mapping_file
+from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import fail_if_called
 from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import preflight_cache_env
 from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import (
     write_preflight_cache_hit,
@@ -79,9 +80,7 @@ def test_strict_audits_preflight_repo_state_hit_avoids_full_fingerprint(
     monkeypatch.setattr(
         strict_audit_cache,
         'compute_fingerprint',
-        lambda *_args, **_kwargs: (_ for _ in ()).throw(
-            AssertionError('strict audit fingerprint should not run on repo-state hit')
-        ),
+        fail_if_called('strict audit fingerprint should not run on repo-state hit'),
     )
 
     assert module.strict_audits_preflight_cache_hit(
@@ -166,9 +165,7 @@ def test_json_rendering_preflight_repo_state_hit_avoids_full_fingerprint(
     monkeypatch.setattr(
         json_rendering,
         'compute_json_rendering_fingerprint',
-        lambda _root, **_kwargs: (_ for _ in ()).throw(
-            AssertionError('JSON-rendering fingerprint should not run on repo-state hit')
-        ),
+        fail_if_called('JSON-rendering fingerprint should not run on repo-state hit'),
     )
 
     assert module.json_rendering_preflight_cache_hit(

@@ -66,5 +66,4 @@ class SingleScopeLoopAssignmentTrackingVisitor(LoopAssignmentTrackingVisitor, Ge
         return self._tracked_scopes.current
 
     def _scope_stacks(self) -> Sequence[InheritedScopes]:
-        """Return the inherited scope stacks managed by this visitor."""
         return (self._tracked_scopes,)

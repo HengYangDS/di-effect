@@ -224,7 +224,6 @@ def _replace_placeholders(value: object, sample_values: Dict[str, str]) -> objec
 
 def _replace_placeholder_string(text: str, sample_values: Dict[str, str]) -> str:
     def _replace(match: re.Match) -> str:
-        """Handle the replace helper logic."""
         key = match.group(1)
         return sample_values.get(key, match.group(0))
 

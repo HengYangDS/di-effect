@@ -1,1 +1,0 @@
-"""Githooks package boundary."""

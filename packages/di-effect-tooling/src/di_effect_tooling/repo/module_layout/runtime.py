@@ -22,6 +22,7 @@ from typing import Sequence
 from typing import Tuple
 
 from di_effect_stdlib.config.env import get_env_bool
+from di_effect_stdlib.runtime.parallel import available_cpu_count
 from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.output import emit_report
@@ -215,7 +216,6 @@ def _collect_file_results(
     warnings: List[Tuple[Path, List[str]]],
     merge_messages: Callable[[List[Tuple[Path, List[str]]], Path, List[str]], None],
 ) -> None:
-    """Collect file-local module-layout results using dynamic process chunks when viable."""
     workers = _module_layout_file_workers(len(paths))
     context = _fork_process_context()
     if workers <= 1 or context is None:
@@ -259,7 +259,6 @@ def _collect_file_results_serial(
     check_file_fn: Callable[..., Tuple[List[str], List[str]]],
     merge_messages: Callable[[List[Tuple[Path, List[str]]], Path, List[str]], None],
 ) -> None:
-    """Collect file-local module-layout results in the current process."""
     for path in paths:
         try:
             issues, warn = check_file_fn(root, path, schema, targeted=targeted)
@@ -281,7 +280,6 @@ def _collect_file_results_serial(
 def _collect_file_result_chunk(
     args: Tuple[str, dict, Tuple[str, ...], bool],
 ) -> List[Tuple[str, Tuple[str, ...], Tuple[str, ...], Tuple[str, ...]]]:
-    """Return module-layout file-local results for one process-owned chunk."""
     root_text, schema, path_texts, targeted = args
     root = Path(root_text)
     rows: List[Tuple[str, Tuple[str, ...], Tuple[str, ...], Tuple[str, ...]]] = []
@@ -301,14 +299,13 @@ def _collect_file_result_chunk(
 
 
 def _module_layout_file_workers(file_count: int) -> int:
-    """Return dynamic process worker count for full module-layout file checks."""
     count = max(0, int(file_count or 0))
     if count <= _MODULE_LAYOUT_PARALLEL_THRESHOLD:
         return 1
     override = _env_int('DI_EFFECT_MODULE_LAYOUT_JOBS')
     if override is not None:
         return min(count, max(1, override))
-    cpu_count = max(1, os.cpu_count() or 1)
+    cpu_count = available_cpu_count()
     return min(count, max(1, cpu_count // 3))
 
 
@@ -330,7 +327,6 @@ def _chunk_paths(paths: Sequence[Path], *, chunk_count: int) -> List[List[Path]]
 
 
 def _open_process_pool(*, workers: int, context: BaseContext) -> ProcessPoolExecutor:
-    """Return a process pool using fork context on runtimes that support it."""
     return ProcessPoolExecutor(max_workers=workers, mp_context=context)
 
 

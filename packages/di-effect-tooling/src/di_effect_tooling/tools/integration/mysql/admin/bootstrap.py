@@ -45,8 +45,6 @@ _DEFAULT_SLEEP_SECONDS = 2.0
 
 
 class _MySqlCursor(Protocol):
-    """Minimal cursor shape used by the MySQL bootstrap routine."""
-
     def __enter__(self) -> '_MySqlCursor':
         """Enter cursor context."""
         ...
@@ -61,8 +59,6 @@ class _MySqlCursor(Protocol):
 
 
 class _MySqlConnection(Protocol):
-    """Minimal connection shape used by the MySQL bootstrap routine."""
-
     def cursor(self) -> _MySqlCursor:
         """Open one cursor."""
         ...

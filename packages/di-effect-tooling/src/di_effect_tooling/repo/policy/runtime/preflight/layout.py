@@ -20,10 +20,10 @@ from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
 from di_effect_tooling.repo.module.import_surface import resolve_module_file
 from di_effect_tooling.repo.module_layout.checker import check_file
 from di_effect_tooling.repo.module_layout.checker import load_schema as load_module_layout_schema
-from di_effect_tooling.runtime.shape import mapping_or_empty
 
 from .cache_hits.core import cache_entry_matches
 from .cache_hits.core import env_mapping_enabled
+from .cache_hits.core import repo_state_entry_matches
 from .cache_hits.core import resolve_bound_cache_entries
 from .cache_hits.entrypoints import resolve_probe_payload
 from .cache_hits.model import PythonEntryPointProbeSpec
@@ -71,7 +71,6 @@ def module_layout_preflight_cache_hit(
         binding=_MODULE_LAYOUT_PROBE.binding,
         load_entries=load_cache_entries,
     )
-    cached = mapping_or_empty(cache_entries.get(module_layout_cache.CACHE_KEY))
     policy_paths = _module_layout_policy_input_paths()
     repo_state = module_layout_cache.compute_repo_state(
         root,
@@ -81,7 +80,18 @@ def module_layout_preflight_cache_hit(
         policy_paths=policy_paths,
         env=step_env,
     )
-    if repo_state is not None and cached.get('repo_state') == repo_state:
+    if repo_state_entry_matches(
+        root,
+        cache_entries,
+        key=module_layout_cache.CACHE_KEY,
+        scope=module_layout_cache.repo_state_scope(
+            schema,
+            command_path=entrypoint_path,
+            schema_path=schema_path,
+            policy_paths=policy_paths,
+        ),
+        current_state=repo_state,
+    ):
         return True
     target_files = module_layout_runtime.resolve_targets(root, schema)
     fingerprint = module_layout_cache.compute_fingerprint(

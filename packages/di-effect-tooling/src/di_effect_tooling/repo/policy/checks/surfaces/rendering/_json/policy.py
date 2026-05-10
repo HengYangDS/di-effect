@@ -10,7 +10,9 @@ Boundary: parse policy file with strict validation only.
 # ============================================================================
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Dict
+from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_bool_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_string_fields
@@ -33,6 +35,13 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'JSON_RENDERING_FORBIDDEN_KEYWORD',
     'JSON_RENDERING_FORBIDDEN_BOOL',
 )
+
+if TYPE_CHECKING:
+    JSON_RENDERING_SCAN_ROOTS: Tuple[str, ...]
+    JSON_RENDERING_SCAN_SUFFIXES: Tuple[str, ...]
+    JSON_RENDERING_ALLOWED_PATHS: Tuple[str, ...]
+    JSON_RENDERING_FORBIDDEN_KEYWORD: str
+    JSON_RENDERING_FORBIDDEN_BOOL: bool
 
 # ============================================================================
 # Private Helpers

@@ -31,5 +31,4 @@ class IssueCollectingVisitor(ast.NodeVisitor):
         return list(self._issues)
 
     def _record_issue(self, *, lineno: int, issue_label: str) -> None:
-        """Append one normalized issue entry."""
         self._issues.append(f'{self._rel_path}:{lineno}: {issue_label}')

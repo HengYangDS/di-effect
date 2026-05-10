@@ -68,7 +68,7 @@ from di_effect_tooling.repo.runtime.artifacts.sync import json_document_artifact
 from di_effect_tooling.repo.runtime.artifacts.sync import resolve_artifact_path
 from di_effect_tooling.repo.runtime.artifacts.sync import text_artifact_projection
 from di_effect_tooling.repo.runtime.artifacts.sync import write_artifact_projections
-from di_effect_tooling.repo.runtime.changed_scope.repo_state import compute_globbed_repo_state
+from di_effect_tooling.repo.runtime.changed_scope.repo_state import RepoStateScope
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.tool_stack.catalog import TOOL_STACK_REGISTRY
 from di_effect_tooling.repo.tool_stack.runtime_surface import TOOL_STACK_LAUNCHER_KINDS
@@ -97,6 +97,10 @@ _ROOT_COMPONENT_BUILDERS = (
         'collect_external_quality_tool_inventory',
         collect_external_quality_tool_inventory,
     ),
+)
+QUALITY_TOOL_INVENTORY_REPO_STATE_SCOPE = RepoStateScope(
+    path_globs=('**',),
+    exclude_globs=('var/**',),
 )
 
 # ============================================================================
@@ -187,12 +191,7 @@ def compute_quality_tool_inventory_repo_state(
     env: Optional[Mapping[str, str]] = None,
 ) -> Optional[Dict[str, str]]:
     """Return a cheap repo-state summary for quality-inventory preflight cache hits."""
-    return compute_globbed_repo_state(
-        root,
-        path_globs=('**',),
-        exclude_globs=('var/**',),
-        env=env,
-    )
+    return QUALITY_TOOL_INVENTORY_REPO_STATE_SCOPE.compute(root, env=env)
 
 
 def check_quality_tool_inventory_artifacts(

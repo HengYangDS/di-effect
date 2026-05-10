@@ -198,7 +198,6 @@ def _resolve_contract_root(root: Optional[Path]) -> Path:
 def _load_pixi_environment_baseline(
     manifest_path: Path, *, env_name: str
 ) -> PixiEnvironmentBaseline:
-    """Load one pixi workspace baseline from the tracked manifest."""
     payload = _load_pixi_manifest_payload(manifest_path)
     workspace_name = _extract_workspace_name(payload, manifest_path)
     environment_names = _extract_environment_names(payload, manifest_path)
@@ -383,7 +382,6 @@ def _extract_optional_python_version(
 
 
 def _extract_python_version(dependencies: Dict[str, object], manifest_path: Path) -> str:
-    """Return the normalized Python version from one pixi dependency table."""
     raw_python = dependencies.get('python')
     if raw_python is None:
         message = f'Pixi manifest missing python dependency: {manifest_path}'
@@ -406,7 +404,6 @@ def _extract_python_version(dependencies: Dict[str, object], manifest_path: Path
 
 
 def _require_non_empty_string(value: object, *, key: str) -> str:
-    """Return one non-empty string value."""
     message = f'{key} must be a non-empty string.'
     if not isinstance(value, str):
         raise TypeError(message)
@@ -417,7 +414,6 @@ def _require_non_empty_string(value: object, *, key: str) -> str:
 
 
 def _optional_string_tuple(value: object, *, key: str) -> Tuple[str, ...]:
-    """Return one optional tuple of unique non-empty strings."""
     if value is None:
         return ()
     if not isinstance(value, list):

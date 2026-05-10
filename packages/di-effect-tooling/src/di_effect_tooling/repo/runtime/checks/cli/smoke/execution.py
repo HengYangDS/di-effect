@@ -19,6 +19,7 @@ from typing import List
 from typing import Optional
 from typing import Tuple
 
+from di_effect_stdlib.runtime.parallel import available_cpu_count
 from di_effect_tooling.cli.metadata.inventory.entry import CliEntry
 from di_effect_tooling.cli.metadata.smoke_cache import cache_entry_key
 from di_effect_tooling.cli.metadata.smoke_cache import cache_hit
@@ -274,7 +275,6 @@ def _collect_results(
 
 
 def _annotate_worker_telemetry(timings: List[Timing], *, jobs: int) -> None:
-    """Attach run-level worker telemetry to entry timings."""
     worker_count = max(1, int(jobs or 1))
     for timing in timings:
         timing['workers'] = worker_count
@@ -295,7 +295,7 @@ def _env_int(name: str) -> Optional[int]:
 
 
 def _default_jobs(entry_count: int) -> int:
-    cpu_count = max(1, os.cpu_count() or (SMOKE_JOB_LIMIT_SMALL + SMOKE_JOB_CPU_RESERVE))
+    cpu_count = available_cpu_count(fallback=SMOKE_JOB_LIMIT_SMALL + SMOKE_JOB_CPU_RESERVE)
     available_workers = max(1, cpu_count - SMOKE_JOB_CPU_RESERVE)
     if entry_count < SMOKE_JOB_TIER_SMALL:
         return min(SMOKE_JOB_LIMIT_SMALL, available_workers)

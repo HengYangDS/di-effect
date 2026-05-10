@@ -425,8 +425,6 @@ def render_markdown(payload: Dict[str, object]) -> str:
 
 @frozen
 class _DrillArtifacts:
-    """Artifact paths produced or referenced by one full-chain drill run."""
-
     output_json: str
     output_markdown: str
     mcp_smoke_json: str

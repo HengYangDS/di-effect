@@ -182,7 +182,7 @@ def check_file(
         context=context,
     )
 
-    if not docstring_present(tree):
+    if context != 'package_boundary' and not docstring_present(tree):
         issues.append('Missing module docstring')
 
     issues.extend(docstring_format_violations(tree, context))
@@ -248,7 +248,6 @@ def check_file(
 
 
 def _promoted_context(schema: dict, context: str, tree: ast.Module) -> str:
-    """Return context promoted by executable module surfaces."""
     typer_promoted = promote_context_for_typer_surface(schema, context)
     if typer_promoted and has_typer_surface(tree):
         return typer_promoted
@@ -270,7 +269,6 @@ def _definition_surface_violations(
     targeted: bool,
     exports_policy: str,
 ) -> List[str]:
-    """Return definition and export-surface violations for one module."""
     _ = exports_policy
     issues: List[str] = []
     issues.extend(empty_export_shell_violations(tree, context))
@@ -298,7 +296,6 @@ def _divider_structure_violations(
     targeted: bool,
     exports_policy: str,
 ) -> List[str]:
-    """Return section-divider and section-placement violations for one module."""
     issues = divider_pair_violations(lines)
     issues.extend(divider_spacing_violations(lines, tree))
     issues.extend(empty_section_violations(lines, tree=tree, context=context))
@@ -320,7 +317,6 @@ def _export_contract_violations(
     lines: List[str],
     exports_policy: str,
 ) -> List[str]:
-    """Return legacy explicit export-contract violations for one module."""
     _ = exports_policy
     issues: List[str] = []
     if all_assign_line(tree) is not None:

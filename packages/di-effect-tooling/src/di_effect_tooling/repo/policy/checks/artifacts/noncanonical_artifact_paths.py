@@ -10,7 +10,9 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Dict
+from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_int_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_path_fields
@@ -35,13 +37,19 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'NONCANONICAL_ARTIFACT_PATHS_DEFAULT_CACHE_PATH',
 )
 
+if TYPE_CHECKING:
+    NONCANONICAL_ARTIFACT_PATHS_MARKERS: Tuple[str, ...]
+    NONCANONICAL_ARTIFACT_PATHS_CACHE_ENV: str
+    NONCANONICAL_ARTIFACT_PATHS_CACHE_PATH_ENV: str
+    NONCANONICAL_ARTIFACT_PATHS_CACHE_VERSION: int
+    NONCANONICAL_ARTIFACT_PATHS_DEFAULT_CACHE_PATH: str
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
 def _apply_payload(namespace: Dict[str, object], payload: object) -> None:
-    """Apply loaded policy payload to module globals."""
     module_globals = namespace
     payload_mapping = mapping_or_empty(payload)
     markers = mapping_or_empty(payload_mapping.get('markers'))

@@ -1,1 +1,0 @@
-"""Openspec Changed package boundary."""

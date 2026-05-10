@@ -1,1 +1,0 @@
-"""Kinds package boundary."""

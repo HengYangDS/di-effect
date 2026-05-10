@@ -147,7 +147,6 @@ def load_repo_ontology_strict(root: Optional[Path] = None) -> RepoOntology:
 
 
 def _load_toml_table(path: Path) -> Dict[str, object]:
-    """Load one TOML file as a table payload."""
     try:
         return load_toml_mapping(path, encoding='utf-8')
     except FileNotFoundError:
@@ -159,7 +158,6 @@ def _load_toml_table(path: Path) -> Dict[str, object]:
 
 
 def _table_rows(raw: object, *, field: str) -> Tuple[Dict[str, object], ...]:
-    """Return one tuple of TOML table rows."""
     if not isinstance(raw, list):
         raise TypeError(f'RepoOS field `{field}` must be a list[table]')
     rows = []
@@ -171,7 +169,6 @@ def _table_rows(raw: object, *, field: str) -> Tuple[Dict[str, object], ...]:
 
 
 def _required_string(raw: object, *, field: str) -> str:
-    """Return one required normalized string."""
     if not isinstance(raw, str):
         raise TypeError(f'RepoOS field `{field}` must be a string')
     value = raw.strip()
@@ -190,7 +187,6 @@ def _string_tuple(
     field: str,
     normalize_paths: bool = False,
 ) -> Tuple[str, ...]:
-    """Return one normalized tuple of strings."""
     if not isinstance(raw, list):
         raise TypeError(f'RepoOS field `{field}` must be a list[str]')
     values = []
@@ -269,7 +265,6 @@ def _infer_stop_kind(value: str) -> str:
 
 
 def _string_keyed_table(raw: object, *, field: str) -> Dict[str, object]:
-    """Return one string-keyed TOML table."""
     if not isinstance(raw, dict):
         raise TypeError(f'RepoOS field `{field}` must be a table')
     values: Dict[str, object] = {}

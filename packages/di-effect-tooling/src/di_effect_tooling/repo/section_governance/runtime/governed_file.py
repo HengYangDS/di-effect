@@ -189,8 +189,6 @@ def analyze_file(
 
 @frozen
 class _SectionAudit:
-    """Normalized section-governance audit payload."""
-
     section_blocks: int
     issues: Tuple[IssueRecord, ...]
 

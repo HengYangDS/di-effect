@@ -10,7 +10,7 @@ def context_exports_policy(policy: dict, context: str) -> str:
 
     Export sections and ``__all__`` declarations are legacy shell machinery in this
     repository. Concrete modules expose behavior by their definitions; package
-    boundaries stay docstring-only.
+    boundaries stay runtime-free.
     """
     _ = (policy, context)
     return 'forbidden'

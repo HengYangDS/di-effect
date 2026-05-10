@@ -94,6 +94,7 @@ def test_run_mypy_includes_python_version_flag(
         '--no-incremental',
         '--python-version',
         '3.8',
+        '--no-warn-unused-configs',
         'packages/demo.py',
     ]
     assert captured['kwargs'] == {}
@@ -132,6 +133,7 @@ def test_run_mypy_uses_policy_cache_as_incremental_owner(
             '--no-incremental',
             '--python-version',
             '3.8',
+            '--no-warn-unused-configs',
             'packages/demo.py',
         ],
     ]

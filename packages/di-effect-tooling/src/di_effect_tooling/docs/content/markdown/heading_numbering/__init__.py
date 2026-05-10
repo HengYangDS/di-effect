@@ -1,1 +1,0 @@
-"""Heading Numbering package boundary."""

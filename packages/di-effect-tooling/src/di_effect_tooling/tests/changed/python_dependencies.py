@@ -40,8 +40,6 @@ _DYNAMIC_IMPORT_FUNCTION_NAMES = {'__import__', 'import_module'}
 
 @frozen
 class _PythonDependencyNode:
-    """One Python node participating in changed-test dependency inference."""
-
     rel_path: str
     module_name: str
     package_context: str

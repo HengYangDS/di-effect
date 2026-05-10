@@ -126,8 +126,6 @@ def collect_test_json_boundary_issues(
 
 @frozen
 class _JsonCollectorsModuleState:
-    """One immutable JSON collector module-state snapshot."""
-
     repo_python_scope_roots: Tuple[Path, ...]
     githook_python_scope_roots: Tuple[Path, ...]
     test_python_scope_roots: Tuple[Path, ...]
@@ -201,8 +199,6 @@ def _is_file_open_call(node: ast.AST) -> bool:
 
 
 class _JsonFileWriteVisitor(DualScopeAssignmentTrackingVisitor[Set[str], Set[str]]):
-    """Collect repo-side direct JSON file write drift issues."""
-
     def __init__(
         self,
         *,
@@ -231,7 +227,6 @@ class _JsonFileWriteVisitor(DualScopeAssignmentTrackingVisitor[Set[str], Set[str
         )
 
     def _mark_targets(self, targets: Iterable[ast.AST], value: ast.AST) -> None:
-        """Mark assignment targets tainted by serialized text or file handles."""
         serialized_scope = self.current_primary_scope
         if self._serialized_expr_matcher(
             value,
@@ -248,7 +243,6 @@ class _JsonFileWriteVisitor(DualScopeAssignmentTrackingVisitor[Set[str], Set[str
                 handle_scope.add(name)
 
     def _visit_with_scope(self, node: ast.AST) -> None:
-        """Visit one ``with`` body with file-handle bindings added to the child scope."""
         extra_handles = set(
             iter_with_optional_target_names(
                 node,

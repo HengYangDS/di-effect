@@ -24,6 +24,7 @@ from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import Cac
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import (
     PreflightCacheBindingSpec,
 )
+from di_effect_tooling.repo.runtime.changed_scope.repo_state import RepoStateScope
 
 # ============================================================================
 # Types and Constants
@@ -189,6 +190,29 @@ def cache_entry_matches(
     return cached_mapping.get('outputs') == outputs
 
 
+def repo_state_entry_matches(
+    root: Path,
+    entries: Mapping[str, object],
+    *,
+    key: str,
+    scope: RepoStateScope,
+    current_state: Optional[Mapping[str, str]],
+    outputs: object = _UNSET,
+) -> bool:
+    """Return whether one cached entry matches a declared repo-state scope."""
+    if current_state is None:
+        return False
+    cached = entries.get(key, {})
+    if not isinstance(cached, Mapping):
+        return False
+    cached_mapping = cast(Dict[str, object], cached)
+    if not scope.hit(root, cached_mapping.get('repo_state'), current_state):
+        return False
+    if outputs is _UNSET:
+        return True
+    return cached_mapping.get('outputs') == outputs
+
+
 def bound_cache_entry_matches(
     root: Path,
     step_env: Dict[str, str],
@@ -226,7 +250,6 @@ def _load_cache_entries_for_run(
     version: Optional[int],
     load_entries: CacheEntriesLoader,
 ) -> Dict[str, object]:
-    """Load cache entries once per stable cache file state in this process."""
     token = _cache_entries_token(path, version=version, load_entries=load_entries)
     with _CACHE_ENTRIES_LOCK:
         cached = _CACHE_ENTRIES_BY_TOKEN.get(token)

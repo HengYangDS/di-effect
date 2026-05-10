@@ -53,7 +53,6 @@ _MODULE_LAYOUT_PACKAGE_ROOT = Path(module_layout_runtime.__file__).resolve().par
 
 
 def _module_layout_policy_input_paths() -> List[Path]:
-    """Return module-layout implementation files that influence cache correctness."""
     paths = {
         Path(check_file.__code__.co_filename).resolve(),
         Path(module_layout_normalization.__file__).resolve(),

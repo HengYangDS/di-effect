@@ -50,8 +50,6 @@ CHECK_HINT = 'define canonical TypeVars in types.py and import them instead of r
 
 @frozen
 class _Violation:
-    """Violation."""
-
     file: Path
     line: int
     name: str

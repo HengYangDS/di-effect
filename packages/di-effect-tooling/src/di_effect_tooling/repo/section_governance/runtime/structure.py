@@ -65,8 +65,6 @@ class IssueRecord:
 
 @frozen
 class _Divider:
-    """Divider metadata."""
-
     indent: str
     prefix: str
     char: str
@@ -75,8 +73,6 @@ class _Divider:
 
 @frozen
 class _SectionStructureScan:
-    """Single-pass structural scan result."""
-
     blocks: Tuple[SectionBlock, ...]
     issues: Tuple[IssueRecord, ...]
 

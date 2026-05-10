@@ -98,8 +98,6 @@ DETAILS_OPTION = '--details'
 
 @frozen
 class _ParsedArgs:
-    """Normalized CLI arguments for the skill-activation guidance check."""
-
     use_changed_scope: bool
     governance_facts_manifest: Optional[str]
     working_tree_scope: bool

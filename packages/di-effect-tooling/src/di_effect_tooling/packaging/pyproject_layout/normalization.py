@@ -88,7 +88,6 @@ def render_pyproject(path: Path, internal_order: Sequence[str]) -> str:
 
 
 def _load_toml(path: Path) -> Dict[str, object]:
-    """Load TOML data from a file."""
     try:
         return load_toml_mapping(path, encoding='utf-8')
     except (OSError, TypeError, ValueError) as exc:
@@ -200,7 +199,6 @@ def _append_after_last_known(
 
 
 def _project_table(data: Mapping[str, object], path: Path) -> Dict[str, object]:
-    """Return the project table from a pyproject payload."""
     if 'project' not in data:
         raise TypeError(f'Missing [project] table in {path}')
     project = data['project']

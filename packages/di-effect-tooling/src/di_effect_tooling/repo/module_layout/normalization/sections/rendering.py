@@ -91,7 +91,6 @@ def render_sections(
 
 
 def _reattach_decorator_blocks(lines: List[str]) -> List[str]:
-    """Remove blank gaps that make a top-level decorator block no longer bind."""
     output: List[str] = []
     idx = 0
     while idx < len(lines):

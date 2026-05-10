@@ -250,8 +250,6 @@ def export_submit_branch(
 
 @frozen
 class _PreparedTaskBranchReplay:
-    """Prepared replay context shared by local landing and submit export."""
-
     source_branch: str
     integration_branch: str
     integration_worktree_branch: str

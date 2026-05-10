@@ -411,7 +411,6 @@ def _resolve_gitlab_validator_backend(
     npx_resolver: Optional[Callable[..., Optional[Sequence[str]]]] = None,
     auth_checker: Optional[Callable[[Optional[Path]], bool]] = None,
 ) -> str:
-    """Resolve one requested backend into a concrete validator token."""
     normalized = str(requested or '').strip().lower() or 'auto'
     if normalized not in _VALID_GITLAB_VALIDATORS:
         raise ValueError('validator must be one of: auto, glab, gitlab-ci-local, none')

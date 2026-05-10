@@ -144,8 +144,6 @@ def _find_schema(
 
 
 class _MachineDocSchemaValidationError(ValueError):
-    """Raised when a machine document fails schema validation."""
-
     def __init__(self, message: str) -> None:
         super().__init__(message)
         self.message = str(message)

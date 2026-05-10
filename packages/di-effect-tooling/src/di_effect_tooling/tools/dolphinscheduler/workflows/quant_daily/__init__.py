@@ -1,1 +1,0 @@
-"""Quant Daily package boundary."""

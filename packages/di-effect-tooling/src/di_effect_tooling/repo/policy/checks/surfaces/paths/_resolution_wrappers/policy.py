@@ -12,6 +12,7 @@ Boundary: parse policy file with strict validation only.
 from datetime import date
 from datetime import timedelta
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Dict
 from typing import Mapping
 from typing import Tuple
@@ -62,6 +63,19 @@ class PathResolutionWrapperException:
     expires_on: date
 
 
+if TYPE_CHECKING:
+    PATH_RESOLUTION_WRAPPER_SCAN_ROOTS: Tuple[str, ...]
+    PATH_RESOLUTION_WRAPPER_SCAN_SUFFIXES: Tuple[str, ...]
+    PATH_RESOLUTION_WRAPPER_EXCLUDE_PATHS: Tuple[str, ...]
+    PATH_RESOLUTION_WRAPPER_RESOLVER_NAMES: Tuple[str, ...]
+    PATH_RESOLUTION_WRAPPER_EXCEPTION_REVIEW_WINDOW_DAYS: int
+    PATH_RESOLUTION_WRAPPER_ALLOWED_WRAPPER_EXCEPTIONS: Tuple[
+        PathResolutionWrapperException,
+        ...,
+    ]
+    PATH_RESOLUTION_WRAPPER_ALLOWED_WRAPPERS: Tuple[str, ...]
+    PATH_RESOLUTION_WRAPPER_FAIL_ON_STALE_ALLOWLIST: bool
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -76,7 +90,6 @@ def _as_iso_date(raw: object, *, label: str) -> date:
 
 
 def _parse_wrapper_token(raw: object, *, label: str) -> str:
-    """Parse one wrapper token in ``path:function_name`` format."""
     token = require_string(raw, field=label)
     if ':' not in token:
         raise ValueError(f'{label} entries must use path:function_name format')

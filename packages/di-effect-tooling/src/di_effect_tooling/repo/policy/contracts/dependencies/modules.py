@@ -253,8 +253,6 @@ def _resolved_allowed_target_ids(
 
 @frozen
 class _SourceModuleContext:
-    """Resolved source-module dependency context for one governed file."""
-
     rel: str
     source_scope: ModuleDependencyContract
     allowed_target_ids: Set[str]
@@ -262,16 +260,12 @@ class _SourceModuleContext:
 
 @frozen
 class _TargetModuleContext:
-    """Resolved target-module dependency context for one import target."""
-
     target_module: str
     target_assembly: Optional[str]
     target_scope: Optional[ModuleDependencyContract]
 
 
 class _ModuleDependencyScanContext:
-    """Per-run caches for module dependency contract scans."""
-
     def __init__(
         self,
         *,

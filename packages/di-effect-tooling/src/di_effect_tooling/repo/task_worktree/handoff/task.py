@@ -121,8 +121,6 @@ def handoff_dirty_task_worktree(  # noqa: PLR0913
 
 @frozen
 class _DirtyTaskHandoffSource:
-    """Resolved source context for dirty task-worktree handoff."""
-
     status: PrimaryWorktreeStatus
     primary_root: Path
     source_branch: str
@@ -132,8 +130,6 @@ class _DirtyTaskHandoffSource:
 
 @frozen
 class _DirtyTaskHandoffTarget:
-    """Prepared target context for dirty task-worktree handoff."""
-
     task_branch: str
     worktree_path: Path
     bootstrap: TaskWorktreeBootstrapResult

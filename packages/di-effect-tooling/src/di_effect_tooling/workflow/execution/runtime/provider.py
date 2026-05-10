@@ -112,7 +112,6 @@ def runtime_provider_capabilities(runtime_provider: str) -> Dict[str, object]:
 
 
 def _normalize_runtime_provider_name(value: str) -> str:
-    """Normalize and validate a runtime provider token."""
     token = str(value or '').strip().lower()
     if not token:
         raise ConfigError('Empty runtime provider value', key='runtime_provider')
@@ -127,7 +126,6 @@ def _normalize_runtime_provider_name(value: str) -> str:
 
 
 def _normalize_runtime_provider_token(value: str) -> str:
-    """Normalize runtime provider token without allow-list validation."""
     token = str(value or '').strip().lower()
     if not token:
         raise ConfigError('Empty runtime provider value', key='runtime_provider')

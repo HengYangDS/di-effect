@@ -315,58 +315,40 @@ def _source_has_all(source: str, tokens: Tuple[str, ...]) -> bool:
 
 
 class _ParsedPythonCollector(Protocol):
-    """Protocol for one parsed-module issue collector."""
-
     def __call__(self, module: ParsedPythonModule) -> Iterable[str]: ...
 
 
 class _ParsedPythonFilter(Protocol):
-    """Protocol for one parsed-module eligibility predicate."""
-
     def __call__(self, module: ParsedPythonModule) -> bool: ...
 
 
 class _SourceFilter(Protocol):
-    """Protocol for one source-only eligibility predicate."""
-
     def __call__(self, source: str) -> bool: ...
 
 
 class _ModuleAliasResolver(Protocol):
-    """Protocol for one module-alias resolver."""
-
     def __call__(self, tree: ast.AST) -> Set[str]: ...
 
 
 class _FunctionAliasResolver(Protocol):
-    """Protocol for one function-alias resolver."""
-
     def __call__(self, tree: ast.AST) -> Set[str]: ...
 
 
 class _IssueVisitor(Protocol):
-    """Protocol for one issue-collecting AST visitor."""
-
     issues: List[str]
 
     def visit(self, node: ast.AST) -> None: ...
 
 
 class _VisitorBuilder(Protocol):
-    """Protocol for one parsed-module visitor builder."""
-
     def __call__(self, module: ParsedPythonModule) -> _IssueVisitor: ...
 
 
 class _PatternRuleBuilder(Protocol):
-    """Protocol for one parsed-module pattern-rule builder."""
-
     def __call__(self, module: ParsedPythonModule) -> Iterable[PatternIssueRule]: ...
 
 
 class _BoundaryParseVisitor(SingleScopeLoopAssignmentTrackingVisitor[Set[str]]):
-    """Collect direct parser usage over one configured boundary family."""
-
     def __init__(
         self,
         *,
@@ -385,7 +367,6 @@ class _BoundaryParseVisitor(SingleScopeLoopAssignmentTrackingVisitor[Set[str]]):
         self._source_matcher = source_matcher
 
     def _mark_targets(self, targets: Iterable[ast.AST], value: ast.AST) -> None:
-        """Mark simple assignment targets when value comes from a boundary source."""
         if not self._source_matcher(value, tainted_names=self.current_scope):
             return
         scope = self.current_scope

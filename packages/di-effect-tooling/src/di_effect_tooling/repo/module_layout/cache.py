@@ -19,7 +19,7 @@ from typing import Sequence
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
 from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
 from di_effect_core.runtime.fingerprints.filesystem import path_stat_token
-from di_effect_tooling.repo.runtime.changed_scope.repo_state import compute_globbed_repo_state
+from di_effect_tooling.repo.runtime.changed_scope.repo_state import RepoStateScope
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
@@ -75,11 +75,25 @@ def compute_repo_state(
     env: Optional[Mapping[str, str]] = None,
 ) -> Optional[Dict[str, str]]:
     """Return a cheap repo-state summary for full module-layout cache hits."""
-    return compute_globbed_repo_state(
-        root,
+    return repo_state_scope(
+        schema,
+        command_path=command_path,
+        schema_path=schema_path,
+        policy_paths=policy_paths,
+    ).compute(root, env=env)
+
+
+def repo_state_scope(
+    schema: Mapping[str, object],
+    *,
+    command_path: Path,
+    schema_path: Path,
+    policy_paths: Sequence[Path] = (),
+) -> RepoStateScope:
+    """Return the repo-state scope for one module-layout policy."""
+    return RepoStateScope(
         path_globs=_schema_target_globs(schema),
         static_paths=(*tuple(policy_paths), command_path, schema_path),
-        env=env,
     )
 
 

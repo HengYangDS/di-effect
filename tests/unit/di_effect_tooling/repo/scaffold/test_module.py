@@ -112,7 +112,7 @@ def test_run_module_scaffold_renders_declaration_only_package_boundary(
         encoding='utf-8'
     )
     assert exit_code == 0
-    assert text == '"""Domain package boundary."""\n'
+    assert text == ''
     assert '# Imports' not in text
     assert '__all__' not in text
 

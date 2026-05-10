@@ -346,8 +346,6 @@ def compute_convergence_shape_fingerprint(
 
 @frozen
 class _ParsedConvergenceShapeArgs:
-    """Parsed convergence-shape CLI arguments."""
-
     budget: ConvergenceShapeBudget
     scan_roots: Tuple[str, ...] = field(factory=tuple, converter=tuple)
 

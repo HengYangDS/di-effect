@@ -115,7 +115,16 @@ pydantic1_exclude_extras = [
 ]
 
 [tool.di_effect.optional_requirements_groups.pydantic2_profiles]
-orchestration = ["airflow", "dagster", "dolphinscheduler", "kafka", "prefect", "rabbitmq", "rx", "temporal"]
+orchestration = [
+  "airflow",
+  "dagster",
+  "dolphinscheduler",
+  "kafka",
+  "prefect",
+  "rabbitmq",
+  "rx",
+  "temporal",
+]
 governance = ["datahub", "openlineage", "openmetadata"]
 db = [
   "adbc",
@@ -543,6 +552,7 @@ max-complexity = 10
   "DOC",
 ]
 "__init__.py" = ["F401", "F403", "F405"]
+"**/__init__.py" = ["D104", "F401", "F403", "F405"]
 "examples/**/*.py" = [
   "T201",
   "INP001",
@@ -571,7 +581,9 @@ max-complexity = 10
   "S603",
   "S607",
 ]
-"packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/docker/shadow/transfer.py" = ["S603"]
+"packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/docker/shadow/transfer.py" = [
+  "S603",
+]
 
 [tool.ruff.lint.pep8-naming]
 ignore-names = [

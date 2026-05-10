@@ -1,1 +1,0 @@
-"""Capability Profiles package boundary."""

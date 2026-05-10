@@ -11,6 +11,7 @@ Boundary: Parse policy file with strict validation.
 
 import re
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Dict
 from typing import List
 from typing import Mapping
@@ -47,6 +48,26 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'COMMAND_LITERALS_COMMAND_PLANE_DERIVED_TEXT_PATTERNS',
 )
 
+if TYPE_CHECKING:
+    COMMAND_LITERALS_SCAN_SUFFIXES: Tuple[str, ...]
+    COMMAND_LITERALS_SCAN_EXACT_PATHS: Tuple[str, ...]
+    COMMAND_LITERALS_ALLOWED_PATHS: Tuple[str, ...]
+    COMMAND_LITERALS_KEY_PATTERNS: Tuple[Tuple[str, Pattern[str]], ...]
+    COMMAND_LITERALS_PATH_PATTERNS: Tuple[Tuple[str, Pattern[str]], ...]
+    COMMAND_LITERALS_COMMAND_PLANE_ENTRYPOINT: str
+    COMMAND_LITERALS_ALLOWED_PREBUILT_PREFIXES: Tuple[Tuple[str, ...], ...]
+    COMMAND_LITERALS_COMMAND_PLANE_VALIDATED_PATHS: Tuple[str, ...]
+    COMMAND_LITERALS_COMMAND_PLANE_NONCANONICAL_VALIDATED_PATHS: Tuple[str, ...]
+    COMMAND_LITERALS_COMMAND_PLANE_NONCANONICAL_PATTERNS: Tuple[
+        Tuple[str, Pattern[str], str],
+        ...,
+    ]
+    COMMAND_LITERALS_COMMAND_PLANE_DERIVED_TEXT_VALIDATED_PATHS: Tuple[str, ...]
+    COMMAND_LITERALS_COMMAND_PLANE_DERIVED_TEXT_PATTERNS: Tuple[
+        Tuple[str, Pattern[str], str],
+        ...,
+    ]
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -55,7 +76,6 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
 def _compile_patterns(
     raw: object,
 ) -> Tuple[Tuple[str, Pattern[str]], ...]:
-    """Compile labeled regex patterns."""
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
     rows = []

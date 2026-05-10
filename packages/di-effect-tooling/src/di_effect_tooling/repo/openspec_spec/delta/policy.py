@@ -10,6 +10,7 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Tuple
 
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
@@ -34,13 +35,17 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'IGNORED_PREFIXES',
 )
 
+if TYPE_CHECKING:
+    SPEC_PREFIXES: Tuple[str, ...]
+    CODE_PREFIXES: Tuple[str, ...]
+    IGNORED_PREFIXES: Tuple[str, ...]
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
 def _as_prefix_tuple(raw: object) -> Tuple[str, ...]:
-    """Convert a raw list into normalized prefix tuple."""
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
     values = []

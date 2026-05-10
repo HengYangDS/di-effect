@@ -175,16 +175,28 @@ def _resolve_cache_context(
     cache_entries = workflow_cache.load_cache_entries(cache_path, expected_version=CACHE_VERSION)
     cached = cache_entries.get(portability_imports_policy.cache_key(targets), {})
     cached_entry = cast(Dict[str, object], cached) if isinstance(cached, dict) else {}
-    repo_state: Optional[dict] = None
-    if cached_entry:
-        repo_state = portability_imports_policy.compute_portability_repo_state(
+    scope = portability_imports_policy.portability_repo_state_scope(
+        root,
+        targets,
+        package_targets,
+        script_path,
+    )
+    repo_state = portability_imports_policy.compute_portability_repo_state(
+        root,
+        targets,
+        package_targets,
+        script_path=script_path,
+    )
+    if (
+        cached_entry
+        and repo_state is not None
+        and scope.hit(
             root,
-            targets,
-            package_targets,
-            script_path=script_path,
+            cached_entry.get('repo_state'),
+            repo_state,
         )
-        if repo_state is not None and cached_entry.get('repo_state') == repo_state:
-            return cache_path, cache_entries, None, repo_state, True
+    ):
+        return cache_path, cache_entries, None, repo_state, True
 
     fingerprint = portability_imports_policy.compute_fingerprint(
         root,
@@ -193,7 +205,11 @@ def _resolve_cache_context(
         script_path=script_path,
     )
     if fingerprint and cached_entry.get('fingerprint') == fingerprint:
-        if repo_state is not None and cached_entry.get('repo_state') != repo_state:
+        if repo_state is not None and not scope.hit(
+            root,
+            cached_entry.get('repo_state'),
+            repo_state,
+        ):
             workflow_cache.save_cache_fingerprint(
                 path=cache_path,
                 entries=cache_entries,

@@ -43,7 +43,6 @@ _REPO_ROOT = bootstrap_repo_paths()
 
 
 def _run_inline(session: object, script: str) -> None:
-    """Run inline."""
     for name in ('run', 'execute', 'run_script'):
         handler = getattr(session, name, None)
         if callable(handler):
@@ -53,7 +52,6 @@ def _run_inline(session: object, script: str) -> None:
 
 
 def _new_session(url: str, user: str, password: str) -> object:
-    """Create session."""
     try:
         return create_dolphindb_session(url, user=user, password=password)
     except DependencyError as exc:

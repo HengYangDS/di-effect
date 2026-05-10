@@ -99,8 +99,6 @@ def run(
 
 @frozen
 class _DiffCoverageDefaults:
-    """Default diff-coverage CLI option values."""
-
     coverage_json: str = DIFF_COVERAGE_DEFAULT_COVERAGE_JSON
     base: Optional[str] = None
     head: str = DIFF_COVERAGE_DEFAULT_HEAD
@@ -160,7 +158,6 @@ def _parse_hunks(diff_text: str) -> Dict[str, Set[int]]:
 def _load_coverage(
     root: Path, coverage_json: Path
 ) -> Tuple[Dict[str, Set[int]], Dict[str, Set[int]]]:
-    """Load coverage."""
     if not coverage_json.exists():
         raise FileNotFoundError(str(coverage_json))
     payload = mapping_or_empty(load_json_mapping(coverage_json))
@@ -200,11 +197,6 @@ def _summarize(
     measured_map: Dict[str, Set[int]],
     root: Path,
 ) -> Tuple[int, int, List[str]]:
-    """Return summarize.
-
-    Notes:
-        Filters out non-source paths and non-Python changes before counting.
-    """
     ignored_prefixes = DIFF_COVERAGE_IGNORED_PREFIXES
     covered = 0
     total = 0

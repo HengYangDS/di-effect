@@ -20,6 +20,7 @@ import di_effect_tooling.docs.quality.strict.cache as strict_audit_cache
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.cache import CACHE_PATH_OPTION
+from di_effect_tooling.cli.runtime_support.cache import cache_entry_matches_fingerprint
 from di_effect_tooling.cli.runtime_support.cache import cache_option
 from di_effect_tooling.cli.runtime_support.command import build_single_command_entrypoint
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -198,7 +199,6 @@ def _selected_modes(raw: object) -> List[str]:
 
 
 def _cache_fingerprint(root: Path, *, args: object, modes: Sequence[str]) -> Optional[str]:
-    """Return the strict-audit cache fingerprint for current runtime inputs."""
     return strict_audit_cache.compute_fingerprint(
         root,
         modes=modes,
@@ -212,7 +212,6 @@ def _cache_fingerprint(root: Path, *, args: object, modes: Sequence[str]) -> Opt
 
 
 def _cache_repo_state(root: Path, *, args: object, modes: Sequence[str]) -> Optional[dict]:
-    """Return the strict-audit repo-state cache summary for current runtime inputs."""
     return strict_audit_cache.compute_repo_state(
         root,
         modes=modes,
@@ -237,19 +236,20 @@ def _mode_cache_hit(
     args: object,
     mode: str,
 ) -> bool:
-    """Return whether one strict audit mode has a fresh clean cache entry."""
     key = strict_audit_cache.cache_key([mode])
     repo_state = _cache_repo_state(root, args=args, modes=[mode])
     cached = (cache_entries or {}).get(key)
     if (
         isinstance(cached, dict)
         and repo_state is not None
-        and cached.get('repo_state') == repo_state
+        and strict_audit_cache.repo_state_scope([mode]).hit(
+            root, cached.get('repo_state'), repo_state
+        )
     ):
         return True
     fingerprint = _cache_fingerprint(root, args=args, modes=[mode])
-    return strict_audit_cache.cache_hit(
-        cache_entries,
+    return cache_entry_matches_fingerprint(
+        cache_entries or {},
         key=key,
         fingerprint=fingerprint,
     )
@@ -263,7 +263,6 @@ def _update_mode_cache(
     args: object,
     mode: str,
 ) -> None:
-    """Persist one successful strict audit mode cache entry."""
     fingerprint = _cache_fingerprint(root, args=args, modes=[mode])
     strict_audit_cache.update_strict_audit_cache(
         cache_path=cache_path,
@@ -275,7 +274,6 @@ def _update_mode_cache(
 
 
 def _run_mode(mode: str, *, args: object, root: Path) -> Optional[Tuple[int, List[str]]]:
-    """Run one strict audit mode."""
     if mode == 'mdformat':
         command_line = _build_mdformat_check_command(args=args, root=root)
         code = run_strict_mdformat_check(
@@ -329,7 +327,6 @@ def _build_mode_command(mode: str, *, args: object, root: Path) -> List[str]:
 
 
 def _run_mode_row(mode: str, *, args: object, root: Path) -> dict:
-    """Run one strict audit mode and return a summary row."""
     started = perf_counter()
     mode_result = _run_mode(mode, args=args, root=root)
     elapsed = perf_counter() - started
@@ -350,12 +347,10 @@ def _run_mode_row(mode: str, *, args: object, root: Path) -> dict:
 
 
 def _strict_audit_workers(mode_count: int) -> int:
-    """Return bounded strict-audit mode parallelism."""
     return max(1, min(int(mode_count or 1), len(QUALITY_STRICT_AUDIT_MODES)))
 
 
 def _strict_audit_exit_code(rows: Sequence[dict]) -> int:
-    """Return the first non-zero strict-audit exit code in display order."""
     for row in rows:
         code = int(row.get('exit_code') or 0)
         if code != 0:
@@ -364,7 +359,6 @@ def _strict_audit_exit_code(rows: Sequence[dict]) -> int:
 
 
 def _build_mdformat_check_command(*, args: object, root: Path) -> List[str]:
-    """Return the display argv for the canonical strict mdformat checker."""
     scope = _existing_scope_paths(root, QUALITY_STRICT_MARKDOWN_SCOPE)
     config = str(getattr(args, 'mdformat_config', QUALITY_STRICT_MDFORMAT_CONFIG))
     files = _markdown_file_scope_args(
@@ -376,7 +370,6 @@ def _build_mdformat_check_command(*, args: object, root: Path) -> List[str]:
 
 
 def _existing_scope_paths(root: Path, scope: Sequence[str]) -> List[str]:
-    """Return configured scope paths that exist in this checkout."""
     existing = []
     for raw_path in scope:
         path = Path(str(raw_path))
@@ -387,7 +380,6 @@ def _existing_scope_paths(root: Path, scope: Sequence[str]) -> List[str]:
 
 
 def _markdownlint_scope_args(root: Path, scope: Sequence[str]) -> List[str]:
-    """Return markdownlint-cli2 selectors for one strict Markdown scope."""
     selectors = []
     for raw_path in scope:
         path = Path(raw_path)
@@ -400,7 +392,6 @@ def _markdownlint_scope_args(root: Path, scope: Sequence[str]) -> List[str]:
 
 
 def _mdformat_config_args(root: Path, config: str) -> List[str]:
-    """Return mdformat CLI options from one explicit TOML profile."""
     payload = load_toml_mapping(_resolve_config_path(root, config), encoding='utf-8')
     args: List[str] = []
     wrap = payload.get('wrap')
@@ -421,7 +412,6 @@ def _mdformat_config_args(root: Path, config: str) -> List[str]:
 
 
 def _mdformat_exclude_globs(root: Path, config: str) -> List[str]:
-    """Return mdformat exclude globs from one explicit TOML profile."""
     payload = load_toml_mapping(_resolve_config_path(root, config), encoding='utf-8')
     return _string_values(payload.get('exclude'))
 
@@ -432,7 +422,6 @@ def _markdown_file_scope_args(
     *,
     exclude_globs: Sequence[str],
 ) -> List[str]:
-    """Return concrete Markdown file paths selected by one strict audit scope."""
     selected: List[str] = []
     seen = set()
     for raw_path in scope:
@@ -447,7 +436,6 @@ def _markdown_file_scope_args(
 
 
 def _iter_markdown_scope_files(root: Path, path: Path) -> List[str]:
-    """Return repo-relative Markdown files under one path."""
     if path.is_file():
         return [path.relative_to(root).as_posix()] if path.suffix.lower() == '.md' else []
     if not path.is_dir():
@@ -460,13 +448,11 @@ def _iter_markdown_scope_files(root: Path, path: Path) -> List[str]:
 
 
 def _resolve_config_path(root: Path, config: str) -> Path:
-    """Return one absolute config path."""
     path = Path(config)
     return path if path.is_absolute() else root / path
 
 
 def _string_values(raw: object) -> List[str]:
-    """Return string entries from a TOML scalar/list value."""
     if isinstance(raw, str):
         return [raw]
     if not isinstance(raw, list):

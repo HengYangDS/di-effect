@@ -53,8 +53,6 @@ def fastmcp(app_name: str, json_response: bool = True) -> FastMCPServer:
     if fastmcp_module is None:
 
         class _FastMCPStub:
-            """Fallback stub when the MCP dependency is unavailable."""
-
             def __init__(self, _name: str, **_kwargs: object) -> None:
                 """Handle the init helper logic."""
                 self._error = 'Missing dependency: install "mcp" to run MCP servers.'

@@ -510,17 +510,14 @@ def _build_prepare_kwargs(
 
 
 def _local_optional_str(command_locals: Mapping[str, object], key: str) -> Optional[str]:
-    """Return one optional string control value from command locals."""
     return normalize_optional_str(_local_runtime_default(command_locals.get(key)), field=key)
 
 
 def _local_bool(command_locals: Mapping[str, object], key: str) -> bool:
-    """Return one boolean control value from command locals."""
     return bool(_local_runtime_default(command_locals.get(key, False)))
 
 
 def _local_runtime_default(value: object) -> object:
-    """Materialize Typer declaration defaults when command functions are called directly."""
     if not _is_typer_declaration(value):
         return value
     default = getattr(value, 'default', None)

@@ -44,7 +44,6 @@ if TYPE_CHECKING:
 
 
 def _as_fix_pairs(raw: object, *, label: str) -> Tuple[Tuple[str, str], ...]:
-    """Return normalized tuple[(old, new), ...] for literal replacement pairs."""
     if not isinstance(raw, list):
         raise TypeError(f'Expected {label} list, got {type(raw).__name__}')
     pairs = []
@@ -59,7 +58,6 @@ def _as_fix_pairs(raw: object, *, label: str) -> Tuple[Tuple[str, str], ...]:
 
 
 def _as_doc_fix_entries(raw: object, *, label: str) -> Tuple[Tuple[str, str], ...]:
-    """Return normalized tuple[(pattern, replacement), ...] from doc-fix tables."""
     if not isinstance(raw, list):
         raise TypeError(f'Expected {label} list, got {type(raw).__name__}')
     entries = []

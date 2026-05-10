@@ -145,8 +145,6 @@ def run(
 
 @frozen
 class _HistoricalBucket:
-    """Describe one flattened historical study bucket."""
-
     old_dir: str
     prefix: str
     readme_actual: str
@@ -154,8 +152,6 @@ class _HistoricalBucket:
 
 @frozen
 class _HistoricalTree:
-    """Describe one study subtree that was flattened."""
-
     actual_root: str
     buckets: Tuple[_HistoricalBucket, ...]
     root_aliases: Tuple[Tuple[str, str], ...] = ()

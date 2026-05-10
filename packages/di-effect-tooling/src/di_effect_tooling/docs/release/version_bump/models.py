@@ -25,8 +25,6 @@ from di_effect_tooling.repo.package.inventory.records import PackageRecord
 
 @frozen
 class _VersionEdit:
-    """One pending version edit."""
-
     path: Path
     old_version: str
     new_version: str
@@ -34,8 +32,6 @@ class _VersionEdit:
 
 @frozen
 class _PackageUpdate:
-    """One pending package update."""
-
     package: PackageRecord
     old_version: str
     new_version: str
@@ -46,8 +42,6 @@ class _PackageUpdate:
 
 @frozen
 class _DependencyAlignment:
-    """One dependency-alignment result."""
-
     project: Dict[str, object]
     replacements: Tuple[Tuple[str, str], ...]
     total_updates: int

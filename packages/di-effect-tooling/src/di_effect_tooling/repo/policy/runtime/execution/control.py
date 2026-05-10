@@ -19,6 +19,7 @@ from typing import Optional
 
 import di_effect_tooling.repo.policy.runtime.preflight_cache as policy_preflight_cache
 from di_effect_core.result.base import Result
+from di_effect_stdlib.runtime.parallel import available_cpu_count
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.repo.policy.runtime.program import group_policy_steps_with_decisions
 from di_effect_tooling.repo.policy.runtime.step_policy.registry import (
@@ -145,7 +146,7 @@ def _parallel_worker_decision(
 ) -> Dict[str, object]:
     count = max(1, int(task_count or 1))
     resource = _normalized_parallel_resource(resource_class)
-    cpu_count = _os_cpu_count()
+    cpu_count = available_cpu_count()
     override_name, override = _parallel_worker_override_value(policy_mode, controls_env)
     if override is not None:
         workers = min(max(1, int(override)), count)
@@ -320,18 +321,6 @@ def _env_control_value(controls_env: Dict[str, str], name: str) -> str:
     if name in controls_env:
         return str(controls_env.get(name, '') or '').strip()
     return str(os.environ.get(name, '') or '').strip()
-
-
-def _os_cpu_count() -> int:
-    affinity = getattr(os, 'sched_getaffinity', None)
-    if callable(affinity):
-        try:
-            affinity_count = len(affinity(0))
-        except (OSError, TypeError, ValueError):
-            affinity_count = 0
-        if affinity_count > 0:
-            return affinity_count
-    return os.cpu_count() or 1
 
 
 def _normalized_parallel_resource(resource_class: str) -> str:

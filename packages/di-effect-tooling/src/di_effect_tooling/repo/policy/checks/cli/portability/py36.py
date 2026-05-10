@@ -131,8 +131,6 @@ def compute_py36_compat_fingerprint(
 
 
 class _Py36CompatArgs(Protocol):
-    """Prepared arguments consumed by the Python 3.6 compatibility runner."""
-
     paths: List[Path]
     changed_only: bool
     base: Optional[str]
@@ -140,8 +138,6 @@ class _Py36CompatArgs(Protocol):
 
 
 class _AnnotationCompatScanVisitor(ast.NodeVisitor):
-    """Collect imports and annotations with one module walk."""
-
     def __init__(self) -> None:
         """Initialize an empty annotation compatibility scan."""
         self.has_future_annotations = False

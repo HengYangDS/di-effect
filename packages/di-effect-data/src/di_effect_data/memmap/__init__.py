@@ -1,1 +1,0 @@
-"""Memmap package boundary."""

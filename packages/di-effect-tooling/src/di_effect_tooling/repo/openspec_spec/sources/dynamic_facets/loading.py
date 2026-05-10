@@ -63,7 +63,6 @@ def load_dynamic_facet_axes() -> Dict[str, Tuple[str, ...]]:
 
 @lru_cache(maxsize=1)
 def _load_axis_catalog() -> Dict[str, DynamicFacetAxis]:
-    """Load and cache dynamic facet axes from tracked policy."""
     from di_effect_tooling.repo.openspec_spec.sources.dynamic_facets.validation import (
         validate_dynamic_facet_axes,
     )
@@ -82,7 +81,6 @@ def _load_axis_catalog() -> Dict[str, DynamicFacetAxis]:
 
 
 def _normalize_axis_catalog(payload: object) -> Dict[str, DynamicFacetAxis]:
-    """Normalize the policy payload into `axis -> allowed values` mapping."""
     if not isinstance(payload, dict):
         raise TypeError('dynamic facet policy must be a TOML table')
     payload_mapping = mapping_or_empty(payload)
@@ -108,7 +106,6 @@ def _normalize_axis_catalog(payload: object) -> Dict[str, DynamicFacetAxis]:
 
 
 def _normalize_axis_name(raw_axis: object) -> str:
-    """Normalize one axis name from the policy payload."""
     if not isinstance(raw_axis, str):
         raise TypeError('dynamic facet axis names must be strings')
     axis = raw_axis.strip().lower()
@@ -118,7 +115,6 @@ def _normalize_axis_name(raw_axis: object) -> str:
 
 
 def _normalize_axis_values(axis: str, raw_spec: object) -> Tuple[str, ...]:
-    """Normalize one axis spec body into ordered unique values."""
     if not isinstance(raw_spec, dict):
         message = f'dynamic facet axis `{axis}` must be a TOML table'
         raise TypeError(message)
@@ -144,7 +140,6 @@ def _normalize_axis_values(axis: str, raw_spec: object) -> Tuple[str, ...]:
 
 
 def _normalize_axis_description(axis: str, raw_description: object) -> str:
-    """Normalize one axis description from the policy payload."""
     if not isinstance(raw_description, str):
         msg = f'dynamic facet axis `{axis}` must define string field `description`'
         raise TypeError(msg)

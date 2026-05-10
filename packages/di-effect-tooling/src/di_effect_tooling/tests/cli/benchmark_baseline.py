@@ -158,7 +158,6 @@ def _list_baselines() -> None:
 
 
 def _set_baseline(number: int) -> None:
-    """Set a specific baseline as current."""
     # Find baseline with this number
     pattern = f'{number:04d}_*.json'
     matches = iter_paths_by_root_glob(BASELINE_DIR, [pattern], include_dirs=False)

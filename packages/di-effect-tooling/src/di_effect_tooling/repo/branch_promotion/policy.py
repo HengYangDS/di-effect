@@ -10,6 +10,7 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Dict
 from typing import Tuple
 from typing import cast
@@ -45,6 +46,14 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX',
     'BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES',
 )
+
+if TYPE_CHECKING:
+    BRANCH_PROMOTION_RELEASE_BRANCHES: Tuple[str, ...]
+    BRANCH_PROMOTION_INTEGRATION_BRANCHES: Tuple[str, ...]
+    BRANCH_PROMOTION_TASK_BRANCH_PREFIX: str
+    BRANCH_PROMOTION_PROOF_BRANCH_PREFIX: str
+    BRANCH_PROMOTION_REVIEW_BRANCH_PREFIX: str
+    BRANCH_PROMOTION_LOCAL_ONLY_BRANCH_PREFIXES: Tuple[str, ...]
 
 # ============================================================================
 # Public API
@@ -125,7 +134,6 @@ def _branch_policy_text(name: str) -> str:
 
 
 def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
-    """Apply policy payload values into module constants."""
     module_globals = namespace
     branches = payload['branches']
     _bind_branch_tuple_fields(

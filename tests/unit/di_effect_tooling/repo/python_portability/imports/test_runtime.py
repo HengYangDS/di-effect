@@ -348,6 +348,69 @@ def test_collect_check_result_backfills_repo_state_on_fingerprint_cache_hit(
     assert saved[0]['extra'] == {'repo_state': {'head': 'abc', 'dirty': 'def'}}
 
 
+def test_collect_check_result_records_repo_state_for_cold_cache_success(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    package_dir = tmp_path / 'packages' / 'pkg-demo'
+    target = write_text_fixture(
+        package_dir / 'src' / 'pkg_demo' / 'module.py',
+        'VALUE = 1\n',
+    )
+    _write_pyproject(package_dir, '')
+    saved = []
+
+    monkeypatch.setenv(runtime_module.CACHE_ENV, '1')
+    monkeypatch.setattr(runtime_module, 'package_src_paths', lambda _root: [package_dir / 'src'])
+    monkeypatch.setattr(
+        portability_imports_policy,
+        'resolve_scan_targets',
+        lambda _root, _paths, **_kwargs: [target],
+    )
+    monkeypatch.setattr(
+        portability_imports_policy,
+        'compute_portability_repo_state',
+        lambda *args, **kwargs: {'head': 'abc', 'dirty': 'def'},
+    )
+    monkeypatch.setattr(
+        portability_imports_policy, 'compute_fingerprint', lambda *args, **kwargs: 'abc'
+    )
+    monkeypatch.setattr(
+        runtime_module.workflow_cache,
+        'load_cache_entries',
+        lambda *args, **kwargs: {},
+    )
+    monkeypatch.setattr(
+        runtime_module.workflow_cache,
+        'save_cache_fingerprint',
+        lambda **kwargs: saved.append(kwargs),
+    )
+    monkeypatch.setattr(
+        runtime_module,
+        'collect_scan_violations',
+        lambda *args, **kwargs: ([], []),
+    )
+    monkeypatch.setattr(
+        runtime_module,
+        'find_disallowed_portability_modules',
+        lambda *args, **kwargs: [],
+    )
+
+    result = runtime_module.collect_portability_import_check_result(
+        tmp_path,
+        [Path('packages/pkg-demo/src/pkg_demo/module.py')],
+        script_path=tmp_path / CHECK_ENTRYPOINT,
+    )
+    runtime_module.persist_portability_import_check_result(result)
+
+    assert result.cache_hit is False
+    assert result.repo_state == {'head': 'abc', 'dirty': 'def'}
+    assert len(saved) == 1
+    assert saved[0]['key'] == portability_imports_policy.cache_key([target])
+    assert saved[0]['fingerprint'] == 'abc'
+    assert saved[0]['extra'] == {'repo_state': {'head': 'abc', 'dirty': 'def'}}
+
+
 def test_persist_portability_import_check_result_only_saves_after_success(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
