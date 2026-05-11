@@ -13,10 +13,30 @@ if [ -n "${PYTHONPATH:-}" ]; then
 	_DI_EFFECT_PYTHONPATH="${_DI_EFFECT_PYTHONPATH}:${PYTHONPATH}"
 fi
 
+_DI_EFFECT_PIXI_ENV="${DI_EFFECT_REPO_ROOT}/.pixi/envs/di-effect"
+
 if [ -n "${DI_EFFECT_PYTHON:-}" ]; then
 	_DI_EFFECT_PYTHON="${DI_EFFECT_PYTHON}"
+	_DI_EFFECT_HOSTED_CI=0
+	if [ "${CI:-}" = "true" ] || [ -n "${GITLAB_CI:-}" ] || [ -n "${GITHUB_ACTIONS:-}" ]; then
+		_DI_EFFECT_HOSTED_CI=1
+	fi
+	case "${_DI_EFFECT_PYTHON}" in
+		"${_DI_EFFECT_PIXI_ENV}"/bin/python*)
+			;;
+		"${DI_EFFECT_REPO_ROOT}"/.pixi/envs/di-effect/bin/python*)
+			;;
+		.pixi/envs/di-effect/bin/python* | ./.pixi/envs/di-effect/bin/python*)
+			;;
+		*)
+			if [ "${_DI_EFFECT_HOSTED_CI}" != "1" ] && [ "${DI_EFFECT_ALLOW_EXTERNAL_PYTHON:-}" != "1" ]; then
+				echo "DI_EFFECT_PYTHON must point at the canonical pixi host env for local runs: ${_DI_EFFECT_PIXI_ENV}/bin/python" >&2
+				echo "Unset DI_EFFECT_PYTHON, run ./di-effect env apply, or set DI_EFFECT_ALLOW_EXTERNAL_PYTHON=1 for an explicit break-glass run." >&2
+				exit 126
+			fi
+			;;
+	esac
 else
-	_DI_EFFECT_PIXI_ENV="${DI_EFFECT_REPO_ROOT}/.pixi/envs/di-effect"
 	_DI_EFFECT_PYTHON=""
 	for _DI_EFFECT_CANDIDATE in "${_DI_EFFECT_PIXI_ENV}/bin/python3.12" "${_DI_EFFECT_PIXI_ENV}/bin/python3" "${_DI_EFFECT_PIXI_ENV}/bin/python"; do
 		if [ -x "${_DI_EFFECT_CANDIDATE}" ]; then

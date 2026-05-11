@@ -463,6 +463,8 @@ def _gitlab_ci_local_auto_usable(
     if not is_hosted_ci_environment():
         return True
     resolve = find_executable if resolver is None else resolver
+    if resolve(_LOCAL_GITLAB_VALIDATOR) or resolve('glci'):
+        return True
     docker = resolve('docker')
     if not docker:
         return False

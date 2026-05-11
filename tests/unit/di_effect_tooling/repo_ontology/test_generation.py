@@ -348,6 +348,30 @@ def test_check_artifacts_rejects_retired_generated_timestamp_line(tmp_path: Path
     )
 
 
+def test_check_artifacts_ignores_missing_default_runtime_json(tmp_path: Path) -> None:
+    _write_repo_meta_fixture(tmp_path)
+    payload = generation_module.build_repo_ontology_payload(tmp_path)  # noqa: SLF001
+    markdown = generation_module.build_repo_ontology_markdown(  # noqa: SLF001
+        payload,
+        root=tmp_path,
+        output_md=Path('docs/_generated/repo_ontology_summary.md'),
+    )
+    output_md = tmp_path / 'docs/_generated/repo_ontology_summary.md'
+    output_md.parent.mkdir(parents=True, exist_ok=True)
+    output_md.write_text(markdown, encoding='utf-8')
+
+    assert (
+        generation_module.check_repo_ontology_artifacts(  # noqa: SLF001
+            payload=payload,
+            markdown=markdown,
+            output_json=generation_module.REPO_ONTOLOGY_OUTPUT_JSON_PATH,
+            output_md=Path('docs/_generated/repo_ontology_summary.md'),
+            root=tmp_path,
+        )
+        == 0
+    )
+
+
 def test_format_markdown_output_uses_repo_profile(monkeypatch: pytest.MonkeyPatch) -> None:
     root = Path('/repo')
     captured = {}

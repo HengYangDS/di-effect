@@ -3922,6 +3922,16 @@
       "path": [
         "workspace",
         "mcp",
+        "smoke"
+      ],
+      "module": "di_effect_tooling.mcp.runtime.operations.smoke_command",
+      "help": "Run repo-local MCP smoke tests.",
+      "example": "di-effect workspace mcp smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --servers openspec"
+    },
+    {
+      "path": [
+        "workspace",
+        "mcp",
         "sync-examples"
       ],
       "module": "di_effect_tooling.mcp.runtime.configuration.projections.examples",

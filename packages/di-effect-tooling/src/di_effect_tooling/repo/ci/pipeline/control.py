@@ -13,6 +13,7 @@ Boundary: CLI binding plus CI pipeline orchestration only.
 
 from typing import Optional
 
+import di_effect_tooling.process.control_plane_env as control_plane_env
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -135,22 +136,25 @@ def run(args: object) -> int:
     validate_options(args)
     enforce_docker_gate_policy()
 
-    build_flags = BuildFlags.from_namespace(args)
     skip_flags = SkipFlags.from_namespace(args)
+    root = repo_root()
+    env = apply_pipeline_env_overrides(apply_pythonpath(root=root))
+    governance_facts_manifest = ''
+    if normalized_mode == 'fast' and not (skip_flags.skip_policy and skip_flags.skip_tests):
+        env = bind_fast_governance_scope(env, root=root)
+        governance_facts_manifest = control_plane_env.governance_facts_manifest_value(env)
+    build_flags = BuildFlags.from_namespace(args)
     steps = select_steps(
-        build_steps(normalized_mode, flags=build_flags),
+        build_steps(
+            normalized_mode,
+            flags=build_flags,
+            governance_facts_manifest=governance_facts_manifest,
+        ),
         skip_flags=skip_flags,
     )
     if not steps:
         emit_line('No CI stages selected.')
         return 0
-
-    root = repo_root()
-    env = apply_pipeline_env_overrides(apply_pythonpath(root=root))
-    if normalized_mode == 'fast' and any(
-        str(step.get('name', '')) in {'policy', 'tests'} for step in steps
-    ):
-        env = bind_fast_governance_scope(env, root=root)
     return run_selected_steps(steps, env=env, cwd=root)
 
 

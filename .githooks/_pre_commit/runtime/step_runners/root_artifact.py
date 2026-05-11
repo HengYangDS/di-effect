@@ -20,7 +20,7 @@ from _hook.repo.surfaces.runtime import load_repo_pythonpath_module
 def _repo_python_env(repo_root: Path) -> Dict[str, str]:
     """Return canonical repo Python env for host-side hook subprocesses."""
     pythonpath_module = load_repo_pythonpath_module()
-    return dict(pythonpath_module.apply_pythonpath(root=repo_root))
+    return dict(pythonpath_module.apply_pythonpath(root=repo_root, bind_current_python=False))
 
 
 def _run_root_artifact_heal(

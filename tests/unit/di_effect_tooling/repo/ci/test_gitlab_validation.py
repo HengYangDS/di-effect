@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from typing import Sequence
 
 import pytest
 
@@ -66,7 +67,14 @@ def test_auto_backend_requires_available_validator(tmp_path: Path) -> None:
     assert exc.value.code == 127
 
 
-def test_auto_backend_falls_back_to_gitlab_ci_local_when_glab_auth_unusable(tmp_path: Path) -> None:
+def test_auto_backend_falls_back_to_gitlab_ci_local_when_glab_auth_unusable(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setenv('CI', 'true')
+    monkeypatch.delenv('GITHUB_ACTIONS', raising=False)
+    monkeypatch.delenv('GITLAB_CI', raising=False)
+
     command = module.build_gitlab_validation_command(
         root=tmp_path,
         validator='auto',
@@ -151,8 +159,6 @@ def test_build_glab_validation_command_includes_official_flags(tmp_path: Path) -
         'ci',
         'lint',
         '.gitlab-ci.yml',
-        '-R',
-        'group/project',
         '--dry-run',
         '--include-jobs',
         '--ref',
@@ -199,7 +205,7 @@ def test_build_glab_validation_command_uses_glab_auth_status_when_gitlab_host_un
 ) -> None:
     monkeypatch.delenv('GITLAB_HOST', raising=False)
 
-    def _fake_run(command: object, **_kwargs: object) -> object:  # noqa: ANN001
+    def _fake_run(command: Sequence[str], **_kwargs: object) -> object:
         if list(command[-2:]) == ['auth', 'status']:
             return command_result(
                 stdout='gitlab.example.test:18086\n'

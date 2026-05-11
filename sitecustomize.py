@@ -15,6 +15,7 @@ import os
 import sys
 import warnings
 from pathlib import Path
+from typing import Callable
 
 from repo_path_bootstrap import bootstrap_repo_paths
 from repo_path_bootstrap import cleanup_root_pycache
@@ -36,6 +37,17 @@ _HYPOTHESIS_ENV = 'HYPOTHESIS_STORAGE_DIRECTORY'
 # Private Helpers
 # ============================================================================
 
+# Optional Hooks
+
+
+def _run_optional_startup_hook(hook: Callable[[], None]) -> None:
+    """Run one dependency-backed startup hook without breaking Python startup."""
+    try:
+        hook()
+    except ImportError:
+        return
+
+
 # Logging
 
 
@@ -55,8 +67,13 @@ def _configure_emit_line() -> None:
 
 def _configure_hypothesis_storage() -> None:
     """Configure hypothesis storage."""
-    from di_effect_tooling.repo.paths.state.cache import resolve_hypothesis_dir
-    from di_effect_tooling.repo.runtime.paths.pythonpath import needs_hypothesis_storage_override
+    try:
+        from di_effect_tooling.repo.paths.state.cache import resolve_hypothesis_dir
+        from di_effect_tooling.repo.runtime.paths.pythonpath import (
+            needs_hypothesis_storage_override,
+        )
+    except ImportError:
+        return
 
     current = os.environ.get(_HYPOTHESIS_ENV)
     if current and not needs_hypothesis_storage_override(current):
@@ -127,12 +144,12 @@ def _start_coverage() -> None:
 def _run_startup() -> None:
     """Run the sitecustomize startup sequence."""
     bootstrap_repo_paths(_REPO_ROOT)
-    _configure_emit_line()
-    _configure_hypothesis_storage()
+    _run_optional_startup_hook(_configure_emit_line)
+    _run_optional_startup_hook(_configure_hypothesis_storage)
     _suppress_third_party_warnings()
     _cleanup_self_pycache()
     _register_pycache_cleanup()
-    _start_coverage()
+    _run_optional_startup_hook(_start_coverage)
 
 
 # ============================================================================

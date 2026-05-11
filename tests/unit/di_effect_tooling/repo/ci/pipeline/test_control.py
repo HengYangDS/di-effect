@@ -75,7 +75,12 @@ def test_run_executes_selected_steps_with_env_overrides(
     monkeypatch.setattr(
         module, 'enforce_docker_gate_policy', lambda: captured.setdefault('enforced', True)
     )
-    monkeypatch.setattr(module, 'build_steps', lambda *_args, **_kwargs: [{'name': 'policy'}])
+
+    def _fake_build_steps(*_args: object, **kwargs: object) -> object:
+        captured['build_manifest'] = kwargs.get('governance_facts_manifest')
+        return [{'name': 'policy'}]
+
+    monkeypatch.setattr(module, 'build_steps', _fake_build_steps)
     monkeypatch.setattr(module, 'select_steps', lambda steps, **_kwargs: list(steps))
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, 'apply_pythonpath', lambda *, root: {'PYTHONPATH': str(root)})
@@ -110,6 +115,7 @@ def test_run_executes_selected_steps_with_env_overrides(
     assert captured['env']['DI_EFFECT_GOVERNANCE_FACTS_MANIFEST'] == (
         'var/tmp/ci/pipeline/governance.json'
     )
+    assert captured['build_manifest'] == 'var/tmp/ci/pipeline/governance.json'
     assert captured['env']['DI_EFFECT_CHANGED_SCOPE_AUTHORITY'] == 'governance_facts'
     assert captured['env']['BOUND_ROOT'] == str(tmp_path)
     assert captured['cwd'] == tmp_path

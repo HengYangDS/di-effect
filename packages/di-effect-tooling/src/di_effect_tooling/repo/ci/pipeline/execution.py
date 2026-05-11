@@ -15,11 +15,15 @@ from pathlib import Path
 from typing import Dict
 from typing import List
 
+import di_effect_tooling.process.control_plane_env as control_plane_env
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.repo.env.hosted_ci import is_hosted_ci_environment
 from di_effect_tooling.repo.hooks.settings.model import HOOKS_ENV
 from di_effect_tooling.repo.hooks.settings.runtime import hook_runtime_uses_host
 from di_effect_tooling.repo.policy.model.constants import POLICY_SKIP_HOSTED_CI_ENV
+from di_effect_tooling.repo.runtime.changed_scope.frontloading import (
+    bind_frontloaded_governance_facts_env,
+)
 from di_effect_tooling.repo.runtime.changed_scope.frontloading import (
     materialize_changed_scope_governance_facts_and_bind_env,
 )
@@ -50,15 +54,29 @@ def apply_pipeline_env_overrides(env: Dict[str, str]) -> Dict[str, str]:
 def bind_fast_governance_scope(env: Dict[str, str], *, root: Path) -> Dict[str, str]:
     """Materialize and bind one canonical governance-facts manifest for fast CI runs."""
     effective = dict(env)
+    bound_manifest = control_plane_env.governance_facts_manifest_value(effective)
+    bound_authority = control_plane_env.changed_scope_authority_value(effective)
+    if (
+        bound_manifest
+        and bound_authority == control_plane_env.GOVERNANCE_FACTS_CHANGED_SCOPE_AUTHORITY
+    ):
+        bind_frontloaded_governance_facts_env(effective, bound_manifest, root=root)
+        return effective
     manifest_path = _FAST_SCOPE_MANIFEST_DIR / (
         f'governance-facts-{os.getpid()}-{int(time.time() * 1000000)}.json'
     )
-    materialize_changed_scope_governance_facts_and_bind_env(
-        effective,
-        root=root,
-        output_path=manifest_path,
-        working_tree_scope=True,
-    )
+    try:
+        materialize_changed_scope_governance_facts_and_bind_env(
+            effective,
+            root=root,
+            output_path=manifest_path,
+            working_tree_scope=True,
+            include_untracked=True,
+        )
+    except RuntimeError:
+        if not bound_manifest:
+            raise
+        bind_frontloaded_governance_facts_env(effective, bound_manifest, root=root)
     return effective
 
 

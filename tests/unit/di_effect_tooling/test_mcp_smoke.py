@@ -103,10 +103,32 @@ def test_resolve_tool_calls_applies_runtime_override() -> None:
     assert 'di-effect-runbook' not in calls
 
 
+def test_tool_call_timeout_honors_tool_timeout_seconds() -> None:
+    assert smoke_module._tool_call_timeout({'timeout_seconds': 60}, 20) == 60  # noqa: SLF001
+    assert smoke_module._tool_call_timeout({'timeout_seconds': 5}, 20) == 20  # noqa: SLF001
+    assert smoke_module._tool_call_timeout(None, 20) == 20  # noqa: SLF001
+
+
 def test_tool_result_reports_json_ok_false_as_failure() -> None:
     assert _tool_result_reports_failure({'content': [{'text': '{"ok": false}'}]}) is True
     assert _tool_result_reports_failure({'structured_content': {'ok': False}}) is True
     assert _tool_result_reports_failure({'content': [{'text': '{"ok": true}'}]}) is False
+
+
+def test_missing_mcp_dependency_message_names_python_and_missing_module() -> None:
+    exc = ModuleNotFoundError("No module named 'mcp'", name='mcp')
+
+    message = smoke_module._missing_mcp_dependency_message(exc)  # noqa: SLF001
+
+    assert f'python={sys.executable}' in message
+    assert 'missing=mcp' in message
+
+
+def test_missing_mcp_runtime_shape_message_names_python() -> None:
+    message = smoke_module._missing_mcp_runtime_shape_message()  # noqa: SLF001
+
+    assert f'python={sys.executable}' in message
+    assert 'required smoke client API' in message
 
 
 def test_is_ignorable_stdio_shutdown_error_accepts_broken_resource_group() -> None:
@@ -235,6 +257,36 @@ def test_resolve_config_uses_config_inference_when_no_checkout_root(
 
     assert resolved_root == str(config_root.resolve())
     assert resolved_python == 'python'
+
+
+def test_resolve_config_infers_repo_local_python_from_config(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    venv_python = tmp_path / 'var' / 'venvs' / 'mcp' / 'bin' / 'python'
+    monkeypatch.setattr(smoke_module, '_current_checkout_root', lambda: str(tmp_path))
+    monkeypatch.setattr(
+        smoke_module,
+        '_load_config_from_path',
+        lambda _path: {
+            'mcpServers': {
+                'context7': {'command': 'npx', 'args': ['-y', '@upstash/context7-mcp']},
+                'openspec': {
+                    'command': 'var/venvs/mcp/bin/python',
+                    'args': ['-m', 'di_effect_tooling.mcp.servers.spec_native'],
+                },
+            }
+        },
+    )
+
+    _config, _resolved_root, resolved_python = smoke_module.resolve_config(
+        repo_root_path=None,
+        mcp_python=None,
+        python_cmd='python',
+        ensure_venv_flag=False,
+        config_path='ignored.json',
+    )
+
+    assert resolved_python == str(venv_python.resolve())
 
 
 def test_run_smoke_rejects_unknown_requested_servers(tmp_path: Path) -> None:

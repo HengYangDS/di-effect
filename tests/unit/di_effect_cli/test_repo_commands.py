@@ -29,6 +29,38 @@ def test_build_app_registers_repo_group() -> None:
     assert 'repo' in result.output
 
 
+def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(monkeypatch) -> None:
+    import di_effect_tooling.mcp.runtime.operations.smoke_command as smoke_command
+
+    captured = {}
+
+    def _fake_run(args: object) -> int:
+        captured.update(vars(args))
+        return 0
+
+    monkeypatch.setattr(smoke_command, '_run_mcp_smoke', _fake_run)
+    app = doctor_app.build_app()
+
+    result = runner.invoke(
+        app,
+        [
+            'workspace',
+            'mcp',
+            'smoke',
+            '--mcp-config',
+            '.ai/mcp/mcp.json',
+            '--ensure-venv',
+            '--servers',
+            'openspec',
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    assert captured['mcp_config'] == '.ai/mcp/mcp.json'
+    assert captured['ensure_venv_flag'] is True
+    assert captured['servers'] == ['openspec']
+
+
 @pytest.mark.parametrize(
     ('argv', 'expected_tokens'),
     [

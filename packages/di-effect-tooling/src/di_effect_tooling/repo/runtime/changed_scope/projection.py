@@ -18,6 +18,7 @@ from typing import Iterator
 from typing import List
 from typing import MutableMapping
 from typing import Optional
+from typing import Tuple
 
 import di_effect_tooling.process.control_plane_authority as control_plane_authority
 import di_effect_tooling.process.control_plane_env as control_plane_env
@@ -36,11 +37,21 @@ def append_governance_facts_env_args(
     governance_facts_manifest: str = '',
 ) -> None:
     """Append canonical Docker env args for governance-facts changed-scope transport."""
+    for name, value in governance_facts_env_bindings(
+        governance_facts_manifest=governance_facts_manifest
+    ):
+        env_args.extend(['-e', f'{name}={value}'])
+
+
+def governance_facts_env_bindings(
+    *,
+    governance_facts_manifest: str = '',
+) -> Tuple[Tuple[str, str], ...]:
+    """Return canonical governance-facts changed-scope env bindings."""
     manifest_token = str(governance_facts_manifest or '').strip()
     if not manifest_token:
-        return
-    for name, value in control_plane_authority.governance_facts_binding_env(manifest_token).items():
-        env_args.extend(['-e', f'{name}={value}'])
+        return ()
+    return tuple(control_plane_authority.governance_facts_binding_env(manifest_token).items())
 
 
 @contextmanager

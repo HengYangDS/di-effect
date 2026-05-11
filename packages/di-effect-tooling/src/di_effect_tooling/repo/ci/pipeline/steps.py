@@ -101,12 +101,17 @@ class SkipFlags:
         }
 
 
-def build_steps(mode: str, *, flags: Optional[BuildFlags] = None) -> List[_Step]:
+def build_steps(
+    mode: str,
+    *,
+    flags: Optional[BuildFlags] = None,
+    governance_facts_manifest: Optional[str] = None,
+) -> List[_Step]:
     """Build CI steps for a given mode."""
     effective_flags = flags or BuildFlags()
     steps: List[_Step] = []
     steps.extend(_build_optional_steps(mode, effective_flags))
-    steps.extend(_build_core_steps(mode))
+    steps.extend(_build_core_steps(mode, governance_facts_manifest=governance_facts_manifest))
     return steps
 
 
@@ -185,7 +190,11 @@ def _build_cross_platform_autofix_step() -> _Step:
     )
 
 
-def _build_core_steps(mode: str) -> List[_Step]:
+def _build_core_steps(
+    mode: str,
+    *,
+    governance_facts_manifest: Optional[str] = None,
+) -> List[_Step]:
     pre_commit = build_required_command_plane_tool_command(
         'repo.pre-commit.run',
         python_executable=sys.executable,
@@ -196,13 +205,15 @@ def _build_core_steps(mode: str) -> List[_Step]:
     policy = shared_command_kernel.build_policy_cli_command(
         policy_mode='local' if mode == 'fast' else mode,
         changed_only=mode == 'fast',
-        frontloaded_scope=mode == 'fast',
+        governance_facts_manifest=governance_facts_manifest,
+        frontloaded_scope=mode == 'fast' and not governance_facts_manifest,
     )
     tests = (
         shared_command_kernel.build_changed_tests_command(
             fast=True,
             fallback='none',
-            frontloaded_scope=True,
+            governance_facts_manifest=governance_facts_manifest,
+            frontloaded_scope=not governance_facts_manifest,
         )
         if mode == 'fast'
         else shared_command_kernel.build_test_command('full') or []

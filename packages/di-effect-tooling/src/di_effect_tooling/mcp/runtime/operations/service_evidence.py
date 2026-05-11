@@ -29,6 +29,12 @@ from di_effect_tooling.cli.reporting.checks.command_lifecycle import run_parsed_
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
 from di_effect_tooling.cli.runtime_support.parsing.arguments import parse_compact_cli_args
 from di_effect_tooling.repo.runtime.artifacts.writing.jsonl import append_jsonl_mapping_path
+from di_effect_tooling.repo.runtime.changed_scope.governance_facts.mcp_services import (
+    normalize_changed_paths,
+)
+from di_effect_tooling.repo.runtime.changed_scope.governance_facts.mcp_services import (
+    resolve_required_services,
+)
 from di_effect_tooling.repo.runtime.changed_scope.scope_materialization import (
     resolve_effective_changed_scope_paths,
 )
@@ -36,8 +42,6 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
     build_command_plane_tool_text,
 )
 from di_effect_tooling.repo.runtime.paths.root import repo_root
-from di_effect_tooling.repo.tool_stack.mcp_scope import normalize_changed_paths
-from di_effect_tooling.repo.tool_stack.mcp_scope import resolve_required_services
 from di_effect_tooling.runtime.shape import float_value
 from di_effect_tooling.runtime.shape import mapping_sequence
 from di_effect_tooling.runtime.shape import optional_text

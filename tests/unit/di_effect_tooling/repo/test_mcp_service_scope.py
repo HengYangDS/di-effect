@@ -1,10 +1,10 @@
-"""Tests for di_effect_tooling.repo.tool_stack.mcp_scope."""
+"""Tests for di_effect_tooling.repo.runtime.changed_scope.governance_facts.mcp_services."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-import di_effect_tooling.repo.tool_stack.mcp_scope as mcp_service_scope
+import di_effect_tooling.repo.runtime.changed_scope.governance_facts.mcp_services as mcp_service_scope
 
 # ============================================================================
 # Tests

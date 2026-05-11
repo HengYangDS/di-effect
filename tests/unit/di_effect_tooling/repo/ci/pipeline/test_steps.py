@@ -71,6 +71,23 @@ def test_build_steps_fast_mode() -> None:
     assert 'none' in result[2]['command']
 
 
+def test_build_steps_fast_mode_uses_explicit_governance_manifest() -> None:
+    """Fast policy and changed-test commands can receive an explicit manifest."""
+    result = steps.build_steps(
+        'fast',
+        governance_facts_manifest='var/tmp/ci/gitlab-local/governance-facts.json',
+    )
+
+    assert result[1]['command'][-2:] == [
+        '--governance-facts-manifest',
+        'var/tmp/ci/gitlab-local/governance-facts.json',
+    ]
+    assert result[2]['command'][-2:] == [
+        '--governance-facts-manifest',
+        'var/tmp/ci/gitlab-local/governance-facts.json',
+    ]
+
+
 def test_build_steps_includes_template_sync_when_enabled() -> None:
     """Hosted-template mode only keeps the registered template sync command."""
     result = steps.build_steps(

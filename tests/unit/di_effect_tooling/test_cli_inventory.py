@@ -563,6 +563,7 @@ def test_build_cli_inventory() -> None:
     assert 'python -m di_effect_tooling.mcp' not in commands
     assert 'di-effect workspace mcp construct-profile' in commands
     assert 'di-effect workspace mcp explain-profile' in commands
+    assert 'di-effect workspace mcp smoke' in commands
     assert 'di-effect workspace mcp sync-local-clients' in commands
     assert 'di-effect workspace mcp sync-pkgdata' in commands
     assert 'di-effect workspace mcp sync-examples' in commands

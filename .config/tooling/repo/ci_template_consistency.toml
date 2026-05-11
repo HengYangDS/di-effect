@@ -23,7 +23,7 @@ shared_required_tokens = [
   "var/artifacts/refactor",
   "var/artifacts/skills",
   "di-effect workspace mcp sync-local-clients --ensure-venv",
-  "di-effect repo openspec check container-mcp-smoke --service openspec",
+  "di-effect workspace mcp smoke --mcp-config .ai/mcp/mcp.json --ensure-venv",
   "di-effect repo changed-scope materialize-governance-facts --head",
   "DI_EFFECT_GOVERNANCE_FACTS_MANIFEST",
   "DI_EFFECT_CHANGED_SCOPE_AUTHORITY=governance_facts",

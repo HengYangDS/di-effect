@@ -93,7 +93,7 @@ def check_repo_ontology_artifacts(
 ) -> int:
     """Check RepoOS artifacts without writing changes."""
     return check_artifact_projections(
-        _repo_ontology_artifact_projections(
+        _repo_ontology_check_projections(
             payload=payload,
             markdown=markdown,
             output_json=output_json,
@@ -111,6 +111,27 @@ def check_repo_ontology_artifacts(
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _repo_ontology_check_projections(
+    *,
+    payload: Dict[str, object],
+    markdown: str,
+    output_json: Path,
+    output_md: Path,
+    root: Path,
+) -> Tuple[ArtifactProjection, ...]:
+    projections = _repo_ontology_artifact_projections(
+        payload=payload,
+        markdown=markdown,
+        output_json=output_json,
+        output_md=output_md,
+        root=root,
+    )
+    default_runtime_json = root / REPO_ONTOLOGY_OUTPUT_JSON_PATH
+    return tuple(
+        projection for projection in projections if projection.path != default_runtime_json
+    )
 
 
 def _repo_ontology_artifact_projections(

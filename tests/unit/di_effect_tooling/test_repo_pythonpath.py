@@ -111,6 +111,17 @@ class TestApplyPythonpath:
 
         assert env['DI_EFFECT_PYTHON'] == '/custom/python'
 
+    def test_can_leave_di_effect_python_unbound_for_hooks(self, tmp_path: Path) -> None:
+        (tmp_path / 'packages').mkdir()
+
+        env = apply_pythonpath(
+            env={'DI_EFFECT_PYTHON': '/hook/python'},
+            root=tmp_path,
+            bind_current_python=False,
+        )
+
+        assert 'DI_EFFECT_PYTHON' not in env
+
     def test_sets_pycache_prefix(self, tmp_path: Path) -> None:
         (tmp_path / 'packages').mkdir()
         env = apply_pythonpath(env={}, root=tmp_path)

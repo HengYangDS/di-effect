@@ -80,7 +80,13 @@ def _build_runtime_env(
 def _repo_python_env(root: Optional[Path], *, base_env: Dict[str, str]) -> Dict[str, str]:
     """Return child env with current-worktree Python import roots applied."""
     pythonpath_module = load_repo_pythonpath_module()
-    return dict(pythonpath_module.apply_pythonpath(env=base_env, root=root))
+    return dict(
+        pythonpath_module.apply_pythonpath(
+            env=base_env,
+            root=root,
+            bind_current_python=False,
+        )
+    )
 
 
 def _normalize_manifest_value(value: Optional[str]) -> str:

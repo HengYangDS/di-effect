@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+import os
+import subprocess
 from pathlib import Path
 from typing import Dict
 from typing import List
@@ -193,6 +195,29 @@ def test_root_command_bootstraps_canonical_pixi_env_without_system_python_fallba
     assert '.config/requirements/requirements-dev.lock' in text
     assert 'import di_effect_cli.doctor.runtime.app' in text
     assert 'ensure_host_env_python' in text
+    assert 'DI_EFFECT_ALLOW_EXTERNAL_PYTHON' in text
+
+
+def test_root_command_rejects_system_python_override_for_local_runs() -> None:
+    env = dict(os.environ)
+    env['DI_EFFECT_PYTHON'] = 'python3'
+    env.pop('CI', None)
+    env.pop('GITLAB_CI', None)
+    env.pop('GITHUB_ACTIONS', None)
+    env.pop('DI_EFFECT_ALLOW_EXTERNAL_PYTHON', None)
+
+    result = subprocess.run(
+        [str(_REPO_ROOT / 'di-effect'), '--help'],
+        cwd=_REPO_ROOT,
+        env=env,
+        check=False,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+
+    assert result.returncode == 126
+    assert 'DI_EFFECT_PYTHON must point at the canonical pixi host env' in result.stderr
 
 
 def test_runtime_hints_do_not_leak_bootstrap_or_internal_control_commands() -> None:

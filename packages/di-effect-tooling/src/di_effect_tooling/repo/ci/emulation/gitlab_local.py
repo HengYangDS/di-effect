@@ -11,6 +11,8 @@ Boundary: CLI binding plus local GitLab lane execution only.
 # Imports
 # ============================================================================
 
+import json
+import subprocess
 from pathlib import Path
 from typing import Dict
 from typing import List
@@ -18,6 +20,7 @@ from typing import Optional
 from typing import Tuple
 
 import di_effect_compat.runtime.attrs as attrs
+from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
@@ -27,10 +30,22 @@ from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
+from di_effect_tooling.process.commands.results.access import command_ok
+from di_effect_tooling.process.commands.results.access import command_stdout
 from di_effect_tooling.repo.ci.gitlab_validation import resolve_gitlab_ci_local_command
 from di_effect_tooling.repo.ci.gitlab_validation import run_gitlab_validation
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
+from di_effect_tooling.repo.runtime.changed_scope.governance_facts.mcp_services import (
+    resolve_required_services,
+)
+from di_effect_tooling.repo.runtime.changed_scope.governance_facts.payload import (
+    governance_fact_paths,
+)
+from di_effect_tooling.repo.runtime.changed_scope.projection import governance_facts_env_bindings
+from di_effect_tooling.repo.runtime.changed_scope.scope_materialization import (
+    materialize_changed_scope_governance_facts,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.runtime.shape import string_sequence
 
@@ -53,6 +68,10 @@ DEFAULTS = RuntimeNamespace(
 _BOOL_TRUE = frozenset({'1', 'true', 'yes', 'y', 'on'})
 _BOOL_FALSE = frozenset({'0', 'false', 'no', 'n', 'off'})
 _VALIDATION_BACKENDS = frozenset({'none', 'auto', 'glab', 'gitlab-ci-local'})
+_LOCAL_SCOPE_MANIFEST = Path('var') / 'tmp' / 'ci' / 'gitlab-local' / 'governance-facts.json'
+_LOCAL_SCOPE_PAYLOAD_ENV = 'DI_EFFECT_GITLAB_LOCAL_GOVERNANCE_FACTS_JSON'
+_LOCAL_REQUIRED_MCP_SERVICES_ENV = 'DI_EFFECT_GITLAB_LOCAL_REQUIRED_MCP_SERVICES'
+_UNTRACKED_PREVIEW_LIMIT = 12
 
 # ============================================================================
 # CLI
@@ -140,9 +159,17 @@ def run(args: RuntimeNamespace) -> int:
             raise typer.BadParameter(message) from exc
         if validate_code != 0:
             return validate_code
-    command = build_command(args=args)
-    result = run_command(command, cwd=root, check=False)
-    return command_exit_code(result)
+    untracked_issue = _local_worktree_materialization_issue(root=root, args=args)
+    if untracked_issue:
+        emit_line(untracked_issue)
+        return 1
+    prepared_args, cleanup_paths = _with_local_changed_scope_variables(args, root=root)
+    command = build_command(args=prepared_args)
+    try:
+        result = run_command(command, cwd=root, check=False)
+        return command_exit_code(result)
+    finally:
+        _cleanup_local_changed_scope_files(root=root, paths=cleanup_paths)
 
 
 def build_command(*, args: RuntimeNamespace) -> List[str]:
@@ -170,6 +197,125 @@ def build_command(*, args: RuntimeNamespace) -> List[str]:
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _local_worktree_materialization_issue(
+    *,
+    root: Path,
+    args: RuntimeNamespace,
+) -> str:
+    if bool(getattr(args, 'list_jobs', False)) or bool(getattr(args, 'dry_run', False)):
+        return ''
+    untracked = _repo_untracked_paths(root)
+    if not untracked:
+        return ''
+    preview = ', '.join(untracked[:_UNTRACKED_PREVIEW_LIMIT])
+    suffix = ''
+    if len(untracked) > _UNTRACKED_PREVIEW_LIMIT:
+        suffix = f', ... (+{len(untracked) - _UNTRACKED_PREVIEW_LIMIT} more)'
+    return (
+        'GitLab local refused to run: gitlab-ci-local container materialization '
+        'copies tracked/staged files and excludes untracked files. Stage or commit '
+        f'untracked files before running hosted CI emulation. Untracked paths: {preview}{suffix}'
+    )
+
+
+def _repo_untracked_paths(root: Path) -> Tuple[str, ...]:
+    result = run_command(
+        ['git', 'ls-files', '--others', '--exclude-standard'],
+        cwd=root,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        encoding='utf-8',
+        check=False,
+    )
+    if not command_ok(result):
+        return ()
+    paths: List[str] = []
+    seen = set()
+    for raw in command_stdout(result).splitlines():
+        path = str(raw or '').strip().replace('\\', '/')
+        if not path or path in seen:
+            continue
+        seen.add(path)
+        paths.append(path)
+    return tuple(paths)
+
+
+def _with_local_changed_scope_variables(
+    args: RuntimeNamespace,
+    *,
+    root: Path,
+) -> Tuple[RuntimeNamespace, Tuple[Path, ...]]:
+    namespace = require_runtime_namespace(args)
+    if bool(getattr(namespace, 'list_jobs', False)) or bool(getattr(namespace, 'dry_run', False)):
+        return namespace, ()
+    existing_args = list(getattr(namespace, 'extra_args', []) or [])
+    injected_args, cleanup_paths = _local_changed_scope_variable_args(
+        root=root,
+        existing_args=existing_args,
+    )
+    if not injected_args:
+        return namespace, cleanup_paths
+    prepared = RuntimeNamespace(**vars(namespace))
+    prepared.extra_args = [*injected_args, *existing_args]
+    return prepared, cleanup_paths
+
+
+def _local_changed_scope_variable_args(
+    *,
+    root: Path,
+    existing_args: List[str],
+) -> Tuple[List[str], Tuple[Path, ...]]:
+    manifest_rel = ''
+    payload_json = ''
+    required_mcp_services = ''
+    cleanup_paths: Tuple[Path, ...] = ()
+    if not _has_gitlab_variable_arg(existing_args, _LOCAL_SCOPE_PAYLOAD_ENV):
+        payload, manifest_rel = materialize_changed_scope_governance_facts(
+            root,
+            output_path=_LOCAL_SCOPE_MANIFEST,
+            working_tree_scope=True,
+            include_untracked=True,
+        )
+        payload_json = json.dumps(payload, sort_keys=True, separators=(',', ':'))
+        required_mcp_services = ' '.join(resolve_required_services(governance_fact_paths(payload)))
+        cleanup_paths = (Path(manifest_rel),)
+    variables = (
+        *governance_facts_env_bindings(governance_facts_manifest=manifest_rel),
+        (_LOCAL_SCOPE_PAYLOAD_ENV, payload_json),
+        (_LOCAL_REQUIRED_MCP_SERVICES_ENV, required_mcp_services),
+    )
+    args: List[str] = []
+    for key, value in variables:
+        if not value or _has_gitlab_variable_arg(existing_args, key):
+            continue
+        args.extend(['--variable', f'{key}={value}'])
+    return args, cleanup_paths
+
+
+def _has_gitlab_variable_arg(args: List[str], key: str) -> bool:
+    for index, arg in enumerate(args):
+        if (
+            arg == '--variable'
+            and index + 1 < len(args)
+            and str(args[index + 1]).startswith(f'{key}=')
+        ):
+            return True
+        prefix = '--variable='
+        if str(arg).startswith(prefix) and str(arg)[len(prefix) :].startswith(f'{key}='):
+            return True
+    return False
+
+
+def _cleanup_local_changed_scope_files(*, root: Path, paths: Tuple[Path, ...]) -> None:
+    for rel_path in paths:
+        try:
+            path = root / rel_path
+            if path.is_file():
+                path.unlink()
+        except OSError:
+            continue
 
 
 @attrs.define(frozen=True, slots=False)

@@ -669,6 +669,7 @@ def test_command_plane_module_lookup_resolves_canonical_modules() -> None:
         'di_effect_tooling.mcp.runtime.configuration.projections.explain_profile': (
             'workspace.mcp.explain-profile'
         ),
+        'di_effect_tooling.mcp.runtime.operations.smoke_command': 'workspace.mcp.smoke',
         'di_effect_tooling.mcp.servers.control_plane': ('workspace.mcp.server.control-plane'),
         'di_effect_tooling.mcp.servers.runbook': 'workspace.mcp.server.runbook',
         'di_effect_tooling.mcp.servers.spec_native': ('workspace.mcp.server.spec-native'),

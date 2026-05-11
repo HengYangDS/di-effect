@@ -70,6 +70,7 @@ def apply_pythonpath(
     root: Optional[Path] = None,
     *,
     layout: Optional[RepoLayout] = None,
+    bind_current_python: bool = True,
 ) -> Dict[str, str]:
     """Return an env mapping with repo PYTHONPATH applied."""
     target_env = dict(os.environ if env is None else env)
@@ -77,7 +78,10 @@ def apply_pythonpath(
     pycache_root = configure_pycache_prefix(base, layout=layout)
     target_env['PYTHONPATH'] = build_pythonpath(base)
     target_env['PATH'] = _prepend_env_path(target_env.get('PATH'), str(base))
-    target_env.setdefault('DI_EFFECT_PYTHON', sys.executable)
+    if bind_current_python:
+        target_env.setdefault('DI_EFFECT_PYTHON', sys.executable)
+    else:
+        target_env.pop('DI_EFFECT_PYTHON', None)
     target_env.setdefault('PYTHONDONTWRITEBYTECODE', '1')
     if _ensure_directory(pycache_root):
         target_env.setdefault('PYTHONPYCACHEPREFIX', str(pycache_root))

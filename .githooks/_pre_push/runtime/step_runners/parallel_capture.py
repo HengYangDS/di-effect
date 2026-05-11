@@ -30,7 +30,7 @@ def _emit_captured_output(stdout: str, stderr: str) -> None:
 def _docker_shadow_process_env(root: Path, env: Optional[dict]) -> dict:
     """Return the shadow-process env with canonical repo import paths applied."""
     pythonpath_module = load_repo_pythonpath_module()
-    return dict(pythonpath_module.apply_pythonpath(env=env, root=root))
+    return dict(pythonpath_module.apply_pythonpath(env=env, root=root, bind_current_python=False))
 
 
 def _run_docker_shadow_with_capture(

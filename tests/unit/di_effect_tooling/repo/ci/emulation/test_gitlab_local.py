@@ -13,6 +13,7 @@ import di_effect_tooling.repo.ci.emulation.gitlab_local as module
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from tests._namespace import TestNamespace
 from tests._namespace import command_result
+from tests.unit.di_effect_tooling.support.reporting import capture_emit_lines
 
 # ============================================================================
 # Tests
@@ -83,6 +84,108 @@ def test_run_executes_command(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -
     )
     assert code == 0
     assert captured['command'][0] == 'gitlab-ci-local'
+
+
+def test_run_injects_local_changed_scope_variables(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    captured = {}
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module,
+        'resolve_gitlab_ci_local_command',
+        lambda: ['/usr/bin/gitlab-ci-local'],
+    )
+
+    def _fake_materialize(root: object, **kwargs: object) -> object:
+        captured['materialize'] = {'root': root, **kwargs}
+        return {
+            'schema_version': 1,
+            'paths': ['openspec/changes/demo/specs/runtime-readiness/spec.md'],
+        }, 'var/tmp/ci/gitlab-local/governance-facts.json'
+
+    def _fake_run(command: object, **_kwargs: object) -> object:  # noqa: ANN001
+        captured['command'] = list(command)
+        return command_result()
+
+    monkeypatch.setattr(module, 'materialize_changed_scope_governance_facts', _fake_materialize)
+    monkeypatch.setattr(module, 'run_command', _fake_run)
+
+    code = module.run(
+        TestNamespace(
+            pipeline_file='.config/ci/gitlab-ci.local.yml',
+            job='ci_fast',
+            list_jobs=False,
+            dry_run=False,
+            extra_args=['--color=false'],
+            validate_backend='none',
+        )
+    )
+
+    assert code == 0
+    assert captured['materialize'] == {
+        'root': tmp_path,
+        'output_path': module._LOCAL_SCOPE_MANIFEST,  # noqa: SLF001
+        'working_tree_scope': True,
+        'include_untracked': True,
+    }
+    assert captured['command'] == [
+        '/usr/bin/gitlab-ci-local',
+        '--file',
+        '.config/ci/gitlab-ci.local.yml',
+        'ci_fast',
+        '--variable',
+        'DI_EFFECT_GOVERNANCE_FACTS_MANIFEST=var/tmp/ci/gitlab-local/governance-facts.json',
+        '--variable',
+        'DI_EFFECT_CHANGED_SCOPE_AUTHORITY=governance_facts',
+        '--variable',
+        'DI_EFFECT_GITLAB_LOCAL_GOVERNANCE_FACTS_JSON={"paths":["openspec/changes/demo/specs/runtime-readiness/spec.md"],"schema_version":1}',
+        '--variable',
+        'DI_EFFECT_GITLAB_LOCAL_REQUIRED_MCP_SERVICES=openspec',
+        '--color=false',
+    ]
+
+
+def test_run_refuses_untracked_files_before_container_materialization(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    messages = capture_emit_lines(monkeypatch, module)
+    captured = {}
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module,
+        'resolve_gitlab_ci_local_command',
+        lambda: ['/usr/bin/gitlab-ci-local'],
+    )
+
+    def _fake_run(command: object, **_kwargs: object) -> object:  # noqa: ANN001
+        command_list = list(command)
+        captured.setdefault('commands', []).append(command_list)
+        if command_list[:3] == ['git', 'ls-files', '--others']:
+            return command_result(stdout='packages/demo/new_command.py\n')
+        return command_result()
+
+    monkeypatch.setattr(module, 'run_command', _fake_run)
+
+    code = module.run(
+        TestNamespace(
+            pipeline_file='.config/ci/gitlab-ci.local.yml',
+            job='ci_fast',
+            list_jobs=False,
+            dry_run=False,
+            extra_args=[],
+            validate_backend='none',
+        )
+    )
+
+    assert code == 1
+    assert captured['commands'] == [['git', 'ls-files', '--others', '--exclude-standard']]
+    assert messages == [
+        'GitLab local refused to run: gitlab-ci-local container materialization '
+        'copies tracked/staged files and excludes untracked files. Stage or commit '
+        'untracked files before running hosted CI emulation. Untracked paths: '
+        'packages/demo/new_command.py'
+    ]
 
 
 def test_run_executes_validation_before_local_command(

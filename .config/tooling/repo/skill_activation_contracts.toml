@@ -403,7 +403,6 @@ path_globs = [
   ".github/**",
   ".gitattributes",
   ".gitlab/**",
-  ".gitlab-ci-local/**",
   ".gitleaksignore",
   ".node-version",
   ".readthedocs.yml",

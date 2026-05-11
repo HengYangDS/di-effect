@@ -13,6 +13,7 @@ import importlib
 import json
 import os
 import re
+import sys
 from pathlib import Path
 from subprocess import SubprocessError
 from typing import Any
@@ -31,6 +32,7 @@ from di_effect_tooling.mcp.runtime.configuration.payload.payloads import read_js
 from di_effect_tooling.mcp.runtime.configuration.payload.templates import render_template_text
 from di_effect_tooling.mcp.runtime.configuration.runtime_spec.model import McpRuntimeSpec
 from di_effect_tooling.mcp.runtime.host.venv import resolve_mcp_python
+from di_effect_tooling.mcp.runtime.operations.smoke.config_python import infer_python_from_config
 from di_effect_tooling.mcp.runtime.templating.templates import load_template_text
 from di_effect_tooling.process.commands.argv import build_control_plane_cli_command
 from di_effect_tooling.process.commands.execution.run import run_command
@@ -91,7 +93,9 @@ def resolve_config(
         )
         config = _load_config_from_template(resolved_root, resolved_python)
     else:
-        resolved_python = mcp_python or python_cmd
+        resolved_python = (
+            mcp_python or infer_python_from_config(config, root=Path(resolved_root)) or python_cmd
+        )
 
     return config, resolved_root, resolved_python
 
@@ -139,17 +143,32 @@ def _require_mcp() -> _McpRuntimeDeps:
         session_module = importlib.import_module('mcp.client.session')
         stdio_module = importlib.import_module('mcp.client.stdio')
     except ModuleNotFoundError as exc:
-        raise SystemExit('Missing dependency: install "mcp" to run MCP smoke tests.') from exc
+        raise SystemExit(_missing_mcp_dependency_message(exc)) from exc
     client_session = getattr(session_module, 'ClientSession', None)
     stdio_server_parameters = getattr(stdio_module, 'StdioServerParameters', None)
     stdio_client = getattr(stdio_module, 'stdio_client', None)
     if client_session is None or stdio_server_parameters is None or stdio_client is None:
-        raise SystemExit('Missing dependency: install "mcp" to run MCP smoke tests.')
+        raise SystemExit(_missing_mcp_runtime_shape_message())
     return _McpRuntimeDeps(
         anyio=anyio_module,
         client_session=client_session,
         stdio_server_parameters=stdio_server_parameters,
         stdio_client=stdio_client,
+    )
+
+
+def _missing_mcp_dependency_message(exc: ModuleNotFoundError) -> str:
+    missing_name = str(getattr(exc, 'name', '') or '').strip() or '(unknown)'
+    return (
+        'Missing dependency: install "mcp" to run MCP smoke tests '
+        f'(python={sys.executable}, missing={missing_name}).'
+    )
+
+
+def _missing_mcp_runtime_shape_message() -> str:
+    return (
+        'Missing dependency: installed "mcp" does not expose the required smoke client API '
+        f'(python={sys.executable}).'
     )
 
 
@@ -433,7 +452,7 @@ async def _check_server(
                     tool_error = False
                     if call:
                         tool_name, tool_args = call
-                        with runtime_deps.anyio.fail_after(timeout):
+                        with runtime_deps.anyio.fail_after(_tool_call_timeout(tool_args, timeout)):
                             result = await session.call_tool(tool_name, tool_args)
                         if result is not None:
                             result_payload = result.model_dump()
@@ -619,3 +638,25 @@ def _resolve_tool_calls(
         server_name: (tool_name, tool_args)
         for server_name, tool_name, tool_args in spec.smoke_tool_calls
     }
+
+
+def _tool_call_timeout(tool_args: Optional[Mapping[str, object]], default_timeout: int) -> int:
+    values: List[int] = [max(1, default_timeout)]
+    if isinstance(tool_args, Mapping):
+        parsed_timeout = _positive_int(tool_args.get('timeout_seconds'))
+        if parsed_timeout is not None:
+            values.append(parsed_timeout)
+    return max(values)
+
+
+def _positive_int(value: object) -> Optional[int]:
+    if isinstance(value, int):
+        parsed = value
+    elif isinstance(value, (str, bytes, bytearray, float)):
+        try:
+            parsed = int(value)
+        except (TypeError, ValueError):
+            return None
+    else:
+        return None
+    return parsed if parsed > 0 else None
