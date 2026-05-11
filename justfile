@@ -43,7 +43,7 @@ docker-gate-exec service='gate-dev' args='':
 
 docker-test args='':
     just docker-gate-up
-    just docker-gate-exec args="python -m scripts.run.run_tests --fast {{ args }}"
+    just docker-gate-exec args="di-effect test run --fast {{ args }}"
 
 docker-gate-images:
     @docker compose --env-file {{ docker_tools_env_file }} --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} images
