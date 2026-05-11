@@ -1396,7 +1396,7 @@
       "path": "guides/reference/runbook-registry.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 315316,
+      "size_bytes": 315315,
       "type": "spec"
     },
     {
@@ -1487,7 +1487,7 @@
       "path": "onboarding/getting-started.md",
       "zone": "ONBOARD",
       "exists": true,
-      "size_bytes": 5081,
+      "size_bytes": 5142,
       "type": "spec"
     },
     {
@@ -1760,7 +1760,7 @@
       "path": "operations/release/CHANGELOG.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 17787,
+      "size_bytes": 17791,
       "type": "spec"
     },
     {
@@ -1788,7 +1788,7 @@
       "path": "operations/release/release-notes-v0.3.1.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 4560,
+      "size_bytes": 4645,
       "type": "spec"
     },
     {
