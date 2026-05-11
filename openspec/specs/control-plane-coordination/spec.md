@@ -7,7 +7,9 @@
 Multi-agent coordination state, lease isolation, and master-provider rules.
 
 ---
+
 ## Requirements
+
 ### Requirement: Single-Master Provider
 
 The work-tracking control plane MUST enforce exactly one master provider at any time, and the
@@ -352,35 +354,26 @@ files.
 
 - GIVEN the tracked interactive and unattended collaboration git profiles
 - WHEN the repository validates their contract
-- THEN
-  [`.config/tooling/control_plane/profiles/interactive.toml`][ref-1]
-  MUST prepend
-  `di-effect control-plane check skill-activation --working-tree-scope`
-  in `pre_commit_commands`
-- AND
-  [`.config/tooling/control_plane/profiles/unattended.toml`][ref-2]
-  MUST prepend
-  `di-effect control-plane check skill-activation --working-tree-scope`
-  in `pre_commit_commands`
+- THEN [`.config/tooling/control_plane/profiles/interactive.toml`][ref-1] MUST prepend
+  `di-effect control-plane check skill-activation --working-tree-scope` in `pre_commit_commands`
+- AND [`.config/tooling/control_plane/profiles/unattended.toml`][ref-2] MUST prepend
+  `di-effect control-plane check skill-activation --working-tree-scope` in `pre_commit_commands`
 - AND both profiles MUST keep the changed-only module-layout and private-import boundary checks
   after the skill-activation proof
 
 #### Scenario: unattended profile stays aligned with unattended git policy semantics
 
-- GIVEN
-  [`.config/tooling/control_plane/git.unattended.toml`][ref-3]
-- AND
-  [`.config/tooling/control_plane/profiles/unattended.toml`][ref-4]
+- GIVEN [`.config/tooling/control_plane/git.unattended.toml`][ref-3]
+- AND [`.config/tooling/control_plane/profiles/unattended.toml`][ref-4]
 - WHEN the repository validates their shared-worktree safety contract
 - THEN the tracked unattended profile MUST preserve the same values for `branch_strategy`,
   `auto_include_unrelated`, `auto_include_untracked`, `auto_commit`, `auto_push`,
   `protect_shared_worktree_branch_switch`, and `push_cooldown_seconds`
 - AND [`.config/tooling/control_plane/git.toml`](../../../.config/tooling/control_plane/git.toml),
   [`.config/tooling/control_plane/git.unattended.toml`][ref-5],
-  [`.config/tooling/control_plane/profiles/interactive.toml`][ref-6],
-  and
-  [`.config/tooling/control_plane/profiles/unattended.toml`][ref-7]
-  MUST keep `protect_shared_worktree_branch_switch = true`
+  [`.config/tooling/control_plane/profiles/interactive.toml`][ref-6], and
+  [`.config/tooling/control_plane/profiles/unattended.toml`][ref-7] MUST keep
+  `protect_shared_worktree_branch_switch = true`
 
 ### Requirement: Isolated Worktree Control-Plane Commands Bind to the Current Checkout Root
 
@@ -734,18 +727,10 @@ closure, and next action so cross-chat recovery does not depend on hidden sessio
   repository artifacts
 - AND the workflow MUST NOT require hidden chat-local memory to decide the next step
 
-[ref-1]: ../../../.config/tooling/control_plane/profiles/interactive.toml
-[ref-2]: ../../../.config/tooling/control_plane/profiles/unattended.toml
-[ref-3]: ../../../.config/tooling/control_plane/git.unattended.toml
-[ref-4]: ../../../.config/tooling/control_plane/profiles/unattended.toml
-[ref-5]: ../../../.config/tooling/control_plane/git.unattended.toml
-[ref-6]: ../../../.config/tooling/control_plane/profiles/interactive.toml
-[ref-7]: ../../../.config/tooling/control_plane/profiles/unattended.toml
-
 ### Requirement: Collaboration Profiles Use Registered Command-Plane Guards
 
-Shared-worktree collaboration profiles MUST express commit-time guardrails through
-registered command-plane checks rather than a retired universal-gate entrypoint.
+Shared-worktree collaboration profiles MUST express commit-time guardrails through registered
+command-plane checks rather than a retired universal-gate entrypoint.
 
 #### Scenario: interactive and unattended profiles start with skill activation
 
@@ -753,8 +738,8 @@ registered command-plane checks rather than a retired universal-gate entrypoint.
 - WHEN pre-commit command contracts are validated
 - THEN the first pre-commit command MUST be
   `di-effect control-plane check skill-activation --working-tree-scope`
-- AND the profile MUST retain changed-only module-layout and private-import checks after
-  that skill-activation proof
+- AND the profile MUST retain changed-only module-layout and private-import checks after that
+  skill-activation proof
 
 ### Requirement: Hook Entrypoints Avoid Authority-Confusing Facades
 
@@ -800,3 +785,11 @@ hook activity cannot recreate noncanonical runtime trees.
 - WHEN it computes the runtime state path
 - THEN the path MUST resolve under the registered autonomy runtime subject
 - AND var-layout governance MUST NOT observe noncanonical hook runtime residue
+
+[ref-1]: ../../../.config/tooling/control_plane/profiles/interactive.toml
+[ref-2]: ../../../.config/tooling/control_plane/profiles/unattended.toml
+[ref-3]: ../../../.config/tooling/control_plane/git.unattended.toml
+[ref-4]: ../../../.config/tooling/control_plane/profiles/unattended.toml
+[ref-5]: ../../../.config/tooling/control_plane/git.unattended.toml
+[ref-6]: ../../../.config/tooling/control_plane/profiles/interactive.toml
+[ref-7]: ../../../.config/tooling/control_plane/profiles/unattended.toml

@@ -7,7 +7,9 @@
 Canonical human-and-agent report structure for governed multi-line output surfaces.
 
 ---
+
 ## Requirements
+
 ### Requirement: Governed Reports Use One Canonical Section Hierarchy
 
 Governed multi-line CLI, MCP, doctor, agent, and check-script reports MUST be defined as one
