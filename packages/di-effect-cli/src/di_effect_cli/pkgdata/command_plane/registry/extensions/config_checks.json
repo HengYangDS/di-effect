@@ -3,8 +3,7 @@
   "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/config_checks.json",
   "command_defaults": {
     "kind": "callable",
-    "prefix": [],
-    "callable_attr": "CLI_CHECK"
+    "prefix": []
   },
   "groups": [
     {

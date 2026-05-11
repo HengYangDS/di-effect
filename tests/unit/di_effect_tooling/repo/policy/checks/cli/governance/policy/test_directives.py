@@ -18,6 +18,9 @@ from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
     CLI_COMMAND_PLANE_REGISTRY_CATALOG_REL_PATH,
 )
 from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
+    CLI_COMMAND_PLANE_REGISTRY_EXTENSION_DIR_REL_PATH,
+)
+from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
     CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH,
 )
 from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
@@ -40,6 +43,7 @@ _ROLLOUT_OWNER_MODULES = ('di_effect_tooling.repo.autonomy.rollout.planning.prim
 _ROLLOUT_DELETED_MODULES = ('di_effect_tooling.repo.autonomy.rollout.assembly.full.kinds.registry',)
 _COMMAND_REGISTRY_OWNER_PATH = CLI_COMMAND_PLANE_REGISTRY_OWNER_REL_PATH.as_posix()
 _COMMAND_REGISTRY_MANIFEST_PATH = CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH.as_posix()
+_COMMAND_REGISTRY_EXTENSION_DIR = CLI_COMMAND_PLANE_REGISTRY_EXTENSION_DIR_REL_PATH.as_posix()
 _CLI_COMMAND_REGISTRY_CATALOG_PATH = CLI_COMMAND_PLANE_REGISTRY_CATALOG_REL_PATH.as_posix()
 _DIRECTIVE_PATH = Path('docs/_meta/agent_directives/command_plane_convergence.json')
 
@@ -472,6 +476,35 @@ def test_collect_agent_directive_issues_flags_cli_registry_public_entrypoint_dri
     assert surface.collect_agent_directive_issues(tmp_path) == [
         _directive_issue(
             f'CLI command registry manifest public_entrypoint must be {COMMAND_PLANE_PUBLIC_ENTRYPOINT}'
+        )
+    ]
+
+
+def test_collect_agent_directive_issues_flags_cli_check_registry_overrides(
+    tmp_path: Path,
+) -> None:
+    _write_valid_directive_repo(tmp_path)
+    extension_path = f'{_COMMAND_REGISTRY_EXTENSION_DIR}/demo_checks.json'
+    extension_authority = (tmp_path / extension_path).relative_to(Path.cwd()).as_posix()
+    _write_path(
+        tmp_path,
+        extension_path,
+        (
+            '{\n'
+            '  "version": 1,\n'
+            f'  "authority": "{extension_authority}",\n'
+            '  "command_defaults": {"kind": "callable", "prefix": [], '
+            '"callable_attr": "CLI_CHECK"},\n'
+            '  "groups": [],\n'
+            '  "commands": []\n'
+            '}\n'
+        ),
+    )
+
+    assert surface.collect_agent_directive_issues(tmp_path) == [
+        _directive_issue(
+            'CLI command registry JSON must not use callable_attr CLI_CHECK: '
+            f'{extension_path}:$.command_defaults'
         )
     ]
 

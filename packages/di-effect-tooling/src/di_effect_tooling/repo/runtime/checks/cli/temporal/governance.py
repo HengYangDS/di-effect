@@ -22,6 +22,9 @@ from di_effect_tooling.repo.paths.strings import relative_posix_path_or_empty
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
+from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
+    resolve_command_plane_command_spec_for_tool,
+)
 from di_effect_tooling.repo.env.paths import TOOLS_ENV_EXAMPLE_REL
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.tool_stack.defaults import AUTONOMY_COMPOSE_REL
@@ -207,13 +210,6 @@ _REQUIRED_TEMPORAL_COMMAND_TOKENS: Dict[str, Sequence[str]] = {
         'append_jsonl_mapping',
         'repo_root',
     ),
-    _TEMPORAL_COMMAND_REGISTRY_PATH: (
-        'repo.temporal.runtime',
-        'repo.temporal.admin',
-        'repo.temporal.schedules',
-        'repo.temporal.worker',
-        'repo.temporal.cycle',
-    ),
     (
         'packages/di-effect-orchestration/src/di_effect_orchestration/workers/temporal/'
         'scheduling/payloads/rendering.py'
@@ -222,6 +218,13 @@ _REQUIRED_TEMPORAL_COMMAND_TOKENS: Dict[str, Sequence[str]] = {
         'build_schedule_memo',
         'build_static_summary',
     ),
+}
+_REQUIRED_TEMPORAL_COMMAND_REGISTRY_BINDINGS: Dict[str, str] = {
+    'repo.temporal.runtime': 'di_effect_tooling.repo.temporal_runtime.__main__',
+    'repo.temporal.admin': 'di_effect_tooling.repo.temporal_runtime.admin.__main__',
+    'repo.temporal.schedules': 'di_effect_tooling.repo.temporal_runtime.schedules.__main__',
+    'repo.temporal.worker': 'di_effect_tooling.repo.temporal_runtime.worker.__main__',
+    'repo.temporal.cycle': 'di_effect_tooling.repo.temporal_runtime.governance_cycle.__main__',
 }
 _TEMPORAL_SURFACE_ROOTS: Sequence[str] = (
     'packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime',
@@ -429,6 +432,19 @@ def _check_temporal_command_policy(root: Path) -> List[str]:
         for token in tokens:
             if token not in text:
                 issues.append(f'temporal_command_policy_mismatch:{token}:{rel}')
+    issues.extend(_check_temporal_command_registry_policy(root))
+    return issues
+
+
+def _check_temporal_command_registry_policy(root: Path) -> List[str]:
+    rel = _TEMPORAL_COMMAND_REGISTRY_PATH
+    if not (root / rel).exists():
+        return [f'missing_file: {rel}']
+    issues: List[str] = []
+    for tool_id, module in _REQUIRED_TEMPORAL_COMMAND_REGISTRY_BINDINGS.items():
+        spec = resolve_command_plane_command_spec_for_tool(tool_id)
+        if spec is None or spec.module != module:
+            issues.append(f'temporal_command_policy_mismatch:{tool_id}:{rel}')
     return issues
 
 

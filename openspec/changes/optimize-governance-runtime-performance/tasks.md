@@ -5,7 +5,7 @@
 ## Status
 
 - State: in_progress
-- Progress: 82/83 completed
+- Progress: 86/87 completed
 - Last Updated: 2026-05-11
 
 ---
@@ -96,6 +96,11 @@
   helper.
 - [x] 1.44 Harden strict mdformat failures with a repo-wrapper hint so raw `mdformat` cannot
   silently become the recommended recovery path.
+- [x] 1.45 Remove residual `CLI_CHECK` callable-attribute overrides from command-plane check
+  registry entries and extension defaults so registered checks bind through canonical module `main`
+  declarations, and add agent-directive governance to reject raw registry JSON regressions.
+- [x] 1.46 Make Temporal runtime governance validate required command bindings through the
+  command-plane registry model instead of duplicated dotted id tokens in extension JSON.
 
 ---
 
@@ -185,6 +190,15 @@
   quick 161 steps wall 132.78s step sum 256.13s cache 7/161. The final sweep also normalized 739
   module-layout files after full-scope module-layout was triggered, removed scoped mypy
   unused-config warning noise, and verified 54 focused runtime/unit tests.
+- [x] 2.35 Run command-plane registry focused validation after callable binding convergence and
+  assert scoped issue-check and root-issue family specs bind through `main`; latest focused
+  registry/Temporal/directive tests pass 29 cases, registry JSON override scan has no
+  `callable_attr: CLI_CHECK` hits, and measured evidence is: registry load plus five Temporal
+  lookups wall 0.045s, Temporal governance 1.09s, agent-directives 2.60s, json-rendering
+  changed/full 0.30s/2.26s, format-selection changed/full 0.30s/0.32s, module-layout changed
+  no-cache 0.41s, convergence-shape full 3.13s, command-literals changed/full 0.30s/2.73s.
+- [x] 2.36 Run Temporal runtime governance after registry-model validation so the closure profile no
+  longer fails on command-policy mismatch residue.
 
 ---
 

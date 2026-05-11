@@ -22,6 +22,9 @@ from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
     CLI_COMMAND_PLANE_REGISTRY_CATALOG_REL_PATH,
 )
 from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
+    CLI_COMMAND_PLANE_REGISTRY_EXTENSION_DIR_REL_PATH,
+)
+from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
     CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH,
 )
 from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
@@ -111,6 +114,7 @@ def _collect_cli_command_registry_file_issues(root: Path, rel_path: Path) -> Lis
         )
     else:
         issues.extend(_collect_command_registry_manifest_issues(rel_path, manifest_path))
+    issues.extend(_collect_registry_cli_check_override_issues(root, rel_path))
     return issues
 
 
@@ -188,6 +192,47 @@ def _collect_command_registry_manifest_issues(rel_path: Path, manifest_path: Pat
                 f'{rel_path.as_posix()}: CLI command registry manifest missing tool_id {tool_id}'
             )
     return issues
+
+
+def _collect_registry_cli_check_override_issues(root: Path, rel_path: Path) -> List[str]:
+    issues: List[str] = []
+    registry_paths = [root / CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH]
+    extension_dir = root / CLI_COMMAND_PLANE_REGISTRY_EXTENSION_DIR_REL_PATH
+    if extension_dir.is_dir():
+        registry_paths.extend(sorted(extension_dir.glob('*.json')))
+    for path in registry_paths:
+        if not path.is_file():
+            continue
+        registry_rel = path.relative_to(root).as_posix()
+        try:
+            payload = load_json_mapping(path)
+        except (OSError, TypeError, ValueError) as exc:
+            issues.append(
+                f'{rel_path.as_posix()}: invalid CLI command registry JSON {registry_rel}: {exc}'
+            )
+            continue
+        for location in _callable_attr_cli_check_locations(payload):
+            issues.append(
+                f'{rel_path.as_posix()}: CLI command registry JSON must not use '
+                f'callable_attr CLI_CHECK: {registry_rel}:{location}'
+            )
+    return issues
+
+
+def _callable_attr_cli_check_locations(value: object, *, path: str = '$') -> List[str]:
+    if isinstance(value, Mapping):
+        locations: List[str] = []
+        if value.get('callable_attr') == 'CLI_CHECK':
+            locations.append(path)
+        for key, item in value.items():
+            locations.extend(_callable_attr_cli_check_locations(item, path=f'{path}.{key}'))
+        return locations
+    if isinstance(value, list):
+        locations = []
+        for index, item in enumerate(value):
+            locations.extend(_callable_attr_cli_check_locations(item, path=f'{path}[{index}]'))
+        return locations
+    return []
 
 
 def _mapping_at(

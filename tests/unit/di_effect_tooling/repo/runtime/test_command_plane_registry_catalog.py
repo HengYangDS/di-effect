@@ -245,7 +245,7 @@ def test_command_plane_manifest_defaults_apply_to_catalog_and_extensions() -> No
 
 
 def test_scoped_issue_check_specs_bind_declarations_directly() -> None:
-    """Changed-scope issue checks should not need module-local callable wrappers."""
+    """Changed-scope issue checks bind through canonical module main declarations."""
     for tool_id in (
         'repo.check.boundaries.package-init',
         'repo.check.governance.changed-scope-guidance',
@@ -253,7 +253,7 @@ def test_scoped_issue_check_specs_bind_declarations_directly() -> None:
         'repo.check.policy.command-literals',
         'repo.check.quality.json-rendering',
     ):
-        assert _tool_spec(tool_id).callable_attr == 'CLI_CHECK'
+        assert _tool_spec(tool_id).callable_attr == 'main'
 
 
 def test_command_plane_command_specs_bind_only_importable_current_modules() -> None:
@@ -580,9 +580,7 @@ def test_root_issue_family_command_plane_specs_use_semantic_cli_modules() -> Non
         for tool_id, (path, module) in expected.items()
     ]
 
-    assert {spec.tool_id: spec.callable_attr for spec in specs} == dict.fromkeys(
-        expected, 'CLI_CHECK'
-    )
+    assert {spec.tool_id: spec.callable_attr for spec in specs} == dict.fromkeys(expected, 'main')
     assert [spec.tool_id for spec in specs if spec.bound_module_aliases] == []
 
 

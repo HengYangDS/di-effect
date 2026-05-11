@@ -4,6 +4,34 @@
 
 ## MODIFIED Requirements
 
+### Requirement: Command-Plane Check Bindings Use Canonical Module Entrypoints
+
+Registered proof and governance check commands MUST bind through the canonical module `main`
+declaration unless a non-check command explicitly owns a different callable surface. The
+command-plane registry MUST NOT retain `CLI_CHECK` callable-attribute overrides as compatibility
+residue for issue-check declarations.
+
+#### Scenario: registry defaults issue checks to module main
+
+- GIVEN a governed check module exposes its canonical command declaration as `main`
+- WHEN the command-plane catalog or a registry extension declares that check as a callable command
+- THEN the effective callable attribute MUST resolve to `main`
+- AND the registry entry MUST NOT carry a per-command or extension-default `CLI_CHECK` override
+
+#### Scenario: root issue family stays on the same command surface
+
+- GIVEN root-issue and scoped issue-check declarations are registered in the command-plane catalog
+- WHEN registry tests inspect their callable bindings
+- THEN those specs MUST bind to `main`
+- AND no parallel `CLI_CHECK` binding surface MAY remain as active registry truth
+
+#### Scenario: governance reads command identity from the registry model
+
+- GIVEN a governance check needs to prove that required commands remain registered
+- WHEN the command-plane manifest represents command identity as path arrays
+- THEN the check MUST validate the loaded command-plane spec or lookup projection
+- AND it MUST NOT require extension JSON to duplicate dotted command ids solely for text scanning
+
 ### Requirement: Governance Proof Lanes Preserve Semantics While Reducing Repeated Work
 
 Governance proof lanes MUST preserve the same governed target scope, diagnostics, and failure

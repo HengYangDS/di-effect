@@ -91,6 +91,13 @@ on a private helper package even though the bootstrap need is tiny and local to 
   of recreating the non-canonical `var/tools/autonomous/` tree during policy runs.
 - Opportunity artifact commands construct JSON and Markdown outputs as canonical artifact
   projections, so check and write modes share one comparison/rendering path and one report contract.
+- Command-plane check registry entries rely on the canonical module `main` declaration. Registry
+  entries and extension defaults do not carry `CLI_CHECK` callable-attribute overrides as
+  compatibility residue for issue-check declarations, and agent-directive governance blocks the
+  override from returning in registry JSON.
+- Temporal runtime governance validates required runtime commands through the command-plane lookup
+  model. It does not require extension JSON to duplicate dotted tool ids that are already derived
+  from the registry path arrays.
 - IDE settings sync refreshes the Git index after writes, and tests inject the Git runner so the
   behavior is covered without shelling out in unit tests.
 - Pytest retained report finalization accepts terminal reporter stats and uses them as the public
@@ -212,6 +219,14 @@ on a private helper package even though the bootstrap need is tiny and local to 
 - The final warning/debt sweep eliminated package-scope ty diagnostics and scoped mypy unused-config
   warnings. Full-scope module-layout was normalized with the repository normalizer after policy
   inputs correctly triggered a full layout scan.
+- Command registry convergence now removes residual `CLI_CHECK` callable-attribute overrides from
+  the generated catalog and config-check extension defaults. Registry tests assert the canonical
+  `main` binding, and agent-directive governance scans raw registry JSON so future root-issue or
+  policy-check declarations cannot reintroduce that parallel callable surface silently.
+- Temporal runtime governance now checks required Temporal command ids against the loaded
+  command-plane registry instead of text-scanning the extension JSON for duplicated dotted ids. This
+  keeps the path-array registry manifest as the single command identity source and prevents
+  governance from forcing redundant metadata back into the extension file.
 
 ---
 

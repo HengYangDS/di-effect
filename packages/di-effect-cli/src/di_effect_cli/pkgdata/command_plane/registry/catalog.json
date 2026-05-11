@@ -709,8 +709,7 @@
       "module": "di_effect_tooling.repo.control_plane.checks.guidance.guide",
       "help": "Validate tracked agent entrypoint guidance against the contract policy.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -1405,8 +1404,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.artifacts.backup_residue",
       "help": "Fail when tracked backup artifacts or runtime residue remain in the repository.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -1449,8 +1447,7 @@
       "help": "Validate the governed execution boundary for repo workflows.",
       "kind": "callable",
       "prefix": [],
-      "example": "di-effect repo check boundaries execution",
-      "callable_attr": "CLI_CHECK"
+      "example": "di-effect repo check boundaries execution"
     },
     {
       "path": [
@@ -1463,8 +1460,7 @@
       "help": "Validate execution-surface private-access boundaries.",
       "kind": "callable",
       "prefix": [],
-      "example": "di-effect repo check boundaries execution-surface-private-access",
-      "callable_attr": "CLI_CHECK"
+      "example": "di-effect repo check boundaries execution-surface-private-access"
     },
     {
       "path": [
@@ -1477,8 +1473,7 @@
       "help": "Validate generic private-slab boundaries.",
       "kind": "callable",
       "prefix": [],
-      "example": "di-effect repo check boundaries generic-private-slabs",
-      "callable_attr": "CLI_CHECK"
+      "example": "di-effect repo check boundaries generic-private-slabs"
     },
     {
       "path": [
@@ -1516,8 +1511,7 @@
       "help": "Check tracked package init boundaries.",
       "kind": "callable",
       "prefix": [],
-      "example": "di-effect repo check boundaries package-init",
-      "callable_attr": "CLI_CHECK"
+      "example": "di-effect repo check boundaries package-init"
     },
     {
       "path": [
@@ -1549,8 +1543,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.boundaries.callables.requirements",
       "help": "Enforce require_callable usage in adapters/plugins.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -1563,8 +1556,7 @@
       "help": "Validate text-boundary usage.",
       "kind": "callable",
       "prefix": [],
-      "example": "di-effect repo check boundaries text",
-      "callable_attr": "CLI_CHECK"
+      "example": "di-effect repo check boundaries text"
     },
     {
       "path": [
@@ -1664,8 +1656,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.dependencies.lock_markers",
       "help": "Ensure platform-specific packages in lock files include platform markers.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -1711,8 +1702,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.policy.authority.action_profiles",
       "help": "Enforce action profile contracts for governed automation command surfaces.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -1724,8 +1714,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.policy.authority.directives",
       "help": "Validate tracked agent directive payloads and their rules projection.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -1737,8 +1726,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.language.ai_signature_residue",
       "help": "Fail when tracked AI-signature residue appears in repository files.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -1750,8 +1738,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.migration.allowlist",
       "help": "Validate shared allowlist-runtime adoption across governed policy surfaces.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -1763,8 +1750,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.scope.access",
       "help": "Validate changed-scope reader access rules.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -1776,8 +1762,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.scope.guidance",
       "help": "Validate changed-scope command guidance rules.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -1789,8 +1774,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.access.facts",
       "help": "Validate control-plane transport access rules.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -1856,8 +1840,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.language.phase_selector_residue",
       "help": "Block phase-selector residue in active autonomy execution surfaces.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -1881,8 +1864,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.policy.authority.ssot",
       "help": "Check policy modules for SSOT and DRY anti-patterns.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -1930,8 +1912,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.public_private_alias",
       "help": "Fail on public/private alias boundary across governed Python surfaces.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -1984,8 +1965,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.naming.semantic",
       "help": "Validate governed semantic naming rules.",
-      "kind": "callable",
-      "callable_attr": "CLI_CHECK"
+      "kind": "callable"
     },
     {
       "path": [
@@ -1997,8 +1977,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.language.stage_markers",
       "help": "Block opaque stage markers in active governance control-plane documents.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -2010,8 +1989,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.migration.closure",
       "help": "Validate governed surface-migration closure across registered policy checks.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -2023,8 +2001,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.authority.tooling_core",
       "help": "Govern runtime-heavy tooling lanes as explicit core-authority debt or converged authority.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -2036,8 +2013,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.language.work_tracking_convergence",
       "help": "Block retired work-tracking and MCP convergence residue in active canonical surfaces.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -2050,8 +2026,7 @@
       "help": "Validate public import contracts.",
       "kind": "callable",
       "prefix": [],
-      "example": "di-effect repo check imports public packages/di-effect-core",
-      "callable_attr": "CLI_CHECK"
+      "example": "di-effect repo check imports public packages/di-effect-core"
     },
     {
       "path": [
@@ -2064,8 +2039,7 @@
       "help": "Validate import style policy.",
       "kind": "callable",
       "prefix": [],
-      "example": "di-effect repo check imports style packages/di-effect-core/src/di_effect_core",
-      "callable_attr": "CLI_CHECK"
+      "example": "di-effect repo check imports style packages/di-effect-core/src/di_effect_core"
     },
     {
       "path": [
@@ -2216,8 +2190,7 @@
       "help": "Validate repo path-glob selector policy.",
       "kind": "callable",
       "prefix": [],
-      "example": "di-effect repo check paths glob-selectors",
-      "callable_attr": "CLI_CHECK"
+      "example": "di-effect repo check paths glob-selectors"
     },
     {
       "path": [
@@ -2230,8 +2203,7 @@
       "help": "Validate path-resolution wrappers.",
       "kind": "callable",
       "prefix": [],
-      "example": "di-effect repo check paths resolution-wrappers",
-      "callable_attr": "CLI_CHECK"
+      "example": "di-effect repo check paths resolution-wrappers"
     },
     {
       "path": [
@@ -2243,8 +2215,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.command_surfaces.literals",
       "help": "Validate hard-coded noncanonical command literal rules.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -2256,8 +2227,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.command_surfaces.entrypoint_bootstrap",
       "help": "Validate noncanonical direct-run entrypoint bootstrap residue.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -2269,8 +2239,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.command_surfaces.tool_shells",
       "help": "Validate remaining tool shell surfaces are projection-only.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -2282,8 +2251,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.portability.capability_authority",
       "help": "Check redundant wrappers around canonical Python portability authorities.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -2318,8 +2286,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.portability.module_boundary",
       "help": "Check python portability module boundaries against the governed authority policy.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -2331,8 +2298,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.portability.public_api",
       "help": "Check python portability public exports for private alias boundary.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -2470,8 +2436,7 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.rendering.json",
       "help": "Check canonical JSON rendering policy.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -2570,8 +2535,7 @@
       "module": "di_effect_tooling.repo.runtime.checks.cli.agentic_toolchain",
       "help": "Validate the Docker-first runtime contract for external agentic tools.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -2595,8 +2559,7 @@
       "module": "di_effect_tooling.repo.runtime.checks.cli.temporal.domain_boundaries",
       "help": "Enforce Temporal domain boundaries and remove residue-boundary imports.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -2631,8 +2594,7 @@
       "module": "di_effect_tooling.repo.runtime.checks.cli.tools_state",
       "help": "Detect tool state and cache directories that leaked under tools/.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -2656,8 +2618,7 @@
       "module": "di_effect_tooling.repo.runtime.checks.cli.work_tracking.provider_contract",
       "help": "Validate work-tracking provider contract completeness.",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [
@@ -2909,8 +2870,7 @@
       "help": "Validate the published OpenSpec taxonomy overview against live capability specs.",
       "example": "di-effect repo openspec taxonomy check",
       "kind": "callable",
-      "prefix": [],
-      "callable_attr": "CLI_CHECK"
+      "prefix": []
     },
     {
       "path": [

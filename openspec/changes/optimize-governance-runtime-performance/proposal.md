@@ -60,6 +60,11 @@ In scope:
   projection lifecycle.
 - Harden root issue check tests and lazy policy modules so ruff, mypy, and ty warning sweeps report
   zero diagnostics on the changed Python scope.
+- Canonicalize registered check command bindings on module `main` declarations and remove
+  `CLI_CHECK` callable-attribute overrides from the command-plane registry and config-check
+  extension defaults, with agent-directive governance blocking registry JSON regressions.
+- Make Temporal runtime governance validate command-plane bindings through the registry lookup model
+  instead of requiring duplicated dotted command ids inside extension JSON.
 - Harden the packaged mypy runner against stale internal mypy cache crashes by retrying once with
   `--no-incremental` when mypy fails before producing regular diagnostics.
 - Refresh full-scope MCP service evidence for the repo-local SSOT, runbook, control-plane, and
@@ -98,9 +103,10 @@ None.
 ### Modified Capabilities
 
 - `proof-lane-execution`: subject=governance-runtime-performance; reuse=extend; change=repo proof
-  lanes may use dynamic machine-scaled process chunking, cached runtime setup, and safe content
-  prefilters while preserving stable diagnostics, cache semantics, and CLI entrypoints;
-  facet:lifecycle=runtime,validation; facet:surface=cli; facet:consumer=human,agent;
+  lanes may use dynamic machine-scaled process chunking, cached runtime setup, safe content
+  prefilters, canonical command-plane `main` check bindings, and registry-model validation instead
+  of duplicated command-id tokens while preserving stable diagnostics, cache semantics, and CLI
+  entrypoints; facet:lifecycle=runtime,validation; facet:surface=cli; facet:consumer=human,agent;
   facet:authority=repo-local
 - `control-plane-coordination`: subject=governance-runtime-hardening; reuse=extend;
   change=repo-local hook and IDE coordination entrypoints must avoid private facade imports and keep
