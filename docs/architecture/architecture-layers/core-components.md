@@ -312,7 +312,7 @@ from typing import Callable, Dict, Optional
 
 from cachetools import LRUCache
 
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 from di_effect_core.compiler import compile_execution_plan
 from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T

@@ -263,7 +263,7 @@ class UserRepository:
 ```python
 from typing import Any, Callable, Optional, Union
 
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.keys import DepKey
 from di_effect_core.registry.scope import Scope

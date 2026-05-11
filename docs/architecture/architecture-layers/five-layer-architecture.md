@@ -171,7 +171,7 @@ class Computation(Generic[R, E, T]):
 **Implementation**:
 
 ```python
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 

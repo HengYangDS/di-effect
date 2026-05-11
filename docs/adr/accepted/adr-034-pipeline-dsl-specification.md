@@ -287,7 +287,7 @@ from typing import Callable, Tuple, Union
 from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_compat.runtime.map_backend import MapBackend
 
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 from di_effect_core.runtime.effect import Effect
 
 

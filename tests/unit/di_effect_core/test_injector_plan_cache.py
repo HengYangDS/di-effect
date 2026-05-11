@@ -8,7 +8,7 @@ from typing import NoReturn
 
 import pytest
 
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 from di_effect_core.events.envelope import EventEnvelope
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.exceptions.resolution.cycle import DependencyCycleError

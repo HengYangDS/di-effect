@@ -332,7 +332,7 @@ class Computation:
 #### Layer Interaction Sketch - Illustrative Only
 
 ```python
-from di_effect_core.computation import Computation
+from di_effect_core.computation.core import Computation
 
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.injector.variants.core import Injector
