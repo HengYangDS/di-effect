@@ -32,6 +32,25 @@ residue for issue-check declarations.
 - THEN the check MUST validate the loaded command-plane spec or lookup projection
 - AND it MUST NOT require extension JSON to duplicate dotted command ids solely for text scanning
 
+### Requirement: Typer Command Entrypoints Use Canonical App-Main Bindings
+
+Typer command modules that expose a public `main` entrypoint MUST bind that entrypoint through the
+canonical app-main factory instead of retaining local wrapper functions that only forward `argv`.
+
+#### Scenario: Typer app main is bound directly
+
+- GIVEN a command module owns a Typer `app`
+- WHEN it exposes the command-plane `main` entrypoint
+- THEN `main` MUST be the canonical app-main binding for that app
+- AND the module MUST NOT retain a local wrapper function whose only behavior is forwarding `argv`
+
+#### Scenario: wrapper copies are rejected by shape governance
+
+- GIVEN convergence-shape governance scans command modules
+- WHEN it finds a local Typer `main(argv)` wrapper that only calls the canonical app-main helper
+- THEN it MUST count the wrapper as entrypoint residue
+- AND strict convergence-shape MUST fail until the module uses the direct app-main binding
+
 ### Requirement: Governance Proof Lanes Preserve Semantics While Reducing Repeated Work
 
 Governance proof lanes MUST preserve the same governed target scope, diagnostics, and failure

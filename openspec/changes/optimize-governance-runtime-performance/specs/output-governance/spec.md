@@ -35,3 +35,23 @@ check and write modes so the two modes share rendering, comparison, and output-p
 - WHEN the command runs in check mode and write mode for the same inputs
 - THEN both modes MUST construct the report through the same canonical artifact projection
 - AND check-mode drift MUST describe the same file content that write mode would materialize
+
+### Requirement: Structured Reports Use One Emission Owner
+
+Human-readable structured reports that need rendered text plus structured metadata MUST use the
+shared structured-report emission owner. Command modules MUST NOT open-code the render-plus-emit
+protocol unless they are the reporting owner that implements that protocol.
+
+#### Scenario: command emits a structured report
+
+- GIVEN a command has a report title and section payloads
+- WHEN it emits the human-readable structured report
+- THEN it MUST call the shared structured-report emission owner with the title and sections
+- AND the owner MUST preserve report type, title, and section metadata on the emitted report
+
+#### Scenario: direct render-plus-emit copies are rejected
+
+- GIVEN convergence-shape governance scans non-owner command modules
+- WHEN it finds a direct `emit_report(render_report_payload(...))` protocol copy
+- THEN it MUST report the copy as structured-report emission residue
+- AND strict convergence-shape MUST fail until the command uses the shared owner

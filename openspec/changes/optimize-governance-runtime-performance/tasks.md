@@ -5,7 +5,7 @@
 ## Status
 
 - State: in_progress
-- Progress: 86/87 completed
+- Progress: 92/93 completed
 - Last Updated: 2026-05-11
 
 ---
@@ -101,6 +101,12 @@
   declarations, and add agent-directive governance to reject raw registry JSON regressions.
 - [x] 1.46 Make Temporal runtime governance validate required command bindings through the
   command-plane registry model instead of duplicated dotted id tokens in extension JSON.
+- [x] 1.47 Add a shared structured-report emitter for repeated human-readable structured reports and
+  move control-plane focus reporting onto that owner.
+- [x] 1.48 Extend convergence-shape governance to reject direct structured-report emission bypasses
+  and Typer `main` wrapper copies outside canonical entrypoint owners.
+- [x] 1.49 Collapse Temporal Typer command entrypoints to direct app-main bindings and centralize
+  RootIssueCheck declaration test patching across declaration objects plus bound entrypoint aliases.
 
 ---
 
@@ -199,6 +205,14 @@
   no-cache 0.41s, convergence-shape full 3.13s, command-literals changed/full 0.30s/2.73s.
 - [x] 2.36 Run Temporal runtime governance after registry-model validation so the closure profile no
   longer fails on command-policy mismatch residue.
+- [x] 2.37 Run focused ruff, module-layout, governed-python, 333 changed-scope unit tests, and
+  control-plane focus plus Temporal command help smokes after structured-report and entrypoint
+  convergence.
+- [x] 2.38 Run strict convergence-shape and convergence-volume after the wrapper/report hardening:
+  shape reports every tracked copy counter at 0; volume reports net -32036 with
+  `packages/di-effect-tooling +99695` under the strict owner budget.
+- [x] 2.39 Run generated inventory, docs inventory, docs artifact control, agent directives,
+  handoff-recovery, OpenSpec checks, and closure-profile validation for the final convergence batch.
 
 ---
 
