@@ -2,7 +2,7 @@
 
 ---
 
-## MODIFIED Requirements
+## ADDED Requirements
 
 ### Requirement: Command-Plane Check Bindings Use Canonical Module Entrypoints
 

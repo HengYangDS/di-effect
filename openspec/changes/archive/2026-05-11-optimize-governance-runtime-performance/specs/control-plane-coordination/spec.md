@@ -2,7 +2,7 @@
 
 ---
 
-## MODIFIED Requirements
+## ADDED Requirements
 
 ### Requirement: Hook Entrypoints Avoid Authority-Confusing Facades
 

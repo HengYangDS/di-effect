@@ -4,8 +4,8 @@
 
 ## Status
 
-- State: in_progress
-- Progress: 94/95 completed
+- State: completed
+- Progress: 95/95 completed
 - Last Updated: 2026-05-11
 
 ---
@@ -223,4 +223,4 @@
 
 ## Closeout
 
-- [ ] 3.1 Archive the OpenSpec change after the task branch is integrated.
+- [x] 3.1 Archive the OpenSpec change after the task branch is integrated.

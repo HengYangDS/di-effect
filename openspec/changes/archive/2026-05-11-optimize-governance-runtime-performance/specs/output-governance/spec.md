@@ -2,7 +2,7 @@
 
 ---
 
-## MODIFIED Requirements
+## ADDED Requirements
 
 ### Requirement: Retained Pytest Reports Match Terminal-Visible Counts
 
