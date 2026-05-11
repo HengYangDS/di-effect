@@ -14,11 +14,11 @@ from typing import TYPE_CHECKING
 from typing import Callable
 from typing import Optional
 
-from di_effect_core.compiler import ExecutionPlan
-from di_effect_core.computation import Computation
+from di_effect_core.compiler.core import ExecutionPlan
+from di_effect_core.computation.core import Computation
 from di_effect_core.events.payloads import computation_event
 from di_effect_core.events.payloads import plan_event
-from di_effect_core.hooks import build_hook_context
+from di_effect_core.hooks.core import build_hook_context
 from di_effect_core.result.base import Result
 from di_effect_core.scope.manager import current_scope_name
 

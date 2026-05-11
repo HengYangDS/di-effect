@@ -30,7 +30,7 @@ from di_effect_core.scope.manager import current_scope_name
 # ============================================================================
 
 if TYPE_CHECKING:
-    from di_effect_core.computation import Computation
+    from di_effect_core.computation.core import Computation
     from di_effect_core.injector.protocols import InjectorContext
 
 # ============================================================================

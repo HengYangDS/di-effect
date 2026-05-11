@@ -17,7 +17,7 @@ from typing import Sequence
 from typing import Tuple
 from typing import cast
 
-from di_effect_core.serde import safe_encode
+from di_effect_core.serde.core import safe_encode
 
 # ============================================================================
 # Types and Constants

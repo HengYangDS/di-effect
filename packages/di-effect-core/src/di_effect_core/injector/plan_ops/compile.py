@@ -16,9 +16,9 @@ from typing import Callable
 from typing import Tuple
 from typing import Union
 
-from di_effect_core.compiler import ExecutionPlan
-from di_effect_core.compiler import compile_execution_plan
-from di_effect_core.computation import Computation
+from di_effect_core.compiler.core import ExecutionPlan
+from di_effect_core.compiler.core import compile_execution_plan
+from di_effect_core.computation.core import Computation
 from di_effect_core.injector.plan_ops.hooks import emit_plan_event
 from di_effect_core.injector.plan_ops.markers import prepare_computation
 

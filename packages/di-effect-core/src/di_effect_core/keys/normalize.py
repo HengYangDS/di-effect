@@ -12,9 +12,9 @@ Boundary: No registry mutation or IO.
 from typing import Optional
 from typing import Sequence
 
-from di_effect_core.keys import DepKey
-from di_effect_core.keys import NameKey
-from di_effect_core.keys import TypeKey
+from di_effect_core.keys.core import DepKey
+from di_effect_core.keys.core import NameKey
+from di_effect_core.keys.core import TypeKey
 from di_effect_core.normalize.path import normalize_path as normalize_path_source
 
 # ============================================================================
