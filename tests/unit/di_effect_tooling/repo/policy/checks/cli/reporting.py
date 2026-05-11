@@ -7,7 +7,6 @@ Boundary: test-only reporting protocol helpers for policy-check CLI surfaces.
 # Imports
 # ============================================================================
 
-from typing import Any
 from typing import List
 from typing import Optional
 from typing import Sequence
@@ -63,14 +62,14 @@ def patch_fingerprint_cache_hit(
     return messages
 
 
-def patch_main_check(monkeypatch: pytest.MonkeyPatch, module: Any, **changes: object) -> object:
+def patch_main_check(monkeypatch: pytest.MonkeyPatch, module: object, **changes: object) -> object:
     """Patch one module's canonical ``main`` check declaration."""
     return patch_declared_check(monkeypatch, module, 'main', **changes)
 
 
 def patch_declared_check(
     monkeypatch: pytest.MonkeyPatch,
-    module: Any,
+    module: object,
     check_attr: str,
     *,
     entrypoint_attr: Optional[str] = None,

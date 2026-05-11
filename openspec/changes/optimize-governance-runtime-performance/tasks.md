@@ -5,7 +5,7 @@
 ## Status
 
 - State: in_progress
-- Progress: 92/93 completed
+- Progress: 94/95 completed
 - Last Updated: 2026-05-11
 
 ---
@@ -107,6 +107,8 @@
   and Typer `main` wrapper copies outside canonical entrypoint owners.
 - [x] 1.49 Collapse Temporal Typer command entrypoints to direct app-main bindings and centralize
   RootIssueCheck declaration test patching across declaration objects plus bound entrypoint aliases.
+- [x] 1.50 Route Temporal governance text caching through `read_text_lines` and registry-cache JSON
+  fixture writes through the tests JSON helper.
 
 ---
 
@@ -213,6 +215,9 @@
   `packages/di-effect-tooling +99695` under the strict owner budget.
 - [x] 2.39 Run generated inventory, docs inventory, docs artifact control, agent directives,
   handoff-recovery, OpenSpec checks, and closure-profile validation for the final convergence batch.
+- [x] 2.40 Run text-boundary, Python 3.6 compatibility, strict-audits, focused Temporal governance
+  and registry-cache tests, and DocOS registry sync after the closure profile exposed those residual
+  debts.
 
 ---
 

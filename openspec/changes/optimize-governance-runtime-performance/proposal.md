@@ -91,6 +91,8 @@ In scope:
   harden convergence shape against local wrapper functions.
 - Centralize declaration-test patching so RootIssueCheck tests update both the declaration object
   and any bound command entrypoint alias together.
+- Route Temporal governance text reads and related registry-cache tests through canonical text/JSON
+  boundary helpers so closure profiles cannot regress to direct file IO.
 - Add focused tests and validation evidence for the changed behavior.
 
 Out of scope:

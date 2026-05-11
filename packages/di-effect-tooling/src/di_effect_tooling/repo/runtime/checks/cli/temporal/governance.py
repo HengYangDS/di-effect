@@ -12,8 +12,9 @@ from typing import List
 from typing import Optional
 from typing import Sequence
 from typing import Set
+from typing import Tuple
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.cli.reporting.checks.command_lifecycle import run_positional_check_cli
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
 from di_effect_tooling.git.commands.files import git_ls_files
@@ -245,16 +246,19 @@ class _TextCache:
     """Share file text reads across full Temporal governance passes."""
 
     def __init__(self) -> None:
-        self._texts: Dict[Path, str] = {}
+        self._texts: Dict[Path, Tuple[str, List[str]]] = {}
 
-    def read_text(self, path: Path) -> str:
+    def text_for(self, path: Path) -> str:
+        return self._cached_text_lines(path)[0]
+
+    def lines_for(self, path: Path) -> List[str]:
+        return self._cached_text_lines(path)[1]
+
+    def _cached_text_lines(self, path: Path) -> Tuple[str, List[str]]:
         key = _resolved_path(path)
         if key not in self._texts:
-            self._texts[key] = read_text(path, encoding='utf-8')
+            self._texts[key] = read_text_lines(path, encoding='utf-8')
         return self._texts[key]
-
-    def read_lines(self, path: Path) -> List[str]:
-        return self.read_text(path).splitlines()
 
 
 def _resolved_path(path: Path) -> Path:
@@ -356,7 +360,7 @@ def _check_forbidden_tokens(
     issues: List[str] = []
     for path in _iter_requested_scan_paths(root, paths):
         rel = relative_posix_path_or_empty(root, path)
-        text = text_cache.read_text(path)
+        text = text_cache.text_for(path)
         lowered = text.lower()
         for lowered_token, original_token in _FORBIDDEN_TOKEN_PAIRS:
             if lowered_token not in lowered:
@@ -372,7 +376,7 @@ def _check_autonomy_compose_healthcheck(root: Path, *, text_cache: _TextCache) -
     path = root / AUTONOMY_COMPOSE_REL
     if not path.exists():
         return [f'missing_file: {AUTONOMY_COMPOSE_REL}']
-    text = text_cache.read_text(path)
+    text = text_cache.text_for(path)
     issues: List[str] = []
     if _AUTONOMY_HEALTHCHECK_REQUIRED not in text:
         issues.append('runtime_healthcheck_not_temporal_doctor')
@@ -392,7 +396,7 @@ def _check_dependencies(root: Path, *, text_cache: _TextCache) -> List[str]:
         if not path.exists():
             issues.append(f'missing_file: {rel}')
             continue
-        text = text_cache.read_text(path)
+        text = text_cache.text_for(path)
         if 'apscheduler' in text.lower():
             issues.append(f'forbidden_dependency_token:apscheduler:{rel}')
     return issues
@@ -403,7 +407,7 @@ def _check_temporal_version_policy(root: Path, *, text_cache: _TextCache) -> Lis
     compose_path = root / TEMPORAL_COMPOSE_REL
     if not compose_path.exists():
         return [f'missing_file: {TEMPORAL_COMPOSE_REL}']
-    compose_text = text_cache.read_text(compose_path)
+    compose_text = text_cache.text_for(compose_path)
     issues.extend(_check_temporal_compose_version_policy(compose_text))
 
     issues.extend(_check_forbidden_temporal_version_tokens(TEMPORAL_COMPOSE_REL, compose_text))
@@ -442,7 +446,7 @@ def _check_temporal_support_file_policy(root: Path, *, text_cache: _TextCache) -
         if not path.exists():
             issues.append(f'missing_file: {rel}')
             continue
-        text = text_cache.read_text(path)
+        text = text_cache.text_for(path)
         for token in tokens:
             if token not in text:
                 issues.append(f'temporal_support_file_policy_mismatch:{token}:{rel}')
@@ -456,7 +460,7 @@ def _check_temporal_command_policy(root: Path, *, text_cache: _TextCache) -> Lis
         if not path.exists():
             issues.append(f'missing_file: {rel}')
             continue
-        text = text_cache.read_text(path)
+        text = text_cache.text_for(path)
         for token in tokens:
             if token not in text:
                 issues.append(f'temporal_command_policy_mismatch:{token}:{rel}')
@@ -486,7 +490,7 @@ def _check_temporal_surface_policy(root: Path, *, text_cache: _TextCache) -> Lis
             rel = relative_posix_path_or_empty(root, path)
             if not rel or '__pycache__/' in rel:
                 continue
-            lines = text_cache.read_lines(path)
+            lines = text_cache.lines_for(path)
             for lineno, line in enumerate(lines, start=1):
                 stripped = line.strip()
                 if stripped == '# Exports' or stripped.startswith('__all__'):
@@ -512,7 +516,7 @@ def _check_temporal_docs_policy(root: Path, *, text_cache: _TextCache) -> List[s
         path = root / rel
         if not path.exists():
             continue
-        lines = text_cache.read_lines(path)
+        lines = text_cache.lines_for(path)
         for lineno, line in enumerate(lines, start=1):
             stripped = line.strip()
             for module in modules:

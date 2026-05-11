@@ -6,7 +6,6 @@
 
 import importlib
 import importlib.util
-import json
 from pathlib import Path
 from typing import Optional
 from typing import Tuple
@@ -58,6 +57,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.resolution.text impor
     extract_di_effect_command_tokens,
 )
 from tests._json import load_json_mapping_file
+from tests._json import write_json_mapping_file
 
 # ============================================================================
 # Private Helpers
@@ -252,17 +252,17 @@ def test_command_plane_manifest_loader_reuses_payload_cache(
 ) -> None:
     """Repeated registry loads should reuse already parsed JSON payloads in-process."""
     manifest_path = tmp_path / 'catalog.json'
-    manifest_path.write_text(
-        json.dumps(
-            {
-                'version': 1,
-                'authority': CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH.as_posix(),
-                'public_entrypoint': COMMAND_PLANE_PUBLIC_ENTRYPOINT,
-                'groups': [],
-                'commands': [],
-            }
-        ),
-        encoding='utf-8',
+    write_json_mapping_file(
+        manifest_path,
+        {
+            'version': 1,
+            'authority': CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH.as_posix(),
+            'public_entrypoint': COMMAND_PLANE_PUBLIC_ENTRYPOINT,
+            'groups': [],
+            'commands': [],
+        },
+        indent=None,
+        sort_keys=False,
     )
     calls = []
     original_load_json_mapping = manifest_module.load_json_mapping

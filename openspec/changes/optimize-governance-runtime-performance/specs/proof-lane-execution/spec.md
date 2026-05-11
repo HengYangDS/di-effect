@@ -84,6 +84,13 @@ repeated runtime work.
 - BUT if any trigger token is present, the lane MUST run the governed scanner and preserve existing
   diagnostics
 
+#### Scenario: proof text reads use the canonical boundary
+
+- GIVEN a proof lane needs both whole-text and line views of a governed file
+- WHEN it reads that file during a governance run
+- THEN it MUST use the canonical text IO boundary that returns the text and split lines together
+- AND it MUST NOT open-code `Path.read_text(...).splitlines()` inside the proof lane
+
 ### Requirement: Lazy Policy State Remains Import-Light And Analyzer-Visible
 
 TOML-backed policy modules used by proof lanes MUST keep import-time policy loading lazy while still

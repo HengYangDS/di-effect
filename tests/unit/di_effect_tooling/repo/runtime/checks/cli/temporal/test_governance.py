@@ -5,6 +5,8 @@
 # ============================================================================
 
 from pathlib import Path
+from typing import List
+from typing import Tuple
 
 import pytest
 
@@ -51,19 +53,25 @@ def test_temporal_command_registry_policy_accepts_registered_bindings(
 
 def test_text_cache_reuses_file_reads(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     path = tmp_path / 'temporal.yml'
-    path.write_text('temporal\n', encoding='utf-8')
+    write_text_fixture(path, 'temporal\n')
     calls = []
 
-    def _read_text(path_arg: Path, *, encoding: str) -> str:
-        calls.append((path_arg, encoding))
-        return 'temporal\n'
+    def _read_text_lines(
+        path_arg: Path,
+        *,
+        encoding: str,
+        errors: object = None,
+        keepends: bool = False,
+    ) -> Tuple[str, List[str]]:
+        calls.append((path_arg, encoding, errors, keepends))
+        return 'temporal\n', ['temporal']
 
-    monkeypatch.setattr(module, 'read_text', _read_text)
+    monkeypatch.setattr(module, 'read_text_lines', _read_text_lines)
     cache = module._TextCache()  # noqa: SLF001
 
-    assert cache.read_text(path) == 'temporal\n'
-    assert cache.read_lines(path) == ['temporal']
-    assert calls == [(path, 'utf-8')]
+    assert cache.text_for(path) == 'temporal\n'
+    assert cache.lines_for(path) == ['temporal']
+    assert calls == [(path, 'utf-8', None, False)]
 
 
 def test_temporal_surface_policy_allows_canonical_typer_main_declaration(tmp_path: Path) -> None:
