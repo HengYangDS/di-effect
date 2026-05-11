@@ -5,7 +5,7 @@
 [meta]
 version = 2
 owner = "architecture-committee"
-updated = "2026-03-27"
+updated = "2026-04-21"
 trend_baseline = ""
 root_critical_profile = "root-critical"
 
@@ -38,6 +38,7 @@ allowed_divider_chars = "=-"
 [[profiles]]
 name = "justfile-structure"
 files = ["justfile"]
+route_exclusive = true
 divider_char = "="
 divider_length = 78
 min_section_blocks = 8
@@ -59,6 +60,7 @@ section_order = [
 [[profiles]]
 name = "precommit-structure"
 files = [".pre-commit-config.yaml"]
+route_exclusive = true
 min_section_blocks = 6
 required_sections = [
   "Upstream Hygiene (fast, auto-fixable)",
@@ -84,16 +86,16 @@ files = [
   "pyproject.toml",
   "tox.ini",
 ]
+route_exclusive = true
 min_section_blocks = 1
 
 [[profiles]]
-name = "governance-python-scripts"
+name = "governance-python-command-surfaces"
 files = [
-  "scripts/checks/check_config_layout.py",
-  "scripts/checks/check_section_governance.py",
-  "scripts/checks/check_section_headers.py",
-  "scripts/run/run_policy.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/cli/root_sections.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py",
 ]
+route_exclusive = true
 divider_char = "="
 divider_length = 76
 min_section_blocks = 3
@@ -111,6 +113,57 @@ section_order = [
 ]
 
 [[profiles]]
+name = "python-githooks-entrypoints"
+files = [
+  ".githooks/commit-msg",
+  ".githooks/post-checkout",
+  ".githooks/post-merge",
+  ".githooks/post-rewrite",
+  ".githooks/pre-commit",
+  ".githooks/pre-push",
+  ".githooks/prepare-commit-msg",
+]
+route_exclusive = true
+min_section_blocks = 0
+
+[[profiles]]
+name = "python-githooks-private-packages"
+patterns = [
+  ".githooks/_*/__init__.py",
+  ".githooks/_*/**/__init__.py",
+]
+route_exclusive = true
+divider_char = "="
+divider_length = 76
+
+[[profiles]]
+name = "python-githooks-private-modules"
+patterns = [
+  ".githooks/_*/**/*.py",
+]
+exclude_patterns = [
+  ".githooks/_*/__init__.py",
+  ".githooks/_*/**/__init__.py",
+]
+route_exclusive = true
+divider_char = "="
+divider_length = 76
+min_section_blocks = 2
+required_sections = [
+  "Imports",
+]
+section_order = [
+  "Imports",
+  "Types and Constants",
+  "Config",
+  "Public API",
+  "Private Helpers",
+  "Main",
+  "Entrypoint",
+  "Module State",
+]
+
+[[profiles]]
 name = "python"
 patterns = [
   "**/*.py",
@@ -118,24 +171,6 @@ patterns = [
   "**/*.pyx",
   "**/*.pxd",
   "**/*.pxi",
-]
-divider_char = "="
-divider_length = 76
-bootstrap_sections = [
-  "Imports",
-  "Config",
-  "Helpers",
-  "Main",
-]
-
-[[profiles]]
-name = "python-githooks-entrypoints"
-files = [
-  ".githooks/commit-msg",
-  ".githooks/post-merge",
-  ".githooks/post-rewrite",
-  ".githooks/pre-commit",
-  ".githooks/pre-push",
 ]
 divider_char = "="
 divider_length = 76

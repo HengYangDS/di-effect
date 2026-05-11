@@ -7,12 +7,12 @@
 from pathlib import Path
 from typing import Dict
 
-from di_effect_data.io_spec.dolphindb import dolphindb_sink
-from di_effect_data.io_spec.files import file_sink
-from di_effect_data.pipeline.spec import PipelineSpec
-from di_effect_data.pipeline.steps import extract_step
-from di_effect_data.pipeline.steps import load_step
-from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.io.spec.database.dolphindb.sink import dolphindb_sink
+from di_effect_data.io.spec.file import file_sink
+from di_effect_data.pipeline.dsl.steps import extract_step
+from di_effect_data.pipeline.dsl.steps import load_step
+from di_effect_data.pipeline.dsl.steps import pipeline
+from di_effect_data.pipeline.spec.core import PipelineSpec
 from examples.cdc_and_pit._binlog_realtime.events import _build_binlog_events
 from examples.cdc_and_pit._binlog_realtime.steps import _merge_daily_bars_zipper
 from examples.cdc_and_pit._binlog_realtime.steps import _merge_fundamentals_zipper
@@ -27,7 +27,7 @@ from examples.solutions.data_platform._shared._artifact_io import write_jsonl
 from examples.solutions.data_platform._shared._run_context import build_run_context
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 RUN_CONTEXT: Dict[str, str] = {
@@ -44,7 +44,10 @@ PIPELINE_METADATA = {
     'partition.granularity': 'day',
     'pipeline.ir.hash': 'dummy-hash-binlog-pit',
 }
+BINLOG_SOURCE_DATABASE = 'market_ods'
 BINLOG_SOURCE_PK = {'daily_bars': 'bar_id', 'fundamentals': 'report_id'}
+BINLOG_SOURCE_TABLE = 'daily_bars,fundamentals'
+BINLOG_SOURCE_SERVER_ID = 11
 
 # ============================================================================
 # Public API
@@ -57,7 +60,7 @@ def build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
 
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -70,6 +73,9 @@ def _build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
         'source.type': 'binlog',
         'source.path': str(binlog_path),
         'source.format': 'binlog-jsonl',
+        'source.mysql.database': BINLOG_SOURCE_DATABASE,
+        'source.mysql.server_id': BINLOG_SOURCE_SERVER_ID,
+        'source.mysql.table': BINLOG_SOURCE_TABLE,
         'source.pk': BINLOG_SOURCE_PK,
     }
     sink_bars_zipper = dolphindb_sink(

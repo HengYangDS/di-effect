@@ -25,8 +25,8 @@ the active runtime path.
 
 ## Context
 
-The repository already runs on OpenSpec artifacts and OpenSpec CLI operations for day-to-day
-spec lifecycle work. Running multiple SDD authoring systems in parallel adds ambiguity, duplicated
+The repository already runs on OpenSpec artifacts and OpenSpec CLI operations for day-to-day spec
+lifecycle work. Running multiple SDD authoring systems in parallel adds ambiguity, duplicated
 governance text, and avoidable operational overhead.
 
 ---
@@ -35,8 +35,8 @@ governance text, and avoidable operational overhead.
 
 1. OpenSpec is the only active SDD authoring tool in this repository.
 1. Drift governance in active workflows uses repository-native checks and OpenSpec evidence.
-1. MCP/IDE integration remains thin-bridge only: tool semantics come from upstream CLI behavior,
-   not custom MCP semantics.
+1. MCP/IDE integration remains thin-bridge only: tool semantics come from upstream CLI behavior, not
+   custom MCP semantics.
 
 ---
 
@@ -68,5 +68,9 @@ governance text, and avoidable operational overhead.
 ## Evidence
 
 1. [`docs/guides/reference/spec-workflow.md`](../../guides/reference/spec-workflow.md)
-1. [`scripts/run/run_spec_toolchain_probe.py`](../../../scripts/run/run_spec_toolchain_probe.py)
-1. [`packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py)
+1. `packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/toolchain_probe.py`
+   ([source][ref-1])
+1. `packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py` ([source][ref-2])
+
+[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/toolchain_probe.py
+[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py

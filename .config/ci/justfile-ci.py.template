@@ -2,7 +2,6 @@
 """Local full CI gate entrypoint (cross-platform)."""
 
 import subprocess
-import sys
 from pathlib import Path
 
 
@@ -10,7 +9,7 @@ def main() -> int:
     """Run local full CI gates from repo root."""
     root = Path(__file__).resolve().parents[2]
     return subprocess.call(  # noqa: S603
-        [sys.executable, '-m', 'scripts.run.run_ci_pipeline', '--mode', 'full'],
+        [str(root / 'di-effect'), 'ci', 'pipeline', '--mode', 'full'],
         cwd=str(root),
     )
 

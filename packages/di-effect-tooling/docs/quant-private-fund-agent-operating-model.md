@@ -7,8 +7,8 @@
 
 ## Purpose
 
-Define the repository-local operating model for quantitative investment work across `Tech`,
-`Data`, `Research`, `ML`, and `Trade` scenarios without hard-coding a fixed seat matrix into the
+Define the repository-local operating model for quantitative investment work across `Tech`, `Data`,
+`Research`, `ML`, and `Trade` scenarios without hard-coding a fixed seat matrix into the
 architecture.
 
 This document sits below the generic governance model and above concrete workflow templates. It
@@ -106,13 +106,13 @@ For executable work the ordering is:
 1. Human intent and prioritization
 1. `OpenSpec` change and normative artifacts
 1. Coordinator decomposition into subject-bounded worktree slices
-1. Local control-plane or task projection updates as needed
+1. Local control-plane or task projection updates under the relevant scope
 1. `GitLab` delivery chain
 1. Runtime evidence
 1. Durable knowledge and Chronicle-linked references
 
 This means `OpenSpec` remains upstream of local execution, and worktree isolation remains upstream
-of parallel worker claims.
+of parallel worker leases.
 
 ---
 

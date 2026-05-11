@@ -8,61 +8,61 @@ Date: 2026-04-14
 - **Status**: Active
 - **Last Updated**: 2026-03-24
 
-最后更新：2026-03-21
+## Goal
 
-## 目标
+Under the policy of retiring cadence-based goals, upgrade daily governance from manually assembled
+commands to an execution model where triggers launch the flow, every run leaves evidence, and the
+record is recoverable.
 
-在“停止节奏型目标”前提下，把日常治理从“人工拼接命令”升级为“触发即执行、执行即留痕、留痕可恢复”。
+This document covers two tracks:
 
-本文件覆盖两条主线：
-
-1. 阶段 1：触发式统一执行入口。
-1. 阶段 2：checkpoint/handoff 可恢复性硬化。
+1. Stage 1: a unified trigger-based execution entrypoint.
+1. Stage 2: hardened checkpoint / handoff recoverability.
 
 ---
 
-## 阶段 1（触发式统一执行入口）
+## Stage 1: Unified Trigger-Based Execution Entry
 
-### 设计
+### Design
 
-新增统一入口脚本：
+Add one unified entrypoint script:
 
-`python -m scripts.run.run_problem_triggered_acceptance --trigger <type>`
+`di-effect repo autonomy acceptance problem-triggered --trigger <type>`
 
-触发类型：
+Trigger types:
 
 1. `code_change`
 1. `control_plane_risk`
 1. `high_risk_or_regression`
 
-### 触发矩阵
+### Trigger Matrix
 
 1. `code_change`
 
-   - `run_doc_checks_fast`
-   - `run_policy --mode fast --changed-only`
+   - `di-effect docs check fast`
+   - `di-effect policy run --mode fast --working-tree-scope`
 
 1. `control_plane_risk`
 
-   - `run_work_tracking_cutover_dry_run`
-   - `run_work_tracking_master_switch_drill`
-   - `run_work_tracking_dual_track_reconcile`
+   - `di-effect repo workflow reconcile --allow-drift`
+   - `di-effect repo workflow projection --dry-run`
+   - `di-effect repo temporal cycle --profile fast`
 
 1. `high_risk_or_regression`
 
-   - `run_work_tracking_ops_cycle`
-   - `run_work_tracking_stability_window`
-   - `run_cutover_stage_rollout`
+   - `di-effect repo workflow reconcile --allow-drift`
+   - `di-effect repo workflow projection --dry-run`
+   - `di-effect repo temporal cycle --profile fast`
 
-### 证据契约
+### Evidence Contract
 
-统一输出：
+Unified outputs:
 
-1. latest：`var/artifacts/autonomy/problem_triggered_acceptance/latest.json`
-1. archive：`var/artifacts/autonomy/problem_triggered_acceptance/archive/`
-1. index：`var/artifacts/autonomy/problem_triggered_acceptance/index.jsonl`
+1. latest: `var/artifacts/autonomy/problem_triggered_acceptance/latest.json`
+1. archive: `var/artifacts/autonomy/problem_triggered_acceptance/archive/`
+1. index: `var/artifacts/autonomy/problem_triggered_acceptance/index.jsonl`
 
-报告核心字段：
+Core report fields:
 
 1. `trigger`
 1. `steps[*].command/exit_code/stdout_tail/stderr_tail`
@@ -71,19 +71,20 @@ Date: 2026-04-14
 
 ---
 
-## 阶段 2（Checkpoint/Handoff 可恢复性硬化）
+## Stage 2: Checkpoint / Handoff Recoverability Hardening
 
-### 痛点
+### Pain Points
 
-历史 handoff 过于模板化，常见问题：
+Historical handoffs were too template-heavy. Common failures included:
 
-1. 没有证据路径。
-1. 没有可执行恢复命令。
-1. `red` 状态下 blocker 仍为空，恢复信息不足。
+1. Missing evidence paths.
+1. Missing executable recovery commands.
+1. Empty blockers even when a step was red, leaving too little information to resume.
 
-### 实施
+### Implementation
 
-1. `capture_rollout_checkpoint` 新增 `--recovery-command`，并在 handoff 渲染以下章节：
+1. `capture_rollout_checkpoint` adds `--recovery-command` and renders the following handoff
+   sections:
 
    - `Work Items`
    - `In Progress`
@@ -91,82 +92,88 @@ Date: 2026-04-14
    - `Spec References`
    - `Recommended Commands`
 
-1. `run_cutover_stage_rollout` 生成阶段 handoff 时：
+1. When `run_cutover_stage_rollout` generates a stage handoff, it now:
 
-   - 注入 stage-specific rollback hint
-   - 注入默认恢复命令
-   - 对失败步骤写入 `--blocked` 与失败命令恢复建议
+   - injects a stage-specific rollback hint,
+   - injects default recovery commands, and
+   - writes `--blocked` plus failure-command recovery guidance for failed steps.
 
-### 结果目标
+### Outcome Goal
 
-1. 新生成 handoff 可直接用于恢复，不依赖额外日志追查。
-1. checkpoint JSON 与 handoff markdown 同步包含证据与动作信息。
+1. Newly generated handoffs should be directly usable for recovery without extra log forensics.
+1. Checkpoint JSON and handoff markdown should both contain synchronized evidence and action data.
 
 ---
 
-## 验收门
+## Acceptance Gates
 
-1. 单测：
+1. Unit tests:
 
    - `test_run_problem_triggered_acceptance.py`
-   - `test_capture_rollout_checkpoint.py`
+   - `tests/unit/di_effect_tooling/repo/commands/ops/test_capture_rollout_checkpoint.py`
    - `test_run_cutover_stage_rollout.py`
 
-1. 文档门：`python -m scripts.run.run_doc_checks_fast`
-1. 策略门：`python -m scripts.run.run_policy --mode fast --changed-only`
+1. Documentation gate: `di-effect docs check fast`
+1. Policy gate: `di-effect policy run --mode fast --working-tree-scope`
 
 ---
 
-## 非目标
+## Non-Goals
 
-1. 不恢复周报/月报目标体系。
-1. 不引入新的 control-plane 私有旁路。
-1. 不修改历史 handoff 文件内容（仅对新产物生效）。
+1. Do not restore weekly or monthly target systems.
+1. Do not add a new private control-plane bypass.
+1. Do not rewrite historical handoff files; the rule applies only to new artifacts.
 
 ---
 
-## 实跑证据（2026-03-20）
+## Live-Run Evidence (2026-03-20)
 
 1. `code_change`
 
-   - `python -m scripts.run.run_problem_triggered_acceptance --trigger code_change --run-id stage1_stage2_live_smoke`
-   - 结果：`status=pass`，`failed_count=0`
+   - `di-effect repo autonomy acceptance problem-triggered --trigger code_change --run-id
+     stage1_stage2_live_smoke`
+   - Result: `status=pass`, `failed_count=0`
 
 1. `control_plane_risk`
 
-   - `python -m scripts.run.run_problem_triggered_acceptance --trigger control_plane_risk --run-id stage1_stage2_live_control_plane_risk`
-   - 结果：`status=pass`，`failed_count=0`
+   - `di-effect repo autonomy acceptance problem-triggered --trigger control_plane_risk --run-id
+     stage1_stage2_live_control_plane_risk`
+   - Result: `status=pass`, `failed_count=0`
 
 1. `high_risk_or_regression`
 
-   - `python -m scripts.run.run_problem_triggered_acceptance --trigger high_risk_or_regression --run-id stage1_stage2_live_high_risk`
-   - 结果：`status=pass`，`failed_count=0`
+   - `di-effect repo autonomy acceptance problem-triggered --trigger high_risk_or_regression
+     --run-id stage1_stage2_live_high_risk`
+   - Result: `status=pass`, `failed_count=0`
 
-统一证据路径：
+Unified evidence paths:
 
 1. `var/artifacts/autonomy/problem_triggered_acceptance/latest.json`
 1. `var/artifacts/autonomy/problem_triggered_acceptance/index.jsonl`
 
 ---
 
-## 增量实跑证据（2026-03-21）
+## Incremental Live-Run Evidence (2026-03-21)
 
 1. `code_change`
 
-   - `python -m scripts.run.run_problem_triggered_acceptance --trigger code_change --run-id runmode_20260321_code_change`
-   - 结果：`status=pass`，`failed_count=0`
+   - `di-effect repo autonomy acceptance problem-triggered --trigger code_change --run-id
+     runmode_20260321_code_change`
+   - Result: `status=pass`, `failed_count=0`
 
 1. `control_plane_risk`
 
-   - `python -m scripts.run.run_problem_triggered_acceptance --trigger control_plane_risk --run-id runmode_20260321_control_plane_risk`
-   - 结果：`status=pass`，`failed_count=0`
+   - `di-effect repo autonomy acceptance problem-triggered --trigger control_plane_risk --run-id
+     runmode_20260321_control_plane_risk`
+   - Result: `status=pass`, `failed_count=0`
 
 1. `high_risk_or_regression`
 
-   - `python -m scripts.run.run_problem_triggered_acceptance --trigger high_risk_or_regression --run-id runmode_20260321_high_risk`
-   - 结果：`status=pass`，`failed_count=0`
+   - `di-effect repo autonomy acceptance problem-triggered --trigger high_risk_or_regression
+     --run-id runmode_20260321_high_risk`
+   - Result: `status=pass`, `failed_count=0`
 
-统一证据路径：
+Unified evidence paths:
 
 1. `var/artifacts/autonomy/problem_triggered_acceptance/latest.json`
 1. `var/artifacts/autonomy/problem_triggered_acceptance/index.jsonl`

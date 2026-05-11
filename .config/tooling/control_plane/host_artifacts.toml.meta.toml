@@ -1,0 +1,6 @@
+# Sidecar metadata for host_artifacts.toml
+owner = "architecture-committee"
+description = "External host artifact discovery rules for control-plane bootstrap."
+doc_type = "machine-policy"
+last_validated = "2026-05-03"
+schema_ref = "resources/schema/docos/policy-toml.schema.json"

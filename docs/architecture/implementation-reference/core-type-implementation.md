@@ -11,7 +11,7 @@ Date: 2026-04-14
 - **Back**: [Implementation Reference](../implementation-reference.md)
 - **Document Series**: 03 Implementation Guide (Part 1/5)
 - **Previous**: [Type System Specification](../type-system.md#type-system-specification)
-- **Next**: [Dependency Injection System Implementation](dependency-injection-system-implementation.md)
+- **Next**: [Dependency Injection System Implementation][ref-1]
 - **Reading Time**: 25 minutes
 
 ## Document Notes
@@ -27,8 +27,7 @@ This document is Part 1 of the 03 series and focuses on **core type system** imp
 
 **Other parts**:
 
-- [Dependency Injection System Implementation](dependency-injection-system-implementation.md) - dependency injection system
-  implementation
+- [Dependency Injection System Implementation][ref-2] - dependency injection system implementation
 - [Utility Implementations](utility-implementations.md) - utilities and testing standards
 
 **Key ADRs applied**:
@@ -113,9 +112,9 @@ flowchart LR
 ## exceptions/base.py
 
 > **Section Goal**: Implement the DI exception base with structured context and diagnostics. The
-> concrete error types live in [`exceptions/`](../../../packages/di-effect-core/src/di_effect_core/exceptions/)
-> (missing.py, cycle.py, scope.py, contract.py,
-> injection.py, resource.py).
+> concrete error types live in
+> [`exceptions/`](../../../packages/di-effect-core/src/di_effect_core/exceptions/) (missing.py,
+> cycle.py, scope.py, contract.py, injection.py, resource.py).
 
 **ADR-007**: unified Error base class (exceptions/base.py)
 
@@ -127,8 +126,8 @@ from typing import Dict
 from typing import Mapping
 from typing import Optional
 
-from di_effect_compat.map_backend import map_backend as pmap
-from di_effect_core.diagnostics import DiagnosticsReport
+from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_core.diagnostics.core import DiagnosticsReport
 
 __all__ = ["Error"]
 
@@ -156,7 +155,7 @@ class Error(Exception):
             )
             context["diagnostics"] = diagnostics
         self.diagnostics = diagnostics
-        self.context = pmap(_limit_context(context))
+        self.context = map_backend(_limit_context(context))
 
 
 def _limit_context(context: Mapping[str, Any]) -> Dict[str, Any]:
@@ -196,7 +195,7 @@ from typing import Generic
 from typing import Tuple
 from typing import TypeVar
 
-import di_effect_compat.attrs as attrs
+import di_effect_compat.runtime.attrs as attrs
 from di_effect_core.result.base import Result
 from di_effect_core.types import E
 from di_effect_core.types import R
@@ -277,11 +276,11 @@ assert report.ok is False
 
 Key module entrypoints:
 
-- [`runtime/effect.py`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py)
-- [`computation/core.py`](../../../packages/di-effect-core/src/di_effect_core/computation/__init__.py)
-- [`diagnostics/__init__.py`](../../../packages/di-effect-core/src/di_effect_core/diagnostics/__init__.py)
-- [`diagnostics/validation.py`](../../../packages/di-effect-core/src/di_effect_core/diagnostics/validation.py)
-- [`serde/__init__.py`](../../../packages/di-effect-core/src/di_effect_core/serde/__init__.py)
+- [`runtime/effect.py`][ref-3]
+- [`computation/core.py`][ref-4]
+- [`diagnostics/core.py`][ref-5]
+- [`diagnostics/validation.py`][ref-6]
+- [`serde/core.py`](../../../packages/di-effect-core/src/di_effect_core/serde/core.py)
 
 ```text
 Module Path Purpose
@@ -292,7 +291,7 @@ computation/core.py Computation with dependency metadata
 diagnostics/core.py DiagnosticsReport payloads
 diagnostics/validation.py ValidationIssue/ValidationReport helpers
 serde/core.py Safe encoding helpers
-Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
+Line counts are tracked via `di-effect docs check quality doc-metrics`.
 ```
 
 ---
@@ -320,9 +319,17 @@ Coverage target: Line >=95%, Branch >=90% (see status.md) Critical paths: 100%
 
 ## Next Steps
 
-Read [Dependency Injection System Implementation](dependency-injection-system-implementation.md) for:
+Read [Dependency Injection System Implementation][ref-7] for:
 
 - DependencyGraph construction
 - Injector core implementation
 - ThreadSafeInjector implementation (Scope writes locked)
 - AsyncInjector async injection (`asyncio.gather`)
+
+[ref-1]: dependency-injection-system-implementation.md
+[ref-2]: dependency-injection-system-implementation.md
+[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py
+[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
+[ref-5]: ../../../packages/di-effect-core/src/di_effect_core/diagnostics/core.py
+[ref-6]: ../../../packages/di-effect-core/src/di_effect_core/diagnostics/validation.py
+[ref-7]: dependency-injection-system-implementation.md

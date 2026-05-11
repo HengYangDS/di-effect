@@ -21,21 +21,9 @@ from typing import Sequence
 from typing import Set
 from typing import Tuple
 
-from di_effect_stdlib.io._windows_long_path import normalize_windows_long_path
 from di_effect_stdlib.io.paths import normalize_path
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'DEFAULT_SKIP_PARTS',
-    'DEFAULT_SKIP_ROOTS',
-    'iter_paths_by_glob',
-    'iter_paths_by_root_glob',
-    'iter_paths_by_suffix',
-    'iter_repo_paths_by_suffix',
-]
+from di_effect_stdlib.io.paths import safe_resolve
+from di_effect_stdlib.io.windows_paths import normalize_windows_long_path
 
 # ============================================================================
 # Types and Constants
@@ -54,7 +42,6 @@ DEFAULT_SKIP_ROOTS: FrozenSet[str] = frozenset(
         'build',
     }
 )
-
 DEFAULT_SKIP_PARTS: FrozenSet[str] = frozenset(
     {
         '.codex',
@@ -64,13 +51,12 @@ DEFAULT_SKIP_PARTS: FrozenSet[str] = frozenset(
         '.idea',
         '.import_linter_cache',
         '.mypy_cache',
+        '.pixi',
         '.pytest_cache',
         '.ruff_cache',
         '.tox',
         '.venv',
         '__pycache__',
-        'build',
-        'dist',
         'htmlcov',
         'node_modules',
         'venv',
@@ -92,19 +78,7 @@ def iter_paths_by_glob(
     skip_parts: Optional[Set[str]] = None,
     limit: Optional[int] = None,
 ) -> List[Path]:
-    """Return file paths under root for the given glob patterns.
-
-    Args:
-        root (Path): Root directory to scan.
-        patterns (Sequence[str]): Glob patterns to include (case-insensitive).
-        paths (Optional[Iterable[Path]]): Optional root-relative paths to expand.
-        skip_roots (Optional[Set[str]]): Root names to skip while walking.
-        skip_parts (Optional[Set[str]]): Directory names to skip anywhere in paths.
-        limit (Optional[int]): Maximum number of matches to return.
-
-    Returns:
-        List[Path]: Matching file paths.
-    """
+    """Return file paths under root for the given glob patterns."""
     normalized = _normalize_patterns(patterns)
     if not normalized or (limit is not None and limit <= 0):
         return []
@@ -129,19 +103,7 @@ def iter_paths_by_root_glob(
     skip_roots: Optional[Set[str]] = None,
     skip_parts: Optional[Set[str]] = None,
 ) -> List[Path]:
-    """Return root-relative paths for the given glob patterns.
-
-    Args:
-        root (Path): Root directory to scan.
-        patterns (Sequence[str]): Root-relative glob patterns.
-        include_files (bool): Include files in the results.
-        include_dirs (bool): Include directories in the results.
-        skip_roots (Optional[Set[str]]): Root names to skip while walking.
-        skip_parts (Optional[Set[str]]): Directory names to skip anywhere in paths.
-
-    Returns:
-        List[Path]: Matching file or directory paths.
-    """
+    """Return root-relative paths for the given glob patterns."""
     if not include_files and not include_dirs:
         return []
     normalized = _normalize_patterns(patterns)
@@ -168,23 +130,11 @@ def iter_paths_by_suffix(
     skip_parts: Optional[Set[str]] = None,
     limit: Optional[int] = None,
 ) -> List[Path]:
-    """Return file paths under root for the given suffixes.
-
-    Args:
-        root (Path): Root directory to scan.
-        paths (Optional[Iterable[Path]]): Optional root-relative paths to expand.
-        suffixes (Sequence[str]): File suffixes to include (case-insensitive).
-        skip_roots (Optional[Set[str]]): Root names to skip while walking.
-        skip_parts (Optional[Set[str]]): Directory names to skip anywhere in paths.
-        limit (Optional[int]): Maximum number of matches to return.
-
-    Returns:
-        List[Path]: Matching file paths.
-    """
+    """Return file paths under root for the given suffixes."""
     normalized = _normalize_suffixes(suffixes)
     if not normalized:
         return []
-    patterns = ['*{0}'.format(suffix) for suffix in normalized]
+    patterns = [f'*{suffix}' for suffix in normalized]
     return iter_paths_by_glob(
         root,
         patterns,
@@ -204,19 +154,7 @@ def iter_repo_paths_by_suffix(
     skip_parts: Optional[Set[str]] = None,
     limit: Optional[int] = None,
 ) -> List[Path]:
-    """Return file paths under root using repo default skip sets.
-
-    Args:
-        root (Path): Root directory to scan.
-        paths (Optional[Iterable[Path]]): Optional root-relative paths to expand.
-        suffixes (Sequence[str]): File suffixes to include (case-insensitive).
-        skip_roots (Optional[Set[str]]): Root names to skip while walking.
-        skip_parts (Optional[Set[str]]): Directory names to skip anywhere in paths.
-        limit (Optional[int]): Maximum number of matches to return.
-
-    Returns:
-        List[Path]: Matching file paths.
-    """
+    """Return file paths under root using repo default skip sets."""
     roots = set(DEFAULT_SKIP_ROOTS) if skip_roots is None else skip_roots
     parts = set(DEFAULT_SKIP_PARTS) if skip_parts is None else skip_parts
     return iter_paths_by_suffix(
@@ -284,10 +222,6 @@ def _normalize_skip_values(values: Optional[Set[str]]) -> Set[str]:
     return {value.strip().lower() for value in values if value.strip()}
 
 
-def _normalize_long_path(path: Path) -> Path:
-    return normalize_windows_long_path(path)
-
-
 def _safe_exists(path: Path) -> bool:
     try:
         return path.exists()
@@ -307,13 +241,6 @@ def _safe_is_file(path: Path) -> bool:
         return path.is_file()
     except OSError:
         return False
-
-
-def _safe_resolve(path: Path) -> Path:
-    try:
-        return path.resolve()
-    except OSError:
-        return path
 
 
 def _is_excluded(
@@ -359,7 +286,7 @@ def _expand_paths_by_glob(
 ) -> None:
     for raw in paths:
         path = normalize_path(raw, root)
-        safe_path = _normalize_long_path(path)
+        safe_path = normalize_windows_long_path(path)
         try:
             rel_path = path.relative_to(root)
         except ValueError:
@@ -420,7 +347,7 @@ def _iter_root_glob_matches(root: Path, pattern: str) -> Iterable[Path]:
         yield from sorted(root.glob(pattern))
         return
     candidate = root / pattern
-    if _safe_exists(_normalize_long_path(candidate)):
+    if _safe_exists(normalize_windows_long_path(candidate)):
         yield candidate
 
 
@@ -435,7 +362,7 @@ def _append_root_glob_match(
     seen: Set[Path],
     expanded: List[Path],
 ) -> None:
-    safe_path = _normalize_long_path(path)
+    safe_path = normalize_windows_long_path(path)
     if path == root or not _safe_exists(safe_path):
         return
     try:
@@ -452,7 +379,7 @@ def _append_root_glob_match(
             return
     else:
         return
-    resolved = _safe_resolve(path)
+    resolved = safe_resolve(path)
     if resolved in seen:
         return
     seen.add(resolved)
@@ -492,7 +419,7 @@ def _append_match(
     return limit is not None and len(expanded) >= limit
 
 
-def _walk_by_glob(  # noqa: C901 - small, single-responsibility walk with early exits
+def _walk_by_glob(  # noqa: C901
     root: Path,
     start: Path,
     specs: Sequence[Tuple[str, str, bool]],
@@ -502,7 +429,7 @@ def _walk_by_glob(  # noqa: C901 - small, single-responsibility walk with early 
     expanded: List[Path],
     limit: Optional[int],
 ) -> bool:
-    if not _safe_exists(_normalize_long_path(start)):
+    if not _safe_exists(normalize_windows_long_path(start)):
         return False
     try:
         rel_start = start.relative_to(root)

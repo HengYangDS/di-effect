@@ -11,10 +11,10 @@ from typing import Mapping
 from typing import Optional
 from typing import Tuple
 
-from di_effect_data.pipeline.steps import step
-from di_effect_data.dataeng.checks import check_drift_psi
-from di_effect_data.dataeng.checks import check_row_count
-from di_effect_data.dataeng.quality import run_quality_checks
+from di_effect_data.pipeline.dsl.steps import step
+from di_effect_data.quality.builtin import check_drift_psi
+from di_effect_data.quality.builtin import check_row_count
+from di_effect_data.quality.definitions import run_quality_checks
 from examples.quant_scenarios._fundamental_pit.quality import _check_columns
 from examples.quant_scenarios._fundamental_pit.quality import _quality_report
 from examples.quant_scenarios._fundamental_pit.types import Row
@@ -242,7 +242,7 @@ def extract_pnl(backtest: Mapping[str, List[Row]]) -> List[Row]:
 
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 

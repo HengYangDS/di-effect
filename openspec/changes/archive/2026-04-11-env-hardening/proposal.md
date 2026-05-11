@@ -54,8 +54,8 @@ None.
 - `control-plane-coordination`: change=task claims and execution records MUST bind mutable work to
   the active linked checkout and persist shared runtime state through one checkout-aware agents
   registry
-- `proof-lane-execution`: change=CLI proof surfaces MUST resolve package-owned Typer entrypoints
-  and doctor command roots without treating helper modules as standalone CLI apps
+- `proof-lane-execution`: change=CLI proof surfaces MUST resolve package-owned Typer entrypoints and
+  doctor command roots without treating helper modules as standalone CLI apps
 
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
@@ -67,30 +67,44 @@ changes or separately classified change units before implementation.
 - Affected code/tests:
 
   - `.config/tooling/repo/host_env.toml`
-  - `.config/tooling/conda/environment.yml`
-  - `scripts/env/bootstrap_env.py`
-  - `scripts/env/host_env_contract.py`
-  - `scripts/env/install_requirements.py`
-  - `scripts/env/manage_host_env.py`
-  - `scripts/ops/bootstrap_local_workspace.py`
-  - `scripts/sync/sync_pycharm_sdk.py`
-  - `packages/di-effect-cli/src/di_effect_cli/agents/commands/claims.py`
-  - `packages/di-effect-cli/src/di_effect_cli/agents/io/paths.py`
+  - `pixi.toml`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/host_env/`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/host_env/contract.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/runtime/installation.py
+    ```
+
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/host_env/control.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/commands/ops/bootstrap_agentic_team_workspace.py
+    ```
+
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/sync/sdk.py`
+  - `packages/di-effect-cli/src/di_effect_cli/control_plane/commands/lease`
+  - `packages/di-effect-cli/src/di_effect_cli/control_plane/io/paths.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/task_execution_store.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane_runtime.py`
-  - `scripts/generate/generate_completions.py`
-  - `scripts/checks/check_cli_smoke.py`
-  - `scripts/checks/check_cli_completions.py`
-  - `scripts/run/policy/change_flags.py`
-  - targeted unit tests under `tests/unit/di_effect_cli/`, `tests/unit/di_effect_tooling/`, and
-    `tests/unit/scripts/`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/cli/completions.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/smoke.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/completions.py
+    ```
+
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/scope/change_flags.py`
+  - targeted unit tests under `tests/unit/di_effect_cli/` and package-owned regression tests under
+    `tests/unit/di_effect_tooling/`
 
 - Interfaces, migrations, or operational risks:
 
-  - contributors now bootstrap the canonical `di-effect` host env through
-    `python -m scripts.ops.bootstrap_local_workspace apply`
-  - tracked CI/dev shortcuts now call `python -m scripts.env.install_requirements` instead of
-    duplicating inline `pip install -r` logic
+  - contributors now bootstrap the canonical `di-effect` host env through `di-effect env apply`
+  - tracked CI/dev shortcuts now call `di-effect env install` instead of duplicating inline
+    `pip install -r` logic
   - control-plane execution state now lives under the shared agents runtime directory resolved from
     the active checkout context
   - CLI completion, smoke, and inventory repair logic now treats package helper modules as

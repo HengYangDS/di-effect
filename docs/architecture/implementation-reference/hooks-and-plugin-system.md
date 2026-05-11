@@ -32,8 +32,8 @@ This document is Part 4 of the 03 series and focuses on **extension mechanisms**
 ## Table of Contents
 
 1. [hooks.py](#hookspy) - hook system (ADR-027)
-1. [plugins/opentelemetry.py](#pluginsopentelemetrypy---extension-only) - telemetry plugin
-   (ADR-015, extension-only, di-effect-observability)
+1. [plugins/opentelemetry.py](#pluginsopentelemetrypy---extension-only) - telemetry plugin (ADR-015,
+   extension-only, di-effect-observability)
 
 ---
 
@@ -195,7 +195,8 @@ def get_global_hooks() -> HookManager:
   tooling.
 - Observability plugins can still expose `manifest()` returning `PluginManifest` (capabilities +
   event coverage).
-- Contract helper: `di_effect_adapters.observability.contracts.assert_manifest(plugin)` (extension layer).
+- Contract helper: `di_effect_observability.plugins.contracts.assert_manifest(plugin)` (extension
+  layer).
 
 Example:
 
@@ -227,9 +228,8 @@ class MyPlugin:
 
 ## plugins/opentelemetry.py - extension-only
 
-> **Location**:
-> [`packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py`](../../../packages/di-effect-adapters/src/di_effect_adapters/observability/plugins/opentelemetry.py) (extension
-> package).
+> **Location**: `packages/di-effect-observability/src/di_effect_observability/plugins`
+> `opentelemetry.py` ([source][ref-1]) (extension package).
 >
 > **Section Goal**: Implement the OpenTelemetry plugin for distributed tracing (traces), metrics,
 > slow dependency detection, and error tracking to support production observability (extension-only,
@@ -309,9 +309,8 @@ hooks.register(OpenTelemetryPlugin(service_name="my-service", slow_threshold_ms=
 
 - Implemented in `di-effect-observability` and loaded only when optional OpenTelemetry deps are
   present.
-- Handles events by name; see
-  [`packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py`](../../../packages/di-effect-adapters/src/di_effect_adapters/observability/plugins/opentelemetry.py) for full
-  mapping.
+- Handles events by name; see `packages/di-effect-observability/src/di_effect_observability/plugins`
+  `opentelemetry.py` ([source][ref-2]) for full mapping.
 
 ---
 
@@ -319,16 +318,16 @@ hooks.register(OpenTelemetryPlugin(service_name="my-service", slow_threshold_ms=
 
 Key module entrypoints:
 
-- [`hooks.py`](../../../packages/di-effect-core/src/di_effect_core/hooks/__init__.py)
-- [`hooks/plugins.py`](../../../packages/di-effect-core/src/di_effect_core/hooks/plugins.py)
-- [`plugins/opentelemetry.py`](../../../packages/di-effect-adapters/src/di_effect_adapters/observability/plugins/opentelemetry.py)
+- [`hooks/core.py`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py)
+- [`hooks/plugins.py`][ref-3]
+- [`plugins/opentelemetry.py`][ref-4]
 
 ```text
 Module Path Purpose
 hooks.py Hook system (Pluggy)
 hooks/plugins.py Plugin helpers
-packages/di-effect-observability/src/di_effect_adapters.observability/plugins/opentelemetry.py OpenTelemetry integration (extension-only)
-Line counts are tracked via `python -m scripts.checks.check_doc_metrics`.
+packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py OpenTelemetry integration (extension-only)
+Line counts are tracked via `di-effect docs check quality doc-metrics`.
 ```
 
 ---
@@ -363,3 +362,8 @@ Read [Testing and Acceptance Standards](testing-and-acceptance-standards.md) for
 - Failure scenario testing (P1-5)
 - Performance checks (P1-6)
 - Completeness checks (ADR coverage, code stats)
+
+[ref-1]: ../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py
+[ref-2]: ../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py
+[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/hooks/plugins.py
+[ref-4]: ../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py

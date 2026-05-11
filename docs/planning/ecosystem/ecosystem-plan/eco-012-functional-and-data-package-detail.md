@@ -7,25 +7,20 @@ Date: 2026-04-14
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../eco-001-ecosystem-plan.md)
+- **Reference map**:
+  [Ecosystem Plan (Monorepo + Extensions)](../../archive/eco-001-ecosystem-plan.md)
 
-Package: di-effect-core (collections.fp)
+Package: di-effect-core (computation)
 
-- IO/State/Reader/Writer wrappers compiled to core Effect.
-- Law checks for adapter correctness (associativity, identity).
+- IO/State/Reader/Writer wrappers live under `di_effect_core.computation`.
+- Law checks validate core computation algebra correctness (associativity, identity).
 
 Package: di-effect-data
 
-- Pipeline DSL for data workflows; Reader adapters come from di-effect-core (collections.fp).
+- Pipeline DSL for data workflows; Reader-style composition now comes from
+  `di_effect_core.computation`.
 - DSL sugar for `extract_step`, `load_step`, `sql_step`, `dolphindb_step` with metadata policy
   registry.
-- Serialization hooks; validation integrates via di-effect-stdlib (validators).
-
-Package: di-effect-data (dataframe)
-
-- Pandas/Polars/Arrow integration, zero-copy processing, CSV/Parquet/Feather IO.
-
-Package: di-effect-data (dataeng)
-
-- ETL workflows, data quality checks, BI integration, time-series systems.
-- Platform IO connectors (RDBMS/Redis/object store) for data-platform pipelines.
+- Serialization hooks; validation integrates via core validation primitives and stdlib adapters.
+- Canonical host for Pandas/Polars/Arrow helpers, CSV/Parquet/Feather IO, fsspec, Delta Lake, ETL
+  workflows, data quality checks, BI integration, time-series systems, and platform IO connectors.

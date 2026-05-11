@@ -7,8 +7,8 @@
 ### Requirement: Proof Gates Reject Path-Resolution Passthrough Wrappers
 
 Repo-local proof gates MUST fail redundant path-resolution passthrough wrappers outside the tracked
-policy exceptions, MUST fail stale wrapper allowlist entries, and MUST reject exception entries
-that are anonymous or past review.
+policy exceptions, MUST fail stale wrapper allowlist entries, and MUST reject exception entries that
+are anonymous or past review.
 
 #### Scenario: proof lanes fail a redundant path-resolution wrapper
 

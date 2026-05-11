@@ -7,7 +7,7 @@
 from typing import List
 from typing import Mapping
 
-from di_effect_data.pipeline.steps import step
+from di_effect_data.pipeline.dsl.steps import step
 
 # ============================================================================
 # Public API

@@ -7,7 +7,7 @@
 The repository already finished the important convergence step elsewhere:
 
 - tracked local environment authority lives in the host-env contract and its package owner
-- `scripts.env.manage_host_env` is the canonical thin shell
+- `di-effect env apply` and `di-effect env doctor` are the canonical public env surfaces
 - public onboarding and runbook surfaces already point to the canonical host env
 - `bootstrap_env.py` no longer owns any tracked production path
 
@@ -43,8 +43,9 @@ That is not merely redundant. It recreates a shadow kernel.
 
 - Repo-local extensions retained:
 
-  - `di_effect_tooling.repo.env_management` remains the canonical host-env owner
-  - `scripts.env.manage_host_env` remains the canonical bootstrap-safe shell
+  - `di_effect_tooling.repo.host_env.management` remains the canonical host-env owner
+  - the bootstrap-safe host-env shell remains a repo-local implementation detail behind the
+    canonical `di-effect env` plane
 
 - Rejected parallel workflow:
 
@@ -60,7 +61,8 @@ That is not merely redundant. It recreates a shadow kernel.
 
 ## Decisions
 
-- Delete `scripts/env/bootstrap_env.py` and `tests/unit/scripts/test_bootstrap_env.py`.
+- Delete `packages/di-effect-tooling/src/di_effect_tooling/repo/host_env/` and
+  `tests/unit/di_effect_tooling/repo/host_env/`.
 - Rename the active OpenSpec change so it records retirement rather than preservation.
 - Remove the deleted files from the ruff strict baseline.
 - Replace the unreleased changelog note about bootstrap self-hosting with a removal note.
@@ -71,9 +73,9 @@ That is not merely redundant. It recreates a shadow kernel.
 
 ## Risks / Trade-offs
 
-- Risk: some untracked local automation may still call the retired entrypoint.
-  Mitigation: keep the canonical replacements explicit in changelog and planning docs, and reject
-  reintroduction of the retired surface.
+- Risk: some untracked local automation may still call the retired entrypoint. Mitigation: keep the
+  canonical replacements explicit in changelog and planning docs, and reject reintroduction of the
+  retired surface.
 - Risk: old active OpenSpec wording could continue to claim `bootstrap_env.py` is canonical.
   Mitigation: rename and rewrite the active change in the same slice as the code deletion.
 
@@ -91,5 +93,7 @@ That is not merely redundant. It recreates a shadow kernel.
 
 ## Open Questions
 
-- Whether `pixi` should later replace the current host-env substrate. That follow-up is tracked in
-  [Modern Tooling Replacement Matrix](../../../../docs/planning/ecosystem/eco-006-modern-tooling-replacement-matrix.md).
+- Whether `pixi` should replace the current host-env substrate. That follow-up is tracked in
+  [Modern Tooling Replacement Matrix][ref-1].
+
+[ref-1]: ../../../../docs/planning/ecosystem/eco-006-modern-tooling-replacement-matrix.md

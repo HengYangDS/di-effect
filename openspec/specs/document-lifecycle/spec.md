@@ -12,14 +12,16 @@ Lifecycle, freshness, status, naming scope, and authored-content integrity for g
 
 ### Requirement: Document Lifecycle
 
-Every document under [`docs/`](../../../docs/README.md) MUST publish `Status`, `Reference map`,
-and freshness metadata. Ordinary governed docs MUST use `Last Updated`; ADR records MAY satisfy the
+Every document under [`docs/`](../../../docs/README.md) MUST publish `Status`, `Reference map`, and
+freshness metadata. Ordinary governed docs MUST use `Last Updated`; ADR records MAY satisfy the
 freshness field with `Last Updated`, `Date`, or `Updated`.
 
 #### Scenario: governed SSOT docs require reference map metadata
 
 - GIVEN a governed SSOT document under [`docs/`](../../../docs/README.md)
-- WHEN [`scripts/checks/check_ssot_metadata.py`](../../../scripts/checks/check_ssot_metadata.py)
+- WHEN
+  `packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py`
+    ([source][ref-1])
   validates the file
 - THEN the document MUST expose `Status` and `Reference map` metadata after the H1
 - AND non-ADR docs MUST expose `Last Updated`
@@ -27,7 +29,9 @@ freshness field with `Last Updated`, `Date`, or `Updated`.
 #### Scenario: governed SSOT metadata uses one parser-stable block
 
 - GIVEN a governed SSOT document under [`docs/`](../../../docs/README.md)
-- WHEN [`scripts/checks/check_ssot_metadata.py`](../../../scripts/checks/check_ssot_metadata.py)
+- WHEN
+  `packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py`
+    ([source][ref-2])
   validates the file
 - THEN the first non-blank lines after the H1 MUST form one contiguous metadata block
 - AND each metadata entry MUST use a top-level single-line `- **Key**:` bullet
@@ -36,7 +40,7 @@ freshness field with `Last Updated`, `Date`, or `Updated`.
 
 #### Scenario: ADR metadata accepts tracked freshness aliases
 
-- GIVEN an ADR record under `docs/adr/accepted/`, `docs/adr/archive/`, or the legacy `docs/ssot/adr/` path
+- GIVEN an ADR record under `docs/adr/accepted/` or `docs/adr/archive/`
 - WHEN the SSOT metadata proof validates the file
 - THEN `Last Updated`, `Date`, or `Updated` MAY satisfy the freshness requirement
 - AND `Reference map` MUST still remain required
@@ -44,8 +48,7 @@ freshness field with `Last Updated`, `Date`, or `Updated`.
 ### Requirement: ADR Traceability
 
 Architecture Decision Records MUST reside in [`docs/adr/`](../../../docs/adr/README.md) with a
-sequential
-numeric prefix and a descriptive slug.
+sequential numeric prefix and a descriptive slug.
 
 #### Scenario: New decision record
 
@@ -56,22 +59,23 @@ numeric prefix and a descriptive slug.
 
 ### Requirement: Documentation Naming Gate Scope
 
-The `run_policy` document naming step MUST enforce naming rules only within the governed docs root configured for repository governance.
+The `run_policy` document naming step MUST enforce naming rules only within the governed docs root
+configured for repository governance.
 
 #### Scenario: Policy naming step runs against governed docs root
 
 - GIVEN a policy execution that includes
-  [`scripts/checks/check_doc_naming.py`](../../../scripts/checks/check_doc_naming.py)
-- WHEN [`scripts/run/run_policy.py`](../../../scripts/run/run_policy.py) builds the command
-  arguments
+  [`packages/di-effect-tooling/src/di_effect_tooling/docs/governance/naming.py`][ref-3]
+- WHEN [`run.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py)
+  builds the command arguments
 - THEN it MUST pass `--root docs`
 - AND the naming check MUST evaluate only the governed docs surface
 
-#### Scenario: Legacy docs outside the governed docs root do not block the naming lane
+#### Scenario: Historical docs outside the governed docs root do not block the naming lane
 
-- GIVEN legacy documentation outside the governed docs root
+- GIVEN historical documentation outside the governed docs root
 - WHEN the SSOT naming gate runs through
-  [`scripts/run/run_policy.py`](../../../scripts/run/run_policy.py)
+  [`run.py`][ref-4]
 - THEN those files MUST remain outside the enforced scope
 - AND the naming rule itself stays unchanged
 
@@ -94,15 +98,14 @@ paths.
 
 The repository MUST keep [`docs/_meta/`](../../../docs/_meta/) as the documentation-domain control
 plane and MUST place repo-wide ontology and control inputs under
-[`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/) so documentation governance
-does not become the whole-repo meta plane.
+[`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/) so documentation governance does
+not become the whole-repo meta plane.
 
 #### Scenario: Docs governance stays local to the docs domain
 
 - GIVEN a governed document under [`docs/`](../../../docs/README.md)
 - WHEN DocOS classifies, validates, or catalogs that document
-- THEN [`docs/_meta/`](../../../docs/_meta/) MUST remain the authoritative docs-domain control
-  plane
+- THEN [`docs/_meta/`](../../../docs/_meta/) MUST remain the authoritative docs-domain control plane
 - AND non-document repo assets MUST NOT be forced into [`docs/_meta/`](../../../docs/_meta/) as
   their canonical metadata source
 
@@ -132,7 +135,7 @@ restructured so the original path no longer requires the exception.
 
 #### Scenario: filename-based size exemption no longer resolves
 
-- GIVEN the doc size policy lists legacy exempt filenames
+- GIVEN the doc size policy lists retired exempt filenames
 - AND some of those filenames no longer resolve to any governed document
 - WHEN the tracked policy inputs are updated
 - THEN the non-resolving filename exemptions MUST be removed
@@ -140,10 +143,10 @@ restructured so the original path no longer requires the exception.
 
 ### Requirement: Naming Exceptions Track Live Convention Files Only
 
-Documentation naming exception lists MUST only retain live convention filenames, live ordered
-series directories, live exempt directories, and live repo-root allowlist entries that still
-resolve on the governed docs or repository surface, and repo-wide Markdown casing checks MUST
-resolve those allowlists from the same tracked naming policy.
+Documentation naming exception lists MUST only retain live convention filenames, live ordered series
+directories, live exempt directories, and live repo-root allowlist entries that still resolve on the
+governed docs or repository surface, and repo-wide Markdown casing checks MUST resolve those
+allowlists from the same tracked naming policy.
 
 #### Scenario: governed docs convention inventory stays aligned to live files
 
@@ -173,8 +176,7 @@ resolve those allowlists from the same tracked naming policy.
 
 #### Scenario: repo-wide allowlist inventory stays aligned to live repo files
 
-- GIVEN the tracked doc naming policy lists repo convention filenames or root-allowed Markdown
-  paths
+- GIVEN the tracked doc naming policy lists repo convention filenames or root-allowed Markdown paths
 - WHEN the casing lane refreshes its live repository inventory
 - THEN any configured repo filename or root-allowed path missing from the live repo surface MUST be
   reported
@@ -185,7 +187,7 @@ resolve those allowlists from the same tracked naming policy.
 - GIVEN DocOS generates its tracked health report under [`docs/_meta/`](../../../docs/_meta/)
 - WHEN the health-report artifact path is resolved
 - THEN the generated filename MUST follow semantic kebab-case naming as `health-report.md`
-- AND the legacy underscore path MUST not remain the default output target
+- AND the retired underscore path MUST not remain the default output target
 
 ### Requirement: Governed Repo-Path Links Track Canonical Moved Modules
 
@@ -200,13 +202,13 @@ published document surface.
   `di_effect_tooling.repo.tool_stack/`
 - WHEN maintainers refresh the document after that refactor
 - THEN the document link MUST point at the live canonical tracked path
-- AND the legacy pre-move module path MUST be removed from the document
+- AND the stale pre-move module path MUST be removed from the document
 - AND repo-path guidance checks MUST treat the stale target as a broken link
 
 ### Requirement: Governed Names Must Encode Stable Object Identity
 
-Governed Markdown filenames and active OpenSpec change folder slugs MUST describe the stable
-subject they identify instead of editorial posture, temporary state, or promissory quality claims.
+Governed Markdown filenames and active OpenSpec change folder slugs MUST describe the stable subject
+they identify instead of editorial posture, temporary state, or promissory quality claims.
 
 #### Scenario: governed Markdown filename uses unstable status wording
 
@@ -312,8 +314,8 @@ preserve current-truth identity and compatibility in the same change.
 - WHEN the rename wave updates repository current truth
 - THEN the document registry MUST preserve the existing Doc ID while updating the canonical path and
   title
-- AND a compatibility redirect from the retired path to the new canonical path MUST be published
-  for the tracked compatibility window
+- AND a compatibility redirect from the retired path to the new canonical path MUST be published for
+  the tracked compatibility window
 
 #### Scenario: retiring an exception closes references and the waiver itself
 
@@ -335,20 +337,20 @@ preserve current-truth identity and compatibility in the same change.
 
 ### Requirement: DocOS Registry Sync Uses Canonical Filesystem Source
 
-The `scripts.docs.generate_ssot_views` command MUST treat the filesystem as the default current
-truth source for SSOT registry synchronization.
+The `di-effect docs sync registry` command MUST treat the filesystem as the default current truth
+source for SSOT registry synchronization.
 
 #### Scenario: registry sync runs without an explicit source flag
 
 - GIVEN governed SSOT documents live on the repository filesystem
-- WHEN `scripts.docs.generate_ssot_views` runs without `--source`
+- WHEN `di-effect docs sync registry` runs without `--source`
 - THEN it MUST default to `filesystem`
 - AND the derived registry artifacts MUST be rebuilt from the current filesystem state
 
-#### Scenario: legacy registry-md mode remains explicit only
+#### Scenario: compatibility registry-md mode remains explicit only
 
 - GIVEN a maintainer needs compatibility behavior for older workflows
-- WHEN `scripts.docs.generate_ssot_views` is invoked with `--source registry-md`
+- WHEN `di-effect docs sync registry` is invoked with `--source registry-md`
 - THEN the command MAY use registry markdown as an explicit compatibility input
 - AND that mode MUST not remain the default current-truth source
 
@@ -360,8 +362,8 @@ or expires.
 
 #### Scenario: naming exception enters the review window
 
-- GIVEN a tracked doc naming exception with `expires_on` inside
-  `governance.review_window_days` of the current UTC date
+- GIVEN a tracked doc naming exception with `expires_on` inside `governance.review_window_days` of
+  the current UTC date
 - WHEN `di_effect_tooling.repo.doc_naming_policy` loads the policy
 - THEN policy loading MUST fail with the exception identity and remaining days
 - AND maintainers MUST renew or retire the entry before the naming gates can pass
@@ -435,12 +437,12 @@ entrypoint and MUST refresh dependent navigation surfaces together.
 
 ### Requirement: Helper Inventory Surfaces Expose Canonical Git Cleanup Entrypoints
 
-Canonical helper inventory documents MUST expose repo-standard local-first git cleanup commands
-once those commands become the endorsed worktree closeout path.
+Canonical helper inventory documents MUST expose repo-standard local-first git cleanup commands once
+those commands become the endorsed worktree closeout path.
 
 #### Scenario: scripts helper inventory publishes task-ref archive cleanup
 
-- GIVEN `python -m scripts.git.archive_task_branch_refs` is the repo-standard command for archiving
+- GIVEN `di-effect repo task-branch archive-refs` is the repo-standard command for archiving
   finished local task refs before optional deletion
 - WHEN maintainers refresh the canonical helper inventory for git automation
 - THEN that inventory MUST list the command in the matching Git helper section
@@ -448,36 +450,8 @@ once those commands become the endorsed worktree closeout path.
   semantics used by the canonical runbook surfaces
 - AND maintainers MUST NOT rewrite unrelated helper descriptions just to publish that entry
 
-### Requirement: Package-Owned Documentation Truth Sources
+[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/governance/naming/naming.py
+[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py
 
-Documentation truth sources MAY live in `packages/*/docs/` directories. The DocOS registry MUST resolve package-owned documentation paths relative to the repository root.
-
-#### Scenario: Package-Owned Doc Resolution
-
-- GIVEN a document at `packages/di-effect-core/docs/README.md`
-- WHEN the DocOS catalog is generated
-- THEN the entry MUST be present with the correct relative path
-- AND its exist status MUST be true
-
-### Requirement: Markdown Formatting Preserves YAML Frontmatter
-
-Repository Markdown formatting helpers MUST preserve one valid leading YAML frontmatter block as
-frontmatter and MUST NOT reinterpret that block as ordinary body headings, paragraphs, or thematic
-breaks.
-
-#### Scenario: formatter receives a valid leading frontmatter block
-
-- GIVEN a Markdown document begins with `---`, contains YAML metadata lines, and closes that leading
-  block with `---`
-- WHEN the repo `format_markdown` helper formats the document through `mdformat`
-- THEN the opening and closing frontmatter delimiters MUST remain intact
-- AND the frontmatter key/value lines MUST be restored byte-for-byte
-- AND body content after the frontmatter MAY still be reformatted
-
-#### Scenario: opening thematic break without closing delimiter is not treated as frontmatter
-
-- GIVEN a Markdown document begins with `---`
-- AND no closing `---` exists for a leading YAML block
-- WHEN the repo markdown formatter evaluates frontmatter protection
-- THEN it MUST leave the content unprotected as ordinary Markdown input
-- AND it MUST NOT synthesize a frontmatter block that was not present
+[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py
+[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py

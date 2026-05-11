@@ -24,8 +24,10 @@
 
 ## 2. Logic Refactor and Residue Erasure
 
-- [x] Refactor `support.py`: Update `load_governance_kernel_exceptions()` to use `pivots.toml`. (Progress: 100%)
-- [x] Refactor `pivots.py`: Align `load_governance_kernel_pivots()` with the new SSOT source. (Progress: 100%)
+- [x] Refactor `support.py`: Update `load_governance_kernel_exceptions()` to use `pivots.toml`.
+  (Progress: 100%)
+- [x] Refactor `pivots.py`: Align `load_governance_kernel_pivots()` with the new SSOT source.
+  (Progress: 100%)
 - [x] Cleanup: Move `profile.toml` and `exceptions.toml` to `system/archive/`. (Progress: 100%)
 - [x] Documentation: Update `system/README.md` for single-truth architecture. (Progress: 100%)
 

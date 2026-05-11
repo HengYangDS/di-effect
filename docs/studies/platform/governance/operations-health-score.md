@@ -30,8 +30,8 @@ Notes:
 
 - Scores are for visualization and routing only.
 - L2/L3 can reduce latency weights and raise quality/cost weights with approval.
-- Thresholds for latency/freshness use GOV-06.07 in
-  [sla-sla-baselines.md](./sla-sla-baselines.md) baselines; release gates use GOV-04.07 in
+- Thresholds for latency/freshness use GOV-06.07 in [sla-sla-baselines.md](./sla-sla-baselines.md)
+  baselines; release gates use GOV-04.07 in
   [release-release-acceptance.md](./release-release-acceptance.md).
 - Status bands are defined in the SSOT runbook and referenced by GOV-04.08 in
   [operations-health-alerts.md](./operations-health-alerts.md).

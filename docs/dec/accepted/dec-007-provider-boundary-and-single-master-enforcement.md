@@ -25,22 +25,21 @@ links:
 - Enforce stage-hard governance for `provider_readiness` and `authority_lock`.
 - `provider_readiness`: provider boundary must be runtime-enforced and preflight-validated.
 - `authority_lock`: single-master control-plane lock is mandatory.
-- Non-master providers remain adapter endpoints only; they cannot become authoritative
-  task truth.
+- Non-master providers remain adapter endpoints only; they cannot become authoritative task truth.
 
 ---
 
 ## Context
 
-The architecture defines a single-master provider direction, but unattended execution
-requires hard stage gates to prevent dual-master drift and hidden operator state.
+The architecture defines a single-master provider direction, but unattended execution requires hard
+stage gates to prevent dual-master drift and hidden operator state.
 
 ---
 
 ## Decision
 
-- The master provider (as declared in the control plane lock) is the only authoritative
-  lifecycle source for task state transitions.
+- The master provider (as declared in the control plane lock) is the only authoritative lifecycle
+  source for task state transitions.
 - `WorkProvider` / `ControlPlanePort` boundary is mandatory for all task lifecycle writes.
 - Non-master providers are optional and adapter-only.
 - Stage checkpoints with evidence are mandatory at provider and authority boundaries.
@@ -50,8 +49,8 @@ requires hard stage gates to prevent dual-master drift and hidden operator state
 
 ## Alternatives Considered
 
-- Soft governance with best-effort provider preflight (rejected — insufficient for
-  unattended execution).
+- Soft governance with best-effort provider preflight (rejected — insufficient for unattended
+  execution).
 - Dual-master during migration with manual reconciliation (rejected — drift risk).
 
 ---
@@ -76,8 +75,11 @@ requires hard stage gates to prevent dual-master drift and hidden operator state
 
 ## Evidence
 
-- Control plane lock: [`scripts/checks/check_work_tracking_control_plane_lock.py`](../../../scripts/checks/check_work_tracking_control_plane_lock.py)
-- Control-plane coordination spec:
-  [`openspec/specs/control-plane-coordination/spec.md`](../../../openspec/specs/control-plane-coordination/spec.md)
-- Provider boundary spec:
-  [`openspec/specs/provider-boundaries/spec.md`](../../../openspec/specs/provider-boundaries/spec.md)
+- Control plane lock: `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli`
+  `work_tracking/control_plane_lock.py` ([source][ref-1])
+- Control-plane coordination spec: [`openspec/specs/control-plane-coordination/spec.md`][ref-2]
+- Provider boundary spec: [`openspec/specs/provider-boundaries/spec.md`][ref-3]
+
+[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py
+[ref-2]: ../../../openspec/specs/control-plane-coordination/spec.md
+[ref-3]: ../../../openspec/specs/provider-boundaries/spec.md

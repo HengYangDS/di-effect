@@ -1,22 +1,37 @@
 # Agent Autonomy Defaults
 
 Purpose: reduce agent back-and-forth by codifying safe defaults for execution. See
-[`docs/guides/reference/autonomous-execution.md`](../../docs/guides/reference/autonomous-execution.md)
-for the SSOT protocol.
+[`docs/guides/reference/autonomous-execution.md`][ref-1] for the SSOT protocol.
+
+---
+
+## Contract
+
+| Field     | Resolution                                                                                                                           |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Authority | [Autonomous execution][ref-1], [rules/agents/agents.md](./agents.md), [system/tao.md](../../system/tao.md), and active directives.   |
+| Trigger   | The user asks to continue, the session has safe defaults, or an unattended/long-running agent cycle is executing.                    |
+| Action    | Proceed under safe defaults, batch related work, log assumptions, and escalate only on the defined stop conditions.                  |
+| Evidence  | `var/evidence/<tag>/assumptions.json`, gate output, runtime artifacts, and a closeout summary that names assumptions and blockers.   |
+| Stop      | Destructive action outside scope, security-sensitive authority changes, unresolved target ambiguity, missing ADR/SSOT, or bad proof. |
 
 ---
 
 ## Default Behaviors
 
-- Proceed without confirmation for doc edits, refactors, sync scripts, and evidence updates.
+- Proceed without confirmation for doc edits, refactors, sync commands, and evidence updates.
 - When unexpected or non-self changes are detected in multi-agent work, keep/include them and
   proceed if safe; include untracked files only when configured; log the assumption instead of
   pausing for confirmation.
+- When peer changes touch the same semantic surface, do not ask the Human to arbitrate compatible
+  technical directions. Evaluate against Tao, SSOT, active directives, and gates; accept the
+  higher-authority compatible direction, integrate without overwriting peer work, and record
+  evidence.
 - In multi-agent unattended runs, include unrelated and untracked changes by default using agentic
   git guardrails (`auto_include_unrelated`, `auto_include_untracked`, `allow_untracked`,
   `max_files`, `max_lines`). Do not prompt; log assumptions only if the inclusion decision is
   ambiguous.
-- Prefer existing files over new ones; only add new files when required by policy.
+- Edit existing owner files before adding files; add new files only when required by policy.
 - Place normative guidance in SSOT, exploratory notes in research, and agent defaults in
   [`rules/agents/agents.md`](./agents.md).
 - Use existing naming conventions; otherwise use snake_case for filenames and Title Case for H1.
@@ -37,7 +52,7 @@ for the SSOT protocol.
   - Risks/Blockers: anything that needs confirmation or follow-up.
 
 - Next Steps: comprehensive, multi-phase roadmap (near-term, mid-term, longer-term) with multiple
-  items; avoid single-step suggestions for repo-wide scope.
+  items; repo-wide scope requires more than one item.
 - When blocked, replace Completed with Progress and include a minimal question set (1-3 items) plus
   a recommended default for each.
 
@@ -46,22 +61,37 @@ for the SSOT protocol.
 ## Interaction Minimization
 
 - Ask only when execution is blocked or a stop condition is triggered.
+- Same-surface peer edits are not a stop condition by themselves; stop only when integration would
+  delete or overwrite peer/user work outside scope, when directions remain mutually exclusive after
+  authority evaluation, when evidence is insufficient, or when security-sensitive authority changes.
 - Batch questions into a single prompt (max 1-3) and include the recommended default.
-- If safe defaults apply, proceed and log the assumption; avoid repeated check-ins.
+- If safe defaults apply, proceed and log the assumption; do not repeat the same confirmation
+  request.
 
 ---
 
 ## Unattended Run Profile
 
-- Use [RUN-53](../../docs/guides/reference/runbook-registry.md#maintenance) and
-  [RUN-54](../../docs/guides/reference/runbook-registry.md#maintenance) defaults for long
-  unattended runs.
-- Prefer [`.config/tooling/agents/profiles/unattended.toml`](../../.config/tooling/agents/profiles/unattended.toml)
-  as the unattended git profile, or keep
-  [`.config/tooling/agents/git.unattended.toml`](../../.config/tooling/agents/git.unattended.toml)
-  aligned with the same semantics.
-- Always provide `--evidence-tag <tag>` and store outputs under `var/evidence/<tag>/`.
-- Fail fast on `revisit=true` and surface the follow-up explicitly in the summary.
+- Use the current single-agent autonomy command surface for unattended cycles:
+
+  ```bash
+  di-effect repo autonomy single-agent \
+    --profile daily \
+    --stage full \
+    --invocation-trigger scheduled \
+    --invocation-reason auto_daily \
+    --enable-opportunity-discovery \
+    --verify-mode fast
+  ```
+
+- Run `di-effect repo governance report handoff-recovery --check` after the cycle.
+- Use [`.config/tooling/control_plane/profiles/unattended.toml`][ref-2] as the unattended git
+  profile when available; otherwise keep
+  [`.config/tooling/control_plane/git.unattended.toml`][ref-3] aligned with the same semantics.
+- Read `var/artifacts/autonomy/latest_cycle.json` and `var/artifacts/autonomy/events.jsonl` as the
+  cycle evidence surfaces.
+- Fail fast when cycle artifacts or handoff-recovery output report revisit/follow-up work, and
+  surface the follow-up explicitly in the summary.
 
 ---
 
@@ -72,8 +102,7 @@ for the SSOT protocol.
 - Capture 2-3 Option Cards in `var/evidence/<tag>/options/` before convergence.
 - Update SSOT/ADR before code when contracts change.
 - Run policy + test gates after convergence; summarize outcomes.
-- Apply default convergence gates from
-  [`docs/guides/reference/autonomous-execution.md`](../../docs/guides/reference/autonomous-execution.md)
+- Apply default convergence gates from [`docs/guides/reference/autonomous-execution.md`][ref-4]
   unless the brief overrides them.
 
 ---
@@ -96,6 +125,21 @@ for the SSOT protocol.
 1. Run sync and count updates when required.
 1. Summarize changes and assumptions.
 
+## Long-Running Convergence Protocol
+
+When the user asks to continue a repository-wide convergence effort, execute the active directive's
+`runtime_projection.autonomous_convergence_protocol` without asking for the next step. Treat it as a
+residual-driven fixpoint operator, not a fixed stage list: read the current proof residuals, choose
+the largest repeatable protocol family or owner-budget violation with a real semantic owner, rewrite
+same-family production/tests/docs into that owner, harden recurrence after eliminating a repeatable
+family, run the proof again, and derive the next batch from the remaining residuals. Continue while
+strict gates fail, a repeatable protocol family remains, an owner remains over budget, same-family
+callsites remain outside the canonical owner, or tests duplicate lifecycle assertions. Ask only for
+the directive stop conditions: unsafe overwrite outside owned scope, mutually exclusive directions
+after SSOT/policy evaluation, insufficient evidence, or security-sensitive authority changes. The
+protocol's canonical proof command is the directive-owned
+`di-effect policy run --profile kernel-convergence-closure`; do not replace it with local wrappers.
+
 ---
 
 ## Assumption Log Format
@@ -110,3 +154,8 @@ for the SSOT protocol.
   "revisit": false
 }
 ```
+
+[ref-1]: ../../docs/guides/reference/autonomous-execution.md
+[ref-2]: ../../.config/tooling/control_plane/profiles/unattended.toml
+[ref-3]: ../../.config/tooling/control_plane/git.unattended.toml
+[ref-4]: ../../docs/guides/reference/autonomous-execution.md

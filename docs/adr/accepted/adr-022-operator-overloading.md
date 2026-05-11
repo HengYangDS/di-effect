@@ -100,16 +100,14 @@ This ADR defines which budgets apply.
 - **Operator Precedence**: Python operator precedence rules are SSOT for grouping.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-1] for simple value
+  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 
 **Continued**:
 
 - **Dependency Policy**: Operator sugar must not introduce new core dependencies.
-- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
+- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
+  bespoke frameworks.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -150,8 +148,8 @@ must satisfy C1-C6.
   canonical interface for complex flows.
 - **Migration controlled**: Breaking changes are confined to operator aliases; method APIs remain
   stable.
-- **Symbol fit**: See Mathematical Derivation for why `|` is reserved for Alternative and why
-  `+`, `&`, and comparisons are avoided.
+- **Symbol fit**: See Mathematical Derivation for why `|` is reserved for Alternative and why `+`,
+  `&`, and comparisons are avoided.
 
 ---
 
@@ -257,7 +255,8 @@ Selection is based on lawfulness, precedence, and operator semantics in Python.
 - [ADR-002](adr-002-effect-five-layer.md): Five-layer effect architecture
 - [ADR-003](adr-003-effect-standardization.md): Effect standardization
 - [ADR-023](adr-023-result-type-definition.md): Result type definition
-- [ADR-021](adr-021-config-dsl-syntax-sugar.md): Configuration Adapter and Syntax Sugar Specification
+- [ADR-021](adr-021-config-dsl-syntax-sugar.md): Configuration Adapter and Syntax Sugar
+  Specification
 
 ---
 
@@ -305,9 +304,8 @@ Note: `R` is the context parameter and is threaded unchanged by all operators.
 Result is assumed as `Result[E, T] = Failure(E) | Success(T)` (see
 [ADR-023](adr-023-result-type-definition.md)).
 
-Async note: the laws apply to the Result value after awaiting;
-[`AsyncInjector`](../../../packages/di-effect-core/src/di_effect_core/injector/asyncio.py) does
-not alter operator semantics.
+Async note: the laws apply to the Result value after awaiting; [`AsyncInjector`][ref-3] does not
+alter operator semantics.
 
 Definitions:
 
@@ -465,3 +463,7 @@ Alternative is associative with an identity element but is generally not commuta
 | ------- | ---------- | ----------------------------------------------- |
 | 7.1     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 6.0     | 2026-01-23 | Initial minimal operator set                    |
+
+[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py

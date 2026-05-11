@@ -9,13 +9,13 @@
 
 | Metric                   | Value               |
 | ------------------------ | ------------------- |
-| Total documents          | 493                 |
-| Exists on disk           | 493 (100.0%)        |
+| Total documents          | 604                 |
+| Exists on disk           | 604 (100.0%)        |
 | Missing                  | 0                   |
 | Extended fields complete | 0 (0.0%)            |
-| Human documents          | 493                 |
+| Human documents          | 604                 |
 | Machine documents        | 0                   |
-| Stable paths             | 29 (29 exist, 100%) |
+| Stable paths             | 33 (33 exist, 100%) |
 | Machine docs (manifest)  | 0                   |
 | Collections              | 10                  |
 
@@ -27,10 +27,12 @@
 | -------- | ----- |
 | RESEARCH | 257   |
 | ADR      | 84    |
+| GUIDE    | 56    |
 | PLAN     | 55    |
-| OPS      | 37    |
+| DATA     | 53    |
+| OPS      | 38    |
 | ARCH     | 35    |
-| DEC      | 11    |
+| DEC      | 13    |
 | ROOT     | 6     |
 | ONBOARD  | 6     |
 | GUIDE    | 1     |
@@ -42,7 +44,7 @@
 
 | Authority | Count |
 | --------- | ----- |
-| unset     | 493   |
+| unset     | 604   |
 
 ---
 
@@ -50,4 +52,4 @@
 
 | Class | Count |
 | ----- | ----- |
-| unset | 493   |
+| unset | 604   |

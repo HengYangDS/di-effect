@@ -5,17 +5,705 @@
 - **Reference map**: [Docs Index](../../README.md)
 - **Back**: [Docs Index](../../README.md)
 
-This routing note preserves the historical quick-reference entrypoint required by current policy gates.
+**5-minute overview** | [Full document](../../architecture/framework-overview.md)
+
+## Section Index
+
+This document is split into focused sections:
+
+- [CLI Config](#cli-config)
+- [CLI Completions](#cli-completions)
+- [Core Concepts](#core-concepts)
+- [Example Workflows](#example-workflows)
+- [ADR At-a-Glance](#adr-at-a-glance)
+- [Code Quick Lookup](#code-quick-lookup)
+- [Concurrency Model](#concurrency-model)
+- [Performance Notes](#performance-notes)
+- [Policy Gates (SSOT)](#policy-gates-ssot)
+- [Format Selection](#format-selection)
+- [Implementation Timeline](#implementation-timeline)
+- [Quick Navigation](#quick-navigation)
+
+For cross-links and navigation, use the section index above.
 
 ---
 
 ## Canonical Successors
 
-- [`packages/di-effect-tooling/docs/quick-reference.md`](../../../packages/di-effect-tooling/docs/quick-reference.md)
+- **Status**: Active
+- **Last Updated**: 2026-03-01
+- **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
+- Precedence: CLI options > env vars > config file > defaults.
+- Non-interactive output: set `RICH_DISABLE=1` to force stdlib logging. See Environment Flags in
+  [Runbook Registry](runbook-registry.md).
+- Details: [CLI Config Precedence](cli-config-precedence.md).
+- Policy surface:
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py`][ref-1]. Template:
+
+```bash
+di-effect doctor config --template --surface policy.run --config-section policy
+```
+
+Scaffold:
+
+```bash
+di-effect init --surface policy.run --config var/config/policy.toml --config-section policy
+```
+
+Export:
+
+```bash
+di-effect doctor config --export --surface policy.run --export-output var/config/policy.resolved.toml
+```
 
 ---
 
 ## Notes
 
-- Keep this file as a stable compatibility alias until legacy links are retired.
-- Prefer the canonical successor above for the live quick-reference surface.
+- **Status**: Active
+- **Last Updated**: 2026-03-01
+- **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
+- Generate: see [RUN-37](runbook-registry.md) in [Runbook Registry](runbook-registry.md) or use
+  `di-effect repo workspace completions`.
+- Default generation writes the canonical Bash projection; pass `--shell` explicitly for other shell
+  sets.
+- Check: see [SSOT-10D](runbook-registry.md) in [Runbook Registry](runbook-registry.md) or use
+  `di-effect repo check cli completions`.
+- Scaffold: `di-effect init --completions --shell powershell`.
+- Preview: add `--dry-run` to `di-effect init` before writing.
+
+---
+
+## Core Concepts
+
+- **Status**: Active
+- **Last Updated**: 2026-03-01
+- **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
+
+---
+
+## Five-Layer Effect Architecture
+
+```python
+from di_effect_core.runtime.effect import Effect
+from di_effect_core.injector.variants.core import Injector
+from di_effect_core.keys.core import TypeKey
+from di_effect_core.registry.core import Registry
+from di_effect_core.registry.scope import Scope
+from di_effect_core.result.base import Result
+from di_effect_core.scope.manager import ScopeManager
+from di_effect_core.runtime.di import di
+from di_effect_core.markers.injection import Inject, Param
+
+
+class Databasee:
+    def get_user(self, user_id: int) -> "User":
+        return User(user_id)
+
+
+class User:
+    def __init__(self, user_id: int) -> None:
+        self.id = user_id
+
+
+## Layer 0: Result[E, T]
+result = Result.success(42)
+
+## Layer 1: Effect[R, E, T] - pure composition
+effect = Effect.pure(42).map(lambda x: x * 2)
+effect_result = effect.run({})  # Result[Exception, int]
+effect_message = effect_result.fold(
+    lambda error: f"Error: {error}",
+    lambda value: f"Value: {value}",
+)
+
+
+## Layer 2: Computation[R, E, T] - policy wrapper over Effect + metadata/hooks
+@di.injectable
+def handler(db: Inject[Databasee], user_id: Param[int]) -> Result[Exception, User]:
+    return Result.success(db.get_user(user_id))
+
+
+## Layer 3: Dependency management (Registry/Scope) - inside Injector
+registry = Registry()
+db_key = TypeKey(Databasee)
+registry.register(db_key, lambda: Databasee(), scope=Scope.SINGLETON)
+reg = registry.get(db_key)
+if reg is None:
+    raise RuntimeError("Registration missing")
+scope = ScopeManager(registry.get_global_version())
+db = scope.get_instance(db_key, reg)
+
+## Layer 4: Injector - orchestration
+injector = Injector()
+result = injector.run(handler, user_id=123)
+user_message = result.fold(
+    lambda error: f"Error: {error}",
+    lambda user: f"User: {user}",
+)
+```
+
+**Note**: For pure functions that return a plain value, use `di.pure` or `Computation.from_pure` to
+wrap into a Result.
+
+### Result Monad
+
+```python
+## Type-safe error handling
+from di_effect_core.result.base import Result
+
+
+def parse_int(s: str) -> Result[ValueError, int]:
+    try:
+        return Result.success(int(s))
+    except ValueError as exc:
+        return Result.failure(exc)
+
+
+result = Result.success("42").flat_map(parse_int)
+## Success(value=42)
+
+result = Result.success("bad").flat_map(parse_int)
+## Failure(error=ValueError('Not a number'))
+```
+
+- **Result core combinators**: map/flat_map/map_error/or_else/fold + sequence/traverse (fail-fast).
+- **Result extensions**: `di_effect_core.result.combinators` (map_or/map_or_else, apply,
+  zip/zip_with, swap (only when Success holds Exception), ensure) +
+  `di_effect_core.result.inspectors` (inspect_success/inspect_failure).
+
+### Result vs Exception Boundaries
+
+| Boundary                 | Use Result                                                 | Use Exceptions                                                    | Notes                                 |
+| ------------------------ | ---------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------- |
+| Business/domain failures | expected validation errors, missing data, policy decisions | -                                                                 | Result carries business failures      |
+| Platform/system failures | -                                                          | infra outages, adapter bugs, misconfiguration, programming errors | Exceptions bubble to failure boundary |
+| Boundary crossing        | Result -> exception only at adapter boundaries             | Exception -> Failure only when explicitly captured                | Keep classification stable            |
+
+### Dependency Injection
+
+```python
+from typing import Any
+from di_effect_core.injector.variants.core import Injector
+from di_effect_core.markers.injection import Inject, Param
+from di_effect_core.result.base import Result
+from di_effect_core.registry.scope import Scope
+from di_effect_core.runtime.di import di
+
+
+class Databasee:
+    def __init__(self, dsn: str) -> None:
+        self.dsn = dsn
+
+    def save(self, order: "Order") -> None:
+        _ = order
+        return None
+
+
+class Cache:
+    def invalidate(self, key: str) -> None:
+        _ = key
+        return None
+
+
+class Order:
+    def __init__(self, order_id: int) -> None:
+        self.id = order_id
+
+
+injector = Injector()
+
+## Register
+injector.register(Databasee, lambda: Databasee("conn"), Scope.SINGLETON)
+injector.register(Cache, lambda: Cache(), Scope.TRANSIENT)
+
+## Resolve
+db = injector.resolve(Databasee)
+
+
+## Auto-inject
+@di.injectable
+def create_order(
+    db: Inject[Databasee],
+    cache: Inject[Cache],
+    data: Param[dict],
+) -> Result[Exception, Order]:
+    order = Order(**data)
+    db.save(order)
+    cache.invalidate(f"order:{order.id}")
+    return Result.success(order)
+
+
+result = injector.run(create_order, data={"order_id": 1})
+order_message = result.fold(
+    lambda error: f"Error: {error}",
+    lambda order: f"Order: {order}",
+)
+```
+
+**Note**: Bare Python types are shorthand for `TypeKey`. Use `NameKey` for named/config
+dependencies; no implicit type/name conversion. **Note**: `@di.register` uses a bound facade; bind
+first with `di = di.use(Injector())`.
+
+---
+
+## Example Workflows
+
+- **Status**: Active
+- **Last Updated**: 2026-03-01
+- **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
+- [`examples/foundations/dependency_injection/injector_basics.py`][ref-2] (covered by
+  [RUN-20](runbook-registry.md))
+- [`examples/foundations/dependency_injection/injector_async.py`][ref-3] (covered by
+  [RUN-20](runbook-registry.md))
+- Full list: [`examples/README.md`](../../../examples/README.md)
+
+---
+
+## ADR At-a-Glance
+
+- **Status**: Active
+- **Last Updated**: 2026-03-01
+- **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
+- 35 ADRs registered (34 Accepted / 0 Draft / 1 Superseded), see
+  [Architecture Decision Records (ADR)](../../adr/README.md)
+- Key decisions:
+
+  - [ADR-001 immutability](../../adr/accepted/adr-001-immutability.md)
+  - [ADR-002 five-layer architecture](../../adr/accepted/adr-002-effect-five-layer.md)
+  - [ADR-004 Injector.run returns Result](../../adr/accepted/adr-004-di-run-return.md)
+  - [ADR-009 TypeVar registry](../../adr/accepted/adr-009-type-variable-management.md)
+  - [ADR-020 enterprise architecture][ref-4]
+  - [ADR-023 Result definition](../../adr/accepted/adr-023-result-type-definition.md)
+  - [ADR-028 error channel strategy](../../adr/accepted/adr-028-error-channel-policy.md)
+  - [ADR-029 MapBackend](../../adr/accepted/adr-029-mapbackend-strategy.md)
+  - [ADR-030 DepKey policy](../../adr/accepted/adr-030-dependency-key-policy.md)
+  - [ADR-031 Field capability absorption (no facade)][ref-5]
+  - [ADR-032 Python-portability boundary][ref-6]
+  - [ADR-033 cycle policy](../../adr/accepted/adr-033-dependency-cycle-policy.md)
+
+---
+
+## Code Quick Lookup
+
+- **Status**: Active
+- **Last Updated**: 2026-03-01
+- **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
+
+---
+
+## Exception Handling
+
+```python
+## ADR-007: inherit from Error
+from di_effect_core.injector.variants.core import Injector
+from di_effect_core.exceptions.foundation.base import Error
+from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
+
+
+class Database:
+    pass
+
+
+injector = Injector()
+
+try:
+    injector.resolve(Database)  # typo
+except DependencyNotFoundError as e:
+    assert isinstance(e, Error)
+    suggestions = e.suggestions  # ['Databasee']
+```
+
+### Performance Optimization
+
+```python
+## ADR-008: backports
+from typing import Any
+import inspect
+from di_effect_compat.runtime.cache import cache, cached_property
+
+
+@cache  # target: see BENCHMARK_SPEC
+def _cached_signature(fn: Any) -> Any:
+    return inspect.signature(fn)
+
+
+def analyze(fn: Any) -> Any:
+    return _cached_signature(fn)
+
+
+class Computation:
+    @cached_property  # lazy
+    def dep(self) -> Any:
+        return analyze(self._fn)
+```
+
+### Registry Utilities
+
+```python
+from di_effect_core.keys.core import TypeKey
+from di_effect_core.registry.builder import RegistryBuilder
+from di_effect_core.registry.scope import Scope
+
+builder = RegistryBuilder()
+builder.register(TypeKey(Databasee), lambda: Databasee(), scope=Scope.SINGLETON)
+registry = builder.freeze()  # prevent further mutation
+```
+
+### Diagnostics and Plan Cache
+
+```python
+from di_effect_core.injector.config import DIConfig
+from di_effect_core.injector.variants.core import Injector
+
+config = DIConfig(plan_cache_policy="compatible", plan_cache_auto_prune=True)
+injector = Injector(config=config)
+stats = injector.plan_cache_stats()
+pruned = injector.plan_cache_prune()
+injector.plan_cache_clear()
+snapshot = injector.diagnostics()
+plan_snapshot = injector.plan_cache_snapshot()
+```
+
+```text
+di-effect doctor graph --factory module:build_injector
+di-effect doctor graph --mermaid -
+di-effect doctor graph --graph-json var/artifacts/graph.json --strong-only
+di-effect doctor graph --edges-summary
+di-effect doctor plan
+di-effect doctor plan --json
+di-effect doctor plan --check
+di-effect doctor plan --prune
+di-effect doctor plan --prune-strict
+di-effect doctor plan --filter incompatible
+di-effect doctor plan --export var/artifacts/plan_cache.json
+di-effect doctor plan --import var/artifacts/plan_cache.json
+```
+
+### Dependency Annotation Validation
+
+```python
+from di_effect_core.computation.core import Computation
+from di_effect_core.markers.injection import Inject, Param
+from di_effect_core.result.base import Result
+
+
+class Repo:
+    pass
+
+
+def handler(repo: Inject[Repo], limit: Param[int], missing) -> Result[Exception, str]:
+    _ = missing
+    return Result.success("ok")
+
+
+report = Computation.from_function(handler, strict=False).validate_dependencies()
+assert report.ok is False
+```
+
+### Circular Dependencies
+
+```python
+## B-3: Lazy[T]
+from typing import Any
+from di_effect_core.runtime.lazy import Lazy
+from di_effect_core.markers.injection import Inject
+
+
+class OrderService:
+    def find_by_user(self, user_id: int) -> Any:
+        return []
+
+
+class UserService:
+    def __init__(self, order_service: Lazy[Inject["OrderService"]]) -> None:
+        self.order_service = order_service  # deferred resolution
+
+    def get_orders(self, user_id: Any) -> Any:
+        return self.order_service.get().find_by_user(user_id)
+```
+
+### Lifecycle
+
+```python
+## B-5: Lifecycle hooks
+from typing import Any
+
+
+def create_connection(*_args: Any, **_kwargs: Any) -> Any:
+    class _Conn:
+        def __init__(self) -> None:
+            self.closed = False
+
+        def close(self) -> Any:
+            self.closed = True
+
+    return _Conn()
+
+
+class Databasee:
+    def __post_init__(self) -> Any:
+        """Called after injection."""
+        self.conn = create_connection("postgres://")
+
+    def __pre_destroy__(self) -> Any:
+        """Cleanup before disposal."""
+        self.conn.close()
+```
+
+### Visualization
+
+```python
+from di_effect_core.injector.variants.core import Injector
+
+
+class TextFormatter:
+    def format(self, stats) -> str:
+        return (
+            "Dependency Graph Statistics:\n"
+            f"Nodes: {stats.node_count}\n"
+            f"Edges: {stats.edge_count}\n"
+            f"DAG: {stats.is_dag}"
+        )
+
+
+injector = Injector()
+
+## ADR-018: Mermaid/JSON
+mermaid = injector.dependency_graph.to_mermaid(include_lazy=False)
+graph_json = injector.dependency_graph.to_json(include_lazy=True)
+
+## ADR-018: Graph statistics (Return, Don't Print)
+stats = injector.dependency_graph.get_statistics()
+## User-side formatting/output (core returns data only)
+formatted = TextFormatter().format(stats)
+```
+
+### Monitoring
+
+```python
+## ADR-015: OpenTelemetry (extension-only)
+from di_effect_core.hooks.core import get_global_hooks
+from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
+
+plugin = OpenTelemetryPlugin(service_name="my-app")
+get_global_hooks().register(plugin)
+## -> automatic dependency resolution tracing
+```
+
+---
+
+## Concurrency Model
+
+- **Status**: Active
+- **Last Updated**: 2026-03-01
+- **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
+
+---
+
+## Single-threaded - default
+
+```python
+from di_effect_core.injector.variants.core import Injector
+
+injector = Injector()  # no locks, fastest
+```
+
+### Multi-threaded
+
+```python
+from di_effect_core.injector.variants.threading import ThreadSafeInjector
+
+injector = ThreadSafeInjector()  # ADR-012: lock-free reads + scope write locks
+```
+
+### Async
+
+```python
+from typing import Any
+from di_effect_core.injector.variants.asyncio import AsyncInjector
+from di_effect_core.runtime.di import di
+from di_effect_core.markers.injection import Inject
+from di_effect_core.result.base import Result
+from di_effect_core.registry.scope import Scope
+
+
+class Databasee:
+    pass
+
+
+class Cache:
+    pass
+
+
+async_injector = AsyncInjector()  # ADR-010
+async_injector.register(Databasee, lambda: Databasee(), scope=Scope.SINGLETON)
+async_injector.register(Cache, lambda: Cache(), scope=Scope.SINGLETON)
+
+
+@di.injectable
+async def handler(
+    db: Inject[Databasee], cache: Inject[Cache]
+) -> Result[Exception, str]:
+    _ = cache
+    return Result.success(f"ready:{db.__class__.__name__}")
+
+
+async def run_async() -> Any:
+    result = await async_injector.run(handler)
+    async_message = result.fold(
+        lambda error: f"Error: {error}",
+        lambda value: f"Value: {value}",
+    )
+    # db, cache resolved concurrently (asyncio.gather)
+    _ = async_message
+```
+
+---
+
+## Performance Notes
+
+- **Status**: Active
+- **Last Updated**: 2026-03-01
+- **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
+
+| Optimization            | Notes                                         |
+| ----------------------- | --------------------------------------------- |
+| Signature cache         | Cached signature analysis (ADR-006)           |
+| Progressive compilation | Plan reuse (ADR-013)                          |
+| GlobalCache (optional)  | Cross-injector reuse (ADR-016)                |
+| Async concurrency       | I/O-bound overlap via AsyncInjector (ADR-010) |
+
+---
+
+## Policy Gates (SSOT)
+
+- **Status**: Active
+- **Last Updated**: 2026-03-01
+- **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
+- Full policy gate: [RUN-01](runbook-registry.md) in [Runbook Registry](runbook-registry.md) via
+  `di-effect policy run`.
+- Preview gate list: `di-effect policy run --list` (`--json` for machine output).
+- Build target gate: [RUN-08](runbook-registry.md) (Hatch wheel include/sources) via
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/package/cli/metadata/build.py`
+  ([source][ref-7]).
+- Metadata sync: [RUN-66](runbook-registry.md) (package metadata) via
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency`
+  `sync_metadata.py` ([source][ref-8]) and [RUN-67](runbook-registry.md) (build targets) via
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/build` `sync_targets.py`
+  ([source][ref-9]).
+- Command literal guard: `di-effect repo check policy command-literals`
+  ([command_literals.py][ref-10]).
+- Format selection guard: `di-effect repo check quality format-selection` ([selection.py][ref-11]).
+- Metadata block lint: [SSOT-26](runbook-registry.md) ([ssot_metadata.py][ref-12]) in
+  [Runbook Registry](runbook-registry.md).
+
+---
+
+## Format Selection
+
+- **Status**: Active
+- **Last Updated**: 2026-03-05
+- **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
+- Compliance report: `di-effect repo governance report compliance` ([control.py][ref-13]).
+- Compliance diff: `di-effect repo governance report compliance-diff --reference <path>`
+  ([diff.py][ref-14]).
+- Migration audit: `di-effect repo governance report format-migration`
+  ([format_migration.py][ref-15]).
+- Migration audit by owner: `di-effect repo governance report format-migration --owner <owner>`
+  ([format_migration.py][ref-16]).
+- Template scaffold: `di-effect repo scaffold format-templates` ([format_templates.py][ref-17]).
+- Template schema check: `di-effect repo check quality format-template-schema`
+  ([template_schema.py][ref-18]).
+- Format advisor: `di-effect doctor format --path <file>`.
+- Format advisor JSON: `di-effect doctor format --path <file> --json` (add `--strict` to fail on
+  violations).
+- Format policy check (changed, blocking):
+  `di-effect repo check quality format-selection --changed-only`.
+- Format policy check (full, blocking): `di-effect repo check quality format-selection`.
+- `.txt` is conditional (requirements/snapshots/approved exceptions only); prose docs use `.md`.
+- `.log` and `.jsonl` are runtime artifacts and must stay under `var/`.
+
+Example (JSON output + strict):
+
+```bash
+di-effect doctor format --path .config/lint/markdown/mermaid.json --json --strict
+```
+
+Sample policy file: [mermaid.json](../../../.config/lint/markdown/mermaid.json).
+
+---
+
+## Implementation Timeline
+
+- **Status**: Active
+- **Last Updated**: 2026-03-01
+- **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
+
+```text
+Week 1-2: Phase 1 (MVP) 10 days ################
+Week 3-5: Phase 2 (Core) 15 days ##########################
+Week 6-7: Phase 3 (Advanced) 8 days ############
+Week 8: Phase 4 (Production) 5 days ########
+
+Total: 38 days (code) + 27-33 days (docs) = 65-71 days
+```
+
+---
+
+## Quick Navigation
+
+- **Status**: Active
+- **Last Updated**: 2026-03-01
+- **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
+
+| Need                | Document                                                                                  |
+| ------------------- | ----------------------------------------------------------------------------------------- |
+| Quick start         | [Quick Start Guide](../../architecture/framework-overview.md#quick-start-guide)           |
+| Architecture        | [Architecture Layers and DSL](../../architecture/architecture-layers.md)                  |
+| Type system         | [Core Type System Specification](../../architecture/type-system.md)                       |
+| Implementation      | [Core Type Implementation](../../architecture/implementation-reference.md)                |
+| Advanced features   | [Compilation Optimization and Caching](../../architecture/lifecycle-and-diagnostics.md)   |
+| Implementation plan | [Implementation Guide](../../architecture/implementation-roadmap.md)                      |
+| Package metadata    | [Package Metadata Policy (pyproject.toml)](package-metadata-policy.md)                    |
+| ADR decisions       | [Architecture Decision Records (ADR)](../../adr/README.md)                                |
+| Project status      | [DI + Effect Framework - Project Status Report](../../architecture/framework-overview.md) |
+
+- **App-layer minimization**: see [Application-Layer Minimization Patterns - SSOT][ref-19] and
+  [Core Code Examples - Application Patterns](../usage/application-patterns.md).
+- **Spec pipeline**: SystemSpec -> validate -> compile (see
+  [SystemSpec and Pipeline Patterns][ref-20]). **SPEC_ERR\_\* codes**: stable strings for CI parsing
+  (see [SystemSpec Validation - Deterministic Checks][ref-21]).
+- **SpecIssue**: see [SpecIssue Filter and Format - Minimal Example][ref-22] for the recommended
+  diagnostics shape; it is not required by core runtime.
+- **SpecIssue code**: must be stable for CI parsing; additional fields are allowed (see
+  [SystemSpec Validation - Deterministic Checks][ref-23]).
+- **Spec cache**: fingerprint includes provider identity + spec version token (see
+  [Spec Fingerprint and Injector Cache - Minimal Example][ref-24]).
+- **Next step**: Read
+  [Quick Start Guide](../../architecture/framework-overview.md#quick-start-guide) to go deeper.
+
+[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py
+[ref-10]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/command_surfaces/literals.py
+[ref-11]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/format/selection.py
+[ref-12]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/quality/ssot_metadata.py
+[ref-13]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/control.py
+[ref-14]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/diff.py
+[ref-15]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/format_migration.py
+[ref-16]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/format_migration.py
+[ref-17]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/scaffold/module.py
+[ref-18]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/format/template_schema.py
+[ref-19]: ../usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
+[ref-2]: ../../../examples/foundations/dependency_injection/injector_basics.py
+[ref-20]: ../usage/application-patterns/system-spec-and-pipeline-patterns.md
+[ref-21]: ../usage/application-patterns/system-spec-and-pipeline-patterns.md#systemspec-validation---deterministic-checks
+[ref-22]: ../usage/application-patterns/system-spec-and-pipeline-patterns.md#specissue-filter-and-format---minimal-example
+[ref-23]: ../usage/application-patterns/system-spec-and-pipeline-patterns.md#systemspec-validation---deterministic-checks
+[ref-24]: ../usage/application-patterns/system-spec-and-pipeline-patterns.md#spec-fingerprint-and-injector-cache---minimal-example
+[ref-3]: ../../../examples/foundations/dependency_injection/injector_async.py
+[ref-4]: ../../adr/accepted/adr-020-enterprise-architecture.md
+[ref-5]: ../../adr/accepted/adr-031-field-capability-absorption.md
+[ref-6]: ../../adr/accepted/adr-032-python-portability-boundary.md
+[ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/cli/metadata/build.py
+[ref-8]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency/sync_metadata.py
+[ref-9]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/build/sync_targets.py

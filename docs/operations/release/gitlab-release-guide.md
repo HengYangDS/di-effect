@@ -1,284 +1,194 @@
----
-Status: stable
-Date: 2026-04-14
----
-
-# GitLab Release Creation Guide - v0.3.0
+# GitLab Release Creation Guide
 
 - **Status**: Active
-- **Last Updated**: 2026-04-08
+- **Last Updated**: 2026-04-26
 
-**Purpose**: Create official GitLab Release for di-effect v0.3.0. Replace the placeholder URLs
-below with the Git host and package endpoints used in your environment. **GitLab URL**:
-`YOUR_GITLAB_PROJECT_URL`
+**Purpose**: Create one official GitLab Release for `di-effect v<semver>`. Keep release-specific
+content in [CHANGELOG.md](CHANGELOG.md) and `docs/operations/release/release-notes-v<semver>.md`.
+Run `di-effect docs release prepare <semver>` locally first; this guide stays generic.
 
 ## Prerequisites
 
-- ✅ Tag v0.3.0 pushed to origin
-- ✅ [`docs/operations/release/release-notes-v030.md`](release-notes-v030.md) created
-- ✅ [`docs/operations/release/CHANGELOG.md`](CHANGELOG.md) updated
-- ✅ Canonical package artifacts built under `var/artifacts/packages/`
+- Tracked package versions, internal `di-effect-*` dependency floors, and package `requirements.txt`
+  outputs are already aligned for `<semver>` (recommended:
+  `di-effect docs release bump <version-or-part>` before release-doc editing).
+- [CHANGELOG.md](CHANGELOG.md) has a release section for `<semver>`.
+- `di-effect docs release prepare <semver>` run.
+- `docs/operations/release/release-notes-v<semver>.md` exists and is ready to finalize.
+- `Package impact summary` blocks in changelog and release notes are aligned in package set and
+  order.
+- Canonical package artifacts built under `var/artifacts/packages/`.
 
 ---
 
-## Step 0: Build Canonical Package Artifacts
+## Step 0: Run Local Release Preparation
+
+If the release train is not already aligned to `<semver>`, run the bump entrypoint first:
 
 ```bash
-python -m scripts.run.run_package_build
+di-effect docs release bump <version-or-part>
 ```
 
-This writes per-package wheel/sdist outputs under `var/artifacts/packages/<package>/` and a release
-inventory at `var/artifacts/packages/build_manifest.json`.
+This updates tracked package versions, internal `di-effect-*>=X.Y.Z` dependency floors, and any
+affected `packages/*/requirements.txt` outputs before release-doc preparation.
+
+```bash
+di-effect docs release prepare <semver>
+```
+
+This scaffolds `release-notes-v<semver>.md` from [CHANGELOG.md](CHANGELOG.md), builds canonical
+package artifacts, reruns the deployment contract, and lints `CHANGELOG.md`, [README.md](README.md),
+and the versioned release notes draft. Under the hood it runs `di-effect repo package build` and
+rewrites `var/artifacts/packages/build_manifest.json`.
+
+If you only need to reseed the draft release-notes file after changing package order in the
+changelog, rerun the lower-level scaffold command instead:
+
+```bash
+di-effect docs release scaffold <semver>
+```
 
 ---
 
-## Step 1: Navigate to Release Page
+## Step 1: Prepare Release Notes
 
-1. Open GitLab: `YOUR_GITLAB_PROJECT_URL`
-1. Click **"Deployments"** → **"Releases"** in left sidebar
-1. Click **"New release"** button (top right)
+1. Fill placeholders in `docs/operations/release/release-notes-v<semver>.md`.
+1. Keep the `Package impact summary` table in the same package order as
+   [CHANGELOG.md](CHANGELOG.md).
+1. Confirm [README.md](README.md) now points its current example to `release-notes-v<semver>.md`.
+1. If you materially edit the release docs after `prepare`, rerun the contract and scoped lint:
+
+```bash
+di-effect repo package deployment-contract
+di-effect docs check quality markdown-lint --cache \
+  docs/operations/release/CHANGELOG.md \
+  docs/operations/release/README.md \
+  docs/operations/release/release-notes-v<semver>.md
+```
 
 ---
 
-## Step 2: Configure Release
+## Step 2: Configure the GitLab Release
 
 ### Tag Selection
 
-- **Tag name**: Select existing tag `v0.3.0`
-- **Or create from**: `master` branch (tag should already exist)
+- **Tag name**: Select existing tag `v<semver>`.
+- **Or create from**: your release branch, then push tag `v<semver>`.
 
 ### Release Title
 
 ```text
-di-effect v0.3.0 - Complete Ecosystem Architecture Refactor
+di-effect v<semver> - <release-title>
 ```
 
 ### Release Notes
 
-Copy content from [`docs/operations/release/release-notes-v030.md`](release-notes-v030.md) (full
-content, all sections).
+Copy the full contents of `docs/operations/release/release-notes-v<semver>.md`.
 
-**Or use this summary**:
+If you need a minimal draft directly inside GitLab before pasting the full file, start from this:
 
-````markdown
-# Release Notes - di-effect v0.3.0
+```markdown
+# Release Notes - di-effect v<semver>
 
 - **Status**: Active
-- **Last Updated**: 2026-04-08
+- **Last Updated**: <yyyy-mm-dd>
 
-- **Release Date**: 2026-02-20
-- **Git Tag**: v0.3.0
-- **Merge Commit**: caa78c5
+- **Release Date**: <yyyy-mm-dd>
+- **Git Tag**: v<semver>
+- **Merge Commit**: <merge-commit>
 
+## Package impact summary
 
-## 🎉 Overview
-
-This release represents a **complete architectural refactor** of the di-effect
-ecosystem, establishing a production-ready dependency injection and effect
-system with 30 packages across 5 tiers.
-
-This is a **breaking release** requiring migration from previous versions.
-See [Migration Guide](../../guides/usage/migration-guide.md) for details.
-
-
-## 📦 Highlights
-
-### Architecture
-- **30 packages** across **5 tiers** (Tier 1-5)
-- **Dao → Fa → Shu → Yong** layered architecture
-- Core runtime as the only execution engine
-
-### Quality
-- ✅ **96.31% test coverage** (1436 tests passing)
-- ✅ **Zero issues** (ruff/mypy/complexity)
-- ✅ **27 policy gates** (all passing)
-
-### Performance
-- Singleton cache: **5.7 μs** (174K ops/s)
-- Simple resolution: **39.6 μs** (25K ops/s)
-
-### Documentation
-- **157 SSOT markdown files**
-- Complete migration guide
-- Comprehensive installation guide
-
-
-## 📥 Installation
-
-**Method 1: Release Wheel (Recommended)**
-```bash
-python -m pip install di_effect_core-0.3.0-py3-none-any.whl
-````
-
-#### Method 2: Package Index
-
-```bash
-python -m pip install --index-url <your-package-index-url> "di-effect-core[all]==0.3.0"
+Copy the table from `docs/operations/release/release-notes-v<semver>.md` verbatim. Do not reorder
+packages.
 ```
 
-Repo-local editable installs remain valid for local development, but they are not the release or
-deployment surface.
-
 ---
 
-## 📚 Documentation
-
-- [Onboarding: Getting Started](../../onboarding/getting-started.md) - Installation and first-run guide
-- [CHANGELOG.md](CHANGELOG.md) - Full changelog
-- [release-notes-v030.md](release-notes-v030.md) - Detailed release notes
-- [Onboarding: Getting Started](../../onboarding/getting-started.md) - Quick start guide
-- [Docs Hub](../../README.md) - Documentation hub
-
----
-
-## 🔥 Breaking Changes
-
-- Complete architectural refactor
-- All import paths updated to new package structure
-- DI DSL binding now explicit: `di = di.use(injector)`
-- `CircularDependencyError` removed; use `DependencyCycleError`
-
-See [Migration Guide](../../guides/usage/migration-guide.md) for details.
-
----
-
-## 🐍 Python Compatibility
-
-- **Supported**: Python 3.6 - 3.13
-- **Tested**: Full matrix (py36-py313)
-- **Default Dev**: Python 3.12
-
----
-
-## 🙏 Acknowledgments
-
-Architecture Committee, Development Team, CFI Data Foundation
-
----
-
-## Step 3: Upload Release Assets (Wheel Files)
-
-### Option A: Upload All 30 Package Artifact Sets (Recommended)
+## Step 3: Upload Release Assets
 
 Use `var/artifacts/packages/build_manifest.json` as the upload inventory. Each package artifact set
-now lives under `var/artifacts/packages/<package>/`:
+lives under `var/artifacts/packages/<package>/`.
+
+### Example Artifact Paths
 
 ```text
-var/artifacts/packages/di-effect-core/di_effect_core-0.3.0-py3-none-any.whl
-var/artifacts/packages/di-effect-core/di_effect_core-0.3.0.tar.gz
-var/artifacts/packages/di-effect-compat/di_effect_compat-0.3.0-py3-none-any.whl
-var/artifacts/packages/di-effect-compat/di_effect_compat-0.3.0.tar.gz
-... (repeat for all 30 packages)
-```
-
-### Option B: Upload Core Packages Only
-
-Essential packages:
-
-```text
-di_effect_core-0.3.0-py3-none-any.whl
-di_effect_compat-0.3.0-py3-none-any.whl
-di_effect_stdlib-0.3.0-py3-none-any.whl
-di_effect_data-0.3.0-py3-none-any.whl
+var/artifacts/packages/di-effect-core/di_effect_core-<semver>-py3-none-any.whl
+var/artifacts/packages/di-effect-core/di_effect_core-<semver>.tar.gz
+var/artifacts/packages/di-effect-compat/di_effect_compat-<semver>-py3-none-any.whl
+var/artifacts/packages/di-effect-compat/di_effect_compat-<semver>.tar.gz
 ```
 
 ### Asset Upload Process
 
-In GitLab Release form:
-
-1. Click **"Upload file"** button
-1. Select wheel or sdist file(s) from `var/artifacts/packages/<package>/`
-1. Repeat for all packages
-1. Or drag-and-drop multiple files at once
+1. Click **Upload file** in the GitLab release form.
+1. Select wheel or sdist files from `var/artifacts/packages/<package>/`.
+1. Repeat for all packages, or upload in batches.
 
 ---
 
-## Step 4: Additional Configuration
+## Step 4: Publish Release
 
-### Release Type
+Before clicking **Create release**, verify:
 
-- [x] **Tag**: v0.3.0 (existing)
-- [ ] **Branch**: (leave empty if using tag)
-
-### Milestone
-
-- If project has milestones, link to "v0.3.0 milestone"
-- Otherwise: leave empty
-
-### Release Date
-
-- **Released at**: 2026-02-20 (auto-filled from tag)
+- **Tag**: `v<semver>`
+- **Name**: `di-effect v<semver> - <release-title>`
+- **Description**: pasted from `docs/operations/release/release-notes-v<semver>.md`
+- **Released at**: `<release-date>`
+- **Assets**: package artifacts from `var/artifacts/packages/`
 
 ---
 
-## Step 5: Publish Release
+## Step 5: Verify the Published Release
 
-1. Review all information
-1. Click **"Create release"** button
+1. Open `YOUR_RELEASE_URL`.
+1. Confirm release notes rendered correctly.
+1. Confirm asset links download successfully.
 
----
-
-## Step 6: Verification
-
-After release creation:
-
-1. **Verify Release Page**
-
-   - URL: `YOUR_RELEASE_URL`
-   - Check release notes rendered correctly
-   - Verify wheel files are downloadable
-
-1. **Test Download**
+### Smoke Test One Wheel
 
 ```bash
-# Download a wheel from GitLab
-wget <your-release-download-url>/di_effect_core-0.3.0-py3-none-any.whl
-
-# Install and test
-python -m pip install di_effect_core-0.3.0-py3-none-any.whl
-python -c "import sys; sys.stdout.write('ok\\n')"
+wget <your-release-download-url>/di_effect_core-<semver>-py3-none-any.whl
+python -m pip install di_effect_core-<semver>-py3-none-any.whl
+python -c "import sys; sys.stdout.write('ok\n')"
 ```
-
-### Verify Release Link
-
-- Share with team: `YOUR_RELEASE_URL`
 
 ---
 
-## Step 7: Team Notification
+## Step 6: Notify the Team
 
 ### Email Template
 
-```yaml
-Subject: di-effect v0.3.0 Released
+```text
+Subject: di-effect v<semver> Released
 
 Team,
 
-di-effect v0.3.0 is now officially released! 🎉
+di-effect v<semver> is now officially released.
 
-📦 Release: <your-release-url>
+Release:
+<your-release-url>
 
 Highlights:
-- 30-package ecosystem complete
-- 96.31% test coverage
-- Zero lint/type errors
-- Complete documentation
+- <highlight-1>
+- <highlight-2>
+- <highlight-3>
 
 Installation:
-python -m pip install --index-url <your-package-index-url> "di-effect-core==0.3.0"
+python -m pip install --index-url <your-package-index-url> "di-effect-core==<semver>"
 
 Documentation:
 - Getting Started: docs/onboarding/getting-started.md
 - Quick Start: docs/architecture/framework-overview-quick-start-and-examples.md
-- Release Notes: docs/operations/release/release-notes-v030.md
+- Release Hub: docs/operations/release/README.md
+- Release Notes: docs/operations/release/release-notes-v<semver>.md
 
 Questions? See your issue tracker or contact the team.
-
-Best regards,
-[Your Name]
 ```
 
-Stable documentation targets for this template: [Getting Started](../../onboarding/getting-started.md), [Quick Start and Examples](../../architecture/framework-overview-quick-start-and-examples.md), and [Release Notes](release-notes-v030.md).
+Stable documentation targets for this template:
+[Getting Started](../../onboarding/getting-started.md), [Quick Start and Examples][ref-1], and
+[Release Hub](README.md).
 
 ---
 
@@ -286,43 +196,45 @@ Stable documentation targets for this template: [Getting Started](../../onboardi
 
 ### Cannot Create Release
 
-**Problem**: "Tag does not exist" error **Solution**: Verify tag pushed to origin
+**Problem**: tag does not exist on origin.
+
+**Solution**:
 
 ```bash
-git tag -l  # Check local tags
-git push origin v0.3.0  # Push tag
+git tag -l
+git push origin v<semver>
 ```
 
 ### Upload Failed
 
-**Problem**: File too large or network error **Solution**:
+**Problem**: file too large or network error.
 
-1. Upload smaller batches
-1. Use GitLab API for bulk upload
-1. Host wheels on shared network drive instead
+**Solution**:
+
+1. Upload smaller batches.
+1. Use GitLab API or CLI for bulk upload.
+1. Host wheels on an internal artifact mirror if GitLab is not the delivery surface.
 
 ### Release Notes Not Formatted
 
-**Problem**: Markdown not rendering **Solution**: Ensure proper markdown syntax (no tabs, correct
-headers)
+**Problem**: Markdown did not render correctly.
+
+**Solution**: paste the exact contents of `docs/operations/release/release-notes-v<semver>.md`
+instead of reformatting the summary manually.
 
 ---
 
 ## Alternative: CLI Release Creation
 
-Using GitLab CLI (if installed):
+If GitLab CLI or API tooling is available:
 
 ```bash
-# Install GitLab CLI
-
 python -m pip install python-gitlab
 
-# Create release via API
-
-gitlab release create v0.3.0 \
-  --tag-name v0.3.0 \
-  --name "di-effect v0.3.0 - Complete Ecosystem Architecture Refactor" \
---description "$(cat docs/operations/release/release-notes-v030.md)" \
+gitlab release create v<semver> \
+  --tag-name v<semver> \
+  --name "di-effect v<semver> - <release-title>" \
+  --description "$(cat docs/operations/release/release-notes-v<semver>.md)" \
   --assets-links '[
     {"name": "di-effect-core wheel", "url": "..."}
   ]'
@@ -334,27 +246,20 @@ gitlab release create v0.3.0 \
 
 Before publishing:
 
-- [ ] Tag v0.3.0 exists on origin
-- [ ] [`docs/operations/release/release-notes-v030.md`](release-notes-v030.md) content prepared
-- [ ] Wheel files accessible (30 packages)
-- [ ] Release title and description ready
-- [ ] Team notification email drafted
+- [ ] Tag `v<semver>` exists on origin.
+- [ ] `di-effect docs release prepare <semver>` run successfully.
+- [ ] `docs/operations/release/release-notes-v<semver>.md` content prepared.
+- [ ] [README.md](README.md) current example points to `release-notes-v<semver>.md`.
+- [ ] `Package impact summary` block matches [CHANGELOG.md](CHANGELOG.md) in package set and order.
+- [ ] Wheel files accessible from `var/artifacts/packages/`.
+- [ ] Release title and description ready.
+- [ ] Team notification drafted.
 
 After publishing:
 
-- [ ] Release page verified
-- [ ] Wheel download tested
-- [ ] Team notified
-- [ ] Documentation links updated
+- [ ] Release page verified.
+- [ ] One wheel download tested.
+- [ ] Team notified.
+- [ ] Follow-up release planning started.
 
----
-
-## Next Steps
-
-After release:
-
-1. Monitor for installation issues
-1. Update team documentation links
-1. Prepare for the next release planning (v0.3.x or v0.4.0).
-
-**Need Help?** Contact DevOps or see GitLab documentation.
+[ref-1]: ../../architecture/framework-overview-quick-start-and-examples.md

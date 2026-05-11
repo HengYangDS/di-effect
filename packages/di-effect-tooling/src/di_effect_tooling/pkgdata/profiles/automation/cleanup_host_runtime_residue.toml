@@ -1,6 +1,0 @@
-[defaults]
-apply = false
-strict = true
-max_heartbeat_age_seconds = 300
-force = true
-report_path = "var/artifacts/autonomy/host_runtime_residue_cleanup.json"

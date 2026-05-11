@@ -9,15 +9,15 @@
 ## Contents
 
 - [Operational Checklist](#operational-checklist)
-- [Data Product Acceptance Checklist (Minimal)](#data-product-acceptance-checklist-minimal)
-- [Data Product Tier Change Checklist (Minimal)](#data-product-tier-change-checklist-minimal)
-- [Data Product Retirement Checklist (Minimal)](#data-product-retirement-checklist-minimal)
+- [Data Product Acceptance Checklist (Minimal)][ref-1]
+- [Data Product Tier Change Checklist (Minimal)][ref-2]
+- [Data Product Retirement Checklist (Minimal)][ref-3]
 - [Retirement Notice Windows (Minimal)](#retirement-notice-windows-minimal)
 - [Data Map Operations Checklist](#data-map-operations-checklist)
 - [Operational Reporting - Minimal](#operational-reporting---minimal)
 - [Troubleshooting - Airflow MySQL Auth](#troubleshooting---airflow-mysql-auth)
 - [Troubleshooting - Airflow Metadata DB](#troubleshooting---airflow-metadata-db)
-- [Troubleshooting - Airflow DAG Serialization](#troubleshooting---airflow-dag-serialization)
+- [Troubleshooting - Airflow DAG Serialization][ref-4]
 - [Troubleshooting - Airflow Logical Date](#troubleshooting---airflow-logical-date)
 
 ---
@@ -29,12 +29,11 @@ Key takeaways:
 - Versioning and observability are non-optional.
 - Compatibility must be preserved across adapters.
 - Policy keys follow the policy registry
-  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml));
-  Policy DSL - Metadata Keys in
-  [Policy DSL - Metadata Keys](../appendix.md#policy-dsl---metadata-keys) is the documentation
-  mirror; signals are emitted by adapters and hooks.
-- Hot path SLA handling is centralized in [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](hot-path-sla-5s.md).
+  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][ref-5]); Policy DSL -
+  Metadata Keys in [Policy DSL - Metadata Keys](../appendix.md#policy-dsl---metadata-keys) is the
+  documentation mirror; signals are emitted by adapters and hooks.
+- Hot path SLA handling is centralized in
+  [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md).
 
 Summary:
 
@@ -58,9 +57,10 @@ Detail checklist:
   normalized.
 - **Dependency map**: maintain critical dependency list + owners; drill annually; store evidence in
   the audit sink.
-- **Adapter compatibility**: preserve order + edges; map retries/timeouts; preserve Result
-  boundaries; DI stays inside task execution; runtime overrides allowed; local parity; stable export
-  ids; respect parallelism/checkpoint; enforce resource/SLA; redaction/governance on outputs/logs.
+- **Adapter compatibility**: preserve canonical graph projection (`order`, `edges`, `roots`); map
+  retries/timeouts; preserve Result boundaries; DI stays inside task execution; runtime overrides
+  allowed; local parity; stable export ids; respect parallelism/checkpoint; enforce resource/SLA;
+  redaction/governance on outputs/logs.
 
 ---
 
@@ -83,8 +83,8 @@ Evidence bundle (minimum):
 
 Notes:
 
-- For non-L1 datasets, apply tier thresholds via [Tier-to-Threshold Matrix
-  (Minimal)](../appendix.md#tier-to-threshold-matrix-minimal).
+- For non-L1 datasets, apply tier thresholds via
+  [Tier-to-Threshold Matrix (Minimal)](../appendix.md#tier-to-threshold-matrix-minimal).
 - Any active P1 incident defaults to no-go.
 
 ---
@@ -224,7 +224,8 @@ Checklist:
 - Stop Airflow ([RUN-28](../../reference/runbook-registry.md) `down`), remove
   `var/tools/integration/postgres`, then restart [RUN-33](../../reference/runbook-registry.md) and
   [RUN-28](../../reference/runbook-registry.md).
-- Recreate Airflow users if needed (`airflow users create` runs in the compose entrypoint).
+- Recreate Airflow users if the relevant scope requires it (`airflow users create` runs in the
+  compose entrypoint).
 
 ---
 
@@ -237,8 +238,8 @@ Key takeaways:
 
 Checklist:
 
-- Use [RUN-29](../../reference/runbook-registry.md) with `airflow dags list --local` when
-  inspecting DAGs.
+- Use [RUN-29](../../reference/runbook-registry.md) with `airflow dags list --local` when inspecting
+  DAGs.
 - Clear or replace old runs with [RUN-26](../../reference/runbook-registry.md) `--replace` if the
   logical date is already used.
 
@@ -257,3 +258,9 @@ Checklist:
   `--logical-date 2026-02-10T01:58:03+00:00`).
 - Clear stuck future-dated runs with [RUN-26](../../reference/runbook-registry.md)
   `clean --states queued,running` before re-triggering.
+
+[ref-1]: #data-product-acceptance-checklist-minimal
+[ref-2]: #data-product-tier-change-checklist-minimal
+[ref-3]: #data-product-retirement-checklist-minimal
+[ref-4]: #troubleshooting---airflow-dag-serialization
+[ref-5]: ../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

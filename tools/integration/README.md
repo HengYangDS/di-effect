@@ -9,14 +9,15 @@ Registry posture: `extended` tier, `manual` proof lane, opt-in only.
 ## Files
 
 - Compose: [`docker-compose.integration.yml`](docker-compose.integration.yml)
-- Bootstrap helpers: [`scripts/bootstrap_dolphindb.sh`](scripts/bootstrap_dolphindb.sh), [`scripts/bootstrap_mysql.sh`](scripts/bootstrap_mysql.sh)
+- Bootstrap commands: `di-effect tools dolphindb bootstrap-admin`,
+  `di-effect tools integration mysql bootstrap`
 
 ---
 
 ## Start
 
 ```bash
-docker compose --env-file .config/env/tools/.env.tools.local -f tools/integration/docker-compose.integration.yml up -d
+di-effect tools stacks up integration
 ```
 
 ---
@@ -24,7 +25,7 @@ docker compose --env-file .config/env/tools/.env.tools.local -f tools/integratio
 ## Stop
 
 ```bash
-docker compose --env-file .config/env/tools/.env.tools.local -f tools/integration/docker-compose.integration.yml down
+di-effect tools stacks down integration
 ```
 
 ---
@@ -37,4 +38,5 @@ docker compose --env-file .config/env/tools/.env.tools.local -f tools/integratio
 
 ## Notes
 
-- This stack is the shared substrate for integration scenarios, not a default-path repository runtime.
+- This stack is the shared substrate for integration scenarios, not a default-path repository
+  runtime.

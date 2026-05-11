@@ -12,36 +12,28 @@ Boundary: No injector creation or configuration.
 import asyncio
 import inspect
 import threading
-from typing import Any
 from typing import Callable
 from typing import Coroutine
 from typing import Generic
 from typing import Optional
+from typing import Tuple
 from typing import cast
 
-from di_effect_compat.lazy_object_proxy import Proxy
+from lazy_object_proxy import Proxy
+
 from di_effect_core.concurrency.asyncio import get_event_loop_safe
-from di_effect_core.exceptions.contract import ContractError
-from di_effect_core.keys import DepKey
+from di_effect_core.exceptions.configuration.violation import ContractError
+from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.identity import key_display
 from di_effect_core.keys.normalize import ensure_dep_key
 from di_effect_core.types import T
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'Lazy',
-    'make_lazy',
-    'lazy_target',
-]
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
 _LAZY_UNRESOLVED = object()
+_PendingResolution = Tuple[Optional[asyncio.Future], object]
 
 # ============================================================================
 # Public API
@@ -54,20 +46,14 @@ class Lazy(Generic[T]):
     def __init__(
         self,
         dep_key: DepKey,
-        resolver: Callable[[], Any],
+        resolver: Callable[[], object],
         *,
         is_async: bool = False,
     ) -> None:
-        """Initialize a lazy dependency proxy.
-
-        Args:
-            dep_key (DepKey): Dependency key being deferred.
-            resolver (Callable[[], Any]): Callable that resolves the dependency.
-            is_async (bool): Whether the resolver returns awaitables.
-        """
+        """Initialize a lazy dependency proxy."""
         self._dep_key = ensure_dep_key(dep_key)
         self._resolver = resolver
-        self._instance = _LAZY_UNRESOLVED  # type: Any
+        self._instance = _LAZY_UNRESOLVED  # type: object
         self._proxy: Optional[Proxy] = None
         self._is_async = is_async
         self._pending: Optional[asyncio.Future] = None
@@ -80,11 +66,6 @@ class Lazy(Generic[T]):
         Thread-safe: uses a lock to prevent duplicate resolution.
         None is a valid resolved value.
 
-        Returns:
-            T: Resolved dependency instance.
-
-        Raises:
-            ContractError: If the Lazy is configured for async resolution.
         """
         if self._is_async:
             raise ContractError('Async Lazy requires await lazy.aget()')
@@ -103,11 +84,6 @@ class Lazy(Generic[T]):
         Uses ``asyncio.Lock`` to serialise concurrent coroutine access within
         the same event loop, preventing duplicate resolution.
 
-        Returns:
-            T: Resolved dependency instance.
-
-        Raises:
-            ContractError: When async resolution state is invalid.
         """
         if self._instance is not _LAZY_UNRESOLVED:
             return cast(T, self._instance)
@@ -123,7 +99,7 @@ class Lazy(Generic[T]):
         await self._finalize_pending(pending, result)
         return result
 
-    async def _resolve_or_wait(self):
+    async def _resolve_or_wait(self) -> _PendingResolution:
         async with self._ensure_async_lock():
             if self._instance is not _LAZY_UNRESOLVED:
                 return None, self._instance
@@ -137,13 +113,13 @@ class Lazy(Generic[T]):
             self._async_lock = asyncio.Lock()
         return self._async_lock
 
-    def _start_pending_locked(self):
+    def _start_pending_locked(self) -> _PendingResolution:
         if self._pending is not None:
             return self._pending, _LAZY_UNRESOLVED
         value = self._resolver()
         if inspect.isawaitable(value):
             loop = get_event_loop_safe()
-            pending = loop.create_task(cast(Coroutine[Any, Any, T], value))
+            pending = loop.create_task(cast(Coroutine[object, object, T], value))
             self._pending = pending
             return pending, _LAZY_UNRESOLVED
         self._instance = value
@@ -180,26 +156,12 @@ class Lazy(Generic[T]):
             if self._pending is pending:
                 self._pending = None
 
-    def __await__(self) -> Any:
-        """Await the lazy value using async resolution.
-
-        Returns:
-            Any: Computed result.
-        """
+    def __await__(self) -> object:
+        """Await the lazy value using async resolution."""
         return self.aget().__await__()
 
-    def __getattr__(self, name: str) -> Any:
-        """Delegate attribute access to the resolved instance.
-
-        Args:
-            name (str): Item name.
-
-        Returns:
-            Any: Computed result.
-
-        Raises:
-            ContractError: Raised when the operation fails.
-        """
+    def __getattr__(self, name: str) -> object:
+        """Delegate attribute access to the resolved instance."""
         if self._is_async:
             if self._instance is _LAZY_UNRESOLVED:
                 raise ContractError('Async Lazy not resolved. Await lazy.aget() first.')
@@ -208,54 +170,26 @@ class Lazy(Generic[T]):
             self._proxy = Proxy(self.get)
         return getattr(self._proxy, name)
 
-    def __call__(self, *args: Any, **kwargs: Any) -> Any:
-        """Call the resolved instance.
-
-        Args:
-            *args (Any): Positional arguments.
-            **kwargs (Any): Keyword arguments.
-
-        Returns:
-            Any: Computed result.
-        """
-        target = cast(Callable[..., Any], self.get())
+    def __call__(self, *args: object, **kwargs: object) -> object:
+        """Call the resolved instance."""
+        target = cast(Callable[..., object], self.get())
         return target(*args, **kwargs)
 
     def __repr__(self) -> str:
-        """Return a debug representation of the lazy wrapper.
-
-        Returns:
-            str: Computed result.
-        """
+        """Return a debug representation of the lazy wrapper."""
         label = key_display(self._dep_key)
         if self._instance is _LAZY_UNRESOLVED:
             return f'Lazy[{label}](unresolved)'
         return f'Lazy[{label}]({self._instance!r})'
 
 
-def make_lazy(dep_key: DepKey, resolver: Callable[[], Any], *, is_async: bool = False) -> Lazy:
-    """Construct a Lazy wrapper for a dependency.
-
-    Args:
-        dep_key (DepKey): Dependency key to resolve lazily.
-        resolver (Callable[[], Any]): Callable that resolves the dependency.
-        is_async (bool): Whether the resolver returns awaitables.
-
-    Returns:
-        Lazy: Lazy wrapper for the dependency.
-    """
+def make_lazy(dep_key: DepKey, resolver: Callable[[], object], *, is_async: bool = False) -> Lazy:
+    """Construct a Lazy wrapper for a dependency."""
     return Lazy(dep_key, resolver, is_async=is_async)
 
 
-def lazy_target(dep_type: Any) -> Optional[Any]:
-    """Return the underlying target type for Lazy annotations.
-
-    Args:
-        dep_type (Any): Type annotation to inspect.
-
-    Returns:
-        Optional[Any]: Underlying type when dep_type is Lazy[T], otherwise None.
-    """
+def lazy_target(dep_type: object) -> Optional[object]:
+    """Return the underlying target type for Lazy annotations."""
     if dep_type is Lazy:
         return None
     origin = getattr(dep_type, '__origin__', None)

@@ -5,8 +5,11 @@
 # ============================================================================
 
 import importlib
+from pathlib import Path
 
-import di_effect_tooling.repo.doc_size_policy as doc_size_policy
+import pytest
+
+import di_effect_tooling.repo.docs.quality.size as doc_size_policy
 from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
@@ -14,13 +17,12 @@ from tests._toml import write_toml_mapping_text_file
 # ============================================================================
 
 
-def test_defaults_are_loaded():
+def test_defaults_are_loaded() -> None:
     assert doc_size_policy.DOC_SIZE_SOFT_THRESHOLD == 800
     assert doc_size_policy.DOC_SIZE_HARD_THRESHOLD == 1200
-    assert doc_size_policy.DOC_SIZE_EXEMPT_FILENAMES == ()
 
 
-def test_policy_can_load_external_toml(monkeypatch, tmp_path):
+def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     policy_path = tmp_path / 'doc_size.toml'
     write_toml_mapping_text_file(
         policy_path,
@@ -30,10 +32,6 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
                 'soft = 200',
                 'hard = 300',
                 'default_max_jobs = 4',
-                '',
-                '[exemptions]',
-                'path_exemptions_filename = "x.txt"',
-                'file_names = ["A.md"]',
             ]
         )
         + '\n',
@@ -44,8 +42,6 @@ def test_policy_can_load_external_toml(monkeypatch, tmp_path):
         assert module.DOC_SIZE_SOFT_THRESHOLD == 200
         assert module.DOC_SIZE_HARD_THRESHOLD == 300
         assert module.DOC_SIZE_DEFAULT_MAX_JOBS == 4
-        assert module.DOC_SIZE_PATH_EXEMPTIONS_FILENAME == 'x.txt'
-        assert module.DOC_SIZE_EXEMPT_FILENAMES == ('A.md',)
     finally:
         monkeypatch.delenv('DI_EFFECT_DOC_SIZE_POLICY_PATH', raising=False)
         importlib.reload(module)

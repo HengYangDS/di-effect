@@ -7,9 +7,7 @@
 Baseline proof requirements such as tests, lint, builds, and coverage.
 
 ---
-
 ## Requirements
-
 ### Requirement: Test Coverage Threshold
 
 The test suite MUST maintain a minimum coverage percentage as defined in
@@ -44,14 +42,16 @@ The Sphinx documentation site MUST build without errors.
 
 ### Requirement: Policy-Governed Helper Docstrings Stay Pydoclint-Compliant
 
-Private helper functions in repository-governed modules MUST satisfy the active pydoclint contract when those modules are covered by policy lanes.
+Private helper functions in repository-governed modules MUST satisfy the active pydoclint contract
+when those modules are covered by policy lanes.
 
 #### Scenario: Helper docstring misses required sections
 
 - GIVEN a governed helper function without the required `Args` or `Returns` sections
 - WHEN pydoclint runs in the policy lane
 - THEN the violation MUST be reported
-- AND the change MUST not be considered quality-complete until the docstring matches the lint contract
+- AND the change MUST not be considered quality-complete until the docstring matches the lint
+  contract
 
 #### Scenario: Documentation-only compliance fix preserves behavior
 
@@ -62,8 +62,8 @@ Private helper functions in repository-governed modules MUST satisfy the active 
 
 ### Requirement: Artifact Path Defaults Use Shared Repository Contracts
 
-Governed autonomy and opportunity workflows MUST use shared artifact-path defaults instead of ad
-hoc tracked literals.
+Governed autonomy and opportunity workflows MUST use shared artifact-path defaults instead of ad hoc
+tracked literals.
 
 #### Scenario: Policy inspects a migrated script
 
@@ -74,23 +74,21 @@ hoc tracked literals.
 
 #### Scenario: Config-layout covers OpenSpec artifact defaults
 
-- GIVEN [`scripts/checks/check_config_layout.py`](../../../scripts/checks/check_config_layout.py)
-  scans tracked Python sources for governed
-  artifact-path literals
+- GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/config/layout`
+  ([source][ref-1]) scans tracked Python sources for governed artifact-path literals
 - WHEN a non-default module hard-codes an OpenSpec path under `var/artifacts/openspec/`
 - THEN the policy MUST report the literal as a violation
-- AND [`packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_artifact_defaults.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_artifact_defaults.py)
-  MUST remain exempt
+- AND `packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults/openspec.py`
+  ([source][ref-2]) MUST remain exempt
 
 #### Scenario: Config-layout covers collaboration artifact defaults
 
-- GIVEN [`scripts/checks/check_config_layout.py`](../../../scripts/checks/check_config_layout.py)
-  scans tracked Python sources for governed
-  artifact-path literals
+- GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/config/layout`
+  ([source][ref-3]) scans tracked Python sources for governed artifact-path literals
 - WHEN a non-default module hard-codes handoff, agentic, compliance, or maintenance artifact paths
 - THEN the policy MUST report each literal family as a violation
-- AND [`packages/di-effect-tooling/src/di_effect_tooling/repo/collaboration_artifact_defaults.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/collaboration_artifact_defaults.py)
-  MUST remain exempt
+- AND `packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults/workspace`
+  `collaboration.py` ([source][ref-4]) MUST remain exempt
 
 ### Requirement: Empty Tracked Baselines Retire Instead Of Persisting As Shell Files
 
@@ -102,8 +100,8 @@ once the tracked baseline payload reaches zero live entries.
 - GIVEN the repository no longer carries a tracked `doc_format` baseline file for known formatting
   debt
 - WHEN proof-baseline policy surfaces are refreshed
-- THEN the default `doc_format` policy MUST stop advertising a baseline path just to preserve a
-  zero shell
+- THEN the default `doc_format` policy MUST stop advertising a baseline path just to preserve a zero
+  shell
 - AND doc-format checks without an explicit baseline path MUST treat the baseline set as empty
 - AND explicit custom baseline paths MUST remain supported and MUST fail fast when the path is
   missing
@@ -115,8 +113,8 @@ longer carry active waiver entries.
 
 #### Scenario: format exception registry carries zero active txt exceptions
 
-- GIVEN [`.config/tooling/repo/format_selection.toml`](../../../.config/tooling/repo/format_selection.toml)
-  defines no explicit tracked `.txt` file exceptions
+- GIVEN [`.config/tooling/repo/format_selection.toml`][ref-5] defines no explicit tracked `.txt`
+  file exceptions
 - WHEN proof-baseline policy artifacts are refreshed
 - THEN the tracked `format_exceptions.toml` registry and its sidecar metadata MUST be removed
 - AND a missing default format exception registry MUST mean no active format exceptions
@@ -136,41 +134,26 @@ longer carry active waiver entries.
 - THEN the tracked `docs/.size_exemptions.txt` shell file MUST be removed
 - AND doc-size checks without that file MUST treat path exemptions as an empty set
 
-### Requirement: Semantic Identifier Review Enforces Compatibility Shim Retirement Metadata
+### Requirement: Proof Lanes Reject Generic Compatibility Exception Residue
 
-The semantic identifier review gate MUST fail compatibility-surface naming exceptions that lose
-canonical retirement metadata or active change linkage.
+Proof-baseline governance MUST reject retired generic compatibility-exception machinery so the
+repository keeps exactly one approved compatibility boundary: `py36+`.
 
-#### Scenario: linked active change is missing
+#### Scenario: retired compatibility-surface table survives in policy
 
-- GIVEN a compatibility-surface exception remains in semantic identifier review policy
-- WHEN the referenced `change_slug` no longer exists under
-  [`openspec/changes/`](../../changes/README.md)
-- THEN the semantic identifier review gate MUST fail
-- AND maintainers MUST restore or replace the active retirement change before the shim stays allowed
+- GIVEN semantic identifier review policy still declares a `[compatibility_surface]` table
+- WHEN proof-baseline governance loads that policy
+- THEN the run MUST fail before downstream identifier scans continue
+- AND maintainers MUST delete the retired table instead of preserving sunset windows or shim budgets
 
-#### Scenario: public notice drifts from retirement metadata
+#### Scenario: module review row keeps retired shim metadata
 
-- GIVEN a compatibility-surface exception declares a legacy import, canonical import, and sunset
-- WHEN the referenced migration notice omits any of those fragments
-- THEN the semantic identifier review gate MUST fail
-- AND the shim MUST not continue as an approved naming exception
-
-#### Scenario: deprecated compatibility import reappears outside the semantic allowlist
-
-- GIVEN a compatibility-surface row records the deprecated legacy module plus any temporary
-  `allowed_legacy_import_paths`
-- WHEN docs, examples, or Python source surfaces import that legacy module from a path outside the
-  allowlist
-- THEN the public import contract gate MUST fail
-- AND the failure MUST recommend the canonical module import instead
-
-#### Scenario: allowlisted legacy-import path becomes stale
-
-- GIVEN a compatibility-surface row still carries an `allowed_legacy_import_paths` entry
-- WHEN that allowlisted path no longer imports the legacy compatibility module
-- THEN the public import contract gate MUST fail
-- AND maintainers MUST delete the stale allowlist entry instead of preserving dead exception state
+- GIVEN a semantic identifier review module row still carries `canonical_import`, `owner`, `sunset`,
+  `notice_path`, `change_slug`, or `allowed_deprecated_import_paths`
+- WHEN proof-baseline governance loads that policy
+- THEN the run MUST fail
+- AND maintainers MUST keep only canonical modules plus direct caller migration, not per-path
+  compatibility exceptions
 
 ### Requirement: Proof Lanes Retire Recurring Hygiene Residue
 
@@ -180,8 +163,8 @@ workspace drift.
 
 #### Scenario: source gate rejects explicit non-canonical JSON escaping
 
-- GIVEN a Python source under `packages/` or `scripts/` participates in proof-governed artifact
-  generation, refresh, or policy enforcement
+- GIVEN a Python source under `packages/` participates in proof-governed artifact generation,
+  refresh, or policy enforcement
 - WHEN the source passes explicit `ensure_ascii=False` to a JSON renderer
 - THEN proof-baseline governance MUST fail the source before commit or policy execution
 - AND maintainers MUST reuse canonical JSON escaping instead of relying on hook rewrites
@@ -195,30 +178,31 @@ that delegate to already-covered proof or operator lanes.
 
 #### Scenario: principle governance checks are published through tracked proof lanes
 
-- GIVEN `system/pivots.toml` publishes `principle-registry-validate` and
+- GIVEN `system/routing.toml` publishes `principle-registry-validate` and
   `principle-coverage-validate`
-- AND `di_effect_tooling.repo.policy.step_catalog` publishes the same check entrypoints in the policy
-  inventory surface
-- WHEN `python -m scripts.generate.generate_quality_tool_inventory` rebuilds the inventory
+- AND `di_effect_tooling.repo.policy.step_catalog` publishes the same check entrypoints in the
+  policy inventory surface
+- WHEN `di-effect repo quality-inventory generate` rebuilds the inventory
 - THEN both principle-governance checks MUST count as covered proof entrypoints
 - AND the inventory MUST NOT treat those tracked entrypoints as uncovered script debt
 
 #### Scenario: hosted smoke wrapper is published through tracked CI templates
 
 - GIVEN tracked GitHub Actions and GitLab CI template sources execute
-  `python -m scripts.run.run_mcp_smoke`
+  `di-effect workspace mcp smoke`
 - WHEN quality inventory generation resolves direct script coverage
-- THEN `scripts/run/run_mcp_smoke.py` MUST count as covered
+- THEN `packages/di-effect-tooling/src/di_effect_tooling/mcp/cli/commands/smoke.py` MUST count as
+  covered
 - AND the inventory MUST NOT report the wrapper as uncovered run debt
 
 #### Scenario: operator recovery wrapper is published through runbook CLI inventory
 
 - GIVEN the tracked runbook registry CLI inventory publishes
-  `python -m scripts.run.run_youtrack_admin_recovery`
+  `di-effect repo workspace recover-ide-shelf`
 - WHEN quality inventory generation resolves direct script coverage
-- THEN `scripts/run/run_youtrack_admin_recovery.py` MUST count as covered
-- AND the inventory MUST NOT require a separate uncovered allowlist entry for that operator
-  surface
+- THEN `packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/cli/recover_ide_shelf.py`
+  MUST count as covered
+- AND the inventory MUST NOT require a separate uncovered allowlist entry for that operator surface
 
 #### Scenario: arbitrary prose mentions do not count as coverage
 
@@ -243,8 +227,8 @@ sibling prefix-family layouts instead of letting partial edits continue one file
 - WHEN the proof lane runs in targeted scope
 - THEN the gate MUST not fail unrelated untouched families
 - AND the ratchet MUST activate as soon as any file from that family enters the targeted scope
-- GIVEN a `scripts/run/` entrypoint is mentioned only in prose outside tracked CI template sources
-  and the runbook CLI inventory block
+- GIVEN a `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/` entrypoint is
+  mentioned only in prose outside tracked CI template sources and the runbook CLI inventory block
 - WHEN quality inventory generation resolves direct script coverage
 - THEN that prose mention alone MUST NOT count as coverage
 - AND maintainers MUST publish the command through one canonical tracked surface before the script
@@ -257,11 +241,9 @@ runtimes for external tool catalogs, script coverage, and rendered inventory out
 
 #### Scenario: principle backend coverage uses canonical evidence and central exceptions
 
-- GIVEN a principle declares mature-tool backends in
-  `.config/tooling/repo/meta/principles.toml`
+- GIVEN a principle declares mature-tool backends in `.config/tooling/repo/meta/principles.toml`
 - AND `system/exceptions.toml` carries an active exception with matching `tool_backend_ids`
-- WHEN quality inventory generation or `check_quality_tooling_inventory` evaluates backend
-  coverage
+- WHEN quality inventory generation or `check_quality_tooling_inventory` evaluates backend coverage
 - THEN observed runners MUST normalize to canonical backend IDs
 - AND tracked repo-path evidence MAY classify a backend as `adapted`
 - AND an active matching central exception MAY classify a backend as `excepted` rather than
@@ -273,8 +255,8 @@ runtimes for external tool catalogs, script coverage, and rendered inventory out
 - GIVEN principle backend coverage has been computed from canonical backend evidence
 - WHEN quality inventory Markdown or governance scorecard projections are rendered
 - THEN they MUST include principle backend counts and missing backend IDs
-- AND they MUST report per-principle coverage through covered, excepted, partial, or missing
-  status rather than collapsing all backend gaps into one undifferentiated metric
+- AND they MUST report per-principle coverage through covered, excepted, partial, or missing status
+  rather than collapsing all backend gaps into one undifferentiated metric
 
 ### Requirement: Proof Lanes Use Mature Dependency Hygiene Backends
 
@@ -310,17 +292,23 @@ lists.
 
 ### Requirement: Config-Layout Artifact Default Governance Keeps Regression Coverage
 
-The proof baseline MUST keep targeted regression coverage for the live config-layout artifact default policies that govern OpenSpec and collaboration artifact families.
+The proof baseline MUST keep targeted regression coverage for the live config-layout artifact
+default policies that govern OpenSpec and collaboration artifact families.
 
 #### Scenario: targeted proof covers governed OpenSpec and collaboration artifact families
 
-- GIVEN [`scripts/checks/check_config_layout.py`](../../../scripts/checks/check_config_layout.py)
-  governs OpenSpec, handoff, agentic, compliance, and maintenance artifact literals through shared
-  defaults modules
+- GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/config/layout`
+  ([source][ref-6]) governs OpenSpec, handoff, agentic, compliance, and maintenance artifact
+  literals through shared defaults modules
 - WHEN the targeted config-layout proof suite runs
-- THEN the suite MUST assert literal violations for non-default modules in each governed artifact family
-- AND the suite MUST exempt [`packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_artifact_defaults.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_artifact_defaults.py)
-- AND the suite MUST exempt [`packages/di-effect-tooling/src/di_effect_tooling/repo/collaboration_artifact_defaults.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/collaboration_artifact_defaults.py)
+- THEN the suite MUST assert literal violations for non-default modules in each governed artifact
+  family
+- AND the suite MUST exempt
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults/openspec.py`
+  ([source][ref-7])
+- AND the suite MUST exempt
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults/workspace`
+  `collaboration.py` ([source][ref-8])
 
 ### Requirement: Proof Gates Reject Public/Private Alias Shims
 
@@ -330,23 +318,22 @@ local rebinding shells.
 
 #### Scenario: policy lanes fail private symbols disguised as public names
 
-- GIVEN a repository Python source introduces `public = _public`, `public: T = _public`, a
-  top-level alias such as `public = _impl` or `_private = PUBLIC`,
-  top-level alias that imports `_private` or `pkg._private` as a public local name, or a
-  top-level alias that imports `public` or `pkg.public` as a fake-private local name, or a
-  top-level alias that binds `public_module.attr` or `pkg.public_module.attr` into a fake-private
-  local name
+- GIVEN a repository Python source introduces `public = _public`, `public: T = _public`, a top-level
+  alias such as `public = _impl` or `_private = PUBLIC`, top-level alias that imports `_private` or
+  `pkg._private` as a public local name, or a top-level alias that imports `public` or `pkg.public`
+  as a fake-private local name, or a top-level alias that binds `public_module.attr` or
+  `pkg.public_module.attr` into a fake-private local name
 - WHEN pre-commit or policy proof gates evaluate governed Python files
 - THEN proof-baseline governance MUST fail the source before merge
 - AND dunder modules such as `__main__` MUST not be treated as private-name violations by this rule
-- AND bounded compatibility routing, when required, MUST use explicit compatibility surfaces rather
-  than same-name public/private alias shims
+- AND bounded `py36+` compatibility routing, when required, MUST stay inside the dedicated
+  compatibility boundary rather than introducing same-name public/private alias shims
 
 ### Requirement: Proof Gates Reject Redundant Compatibility Authority Wrappers
 
 Repo-local proof gates MUST fail redundant shared passthrough wrappers around tracked compatibility
-capability authorities, MUST fail stale wrapper allowlist entries, and MUST reject wrapper
-exception entries that are anonymous or past review.
+capability authorities, MUST fail stale wrapper allowlist entries, and MUST reject wrapper exception
+entries that are anonymous or past review.
 
 #### Scenario: proof lanes fail a redundant compatibility wrapper
 
@@ -372,15 +359,15 @@ exception entries that are anonymous or past review.
 - THEN the proof baseline MUST fail the policy load
 - AND maintainers MUST renew or retire the exception before merge
 
-### Requirement: Proof Gates Reject Cross-Module Script Private Access
+### Requirement: Proof Gates Reject Cross-Module Execution-Surface Private Access
 
-Repo-local proof gates MUST fail cross-module imports of private script surfaces outside the tracked
-policy exceptions, MUST fail stale private-access allowlist entries, and MUST reject exception
-entries that are anonymous or past review.
+Repo-local proof gates MUST fail cross-module imports of private execution surfaces outside the
+tracked policy exceptions, MUST fail stale private-access allowlist entries, and MUST reject
+exception entries that are anonymous or past review.
 
 #### Scenario: stale private-access allowlist residue fails locally
 
-- GIVEN the tracked script-private-access policy still carries one allowlist pair
+- GIVEN the tracked execution-surface-private-access policy still carries one allowlist pair
 - AND the corresponding private import no longer occurs in the governed scan roots
 - WHEN the proof gate evaluates the repository
 - THEN the proof baseline MUST fail the stale allowlist pair
@@ -388,8 +375,8 @@ entries that are anonymous or past review.
 
 #### Scenario: private-access exception governance metadata is missing or stale
 
-- GIVEN the tracked script-private-access policy carries one exception entry without owner, reason,
-  or review expiry metadata, or with an expiry inside the configured review window
+- GIVEN the tracked execution-surface-private-access policy carries one exception entry without
+  owner, reason, or review expiry metadata, or with an expiry inside the configured review window
 - WHEN the proof gate evaluates the repository
 - THEN the proof baseline MUST fail the policy load
 - AND maintainers MUST renew or retire the exception before merge
@@ -397,8 +384,8 @@ entries that are anonymous or past review.
 ### Requirement: Proof Gates Reject Path-Resolution Passthrough Wrappers
 
 Repo-local proof gates MUST fail redundant path-resolution passthrough wrappers outside the tracked
-policy exceptions, MUST fail stale wrapper allowlist entries, and MUST reject exception entries
-that are anonymous or past review.
+policy exceptions, MUST fail stale wrapper allowlist entries, and MUST reject exception entries that
+are anonymous or past review.
 
 #### Scenario: proof lanes fail a redundant path-resolution wrapper
 
@@ -467,7 +454,7 @@ paths.
 
 - GIVEN the tracked authority contract registry assigns the same `owner_path` to more than one
   governed subject
-- WHEN `python -m scripts.generate.generate_repo_ontology_view --check` evaluates RepoOS
+- WHEN `di-effect repo ontology generate --check` evaluates RepoOS
 - THEN the proof MUST fail
 - AND the failure MUST identify the duplicated owner surface
 
@@ -481,29 +468,24 @@ paths.
 
 ### Requirement: Strict Ruff Baseline Refresh Uses The Canonical Audit Surface
 
-The repository MUST converge tracked strict Ruff baseline drift through the
-canonical strict-audit refresh surface and MUST keep the strict audit lane green
-after the refreshed baseline is written.
+The repository MUST converge tracked strict Ruff baseline drift through the canonical strict-audit
+refresh surface and MUST keep the strict audit lane green after the refreshed baseline is written.
 
 #### Scenario: strict Ruff refresh updates only the live baseline payload
 
-- GIVEN the strict audit lane reports drift for
-  `rules/lint/baselines/ruff-strict-baseline.json`
-- WHEN a maintainer runs
-  `python -m scripts.run.run_quality_strict_audits --refresh-baselines`
-- THEN the tracked strict Ruff baseline MUST be rewritten from the live strict
-  audit result
-- AND unrelated strict baseline artifacts MUST remain unchanged when their live
-  payloads do not change
+- GIVEN the strict audit lane reports drift for `rules/lint/baselines/ruff-strict-baseline.json`
+- WHEN a maintainer runs `di-effect repo check quality strict-audits --refresh-baselines`
+- THEN the tracked strict Ruff baseline MUST be rewritten from the live strict audit result
+- AND unrelated strict baseline artifacts MUST remain unchanged when their live payloads do not
+  change
 
 #### Scenario: refreshed strict audit lane verifies cleanly
 
-- GIVEN the strict Ruff baseline has been refreshed through the canonical audit
-  command
-- WHEN `python -m scripts.run.run_quality_strict_audits` reruns
+- GIVEN the strict Ruff baseline has been refreshed through the canonical audit command
+- WHEN `di-effect repo check quality strict-audits` reruns
 - THEN the strict audit lane MUST pass
-- AND maintainers MUST NOT need unrelated repository-wide style cleanup just to
-  close the baseline refresh
+- AND maintainers MUST NOT need unrelated repository-wide style cleanup just to close the baseline
+  refresh
 
 ### Requirement: Kernel Convergence Slices Use Blocking Changed-Scope Proof
 
@@ -524,3 +506,93 @@ deployment, package metadata, and governed residue before broader structural fol
 - WHEN those supporting proof surfaces are not yet green for the changed scope
 - THEN the structural fold MUST stop
 - AND the supporting proof surfaces MUST be repaired before the fold is treated as ready
+
+### Requirement: Module-Layout Governance Preserves Bootstrap Fidelity And Owner Boundaries
+
+The module-layout governance toolchain MUST treat sanctioned Python bootstrap preambles as governed
+setup rather than generic structure debt, MUST keep module-layout-governed Python files owned by
+module-layout normalization, and MUST route proof-shared test support modules through a dedicated
+support context that enforces public/private section placement.
+
+#### Scenario: sanctioned wrapper bootstrap does not count as arbitrary import-order debt
+
+- GIVEN a governed Python wrapper uses tracked bootstrap setup before importing repo-local runtime
+  modules
+- WHEN the module-layout proof gate evaluates import ordering or divider-required structure
+- THEN sanctioned bootstrap bindings and bootstrap control flow MUST not count as generic non-import
+  content sections
+- AND the proof gate MUST continue to fail unrelated top-level logic that is not part of the
+  sanctioned bootstrap pattern
+
+#### Scenario: tests conftest keeps pytest-plugin bootstrap ownership
+
+- GIVEN `tests/conftest.py` performs tracked repo bootstrap before loading pytest hook helpers
+- WHEN module-layout proof evaluates that file
+- THEN the file MUST resolve through the dedicated `pytest_plugin` context rather than the generic
+  test or entrypoint contexts
+- AND only schema-declared bootstrap calls for that file MAY execute at import time
+
+#### Scenario: underscore test helpers use proof-shared support ownership
+
+- GIVEN a governed Python file matches `tests/_*.py` or `tests/**/_*.py`
+- WHEN module-layout proof resolves that file
+- THEN the file MUST resolve through the dedicated `test_support` context rather than the generic
+  `test` context
+- AND public shared helper functions or classes MUST live in `Public API`
+- AND `Private Helpers` MUST remain private-only for that file
+
+#### Scenario: test package boundaries outrank underscore support targeting
+
+- GIVEN a governed Python file matches `tests/**/__init__.py`
+- WHEN module-layout proof resolves that file
+- THEN the file MUST resolve through `package_boundary`
+- AND underscore support targeting MUST NOT turn package boundaries into executable test support
+  modules
+
+#### Scenario: test-support rebuilds remain formatter-stable
+
+- GIVEN a governed test-support module has formatter-owned import groups or adjacent top-level
+  public helpers
+- WHEN module-layout normalization scaffolds or rebuilds that file from AST structure
+- THEN the rendered output MUST preserve formatter-stable import group gaps
+- AND top-level definitions MUST keep formatter-stable spacing
+- AND a subsequent module-layout rebuild dry run MUST report no canonical text drift
+
+#### Scenario: module-layout policy changes force full layout proof
+
+- GIVEN a changed-only policy run includes a module-layout schema or module-layout tooling change
+- WHEN policy step context builds layout commands
+- THEN module-layout proof MUST run with full-scan semantics
+- AND governed-python and python-blank-lines layout checks MUST also run without changed-only
+  scoping
+
+#### Scenario: package-owned CLI modules do not inherit library helper semantics
+
+- GIVEN a governed package-owned command module lives under `packages/**/repo/**/cli/**`
+- WHEN module-layout proof evaluates a path that matches the tracked command-surface target set
+- THEN the file MUST resolve through the dedicated `package_cli` context rather than the generic
+  library context
+- AND entrypoint-style CLI/Main/Entrypoint section rules MUST still apply for that context
+- AND tracked library-like exceptions in the same tree MAY remain on the library path
+
+#### Scenario: section scaffolding does not inject generic blocks into governed Python modules
+
+- GIVEN
+
+  ```text
+  packages/di-effect-tooling/src/di_effect_tooling/repo/commands/maintenance/scaffold/section_headers.py
+  ```
+
+  is asked to process a Python file already governed by module-layout policy
+
+- WHEN the tool dispatches normalization ownership
+- THEN it MUST route that file to module-layout normalization instead of generic section-governance
+  bootstrap section injection
+- AND non-module-layout text files MAY still use the generic section-governance path
+
+#### Scenario: normalization scaffolding honors path-specific bootstrap allowances
+
+- GIVEN a governed Python file matches tracked `top_level_call_exceptions` for module-layout policy
+- WHEN module-layout normalization scaffolds or rebuilds that file from AST structure
+- THEN path-declared bootstrap calls MUST stay in the canonical `Bootstrap` section
+- AND those calls MUST NOT be downgraded into generic `Types and Constants` or `Config` sections

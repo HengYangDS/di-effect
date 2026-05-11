@@ -6,8 +6,8 @@
 
 A clean Windows rebuild exposed several regressions in the repository's fast proof path:
 
-- `python -m scripts.run.run_tests --fast` forced a repo-local pytest temp path that could grow
-  past practical Windows path limits;
+- `di-effect test run --fast` forced a repo-local pytest temp path that could grow past practical
+  Windows path limits;
 - proof and policy repairs that narrowed helper implementations broke compatibility wrappers and
   structured-report expectations relied on by the governed proof surface; and
 - shared bootstrap and archive helpers drifted on explicit upstream resolution and Windows-safe
@@ -22,7 +22,7 @@ workstation without weakening policy coverage.
 
 In scope:
 
-- Restore Windows-safe direct fast-test temp handling for `scripts.run.run_tests`.
+- Restore Windows-safe direct fast-test temp handling for `di-effect test run`.
 - Restore governed proof compatibility surfaces after helper extraction and report-shape cleanup.
 - Restore shared bootstrap and archive helper behavior for explicit upstream resolution and
   boundary-safe Windows path handling.
@@ -45,11 +45,11 @@ None.
 ### Modified Capabilities
 
 - `proof-lane-execution`: subject=fast-proof-runtime; reuse=extend; change=direct fast proof
-  entrypoints on Windows MUST avoid temp-root path inflation and keep governed proof
-  compatibility surfaces executable after internal helper refactors
-- `control-plane-coordination`: subject=worktree-bootstrap-archive; reuse=extract; change=task
-  and integration bootstrap or archive flows MUST reuse the shared upstream helper for explicit
-  branch resolution and keep local archive path handling inside allowed module boundaries
+  entrypoints on Windows MUST avoid temp-root path inflation and keep governed proof compatibility
+  surfaces executable after internal helper refactors
+- `control-plane-coordination`: subject=worktree-bootstrap-archive; reuse=extract; change=task and
+  integration bootstrap or archive flows MUST reuse the shared upstream helper for explicit branch
+  resolution and keep local archive path handling inside allowed module boundaries
 
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
@@ -61,20 +61,30 @@ changes or separately classified change units before implementation.
 - Affected code/tests:
 
   - `packages/di-effect-tooling/src/di_effect_tooling/git/commands.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch_archive.py`
-  - `scripts/checks/check_optional_dependencies.py`
-  - `scripts/maintenance/sync_skill_evolution_tasks.py`
-  - `scripts/run/policy/step_catalog_docs.py`
-  - `scripts/run/run_quality_strict_audits.py`
-  - `scripts/run/run_tests.py`
-  - `tests/unit/scripts/test_run_tests.py`
-  - targeted proof and policy regression tests under `tests/unit/scripts/`
-  - generated governance artifacts refreshed by `run_policy --mode fast`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/archive.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/quality/optional_dependencies.py
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/skill/sync.py
+    ```
+
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/catalog`
+  - `packages/di-effect-tooling/src/di_effect_tooling/docs/quality/strict/cli/audits.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/run.py`
+  - `tests/unit/di_effect_tooling/tests/cli/test_run.py`
+  - targeted package-owned proof and policy regression tests under `tests/unit/di_effect_tooling/`
+  - generated governance artifacts refreshed by `di-effect policy run --mode fast`
 
 - Interfaces, migrations, or operational risks:
 
-  - direct Windows `run_tests --fast` now defers default temp-root selection to pytest when no
-    explicit `--basetemp` is requested;
+  - direct Windows `di-effect test run --fast` now defers default temp-root selection to pytest when
+    no explicit `--basetemp` is requested;
   - shared upstream resolution now accepts explicit branch names and always returns one stable
     string result for downstream bootstrap and archive helpers; and
   - local archive helpers no longer rely on a private Windows long-path import outside their

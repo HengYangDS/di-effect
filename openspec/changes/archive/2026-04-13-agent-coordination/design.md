@@ -2,7 +2,10 @@
 
 ## Problem
 
-In a multi-agent ecosystem, coordination is brittle without standardized liveness signals. Stale claims and "zombie" agents go undetected, leading to task deadlocks and poor visibility.
+In a multi-agent ecosystem, coordination is brittle without standardized liveness signals. Stale
+claims and "zombie" agents go undetected, leading to task deadlocks and poor visibility.
+
+---
 
 ---
 
@@ -21,4 +24,4 @@ Introduce a unified Pulse model and Telemetry stream.
 - `di_effect_core.events.agent`: Canonical models.
 - `di_effect_tooling.repo.agent_coordination`: Emission and pruning logic.
 - `di_effect_tooling.repo.agent_telemetry`: Telemetry stream management.
-- `di_effect_cli.agents.state.board`: Health-aware projection.
+- `di_effect_cli.agents.state.views.board`: Health-aware projection.

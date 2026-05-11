@@ -4,10 +4,10 @@
 
 ## Why
 
-`python -m scripts.env.install_requirements` declares itself as a stdlib-only bootstrap-safe
-entrypoint, but the module still imports the shared CLI config/runtime layer on import. In a clean
-interpreter that has not installed optional runtime packages yet, the command fails before it can
-even resolve `.config/requirements/requirements-dev.lock`.
+`di-effect env install` declares itself as a stdlib-only bootstrap-safe entrypoint, but the module
+still imports the shared CLI config/runtime layer on import. In a clean interpreter that has not
+installed optional runtime packages yet, the command fails before it can even resolve
+`.config/requirements/requirements-dev.lock`.
 
 That is the same dependency inversion as the earlier bootstrap command leak: a foundational setup
 entrypoint is depending on richer runtime surfaces that only make sense after setup is complete.
@@ -20,13 +20,14 @@ management, it needs to keep working from a bare checkout.
 
 In scope:
 
-- Rewrite `scripts.env.install_requirements` to use stdlib argument parsing only.
+- Rewrite the bootstrap-safe requirements shell behind `di-effect env install` to use stdlib
+  argument parsing only.
 - Keep requirements resolution and installer execution delegated to
   `di_effect_tooling.repo.requirements_management`, which is already bootstrap-safe.
 - Retire compatibility-only script helper surfaces once no tracked caller depends on them, and move
   requirements path / command coverage to the package owner.
-- Preserve the documented operational flags and compatibility-only acceptance for legacy `--config`,
-  `--config-section`, and `--log-json`.
+- Preserve the documented operational flags and compatibility-only acceptance for historical
+  `--config`, `--config-section`, and `--log-json`.
 - Add regression tests proving the command runs when CLI runtime imports are blocked.
 - Record the behavior under the `kernel` capability and note the runtime change in the unreleased
   changelog.
@@ -50,8 +51,7 @@ None.
 - `kernel`: change=repo kernel MUST keep requirements installation entrypoints self-hosting so clean
   interpreters can resolve and install lockfile-backed requirements without importing the CLI
   runtime layer first; subject=requirements-install-self-hosting; reuse=reuse;
-  facet:lifecycle=runtime; facet:surface=cli; facet:consumer=agent,human;
-  facet:authority=repo-local
+  facet:lifecycle=runtime; facet:surface=cli; facet:consumer=agent,human; facet:authority=repo-local
 
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
@@ -62,9 +62,14 @@ changes or separately classified change units before implementation.
 
 - Affected code/tests:
 
-  - `scripts/env/install_requirements.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/runtime/installation.py
+    ```
+
   - `tests/unit/di_effect_tooling/test_requirements_management.py`
-  - `tests/unit/scripts/test_install_requirements.py`
+  - `tests/unit/di_effect_tooling/repo/requirements/`
   - `docs/operations/release/CHANGELOG.md`
 
 - Interfaces, migrations, or operational risks:

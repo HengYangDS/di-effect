@@ -46,4 +46,5 @@ Notes:
 - Failed acceptance blocks release and sends data to quarantine.
 - Service-layer rate limits and quotas must be configured before go-live.
 - Use this deliverables list as the evidence pack template for related sections.
-- Vendor evidence packs should map to these deliverables; templates live in [docs/studies/vendors/](../../vendors/).
+- Vendor evidence packs should map to these deliverables; templates live in
+  [docs/studies/vendors/](../../vendors/).

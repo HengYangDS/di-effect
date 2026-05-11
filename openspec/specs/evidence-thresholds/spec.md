@@ -13,19 +13,23 @@ Evidence visibility, retained drill artifacts, and completeness thresholds.
 ### Requirement: Script Test Coverage Visibility
 
 The repository MUST detect and report CI-used scripts under
-[`scripts/checks/`](../../../scripts/checks/) and
-[`scripts/run/`](../../../scripts/run/) that do not have a corresponding test under
-[`tests/unit/scripts/`](../../../tests/unit/scripts/).
+[`packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/`][ref-1]
+and
+[`packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/`][ref-2]
+that do not have a corresponding test under
+[`tests/unit/di_effect_tooling/repo/commands/`][ref-3].
 
 #### Scenario: Untested gate script
 
-- GIVEN a new script added to [`scripts/checks/`](../../../scripts/checks/)
+- GIVEN a new script added to
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/`][ref-4]
 - WHEN the script inventory check runs
 - THEN a warning MUST be emitted if no matching test file exists
 
 ### Requirement: Documentation Size Defaults Use the 800 or 1200 Contract
 
-Repository documentation size governance MUST default to an 800-line soft threshold and a 1200-line hard threshold unless an explicit policy override applies.
+Repository documentation size governance MUST default to an 800-line soft threshold and a 1200-line
+hard threshold unless an explicit policy override applies.
 
 #### Scenario: Policy loads default doc thresholds
 
@@ -43,18 +47,30 @@ Repository documentation size governance MUST default to an 800-line soft thresh
 
 ### Requirement: OpenSpec Full-Chain Drill Evidence Is Retained
 
-The repository MUST provide one reusable OpenSpec full-chain drill that composes official validation, repo-local validation, routing evidence, official schema/template proof, native MCP smoke, actual MCP invocation evidence, bridge-status diagnostics, and runtime contract checks into retained machine-readable and human-readable artifacts beneath the canonical OpenSpec artifact root.
+The repository MUST provide one reusable OpenSpec full-chain drill that composes official
+validation, repo-local validation, routing evidence, official schema/template proof, native MCP
+smoke, actual MCP invocation evidence, bridge-status diagnostics, and runtime contract checks into
+retained machine-readable and human-readable artifacts beneath the canonical OpenSpec artifact root.
 
 #### Scenario: Full-chain drill reuses existing proof primitives
 
 - GIVEN a maintainer runs the OpenSpec full-chain drill
 - WHEN the drill executes
-- THEN it MUST reuse existing official validate, repo-local check, routing-signal, schema, template, MCP smoke, bridge-status, probe, and runtime contract commands instead of reimplementing those checks inline
+- THEN it MUST reuse existing official validate, repo-local check, routing-signal, schema, template,
+  MCP smoke, bridge-status, probe, and runtime contract commands instead of reimplementing those
+  checks inline
 - AND the drill MUST surface a consolidated verdict from those reused commands
 
 #### Scenario: Full-chain drill retains canonical evidence artifacts
 
 - GIVEN the full-chain drill completes or partially fails
 - WHEN it writes its outputs
-- THEN it MUST persist a machine-readable report and a Markdown report beneath the canonical OpenSpec artifact root
-- AND the retained report MUST reference the reused schema, template, routing, MCP invocation, bridge-status, probe, and runtime evidence artifacts that support its verdict
+- THEN it MUST persist a machine-readable report and a Markdown report beneath the canonical
+  OpenSpec artifact root
+- AND the retained report MUST reference the reused schema, template, routing, MCP invocation,
+  bridge-status, probe, and runtime evidence artifacts that support its verdict
+
+[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/
+[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/maintenance/
+[ref-3]: ../../../tests/unit/di_effect_tooling/repo/commands/
+[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/

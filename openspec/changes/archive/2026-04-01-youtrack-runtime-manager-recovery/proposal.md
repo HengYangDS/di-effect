@@ -20,9 +20,9 @@ reuses one package-owned recovery implementation for dry-run and apply flows.
 In scope:
 
 - Move the YouTrack admin recovery implementation into
-  `di_effect_tooling.work_tracking.youtrack_admin_recovery` and keep the script entrypoint as a
-  thin CLI wrapper.
-- Route `scripts.maintenance.manage_youtrack_runtime` and the `youtrack` tool-stack `doctor` /
+  `di_effect_tooling.work_tracking.admin_recovery.api` and keep the outer command surface as a thin
+  CLI wrapper.
+- Route `scripts.maintenance.services.youtrack_runtime` and the `youtrack` tool-stack `doctor` /
   `recover` actions through one runtime-manager path that gates provider readiness before recovery.
 - Update docs, examples, and tests so the canonical local YouTrack admin password contract and
   recovery output path stay consistent across host platforms.
@@ -59,18 +59,22 @@ None.
   - `.config/env/tools/README.md`
   - `.config/tooling/repo/tool_stack_registry.toml`
   - `docs/guides/reference/runbook-registry.md`
-  - `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/youtrack_admin_recovery.py`
-  - `scripts/maintenance/manage_youtrack_runtime.py`
-  - `scripts/run/run_youtrack_admin_recovery.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/work_tracking/admin_recovery/control.py
+    ```
+
+  - `package-owned YouTrack runtime-manager surface`
+  - the tracked YouTrack admin recovery surface
   - `tests/unit/di_effect_tooling/test_tool_stacks_cli.py`
-  - `tests/unit/scripts/test_manage_youtrack_runtime.py`
-  - `tests/unit/scripts/test_run_youtrack_admin_recovery.py`
+  - package-owned YouTrack recovery regression tests under `tests/unit/di_effect_tooling/`
   - `tools/youtrack/README.md`
 
 - Interfaces, migrations, or operational risks:
 
-  - `python -m di_effect_tooling.tools.stacks run youtrack doctor|recover` now resolves to the
-    runtime-manager instead of a raw Compose launcher.
+  - Local YouTrack doctor and recover actions now resolve to the runtime-manager instead of a raw
+    Compose launcher.
   - `recover` becomes a real apply path with provider/runtime gating, while `doctor` stays dry-run.
   - Admin recovery mutations still require the canonical password input, but the default wrapper
     path stays Python-only and cross-platform across Windows, macOS, and Linux.

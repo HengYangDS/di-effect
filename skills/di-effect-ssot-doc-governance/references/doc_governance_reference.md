@@ -10,37 +10,48 @@
 
 ### Common Validation Commands
 
+Verify command availability before using a lane as evidence:
+
+```bash
+di-effect docs check governance naming --help
+di-effect docs check governance registry-validation --help
+di-effect docs sync design-doc-counts --help
+di-effect docs check fast --help
+di-effect docs auto-blocks --help
+```
+
+If fast/content/auto-block commands fail to import, record the command-plane blocker and use the
+reachable governance commands below for the doc slice.
+
 ```bash
 # Full policy gate
-python -m scripts.run.run_policy
+di-effect policy run
 
 # Changed-only policy gate
-python -m scripts.run.run_policy --mode fast --changed-only
+di-effect policy run --mode fast --working-tree-scope
 
-# Core SSOT checks
-python -m scripts.checks.check_doc_anchors
-python -m scripts.checks.check_doc_naming
-python -m scripts.checks.check_doc_registry
-python -m scripts.sync.update_design_doc_counts --check
+# Core reachable SSOT checks
+di-effect docs check governance naming
+di-effect docs check governance registry-validation
+di-effect docs sync design-doc-counts --check
 
-# Fast doc checks
-python -m scripts.run.run_doc_checks_fast
-
-# Sync generated auto blocks (00_STATUS, etc.) when doc checks report drift
-python -m scripts.maintenance.update_doc_auto_blocks
+# Content/fast/auto-block lanes; use only when --help imports cleanly
+di-effect docs check content doc-anchors
+di-effect docs check fast
+di-effect docs auto-blocks
 
 # Build docs
-python -m scripts.run.run_docs
+di-effect docs build
 ```
 
 ### Change-Type Matrix
 
-| Change type                  | Required checks                                               | Optional reinforcement                  |
-| ---------------------------- | ------------------------------------------------------------- | --------------------------------------- |
-| Edit existing SSOT doc       | `check_doc_anchors`, `check_doc_naming`, `check_doc_registry` | `run_policy --mode fast --changed-only` |
-| Add/remove SSOT docs         | Above + `update_design_doc_counts --check`                    | `run_policy --mode full`                |
-| Update runbooks/docs indexes | `run_doc_checks_fast`                                         | `run_docs`                              |
-| Rules docs update            | `run_doc_checks_fast`                                         | `run_policy --mode fast --changed-only` |
+| Change type                  | Required checks                                                                                                                             | Optional reinforcement                                  |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Edit existing SSOT doc       | `di-effect docs check governance naming`, `di-effect docs check governance registry-validation`, plus `di-effect docs check content doc-anchors` only when import-clean | `di-effect policy run --mode fast --working-tree-scope` |
+| Add/remove SSOT docs         | Above + `di-effect docs sync design-doc-counts --check`                                                                                     | `di-effect policy run --mode full`                      |
+| Update runbooks/docs indexes | `di-effect docs check fast` if import-clean; otherwise governance naming + registry validation                                               | `di-effect docs build`                                  |
+| Rules docs update            | `di-effect docs check fast` if import-clean; otherwise governance naming + registry validation                                               | `di-effect policy run --mode fast --working-tree-scope` |
 
 ### Governance Rules
 
@@ -48,3 +59,4 @@ python -m scripts.run.run_docs
 - Keep file naming consistent with local folder convention.
 - Register new SSOT docs before cross-linking them in other pages.
 - Avoid writing Sphinx/MyST directives in Markdown sources.
+- Do not cite a docs command as validation if its module import failed before the check started.

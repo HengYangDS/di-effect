@@ -6,10 +6,9 @@
 
 from typing import Dict
 
-from di_effect_core.optional import optional_available
-from di_effect_governance.datahub import _DATAHUB
-from di_effect_governance.datahub import build_datahub_catalog_payload
-from di_effect_governance.datahub import emit_datahub_catalog
+from di_effect_governance.catalog.datahub import build_datahub_catalog_payload
+from di_effect_governance.catalog.datahub import datahub_available
+from di_effect_governance.catalog.datahub import emit_datahub_catalog
 from examples.governance_and_quality._datahub_integration.constants import ARTIFACTS_DIRNAME
 from examples.governance_and_quality._datahub_integration.constants import DEFAULT_ENV
 from examples.governance_and_quality._datahub_integration.constants import DEFAULT_PLATFORM
@@ -26,7 +25,7 @@ from examples.solutions.data_platform._shared._runtime_environment import env_bo
 from examples.solutions.data_platform._shared._runtime_environment import resolve_e2e_artifacts_dir
 
 # ============================================================================
-# Public API
+# Private Helpers
 # ============================================================================
 
 
@@ -46,9 +45,9 @@ def _run_datahub_emit_poc() -> Dict[str, object]:
 
     emitted = []
     emit_error = None
-    datahub_available = optional_available(_DATAHUB)
+    datahub_support = datahub_available()
     if emit:
-        if not datahub_available:
+        if not datahub_support:
             raise RuntimeError('acryl-datahub is required to emit DataHub payloads')
         try:
             for entry in entries:
@@ -68,7 +67,7 @@ def _run_datahub_emit_poc() -> Dict[str, object]:
         artifacts_dir / 'datahub_emit_result.json',
         {
             'emit_requested': emit,
-            'datahub_available': datahub_available,
+            'datahub_available': datahub_support,
             'datahub_url': url,
             'emit_error': emit_error,
             'emitted_count': len(emitted),
@@ -81,7 +80,7 @@ def _run_datahub_emit_poc() -> Dict[str, object]:
     return {
         'entries': len(entries),
         'emit_requested': emit,
-        'datahub_available': datahub_available,
+        'datahub_available': datahub_support,
         'emitted_count': len(emitted),
         'emit_error': emit_error,
         'artifacts_dir': str(artifacts_dir),

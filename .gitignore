@@ -1,6 +1,8 @@
 # Repo Hygiene and Artifact Policy
 # ==============================================================================
 # Keep the repo root clean. All generated output lives under var/ (guidelines_full.md bundle).
+# Principle: generation alone does not decide tracking. Track repo contracts and reviewable
+# projections; ignore only local/runtime/helper materialization.
 # ==============================================================================
 /var/
 /packages/**/var/
@@ -19,19 +21,29 @@ __pycache__/
 .venv/
 venv/
 __pypackages__/
+# Root-local Pixi host-env materialization exception (ignored, non-authoritative).
+/.pixi/
 
 # ==============================================================================
 # Build Output
 # ==============================================================================
 .build/
-build/
+/build/
 dist/
 docs/_build/
-docs/_generated/
 docs/api/_autosummary/
 
 # ==============================================================================
-# Root Artifact Drift (non-canonical; cleanup with scripts/maintenance/clean_artifacts.py)
+# Reviewable Generated Docs Projections
+# ==============================================================================
+# Keep published projections under docs/_generated/ tracked; ignore only
+# disposable helper outputs.
+docs/_generated/catalog_nav.rst
+docs/_generated/*.host.md
+docs/_generated/*.json
+
+# ==============================================================================
+# Root Artifact Drift (non-canonical; cleanup with `di-effect repo cleanup artifacts`)
 # ==============================================================================
 /.benchmarks/
 /benchmarks/
@@ -51,6 +63,7 @@ docs/api/_autosummary/
 /allure-results/
 /allure-report/
 /artifacts/
+/uv.lock
 
 # ==============================================================================
 # OS / Editor Artifacts
@@ -70,19 +83,25 @@ Desktop.ini
 .vscode/
 .history/
 .ai/
+.junie/
+.claude/
 .codex/
 
 # ==============================================================================
 # Tool State (non-canonical locations; prefer var/tools/*)
 # ==============================================================================
 tools/allure/
+tools/airflow/logs/
+tools/airflow/airflow.db
 tools/bi/metabase-data/
 tools/bi/superset_home/
 tools/dbt/target/
 tools/dbt/.user.yml
+tools/dbt/var/
 tools/dagster/dagster_home/.nux/
 tools/dagster/dagster_home/.telemetry/
 tools/dagster/dagster_home/artifacts/
+tools/dagster/dagster_home/compute_logs/
 tools/dagster/dagster_home/logs/
 tools/dagster/dagster_home/storage/
 tools/datahub/.datahub/
@@ -96,12 +115,7 @@ tools/datahub/.datahub/
 .config/env/**/.env.*.local
 
 # ==============================================================================
-# Optional Hosted CI Outputs (generated from .config/ci/*.template)
+# Hosted CI Projections
 # ==============================================================================
-# /.github/workflows/ci.yml
-# /.gitlab-ci.yml
-# /.gitlab-ci-local/
-
-/.github/workflows/ci.yml
-/.gitlab-ci.yml
-test_results.log
+# Hosted CI files are tracked generated projections sourced from
+# .config/ci/*.template. Sync via command-plane CI template tooling.

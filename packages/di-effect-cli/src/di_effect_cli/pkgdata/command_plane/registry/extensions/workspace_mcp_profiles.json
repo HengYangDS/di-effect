@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/workspace_mcp_profiles.json",
+  "commands": [
+    {
+      "path": [
+        "workspace",
+        "mcp",
+        "construct-profile"
+      ],
+      "module": "di_effect_tooling.mcp.runtime.configuration.projections.construct_profile",
+      "help": "Construct a governed MCP profile payload from tracked SSOT.",
+      "example": "di-effect workspace mcp construct-profile --profile agentic-memory --target repo-local --output var/artifacts/mcp/agentic-memory.repo-local.mcp.json"
+    },
+    {
+      "path": [
+        "workspace",
+        "mcp",
+        "explain-profile"
+      ],
+      "module": "di_effect_tooling.mcp.runtime.configuration.projections.explain_profile",
+      "help": "Explain resolved MCP profile providers, components, exports, and gates.",
+      "example": "di-effect workspace mcp explain-profile --profile agentic-memory"
+    }
+  ]
+}

@@ -10,6 +10,7 @@ Boundary: Example-only; not part of library APIs.
 # ============================================================================
 
 import os
+from contextlib import suppress
 from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
@@ -19,16 +20,15 @@ from typing import Optional
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_orchestration.xcom import safe_path_component
+from di_effect_orchestration.platforms.xcom import safe_path_component
 from di_effect_stdlib.config.env import get_env
-from di_effect_stdlib.config.loaders.files import load_env_file_fallback
+from di_effect_stdlib.config.loaders.formats.dotenv import load_env_file_fallback
 from examples.quant_scenarios._daily_factor_pipeline.constants import ENV_FALLBACK_FILES
 from examples.solutions.data_platform._shared._runtime_environment import resolve_e2e_artifacts_dir
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
-
 
 # Environment Helpers
 
@@ -121,12 +121,10 @@ def _resolve_airflow_try_number(context: Mapping[str, object]) -> int:
     """Resolve airflow try number."""
     raw = get_env('AIRFLOW_CTX_TRY_NUMBER')
     if raw:
-        try:
+        with suppress(ValueError):
             value = int(raw)
             if value > 0:
                 return value
-        except ValueError:
-            pass
     ti = context.get('ti')
     if ti is not None:
         value = getattr(ti, 'try_number', None)

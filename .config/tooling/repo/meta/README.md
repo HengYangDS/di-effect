@@ -4,7 +4,7 @@
 - **Status**: Active
 
 This directory is the repo-wide ontology and projection control plane described in
-[ADR-038](../../../../docs/adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md).
+[ADR-038][ref-1].
 
 It does not replace:
 
@@ -30,9 +30,10 @@ It does not replace:
 
 - [`asset_kinds.toml`](asset_kinds.toml): canonical asset taxonomy and ID prefixes.
 - [`relation_types.toml`](relation_types.toml): canonical relation vocabulary.
-- [`surface_roles.toml`](surface_roles.toml): top-level and key subroot plane mapping.
-- [`projection_contracts.toml`](projection_contracts.toml): rules for building downstream
-  catalogs, diagrams, and reports.
+- [`surface_roles.toml`](surface_roles.toml): surface plane mapping plus typed coverage taxonomy
+  and per-surface coverage contracts.
+- [`projection_contracts.toml`](projection_contracts.toml): rules for building downstream catalogs,
+  diagrams, and reports.
 - [`authority_contracts.toml`](authority_contracts.toml): governed subject to canonical owner,
   subordinate realization, and derived-only path contracts.
 - [`principles.toml`](principles.toml): compiled principle registry with owner, proof, and telemetry
@@ -47,7 +48,10 @@ It does not replace:
 Keep this directory thin.
 
 - Canonical truth should stay local to the best owner surface.
-- If a governed subject already has an authority contract, converge through its `owner_path`
-  instead of adding a second canonical catalog or parallel owner shell.
-- This directory should describe ontology and projection contracts, not become a giant central graph dump.
+- If a governed subject already has an authority contract, converge through its `owner_path` instead
+  of adding a second canonical catalog or parallel owner shell.
+- This directory should describe ontology and projection contracts, not become a giant central graph
+  dump.
 - Domain-local control planes remain valid inside their own scope.
+
+[ref-1]: ../../../../docs/adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md

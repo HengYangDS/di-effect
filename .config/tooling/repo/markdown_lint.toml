@@ -17,7 +17,7 @@ default_path = "var/cache/markdownlint.json"
 version = 1
 
 [scan]
-legacy_config_paths = [
+retired_config_paths = [
   ".config/lint/markdown.markdownlint-cli2.yaml",
   ".config/lint/.markdownlint-cli2.yaml",
   ".config/lint/.markdownlint-cli2.jsonc",

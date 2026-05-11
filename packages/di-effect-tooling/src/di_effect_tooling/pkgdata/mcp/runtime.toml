@@ -1,6 +1,6 @@
 # MCP runtime defaults (generic; repo-specific overrides live in .config/tooling).
 
-mcp_version = "mcp>=1.0.0"
+mcp_version = "mcp>=1.27.0"
 default_timeout = 20
 default_server_names = []
 repo_packages = []
@@ -59,7 +59,7 @@ spec = "click>=7.0"
 [[runtime_attr_checks]]
 module = "typer"
 attr = "__version__"
-spec = "typer>=0.9.0"
+spec = "typer>=0.25.1"
 
 [[smoke_tool_calls]]
 server = "di-effect-ssot"
@@ -67,12 +67,12 @@ tool = "ssot_paths"
 
 [[smoke_tool_calls]]
 server = "di-effect-runbook"
-tool = "runbook_get"
-args = { command = "`python -m di_effect_tooling.mcp`" }
+tool = "runbook_search"
+args = { query = "workspace mcp", limit = 5 }
 
 [[smoke_tool_calls]]
-server = "di-effect-agents"
-tool = "agents_doctor"
+server = "di-effect-control-plane"
+tool = "control_plane_doctor"
 args = { json_lines = true }
 
 [[smoke_tool_calls]]

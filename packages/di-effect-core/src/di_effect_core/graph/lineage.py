@@ -9,32 +9,21 @@ Boundary: Does not ingest lineage from external systems or apply governance poli
 # Imports
 # ============================================================================
 
-from typing import Any
 from typing import Iterable
 from typing import Mapping
 from typing import Optional
 from typing import Tuple
 
-from di_effect_compat.attrs import field
-from di_effect_compat.attrs import frozen
-from di_effect_core.graph.kernel import GraphEdge
-from di_effect_core.graph.kernel import GraphKernel
-from di_effect_core.graph.kernel import GraphNode
+from di_effect_compat.runtime.attrs import field
+from di_effect_compat.runtime.attrs import frozen
+from di_effect_compat.runtime.attrs import mutable
+from di_effect_core.graph.kernel.graph import GraphKernel
+from di_effect_core.graph.kernel.models import GraphEdge
+from di_effect_core.graph.kernel.models import GraphNode
 from di_effect_core.normalize.strings import normalize_non_empty_str
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'LineageEdge',
-    'LineageGraph',
-    'build_lineage_graph',
-    'build_lineage_kernel',
-]
-
-# ============================================================================
-# Constants
+# Types and Constants
 # ============================================================================
 
 _LINEAGE_EDGE_KIND = 'lineage'
@@ -47,24 +36,14 @@ _LINEAGE_NODE_KIND = 'asset'
 
 @frozen
 class LineageEdge:
-    """Directed lineage edge between assets.
-
-    Attributes:
-        upstream (str): Stored upstream asset identifier.
-        downstream (str): Stored downstream asset identifier.
-        metadata (Mapping[str, Any]): Stored edge metadata.
-    """
+    """Directed lineage edge between assets."""
 
     upstream: str
     downstream: str
-    metadata: Mapping[str, Any] = field(factory=dict)
+    metadata: Mapping[str, object] = field(factory=dict)
 
     def __attrs_post_init__(self) -> None:
-        """Normalize asset names and metadata.
-
-        Raises:
-            TypeError: When metadata is not a mapping.
-        """
+        """Normalize asset names and metadata."""
         upstream = normalize_non_empty_str(self.upstream, field='upstream')
         downstream = normalize_non_empty_str(self.downstream, field='downstream')
         object.__setattr__(self, 'upstream', upstream)
@@ -74,12 +53,11 @@ class LineageEdge:
         object.__setattr__(self, 'metadata', dict(self.metadata))
 
 
+@mutable
 class LineageGraph:
     """In-memory lineage graph with upstream and downstream lookups."""
 
-    def __init__(self) -> None:
-        """Initialize an empty lineage graph."""
-        self._kernel = GraphKernel()
+    _kernel: GraphKernel = field(factory=GraphKernel)
 
     def add_edge(self, edge: LineageEdge) -> None:
         """Add one lineage edge to the graph."""
@@ -87,10 +65,10 @@ class LineageGraph:
 
     def add(
         self,
-        upstream: Any,
-        downstream: Any,
+        upstream: object,
+        downstream: object,
         *,
-        metadata: Optional[Mapping[str, Any]] = None,
+        metadata: Optional[Mapping[str, object]] = None,
     ) -> None:
         """Create and add one lineage edge from asset-like values."""
         edge = LineageEdge(
@@ -100,7 +78,7 @@ class LineageGraph:
         )
         self.add_edge(edge)
 
-    def upstream_of(self, asset: Any) -> Tuple[str, ...]:
+    def upstream_of(self, asset: object) -> Tuple[str, ...]:
         """Return upstream assets for one asset reference."""
         key = _normalize_asset(asset, field='asset')
         return self._kernel.neighbors(
@@ -109,7 +87,7 @@ class LineageGraph:
             direction='incoming',
         )
 
-    def downstream_of(self, asset: Any) -> Tuple[str, ...]:
+    def downstream_of(self, asset: object) -> Tuple[str, ...]:
         """Return downstream assets for one asset reference."""
         key = _normalize_asset(asset, field='asset')
         return self._kernel.neighbors(
@@ -177,7 +155,7 @@ def build_lineage_kernel(
 # ============================================================================
 
 
-def _normalize_asset(asset: Any, *, field: str) -> str:
+def _normalize_asset(asset: object, *, field: str) -> str:
     """Normalize one asset-like value to a stable lineage node identifier."""
     asset_name = getattr(asset, 'name', None)
     if asset_name is not None:

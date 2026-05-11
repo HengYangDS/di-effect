@@ -4,7 +4,7 @@
 
 ## Context
 
-`di_effect_tooling.cli.runtime` currently mixes two responsibilities:
+`di_effect_tooling.cli.runtime_support.runtime` mixes two responsibilities:
 
 - shared runtime/error helpers used by CLI and non-CLI repo tooling paths
 - direct `click` / `typer` framework access for CLI construction
@@ -20,7 +20,7 @@ minimal environment unless `click` and `typer` were installed first.
 
 **Goals:**
 
-- Keep the public `di_effect_tooling.cli.runtime` surface stable.
+- Keep the public `di_effect_tooling.cli.runtime_support.runtime` surface stable.
 - Remove eager CLI framework imports from non-CLI code paths.
 - Prove the decoupling with targeted unit tests and validation imports.
 
@@ -41,7 +41,7 @@ minimal environment unless `click` and `typer` were installed first.
 
 - Repo-local extensions retained:
 
-  - `di_effect_tooling.cli.runtime` as the canonical repo-local CLI runtime surface
+  - `di_effect_tooling.cli.runtime_support.runtime` as the canonical repo-local CLI runtime surface
   - repo-local check helpers and targeted pytest coverage
 
 - Rejected parallel workflow:
@@ -69,9 +69,8 @@ minimal environment unless `click` and `typer` were installed first.
 
 ## Risks / Trade-offs
 
-- Risk: deferred exception handling could change how click exceptions are normalized.
-  Mitigation: keep the same exit-code logic and cover click-specific cases in existing runtime
-  tests.
+- Risk: deferred exception handling could change how click exceptions are normalized. Mitigation:
+  keep the same exit-code logic and cover click-specific cases in existing runtime tests.
 - Risk: some code may implicitly rely on eager import side effects from `click` or `typer`.
   Mitigation: retain the same exported names and trigger imports on first attribute access.
 

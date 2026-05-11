@@ -9,38 +9,22 @@ Boundary: immutable data structures only.
 # Imports
 # ============================================================================
 
-import hashlib
 import json
 from typing import Dict
 from typing import List
 
-import di_effect_compat.attrs as attrs  # noqa: PLR0402
-from di_effect_core.serde import safe_encode
+import di_effect_compat.runtime.attrs as attrs
+from di_effect_core.runtime.fingerprints.content import digest_text
+from di_effect_core.serde.core import safe_encode
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'PipelineIR',
-    'PipelineStepIR',
-]
-
-# ============================================================================
-# Models
+# Public API
 # ============================================================================
 
 
 @attrs.frozen(slots=True)
 class PipelineStepIR:
-    """Deterministic IR for a single pipeline execution step.
-
-    Attributes:
-        id (str): Unique identifier for the step within the pipeline.
-        kind (str): The step type (e.g., 'sql', 'python', 'io').
-        payload (Dict[str, object]): Step-specific execution parameters.
-        dependencies (List[str]): IDs of upstream steps that must complete first.
-    """
+    """Deterministic IR for a single pipeline execution step."""
 
     id: str
     kind: str
@@ -50,14 +34,7 @@ class PipelineStepIR:
 
 @attrs.frozen(slots=True)
 class PipelineIR:
-    """Root container for a deterministic pipeline IR.
-
-    Attributes:
-        name (str): Human-readable name of the pipeline.
-        version (str): Schema version of the IR.
-        steps (List[PipelineStepIR]): Topological sequence of steps.
-        metadata (Dict[str, object]): Global pipeline metadata.
-    """
+    """Root container for a deterministic pipeline IR."""
 
     name: str
     version: str = '1.0'
@@ -65,12 +42,8 @@ class PipelineIR:
     metadata: Dict[str, object] = attrs.field(factory=dict)
 
     def compute_cas_hash(self) -> str:
-        """Compute a stable SHA-256 hash of the pipeline structure.
-
-        Returns:
-            str: The hexadecimal CAS hash.
-        """
+        """Compute a stable SHA-256 hash of the pipeline structure."""
         # Use canonical JSON-safe serialization for stability
         safe_payload = safe_encode(self)
-        encoded = json.dumps(safe_payload, sort_keys=True).encode('utf-8')
-        return hashlib.sha256(encoded).hexdigest()
+        encoded = json.dumps(safe_payload, sort_keys=True)
+        return digest_text(encoded)

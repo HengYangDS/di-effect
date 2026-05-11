@@ -12,11 +12,13 @@ contract.
 
 #### Scenario: provider status CLI loads tracked env overlay by default
 
-- GIVEN an operator runs `python -m scripts.run.run_work_tracking_provider` from a repository checkout
+- GIVEN an operator runs `di-effect repo check runtime work-tracking provider-status` from a
+  repository checkout
 - AND `.config/env/tools/.env.tools.local` MUST contain valid YouTrack runtime values
 - WHEN the provider status CLI evaluates readiness or runtime probes
 - THEN it MUST load the tracked work-tracking env overlay unless `--no-env-file` is set
-- AND control-plane lock evaluation, provider summaries, and runtime probes MUST use that merged environment consistently
+- AND control-plane lock evaluation, provider summaries, and runtime probes MUST use that merged
+  environment consistently
 
 #### Scenario: local YouTrack runtime values are canonicalized before readiness checks
 
@@ -26,5 +28,6 @@ contract.
 - WHEN repo-local work-tracking readiness helpers normalize the YouTrack env contract
 - THEN they MUST canonicalize `DI_EFFECT_YOUTRACK_URL` to `http://localhost:8080`
 - AND they MUST canonicalize `YOUTRACK_MCP_URL` to `http://localhost:8080/mcp`
-- AND they MUST derive `YOUTRACK_MCP_AUTH_HEADER` from the token when needed
-- AND provider status, runtime env overlays, and runtime probes MUST observe the same canonicalized values
+- AND they MUST derive `YOUTRACK_MCP_AUTH_HEADER` from the token when the relevant scope requires it
+- AND provider status, runtime env overlays, and runtime probes MUST observe the same canonicalized
+  values

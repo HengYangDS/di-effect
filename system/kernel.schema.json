@@ -9,7 +9,7 @@
     "generated_at_utc",
     "subjects",
     "transitions",
-    "claims",
+    "contracts",
     "principles",
     "proof_sets",
     "projections",
@@ -36,10 +36,10 @@
         "$ref": "#/definitions/transition"
       }
     },
-    "claims": {
+    "contracts": {
       "type": "array",
       "items": {
-        "$ref": "#/definitions/claim"
+        "$ref": "#/definitions/contract"
       }
     },
     "principles": {
@@ -130,7 +130,7 @@
       "additionalProperties": false,
       "required": [
         "id",
-        "claim_id",
+        "contract_id",
         "description",
         "owner_surfaces",
         "earliest_stage",
@@ -140,7 +140,7 @@
         "id": {
           "$ref": "#/definitions/identifier"
         },
-        "claim_id": {
+        "contract_id": {
           "$ref": "#/definitions/identifier"
         },
         "description": {
@@ -194,7 +194,7 @@
         "id",
         "stage",
         "subject_ids",
-        "claim_ids",
+        "contract_ids",
         "owner_surfaces",
         "principle_ids",
         "proof_set_ids",
@@ -218,7 +218,7 @@
             "$ref": "#/definitions/identifier"
           }
         },
-        "claim_ids": {
+        "contract_ids": {
           "type": "array",
           "items": {
             "$ref": "#/definitions/identifier"
@@ -273,7 +273,7 @@
         }
       }
     },
-    "claim": {
+    "contract": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -388,7 +388,7 @@
         "owner",
         "invariant",
         "earliest_stage",
-        "governed_claim_ids",
+        "governed_contract_ids",
         "blocking_proof_set_ids",
         "full_proof_set_ids",
         "telemetry_keys",
@@ -422,7 +422,7 @@
         "earliest_stage": {
           "$ref": "#/definitions/stage"
         },
-        "governed_claim_ids": {
+        "governed_contract_ids": {
           "type": "array",
           "items": {
             "$ref": "#/definitions/identifier"
@@ -525,7 +525,7 @@
         "subject_id": {
           "$ref": "#/definitions/identifier"
         },
-        "claim_id": {
+        "contract_id": {
           "$ref": "#/definitions/identifier"
         },
         "principle_ids": {

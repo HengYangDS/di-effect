@@ -1,5 +1,5 @@
 {
-  "_comment": "Generated from packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json. Skills overlay additions for local skill loading and curated skill discovery. Edit .config/tooling/mcp/catalog.toml and run scripts/sync/sync_mcp_pkgdata.py then scripts/sync/sync_mcp_examples.py.",
+  "_comment": "Generated from packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json. Skills overlay additions for local skill loading and curated skill discovery. Edit .config/tooling/mcp/catalog.toml and run di-effect workspace mcp sync-pkgdata then di-effect workspace mcp sync-examples.",
   "mcpServers": {
     "local-skills": {
       "command": "npx",

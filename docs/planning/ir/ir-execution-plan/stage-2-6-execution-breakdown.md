@@ -7,7 +7,7 @@ Date: 2026-04-14
 
 - **Status**: Active
 - **Last Updated**: 2026-03-31
-- **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit Envelope)](../ir-001-execution-plan.md)
+- **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit Envelope)][ref-1]
 
 ## Stage 2-6 Execution Breakdown (Refactor -> Tests -> Docs -> Packaging)
 
@@ -22,8 +22,8 @@ Stage `adapter_enablement` (IR-first adapter):
 
 Stage `governance_consistency` (governance hardening):
 
-- Refactor: policy gate enforcement for audit envelope, lineage mapping from IR hashes, registry
-  key alignment.
+- Refactor: policy gate enforcement for audit envelope, lineage mapping from IR hashes, registry key
+  alignment.
 - Tests: negative tests for missing envelope fields, parity matrix regression suite.
 - Docs: governance/compliance guides updated with IR lineage and audit envelope rules.
 - Packaging: sync policy registry artifacts after changes.
@@ -44,7 +44,7 @@ Stage `manifest_migration` (Compute Unit Manifest migration):
 - Tests: manifest inventory validation, export payload regression checks.
 - Docs: manifest spec and migration runbook.
 - Packaging: export payload version bump with backward-compatibility window.
-- Acceptance: all exports reference manifests; legacy paths sunset with rollback window intact.
+- Acceptance: all exports reference manifests; retired paths sunset with rollback window intact.
 
 Stage `conformance_optimization` (conformance + physical optimization):
 
@@ -74,10 +74,12 @@ SSOT or ADR updates still land before refactors when contracts or public APIs ch
 stage execution cycle, the order of work is refactor -> tests -> docs -> packaging so that parity
 and governance gates remain the primary stop condition.
 
-| Stage                             | Refactor Focus                                                                                                                             | Tests                                                         | Docs                                                             | Packaging                                   |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------- |
-| `adapter_enablement`              | IR-first runner in `di_effect_data`; adapter contract in `di_effect_orchestration`; engine bindings in `di_effect_dataeng`/`di_effect_adapters.db`. | Parity harness + golden pipeline regression + hash stability. | Adapter contract + IR architecture stage status + runbook notes. | No new extras until parity gates are green. |
-| `governance_consistency`          | Policy gate enforcement + lineage mapping in `di_effect_data/policy`.                                                                      | Audit envelope gate + parity regression matrix.               | Governance/compliance guides + policy registry updates.          | Sync policy registry artifacts.             |
-| `cross_language_canonicalization` | Optional Rust canonicalizer + FFI boundary + DataFusion adapter.                                                                           | Cross-language hash parity + DataFusion smoke.                | FFI boundary spec + engine capability notes.                     | Optional Rust extra if adopted.             |
-| `manifest_migration`              | Compute Unit Manifest schema + export migration.                                                                                           | Manifest inventory validation + export checks.                | Manifest spec + migration runbook.                               | Manifest version in export payload.         |
-| `conformance_optimization`        | Conformance suite + optimizer passes + capability registry.                                                                                | Conformance matrix + optimizer on/off parity.                 | Capability matrix + optimizer policy.                            | Engine extras after parity stability.       |
+| Stage                             | Refactor Focus                                                                                                                                | Tests                                                         | Docs                                                             | Packaging                                   |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------- |
+| `adapter_enablement`              | IR-first runner in `di_effect_data`; adapter contract in `di_effect_orchestration`; engine bindings in `di_effect_data`/`di_effect_adapters`. | Parity harness + golden pipeline regression + hash stability. | Adapter contract + IR architecture stage status + runbook notes. | No new extras until parity gates are green. |
+| `governance_consistency`          | Policy gate enforcement + lineage mapping in `di_effect_data/policy`.                                                                         | Audit envelope gate + parity regression matrix.               | Governance/compliance guides + policy registry updates.          | Sync policy registry artifacts.             |
+| `cross_language_canonicalization` | Optional Rust canonicalizer + FFI boundary + DataFusion adapter.                                                                              | Cross-language hash parity + DataFusion smoke.                | FFI boundary spec + engine capability notes.                     | Optional Rust extra if adopted.             |
+| `manifest_migration`              | Compute Unit Manifest schema + export migration.                                                                                              | Manifest inventory validation + export checks.                | Manifest spec + migration runbook.                               | Manifest version in export payload.         |
+| `conformance_optimization`        | Conformance suite + optimizer passes + capability registry.                                                                                   | Conformance matrix + optimizer on/off parity.                 | Capability matrix + optimizer policy.                            | Engine extras after parity stability.       |
+
+[ref-1]: ../../archive/ir-001-execution-plan.md

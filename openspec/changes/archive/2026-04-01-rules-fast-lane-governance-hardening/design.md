@@ -37,8 +37,8 @@ instead of relying on scattered implementation rationale.
 
 - Repo-local extensions retained:
 
-  - `scripts.run.run_policy --mode fast --changed-only`
-  - `scripts.run.run_doc_checks_fast`
+  - `scripts.run.governance.policy --mode fast --changed-only`
+  - `scripts.run.docs.checks.fast`
   - repo-local contract checkers and policy loaders under `di_effect_tooling.repo`
 
 - Rejected parallel workflow:
@@ -68,11 +68,10 @@ instead of relying on scattered implementation rationale.
 - Risk: stricter artifact schemas can invalidate older generated workflow or handoff outputs.
   Mitigation: generators now emit the stricter fields and empty-state contracts include explicit
   next-step guidance.
-- Risk: generated docs surfaces can create noisy diffs during governance work.
-  Mitigation: keep doc registry and auto-block surfaces synchronized as part of the same proof lane.
-- Risk: a single capability delta can become too broad.
-  Mitigation: keep the scope limited to fast-lane proof behavior and record secondary impacts only
-  in proposal/design sections.
+- Risk: generated docs surfaces can create noisy diffs during governance work. Mitigation: keep doc
+  registry and auto-block surfaces synchronized as part of the same proof lane.
+- Risk: a single capability delta can become too broad. Mitigation: keep the scope limited to
+  fast-lane proof behavior and record secondary impacts only in proposal/design sections.
 
 ---
 

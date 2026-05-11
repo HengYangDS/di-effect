@@ -1,0 +1,6 @@
+# Sidecar metadata for governance_fact_access.toml
+owner = "architecture-committee"
+description = "Governance-fact access policy."
+doc_type = "machine-policy"
+last_validated = "2026-04-21"
+schema_ref = "resources/schema/docos/policy-toml.schema.json"

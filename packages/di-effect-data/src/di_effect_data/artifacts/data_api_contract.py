@@ -1,0 +1,182 @@
+"""Data API contract helpers.
+
+Responsibility: Build data API contracts from pipeline metadata and steps.
+Usage: Use to derive API metadata for dataset outputs.
+Boundary: Does not publish APIs or validate runtime SLAs.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing import Dict
+from typing import Mapping
+from typing import Optional
+from typing import Sequence
+
+from di_effect_compat.runtime.attrs import frozen
+from di_effect_core.normalize.projection.mapping import mapping_payload
+from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_data.pipeline.spec import PipelineSpec
+from di_effect_data.pipeline.spec import StepSpec
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+@frozen
+class DataApiContract:
+    """Contract describing a data API surface."""
+
+    name: str
+    schema_name: str
+    classification: Optional[str] = None
+    ownership_team: Optional[str] = None
+    ownership_contact: Optional[str] = None
+    sla_max_duration_s: Optional[int] = None
+    freshness_sla_s: Optional[int] = None
+
+    def to_dict(self) -> Dict[str, object]:
+        """Convert the contract to a serializable dictionary."""
+        payload: Dict[str, object] = {
+            'name': self.name,
+            'schema_name': self.schema_name,
+        }
+        _maybe_set(payload, 'classification', self.classification)
+        _maybe_set(payload, 'ownership_team', self.ownership_team)
+        _maybe_set(payload, 'ownership_contact', self.ownership_contact)
+        if self.sla_max_duration_s is not None:
+            payload['sla_max_duration_s'] = self.sla_max_duration_s
+        if self.freshness_sla_s is not None:
+            payload['freshness_sla_s'] = self.freshness_sla_s
+        return payload
+
+
+def build_data_api_contract(metadata: Mapping[str, object]) -> DataApiContract:
+    """Build a Data API contract from pipeline metadata."""
+    if not isinstance(metadata, Mapping):
+        raise TypeError('metadata must be a mapping')
+    metadata = mapping_payload(metadata)
+
+    name = _required_str(metadata, 'catalog.name')
+    schema_name = _required_str(metadata, 'schema.name')
+    return DataApiContract(
+        name=name,
+        schema_name=schema_name,
+        classification=_optional_str(metadata, 'governance.classification'),
+        ownership_team=_optional_str(metadata, 'ownership.team'),
+        ownership_contact=_optional_str(metadata, 'ownership.contact'),
+        sla_max_duration_s=_optional_int(metadata, 'sla.max_duration_s'),
+        freshness_sla_s=_optional_int(metadata, 'obs.freshness_sla_s'),
+    )
+
+
+def data_api_contract_from_spec(spec: PipelineSpec) -> DataApiContract:
+    """Build a Data API contract from a PipelineSpec."""
+    if not isinstance(spec, PipelineSpec):
+        raise TypeError('spec must be a PipelineSpec')
+    raw_metadata = spec.metadata
+    if not isinstance(raw_metadata, Mapping):
+        raise TypeError('metadata must be a mapping')
+    metadata = mapping_payload(raw_metadata)
+
+    name = _required_str(metadata, 'catalog.name')
+    schema_name = _optional_str(metadata, 'schema.name')
+    if schema_name is None:
+        schema_name = _schema_name_from_steps(metadata, spec.ordered_steps())
+    if schema_name is None:
+        raise ValueError(
+            'schema.name is required; set schema.name on the output step metadata for dataset.id'
+        )
+    return DataApiContract(
+        name=name,
+        schema_name=schema_name,
+        classification=_optional_str(metadata, 'governance.classification'),
+        ownership_team=_optional_str(metadata, 'ownership.team'),
+        ownership_contact=_optional_str(metadata, 'ownership.contact'),
+        sla_max_duration_s=_optional_int(metadata, 'sla.max_duration_s'),
+        freshness_sla_s=_optional_int(metadata, 'obs.freshness_sla_s'),
+    )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _schema_name_from_steps(
+    metadata: Mapping[str, object],
+    steps: Sequence[StepSpec],
+) -> Optional[str]:
+    """Return schema name from steps."""
+    dataset_id = _optional_str(metadata, 'dataset.id')
+    if dataset_id:
+        schema_name = _schema_name_for_dataset(dataset_id, steps)
+        if schema_name:
+            return schema_name
+    return _unique_schema_name_from_steps(steps)
+
+
+def _schema_name_for_dataset(dataset_id: str, steps: Sequence[StepSpec]) -> Optional[str]:
+    """Return schema name for dataset."""
+    for step in steps:
+        if dataset_id not in step.outputs:
+            continue
+        step_metadata = mapping_payload(step.metadata)
+        if not step_metadata:
+            continue
+        value = step_metadata.get('schema.name')
+        if value is None:
+            continue
+        return normalize_non_empty_str(value, field='schema.name')
+    return None
+
+
+def _unique_schema_name_from_steps(steps: Sequence[StepSpec]) -> Optional[str]:
+    """Return unique schema name from steps."""
+    candidates = []
+    for step in steps:
+        step_metadata = mapping_payload(step.metadata)
+        if not step_metadata:
+            continue
+        value = step_metadata.get('schema.name')
+        if value is None:
+            continue
+        candidates.append(normalize_non_empty_str(value, field='schema.name'))
+    unique = sorted(set(candidates))
+    if len(unique) == 1:
+        return unique[0]
+    return None
+
+
+def _required_str(metadata: Mapping[str, object], key: str) -> str:
+    """Return required str."""
+    value = metadata.get(key)
+    if value is None:
+        raise ValueError(f'{key} is required')
+    return normalize_non_empty_str(value, field=key)
+
+
+def _optional_str(metadata: Mapping[str, object], key: str) -> Optional[str]:
+    """Return optional str."""
+    value = metadata.get(key)
+    if value is None:
+        return None
+    return normalize_non_empty_str(value, field=key)
+
+
+def _optional_int(metadata: Mapping[str, object], key: str) -> Optional[int]:
+    """Return optional int."""
+    value = metadata.get(key)
+    if value is None:
+        return None
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise TypeError(f'{key} must be an integer')
+    return value
+
+
+def _maybe_set(payload: Dict[str, object], key: str, value: Optional[object]) -> None:
+    """Return maybe set."""
+    if value is not None:
+        payload[key] = value

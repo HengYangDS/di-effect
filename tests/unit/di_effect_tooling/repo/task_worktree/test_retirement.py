@@ -1,0 +1,103 @@
+"""Tests for di_effect_tooling.repo.task_worktree.retirement."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+import pytest
+
+import di_effect_tooling.repo.task_worktree.retirement as module
+from tests.unit.di_effect_tooling.repo.task_support import add_task_worktree
+from tests.unit.di_effect_tooling.repo.task_support import create_task_branch
+from tests.unit.di_effect_tooling.repo.task_support import init_repo
+from tests.unit.di_effect_tooling.repo.task_support import run_git
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_retire_task_worktree_removes_clean_worktree_and_deletes_ref(tmp_path: Path) -> None:
+    repo = init_repo(tmp_path)
+    create_task_branch(repo)
+    task_worktree = add_task_worktree(repo, tmp_path)
+    run_git(repo, 'merge', '--ff-only', 'task/demo')
+    archive_root = tmp_path / 'archive'
+
+    result = module.retire_task_worktree(
+        repo,
+        branch_name='demo',
+        archive_root=archive_root,
+        delete=True,
+    )
+
+    assert result.branch_name == 'task/demo'
+    assert result.worktree_path == task_worktree.resolve()
+    assert not task_worktree.exists()
+    assert result.archive_result.archive_root == archive_root.resolve()
+    assert result.archive_result.archived_refs[0].deleted is True
+    assert result.archive_result.archived_refs[0].bundle_path.is_file()
+    deleted_ref = run_git(repo, 'rev-parse', '--verify', 'refs/heads/task/demo', check=False)
+    assert deleted_ref.returncode != 0
+    listed = run_git(repo, 'worktree', 'list', '--porcelain')
+    assert str(task_worktree) not in listed.stdout
+
+
+def test_retire_task_worktree_rejects_dirty_task_worktree(tmp_path: Path) -> None:
+    repo = init_repo(tmp_path)
+    create_task_branch(repo)
+    task_worktree = add_task_worktree(repo, tmp_path)
+    run_git(repo, 'merge', '--ff-only', 'task/demo')
+    (task_worktree / 'README.md').write_text('dirty\n', encoding='utf-8')
+
+    with pytest.raises(RuntimeError, match='Task worktree is dirty'):
+        module.retire_task_worktree(repo, branch_name='demo')
+
+
+def test_retire_task_worktree_rejects_unmerged_branch(tmp_path: Path) -> None:
+    repo = init_repo(tmp_path)
+    create_task_branch(repo)
+    add_task_worktree(repo, tmp_path)
+
+    with pytest.raises(RuntimeError, match='not yet landed in dev'):
+        module.retire_task_worktree(repo, branch_name='demo')
+
+
+def test_retire_task_worktree_rejects_current_checkout_equal_task_worktree(tmp_path: Path) -> None:
+    repo = init_repo(tmp_path)
+    create_task_branch(repo)
+    task_worktree = add_task_worktree(repo, tmp_path)
+    run_git(repo, 'merge', '--ff-only', 'task/demo')
+
+    with pytest.raises(RuntimeError, match='current checkout'):
+        module.retire_task_worktree(
+            repo,
+            branch_name='demo',
+            current_root=task_worktree,
+        )
+
+    assert task_worktree.exists()
+
+
+def test_retire_task_worktree_accepts_patch_equivalent_landing(tmp_path: Path) -> None:
+    repo = init_repo(tmp_path)
+    create_task_branch(repo)
+    task_worktree = add_task_worktree(repo, tmp_path)
+    task_head = run_git(repo, 'rev-parse', 'task/demo').stdout.strip()
+    run_git(repo, 'cherry-pick', task_head)
+    archive_root = tmp_path / 'archive'
+
+    result = module.retire_task_worktree(
+        repo,
+        branch_name='demo',
+        archive_root=archive_root,
+        delete=True,
+    )
+
+    assert result.branch_name == 'task/demo'
+    assert result.worktree_path == task_worktree.resolve()
+    assert not task_worktree.exists()
+    deleted_ref = run_git(repo, 'rev-parse', '--verify', 'refs/heads/task/demo', check=False)
+    assert deleted_ref.returncode != 0

@@ -1,7 +1,7 @@
 """Constants for the hybrid storage example."""
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 PIPELINE_OBJECT_TO_DB = 'a_share_fundamentals_object_store_to_db'

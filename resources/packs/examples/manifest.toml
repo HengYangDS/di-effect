@@ -5,7 +5,6 @@ version = "0.1.0"
 root = "."
 description = "Example resources for di-effect."
 
-scripts_root = "scripts"
 owners = ["examples"]
 tags = ["examples"]
 registry = "../../registry/resources.json"

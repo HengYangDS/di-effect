@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-05"
+updated = "2026-04-14"
 
 [defaults]
 root = "docs"
@@ -16,7 +16,9 @@ doc_id_pattern = "^DOC-[A-Z]+-\\d{3}$"
 allowed_statuses = [
   "Accepted",
   "Active",
+  "Archived",
   "Complete",
+  "Deprecated",
   "Draft",
   "Superseded",
 ]

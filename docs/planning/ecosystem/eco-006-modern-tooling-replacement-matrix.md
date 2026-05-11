@@ -6,8 +6,8 @@ Date: 2026-04-14
 # Modern Tooling Replacement Matrix
 
 - **Status**: Active
-- **Last Updated**: 2026-04-13
-- **Reference map**: [Architecture Map and Progress Ledger](eco-004-architecture-map-and-progress-ledger.md)
+- **Last Updated**: 2026-04-14
+- **Reference map**: [Architecture Map and Progress Ledger][ref-1]
 
 ---
 
@@ -20,16 +20,15 @@ should collapse into thin adapters, and which should be replaced by mature exter
 
 ## First-Principles Boundary
 
-- `tao`: invariants such as SSOT, DRY, MECE, SOLID, worktree-first execution, local-only
-  `task/*` branches, and Docker-first runtime boundaries. This layer is repo-owned and
-  non-replaceable.
+- `tao`: invariants such as SSOT, DRY, MECE, SOLID, worktree-first execution, local-only `task/*`
+  branches, and Docker-first runtime boundaries. This layer is repo-owned and non-replaceable.
 - `kernel`: tracked contracts that the repo must own, such as branch/worktree policy, change
-  governance, bootstrap order, and the selection of the canonical local environment authority.
-  This layer is repo-owned and non-replaceable.
+  governance, bootstrap order, and the selection of the canonical local environment authority. This
+  layer is repo-owned and non-replaceable.
 - `projection`: tools that evaluate, activate, or render local environments and task surfaces. This
   layer is replaceable, but only if it does not introduce a second authority.
-- `surface`: CLI wrappers, shell hooks, IDE sync, devcontainers, and remote projections. This
-  layer is freely replaceable if expression and enforcement improve.
+- `surface`: CLI wrappers, shell hooks, IDE sync, devcontainers, and remote projections. This layer
+  is freely replaceable if expression and enforcement improve.
 
 Rule: a framework may replace projection or surface, but it must not silently become a shadow
 kernel.
@@ -38,21 +37,22 @@ kernel.
 
 ## Current Repo State
 
-Canonical local-environment authority currently lives in:
+Canonical local-environment authority now lives in:
 
 - [`.config/tooling/repo/host_env.toml`](../../../.config/tooling/repo/host_env.toml)
-- [`.config/tooling/conda/environment.yml`](../../../.config/tooling/conda/environment.yml)
-- [`env_management.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/env_management.py)
+- [`pixi.toml`](../../../pixi.toml)
+- [`pixi.lock`](../../../pixi.lock)
+- [`reconciliation.py`][ref-2]
 
-Thin or residual shells currently live in:
+Thin or residual shells live in:
 
-- [`manage_host_env.py`](../../../scripts/env/manage_host_env.py)
-- [`install_requirements.py`](../../../scripts/env/install_requirements.py)
-- [`requirements_management.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/requirements_management.py)
+- [`manage_host_env.py`][ref-3]
+- [`install_requirements.py`][ref-4]
+- [`installation.py`][ref-5]
 - [`justfile`](../../../justfile)
 
-The substrate is now singular again, but the projection layer is still fragmented across legacy
-requirements wrappers and task shells.
+The substrate is singular again. `pixi` now owns materialized host environments; the remaining
+repo-owned residue is the lock-first requirements sync wrapper and a thin CLI surface.
 
 ---
 
@@ -69,13 +69,13 @@ requirements wrappers and task shells.
 
 ## Replacement Matrix
 
-| Tool                | Best role in this repo                            | Can replace                                                                                                         | Must not replace                                                                       | Verdict                                                                                                 |
-| ------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `mise`              | Developer-global tool/runtime projection          | ad hoc tool pinning, selected task wrappers, generated shell/devcontainer helpers                                   | canonical host env authority, Python/PATH ownership for the repo, local secrets policy | Useful as an optional projection, not as the repo's upper authority                                     |
-| `direnv` / `.envrc` | Local shell auto-activation and local env loading | shell boilerplate for local `.env` files and optional activation hooks                                              | canonical Python environment ownership, shared PATH policy, repo task semantics        | Useful only as a subordinate activation layer                                                           |
-| `pixi`              | Project environment authority candidate           | current conda env creation flow, requirements lock/install wrappers, some task orchestration, compatibility exports | repo governance kernel, worktree policy, Docker runtime policy                         | Strongest candidate for authoritative replacement                                                       |
-| `devenv`            | Full Nix-based environment platform               | environment, tasks, services, git hooks, containers, secret loading                                                 | repo governance kernel; should not silently absorb Docker/runtime authority            | Powerful but too large a worldview shift for the current migration stage                                |
-| `devbox`            | Simpler Nix-based shell/service platform          | local shells, scripts, services, `.env` loading, generated devcontainers/dockerfiles/direnv files                   | repo governance kernel, canonical runtime policy                                       | Better than hand-rolled shell bootstrap, but weaker fit than `pixi` for current conda-aligned substrate |
+| Tool                | Best role in this repo                            | Can replace                                                                                       | Must not replace                                                                       | Verdict                                                                                                 |
+| ------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `mise`              | Developer-global tool/runtime projection          | ad hoc tool pinning, selected task wrappers, generated shell/devcontainer helpers                 | canonical host env authority, Python/PATH ownership for the repo, local secrets policy | Useful as an optional projection, not as the repo's upper authority                                     |
+| `direnv` / `.envrc` | Local shell auto-activation and local env loading | shell boilerplate for local `.env` files and optional activation hooks                            | canonical Python environment ownership, shared PATH policy, repo task semantics        | Useful only as a subordinate activation layer                                                           |
+| `pixi`              | Project environment authority                     | prior host-env creation flow, requirements lock/install wrappers, some task orchestration         | repo governance kernel, worktree policy, Docker runtime policy                         | Selected authority; remaining work is residue collapse, not candidate evaluation                        |
+| `devenv`            | Full Nix-based environment platform               | environment, tasks, services, git hooks, containers, secret loading                               | repo governance kernel; should not silently absorb Docker/runtime authority            | Powerful but too large a worldview shift for the current migration stage                                |
+| `devbox`            | Simpler Nix-based shell/service platform          | local shells, scripts, services, `.env` loading, generated devcontainers/dockerfiles/direnv files | repo governance kernel, canonical runtime policy                                       | Better than hand-rolled shell bootstrap, but weaker fit than `pixi` for current conda-aligned substrate |
 
 ---
 
@@ -99,8 +99,8 @@ current conda-oriented baseline.
 
 ### `direnv` / `.envrc`
 
-`direnv` is not an environment authority. It is a shell hook that loads directory-local state. It
-is valuable for untracked local secrets or automatic activation, but if it owns Python or PATH
+`direnv` is not an environment authority. It is a shell hook that loads directory-local state. It is
+valuable for untracked local secrets or automatic activation, but if it owns Python or PATH
 semantics directly then the repo acquires a second control plane.
 
 In this repo, `.envrc` is acceptable only when it does one of two things:
@@ -113,22 +113,20 @@ convergence work is removing.
 
 ### `pixi`
 
-`pixi` is the only evaluated tool that is close to a real authority replacement rather than a
-second surface. It aligns with the repo's current conda-compatible direction while also solving
-several current custom layers at once:
+`pixi` is now the selected environment authority. The repo no longer treats a conda-style external
+env as canonical. Instead, each worktree materializes its own tracked host env under `.pixi/`, while
+`pixi.lock` plus the global pixi package cache preserve reproducibility and parallelism.
 
 - one manifest and one lock model
 - conda plus PyPI resolution
 - multi-environment and multi-platform workspaces
-- export back to `environment.yml` for compatibility
 - tasks that already understand environment selection
 
 This means `pixi` could replace:
 
-- most of the logic in [`requirements_management.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/requirements_management.py)
-- most of the logic in [`install_requirements.py`](../../../scripts/env/install_requirements.py)
-- much of the custom environment-install contract currently encoded via conda plus generated lock
-  files
+- most of the logic in [`installation.py`][ref-6]
+- most of the logic in [`install_requirements.py`][ref-7]
+- much of the custom environment-install contract encoded via conda plus generated lock files
 - part of the task runner surface now spread across [`justfile`](../../../justfile)
 
 `pixi` still must not replace repo governance, branch/worktree semantics, or Docker runtime policy.
@@ -136,10 +134,9 @@ It replaces environment projection and solving, not the repo's `tao` or kernel.
 
 ### `devenv`
 
-`devenv` is elegant and expressive, but it is a bigger replacement than this repo currently needs.
-If promoted to primary authority, it would not just replace local environment setup. It would also
-pull in Nix as a new lower substrate for packages, tasks, services, tests, git hooks, and
-containers.
+`devenv` is elegant and expressive, but it is a bigger replacement than this repo needs. If promoted
+to primary authority, it would not just replace local environment setup. It would also pull in Nix
+as a new lower substrate for packages, tasks, services, tests, git hooks, and containers.
 
 That breadth is powerful, but it also risks violating "if not necessary, do not add entities" by
 turning a current environment convergence problem into a total worldview migration.
@@ -149,7 +146,7 @@ turning a current environment convergence problem into a total worldview migrati
 `devbox` is lighter than `devenv` and has good projection features, especially around isolated
 shells, scripts, services, `.env` loading, and generated outputs. It is a credible replacement for
 shell bootstrap clutter, but it is still fundamentally a Nix-shell platform rather than a
-convergence of the repo's current conda-compatible authority.
+convergence of the repo's current host-env authority.
 
 For this repo, `devbox` is more interesting as a local developer convenience surface than as the
 canonical project environment kernel.
@@ -160,7 +157,7 @@ canonical project environment kernel.
 
 ### Decision
 
-`mise + .envrc` should not become the repo's upper replacement.
+`mise + .envrc` must not become the repo's upper replacement.
 
 Reason:
 
@@ -177,25 +174,26 @@ Reason:
 
 ### Practical Migration Order
 
-1. Keep `manage_host_env.py` as the canonical thin wrapper until a `pixi` pilot proves equivalent
-   or stronger onboarding, repair, and CI flows.
-1. Build a `pixi` pilot that covers:
-
-   - Python + non-Python tool bootstrap
-   - lock discipline
-   - multi-environment tasks
-   - `environment.yml` export compatibility
-   - shell activation
-
-1. If the pilot passes, retire repo-owned requirements install logic and collapse `just` env/task
-   wrappers around `pixi run`.
+1. Keep `manage_host_env.py` as the canonical thin wrapper over `pixi` until any remaining residue
+   is collapsed into native pixi tasks or retired.
+1. Remove obsolete conda assumptions from docs, checks, and bootstrap flows.
+1. Evaluate whether the current requirements-sync wrapper can be collapsed further into pixi-native
+   dependency surfaces without creating a second SSOT.
 
 ---
 
 ## Current Working Rule
 
-Until a `pixi` migration is proven:
+Current working rule:
 
-- current host env contract remains authoritative
-- retired bootstrap recipe surfaces must not be reintroduced
+- the pixi-backed host env contract is authoritative
+- retired conda bootstrap surfaces must not be reintroduced
 - `mise` and `.envrc` must not be introduced as a second authority plane
+
+[ref-1]: ../archive/eco-004-architecture-map-and-progress-ledger.md
+[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/host_env/runtime/reconciliation.py
+[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/host_env/__main__.py
+[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/__main__.py
+[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/runtime/installation.py
+[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/runtime/installation.py
+[ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/__main__.py

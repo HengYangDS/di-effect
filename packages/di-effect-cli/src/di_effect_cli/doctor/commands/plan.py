@@ -9,39 +9,29 @@ Boundary: Does not implement plan inspection logic.
 # Imports
 # ============================================================================
 
-from typing import Any
 from typing import Optional
 
-import di_effect_cli.doctor.formatters as formatters
-import di_effect_cli.doctor.output_writers as output_writers
-import di_effect_cli.doctor.plans as plans
-import di_effect_cli.doctor.scripts as scripts
+import di_effect_cli.doctor.output.formatters as formatters
+import di_effect_cli.doctor.output.writers as output_writers
+import di_effect_cli.doctor.runtime.command_support as command_support
+import di_effect_cli.doctor.runtime.plans as plans
 from di_effect_cli.console import rich_print
-from di_effect_cli.doctor.serializers import emit_json
-from di_effect_cli.doctor.serializers import json_line
-from di_effect_tooling.cli.presentation import render_report_payload
-from di_effect_tooling.cli.presentation import section_payload
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'register_plan_command',
-]
+from di_effect_cli.doctor.output.serializers import emit_json
+from di_effect_cli.doctor.output.serializers import json_line
+from di_effect_tooling.cli.reporting.presentation import render_report_payload
+from di_effect_tooling.cli.reporting.presentation import section_payload
+from di_effect_tooling.cli.runtime_support.contracts.surface import json_option
+from di_effect_tooling.cli.runtime_support.contracts.surface import strict_option
+from di_effect_tooling.cli.runtime_support.typing.typer import TyperApp
+from di_effect_tooling.cli.runtime_support.typing.typer import TyperModule
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def register_plan_command(doctor: Any, typer: Any) -> None:  # noqa: C901
-    """Register the plan command with the doctor CLI.
-
-    Args:
-        doctor (Any): Typer app for doctor commands.
-        typer (Any): Typer module for CLI options.
-    """
+def register_plan_command(doctor: TyperApp, typer: TyperModule) -> None:  # noqa: C901
+    """Register the plan command with the doctor CLI."""
     factory_option = typer.Option(
         None,
         '--factory',
@@ -52,10 +42,9 @@ def register_plan_command(doctor: Any, typer: Any) -> None:  # noqa: C901
         '--import',
         help='Read plan cache snapshot JSON from a file (use "-" for stdin).',
     )
-    json_output_option = typer.Option(
-        False,
-        '--json',
-        help='Emit plan cache snapshot as JSON',
+    json_output_option = json_option(
+        typer_module=typer,
+        help_text='Emit plan cache snapshot as JSON',
     )
     limit_option = typer.Option(
         None,
@@ -82,11 +71,10 @@ def register_plan_command(doctor: Any, typer: Any) -> None:  # noqa: C901
         '--export',
         help='Write plan cache snapshot JSON to a file (use "-" for stdout).',
     )
-    strict_option = typer.Option(
-        False,
-        '--strict',
-        '--check',
-        help='Exit non-zero when any plan is incompatible.',
+    strict_option_value = strict_option(
+        typer_module=typer,
+        flags=('--strict', '--check'),
+        help_text='Exit non-zero when any plan is incompatible.',
     )
 
     @doctor.command('plan')
@@ -99,7 +87,7 @@ def register_plan_command(doctor: Any, typer: Any) -> None:  # noqa: C901
         prune: bool = prune_option,
         prune_strict: bool = prune_strict_option,
         export_path: Optional[str] = export_path_option,
-        strict: bool = strict_option,
+        strict: bool = strict_option_value,
     ) -> None:
         if import_path:
             if factory or prune or prune_strict:
@@ -109,7 +97,7 @@ def register_plan_command(doctor: Any, typer: Any) -> None:  # noqa: C901
             except ValueError as exc:
                 raise typer.BadParameter(str(exc)) from exc
         else:
-            injector = scripts.load_injector(factory)
+            injector = command_support.load_injector(factory)
             if prune_strict:
                 prune = True
             pruned = None
@@ -119,6 +107,9 @@ def register_plan_command(doctor: Any, typer: Any) -> None:  # noqa: C901
             if pruned is not None:
                 snapshot['pruned'] = pruned
         all_plans = list(snapshot.get('plans', []))
+        incompatible_count = sum(
+            1 for plan_item in all_plans if not plan_item.get('compatible', True)
+        )
         try:
             plans_list = plans.filter_plans(all_plans, plan_filter)
         except ValueError as exc:
@@ -137,15 +128,12 @@ def register_plan_command(doctor: Any, typer: Any) -> None:  # noqa: C901
         if json_output:
             if not skip_output:
                 emit_json(snapshot)
-            if strict and plans.has_incompatible_plans(all_plans):
+            if strict and incompatible_count:
                 raise typer.Exit(code=1)
             return
         if not skip_output:
             rich_print(formatters.format_plan_snapshot(snapshot))
-        if strict and plans.has_incompatible_plans(all_plans):
-            incompatible_count = len(
-                [plan_item for plan_item in all_plans if not plan_item.get('compatible', True)]
-            )
+        if strict and incompatible_count:
             rich_print(
                 render_report_payload(
                     'Plan Cache Check Failed',

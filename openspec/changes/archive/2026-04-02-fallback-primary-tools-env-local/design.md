@@ -7,7 +7,7 @@
 The repository's linked-worktree workflow intentionally keeps the primary checkout as the local
 coordination root while task worktrees isolate tracked code changes. The machine-local tools env is
 normally maintained only once under the primary checkout, but the generic repo env helpers do not
-currently reuse that file when a task worktree lacks its own local overlay.
+reuse that file when a task worktree lacks its own local overlay.
 
 ---
 
@@ -36,8 +36,8 @@ currently reuse that file when a task worktree lacks its own local overlay.
 
 - Repo-local extensions retained:
 
-  - `di_effect_tooling.repo.worktree_runtime.list_git_worktrees()` remains the canonical repo-local
-    helper for discovering the primary checkout
+  - `di_effect_tooling.repo.task_worktree.runtime.list_git_worktrees()` remains the canonical
+    repo-local helper for discovering the primary checkout
   - repo env helpers remain the canonical package-owned surface for env file selection and loading
 
 - Rejected parallel workflow:
@@ -51,8 +51,8 @@ currently reuse that file when a task worktree lacks its own local overlay.
 
 - Resolve the primary fallback only when the current worktree lacks its own `.env.tools.local`.
 - Reuse existing worktree discovery instead of inventing another primary-root detector.
-- Keep the fallback generic in `di_effect_tooling.repo.env` so MCP template rendering and other
-  repo env consumers inherit the same behavior automatically.
+- Keep the fallback generic in `di_effect_tooling.repo.support.env` so MCP template rendering and
+  other repo env consumers inherit the same behavior automatically.
 
 ---
 

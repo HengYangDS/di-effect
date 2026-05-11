@@ -9,7 +9,8 @@ Date: 2026-04-14
 - **Last Updated**: 2026-03-27
 - **Reference map**: [Framework Overview](framework-overview.md)
 - **Back**: [Framework Overview](framework-overview.md)
-- **Purpose**: Detailed onboarding, runnable examples, FAQ, and appendix material extracted from the top-level overview.
+- **Purpose**: Detailed onboarding, runnable examples, FAQ, and appendix material extracted from the
+  top-level overview.
 
 ---
 
@@ -117,17 +118,16 @@ Moved to [Examples and FAQ Appendix](#examples-and-faq-appendix).
 #### Deepen Understanding
 
 1. **Architecture**: Read [Architecture Layers and DSL](architecture-layers.md) and
-   [Module Dependencies and Extensions](architecture-layers/module-dependencies-and-extensions.md). Focus: five-layer
-   architecture,
-   three-tier concurrency model, DependencyGraph algorithms.
+   [Module Dependencies and Extensions][ref-1]. Focus: five-layer architecture, three-tier
+   concurrency model, DependencyGraph algorithms.
 1. **Type system**: Read [Core Type System Specification](type-system.md) and
-   [Supporting Types](type-system/computation-injector-and-supporting-types.md). Focus: Monad law validation, generic
-   constraints, variance rules.
+   [Supporting Types](type-system/computation-injector-and-supporting-types.md). Focus: Monad law
+   validation, generic constraints, variance rules.
 1. **Implementation**: Read
    [Core Type Implementation](implementation-reference/core-type-implementation.md) +
-   [Dependency Injection System Implementation](implementation-reference/dependency-injection-system-implementation.md) + [Utility
-   Implementations](implementation-reference/utility-implementations.md).
-   Focus: core algorithms, optimization techniques, edge case handling.
+   [Dependency Injection System Implementation][ref-2] +
+   [Utility Implementations](implementation-reference/utility-implementations.md). Focus: core
+   algorithms, optimization techniques, edge case handling.
 
 #### Implementation Guide
 
@@ -157,8 +157,9 @@ Development happens in the `di-effect` monorepo. Clone the repo and enter it, th
 
 Canonical development commands: [ENV-01](../guides/reference/runbook-registry.md),
 [ENV-03](../guides/reference/runbook-registry.md),
-[ENV-12](../guides/reference/runbook-registry.md), [RUN-10](../guides/reference/runbook-registry.md),
-and [RUN-90](../guides/reference/runbook-registry.md).
+[ENV-12](../guides/reference/runbook-registry.md),
+[RUN-10](../guides/reference/runbook-registry.md), and
+[RUN-90](../guides/reference/runbook-registry.md).
 
 ```bash
 ## Reconcile the canonical host env
@@ -194,10 +195,10 @@ Moved to [Examples and FAQ Appendix](#examples-and-faq-appendix).
 
 ### Example Scripts (runnable)
 
-- [`examples/foundations/injector_basics.py`](../../examples/foundations/injector_basics.py):
-  minimal sync Injector flow.
-- [`examples/foundations/injector_async.py`](../../examples/foundations/injector_async.py):
-  AsyncInjector concurrency example.
+- [`examples/foundations/dependency_injection/injector_basics.py`][ref-3]: minimal sync Injector
+  flow.
+- [`examples/foundations/dependency_injection/injector_async.py`][ref-4]: AsyncInjector concurrency
+  example.
 - Full list: [Examples Index](../../examples/README.md).
 
 #### Web App - FastAPI + AsyncInjector
@@ -205,7 +206,7 @@ Moved to [Examples and FAQ Appendix](#examples-and-faq-appendix).
 ```python
 from typing import Any
 from fastapi import FastAPI
-from di_effect_core.injector.asyncio import AsyncInjector
+from di_effect_core.injector.variants.asyncio import AsyncInjector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.registry.scope import Scope
@@ -318,7 +319,7 @@ within core Redis commands.
 from typing import Any
 import pytest
 from unittest.mock import AsyncMock
-from di_effect_core.injector.asyncio import AsyncInjector
+from di_effect_core.injector.variants.asyncio import AsyncInjector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
 
@@ -380,7 +381,7 @@ async def test_get_user_orders() -> Any:
 #### Circular Dependency Handling - Lazy[T]
 
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 
@@ -437,7 +438,7 @@ from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
-from di_effect_core.injector.threading import ThreadSafeInjector
+from di_effect_core.injector.variants.threading import ThreadSafeInjector
 
 
 class PostgresDB:
@@ -488,8 +489,7 @@ for t in threads:
 
 For minimal application code with strong testability and deterministic behavior:
 
-- Patterns SSOT:
-  [Application-Layer Minimization Patterns - SSOT](../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot)
+- Patterns SSOT: [Application-Layer Minimization Patterns - SSOT][ref-5]
 - Canonical examples:
   [Core Code Examples - Application Patterns](../guides/usage/application-patterns.md)
 
@@ -554,7 +554,8 @@ class ANoCycle:
 
 #### How large is the overhead?
 
-- **DI resolution**: baseline (not compiled), targets in [Benchmark Guide](../guides/perf/benchmarks.md) (compiled)
+- **DI resolution**: baseline (not compiled), targets in
+  [Benchmark Guide](../guides/perf/benchmarks.md) (compiled)
 - **Compilation cost**: one-time and low (depends on dependency graph size)
 - **Effect cost**: in-memory scale (linear to chain length); measure with performance-target micro
   measurements
@@ -566,9 +567,9 @@ class ANoCycle:
 
 ```python
 ## Enable tracing via hooks (extension-only)
-from di_effect_core.hooks import get_global_hooks
-from di_effect_adapters.observability.plugins.opentelemetry import OpenTelemetryPlugin
-from di_effect_core.injector import Injector
+from di_effect_core.hooks.core import get_global_hooks
+from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
+from di_effect_core.injector.variants.core import Injector
 
 get_global_hooks().register(OpenTelemetryPlugin())
 injector = Injector()
@@ -589,32 +590,25 @@ mermaid = injector.dependency_graph.to_mermaid()
 #### Which Python versions are supported?
 
 - **Supported versions**: Python 3.6-3.13 (via
-  [compat modules](../../packages/di-effect-compat/src/di_effect_compat/))
-- **compat modules** ([`di_effect_compat`](../../packages/di-effect-compat/src/di_effect_compat/)
+  [python portability modules](../../packages/di-effect-compat/src/di_effect_compat/))
+- **python portability modules**
+  ([`di_effect_compat`](../../packages/di-effect-compat/src/di_effect_compat/)
 
   - metadata):
 
-- `cache`, `cached_property` ->
-  [`di_effect_compat.cache`](../../packages/di-effect-compat/src/di_effect_compat/cache.py)
-- `singledispatchmethod` ->
-  [`di_effect_compat.dispatch`](../../packages/di-effect-compat/src/di_effect_compat/dispatch.py)
-- `asynccontextmanager`, `nullcontext` ->
-  [`di_effect_compat.contextlib`](../../packages/di-effect-compat/src/di_effect_compat/contextlib.py)
-- `importlib.metadata` ->
-  [`di_effect_compat.metadata`](../../packages/di-effect-compat/src/di_effect_compat/metadata.py)
-- `importlib.resources` ->
-  [`di_effect_compat.resources`](../../packages/di-effect-compat/src/di_effect_compat/resources.py)
+- `cache`, `cached_property` -> [`di_effect_compat.runtime.cache`][ref-6]
+- `singledispatchmethod` -> [`di_effect_compat.runtime.dispatch`][ref-7]
+- `asynccontextmanager`, `nullcontext` -> [`di_effect_compat.stdlib.contextlib`][ref-8]
+- `importlib.metadata` -> [`di_effect_compat.packaging.distribution`][ref-9]
+- `importlib.resources` -> [`di_effect_compat.packaging.resources`][ref-10]
 
 **Continued**:
 
-- `zoneinfo` ->
-  [`di_effect_compat.zoneinfo`](../../packages/di-effect-compat/src/di_effect_compat/zoneinfo.py)
-- `tomllib` ->
-  [`di_effect_compat.toml`](../../packages/di-effect-compat/src/di_effect_compat/toml.py)
+- `zoneinfo` -> [`di_effect_compat.stdlib.zoneinfo`][ref-11]
+- `tomllib` -> [`di_effect_compat.packaging.toml`][ref-12]
 - **Notes**:
 - `graphlib` uses stdlib import path (older versions depend on graphlib_backport)
-- [`asyncio.to_thread`](../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py)
-  uses a local shim (not in compat modules)
+- [`run_sync_callable`][ref-13] uses a repo-owned core helper (not a compat shim surface)
 - Typing extensions always come from `typing_extensions`
   ([ADR-009](../adr/accepted/adr-009-type-variable-management.md))
 - **Type checking**: [RUN-90](../guides/reference/runbook-registry.md#code-quality-local) passes
@@ -628,7 +622,7 @@ mermaid = injector.dependency_graph.to_mermaid()
 ## Step 1: Create injector
 from typing import Any
 from di_effect_core.runtime.di import di
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 
@@ -678,8 +672,7 @@ in tests; prefer `fold` or combinators (`map`/`flat_map`/`or_else`) in business 
 
 - [ADR-001](../adr/accepted/adr-001-immutability.md) - Core Data Structure Immutability
 - [ADR-002](../adr/accepted/adr-002-effect-five-layer.md) - Five-Layer Effect Architecture
-- [ADR-003](../adr/accepted/adr-003-effect-standardization.md) - Core Effect Type
-  Standardization
+- [ADR-003](../adr/accepted/adr-003-effect-standardization.md) - Core Effect Type Standardization
 
 **Concurrency model**:
 
@@ -694,8 +687,7 @@ in tests; prefer `fold` or combinators (`map`/`flat_map`/`or_else`) in business 
 
 **Dependency integration**:
 
-- [ADR-007](../adr/accepted/adr-007-exceptions-implementation.md) - Framework Exceptions
-  Taxonomy
+- [ADR-007](../adr/accepted/adr-007-exceptions-implementation.md) - Framework Exceptions Taxonomy
 - [ADR-008](../adr/accepted/adr-008-backports-integration.md) - Backports Integration
 
 ---
@@ -735,3 +727,17 @@ This document is split into focused sections:
 - [Glossary](#glossary)
 
 For cross-links and navigation, use the section index above.
+
+[ref-1]: architecture-layers/module-dependencies-and-extensions.md
+[ref-10]: ../../packages/di-effect-compat/src/di_effect_compat/packaging/resources.py
+[ref-11]: ../../packages/di-effect-compat/src/di_effect_compat/stdlib/zoneinfo.py
+[ref-12]: ../../packages/di-effect-compat/src/di_effect_compat/packaging/toml.py
+[ref-13]: ../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py
+[ref-2]: implementation-reference/dependency-injection-system-implementation.md
+[ref-3]: ../../examples/foundations/dependency_injection/injector_basics.py
+[ref-4]: ../../examples/foundations/dependency_injection/injector_async.py
+[ref-5]: ../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
+[ref-6]: ../../packages/di-effect-compat/src/di_effect_compat/runtime/cache.py
+[ref-7]: ../../packages/di-effect-compat/src/di_effect_compat/runtime/dispatch.py
+[ref-8]: ../../packages/di-effect-compat/src/di_effect_compat/stdlib/contextlib.py
+[ref-9]: ../../packages/di-effect-compat/src/di_effect_compat/packaging/distribution.py

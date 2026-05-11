@@ -1,59 +1,22 @@
-[project]
-name = "di-effect"
-version = "0.4.0"
-description = "Transition to Pixi as the authoritative environment substrate"
-authors = ["Coordinator <coordinator@di-effect.local>"]
-channels = ["conda-forge"]
-platforms = ["linux-64", "osx-arm64", "osx-64", "win-64"]
+# ==============================================================================
+# Pixi Workspace Manifest
+# ==============================================================================
 
-[dependencies]
+[workspace]
+name = "di-effect"
+channels = ["conda-forge"]
+platforms = [
+  "linux-64",
+  "linux-aarch64",
+  "osx-64",
+  "osx-arm64",
+  "win-64",
+]
+
+[feature.host.dependencies]
 python = "3.12.*"
 pip = "*"
-uv = "*"
-micromamba = "*"
-just = "*"
-docker-compose = "*"
-pre-commit = "*"
-ruff = "0.15.1"
-mypy = "0.991"
-pytest = ">=6.0"
-pytest-cov = ">=2.10"
-pytest-env = ">=0.6"
-pytest-xdist = ">=2.5"
-pytest-timeout = ">=1.4"
-faker = ">=8.0.0,<15.0.0"
-mypy-extensions = "<1.0"
-tox = ">=4"
-ty = "0.0.29"
-rust-just = "1.46.0"
-mdformat = "0.7.22"
-mdformat-gfm = "0.4.1"
-mdformat-frontmatter = "2.0.10"
-mdformat-black = "0.1.1"
-codespell = "2.4.1"
-myst-parser = "2.0.0"
-pydoclint = "0.8.3"
-import-linter = "2.10"
-deptry = "0.25.1"
-grimp = "3.14"
-pylint = "4.0.5"
-bandit = "1.9.3"
-pip-audit = "2.10.0"
-pydeps = "3.0.2"
-pyan3 = "1.2.0"
-docformatter = "1.7.5"
-pyrsistent = "0.20.0"
-typing-extensions = "4.15.0"
-
-[tasks]
-check = "just check"
-policy = "just policy"
-lint = "just lint"
-test = "just test"
-format = "just format"
-doctor = "just host-env-doctor"
-apply = "just host-env-apply"
 
 [environments]
-default = ["python", "pip", "uv", "just", "docker-compose", "pre-commit", "ruff", "mypy", "pytest"]
-dev = ["python", "pip", "uv", "just", "docker-compose", "pre-commit", "ruff", "mypy", "pytest", "tox", "ty", "mdformat", "pydoclint", "deptry"]
+default = { features = ["host"], no-default-feature = true }
+di-effect = { features = ["host"], no-default-feature = true }

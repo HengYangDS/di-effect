@@ -1,12 +1,20 @@
 """Tests for metrics aggregation."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 import pytest
 
-from di_effect_core.injector.config import ResolutionMetrics
 from di_effect_core.injector.metrics import MetricsAggregator
+from di_effect_core.injector.resolution_metrics import ResolutionMetrics
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
-def test_metrics_aggregator_empty_raises():
+def test_metrics_aggregator_empty_raises() -> None:
     """Verify summary() raises when no metrics recorded."""
     aggregator = MetricsAggregator()
 
@@ -14,7 +22,7 @@ def test_metrics_aggregator_empty_raises():
         aggregator.summary()
 
 
-def test_metrics_aggregator_single_metric():
+def test_metrics_aggregator_single_metric() -> None:
     """Verify aggregation with single metric."""
     aggregator = MetricsAggregator()
 
@@ -52,7 +60,7 @@ def test_metrics_aggregator_single_metric():
     assert summary.p99_resolution_time_ms == 10.5
 
 
-def test_metrics_aggregator_multiple_metrics():
+def test_metrics_aggregator_multiple_metrics() -> None:
     """Verify aggregation with multiple metrics."""
     aggregator = MetricsAggregator()
 
@@ -150,7 +158,7 @@ def test_metrics_aggregator_multiple_metrics():
     assert summary.p99_resolution_time_ms == pytest.approx(19.6, rel=1e-6)  # 10 + 0.99*(20-10)
 
 
-def test_metrics_aggregator_count():
+def test_metrics_aggregator_count() -> None:
     """Verify count() returns number of recorded metrics."""
     aggregator = MetricsAggregator()
 
@@ -179,7 +187,7 @@ def test_metrics_aggregator_count():
     assert aggregator.count() == 2
 
 
-def test_metrics_aggregator_reset():
+def test_metrics_aggregator_reset() -> None:
     """Verify reset() clears recorded metrics."""
     aggregator = MetricsAggregator()
 
@@ -201,7 +209,7 @@ def test_metrics_aggregator_reset():
         aggregator.summary()
 
 
-def test_aggregated_metrics_to_dict():
+def test_aggregated_metrics_to_dict() -> None:
     """Verify AggregatedMetrics serialization."""
     aggregator = MetricsAggregator()
 
@@ -241,7 +249,7 @@ def test_aggregated_metrics_to_dict():
     assert data['p99_resolution_time_ms'] == 5.0
 
 
-def test_metrics_aggregator_zero_cache_operations():
+def test_metrics_aggregator_zero_cache_operations() -> None:
     """Verify avg_cache_hit_rate handles zero cache operations."""
     aggregator = MetricsAggregator()
 
@@ -260,7 +268,7 @@ def test_metrics_aggregator_zero_cache_operations():
     assert summary.avg_cache_hit_rate == 0.0
 
 
-def test_percentile_edge_cases():
+def test_percentile_edge_cases() -> None:
     """Verify percentile calculation edge cases."""
     from di_effect_core.injector.metrics import _percentile
 

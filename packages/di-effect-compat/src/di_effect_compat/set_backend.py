@@ -9,60 +9,60 @@ Boundary: No business logic or persistence policy.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from importlib import import_module
-from typing import AbstractSet
-from typing import Any
-from typing import Iterable
+from typing import Iterator
 from typing import Optional
 from typing import TypeVar
 from typing import cast
 
-# ============================================================================
-# Exports
-# ============================================================================
+from typing_extensions import Protocol
 
-__all__ = [
-    'PSet',
-    'pset',
-    'to_pset',
-]
+from di_effect_compat.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
 TSet = TypeVar('TSet')
-PSet = AbstractSet
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
+class PSet(Protocol[TSet]):
+    """Persistent set protocol used by core graph structures."""
+
+    def add(self, value: TSet) -> 'PSet[TSet]':
+        """Return a new persistent set with value added."""
+        ...
+
+    def __contains__(self, value: object) -> bool:
+        """Return whether value exists in the set."""
+        ...
+
+    def __iter__(self) -> Iterator[TSet]:
+        """Iterate values."""
+        ...
+
+    def __len__(self) -> int:
+        """Return set size."""
+        ...
+
+
 def pset(value: Optional[Iterable[TSet]] = None) -> PSet[TSet]:
-    """Return a persistent set from an optional iterable.
-
-    Args:
-        value (Optional[Iterable[TSet]]): Optional iterable to convert.
-
-    Returns:
-        PSet[TSet]: Persistent set with the provided contents.
-    """
+    """Return a persistent set from an optional iterable."""
     if value is None:
         return cast(PSet[TSet], _pset())
     return cast(PSet[TSet], _pset(value))
 
 
-def to_pset(value: Optional[Iterable[TSet]] = None) -> PSet[TSet]:
-    """Return ``value`` as a persistent set.
-
-    Args:
-        value (Optional[Iterable[TSet]]): Optional iterable to convert.
-
-    Returns:
-        PSet[TSet]: Persistent set with the provided contents.
-    """
-    return pset(value)
+def to_pset(value: Optional[Iterable[TSet]]) -> PSet[TSet]:
+    """Convert an optional iterable into a persistent set."""
+    if value is None:
+        return cast(PSet[TSet], _pset())
+    return cast(PSet[TSet], _pset(value))
 
 
 # ============================================================================
@@ -70,17 +70,10 @@ def to_pset(value: Optional[Iterable[TSet]] = None) -> PSet[TSet]:
 # ============================================================================
 
 
-def _load_pyrsistent() -> Any:
-    """Import pyrsistent or raise an explicit ImportError.
-
-    Returns:
-        Any: Imported pyrsistent module.
-
-    Raises:
-        ImportError: If pyrsistent is not installed.
-    """
+def _load_pyrsistent() -> DynamicValue:
+    """Import pyrsistent or raise an explicit ImportError."""
     try:
-        return cast(Any, import_module('pyrsistent'))
+        return cast(DynamicValue, import_module('pyrsistent'))
     except ImportError as exc:
         raise ImportError(
             'pyrsistent is required by di_effect_compat.set_backend; '

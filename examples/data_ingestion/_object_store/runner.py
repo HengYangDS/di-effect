@@ -8,8 +8,8 @@ import tempfile
 from pathlib import Path
 from typing import Dict
 
-from di_effect_data.io_runtime import run_pipeline_with_io
-from di_effect_data.pipeline.plan import export_mermaid
+from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
+from di_effect_data.pipeline.plan.render import export_mermaid
 from examples.data_ingestion._object_store.constants import FTP_OBJECT_KEY
 from examples.data_ingestion._object_store.constants import OSS_OBJECT_KEY
 from examples.data_ingestion._object_store.constants import S3_BUCKET

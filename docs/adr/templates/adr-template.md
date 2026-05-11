@@ -1,9 +1,4 @@
----
-Status: stable
-Date: 2026-04-14
----
-
-# ADR-XXX: [English Title]
+# ADR-0000: [English Title]
 
 - **Decision Makers**: Architecture Committee | Tech Lead
 - **Priority**: P0 | P1 | P2
@@ -52,7 +47,7 @@ Trigger checklist (create an ADR if any apply):
 
 - Core semantics or boundary change (Result/Effect/Computation/Injector)
 - Public API change or new error type
-- Compatibility boundary change (compat/stdlib/extensions)
+- Python-portability boundary change (di-effect-compat/stdlib/extensions)
 - Performance budget or observability contract change
 - New extension DSL or adapter contract
 
@@ -124,13 +119,13 @@ budgets apply; do not duplicate target values here.
 
 ## Constraints
 
-- **Compatibility**: \[Python version range; CI matrix is the SSOT in [`tox.ini`](../../../tox.ini) `envlist`\]
+- **Compatibility**: \[Python version range; CI matrix is the SSOT in [`tox.ini`](../../../tox.ini)
+  `envlist`\]
 - **Backports**: \[Allowed/not allowed, e.g., `typing_extensions`\]
-- **Project Standard**: \[e.g., di_effect_compat.attrs.frozen, no dataclasses; see
-  [Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)\]
-- **Dependency Versions**: \[Minimums + key dependencies; pins/ranges are SSOT in [`pyproject.toml`](../../../pyproject.toml)
-  and lock files\]
+- **Project Standard**: \[e.g., di_effect_compat.runtime.attrs.frozen, no dataclasses; see
+  [Guidelines: Context + Rationale (Docs Mirror)][ref-1]\]
+- **Dependency Versions**: \[Minimums + key dependencies; pins/ranges are SSOT in
+  [`pyproject.toml`](../../../pyproject.toml) and lock files\]
 - **Version Policy**: [Old versions pinned, newer versions use ranges; see dependency constraints]
 - **SSOT**: [Dependencies/compatibility/versions/CI only referenced here, not duplicated]
 
@@ -294,7 +289,8 @@ Remove this section if not applicable.
 - **Fast path**: [High-performance backend; optional dependency or C extension]
 - **Fallback path**: [Auto-degrade when no extension/no wheels/CI constraints]
 - **Unified interface**: [MapBackend or equivalent abstraction with consistent semantics]
-- **Dependency policy**: [Default uses fallback; extras enable fast path; versions per Constraints]
+- **Dependency policy**: \[Default uses fallback; extras enable fast path; versions per
+  Constraints\]
 - **Selection rule**: [Feature detection, caching, or explicit configuration for backend choice]
 
 ---
@@ -352,8 +348,8 @@ Remove this section if scoring is not needed.
 
 ## References
 
-- **ADR-XXX**: [Relation/Dependency note]
-- **Official documentation**: TBD
+- **ADR-0000**: [Relation/Dependency note]
+- **Official documentation**: [Canonical reference link]
 
 ---
 
@@ -414,3 +410,5 @@ only (X.Y); roll patch-level fixes into the minor entry. Use `YYYY-MM-DD` in the
 | 2.1     | YYYY-MM-DD | Consolidation and consistency rollup |
 | 2.0     | YYYY-MM-DD | Major upgrade/restructure            |
 | 1.0     | YYYY-MM-DD | Initial version                      |
+
+[ref-1]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

@@ -1,0 +1,245 @@
+"""Tests for di_effect_tooling.repo.task_closeout.closeout."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import shutil
+from pathlib import Path
+
+import pytest
+
+import di_effect_tooling.repo.task_closeout.audit as audit_module
+import di_effect_tooling.repo.task_closeout.closeout as closeout_module
+from di_effect_tooling.repo.task_closeout.audit import TaskCloseoutAuditEntry
+from tests.unit.di_effect_tooling.repo.task_support import add_task_worktree
+from tests.unit.di_effect_tooling.repo.task_support import create_task_branch
+from tests.unit.di_effect_tooling.repo.task_support import init_repo
+from tests.unit.di_effect_tooling.repo.task_support import run_git
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_closeout_task_branch_retires_landed_clean_worktree(tmp_path: Path) -> None:
+    repo = init_repo(tmp_path)
+    create_task_branch(repo)
+    task_worktree = add_task_worktree(repo, tmp_path)
+    run_git(repo, 'merge', '--ff-only', 'task/demo')
+    archive_root = tmp_path / 'archive'
+
+    result = closeout_module.closeout_task_branch(
+        repo,
+        branch_name='demo',
+        archive_root=archive_root,
+        delete=True,
+    )
+
+    assert result.integration_result is None
+    assert result.retirement_result is not None
+    assert result.archive_result is None
+    assert not task_worktree.exists()
+    deleted_ref = run_git(repo, 'rev-parse', '--verify', 'refs/heads/task/demo', check=False)
+    assert deleted_ref.returncode != 0
+
+
+def test_closeout_task_branch_preserves_landed_dirty_worktree(tmp_path: Path) -> None:
+    repo = init_repo(tmp_path)
+    create_task_branch(repo)
+    task_worktree = add_task_worktree(repo, tmp_path)
+    run_git(repo, 'merge', '--ff-only', 'task/demo')
+    archive_root = tmp_path / 'archive'
+    (task_worktree / 'README.md').write_text('dirty\n', encoding='utf-8')
+
+    result = closeout_module.closeout_task_branch(
+        repo,
+        branch_name='demo',
+        archive_root=archive_root,
+        delete=True,
+    )
+
+    assert result.integration_result is None
+    assert result.retirement_result is not None
+    assert result.archive_result is None
+    assert result.preserved_branch.startswith('task/demo-handoff-')
+    assert result.preserved_worktree_path is not None
+    assert result.preserved_worktree_path.exists()
+    assert result.retirement_result.archive_result.archive_root == archive_root.resolve()
+    assert result.scope is not None
+    assert result.scope.tracked_paths == ('README.md',)
+    assert (result.preserved_worktree_path / 'README.md').read_text(encoding='utf-8') == 'dirty\n'
+    assert not task_worktree.exists()
+    deleted_ref = run_git(repo, 'rev-parse', '--verify', 'refs/heads/task/demo', check=False)
+    assert deleted_ref.returncode != 0
+    preserved_ref = run_git(repo, 'rev-parse', '--verify', result.preserved_branch, check=False)
+    assert preserved_ref.returncode == 0
+
+
+def test_closeout_task_branch_prunes_stale_worktree_metadata_before_archiving(
+    tmp_path: Path,
+) -> None:
+    repo = init_repo(tmp_path)
+    create_task_branch(repo)
+    task_worktree = add_task_worktree(repo, tmp_path)
+    run_git(repo, 'merge', '--ff-only', 'task/demo')
+    archive_root = tmp_path / 'archive'
+    shutil.rmtree(task_worktree)
+
+    result = closeout_module.closeout_task_branch(
+        repo,
+        branch_name='demo',
+        archive_root=archive_root,
+        delete=True,
+    )
+
+    assert result.integration_result is None
+    assert result.retirement_result is None
+    assert result.archive_result is not None
+    deleted_ref = run_git(repo, 'rev-parse', '--verify', 'refs/heads/task/demo', check=False)
+    assert deleted_ref.returncode != 0
+
+
+def test_closeout_task_branch_integrates_and_retires_clean_unlanded_worktree(
+    tmp_path: Path,
+) -> None:
+    repo = init_repo(tmp_path)
+    create_task_branch(repo)
+    task_worktree = add_task_worktree(repo, tmp_path)
+    archive_root = tmp_path / 'archive'
+
+    result = closeout_module.closeout_task_branch(
+        repo,
+        branch_name='demo',
+        archive_root=archive_root,
+        delete=True,
+    )
+
+    assert result.integration_result is not None
+    assert result.retirement_result is not None
+    assert result.archive_result is None
+    assert result.primary_status.expected_branch == 'dev'
+    assert len(result.integration_result.replayed_commits) == 1
+    assert result.integration_result.integration_worktree_path.exists()
+    assert not task_worktree.exists()
+    assert (repo / 'README.md').read_text(encoding='utf-8') == 'task branch\n'
+    deleted_ref = run_git(repo, 'rev-parse', '--verify', 'refs/heads/task/demo', check=False)
+    assert deleted_ref.returncode != 0
+
+
+def test_closeout_task_branch_archive_landed_ref_only_branch(tmp_path: Path) -> None:
+    repo = init_repo(tmp_path)
+    create_task_branch(repo)
+    task_head = run_git(repo, 'rev-parse', 'task/demo').stdout.strip()
+    run_git(repo, 'cherry-pick', task_head)
+    archive_root = tmp_path / 'archive'
+
+    result = closeout_module.closeout_task_branch(
+        repo,
+        branch_name='demo',
+        archive_root=archive_root,
+        delete=True,
+    )
+
+    assert result.integration_result is None
+    assert result.retirement_result is None
+    assert result.archive_result is not None
+    deleted_ref = run_git(repo, 'rev-parse', '--verify', 'refs/heads/task/demo', check=False)
+    assert deleted_ref.returncode != 0
+
+
+def test_closeout_task_branch_rejects_current_target_worktree(tmp_path: Path) -> None:
+    repo = init_repo(tmp_path)
+    create_task_branch(repo)
+    task_worktree = add_task_worktree(repo, tmp_path)
+    run_git(repo, 'merge', '--ff-only', 'task/demo')
+
+    with pytest.raises(
+        RuntimeError, match='must run from the primary checkout or another linked worktree'
+    ):
+        closeout_module.closeout_task_branch(
+            repo,
+            branch_name='demo',
+            current_root=task_worktree,
+        )
+
+
+def test_closeout_task_branch_rejects_manual_review_candidate(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    repo = init_repo(tmp_path)
+    create_task_branch(repo)
+    add_task_worktree(repo, tmp_path)
+    monkeypatch.setattr(
+        audit_module,
+        '_branch_divergence_counts',
+        lambda *args, **kwargs: (16, 51),
+    )
+
+    with pytest.raises(RuntimeError, match='requires manual review before closeout'):
+        closeout_module.closeout_task_branch(
+            repo,
+            branch_name='demo',
+        )
+
+
+def test_record_closeout_execution_transition_forwards_resolved_transitions(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    primary = tmp_path / 'repo'
+    worktree = tmp_path / 'repo-task-demo'
+    calls = {}
+    transitions = [
+        {
+            'id': 'transition.commit.repo.kernel',
+            'stage': 'commit',
+            'reuse_decision': 'extract',
+            'subject_ids': ['repo.kernel'],
+            'compaction_required': True,
+        }
+    ]
+    audit_entry = TaskCloseoutAuditEntry(
+        branch_name='task/demo',
+        branch_head='deadbeef',
+        has_active_worktree=True,
+        worktree_path=worktree.resolve(),
+        worktree_dirty=False,
+        landed_in_primary=True,
+        classification='ready_to_retire',
+        branch_to_primary_unique_count=0,
+        primary_to_branch_unique_count=0,
+        reason_codes=(),
+        recommended_command='closeout',
+        task_id='demo',
+        execution_id='exec-1',
+        replay_status='replayed',
+    )
+
+    def _fake_resolve(task_id: str, *, root: Path) -> object:
+        calls['resolve'] = (task_id, root)
+        return transitions
+
+    def _fake_record(*args: object, **kwargs: object) -> object:
+        calls['record'] = (args, kwargs)
+        return {'execution_id': 'exec-1', 'disposition': kwargs['disposition']}
+
+    monkeypatch.setattr(closeout_module, 'resolve_task_execution_transition_rows', _fake_resolve)
+    monkeypatch.setattr(closeout_module, 'record_task_execution_state', _fake_record)
+
+    closeout_module._record_closeout_execution_transition(  # noqa: SLF001
+        primary,
+        audit_entry=audit_entry,
+        primary_branch='dev',
+        task_branch='task/demo',
+        worktree_path=worktree,
+        disposition='integrated',
+    )
+
+    assert calls['resolve'] == ('demo', primary)
+    assert calls['record'][0] == ('demo',)
+    assert calls['record'][1]['explicit_execution_id'] == 'exec-1'
+    assert calls['record'][1]['binding'].task_branch == 'task/demo'
+    assert calls['record'][1]['binding'].checkout_root == str(worktree.resolve())
+    assert calls['record'][1]['transitions'] == transitions

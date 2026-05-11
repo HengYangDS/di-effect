@@ -8,9 +8,9 @@ from typing import Dict
 from typing import List
 from typing import Mapping
 
-from di_effect_data.cdc.checkpoint import build_checkpoint
-from di_effect_data.cdc.zipper import merge_cdc_events
-from di_effect_data.pipeline.steps import step
+from di_effect_data.cdc.state.checkpoint import build_checkpoint
+from di_effect_data.cdc.state.zipper import merge_cdc_events
+from di_effect_data.pipeline.dsl.steps import step
 from examples.cdc_and_pit._cdc_to_pit.types import Event
 from examples.cdc_and_pit._cdc_to_pit.types import Row
 

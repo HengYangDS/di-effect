@@ -10,7 +10,7 @@ build-backend = "hatchling.build"
 # ==============================================================================
 [project]
 name = "di-effect-governance"
-version = "0.4.0"
+version = "0.3.1"
 description = "Governance helpers for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.6,<3.14"
@@ -24,8 +24,10 @@ dependencies = [
   # ---------------------------------------------------------------------------
   # Internal Dependencies
   # ---------------------------------------------------------------------------
-  "di-effect-core>=0.4.0",
-  "di-effect-compat>=0.4.0",
+  "di-effect-core>=0.3.1",
+  "di-effect-compat>=0.3.1",
+  "di-effect-stdlib>=0.3.1",
+  "di-effect-contracts>=0.3.1",
 ]
 
 # ==============================================================================
@@ -37,11 +39,15 @@ dependencies = [
 # Capability Extras
 # ---------------------------------------------------------------------------
 datahub = [
-  "acryl-datahub>=0.10.0; python_version >= '3.8'",
+  "acryl-datahub>=1.5.0.18; python_version >= '3.10'",
 ]
 
 openlineage = [
-  "openlineage-client>=1.0.0; python_version >= '3.8'",
+  "openlineage-python>=1.46.0; python_version >= '3.10'",
+]
+
+openmetadata = [
+  "openmetadata-ingestion>=1.12.6.4; python_version >= '3.9'",
 ]
 
 # ---------------------------------------------------------------------------
@@ -50,6 +56,7 @@ openlineage = [
 all = [
   "di-effect-governance[datahub]",
   "di-effect-governance[openlineage]",
+  "di-effect-governance[openmetadata]",
 ]
 
 # ==============================================================================

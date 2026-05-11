@@ -25,13 +25,13 @@ Date: 2026-04-14
 
 ## Background
 
-The repository currently has two simultaneous package problems:
+The repository has two simultaneous package problems:
 
 - too many thin top-level packages that should never have existed as first-class roots
 - several retained large packages that are still semantic junk drawers
 
-The first problem was addressed in [ADR-040](adr-040-package-topology-and-canonical-host-convergence.md).
-The second problem remains:
+The first problem was addressed in
+[ADR-040](adr-040-package-topology-and-canonical-host-convergence.md). The second problem remains:
 
 - [`di-effect-core`](../../../packages/di-effect-core/README.md) still mixes kernel semantics with
   generic utility surfaces such as normalization, optional dependency helpers, graph helpers, and
@@ -42,10 +42,10 @@ The second problem remains:
   unrelated systems stored under one name
 - [`di-effect-cli`](../../../packages/di-effect-cli/README.md) is too narrow in name for the actual
   local human and agent surface the repository needs
-- [`di-effect-core (dissolved)`](../../../packages/di-effect-core/src/di_effect_core/runtime/resilience/__init__.py) is a cross-cutting residue bucket,
-  not a clean ontology
-- [`di-effect-data (dataeng)`](../../../packages/di-effect-data/src/di_effect_data/dataeng/__init__.py) is an execution slice of the
-  data domain, not an independent root
+- the retired standalone performance package was a cross-cutting residue bucket, not a clean
+  ontology
+- retired data execution projection packages are execution slices of canonical roots, not
+  independent roots
 - the package model still reads as one flattened list even though the repository is a self-hosting
   system plus the `di-effect` capability system under one kernel
 
@@ -62,15 +62,15 @@ optional dependencies?
 
 ### First-Principles Requirements - Invariants
 
-- **One package one ontology**: a retained top-level package owns one kind of thing, not a bundle
-  of loosely related responsibilities.
+- **One package one ontology**: a retained top-level package owns one kind of thing, not a bundle of
+  loosely related responsibilities.
 - **Contracts before providers**: provider-neutral declarations must be separated from
   provider-specific integrations.
 - **Capability before surface**: domain semantics must be separated from delivery protocols and user
   entrypoints.
 - **Governance before tooling**: policy and state-machine meaning must not be buried inside build
   helpers.
-- **Dual-track clarity**: package design must make the repository self-hosting system and the
+- **System/capability clarity**: package design must make the repository self-hosting system and the
   `di-effect` capability system readable without creating a second kernel.
 - **Proof separation**: verification support must remain distinct from runtime realization.
 - **Compaction**: if a package exists only because of historical implementation detail, it must fold
@@ -86,11 +86,10 @@ optional dependencies?
 
 ## Constraints
 
-- **Kernel continuity**: [ADR-039](adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md)
-  remains the repo kernel.
+- **Kernel continuity**: [ADR-039][ref-1] remains the repo kernel.
 - **Current-state enforcement**: the live machine SSOT in
   [`package_metadata.toml`](../../../.config/tooling/repo/package_metadata.toml) continues to track
-  packages that physically exist today.
+  packages that physically exist in the documented baseline.
 - **No semantic loss**: package count may shrink and files may move aggressively, but capability
   coverage and expressive power must not regress.
 - **Local-first parallelism**: worktree-first human + agent execution remains mandatory.
@@ -209,14 +208,10 @@ Those are staging shells or residue, not ontology anchors. `di-effect-cli` is tr
 its current substance is predominantly repository-system interaction, so it remains the canonical
 system surface instead of being misclassified as a shared invocation root.
 
-`di-effect-core (runtime.invocation)` and `di-effect-adapters` now exist physically and own the shared invocation and
-adapter substrates. During migration, the current physical hosts
-[`di-effect-core (runtime.invocation.api)`](../../../packages/di-effect-core/src/di_effect_core/runtime/invocation/api/__init__.py),
-[`di-effect-core (runtime.invocation.web)`](../../../packages/di-effect-core/src/di_effect_core/runtime/invocation/web/__init__.py),
-[`di-effect-db`](../../../packages/di-effect-adapters/src/di_effect_adapters/db/__init__.py), and
-[`di-effect-cloud`](../../../packages/di-effect-adapters/src/di_effect_adapters/cloud/__init__.py) may temporarily serve as staging
-hosts around transport-specific or provider-specific residue until the target packages fully absorb
-their shared concerns.
+`di-effect-surface` and `di-effect-adapters` now exist physically and own the shared invocation and
+adapter substrates. The former `db` and `cloud` staging shells are retired as ontology entities;
+their retained provider-specific code now lives directly under
+[`di-effect-adapters`](../../../packages/di-effect-adapters/README.md).
 
 ### Why `subject` Replaces `capability` As The General Role Name
 
@@ -228,8 +223,8 @@ that every non-foundation package is a business capability package.
 
 ### Shared Track Is Not A Third Semantic Center
 
-The shared track does not violate the dual-track model because it owns only substrate and shell
-concerns that both rails need:
+The shared track does not violate the system/capability model because it owns only substrate and
+shell concerns that both rails need:
 
 - kernel semantics,
 - shared utility foundation,
@@ -367,8 +362,8 @@ Target `stdlib` scope is:
 
 ### `di-effect-contracts` Is A Necessary New Entity
 
-The repository currently scatters declarative truth across `data`, `governance`, and `tooling`.
-That is the main reason large packages keep becoming junk drawers.
+The repository scatters declarative truth across `data`, `governance`, and `tooling`. That is the
+main reason large packages keep becoming junk drawers.
 
 `di-effect-contracts` owns only declarations:
 
@@ -383,15 +378,15 @@ That is the main reason large packages keep becoming junk drawers.
 
 It does **not** own runtime execution, provider clients, or command entrypoints.
 
-### `di-effect-data (dataeng)` Must Fold Into `di-effect-data`
+### Data Execution Projections Must Fold Into `di-effect-data`
 
 Data engineering is not a separate ontology. It is one execution face of the data domain.
-`dataframes`, transforms, quality execution, connector orchestration, and distributed data
-execution belong under one data capability root once contracts are extracted.
+`dataframes`, transforms, quality execution, connector orchestration, and distributed data execution
+belong under one data capability root once contracts are extracted.
 
-### `di-effect-core (dissolved)` Must Dissolve
+### No Standalone Performance Residue Package
 
-`perf` is not one thing. It currently mixes:
+A standalone performance package is not one thing. It mixed:
 
 - generic parallel/runtime helpers
 - caching backends
@@ -441,8 +436,8 @@ All human-facing or agent-facing entry surfaces belong together:
 - API protocol entrypoints
 - web handlers and request/session surfaces
 
-The surface package owns invocation and interaction shape, not core meaning and not provider
-backend implementations.
+The surface package owns invocation and interaction shape, not core meaning and not provider backend
+implementations.
 
 ### `di-effect-adapters` Must Own Providers
 
@@ -503,7 +498,8 @@ must all be projections from contract or IR owners. None of them may become sema
 ### 6. Replacement Growth
 
 Any future replacement of CLI hosts, MCP hosts, workflow backends, packaging backends, or storage
-backends must preserve the skeleton roles rather than dragging ownership with the old implementation.
+backends must preserve the skeleton roles rather than dragging ownership with the old
+implementation.
 
 ### 7. Model-Assisted Growth
 
@@ -544,8 +540,8 @@ It must not create a second kernel or a second governance center.
 
 ### 6. Rewrite Package Boundaries Completely
 
-Packages may be split, merged, renamed, or retired as long as subject ownership, contract
-ownership, IR stability, and Chronicle continuity survive.
+Packages may be split, merged, renamed, or retired as long as subject ownership, contract ownership,
+IR stability, and Chronicle continuity survive.
 
 ### 7. Kernel Self-Modification
 
@@ -571,28 +567,21 @@ rooted in anchors and intermediate structures, not in the historical package arr
 
 ## Target Fold Map
 
-| Current package                           | Target state                                                                                          |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `di-effect-core (runtime.async_)`         | fold into `di-effect-core` or `di-effect-stdlib` by ontology                                          |
-| `di-effect-stdlib (collections.bidict)`   | fold into `di-effect-stdlib`                                                                          |
-| `di-effect-core (collections.fp)`         | fold into `di-effect-core`                                                                            |
-| `di-effect-data (dataeng)`                | fold into `di-effect-data`                                                                            |
-| `di-effect-data (dataframe)`              | fold into `di-effect-data`                                                                            |
-| `di-effect-data (distributed)`            | fold into `di-effect-data`                                                                            |
-| `di-effect-orchestration (events)`        | split across `di-effect-orchestration`, `di-effect-contracts`, and `di-effect-adapters`               |
-| `di-effect-orchestration (reactive)`      | fold into `di-effect-orchestration`                                                                   |
-| `di-effect-orchestration (saga)`          | fold into `di-effect-orchestration`                                                                   |
-| `di-effect-orchestration (streaming)`     | split across `di-effect-orchestration` and `di-effect-adapters`                                       |
-| `di-effect-stdlib (serialization)`        | fold into `di-effect-stdlib`                                                                          |
-| `di-effect-stdlib (sys_)`                 | fold into `di-effect-stdlib`                                                                          |
-| `di-effect-stdlib (text)`                 | fold into `di-effect-stdlib`                                                                          |
-| `di-effect-stdlib (validators)`           | fold into `di-effect-stdlib` or `di-effect-contracts` by ownership                                    |
-| `di-effect-core (dissolved)`              | dissolve into `di-effect-core`, `di-effect-stdlib`, `di-effect-observability`, and adapters           |
-| `di-effect-db`                            | dissolve staging host into `di-effect-adapters`                                                       |
-| `di-effect-cloud`                         | dissolve staging host into `di-effect-adapters`                                                       |
-| `di-effect-cli`                           | dissolve staging host into `di-effect-core (runtime.invocation)`                                      |
-| `di-effect-core (runtime.invocation.api)` | dissolve staging host into `di-effect-core (runtime.invocation)` or `di-effect-adapters` by ownership |
-| `di-effect-core (runtime.invocation.web)` | dissolve staging host into `di-effect-core (runtime.invocation)` or `di-effect-adapters` by ownership |
+| Residue category                           | Target state                                                                                                                |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| retired async execution shell              | converged into `di-effect-core.concurrency.asyncio` and `di-effect-core.scope.asyncio`                                      |
+| retired utility collection shell           | converged into `di-effect-stdlib.interop.collections`                                                                       |
+| retired computation facade shell           | fold into `di-effect-core`                                                                                                  |
+| retired data execution projections         | fold into `di-effect-data`                                                                                                  |
+| retired distributed data projection        | fold into `di-effect-data`                                                                                                  |
+| retired event transport projection         | split across `di-effect-orchestration`, `di-effect-contracts`, and `di-effect-adapters`                                     |
+| retired orchestration behavior projections | fold into `di-effect-orchestration`                                                                                         |
+| retired stream transport projection        | split across `di-effect-orchestration` and `di-effect-adapters`                                                             |
+| retired utility serde/text shells          | converged into `di-effect-stdlib.interop.serialization`, `di-effect-stdlib.runtime.system`, and `di-effect-stdlib.text`     |
+| retired validation shells                  | converged into `di-effect-core.diagnostics.validation` and `di-effect-stdlib.interop.validation`                            |
+| standalone performance residue package     | converged into `di-effect-core.runtime.*`, `di-effect-stdlib.runtime.parallel`, and `di-effect-adapters.cache.redis`        |
+| retired adapter staging hosts              | dissolve staging hosts into `di-effect-adapters`                                                                            |
+| retired invocation surface projections     | converged into `di-effect-surface.transport.grpc`, `di-effect-surface.transport.mcp`, and `di-effect-surface.transport.web` |
 
 ---
 
@@ -686,10 +675,10 @@ Plugins are therefore the narrowest extension tool, not the default one.
 
 - merge `dataeng`, `dataframe`, and `distributed` into `data`
 
-### Wave 4 - Dissolve Perf Residue
+### Wave 4 - Converge Runtime Residue
 
-- remove `di-effect-core (dissolved)` as a package
-- redistribute by ontology
+- keep no standalone performance package
+- distribute runtime concerns by ontology
 
 ### Wave 5 - Separate Governance, Operations, And Surface
 
@@ -769,16 +758,21 @@ and manifests. That is the root cause of repeated duplication and broken SSOT.
 ## References
 
 - [ADR-020](adr-020-enterprise-architecture.md): Enterprise Architecture and Ecosystem Layout
-- [ADR-038](adr-038-repo-ontology-and-projection-control-plane.md): Repo Ontology and Projection Control Plane
-- [ADR-039](adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md): Unified Subject-Transition Kernel and Docker-First Local Persistence
-- [ADR-040](adr-040-package-topology-and-canonical-host-convergence.md): Current-State Package Topology and Canonical Host Convergence
+- [ADR-038](adr-038-repo-ontology-and-projection-control-plane.md): Repo Ontology and Projection
+  Control Plane
+- [ADR-039][ref-2]: Unified Subject-Transition Kernel and Docker-First Local Persistence
+- [ADR-040](adr-040-package-topology-and-canonical-host-convergence.md): Current-State Package
+  Topology and Canonical Host Convergence
 - [Tao](../../../system/tao.md)
 
 ---
 
 ## Version History
 
-| Version | Date       | Change                                                                                  |
-| ------- | ---------- | --------------------------------------------------------------------------------------- |
-| 1.0     | 2026-04-11 | Initial first-principles package ontology and extension mode redesign                   |
-| 1.1     | 2026-04-11 | Reframe the package ontology as dual-track (`system` + `capability`) plus shared shells |
+| Version | Date       | Change                                                                                         |
+| ------- | ---------- | ---------------------------------------------------------------------------------------------- |
+| 1.0     | 2026-04-11 | Initial first-principles package ontology and extension mode redesign                          |
+| 1.1     | 2026-04-11 | Reframe the package ontology as system/capability (`system` + `capability`) plus shared shells |
+
+[ref-1]: adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
+[ref-2]: adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md

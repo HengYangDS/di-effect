@@ -6,8 +6,8 @@
 
 The repository now enforces a stronger planning kernel around stable `subject=` and explicit
 `reuse=` decisions across proposal validation, active-change completeness, shared OpenSpec skills,
-and governance reflection outputs. That is the right direction, but the live OpenSpec truth does
-not yet record that kernel explicitly.
+and governance reflection outputs. That is the right direction, but the live OpenSpec truth does not
+yet record that kernel explicitly.
 
 Without a tracked change, the governance system evolves by implementation residue instead of by its
 own normative workflow. The repository needs one formal change that records the frontloaded routing
@@ -42,21 +42,20 @@ None.
 
 ### Modified Capabilities
 
-- `taxonomy-governance`: subject=openspec-subject-reuse-kernel; reuse=extend; change=active
-  proposal routing MUST classify a stable `subject=` and explicit `reuse=` decision before
-  implementation and MUST keep one active subject on one owner surface and one active change at a
-  time
+- `taxonomy-governance`: subject=openspec-subject-reuse-kernel; reuse=extend; change=active proposal
+  routing MUST classify a stable `subject=` and explicit `reuse=` decision before implementation and
+  MUST keep one active subject on one owner surface and one active change at a time
 - `change-lifecycle`: subject=extract-transition-design-gate; reuse=extend; change=active changes
   that declare `reuse=extract` MUST include `design.md` before completeness passes
-- `agent-surface-contracts`: subject=openspec-propose-preflight; reuse=extend; change=shared
-  propose surfaces MUST frontload subject and reuse preflight before artifact drafting while
-  keeping official OpenSpec CLI semantics primary
+- `agent-surface-contracts`: subject=openspec-propose-preflight; reuse=extend; change=shared propose
+  surfaces MUST frontload subject and reuse preflight before artifact drafting while keeping
+  official OpenSpec CLI semantics primary
 - `output-governance`: subject=governance-reflection-routing-signal; reuse=extend; change=
   governance reflection outputs MUST surface active change subject, reuse, and governance-finding
   projections without inventing a second reporting dialect
 
-If one work item spans multiple independent live capability invariants, split it into
-separate changes or separately classified change units before implementation.
+If one work item spans multiple independent live capability invariants, split it into separate
+changes or separately classified change units before implementation.
 
 ---
 
@@ -72,10 +71,25 @@ separate changes or separately classified change units before implementation.
   - `skills/openspec-propose/agents/interface.yaml`
   - `skills/di-effect-openspec-workflow/SKILL.md`
   - `skills/di-effect-openspec-workflow/references/openspec_workflow_reference.md`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change/surface_aggregate.py`
-  - `scripts/checks/check_openspec_change_completeness.py`
-  - `scripts/maintenance/generate_governance_reflection_report.py`
-  - targeted tests under `tests/unit/di_effect_tooling/` and `tests/unit/scripts/`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change/surface_aggregate.py
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/change_completeness.py
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/governance_kernel/reporting/cli/reflection.py
+    ```
+
+  - targeted package-owned regression tests under `tests/unit/di_effect_tooling/`
 
 - Interfaces, migrations, or operational risks:
 

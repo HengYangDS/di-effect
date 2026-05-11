@@ -12,16 +12,16 @@ Date: 2026-04-14
 - **Decision Date**: 2026-01-26
 - **Updated**: 2026-01-26
 - **Latest Version**: 1.1
-- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core / dependency identity
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core / dependency
+  identity
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines how dependencies are identified in the registry, graph,
 > and injector; it does not define runtime behavior or business naming conventions.
 >
-> **Ops Note**: Graph export must include key metadata
-> ([ADR-018](adr-018-graph-persistence.md)); error payloads include key diagnostics
-> ([ADR-007](adr-007-exceptions-implementation.md)).
+> **Ops Note**: Graph export must include key metadata ([ADR-018](adr-018-graph-persistence.md));
+> error payloads include key diagnostics ([ADR-007](adr-007-exceptions-implementation.md)).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -106,15 +106,12 @@ This ADR defines which budgets apply.
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-1] for simple value
+  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Immutability**: Keys are immutable and hashable ([ADR-001](adr-001-immutability.md)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
-- **Dependency reuse**: Prefer stdlib and packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke identity
-  frameworks.
+- **Dependency reuse**: Prefer stdlib and packages in [`pyproject.toml`](../../../pyproject.toml);
+  avoid bespoke identity frameworks.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -137,9 +134,9 @@ aliasing, deterministic normalization at API boundaries, and canonical string id
 
 | Component                                                                     | Data Structure                                                                                                                                                           | Rationale                         |
 | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- |
-| DepKey                                                                        | Union of [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) and [`NameKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) | Explicit key type boundary        |
-| [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) | [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py) wrapper around `type`                                                | Stable, hashable identity         |
-| [`NameKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) | [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py) wrapper around canonical string                                      | Stable, collision-safe names      |
+| DepKey                                                                        | Union of [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) and [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) | Explicit key type boundary        |
+| [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) | [`di_effect_compat.runtime.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py) wrapper around `type`                                | Stable, hashable identity         |
+| [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) | [`di_effect_compat.runtime.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py) wrapper around canonical string                      | Stable, collision-safe names      |
 | Path                                                                          | Tuple of segments -> NameKey                                                                                                                                             | Deterministic naming from paths   |
 | Alias map                                                                     | Map[DepKey, DepKey]                                                                                                                                                      | Explicit bridge between key kinds |
 
@@ -147,9 +144,8 @@ aliasing, deterministic normalization at API boundaries, and canonical string id
 
 - [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) uses the type object
   as identity; canonical string is `module.qualname`.
-- [`NameKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) uses a canonical
-  dot-separated string; case-sensitive and normalized to remove empty
-  segments.
+- [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) uses a canonical
+  dot-separated string; case-sensitive and normalized to remove empty segments.
 - `Path` is a sequence of name segments; `Path -> NameKey` is a pure function.
 - Aliasing is explicit and stored in registry metadata; no auto-conversion between key kinds.
 - Public APIs may accept bare Python types as shorthand for
@@ -275,7 +271,7 @@ flowchart LR
 
 ```python
 from typing import Tuple
-from di_effect_compat.attrs import frozen, field
+from di_effect_compat.runtime.attrs import frozen, field
 
 
 @frozen
@@ -326,3 +322,6 @@ def name_key_from_path(path: Path) -> NameKey:
 | ------- | ---------- | ---------------------------------------------------------------------------------------------- |
 | 1.1     | 2026-01-26 | Allow bare type shorthand at API boundaries; clarify normalization and key metadata properties |
 | 1.0     | 2026-01-26 | Initial version                                                                                |
+
+[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

@@ -10,13 +10,13 @@ from di_effect_core.computation import Computation
 from di_effect_core.hooks import HookManager
 from di_effect_core.hooks import hookimpl
 from di_effect_core.injector.config import DIConfig
-from di_effect_core.injector import Injector
-from di_effect_core.keys import TypeKey
+from di_effect_core.injector.variants.core import Injector
+from di_effect_core.keys.core import TypeKey
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -29,7 +29,7 @@ class Foo:
 # ============================================================================
 
 
-def test_injector_wrappers_plan_cache_entries_and_diagnostics():
+def test_injector_wrappers_plan_cache_entries_and_diagnostics() -> None:
     config = DIConfig(auto_compile=True, compile_threshold=1, diagnostics_level='debug')
     injector = Injector(config=config)
     injector.register(Foo, Foo)
@@ -48,13 +48,13 @@ def test_injector_wrappers_plan_cache_entries_and_diagnostics():
     assert 'plan_cache_entries' in diagnostics
 
 
-def test_injector_diagnostics_without_debug_excludes_entries():
+def test_injector_diagnostics_without_debug_excludes_entries() -> None:
     injector = Injector()
     diagnostics = injector.diagnostics()
     assert 'plan_cache_entries' not in diagnostics
 
 
-def test_injector_wrapper_internal_helpers():
+def test_injector_wrapper_internal_helpers() -> None:
     injector = Injector()
     injector.register(Foo, Foo)
 
@@ -90,7 +90,7 @@ def test_injector_wrapper_internal_helpers():
     assert 'removed' in payload
 
 
-def test_injector_require_markers_modes():
+def test_injector_require_markers_modes() -> None:
     def compute(value: int) -> Result[Exception, int]:
         return Result.success(value)
 
@@ -105,12 +105,12 @@ def test_injector_require_markers_modes():
     assert records
 
 
-def test_injector_emit_plan_events_with_hooks():
+def test_injector_emit_plan_events_with_hooks() -> None:
     events = []
 
     class Plugin:
         @hookimpl
-        def on_event(self, event):
+        def on_event(self, event: object) -> None:
             events.append(event.name)
 
     hooks = HookManager()

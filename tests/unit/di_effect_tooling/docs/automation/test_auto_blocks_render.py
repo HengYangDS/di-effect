@@ -1,0 +1,326 @@
+"""Tests for docs auto-block rendering runtime."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+import pytest
+
+import di_effect_tooling.docs.automation.auto_blocks.render as auto_blocks_render
+from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
+from tests._json import write_json_mapping_file
+from tests._toml import write_toml_mapping_text_file
+from tests._toml import write_toml_text_file
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_render_package_inventory_links_to_package_readmes(tmp_path: Path) -> None:
+    package_dir = tmp_path / 'packages' / 'di-effect-demo'
+    package_dir.mkdir(parents=True)
+    (package_dir / 'README.md').write_text('# Demo\n', encoding='utf-8')
+
+    rendered = auto_blocks_render._render_package_inventory(  # noqa: SLF001
+        tmp_path,
+        doc_path=Path('docs/architecture/framework-overview.md'),
+    )
+
+    assert (
+        '| `di-effect-demo` | [`packages/di-effect-demo`](../../packages/di-effect-demo/README.md) |'
+        in rendered
+    )
+
+
+def test_render_package_inventory_links_to_directory_when_readme_missing(tmp_path: Path) -> None:
+    package_dir = tmp_path / 'packages' / 'di-effect-demo'
+    package_dir.mkdir(parents=True)
+    write_toml_mapping(package_dir / 'pyproject.toml', {'project': {'name': 'di-effect-demo'}})
+
+    rendered = auto_blocks_render._render_package_inventory(  # noqa: SLF001
+        tmp_path,
+        doc_path=Path('docs/architecture/framework-overview.md'),
+    )
+
+    assert (
+        '| `di-effect-demo` | [`packages/di-effect-demo`](../../packages/di-effect-demo/) |'
+        in rendered
+    )
+
+
+def test_render_package_inventory_filters_folded_packages_from_topology(tmp_path: Path) -> None:
+    package_dir = tmp_path / 'packages' / 'di-effect-demo'
+    package_dir.mkdir(parents=True)
+    (package_dir / 'README.md').write_text('# Demo\n', encoding='utf-8')
+    retired_dir = tmp_path / 'packages' / 'di-effect-retired'
+    retired_dir.mkdir(parents=True)
+    (retired_dir / 'README.md').write_text('# Retired\n', encoding='utf-8')
+    write_toml_text_file(
+        tmp_path / '.config' / 'tooling' / 'repo' / 'package_metadata.toml',
+        """
+[defaults]
+canonical_package = "di-effect-demo"
+
+[[package]]
+name = "di-effect-demo"
+track = "shared"
+role = "kernel"
+disposition = "keep"
+reason = "active package"
+
+[[package]]
+name = "di-effect-retired"
+track = "shared"
+role = "adapter"
+disposition = "fold"
+target = "di-effect-demo"
+reason = "retired package"
+""".strip()
+        + '\n',
+        ensure_parent=True,
+    )
+
+    rendered = auto_blocks_render._render_package_inventory(  # noqa: SLF001
+        tmp_path,
+        doc_path=Path('docs/architecture/framework-overview.md'),
+    )
+
+    assert '`di-effect-demo`' in rendered
+    assert '`di-effect-retired`' not in rendered
+
+
+def test_read_junit_includes_error_count(tmp_path: Path) -> None:
+    report = tmp_path / 'junit.xml'
+    report.write_text(
+        (
+            '<?xml version="1.0" encoding="utf-8"?>'
+            '<testsuites><testsuite tests="4" failures="1" errors="2" skipped="3" '
+            'timestamp="2026-03-25T00:00:00+00:00" /></testsuites>'
+        ),
+        encoding='utf-8',
+    )
+
+    assert auto_blocks_render._read_junit(report) == {  # noqa: SLF001
+        'tests': '4',
+        'failures': '1',
+        'errors': '2',
+        'skipped': '3',
+        'timestamp': '2026-03-25T00:00:00+00:00',
+    }
+
+
+def test_read_coverage_fail_under_reads_percent_threshold(tmp_path: Path) -> None:
+    pyproject = tmp_path / 'pyproject.toml'
+    write_toml_mapping_text_file(
+        pyproject,
+        '\n'.join(
+            [
+                '[tool.coverage.report]',
+                'fail_under = 95',
+                '',
+            ]
+        ),
+    )
+
+    assert auto_blocks_render._read_coverage_fail_under(pyproject) == 0.95  # noqa: SLF001
+
+
+def test_read_python_policy_reads_shared_python_policy(tmp_path: Path) -> None:
+    pyproject = tmp_path / 'pyproject.toml'
+    write_toml_mapping_text_file(
+        pyproject,
+        '\n'.join(
+            [
+                '[tool.di_effect.python]',
+                'min = "3.10"',
+                'max = "3.13"',
+                'default = "3.12"',
+            ]
+        )
+        + '\n',
+    )
+
+    assert auto_blocks_render._read_python_policy(pyproject) == {  # noqa: SLF001
+        'min': '3.10',
+        'max': '3.13',
+        'default': '3.12',
+    }
+
+
+def test_read_summary_returns_status_commit_and_dirty(tmp_path: Path) -> None:
+    summary = tmp_path / 'summary.json'
+    write_json_mapping_file(
+        summary,
+        {
+            'status': 'failed',
+            'run': {
+                'start': '2026-03-10T11:52:23Z',
+                'end': '2026-03-10T11:53:46Z',
+                'git': {'commit': 'd4c5e3ef', 'dirty': 'true'},
+                'targets': ['tests/unit/test_demo.py', 'tests/integration/test_flow.py'],
+            },
+            'collection': {'selected': 12, 'deselected': 3, 'total': 15},
+        },
+        indent=None,
+    )
+
+    assert auto_blocks_render._read_summary(summary) == {  # noqa: SLF001
+        'status': 'failed',
+        'start': '2026-03-10T11:52:23Z',
+        'end': '2026-03-10T11:53:46Z',
+        'report_commit': 'd4c5e3ef',
+        'report_dirty': 'true',
+        'targets': 'tests/unit/test_demo.py, tests/integration/test_flow.py',
+        'selected': '12',
+        'deselected': '3',
+        'total': '15',
+    }
+
+
+def test_format_test_collection_reports_scope_when_available() -> None:
+    rendered = auto_blocks_render._format_test_collection(  # noqa: SLF001
+        {'selected': '12', 'deselected': '3', 'total': '15'},
+        {'tests': '12'},
+    )
+
+    assert rendered == 'selected 12, deselected 3, collection total 15'
+
+
+def test_format_test_collection_reports_unavailable_when_inconsistent() -> None:
+    rendered = auto_blocks_render._format_test_collection(  # noqa: SLF001
+        {'selected': '0', 'deselected': '0', 'total': '0'},
+        {'tests': '1'},
+    )
+
+    assert rendered == 'collection summary unavailable'
+
+
+def test_format_test_scope_reports_explicit_targets() -> None:
+    rendered = auto_blocks_render._format_test_scope(  # noqa: SLF001
+        {'targets': 'tests/unit/test_demo.py, tests/integration/test_flow.py'}
+    )
+
+    assert rendered == 'explicit targets: tests/unit/test_demo.py, tests/integration/test_flow.py'
+
+
+def test_format_test_scope_reports_unavailable_without_targets() -> None:
+    rendered = auto_blocks_render._format_test_scope({})  # noqa: SLF001
+
+    assert rendered == 'scope unavailable'
+
+
+def test_format_test_evidence_omits_checkout_head() -> None:
+    rendered = auto_blocks_render._format_test_evidence(  # noqa: SLF001
+        {
+            'status': 'failed',
+            'end': '2026-03-10T11:53:46Z',
+            'report_commit': 'd4c5e3ef',
+            'report_dirty': 'true',
+        },
+        '2026-03-25T18:10:52.686825+00:00',
+    )
+
+    assert rendered == 'failed, end 2026-03-10T11:53:46Z, report commit d4c5e3ef, report dirty true'
+
+
+def test_format_test_evidence_suppresses_ephemeral_end_without_report_identity() -> None:
+    rendered = mod._format_test_evidence(  # noqa: SLF001
+        {
+            'status': 'unknown',
+            'end': '2026-04-16T17:57:00.558309+08:00',
+            'report_commit': '',
+            'report_dirty': '',
+        },
+        '2026-04-16T09:57:00.558309+00:00',
+    )
+
+    assert rendered == 'unknown, end unknown, report commit unknown, report dirty unknown'
+
+
+def test_render_status_metrics_reports_threshold_and_report_identity(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(
+        auto_blocks_render,
+        '_read_junit',
+        lambda _path: {
+            'tests': '1',
+            'failures': '0',
+            'errors': '1',
+            'skipped': '0',
+            'timestamp': '2026-03-25T18:10:52.686825+00:00',
+        },
+    )
+    monkeypatch.setattr(auto_blocks_render, '_read_coverage', lambda _path: 0.8643)
+    monkeypatch.setattr(auto_blocks_render, '_read_coverage_fail_under', lambda _path: 0.95)
+    monkeypatch.setattr(
+        auto_blocks_render,
+        '_read_adr_counts',
+        lambda _path: {'total': 36, 'Accepted': 36, 'Draft': 0, 'Superseded': 0},
+    )
+    monkeypatch.setattr(auto_blocks_render, '_count_packages', lambda _path: 31)
+    monkeypatch.setattr(
+        auto_blocks_render,
+        '_read_python_policy',
+        lambda _path: {'min': '3.6', 'max': '3.13', 'default': '3.12'},
+    )
+    monkeypatch.setattr(
+        auto_blocks_render,
+        '_read_summary',
+        lambda _path: {
+            'status': 'failed',
+            'start': '2026-03-10T11:52:23Z',
+            'end': '2026-03-10T11:53:46Z',
+            'report_commit': 'd4c5e3ef',
+            'report_dirty': 'true',
+            'targets': 'tests/unit/test_demo.py',
+            'selected': '0',
+            'deselected': '0',
+            'total': '0',
+        },
+    )
+
+    rendered = auto_blocks_render._render_status_metrics(tmp_path)  # noqa: SLF001
+
+    assert '- Tests (latest junit): 1 total, 0 failed, 1 errors, 0 skipped' in rendered
+    assert '- Test collection: collection summary unavailable' in rendered
+    assert '- Test scope: explicit targets: tests/unit/test_demo.py' in rendered
+    assert '- Coverage (line-rate): 86.43% vs fail-under 95.00% (below threshold)' in rendered
+    assert (
+        '- Test evidence: failed, end 2026-03-10T11:53:46Z, report commit d4c5e3ef, '
+        'report dirty true'
+    ) in rendered
+
+
+def test_count_packages_uses_topology_keep_entries(tmp_path: Path) -> None:
+    (tmp_path / 'packages' / 'di-effect-demo').mkdir(parents=True)
+    (tmp_path / 'packages' / 'di-effect-retired').mkdir(parents=True)
+    write_toml_text_file(
+        tmp_path / '.config' / 'tooling' / 'repo' / 'package_metadata.toml',
+        """
+[defaults]
+canonical_package = "di-effect-demo"
+
+[[package]]
+name = "di-effect-demo"
+track = "shared"
+role = "kernel"
+disposition = "keep"
+reason = "active package"
+
+[[package]]
+name = "di-effect-retired"
+track = "shared"
+role = "adapter"
+disposition = "fold"
+target = "di-effect-demo"
+reason = "retired package"
+""".strip()
+        + '\n',
+        ensure_parent=True,
+    )
+
+    assert auto_blocks_render._count_packages(tmp_path / 'packages') == 1  # noqa: SLF001

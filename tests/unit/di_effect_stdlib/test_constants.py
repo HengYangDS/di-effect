@@ -5,16 +5,16 @@
 # ============================================================================
 
 import di_effect_stdlib.constants.bools as bool_constants
+import di_effect_stdlib.constants.groups as type_constants
 import di_effect_stdlib.constants.limits as limit_constants
 import di_effect_stdlib.constants.strings as string_constants
-import di_effect_stdlib.constants.types as type_constants
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_stdlib_constants_defaults_and_types():
+def test_stdlib_constants_defaults_and_types() -> None:
     assert string_constants.DEFAULT_DELIMITER == ','
     assert limit_constants.DEFAULT_LRU_CACHE_SIZE > 0
     assert string_constants.DEFAULT_STR_LINE_LENGTH > 0

@@ -1,6 +1,4 @@
-# Delta for control-plane-coordination
-
----
+# Export Gitlab Branch Governance Admin Surface
 
 ## MODIFIED Requirements
 

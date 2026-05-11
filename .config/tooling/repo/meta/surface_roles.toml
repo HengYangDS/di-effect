@@ -1,9 +1,104 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-26"
+updated = "2026-04-29"
 status = "active"
 description = "Canonical plane and role mapping for top-level repository surfaces."
+
+[coverage_taxonomy]
+contract_kinds = [
+  "action_policy",
+  "agent_entrypoint",
+  "capability_truth",
+  "ci_policy",
+  "command_policy",
+  "decision_truth",
+  "docs_control",
+  "kernel_authority",
+  "lifecycle_policy",
+  "machine_policy",
+  "package_policy",
+  "proof_policy",
+  "projection_policy",
+  "remote_policy",
+  "repo_meta",
+  "resource_policy",
+  "routing_policy",
+  "runbook",
+  "runtime_policy",
+  "skill_policy",
+  "state_record",
+]
+evidence_kinds = [
+  "artifact_gate",
+  "command_gate",
+  "directory_record",
+  "file_record",
+]
+transition_kinds = [
+  "projection_transition",
+  "proof_transition",
+  "realization_transition",
+  "rule_transition",
+  "state_transition",
+  "truth_transition",
+]
+stop_kinds = [
+  "activation_gap",
+  "authority_conflict",
+  "boundary_breach",
+  "command_drift",
+  "evidence_gap",
+  "lifecycle_drift",
+  "ownership_drift",
+  "projection_drift",
+  "publication_breach",
+  "runtime_drift",
+  "schema_drift",
+  "state_truth_leak",
+]
+
+[[surface]]
+path = "."
+plane = "rule"
+role = "root_control_files"
+primary_asset_kind = "Policy"
+notes = "Repo-root files that are stable control, bootstrap, or policy entry surfaces."
+
+[[surface]]
+path = ".aiassistant"
+plane = "realization"
+role = "host_guidance_projection"
+primary_asset_kind = "Narrative"
+notes = "Tracked host-consumer guidance projection; never repository truth."
+
+[[surface]]
+path = ".gitlab"
+plane = "rule"
+role = "remote_review_policy"
+primary_asset_kind = "Policy"
+notes = "GitLab-hosted review metadata and merge request projection policy."
+
+[[surface]]
+path = ".gitlab-ci-local"
+plane = "realization"
+role = "local_ci_runtime_shell"
+primary_asset_kind = "EnvironmentShell"
+notes = "Local GitLab CI emulator runtime placeholder surface."
+
+[[surface]]
+path = "system"
+plane = "truth"
+role = "kernel_truth"
+primary_asset_kind = "Kernel"
+notes = "Tao, kernel schema, and routing truth."
+
+[[surface]]
+path = "openspec"
+plane = "rule"
+role = "change_lifecycle"
+primary_asset_kind = "Policy"
+notes = "OpenSpec workspace and change lifecycle policy."
 
 [[surface]]
 path = "openspec/specs"
@@ -25,6 +120,13 @@ plane = "truth"
 role = "decision_truth"
 primary_asset_kind = "Decision"
 notes = "Tooling and process decision authority."
+
+[[surface]]
+path = ".config"
+plane = "rule"
+role = "machine_policy_root"
+primary_asset_kind = "Policy"
+notes = "Machine policy, environment, CI, IDE, lint, and requirements root."
 
 [[surface]]
 path = ".config/tooling/repo"
@@ -55,6 +157,34 @@ primary_asset_kind = "StableEntrypoint"
 notes = "Operational guidance and stable agent entrypoints."
 
 [[surface]]
+path = "AGENTS.md"
+plane = "rule"
+role = "host_activation_entrypoint"
+primary_asset_kind = "StableEntrypoint"
+notes = "Neutral host activation entrypoint pointing to tracked repository truth."
+
+[[surface]]
+path = ".github"
+plane = "rule"
+role = "remote_review_policy"
+primary_asset_kind = "Policy"
+notes = "GitHub-hosted review metadata and workflow projection policy."
+
+[[surface]]
+path = ".gitlab-ci.yml"
+plane = "rule"
+role = "remote_ci_policy"
+primary_asset_kind = "Policy"
+notes = "GitLab CI projection policy."
+
+[[surface]]
+path = ".githooks"
+plane = "realization"
+role = "local_enforcement_actions"
+primary_asset_kind = "Action"
+notes = "Local enforcement entrypoints and hook runtime actions."
+
+[[surface]]
 path = "packages"
 plane = "realization"
 role = "assemblies"
@@ -62,11 +192,39 @@ primary_asset_kind = "Assembly"
 notes = "Installable realization surfaces."
 
 [[surface]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/commands"
+plane = "realization"
+role = "actions"
+primary_asset_kind = "Action"
+notes = "Canonical command-plane action entrypoints."
+
+[[surface]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/acceptance/problem_triggered"
+plane = "realization"
+role = "actions"
+primary_asset_kind = "Action"
+notes = "Problem-triggered acceptance action surface."
+
+[[surface]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/snapshots/daily"
+plane = "realization"
+role = "actions"
+primary_asset_kind = "Action"
+notes = "Daily snapshot execution action surface."
+
+[[surface]]
 path = "docs"
 plane = "realization"
 role = "narrative_projection"
 primary_asset_kind = "Narrative"
 notes = "Human-facing narratives and indexes except decision-truth subroots."
+
+[[surface]]
+path = "docs/_generated"
+plane = "realization"
+role = "generated_views"
+primary_asset_kind = "GeneratedView"
+notes = "Rebuildable documentation projections."
 
 [[surface]]
 path = "skills"
@@ -83,18 +241,18 @@ primary_asset_kind = "Narrative"
 notes = "Runnable reference narratives and example surfaces."
 
 [[surface]]
-path = "scripts"
-plane = "realization"
-role = "actions"
-primary_asset_kind = "Action"
-notes = "Executable action and maintenance surfaces."
-
-[[surface]]
 path = "tools"
 plane = "realization"
 role = "environment_shells"
 primary_asset_kind = "EnvironmentShell"
 notes = "Tool runtime shells and compose surfaces."
+
+[[surface]]
+path = "tools/mcp"
+plane = "realization"
+role = "mcp_bridge"
+primary_asset_kind = "EnvironmentShell"
+notes = "MCP runtime and bridge projection surface."
 
 [[surface]]
 path = "resources"
@@ -116,3 +274,313 @@ plane = "state"
 role = "runtime_state"
 primary_asset_kind = "StateStream"
 notes = "Runtime artifacts, reports, caches, and evidence state."
+
+[[coverage]]
+surface_path = "."
+subject = "repo.policy"
+contracts = ["README.md", ".config/tooling/repo/root_artifacts.toml"]
+transition = "root control edit -> root-artifact gate -> docs gate"
+evidence = ["di-effect repo check artifacts root", "di-effect docs check fast"]
+stop = "root artifact drift, unowned bootstrap change, or root control file escaping policy"
+stop_kind = "schema_drift"
+
+[[coverage]]
+surface_path = ".aiassistant"
+subject = "repo.collaboration"
+contracts = ["AGENTS.md", "rules/agents/agents.md"]
+transition = "host guidance projection edit -> guide contract check"
+evidence = ["di-effect control-plane check guide"]
+stop = "host wrapper root becoming truth, stale projection, or parallel agent guidance"
+stop_kind = "projection_drift"
+
+[[coverage]]
+surface_path = ".gitlab"
+subject = "repo.proof"
+contracts = [
+  ".gitlab/merge_request_templates/Default.md",
+  ".config/tooling/repo/gitlab_branch_governance.toml",
+]
+transition = "remote review template edit -> GitLab branch governance gate"
+evidence = ["di-effect repo branch gitlab-governance"]
+stop = "remote review projection drift, branch-role conflict, or unsupported publication path"
+stop_kind = "publication_breach"
+
+[[coverage]]
+surface_path = ".gitlab-ci-local"
+subject = "repo.proof"
+contracts = [".config/ci/README.md", ".config/tooling/repo/ci_template_consistency.toml"]
+transition = "local CI emulator state edit -> CI template or pipeline proof"
+evidence = ["di-effect ci templates sync --check", "di-effect ci pipeline --mode full"]
+stop = "local CI state becoming truth, stale emulator contract, or unproved pipeline mutation"
+stop_kind = "projection_drift"
+
+[[coverage]]
+surface_path = "system"
+subject = "repo.kernel"
+contracts = ["system/tao.md", "system/routing.toml"]
+transition = "OpenSpec change -> task/* worktree -> control-plane closeout"
+evidence = ["di-effect repo ontology generate --check", "di-effect control-plane check guide"]
+stop = "kernel truth conflict, missing Tao alignment, or unowned routing change"
+stop_kind = "authority_conflict"
+
+[[coverage]]
+surface_path = "openspec"
+subject = "repo.openspec"
+contracts = ["openspec/changes/README.md", "openspec/config.yaml"]
+transition = "openspec/changes -> task/* worktree -> archive or closeout"
+evidence = ["openspec validate --strict", "di-effect repo openspec check spec-deltas"]
+stop = "change lifecycle drift, missing spec delta, or unarchived completed transition"
+stop_kind = "lifecycle_drift"
+
+[[coverage]]
+surface_path = "openspec/specs"
+subject = "repo.capability"
+contracts = ["openspec/specs/README.md", "openspec/specs/families.toml"]
+transition = "openspec/specs -> proposal delta -> proof gate"
+evidence = ["openspec validate --strict", "di-effect repo openspec check capability-profiles"]
+stop = "capability truth drift, duplicate family ownership, or missing requirement delta"
+stop_kind = "ownership_drift"
+
+[[coverage]]
+surface_path = "docs/adr/accepted"
+subject = "repo.docs"
+contracts = ["docs/adr/adr-index.md", "docs/README.md"]
+transition = "ADR proposal -> accepted decision -> generated index"
+evidence = ["di-effect docs check fast", "di-effect docs artifacts control --check"]
+stop = "decision conflict, stale index, or architecture change without accepted ADR"
+stop_kind = "authority_conflict"
+
+[[coverage]]
+surface_path = "docs/dec/accepted"
+subject = "repo.policy"
+contracts = ["docs/dec/README.md", "docs/README.md"]
+transition = "DEC proposal -> accepted decision -> generated index"
+evidence = ["di-effect docs check fast", "di-effect docs artifacts control --check"]
+stop = "process decision conflict, stale index, or policy change without accepted DEC"
+stop_kind = "authority_conflict"
+
+[[coverage]]
+surface_path = ".config"
+subject = "repo.policy"
+contracts = [".config/README.md", ".config/tooling/repo/config_layout.toml"]
+transition = ".config owner edit -> policy check -> artifact projection"
+evidence = ["di-effect repo check config layout", "di-effect docs artifacts control --check"]
+stop = "unowned machine policy, malformed config, or config/docs projection drift"
+stop_kind = "schema_drift"
+
+[[coverage]]
+surface_path = ".config/tooling/repo"
+subject = "repo.policy"
+contracts = [".config/tooling/repo/README.md", ".config/tooling/repo/meta/surface_roles.toml"]
+transition = "policy TOML edit -> repo policy gate -> generated control view"
+evidence = [
+  "di-effect repo check governance agent-directives",
+  "di-effect repo ontology generate --check",
+]
+stop = "second policy owner, prose-only exception, or missing policy gate"
+stop_kind = "authority_conflict"
+
+[[coverage]]
+surface_path = ".config/tooling/repo/meta"
+subject = "repo.policy"
+contracts = [".config/tooling/repo/meta/README.md", ".config/tooling/repo/meta/surface_roles.toml"]
+transition = "repo ontology edit -> strict ontology validation -> compiled views"
+evidence = ["di-effect repo ontology generate --check"]
+stop = "missing surface coverage, invalid plane, or derived view drift"
+stop_kind = "schema_drift"
+
+[[coverage]]
+surface_path = "docs/_meta"
+subject = "repo.docs"
+contracts = ["docs/_meta/contracts.toml", "docs/_meta/registry.toml"]
+transition = "DocOS metadata edit -> docs artifact control"
+evidence = ["di-effect docs artifacts control --check", "di-effect docs check fast"]
+stop = "metadata drift, generated catalog mismatch, or docs-domain control escaping scope"
+stop_kind = "projection_drift"
+
+[[coverage]]
+surface_path = "rules"
+subject = "repo.kernel"
+contracts = ["rules/README.md", ".config/tooling/repo/agent_guide_contract.toml"]
+transition = "rule interface edit -> guide contract check -> guideline bundle"
+evidence = ["di-effect control-plane check guide", "di-effect docs bundle-guidelines --check"]
+stop = "parallel rule truth, missing contract field, or prose-only exception"
+stop_kind = "authority_conflict"
+
+[[coverage]]
+surface_path = "AGENTS.md"
+subject = "repo.collaboration"
+contracts = ["AGENTS.md", ".config/tooling/repo/agent_guide_contract.toml"]
+transition = "host entrypoint edit -> guide contract check"
+evidence = ["di-effect control-plane check guide"]
+stop = "host wrapper root becoming truth, stale canonical surface, or branch-role drift"
+stop_kind = "authority_conflict"
+
+[[coverage]]
+surface_path = ".github"
+subject = "repo.proof"
+contracts = [".github/CODEOWNERS", ".config/tooling/repo/ci_template_consistency.toml"]
+transition = "remote review policy edit -> CI/template consistency gate"
+evidence = ["di-effect ci templates sync --check", "di-effect docs check fast"]
+stop = "remote projection drift, owner mismatch, or unsupported branch role"
+stop_kind = "publication_breach"
+
+[[coverage]]
+surface_path = ".gitlab-ci.yml"
+subject = "repo.proof"
+contracts = [".gitlab-ci.yml", ".config/tooling/repo/ci_template_consistency.toml"]
+transition = "CI projection edit -> hosted/local CI validation"
+evidence = ["di-effect ci templates sync --check"]
+stop = "CI template drift, noncanonical job surface, or unproved pipeline mutation"
+stop_kind = "projection_drift"
+
+[[coverage]]
+surface_path = ".githooks"
+subject = "repo.runtime"
+contracts = [".githooks/README.md", ".config/tooling/repo/execution_boundary.toml"]
+transition = "hook runtime edit -> hook policy gate -> scoped proof"
+evidence = [
+  "di-effect repo check boundaries execution",
+  "di-effect test run --no-coverage --no-report -- tests/unit/di_effect_tooling/repo/hooks -q -o addopts=''",
+]
+stop = "alias shell, private boundary leak, or hook behavior without focused proof"
+stop_kind = "boundary_breach"
+
+[[coverage]]
+surface_path = "packages"
+subject = "repo.capability"
+contracts = ["packages/README.md", ".config/tooling/repo/module_dependency_contracts.toml"]
+transition = "package edit -> changed-scope policy -> tests"
+evidence = ["di-effect repo check dependencies module-contracts", "di-effect test run"]
+stop = "public contract drift, duplicate owner module, or missing focused proof"
+stop_kind = "ownership_drift"
+
+[[coverage]]
+surface_path = "packages/di-effect-tooling/src/di_effect_tooling/repo/commands"
+subject = "repo.runtime"
+contracts = [
+  ".config/tooling/repo/command_literals.toml",
+  "docs/guides/reference/runbook-registry.md",
+]
+transition = "command action edit -> command registry projection -> runbook proof"
+evidence = ["di-effect repo check policy command-literals", "di-effect docs check fast"]
+stop = "noncanonical public invocation, direct-module guidance, or stale registry"
+stop_kind = "command_drift"
+
+[[coverage]]
+surface_path = "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/acceptance/problem_triggered"
+subject = "repo.proof"
+contracts = [
+  ".config/tooling/repo/action_profile_contracts.toml",
+  "docs/guides/reference/autonomous-execution.md",
+]
+transition = "acceptance action edit -> action profile contract -> focused tests"
+evidence = [
+  "di-effect repo check governance action-profile-contracts",
+  "di-effect test run --no-coverage --no-report -- tests/unit/di_effect_tooling/repo/autonomy -q -o addopts=''",
+]
+stop = "acceptance action without profile contract or missing problem-triggered proof"
+stop_kind = "evidence_gap"
+
+[[coverage]]
+surface_path = "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/snapshots/daily"
+subject = "repo.runtime"
+contracts = [
+  ".config/tooling/repo/action_profile_contracts.toml",
+  "docs/guides/reference/runbook-registry.md",
+]
+transition = "workflow action edit -> action profile contract -> runtime proof"
+evidence = [
+  "di-effect repo check governance action-profile-contracts",
+  "di-effect test run --no-coverage --no-report -- tests/unit/di_effect_tooling/repo/runtime -q -o addopts=''",
+]
+stop = "runtime action without profile contract, stale schedule semantics, or missing proof"
+stop_kind = "runtime_drift"
+
+[[coverage]]
+surface_path = "docs"
+subject = "repo.docs"
+contracts = ["docs/README.md", "docs/_meta/registry.toml"]
+transition = "doc edit -> registry/catalog sync -> docs gate"
+evidence = ["di-effect docs check fast", "di-effect docs artifacts control --check"]
+stop = "unregistered doc, stale generated index, or docs replacing policy owner"
+stop_kind = "projection_drift"
+
+[[coverage]]
+surface_path = "docs/_generated"
+subject = "repo.docs"
+contracts = [
+  ".config/tooling/repo/artifacts.toml",
+  ".config/tooling/repo/meta/projection_contracts.toml",
+]
+transition = "canonical input edit -> artifact generator -> check projection"
+evidence = ["di-effect docs artifacts control --check", "di-effect repo ontology generate --check"]
+stop = "manual generated-view edit, stale projection, or generated view treated as truth"
+stop_kind = "projection_drift"
+
+[[coverage]]
+surface_path = "skills"
+subject = "repo.collaboration"
+contracts = ["skills/README.md", ".config/tooling/repo/skill_activation_contracts.toml"]
+transition = "skill/interface edit -> skill activation check -> changed-scope proof"
+evidence = ["di-effect control-plane check skill-activation --working-tree-scope"]
+stop = "untracked skill authority, stale interface, or missing activation obligations"
+stop_kind = "activation_gap"
+
+[[coverage]]
+surface_path = "examples"
+subject = "repo.capability"
+contracts = ["examples/README.md", "docs/README.md"]
+transition = "example edit -> docs/example proof -> changed-scope gate"
+evidence = ["di-effect docs check fast", "di-effect test run"]
+stop = "example-only API truth, stale sample, or untested runnable path"
+stop_kind = "evidence_gap"
+
+[[coverage]]
+surface_path = "tools"
+subject = "repo.runtime"
+contracts = ["tools/README.md", ".config/tooling/repo/tool_stack_registry.toml"]
+transition = "tool shell edit -> tool-stack registry gate -> runtime proof"
+evidence = ["di-effect repo check runtime tool-stack-drift", "di-effect docs check fast"]
+stop = "unregistered tool shell, host-specific truth, or missing runtime proof"
+stop_kind = "runtime_drift"
+
+[[coverage]]
+surface_path = "tools/mcp"
+subject = "repo.mcp"
+contracts = ["tools/mcp/README.md", ".config/tooling/repo/skill_activation_contracts.toml"]
+transition = "MCP bridge edit -> MCP render/smoke gate -> docs projection"
+evidence = ["di-effect repo check mcp render", "di-effect control-plane check guide"]
+stop = "MCP profile drift, local host secret leak, or bridge behavior without smoke proof"
+stop_kind = "runtime_drift"
+
+[[coverage]]
+surface_path = "resources"
+subject = "repo.capability"
+contracts = ["resources/README.md", ".config/tooling/repo/resource_rules.toml"]
+transition = "resource edit -> resource schema gate -> registry projection"
+evidence = [
+  "di-effect resources check",
+  "di-effect resources locations",
+  "di-effect resources uris",
+]
+stop = "unregistered resource, schema drift, or resource pack becoming code owner"
+stop_kind = "schema_drift"
+
+[[coverage]]
+surface_path = "tests"
+subject = "repo.proof"
+contracts = ["tests/README.md", ".config/tooling/repo/diff_coverage.toml"]
+transition = "proof edit -> focused pytest/policy gate -> closeout evidence"
+evidence = ["di-effect test run", "di-effect repo check quality diff-coverage"]
+stop = "missing focused proof, hidden waiver, or test-only behavior change"
+stop_kind = "evidence_gap"
+
+[[coverage]]
+surface_path = "var"
+subject = "repo.runtime"
+contracts = ["var/system/chronicle.jsonl", ".config/tooling/repo/artifacts.toml"]
+transition = "runtime event/artifact emission -> Chronicle/evidence record"
+evidence = ["var/system/chronicle.jsonl", "var/evidence/", "var/reports/", "var/artifacts/"]
+stop = "manual state truth, missing evidence lineage, or generated state committed as owner"
+stop_kind = "state_truth_leak"

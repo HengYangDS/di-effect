@@ -4,30 +4,30 @@
 # Imports
 # ============================================================================
 
-import types
+from typing import NoReturn
 
 import pytest
-from graphlib import CycleError
 
-import di_effect_compat.attrs as attrs
-import di_effect_core.graph._shared as _shared
-import di_effect_core.graph as graph_module
-from di_effect_compat.map_backend import map_backend as pmap
-from di_effect_compat.set_backend import pset
-from di_effect_core.exceptions.cycle import DependencyCycleError
-from di_effect_core.graph._shared import _cycle_from_exception
-from di_effect_core.graph._shared import _normalize_cycles
-from di_effect_core.graph import DependencyGraph
-from di_effect_core.graph import _dump_json
-from di_effect_core.graph.models import DependencyEdge
-from di_effect_core.keys import TypeKey
+import di_effect_compat.runtime.attrs as attrs
+import di_effect_core.graph.core as graph_module
+from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_compat.stdlib.graphlib import CycleError
+from di_effect_core.collections.pset import pset
+from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
+from di_effect_core.graph.core import DependencyGraph
+from di_effect_core.graph.core import _cycle_from_exception
+from di_effect_core.graph.core import _dump_json
+from di_effect_core.graph.core import _normalize_cycles
+from di_effect_core.graph.edge import DependencyEdge
+from di_effect_core.keys.core import TypeKey
 from di_effect_core.keys.identity import key_id
 from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.scope import Scope
 from tests._json import parse_json_mapping_text
+from tests._namespace import TestNamespace
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -44,7 +44,7 @@ class Bar:
 # ============================================================================
 
 
-def test_graph_exports():
+def test_graph_exports() -> None:
     graph = DependencyGraph()
     foo_key = TypeKey(Foo)
     bar_key = TypeKey(Bar)
@@ -65,7 +65,7 @@ def test_graph_exports():
     assert data['edges'][0]['lazy'] is False
 
 
-def test_graph_mermaid_maps_scoped_to_request():
+def test_graph_mermaid_maps_scoped_to_request() -> None:
     class FakeScope:
         value = 'scoped'
 
@@ -82,7 +82,7 @@ def test_graph_mermaid_maps_scoped_to_request():
     assert ':::scoped' not in mermaid
 
 
-def test_graph_ignores_lazy_edges_for_cycles():
+def test_graph_ignores_lazy_edges_for_cycles() -> None:
     graph = DependencyGraph()
     foo_key = TypeKey(Foo)
     bar_key = TypeKey(Bar)
@@ -92,7 +92,7 @@ def test_graph_ignores_lazy_edges_for_cycles():
     assert graph.detect_cycles() == []
 
 
-def test_graph_duplicate_edges_and_registration_noop():
+def test_graph_duplicate_edges_and_registration_noop() -> None:
     graph = DependencyGraph()
     foo_key = TypeKey(Foo)
     bar_key = TypeKey(Bar)
@@ -107,7 +107,7 @@ def test_graph_duplicate_edges_and_registration_noop():
     assert same_reg is graph
 
 
-def test_graph_topological_sort_and_cycle_error():
+def test_graph_topological_sort_and_cycle_error() -> None:
     graph = DependencyGraph()
     foo_key = TypeKey(Foo)
     bar_key = TypeKey(Bar)
@@ -122,15 +122,15 @@ def test_graph_topological_sort_and_cycle_error():
         cycle_graph.topological_sort()
 
 
-def test_graph_topological_sort_fallback_cycle(monkeypatch):
+def test_graph_topological_sort_fallback_cycle(monkeypatch: pytest.MonkeyPatch) -> None:
     class DummySorter:
-        def __init__(self):
+        def __init__(self) -> None:
             self._items = []
 
-        def add(self, node, *deps):
+        def add(self, node: object, *deps: object) -> None:
             self._items.append((node, deps))
 
-        def static_order(self):
+        def static_order(self) -> NoReturn:
             raise CycleError('boom')
 
     monkeypatch.setattr(graph_module, 'TopologicalSorter', DummySorter)
@@ -141,7 +141,7 @@ def test_graph_topological_sort_fallback_cycle(monkeypatch):
         graph.topological_sort()
 
 
-def test_graph_statistics_and_exports():
+def test_graph_statistics_and_exports() -> None:
     graph = DependencyGraph()
     foo_key = TypeKey(Foo)
     bar_key = TypeKey(Bar)
@@ -193,7 +193,7 @@ def test_graph_statistics_and_exports():
     assert stats_dict['max_dependencies']['count'] == 1
 
 
-def test_graph_statistics_detects_cycle():
+def test_graph_statistics_detects_cycle() -> None:
     foo_key = TypeKey(Foo)
     bar_key = TypeKey(Bar)
     graph = DependencyGraph().add_edge(foo_key, bar_key).add_edge(bar_key, foo_key)
@@ -201,45 +201,47 @@ def test_graph_statistics_detects_cycle():
     assert stats.is_dag is False
 
 
-def test_graph_cycle_from_exception_empty_cycle():
+def test_graph_cycle_from_exception_empty_cycle() -> None:
     assert _cycle_from_exception(CycleError('boom')) == []
 
 
-def test_graph_detect_cycles_full_falls_back_without_networkx(monkeypatch):
+def test_graph_detect_cycles_full_falls_back_without_networkx(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     foo_key = TypeKey(Foo)
     bar_key = TypeKey(Bar)
     graph = DependencyGraph().add_edge(foo_key, bar_key).add_edge(bar_key, foo_key)
 
-    stub = types.SimpleNamespace(available=False)
+    stub = TestNamespace(available=False)
     monkeypatch.setattr(graph_module, '_NETWORKX', stub)
 
     assert graph.detect_cycles_full() == graph.detect_cycles()
 
 
-def test_graph_detect_cycles_full_uses_networkx(monkeypatch):
+def test_graph_detect_cycles_full_uses_networkx(monkeypatch: pytest.MonkeyPatch) -> None:
     foo_key = TypeKey(Foo)
     bar_key = TypeKey(Bar)
     graph = DependencyGraph().add_edge(foo_key, bar_key).add_edge(bar_key, foo_key)
 
     class DummyGraph:
-        def __init__(self):
+        def __init__(self) -> None:
             self.edges = []
             self.nodes = []
 
-        def add_node(self, node):
+        def add_node(self, node: object) -> None:
             self.nodes.append(node)
 
-        def add_edge(self, src, dst):
+        def add_edge(self, src: object, dst: object) -> None:
             self.edges.append((src, dst))
 
-    def simple_cycles(_graph):
+    def simple_cycles(_graph: object) -> object:
         return [[bar_key, foo_key]]
 
-    stub = types.SimpleNamespace(
+    stub = TestNamespace(
         available=True,
         DiGraph=DummyGraph,
         simple_cycles=simple_cycles,
-        require=lambda _feature: types.SimpleNamespace(
+        require=lambda _feature: TestNamespace(
             DiGraph=DummyGraph,
             simple_cycles=simple_cycles,
         ),
@@ -252,16 +254,16 @@ def test_graph_detect_cycles_full_uses_networkx(monkeypatch):
     assert cycle_ids == sorted(cycle_ids)
 
 
-def test_graph_dump_json_uses_orjson(monkeypatch):
-    def _dumps(_data, option=None):
+def test_graph_dump_json_uses_orjson(monkeypatch: pytest.MonkeyPatch) -> None:
+    def _dumps(_data: object, option: object = None) -> bytes:
         return b'{"ok": true}'
 
-    orjson_stub = types.SimpleNamespace(
+    orjson_stub = TestNamespace(
         available=True,
         OPT_INDENT_2=1,
         OPT_SORT_KEYS=2,
         dumps=_dumps,
-        require=lambda _feature: types.SimpleNamespace(
+        require=lambda _feature: TestNamespace(
             OPT_INDENT_2=1,
             OPT_SORT_KEYS=2,
             dumps=_dumps,
@@ -273,15 +275,15 @@ def test_graph_dump_json_uses_orjson(monkeypatch):
     assert payload == '{"ok": true}'
 
 
-def test_graph_dump_json_falls_back_without_orjson(monkeypatch):
-    orjson_stub = types.SimpleNamespace(available=False)
+def test_graph_dump_json_falls_back_without_orjson(monkeypatch: pytest.MonkeyPatch) -> None:
+    orjson_stub = TestNamespace(available=False)
     monkeypatch.setattr(graph_module, '_ORJSON', orjson_stub)
     payload = _dump_json({'b': 2, 'a': 1})
     parsed = parse_json_mapping_text(payload)
     assert parsed == {'a': 1, 'b': 2}
 
 
-def test_graph_statistics_empty_graph():
+def test_graph_statistics_empty_graph() -> None:
     graph = DependencyGraph()
     stats = graph.get_statistics()
     assert stats.node_count == 0
@@ -289,14 +291,14 @@ def test_graph_statistics_empty_graph():
     assert stats.max_dependencies is None
 
 
-def test_graph_statistics_handles_missing_dependent():
+def test_graph_statistics_handles_missing_dependent() -> None:
     foo_key = TypeKey(Foo)
     bar_key = TypeKey(Bar)
     graph = DependencyGraph()
     graph = attrs.evolve(
         graph,
         _nodes=pset([bar_key]),
-        _edges=pmap({foo_key: pset([DependencyEdge(dependency=bar_key)])}),
+        _edges=map_backend({foo_key: pset([DependencyEdge(dependency=bar_key)])}),
     )
 
     stats = graph.get_statistics()
@@ -304,26 +306,26 @@ def test_graph_statistics_handles_missing_dependent():
     assert stats.edge_count == 1
 
 
-def test_graph_detect_cycles_full_handles_networkx_error(monkeypatch):
+def test_graph_detect_cycles_full_handles_networkx_error(monkeypatch: pytest.MonkeyPatch) -> None:
     foo_key = TypeKey(Foo)
     bar_key = TypeKey(Bar)
     graph = DependencyGraph().add_edge(foo_key, bar_key).add_edge(bar_key, foo_key)
 
     class BrokenGraph:
-        def __init__(self):
+        def __init__(self) -> None:
             pass
 
-        def add_node(self, _node):
+        def add_node(self, _node: object) -> NoReturn:
             raise RuntimeError('boom')
 
-        def add_edge(self, _src, _dst):
+        def add_edge(self, _src: object, _dst: object) -> NoReturn:
             raise RuntimeError('boom')
 
-    stub = types.SimpleNamespace(
+    stub = TestNamespace(
         available=True,
         DiGraph=BrokenGraph,
         simple_cycles=lambda _graph: [],
-        require=lambda _feature: types.SimpleNamespace(
+        require=lambda _feature: TestNamespace(
             DiGraph=BrokenGraph,
             simple_cycles=lambda _graph: [],
         ),
@@ -333,13 +335,13 @@ def test_graph_detect_cycles_full_handles_networkx_error(monkeypatch):
     assert graph.detect_cycles_full() == graph.detect_cycles()
 
 
-def test_graph_normalize_cycles_skips_empty():
+def test_graph_normalize_cycles_skips_empty() -> None:
     foo_key = TypeKey(Foo)
     cycles = _normalize_cycles([[], [foo_key]])
     assert cycles == [[foo_key]]
 
 
-def test_graph_node_name_falls_back(monkeypatch):
-    monkeypatch.setattr(_shared, 'key_metadata', lambda _node: {'display': None})
-    monkeypatch.setattr(_shared, 'key_display', lambda _node: 'fallback')
-    assert _shared._node_name(TypeKey(Foo)) == 'fallback'
+def test_graph_node_name_falls_back(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(graph_module, 'key_metadata', lambda _node: {'display': None})
+    monkeypatch.setattr(graph_module, 'key_display', lambda _node: 'fallback')
+    assert graph_module._node_name(TypeKey(Foo)) == 'fallback'

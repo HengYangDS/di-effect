@@ -1,4 +1,4 @@
 interface:
   display_name: "DI Effect MCP Profile Ops"
-  short_description: "Install, inspect, and validate MCP profiles"
-  default_prompt: "Use $di-effect-mcp-profile-ops to install and validate MCP profile configuration for this repo."
+  short_description: "Render, inspect, and sync MCP profiles"
+  default_prompt: "Use $di-effect-mcp-profile-ops; render the selected profile, validate repo-local projections, then sync local clients or collect service evidence only after the provider/profile tuple is coherent."

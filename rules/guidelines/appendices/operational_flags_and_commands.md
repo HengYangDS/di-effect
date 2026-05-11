@@ -1,5 +1,22 @@
 # Operational Flags and Commands
 
+Reference-only fallback commands and selected flags. The runbook registry owns live command
+authority.
+
+---
+
+## Contract
+
+| Field     | Resolution                                                                                                                          |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Authority | [Runbook Registry](../../../docs/guides/reference/runbook-registry.md), [rules/guidelines.md](../../guidelines.md), and config.     |
+| Trigger   | The primary runbook is unavailable or a reader needs selected opt-in flags after a decision route is chosen.                        |
+| Action    | Use this appendix as reference-only fallback guidance; prefer `di-effect ...` runbook commands whenever available.                  |
+| Evidence  | Runbook gate output, guideline link check, bundle check, and config/CI evidence for changed flags.                                  |
+| Stop      | New public command authority here, stale fallback command, direct module guidance replacing `di-effect ...`, or unowned flag drift. |
+
+---
+
 Env flags (opt-in suites and overrides):
 
 - `DI_EFFECT_PROPERTY_TESTS=1` (property tests)
@@ -12,14 +29,14 @@ Cache-routing hooks:
 - [sitecustomize.py](../../../sitecustomize.py) routes pycache/Hypothesis storage into `var/`.
 - `PYTHONPYCACHEPREFIX=var/cache/pycache` must be propagated to tool containers.
 
-Fallback commands (when the
-[runbook registry](../../../docs/guides/reference/runbook-registry.md) is unavailable):
+Fallback commands (when the [runbook registry](../../../docs/guides/reference/runbook-registry.md)
+is unavailable):
 
 ```bash
-python -m scripts.run.run_policy
-python -m scripts.run.run_tests
-python -m scripts.checks.check_module_layout
-python -m scripts.checks.check_py36_compat  # Python 3.6 syntax gate
-python -m ruff check packages scripts tests examples tools docs conftest.py sitecustomize.py  # Python 3.7+
+di-effect policy run
+di-effect test run
+di-effect repo check layout module-layout
+di-effect repo check portability py36  # Python 3.6 syntax gate
+python -m ruff check packages tests examples tools docs conftest.py sitecustomize.py  # Python 3.7+
 python -m ruff format --check packages/di-effect-core/src/di_effect_core
 ```

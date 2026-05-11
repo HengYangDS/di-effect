@@ -1,11 +1,7 @@
 # DI+Effect Documentation
 
-- **Status**: Active
-- **Last Updated**: 2026-04-17
-- **Reference map**: [Docs Index](README.md)
-
-This repository now reads kernel-first. The shortest complete path starts from the Tao
-system and only then expands into architecture, package shells, operations, and studies.
+This repository now reads kernel-first. The shortest complete path starts from the Tao system and
+only then expands into architecture, package shells, operations, and studies.
 
 ---
 
@@ -14,13 +10,13 @@ system and only then expands into architecture, package shells, operations, and 
 Read these in order when reconstructing repository intent:
 
 1. [Tao Source Text](../system/tao.md)
-1. [BP-023: Subject-Transition Kernel Blueprint](operations/blueprint/bp-023-claim-centric-living-system-blueprint.md)
-1. [ADR-039: Unified Subject-Transition Kernel and Docker-First Local Persistence](adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md)
-1. [ADR-041: MECE Package Ontology and Extension Modes](adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md)
-1. [DEC-009: Worktree-First Local Collaboration and GitLab Projection](dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md)
-1. [BP-024: Full Mechanism Coverage and Convergence Map](operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md)
-1. [BP-025: Kernel Convergence and Residue Erasure](operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md)
-1. [Repository Governance Operating Model](guides/reference/repo-governance-operating-model.md)
+1. [BP-023: Subject-Transition Kernel Blueprint][ref-1]
+1. ADR-039: Unified Subject-Transition Kernel and Docker-First Local Persistence ([source][ref-2])
+1. [ADR-041: MECE Package Ontology and Extension Modes][ref-3]
+1. [DEC-009: Worktree-First Local Collaboration and GitLab Projection][ref-4]
+1. [BP-024: Full Mechanism Coverage and Convergence Map][ref-5]
+1. [BP-025: Kernel Convergence and Residue Erasure][ref-6]
+1. [Repository Governance Operating Model][ref-7]
 
 This chain is the minimum readable closure from source judgment to executable governance.
 
@@ -30,10 +26,11 @@ This chain is the minimum readable closure from source judgment to executable go
 
 This repository has two derived rails under one kernel:
 
-- `system` rail: the self-hosting repository system, including governance, tooling,
-  documentation, collaboration, runtime, and proof surfaces.
+- `system` rail: the self-hosting repository system, including governance, tooling, documentation,
+  collaboration, runtime, and proof surfaces.
 - `capability` rail: the `di-effect` business and technical capability system.
-- `shared` substrate: contracts, kernel shells, adapters, surfaces, and proof helpers used by both rails.
+- `shared` substrate: contracts, kernel shells, adapters, surfaces, and proof helpers used by both
+  rails.
 
 The governing chain is:
 
@@ -49,7 +46,7 @@ and derived package shells.
 | Layer          | Meaning                                                     | Canonical surfaces                                                                                                                                                                                                                             |
 | -------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `tao`          | source of judgment and compression                          | [system/tao.md](../system/tao.md)                                                                                                                                                                                                              |
-| `constitution` | invariants derived from Tao                                 | [system/tao.md](../system/tao.md), [BP-023](operations/blueprint/bp-023-claim-centric-living-system-blueprint.md), [ADR-039](adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md)                     |
+| `constitution` | invariants derived from Tao                                 | [system/tao.md](../system/tao.md), [BP-023](operations/blueprint/bp-023-subject-transition-kernel-blueprint.md), [ADR-039](adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md)                       |
 | `method`       | governed change grammar and operating procedure             | [OpenSpec lifecycle](../openspec/changes/README.md), [DEC-009](dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md), [Repository Governance Operating Model](guides/reference/repo-governance-operating-model.md) |
 | `use`          | concrete package, runtime, collaboration, and docs surfaces | [`packages/`](../packages/), `task/*` worktrees, [`tools/`](../tools/), [guides/](guides/README.md)                                                                                                                                            |
 | `evidence`     | proof, replay, and judged execution                         | `var/system/chronicle.jsonl`, [Runbook Registry](guides/reference/runbook-registry.md), `var/reports/*`, `var/artifacts/*`, `var/evidence/*`                                                                                                   |
@@ -73,16 +70,23 @@ an independent governance boundary that cannot remain derived from Tao.
 Escalation rule:
 
 1. start in `spec` when changing live behavior or acceptance semantics;
-1. escalate to `ADR` when the change alters kernel, ontology, runtime boundary, or durable structure;
-1. use `DEC` when the kernel and architecture stand, but collaboration, tooling, or projection policy still needs a durable decision.
+1. escalate to `ADR` when the change alters kernel, ontology, runtime boundary, or durable
+   structure;
+1. use `DEC` when the kernel and architecture stand, but collaboration, tooling, or projection
+   policy still needs a durable decision.
 
 ---
 
 ## Fast Paths
 
-- Architecture and package ontology: [Framework Overview](architecture/framework-overview.md) -> [ADR Index](adr/adr-index.md) -> [ADR-041](adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md)
-- Change lifecycle and proof closure: [OpenSpec change workflow](../openspec/changes/README.md) -> [Runbook Registry](guides/reference/runbook-registry.md)
-- Collaboration and runtime: [DEC-009](dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md) -> [Temporal Runtime Playbook](guides/reference/temporal-migration-playbook.md) -> [Docker FIRST Runtime Governance Roadmap](guides/reference/docker-first-runtime-governance-roadmap.md)
+- Architecture and package ontology: [Framework Overview](architecture/framework-overview.md) ->
+  [ADR Index](adr/adr-index.md) ->
+  [ADR-041](adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md)
+- Change lifecycle and proof closure: [OpenSpec change workflow](../openspec/changes/README.md) ->
+  [Runbook Registry](guides/reference/runbook-registry.md)
+- Collaboration and runtime: [DEC-009][ref-8] ->
+  [Temporal Runtime Playbook](guides/reference/temporal-migration-playbook.md) ->
+  [Docker FIRST Runtime Governance Roadmap][ref-9]
 - Exploratory material: [Studies Index](studies/README.md)
 
 ---
@@ -100,7 +104,7 @@ Canonical docs build: [RUN-16](guides/reference/runbook-registry.md).
 python -m pip install -e "packages/di-effect-core[docs]"
 
 # Build docs (RUN-16)
-python -m scripts.run.run_docs
+di-effect docs build
 ```
 
 Output: `var/artifacts/docs/html/`
@@ -122,7 +126,7 @@ and [SSOT-03](guides/reference/runbook-registry.md).
 
 ```bash
 # Full policy gate (RUN-01)
-python -m scripts.run.run_policy
+di-effect policy run
 
 # Doc-specific checks
 # SSOT-01: doc anchors
@@ -170,9 +174,19 @@ Contribution workflow:
 
 1. Check existing docs in [Registry Guide](operations/registry-guide.md)
 1. Create or update documentation
-1. Run validation: `python -m scripts.run.run_policy` (see
+1. Run validation: `di-effect policy run` (see
    [Runbook Registry](guides/reference/runbook-registry.md))
 1. Register new docs in [Registry Guide](operations/registry-guide.md)
 1. Update relevant indexes
 
 See main [onboarding/contributing.md](onboarding/contributing.md) for full guidelines.
+
+[ref-1]: operations/blueprint/bp-023-subject-transition-kernel-blueprint.md
+[ref-2]: adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
+[ref-3]: adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md
+[ref-4]: dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
+[ref-5]: operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md
+[ref-6]: operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md
+[ref-7]: guides/reference/repo-governance-operating-model.md
+[ref-8]: dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
+[ref-9]: guides/reference/docker-first-runtime-governance-roadmap.md

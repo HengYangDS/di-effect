@@ -6,8 +6,8 @@
 
 The tracked GitLab branch-governance contract now exists locally, and contributor docs mirror its
 admin baseline. That still leaves one manual gap: operators who need to configure or audit GitLab
-branch protections must copy policy intent out of prose instead of deriving it from one local
-export surface.
+branch protections must copy policy intent out of prose instead of deriving it from one local export
+surface.
 
 ---
 
@@ -44,7 +44,17 @@ None.
 ## Impact
 
 - Capability: `control-plane-coordination`
-- Code: `packages/di-effect-tooling/src/di_effect_tooling/repo/gitlab_branch_governance_policy.py`
-- Code: `scripts/generate/export_gitlab_branch_governance_admin.py`
+- Code:
+
+  ```text
+  packages/di-effect-tooling/src/di_effect_tooling/repo/gitlab_branch_governance_policy.py
+  ```
+
+- Code:
+
+  ```text
+  packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/governance/gitlab/cli/branch_admin.py
+  ```
+
 - Tests: policy + export generator coverage
 - Docs: `docs/onboarding/contributing.md`

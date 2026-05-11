@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-26"
+updated = "2026-04-28"
 
 [[stack]]
 name = "agentic"
@@ -28,26 +28,22 @@ compose = [
   "tools/autonomy/docker-compose.autonomy-dev.yml",
   "tools/autonomy/docker-compose.temporal.yml",
 ]
-launcher = "runtime-manager"
+launcher = "command"
 [[stack.launcher_profile]]
 variant = "autonomy-dev"
-target = "scripts.maintenance.manage_autonomy_runtime"
-actions = ["start", "stop", "restart", "status", "doctor", "recover", "reap-orphans"]
-action_aliases = ["down=stop", "ps=status", "up=start"]
-default_args = ["--runtime", "auto"]
-example_actions = ["doctor", "recover", "reap-orphans"]
+target = "di-effect repo autonomy lifecycle-audit"
+actions = ["run"]
+default_args = ["--strict"]
+example_actions = ["run"]
 passthrough_actions = false
-forward_action = true
 
 [[stack.launcher_profile]]
 variant = "temporal"
-target = "scripts.maintenance.manage_temporal_runtime"
+target = "di-effect repo temporal runtime"
 actions = ["start", "stop", "restart", "status", "doctor", "recover"]
-action_aliases = ["down=stop", "ps=status", "up=start"]
 default_args = []
 example_actions = ["doctor", "recover"]
 passthrough_actions = false
-forward_action = true
 
 [[stack]]
 name = "mcp"
@@ -57,16 +53,14 @@ proof_lane = "default"
 default_enabled = true
 readme = "tools/mcp/README.md"
 compose = []
-launcher = "module"
+launcher = "command"
 [[stack.launcher_profile]]
 variant = ""
-target = "di_effect_tooling.mcp"
+target = "di-effect workspace mcp"
 actions = []
-action_aliases = []
 default_args = []
-example_actions = ["doctor", "smoke", "install", "validate-assembly", "explain-profile"]
+example_actions = ["sync-local-clients", "sync-pkgdata", "sync-examples", "server"]
 passthrough_actions = true
-forward_action = true
 
 [[stack]]
 name = "integration"
@@ -156,16 +150,14 @@ proof_lane = "manual"
 default_enabled = false
 readme = "tools/dolphindb/README.md"
 compose = []
-launcher = "script"
+launcher = "command"
 [[stack.launcher_profile]]
 variant = ""
-target = "tools/dolphindb/scripts/bootstrap_admin.py"
+target = "di-effect tools dolphindb"
 actions = ["bootstrap-admin"]
-action_aliases = ["bootstrap=bootstrap-admin", "bootstrap_admin=bootstrap-admin"]
 default_args = []
 example_actions = ["bootstrap-admin"]
 passthrough_actions = false
-forward_action = false
 
 [[stack]]
 name = "lineage"
@@ -201,26 +193,6 @@ compose = ["tools/monitoring/docker-compose.monitoring.yml"]
 launcher = "compose"
 
 [[stack]]
-name = "youtrack"
-area = "work_tracking_coordination"
-tier = "extended"
-proof_lane = "manual"
-default_enabled = false
-# Compatibility residue only; not part of the canonical active architecture.
-readme = "tools/youtrack/README.md"
-compose = ["tools/youtrack/docker-compose.youtrack.yml"]
-launcher = "runtime-manager"
-[[stack.launcher_profile]]
-variant = ""
-target = "scripts.maintenance.manage_youtrack_runtime"
-actions = ["start", "stop", "restart", "status", "doctor", "recover"]
-action_aliases = ["down=stop", "ps=status", "up=start"]
-default_args = []
-example_actions = ["doctor", "recover"]
-passthrough_actions = false
-forward_action = true
-
-[[stack]]
 name = "likec4"
 area = "supporting_tooling"
 tier = "extended"
@@ -228,13 +200,11 @@ proof_lane = "manual"
 default_enabled = false
 readme = "tools/likec4/README.md"
 compose = []
-launcher = "module"
+launcher = "command"
 [[stack.launcher_profile]]
 variant = ""
-target = "di_effect_tooling.tools.likec4"
+target = "di-effect tools likec4"
 actions = []
-action_aliases = []
 default_args = []
 example_actions = ["gen"]
 passthrough_actions = true
-forward_action = true

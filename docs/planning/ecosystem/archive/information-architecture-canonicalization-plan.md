@@ -5,10 +5,13 @@ Date: 2026-04-14
 
 # Information Architecture Canonicalization Plan
 
-- **Status**: Transitional
+- **Status**: Archived
 - **Last Updated**: 2026-03-31
-- **Current Authority**: [BP-001 Repository Mechanism Landscape](../../../operations/blueprint/bp-001-repository-mechanism-landscape.md); [BP-002 Local-First Pluggable Architecture](../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md); [BP-009 Stability Window and Doc Governance Playbook](../../../operations/blueprint/bp-009-stability-window-and-doc-governance-playbook.md)
-- **Archive Candidate**: Yes. Move to archive when DocOS governance flow and blueprint playbooks fully replace this file as operator entry.
+- **Current Authority**: [BP-001 Repository Mechanism Landscape][ref-1];
+  [BP-002 Local-First Pluggable Architecture][ref-2];
+  [BP-009 Stability Window and Doc Governance Playbook][ref-3]
+- **Archive Candidate**: Yes. Move to archive when DocOS governance flow and blueprint playbooks
+  fully replace this file as operator entry.
 - **Reference map**: [Planning Index](../../README.md)
 - **Back**: [Enterprise Cutover Planning](../../cutover/README.md)
 - **Owner**: Architecture Committee
@@ -29,20 +32,22 @@ artifacts without hidden chat memory.
 This file is retained for migration planning continuity. Current canonical design and implementation
 authorities are:
 
-- [`docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`](../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md)
-- [`docs/operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md`](../../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
+- [`docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`][ref-4]
+- `docs/operations/blueprint/bp-004-implementation-program-and-residue-erasure.md` ([source][ref-5])
 
-Legacy runtime brand terms in this file are historical planning residue only.
+Historical runtime brand terms in this file are historical planning residue only.
 
 ---
 
 ## Non-Negotiable Constraints
 
-- One normative design authority: OpenSpec ([`openspec/specs/`](../../../../openspec/specs/README.md), [`openspec/changes/`](../../../../openspec/changes/README.md), `openspec/decisions/`).
+- One normative design authority: OpenSpec
+  ([`openspec/specs/`](../../../../openspec/specs/README.md),
+  [`openspec/changes/`](../../../../openspec/changes/README.md), `openspec/decisions/`).
 - One primary work-control authority at a time: GitLab-first in the target state.
 - One critical runtime authority: Docker-first for gate-critical and release-critical lanes.
 - One documentation authority: SSOT registry-backed docs under `docs/ssot`.
-- No legacy residue after acceptance: no compatibility wrappers, re-export shims, or duplicate
+- No historical residue after acceptance: no compatibility wrappers, re-export shims, or duplicate
   control planes.
 - Explicit exception boundary remains valid: keep `di-effect-compat` and py36+ compatibility
   mechanisms.
@@ -51,14 +56,14 @@ Legacy runtime brand terms in this file are historical planning residue only.
 
 ## Canonical Information Topology (Target)
 
-| Surface                                                       | Canonical Role                                          | Examples                                            | Anti-Pattern to Eliminate                  |
-| ------------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------ |
-| [`openspec/specs/`](../../../../openspec/specs/README.md)     | Stable behavior specification                           | capability contracts, normative behavior            | implementation checklists mixed into specs |
-| [`openspec/changes/`](../../../../openspec/changes/README.md) | Time-scoped change proposals and deltas                 | feature change packets, migration deltas            | permanent policy docs parked in changes    |
-| `openspec/decisions/`                                         | Decision records and rationale                          | governance, architecture, runtime decisions         | scattered rationale in ad-hoc docs         |
-| `docs/ssot/`                                                  | Reader-oriented knowledge system and operating guidance | runbooks, style guides, planning artifacts          | duplicate source-of-truth semantics        |
-| [`scripts/`](../../../../scripts/README.md)                   | Executable automation and checks                        | gates, sync tools, rollout scripts                  | policy hidden only in scripts              |
-| [`tools/agentic/`](../../../../tools/agentic/README.md)       | Dockerized external tool runtime                        | OpenSpec/SpecFact images + archived legacy adapters | host-only critical execution               |
+| Surface                                                       | Canonical Role                                          | Examples                                                | Anti-Pattern to Eliminate                             |
+| ------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------- |
+| [`openspec/specs/`](../../../../openspec/specs/README.md)     | Stable behavior specification                           | capability contracts, normative behavior                | implementation checklists mixed into specs            |
+| [`openspec/changes/`](../../../../openspec/changes/README.md) | Time-scoped change proposals and deltas                 | feature change packets, migration deltas                | permanent policy docs parked in changes               |
+| `openspec/decisions/`                                         | Decision records and rationale                          | governance, architecture, runtime decisions             | scattered rationale in ad-hoc docs                    |
+| `docs/ssot/`                                                  | Reader-oriented knowledge system and operating guidance | runbooks, style guides, planning artifacts              | duplicate source-of-truth semantics                   |
+| `di-effect`                                                   | Public repository command plane                         | repo checks, ops workflows, docs workflows              | direct package paths or noncanonical command surfaces |
+| [`tools/agentic/`](../../../../tools/agentic/README.md)       | Dockerized external tool runtime                        | OpenSpec/SpecFact images + archived historical adapters | host-only critical execution                          |
 
 Rule:
 
@@ -153,7 +158,7 @@ Rule:
 - Enforce Docker-first on critical lanes and validate agentic runtime stack.
 - Output: runtime evidence bundle and host-bypass rejection proof.
 
-### Wave `legacy_erasure`
+### Wave `historical_erasure`
 
 - Remove superseded wrappers/shims/re-export bridges and old process docs.
 - Output: zero unresolved residue sentinel findings.
@@ -196,7 +201,7 @@ Evidence paths must remain under repository-controlled directories.
 - 100% behavior-changing work linked to OpenSpec and decision artifacts.
 - 100% critical lanes executed under Docker-first policy.
 - 100% stage transitions include checkpoint and handoff artifacts.
-- 0 unresolved legacy residue findings on active branches.
+- 0 unresolved historical residue findings on active branches.
 - 0 dual-master authority violations.
 - SSOT registry and documentation quality gates continuously green.
 
@@ -214,10 +219,10 @@ Evidence paths must remain under repository-controlled directories.
 
 ## References
 
-- [Enterprise Agentic Master Execution Plan](enterprise-agentic-master-execution-plan.md)
-- [Agentic Toolchain Runtime Stack](../../cutover/co-006-agentic-toolchain-runtime-stack.md)
-- [Authority Lock GitLab Single-Master Plan](authority-lock-gitlab-single-master-plan.md)
-- [Cutover Stage Orchestration Protocol](../../cutover/co-009-cutover-stage-orchestration-protocol.md)
+- [Enterprise Agentic Master Execution Plan][ref-6]
+- [Agentic Toolchain Runtime Stack][ref-7]
+- [Authority Lock GitLab Single-Master Plan][ref-8]
+- [Cutover Stage Orchestration Protocol][ref-9]
 
 ---
 
@@ -226,3 +231,13 @@ Evidence paths must remain under repository-controlled directories.
 1. Blueprint and DocOS documents provide complete keep/migrate/archive operational guidance.
 1. Registry and policy checks no longer use this file as active authority reference.
 1. Archive rehearsal completes with reversible pointers and no broken links in planning indexes.
+
+[ref-1]: ../../../operations/blueprint/bp-001-repository-mechanism-landscape.md
+[ref-2]: ../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
+[ref-3]: ../../../operations/blueprint/bp-009-stability-window-and-doc-governance-playbook.md
+[ref-4]: ../../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
+[ref-5]: ../../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
+[ref-6]: enterprise-agentic-master-execution-plan.md
+[ref-7]: ../../archive/co-006-agentic-toolchain-runtime-stack.md
+[ref-8]: authority-lock-gitlab-single-master-plan.md
+[ref-9]: ../../archive/co-009-cutover-stage-orchestration-protocol.md

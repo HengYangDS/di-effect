@@ -1,4 +1,4 @@
 interface:
   display_name: "DI Effect Feature Delivery"
-  short_description: "Implement package changes with SSOT-safe workflow"
-  default_prompt: "Use $di-effect-feature-delivery and start with changed-scope gates (run_changed_tests, run_policy --mode fast --changed-only)."
+  short_description: "Implement package changes with module-layout and SSOT gates"
+  default_prompt: "Use $di-effect-feature-delivery, normalize Python module layout first, then run governed-python changed-only, python-blank-lines changed-only, and module-layout changed-only --no-cache before broader changed-scope gates."

@@ -11,13 +11,13 @@ from typing import List
 from typing import Mapping
 from typing import Optional
 
-from di_effect_compat.attrs import frozen
-from di_effect_compat.attrs import mutable
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
-from di_effect_data.checkpoints import FileCheckpointStore
-from di_effect_data.pipeline.spec import PipelineSpec
-from di_effect_data.runtime import RunContext
+from di_effect_compat.runtime.attrs import frozen
+from di_effect_compat.runtime.attrs import mutable
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import optional_available
+from di_effect_data.checkpoints.stores.file import FileCheckpointStore
+from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_data.runtime.context import RunContext
 from examples.quant_scenarios._daily_factor_pipeline.constants import CHECKPOINT_KEY
 from examples.quant_scenarios._daily_factor_pipeline.constants import TABLE_NAME
 from examples.quant_scenarios._daily_factor_pipeline.dolphindb import _connect_dolphindb_from_env
@@ -34,7 +34,7 @@ from examples.solutions.data_platform._shared._run_context import as_of_ts_from_
 from examples.solutions.data_platform._shared._run_context import build_run_context
 
 # ============================================================================
-# Types and Constants
+# Private Helpers
 # ============================================================================
 
 
@@ -66,13 +66,8 @@ class _E2EPayloadParts:
     quality_snapshot: Mapping[str, object]
     quality_factor: Mapping[str, object]
     airflow_payload: Mapping[str, object]
-    script_registry_info: Mapping[str, object]
+    code_artifacts_info: Mapping[str, object]
     ddb_error: Optional[str]
-
-
-# ============================================================================
-# Helpers
-# ============================================================================
 
 
 def _ensure_pymysql_available() -> None:

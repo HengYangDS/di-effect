@@ -6,15 +6,15 @@
 - **Reference map**: [Data Platform - Operations Runbook - Platform Baseline](platform-baseline.md)
 - **Back**: [Data Platform - Operations Runbook - Platform Baseline](platform-baseline.md)
 
-Performance, replay, backfill, checkpoint, and capacity guidance extracted from the platform baseline runbook.
+Performance, replay, backfill, checkpoint, and capacity guidance extracted from the platform
+baseline runbook.
 
 ---
 
 ## Contents
 
 - [Performance and Robustness](#performance-and-robustness)
-- [Connection Pool, Parallelism, and Resource
-  Management](#connection-pool-parallelism-and-resource-management)
+- [Connection Pool, Parallelism, and Resource Management][ref-1]
 - [Backfill, Partitioning, Checkpoint, Retry](#backfill-partitioning-checkpoint-retry)
 
 ---
@@ -235,3 +235,5 @@ Notes:
 - Size hash buckets roughly proportional to data nodes to avoid skew.
 - For TSDB, set `sortKey` (or equivalent) to match primary query filters.
 - Avoid excessive micro-partitions; target stable partition sizes.
+
+[ref-1]: #connection-pool-parallelism-and-resource-management

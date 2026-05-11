@@ -10,17 +10,18 @@ Boundary: Example-only; not part of library APIs.
 # ============================================================================
 
 import importlib
-from pathlib import Path
+
+from examples.solutions.data_platform._shared._runtime_environment import REPO_ROOT
 
 # ============================================================================
-# Config
+# Private Helpers
 # ============================================================================
 
 
-def _load_tooling_env_module():
+def _load_tooling_env_module() -> object:
     """Load tooling env constants without static cross-layer imports."""
     try:
-        return importlib.import_module('di_effect_tooling.repo.env')
+        return importlib.import_module('di_effect_tooling.repo.support.env.paths')
     except Exception:
         return None
 
@@ -32,8 +33,12 @@ def _resolve_integration_env_rel(name: str, file_name: str) -> str:
         value = str(getattr(module, name, '') or '').strip()
         if value:
             return value
-    return '{0}/{1}'.format((Path('.config') / 'env' / 'integration').as_posix(), file_name)
+    return f'.config/env/integration/{file_name}'
 
+
+# ============================================================================
+# Module State
+# ============================================================================
 
 INTEGRATION_ENV_LOCAL_REL = _resolve_integration_env_rel(
     'INTEGRATION_ENV_LOCAL_REL',
@@ -46,10 +51,8 @@ INTEGRATION_ENV_EXAMPLE_REL = _resolve_integration_env_rel(
 TABLE_NAME = 'a_share_daily'
 CHECKPOINT_KEY = 'a_share_daily_snapshot'
 ZIPPER_STATE_KEY = 'a_share_daily_zipper_state'
-BASE_DIR = Path(__file__).resolve().parents[1]
 SQL_RESOURCE_URI = 'res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1'
 DOS_RESOURCE_URI = 'res://di-effect/examples/ddb/examples/quant_scenarios/quant_factor_daily@v1'
-REPO_ROOT = BASE_DIR.parents[1]
 ENV_FALLBACK_FILES = (
     REPO_ROOT / INTEGRATION_ENV_LOCAL_REL,
     REPO_ROOT / INTEGRATION_ENV_EXAMPLE_REL,

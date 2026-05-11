@@ -12,55 +12,29 @@ Boundary: data models only.
 from typing import Dict
 from typing import List
 
-import di_effect_compat.attrs as attrs  # noqa: PLR0402
+import di_effect_compat.runtime.attrs as attrs
 
 # ============================================================================
-# Exports
+# Public API
 # ============================================================================
 
-__all__ = [
-    'AgentPulse',
-    'TelemetryEvent',
-]
-
-# ============================================================================
-# Models
-# ============================================================================
 
 
 @attrs.frozen(slots=True)
 class AgentPulse:
-    """Standardized agent heartbeat (Pulse).
-
-    Attributes:
-        agent_id (str): Unique identity of the agent.
-        pid (int): Process ID of the agent session.
-        stage (str): Current governance stage.
-        timestamp (int): Unix timestamp of the heartbeat.
-        claim_ids (List[str]): IDs of the tasks currently claimed by this agent.
-        metadata (Dict[str, object]): Supplemental heartbeat metadata.
-    """
+    """Standardized agent heartbeat (Pulse)."""
 
     agent_id: str
     pid: int
     stage: str
     timestamp: int
-    claim_ids: List[str] = attrs.field(factory=list)
+    subject_ids: List[str] = attrs.field(factory=list)
     metadata: Dict[str, object] = attrs.field(factory=dict)
 
 
 @attrs.frozen(slots=True)
 class TelemetryEvent:
-    """Structured telemetry event for autopilot observability.
-
-    Attributes:
-        agent_id (str): Unique identity of the agent.
-        timestamp (int): Unix timestamp of the event.
-        level (str): Event severity level (e.g., 'INFO', 'WARN', 'ERROR').
-        category (str): Event category (e.g., 'plan', 'tool', 'coordination').
-        message (str): Human-readable event message.
-        metadata (Dict[str, object]): Structured event payload.
-    """
+    """Structured telemetry event for autopilot observability."""
 
     agent_id: str
     timestamp: int

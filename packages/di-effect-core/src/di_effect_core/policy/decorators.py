@@ -17,12 +17,6 @@ from di_effect_core.policy.rule import PolicyHandler
 from di_effect_core.policy.rule import PolicyRule
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = ['policy_rule']
-
-# ============================================================================
 # Public API
 # ============================================================================
 
@@ -30,15 +24,7 @@ __all__ = ['policy_rule']
 def policy_rule(
     name: str, *, scopes: Optional[Sequence[str]] = None
 ) -> Callable[[PolicyHandler], PolicyRule]:
-    """Decorate a handler as a PolicyRule definition.
-
-    Args:
-        name (str): Rule name to register.
-        scopes (Optional[Sequence[str]]): Optional scope names the rule applies to.
-
-    Returns:
-        Callable[[PolicyHandler], PolicyRule]: Decorator that wraps a handler into a PolicyRule.
-    """
+    """Decorate a handler as a PolicyRule definition."""
 
     def decorator(handler: PolicyHandler) -> PolicyRule:
         return PolicyRule(name=name, handler=handler, scopes=tuple(scopes or ()))

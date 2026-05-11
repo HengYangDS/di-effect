@@ -76,7 +76,7 @@ breaking synchronous semantics?
 
 - **Async is opt-in**: Users select AsyncInjector explicitly for async workloads.
 - **Asyncio baseline**: The default asyncio event loop is available in supported runtimes.
-- **Mixed providers**: AsyncInjector can handle sync and async providers via `to_thread`.
+- **Mixed providers**: AsyncInjector can handle sync and async providers via `run_sync_callable`.
 
 ### Non-Goals
 
@@ -94,19 +94,16 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Runtime**: Use asyncio only; no alternative event loops.
-- **Backports**: Use a local `to_thread` shim (executor-backed) on Python 3.6-3.8; shared backports
-  must follow [ADR-008](adr-008-backports-integration.md).
+- **Backports**: Use the repo-owned `run_sync_callable` helper (executor-backed) on Python 3.6-3.8;
+  shared backports must follow [ADR-008](adr-008-backports-integration.md).
 - **Async context managers**: Use `asynccontextmanager` from
   [ADR-008](adr-008-backports-integration.md) (async-generator backport on Python < 3.7).
 - **Context propagation**: Request scope uses contextvars (stdlib or backport).
 - **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-1] for simple value
+  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 
 **Continued**:
 
@@ -118,18 +115,16 @@ This ADR defines which budgets apply.
 
 ## Decision
 
-**Selected Approach**: Provide an
-[`AsyncInjector`](../../../packages/di-effect-core/src/di_effect_core/injector/asyncio.py)
-with gather-based concurrency; sync dependencies run via a local
-[`to_thread`](../../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py)
-shim (executor-backed) when needed.
+**Selected Approach**: Provide an [`AsyncInjector`][ref-3] with gather-based concurrency; sync
+dependencies run via the repo-owned [`run_sync_callable`][ref-4] helper (executor-backed) when the
+relevant scope requires it.
 
 ### Key Properties Coverage
 
-| Invariant       | How the design guarantees it                                                                            |
-| --------------- | ------------------------------------------------------------------------------------------------------- |
-| Semantic parity | Async path mirrors sync resolution semantics                                                            |
-| Explicit opt-in | Separate [`AsyncInjector`](../../../packages/di-effect-core/src/di_effect_core/injector/asyncio.py) API |
+| Invariant       | How the design guarantees it                                                                                     |
+| --------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Semantic parity | Async path mirrors sync resolution semantics                                                                     |
+| Explicit opt-in | Separate [`AsyncInjector`](../../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py) API |
 
 ---
 
@@ -155,7 +150,7 @@ shim (executor-backed) when needed.
 ### Derivation Steps - From Invariants to Design
 
 1. Semantic parity -> AsyncInjector mirrors sync behavior.
-1. Compatibility -> use asyncio with local to_thread shim on Python 3.6-3.8.
+1. Compatibility -> use asyncio with the repo-owned `run_sync_callable` helper on Python 3.6-3.8.
 
 ---
 
@@ -167,8 +162,8 @@ flowchart LR
  subgraph Core["Core"]
  direction TB
  AsyncInjector["AsyncInjector"]:::core
- ToThread["to_thread shim"]:::core
- AsyncInjector --> ToThread
+ RunSyncCallable["run_sync_callable helper"]:::core
+ AsyncInjector --> RunSyncCallable
  end
  subgraph User["User layer"]
  direction TB
@@ -194,11 +189,11 @@ flowchart LR
 
 ### Risks and Mitigations
 
-| Risk                       | Impact                              | Level  | Mitigation                                     |
-| -------------------------- | ----------------------------------- | ------ | ---------------------------------------------- |
-| Context switching overhead | Lower gains for CPU work            | Medium | Document suitable scenarios                    |
-| Version gaps               | to_thread missing on older versions | Medium | Backport and fallback strategy                 |
-| Ordering ambiguity         | Non-deterministic resolution        | Medium | Preserve gather order and stable plan ordering |
+| Risk                       | Impact                                          | Level  | Mitigation                                                         |
+| -------------------------- | ----------------------------------------------- | ------ | ------------------------------------------------------------------ |
+| Context switching overhead | Lower gains for CPU work                        | Medium | Document suitable scenarios                                        |
+| Version gaps               | Older runtimes need py36+-safe executor offload | Medium | Canonical repo helper `run_sync_callable` plus event-loop fallback |
+| Ordering ambiguity         | Non-deterministic resolution                    | Medium | Preserve gather order and stable plan ordering                     |
 
 ---
 
@@ -206,8 +201,8 @@ flowchart LR
 
 - **Default path**: Sync Injector remains the primary API.
 - **Async path**: AsyncInjector is optional and explicit.
-- **Fallback**: Provide an executor-backed `to_thread` shim on Python 3.6-3.8; any shared backport
-  must follow [ADR-008](adr-008-backports-integration.md).
+- **Fallback**: Provide the repo-owned executor-backed `run_sync_callable` helper on Python 3.6-3.8;
+  any shared backport must follow [ADR-008](adr-008-backports-integration.md).
 
 ---
 
@@ -236,19 +231,10 @@ flowchart LR
 
 ```python
 import asyncio
-import functools
 from typing import Any, Callable, Dict
 
+from di_effect_core.concurrency.asyncio import run_sync_callable
 from di_effect_core.result.base import Result
-
-try:
-    from asyncio import to_thread  # Python 3.9+
-except ImportError:
-
-    async def to_thread(fn: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
-        loop = asyncio.get_event_loop()
-        call = functools.partial(fn, *args, **kwargs)
-        return await loop.run_in_executor(None, call)
 
 
 class AsyncInjector:
@@ -256,12 +242,12 @@ class AsyncInjector:
         self._registry: Dict[Any, Any] = {}
 
     async def resolve(self, dep_key) -> Any:
-        """Resolve a single dependency (sync factories use to_thread)."""
+        """Resolve a single dependency (sync factories use run_sync_callable)."""
         # Registry/scope integration omitted for brevity.
         reg = self._registry[dep_key]
         if asyncio.iscoroutinefunction(reg.factory):
             return await reg.factory()
-        return await to_thread(reg.factory)
+        return await run_sync_callable(reg.factory)
 
     async def resolve_all(self, dep) -> Dict[str, Any]:
         # Use a stable input sequence; MapBackend order is not guaranteed (ADR-029).
@@ -290,8 +276,7 @@ Notes:
 - AsyncInjector is opt-in; sync Injector remains the default.
 - Ordering follows a stable dependency sequence (sorted by name). If order must match signature
   order, ensure the dependency map preserves insertion order.
-- The to_thread shim is local (see
-  [`di_effect_core.concurrency.asyncio`](../../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py))
+- The `run_sync_callable` helper is repo-owned (see [`di_effect_core.concurrency.asyncio`][ref-5])
   and avoids extra dependencies.
 
 ---
@@ -303,3 +288,9 @@ Notes:
 | 2.3     | 2026-02-28 | Doc maintenance: update Result import paths. |
 | 2.2     | 2026-01-26 | Rename deps node ids to providers in diagram |
 | 1.0     | 2026-01-21 | Initial async direction                      |
+
+[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py
+[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py
+[ref-5]: ../../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py

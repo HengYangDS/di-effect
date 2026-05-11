@@ -11,22 +11,11 @@ Boundary: Pure metadata derivation; no filesystem or process access.
 
 from typing import Tuple
 
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import frozen
 
-from .registry import TOOL_STACK_POLICY_ALLOWED_LAUNCHERS
-from .registry import ToolStackLauncherProfile
-from .registry import ToolStackRegistryEntry
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'TOOL_STACK_LAUNCHER_KINDS',
-    'ToolStackRuntimeSurface',
-    'tool_stack_compose_variant_name',
-    'tool_stack_runtime_surface',
-]
+from .catalog import TOOL_STACK_POLICY_ALLOWED_LAUNCHERS
+from .catalog import ToolStackLauncherProfile
+from .catalog import ToolStackRegistryEntry
 
 # ============================================================================
 # Types and Constants
@@ -34,21 +23,14 @@ __all__ = [
 
 TOOL_STACK_LAUNCHER_KINDS = TOOL_STACK_POLICY_ALLOWED_LAUNCHERS
 
+# ============================================================================
+# Public API
+# ============================================================================
+
 
 @frozen
 class ToolStackRuntimeSurface:
-    """Resolved runtime surface for one tracked stack.
-
-    Attributes:
-        launcher (str): Canonical launcher kind for the stack.
-        launcher_targets (Tuple[str, ...]): Concrete launcher targets or commands.
-        launcher_profiles (Tuple[ToolStackLauncherProfile, ...]): Launcher profiles from registry data.
-        unified_launcher (bool): Whether one launcher entry covers the full stack.
-        delegated_launcher (bool): Whether launching is delegated through profiles.
-        compose_backed (bool): Whether the stack is backed by Docker Compose assets.
-        multi_variant (bool): Whether the stack exposes multiple runtime variants.
-        variant_names (Tuple[str, ...]): Stable variant names derived from registry data.
-    """
+    """Resolved runtime surface for one tracked stack."""
 
     launcher: str
     launcher_targets: Tuple[str, ...]
@@ -60,21 +42,8 @@ class ToolStackRuntimeSurface:
     variant_names: Tuple[str, ...]
 
 
-# ============================================================================
-# Public API
-# ============================================================================
-
-
 def tool_stack_compose_variant_name(compose_rel: str, stack_name: str) -> str:
-    """Return a stable variant name for one compose file.
-
-    Args:
-        compose_rel (str): Relative compose file path.
-        stack_name (str): Stack name used as a fallback token.
-
-    Returns:
-        str: Stable variant name derived from the compose file path.
-    """
+    """Return a stable variant name for one compose file."""
     filename = str(compose_rel).replace('\\', '/').rsplit('/', 1)[-1]
     if filename.startswith('docker-compose.'):
         filename = filename[len('docker-compose.') :]
@@ -87,14 +56,7 @@ def tool_stack_compose_variant_name(compose_rel: str, stack_name: str) -> str:
 
 
 def tool_stack_runtime_surface(entry: ToolStackRegistryEntry) -> ToolStackRuntimeSurface:
-    """Return the canonical runtime surface for one registry entry.
-
-    Args:
-        entry (ToolStackRegistryEntry): Registry entry describing one tracked stack.
-
-    Returns:
-        ToolStackRuntimeSurface: Canonical runtime surface derived from the registry entry.
-    """
+    """Return the canonical runtime surface for one registry entry."""
     profile_variant_names = tuple(
         profile.variant for profile in entry.launcher_profiles if str(profile.variant).strip()
     )

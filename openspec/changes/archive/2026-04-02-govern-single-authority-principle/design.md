@@ -9,7 +9,7 @@ still lacks one explicit record type for governed semantic authority. As a resul
 can say that one invariant should have one owner, yet still enforce that idea through scattered
 domain-local rules, duplicate policy cleanup, and after-the-fact convergence work.
 
-The compat domain exposed the pattern clearly: a second policy catalog (`compat_imports`) appeared
+The compat domain exposed the pattern directly: a second policy catalog (`compat_imports`) appeared
 next to a stronger owner catalog (`compat_capability_authority`). Removing that duplicate fixed one
 case, but the repo still had no first-class way to say why the duplicate was structurally wrong.
 
@@ -44,7 +44,8 @@ case, but the repo still had no first-class way to say why the duplicate was str
 - Repo-local extensions retained:
 
   - RepoOS meta inputs under `.config/tooling/repo/meta/`
-  - `scripts/generate/generate_repo_ontology_view.py --check` as the existing compiled-view proof
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/cli/generate.py --check` as
+    the existing compiled-view proof
   - domain-specific proof surfaces such as compat wrapper detection when they prove behavior beyond
     the structural single-authority model
 
@@ -57,41 +58,38 @@ case, but the repo still had no first-class way to say why the duplicate was str
 
 ## Decisions
 
-- Add `.config/tooling/repo/meta/authority_contracts.toml` as a first-class RepoOS input.
-  Each contract will describe one governed subject, one `owner_path`, optional
-  `realization_paths`, optional `derived_paths`, one `exception_policy`, and human-readable notes.
-- Keep `owner_path` singular.
-  If maintainers believe one subject needs multiple peers, they must either converge on one owner
-  catalog or split the subject into separate governed contracts. The model intentionally refuses
-  silent multi-owner drift.
+- Add `.config/tooling/repo/meta/authority_contracts.toml` as a first-class RepoOS input. Each
+  contract will describe one governed subject, one `owner_path`, optional `realization_paths`,
+  optional `derived_paths`, one `exception_policy`, and human-readable notes.
+- Keep `owner_path` singular. If maintainers believe one subject needs multiple peers, they must
+  either converge on one owner catalog or split the subject into separate governed contracts. The
+  model intentionally refuses silent multi-owner drift.
 - Validate authority contracts inside `repo_ontology.py` and publish them through the compiled JSON
-  and Markdown artifacts.
-  This keeps enforcement inside the existing RepoOS proof path rather than adding a second proof
-  workflow.
-- Treat narrower rules as subordinate proofs.
-  A domain-specific check remains justified only when it proves something the structural contract
-  does not, such as AST-discovered passthrough wrappers or raw-import violations.
+  and Markdown artifacts. This keeps enforcement inside the existing RepoOS proof path rather than
+  adding a second proof workflow.
+- Treat narrower rules as subordinate proofs. A domain-specific check remains justified only when it
+  proves something the structural contract does not, such as AST-discovered passthrough wrappers or
+  raw-import violations.
 
 ---
 
 ## Risks / Trade-offs
 
-- Risk: the registry adds one more metadata surface to maintain.
-  Mitigation: keep the record shape small and align it with the existing RepoOS ontology rather
-  than creating a second governance dialect.
-- Risk: the first version may cover only high-value authorities.
-  Mitigation: that is acceptable because the rule becomes explicit immediately, and additional
-  domains can migrate incrementally without changing the abstraction.
-- Risk: some old narrow checks remain after this change.
-  Mitigation: keep only those that prove behavior-level properties; retire duplicate-catalog rules
-  once their authority relation is fully expressed through RepoOS.
+- Risk: the registry adds one more metadata surface to maintain. Mitigation: keep the record shape
+  small and align it with the existing RepoOS ontology rather than creating a second governance
+  dialect.
+- Risk: the first version may cover only high-value authorities. Mitigation: that is acceptable
+  because the rule becomes explicit immediately, and additional domains can migrate incrementally
+  without changing the abstraction.
+- Risk: some old narrow checks remain after this change. Mitigation: keep only those that prove
+  behavior-level properties; retire duplicate-catalog rules once their authority relation is fully
+  expressed through RepoOS.
 
 ---
 
 ## Migration Plan
 
-- add the authority-contract registry and seed it with the currently most important canonical owner
-  surfaces
+- add the authority-contract registry and seed it with the most important canonical owner surfaces
 - extend RepoOS loading, validation, and compiled views to expose and enforce the new contract
 - update principle wording and OpenSpec specs so the rule is anchored in both repo-meta and live
   capability truth
@@ -102,7 +100,7 @@ case, but the repo still had no first-class way to say why the duplicate was str
 
 ## Open Questions
 
-- should a later wave require every major governed rule catalog under `.config/tooling/repo/` to be
-  represented in `authority_contracts.toml`?
-- should a later wave add a registry-driven generic shadow-surface scanner for selected domains once
-  the authority coverage is broad enough?
+- should a subsequent wave require every major governed rule catalog under `.config/tooling/repo/`
+  to be represented in `authority_contracts.toml`?
+- should a subsequent wave add a registry-driven generic shadow-surface scanner for selected domains
+  once the authority coverage is broad enough?

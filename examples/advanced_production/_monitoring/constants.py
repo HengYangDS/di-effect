@@ -1,7 +1,7 @@
 """Constants for the stage 1 monitoring example."""
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 PIPELINE_NAME = 'a_share_stage1_monitoring'

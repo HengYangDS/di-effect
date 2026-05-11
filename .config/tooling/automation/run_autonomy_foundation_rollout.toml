@@ -1,4 +1,0 @@
-# Repo override for autonomy-foundation-rollout automation defaults.
-# Keep only project-specific deltas here; pkgdata remains the reusable baseline.
-
-[defaults]

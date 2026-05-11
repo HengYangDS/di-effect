@@ -10,7 +10,10 @@ Date: 2026-04-14
 
 ## Purpose
 
-This blueprint is the repository-specific landing plan for ADR-038 and the OpenSpec change `refactor-repo-ontology-and-control-plane`. It defines the concrete RepoOS target model, the control-plane file layout, and the migration sequence that makes destructive package restructuring safe.
+This blueprint is the repository-specific landing plan for ADR-038 and the OpenSpec change
+`refactor-repo-ontology-and-control-plane`. It defines the concrete RepoOS target model, the
+control-plane file layout, and the migration sequence that makes destructive package restructuring
+safe.
 
 ---
 
@@ -32,18 +35,19 @@ Repo = Truth + Rule + Realization + Proof + State
 
 ## Canonical Planes
 
-| Plane         | What it means                                      | Typical roots                                                                                                                                                                                                                                                                   |
-| ------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Truth`       | What the repository claims is true                 | [`openspec/specs/`](../../../openspec/specs/README.md), [`docs/adr/accepted/`](../../adr/accepted/), [`docs/dec/accepted/`](../../dec/accepted/)                                                                                                                                |
-| `Rule`        | What constrains or compiles the truth              | [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/README.md), [`rules/`](../../../rules/README.md), [`docs/_meta/`](../../_meta/) for docs only                                                                                                                 |
-| `Realization` | What materially implements or expresses the system | [`packages/`](../../../packages/), [`docs/`](../../README.md), [`skills/`](../../../skills/README.md), [`examples/`](../../../examples/README.md), [`scripts/`](../../../scripts/README.md), [`tools/`](../../../tools/README.md), [`resources/`](../../../resources/README.md) |
-| `Proof`       | What demonstrates the realizations are valid       | [`tests/`](../../../tests/), proof scripts, drills, checks, validation reports                                                                                                                                                                                                  |
-| `State`       | What the system emits at runtime                   | `var/`                                                                                                                                                                                                                                                                          |
+| Plane         | What it means                                      | Typical roots                                                                                                                                                                                                                                                |
+| ------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Truth`       | What the repository claims is true                 | [`openspec/specs/`](../../../openspec/specs/README.md), [`docs/adr/accepted/`](../../adr/accepted/), [`docs/dec/accepted/`](../../dec/accepted/)                                                                                                             |
+| `Rule`        | What constrains or compiles the truth              | [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/README.md), [`rules/`](../../../rules/README.md), [`docs/_meta/`](../../_meta/) for docs only                                                                                              |
+| `Realization` | What materially implements or expresses the system | [`packages/`](../../../packages/), [`docs/`](../../README.md), [`skills/`](../../../skills/README.md), [`examples/`](../../../examples/README.md), command-plane entries, [`tools/`](../../../tools/README.md), [`resources/`](../../../resources/README.md) |
+| `Proof`       | What demonstrates the realizations are valid       | [`tests/`](../../../tests/), proof scripts, drills, checks, validation reports                                                                                                                                                                               |
+| `State`       | What the system emits at runtime                   | `var/`                                                                                                                                                                                                                                                       |
 
 `DocOS != RepoOS`:
 
 - [`docs/_meta/`](../../_meta/) remains the docs-domain control plane.
-- [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/README.md) becomes the repo-wide ontology and projection control plane.
+- [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/README.md) becomes the repo-wide
+  ontology and projection control plane.
 - OpenSpec remains change and live behavior truth.
 - Runtime readiness and execution evidence remain in the runtime and proof planes.
 
@@ -75,7 +79,8 @@ The ID is canonical. The path is an attribute.
 
 ## Relation Model
 
-The ontology is a typed hypergraph in practice, but the first landing only needs a small relation vocabulary:
+The ontology is a typed hypergraph in practice, but the first landing only needs a small relation
+vocabulary:
 
 | Relation      | Meaning                                              |
 | ------------- | ---------------------------------------------------- |
@@ -105,7 +110,7 @@ Top-level directories should no longer be interpreted as one tier ladder.
 | [`docs/`](../../README.md)                                                   | `Realization` narratives and decision truth subroots              |
 | [`skills/`](../../../skills/README.md)                                       | `Realization` capability projections with agent-facing interfaces |
 | [`examples/`](../../../examples/README.md)                                   | `Realization` narratives and runnable reference surfaces          |
-| [`scripts/`](../../../scripts/README.md)                                     | `Realization` actions                                             |
+| command-plane entries                                                        | `Realization` actions                                             |
 | [`tools/`](../../../tools/README.md)                                         | `Realization` environment shells                                  |
 | [`resources/`](../../../resources/README.md)                                 | `Realization` resource packs                                      |
 | [`tests/`](../../../tests/)                                                  | `Proof` sets                                                      |
@@ -130,12 +135,12 @@ Responsibilities:
 
 - [`asset_kinds.toml`](../../../.config/tooling/repo/meta/asset_kinds.toml): canonical asset
   taxonomy and ID prefixes
-- [`relation_types.toml`](../../../.config/tooling/repo/meta/relation_types.toml): allowed
-  relation vocabulary
+- [`relation_types.toml`](../../../.config/tooling/repo/meta/relation_types.toml): allowed relation
+  vocabulary
 - [`surface_roles.toml`](../../../.config/tooling/repo/meta/surface_roles.toml): top-level and key
   subroot plane mapping
-- [`projection_contracts.toml`](../../../.config/tooling/repo/meta/projection_contracts.toml): how
-  DocOS, architecture views, and reports derive from canonical inputs
+- [`projection_contracts.toml`][ref-1]: how DocOS, architecture views, and reports derive from
+  canonical inputs
 
 Non-goal for this directory:
 
@@ -160,7 +165,8 @@ Target logical slices:
 
 Immediate rule:
 
-- New repo-wide logic should land in one of these slices conceptually, even if the Python module path temporarily remains under `di_effect_tooling.repo.*`.
+- New repo-wide logic should land in one of these slices conceptually, even if the Python module
+  path temporarily remains under `di_effect_tooling.repo.*`.
 
 ---
 
@@ -168,7 +174,8 @@ Immediate rule:
 
 ### Wave 1: Canonical Inputs
 
-- Land the OpenSpec capability, ADR, blueprint, and [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/README.md) skeleton.
+- Land the OpenSpec capability, ADR, blueprint, and
+  [`.config/tooling/repo/meta/`](../../../.config/tooling/repo/meta/README.md) skeleton.
 - Correct global context files that still describe the repo as a package-tier ladder.
 - Freeze the new vocabulary.
 
@@ -181,12 +188,14 @@ Immediate rule:
 ### Wave 3: Policy Rewire
 
 - Replace tier-based internal import and layer policy with asset-kind and surface-role rules.
-- Reclassify [`tests/`](../../../tests/), [`examples/`](../../../examples/README.md), [`scripts/`](../../../scripts/README.md), and [`tools/`](../../../tools/README.md) in proof planning and runtime drills.
+- Reclassify [`tests/`](../../../tests/), [`examples/`](../../../examples/README.md), command-plane
+  entries, and [`tools/`](../../../tools/README.md) in proof planning and runtime drills.
 
 ### Wave 4: Package and Tooling Split
 
 - Use the stable ontology to split `di-effect-tooling`.
-- Merge, split, or rename packages based on capability and realization boundaries instead of historical path inertia.
+- Merge, split, or rename packages based on capability and realization boundaries instead of
+  historical path inertia.
 
 ---
 
@@ -200,4 +209,7 @@ The design is considered successfully landed when all of the following are true:
 1. Packages can be redefined without rewriting the ontology from raw paths.
 1. Proof planning can reason about tests, examples, scripts, and tools as typed surfaces.
 
-At that point, destructive package optimization becomes a controlled refactor instead of an architecture rewrite.
+At that point, destructive package optimization becomes a controlled refactor instead of an
+architecture rewrite.
+
+[ref-1]: ../../../.config/tooling/repo/meta/projection_contracts.toml

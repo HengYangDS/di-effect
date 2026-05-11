@@ -12,7 +12,8 @@ Date: 2026-04-14
 - **Updated**: 2026-02-28
 - **Last Updated**: 2026-03-01
 - **Latest Version**: 1.5
-- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Modules / result.combinators + result.inspectors
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Modules /
+  result.combinators + result.inspectors
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
@@ -80,8 +81,7 @@ explicit boundaries, and low cognitive load for enterprise teams?
 - **Optional import**: Extensions must not be imported by default into core namespaces.
 - **Composable**: Extensions must preserve short-circuit semantics and metadata propagation.
 - **No overlap**: sequence/traverse stay in Result core
-  ([ADR-023](adr-023-result-type-definition.md)); extensions only add derived
-  ergonomics.
+  ([ADR-023](adr-023-result-type-definition.md)); extensions only add derived ergonomics.
 
 ### Assumptions
 
@@ -109,17 +109,14 @@ This ADR defines which budgets apply.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Backports**: typing_extensions is allowed and preferred for advanced typing.
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  with slots; no dataclasses; follow
-  [Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate).
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-1] with slots; no
+  dataclasses; follow [Guidelines: Context + Rationale (Docs Mirror)][ref-2].
 - **TypeVar Policy**: Must follow [ADR-009](adr-009-type-variable-management.md) TypeVar Registry
   and naming conventions.
-- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml)
-  and lock files; older versions may be pinned while newer versions use compatible ranges.
-- **SSOT**: Compatibility and dependency policy are defined in [`tox.ini`](../../../tox.ini) and [`pyproject.toml`](../../../pyproject.toml); this
-  ADR only references them.
+- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and
+  lock files; older versions may be pinned while newer versions use compatible ranges.
+- **SSOT**: Compatibility and dependency policy are defined in [`tox.ini`](../../../tox.ini) and
+  [`pyproject.toml`](../../../pyproject.toml); this ADR only references them.
 - **Dependency reuse**: Extensions should remain dependency-free; optional adapters may reuse
   existing helper libs in extensions only.
 
@@ -172,7 +169,7 @@ only.
 
 ### Separate extension module - Selected
 
-- **Strengths**: Preserves core clarity while enabling ergonomics as needed.
+- **Strengths**: Preserves core clarity while enabling ergonomics under the relevant scope.
 - **Constraints**: Requires users to opt-in and learn a second namespace.
 
 ### Provide returns-style aliases
@@ -285,7 +282,7 @@ flowchart LR
 
 ```python
 from typing import Callable, Tuple, TypeVar
-from pyrsistent.typing import PMap
+from di_effect_compat.runtime.map_backend import MapBackend
 
 # Result, Success, Failure are defined in the core Result module (ADR-023).
 from di_effect_core.result.base import Result
@@ -298,14 +295,16 @@ U = TypeVar("U")
 V = TypeVar("V")
 
 
-def _merge(left: PMap[str, object], right: PMap[str, object]) -> PMap[str, object]:
+def _merge(
+    left: MapBackend[str, object], right: MapBackend[str, object]
+) -> MapBackend[str, object]:
     return left.update(right)
 
 
 def _merge_meta(
     left: Result[E, T],
     right: Result[E, U],
-) -> Tuple[PMap[str, object], PMap[str, object]]:
+) -> Tuple[MapBackend[str, object], MapBackend[str, object]]:
     tracing = _merge(left.tracing_context, right.tracing_context)
     audit = _merge(left.audit_metadata, right.audit_metadata)
     return tracing, audit
@@ -351,7 +350,7 @@ Continued (zip/ensure/inspect):
 
 ```python
 from typing import Callable, Tuple, TypeVar, cast
-from pyrsistent.typing import PMap
+from di_effect_compat.runtime.map_backend import MapBackend
 
 # Result, Success, Failure are defined in the core Result module (ADR-023).
 from di_effect_core.result.base import Result
@@ -364,14 +363,16 @@ U = TypeVar("U")
 V = TypeVar("V")
 
 
-def _merge(left: PMap[str, object], right: PMap[str, object]) -> PMap[str, object]:
+def _merge(
+    left: MapBackend[str, object], right: MapBackend[str, object]
+) -> MapBackend[str, object]:
     return left.update(right)
 
 
 def _merge_meta(
     left: Result[E, T],
     right: Result[E, U],
-) -> Tuple[PMap[str, object], PMap[str, object]]:
+) -> Tuple[MapBackend[str, object], MapBackend[str, object]]:
     tracing = _merge(left.tracing_context, right.tracing_context)
     audit = _merge(left.audit_metadata, right.audit_metadata)
     return tracing, audit
@@ -472,3 +473,6 @@ Extensions must not add new constructors or capture exceptions implicitly.
 | 1.4     | 2026-01-26 | Promote to Accepted                               |
 | 1.3     | 2026-01-26 | Tighten swap type constraints and prototype notes |
 | 1.0     | 2026-01-24 | Initial result extensions scope                   |
+
+[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

@@ -1,56 +1,78 @@
-"""Tests for di_effect_tooling.mcp.runtime.venv."""
+"""Tests for di_effect_tooling.mcp.runtime.host.venv."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-from types import SimpleNamespace
+from pathlib import Path
 
-import di_effect_tooling.mcp.runtime.venv as venv_module
+import pytest
+
+import di_effect_tooling.mcp.runtime.host.venv as venv_module
+from di_effect_stdlib.config.loaders.formats.toml import write_toml_text
+from tests._namespace import command_result
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _write_pyproject(tmp_path: Path, name: object, *, dependencies: object) -> None:
+    package_dir = tmp_path / 'packages' / name
+    package_dir.mkdir(parents=True)
+    dependency_lines = ''.join(f'  "{dependency}",\n' for dependency in dependencies)
+    write_toml_text(
+        package_dir.joinpath('pyproject.toml'),
+        (f'[project]\nname = "{name}"\nversion = "0.1.0"\ndependencies = [\n{dependency_lines}]\n'),
+        encoding='utf-8',
+    )
+
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_parse_install_spec_extracts_name_and_specifier():
+def test_parse_install_spec_extracts_name_and_specifier() -> None:
     parsed = venv_module._parse_install_spec('anyio>=4.5')
     assert parsed == ('anyio', '>=4.5')
 
 
-def test_version_satisfies_for_simple_bounds():
+def test_version_satisfies_for_simple_bounds() -> None:
     assert venv_module._version_satisfies('4.5.0', '>=4.5') is True
     assert venv_module._version_satisfies('4.4.9', '>=4.5') is False
 
 
-def test_version_satisfies_for_compound_bounds():
+def test_version_satisfies_for_compound_bounds() -> None:
     assert venv_module._version_satisfies('4.5.0', '>=4.5,<5.0') is True
     assert venv_module._version_satisfies('5.0.0', '>=4.5,<5.0') is False
 
 
-def test_version_satisfies_returns_false_for_unsupported_versions():
+def test_version_satisfies_returns_false_for_unsupported_versions() -> None:
     assert venv_module._version_satisfies('4.5.0rc1', '>=4.5') is False
     assert venv_module._version_satisfies('4.5.0', 'lolwat') is False
 
 
-def test_parse_pip_show_version_extracts_value():
+def test_parse_pip_show_version_extracts_value() -> None:
     value = venv_module._parse_pip_show_version('Name: pip\nVersion: 21.3.1\n')
 
     assert value == '21.3.1'
 
 
-def test_parse_pip_show_version_returns_none_when_missing():
+def test_parse_pip_show_version_returns_none_when_missing() -> None:
     value = venv_module._parse_pip_show_version('Name: pip\nSummary: installer\n')
 
     assert value is None
 
 
-def test_installed_distribution_version_uses_pip_show(monkeypatch):
+def test_installed_distribution_version_uses_pip_show(monkeypatch: pytest.MonkeyPatch) -> None:
     commands = []
 
-    def fake_run_command(command, capture_output=False, **_kwargs):
+    def fake_run_command(
+        command: object, capture_output: object = False, **_kwargs: object
+    ) -> object:
         commands.append((command, capture_output))
-        return SimpleNamespace(returncode=0, stdout='Name: pip\nVersion: 21.3.1\n')
+        return command_result(stdout='Name: pip\nVersion: 21.3.1\n')
 
     monkeypatch.setattr(venv_module, 'run_command', fake_run_command)
 
@@ -60,10 +82,14 @@ def test_installed_distribution_version_uses_pip_show(monkeypatch):
     assert commands == [(['python', '-m', 'pip', 'show', 'pip'], True)]
 
 
-def test_installed_distribution_version_returns_none_when_pip_show_fails(monkeypatch):
-    def fake_run_command(_command, capture_output=False, **_kwargs):
+def test_installed_distribution_version_returns_none_when_pip_show_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fake_run_command(
+        _command: object, capture_output: object = False, **_kwargs: object
+    ) -> object:
         assert capture_output is True
-        return SimpleNamespace(returncode=1, stdout='')
+        return command_result(returncode=1)
 
     monkeypatch.setattr(venv_module, 'run_command', fake_run_command)
 
@@ -72,7 +98,9 @@ def test_installed_distribution_version_returns_none_when_pip_show_fails(monkeyp
     assert value is None
 
 
-def test_ensure_module_import_skips_install_when_spec_satisfied(monkeypatch):
+def test_ensure_module_import_skips_install_when_spec_satisfied(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     calls = []
     monkeypatch.setattr(venv_module, '_check_import', lambda *_args: True)
     monkeypatch.setattr(venv_module, '_check_install_spec', lambda *_args: True)
@@ -81,7 +109,7 @@ def test_ensure_module_import_skips_install_when_spec_satisfied(monkeypatch):
     assert calls == []
 
 
-def test_ensure_mcp_installs_when_version_is_not_satisfied(monkeypatch):
+def test_ensure_mcp_installs_when_version_is_not_satisfied(monkeypatch: pytest.MonkeyPatch) -> None:
     installed = []
     monkeypatch.setattr(venv_module, '_check_import', lambda *_args: True)
     monkeypatch.setattr(venv_module, '_check_install_spec', lambda *_args: False)
@@ -90,7 +118,7 @@ def test_ensure_mcp_installs_when_version_is_not_satisfied(monkeypatch):
     assert installed == ['mcp>=1.0.0']
 
 
-def test_resolve_explicit_python_accepts_path_command(monkeypatch):
+def test_resolve_explicit_python_accepts_path_command(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(venv_module, 'find_executable', lambda name: '/opt/py/bin/' + name)
 
     resolved = venv_module._resolve_explicit_python('python3.12')  # noqa: SLF001
@@ -98,7 +126,9 @@ def test_resolve_explicit_python_accepts_path_command(monkeypatch):
     assert resolved == '/opt/py/bin/python3.12'
 
 
-def test_resolve_mcp_python_uses_resolved_explicit_override(monkeypatch):
+def test_resolve_mcp_python_uses_resolved_explicit_override(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setattr(venv_module, 'find_executable', lambda name: '/opt/py/bin/' + name)
 
     resolved = venv_module.resolve_mcp_python(
@@ -109,3 +139,29 @@ def test_resolve_mcp_python_uses_resolved_explicit_override(monkeypatch):
     )
 
     assert resolved == '/opt/py/bin/python3.12'
+
+
+def test_resolve_repo_packages_includes_internal_dependency_closure(tmp_path: Path) -> None:
+    _write_pyproject(
+        tmp_path,
+        'di-effect-core',
+        dependencies=[],
+    )
+    _write_pyproject(
+        tmp_path,
+        'di-effect-governance',
+        dependencies=['di-effect-core>=0.3.1'],
+    )
+    _write_pyproject(
+        tmp_path,
+        'di-effect-tooling',
+        dependencies=['di-effect-governance>=0.3.1'],
+    )
+
+    resolved = venv_module._resolve_repo_packages(str(tmp_path), ['di-effect-tooling'])  # noqa: SLF001
+
+    assert [path.name for path in resolved] == [
+        'di-effect-core',
+        'di-effect-governance',
+        'di-effect-tooling',
+    ]

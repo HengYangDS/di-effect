@@ -17,8 +17,8 @@ Date: 2026-04-14
 ### DDB-90.01.01 Core platform
 
 - <https://docs.dolphindb.com/en/about_dolphindb.html>
-- <https://docs.dolphindb.com/en/Database/DatabaseandDistributedComputing/DistributedDatabase.html>
-- <https://docs.dolphindb.com/en/Database/Multi-Model%20Database/multi_model_database.html>
+- [Distributed database][ref-1]
+- [Multi-model database][ref-2]
 - <https://docs.dolphindb.com/en/Database/data_partitioning.html>
 
 ### DDB-90.01.02 Streaming and engines
@@ -64,3 +64,6 @@ Date: 2026-04-14
 - <https://docs.dolphindb.com/en/Functions/l/listRemotePlugins.html>
 - <https://docs.dolphindb.com/en/Functions/i/installPlugin.html>
 - <https://docs.dolphindb.com/en/Functions/l/loadPlugin.html>
+
+[ref-1]: https://docs.dolphindb.com/en/Database/DatabaseandDistributedComputing/DistributedDatabase.html
+[ref-2]: https://docs.dolphindb.com/en/Database/Multi-Model%20Database/multi_model_database.html

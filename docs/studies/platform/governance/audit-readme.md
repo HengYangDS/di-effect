@@ -24,7 +24,7 @@ Audit trails, data masking, compliance reporting, and accountability
 
 ### API & Retention
 
-- **[Api Compat Retention](audit-api-compat-retention.md)**
+- **[Api Compat Retention](audit-api-version-retention.md)**
 
 ### Data Map & Export
 
@@ -41,7 +41,7 @@ Audit trails, data masking, compliance reporting, and accountability
 **Navigation**:
 
 - [accountability_access](audit-accountability-access.md)
-- [api_compat_retention](audit-api-compat-retention.md)
+- [api_version_retention](audit-api-version-retention.md)
 - [data_map_export](audit-data-map-export.md)
 - [error_budget_lineage](audit-error-budget-lineage.md)
 - [masking_sampling](audit-masking-sampling.md)

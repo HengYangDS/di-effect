@@ -1,7 +1,7 @@
 """Constants for the RDBMS connector example."""
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 PIPELINE_NAME = 'a_share_rdbms_to_ddb_csv'

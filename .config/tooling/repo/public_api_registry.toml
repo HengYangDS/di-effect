@@ -1,0 +1,30 @@
+# ============================================================================
+# Public API Registry
+# ============================================================================
+
+[meta]
+version = 1
+owner = "architecture-committee"
+updated = "2026-05-05"
+
+[registry]
+package_modules = [
+  "di_effect_adapters",
+  "di_effect_ai",
+  "di_effect_cli",
+  "di_effect_compat",
+  "di_effect_contracts",
+  "di_effect_core",
+  "di_effect_data",
+  "di_effect_governance",
+  "di_effect_observability",
+  "di_effect_orchestration",
+  "di_effect_security",
+  "di_effect_stdlib",
+  "di_effect_surface",
+  "di_effect_test",
+  "di_effect_tooling",
+]
+githook_public_prefixes = [
+  ".githooks/",
+]

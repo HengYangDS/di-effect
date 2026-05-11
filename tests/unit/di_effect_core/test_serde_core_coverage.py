@@ -8,6 +8,7 @@ import decimal
 import enum
 import pathlib
 import uuid
+from typing import NoReturn
 
 import pytest
 
@@ -19,13 +20,13 @@ from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
 # ============================================================================
 
 
-def test_safe_encode_depth_guard():
+def test_safe_encode_depth_guard() -> None:
     result = serde.safe_encode('value', _depth=DEFAULT_MAX_RECURSION_DEPTH + 1)
     assert result == '<MaxDepthExceeded: str>'
 
 
-def test_safe_json_encoder_fallback(monkeypatch):
-    def boom(_obj):
+def test_safe_json_encoder_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
+    def boom(_obj: object) -> NoReturn:
         raise TypeError('boom')
 
     monkeypatch.setattr(serde, 'safe_encode', boom)
@@ -34,14 +35,14 @@ def test_safe_json_encoder_fallback(monkeypatch):
         encoder.default(object())
 
 
-def test_safe_encode_custom_encoder_cache(monkeypatch):
+def test_safe_encode_custom_encoder_cache(monkeypatch: pytest.MonkeyPatch) -> None:
     class Base:
         pass
 
     class Child(Base):
         pass
 
-    def encoder(_obj):
+    def encoder(_obj: object) -> object:
         return {'encoded': True}
 
     monkeypatch.setattr(serde, '_CUSTOM_ENCODERS', {Base: encoder})
@@ -50,18 +51,18 @@ def test_safe_encode_custom_encoder_cache(monkeypatch):
     assert serde.safe_encode(Child()) == {'encoded': True}
 
 
-def test_safe_encode_collection_truncation():
+def test_safe_encode_collection_truncation() -> None:
     payload = serde.safe_encode([1, 2, 3], _max_collection_size=1)
     assert payload == [1, '... (truncated, 3 items total)']
 
 
-def test_safe_encode_collection_cycle_detection():
+def test_safe_encode_collection_cycle_detection() -> None:
     values = []
     payload = serde.safe_encode(values, _seen={id(values)})
     assert payload.startswith('<CycleDetected: list at 0x')
 
 
-def test_safe_encode_bytes_enum_and_str_convertible():
+def test_safe_encode_bytes_enum_and_str_convertible() -> None:
     class Color(enum.Enum):
         RED = 'red'
 

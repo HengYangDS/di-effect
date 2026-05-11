@@ -7,7 +7,7 @@ Date: 2026-04-14
 
 - **Status**: Active
 - **Last Updated**: 2026-03-31
-- **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit Envelope)](../ir-001-execution-plan.md)
+- **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit Envelope)][ref-1]
 
 ## Stage 2-6 Detailed Plan (Post Month 1)
 
@@ -36,12 +36,13 @@ Contracts and artifacts:
 
 - Adapter contract entry in
   [`docs/guides/data-platform/adapters.md`](../../../guides/data-platform/adapters.md).
-- Engine selection metadata keys in [packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml).
+- Engine selection metadata keys in
+  [packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][ref-2].
 - IR execution trace fields wired into audit envelope payloads.
 
 Test gates:
 
-- IR unit tests: [`tests/unit/di_effect_data/test_ir.py`](../../../../tests/unit/di_effect_data/test_ir.py).
+- IR unit tests: [`tests/unit/di_effect_data/ir/execution/test_ir_runner.py`][ref-3].
 - Golden path run for a representative SQL pipeline with IR artifacts attached.
 
 Rollback plan:
@@ -173,7 +174,8 @@ Evidence targets:
 
 Contracts and artifacts:
 
-- Capability registry keys in [packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml).
+- Capability registry keys in
+  [packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][ref-4].
 - Substrait physical subset spec and engine capability matrix.
 - Optimizer policy documentation and rollback guardrails.
 
@@ -186,3 +188,8 @@ Rollback plan:
 
 - Disable optimizer passes and fall back to logical plans only.
 - Preserve CAS artifacts for audit and replay.
+
+[ref-1]: ../../archive/ir-001-execution-plan.md
+[ref-2]: ../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[ref-3]: ../../../../tests/unit/di_effect_data/ir/execution/test_ir_runner.py
+[ref-4]: ../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-27"
+updated = "2026-04-18"
 
 [doc_checks]
 codespell_scope = [
@@ -22,13 +22,36 @@ local_anchors_include_fragments = true
 
 [doc_modules]
 default_paths = [
-  "docs",
-  "rules",
-  "examples",
-  "changes",
+  ".config/tooling/repo",
+  ".github/workflows",
+  ".gitlab-ci.yml",
+  ".config/ci",
+  ".config/ide/pycharm/runConfigurations",
+  ".pre-commit-config.yaml",
+  ".pre-commit-fast.yaml",
+  "AGENTS.md",
   "README.md",
+  "docs",
+  "examples",
+  "justfile",
+  "openspec/changes/README.md",
+  "rules",
+  "skills",
+  "system/routing.toml",
+  "tools",
 ]
-local_prefixes = ["examples.", "scripts."]
+local_prefixes = ["di_effect_", "examples."]
+extra_surface_filenames = [".gitlab-ci.yml", ".pre-commit-config.yaml", ".pre-commit-fast.yaml", "justfile"]
+extra_surface_extensions = [".template", ".toml", ".xml", ".yaml", ".yml"]
+exclude_prefixes = [
+  "docs/_generated/",
+  "docs/planning/archive/",
+  "docs/planning/ecosystem/archive/",
+  "openspec/changes/archive/",
+]
+exclude_filenames = ["CHANGELOG.md"]
+noncanonical_command_path_allowlist = []
+noncanonical_command_path_roots = []
 placeholder_markers = ["$", "{", "}", "<", ">", "[", "]"]
 placeholder_tokens = ["path.to", "your_example", "your.example"]
 token_wrappers = "`|"
@@ -61,8 +84,8 @@ default_root = "."
 
 [python_quality]
 ruff_scope = [
+  ".githooks",
   "packages",
-  "scripts",
   "tests",
   "examples",
   "tools",
@@ -71,13 +94,17 @@ ruff_scope = [
   "sitecustomize.py",
 ]
 docstring_target_dirs = [
+  ".githooks",
   "packages",
-  "scripts",
-  "tools",
+  "tests",
   "examples",
+  "tools",
+  "conftest.py",
+  "sitecustomize.py",
 ]
+docstring_coverage_target_dirs = ["packages"]
 changed_package_roots = ["packages"]
-py36_extra_roots = ["examples", "tests", "scripts"]
+py36_extra_roots = [".githooks", "examples", "tests"]
 
 [policy_gates]
 import_linter_modes = ["local", "full", "scheduled"]
@@ -86,7 +113,7 @@ bandit_modes = ["scheduled"]
 pip_audit_modes = ["scheduled"]
 
 [quality_inventory]
-output_json = "var/reports/quality/quality_tooling_inventory.json"
+output_json = "var/artifacts/repo/quality_tooling_inventory.json"
 output_md = "docs/_generated/quality_tooling_inventory.md"
 policy_modes = ["full", "scheduled"]
 coverage_modes = ["scheduled"]
@@ -99,22 +126,23 @@ coverage_allowed_uncovered_run_groups = []
 
 [strict_quality]
 modes = ["full", "scheduled"]
+audit_modes = ["ruff", "markdownlint", "mdformat", "vale"]
 ruff_config = ".config/lint/python/ruff-strict.toml"
 ruff_scope = [
+  ".githooks",
   "packages",
-  "scripts",
   "tests",
   "examples",
   "tools",
   "docs",
 ]
-markdownlint_config = ".config/lint/markdown/.markdownlint-cli2-strict.yaml"
+markdownlint_config = ".config/lint/markdown/strict.markdownlint-cli2.yaml"
 mdformat_config = ".config/lint/markdown/mdformat-strict.toml"
 markdown_scope = [
   "docs",
   "rules",
   "examples",
-  "changes",
+  "openspec/changes",
   "README.md",
 ]
 vale_config = ".config/lint/prose/vale-strict.ini"
@@ -122,7 +150,7 @@ vale_scope = [
   "docs",
   "rules",
   "examples",
-  "changes",
+  "openspec/changes",
   "README.md",
 ]
 

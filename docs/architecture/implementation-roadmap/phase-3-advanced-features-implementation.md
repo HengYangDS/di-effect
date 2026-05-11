@@ -17,8 +17,8 @@ Date: 2026-04-14
 
 ### Navigation
 
-- **Previous**: [Phase 2: Core Features Implementation - 15 Days](phase-2-core-features-implementation.md)
-- **Next**: [Phase 4: Production Ready Implementation - 5 Days](phase-4-production-ready-implementation.md)
+- **Previous**: [Phase 2: Core Features Implementation - 15 Days][ref-1]
+- **Next**: [Phase 4: Production Ready Implementation - 5 Days][ref-2]
 - **Parent**: [Implementation Guide](../implementation-roadmap.md#implementation-guide)
 - **Related**:
 
@@ -37,8 +37,8 @@ balances performance with usability.
 
 ### Section Goal
 
-> Implement performance optimization (see [Benchmark Guide](../../guides/perf/benchmarks.md)) and developer experience
-> improvements (constructor injection)
+> Implement performance optimization (see [Benchmark Guide](../../guides/perf/benchmarks.md)) and
+> developer experience improvements (constructor injection)
 
 ```mermaid
 %%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
@@ -65,8 +65,8 @@ flowchart LR
 
 1. **Dual track**: Performance optimization (compilation+cache) and developer experience
    (injection+Lazy+diagnostics)
-1. **Performance goal**: compilation speedup targets in [Benchmark Guide](../../guides/perf/benchmarks.md) + optional
-   GlobalCache cross-instance sharing
+1. **Performance goal**: compilation speedup targets in
+   [Benchmark Guide](../../guides/perf/benchmarks.md) + optional GlobalCache cross-instance sharing
 1. **Experience improvements**: Constructor injection, Lazy cycle breaking, lifecycle management
 1. **8 days total**: 3 days performance + 5 days experience, full advanced feature coverage
 
@@ -98,8 +98,8 @@ plans.
 ```python
 from typing import Any
 
-from di_effect_compat.attrs import frozen
-from di_effect_core.compiler import ExecutionPlan, compile_execution_plan
+from di_effect_compat.runtime.attrs import frozen
+from di_effect_core.compiler.core import ExecutionPlan, compile_execution_plan
 
 
 def _comp_key(comp) -> object:
@@ -174,7 +174,7 @@ common plans).
 ```python
 from typing import Any, Optional
 import threading
-from di_effect_compat.map_backend import map_backend
+from di_effect_compat.runtime.map_backend import map_backend
 
 
 class GlobalCache:
@@ -221,7 +221,7 @@ class GlobalCache:
 
 - [OK] Thread-safe access
 - [OK] Hit/miss statistics tracking
-- [OK] Memory bounded (LRU eviction if needed)
+- [OK] Memory bounded (LRU eviction if the relevant scope requires it)
 - [OK] Documented use cases and trade-offs
 
 #### Track 2: Developer Experience (5 days)
@@ -234,7 +234,7 @@ class GlobalCache:
 
 ```python
 from di_effect_core.runtime.di import di
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.markers.injection import Inject
 
@@ -304,7 +304,7 @@ class Lazy(Generic[T]):
         self._resolved = False
 
     def get(self) -> T:
-        """Get the value, resolving if needed."""
+        """Get the value, resolving if the relevant scope requires it."""
         if not self._resolved:
             self._value = self._factory()
             self._resolved = True
@@ -479,3 +479,6 @@ This phase balances raw performance with developer experience, producing a featu
 framework in 8 days.
 
 #### End of Phase 3 Implementation Guide
+
+[ref-1]: phase-2-core-features-implementation.md
+[ref-2]: phase-4-production-ready-implementation.md

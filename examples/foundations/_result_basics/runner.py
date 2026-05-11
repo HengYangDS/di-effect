@@ -4,9 +4,7 @@
 # Imports
 # ============================================================================
 
-import functools
-
-from di_effect_stdlib.logging.output import ConsoleOutput
+from examples._runtime.output import example_output
 from examples.foundations._result_basics.operations import divide
 from examples.foundations._result_basics.operations import parse_int
 
@@ -47,7 +45,7 @@ def run_result_basics_demo() -> None:
           is_failure: True
           error: Division by zero
     """
-    output = _output()
+    output = example_output('di-effect.examples.result_basics')
     output.section('Contracts Layer: Result Contract - Basics')
     output.blank()
     output.info('Contract: Result[E, T] separates business errors from exceptions')
@@ -119,21 +117,16 @@ def run_result_basics_demo() -> None:
 
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
 def _related_examples() -> None:
     """Related examples for learning progression.
 
-    Next: result_patterns.py - Composition patterns (map, flat_map, railway programming)
-    Combine with: effect_basics.py - Result + Reader monad = Effect[R,E,T]
-    See also: examples/notebooks/quickstart/result_patterns.ipynb - Interactive learning
-    Pattern: Railway-oriented programming - explicit error channels without exceptions
+    Notes:
+        Next: result_patterns.py - Composition patterns (map, flat_map, railway programming)
+        Combine with: effect_basics.py - Result + Reader monad = Effect[R,E,T]
+        See also: examples/notebooks/quickstart/result_patterns.ipynb - Interactive learning
+        Pattern: Railway-oriented programming - explicit error channels without exceptions
     """
-
-
-@functools.lru_cache(maxsize=1)
-def _output() -> ConsoleOutput:
-    """Return shared output emitter."""
-    return ConsoleOutput('di-effect.examples.result_basics')

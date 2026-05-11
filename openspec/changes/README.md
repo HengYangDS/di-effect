@@ -1,7 +1,7 @@
 # Changes
 
-Changes are proposed modifications to the system, packaged as folders following the
-OpenSpec change model.
+Changes are proposed modifications to the system, packaged as folders following the OpenSpec change
+model.
 
 ---
 
@@ -28,9 +28,8 @@ openspec/changes/<slug>/
 
 See [`template.md`](template.md) for detailed artifact templates and completeness requirements.
 
-The [`check_openspec_change_completeness`](../../scripts/checks/check_openspec_change_completeness.py)
-gate enforces that every active change folder
-contains at least `.openspec.yaml`, `proposal.md`, `tasks.md`, and one delta spec under
+The `di-effect repo openspec check change-completeness` gate enforces that every active change
+folder contains at least `.openspec.yaml`, `proposal.md`, `tasks.md`, and one delta spec under
 [`openspec/specs/`](../specs/README.md) (`specs/<capability>/spec.md`).
 
 ---
@@ -40,26 +39,26 @@ contains at least `.openspec.yaml`, `proposal.md`, `tasks.md`, and one delta spe
 ### Quick Path
 
 ```text
-/opsx:propose <slug>  →  /opsx:apply  →  python -m scripts.maintenance.archive_openspec_change <slug> --yes
+/opsx:propose <slug>  →  /opsx:apply  →  di-effect repo openspec official archive <slug> --yes
 ```
 
 ### CLI Equivalents
 
 ```bash
-openspec new change <slug>
-openspec list
-openspec status --change <slug> --json
-openspec instructions proposal --change <slug> --json
-openspec validate --changes
-openspec archive <slug> --yes
-python -m scripts.maintenance.archive_openspec_change <slug> --yes
-python -m scripts.maintenance.archive_openspec_change <slug> --yes --skip-specs
+di-effect repo openspec official new change <slug>
+di-effect repo openspec official list
+di-effect repo openspec official status --change <slug> --json
+di-effect repo openspec official instructions proposal --change <slug> --json
+di-effect repo openspec official validate --changes
+di-effect repo openspec official archive <slug> --yes
+di-effect repo openspec official archive <slug> --yes
+di-effect repo openspec official archive <slug> --yes --skip-specs
 ```
 
-The repo-local `archive_openspec_change` helper is a closeout wrapper, not a new lifecycle
-authority: it runs official `openspec archive` first and then applies the existing archive
-cleanup routines. Use `--skip-specs` only when live specs are already synchronized or the
-change does not need live spec materialization.
+The official OpenSpec archive command is the lifecycle authority. After it succeeds, run
+`di-effect repo openspec archive-layout --check` so repo-local archive shape stays canonical. Use
+`--skip-specs` only when live specs are already synchronized or the change does not need live spec
+materialization.
 
 ---
 
@@ -67,44 +66,36 @@ change does not need live spec materialization.
 
 Use official OpenSpec surfaces first:
 
-- `openspec new change <slug>`
-- `openspec status --change <slug> --json`
-- `openspec instructions <artifact> --change <slug> --json`
-- `openspec validate --changes` or `openspec validate --specs`
-- `openspec archive <slug>`
-- `openspec update`
+- `di-effect repo openspec official new change <slug>`
+- `di-effect repo openspec official status --change <slug> --json`
+- `di-effect repo openspec official instructions <artifact> --change <slug> --json`
+- `di-effect repo openspec official validate --changes` or
+  `di-effect repo openspec official validate --specs`
+- `di-effect repo openspec official archive <slug>`
+- `di-effect repo openspec official update`
 
 Repository-local layers are additive only:
 
 - [`openspec/config.yaml`](../config.yaml) adds project context and generation rules.
-- [`openspec/schemas/di-effect-spec-driven/schema.yaml`](../schemas/di-effect-spec-driven/schema.yaml) customizes templates and instructions without
-  replacing OpenSpec lifecycle semantics.
-- [`check_openspec_change_completeness`](../../scripts/checks/check_openspec_change_completeness.py)
-  adds repository policy on direct capability routing,
-  optional dynamic facet validation, `subject=` / `reuse=` proposal metadata,
-  `design.md` requirements for new capabilities, and synchronized `tasks.md` status lines.
-- [`check_openspec_taxonomy_overview`](../../scripts/checks/check_openspec_taxonomy_overview.py)
-  verifies that the published taxonomy overview in
-  [`openspec/specs/README.md`](../specs/README.md) matches the live capability specs instead of drifting as a
-  second hand-maintained map.
-- [`.config/tooling/repo/openspec_history_normalization.toml`](../../.config/tooling/repo/openspec_history_normalization.toml) interprets archived legacy
-  capability, `via=`, and facet metadata for derived routing evidence only; it does not
-  loosen active proposal routing rules.
-- [`check_openspec_artifact_paths`](../../scripts/checks/check_openspec_artifact_paths.py)
-  rejects legacy path residue or invented status trees.
-- [`normalize_openspec_archive_layout`](../../scripts/maintenance/normalize_openspec_archive_layout.py)
-  cleans up legacy archive residue; it does not replace
-  `openspec archive <slug>` as the lifecycle authority.
-- [`archive_openspec_change`](../../scripts/maintenance/archive_openspec_change.py)
-  composes official `openspec archive` with the existing archive
+- [`openspec/schemas/di-effect-spec-driven/schema.yaml`][ref-1] customizes templates and
+  instructions without replacing OpenSpec lifecycle semantics.
+- [`change_completeness.py`][ref-2] adds repository policy on direct capability routing, optional
+  dynamic facet validation, `subject=` / `reuse=` proposal metadata, `design.md` requirements for
+  new capabilities, and synchronized `tasks.md` status lines.
+- [`taxonomy_check.py`][ref-3] verifies that the published taxonomy overview in
+  [`openspec/specs/README.md`](../specs/README.md) matches the live capability specs instead of
+  drifting as a second hand-maintained map.
+- [`artifact_paths.py`][ref-4] rejects noncanonical path residue or invented status trees.
+- [`layout.py`][ref-5] cleans up historical archive residue; it does not replace
+  `di-effect repo openspec official archive <slug>` as the lifecycle authority.
+- [`official.py`][ref-6] composes official OpenSpec archive semantics with the existing archive
   cleanup routines so repo-local archive closeout stays canonical.
-- [`cleanup_openspec_workspace_residue`](../../scripts/maintenance/cleanup_openspec_workspace_residue.py)
-  checks and optionally removes fileless active-change shell directories in the current checkout
-  when workspace residue makes official `openspec list` look active while Git still reports a
-  clean tree; it does not redefine official lifecycle semantics.
+- [`artifact_paths.py`][ref-7] rejects fileless active-change shell directories in the current
+  checkout when workspace residue makes `di-effect repo openspec official list` look active while
+  Git still reports a clean tree; it does not redefine official lifecycle semantics.
 
-Do not create a second workflow dialect around these local checks. They extend the official
-artifact graph; they do not replace it.
+Do not create a second workflow dialect around these local checks. They extend the official artifact
+graph; they do not replace it.
 
 ---
 
@@ -114,16 +105,17 @@ The tracked shared OpenSpec action layer lives under:
 
 - [`skills/openspec-propose/SKILL.md`](../../skills/openspec-propose/SKILL.md)
 - [`skills/openspec-apply-change/SKILL.md`](../../skills/openspec-apply-change/SKILL.md)
-- [`skills/openspec-archive-change/SKILL.md`](../../skills/openspec-archive-change/SKILL.md)
+- [`skills/openspec-archive-change/SKILL.md`][ref-8]
 - [`skills/openspec-explore/SKILL.md`](../../skills/openspec-explore/SKILL.md)
 
 These skills are agent-agnostic. The repository-specific extension layer lives under
-[`skills/di-effect-openspec-workflow/SKILL.md`](../../skills/di-effect-openspec-workflow/SKILL.md).
+[`skills/di-effect-openspec-workflow/SKILL.md`][ref-9].
 
-Canonical activation starts at the repo root [`AGENTS.md`](../../AGENTS.md), which points hosts to the
-tracked workflow surfaces under [`rules/agents/agents.md`](../../rules/agents/agents.md), [`skills/README.md`](../../skills/README.md), [`openspec/specs/README.md`](../specs/README.md), and the
-tracked [`docs/_meta/agent_manifest.json`](../../docs/_meta/agent_manifest.json). Vendor-specific
-wrapper roots are optional consumers only.
+Canonical activation starts at the repo root [`AGENTS.md`](../../AGENTS.md), which points hosts to
+the tracked workflow surfaces under [`rules/agents/agents.md`](../../rules/agents/agents.md),
+[`skills/README.md`](../../skills/README.md), [`openspec/specs/README.md`](../specs/README.md), and
+the tracked [`docs/_meta/agent_manifest.json`](../../docs/_meta/agent_manifest.json).
+Vendor-specific wrapper roots are optional consumers only.
 
 ---
 
@@ -132,30 +124,39 @@ wrapper roots are optional consumers only.
 - Active changes live directly under [`openspec/changes/`](./).
 - Archived changes move to [`openspec/changes/archive/`](archive/) `<date-slug>/` on completion.
 - Accepted capability specs stay under [`openspec/specs/`](../specs/README.md)
-  `<capability>/spec.md`; do not add status-based layers such as `active/` or `archive/`
-  beneath [`openspec/specs/`](../specs/README.md).
-- Route active proposals directly to live capability names. Do not require legacy `via=`
-  metadata for active changes.
-- Every capability bullet MUST declare `subject=` and `reuse=` metadata. Allowed
-  reuse decisions are `reuse`, `extend`, `extract`, and `new`.
-- Optional `facet:<axis>=<value[,value]>` metadata may add dynamic routing context on a
-  capability bullet, but facets never change ownership.
-- Archived history may be interpreted through the tracked history-normalization policy for
-  evidence generation, but active changes must not rely on historical aliases or legacy
-  facet axes.
-- Update `tasks.md` checkboxes as implementation progresses; `openspec list` reads checkbox
-  state, not the human-readable status block.
+  `<capability>/spec.md`; do not add status-based layers such as `active/` or `archive/` beneath
+  [`openspec/specs/`](../specs/README.md).
+- Route active proposals directly to live capability names. Do not require retired `via=` metadata
+  for active changes.
+- Every capability bullet MUST declare `subject=` and `reuse=` metadata. Allowed reuse decisions are
+  `reuse`, `extend`, `extract`, and `new`.
+- Optional `facet:<axis>=<value[,value]>` metadata may add dynamic routing context on a capability
+  bullet, but facets never change ownership.
+- Archived history may be reported as unresolved evidence, but active changes must not rely on
+  historical aliases or retired facet encodings.
+- Update `tasks.md` checkboxes as implementation progresses; `di-effect repo openspec official list`
+  reads checkbox state, not the human-readable status block.
 - Keep a small completed `Change Preparation` section when proposal, spec, and design scaffolding
   are already in place so CLI progress matches the real change state.
 - Keep a human-readable status block in the change-local `tasks.md` so the current state is visible
   without external trackers.
-- A change remains active until official `openspec archive <slug>` runs; do not invent extra
-  status folders to represent non-active work.
+- A change remains active until `di-effect repo openspec official archive <slug>` runs; do not
+  invent extra status folders to represent non-active work.
 
 ---
 
 ## Writing Quality
 
-- 信: every conclusion backed by validation evidence.
-- 达: lead with concise summary, then details.
-- 雅: consistent terminology, short active sentences.
+- Faithfulness: every conclusion is backed by validation evidence.
+- Clarity: lead with a concise summary, then add details.
+- Style: use consistent terminology and short active sentences.
+
+[ref-1]: ../schemas/di-effect-spec-driven/schema.yaml
+[ref-2]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/change_completeness.py
+[ref-3]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/taxonomy/check.py
+[ref-4]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/artifact_paths.py
+[ref-5]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/archive/layout.py
+[ref-6]: ../../packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/official.py
+[ref-7]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/artifact_paths.py
+[ref-8]: ../../skills/openspec-archive-change/SKILL.md
+[ref-9]: ../../skills/di-effect-openspec-workflow/SKILL.md

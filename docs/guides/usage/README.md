@@ -11,13 +11,17 @@ gates.
 
 ## Canonical Successors
 
-- [`packages/di-effect-cli/docs/README.md`](../../../packages/di-effect-cli/docs/README.md)
-- [`packages/di-effect-cli/docs/code-examples.md`](../../../packages/di-effect-cli/docs/code-examples.md)
-- [`packages/di-effect-cli/docs/migration-guide.md`](../../../packages/di-effect-cli/docs/migration-guide.md)
+- [Core Code Examples - Index](code-examples.md): code examples SSOT.
+- [Core Code Examples - Basic Usage](basic-usage.md): basic usage examples.
+- [Core Code Examples - Advanced Features](advanced-features.md): advanced features examples.
+- [Core Code Examples - Optimization & Error Handling](optimization-error.md): optimization and
+  error handling examples.
+- [Core Code Examples - Conventions & Types](conventions-types.md): conventions and type system
+  examples.
+- [Core Code Examples - Application Patterns](application-patterns.md): application patterns and
+  minimization examples.
+- [DI+Effect Framework Migration Guide](migration-guide.md): migration guide.
+- [Enterprise Positioning and Infinite Extensibility - Matured View][ref-1]: enterprise positioning
+  and extensibility.
 
----
-
-## Notes
-
-- Keep this file as a stable usage-guide alias until the opaque-stage target list is updated.
-- Prefer the canonical successors above for live usage examples and migration guidance.
+[ref-1]: enterprise-positioning.md

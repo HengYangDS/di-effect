@@ -1,47 +1,72 @@
 # Scope and Boundary
 
-- **Primary Audience:** Engineers (agents and humans)
-- **Secondary Audience:** Project stakeholders (reference)
-
-> **Design Philosophy:** "Transform complexity into simplicity through clear contracts, composable
-> modules, and evolutionary design."
->
-> **Usage Note:** Principle-first guidance; execution protocol lives in
-> [`rules/agents/agents.md`](../agents/agents.md) and
-> [`rules/agents/autonomy.md`](../agents/autonomy.md), while operational scripts and registries
-> live in SSOT references.
-
-- **Purpose:** Principle-first guidance for agents and developers in this repo.
-- **Focus:** Stable design heuristics, decision frameworks, and project contracts.
-- **Placement:** Transient operational detail lives in SSOT or appendices.
-- **Conflict rule:** SSOT is authoritative; these guidelines explain how to decide and apply.
-- **Reading order:** principles -> quick reference -> decision matrix -> patterns ->
-  standards/quality -> advanced -> QA -> appendices.
-- **Appendices:** Project-specific tables live in appendices to keep the main flow general.
-- **Belongs here:** stable principles, cross-cutting constraints, decision thresholds, and design
-  contracts.
-- **Belongs in SSOT/runbooks:** volatile commands, full registries, version pins, and
-  environment-specific steps.
-- **Change rule:** If a rule changes with tooling or ops, move it to SSOT and reference it here.
-- **Execution contract:** See [`rules/agents/agents.md`](../agents/agents.md) and
-  [`rules/agents/autonomy.md`](../agents/autonomy.md); do not restate here.
+Purpose: decide where a rule fact belongs before editing. This prevents rules from becoming a
+parallel SSOT.
 
 ---
 
-## Rule Hierarchy (Conflicts)
+## Contract
 
-- Correctness > Safety > Clarity > Consistency > Convenience.
-- SSOT > guidelines > local conventions > personal preference.
-- Public API stability > internal refactor speed.
-- Explicit contracts > implicit behavior; document exceptions in the change summary.
+| Field     | Resolution                                                                                                                         |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Authority | [rules/README.md](../README.md), [rules/guidelines.md](../guidelines.md), and [system/tao.md](../../system/tao.md).                |
+| Trigger   | A rule, fact, threshold, command, config, or exception is added, moved, or disputed.                                               |
+| Action    | Classify the fact by owner before editing; place volatile or machine facts in their SSOT/config owner and keep rules as interface. |
+| Evidence  | Linked owner file, updated machine policy for changed machine facts, guideline link check, and the gate named by the owner.        |
+| Stop      | Unknown owner, duplicate policy fact, prose-only exception, or lower-authority text conflicting with Tao/SSOT/config.              |
 
 ---
 
-## Rules System
+## Rule Hierarchy
 
-- Entry point: [`rules/README.md`](../README.md).
-- Agent execution: [`rules/agents/agents.md`](../agents/agents.md) (entrypoint),
-  [`rules/agents/autonomy.md`](../agents/autonomy.md), and
-  [`rules/agents/coordination.md`](../agents/coordination.md).
-- Lint policy: [`rules/lint/README.md`](../lint/README.md).
-- Canonical operations: [docs/](../../docs/README.md) (runbooks and enforcement).
+1. Correctness
+1. Safety
+1. Clarity
+1. Consistency
+1. Convenience
+
+Authority order is [rules/README.md](../README.md#authority-order). If a lower authority conflicts
+with a higher authority, obey the higher authority and fix the lower projection.
+
+---
+
+## Placement Test
+
+| Fact Type                                                      | Home                                                                                           |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Tao constitution, kernel interpretation, judgment, compression | [system/tao.md](../../system/tao.md)                                                           |
+| Architecture, public API, package topology, durable policy     | [docs/](../../docs/README.md) or ADR/DEC                                                       |
+| Machine-enforced paths, budgets, registries, manifests         | [`.config/tooling/repo/`](../../.config/tooling/repo/) or `docs/_meta/`                        |
+| Governed change lifecycle and spec deltas                      | [OpenSpec changes](../../openspec/changes/README.md)                                           |
+| Agent loading, worktree, autonomy, coordination, directives    | [rules/agents/](../agents/agents.md)                                                           |
+| Skill activation and MCP bridge contracts                      | [skills/README.md](../../skills/README.md) or [tools/mcp/README.md](../../tools/mcp/README.md) |
+| Stable engineering decision rules and thresholds               | [rules/guidelines/](./)                                                                        |
+| Lint schemas and Vale styles                                   | [rules/lint/](../lint/README.md)                                                               |
+| Commands and runtime procedures                                | [runbook registry](../../docs/guides/reference/runbook-registry.md)                            |
+
+If a fact changes with environment, tool version, provider, or command implementation, keep it out
+of guidelines and link to the owning runbook/config instead.
+
+---
+
+## Rule Admission
+
+Admit a guideline only when it has:
+
+- a durable trigger;
+- one required action;
+- a named authority;
+- a named validation command or artifact;
+- a stop condition.
+
+Otherwise move it to documentation, convert it into a machine check, or delete it.
+
+---
+
+## Conflict Handling
+
+- Explicit contracts beat implicit style.
+- Schema/TOML/JSON gates beat prose summaries.
+- Public API stability beats internal refactor convenience.
+- Exceptions must be represented in governed policy data; prose-only exceptions do not authorize
+  drift.

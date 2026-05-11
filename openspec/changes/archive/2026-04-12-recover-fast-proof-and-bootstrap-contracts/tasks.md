@@ -18,15 +18,14 @@
 
 - [x] 0.1 Confirm the repair scope is limited to fast proof, helper compatibility, and shared
   bootstrap/archive contracts.
-- [x] 0.2 Confirm capability routing for `proof-lane-execution` and
-  `control-plane-coordination`.
+- [x] 0.2 Confirm capability routing for `proof-lane-execution` and `control-plane-coordination`.
 - [x] 0.3 Record the design decisions for Windows temp-root handling and shared helper reuse.
 
 ---
 
 ## Implementation
 
-- [x] 1.1 Update `scripts.run.run_tests` so direct Windows fast runs no longer force one long
+- [x] 1.1 Update `di-effect test run` so direct Windows fast runs no longer force one long
   repo-local `--basetemp` path.
 - [x] 1.2 Restore governed proof compatibility helpers and structured report expectations used by
   fast proof and policy tests.
@@ -38,9 +37,7 @@
 
 ## Validation
 
-- [x] 2.1 Run targeted proof validation:
-  `python -m scripts.run.run_tests --fast`
-  and
-  `python scripts/checks/check_visibility_paths.py`.
-- [x] 2.2 Re-run `python -m scripts.run.run_policy --mode fast` and archive the change after local
-  closeout is ready.
+- [x] 2.1 Run targeted proof validation: `di-effect test run --fast` and
+  `di-effect repo check boundaries import-contracts`.
+- [x] 2.2 Re-run `di-effect policy run --mode fast` and archive the change after local closeout is
+  ready.

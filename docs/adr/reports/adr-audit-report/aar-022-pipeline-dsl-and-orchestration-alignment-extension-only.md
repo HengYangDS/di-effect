@@ -8,12 +8,12 @@ Date: 2026-04-14
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [ADR: Audit Report - di-effect-core End State](../../adr-index.md)
-- The data-platform guide set ([Data Platform Guide](../../../guides/data-platform/README.md), [Data Platform
-  Overview](../../../guides/data-platform/data-platform-overview.md), [Data Platform
-  DSL](../../../guides/data-platform/dsl.md), [Data Platform
-  Adapters](../../../guides/data-platform/adapters.md), [Data Platform
-  Appendix](../../../guides/data-platform/appendix.md)) is the intended human-facing source for DSL
-  and orchestration; it mirrors ADR-034/ADR-035. If a consolidated
+- The data-platform guide set ([Data Platform Guide](../../../guides/data-platform/README.md),
+  [Data Platform Overview](../../../guides/data-platform/data-platform-overview.md),
+  [Data Platform DSL](../../../guides/data-platform/dsl.md),
+  [Data Platform Adapters](../../../guides/data-platform/adapters.md),
+  [Data Platform Appendix](../../../guides/data-platform/appendix.md)) is the intended human-facing
+  source for DSL and orchestration; it mirrors ADR-034/ADR-035. If a consolidated
   `DATA_PLATFORM_DSL_AND_ORCHESTRATION.md` is created, it must be derived from this set only.
 - Pipeline DSL stays in extensions; core has no parser and no new runtime layers.
 - PipelineSpec and StepSpec are immutable extension SSOTs (ADR-034) and compile to core Computation
@@ -33,9 +33,9 @@ Date: 2026-04-14
   resource, sla, schema, catalog, obs, cache, trigger, source, sink, sql, ddb, lifecycle, release)
   are extension-owned and adapter-mapped.
 - Metadata keys are dot-separated and lower-case; the policy registry
-  ([`di_effect_data/pkgdata/policy/registry.toml`](../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) is the key-level SSOT (ADR-034/ADR-035); [Policy
-  DSL - Metadata Keys](../../../guides/data-platform/appendix.md#policy-dsl---metadata-keys) is
-  the mirror. Validation is strict in CI; runtime warns and preserves unknown keys.
+  ([`di_effect_data/pkgdata/policy/registry.toml`][ref-1]) is the key-level SSOT (ADR-034/ADR-035);
+  [Policy DSL - Metadata Keys][ref-2] is the mirror. Validation is strict in CI; runtime warns and
+  preserves unknown keys.
 - Machine-readable exports (JSON) are optional and extension-owned; when present they are derived
   from the policy registry.
 - Registry format choice: TOML is the policy registry SSOT (comments, stable diff, deterministic
@@ -44,8 +44,8 @@ Date: 2026-04-14
   make it a poor schema SSOT. This is the simplest single-SSOT design that stays diff-friendly and
   reviewable.
 - Audit metadata (`audit.sink`) and ownership fields (`ownership.team`, `ownership.contact`) are
-  included in the policy registry and Policy DSL - Metadata Keys mirror; adapters preserve them
-  when present.
+  included in the policy registry and Policy DSL - Metadata Keys mirror; adapters preserve them when
+  present.
 - Governance validation profile requires `audit.sink` and `ownership.team` in CI; runtime warns if
   missing and preserves unknown keys.
 - `catalog.owner` is data product ownership; `ownership.team` is pipeline operational ownership;
@@ -60,3 +60,6 @@ Date: 2026-04-14
 
 - Extension packages must provide parity tests: local Injector run vs orchestrator export.
 - Config remains external and typed; DSL stays code-as-config with no custom parser in core.
+
+[ref-1]: ../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[ref-2]: ../../../guides/data-platform/appendix.md#policy-dsl---metadata-keys

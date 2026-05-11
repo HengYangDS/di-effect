@@ -4,14 +4,14 @@
 # Imports
 # ============================================================================
 
-import di_effect_cli.doctor.formatters as formatters
+import di_effect_cli.doctor.output.formatters as formatters
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_format_timestamp_none():
+def test_format_timestamp_none() -> None:
     snapshot = {
         'plan_cache': {'hits': 0, 'misses': 0, 'evictions': 0, 'size': 0, 'maxsize': 10},
         'plans': [
@@ -37,7 +37,7 @@ def test_format_timestamp_none():
     assert '-\n' in text or ' : -' in text
 
 
-def test_format_timestamp_epoch():
+def test_format_timestamp_epoch() -> None:
     snapshot = {
         'plan_cache': {'hits': 0, 'misses': 0, 'evictions': 0, 'size': 0, 'maxsize': 10},
         'plans': [
@@ -61,7 +61,7 @@ def test_format_timestamp_epoch():
     assert '1970-01-01T00:00:00Z' in text
 
 
-def test_format_diagnostics_with_config_and_edges():
+def test_format_diagnostics_with_config_and_edges() -> None:
     payload = {
         'registry_version': 'r1',
         'graph_version': 'g1',
@@ -92,7 +92,7 @@ def test_format_diagnostics_with_config_and_edges():
     assert 'A -> B (eager)' in text
 
 
-def test_format_diagnostics_without_config():
+def test_format_diagnostics_without_config() -> None:
     payload = {
         'registry_version': 'r1',
         'graph_version': 'g1',
@@ -107,7 +107,7 @@ def test_format_diagnostics_without_config():
     assert 'Config:' not in text
 
 
-def test_format_plan_snapshot_empty():
+def test_format_plan_snapshot_empty() -> None:
     snapshot = {
         'plan_cache': {'hits': 0, 'misses': 0, 'evictions': 0, 'size': 0, 'maxsize': 10},
         'plans': [],
@@ -117,7 +117,7 @@ def test_format_plan_snapshot_empty():
     assert 'No cached plans.' in text
 
 
-def test_format_plan_snapshot_policy_without_auto_prune():
+def test_format_plan_snapshot_policy_without_auto_prune() -> None:
     snapshot = {
         'plan_cache': {'hits': 0, 'misses': 0, 'evictions': 0, 'size': 0, 'maxsize': 10},
         'policy': 'lru',
@@ -130,7 +130,7 @@ def test_format_plan_snapshot_policy_without_auto_prune():
     assert 'lru' in text
 
 
-def test_format_plan_snapshot_incompatible():
+def test_format_plan_snapshot_incompatible() -> None:
     snapshot = {
         'plan_cache': {'hits': 1, 'misses': 0, 'evictions': 0, 'size': 1, 'maxsize': 10},
         'schema_version': '1.0',

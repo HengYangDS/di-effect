@@ -136,7 +136,8 @@ pack templates for systematic DolphinDB evaluation.
 ### For QA
 
 1. Review [poc-planning-test-matrix.md](poc-planning-test-matrix.md) - Test coverage
-1. Execute [poc-planning-acceptance-metrics.md](poc-planning-acceptance-metrics.md) - Measure success
+1. Execute [poc-planning-acceptance-metrics.md](poc-planning-acceptance-metrics.md) - Measure
+   success
 1. Document in [poc-planning-evidence-pack.md](poc-planning-evidence-pack.md) - Compile results
 
 ---
@@ -151,7 +152,7 @@ pack templates for systematic DolphinDB evaluation.
 
 ## SSOT References
 
-- [RDBMS to DolphinDB PoC](../../../guides/data-platform/connectors/rdbms-to-dolphindb.md)
+- [RDBMS to DolphinDB PoC][ref-1]
 - [Quant Daily E2E](../../../guides/data-platform/connectors/quant-daily-e2e.md)
 
 **Navigation**:
@@ -174,3 +175,5 @@ pack templates for systematic DolphinDB evaluation.
 - [templates_ddl](poc-planning-templates-ddl.md)
 - [test_matrix](poc-planning-test-matrix.md)
 - [validation_plan](poc-planning-validation-plan.md)
+
+[ref-1]: ../../../guides/data-platform/connectors/rdbms-to-dolphindb.md

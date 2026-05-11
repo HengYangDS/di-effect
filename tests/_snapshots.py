@@ -8,25 +8,67 @@ import json
 from collections.abc import Mapping
 from datetime import datetime
 from pathlib import Path
-from typing import Any
 from typing import Callable
 from typing import Optional
 
+import pytest
+
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
-from di_effect_stdlib.config.loaders.files import dump_json_document
+from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
 from di_effect_stdlib.io.text import write_text
 from tests._json import parse_json_document_text
 
 # ============================================================================
-# Helpers
+# Test Data
 # ============================================================================
-
-__all__ = ['Snapshot']
 
 ROOT = Path(__file__).resolve().parents[1]
 _SNAPSHOT_ENV = 'DI_EFFECT_SNAPSHOT_UPDATE'
 _SNAPSHOT_DIR_ENV = 'DI_EFFECT_SNAPSHOT_DIR'
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+class Snapshot:
+    """Snapshot manager for pytest."""
+
+    def __init__(self, request: pytest.FixtureRequest) -> None:
+        self._request = request
+
+    def assert_match(
+        self,
+        payload: object,
+        *,
+        name: Optional[str] = None,
+        ext: str = 'json',
+        update: Optional[bool] = None,
+    ) -> Path:
+        path = _snapshot_path(self._request, name, ext)
+        update_enabled = _truthy_env(_SNAPSHOT_ENV) if update is None else update
+        if ext.lower().lstrip('.') in ('json',):
+            normalized = _to_jsonable(payload)
+            if update_enabled or not path.exists():
+                _write_snapshot(path, normalized)
+                return path
+            expected = _read_snapshot(path)
+            assert normalized == expected
+            return path
+
+        text_payload = payload if isinstance(payload, str) else str(payload)
+        if update_enabled or not path.exists():
+            _write_snapshot(path, text_payload, serializer=lambda value: value)
+            return path
+        expected_text = _read_snapshot(path, parser=lambda text: text)
+        assert text_payload == expected_text
+        return path
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 def _truthy_env(name: str) -> bool:
@@ -57,7 +99,7 @@ def _sanitize_name(value: str) -> str:
     return normalized or 'snapshot'
 
 
-def _snapshot_path(request, name: Optional[str], ext: str) -> Path:
+def _snapshot_path(request: pytest.FixtureRequest, name: Optional[str], ext: str) -> Path:
     """Return snapshot path."""
     rel_path = Path(str(request.fspath)).resolve()
     try:
@@ -74,7 +116,7 @@ def _snapshot_path(request, name: Optional[str], ext: str) -> Path:
     return base_dir / f'{filename}.{ext}'
 
 
-def _sort_key(value: Any) -> str:
+def _sort_key(value: object) -> str:
     """Sort key."""
     try:
         return json.dumps(value, sort_keys=True, default=str)
@@ -82,7 +124,7 @@ def _sort_key(value: Any) -> str:
         return str(value)
 
 
-def _to_jsonable(value: Any) -> Any:
+def _to_jsonable(value: object) -> object:
     """Convert to jsonable."""
     if hasattr(value, 'to_dict') and callable(value.to_dict):  # type: ignore[attr-defined]
         normalized = _to_jsonable(value.to_dict())  # type: ignore[attr-defined]
@@ -105,7 +147,7 @@ def _to_jsonable(value: Any) -> Any:
 
 
 def _write_snapshot(
-    path: Path, payload: Any, *, serializer: Optional[Callable[[Any], str]] = None
+    path: Path, payload: object, *, serializer: Optional[Callable[[object], str]] = None
 ) -> None:
     """Write snapshot."""
     if serializer:
@@ -124,43 +166,9 @@ def _write_snapshot(
     )
 
 
-def _read_snapshot(path: Path, *, parser: Optional[Callable[[str], Any]] = None) -> Any:
+def _read_snapshot(path: Path, *, parser: Optional[Callable[[str], object]] = None) -> object:
     """Read snapshot."""
     raw = path.read_text(encoding='utf-8')
     if parser:
         return parser(raw)
     return parse_json_document_text(raw)
-
-
-class Snapshot:
-    """Snapshot manager for pytest."""
-
-    def __init__(self, request) -> None:
-        self._request = request
-
-    def assert_match(
-        self,
-        payload: Any,
-        *,
-        name: Optional[str] = None,
-        ext: str = 'json',
-        update: Optional[bool] = None,
-    ) -> Path:
-        path = _snapshot_path(self._request, name, ext)
-        update_enabled = _truthy_env(_SNAPSHOT_ENV) if update is None else update
-        if ext.lower().lstrip('.') in ('json',):
-            normalized = _to_jsonable(payload)
-            if update_enabled or not path.exists():
-                _write_snapshot(path, normalized)
-                return path
-            expected = _read_snapshot(path)
-            assert normalized == expected
-            return path
-
-        text_payload = payload if isinstance(payload, str) else str(payload)
-        if update_enabled or not path.exists():
-            _write_snapshot(path, text_payload, serializer=lambda value: value)
-            return path
-        expected_text = _read_snapshot(path, parser=lambda text: text)
-        assert text_payload == expected_text
-        return path

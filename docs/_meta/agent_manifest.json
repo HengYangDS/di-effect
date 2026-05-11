@@ -46,6 +46,17 @@
       "description": "Defines autonomy budget and guardrails for agent actions"
     },
     {
+      "path": "rules/agents/directives.md",
+      "reason": "Active repo-wide agent directives",
+      "consumers": [
+        "all-agents"
+      ],
+      "exists": true,
+      "audience": "agent",
+      "freeze_level": "hard",
+      "description": "Defines the enforced directives that every agent session must load and obey"
+    },
+    {
       "path": "rules/README.md",
       "reason": "Rules root index",
       "consumers": [
@@ -55,6 +66,18 @@
       "audience": "both",
       "freeze_level": "hard",
       "description": "Top-level index for all rules \u2014 agents and humans start here"
+    },
+    {
+      "path": "docs/_meta/agent_directives/command_plane_convergence.json",
+      "reason": "Machine-readable active directive payload",
+      "consumers": [
+        "all-agents",
+        "agents-control-plane"
+      ],
+      "exists": true,
+      "audience": "agent",
+      "freeze_level": "hard",
+      "description": "Tracked JSON payload that defines the active command-plane convergence directive"
     },
     {
       "path": "rules/guidelines.md",
@@ -73,7 +96,7 @@
       "consumers": [
         "check_doc_orphan",
         "check_doc_contracts",
-        "generate_ssot_views",
+        "doc_registry_sync",
         "new_doc",
         "generate_docos_artifacts"
       ],
@@ -97,7 +120,7 @@
       "path": "docs/_meta/taxonomy.toml",
       "reason": "Document taxonomy and domain definitions",
       "consumers": [
-        "generate_ssot_views",
+        "doc_registry_sync",
         "new_doc"
       ],
       "exists": true,
@@ -141,7 +164,7 @@
       "description": "Directory containing all change proposals and delta specs"
     },
     {
-      "path": ".config/tooling/agents/team/role-matrix.template.json",
+      "path": ".config/tooling/control_plane/team/role-matrix.template.json",
       "reason": "Agent team bootstrap template",
       "consumers": [
         "bootstrap_agentic_team_workspace"
@@ -311,7 +334,7 @@
       "exists": true,
       "audience": "agent",
       "freeze_level": "hard",
-      "description": "Defines typed assembly-to-assembly dependency contracts independent of legacy tier plans"
+      "description": "Defines typed assembly-to-assembly dependency contracts independent of retired tier plans"
     },
     {
       "path": ".config/tooling/repo/action_profile_contracts.toml",
@@ -352,7 +375,7 @@
       "description": "Defines same-assembly module-to-module dependency contracts for governed internal scopes"
     }
   ],
-  "stable_path_count": 29,
+  "stable_path_count": 33,
   "machine_docs": [],
   "machine_doc_count": 0
 }

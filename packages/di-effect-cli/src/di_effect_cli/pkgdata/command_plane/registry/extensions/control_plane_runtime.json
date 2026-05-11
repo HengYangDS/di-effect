@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/control_plane_runtime.json",
+  "commands": [
+    {
+      "path": [
+        "control-plane",
+        "sync-state"
+      ],
+      "module": "di_effect_cli.control_plane.commands.operations.sync_state",
+      "help": "Emit the machine-first control-plane sync-state poll contract.",
+      "load_module": "di_effect_cli.control_plane.__main__",
+      "prefix": [
+        "sync-state"
+      ],
+      "callable_attr": "run_sync_state",
+      "example": "di-effect control-plane sync-state --json-lines"
+    }
+  ]
+}

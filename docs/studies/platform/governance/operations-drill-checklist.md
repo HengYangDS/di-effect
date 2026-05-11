@@ -26,5 +26,5 @@ Notes:
 - Drill outputs enter runbook records.
 - Include both peak and off-peak sessions.
 - Drill evidence supports release gates per GOV-04.07 in
-  [release-release-acceptance.md](./release-release-acceptance.md) and chaos drills per GOV-09.04
-  in [observability-chaos-drills.md](./observability-chaos-drills.md).
+  [release-release-acceptance.md](./release-release-acceptance.md) and chaos drills per GOV-09.04 in
+  [observability-chaos-drills.md](./observability-chaos-drills.md).

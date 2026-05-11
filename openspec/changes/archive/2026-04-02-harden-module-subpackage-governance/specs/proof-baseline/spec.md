@@ -24,4 +24,4 @@ sibling prefix-family layouts instead of letting partial edits continue one file
   current changed or explicit target set
 - WHEN the proof lane runs in targeted scope
 - THEN the gate MUST not fail unrelated untouched families
-- AND the ratchet MUST activate as soon as any file from that family enters the targeted scope
+- AND the ratchet MUST activate once any file from that family enters the targeted scope

@@ -1,39 +1,64 @@
-"""Tests for di_effect_tooling.repo.env_management."""
+"""Tests for di_effect_tooling.repo.host_env.runtime.reconciliation."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
+from contextlib import contextmanager
 from pathlib import Path
 
-import di_effect_tooling.repo.env_interpreter as env_interpreter
-import di_effect_tooling.repo.env_lock as env_lock
-import di_effect_tooling.repo.env_management as env_management
-from di_effect_tooling.repo.env_contract import HostEnvContract
+import pytest
+
+import di_effect_tooling.repo.host_env.runtime.locking as env_lock
+import di_effect_tooling.repo.host_env.runtime.reconciliation as env_management
+from di_effect_tooling.repo.host_env.contract import HostEnvContract
+from di_effect_tooling.repo.host_env.runtime.status import HostEnvStatus
+from di_effect_tooling.repo.host_env.runtime.status import emit_host_env_status
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
+
+
+@contextmanager
+def _noop_lock(_contract: object) -> None:
+    yield
 
 
 def _contract(tmp_path: Path) -> HostEnvContract:
     return HostEnvContract(
         root=tmp_path,
         policy_path=tmp_path / '.config' / 'tooling' / 'repo' / 'host_env.toml',
+        manager='pixi',
+        workspace_name='di-effect',
         env_name='di-effect',
         python_version='3.12',
-        environment_file=tmp_path / '.config' / 'tooling' / 'conda' / 'environment.yml',
+        manifest_path=tmp_path / 'pixi.toml',
+        lock_path=tmp_path / 'pixi.lock',
         requirements_group='dev',
-        manager_candidates=('micromamba', 'conda'),
         forbidden_local_env_paths=(tmp_path / '.venv',),
     )
 
 
-def _write_fake_python(tmp_path: Path) -> str:
-    python_path = tmp_path / 'envs' / 'di-effect' / 'bin' / 'python'
-    python_path.parent.mkdir(parents=True, exist_ok=True)
-    python_path.write_text('#!/usr/bin/env python3\n', encoding='utf-8')
-    return str(python_path)
+def _write_manifest_and_lock(contract: HostEnvContract) -> None:
+    contract.manifest_path.write_text(
+        """
+[workspace]
+name = "di-effect"
+channels = ["conda-forge"]
+platforms = ["osx-arm64"]
+
+[dependencies]
+python = "3.12.*"
+pip = "*"
+
+[environments]
+di-effect = []
+""".strip()
+        + '\n',
+        encoding='utf-8',
+    )
+    contract.lock_path.write_text('version: 6\n', encoding='utf-8')
 
 
 # ============================================================================
@@ -41,41 +66,53 @@ def _write_fake_python(tmp_path: Path) -> str:
 # ============================================================================
 
 
-def test_resolve_host_env_manager_prefers_explicit_override(monkeypatch, tmp_path: Path):
+def test_resolve_host_env_manager_prefers_explicit_override(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     contract = _contract(tmp_path)
 
     def _which(name: str) -> str:
-        return '/usr/bin/{0}'.format(name)
+        return '/usr/local/bin/{}'.format(name.rsplit('/', 1)[-1])
 
     monkeypatch.setattr(env_management.shutil, 'which', _which)
 
-    manager = env_management._resolve_host_env_manager(contract, override='conda')  # noqa: SLF001
+    manager = env_management._resolve_host_env_manager(  # noqa: SLF001
+        contract,
+        override='~/.pixi/bin/pixi',
+    )
 
-    assert manager == 'conda'
+    assert manager == '/usr/local/bin/pixi'
 
 
-def test_doctor_host_env_reports_forbidden_local_env_path(monkeypatch, tmp_path: Path):
+def test_resolve_host_env_manager_rejects_noncanonical_override(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     contract = _contract(tmp_path)
-    contract.environment_file.parent.mkdir(parents=True, exist_ok=True)
-    contract.environment_file.write_text('name: di-effect\n- python=3.12\n', encoding='utf-8')
+
+    def _which(name: str) -> str:
+        return f'/usr/bin/{name}'
+
+    monkeypatch.setattr(env_management.shutil, 'which', _which)
+
+    try:
+        env_management._resolve_host_env_manager(contract, override='conda')  # noqa: SLF001
+    except RuntimeError as exc:
+        assert 'violates the tracked contract' in str(exc)
+    else:
+        raise AssertionError('Expected non-pixi override to fail')
+
+
+def test_doctor_host_env_reports_forbidden_local_env_path(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    contract = _contract(tmp_path)
+    _write_manifest_and_lock(contract)
     (tmp_path / '.venv').mkdir(parents=True, exist_ok=True)
     requirements_dir = tmp_path / '.config' / 'requirements'
     requirements_dir.mkdir(parents=True, exist_ok=True)
     (requirements_dir / 'requirements-dev.lock').write_text('lock\n', encoding='utf-8')
     monkeypatch.setattr(env_management, 'load_host_env_contract', lambda root=None: contract)
-    monkeypatch.setattr(
-        env_lock,
-        '_host_env_lock_path',
-        lambda _contract: tmp_path / '.locks' / 'host-env.lock',
-    )
-    monkeypatch.setattr(
-        env_management, '_resolve_host_env_manager', lambda *_args, **_kwargs: 'conda'
-    )
-    monkeypatch.setattr(
-        env_interpreter,
-        'resolve_host_env_python_state',
-        lambda *args, **kwargs: ('', '', []),
-    )
+    monkeypatch.setattr(env_management, 'host_env_lock', _noop_lock)
 
     status = env_management.doctor_host_env(tmp_path)
 
@@ -83,188 +120,124 @@ def test_doctor_host_env_reports_forbidden_local_env_path(monkeypatch, tmp_path:
     assert any('deprecated repo-local env path' in issue for issue in status.issues)
 
 
-def test_apply_host_env_creates_missing_env_and_installs_requirements(monkeypatch, tmp_path: Path):
+def test_apply_host_env_syncs_requirements_after_python_is_ready(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     contract = _contract(tmp_path)
-    contract.environment_file.parent.mkdir(parents=True, exist_ok=True)
-    contract.environment_file.write_text('name: di-effect\n- python=3.12\n', encoding='utf-8')
+    _write_manifest_and_lock(contract)
     requirements_dir = tmp_path / '.config' / 'requirements'
     requirements_dir.mkdir(parents=True, exist_ok=True)
     (requirements_dir / 'requirements-dev.lock').write_text('lock\n', encoding='utf-8')
-    python_path = _write_fake_python(tmp_path)
-    commands = []
-    python_paths = iter(('', python_path))
+    captured = {}
     monkeypatch.setattr(env_management, 'load_host_env_contract', lambda root=None: contract)
+    monkeypatch.setattr(env_management, 'host_env_lock', _noop_lock)
     monkeypatch.setattr(
-        env_lock,
-        '_host_env_lock_path',
-        lambda _contract: tmp_path / '.locks' / 'host-env.lock',
-    )
-    monkeypatch.setattr(env_lock, '_host_env_state_root', lambda: tmp_path / '.state')
-    monkeypatch.setattr(
-        env_management, '_resolve_host_env_manager', lambda *_args, **_kwargs: 'conda'
+        env_management,
+        '_resolve_host_env_manager',
+        lambda *_args, **_kwargs: str(tmp_path / '.pixi' / 'bin' / 'pixi'),
     )
     monkeypatch.setattr(
-        env_interpreter,
-        'query_env_python_path',
-        lambda *_args, **_kwargs: next(python_paths),
+        env_management,
+        'resolve_host_env_python_state',
+        lambda *_args, **_kwargs: (
+            str(tmp_path / '.pixi' / 'envs' / 'di-effect' / 'bin' / 'python'),
+            '3.12.8',
+            (),
+        ),
     )
-    monkeypatch.setattr(env_interpreter, 'query_python_version', lambda *_args, **_kwargs: '3.12.8')
 
-    def _mock_run(command, cwd):
-        commands.append(list(command))
+    def _fake_requirements_state(**kwargs: object) -> object:
+        captured.update(kwargs)
+        return True, ()
 
-    monkeypatch.setattr(env_management, 'run_checked', _mock_run)
-    monkeypatch.setattr(env_interpreter, 'run_checked', _mock_run)
+    monkeypatch.setattr(
+        env_management,
+        'resolve_host_env_requirements_state',
+        lambda contract, **kwargs: _fake_requirements_state(contract=contract, **kwargs),
+    )
 
     status = env_management.apply_host_env(tmp_path)
 
     assert status.ready is True
     assert status.requirements_synced is True
-    assert Path(status.sync_proof_path).is_file()
-    assert commands[0][0:5] == ['conda', 'env', 'create', '--yes', '--name']
-    assert commands[1][0:3] == [
-        python_path,
-        '-m',
-        'scripts.env.install_requirements',
-    ]
+    assert captured['contract'] == contract
+    assert captured['sync_requirements'] is True
+    assert captured['require_requirements_sync'] is True
 
 
-def test_ensure_host_env_python_creates_missing_env_without_syncing_requirements(
-    monkeypatch,
-    tmp_path: Path,
-):
-    contract = _contract(tmp_path)
-    contract.environment_file.parent.mkdir(parents=True, exist_ok=True)
-    contract.environment_file.write_text('name: di-effect\n- python=3.12\n', encoding='utf-8')
-    requirements_dir = tmp_path / '.config' / 'requirements'
-    requirements_dir.mkdir(parents=True, exist_ok=True)
-    (requirements_dir / 'requirements-dev.lock').write_text('lock\n', encoding='utf-8')
-    python_path = _write_fake_python(tmp_path)
-    commands = []
-    python_paths = iter(('', python_path))
-    monkeypatch.setattr(env_management, 'load_host_env_contract', lambda root=None: contract)
-    monkeypatch.setattr(
-        env_lock,
-        '_host_env_lock_path',
-        lambda _contract: tmp_path / '.locks' / 'host-env.lock',
-    )
-    monkeypatch.setattr(env_lock, '_host_env_state_root', lambda: tmp_path / '.state')
-    monkeypatch.setattr(
-        env_management, '_resolve_host_env_manager', lambda *_args, **_kwargs: 'conda'
-    )
-    monkeypatch.setattr(
-        env_interpreter,
-        'query_env_python_path',
-        lambda *_args, **_kwargs: next(python_paths),
-    )
-    monkeypatch.setattr(env_interpreter, 'query_python_version', lambda *_args, **_kwargs: '3.12.8')
-
-    def _mock_run(command, cwd):
-        commands.append(list(command))
-
-    monkeypatch.setattr(env_management, 'run_checked', _mock_run)
-    monkeypatch.setattr(env_interpreter, 'run_checked', _mock_run)
-
-    status = env_management.ensure_host_env_python(tmp_path)
-
-    assert status.ready is True
-    assert status.requirements_synced is False
-    assert commands == [
-        [
-            'conda',
-            'env',
-            'create',
-            '--yes',
-            '--name',
-            'di-effect',
-            '--file',
-            str(contract.environment_file),
-        ]
-    ]
-
-
-def test_ensure_host_env_python_repairs_python_without_syncing_requirements(
-    monkeypatch,
-    tmp_path: Path,
-):
-    contract = _contract(tmp_path)
-    contract.environment_file.parent.mkdir(parents=True, exist_ok=True)
-    contract.environment_file.write_text('name: di-effect\n- python=3.12\n', encoding='utf-8')
-    requirements_dir = tmp_path / '.config' / 'requirements'
-    requirements_dir.mkdir(parents=True, exist_ok=True)
-    (requirements_dir / 'requirements-dev.lock').write_text('lock\n', encoding='utf-8')
-    python_path = _write_fake_python(tmp_path)
-    commands = []
-    python_versions = iter(('3.11.9', '3.12.8'))
-    monkeypatch.setattr(env_management, 'load_host_env_contract', lambda root=None: contract)
-    monkeypatch.setattr(
-        env_lock,
-        '_host_env_lock_path',
-        lambda _contract: tmp_path / '.locks' / 'host-env.lock',
-    )
-    monkeypatch.setattr(env_lock, '_host_env_state_root', lambda: tmp_path / '.state')
-    monkeypatch.setattr(
-        env_management, '_resolve_host_env_manager', lambda *_args, **_kwargs: 'conda'
-    )
-    monkeypatch.setattr(
-        env_interpreter,
-        'query_env_python_path',
-        lambda *_args, **_kwargs: python_path,
-    )
-    monkeypatch.setattr(
-        env_interpreter,
-        'query_python_version',
-        lambda *_args, **_kwargs: next(python_versions),
-    )
-
-    def _mock_run(command, cwd):
-        commands.append(list(command))
-
-    monkeypatch.setattr(env_management, 'run_checked', _mock_run)
-    monkeypatch.setattr(env_interpreter, 'run_checked', _mock_run)
-
-    status = env_management.ensure_host_env_python(tmp_path)
-
-    assert status.ready is True
-    assert status.requirements_synced is False
-    assert commands == [
-        [
-            'conda',
-            'install',
-            '--yes',
-            '--name',
-            'di-effect',
-            'pip',
-            'python=3.12',
-        ]
-    ]
-
-
-def test_doctor_host_env_requires_current_requirements_sync_proof(
-    monkeypatch,
-    tmp_path: Path,
+def test_ensure_host_env_python_skips_requirements_sync(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     contract = _contract(tmp_path)
-    contract.environment_file.parent.mkdir(parents=True, exist_ok=True)
-    contract.environment_file.write_text('name: di-effect\n- python=3.12\n', encoding='utf-8')
+    _write_manifest_and_lock(contract)
     requirements_dir = tmp_path / '.config' / 'requirements'
     requirements_dir.mkdir(parents=True, exist_ok=True)
     (requirements_dir / 'requirements-dev.lock').write_text('lock\n', encoding='utf-8')
-    python_path = _write_fake_python(tmp_path)
+    captured = {}
     monkeypatch.setattr(env_management, 'load_host_env_contract', lambda root=None: contract)
+    monkeypatch.setattr(env_management, 'host_env_lock', _noop_lock)
     monkeypatch.setattr(
-        env_lock,
-        '_host_env_lock_path',
-        lambda _contract: tmp_path / '.locks' / 'host-env.lock',
-    )
-    monkeypatch.setattr(env_lock, '_host_env_state_root', lambda: tmp_path / '.state')
-    monkeypatch.setattr(
-        env_management, '_resolve_host_env_manager', lambda *_args, **_kwargs: 'conda'
+        env_management,
+        '_resolve_host_env_manager',
+        lambda *_args, **_kwargs: str(tmp_path / '.pixi' / 'bin' / 'pixi'),
     )
     monkeypatch.setattr(
         env_management,
         'resolve_host_env_python_state',
-        lambda *args, **kwargs: (python_path, '3.12.8', []),
+        lambda *_args, **_kwargs: (
+            str(tmp_path / '.pixi' / 'envs' / 'di-effect' / 'bin' / 'python'),
+            '3.12.8',
+            (),
+        ),
+    )
+
+    def _fake_requirements_state(**kwargs: object) -> object:
+        captured.update(kwargs)
+        return False, ()
+
+    monkeypatch.setattr(
+        env_management,
+        'resolve_host_env_requirements_state',
+        lambda contract, **kwargs: _fake_requirements_state(contract=contract, **kwargs),
+    )
+
+    status = env_management.ensure_host_env_python(tmp_path)
+
+    assert status.ready is True
+    assert status.requirements_synced is False
+    assert captured['sync_requirements'] is False
+    assert captured['require_requirements_sync'] is False
+
+
+def test_doctor_host_env_requires_current_requirements_sync_proof(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    contract = _contract(tmp_path)
+    _write_manifest_and_lock(contract)
+    requirements_dir = tmp_path / '.config' / 'requirements'
+    requirements_dir.mkdir(parents=True, exist_ok=True)
+    (requirements_dir / 'requirements-dev.lock').write_text('lock\n', encoding='utf-8')
+    monkeypatch.setattr(env_management, 'load_host_env_contract', lambda root=None: contract)
+    monkeypatch.setattr(env_management, 'host_env_lock', _noop_lock)
+    monkeypatch.setattr(
+        env_management,
+        '_resolve_host_env_manager',
+        lambda *_args, **_kwargs: str(tmp_path / '.pixi' / 'bin' / 'pixi'),
+    )
+    monkeypatch.setattr(
+        env_management,
+        'resolve_host_env_python_state',
+        lambda *_args, **_kwargs: (
+            str(tmp_path / '.pixi' / 'envs' / 'di-effect' / 'bin' / 'python'),
+            '3.12.8',
+            (),
+        ),
+    )
+    monkeypatch.setattr(
+        env_management,
+        'resolve_host_env_requirements_state',
+        lambda *_args, **_kwargs: (False, ('requirements are not converged',)),
     )
 
     status = env_management.doctor_host_env(tmp_path)
@@ -274,66 +247,11 @@ def test_doctor_host_env_requires_current_requirements_sync_proof(
     assert any('requirements are not converged' in issue for issue in status.issues)
 
 
-def test_doctor_host_env_accepts_shared_requirements_sync_proof(
-    monkeypatch,
-    tmp_path: Path,
-) -> None:
+def test_host_env_lock_is_reentrant_for_nested_calls(tmp_path: Path) -> None:
     contract = _contract(tmp_path)
-    contract.environment_file.parent.mkdir(parents=True, exist_ok=True)
-    contract.environment_file.write_text('name: di-effect\n- python=3.12\n', encoding='utf-8')
-    requirements_dir = tmp_path / '.config' / 'requirements'
-    requirements_dir.mkdir(parents=True, exist_ok=True)
-    (requirements_dir / 'requirements-dev.lock').write_text('lock\n', encoding='utf-8')
-    python_path = _write_fake_python(tmp_path)
-    commands = []
-    monkeypatch.setattr(env_management, 'load_host_env_contract', lambda root=None: contract)
-    monkeypatch.setattr(
-        env_lock,
-        '_host_env_lock_path',
-        lambda _contract: tmp_path / '.locks' / 'host-env.lock',
+    lock_path = (
+        contract.manifest_path.parent / '.pixi' / 'host_env' / 'locks' / f'{contract.env_name}.lock'
     )
-    monkeypatch.setattr(env_lock, '_host_env_state_root', lambda: tmp_path / '.state')
-    monkeypatch.setattr(
-        env_management, '_resolve_host_env_manager', lambda *_args, **_kwargs: 'conda'
-    )
-    monkeypatch.setattr(
-        env_interpreter,
-        'query_env_python_path',
-        lambda *_args, **_kwargs: python_path,
-    )
-    monkeypatch.setattr(env_interpreter, 'query_python_version', lambda *_args, **_kwargs: '3.12.8')
-
-    def _mock_run(command, cwd):
-        commands.append(list(command))
-
-    monkeypatch.setattr(env_management, 'run_checked', _mock_run)
-    monkeypatch.setattr(env_interpreter, 'run_checked', _mock_run)
-
-    apply_status = env_management.apply_host_env(tmp_path)
-    doctor_status = env_management.doctor_host_env(tmp_path)
-
-    assert apply_status.ready is True
-    assert apply_status.requirements_synced is True
-    assert doctor_status.ready is True
-    assert doctor_status.requirements_synced is True
-    assert commands == [
-        [
-            python_path,
-            '-m',
-            'scripts.env.install_requirements',
-            '--group',
-            'dev',
-            '--require-lock',
-            '--python',
-            python_path,
-        ]
-    ]
-
-
-def test_host_env_lock_is_reentrant_for_nested_doctor_calls(monkeypatch, tmp_path: Path) -> None:
-    contract = _contract(tmp_path)
-    lock_path = tmp_path / '.locks' / 'host-env.lock'
-    monkeypatch.setattr(env_lock, '_host_env_lock_path', lambda _contract: lock_path)
 
     with env_lock.host_env_lock(contract), env_lock.host_env_lock(contract):
         assert lock_path.exists()
@@ -341,11 +259,13 @@ def test_host_env_lock_is_reentrant_for_nested_doctor_calls(monkeypatch, tmp_pat
     assert not lock_path.exists()
 
 
-def test_emit_host_env_status_reports_issues(capsys, tmp_path: Path) -> None:
+def test_emit_host_env_status_reports_issues(
+    capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
     contract = _contract(tmp_path)
-    status = env_management.HostEnvStatus(
+    status = HostEnvStatus(
         contract=contract,
-        manager='conda',
+        manager='pixi',
         ready=False,
         env_exists=False,
         python_path='',
@@ -357,7 +277,7 @@ def test_emit_host_env_status_reports_issues(capsys, tmp_path: Path) -> None:
         issues=('boom',),
     )
 
-    code = env_management.emit_host_env_status(status)
+    code = emit_host_env_status(status)
 
     assert code == 1
     captured = capsys.readouterr()

@@ -32,7 +32,7 @@ flowchart LR
 #### Pattern 1: Development/Debug - Simple Formatting
 
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 
 
 def format_statistics_text(stats) -> str:
@@ -54,7 +54,7 @@ formatted = format_statistics_text(stats)
 
 ```python
 import structlog
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 
 logger = structlog.get_logger()
 injector = Injector()
@@ -68,7 +68,7 @@ logger.info("graph_statistics", **stats.to_dict())
 ```python
 ## extension-only: di-effect-observability
 from opentelemetry import metrics
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 
 meter = metrics.get_meter("di_effect")
 node_gauge = meter.create_gauge("di.graph.nodes")
@@ -82,7 +82,7 @@ node_gauge.set(stats.node_count)
 #### Data Class Definitions
 
 ```python
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import frozen
 from typing import Dict, Mapping, Optional, Tuple
 
 
@@ -161,8 +161,8 @@ from typing import Any
 import io
 import sys
 
-from di_effect_core.graph.models import GraphStatistics
-from di_effect_core.injector import Injector
+from di_effect_core.graph.stats import GraphStatistics
+from di_effect_core.injector.variants.core import Injector
 
 
 class Database:

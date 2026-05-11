@@ -4,10 +4,10 @@
 
 Treat branch role as a semantic contract that every tracked entry surface must mirror.
 
-The repository already enforces the correct branch-publication model in one place:
-`task/*` is local execution state, `integration/*` is local proof state, and `submit/*` is the
-only developer-publishable remote review branch. The defect was not missing policy. The defect was
-that entrypoint guidance did not restate enough of that policy, so a host could synthesize a second
+The repository already enforces the correct branch-publication model in one place: `task/*` is local
+execution state, `integration/*` is local proof state, and `submit/*` is the only
+developer-publishable remote review branch. The defect was not missing policy. The defect was that
+entrypoint guidance did not restate enough of that policy, so a host could synthesize a second
 workflow dialect.
 
 The fix therefore stays at the entry-contract layer:

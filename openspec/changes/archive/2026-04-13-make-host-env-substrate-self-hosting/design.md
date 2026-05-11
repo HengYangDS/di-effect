@@ -8,7 +8,7 @@ The repository already has the right conceptual layering for host-env management
 
 - `env_contract.py` owns the tracked contract and baseline file parsing
 - `env_management.py` owns status, validation, and mutation behavior
-- `scripts.env.manage_host_env` should only be the repo-local CLI shell
+- the bootstrap-safe host-env shell should only sit behind the canonical `di-effect env` plane
 
 The problem was implementation drift, not missing concepts:
 
@@ -22,7 +22,7 @@ The problem was implementation drift, not missing concepts:
 - `environment.yml` still preloaded `requirements-dev.txt`, so host-env readiness depended on an
   implicit side effect instead of explicit lock-sync proof
 
-That is exactly the kind of residue that later causes more fragments such as "add `mise`",
+That is exactly the kind of residue that subsequently causes more fragments such as "add `mise`",
 "add `direnv`", and "keep the old alias too". The substrate needs to collapse back into one kernel
 before any optional projection surface is considered.
 
@@ -34,11 +34,12 @@ before any optional projection surface is considered.
 
 - Keep host-env contract loading and management runnable in a bare interpreter.
 - Make the package layer the only owner for host-env logic and status formatting.
-- Keep `scripts.env.manage_host_env` as a thin stdlib wrapper with compatibility flags.
+- Keep the bootstrap-safe host-env shell behind `di-effect env` as a thin stdlib wrapper with
+  compatibility flags.
 - Keep `python --ensure` lightweight so interpreter-path resolution does not imply full dependency
   convergence.
 - Make lock-backed dependency convergence explicit and provable across linked worktrees.
-- Retire obviously broken bootstrap alias residue in `justfile`.
+- Retire known-broken bootstrap alias residue in `justfile`.
 - Converge user-visible environment setup docs and runbooks on the canonical host env.
 - Prove the bootstrap-safe boundary with targeted tests.
 
@@ -59,13 +60,15 @@ before any optional projection surface is considered.
 
 - Repo-local extensions retained:
 
-  - `di_effect_tooling.repo.env_contract` remains the canonical contract owner
-  - `di_effect_tooling.repo.env_management` remains the canonical behavior owner
-  - `scripts.env.manage_host_env` remains the bootstrap-safe repo-local CLI entrypoint
+  - `di_effect_tooling.repo.host_env.contract` remains the canonical contract owner
+  - `di_effect_tooling.repo.host_env.management` remains the canonical behavior owner
+  - the bootstrap-safe host-env shell remains the repo-local wrapper behind the canonical
+    `di-effect env` plane
 
 - Rejected parallel workflow:
 
-  - Keep a second host-env implementation in `scripts/env/manage_host_env.py`. This was rejected
+  - Keep a second host-env implementation in
+    `packages/di-effect-tooling/src/di_effect_tooling/repo/host_env/control.py`. This was rejected
     because it recreates the exact duplication the change is supposed to remove.
   - Introduce `mise + envrc` as a second environment authority. This was rejected because the
     substrate had not yet converged on one canonical owner, so adding another layer would only hide
@@ -73,20 +76,20 @@ before any optional projection surface is considered.
 
 - Simplest stable owner model:
 
-  - `kernel` already owns bootstrap safety and dependency direction for repository entrypoints.
-    No new capability or new environment abstraction is required.
+  - `kernel` already owns bootstrap safety and dependency direction for repository entrypoints. No
+    new capability or new environment abstraction is required.
 
 ---
 
 ## Decisions
 
-- Rework `di_effect_tooling.repo.env_contract` to stdlib-only TOML loading with a minimal fallback
-  parser for old interpreters.
-- Keep host-env behavior in `di_effect_tooling.repo.env_management` and add canonical status
+- Rework `di_effect_tooling.repo.host_env.contract` to stdlib-only TOML loading with a minimal
+  fallback parser for old interpreters.
+- Keep host-env behavior in `di_effect_tooling.repo.host_env.management` and add canonical status
   emission there so wrappers do not duplicate output formatting.
-- Rewrite `scripts.env.manage_host_env` to stdlib `argparse` parsing plus delegation to package
+- Rewrite the bootstrap-safe host-env shell to stdlib `argparse` parsing plus delegation to package
   owners.
-- Preserve compatibility-only acceptance for legacy `--config`, `--config-section`, and
+- Preserve compatibility-only acceptance for historical `--config`, `--config-section`, and
   `--log-json` flags.
 - Add a canonical `ensure_host_env_python` package helper and route all `python --ensure` surfaces
   through it instead of through `apply_host_env`.
@@ -102,28 +105,27 @@ before any optional projection surface is considered.
   them.
 - Replace the broken `just env-help` alias target with a supported bootstrap printer surface.
 - Update onboarding/runbook/README/script-reference surfaces so the public setup path points only at
-  `manage_host_env` plus lock-first requirements installation.
+  `di-effect env apply`, `di-effect env doctor`, and `di-effect env python --ensure`, plus
+  lock-first requirements installation.
 
 ---
 
 ## Risks / Trade-offs
 
 - Risk: package-level bootstrap safety now matters even more because the script shell delegates to
-  it directly.
-  Mitigation: add blocked-import regression coverage for the wrapper path.
+  it directly. Mitigation: add blocked-import regression coverage for the wrapper path.
 - Risk: there are still broader docs that describe older `uv`-managed repo-local env flows.
   Mitigation: converge the public onboarding/runbook/README surfaces in this slice and leave only
-  deeper, non-user-facing references for later cleanup.
-- Risk: some callers may have been relying on script-private helpers for tests.
-  Mitigation: move real behavior tests to the package owner and patch direct package-owner imports
-  in wrapper tests instead of keeping compatibility aliases alive.
-- Risk: operators may mistake `python --ensure` for a full environment repair command.
-  Mitigation: keep `env apply` as the explicit full-convergence surface and document the lighter
+  deeper, non-user-facing references for follow-up cleanup.
+- Risk: some callers may have been relying on script-private helpers for tests. Mitigation: move
+  real behavior tests to the package owner and patch direct package-owner imports in wrapper tests
+  instead of keeping compatibility aliases alive.
+- Risk: operators may mistake `python --ensure` for a full environment repair command. Mitigation:
+  keep `env apply` as the explicit full-convergence surface and document the lighter
   `python --ensure` semantics in runbook and changelog text.
-- Risk: existing shared host envs bootstrapped before the proof change will fail `doctor` once
-  until operators run `env apply`.
-  Mitigation: the failure is explicit and actionable because `doctor` prints the proof path and the
-  exact `env apply` repair surface.
+- Risk: existing shared host envs bootstrapped before the proof change will fail `doctor` once until
+  operators run `env apply`. Mitigation: the failure is explicit and actionable because `doctor`
+  prints the proof path and the exact `env apply` repair surface.
 
 ---
 
@@ -131,7 +133,7 @@ before any optional projection surface is considered.
 
 - Make the contract loader self-hosting.
 - Make `env_management` the canonical host-env owner including output emission.
-- Collapse `scripts.env.manage_host_env` into a thin wrapper.
+- Collapse the bootstrap-safe host-env shell behind `di-effect env` into a thin wrapper.
 - Split lightweight interpreter ensure from full host-env apply semantics.
 - Replace implicit `environment.yml` dependency preload with shared requirements-sync proof.
 - Move logic tests to the package layer and keep wrapper tests thin.
@@ -143,7 +145,8 @@ before any optional projection surface is considered.
 
 ## Open Questions
 
-- Post-convergence tooling evaluation is now tracked in
-  [Modern Tooling Replacement Matrix](../../../../docs/planning/ecosystem/eco-006-modern-tooling-replacement-matrix.md).
-  Current recommendation: `mise` remains optional projection only, `.envrc` remains subordinate,
-  and `pixi` is the only serious authority-replacement candidate.
+- Post-convergence tooling evaluation is now tracked in [Modern Tooling Replacement Matrix][ref-1].
+  Current recommendation: `mise` remains optional projection only, `.envrc` remains subordinate, and
+  `pixi` is the only serious authority-replacement candidate.
+
+[ref-1]: ../../../../docs/planning/ecosystem/eco-006-modern-tooling-replacement-matrix.md

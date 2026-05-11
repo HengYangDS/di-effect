@@ -12,20 +12,20 @@ Use this rule for `.config/tooling/mcp/**`, `tools/mcp/**`, `.ai/mcp/**`, and
 ## Canonical sources
 
 - Read [`AGENTS.md`](../../AGENTS.md) first.
-- Use [`tools/mcp/README.md`](../../tools/mcp/README.md) for MCP truth surfaces and operational boundaries.
+- Use [`tools/mcp/README.md`](../../tools/mcp/README.md) for MCP truth surfaces and operational
+  boundaries.
 - Treat [`.config/tooling/mcp/assembly.toml`](../../.config/tooling/mcp/assembly.toml),
   [`.config/tooling/mcp/catalog.toml`](../../.config/tooling/mcp/catalog.toml),
   [`.config/tooling/mcp/targets.toml`](../../.config/tooling/mcp/targets.toml), and
-  [`.config/tooling/mcp/runtime.toml`](../../.config/tooling/mcp/runtime.toml) as
-  tracked source-of-truth inputs.
+  [`.config/tooling/mcp/runtime.toml`](../../.config/tooling/mcp/runtime.toml) as tracked
+  source-of-truth inputs.
 
 ---
 
 ## Working expectations
 
 - Do not edit generated example JSON as if it were source.
-- Keep repo-local `.ai/mcp/mcp.json` treated as local rendered output,
-  not shared truth.
+- Keep repo-local `.ai/mcp/mcp.json` treated as local rendered output, not shared truth.
 - Distinguish official tool semantics from repo-local bridges and wrappers.
 - When changing MCP config composition, prefer SSOT inputs and render/install flows over manual JSON
   edits.

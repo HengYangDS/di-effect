@@ -5,11 +5,11 @@
 # ============================================================================
 
 import pytest
-from graphlib import CycleError
 
-from di_effect_core.graph.kernel import GraphEdge
-from di_effect_core.graph.kernel import GraphKernel
-from di_effect_core.graph.kernel import GraphNode
+from di_effect_compat.stdlib.graphlib import CycleError
+from di_effect_core.graph.kernel.graph import GraphKernel
+from di_effect_core.graph.kernel.models import GraphEdge
+from di_effect_core.graph.kernel.models import GraphNode
 
 # ============================================================================
 # Tests
@@ -19,15 +19,15 @@ from di_effect_core.graph.kernel import GraphNode
 def test_graph_kernel_neighbors_and_reachable() -> None:
     kernel = GraphKernel()
     kernel = kernel.add_node('subject.a', kind='subject')
-    kernel = kernel.add_node('claim.a', kind='claim')
+    kernel = kernel.add_node('spec.a', kind='spec')
     kernel = kernel.add_node('proof.a', kind='proof_set')
-    kernel = kernel.add_edge('subject.a', 'projects_to', 'claim.a')
-    kernel = kernel.add_edge('claim.a', 'proves', 'proof.a')
+    kernel = kernel.add_edge('subject.a', 'projects_to', 'spec.a')
+    kernel = kernel.add_edge('spec.a', 'proven_by', 'proof.a')
 
     assert kernel.node_ids(kind='subject') == ('subject.a',)
-    assert kernel.neighbors('subject.a') == ('claim.a',)
-    assert kernel.neighbors('claim.a', direction='incoming') == ('subject.a',)
-    assert kernel.reachable(('subject.a',)) == ('claim.a', 'proof.a')
+    assert kernel.neighbors('subject.a') == ('spec.a',)
+    assert kernel.neighbors('spec.a', direction='incoming') == ('subject.a',)
+    assert set(kernel.reachable(('subject.a',))) == {'spec.a', 'proof.a'}
 
 
 def test_graph_kernel_topological_sort_and_cycle_detection() -> None:

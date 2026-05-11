@@ -16,22 +16,13 @@ from typing import List
 from typing import Optional
 from typing import TypeVar
 
-from di_effect_compat.attrs import frozen
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'StrategyEntry',
-    'StrategyRegistry',
-]
+from di_effect_compat.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-S = TypeVar('S')
+_S = TypeVar('_S')
 
 # ============================================================================
 # Public API
@@ -39,112 +30,69 @@ S = TypeVar('S')
 
 
 @frozen
-class StrategyEntry(Generic[S]):
-    """Immutable registry entry with priority and insertion order.
+class StrategyEntry(Generic[_S]):
+    """Immutable registry entry with priority and insertion order."""
 
-    Attributes:
-        strategy (S): Stored strategy.
-        priority (int): Stored priority.
-        order (int): Stored order.
-    """
-
-    strategy: S
+    strategy: _S
     priority: int
     order: int
 
 
-class StrategyRegistry(Generic[S]):
+class StrategyRegistry(Generic[_S]):
     """Priority-ordered strategy registry with stable iteration order."""
 
     __slots__ = ('_counter', '_dirty', '_entries', '_ordered')
 
-    def __init__(self, strategies: Optional[Iterable[S]] = None) -> None:
-        """Initialize the registry.
-
-        Args:
-            strategies (Optional[Iterable[S]]): Optional initial strategies to register.
-        """
-        self._entries: List[StrategyEntry[S]] = []
-        self._ordered: List[S] = []
+    def __init__(self, strategies: Optional[Iterable[_S]] = None) -> None:
+        """Initialize the registry."""
+        self._entries: List[StrategyEntry[_S]] = []
+        self._ordered: List[_S] = []
         self._dirty = False
         self._counter = 0
         if strategies:
             for strategy in strategies:
                 self.register(strategy)
 
-    def register(self, strategy: S, *, priority: int = 0) -> None:
-        """Register a strategy with optional priority.
-
-        Args:
-            strategy (S): Strategy instance to register.
-            priority (int): Priority for ordering (higher runs first).
-        """
+    def register(self, strategy: _S, *, priority: int = 0) -> None:
+        """Register a strategy with optional priority."""
         self._entries.append(
             StrategyEntry(strategy=strategy, priority=priority, order=self._counter)
         )
         self._counter += 1
         self._dirty = True
 
-    def unregister(self, strategy: S) -> None:
-        """Remove a strategy by identity.
-
-        Args:
-            strategy (S): Strategy instance to remove.
-        """
+    def unregister(self, strategy: _S) -> None:
+        """Remove a strategy by identity."""
         self._entries = [entry for entry in self._entries if entry.strategy is not strategy]
         self._dirty = True
 
     def clear(self) -> None:
-        """Remove all strategies.
-
-        Notes:
-            Resets ordering and priority state.
-        """
+        """Remove all strategies."""
         self._entries = []
         self._ordered = []
         self._dirty = False
         self._counter = 0
 
-    def reset(self, strategies: Iterable[S] = ()) -> None:
-        """Reset registry to the provided strategies.
-
-        Args:
-            strategies (Iterable[S]): Iterable of strategies to register.
-        """
+    def reset(self, strategies: Iterable[_S] = ()) -> None:
+        """Reset registry to the provided strategies."""
         self.clear()
         for strategy in reversed(list(strategies)):
             self.register(strategy)
 
-    def snapshot(self) -> List[S]:
-        """Return a stable snapshot of strategies in execution order.
-
-        Returns:
-            List[S]: Computed result.
-        """
+    def snapshot(self) -> List[_S]:
+        """Return a stable snapshot of strategies in execution order."""
         return list(self._get_ordered())
 
-    def __iter__(self) -> Iterator[S]:
-        """Iterate over strategies in execution order.
-
-        Returns:
-            Iterator[S]: Computed result.
-        """
+    def __iter__(self) -> Iterator[_S]:
+        """Iterate over strategies in execution order."""
         return iter(self._get_ordered())
 
     def __len__(self) -> int:
-        """Return the number of registered strategies.
-
-        Returns:
-            int: Computed result.
-        """
+        """Return the number of registered strategies."""
         return len(self._entries)
 
-    def _get_ordered(self) -> List[S]:
-        """Return ordered.
-
-        Returns:
-            List[S]: Computed result.
-        """
+    def _get_ordered(self) -> List[_S]:
+        """Return ordered."""
         if self._dirty:
             self._ordered = [
                 entry.strategy

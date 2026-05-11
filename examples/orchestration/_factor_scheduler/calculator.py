@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import functools
 import time
 from datetime import date
 from typing import Any
@@ -14,12 +13,12 @@ from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
-from di_effect_stdlib.logging.output import ConsoleOutput
+from examples._runtime.output import example_output
 from examples.orchestration._factor_scheduler.constants import CACHE_TTL_SECONDS
 from examples.orchestration._factor_scheduler.constants import CALCULATION_SLEEP_S
-from examples.orchestration._factor_scheduler.services import CacheService
-from examples.orchestration._factor_scheduler.services import DatabaseConnection
-from examples.orchestration._factor_scheduler.services import StorageService
+from examples.orchestration._factor_scheduler.services.cache import CacheService
+from examples.orchestration._factor_scheduler.services.database import DatabaseConnection
+from examples.orchestration._factor_scheduler.services.storage import StorageService
 from examples.orchestration._factor_scheduler.types import FactorConfig
 from examples.orchestration._factor_scheduler.types import FactorResult
 
@@ -41,31 +40,23 @@ class FactorCalculator:
         cache: Inject[CacheService],
         storage: Inject[StorageService],
     ) -> None:
-        """Initialize calculator with injected services.
-
-        Args:
-            db: Database connection (injected).
-            cache: Cache service (injected).
-            storage: Storage service (injected).
-
-        Note:
-            All dependencies are resolved automatically by Injector.
-            This enables easy testing with mock services.
-        """
+        """Initialize calculator with automatically resolved infrastructure services."""
         self.db = db
         self.cache = cache
         self.storage = storage
-        _output().info('[FactorCalculator] Initialized with 3 injected services')
+        example_output('di-effect.examples.factor_scheduler').info(
+            '[FactorCalculator] Initialized with 3 injected services'
+        )
 
     def calculate_factor(self, factor_name: str, config: FactorConfig) -> Result[str, FactorResult]:
         """Calculate single factor with caching and storage.
 
-        Args:
-            factor_name: Factor to calculate (e.g., 'momentum_20d').
-            config: Calculation configuration.
+        Inputs:
+            factor_name (str): Factor to calculate (e.g., 'momentum_20d').
+            config (FactorConfig): Calculation configuration.
 
-        Returns:
-            Result containing FactorResult or error message.
+        Result:
+            Result[str, FactorResult]: Result containing the calculated factor or an error message.
 
         Workflow:
             1. Check cache for existing result
@@ -77,7 +68,9 @@ class FactorCalculator:
         start_time = time.time()
         cache_key = f'factor:{factor_name}:{config.target_date}'
 
-        _output().info('[FactorCalculator] Calculating {factor}...', factor=factor_name)
+        example_output('di-effect.examples.factor_scheduler').info(
+            '[FactorCalculator] Calculating {factor}...', factor=factor_name
+        )
         cache_result = self.cache.get(cache_key)
         if cache_result.is_success():
             elapsed_ms = (time.time() - start_time) * 1000
@@ -96,7 +89,7 @@ class FactorCalculator:
             return Failure(error=f'Database query failed: {data_result.error}')
 
         stock_count = data_result.value['records']
-        _output().info(
+        example_output('di-effect.examples.factor_scheduler').info(
             '[FactorCalculator] Computing {factor} for {count} stocks...',
             factor=factor_name,
             count=stock_count,
@@ -124,14 +117,3 @@ class FactorCalculator:
                 status='success',
             )
         )
-
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-@functools.lru_cache(maxsize=1)
-def _output() -> ConsoleOutput:
-    """Return shared output emitter."""
-    return ConsoleOutput('di-effect.examples.factor_scheduler')

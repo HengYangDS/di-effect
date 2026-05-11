@@ -14,13 +14,14 @@ links:
 
 ## Why
 
-Local-first cleanup accumulated two concrete failure modes while retiring landed dirty task worktrees:
+Local-first cleanup accumulated two concrete failure modes while retiring landed dirty task
+worktrees:
 
 1. `git worktree list --porcelain` can retain `prunable` rows after a linked worktree directory is
    gone. The closeout audit treated those rows as active worktrees, which polluted backlog reports
    and could block ref deletion until a human manually repaired Git metadata.
-1. Repeated dirty-task handoffs defaulted to appending a new `-handoff-<stamp>` suffix onto the
-   full source branch name. When cleanup had to hand off a prior handoff branch, the result became
+1. Repeated dirty-task handoffs defaulted to appending a new `-handoff-<stamp>` suffix onto the full
+   source branch name. When cleanup had to hand off a prior handoff branch, the result became
    `...-handoff-<old>-handoff-<new>`, which amplified noise and made the backlog harder to reason
    about.
 
@@ -58,7 +59,11 @@ None.
 
 ### Modified Capabilities
 
-- `control-plane-coordination`: change=local-first task closeout MUST treat prunable git worktree metadata as stale residue during audit/bootstrap/archive flows, and repeated dirty-task handoff naming MUST collapse prior terminal handoff stamps before generating the next default target branch; facet:lifecycle=implementation,archive; facet:surface=cli; facet:consumer=agent,human; facet:authority=repo-local
+- `control-plane-coordination`: change=local-first task closeout MUST treat prunable git worktree
+  metadata as stale residue during audit/bootstrap/archive flows, and repeated dirty-task handoff
+  naming MUST collapse prior terminal handoff stamps before generating the next default target
+  branch; facet:lifecycle=implementation,archive; facet:surface=cli; facet:consumer=agent,human;
+  facet:authority=repo-local
 
 ---
 
@@ -66,15 +71,22 @@ None.
 
 - Affected code/tests:
 
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/worktree_runtime.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/task_closeout.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch_archive.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree_retirement.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/integration_worktree.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/support/runtime.py
+    ```
+
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/bootstrap`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/task_closeout/audit.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/task_closeout/closeout.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/archive.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/retirement.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/integration`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/dirty_worktree_handoff.py`
-  - `tests/unit/di_effect_tooling/test_worktree_runtime.py`
-  - `tests/unit/di_effect_tooling/test_task_closeout.py`
+  - `tests/unit/di_effect_tooling/repo/task_worktree`
+  - `tests/unit/di_effect_tooling/repo/task_closeout/test_audit.py`
+  - `tests/unit/di_effect_tooling/repo/task_closeout/test_closeout.py`
   - `tests/unit/di_effect_tooling/test_dirty_worktree_handoff.py`
 
 - Interfaces, migrations, or operational risks:

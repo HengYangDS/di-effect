@@ -13,8 +13,18 @@ alembic==1.18.4
     #   apache-airflow-core
     #   dagster
     #   prefect
+aliyun-python-sdk-core==2.16.0
+    # via
+    #   aliyun-python-sdk-kms
+    #   oss2
+aliyun-python-sdk-kms==2.16.5
+    # via oss2
+amplitude-analytics==1.2.3
+    # via prefect
 annotated-doc==0.0.4
-    # via typer
+    # via
+    #   fastapi
+    #   typer
 annotated-types==0.7.0
     # via pydantic
 antlr4-python3-runtime==4.13.2
@@ -25,7 +35,7 @@ anyio==4.12.1
     #   prefect
     #   starlette
     #   watchfiles
-apache-airflow==3.1.7
+apache-airflow==3.2.1
     # via
     #   -r .config/requirements/requirements-optional-pydantic2-orchestration.txt
     #   apache-airflow-providers-common-compat
@@ -33,7 +43,7 @@ apache-airflow==3.1.7
     #   apache-airflow-providers-common-sql
     #   apache-airflow-providers-smtp
     #   apache-airflow-providers-standard
-apache-airflow-core==3.1.7
+apache-airflow-core==3.2.1
     # via
     #   apache-airflow
     #   apache-airflow-task-sdk
@@ -52,10 +62,12 @@ apache-airflow-providers-smtp==2.4.2
     # via apache-airflow-core
 apache-airflow-providers-standard==1.11.1
     # via apache-airflow-core
-apache-airflow-task-sdk==1.1.7
+apache-airflow-task-sdk==1.2.1
     # via
     #   apache-airflow
     #   apache-airflow-core
+apache-dolphinscheduler==4.1.0
+    # via -r .config/requirements/requirements-optional-pydantic2-orchestration.txt
 apprise==1.9.7
     # via prefect
 argcomplete==3.6.3
@@ -73,20 +85,34 @@ attrs==25.4.0
     # via
     #   apache-airflow-core
     #   apache-airflow-task-sdk
+    #   cyclopts
     #   jsonschema
     #   outcome
     #   referencing
     #   svcs
 babel==2.18.0
     # via apache-airflow-task-sdk
-cadwyn==5.4.6
+beartype==0.22.9
+    # via py-key-value-aio
+boto3==1.43.3
+    # via apache-dolphinscheduler
+botocore==1.43.3
+    # via
+    #   boto3
+    #   s3transfer
+burner-redis==0.1.6
+    # via pydocket
+cachetools==7.1.1
+    # via
+    #   prefect
+    #   py-key-value-aio
+cadwyn==6.2.2
     # via apache-airflow-core
 certifi==2026.1.4
     # via
     #   apprise
     #   httpcore
     #   httpx
-    #   kubernetes
     #   requests
 cffi==2.0.0 ; platform_python_implementation != 'PyPy'
     # via cryptography
@@ -94,6 +120,7 @@ charset-normalizer==3.4.4
     # via requests
 click==8.1.8
     # via
+    #   apache-dolphinscheduler
     #   apprise
     #   dagster
     #   prefect
@@ -101,7 +128,9 @@ click==8.1.8
     #   typer
     #   uvicorn
 cloudpickle==3.1.2
-    # via prefect
+    # via
+    #   prefect
+    #   pydocket
 colorama==0.4.6
     # via
     #   click
@@ -117,21 +146,26 @@ colorlog==6.10.1
     #   apache-airflow-task-sdk
 coolname==3.0.0
     # via prefect
+crcmod==1.7
+    # via oss2
 cron-descriptor==2.0.6
     # via apache-airflow-core
 croniter==6.0.0
-    # via
-    #   apache-airflow-core
-    #   prefect
+    # via apache-airflow-core
+cronsim==2.7
+    # via pydocket
 cryptography==46.0.5
     # via
+    #   aliyun-python-sdk-core
     #   apache-airflow-core
     #   prefect
-dagster==1.12.15
+cyclopts==4.11.2
+    # via prefect
+dagster==1.13.3
     # via -r .config/requirements/requirements-optional-pydantic2-orchestration.txt
-dagster-pipes==1.12.15
+dagster-pipes==1.13.3
     # via dagster
-dagster-shared==1.12.15
+dagster-shared==1.13.3
     # via dagster
 dateparser==1.3.0
     # via prefect
@@ -144,12 +178,16 @@ dnspython==2.8.0
 docker==7.1.0
     # via prefect
 docstring-parser==0.17.0
-    # via dagster
-durationpy==0.10
-    # via kubernetes
+    # via
+    #   cyclopts
+    #   dagster
+docutils==0.22.4
+    # via rich-rst
 email-validator==2.3.0
     # via fastapi
-fastapi==0.117.1
+exceptiongroup==1.3.1
+    # via prefect
+fastapi==0.136.1
     # via
     #   apache-airflow-core
     #   cadwyn
@@ -167,6 +205,8 @@ googleapis-common-protos==1.72.0
     # via
     #   opentelemetry-exporter-otlp-proto-grpc
     #   opentelemetry-exporter-otlp-proto-http
+graphviz==0.21
+    # via prefect
 greenback==1.3.0
     # via apache-airflow-task-sdk
 greenlet==3.3.2
@@ -181,13 +221,16 @@ griffelib==2.0.0
     # via
     #   griffe
     #   griffecli
-grpcio==1.78.1
+grpcio==1.80.0
     # via
+    #   -r .config/requirements/requirements-optional-pydantic2-orchestration.txt
     #   dagster
     #   grpcio-health-checking
     #   opentelemetry-exporter-otlp-proto-grpc
-grpcio-health-checking==1.78.1
-    # via dagster
+grpcio-health-checking==1.80.0
+    # via
+    #   -r .config/requirements/requirements-optional-pydantic2-orchestration.txt
+    #   dagster
 h11==0.16.0
     # via
     #   httpcore
@@ -197,7 +240,9 @@ h2==4.3.0
 hpack==4.1.0
     # via h2
 httpcore==1.0.9
-    # via httpx
+    # via
+    #   httpx
+    #   prefect
 httptools==0.7.1
     # via uvicorn
 httpx==0.28.1
@@ -208,6 +253,10 @@ httpx==0.28.1
     #   prefect
 humanfriendly==10.0
     # via coloredlogs
+humanize==4.15.0
+    # via
+    #   jinja2-humanize-extension
+    #   prefect
 hyperframe==6.1.0
     # via h2
 idna==3.11
@@ -229,7 +278,15 @@ jinja2==3.1.6
     #   cadwyn
     #   dagster
     #   fastapi
+    #   jinja2-humanize-extension
     #   prefect
+jinja2-humanize-extension==0.4.0
+    # via prefect
+jmespath==0.10.0
+    # via
+    #   aliyun-python-sdk-core
+    #   boto3
+    #   botocore
 jsonpatch==1.33
     # via prefect
 jsonpointer==3.0.0
@@ -237,15 +294,18 @@ jsonpointer==3.0.0
 jsonschema==4.26.0
     # via
     #   apache-airflow-core
+    #   apache-airflow-task-sdk
     #   prefect
 jsonschema-specifications==2025.9.1
     # via jsonschema
-kubernetes==35.0.0
-    # via prefect
+kafka-python==2.3.1
+    # via -r .config/requirements/requirements-optional-pydantic2-orchestration.txt
 lazy-object-proxy==1.12.0
     # via apache-airflow-core
 libcst==1.8.6
-    # via apache-airflow-core
+    # via
+    #   apache-airflow-core
+    #   stmdency
 linkify-it-py==2.0.3
     # via apache-airflow-core
 lockfile==0.12.2
@@ -288,6 +348,8 @@ opentelemetry-api==1.39.1
     #   opentelemetry-exporter-otlp-proto-http
     #   opentelemetry-sdk
     #   opentelemetry-semantic-conventions
+    #   prefect
+    #   pydocket
 opentelemetry-exporter-otlp==1.39.1
     # via apache-airflow-core
 opentelemetry-exporter-otlp-proto-common==1.39.1
@@ -312,29 +374,47 @@ opentelemetry-semantic-conventions==0.60b1
     # via opentelemetry-sdk
 orjson==3.11.7
     # via prefect
+oss2==2.19.1
+    # via apache-dolphinscheduler
 outcome==1.3.0.post0
     # via greenback
-packaging==26.0
+packaging==25.0
     # via
     #   -r .config/requirements/requirements-optional-pydantic2-orchestration.txt
     #   apache-airflow-core
+    #   apache-airflow-task-sdk
+    #   apache-dolphinscheduler
     #   dagster-shared
     #   prefect
+pathlib-abc==0.5.2
+    # via universal-pathlib
 pathspec==1.0.4
     # via
     #   apache-airflow-core
+    #   apache-airflow-task-sdk
     #   prefect
 pendulum==3.2.0
     # via
     #   apache-airflow-core
     #   apache-airflow-task-sdk
     #   prefect
-platformdirs==4.9.2
-    # via dagster-shared
-pluggy==1.6.0
-    # via apache-airflow-core
-prefect==2.10.18
+pika==1.3.2
     # via -r .config/requirements/requirements-optional-pydantic2-orchestration.txt
+platformdirs==4.9.2
+    # via
+    #   -r .config/requirements/requirements-optional-pydantic2-orchestration.txt
+    #   dagster-shared
+pluggy==1.6.0
+    # via
+    #   apache-airflow-core
+    #   apache-airflow-task-sdk
+    #   prefect
+prefect==3.6.29
+    # via -r .config/requirements/requirements-optional-pydantic2-orchestration.txt
+prometheus-client==0.25.0
+    # via
+    #   prefect
+    #   pydocket
 protobuf==6.33.5
     # via
     #   dagster
@@ -346,8 +426,14 @@ psutil==7.2.2
     #   apache-airflow-core
     #   apache-airflow-task-sdk
     #   dagster
+py-key-value-aio==0.4.4
+    # via pydocket
+py4j==0.10.9.9
+    # via apache-dolphinscheduler
 pycparser==3.0 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
     # via cffi
+pycryptodome==3.23.0
+    # via oss2
 pydantic==2.12.5
     # via
     #   apache-airflow-core
@@ -356,8 +442,22 @@ pydantic==2.12.5
     #   dagster-shared
     #   fastapi
     #   prefect
+    #   pydantic-extra-types
+    #   pydantic-settings
 pydantic-core==2.41.5
-    # via pydantic
+    # via
+    #   prefect
+    #   pydantic
+pydantic-extra-types==2.11.1
+    # via
+    #   fastapi
+    #   prefect
+pydantic-settings==2.14.0
+    # via
+    #   fastapi
+    #   prefect
+pydocket==0.20.0
+    # via prefect
 pygments==2.19.2
     # via
     #   apache-airflow-core
@@ -376,14 +476,20 @@ python-dateutil==2.9.0.post0
     # via
     #   apache-airflow-core
     #   apache-airflow-task-sdk
+    #   botocore
     #   croniter
     #   dateparser
-    #   kubernetes
     #   pendulum
+    #   prefect
 python-dotenv==1.2.1
     # via
     #   dagster
+    #   pydantic-settings
     #   uvicorn
+python-gitlab==8.3.0
+    # via apache-dolphinscheduler
+python-json-logger==4.1.0
+    # via pydocket
 python-multipart==0.0.22
     # via fastapi
 python-slugify==8.0.4
@@ -402,9 +508,9 @@ pywin32==311 ; sys_platform == 'win32'
     #   docker
 pyyaml==6.0.3
     # via
+    #   apache-airflow-core
     #   apprise
     #   dagster-shared
-    #   kubernetes
     #   libcst
     #   prefect
     #   uvicorn
@@ -412,6 +518,10 @@ pyyaml-ft==8.0.0 ; python_full_version == '3.13.*'
     # via libcst
 readchar==4.2.1
     # via prefect
+redis==7.4.0
+    # via
+    #   py-key-value-aio
+    #   pydocket
 referencing==0.37.0
     # via
     #   jsonschema
@@ -424,23 +534,32 @@ requests==2.32.5
     #   apprise
     #   dagster
     #   docker
-    #   kubernetes
     #   opentelemetry-exporter-otlp-proto-http
+    #   oss2
+    #   python-gitlab
     #   requests-oauthlib
+    #   requests-toolbelt
 requests-oauthlib==2.0.0
-    # via
-    #   apprise
-    #   kubernetes
+    # via apprise
+requests-toolbelt==1.0.0
+    # via python-gitlab
+rfc3339-validator==0.1.4
+    # via prefect
 rich==14.3.3
     # via
     #   apache-airflow-core
+    #   cyclopts
     #   dagster
     #   prefect
+    #   pydocket
     #   rich-argparse
+    #   rich-rst
     #   rich-toolkit
     #   typer
 rich-argparse==1.7.2
     # via apache-airflow-core
+rich-rst==1.3.2
+    # via cyclopts
 rich-toolkit==0.19.4
     # via fastapi-cli
 rpds-py==0.30.0
@@ -448,35 +567,39 @@ rpds-py==0.30.0
     #   jsonschema
     #   referencing
 ruamel-yaml==0.19.1
+    # via
+    #   apache-dolphinscheduler
+    #   prefect
+ruamel-yaml-clib==0.2.15 ; platform_python_implementation == 'CPython'
+    # via prefect
+rx==3.2.0
+    # via -r .config/requirements/requirements-optional-pydantic2-orchestration.txt
+s3transfer==0.17.0
+    # via boto3
+semver==3.0.4
     # via prefect
 setproctitle==1.3.7
     # via apache-airflow-core
-setuptools==81.0.0
-    # via dagster
 shellingham==1.5.4
     # via typer
 six==1.17.0
     # via
     #   dagster
-    #   kubernetes
+    #   oss2
     #   python-dateutil
+    #   rfc3339-validator
     #   wirerope
 sniffio==1.3.1
     # via
     #   asgi-lifespan
     #   greenback
-sqlalchemy==2.0.46
+    #   prefect
+sqlalchemy==2.0.49
     # via
     #   alembic
     #   apache-airflow-core
     #   dagster
     #   prefect
-    #   sqlalchemy-jsonfield
-    #   sqlalchemy-utils
-sqlalchemy-jsonfield==1.0.2
-    # via apache-airflow-core
-sqlalchemy-utils==0.42.1
-    # via apache-airflow-core
 sqlparse==0.5.5
     # via apache-airflow-providers-common-sql
 starlette==0.48.0
@@ -484,6 +607,8 @@ starlette==0.48.0
     #   apache-airflow-core
     #   cadwyn
     #   fastapi
+stmdency==0.0.5
+    # via apache-dolphinscheduler
 structlog==25.5.0
     # via
     #   apache-airflow-core
@@ -516,16 +641,18 @@ tqdm==4.67.3
 typer==0.23.1
     # via
     #   fastapi-cli
-    #   prefect
+    #   pydocket
 typing-extensions==4.15.0
     # via
     #   aiosqlite
     #   alembic
     #   anyio
     #   apache-airflow-core
+    #   apache-airflow-task-sdk
     #   cadwyn
     #   cron-descriptor
     #   dagster-shared
+    #   exceptiongroup
     #   fastapi
     #   grpcio
     #   opentelemetry-api
@@ -534,8 +661,11 @@ typing-extensions==4.15.0
     #   opentelemetry-sdk
     #   opentelemetry-semantic-conventions
     #   prefect
+    #   py-key-value-aio
     #   pydantic
     #   pydantic-core
+    #   pydantic-extra-types
+    #   pydocket
     #   referencing
     #   rich-toolkit
     #   sqlalchemy
@@ -544,25 +674,33 @@ typing-extensions==4.15.0
 typing-inspection==0.4.2
     # via
     #   cadwyn
+    #   fastapi
     #   pydantic
+    #   pydantic-settings
 tzdata==2025.3
     # via
     #   apprise
     #   dagster
     #   pendulum
+    #   pydocket
     #   tzlocal
+    #   whenever
 tzlocal==5.3.1
-    # via dateparser
+    # via
+    #   dateparser
+    #   whenever
 uc-micro-py==1.0.3
     # via linkify-it-py
-universal-pathlib==0.2.6
+uncalled-for==0.3.1
+    # via pydocket
+universal-pathlib==0.3.10
     # via
     #   apache-airflow-core
     #   dagster
 urllib3==2.6.3
     # via
+    #   botocore
     #   docker
-    #   kubernetes
     #   requests
 uuid6==2025.0.1
     # via apache-airflow-core
@@ -578,12 +716,12 @@ watchdog==6.0.0
     # via dagster
 watchfiles==1.1.1
     # via uvicorn
-websocket-client==1.9.0
-    # via kubernetes
 websockets==16.0
     # via
     #   prefect
     #   uvicorn
+whenever==0.10.0 ; python_full_version >= '3.13'
+    # via prefect
 wirerope==1.0.0
     # via methodtools
 wrapt==2.1.1

@@ -8,8 +8,8 @@ owner = "architecture-committee"
 updated = "2026-03-05"
 
 [scan]
-# Regex used to detect optional dependency guards in source code.
-optional_usage_regex = "(?:optional|require_optional)\\(\\s*['\\\"]([^'\\\"]+)['\\\"]"
+# Cheap text hints used before AST parsing optional dependency guard calls.
+source_hints = ["optional(", "require_optional("]
 
 # Ignore-list for dependency checks that are intentionally optional/unreferenced.
 [[ignore_unused]]

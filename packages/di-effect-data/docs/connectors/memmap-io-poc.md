@@ -31,7 +31,7 @@ other connectors.
 
 - Memmap is expressed as `source.type=memmap` and `sink.type=memmap`.
 - Required metadata: `memmap.dtype` + `memmap.shape`, plus `source.path` or `sink.path`.
-- IO integration is provided via `di_effect_data.memmap.io.register_memmap_io`.
+- IO integration is provided via `di_effect_data.memmap.runtime.io.register_memmap_io`.
 - The DSL stays unchanged; only metadata and IO handlers vary.
 - `memmap.layout=dir` enables directory layouts with multiple shard files and a manifest.
 - DolphinDB tables can map to memmap directories by emitting array-like payloads and writing to a
@@ -41,11 +41,11 @@ other connectors.
 
 ## PoC DSL (Memmap IO)
 
-File: [`examples/data_ingestion/memmap_storage.py`](../../../../examples/data_ingestion/memmap_storage.py)
+File: [`examples/data_ingestion/storage/memmap.py`][ref-1]
 
 ```python
 from di_effect_data.memmap.steps import memmap_source_step, memmap_sink_step
-from di_effect_data.pipeline.steps import pipeline, step
+from di_effect_data.pipeline.dsl.steps import pipeline, step
 
 
 @step(inputs=("raw",), outputs=("scaled",))
@@ -85,13 +85,13 @@ flowchart LR
 
 ## PoC DSL (DolphinDB -> Memmap Dir)
 
-File: [`examples/data_ingestion/dolphindb_timeseries.py`](../../../../examples/data_ingestion/dolphindb_timeseries.py)
+File: [`examples/data_ingestion/connectors/dolphindb.py`][ref-2]
 
 ```python
-from di_effect_data.io_spec.dolphindb import dolphindb_source
+from di_effect_data.io.spec.database.dolphindb.source import dolphindb_source
 from di_effect_data.memmap.steps import memmap_sink_step
-from di_effect_data.pipeline.steps import pipeline
-from di_effect_data.pipeline.steps import step
+from di_effect_data.pipeline.dsl.steps import pipeline
+from di_effect_data.pipeline.dsl.steps import step
 
 
 @step(inputs=("factors_raw",), outputs=("factors_scaled",))
@@ -152,16 +152,15 @@ Manifest (example):
 
 Run:
 
-Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with module
-`examples.data_ingestion.memmap_storage`.
+Canonical example runner: [RUN-21](../../reference/runbook-registry.md).
 
-```text
-RUN-80 examples.data_ingestion.memmap_storage
+```bash
+di-effect repo workflow data-platform examples
 ```
 
 The PoC uses:
 
-- `di_effect_data.memmap.io.register_memmap_io` to bind handlers to `IOManager`.
+- `di_effect_data.memmap.runtime.io.register_memmap_io` to bind handlers to `IOManager`.
 - `memmap.*` metadata to describe dtype, shape, and open mode.
 - A low-code runner (`run_pipeline_with_io`) to execute the pipeline.
 - Optional DolphinDB source registration with a stub reader (no live cluster required).
@@ -182,14 +181,21 @@ The PoC uses:
 
 ## Evidence Bundle
 
-- Example file: [`examples/data_ingestion/memmap_storage.py`](../../../../examples/data_ingestion/memmap_storage.py)
-- Example file: [`examples/data_ingestion/dolphindb_timeseries.py`](../../../../examples/data_ingestion/dolphindb_timeseries.py)
-- Smoke test:
-  [`tests/integration/data_platform/test_data_platform_examples.py::test_memmap_poc_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)
-- Smoke test:
-  [`tests/integration/data_platform/test_data_platform_examples.py::test_dolphindb_memmap_poc_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)
-- DSL policy keys: `memmap.*`, `source.*`, `sink.*` in [Policy DSL - Metadata
-  Keys](../appendix.md#policy-dsl---metadata-keys)
+- Example file: [`examples/data_ingestion/storage/memmap.py`][ref-3]
+- Example file: [`examples/data_ingestion/connectors/dolphindb.py`][ref-4]
+- Smoke test: `tests/integration/data_platform`
+  `test_data_platform_examples.py::test_memmap_poc_example` ([source][ref-5])
+- Smoke test: `tests/integration/data_platform`
+  `test_data_platform_examples.py::test_dolphindb_memmap_poc_example` ([source][ref-6])
+- DSL policy keys: `memmap.*`, `source.*`, `sink.*` in
+  [Policy DSL - Metadata Keys](../appendix.md#policy-dsl---metadata-keys)
 - Local run evidence:
   `var/evidence/run_20260209_daily_snapshot_v6/examples/data-platform-examples.log`
 - When DolphinDB is enabled, include `plugin_inventory.json` and `connector_versions.json`.
+
+[ref-1]: ../../../../examples/data_ingestion/storage/memmap.py
+[ref-2]: ../../../../examples/data_ingestion/connectors/dolphindb.py
+[ref-3]: ../../../../examples/data_ingestion/storage/memmap.py
+[ref-4]: ../../../../examples/data_ingestion/connectors/dolphindb.py
+[ref-5]: ../../../../tests/integration/data_platform/test_data_platform_examples.py
+[ref-6]: ../../../../tests/integration/data_platform/test_data_platform_examples.py

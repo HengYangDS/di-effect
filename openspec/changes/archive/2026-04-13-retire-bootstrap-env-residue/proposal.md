@@ -4,14 +4,13 @@
 
 ## Why
 
-The repository no longer treats `python -m scripts.env.bootstrap_env` as the canonical onboarding
-or repair path. After host-env convergence, the tracked local environment authority is already
-singular:
+The repository no longer treats `di-effect env apply` as the canonical onboarding or repair path.
+After host-env convergence, the tracked local environment authority is already singular:
 
-- `python -m scripts.env.manage_host_env`
-- `python -m di_effect_cli.doctor env install`
+- `di-effect env apply`
+- `di-effect env doctor`
 - [`.config/tooling/repo/host_env.toml`](../../../../.config/tooling/repo/host_env.toml)
-- [`.config/tooling/conda/environment.yml`](../../../../.config/tooling/conda/environment.yml)
+- [`pixi.toml`](../../../../pixi.toml)
 
 Keeping `bootstrap_env.py` alive still preserves the old recipe-printer worldview (`pip`, `uv`,
 `conda`, `poetry`) and therefore keeps a parallel environment narrative inside the repo.
@@ -25,7 +24,7 @@ not a convenience layer. It is residue.
 
 In scope:
 
-- Remove `scripts.env.bootstrap_env` and `tests/unit/scripts/test_bootstrap_env.py`.
+- Remove `scripts.env.bootstrap_env` and `tests/unit/di_effect_tooling/repo/host_env/`.
 - Rename this OpenSpec change so it describes retirement rather than preservation.
 - Remove active release-note and lint-baseline residue tied to the retired script.
 - Record under `kernel` that tracked local bootstrap surfaces are singular and no longer include a
@@ -47,10 +46,9 @@ None.
 
 ### Modified Capabilities
 
-- `kernel`: change=repo kernel MUST keep local environment bootstrap singular so tracked surfaces
-  do not preserve retired parallel recipe printers; subject=local-env-bootstrap; reuse=reuse;
-  facet:lifecycle=runtime;
-  facet:surface=cli; facet:consumer=agent,human; facet:authority=repo-local
+- `kernel`: change=repo kernel MUST keep local environment bootstrap singular so tracked surfaces do
+  not preserve retired parallel recipe printers; subject=local-env-bootstrap; reuse=reuse;
+  facet:lifecycle=runtime; facet:surface=cli; facet:consumer=agent,human; facet:authority=repo-local
 
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
@@ -61,8 +59,8 @@ changes or separately classified change units before implementation.
 
 - Affected code/tests:
 
-  - `scripts/env/bootstrap_env.py`
-  - `tests/unit/scripts/test_bootstrap_env.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/host_env/`
+  - `tests/unit/di_effect_tooling/repo/host_env/`
   - `rules/lint/baselines/ruff-strict-baseline.json`
   - `docs/operations/release/CHANGELOG.md`
   - `docs/planning/ecosystem/eco-006-modern-tooling-replacement-matrix.md`
@@ -71,7 +69,8 @@ changes or separately classified change units before implementation.
 
 - Interfaces, migrations, or operational risks:
 
-  - Operators that still invoke `python -m scripts.env.bootstrap_env` must switch to the canonical
-    host-env surfaces.
+  - Operators that still invoke `di-effect env apply` must switch to `di-effect env apply`,
+    `di-effect env doctor`, or `di-effect env python --ensure`, depending on whether they need full
+    convergence, diagnosis, or interpreter discovery.
   - The repo no longer preserves recipe-printer compatibility for repo-local `venv` / Poetry
     bootstrap workflows.

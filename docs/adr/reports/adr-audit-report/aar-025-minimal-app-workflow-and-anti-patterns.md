@@ -20,7 +20,7 @@ Anti-patterns:
 - Implicit auto-registration in core.
 - Mixing TypeKey and NameKey without explicit aliasing.
 - Using optional integrations in core code paths.
-- Relying on core re-exports for compat/backports instead of `di_effect_compat`.
-- Re-exporting stdlib or extension APIs from core (boundary erosion).
+- Relying on core forwarding surfaces for compat/backports instead of `di_effect_compat`.
+- Forwarding stdlib or extension APIs through core (boundary erosion).
 - Catching exceptions inside core combinators.
 - Metaphor-first wrappers that obscure core DI semantics.

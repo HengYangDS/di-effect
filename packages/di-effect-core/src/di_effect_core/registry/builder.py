@@ -11,15 +11,9 @@ Boundary: No injector resolution.
 
 from typing import Callable
 
-from di_effect_core.keys import DepKey
-from di_effect_core.registry.registry import Registry
+from di_effect_core.keys.core import DepKey
+from di_effect_core.registry.core import Registry
 from di_effect_core.registry.scope import Scope
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = ['RegistryBuilder']
 
 # ============================================================================
 # Public API
@@ -40,17 +34,7 @@ class RegistryBuilder:
         scope: Scope = Scope.SINGLETON,
         override: bool = False,
     ) -> 'RegistryBuilder':
-        """Register a dependency in the builder registry.
-
-        Args:
-            dep_key: Dependency key to register.
-            factory: Factory callable for the registration.
-            scope: Scope for the registration.
-            override: Whether to override existing registration.
-
-        Returns:
-            RegistryBuilder instance for chaining.
-        """
+        """Register a dependency and return the builder for chaining."""
         self._registry.register(dep_key, factory, scope=scope, override=override)
         return self
 
@@ -60,16 +44,7 @@ class RegistryBuilder:
         target_key: DepKey,
         override: bool = False,
     ) -> 'RegistryBuilder':
-        """Register an alias in the builder registry.
-
-        Args:
-            alias_key: Alias dependency key.
-            target_key: Target dependency key.
-            override: Whether to override existing alias.
-
-        Returns:
-            RegistryBuilder instance for chaining.
-        """
+        """Register an alias and return the builder for chaining."""
         self._registry.alias(alias_key, target_key, override=override)
         return self
 

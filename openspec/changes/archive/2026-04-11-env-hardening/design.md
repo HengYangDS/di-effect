@@ -48,27 +48,26 @@ hardening slice.
 
 - Repo-local extensions retained:
 
-  - `scripts.env.manage_host_env`, `scripts.env.install_requirements`, and
-    `scripts.ops.bootstrap_local_workspace` as the governed local bootstrap layer
-  - `scripts.sync.sync_pycharm_sdk` as the optional IDE alignment surface
+  - `di-effect env apply`, `di-effect env doctor`, and `di-effect env install` as the governed local
+    bootstrap layer
+  - `di-effect workspace ide sync-sdk` as the optional IDE alignment surface
   - the checkout-aware execution registry and CLI inventory/completion helpers under
     `packages/di-effect-tooling/` and `packages/di-effect-cli/`
 
 - Rejected parallel workflow:
 
-  - keeping docs, CI, IDE sync, and control-plane mutation on separate inline env/state
-    assumptions, because that preserves the drift this hardening slice is removing
+  - keeping docs, CI, IDE sync, and control-plane mutation on separate inline env/state assumptions,
+    because that preserves the drift this hardening slice is removing
 
 ---
 
 ## Decisions
 
 - Decision: the tracked host-env contract lives in `.config/tooling/repo/host_env.toml`, and
-  governed bootstrap surfaces reuse that contract rather than re-declaring env names, Python
-  minors, or forbidden local env paths inline.
-- Decision: governed install surfaces call `python -m scripts.env.install_requirements` instead of
-  duplicating lockfile selection logic across CI templates, docs, justfile shortcuts, and host-env
-  apply flows.
+  governed bootstrap surfaces reuse that contract rather than redeclaring env names, Python minors,
+  or forbidden local env paths inline.
+- Decision: governed install surfaces call `di-effect env install` instead of duplicating lockfile
+  selection logic across CI templates, docs, justfile shortcuts, and host-env apply flows.
 - Decision: claim bootstrap from the primary checkout re-runs inside the canonical linked task
   worktree before mutable claim/execution state is persisted, and execution-registry resolution is
   keyed by the active runtime context rather than by one process-global path assumption.
@@ -81,8 +80,8 @@ hardening slice.
 ## Risks / Trade-offs
 
 - Risk: a single canonical host env raises the bar on hosts that do not have a conda-compatible
-  manager installed. Mitigation: `bootstrap_env --tool legacy` still exposes compatibility recipes
-  without making them the authoritative contributor path.
+  manager installed. Mitigation: `bootstrap_env --tool historical` still exposes compatibility
+  recipes without making them the authoritative contributor path.
 - Risk: a shared execution registry can leak stale state across worktrees if runtime resolution is
   wrong. Mitigation: claims persist checkout metadata, runtime helpers normalize the state root, and
   targeted tests cover execution lookup and worktree binding.
@@ -95,7 +94,7 @@ hardening slice.
 
 - Land the OpenSpec change alongside the existing code and generated-artifact updates in the task
   worktree.
-- Keep the change active until `python -m scripts.run.run_policy --mode fast` passes again.
+- Keep the change active until `di-effect policy run --mode fast` passes again.
 - Archive the change during normal task closeout after live-spec synchronization is ready.
 
 ---

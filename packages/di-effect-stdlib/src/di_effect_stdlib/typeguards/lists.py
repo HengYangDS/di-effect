@@ -9,15 +9,7 @@ Boundary: No casting or validation engine.
 # Imports
 # ============================================================================
 
-from di_effect_stdlib.typeguards._shared import _is_none_type
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'filter_none_types',
-]
+from di_effect_stdlib.typeguards.predicates import is_none_type
 
 # ============================================================================
 # Public API
@@ -25,12 +17,5 @@ __all__ = [
 
 
 def filter_none_types(types: tuple) -> list:
-    """Filter out NoneType from a tuple of types.
-
-    Args:
-        types (tuple): Tuple of types to filter.
-
-    Returns:
-        list: List of types excluding NoneType.
-    """
-    return [t for t in types if not _is_none_type(t)]
+    """Filter out NoneType from a tuple of types."""
+    return [t for t in types if not is_none_type(t)]

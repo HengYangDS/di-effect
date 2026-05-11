@@ -13,8 +13,8 @@ The remaining gap is execution drift inside the hook entrypoints themselves. `pr
 That duplicates the guard-entry contract, makes future changes easier to miss in one hook, and adds
 avoidable maintenance noise around a repo-critical invariant.
 
-This follow-up change keeps behavior stable while consolidating the hook-entry runner into one shared
-helper.
+This follow-up change keeps behavior stable while consolidating the hook-entry runner into one
+shared helper.
 
 ---
 
@@ -45,8 +45,12 @@ None.
 
 ## Impact
 
-- [`.githooks/_primary_worktree_guards.py`](../../../../.githooks/_primary_worktree_guards.py)
+- [`.githooks/_hook/worktree/guards.py`][ref-1]
 - [`.githooks/pre-commit`](../../../../.githooks/pre-commit)
 - [`.githooks/pre-push`](../../../../.githooks/pre-push)
-- [`tests/unit/scripts/test_pre_commit_hook.py`](../../../../tests/unit/scripts/test_pre_commit_hook.py)
-- [`tests/unit/scripts/test_pre_push_hook.py`](../../../../tests/unit/scripts/test_pre_push_hook.py)
+- `tests/unit/di_effect_tooling/repo/policy/checks/surfaces/test_execution_boundary.py`
+  ([source][ref-2])
+- [`tests/unit/di_effect_tooling/repo/`](../../../../tests/unit/di_effect_tooling/repo/)
+
+[ref-1]: ../../../../.githooks/_hook/worktree/primary.py
+[ref-2]: ../../../../tests/unit/di_effect_tooling/repo/policy/checks/surfaces/test_execution_boundary.py

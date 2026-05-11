@@ -4,30 +4,32 @@
 # Imports
 # ============================================================================
 
+from typing import NoReturn
+
 import pytest
 
-from di_effect_core.diagnostics import DiagnosticsReport
-from di_effect_core.exceptions.base import Error
-from di_effect_core.exceptions.config import ConfigError
-from di_effect_core.exceptions.cycle import DependencyCycleError
-from di_effect_core.exceptions.injection import InjectionError
-from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.keys import NameKey
-from di_effect_core.keys import TypeKey
+from di_effect_core.diagnostics.core import DiagnosticsReport
+from di_effect_core.exceptions.configuration.config import ConfigError
+from di_effect_core.exceptions.foundation.base import Error
+from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
+from di_effect_core.exceptions.resolution.injection import InjectionError
+from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
+from di_effect_core.keys.core import NameKey
+from di_effect_core.keys.core import TypeKey
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_error_context_roundtrip():
+def test_error_context_roundtrip() -> None:
     err = Error('boom', code='E1', answer=42)
     updated = err.with_context(extra='value')
     assert err.context['answer'] == 42
     assert updated.context['extra'] == 'value'
 
 
-def test_error_log_dict_and_fingerprint():
+def test_error_log_dict_and_fingerprint() -> None:
     err = Error('boom', answer=42)
     with_code = err.with_code('E2')
     log_dict = with_code.to_log_dict()
@@ -39,7 +41,7 @@ def test_error_log_dict_and_fingerprint():
     assert err.fingerprint == 'Error'
 
 
-def test_dependency_not_found_suggestions_message():
+def test_dependency_not_found_suggestions_message() -> None:
     target = NameKey('service.alphb')
     registry_keys = [NameKey('service.alpha')]
     err = DependencyNotFoundError(
@@ -53,7 +55,7 @@ def test_dependency_not_found_suggestions_message():
     assert err.context['suggestions']
 
 
-def test_dependency_not_found_handles_keys():
+def test_dependency_not_found_handles_keys() -> None:
     class Foo:
         pass
 
@@ -79,7 +81,7 @@ def test_dependency_not_found_handles_keys():
     assert err.code == 'DI-REG-001'
 
 
-def test_circular_dependency_error_message():
+def test_circular_dependency_error_message() -> None:
     class Foo:
         pass
 
@@ -89,17 +91,17 @@ def test_circular_dependency_error_message():
     assert err.code == 'DI-GRAPH-001'
 
 
-def test_error_is_exception():
+def test_error_is_exception() -> NoReturn:
     with pytest.raises(Error):
         raise Error('boom')
 
 
-def test_error_context_limits():
+def test_error_context_limits() -> None:
     err = Error('boom', **{f'k{i}': i for i in range(10)})
     assert len(err.context) == 8
 
 
-def test_error_context_limit_drops_oldest_keys():
+def test_error_context_limit_drops_oldest_keys() -> None:
     payload = {f'k{i}': i for i in range(12)}
     err = Error('boom', **payload)
     for i in range(4):
@@ -108,7 +110,7 @@ def test_error_context_limit_drops_oldest_keys():
         assert f'k{i}' in err.context
 
 
-def test_error_default_code_applies():
+def test_error_default_code_applies() -> None:
     class DefaultCodeError(Error):
         default_code = 'DI-DEFAULT-001'
 
@@ -117,7 +119,7 @@ def test_error_default_code_applies():
     assert err.fingerprint == 'DefaultCodeError:DI-DEFAULT-001'
 
 
-def test_error_diagnostics_payload_roundtrip():
+def test_error_diagnostics_payload_roundtrip() -> None:
     payload = {'code': 'C1', 'message': 'msg', 'extra': 1}
     err = Error('boom', diagnostics=payload)
     assert isinstance(err.diagnostics, DiagnosticsReport)
@@ -125,7 +127,7 @@ def test_error_diagnostics_payload_roundtrip():
     assert log_dict['context']['diagnostics']['extra'] == 1
 
 
-def test_config_and_injection_errors():
+def test_config_and_injection_errors() -> None:
     config_err = ConfigError('bad config')
     assert isinstance(config_err, Error)
 

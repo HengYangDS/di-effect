@@ -1,0 +1,160 @@
+"""Tests for the Docker tox matrix runtime."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+import pytest
+
+import di_effect_tooling.tests.matrix.tox as module
+from tests._json import load_json_mapping_file
+from tests._namespace import TestNamespace
+from tests._namespace import command_result
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_parse_versions_deduplicates_and_preserves_order() -> None:
+    values = module.parse_versions('3.8,3.8, 3.9')
+    assert values == ['3.8', '3.9']
+
+
+def test_version_to_tox_env_maps_supported_minor_versions() -> None:
+    assert module.version_to_tox_env('3.6') == 'py36'
+    assert module.version_to_tox_env('3.13') == 'py313'
+
+
+def test_build_docker_command_without_pull(tmp_path: Path) -> None:
+    command = module.build_docker_command(
+        root=tmp_path,
+        pip_cache_dir=tmp_path / 'var' / 'cache' / 'pip',
+        version='3.10',
+        tox_env='py310',
+        tox_extra_args=['-q'],
+    )
+    assert command[0] == 'docker'
+    assert command[1] == 'run'
+    assert 'python:3.10' in command
+    assert any(str(token).endswith(':/root/.cache/pip') for token in command)
+    assert '--skip-missing-interpreters false' in command[-1]
+
+
+def test_build_docker_pull_command_uses_plain_argv() -> None:
+    command = module.build_docker_pull_command(version='3.10')
+    assert command == ['docker', 'pull', 'python:3.10']
+
+
+def test_resolve_tox_extra_args_adds_default_no_cov_fail() -> None:
+    values = module.resolve_tox_extra_args([])
+    assert values == ['--', '--no-cov-fail']
+
+
+def test_resolve_tox_extra_args_appends_default_when_passthrough_missing() -> None:
+    values = module.resolve_tox_extra_args(['-q'])
+    assert values == ['-q', '--', '--no-cov-fail']
+
+
+def test_resolve_tox_extra_args_respects_explicit_passthrough() -> None:
+    values = module.resolve_tox_extra_args(['--', '--maxfail', '1'])
+    assert values == ['--', '--maxfail', '1']
+
+
+def test_run_fails_when_supported_version_set_is_partial(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    args = TestNamespace(
+        versions='3.10,3.11',
+        report_path='var/reports/tests/tox_docker_matrix_report.json',
+        pip_cache_dir='var/cache/pip/tox-docker-matrix',
+        stop_on_failure=False,
+        pull=False,
+        timeout_seconds=120,
+        tox_extra_args=[],
+        require_full_supported_set=True,
+    )
+    code = module.run(args)
+    assert code == 1
+    report_path = tmp_path / 'var' / 'reports' / 'tests' / 'tox_docker_matrix_report.json'
+    payload = load_json_mapping_file(report_path)
+    assert isinstance(payload['generated_at'], str)
+    assert payload['ok'] is False
+    assert payload['reason'] == 'supported_version_set_mismatch'
+
+
+def test_run_executes_pull_and_run_without_host_bash(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    commands = []
+
+    def _fake_run_command(command: object, **_kwargs: object) -> object:  # noqa: ANN001
+        commands.append(list(command))
+        return command_result()
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'run_command', _fake_run_command)
+    args = TestNamespace(
+        versions='3.10',
+        report_path='var/reports/tests/tox_docker_matrix_report.json',
+        pip_cache_dir='var/cache/pip/tox-docker-matrix',
+        stop_on_failure=False,
+        pull=True,
+        timeout_seconds=120,
+        tox_extra_args=[],
+        require_full_supported_set=False,
+    )
+
+    code = module.run(args)
+
+    assert code == 0
+    assert commands[0] == ['docker', 'pull', 'python:3.10']
+    assert commands[1][0:2] == ['docker', 'run']
+    assert commands[1][0] != 'bash'
+    image_index = commands[1].index('python:3.10')
+    assert commands[1][image_index + 1 : image_index + 3] == ['bash', '-lc']
+
+
+def test_run_writes_shared_command_payload_records(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    results = [
+        command_result(stdout='pull-ok'),
+        command_result(stdout='run-ok'),
+    ]
+
+    def _fake_run_command(command: object, **_kwargs: object) -> object:  # noqa: ANN001
+        _ = command
+        return results.pop(0)
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'run_command', _fake_run_command)
+    args = TestNamespace(
+        versions='3.10',
+        report_path='var/reports/tests/tox_docker_matrix_report.json',
+        pip_cache_dir='var/cache/pip/tox-docker-matrix',
+        stop_on_failure=False,
+        pull=True,
+        timeout_seconds=120,
+        tox_extra_args=[],
+        require_full_supported_set=False,
+    )
+
+    code = module.run(args)
+    payload = load_json_mapping_file(
+        tmp_path / 'var' / 'reports' / 'tests' / 'tox_docker_matrix_report.json'
+    )
+    record = payload['records'][0]
+
+    assert code == 0
+    assert isinstance(payload['generated_at'], str)
+    assert payload['ok'] is True
+    assert record['python_version'] == '3.10'
+    assert record['tox_env'] == 'py310'
+    assert record['ok'] is True
+    assert record['pull_command'] == ['docker', 'pull', 'python:3.10']
+    assert record['pull_stdout'] == 'pull-ok'
+    assert record['stdout'] == 'run-ok'

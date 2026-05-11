@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_stdlib.logging.output import ConsoleOutput
+from examples._runtime.output import example_module_output
 from examples.foundations._effect_patterns.demos import example_basic_composition
 from examples.foundations._effect_patterns.demos import example_di_integration
 from examples.foundations._effect_patterns.demos import example_functional_composition
@@ -16,7 +16,7 @@ from examples.foundations._effect_patterns.demos import example_functional_compo
 
 def run_effect_patterns_demo() -> None:
     """Run all effect composition examples."""
-    output = ConsoleOutput('di-effect.examples.effect_patterns')
+    output = example_module_output(__name__)
     output.blank()
     output.section('Effect Composition Examples')
     output.blank()

@@ -32,7 +32,7 @@ The new generator will:
 - support `--check` when an output file is supplied
 
 This keeps the workflow local-first and edition-agnostic while still making admin/audit handoff
-easy.
+direct.
 
 ### No GitLab API coupling
 

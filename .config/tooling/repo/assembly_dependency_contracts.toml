@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-04-11"
+updated = "2026-05-03"
 
 [contracts]
 source_asset_kind = "Assembly"
@@ -26,7 +26,7 @@ assembly_id = "pkg:di-effect-adapters"
 assembly = "di-effect-adapters"
 allowed_dependency_ids = [
   "pkg:di-effect-core",
-  "pkg:di-effect-compat",
+  "pkg:di-effect-contracts",
   "pkg:di-effect-stdlib",
 ]
 
@@ -34,6 +34,7 @@ allowed_dependency_ids = [
 assembly_id = "pkg:di-effect-cli"
 assembly = "di-effect-cli"
 allowed_dependency_ids = [
+  "pkg:di-effect-adapters",
   "pkg:di-effect-compat",
   "pkg:di-effect-contracts",
   "pkg:di-effect-core",
@@ -49,7 +50,10 @@ allowed_dependency_ids = []
 [[assembly]]
 assembly_id = "pkg:di-effect-contracts"
 assembly = "di-effect-contracts"
-allowed_dependency_ids = ["pkg:di-effect-compat"]
+allowed_dependency_ids = [
+  "pkg:di-effect-compat",
+  "pkg:di-effect-core",
+]
 
 [[assembly]]
 assembly_id = "pkg:di-effect-core"
@@ -60,24 +64,20 @@ allowed_dependency_ids = ["pkg:di-effect-compat"]
 assembly_id = "pkg:di-effect-data"
 assembly = "di-effect-data"
 allowed_dependency_ids = [
+  "pkg:di-effect-adapters",
   "pkg:di-effect-compat",
   "pkg:di-effect-core",
-  "pkg:di-effect-adapters",
   "pkg:di-effect-stdlib",
-  "pkg:di-effect-ir-canonicalizer",
 ]
-
-[[assembly]]
-assembly_id = "pkg:di-effect-ir-canonicalizer"
-assembly = "di-effect-ir-canonicalizer"
-allowed_dependency_ids = []
 
 [[assembly]]
 assembly_id = "pkg:di-effect-governance"
 assembly = "di-effect-governance"
 allowed_dependency_ids = [
   "pkg:di-effect-compat",
+  "pkg:di-effect-contracts",
   "pkg:di-effect-core",
+  "pkg:di-effect-stdlib",
 ]
 
 [[assembly]]
@@ -85,10 +85,19 @@ assembly_id = "pkg:di-effect-orchestration"
 assembly = "di-effect-orchestration"
 allowed_dependency_ids = [
   "pkg:di-effect-compat",
+  "pkg:di-effect-contracts",
   "pkg:di-effect-core",
   "pkg:di-effect-data",
   "pkg:di-effect-adapters",
   "pkg:di-effect-stdlib",
+]
+
+[[assembly]]
+assembly_id = "pkg:di-effect-security"
+assembly = "di-effect-security"
+allowed_dependency_ids = [
+  "pkg:di-effect-compat",
+  "pkg:di-effect-core",
 ]
 
 [[assembly]]
@@ -100,6 +109,15 @@ allowed_dependency_ids = [
 ]
 
 [[assembly]]
+assembly_id = "pkg:di-effect-surface"
+assembly = "di-effect-surface"
+allowed_dependency_ids = [
+  "pkg:di-effect-compat",
+  "pkg:di-effect-core",
+  "pkg:di-effect-stdlib",
+]
+
+[[assembly]]
 assembly_id = "pkg:di-effect-test"
 assembly = "di-effect-test"
 allowed_dependency_ids = ["pkg:di-effect-core"]
@@ -108,8 +126,12 @@ allowed_dependency_ids = ["pkg:di-effect-core"]
 assembly_id = "pkg:di-effect-tooling"
 assembly = "di-effect-tooling"
 allowed_dependency_ids = [
+  "pkg:di-effect-adapters",
   "pkg:di-effect-compat",
   "pkg:di-effect-contracts",
   "pkg:di-effect-core",
+  "pkg:di-effect-data",
+  "pkg:di-effect-governance",
+  "pkg:di-effect-orchestration",
   "pkg:di-effect-stdlib",
 ]

@@ -18,10 +18,9 @@ remote refs, contributors need a local-first way to identify it and clean it up.
 
 ### 1. Put branch-role residue classification in the package layer
 
-The new logic lives in
-`di_effect_tooling.repo.branch_promotion.remote_audit`. That keeps branch-role classification under
-the same package that already owns publication and promotion policy, instead of duplicating
-branch-prefix logic inside a script.
+The new logic lives in `di_effect_tooling.repo.branch_promotion.remote_audit`. That keeps
+branch-role classification under the same package that already owns publication and promotion
+policy, instead of duplicating branch-prefix logic inside a script.
 
 ### 2. Reuse the canonical publication evaluator for issue text
 
@@ -36,9 +35,9 @@ The helper reads `refs/remotes/<remote>/*` via `git for-each-ref`. It does not f
 delete anything. This keeps the workflow local-first and offline-safe, while still surfacing the
 canonical cleanup command for the operator to run explicitly.
 
-### 4. Keep the script entrypoint thin
+### 4. Keep the outer command surface thin
 
-`python -m scripts.git.audit_forbidden_remote_branches` is only responsible for CLI options, JSON
+`di-effect repo branch audit-forbidden-remote` is only responsible for CLI options, JSON
 serialization, summary rendering, and `--strict` exit semantics. All branch-role decisions stay in
 the package layer.
 

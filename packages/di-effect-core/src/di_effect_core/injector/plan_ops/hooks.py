@@ -23,16 +23,7 @@ from di_effect_core.result.base import Result
 from di_effect_core.scope.manager import current_scope_name
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'emit_plan_event',
-    'run_with_hooks',
-]
-
-# ============================================================================
-# Types and Constants
+# Type Checking
 # ============================================================================
 
 if TYPE_CHECKING:
@@ -48,19 +39,7 @@ def run_with_hooks(
     computation: Computation,
     runner: Callable[[], Result],
 ) -> Result:
-    """Run a computation while emitting hook events.
-
-    Args:
-        injector (InjectorContext): Injector providing hook manager and versions.
-        computation (Computation): Computation being executed.
-        runner (Callable[[], Result]): Zero-arg callable that executes the computation.
-
-    Returns:
-        Result: Result returned by the runner.
-
-    Examples:
-        >>> result = run_with_hooks(injector, computation, runner)
-    """
+    """Run a computation while emitting hook events."""
     if not injector._hooks.has_listeners():
         return runner()
     hook_context = build_hook_context(
@@ -98,17 +77,7 @@ def emit_plan_event(
     *,
     duration_ms: Optional[float] = None,
 ) -> None:
-    """Emit a plan event through the hook system.
-
-    Args:
-        injector (InjectorContext): Injector providing hook manager and versions.
-        name (str): Event name to emit.
-        plan (ExecutionPlan): Execution plan associated with the event.
-        duration_ms (Optional[float]): Optional duration to attach to the event.
-
-    Examples:
-        >>> emit_plan_event(injector, 'di.plan.compile', plan, duration_ms=12.3)
-    """
+    """Emit a plan event through the hook system."""
     if not injector._hooks.has_listeners():
         return
     context = build_hook_context(

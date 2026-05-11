@@ -3,6 +3,7 @@ FROM python:3.12-slim AS agentic-base
 ENV DEBIAN_FRONTEND=noninteractive
 ARG OPENSPEC_VERSION=1.2.0
 
+# hadolint ignore=DL3008
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         bash \

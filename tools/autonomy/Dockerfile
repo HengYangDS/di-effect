@@ -1,3 +1,5 @@
+FROM temporalio/admin-tools:1.31.0 AS temporal-admin-tools
+
 FROM python:3.12-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
@@ -7,12 +9,16 @@ ARG GITLAB_CI_LOCAL_VERSION=4.66.0
 ARG DOCKER_CLI_VERSION=27.5.1
 ARG BUN_VERSION=1.2.4
 ARG VALE_VERSION=3.9.5
-ARG TAPLO_VERSION=0.10.0
+ARG MERMAID_CLI_VERSION=11.12.0
+ARG LYCHEE_VERSION=lychee-v0.24.2
 
+# hadolint ignore=DL3008
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         bash \
         ca-certificates \
+        chromium \
+        chromium-sandbox \
         curl \
         fd-find \
         git \
@@ -33,8 +39,8 @@ RUN ln -sf /usr/bin/fdfind /usr/local/bin/fd
 RUN set -eux; \
     arch="$(dpkg --print-architecture)"; \
     case "${arch}" in \
-      amd64) act_arch="x86_64"; actionlint_arch="amd64"; docker_arch="x86_64"; bun_arch="x64"; vale_arch="64-bit"; taplo_arch="x86_64" ;; \
-      arm64) act_arch="arm64"; actionlint_arch="arm64"; docker_arch="aarch64"; bun_arch="aarch64"; vale_arch="arm64"; taplo_arch="aarch64" ;; \
+      amd64) act_arch="x86_64"; actionlint_arch="amd64"; docker_arch="x86_64"; bun_arch="x64"; vale_arch="64-bit"; lychee_arch="x86_64" ;; \
+      arm64) act_arch="arm64"; actionlint_arch="arm64"; docker_arch="aarch64"; bun_arch="aarch64"; vale_arch="arm64"; lychee_arch="aarch64" ;; \
       *) echo "Unsupported architecture: ${arch}" >&2; exit 1 ;; \
     esac; \
     curl -fsSL "https://github.com/oven-sh/bun/releases/download/bun-v${BUN_VERSION}/bun-linux-${bun_arch}.zip" -o /tmp/bun.zip; \
@@ -58,29 +64,40 @@ RUN set -eux; \
     tar -xzf /tmp/vale.tgz -C /tmp; \
     mv /tmp/vale /usr/local/bin/vale; \
     chmod +x /usr/local/bin/vale; \
-    rm -rf /tmp/bun.zip /tmp/bun-linux-${bun_arch} /tmp/taplo.gz /tmp/docker /tmp/docker-cli.tgz /tmp/act.tgz /tmp/actionlint.tgz /tmp/vale.tgz
+    curl -fsSL "https://github.com/lycheeverse/lychee/releases/download/${LYCHEE_VERSION}/lychee-${lychee_arch}-unknown-linux-gnu.tar.gz" -o /tmp/lychee.tgz; \
+    tar -xzf /tmp/lychee.tgz -C /tmp; \
+    mv "/tmp/lychee-${lychee_arch}-unknown-linux-gnu/lychee" /usr/local/bin/lychee; \
+    chmod +x /usr/local/bin/lychee; \
+    rm -rf /tmp/bun.zip /tmp/bun-linux-${bun_arch} /tmp/docker /tmp/docker-cli.tgz /tmp/act.tgz /tmp/actionlint.tgz /tmp/vale.tgz /tmp/lychee.tgz /tmp/lychee-${lychee_arch}-unknown-linux-gnu
 
+# hadolint ignore=DL3044
+ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
+ENV PUPPETEER_SKIP_DOWNLOAD=true
+
+# hadolint ignore=DL3059
 RUN npm install --global \
-    "gitlab-ci-local@${GITLAB_CI_LOCAL_VERSION}"
+    "gitlab-ci-local@${GITLAB_CI_LOCAL_VERSION}" \
+    "@mermaid-js/mermaid-cli@${MERMAID_CLI_VERSION}"
 
+# hadolint ignore=DL3059
 RUN useradd --create-home --shell /bin/bash app
 WORKDIR /workspace
 
 COPY .config/requirements/requirements-dev.txt /tmp/requirements-dev.txt
 COPY .config/requirements/requirements-dev.lock /tmp/requirements-dev.lock
+# hadolint ignore=DL3013
 RUN pip install --no-cache-dir --upgrade pip \
     && if [ -f /tmp/requirements-dev.lock ]; then pip install --no-cache-dir -r /tmp/requirements-dev.lock; else pip install --no-cache-dir -r /tmp/requirements-dev.txt; fi
 
-COPY tools/autonomy/scripts /opt/di-effect/tools/autonomy/scripts
-RUN chmod +x /opt/di-effect/tools/autonomy/scripts/*.sh \
-    && ln -sf /opt/di-effect/tools/autonomy/scripts/autonomy_tmux.sh /usr/local/bin/autonomy-tmux \
-    && ln -sf /opt/di-effect/tools/autonomy/scripts/run_ci_parity.sh /usr/local/bin/autonomy-ci-parity \
-    && ln -sf /opt/di-effect/tools/autonomy/scripts/run_ci_emulators.sh /usr/local/bin/autonomy-ci-emulators
+COPY --from=temporal-admin-tools /usr/local/bin/temporal /usr/local/bin/temporal
+COPY --from=temporal-admin-tools /usr/local/bin/temporal-sql-tool /usr/local/bin/temporal-sql-tool
+COPY --from=temporal-admin-tools /etc/temporal/schema /etc/temporal/schema
 
-ENV PATH="/opt/di-effect/tools/autonomy/scripts:${PATH}"
+RUN ln -sf /workspace/di-effect /usr/local/bin/di-effect
+
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
 USER app
-ENTRYPOINT ["/opt/di-effect/tools/autonomy/scripts/entrypoint.sh"]
-CMD ["/opt/di-effect/tools/autonomy/scripts/run_scheduler.sh"]
+ENTRYPOINT ["/usr/local/bin/di-effect", "repo", "autonomy", "container", "bootstrap", "--"]
+CMD ["sleep", "infinity"]

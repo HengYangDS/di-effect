@@ -12,32 +12,16 @@ Boundary: immutable governance metadata only.
 import datetime
 from typing import Dict
 
-import di_effect_compat.attrs as attrs  # noqa: PLR0402
+import di_effect_compat.runtime.attrs as attrs
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'AuditEnvelope',
-]
-
-# ============================================================================
-# Models
+# Public API
 # ============================================================================
 
 
 @attrs.frozen(slots=True)
 class AuditEnvelope:
-    """Mandatory governance wrapper for execution events.
-
-    Attributes:
-        cas_hash (str): The Content-Addressable Storage hash of the payload IR.
-        governance_stage (str): The transition stage (e.g., 'plan', 'execute', 'verify').
-        origin (str): Identity of the agent or runner that produced the event.
-        timestamp (datetime.datetime): When the event was captured (UTC).
-        metadata (Dict[str, object]): Optional supplemental governance metadata.
-    """
+    """Mandatory governance wrapper for execution events."""
 
     cas_hash: str
     governance_stage: str

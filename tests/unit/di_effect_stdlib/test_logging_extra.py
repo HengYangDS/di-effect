@@ -6,20 +6,21 @@
 
 import builtins
 import importlib.util
+from typing import NoReturn
 
 import pytest
 
-import di_effect_stdlib.logging._shared as _shared
-import di_effect_stdlib.logging as logging_core
-import di_effect_stdlib.logging.processors as logging_processors
-from di_effect_stdlib.context import scoped_context
+import di_effect_stdlib.logging.core as logging_core
+import di_effect_stdlib.logging.runtime.identity as logging_identity
+import di_effect_stdlib.logging.runtime.processors as logging_processors
+from di_effect_stdlib.runtime.context import scoped_context
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_add_system_metadata_with_and_without_correlation_id():
+def test_add_system_metadata_with_and_without_correlation_id() -> None:
     with scoped_context(correlation_id=None):
         base = logging_processors.add_system_metadata(None, 'info', {})
     assert 'correlation_id' not in base
@@ -29,11 +30,11 @@ def test_add_system_metadata_with_and_without_correlation_id():
         assert event['correlation_id'] == 'cid-123'
 
 
-def test_configure_requires_structlog(monkeypatch):
+def test_configure_requires_structlog(monkeypatch: pytest.MonkeyPatch) -> None:
     class MissingStructlog:
         available = False
 
-        def require(self, _name):
+        def require(self, _name: object) -> NoReturn:
             raise RuntimeError('missing')
 
     monkeypatch.setattr(logging_core, '_STRUCTLOG', MissingStructlog())
@@ -41,23 +42,33 @@ def test_configure_requires_structlog(monkeypatch):
         logging_core.configure()
 
 
-def test_system_helpers_fallback(monkeypatch):
-    _shared._get_node_name.cache_clear()
-    monkeypatch.setattr(_shared.platform, 'node', lambda: (_ for _ in ()).throw(OSError()))
-    assert _shared._get_node_name() == 'unknown'
-    _shared._get_node_name.cache_clear()
+def test_system_helpers_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
+    logging_identity.get_node_name.cache_clear()
+    monkeypatch.setattr(
+        logging_identity.platform,
+        'node',
+        lambda: (_ for _ in ()).throw(OSError()),
+    )
+    assert logging_identity.get_node_name() == 'unknown'
+    logging_identity.get_node_name.cache_clear()
 
-    thread_id, thread_name = _shared._get_thread_info()
+    thread_id, thread_name = logging_identity.get_thread_info()
     assert isinstance(thread_id, int)
     assert isinstance(thread_name, str)
-    assert isinstance(_shared._get_current_pid(), int)
+    assert isinstance(logging_identity.get_process_id(), int)
 
 
-def test_logging_processors_typing_fallback(monkeypatch):
-    path = importlib.util.find_spec('di_effect_stdlib.logging.processors').origin
+def test_logging_processors_typing_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
+    path = importlib.util.find_spec('di_effect_stdlib.logging.runtime.processors').origin
     original_import = builtins.__import__
 
-    def _import(name, globals=None, locals=None, fromlist=(), level=0):
+    def _import(
+        name: object,
+        globals: object = None,
+        locals: object = None,
+        fromlist: object = (),
+        level: object = 0,
+    ) -> object:
         if name == 'structlog.typing':
             raise ImportError('missing structlog.typing')
         return original_import(name, globals, locals, fromlist, level)

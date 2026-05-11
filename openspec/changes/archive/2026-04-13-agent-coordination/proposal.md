@@ -2,7 +2,11 @@
 
 ## Why
 
-As the project moves towards a multi-agent ecosystem, the current lack of a unified heartbeat and telemetry model leads to unreliable coordination, stale task claims, and poor visibility into autopilot execution. Standardizing these signals is critical for multi-agent reliability.
+As the project moves towards a multi-agent ecosystem, the current lack of a unified heartbeat and
+telemetry model leads to unreliable coordination, stale task claims, and poor visibility into
+autopilot execution. Standardizing these signals is critical for multi-agent reliability.
+
+---
 
 ---
 
@@ -19,11 +23,16 @@ As the project moves towards a multi-agent ecosystem, the current lack of a unif
 
 ### New Capabilities
 
-- `agent-telemetry`: subject=agent-coordination; reuse=new; primary invariant=Every active agent session MUST emit structured telemetry at regular intervals.; reason=Improve coordination reliability.; facet:surface=cli; facet:lifecycle=runtime
+- `agent-telemetry`: subject=agent-coordination; reuse=new; primary invariant=Every active agent
+  session MUST emit structured telemetry at regular intervals.; reason=Improve coordination
+  reliability.; facet:surface=cli; facet:lifecycle=runtime
 
 ### Modified Capabilities
 
-- `kernel`: subject=governance-coordination; reuse=extend; change=Add support for Pulse collection and stale agent cleanup.; facet:surface=cli; facet:lifecycle=runtime
+- `kernel`: subject=governance-coordination; reuse=extend; change=Add support for Pulse collection
+  and stale agent cleanup.; facet:surface=cli; facet:lifecycle=runtime
+
+---
 
 ---
 

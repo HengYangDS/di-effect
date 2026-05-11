@@ -6,7 +6,7 @@ Date: 2026-04-14
 # Agentic Team Workspace
 
 - **Status**: Active
-- **Last Updated**: 2026-03-30
+- **Last Updated**: 2026-05-05
 - **Reference map**: [Docs Index](../README.md)
 
 Purpose: define the local-first best-practice pattern for "you + multiple agents" using JetBrains,
@@ -25,61 +25,76 @@ MCP, Skills, task worktrees, and provider-neutral collaboration with minimal man
 ## Runtime Architecture
 
 1. Repo-local control plane + task worktrees: default local execution and coordination authority.
-1. MCP profiles:
-   `agentic-memory`（local default）/ `agentic-team-gitlab`（gitlab projection）/ `agentic-team`
-   （youtrack compatibility residue）。
+1. MCP profiles: current policy-mapped instances are `agentic-memory` (local default) /
+   `agentic-team` (GitLab projection).
+1. SSOT split: [`.config/tooling/repo/work_tracking.toml`][ref-1] owns
+   `work_provider -> MCP profile` policy, while
+   [`.config/tooling/mcp/assembly.toml`](../../.config/tooling/mcp/assembly.toml) owns profile
+   composition and gate requirements.
 1. Skills: reusable operating procedures ([`skills/README.md`](../../skills/README.md)).
-1. Role matrix runtime file: `var/tools/agents/team/role-matrix.json`.
+1. Role matrix runtime file: `var/tools/control_plane/team/role-matrix.json`.
 
 ---
 
-## One-Command Bootstrap
+## Verified Bootstrap
 
 ```bash
-python -m scripts.ops.bootstrap_agentic_team_workspace --mcp-profile agentic-memory --work-provider control_plane
+di-effect repo check runtime work-tracking provider-status \
+  --provider control_plane \
+  --mcp-profile agentic-memory \
+  --json-output
+di-effect repo check mcp render --profile agentic-memory
+di-effect workspace mcp sync-pkgdata --check
+di-effect workspace mcp sync-examples --check
+di-effect workspace mcp sync-local-clients --check --profile agentic-memory
 ```
 
-GitLab projection 链路：
+GitLab projection path:
 
 ```bash
-python -m scripts.ops.bootstrap_agentic_team_workspace --mcp-profile agentic-team-gitlab --work-provider gitlab
+# current policy-mapped gitlab profile
+di-effect repo check runtime work-tracking provider-status \
+  --provider gitlab \
+  --mcp-profile agentic-team \
+  --allow-adapter-mode \
+  --json-output
+di-effect repo check mcp render --profile agentic-team
 ```
 
-YouTrack compatibility residue:
+Refresh the selected local client profile only after provider status and profile composition match
+the intended workspace mode:
 
 ```bash
-python -m scripts.ops.bootstrap_agentic_team_workspace --mcp-profile agentic-team --work-provider youtrack
+di-effect workspace mcp sync-local-clients --profile agentic-memory
 ```
 
-Bootstrap implementation:
-[`scripts/ops/bootstrap_agentic_team_workspace.py`](../../scripts/ops/bootstrap_agentic_team_workspace.py)
+Bootstrap verification performs:
 
-Bootstrap performs:
-
-1. Start compatibility provider runtime only when that provider needs a local stack.
-1. Install MCP profile by execution shape (`agentic-memory`, `agentic-team-gitlab`, or
-   compatibility `agentic-team`).
-1. Run MCP gates (`plan/edit/validate/release`).
-1. Generate runtime role matrix from template.
-1. Optionally install curated skills from `openai/skills`.
+1. Verify work-provider to MCP-profile policy mapping.
+1. Validate the MCP render contract for the selected profile.
+1. Verify generated MCP pkgdata, examples, and repo-local client projections.
+1. Materialize runtime role matrix from the tracked template.
 
 ---
 
 ## Porting to Other Projects
 
-1. Copy these paths into target repo:
-   [`.config/tooling/agents/team/README.md`](../../.config/tooling/agents/team/README.md) and
-   [`scripts/ops/bootstrap_agentic_team_workspace.py`](../../scripts/ops/bootstrap_agentic_team_workspace.py).
-1. Copy compatibility provider runtime assets only when the target repo actually needs them.
+1. Copy these paths into target repo: [`.config/tooling/control_plane/team/README.md`][ref-2] and
+   [`.config/tooling/control_plane/team/role-matrix.template.json`][ref-3].
 1. Keep role template + skill list project-specific.
-1. Keep one provider-neutral local profile plus explicit projection/compatibility profiles.
-1. Re-run bootstrap in new repo root.
+1. Keep one provider-neutral local profile plus one explicit GitLab projection profile.
+1. Re-run the verified bootstrap checks in the new repo root.
 
 ---
 
 ## Minimal Operating Discipline
 
 1. Start each task from a tracked task worktree plus persisted context refs.
-1. Update the canonical local control plane first; project outward only when needed.
+1. Update the canonical local control plane first; project outward only when the relevant scope
+   requires it.
 1. Reopen instead of silently editing done items.
 1. Review blocked items with explicit unblock condition and owner.
+
+[ref-1]: ../../.config/tooling/repo/work_tracking.toml
+[ref-2]: ../../.config/tooling/control_plane/team/README.md
+[ref-3]: ../../.config/tooling/control_plane/team/role-matrix.template.json

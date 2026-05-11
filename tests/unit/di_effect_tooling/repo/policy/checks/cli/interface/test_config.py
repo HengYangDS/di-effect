@@ -1,0 +1,394 @@
+"""Tests for the CLI config wiring CLI."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+import pytest
+
+import di_effect_tooling.cli.reporting.output as output_module
+import di_effect_tooling.repo.policy.checks.cli.interface.config as module
+import di_effect_tooling.repo.policy.checks.surfaces.cli._config.policy as policy_module
+import di_effect_tooling.repo.policy.checks.surfaces.cli.config as inspection_module
+from tests._toml import write_toml_mapping_text_file
+from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import assert_failure_report
+from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import capture_lines
+from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import capture_reports
+from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import (
+    patch_fingerprint_cache_hit,
+)
+
+# ============================================================================
+# Test Data
+# ============================================================================
+
+COMMAND_ROOT = Path('packages/di-effect-tooling/src/di_effect_tooling/repo/commands')
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_missing_tokens_only_requires_shared_cli_tokens() -> None:
+    text = '\n'.join(policy_module.CLI_CONFIG_REQUIRED_TOKENS)
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == [
+        'one of: prepare_cli_args, prepare_callback_args, run_local_prepared_command, '
+        'run_prepared_command, run_cli_mcp_server_callback, run_cli_mcp_server_entrypoint, '
+        'build_check_command, build_prepared_command_entrypoint'
+    ]
+    assert inspection_module.CLI_CONFIG_SCRIPT_PATH_GUIDANCE not in missing
+
+
+def test_missing_tokens_accepts_prepared_command_entrypoint_kernel() -> None:
+    text = 'app, run, main = build_prepared_command_entrypoint(app_help="demo", runner=_run)'
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == []
+
+
+def test_missing_tokens_requires_explicit_prepared_command_entrypoint_runner() -> None:
+    text = 'app, run, main = build_prepared_command_entrypoint(app_help="demo")'
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == ['explicit runner= or runner_attr= for build_prepared_command_entrypoint']
+
+
+def test_missing_tokens_accepts_prepare_callback_args_kernel() -> None:
+    text = '\n'.join([*policy_module.CLI_CONFIG_REQUIRED_TOKENS, 'prepare_callback_args(locals())'])
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == []
+
+
+def test_missing_tokens_accepts_mcp_server_callback_kernel() -> None:
+    text = '\n'.join(
+        [*policy_module.CLI_CONFIG_REQUIRED_TOKENS, 'run_cli_mcp_server_callback(mcp=mcp)']
+    )
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == []
+
+
+def test_missing_tokens_accepts_build_check_command_kernel() -> None:
+    text = 'app, run = build_check_command(app_help="demo", runner=_run)'
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == []
+
+
+def test_missing_tokens_requires_explicit_build_check_command_runner() -> None:
+    text = 'app, run = build_check_command(app_help="demo")'
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == ['explicit runner= or runner_attr= for build_check_command']
+
+
+def test_missing_tokens_requires_explicit_run_prepared_command_runner() -> None:
+    text = '\n'.join([*policy_module.CLI_CONFIG_REQUIRED_TOKENS, 'run_prepared_command(locals())'])
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == ['explicit runner= or runner_attr= for run_prepared_command']
+
+
+def test_missing_tokens_requires_explicit_run_local_prepared_command_runner() -> None:
+    text = '\n'.join(
+        [*policy_module.CLI_CONFIG_REQUIRED_TOKENS, 'run_local_prepared_command(locals())']
+    )
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == ['explicit runner= for run_local_prepared_command']
+
+
+def test_collect_failures_reports_missing_doc(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(inspection_module, 'CLI_CONFIG_DOC_PATH', 'docs/missing.md')
+    monkeypatch.setattr(inspection_module, 'iter_cli_command_sources', lambda _root: [])
+
+    failures = inspection_module.collect_cli_config_failures(tmp_path)
+
+    assert any('Missing CLI config doc' in issue for issue in failures)
+
+
+def test_compute_fingerprint_tracks_policy_file(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    policy_path = tmp_path / 'cli_config.toml'
+    write_toml_mapping_text_file(policy_path, '[rules]\nentrypoint_tokens = ["a"]\n')
+    monkeypatch.setenv(inspection_module.CLI_CONFIG_POLICY_ENV, str(policy_path))
+    monkeypatch.setattr(inspection_module, 'iter_cli_command_sources', lambda _root: [])
+
+    first = inspection_module.compute_cli_config_fingerprint(tmp_path)
+    write_toml_mapping_text_file(policy_path, '[rules]\nentrypoint_tokens = ["a", "b"]\n')
+    second = inspection_module.compute_cli_config_fingerprint(tmp_path)
+
+    assert first is not None
+    assert second is not None
+    assert first != second
+
+
+def test_collect_failures_accepts_bootstrap_wrapper_delegating_to_package_cli(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    wrapper = tmp_path / COMMAND_ROOT / 'checks' / 'check_demo.py'
+    wrapper.parent.mkdir(parents=True, exist_ok=True)
+    wrapper.write_text(
+        '\n'.join(
+            [
+                'from pathlib import Path',
+                'from repo_path_bootstrap import bootstrap_entrypoint',
+                '',
+                '_SCRIPT_PATH = Path(__file__).resolve()',
+                'bootstrap_entrypoint(_SCRIPT_PATH)',
+                '',
+                'from di_effect_tooling.repo.policy.checks.cli.demo.wiring import main',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    delegate = (
+        tmp_path
+        / 'packages'
+        / 'di-effect-tooling'
+        / 'src'
+        / 'di_effect_tooling'
+        / 'repo'
+        / 'policy'
+        / 'checks'
+        / 'cli'
+        / 'demo'
+        / 'wiring.py'
+    )
+    delegate.parent.mkdir(parents=True, exist_ok=True)
+    delegate.write_text(
+        '\n'.join(
+            [
+                'from di_effect_tooling.cli.runtime_support.command import run_prepared_command',
+                'from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION',
+                'from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION',
+                'from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION',
+                '',
+                'def _run(_args=None):',
+                '    return 0',
+                '',
+                (
+                    'def run(ctx, config_path=CONFIG_OPTION, '
+                    'config_section=CONFIG_SECTION_OPTION, log_json=LOG_JSON_OPTION):'
+                ),
+                '    return run_prepared_command(locals(), runner=_run)',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    doc_path = tmp_path / Path(policy_module.CLI_CONFIG_DOC_PATH)
+    doc_path.parent.mkdir(parents=True, exist_ok=True)
+    doc_path.write_text('# doc\n', encoding='utf-8')
+    monkeypatch.setattr(inspection_module, 'iter_cli_command_sources', lambda _root: [wrapper])
+
+    failures = inspection_module.collect_cli_config_failures(tmp_path)
+
+    assert failures == []
+
+
+def test_collect_failures_accepts_bootstrap_wrapper_delegating_to_package_app(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    wrapper = tmp_path / COMMAND_ROOT / 'git' / 'demo.py'
+    wrapper.parent.mkdir(parents=True, exist_ok=True)
+    wrapper.write_text(
+        '\n'.join(
+            [
+                'from pathlib import Path',
+                'from repo_path_bootstrap import bootstrap_entrypoint',
+                '',
+                '_SCRIPT_PATH = Path(__file__).resolve()',
+                'bootstrap_entrypoint(_SCRIPT_PATH)',
+                '',
+                'from di_effect_tooling.cli.runtime_support.entrypoint import run_app',
+                'from di_effect_tooling.repo.policy.checks.cli.demo_app import app',
+                '',
+                "if __name__ == '__main__':",
+                '    raise SystemExit(run_app(app))',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    delegate = (
+        tmp_path
+        / 'packages'
+        / 'di-effect-tooling'
+        / 'src'
+        / 'di_effect_tooling'
+        / 'repo'
+        / 'policy'
+        / 'checks'
+        / 'cli'
+        / 'demo_app.py'
+    )
+    delegate.parent.mkdir(parents=True, exist_ok=True)
+    delegate.write_text(
+        '\n'.join(
+            [
+                'from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command',
+                'from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION',
+                'from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION',
+                'from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION',
+                'from di_effect_tooling.cli.runtime_support.entrypoint import typer',
+                '',
+                "app = typer.Typer(help='demo', add_completion=False)",
+                '',
+                'def _run(_args=None):',
+                '    return 0',
+                '',
+                '@app.command()',
+                'def run(config_path=CONFIG_OPTION, config_section=CONFIG_SECTION_OPTION, log_json=LOG_JSON_OPTION):',
+                '    return run_local_prepared_command(locals(), runner=_run)',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    doc_path = tmp_path / Path(policy_module.CLI_CONFIG_DOC_PATH)
+    doc_path.parent.mkdir(parents=True, exist_ok=True)
+    doc_path.write_text('# doc\n', encoding='utf-8')
+    monkeypatch.setattr(inspection_module, 'iter_cli_command_sources', lambda _root: [wrapper])
+
+    failures = inspection_module.collect_cli_config_failures(tmp_path)
+
+    assert failures == []
+
+
+def test_collect_failures_accepts_run_app_builder_wrapper(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    wrapper = (
+        tmp_path / 'packages' / 'di-effect-cli' / 'src' / 'di_effect_cli' / 'doctor' / '__main__.py'
+    )
+    wrapper.parent.mkdir(parents=True, exist_ok=True)
+    wrapper.write_text(
+        '\n'.join(
+            [
+                'from di_effect_cli.doctor.runtime.app import build_app',
+                'from di_effect_tooling.cli.runtime_support.entrypoint import run_app',
+                '',
+                'def main():',
+                '    app = build_app()',
+                '    return run_app(app)',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    delegate = (
+        tmp_path
+        / 'packages'
+        / 'di-effect-cli'
+        / 'src'
+        / 'di_effect_cli'
+        / 'doctor'
+        / 'runtime'
+        / 'app.py'
+    )
+    delegate.parent.mkdir(parents=True, exist_ok=True)
+    delegate.write_text(
+        '\n'.join(
+            [
+                'from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION',
+                'from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION',
+                'from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION',
+                'from di_effect_tooling.cli.runtime_support.config import prepare_cli_args',
+                '',
+                'def build_app():',
+                '    prepare_cli_args(',
+                '        ctx,',
+                '        config_path=CONFIG_OPTION,',
+                '        config_section=CONFIG_SECTION_OPTION,',
+                '        log_json=LOG_JSON_OPTION,',
+                '    )',
+            ]
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+    doc_path = tmp_path / Path(policy_module.CLI_CONFIG_DOC_PATH)
+    doc_path.parent.mkdir(parents=True, exist_ok=True)
+    doc_path.write_text('# doc\n', encoding='utf-8')
+    monkeypatch.setattr(inspection_module, 'iter_cli_command_sources', lambda _root: [wrapper])
+
+    failures = inspection_module.collect_cli_config_failures(tmp_path)
+
+    assert failures == []
+
+
+def test_run_emits_cache_skip(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    messages = patch_fingerprint_cache_hit(monkeypatch, module)
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+
+    exit_code = module._run_cli_config_wiring_check()  # noqa: SLF001
+
+    assert exit_code == 0
+    assert messages == ['CLI config wiring skipped: cache hit.']
+
+
+def test_run_emits_failure_report_for_wiring_failures(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    reports = capture_reports(monkeypatch)
+    failures = [
+        (
+            'packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/demo.py '
+            'missing: CONFIG_OPTION, LOG_JSON_OPTION'
+        )
+    ]
+
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'collect_cli_config_failures', lambda _root: failures)
+    monkeypatch.setattr(module, 'compute_cli_config_fingerprint', lambda _root: 'abc')
+
+    exit_code = module._run_cli_config_wiring_check()  # noqa: SLF001
+
+    assert exit_code == 1
+    assert_failure_report(
+        reports,
+        module,
+        failures,
+        rows=[('Documentation', Path(policy_module.CLI_CONFIG_DOC_PATH).as_posix())],
+        require_sections=True,
+    )
+
+
+def test_run_emits_success_when_wiring_is_clean(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    messages = capture_lines(monkeypatch)
+
+    monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'collect_cli_config_failures', lambda _root: [])
+    monkeypatch.setattr(module, 'compute_cli_config_fingerprint', lambda _root: 'abc')
+
+    exit_code = module._run_cli_config_wiring_check()  # noqa: SLF001
+
+    assert exit_code == 0
+    assert messages == ['CLI config wiring passed.']

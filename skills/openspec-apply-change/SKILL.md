@@ -38,6 +38,9 @@ Use the official OpenSpec apply contract to determine what must be read before e
 ## Guardrails
 
 - Let `openspec instructions apply` define the working set; do not assume fixed file names.
-- Pause when requirements are unclear, when design constraints are violated, or when the change needs artifact updates before more implementation.
+- Pause when requirements are unclear, when design constraints are violated, or when the change
+  needs artifact updates before more implementation.
 - If implementation changes scope, update proposal, specs, or design before continuing.
 - Do not keep coding once the change is already complete; archive it instead.
+- If CLI status, instruction context, and local memory disagree, re-read the artifact named by the
+  CLI payload and treat the payload as authoritative.

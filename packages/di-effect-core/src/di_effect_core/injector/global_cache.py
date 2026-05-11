@@ -10,23 +10,12 @@ Boundary: No persistence or eviction policy.
 # ============================================================================
 
 import threading
-from typing import Any
 from typing import Optional
 from typing import Tuple
 
-from di_effect_compat.cachetools import TTLCache
-from di_effect_core.exceptions.contract import ContractError
+from cachetools import TTLCache
 
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'GlobalCache',
-    'get_global_cache',
-    'clear_global_cache',
-    'is_missing',
-]
+from di_effect_core.exceptions.configuration.violation import ContractError
 
 # ============================================================================
 # Types and Constants
@@ -43,15 +32,7 @@ class GlobalCache:
     """Process-local TTL cache with explicit lifecycle."""
 
     def __init__(self, maxsize: int, ttl_s: int) -> None:
-        """Initialize the cache with size and TTL limits.
-
-        Args:
-            maxsize (int): Maximum number of cache entries.
-            ttl_s (int): Time-to-live in seconds for each entry.
-
-        Raises:
-            ValueError: If maxsize or ttl_s is not positive.
-        """
+        """Initialize the cache with size and TTL limits."""
         if maxsize <= 0:
             raise ValueError('GlobalCache maxsize must be positive')
         if ttl_s <= 0:
@@ -59,25 +40,13 @@ class GlobalCache:
         self._cache = TTLCache(maxsize=maxsize, ttl=ttl_s)
         self._lock = threading.Lock()
 
-    def get(self, key: Any) -> Any:
-        """Get a cached value or the missing sentinel.
-
-        Args:
-            key (Any): Cache key to lookup.
-
-        Returns:
-            Any: Cached value or missing sentinel.
-        """
+    def get(self, key: object) -> object:
+        """Get a cached value or the missing sentinel."""
         with self._lock:
             return self._cache.get(key, _MISSING)
 
-    def set(self, key: Any, value: Any) -> None:
-        """Store a value in the cache.
-
-        Args:
-            key (Any): Cache key to set.
-            value (Any): Value to store.
-        """
+    def set(self, key: object, value: object) -> None:
+        """Store a value in the cache."""
         with self._lock:
             self._cache[key] = value
 
@@ -93,16 +62,6 @@ class GlobalCache:
 
 def get_global_cache(maxsize: int, ttl_s: int) -> GlobalCache:
     """Return the process-global cache instance.
-
-    Args:
-        maxsize (int): Maximum number of cache entries.
-        ttl_s (int): Time-to-live in seconds for each entry.
-
-    Returns:
-        GlobalCache: Process-global cache singleton.
-
-    Raises:
-        ContractError: If the cache already exists with different settings.
 
     Notes:
         Lazily initializes the cache on first access.
@@ -133,15 +92,8 @@ def clear_global_cache() -> None:
         _GLOBAL_STATE.config = None
 
 
-def is_missing(value: Any) -> bool:
-    """Return True if the value matches the cache missing sentinel.
-
-    Args:
-        value (Any): Value to check.
-
-    Returns:
-        bool: ``True`` when value is the internal missing sentinel.
-    """
+def is_missing(value: object) -> bool:
+    """Return True if the value matches the cache missing sentinel."""
     return value is _MISSING
 
 

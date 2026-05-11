@@ -11,14 +11,8 @@ Boundary: No registry mutation or IO.
 
 from typing import Callable
 
-import di_effect_compat.attrs as attrs  # noqa: PLR0402
+import di_effect_compat.runtime.attrs as attrs
 from di_effect_core.registry.scope import Scope
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = ['Registration']
 
 # ============================================================================
 # Public API
@@ -27,13 +21,7 @@ __all__ = ['Registration']
 
 @attrs.frozen
 class Registration:
-    """Immutable registration record.
-
-    Attributes:
-        factory (Callable): Factory callable used to build the dependency value.
-        scope (Scope): Lifecycle scope assigned to the registration.
-        version (int): Registry version captured when the registration was stored.
-    """
+    """Immutable registration record."""
 
     factory: Callable
     scope: Scope

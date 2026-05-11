@@ -12,7 +12,7 @@
 
 ## Completed Work
 
-- Removed direct package dependence on script-only CLI runtime helpers in the recovery module.
+- Removed direct package dependence on wrapper-only CLI runtime helpers in the recovery module.
 - Kept the package recovery entrypoint compatible with policy gates and typed validation.
 - Updated operator-facing docs to point at the tracked env file path.
 

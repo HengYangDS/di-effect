@@ -20,8 +20,7 @@ Date: 2026-04-14
 > only; core runtime semantics are unchanged and no orchestration runtime is added to core.
 >
 > **Ops Note**: Pipeline edges are distinct from DI dependencies; compilation targets core
-> [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/__init__.py) and
-> [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/__init__.py).
+> [`Computation`][ref-1] and [`Injector`][ref-2].
 >
 > **Usage**: Treat the DSL as code-as-config; start from invariants, then constraints, then design.
 
@@ -72,26 +71,23 @@ execution and orchestrator export without changing core runtime semantics?
 
 - **Immutable spec**: PipelineSpec and StepSpec are immutable and hash-stable.
 - **Metadata schema**: Metadata keys are dot-separated and lower-case; validation is based on the
-  policy registry ([`di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) and is strict in CI; runtime
-  warns and preserves unknown keys; [Policy DSL - Metadata
-  Keys](../../guides/data-platform/appendix.md#policy-dsl---metadata-keys) mirrors the registry.
+  policy registry ([`di_effect_data/pkgdata/policy/registry.toml`][ref-3]) and is strict in CI;
+  runtime warns and preserves unknown keys; [Policy DSL - Metadata Keys][ref-4] mirrors the
+  registry.
 - **Validation profiles**: Validation applies a profile (base or governance) that defines required
   metadata keys.
 - **Precedence**: Step metadata overrides pipeline metadata; adapter defaults only apply when
   metadata is missing.
 - **Typed config boundary**: External config is typed and provided via
   [ADR-021](adr-021-config-dsl-syntax-sugar.md) adapters; no custom parser in core.
-- **Compile target**: Compilation targets core
-  [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/__init__.py) and
-  [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/__init__.py) with explicit
-  boundaries.
+- **Compile target**: Compilation targets core [`Computation`][ref-5] and [`Injector`][ref-6] with
+  explicit boundaries.
 
 ### Assumptions
 
-- Steps are callables or
-  [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/__init__.py) /
-  [`Effect`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py) wrappers with
-  DI dependencies declared via explicit markers in type annotations.
+- Steps are callables or [`Computation`][ref-7] /
+  [`Effect`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py) wrappers with DI
+  dependencies declared via explicit markers in type annotations.
 - Orchestrators map pipeline edges; DI resolution remains inside step execution.
 
 ### Non-Goals
@@ -113,26 +109,22 @@ This ADR defines which budgets apply.
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  for value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-8] for value objects; no
+  dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-9]).
 - **Dependency Versions**: Version ranges and markers are SSOT in
   [pyproject.toml](../../../pyproject.toml).
 - **Core boundary**: Core semantics defined in [ADR-002](adr-002-effect-five-layer.md),
-  [ADR-023](adr-023-result-type-definition.md), and
-  [ADR-028](adr-028-error-channel-policy.md) remain unchanged.
-- **Config boundary**: Config adapters are defined in
-  [ADR-021](adr-021-config-dsl-syntax-sugar.md); no custom parser in core.
+  [ADR-023](adr-023-result-type-definition.md), and [ADR-028](adr-028-error-channel-policy.md)
+  remain unchanged.
+- **Config boundary**: Config adapters are defined in [ADR-021](adr-021-config-dsl-syntax-sugar.md);
+  no custom parser in core.
 - **Dependency identity**: Named dependencies use NameKey and Path
   ([ADR-030](adr-030-dependency-key-policy.md)).
 
 **Continued**:
 
-- **Metadata SSOT**: The policy registry ([`di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) is the
-  SSOT for approved metadata keys; [Policy DSL - Metadata
-  Keys](../../guides/data-platform/appendix.md#policy-dsl---metadata-keys) is the documentation
+- **Metadata SSOT**: The policy registry ([`di_effect_data/pkgdata/policy/registry.toml`][ref-10])
+  is the SSOT for approved metadata keys; [Policy DSL - Metadata Keys][ref-11] is the documentation
   mirror; this ADR and [ADR-035](adr-035-orchestration-adapter-contract.md) define validation
   profiles and precedence.
 - **Metadata exports**: Machine-readable JSON exports are optional, extension-owned, and derived
@@ -144,8 +136,8 @@ This ADR defines which budgets apply.
 
 **Selected Approach**: Define an immutable PipelineSpec and StepSpec contract with explicit metadata
 schema and graph separation, compiled to core
-[`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/__init__.py) and
-[`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/__init__.py).
+[`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/core.py) and
+[`Injector`][ref-12].
 
 ### Key Properties Coverage
 
@@ -157,28 +149,25 @@ schema and graph separation, compiled to core
 
 ### Key Object Mapping - SSOT
 
-| Component    | Data Structure                                                                                      | Rationale                                |
-| ------------ | --------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| StepSpec     | [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py) | Immutable step definition                |
-| PipelineSpec | [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py) | Immutable pipeline definition            |
-| Metadata     | PMap[str, object]                                                                                   | Policy and integration hooks (immutable) |
-| Edges        | Tuple\[Tuple[str, str], ...\]                                                                       | Pipeline graph, not DI graph             |
+| Component    | Data Structure                                                                                                      | Rationale                                |
+| ------------ | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| StepSpec     | [`di_effect_compat.runtime.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py) | Immutable step definition                |
+| PipelineSpec | [`di_effect_compat.runtime.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py) | Immutable pipeline definition            |
+| Metadata     | MapBackend[str, object]                                                                                             | Policy and integration hooks (immutable) |
+| Edges        | Tuple\[Tuple[str, str], ...\]                                                                                       | Pipeline graph, not DI graph             |
 
 **Notes**:
 
 - Metadata keys are dot-separated and lower-case.
 - Unknown keys are preserved for forward compatibility.
-- Spec builders normalize steps/edges into tuples and metadata into PMap for hash stability.
+- Spec builders normalize steps/edges into tuples and metadata into MapBackend for hash stability.
 - PipelineSpec/builders infer edges from `inputs/outputs` and merge with explicit edges; if none are
   inferred or provided, builders fall back to linear chaining.
 - Builder edge helpers accept step references (callables or StepSpec) and will register referenced
   steps to avoid duplication.
-- StepSpec `fn` may be a callable,
-  [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/__init__.py), or
+- StepSpec `fn` may be a callable, [`Computation`][ref-13], or
   [`Effect`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py); builders
-  normalize to
-  [`Computation`](../../../packages/di-effect-core/src/di_effect_core/computation/__init__.py) for
-  local execution.
+  normalize to [`Computation`][ref-14] for local execution.
 - Metadata validation is strict in CI; runtime warns and preserves unknown keys.
 
 ### Contract Clarifications - PipelineSpec
@@ -199,12 +188,13 @@ schema and graph separation, compiled to core
 
 - Extension packages maintain approved metadata namespaces (for example `quality.*`, `lineage.*`,
   `governance.*`, `audit.*`, `ownership.*`, `partition.*`, `backfill.*`, `resource.*`, `sla.*`,
-  `schema.*`, `catalog.*`, `obs.*`, `cache.*`, `trigger.*`, `source.*`, `sink.*`, `sql.*`,
-  `ddb.*`, `lifecycle.*`, `release.*`).
-- The policy registry ([`di_effect_data/pkgdata/policy/registry.toml`](../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) is the SSOT for metadata
-  keys; CI enforces policy registry lint (strict), runtime warns and preserves unknown keys.
-- [Policy DSL - Metadata Keys](../../guides/data-platform/appendix.md#policy-dsl---metadata-keys)
-  mirrors the policy registry, is generated, and must not be edited by hand.
+  `schema.*`, `catalog.*`, `obs.*`, `cache.*`, `trigger.*`, `source.*`, `sink.*`, `sql.*`, `ddb.*`,
+  `lifecycle.*`, `release.*`).
+- The policy registry ([`di_effect_data/pkgdata/policy/registry.toml`][ref-15]) is the SSOT for
+  metadata keys; CI enforces policy registry lint (strict), runtime warns and preserves unknown
+  keys.
+- [Policy DSL - Metadata Keys][ref-16] mirrors the policy registry, is generated, and must not be
+  edited by hand.
 - Policy registry updates are additive; breaking changes require a new major version of the
   extension.
 - Extension packages may export machine-readable JSON snapshots for tooling; exports are derived
@@ -257,9 +247,8 @@ schema and graph separation, compiled to core
 No performance checks yet. Targets are defined in "Performance and Stability Targets" and enforced
 at implementation stage.
 
-**Acceptance**: Implementation stage only. See [Acceptance Gates - Executable
-Checklist](../../guides/data-platform/adapters.md#acceptance-gates---executable-checklist) for the
-canonical checklist.
+**Acceptance**: Implementation stage only. See [Acceptance Gates - Executable Checklist][ref-17] for
+the canonical checklist.
 
 1. Determinism tests (spec build/compile) pass and export ordering is stable.
 1. Local Injector parity checks pass for representative pipelines (adapter parity gating is owned by
@@ -293,10 +282,10 @@ canonical checklist.
 ### Spec Sketch - Illustrative Only
 
 ```python
-from di_effect_compat.attrs import frozen, field
+from di_effect_compat.runtime.attrs import frozen, field
 from typing import Callable, Tuple, Union
-from pyrsistent import pmap
-from pyrsistent.typing import PMap
+from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_compat.runtime.map_backend import MapBackend
 
 from di_effect_core.computation import Computation
 from di_effect_core.runtime.effect import Effect
@@ -308,7 +297,9 @@ class StepSpec:
     fn: Union[Callable[..., object], Computation, Effect]
     inputs: Tuple[str, ...] = ()
     outputs: Tuple[str, ...] = ()
-    metadata: PMap[str, object] = field(factory=pmap, converter=pmap)
+    metadata: MapBackend[str, object] = field(
+        factory=map_backend, converter=map_backend
+    )
 
 
 @frozen
@@ -316,7 +307,9 @@ class PipelineSpec:
     name: str
     steps: Tuple[StepSpec, ...]
     edges: Tuple[Tuple[str, str], ...]
-    metadata: PMap[str, object] = field(factory=pmap, converter=pmap)
+    metadata: MapBackend[str, object] = field(
+        factory=map_backend, converter=map_backend
+    )
 ```
 
 ---
@@ -328,3 +321,21 @@ class PipelineSpec:
 | 1.2     | 2026-02-11 | Allow StepSpec fn to accept Computation/Effect wrappers                       |
 | 1.1     | 2026-02-03 | Allow edge inference from inputs/outputs and step references in builder edges |
 | 1.0     | 2026-01-26 | Initial version                                                               |
+
+[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
+[ref-10]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[ref-11]: ../../guides/data-platform/appendix.md#policy-dsl---metadata-keys
+[ref-12]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
+[ref-13]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
+[ref-14]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
+[ref-15]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[ref-16]: ../../guides/data-platform/appendix.md#policy-dsl---metadata-keys
+[ref-17]: ../../guides/data-platform/adapters.md#acceptance-gates---executable-checklist
+[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
+[ref-3]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[ref-4]: ../../guides/data-platform/appendix.md#policy-dsl---metadata-keys
+[ref-5]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
+[ref-6]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
+[ref-7]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
+[ref-8]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-9]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

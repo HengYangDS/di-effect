@@ -72,8 +72,9 @@ This produces a PIT-consistent factor dataset without CDC zipper mechanics.
 
 See:
 
-- [`examples/quant_scenarios/fundamental_pit.py`](../../../../examples/quant_scenarios/fundamental_pit.py)
-- [`tests/integration/data_platform/test_data_platform_examples.py`](../../../../tests/integration/data_platform/test_data_platform_examples.py) (a-share fundamental PIT test)
+- [`examples/quant_scenarios/fundamental_pit.py`][ref-1]
+- [`tests/integration/data_platform/test_data_platform_examples.py`][ref-2] (a-share fundamental PIT
+  test)
 
 ---
 
@@ -84,5 +85,10 @@ For overwrite-style snapshots (daily bars, positions, holdings), PIT is built by
 - Capturing CDC events for each overwrite.
 - Maintaining a zipper table with `valid_from_ts` / `valid_to_ts`.
 - Querying with `valid_from_ts <= as_of < valid_to_ts` to avoid look-ahead.
-- [`examples/quant_scenarios/daily_factor_pipeline.py`](../../../../examples/quant_scenarios/daily_factor_pipeline.py)
-- [`docs/guides/data-platform/connectors/quant-daily-e2e.md`](../connectors/quant-daily-e2e.md)
+- [`examples/quant_scenarios/daily_factor_pipeline.py`][ref-3]
+- [`docs/guides/data-platform/connectors/quant-daily-e2e.md`][ref-4]
+
+[ref-1]: ../../../../examples/quant_scenarios/fundamental_pit.py
+[ref-2]: ../../../../tests/integration/data_platform/test_data_platform_examples.py
+[ref-3]: ../../../../examples/quant_scenarios/daily_factor_pipeline.py
+[ref-4]: ../connectors/quant-daily-e2e.md

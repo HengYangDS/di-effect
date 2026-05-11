@@ -97,11 +97,8 @@ This ADR defines which budgets apply.
   custom pools.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-1] for simple value
+  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 
 **Continued**:
@@ -276,8 +273,7 @@ def resolve_parallel(dependencies: Any, resolve: Any) -> Any:
 Notes:
 
 - Rejected due to GIL limits, determinism risk, and overlap with AsyncInjector.
-- If revisited, use stdlib executors or optional joblib
-  ([Constraints](#constraints)).
+- If revisited, use stdlib executors or optional joblib ([Constraints](#constraints)).
 
 ### Re-evaluation Triggers - Enterprise
 
@@ -293,3 +289,6 @@ Notes:
 | ------- | ---------- | ----------------------------------------------- |
 | 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0     | 2026-01-21 | Rejected sync parallelism                       |
+
+[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

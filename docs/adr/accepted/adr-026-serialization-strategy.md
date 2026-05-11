@@ -22,7 +22,7 @@ Date: 2026-04-14
 >
 > **Ops Note**: Dependency ranges and extras are SSOT in
 > [`pyproject.toml`](../../../pyproject.toml); optional integration uses
-> [`di_effect_core.optional`](../../../packages/di-effect-core/src/di_effect_core.optional.py).
+> [`di_effect_core.optional.core`][ref-1].
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -120,13 +120,11 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-2] for simple value
+  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-3]).
 - **Dependency Policy**: Core remains stdlib-first; optional adapters are explicit and lazy.
-- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
+- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
+  bespoke frameworks.
 - **Dependency Versions**: Version ranges and extras are SSOT in
   [pyproject.toml](../../../pyproject.toml).
 - **Safe encoder contract**: Exception-free, deterministic, dependency-robust behavior (SSOT in this
@@ -134,11 +132,9 @@ This ADR defines which budgets apply.
 
 **Continued**:
 
-- **Optional dependency handling**: Lazy and explicit via
-  [`di_effect_core.optional`](../../../packages/di-effect-core/src/di_effect_core.optional.py)
+- **Optional dependency handling**: Lazy and explicit via [`di_effect_core.optional.core`][ref-4]
   (see [ADR-025](adr-025-optional-dependencies.md)).
-- **Hook safety**: Hook failures must not raise
-  (see [ADR-011](adr-011-observability-strategy.md)).
+- **Hook safety**: Hook failures must not raise (see [ADR-011](adr-011-observability-strategy.md)).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -147,9 +143,8 @@ This ADR defines which budgets apply.
 
 **Selected Approach**: Keep the internal safe encoder and JSON integration as the core serialization
 path, and allow optional adapters for third-party serializers via an opt-in hook wrapper
-([`serde.hooks.safe_encode_with_hooks`](../../../packages/di-effect-core/src/di_effect_core/serde/hooks.py))
-and lazy optional dependencies. Marshmallow and similar schema frameworks are not core
-dependencies.
+([`serde.hooks.safe_encode_with_hooks`][ref-5]) and lazy optional dependencies. Marshmallow and
+similar schema frameworks are not core dependencies.
 
 ### Key Properties Coverage
 
@@ -318,7 +313,8 @@ flowchart LR
 ## References
 
 - **[ADR-011](adr-011-observability-strategy.md)**: Observability Strategy
-- **[ADR-023](adr-023-result-type-definition.md)**: Result Type Definition (uses safe encoder contract)
+- **[ADR-023](adr-023-result-type-definition.md)**: Result Type Definition (uses safe encoder
+  contract)
 - **[ADR-025](adr-025-optional-dependencies.md)**: Optional Dependencies
 - **[ADR-027](adr-027-hook-contracts.md)**: Hook contracts and event taxonomy
 - [`pyproject.toml`](../../../pyproject.toml)
@@ -423,3 +419,9 @@ Notes:
 | 1.3     | 2026-01-29 | Align optional availability checks with `optional_available()` |
 | 1.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC                |
 | 1.0     | 2026-01-24 | Initial draft and library evaluation                           |
+
+[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/optional/core.py
+[ref-2]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-3]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/optional/core.py
+[ref-5]: ../../../packages/di-effect-core/src/di_effect_core/serde/hooks.py

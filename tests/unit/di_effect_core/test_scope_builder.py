@@ -15,7 +15,7 @@ from tests._asyncio import run_async
 # ============================================================================
 
 
-def test_context_builder_normalizes_key_and_bindings():
+def test_context_builder_normalizes_key_and_bindings() -> None:
     builder = ContextBuilder(key='  ctx  ', bindings={'alpha': 1})
     assert builder.key == 'ctx'
 
@@ -24,17 +24,17 @@ def test_context_builder_normalizes_key_and_bindings():
         assert ScopeManager.get_request_instance(NameKey('alpha')) == 1
 
 
-def test_context_builder_wraps_handler():
+def test_context_builder_wraps_handler() -> None:
     builder = context_builder('ctx')
 
-    def handler():
+    def handler() -> object:
         return builder.get()
 
     wrapped = builder.wrap(handler, context_factory=lambda: 'payload')
     assert wrapped() == 'payload'
 
 
-def test_context_builder_scope_binds_context():
+def test_context_builder_scope_binds_context() -> None:
     builder = context_builder('ctx')
     payload = {'value': 3}
     with builder.scope(payload):
@@ -42,16 +42,16 @@ def test_context_builder_scope_binds_context():
         assert ScopeManager.get_request_instance(NameKey('ctx')) == payload
 
 
-def test_context_builder_scope_without_context():
+def test_context_builder_scope_without_context() -> None:
     builder = context_builder('ctx')
     with builder.scope():
         assert builder.get() is None
 
 
-def test_context_builder_wraps_async_handler():
+def test_context_builder_wraps_async_handler() -> None:
     builder = context_builder('ctx')
 
-    async def handler():
+    async def handler() -> object:
         return builder.get()
 
     wrapped = builder.wrap_async(handler, context_factory=lambda: 'async')

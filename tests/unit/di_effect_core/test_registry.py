@@ -6,15 +6,15 @@
 
 import pytest
 
-from di_effect_core.exceptions.contract import ContractError
-from di_effect_core.keys import NameKey
-from di_effect_core.keys import TypeKey
+from di_effect_core.exceptions.configuration.violation import ContractError
+from di_effect_core.keys.core import NameKey
+from di_effect_core.keys.core import TypeKey
 from di_effect_core.registry.builder import RegistryBuilder
-from di_effect_core.registry.registry import Registry
+from di_effect_core.registry.core import Registry
 from di_effect_core.registry.scope import Scope
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -27,7 +27,7 @@ class Service:
 # ============================================================================
 
 
-def test_register_and_get():
+def test_register_and_get() -> None:
     registry = Registry()
     registry.register(TypeKey(Service), Service)
     reg = registry.get(TypeKey(Service))
@@ -35,14 +35,14 @@ def test_register_and_get():
     assert reg.scope == Scope.SINGLETON
 
 
-def test_override_registration():
+def test_override_registration() -> None:
     registry = Registry()
     registry.register(TypeKey(Service), Service)
     registry.register(TypeKey(Service), Service, override=True)
     assert registry.has(TypeKey(Service))
 
 
-def test_unregister_updates_version():
+def test_unregister_updates_version() -> None:
     registry = Registry()
     registry.register(TypeKey(Service), Service)
     version_before = registry.get_global_version()
@@ -50,21 +50,21 @@ def test_unregister_updates_version():
     assert registry.get_global_version() > version_before
 
 
-def test_register_without_override_raises():
+def test_register_without_override_raises() -> None:
     registry = Registry()
     registry.register(TypeKey(Service), Service)
     with pytest.raises(ValueError):
         registry.register(TypeKey(Service), Service)
 
 
-def test_alias_resolution():
+def test_alias_resolution() -> None:
     registry = Registry()
     registry.register(TypeKey(Service), Service)
     registry.alias(NameKey('services.service'), TypeKey(Service))
     assert registry.get(NameKey('services.service')) is not None
 
 
-def test_alias_errors_and_override():
+def test_alias_errors_and_override() -> None:
     registry = Registry()
     alias_key = NameKey('service.alias')
     target_key = NameKey('service.target')
@@ -79,7 +79,7 @@ def test_alias_errors_and_override():
     registry.alias(alias_key, NameKey('other.target'), override=True)
 
 
-def test_alias_cycle_detection():
+def test_alias_cycle_detection() -> None:
     registry = Registry()
     key_a = NameKey('a')
     key_b = NameKey('b')
@@ -89,7 +89,7 @@ def test_alias_cycle_detection():
         registry.resolve_alias(key_a)
 
 
-def test_registry_alias_resolution_toggle_and_snapshot():
+def test_registry_alias_resolution_toggle_and_snapshot() -> None:
     registry = Registry()
     dep = TypeKey(Service)
     alias = NameKey('service.alias')
@@ -105,14 +105,14 @@ def test_registry_alias_resolution_toggle_and_snapshot():
     assert alias in registry.all_keys()
 
 
-def test_registry_unregister_missing_key_no_change():
+def test_registry_unregister_missing_key_no_change() -> None:
     registry = Registry()
     before = registry.get_global_version()
     registry.unregister(TypeKey(Service))
     assert registry.get_global_version() == before
 
 
-def test_registry_freeze_blocks_mutations():
+def test_registry_freeze_blocks_mutations() -> None:
     registry = Registry()
     registry.register(TypeKey(Service), Service)
     registry.freeze()
@@ -124,7 +124,7 @@ def test_registry_freeze_blocks_mutations():
         registry.unregister(TypeKey(Service))
 
 
-def test_registry_builder_builds_registry():
+def test_registry_builder_builds_registry() -> None:
     builder = RegistryBuilder()
     builder.register(TypeKey(Service), Service).alias(NameKey('svc'), TypeKey(Service))
     registry = builder.build()
@@ -132,7 +132,7 @@ def test_registry_builder_builds_registry():
     assert registry.resolve_alias(NameKey('svc')) == TypeKey(Service)
 
 
-def test_registry_builder_freeze():
+def test_registry_builder_freeze() -> None:
     builder = RegistryBuilder()
     builder.register(TypeKey(Service), Service)
     registry = builder.freeze()

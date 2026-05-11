@@ -5,7 +5,7 @@
 [meta]
 version = 3
 owner = "architecture-committee"
-updated = "2026-04-11"
+updated = "2026-04-14"
 
 [defaults]
 # Canonical package expected by metadata validation checks.
@@ -27,28 +27,28 @@ name = "di-effect-compat"
 track = "shared"
 role = "foundation"
 disposition = "keep"
-reason = "Compatibility boundary for backports, shims, and runtime selection."
+reason = "Python 3.6 portability boundary for backports and runtime selection."
 
 [[package]]
 name = "di-effect-stdlib"
 track = "shared"
 role = "foundation"
 disposition = "keep"
-reason = "Shared utility foundation for config, io, text, and validation-adjacent helpers."
+reason = "Shared utility foundation for config, io, text, and validation helpers."
 
 [[package]]
 name = "di-effect-contracts"
 track = "shared"
 role = "contracts"
 disposition = "keep"
-reason = "Provider-neutral declarations, schemas, manifests, and normalization contracts shared across both tracks."
+reason = "Provider-neutral declarations, schemas, manifests, event envelopes, and normalization contracts shared across both tracks."
 
 [[package]]
 name = "di-effect-adapters"
 track = "shared"
 role = "adapter"
 disposition = "keep"
-reason = "Canonical shared adapter substrate for provider-neutral lifecycle primitives and placement rules."
+reason = "Canonical shared adapter substrate for provider-specific backend bindings, object stores, SQL execution, session scopes, connection pools, and optional event backends."
 
 [[package]]
 name = "di-effect-ai"
@@ -62,14 +62,28 @@ name = "di-effect-data"
 track = "capability"
 role = "subject"
 disposition = "keep"
-reason = "Canonical capability host for governance-aware data modeling and quality."
+reason = "Canonical capability host for data modeling, dataframe IO, lakehouse adapters, and quality."
+
+[[package]]
+name = "di-effect-observability"
+track = "capability"
+role = "subject"
+disposition = "keep"
+reason = "Canonical capability host for metrics, tracing, and runtime observation."
 
 [[package]]
 name = "di-effect-orchestration"
 track = "capability"
 role = "subject"
 disposition = "keep"
-reason = "Canonical capability host for evented orchestration and workflow execution."
+reason = "Canonical capability host for event replay, workflow execution, and orchestration."
+
+[[package]]
+name = "di-effect-security"
+track = "capability"
+role = "subject"
+disposition = "keep"
+reason = "Canonical capability host for security controls and crypto integrations."
 
 [[package]]
 name = "di-effect-governance"

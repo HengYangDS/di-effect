@@ -8,8 +8,8 @@ Date: 2026-04-14
 - **Last Updated**: 2026-03-24
 - **Status**: Active
 
-> **Start here.** This page is the single entry point for all project documentation,
-> spanning every zone in the repository, not just the docs tree.
+> **Start here.** This page is the single entry point for all project documentation, spanning every
+> zone in the repository, not just the docs tree.
 
 ---
 
@@ -28,8 +28,8 @@ Date: 2026-04-14
 
 ## By Zone (Catalog-Driven)
 
-The repository organises documents into **zones** — each zone is a top-level
-governance boundary with its own contracts, ownership, and quality gates.
+The repository organises documents into **zones** — each zone is a top-level governance boundary
+with its own contracts, ownership, and quality gates.
 
 ### Core Documentation (docs)
 
@@ -71,7 +71,8 @@ governance boundary with its own contracts, ownership, and quality gates.
 
 Each package ships its own README. See:
 
-- [di-effect-tooling](../../packages/di-effect-tooling/README.md) — DocOS tooling, catalog, manifest generators
+- [di-effect-tooling](../../packages/di-effect-tooling/README.md) — DocOS tooling, catalog, manifest
+  generators
 - Individual package READMEs live under [`packages/`](../../packages/) as `<name>/README.md`; use
   [Ecosystem Plan](../planning/archive/eco-001-ecosystem-plan.md) for the package map.
 
@@ -82,14 +83,14 @@ Machine-readable policies and tool configurations:
 - [Tooling Config Index](../../.config/tooling/README.md)
 - Lint policies: [`.config/lint/README.md`](../../.config/lint/README.md)
 - CI config: [`.config/ci/README.md`](../../.config/ci/README.md)
-- MCP assembly: [`tools/mcp/README.md`](../../tools/mcp/README.md) + [`.config/tooling/mcp/assembly.toml`](../../.config/tooling/mcp/assembly.toml)
+- MCP assembly: [`tools/mcp/README.md`](../../tools/mcp/README.md) +
+  [`.config/tooling/mcp/assembly.toml`](../../.config/tooling/mcp/assembly.toml)
 
 ---
 
 ## By Collection (Cross-Zone)
 
-Collections group related documents that span multiple zones around a topic
-or audience.
+Collections group related documents that span multiple zones around a topic or audience.
 
 | Collection                | Entry point                                                    | Scope                                                                    |
 | ------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------ |
@@ -125,9 +126,7 @@ The DocOS control plane maintains machine-readable metadata for all documents:
 
 ## Build & Search
 
-- **Build**: `python -m scripts.run.run_docs --builder html`
-- **Quality check**: `python -m scripts.run.run_docos_rollout --mode check --from batch-04 --to batch-04`
-- **Generate artifacts**: run `python` with
-  [`scripts/docs/generate_docos_artifacts.py`](../../scripts/docs/generate_docos_artifacts.py) and
-  `--registry` [`docs/_meta/registry.toml`](../_meta/registry.toml)
+- **Build**: `di-effect docs build --builder html`
+- **Quality check**: `di-effect docs release rollout --mode check --from batch-04 --to batch-04`
+- **Generate artifacts**: `di-effect docs artifacts control`
 - **Search**: Built-in Sphinx search index

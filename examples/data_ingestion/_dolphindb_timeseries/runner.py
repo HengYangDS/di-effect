@@ -9,11 +9,11 @@ import tempfile
 from pathlib import Path
 from typing import Dict
 
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
-from di_effect_data.io_runtime import run_pipeline_with_io
-from di_effect_data.memmap.io import read_memmap_source
-from di_effect_data.pipeline.plan import export_mermaid
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import optional_available
+from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
+from di_effect_data.memmap.runtime.io import read_memmap_source
+from di_effect_data.pipeline.plan.render import export_mermaid
 from examples.data_ingestion._dolphindb_timeseries.constants import MANIFEST_NAME
 from examples.data_ingestion._dolphindb_timeseries.constants import MEMMAP_DIRNAME
 from examples.data_ingestion._dolphindb_timeseries.constants import MEMMAP_DTYPE
@@ -23,13 +23,13 @@ from examples.data_ingestion._dolphindb_timeseries.io import _build_io_manager
 from examples.data_ingestion._dolphindb_timeseries.pipeline import build_dolphindb_memmap_poc
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 NUMPY = optional('numpy')
 
 # ============================================================================
-# Public API
+# Private Helpers
 # ============================================================================
 
 
@@ -49,7 +49,7 @@ def _run_dolphindb_memmap_poc() -> Dict[str, object]:
             (total_rows, MEMMAP_SHAPE[1])
         )
 
-        def _read_ddb(_meta):
+        def _read_ddb(_meta: object) -> object:
             return factors
 
         io_manager = _build_io_manager(_read_ddb, np)
@@ -91,12 +91,7 @@ def _build_dolphindb_memmap_payload() -> Dict[str, object]:
     return payload
 
 
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def _require_numpy():
+def _require_numpy() -> object:
     """Require numpy."""
     if not optional_available(NUMPY):
         return None
@@ -115,7 +110,7 @@ def _build_source_meta(dir_path: Path) -> Dict[str, object]:
     }
 
 
-def _sum_memmap(loaded, np) -> float:
+def _sum_memmap(loaded: object, np: object) -> float:
     """Sum arrays from memmap source."""
     total = 0.0
     for arr in loaded.arrays:

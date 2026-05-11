@@ -7,7 +7,8 @@ Date: 2026-04-14
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../eco-001-ecosystem-plan.md)
+- **Reference map**:
+  [Ecosystem Plan (Monorepo + Extensions)](../../archive/eco-001-ecosystem-plan.md)
 
 Stdlib provides utilities not required by the runtime semantics. Core must not depend on stdlib to
 avoid circular dependency and inflation.
@@ -23,11 +24,12 @@ Recommended stdlib modules:
 - strategy registry lives in core (`di_effect_core.policy.strategies`)
 - ConfigError lives in core exceptions
   ([ADR-007](../../../adr/accepted/adr-007-exceptions-implementation.md))
-- validation primitives live in di-effect-stdlib (validators) (extension)
+- validation primitives and decorators live in core; optional validation adapters live in stdlib
 
 Serde stays in core ([ADR-026](../../../adr/accepted/adr-026-serialization-strategy.md)); stdlib
 logging and config helpers reuse core serde and Result utilities where needed.
 
 Optional dependency loader lives in core (`di_effect_core.optional`); stdlib stays focused on
 higher-level utilities. Optional extras include python-dateutil, structlog, python-dotenv, dynaconf,
-and pydantic\<2. Validation adapters (pydantic\<2, marshmallow) are in di-effect-stdlib (validators).
+and pydantic\<2. Validation adapters (pydantic\<2, marshmallow) now live in
+`di_effect_stdlib.interop.validation`.

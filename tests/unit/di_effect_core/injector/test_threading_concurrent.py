@@ -17,19 +17,19 @@ from typing import List
 
 import pytest
 
-from di_effect_core.injector.threading import ThreadSafeInjector
+from di_effect_core.injector.variants.threading import ThreadSafeInjector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
 class Service:
     """Simple service for concurrency testing."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.value = 'ok'
         self.thread_id = threading.get_ident()
 
@@ -40,13 +40,13 @@ class CountingService:
     _count = 0
     _lock = threading.Lock()
 
-    def __init__(self):
+    def __init__(self) -> None:
         with CountingService._lock:
             CountingService._count += 1
             self.instance_id = CountingService._count
 
     @classmethod
-    def reset_count(cls):
+    def reset_count(cls) -> None:
         with cls._lock:
             cls._count = 0
 
@@ -54,7 +54,7 @@ class CountingService:
 class HeavyService:
     """Service with non-trivial initialization."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         # Simulate expensive initialization
         time.sleep(0.001)
         self.data = list(range(1000))
@@ -65,7 +65,7 @@ class HeavyService:
 # ============================================================================
 
 
-def test_singleton_uniqueness_under_contention():
+def test_singleton_uniqueness_under_contention() -> None:
     """Verify singleton is created exactly once under high contention.
 
     Requirement: Double-checked locking must prevent multiple instantiations.
@@ -77,7 +77,7 @@ def test_singleton_uniqueness_under_contention():
     results: List[CountingService] = []
     errors: List[Exception] = []
 
-    def worker():
+    def worker() -> None:
         try:
             svc = injector.resolve(CountingService)
             results.append(svc)
@@ -102,7 +102,7 @@ def test_singleton_uniqueness_under_contention():
     assert CountingService._count == 1, f'Factory called {CountingService._count} times, expected 1'
 
 
-def test_request_scope_isolation_across_threads():
+def test_request_scope_isolation_across_threads() -> None:
     """Verify REQUEST scope instances are isolated per scope, not per thread.
 
     Requirement:Scope isolation must work correctly in multi-threaded environments.
@@ -112,7 +112,7 @@ def test_request_scope_isolation_across_threads():
 
     results: List[tuple] = []
 
-    def worker():
+    def worker() -> None:
         with injector.scope():
             svc1 = injector.resolve(Service)
             svc2 = injector.resolve(Service)
@@ -135,7 +135,7 @@ def test_request_scope_isolation_across_threads():
     assert len(unique_instances) == 50, 'REQUEST scope isolation violated'
 
 
-def test_session_scope_sharing_across_threads():
+def test_session_scope_sharing_across_threads() -> None:
     """Verify SESSION scope instances are shared across threads within same session.
 
     Requirement:Session scope must be thread-safe for multi-threaded request handlers.
@@ -145,7 +145,7 @@ def test_session_scope_sharing_across_threads():
 
     results: List[Service] = []
 
-    def worker(token):
+    def worker(token: object) -> None:
         with injector.bind_session(token):
             svc = injector.resolve(Service)
             results.append(svc)
@@ -162,7 +162,7 @@ def test_session_scope_sharing_across_threads():
     assert all(svc is results[0] for svc in results), 'SESSION scope sharing violated'
 
 
-def test_transient_scope_creates_new_instances():
+def test_transient_scope_creates_new_instances() -> None:
     """Verify TRANSIENT scope creates new instance on every resolution.
 
     Requirement:Transient instances must be independent even under contention.
@@ -172,7 +172,7 @@ def test_transient_scope_creates_new_instances():
 
     results: List[Service] = []
 
-    def worker():
+    def worker() -> None:
         for _ in range(10):
             svc = injector.resolve(Service)
             results.append(svc)
@@ -189,7 +189,7 @@ def test_transient_scope_creates_new_instances():
     assert len(unique_instances) == 200, 'TRANSIENT scope uniqueness violated'
 
 
-def test_mixed_scope_correctness():
+def test_mixed_scope_correctness() -> None:
     """Verify different scopes work correctly when mixed in dependency graph.
 
     Requirement:Scope semantics must be preserved in complex graphs.
@@ -200,7 +200,7 @@ def test_mixed_scope_correctness():
         pass
 
     class RequestService:
-        def __init__(self, singleton: Inject[SingletonService]):
+        def __init__(self, singleton: Inject[SingletonService]) -> None:
             self.singleton = singleton
 
     injector.register(SingletonService, SingletonService, scope=Scope.SINGLETON)
@@ -208,7 +208,7 @@ def test_mixed_scope_correctness():
 
     results: List[tuple] = []
 
-    def worker():
+    def worker() -> None:
         with injector.scope():
             req_svc = injector.resolve(RequestService)
             results.append((req_svc, req_svc.singleton))
@@ -231,7 +231,7 @@ def test_mixed_scope_correctness():
     assert len(unique_requests) == 40, 'Request scope isolation violated'
 
 
-def test_race_condition_in_lazy_initialization():
+def test_race_condition_in_lazy_initialization() -> None:
     """Verify no race condition in lazy singleton initialization.
 
     Requirement:Double-checked locking must be correct.
@@ -247,7 +247,7 @@ def test_race_condition_in_lazy_initialization():
     # Concurrent resolutions should not trigger re-initialization
     results: List[CountingService] = []
 
-    def worker():
+    def worker() -> None:
         for _ in range(100):
             svc = injector.resolve(CountingService)
             results.append(svc)
@@ -263,7 +263,7 @@ def test_race_condition_in_lazy_initialization():
     assert all(svc is first for svc in results), 'Singleton identity violated'
 
 
-def test_no_deadlock_under_complex_dependency_graph():
+def test_no_deadlock_under_complex_dependency_graph() -> None:
     """Verify no deadlock occurs with complex dependency graphs.
 
     Requirement:Complex graphs should not cause deadlocks.
@@ -277,11 +277,11 @@ def test_no_deadlock_under_complex_dependency_graph():
         pass
 
     class CacheService:
-        def __init__(self, db: Inject[DatabaseService]):
+        def __init__(self, db: Inject[DatabaseService]) -> None:
             self.db = db
 
     class APIService:
-        def __init__(self, db: Inject[DatabaseService], cache: Inject[CacheService]):
+        def __init__(self, db: Inject[DatabaseService], cache: Inject[CacheService]) -> None:
             self.db = db
             self.cache = cache
 
@@ -292,7 +292,7 @@ def test_no_deadlock_under_complex_dependency_graph():
     results: List[APIService] = []
     errors: List[Exception] = []
 
-    def worker():
+    def worker() -> None:
         try:
             api = injector.resolve(APIService)
             # Access nested dependencies
@@ -318,7 +318,7 @@ def test_no_deadlock_under_complex_dependency_graph():
 
 
 @pytest.mark.slow
-def test_sustained_load_memory_stability():
+def test_sustained_load_memory_stability() -> None:
     """Verify memory usage is stable under sustained concurrent load.
 
     Requirement:No memory leaks under production load.
@@ -327,7 +327,7 @@ def test_sustained_load_memory_stability():
     injector = ThreadSafeInjector()
     injector.register(Service, Service, scope=Scope.TRANSIENT)
 
-    def worker():
+    def worker() -> None:
         for _ in range(1000):
             svc = injector.resolve(Service)
             # Simulate usage
@@ -360,7 +360,7 @@ def test_sustained_load_memory_stability():
 
 
 @pytest.mark.slow
-def test_performance_does_not_degrade_under_contention():
+def test_performance_does_not_degrade_under_contention() -> None:
     """Verify lock contention does not cause severe performance degradation.
 
     Requirement:P99 latency should remain acceptable under load.
@@ -374,7 +374,7 @@ def test_performance_does_not_degrade_under_contention():
     latencies: List[float] = []
     lock = threading.Lock()
 
-    def worker():
+    def worker() -> None:
         for _ in range(50):
             start = time.perf_counter()
             injector.resolve(HeavyService)

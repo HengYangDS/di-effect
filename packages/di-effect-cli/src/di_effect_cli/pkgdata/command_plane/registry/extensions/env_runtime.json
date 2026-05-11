@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/env_runtime.json",
+  "command_defaults": {
+    "load_module": "di_effect_cli.doctor.commands.bootstrap"
+  },
+  "groups": [
+    {
+      "path": [
+        "env"
+      ],
+      "help": "Host environment management commands."
+    }
+  ],
+  "commands": [
+    {
+      "path": [
+        "env",
+        "apply"
+      ],
+      "module": "di_effect_cli.doctor.commands.bootstrap",
+      "help": "Apply the canonical local workspace bootstrap sequence.",
+      "prefix": [
+        "apply"
+      ],
+      "example": "di-effect env apply"
+    },
+    {
+      "path": [
+        "env",
+        "doctor"
+      ],
+      "module": "di_effect_cli.doctor.commands.bootstrap",
+      "help": "Run the canonical workspace doctor sequence.",
+      "prefix": [
+        "doctor"
+      ],
+      "example": "di-effect env doctor"
+    },
+    {
+      "path": [
+        "env",
+        "python"
+      ],
+      "module": "di_effect_cli.doctor.commands.bootstrap",
+      "help": "Print the canonical host-environment Python path.",
+      "prefix": [
+        "python"
+      ],
+      "example": "di-effect env python --ensure"
+    },
+    {
+      "path": [
+        "env",
+        "install"
+      ],
+      "module": "di_effect_cli.doctor.commands.bootstrap",
+      "help": "Resolve and install one requirements group.",
+      "prefix": [
+        "install"
+      ],
+      "example": "di-effect env install --group dev"
+    }
+  ]
+}

@@ -17,11 +17,11 @@ Date: 2026-04-14
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines the layered architecture from type foundation to runtime
-> execution; business code and plugins are out of scope; it applies to [di-effect-core](../../../packages/di-effect-core/README.md).
+> execution; business code and plugins are out of scope; it applies to
+> [di-effect-core](../../../packages/di-effect-core/README.md).
 >
-> **Ops Note**: Type and data structure SSOTs live in
-> [ADR-001](adr-001-immutability.md), [ADR-009](adr-009-type-variable-management.md), and
-> [ADR-023](adr-023-result-type-definition.md).
+> **Ops Note**: Type and data structure SSOTs live in [ADR-001](adr-001-immutability.md),
+> [ADR-009](adr-009-type-variable-management.md), and [ADR-023](adr-023-result-type-definition.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -77,8 +77,7 @@ enabling enterprise-grade extension and runtime orchestration?
 - **Layered responsibilities**: Computation semantics, dependency management, and runtime execution
   are isolated.
 - **Type alignment**: R/E/T semantics are consistent with
-  [ADR-009](adr-009-type-variable-management.md) and
-  [ADR-023](adr-023-result-type-definition.md).
+  [ADR-009](adr-009-type-variable-management.md) and [ADR-023](adr-023-result-type-definition.md).
 - **Extension safety**: Observability and policy hooks do not pollute core composition.
 - **Testability**: Each layer can be tested independently.
 - **Evolution**: Layer boundaries remain stable across major versions.
@@ -92,7 +91,7 @@ enabling enterprise-grade extension and runtime orchestration?
 - **Surface discipline**: The default path uses Registry/Injector only; optional features remain
   outside core flows.
 - **Dependency reuse**: Hooks and metadata reuse existing packages (pluggy, attrs via
-  `di_effect_compat.attrs`, pyrsistent) rather than custom frameworks.
+  `di_effect_compat.runtime.attrs`, pyrsistent) rather than custom frameworks.
 - **No duplication**: Layer 3/4 reuse registry/graph/Scope components instead of parallel runtime
   stacks.
 
@@ -119,20 +118,18 @@ This ADR defines which budgets apply.
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Follow
-  [Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate);
-  use [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py) for simple value objects; no dataclasses.
+- **Project Standard**: Follow [Guidelines: Context + Rationale (Docs Mirror)][ref-1]; use
+  [`di_effect_compat.runtime.attrs.frozen`][ref-2] for simple value objects; no dataclasses.
 - **Immutability**: Core data structures follow [ADR-001](adr-001-immutability.md).
 - **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
 - **Result Semantics**: Result is defined in [ADR-023](adr-023-result-type-definition.md).
-- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml)
-  and lock files.
+- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and
+  lock files.
 
 **Continued**:
 
-- **Dependency reuse**: Prefer stdlib/backports and packages listed in [`pyproject.toml`](../../../pyproject.toml); avoid
-  bespoke core frameworks.
+- **Dependency reuse**: Prefer stdlib/backports and packages listed in
+  [`pyproject.toml`](../../../pyproject.toml); avoid bespoke core frameworks.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -162,8 +159,8 @@ This ADR defines which budgets apply.
 **Notes**:
 
 - Functor/Monad laws are Layer 1 capabilities, not a separate layer.
-- Core type set is defined in [ADR-003](adr-003-effect-standardization.md); this table is a
-  layering view only.
+- Core type set is defined in [ADR-003](adr-003-effect-standardization.md); this table is a layering
+  view only.
 - Computation hosts metadata and policy hooks, but does not execute.
 - Runtime orchestration remains isolated from pure composition.
 - Runtime layers enforce Scope version binding and avoid mixed-version instances.
@@ -276,7 +273,8 @@ remains unconstrained.
 
 **Acceptance**: Implementation stage only.
 
-1. Public type signatures match [ADR-009](adr-009-type-variable-management.md) and [ADR-023](adr-023-result-type-definition.md).
+1. Public type signatures match [ADR-009](adr-009-type-variable-management.md) and
+   [ADR-023](adr-023-result-type-definition.md).
 1. Computation extensions do not alter Effect semantics.
 1. Core examples cover Layer 0-4 minimal paths.
 
@@ -337,7 +335,7 @@ class Computation:
 from di_effect_core.computation import Computation
 
 from di_effect_core.runtime.effect import Effect
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.result.base import Result
 
 
@@ -364,3 +362,6 @@ Notes:
 | 3.5     | 2026-02-28 | Doc maintenance: update Result import paths.    |
 | 3.4     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0     | 2026-01-21 | Initial three-layer concept                     |
+
+[ref-1]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-2]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py

@@ -88,8 +88,9 @@ flowchart LR
   management -> Layer 4 Injector
 - **Concurrency** - single-threaded -> multi-threaded (lock-free reads, locked Scope writes) ->
   async (`asyncio.gather`)
-- **Foundation** - pyrsistent/graphlib/[di-effect-compat](../../../packages/di-effect-compat/README.md)
-  modules (networkx optional) and other base dependencies
+- **Foundation** -
+  pyrsistent/graphlib/[di-effect-compat](../../../packages/di-effect-compat/README.md) modules
+  (networkx optional) and other base dependencies
 
 #### Layer responsibilities
 

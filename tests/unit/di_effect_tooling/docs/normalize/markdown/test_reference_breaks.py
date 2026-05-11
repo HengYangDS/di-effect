@@ -1,0 +1,178 @@
+"""Tests for di_effect_tooling.docs.normalize.markdown.reference_breaks."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+import pytest
+
+import di_effect_tooling.docs.normalize.markdown.reference_breaks as module
+from tests._factories import capture_write_text_path
+from tests._namespace import TestNamespace
+from tests.unit.di_effect_tooling.support.reporting import silence_emit_lines
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_run_writes_normalized_reference_breaks_via_shared_text_helper(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    target = tmp_path / 'docs' / 'guide.md'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    original = '# Guide\n\n**For runtime** keep one. **See docs** keep two.\n'
+    target.write_text(original, encoding='utf-8')
+    expected, changed = module._normalize_text(  # noqa: SLF001
+        original,
+        header_lines=module.HEADER_LINE_LIMIT,
+        footer_lines=module.FOOTER_LINE_LIMIT,
+    )
+    captured = {}
+
+    assert changed is True
+    monkeypatch.setattr(module, 'ROOT', tmp_path)
+    monkeypatch.setattr(module, '_iter_markdown_files', lambda _paths: [target])  # noqa: SLF001
+
+    monkeypatch.setattr(module, 'write_text_path', capture_write_text_path(captured))
+    silence_emit_lines(monkeypatch, module)
+
+    code = module._run(  # noqa: SLF001
+        TestNamespace(
+            check=False,
+            paths=[target],
+            header_lines=module.HEADER_LINE_LIMIT,
+            footer_lines=module.FOOTER_LINE_LIMIT,
+        )
+    )
+
+    assert code == 0
+    assert captured == {
+        'path': target,
+        'content': expected,
+        'kwargs': {'encoding': 'utf-8', 'newline': '\n'},
+    }
+
+
+def test_normalize_text_preserves_mdformat_wrapped_reference_list_items_with_links() -> None:
+    original = (
+        '# Guide\n\n'
+        '## Cross References\n\n'
+        '- **See also**:\n'
+        '  [Example](example.md) - Interactive learning\n'
+    )
+
+    normalized, changed = module._normalize_text(  # noqa: SLF001
+        original,
+        header_lines=module.HEADER_LINE_LIMIT,
+        footer_lines=module.FOOTER_LINE_LIMIT,
+    )
+
+    assert changed is False
+    assert normalized == original
+
+
+def test_normalize_text_merges_plain_reference_list_item_continuations() -> None:
+    original = '# Guide\n\n## Cross References\n\n- **For runtime** keep one\n  before release.\n'
+
+    normalized, changed = module._normalize_text(  # noqa: SLF001
+        original,
+        header_lines=module.HEADER_LINE_LIMIT,
+        footer_lines=module.FOOTER_LINE_LIMIT,
+    )
+
+    assert changed is True
+    assert normalized == (
+        '# Guide\n\n## Cross References\n\n- **For runtime** keep one before release.\n'
+    )
+
+
+def test_normalize_text_moves_standalone_long_inline_links_to_reference_definitions() -> None:
+    original = (
+        '# Guide\n\n'
+        '- [`di_effect_compat.runtime.attrs.frozen`](../../../packages/di-effect-compat/src/'
+        'di_effect_compat/runtime/attrs.py)\n'
+    )
+
+    normalized, changed = module._normalize_text(  # noqa: SLF001
+        original,
+        header_lines=module.HEADER_LINE_LIMIT,
+        footer_lines=module.FOOTER_LINE_LIMIT,
+    )
+
+    assert changed is True
+    assert normalized == (
+        '# Guide\n\n'
+        '- [`di_effect_compat.runtime.attrs.frozen`][ref-1]\n\n'
+        '[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py\n'
+    )
+
+
+def test_normalize_text_handles_bold_standalone_links_with_punctuation_suffix() -> None:
+    original = (
+        '# Guide\n\n'
+        '- **[`diagnostics/`](../../../packages/di-effect-core/src/di_effect_core/'
+        'diagnostics/)**,\n'
+    )
+
+    normalized, changed = module._normalize_text(  # noqa: SLF001
+        original,
+        header_lines=module.HEADER_LINE_LIMIT,
+        footer_lines=module.FOOTER_LINE_LIMIT,
+    )
+
+    assert changed is True
+    assert normalized == (
+        '# Guide\n\n'
+        '- **[`diagnostics/`][ref-1]**,\n\n'
+        '[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/diagnostics/\n'
+    )
+
+
+def test_normalize_text_moves_standalone_badge_links_to_reference_definitions() -> None:
+    original = (
+        '# Guide\n\n'
+        '[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)]'
+        '(https://colab.research.google.com/github/your-org/di-effect/blob/main/'
+        'examples/notebooks/quickstart/hello_di.ipynb)\n'
+    )
+
+    normalized, changed = module._normalize_text(  # noqa: SLF001
+        original,
+        header_lines=module.HEADER_LINE_LIMIT,
+        footer_lines=module.FOOTER_LINE_LIMIT,
+    )
+
+    assert changed is True
+    assert '[![Open In Colab][ref-1]][ref-2]\n' in normalized
+    assert '[ref-1]: https://colab.research.google.com/assets/colab-badge.svg\n' in normalized
+    assert (
+        '[ref-2]: https://colab.research.google.com/github/your-org/di-effect/blob/main/'
+        'examples/notebooks/quickstart/hello_di.ipynb\n'
+    ) in normalized
+
+
+def test_normalize_text_expands_long_link_labels_before_reference_definition() -> None:
+    original = (
+        '# Guide\n\n'
+        '- [`packages/di-effect-tooling/src/di_effect_tooling/docs/quality/deep/nested/'
+        'adr_code_links.py`](../../packages/di-effect-tooling/src/di_effect_tooling/docs/'
+        'quality/deep/nested/adr_code_links.py)\n'
+    )
+
+    normalized, changed = module._normalize_text(  # noqa: SLF001
+        original,
+        header_lines=module.HEADER_LINE_LIMIT,
+        footer_lines=module.FOOTER_LINE_LIMIT,
+    )
+
+    assert changed is True
+    assert '  ([source][ref-1])\n' in normalized
+    assert (
+        '[ref-1]: ../../packages/di-effect-tooling/src/di_effect_tooling/docs/'
+        'quality/deep/nested/adr_code_links.py\n'
+    ) in normalized
+    assert all(len(line) <= module.LINE_LENGTH_LIMIT for line in normalized.splitlines()[:-1])

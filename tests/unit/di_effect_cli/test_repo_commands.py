@@ -1,0 +1,199 @@
+"""Tests for public repo workflow commands on the unified di-effect CLI."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import pytest
+from typer.testing import CliRunner
+
+import di_effect_cli.doctor.runtime.app as doctor_app
+
+# ============================================================================
+# Test Data
+# ============================================================================
+
+runner = CliRunner()
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_build_app_registers_repo_group() -> None:
+    app = doctor_app.build_app()
+
+    result = runner.invoke(app, ['--help'])
+
+    assert result.exit_code == 0
+    assert 'repo' in result.output
+
+
+@pytest.mark.parametrize(
+    ('argv', 'expected_tokens'),
+    [
+        (
+            ['repo', 'branch', 'audit-forbidden-remote', '--help'],
+            (
+                'Run the forbidden remote-branch audit.',
+                '--output-json-path',
+            ),
+        ),
+        (
+            ['repo', 'branch', 'fast-forward', '--help'],
+            (
+                'Run the fast-forward synchronization CLI.',
+                '--source',
+            ),
+        ),
+        (
+            ['repo', 'task-branch', 'export-submit', '--help'],
+            (
+                'Replay one task branch locally and export one tracked submit branch.',
+                '--submit-branch',
+            ),
+        ),
+        (
+            ['repo', 'task-branch', 'closeout', '--help'],
+            (
+                'Close out one task branch.',
+                '--archive-root',
+            ),
+        ),
+        (
+            ['repo', 'task-branch', 'audit-closeout', '--help'],
+            (
+                'Run the local task-closeout audit.',
+                '--strict',
+            ),
+        ),
+        (
+            ['repo', 'task-branch', 'probe-replay', '--help'],
+            (
+                'Probe one task branch replay without mutating refs or worktrees.',
+                '--expected-primary-branch',
+            ),
+        ),
+        (
+            ['repo', 'task-branch', 'promote-preserved-worktree', '--help'],
+            (
+                'Promote one preserved task worktree back into productive task work.',
+                '--branch',
+            ),
+        ),
+        (
+            ['repo', 'task-branch', 'reconcile-executions', '--help'],
+            (
+                'Reconcile one or more task-execution projections.',
+                'TASK_BRANCH...',
+            ),
+        ),
+        (
+            ['repo', 'task-worktree', 'create', '--help'],
+            (
+                'Create one task worktree.',
+                '--ide-apply',
+            ),
+        ),
+        (
+            ['repo', 'task-worktree', 'handoff-primary', '--help'],
+            (
+                'Hand off dirty primary-worktree scope.',
+                '--drop-source',
+            ),
+        ),
+        (
+            ['repo', 'task-worktree', 'handoff', '--help'],
+            (
+                'Hand off dirty task-worktree scope.',
+                '--retire-source',
+            ),
+        ),
+        (
+            ['repo', 'task-worktree', 'retire', '--help'],
+            (
+                'Retire one task worktree.',
+                '--archive-root',
+            ),
+        ),
+        (
+            ['repo', 'task-worktree', 'retire-landed', '--help'],
+            (
+                'Retire one or more landed task worktrees.',
+                'TASK_BRANCH...',
+            ),
+        ),
+        (
+            ['repo', 'workspace', 'recover-ide-shelf', '--help'],
+            (
+                'Recover one hidden `.idea/shelf` tree.',
+                '--drop-source',
+            ),
+        ),
+        (
+            ['repo', 'workspace', 'clean-branches', '--help'],
+            (
+                'Clean merged local branch residue from the current repository.',
+                '--dry-run',
+            ),
+        ),
+        (
+            ['repo', 'workspace', 'setup-git', '--help'],
+            (
+                'Apply tracked git setup defaults for the current repo.',
+                '--global-prune',
+            ),
+        ),
+        (
+            ['repo', 'changed-scope', 'materialize-governance-facts', '--help'],
+            (
+                '--path',
+                '--working-tree-scope',
+                '--output',
+            ),
+        ),
+        (
+            ['repo', 'workflow', 'examples', '--help'],
+            (
+                'Run the repository examples sweep.',
+                '--evidence-tag',
+            ),
+        ),
+        (
+            ['repo', 'workflow', 'data-platform', 'examples', '--help'],
+            (
+                'Run the data-platform examples workflow.',
+                '--include-e2e',
+            ),
+        ),
+        (
+            ['repo', 'workflow', 'data-platform', 'golden-path', '--help'],
+            (
+                'Run the data-platform golden-path workflow.',
+                '--run-id',
+            ),
+        ),
+        (
+            ['repo', 'workflow', 'agentic', '--help'],
+            (
+                'Run the agentic workflow automation lane.',
+                '--profile',
+            ),
+        ),
+        (
+            ['repo', 'check', 'governance', 'work-tracking-convergence', '--help'],
+            (
+                'Work-Tracking Convergence Residue',
+                'di-effect repo check governance work-tracking-convergence',
+            ),
+        ),
+    ],
+)
+def test_repo_command_help_delegates_to_package_cli(argv: object, expected_tokens: object) -> None:
+    app = doctor_app.build_app()
+
+    result = runner.invoke(app, argv)
+
+    assert result.exit_code == 0
+    for token in expected_tokens:
+        assert token in result.output

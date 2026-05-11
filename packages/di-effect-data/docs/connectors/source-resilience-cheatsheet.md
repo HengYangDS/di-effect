@@ -40,10 +40,8 @@ Use when:
 Notes:
 
 - Key names are defined by the policy registry
-  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml](../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml))
-  (SSOT).
-  Policy DSL - Metadata Keys in [Policy DSL - Metadata
-  Keys](../appendix.md#policy-dsl---metadata-keys)
+  ([packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml][ref-1]) (SSOT). Policy
+  DSL - Metadata Keys in [Policy DSL - Metadata Keys](../appendix.md#policy-dsl---metadata-keys)
   mirrors the registry for documentation.
 
 ---
@@ -76,15 +74,13 @@ Do not:
 
 ## Pointers
 
-- Full failover spec:
-  [Multi-source Failover and Degradation
-  (Minimal)](distributed-compute.md#multi-source-failover-and-degradation-minimal)
-- Ops runbook:
-  [Source Failover and Degradation
-  (Minimal)](../operations.md#source-failover-and-degradation-minimal)
-- Acceptance evidence:
-  [Integration Acceptance Checklist
-  (Minimum)](../appendix.md#integration-acceptance-checklist-minimum)
-- Incident template:
-  [Data Platform - Operations Runbook - Incident Template
-  (Minimal)](../operations.md#data-platform---operations-runbook---incident-template-minimal)
+- Full failover spec: [Multi-source Failover and Degradation (Minimal)][ref-2]
+- Ops runbook: [Source Failover and Degradation (Minimal)][ref-3]
+- Acceptance evidence: [Integration Acceptance Checklist (Minimum)][ref-4]
+- Incident template: [Data Platform - Operations Runbook - Incident Template (Minimal)][ref-5]
+
+[ref-1]: ../../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[ref-2]: distributed-compute.md#multi-source-failover-and-degradation-minimal
+[ref-3]: ../operations.md#source-failover-and-degradation-minimal
+[ref-4]: ../appendix.md#integration-acceptance-checklist-minimum
+[ref-5]: ../operations.md#data-platform---operations-runbook---incident-template-minimal

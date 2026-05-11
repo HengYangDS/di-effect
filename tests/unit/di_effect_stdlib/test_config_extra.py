@@ -4,47 +4,39 @@
 # Imports
 # ============================================================================
 
-import builtins
 import types
+from pathlib import Path
+from typing import NoReturn
 
 import pytest
 
+import di_effect_stdlib.config._env_support as _env_support
 import di_effect_stdlib.config.base as config_base
-import di_effect_stdlib.config.env as config_env
-import di_effect_stdlib.config.loaders as loaders_core
-import di_effect_stdlib.config.loaders.files as loaders_files
-import di_effect_stdlib.config.loaders.registry as config_loaders
-from di_effect_core.exceptions.config import ConfigError
+import di_effect_stdlib.config.loaders.core as loaders_core
+import di_effect_stdlib.config.loaders.dispatch as config_loaders
+from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_core.policy.strategies import StrategyRegistry
-from di_effect_stdlib.config.loaders.files import load_env_file
-from di_effect_stdlib.config.loaders.files import load_env_file_fallback
-from di_effect_stdlib.config.loaders.files import load_toml_file
+from di_effect_stdlib.config.loaders.dispatch import load_config_file
+from di_effect_stdlib.config.loaders.formats.dotenv import load_env_file
+from di_effect_stdlib.config.loaders.formats.dotenv import load_env_file_fallback
+from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.config.loaders.merge import merge_mappings
-from di_effect_stdlib.config.loaders.registry import load_config_file
-from di_effect_stdlib.config.sources.mapping import MappingSource
+from di_effect_stdlib.config.sources.layers.mapping import MappingSource
+from tests._namespace import TestNamespace
 from tests._toml import write_toml_text_file
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def _default_loaders():
-    return config_loaders.build_config_loaders()
-
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_normalize_extension_and_build_loaders():
+def test_normalize_extension_and_build_loaders() -> None:
     assert config_loaders._normalize_extension('YAML') == '.yaml'
     assert config_loaders._normalize_extension('.ini') == '.ini'
     with pytest.raises(ValueError):
         config_loaders._normalize_extension('')
 
-    def loader(_path):
+    def loader(_path: object) -> object:
         return {'ok': True}
 
     loaders = config_loaders.build_config_loaders(
@@ -60,157 +52,174 @@ def test_normalize_extension_and_build_loaders():
         config_loaders.reset_config_loaders()
 
 
-def test_load_config_file_requires_extension(tmp_path):
+def test_load_config_file_requires_extension(tmp_path: Path) -> None:
     path = tmp_path / 'settings'
     path.write_text('value=1', encoding='utf-8')
     with pytest.raises(ConfigError):
-        load_config_file(str(path), loaders=_default_loaders())
+        load_config_file(str(path), loaders=config_loaders.build_config_loaders())
 
 
-def test_load_config_file_requires_loader_mapping(tmp_path):
+def test_load_config_file_requires_loader_mapping(tmp_path: Path) -> None:
     path = tmp_path / 'settings.json'
     path.write_text('{"value": 1}', encoding='utf-8')
     with pytest.raises(ConfigError):
         load_config_file(str(path), loaders=['not-a-mapping'])
 
 
-def test_load_config_file_unsupported_extension_reports_supported(tmp_path):
+def test_load_config_file_unsupported_extension_reports_supported(tmp_path: Path) -> None:
     path = tmp_path / 'settings.yaml'
     path.write_text('value: 1', encoding='utf-8')
     with pytest.raises(ConfigError) as exc:
-        load_config_file(str(path), loaders=_default_loaders())
+        load_config_file(str(path), loaders=config_loaders.build_config_loaders())
     supported = exc.value.context.get('supported')
     assert isinstance(supported, tuple)
     assert '.json' in supported
 
 
-def test_merge_mappings_rejects_non_mapping():
+def test_merge_mappings_rejects_non_mapping() -> None:
     with pytest.raises(ConfigError):
         merge_mappings({'a': 1}, ['bad'])
 
 
-def test_load_toml_invalid_mapping(monkeypatch, tmp_path):
-    class FakeTomllib:
-        @staticmethod
-        def loads(_content):
-            return ['not', 'a', 'mapping']
-
-    monkeypatch.setattr(loaders_files, 'tomllib', FakeTomllib)
+def test_load_toml_mapping_rejects_non_mapping_payload(tmp_path: Path) -> None:
     path = tmp_path / 'bad.toml'
     write_toml_text_file(path, 'x=1')
-    with pytest.raises(ConfigError):
-        load_toml_file(str(path))
+    with pytest.raises(TypeError, match='top-level table'):
+        load_toml_mapping(
+            path,
+            parse_toml_mapping_fn=lambda *_args, **_kwargs: ['not', 'a', 'mapping'],
+        )
 
 
-def test_load_toml_parse_error(tmp_path):
+def test_load_toml_mapping_raises_value_error_on_invalid_syntax(tmp_path: Path) -> None:
     path = tmp_path / 'bad.toml'
     write_toml_text_file(path, 'x = [1,,2]')
-    with pytest.raises(ConfigError):
-        load_toml_file(str(path))
+    with pytest.raises(ValueError):
+        load_toml_mapping(path)
 
 
-def test_load_toml_missing_path(tmp_path):
+def test_load_toml_mapping_raises_file_not_found_for_missing_path(tmp_path: Path) -> None:
     missing = tmp_path / 'missing.toml'
-    with pytest.raises(ConfigError):
-        load_toml_file(str(missing))
+    with pytest.raises(FileNotFoundError):
+        load_toml_mapping(missing)
 
 
-def test_load_env_file_error_paths(monkeypatch, tmp_path):
+def test_load_env_file_error_paths(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     class DotenvError:
         available = True
 
-        def require(self, _feature):
+        def require(self, _feature: object) -> object:
             return self
 
         @staticmethod
-        def dotenv_values(_path):
+        def dotenv_values(_path: object) -> NoReturn:
             raise OSError('boom')
 
-    monkeypatch.setattr(loaders_files, '_DOTENV', DotenvError())
     path = tmp_path / '.env'
     path.write_text('KEY=VALUE', encoding='utf-8')
     with pytest.raises(ConfigError):
-        load_env_file(str(path))
+        load_env_file(str(path), dotenv_dependency=DotenvError())
 
     class DotenvParseError:
         available = True
 
-        def require(self, _feature):
+        def require(self, _feature: object) -> object:
             return self
 
         @staticmethod
-        def dotenv_values(_path):
+        def dotenv_values(_path: object) -> NoReturn:
             raise RuntimeError('parse')
 
-    monkeypatch.setattr(loaders_files, '_DOTENV', DotenvParseError())
     with pytest.raises(ConfigError):
-        load_env_file(str(path))
+        load_env_file(str(path), dotenv_dependency=DotenvParseError())
 
 
-def test_load_env_file_requires_dependency(monkeypatch, tmp_path):
+def test_load_env_file_requires_dependency(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     class MissingDotenv:
         available = False
 
-    monkeypatch.setattr(loaders_files, '_DOTENV', MissingDotenv())
     path = tmp_path / '.env'
     path.write_text('OK=1', encoding='utf-8')
     with pytest.raises(ConfigError) as exc:
-        load_env_file(str(path))
+        load_env_file(str(path), dotenv_dependency=MissingDotenv())
     assert exc.value.context.get('dependency') == 'python-dotenv'
 
 
-def test_load_env_file_fallback_reraises_non_dependency(monkeypatch, tmp_path):
-    def _raise(_path):
+def test_load_env_file_uses_files_compat_dotenv_override(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    class DotenvModule:
+        @staticmethod
+        def dotenv_values(_path: object) -> object:
+            return {'OK': '1'}
+
+    class DotenvDependency:
+        available = True
+
+        @staticmethod
+        def require(_feature: object) -> object:
+            return DotenvModule
+
+    path = tmp_path / '.env'
+    path.write_text('OK=1\n', encoding='utf-8')
+    assert load_env_file(str(path), dotenv_dependency=DotenvDependency()) == {'OK': '1'}
+
+
+def test_load_env_file_fallback_reraises_non_dependency(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    def _raise(_path: object) -> NoReturn:
         raise ConfigError('boom', path=_path, dependency='other')
 
-    monkeypatch.setattr(loaders_files, 'load_env_file', _raise)
     path = tmp_path / '.env'
     with pytest.raises(ConfigError):
-        load_env_file_fallback(str(path))
+        load_env_file_fallback(str(path), load_env_file_fn=_raise)
 
 
-def test_load_env_file_fallback_read_error(monkeypatch, tmp_path):
-    class MissingDotenv:
-        available = False
-
-    def _raise(*_args, **_kwargs):
+def test_load_env_file_fallback_read_error(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    def _raise(*_args: object, **_kwargs: object) -> NoReturn:
         raise OSError('boom')
 
-    monkeypatch.setattr(loaders_files, '_DOTENV', MissingDotenv())
-    monkeypatch.setattr(builtins, 'open', _raise)
     path = tmp_path / '.env'
     with pytest.raises(ConfigError):
-        load_env_file_fallback(str(path))
+        load_env_file_fallback(
+            str(path),
+            load_env_file_fn=lambda _path: load_env_file(
+                _path,
+                dotenv_dependency=type('MissingDotenv', (), {'available': False})(),
+            ),
+            open_file_fn=_raise,
+        )
 
 
-def test_resolve_env_target_type_defaults():
-    assert config_env._resolve_env_target_type('float', None) == 'float'
-    assert config_env._resolve_env_target_type(None, None) == 'str'
-    assert config_env._resolve_env_target_type(None, 1) == 'int'
+def test_resolve_env_target_type_defaults() -> None:
+    assert _env_support._resolve_env_target_type('float', None) == 'float'
+    assert _env_support._resolve_env_target_type(None, None) == 'str'
+    assert _env_support._resolve_env_target_type(None, 1) == 'int'
 
 
-def test_load_env_file_filters_empty_keys(monkeypatch, tmp_path):
+def test_load_env_file_filters_empty_keys(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     class DotenvValues:
         available = True
 
-        def require(self, _feature):
+        def require(self, _feature: object) -> object:
             return self
 
         @staticmethod
-        def dotenv_values(_path):
+        def dotenv_values(_path: object) -> object:
             return {'': 'skip', 'OK': '1'}
 
-    monkeypatch.setattr(loaders_files, '_DOTENV', DotenvValues())
     path = tmp_path / '.env'
     path.write_text('OK=1', encoding='utf-8')
-    assert load_env_file(str(path)) == {'OK': '1'}
+    assert load_env_file(str(path), dotenv_dependency=DotenvValues()) == {'OK': '1'}
 
 
-def test_load_env_file_fallback_parses_when_dotenv_missing(monkeypatch, tmp_path):
+def test_load_env_file_fallback_parses_when_dotenv_missing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     class MissingDotenv:
         available = False
 
-    monkeypatch.setattr(loaders_files, '_DOTENV', MissingDotenv())
     path = tmp_path / '.env'
     path.write_text(
         '\n'.join(
@@ -225,7 +234,13 @@ def test_load_env_file_fallback_parses_when_dotenv_missing(monkeypatch, tmp_path
         + '\n',
         encoding='utf-8',
     )
-    assert load_env_file_fallback(str(path)) == {
+    assert load_env_file_fallback(
+        str(path),
+        load_env_file_fn=lambda _path: load_env_file(
+            _path,
+            dotenv_dependency=MissingDotenv(),
+        ),
+    ) == {
         'A': '1',
         'EMPTY': '',
         'QUOTED': 'hello',
@@ -233,59 +248,76 @@ def test_load_env_file_fallback_parses_when_dotenv_missing(monkeypatch, tmp_path
     }
 
 
-def test_load_env_file_fallback_missing_file(monkeypatch, tmp_path):
+def test_load_env_file_fallback_missing_file(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     class MissingDotenv:
         available = False
 
-    monkeypatch.setattr(loaders_files, '_DOTENV', MissingDotenv())
     path = tmp_path / '.env'
-    assert load_env_file_fallback(str(path)) == {}
+    assert (
+        load_env_file_fallback(
+            str(path),
+            load_env_file_fn=lambda _path: load_env_file(
+                _path,
+                dotenv_dependency=MissingDotenv(),
+            ),
+        )
+        == {}
+    )
 
 
-def test_load_env_file_fallback_skips_blank_keys(monkeypatch, tmp_path):
+def test_load_env_file_fallback_skips_blank_keys(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     class MissingDotenv:
         available = False
 
-    monkeypatch.setattr(loaders_files, '_DOTENV', MissingDotenv())
     path = tmp_path / '.env'
     path.write_text('=skip\nOK=1\nOK=2\n', encoding='utf-8')
-    assert load_env_file_fallback(str(path)) == {'OK': '2'}
+    assert load_env_file_fallback(
+        str(path),
+        load_env_file_fn=lambda _path: load_env_file(
+            _path,
+            dotenv_dependency=MissingDotenv(),
+        ),
+    ) == {'OK': '2'}
 
 
-def test_dynaconf_returns_non_mapping(monkeypatch):
+def test_dynaconf_returns_non_mapping(monkeypatch: pytest.MonkeyPatch) -> None:
     class DummyDynaconf:
-        def __init__(self, settings_files, **_kwargs):
+        def __init__(self, settings_files: object, **_kwargs: object) -> None:
             self._settings_files = settings_files
 
-        def as_dict(self):
+        def as_dict(self) -> object:
             return ['oops']
 
-    stub = types.SimpleNamespace(
+    stub = TestNamespace(
         available=True,
         Dynaconf=DummyDynaconf,
-        require=lambda _feature: types.SimpleNamespace(Dynaconf=DummyDynaconf),
+        require=lambda _feature: TestNamespace(Dynaconf=DummyDynaconf),
     )
     monkeypatch.setattr(loaders_core, '_DYNACONF', stub)
     with pytest.raises(ConfigError):
         loaders_core.load_dynaconf_settings(['settings.toml'])
 
 
-def test_dynaconf_raises_exception(monkeypatch):
+def test_dynaconf_raises_exception(monkeypatch: pytest.MonkeyPatch) -> None:
     class DummyDynaconf:
-        def __init__(self, settings_files, **_kwargs):
+        def __init__(self, settings_files: object, **_kwargs: object) -> None:
             raise RuntimeError('boom')
 
-    stub = types.SimpleNamespace(
+    stub = TestNamespace(
         available=True,
         Dynaconf=DummyDynaconf,
-        require=lambda _feature: types.SimpleNamespace(Dynaconf=DummyDynaconf),
+        require=lambda _feature: TestNamespace(Dynaconf=DummyDynaconf),
     )
     monkeypatch.setattr(loaders_core, '_DYNACONF', stub)
     with pytest.raises(ConfigError):
         loaders_core.load_dynaconf_settings(['settings.toml'])
 
 
-def test_is_classvar_branches(monkeypatch):
+def test_is_classvar_branches(monkeypatch: pytest.MonkeyPatch) -> None:
     assert config_base._is_classvar(config_base.ClassVar) is True
     assert config_base._is_classvar(config_base.ClassVar[int]) is True
 
@@ -298,7 +330,7 @@ def test_is_classvar_branches(monkeypatch):
     assert config_base._is_classvar(other) is True
 
     class ClassVarProbe:
-        def __getattribute__(self, name):
+        def __getattribute__(self, name: object) -> object:
             if name == '__class__':
                 return config_base.typing.ClassVar
             return object.__getattribute__(self, name)
@@ -307,29 +339,29 @@ def test_is_classvar_branches(monkeypatch):
     assert config_base._is_classvar(ClassVarProbe()) is True
 
 
-def test_resolve_config_value_returns_none():
+def test_resolve_config_value_returns_none() -> None:
     sources = StrategyRegistry()
     assert config_base._resolve_config_value('missing', object, {}, sources) is None
 
 
-def test_merge_mappings_skips_empty():
+def test_merge_mappings_skips_empty() -> None:
     merged = merge_mappings({}, {'a': 1})
     assert merged == {'a': 1}
 
 
-def test_mapping_source_returns_none_for_missing_key():
+def test_mapping_source_returns_none_for_missing_key() -> None:
     source = MappingSource(mapping={'present': 1})
     assert source.get('missing', object, {}) is None
 
 
-def test_merge_mappings_deep_merges_mapping_values():
+def test_merge_mappings_deep_merges_mapping_values() -> None:
     base = {'nested': types.MappingProxyType({'a': 1})}
     overlay = {'nested': {'b': 2}}
     merged = merge_mappings(base, overlay)
     assert merged['nested'] == {'a': 1, 'b': 2}
 
 
-def test_load_dynaconf_missing_dependency(monkeypatch):
+def test_load_dynaconf_missing_dependency(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(loaders_core, 'optional_available', lambda _opt: False)
     with pytest.raises(ConfigError) as exc:
         loaders_core.load_dynaconf_settings(['settings.toml'])
@@ -344,24 +376,26 @@ def test_load_dynaconf_missing_dependency(monkeypatch):
         loaders_core.load_pydantic_any_model,
     ],
 )
-def test_load_pydantic_missing_dependency(monkeypatch, loader_func):
+def test_load_pydantic_missing_dependency(
+    monkeypatch: pytest.MonkeyPatch, loader_func: object
+) -> None:
     monkeypatch.setattr(loaders_core, 'optional_available', lambda _opt: False)
     with pytest.raises(ConfigError) as exc:
         loader_func(object, {})
     assert exc.value.context.get('dependency') == 'pydantic'
 
 
-def test_load_pydantic_any_model_unsupported(monkeypatch):
+def test_load_pydantic_any_model_unsupported(monkeypatch: pytest.MonkeyPatch) -> None:
     class DummyOptional:
         available = True
 
-        def require(self, _feature):
+        def require(self, _feature: object) -> object:
             return object()
 
     monkeypatch.setattr(loaders_core, '_PYDANTIC_ANY', DummyOptional())
     monkeypatch.setattr(loaders_core, 'optional_available', lambda _opt: True)
 
-    def _raise(_model):
+    def _raise(_model: object) -> NoReturn:
         raise AttributeError('missing')
 
     monkeypatch.setattr(loaders_core, 'resolve_model_validator', _raise)
@@ -370,18 +404,18 @@ def test_load_pydantic_any_model_unsupported(monkeypatch):
     assert exc.value.context.get('dependency') == 'pydantic'
 
 
-def test_load_pydantic_model_validation_error(monkeypatch):
+def test_load_pydantic_model_validation_error(monkeypatch: pytest.MonkeyPatch) -> None:
     class DummyOptional:
         available = True
 
-        def require(self, _feature):
+        def require(self, _feature: object) -> object:
             return object()
 
     class DummyModel:
         __name__ = 'DummyModel'
 
         @staticmethod
-        def parse_obj(_payload):
+        def parse_obj(_payload: object) -> NoReturn:
             raise ValueError('boom')
 
     monkeypatch.setattr(loaders_core, '_PYDANTIC', DummyOptional())
@@ -392,18 +426,18 @@ def test_load_pydantic_model_validation_error(monkeypatch):
     assert exc.value.context.get('model') == 'DummyModel'
 
 
-def test_load_pydantic2_model_validation_error(monkeypatch):
+def test_load_pydantic2_model_validation_error(monkeypatch: pytest.MonkeyPatch) -> None:
     class DummyOptional:
         available = True
 
-        def require(self, _feature):
+        def require(self, _feature: object) -> object:
             return object()
 
     class DummyModel:
         __name__ = 'DummyModel'
 
         @staticmethod
-        def model_validate(_payload):
+        def model_validate(_payload: object) -> NoReturn:
             raise TypeError('boom')
 
     monkeypatch.setattr(loaders_core, '_PYDANTIC_V2', DummyOptional())

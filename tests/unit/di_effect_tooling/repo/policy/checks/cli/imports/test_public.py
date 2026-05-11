@@ -1,0 +1,52 @@
+"""Tests for the public import contract CLI."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+import pytest
+
+import di_effect_tooling.repo.policy.checks.cli.imports.public as module
+from di_effect_stdlib.io.text import write_text
+from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import capture_reports
+from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import patch_main_check
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _write(path: Path, content: str) -> Path:
+    """Write one UTF-8 test file."""
+    write_text(path, content, encoding='utf-8', ensure_parent=True)
+    return path
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_main_reports_contract_violations(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _write(
+        tmp_path / 'README.md',
+        '```python\nfrom di_effect_core import Injector\n```\n',
+    )
+    reports = capture_reports(monkeypatch)
+
+    patch_main_check(monkeypatch, module, resolve_root=lambda: tmp_path)
+
+    exit_code = module.main(['README.md'])
+
+    assert exit_code == 1
+    assert len(reports) == 1
+    rendered, kwargs = reports[0]
+    assert kwargs['level'] == 'error'
+    assert kwargs['report_type'] == 'check_failure'
+    assert kwargs['report_title'] == module.CHECK_TITLE
+    assert isinstance(kwargs['report_sections'], list)
+    assert kwargs['report_sections']
+    assert 'README.md:2:' in rendered
+    assert 'use canonical concrete-module imports' in rendered.lower()

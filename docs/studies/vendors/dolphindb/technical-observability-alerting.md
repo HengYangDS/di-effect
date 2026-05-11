@@ -52,7 +52,7 @@ Notes:
 
 - Metrics are signals and should not be written as metadata keys.
 - Keep thresholds consistent with runbook definitions
-  ([`docs/guides/data-platform/operations/hot-path-sla-5s.md`](../../../guides/data-platform/operations/hot-path-sla-5s.md)).
+  ([`docs/guides/data-platform/operations/hot-path-sla-5s.md`][ref-1]).
 
 ### DDB-05.03.06 L1 health score mapping
 
@@ -69,3 +69,5 @@ Notes:
 
 - `health_score` and `health_status` are derived by runbook rules.
 - Health fields write to data map snapshots, not policy metadata keys.
+
+[ref-1]: ../../../guides/data-platform/operations/hot-path-sla-5s.md

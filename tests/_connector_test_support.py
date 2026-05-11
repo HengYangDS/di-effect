@@ -11,7 +11,7 @@ from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -26,18 +26,13 @@ def _use_real() -> bool:
     return get_env('DI_EFFECT_IT_REAL', default=None) == '1'
 
 
-def _env_bool(name: str, default: bool = False) -> bool:
-    """Read env bool."""
-    return get_env_bool(name, default=default)
-
-
 def _skip_if(name: str, reason: str) -> None:
     """Return skip if."""
-    if _env_bool(name, default=False):
+    if get_env_bool(name, default=False):
         pytest.skip(reason)
 
 
-def _require_real(option, label: str):
+def _require_real(option: object, label: str) -> object:
     """Require real."""
     if not optional_available(option):
         raise AssertionError(f'{label} missing while DI_EFFECT_IT_REAL=1')

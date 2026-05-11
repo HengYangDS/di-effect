@@ -4,26 +4,30 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-
-from di_effect_stdlib.logging.output import ConsoleOutput
-from examples.quant_scenarios._daily_factor_pipeline.e2e import _build_quant_daily_e2e_payload
+from di_effect_stdlib.logging.output import emit_payload_summary
+from examples.quant_scenarios._daily_factor_pipeline._e2e.runners import (
+    _build_quant_daily_e2e_payload,
+)
 
 # ============================================================================
-# Helpers
+# Main
 # ============================================================================
 
 
-def _emit_summary(payload: Dict[str, object]) -> None:
-    """Emit a summary payload to console output.
+def main() -> object:
+    """Run the example."""
+    return _build_quant_daily_e2e_payload()
 
-    Args:
-        payload: Summary payload to render.
-    """
-    output = ConsoleOutput('di-effect.examples.daily_factor_pipeline')
-    output.payload(
-        payload,
-        (
+
+# ============================================================================
+# Entrypoint
+# ============================================================================
+
+if __name__ == '__main__':
+    emit_payload_summary(
+        'di-effect.examples.daily_factor_pipeline',
+        main(),
+        keys=(
             'name',
             'rows_in',
             'cdc_events',
@@ -32,23 +36,5 @@ def _emit_summary(payload: Dict[str, object]) -> None:
             'sinks_written',
             'dolphindb',
         ),
+        blocks=('mermaid',),
     )
-    output.block(payload['mermaid'])
-
-
-# ============================================================================
-# Main
-# ============================================================================
-
-
-def main() -> Dict[str, object]:
-    """Build the example summary payload.
-
-    Returns:
-        Dict[str, object]: Summary payload for console output.
-    """
-    return _build_quant_daily_e2e_payload()
-
-
-if __name__ == '__main__':
-    _emit_summary(main())

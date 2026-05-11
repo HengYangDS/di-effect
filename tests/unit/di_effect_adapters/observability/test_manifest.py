@@ -7,34 +7,34 @@
 import pytest
 
 from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
-from di_effect_adapters.observability.contracts import assert_manifest
-from di_effect_adapters.observability.logging import StructuredLoggingPlugin
-from di_effect_adapters.observability.manifest import PluginManifest
-from di_effect_adapters.observability.metrics import MetricsPlugin
-from di_effect_adapters.observability.plugins.opentelemetry import OpenTelemetryPlugin
+from di_effect_observability.plugins.logging import StructuredLoggingPlugin
+from di_effect_observability.plugins.manifest import PluginManifest
+from di_effect_observability.plugins.manifest_checks import assert_manifest
+from di_effect_observability.plugins.metrics import MetricsPlugin
+from di_effect_observability.plugins.opentelemetry import OpenTelemetryPlugin
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_logging_plugin_manifest():
+def test_logging_plugin_manifest() -> None:
     assert_manifest(StructuredLoggingPlugin(), require_capabilities=('logging',))
 
 
-def test_metrics_plugin_manifest():
+def test_metrics_plugin_manifest() -> None:
     assert_manifest(MetricsPlugin(enabled=False), require_capabilities=('metrics',))
 
 
-def test_opentelemetry_plugin_manifest():
+def test_opentelemetry_plugin_manifest() -> None:
     assert_manifest(OpenTelemetryPlugin(enabled=False), require_capabilities=('opentelemetry',))
 
 
-def test_manifest_accepts_required_events():
+def test_manifest_accepts_required_events() -> None:
     assert_manifest(StructuredLoggingPlugin(), require_events=('di.*',))
 
 
-def test_manifest_requires_manifest_method():
+def test_manifest_requires_manifest_method() -> None:
     class _Plugin:
         pass
 
@@ -42,18 +42,18 @@ def test_manifest_requires_manifest_method():
         assert_manifest(_Plugin())
 
 
-def test_manifest_requires_plugin_manifest_type():
+def test_manifest_requires_plugin_manifest_type() -> None:
     class _Plugin:
-        def manifest(self):
+        def manifest(self) -> object:
             return {'name': 'demo'}
 
     with pytest.raises(TypeError, match='PluginManifest'):
         assert_manifest(_Plugin())
 
 
-def test_manifest_schema_version_mismatch():
+def test_manifest_schema_version_mismatch() -> None:
     class _Plugin:
-        def manifest(self):
+        def manifest(self) -> object:
             return PluginManifest(
                 name='demo',
                 plugin_type='observability',
@@ -64,9 +64,9 @@ def test_manifest_schema_version_mismatch():
         assert_manifest(_Plugin())
 
 
-def test_manifest_missing_capabilities_or_events():
+def test_manifest_missing_capabilities_or_events() -> None:
     class _Plugin:
-        def manifest(self):
+        def manifest(self) -> object:
             return PluginManifest(name='demo', plugin_type='observability')
 
     with pytest.raises(AssertionError, match='capabilities'):
@@ -76,6 +76,6 @@ def test_manifest_missing_capabilities_or_events():
         assert_manifest(_Plugin(), require_events=('missing.event',))
 
 
-def test_manifest_rejects_non_positive_schema_version():
+def test_manifest_rejects_non_positive_schema_version() -> None:
     with pytest.raises(ValueError, match='schema_version'):
         PluginManifest(name='demo', plugin_type='observability', schema_version=0)

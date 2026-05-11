@@ -9,22 +9,13 @@ Boundary: No optional import logic lives here.
 # Imports
 # ============================================================================
 
-from typing import Any
 from typing import Optional
 
 from di_effect_core.events.payloads import optional_event
-from di_effect_core.hooks import build_hook_context
-from di_effect_core.hooks import get_global_hooks
-from di_effect_core.optional import _OptionalResolveEvent
-from di_effect_core.optional import optional
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'optional_with_hooks',
-]
+from di_effect_core.hooks.core import build_hook_context
+from di_effect_core.hooks.core import get_global_hooks
+from di_effect_core.optional.core import OptionalResolveEvent
+from di_effect_core.optional.core import optional
 
 # ============================================================================
 # Public API
@@ -36,19 +27,10 @@ def optional_with_hooks(
     spec: Optional[str] = None,
     *,
     import_path: Optional[str] = None,
-) -> Any:
-    """Create an optional proxy that emits hook events on resolution.
+) -> object:
+    """Create an optional proxy that emits hook events on resolution."""
 
-    Args:
-        name (str): Package name to resolve.
-        spec (Optional[str]): Optional version specifier string.
-        import_path (Optional[str]): Optional import path override.
-
-    Returns:
-        Any: Optional proxy that emits resolution events.
-    """
-
-    def _emit(event: _OptionalResolveEvent) -> None:
+    def _emit(event: OptionalResolveEvent) -> None:
         hooks = get_global_hooks()
         if not hooks.has_listeners():
             return

@@ -9,36 +9,26 @@ Boundary: Does not implement graph diagnostics logic.
 # Imports
 # ============================================================================
 
-from typing import Any
 from typing import Optional
 
-import di_effect_cli.doctor.formatters as formatters
-import di_effect_cli.doctor.output_writers as output_writers
-import di_effect_cli.doctor.scripts as scripts
+import di_effect_cli.doctor.output.formatters as formatters
+import di_effect_cli.doctor.output.writers as output_writers
+import di_effect_cli.doctor.runtime.command_support as command_support
 from di_effect_cli.console import rich_print
-from di_effect_cli.doctor.serializers import emit_json
-from di_effect_tooling.cli.presentation import render_section
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'register_graph_command',
-]
+from di_effect_cli.doctor.output.serializers import emit_json
+from di_effect_compat.typing.dynamic import as_dynamic
+from di_effect_tooling.cli.reporting.presentation import render_section
+from di_effect_tooling.cli.runtime_support.contracts.surface import json_option
+from di_effect_tooling.cli.runtime_support.typing.typer import TyperApp
+from di_effect_tooling.cli.runtime_support.typing.typer import TyperModule
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def register_graph_command(doctor: Any, typer: Any) -> None:
-    """Register the graph command with the doctor CLI.
-
-    Args:
-        doctor (Any): Typer app for doctor commands.
-        typer (Any): Typer module for CLI options.
-    """
+def register_graph_command(doctor: TyperApp, typer: TyperModule) -> None:
+    """Register the graph command with the doctor CLI."""
 
     @doctor.command('graph')
     def graph(
@@ -47,10 +37,9 @@ def register_graph_command(doctor: Any, typer: Any) -> None:
             '--factory',
             help='Injector factory in module:attribute format',
         ),
-        json_output: bool = typer.Option(
-            False,
-            '--json',
-            help='Emit diagnostics as JSON',
+        json_output: bool = json_option(
+            typer_module=typer,
+            help_text='Emit diagnostics as JSON',
         ),
         graph_json: Optional[str] = typer.Option(
             None,
@@ -74,7 +63,7 @@ def register_graph_command(doctor: Any, typer: Any) -> None:
             help='Include strong/lazy edge counts in the text output.',
         ),
     ) -> None:
-        injector = scripts.load_injector(factory)
+        injector = as_dynamic(command_support.load_injector(factory))
         diagnostics = injector.diagnostics()
         if json_output:
             emit_json(diagnostics)

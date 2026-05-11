@@ -20,7 +20,7 @@ stable structured report metadata from the same source sections.
 
 ## What Changes
 
-- add one shared section-payload contract in `di_effect_tooling.cli.presentation`
+- add one shared section-payload contract in `di_effect_tooling.cli.reporting.presentation`
 - allow `emit_report(...)` to carry structured metadata in JSON mode while preserving plain-text
   stream output
 - update governed check-reporting helpers, MCP CLI report surfaces, and resource resolution output
@@ -54,13 +54,18 @@ None.
 
 ## Impact
 
-- `packages/di-effect-tooling/src/di_effect_tooling/cli/output.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/cli/presentation.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/cli/check_reporting.py`
-- `packages/di-effect-tooling/src/di_effect_tooling/mcp/cli.py`
+- `packages/di-effect-tooling/src/di_effect_tooling/cli/reporting/output.py`
+- `packages/di-effect-tooling/src/di_effect_tooling/cli/reporting/presentation.py`
+- `packages/di-effect-tooling/src/di_effect_tooling/cli/reporting/checks/report.py`
+- `packages/di-effect-tooling/src/di_effect_tooling/mcp/cli/__init__.py`
 - `packages/di-effect-cli/src/di_effect_cli/resources/commands.py`
 - `tests/unit/di_effect_tooling/test_output.py`
-- `tests/unit/di_effect_tooling/test_mcp_cli.py`
+- `tests/unit/di_effect_tooling/mcp/cli`
 - `tests/unit/di_effect_cli/test_resources_commands.py`
-- `tests/unit/scripts/test_check_module_dependency_contracts.py`
-- `tests/unit/scripts/test_check_usage_outputs.py`
+- Path:
+
+  ```text
+  tests/unit/di_effect_tooling/repo/policy/contracts/test_module_dependency_contracts.py
+  ```
+
+- `tests/unit/di_effect_tooling/test_output.py`

@@ -7,52 +7,53 @@
 import asyncio
 import contextvars
 import threading
+from typing import NoReturn
 
 import pytest
 
-import di_effect_core.scope.manager as scope_module
-from di_effect_core.exceptions.contract import ContractError
-from di_effect_core.exceptions.scope import InvalidScopeError
-from di_effect_core.keys import NameKey
-from di_effect_core.keys import TypeKey
+import di_effect_core.scope.runtime.active as scope_active_module
+from di_effect_core.exceptions.configuration.violation import ContractError
+from di_effect_core.exceptions.resolution.scope import InvalidScopeError
+from di_effect_core.keys.core import NameKey
+from di_effect_core.keys.core import TypeKey
 from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.scope import Scope
 from di_effect_core.scope.manager import ScopeManager
-from di_effect_core.scope.state import _dispose_instance
+from di_effect_core.scope.runtime.cleanup import dispose_scope_instance
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
 class Service:
-    def __init__(self):
+    def __init__(self) -> None:
         self.value = object()
 
 
 class Closable:
-    def __init__(self):
+    def __init__(self) -> None:
         self.closed = False
 
-    def close(self):
+    def close(self) -> None:
         self.closed = True
 
 
 class ExitResource:
-    def __init__(self):
+    def __init__(self) -> None:
         self.closed = False
 
-    def __exit__(self, exc_type, exc, tb):
+    def __exit__(self, exc_type: object, exc: object, tb: object) -> None:
         self.closed = True
 
 
 class ExitError:
-    def __exit__(self, exc_type, exc, tb):
+    def __exit__(self, exc_type: object, exc: object, tb: object) -> None:
         raise RuntimeError('boom')
 
 
 class CloseError:
-    def close(self):
+    def close(self) -> NoReturn:
         raise RuntimeError('boom')
 
 
@@ -61,7 +62,7 @@ class CloseError:
 # ============================================================================
 
 
-def test_contextvars_available():
+def test_contextvars_available() -> None:
     var = contextvars.ContextVar('scope_test')
     token = var.set('value')
     try:
@@ -70,7 +71,7 @@ def test_contextvars_available():
         var.reset(token)
 
 
-def test_request_scope_isolated():
+def test_request_scope_isolated() -> None:
     scope = ScopeManager(0)
     reg = Registration(factory=Service, scope=Scope.REQUEST, version=0)
     key = TypeKey(Service)
@@ -85,7 +86,7 @@ def test_request_scope_isolated():
         assert third is not first
 
 
-def test_session_scope_shared():
+def test_session_scope_shared() -> None:
     scope = ScopeManager(0)
     reg = Registration(factory=Service, scope=Scope.SESSION, version=0)
     key = TypeKey(Service)
@@ -101,7 +102,7 @@ def test_session_scope_shared():
         assert third is not first
 
 
-def test_scope_cleanup_calls_close():
+def test_scope_cleanup_calls_close() -> None:
     scope = ScopeManager(0)
     reg = Registration(factory=Closable, scope=Scope.REQUEST, version=0)
     key = TypeKey(Closable)
@@ -113,7 +114,7 @@ def test_scope_cleanup_calls_close():
     assert instance.closed is True
 
 
-def test_request_scope_bindings_available():
+def test_request_scope_bindings_available() -> None:
     value = object()
     with ScopeManager.enter_scope(config=value):
         current = ScopeManager.current()
@@ -121,17 +122,17 @@ def test_request_scope_bindings_available():
         assert current.get(NameKey('config')) is value
 
 
-def test_enter_scope_without_current_scope_dispose():
+def test_enter_scope_without_current_scope_dispose() -> None:
     with ScopeManager.enter_scope():
-        scope_module._current_request_scope.set(None)
+        scope_active_module.REQUEST_SCOPE_CONTEXT_VAR.set(None)
 
 
-def test_enter_session_without_current_scope_dispose():
+def test_enter_session_without_current_scope_dispose() -> None:
     with ScopeManager.enter_session():
-        scope_module._current_session_scope.set(None)
+        scope_active_module.SESSION_SCOPE_BINDING_VAR.set(None)
 
 
-def test_session_scope_bindings_available():
+def test_session_scope_bindings_available() -> None:
     value = object()
     with ScopeManager.enter_session(user=value):
         current = ScopeManager.current_session()
@@ -139,7 +140,7 @@ def test_session_scope_bindings_available():
         assert current.get(NameKey('user')) is value
 
 
-def test_scope_context_parent_lookup():
+def test_scope_context_parent_lookup() -> None:
     value = object()
     with ScopeManager.enter_scope(config=value), ScopeManager.enter_scope():
         current = ScopeManager.current()
@@ -147,7 +148,7 @@ def test_scope_context_parent_lookup():
         assert current.get(NameKey('config')) is value
 
 
-def test_scope_version_assert_and_update():
+def test_scope_version_assert_and_update() -> None:
     scope = ScopeManager(1)
     scope.assert_version(1)
     with pytest.raises(ContractError):
@@ -160,7 +161,7 @@ def test_scope_version_assert_and_update():
     scope.update_version(2)
 
 
-def test_scope_set_instance_requires_active_scope():
+def test_scope_set_instance_requires_active_scope() -> None:
     with pytest.raises(InvalidScopeError):
         ScopeManager.set_request_instance(NameKey('missing'), object())
     with pytest.raises(InvalidScopeError):
@@ -169,21 +170,21 @@ def test_scope_set_instance_requires_active_scope():
     assert ScopeManager.get_session_instance(NameKey('missing')) is None
 
 
-def test_scope_unknown_scope_raises():
+def test_scope_unknown_scope_raises() -> None:
     scope = ScopeManager(0)
     reg = Registration(factory=Service, scope=object(), version=0)
     with pytest.raises(InvalidScopeError):
         scope.get_instance(TypeKey(Service), reg, Service)
 
 
-def test_scope_get_instance_requires_active_scope():
+def test_scope_get_instance_requires_active_scope() -> None:
     scope = ScopeManager(0)
     reg_request = Registration(factory=Service, scope=Scope.REQUEST, version=0)
     reg_session = Registration(factory=Service, scope=Scope.SESSION, version=0)
     key = TypeKey(Service)
     created = []
 
-    def factory():
+    def factory() -> object:
         created.append(True)
         return Service()
 
@@ -194,7 +195,7 @@ def test_scope_get_instance_requires_active_scope():
     assert created == []
 
 
-def test_scope_singleton_with_lock():
+def test_scope_singleton_with_lock() -> None:
     scope = ScopeManager(0, lock=threading.RLock())
     reg = Registration(factory=Service, scope=Scope.SINGLETON, version=0)
     key = TypeKey(Service)
@@ -204,7 +205,7 @@ def test_scope_singleton_with_lock():
     assert first is second
 
 
-def test_scope_request_and_session_with_lock():
+def test_scope_request_and_session_with_lock() -> None:
     key = TypeKey(Service)
 
     scope = ScopeManager(0, lock=threading.RLock())
@@ -221,12 +222,12 @@ def test_scope_request_and_session_with_lock():
         assert first is second
 
 
-def test_scope_clear_session_disposes_current():
+def test_scope_clear_session_disposes_current() -> None:
     class ClosableSession:
-        def __init__(self):
+        def __init__(self) -> None:
             self.closed = False
 
-        def close(self):
+        def close(self) -> None:
             self.closed = True
 
     with ScopeManager.enter_session():
@@ -236,7 +237,7 @@ def test_scope_clear_session_disposes_current():
         assert instance.closed is True
 
 
-def test_scope_clear_session_token_disposes_instances():
+def test_scope_clear_session_token_disposes_instances() -> None:
     token = ScopeManager.new_session()
     instance = Closable()
 
@@ -247,7 +248,7 @@ def test_scope_clear_session_token_disposes_instances():
     assert instance.closed is True
 
 
-def test_scope_dispose_exit_and_close_errors():
+def test_scope_dispose_exit_and_close_errors() -> None:
     with ScopeManager.enter_scope():
         resource = ExitResource()
         ScopeManager.set_request_instance(NameKey('resource'), resource)
@@ -257,21 +258,21 @@ def test_scope_dispose_exit_and_close_errors():
         ScopeManager.set_request_instance(NameKey('resource'), ExitError())
 
     with pytest.raises(ContractError):
-        _dispose_instance(CloseError())
+        dispose_scope_instance(CloseError())
 
 
-def test_scope_singleton_lock_short_circuit():
+def test_scope_singleton_lock_short_circuit() -> None:
     key = TypeKey(Service)
     instance = Service()
 
     scope = ScopeManager(0)
 
     class FakeLock:
-        def __enter__(self):
+        def __enter__(self) -> object:
             scope._singletons = scope._singletons.set(key, instance)
             return self
 
-        def __exit__(self, *_args):
+        def __exit__(self, *_args: object) -> object:
             return None
 
     scope._lock = FakeLock()
@@ -280,18 +281,18 @@ def test_scope_singleton_lock_short_circuit():
     assert result is instance
 
 
-def test_scope_request_lock_short_circuit():
+def test_scope_request_lock_short_circuit() -> None:
     key = TypeKey(Service)
     instance = Service()
 
     scope = ScopeManager(0)
 
     class FakeLock:
-        def __enter__(self):
+        def __enter__(self) -> object:
             ScopeManager.set_request_instance(key, instance)
             return self
 
-        def __exit__(self, *_args):
+        def __exit__(self, *_args: object) -> object:
             return None
 
     scope._lock = FakeLock()
@@ -301,18 +302,18 @@ def test_scope_request_lock_short_circuit():
         assert result is instance
 
 
-def test_scope_session_lock_short_circuit():
+def test_scope_session_lock_short_circuit() -> None:
     key = TypeKey(Service)
     instance = Service()
 
     scope = ScopeManager(0)
 
     class FakeLock:
-        def __enter__(self):
+        def __enter__(self) -> object:
             ScopeManager.set_session_instance(key, instance)
             return self
 
-        def __exit__(self, *_args):
+        def __exit__(self, *_args: object) -> object:
             return None
 
     scope._lock = FakeLock()
@@ -323,12 +324,12 @@ def test_scope_session_lock_short_circuit():
 
 
 @pytest.mark.asyncio
-async def test_scope_get_instance_async_for_scopes():
+async def test_scope_get_instance_async_for_scopes() -> None:
     lock = asyncio.Lock()
     scope = ScopeManager(0, lock=lock)
     key = TypeKey(Service)
 
-    async def create_service():
+    async def create_service() -> object:
         return Service()
 
     reg_singleton = Registration(factory=Service, scope=Scope.SINGLETON, version=0)
@@ -354,11 +355,11 @@ async def test_scope_get_instance_async_for_scopes():
 
 
 @pytest.mark.asyncio
-async def test_scope_get_instance_async_without_lock():
+async def test_scope_get_instance_async_without_lock() -> None:
     scope = ScopeManager(0, lock=None)
     key = TypeKey(Service)
 
-    async def create_service():
+    async def create_service() -> object:
         return Service()
 
     reg_singleton = Registration(factory=Service, scope=Scope.SINGLETON, version=0)
@@ -380,14 +381,14 @@ async def test_scope_get_instance_async_without_lock():
 
 
 @pytest.mark.asyncio
-async def test_scope_get_instance_async_requires_active_scope():
+async def test_scope_get_instance_async_requires_active_scope() -> None:
     scope = ScopeManager(0)
     reg_request = Registration(factory=Service, scope=Scope.REQUEST, version=0)
     reg_session = Registration(factory=Service, scope=Scope.SESSION, version=0)
     key = TypeKey(Service)
     created = []
 
-    async def create_instance():
+    async def create_instance() -> object:
         created.append(True)
         return Service()
 
@@ -399,24 +400,24 @@ async def test_scope_get_instance_async_requires_active_scope():
 
 
 @pytest.mark.asyncio
-async def test_scope_get_instance_async_lock_short_circuit():
+async def test_scope_get_instance_async_lock_short_circuit() -> None:
     key = TypeKey(Service)
     instance = Service()
 
     scope = ScopeManager(0)
 
     class AsyncLock:
-        async def __aenter__(self):
+        async def __aenter__(self) -> object:
             scope._singletons = scope._singletons.set(key, instance)
             return self
 
-        async def __aexit__(self, *_args):
+        async def __aexit__(self, *_args: object) -> object:
             return None
 
     scope._lock = AsyncLock()
     reg = Registration(factory=Service, scope=Scope.SINGLETON, version=0)
 
-    async def create_instance():
+    async def create_instance() -> NoReturn:
         raise RuntimeError('boom')
 
     result = await scope.get_instance_async(key, reg, create_instance)
@@ -424,23 +425,23 @@ async def test_scope_get_instance_async_lock_short_circuit():
 
 
 @pytest.mark.asyncio
-async def test_scope_get_instance_async_request_lock_short_circuit():
+async def test_scope_get_instance_async_request_lock_short_circuit() -> None:
     key = TypeKey(Service)
     instance = Service()
     scope = ScopeManager(0)
 
     class AsyncLock:
-        async def __aenter__(self):
+        async def __aenter__(self) -> object:
             ScopeManager.set_request_instance(key, instance)
             return self
 
-        async def __aexit__(self, *_args):
+        async def __aexit__(self, *_args: object) -> object:
             return None
 
     scope._lock = AsyncLock()
     reg = Registration(factory=Service, scope=Scope.REQUEST, version=0)
 
-    async def create_instance():
+    async def create_instance() -> NoReturn:
         raise RuntimeError('boom')
 
     with ScopeManager.enter_scope():
@@ -449,23 +450,23 @@ async def test_scope_get_instance_async_request_lock_short_circuit():
 
 
 @pytest.mark.asyncio
-async def test_scope_get_instance_async_session_lock_short_circuit():
+async def test_scope_get_instance_async_session_lock_short_circuit() -> None:
     key = TypeKey(Service)
     instance = Service()
     scope = ScopeManager(0)
 
     class AsyncLock:
-        async def __aenter__(self):
+        async def __aenter__(self) -> object:
             ScopeManager.set_session_instance(key, instance)
             return self
 
-        async def __aexit__(self, *_args):
+        async def __aexit__(self, *_args: object) -> object:
             return None
 
     scope._lock = AsyncLock()
     reg = Registration(factory=Service, scope=Scope.SESSION, version=0)
 
-    async def create_instance():
+    async def create_instance() -> NoReturn:
         raise RuntimeError('boom')
 
     with ScopeManager.enter_session():
@@ -474,12 +475,12 @@ async def test_scope_get_instance_async_session_lock_short_circuit():
 
 
 @pytest.mark.asyncio
-async def test_scope_get_instance_async_unknown_scope():
+async def test_scope_get_instance_async_unknown_scope() -> None:
     scope = ScopeManager(0)
     reg = Registration(factory=Service, scope=object(), version=0)
     key = TypeKey(Service)
 
-    async def create_instance():
+    async def create_instance() -> object:
         return Service()
 
     with pytest.raises(InvalidScopeError):

@@ -3,7 +3,6 @@ owner_object = "agent-coordination"
 primary_invariant = "standardized agent heartbeats and observability streams"
 routing_question = "Does the change involve agent liveness, pulses, or telemetry?"
 decision_axes = ["lifecycle", "surface", "consumer"]
-aliases = []
 
 [recommended_facets]
 lifecycle = ["activation", "implementation", "validation", "runtime"]

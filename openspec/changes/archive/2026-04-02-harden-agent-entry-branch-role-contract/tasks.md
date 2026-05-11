@@ -27,15 +27,15 @@
 - [x] 1.1 Elevate local-only branch-role guidance into the tracked agent entrypoints.
 - [x] 1.2 Extend thin host adapters so they mirror the same branch-role contract instead of
   reintroducing a weaker workflow dialect.
-- [x] 1.3 Update contributor-facing docs so remote review is described as `submit/*` materialization,
-  not direct publication of `task/*` or `integration/*`.
+- [x] 1.3 Update contributor-facing docs so remote review is described as `submit/*`
+  materialization, not direct publication of `task/*` or `integration/*`.
 
 ---
 
 ## Validation
 
-- [x] 2.1 Make the agent-guide contract check whitespace-tolerant so wrapped Markdown still satisfies
-  the same semantic marker contract.
+- [x] 2.1 Make the agent-guide contract check whitespace-tolerant so wrapped Markdown still
+  satisfies the same semantic marker contract.
 - [x] 2.2 Run targeted contract and branch-promotion tests for the hardened guidance.
 
 ---

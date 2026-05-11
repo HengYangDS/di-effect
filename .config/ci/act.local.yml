@@ -13,4 +13,4 @@ jobs:
       with:
         python-version: "3.12"
     - name: Run fast CI pipeline
-      run: python -m scripts.run.run_ci_pipeline --mode fast
+      run: di-effect ci pipeline --mode fast

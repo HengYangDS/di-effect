@@ -18,7 +18,6 @@ ignored_prefixes = [
   "tests/",
   "docs/",
   "examples/",
-  "scripts/",
   "tools/",
   ".config/ci/",
   ".config/",

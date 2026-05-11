@@ -12,7 +12,9 @@ from di_effect_test.fixtures import HookRecorder
 # ============================================================================
 
 
-def test_fixtures_smoke(hooks, registry, graph, injector, hook_recorder):
+def test_fixtures_smoke(
+    hooks: object, registry: object, graph: object, injector: object, hook_recorder: object
+) -> None:
     assert hooks is not None
     assert registry is not None
     assert graph is not None
@@ -20,7 +22,7 @@ def test_fixtures_smoke(hooks, registry, graph, injector, hook_recorder):
     assert isinstance(hook_recorder, HookRecorder)
 
 
-def test_hook_recorder_collects_events():
+def test_hook_recorder_collects_events() -> None:
     recorder = HookRecorder()
     recorder.on_event(build_event('di.resolve.start', payload={'dependency': 'dep'}))
     recorder.on_event(build_event('di.resolve.end', payload={'dependency': 'dep'}))

@@ -10,77 +10,41 @@ Boundary: Pure helpers; no CLI registration or side effects.
 # ============================================================================
 
 import sys
-from typing import Any
 from typing import Iterable
 from typing import cast
 
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
-from di_effect_tooling.cli.runtime import typer
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'rich_print',
-    'progress',
-    'require_typer',
-]
+from di_effect_cli.presentation.dependencies import presentation_optional_dependency
+from di_effect_cli.presentation.registry import DEPENDENCY_RICH
+from di_effect_cli.presentation.registry import DEPENDENCY_TQDM
+from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_core.optional.core import OptionalDependency
+from di_effect_core.optional.core import optional_available
+from di_effect_tooling.cli.runtime_support.entrypoint import typer
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-_RICH = optional('rich')
-_TQDM = optional('tqdm')
+_RICH = presentation_optional_dependency(DEPENDENCY_RICH)
+_TQDM = presentation_optional_dependency(DEPENDENCY_TQDM)
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def rich_print(*args: Any, **kwargs: Any) -> None:
-    """Print using rich when available, falling back to typer echo.
-
-    Args:
-        *args (Any): Positional args to print.
-        **kwargs (Any): Keyword args forwarded to printer.
-    """
-    if optional_available(_RICH):
-        rich = _RICH.require('rich_print')
-        printer = getattr(rich, 'print', None)
-        if callable(printer):
-            printer(*args, **kwargs)
-            return
-    _echo(*args, **kwargs)
+def rich_print(*args: object, **kwargs: object) -> None:
+    """Print using rich when available, falling back to typer echo."""
+    _rich_print_with(_RICH, typer, *args, **kwargs)
 
 
-def progress(iterable: Iterable[Any], **kwargs: Any) -> Iterable[Any]:
-    """Wrap an iterable with tqdm when available.
-
-    Args:
-        iterable (Iterable[Any]): Items to iterate.
-        **kwargs (Any): tqdm options.
-
-    Returns:
-        Iterable[Any]: Wrapped iterable (tqdm when available).
-    """
-    if optional_available(_TQDM):
-        tqdm = _TQDM.require('progress')
-        return cast(Iterable[Any], tqdm.tqdm(iterable, **kwargs))
-    return iterable
+def progress(iterable: Iterable[object], **kwargs: object) -> Iterable[object]:
+    """Wrap an iterable with tqdm when available."""
+    return _progress_with(_TQDM, iterable, **kwargs)
 
 
-def require_typer(_feature: str = 'cli') -> Any:
-    """Return typer module.
-
-    Args:
-        _feature (str): Unused marker for parity.
-
-    Returns:
-        Any: Typer module.
-    """
+def require_typer(_feature: str = 'cli') -> DynamicValue:
+    """Return typer module."""
     return typer
 
 
@@ -89,22 +53,52 @@ def require_typer(_feature: str = 'cli') -> Any:
 # ============================================================================
 
 
-def _echo(*args: Any, **kwargs: Any) -> None:
-    """Echo to stdout/stderr without importing rich.
+def _echo(*args: object, **kwargs: object) -> None:
+    """Echo to stdout/stderr without importing rich."""
+    _echo_with_typer(typer, *args, **kwargs)
 
-    Args:
-        *args (Any): Positional args to print.
-        **kwargs (Any): Keyword args including `sep`, `end`, `file`.
-    """
-    sep = kwargs.pop('sep', ' ')
-    end = kwargs.pop('end', '\n')
+
+def _echo_with_typer(typer_module: DynamicValue, *args: object, **kwargs: object) -> None:
+    """Echo to stdout/stderr without importing rich."""
+    sep = str(kwargs.pop('sep', ' '))
+    end = str(kwargs.pop('end', '\n'))
     file = kwargs.pop('file', None)
     kwargs.pop('flush', None)
     message = sep.join(str(arg) for arg in args) + end
     if file is None:
-        typer.echo(message, nl=False, **kwargs)
+        typer_module.echo(message, nl=False, **kwargs)
         return
     if file is sys.stderr:
-        typer.echo(message, nl=False, err=True, **kwargs)
+        typer_module.echo(message, nl=False, err=True, **kwargs)
         return
-    file.write(message)
+    write = getattr(file, 'write', None)
+    if callable(write):
+        write(message)
+
+
+def _progress_with(
+    tqdm_optional: OptionalDependency,
+    iterable: Iterable[object],
+    **kwargs: object,
+) -> Iterable[object]:
+    """Apply the shared tqdm-backed progress implementation."""
+    if optional_available(tqdm_optional):
+        tqdm = tqdm_optional.require('progress')
+        return cast(Iterable[object], tqdm.tqdm(iterable, **kwargs))
+    return iterable
+
+
+def _rich_print_with(
+    rich_optional: OptionalDependency,
+    typer_module: DynamicValue,
+    *args: object,
+    **kwargs: object,
+) -> None:
+    """Apply the shared rich-backed print implementation."""
+    if optional_available(rich_optional):
+        rich = rich_optional.require('rich_print')
+        printer = getattr(rich, 'print', None)
+        if callable(printer):
+            printer(*args, **kwargs)
+            return
+    _echo_with_typer(typer_module, *args, **kwargs)

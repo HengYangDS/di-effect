@@ -11,40 +11,40 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 
 import contextvars
 import time
-from typing import Any
+from collections.abc import Sized
+from typing import Callable
+from typing import Dict
 from typing import Mapping
+from typing import MutableMapping
 from typing import Optional
 from typing import Tuple
 from typing import cast
 
-from di_effect_adapters.observability.manifest import PluginManifest
-from di_effect_core.exceptions.optional import DependencyError
-from di_effect_core.hooks import hookimpl
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
-
-# ============================================================================
-# Dependency Guard
-# ============================================================================
-
-_OTEL = optional('opentelemetry-api', import_path='opentelemetry')
-_OTEL_SDK = optional('opentelemetry-sdk', import_path='opentelemetry.sdk')
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'OpenTelemetryPlugin',
-]
+from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_core.events.envelope import EventEnvelope
+from di_effect_core.exceptions.resolution.optional import DependencyError
+from di_effect_core.hooks.core import hookimpl
+from di_effect_core.optional.core import optional_available
+from di_effect_observability.plugins.manifest import PluginManifest
+from di_effect_observability.runtime.integrations.dependencies import (
+    observability_optional_dependency,
+)
+from di_effect_observability.runtime.integrations.registry import DEPENDENCY_OPENTELEMETRY_API
+from di_effect_observability.runtime.integrations.registry import DEPENDENCY_OPENTELEMETRY_SDK
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-_OtelState = Tuple[Optional[Any], Optional[Any], Optional[Any], Optional[Any]]
-
-_OTEL_STATE = None  # type: Optional[_OtelState]
+_OTEL = observability_optional_dependency(DEPENDENCY_OPENTELEMETRY_API)
+_OTEL_SDK = observability_optional_dependency(DEPENDENCY_OPENTELEMETRY_SDK)
+_OtelState = Tuple[
+    Optional[DynamicValue],
+    Optional[DynamicValue],
+    Optional[DynamicValue],
+    Optional[DynamicValue],
+]
+_OTEL_STATE: Optional[_OtelState] = None
 
 # ============================================================================
 # Public API
@@ -60,24 +60,18 @@ class OpenTelemetryPlugin:
         slow_threshold_ms: float = 100.0,
         enabled: bool = True,
     ) -> None:
-        """Initialize the OpenTelemetry plugin.
-
-        Args:
-            service_name (str): Service name for telemetry.
-            slow_threshold_ms (float): Threshold for slow resolve metrics.
-            enabled (bool): Whether to enable the plugin.
-        """
+        """Initialize the OpenTelemetry plugin."""
         self.service_name = service_name
         self.slow_threshold_ms = slow_threshold_ms
         self.enabled = False
-        self._status_cls: Optional[Any] = None
-        self._status_code_cls: Optional[Any] = None
-        self.tracer: Optional[Any] = None
-        self.resolve_counter: Optional[Any] = None
-        self.resolve_duration: Optional[Any] = None
-        self.slow_resolve_counter: Optional[Any] = None
-        self.resolve_error_counter: Optional[Any] = None
-        self._handlers = {
+        self._status_cls: Optional[DynamicValue] = None
+        self._status_code_cls: Optional[DynamicValue] = None
+        self.tracer: Optional[DynamicValue] = None
+        self.resolve_counter: Optional[DynamicValue] = None
+        self.resolve_duration: Optional[DynamicValue] = None
+        self.slow_resolve_counter: Optional[DynamicValue] = None
+        self.resolve_error_counter: Optional[DynamicValue] = None
+        self._handlers: Dict[str, Callable[[EventEnvelope], None]] = {
             'di.resolve.start': self._handle_resolve_start,
             'di.resolve.end': self._handle_resolve_end,
             'di.resolve.error': self._handle_resolve_error,
@@ -115,12 +109,8 @@ class OpenTelemetryPlugin:
             self.resolve_error_counter = None
 
     @hookimpl
-    def on_event(self, event: Any) -> None:
-        """Handle hook events and emit telemetry.
-
-        Args:
-            event (Any): Hook event envelope to translate into telemetry.
-        """
+    def on_event(self, event: EventEnvelope) -> None:
+        """Handle hook events and emit telemetry."""
         if not self.enabled:
             return
         handler = self._handlers.get(event.name)
@@ -128,11 +118,7 @@ class OpenTelemetryPlugin:
             handler(event)
 
     def manifest(self) -> PluginManifest:
-        """Return plugin manifest metadata.
-
-        Returns:
-            PluginManifest: Plugin manifest metadata.
-        """
+        """Return plugin manifest metadata."""
         return PluginManifest(
             name='opentelemetry',
             plugin_type='observability',
@@ -153,17 +139,13 @@ class OpenTelemetryPlugin:
             ),
         )
 
-    def _handle_resolve_start(self, event: Any) -> None:
-        """Handle resolve-start events.
-
-        Args:
-            event (Any): Hook event envelope for resolve start.
-        """
+    def _handle_resolve_start(self, event: EventEnvelope) -> None:
+        """Handle resolve-start events."""
         tracer = self.tracer
         if tracer is None:
             return
         payload = event.payload
-        context = event.context
+        context = _event_context(event)
         label = payload.get('dependency')
         scope_name = payload.get('scope') or 'unknown'
         attributes = {
@@ -179,12 +161,8 @@ class OpenTelemetryPlugin:
         context['_otel_span'] = span
         context['_otel_start_time'] = time.perf_counter()
 
-    def _handle_resolve_end(self, event: Any) -> None:
-        """Handle resolve-end events.
-
-        Args:
-            event (Any): Hook event envelope for resolve completion.
-        """
+    def _handle_resolve_end(self, event: EventEnvelope) -> None:
+        """Handle resolve-end events."""
         status_cls = self._status_cls
         status_code_cls = self._status_code_cls
         if status_cls is None or status_code_cls is None:
@@ -195,9 +173,9 @@ class OpenTelemetryPlugin:
         if resolve_counter is None or resolve_duration is None or slow_resolve_counter is None:
             return
         payload = event.payload
-        context = event.context
-        duration_ms = payload.get('duration_ms')
-        span: Optional[Any] = context.get('_otel_span')
+        context = _event_context(event)
+        duration_ms = _payload_number(payload, 'duration_ms')
+        span = _optional_dynamic(context.get('_otel_span'))
         if span and duration_ms is not None:
             span.set_status(status_cls(status_code_cls.OK))
             span.set_attribute('di.duration_ms', duration_ms)
@@ -220,21 +198,17 @@ class OpenTelemetryPlugin:
                     },
                 )
 
-    def _handle_resolve_error(self, event: Any) -> None:
-        """Handle resolve-error events.
-
-        Args:
-            event (Any): Hook event envelope for resolve failure.
-        """
+    def _handle_resolve_error(self, event: EventEnvelope) -> None:
+        """Handle resolve-error events."""
         status_cls = self._status_cls
         status_code_cls = self._status_code_cls
         resolve_error_counter = self.resolve_error_counter
         if status_cls is None or status_code_cls is None or resolve_error_counter is None:
             return
         payload = event.payload
-        context = event.context
+        context = _event_context(event)
         error_message = payload.get('error')
-        span: Optional[Any] = context.get('_otel_span')
+        span = _optional_dynamic(context.get('_otel_span'))
         if not span:
             return
         span.set_status(status_cls(status_code_cls.ERROR, str(error_message)))
@@ -247,16 +221,12 @@ class OpenTelemetryPlugin:
         if label:
             resolve_error_counter.add(1, attributes={'di.dependency': label})
 
-    def _handle_computation_start(self, event: Any) -> None:
-        """Handle computation-start events.
-
-        Args:
-            event (Any): Hook event envelope for computation start.
-        """
+    def _handle_computation_start(self, event: EventEnvelope) -> None:
+        """Handle computation-start events."""
         tracer = self.tracer
         if tracer is None:
             return
-        context = event.context
+        context = _event_context(event)
         span = tracer.start_span(
             'di.computation',
             attributes=_merge_attributes(
@@ -264,41 +234,33 @@ class OpenTelemetryPlugin:
                 {'di.event_schema_version': event.schema_version},
             ),
         )
-        event.context['_otel_comp_span'] = span
+        context['_otel_comp_span'] = span
 
-    def _handle_computation_end(self, event: Any) -> None:
-        """Handle computation-end events.
-
-        Args:
-            event (Any): Hook event envelope for computation completion.
-        """
+    def _handle_computation_end(self, event: EventEnvelope) -> None:
+        """Handle computation-end events."""
         status_cls = self._status_cls
         status_code_cls = self._status_code_cls
         if status_cls is None or status_code_cls is None:
             return
         duration_ms = event.payload.get('duration_ms')
-        span: Optional[Any] = event.context.get('_otel_comp_span')
+        span = _optional_dynamic(event.context.get('_otel_comp_span'))
         if span and duration_ms is not None:
             span.set_status(status_cls(status_code_cls.OK))
             span.set_attribute('di.duration_ms', duration_ms)
             span.end()
 
-    def _handle_scope_enter(self, event: Any) -> None:
-        """Handle scope-enter events.
-
-        Args:
-            event (Any): Hook event envelope for scope entry.
-        """
+    def _handle_scope_enter(self, event: EventEnvelope) -> None:
+        """Handle scope-enter events."""
         tracer = self.tracer
         if tracer is None:
             return
         payload = event.payload
-        context = event.context
+        context = _event_context(event)
         scope_name = payload.get('scope') or 'unknown'
-        bindings = payload.get('bindings') or []
+        bindings = payload.get('bindings')
         attributes = {
             'di.scope': scope_name,
-            'di.bindings_count': len(bindings),
+            'di.bindings_count': len(bindings) if isinstance(bindings, Sized) else 0,
             'di.registry_version': context.get('registry_version'),
             'di.graph_version': context.get('graph_version'),
             'di.map_backend': _backend_label(context),
@@ -309,18 +271,14 @@ class OpenTelemetryPlugin:
         stack = _scope_span_stack.get()
         cast(Any, _scope_span_stack).set((*stack, span))
 
-    def _handle_scope_exit(self, event: Any) -> None:
-        """Handle scope-exit events.
-
-        Args:
-            event (Any): Hook event envelope for scope exit.
-        """
+    def _handle_scope_exit(self, event: EventEnvelope) -> None:
+        """Handle scope-exit events."""
         status_cls = self._status_cls
         status_code_cls = self._status_code_cls
         if status_cls is None or status_code_cls is None:
             return
         payload = event.payload
-        stats = payload.get('stats') or {}
+        stats = _payload_mapping(payload, 'stats')
         stack = _scope_span_stack.get()
         if not stack:
             return
@@ -342,12 +300,8 @@ class OpenTelemetryPlugin:
 
 
 def _load_otel() -> _OtelState:
-    """Load OpenTelemetry runtime handles.
-
-    Returns:
-        _OtelState: Cached OpenTelemetry metrics, trace, status, and status-code handles.
-    """
-    global _OTEL_STATE  # noqa: PLW0603 - module cache
+    """Load OpenTelemetry runtime handles."""
+    global _OTEL_STATE  # noqa: PLW0603
     if _OTEL_STATE is not None:
         return _OTEL_STATE
     try:
@@ -358,53 +312,64 @@ def _load_otel() -> _OtelState:
         otel = _OTEL.require('opentelemetry')
         _OTEL_SDK.require('opentelemetry-sdk')
         trace = otel.trace
-        cached = (otel.metrics, trace, trace.Status, trace.StatusCode)
+        cached = (
+            _optional_dynamic(otel.metrics),
+            _optional_dynamic(trace),
+            _optional_dynamic(trace.Status),
+            _optional_dynamic(trace.StatusCode),
+        )
     except (AttributeError, DependencyError, TypeError, ValueError):
         cached = (None, None, None, None)
     _OTEL_STATE = cached
     return cached
 
 
-def _backend_label(context: dict) -> str:
-    """Return backend label.
+def _optional_dynamic(value: object) -> Optional[DynamicValue]:
+    """Return a dynamic value unless the source is None."""
+    if value is None:
+        return None
+    return cast(DynamicValue, value)
 
-    Args:
-        context (dict): Event context mapping that may contain backend metadata.
 
-    Returns:
-        str: Selected backend label.
-    """
+def _event_context(event: EventEnvelope) -> MutableMapping[str, object]:
+    """Return the mutable hook context carried by core event envelopes."""
+    return cast(MutableMapping[str, object], event.context)
+
+
+def _backend_label(context: Mapping[str, object]) -> str:
+    """Return backend label."""
     info = context.get('backend.map')
-    if not isinstance(info, dict):
+    if not isinstance(info, Mapping):
         return 'unknown'
-    selected = info.get('selected') or 'unknown'
+    selected = cast(Mapping[str, object], info).get('selected') or 'unknown'
     return str(selected)
 
 
+def _payload_mapping(payload: Mapping[str, object], key: str) -> Mapping[str, object]:
+    """Return one mapping payload value."""
+    value = payload.get(key)
+    if isinstance(value, Mapping):
+        return cast(Mapping[str, object], value)
+    return {}
+
+
+def _payload_number(payload: Mapping[str, object], key: str) -> Optional[float]:
+    """Return one numeric payload value."""
+    value = payload.get(key)
+    if isinstance(value, (int, float)):
+        return float(value)
+    return None
+
+
 def _merge_attributes(base: Mapping[str, object], extra: Mapping[str, object]) -> dict:
-    """Merge telemetry attribute mappings.
-
-    Args:
-        base (Mapping[str, object]): Base attribute mapping.
-        extra (Mapping[str, object]): Extra attributes that should override base keys.
-
-    Returns:
-        dict: Merged telemetry attribute mapping.
-    """
+    """Merge telemetry attribute mappings."""
     merged = dict(base)
     merged.update(extra)
     return merged
 
 
 def _context_attributes(context: Mapping[str, object]) -> dict:
-    """Return context attributes.
-
-    Args:
-        context (Mapping[str, object]): Event context mapping.
-
-    Returns:
-        dict: Telemetry attributes derived from common context keys.
-    """
+    """Return context attributes."""
     attrs = {}
     for key in ('correlation_id', 'run_id', 'scope_id', 'trace_id', 'span_id'):
         value = context.get(key)
@@ -417,4 +382,9 @@ def _context_attributes(context: Mapping[str, object]) -> dict:
 # Module State
 # ============================================================================
 
-_scope_span_stack = contextvars.ContextVar('di_effect_scope_span_stack', default=())  # type: contextvars.ContextVar[Tuple[Any, ...]]
+_scope_span_stack: contextvars.ContextVar[Tuple[DynamicValue, ...]] = contextvars.ContextVar[
+    Tuple[DynamicValue, ...]
+](
+    'di_effect_scope_span_stack',
+    default=(),
+)

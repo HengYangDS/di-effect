@@ -58,8 +58,13 @@ changes or separately classified change units before implementation.
 - Affected code/tests:
 
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/layered_defaults_policy.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/internal_imports_policy.py`
-  - `scripts/checks/check_layered_defaults.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/contracts/imports`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/dependencies/assembly_contracts.py
+    ```
+
   - `tests/unit/di_effect_tooling/test_internal_imports_policy.py`
   - `rules/lint/baselines/ruff-strict-baseline.json`
   - `docs/operations/release/CHANGELOG.md`

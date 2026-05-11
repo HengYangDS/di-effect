@@ -3,8 +3,8 @@ message: Use '%s' instead of '%s'.
 ignorecase: true
 level: warning
 swap:
-  di effect: di-effect
-  run book: runbook
-  run-book: runbook
-  data base: database
-  merge owner: shared-file owner task
+  \bdi[ ]effect\b: di-effect
+  \brun[ ]book\b: runbook
+  \brun[-]book\b: runbook
+  \bdata[ ]base\b: database
+  \bmerge[ ]owner\b: shared-file owner task

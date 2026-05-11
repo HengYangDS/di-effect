@@ -6,12 +6,12 @@
 
 from pathlib import Path
 
-from di_effect_data.io_spec.files import file_sink
-from di_effect_data.io_spec.rdbms import rdbms_source
-from di_effect_data.pipeline.spec import PipelineSpec
-from di_effect_data.pipeline.steps import extract_step
-from di_effect_data.pipeline.steps import load_step
-from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.io.spec.database.rdbms.source import rdbms_source
+from di_effect_data.io.spec.file import file_sink
+from di_effect_data.pipeline.dsl.steps import extract_step
+from di_effect_data.pipeline.dsl.steps import load_step
+from di_effect_data.pipeline.dsl.steps import pipeline
+from di_effect_data.pipeline.spec.core import PipelineSpec
 from examples.quant_scenarios._minute_bars.constants import DB_FILENAME
 from examples.quant_scenarios._minute_bars.constants import DEFAULT_TRADE_DATE
 from examples.quant_scenarios._minute_bars.constants import FEATURE_CSV_NAME

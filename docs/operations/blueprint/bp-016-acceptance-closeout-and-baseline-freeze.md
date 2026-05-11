@@ -8,126 +8,148 @@ Date: 2026-04-14
 - **Status**: Active
 - **Last Updated**: 2026-03-27
 
-最后更新：2026-03-27
+## Conclusion
 
-## 结论
+The local-first decoupling blueprint `P0 -> P8` completed final acceptance.
 
-本地优先解耦蓝图 `P0 -> P8` 已完成终局验收。
+Final decision summary:
 
-终局判定结果：
-
-1. 通过：零残留门禁（活跃范围）全绿。
-1. 通过：主控可切换（YouTrack \<-> GitLab）且演练通过。
-1. 通过：可恢复性达标（checkpoint/handoff 新会话恢复锚点已生成）。
-1. 通过：关键门禁（DocOS/doc checks/policy fast）全绿。
-1. 通过：兼容 profile `gitlab-first` 已从活跃配置、检查脚本、单测退役。
-1. 通过：IDE 交互面统一到 PyCharm + VS Code + CLI，移除平台专属验收分支。
-
----
-
-## 验收范围与标准映射
-
-本次终局验收按
-[`bp-004-implementation-program-and-legacy-erasure.md`](./bp-004-implementation-program-and-legacy-erasure.md)
-中 `3.10 P8` 与 `9. 终局判定（硬性）` 执行。
-
-| 验收项     | 标准                                 | 结果 |
-| ---------- | ------------------------------------ | ---- |
-| 零残留     | 活跃面 legacy 残留清零并持续门禁     | 通过 |
-| 可切换     | 主控切换演练成功，无漂移阻塞         | 通过 |
-| 可恢复     | 新会话可依据 checkpoint/handoff 恢复 | 通过 |
-| 关键 gates | 文档治理 + 策略门禁 + 执行链路       | 通过 |
-| 兼容收口   | 移除 legacy profile 与硬编码旧入口   | 通过 |
+1. Passed: zero-residue gates are fully green on the active surface.
+1. Passed: the primary control path converged on `control_plane` authority with `gitlab` projection,
+   and the drill passed.
+1. Passed: recoverability meets the bar; new-session checkpoint and handoff recovery anchors exist.
+1. Passed: critical gates (`DocOS`, doc checks, `policy fast`) are fully green.
+1. Passed: the historical GitLab-primary compatibility profile has been retired from active
+   configuration, check scripts, and unit tests.
+1. Passed: the IDE interaction surface converged on PyCharm + VS Code + CLI and no platform-specific
+   acceptance branch remains.
 
 ---
 
-## 关键证据
+## Acceptance Scope and Standards Mapping
 
-### 工作控制面与切换能力
+This final acceptance follows [`bp-004-implementation-program-and-residue-erasure.md`][ref-1],
+section `3.10 P8` and section `9. Final Decision (Hard Gate)`.
 
-1. `var/artifacts/work_tracking/master_switch_drill/final.live.json`
-   当前 `status=pass`、`failed_count=0`。
-1. `var/artifacts/work_tracking/ops_cycle/w4_batch2.live.json`
-   当前 `summary.status=pass`、`summary.failed_count=0`。
-1. `var/artifacts/work_tracking/stability_window/w4_batch2.live.json`
-   当前 `summary.status=pass`、`summary.evaluated_runs=5`、`summary.peak_drift=0`。
-1. `var/artifacts/autonomy/cutover_stage_rollout_report.w4_batch2.rerun.json`
-   当前 `ok=true`、`failed_stages=0`（8 stages）。
+| Acceptance Item        | Standard                                                                     | Result |
+| ---------------------- | ---------------------------------------------------------------------------- | ------ |
+| Zero residue           | Active-surface historical residue stays at zero under gates                  | Pass   |
+| Switchability          | Primary-provider switching drill succeeds without drift                      | Pass   |
+| Recoverability         | A new session can resume from checkpoint / handoff                           | Pass   |
+| Critical gates         | Documentation governance + policy gates + execution chain                    | Pass   |
+| Compatibility closeout | Retired compatibility profile and hard-coded earlier entrypoints are removed | Pass   |
 
-### 可恢复性（新会话恢复锚点）
+---
+
+## Key Evidence
+
+### Work Control Plane and Switching Capability
+
+1. `var/artifacts/work_tracking/master_switch_drill/final.live.json` with `status=pass` and
+   `failed_count=0`.
+1. `var/artifacts/work_tracking/ops_cycle/w4_batch2.live.json` with `summary.status=pass` and
+   `summary.failed_count=0`.
+1. `var/artifacts/work_tracking/stability_window/w4_batch2.live.json` with `summary.status=pass`,
+   `summary.evaluated_runs=5`, and `summary.peak_drift=0`.
+1. `var/artifacts/autonomy/cutover_stage_rollout_report.w4_batch2.rerun.json` with `ok=true` and
+   `failed_stages=0` across 8 stages.
+
+### Recoverability Anchors for a New Session
 
 1. `var/evidence/rollout/checkpoints/20260320T052422Z-p8-final-acceptance.json`
 1. `var/evidence/rollout/handoffs/20260320T052422Z-p8-final-acceptance.md`
 
-### 零残留门禁
+### Zero-Residue Gates
 
-下列检查均已通过：
+The following checks passed:
 
-1. `python -m scripts.checks.check_no_shims_or_deprecated`
-1. `python -m scripts.checks.check_legacy_selector_residue`
-1. `python -m scripts.checks.check_opaque_stage_markers`
-1. `python -m scripts.checks.check_no_backup_artifacts`
-1. `python -m scripts.checks.check_active_legacy_terms`
-1. `python -m scripts.checks.check_non_semantic_naming`
+1. `di-effect repo check governance residue-boundary`
+1. `di-effect repo check governance phase-selector-residue`
+1. `di-effect repo check governance stage-markers`
+1. `di-effect repo check artifacts backup-residue`
+1. `di-effect repo check governance retired-terms`
+1. `di-effect repo check governance semantic-naming`
 
-### 文档治理（DocOS）
+### Documentation Governance (DocOS)
 
-1. `python -m scripts.run.run_docos_rollout --mode apply --from batch-00 --to batch-06 --continue-on-error`
-1. `python -m scripts.run.run_docos_rollout --mode check --from batch-00 --to batch-06 --continue-on-error`
-1. [`docs/_meta/registry.toml`](../../_meta/registry.toml) 已同步到 `updated = "2026-03-20"`。
-
----
-
-## 兼容收口结果
-
-已完成 `gitlab-first` 兼容 profile 退役：
-
-1. 从 [`.config/tooling/mcp/assembly.toml`](../../../.config/tooling/mcp/assembly.toml) 移除 `contract_profiles`、`profiles` 与 `gate.provider.foundation` 对应条目。
-1. 从 [`scripts/checks/check_policy_ssot_guard.py`](../../../scripts/checks/check_policy_ssot_guard.py) 移除硬编码 profile 字面量。
-1. 从 [`scripts/checks/check_work_tracking_provider_contract.py`](../../../scripts/checks/check_work_tracking_provider_contract.py) 移除 optional compatibility 约束。
-1. 相关单测已替换到 `agentic-team-gitlab` 主路径并通过回归。
+1. `di-effect docs release rollout --mode apply --from batch-00 --to batch-06 --continue-on-error`
+1. `di-effect docs release rollout --mode check --from batch-00 --to batch-06 --continue-on-error`
+1. [`docs/_meta/registry.toml`](../../_meta/registry.toml) was synchronized to
+   `updated = "2026-03-20"`.
 
 ---
 
-## 基线冻结
+## Compatibility Closeout Result
 
-冻结范围：
+The historical GitLab-primary compatibility profile has been retired:
 
-1. 主控路径：`youtrack`（single-master）+ `gitlab`（adapter/mirror）。
-1. GitLab 主路径 profile：`agentic-team-gitlab`。
-1. 文档治理主路径：DocOS `batch-00 -> batch-06`。
-1. 门禁主路径：`run_doc_checks_fast` + `run_policy --mode fast --changed-only` + 活跃范围 legacy/命名门禁。
-
-冻结后策略：
-
-1. 不再恢复 `gitlab-first` 兼容 profile（除非显式回滚决策）。
-1. 新增/变更脚本不得引入非语义命名与 legacy 术语回流。
-1. 验证入口改为“触发式”：问题触发、风险触发、重大变更触发时执行
-   `ops_cycle + stability_window + cutover_stage_rollout` 组合验收。
-
----
-
-## 收口说明
-
-本蓝图实施阶段视为完成，后续进入问题导向维护阶段：
-
-1. 触发式验证：仅在异常、风险或重大变更出现时执行链路验收脚本。
-1. 变更收敛：所有新增设计变更走常规 `openspec/changes/<slug>/` 流程，不再以迁移波次口径管理。
-1. 节奏文档冻结：`17/18/19` 保留为历史证据，不再扩展为新的目标体系。
-1. IDE 策略：不再维护平台专属例外状态，统一走同一主链路验收门禁。
+1. Removed the related `contract_profiles`, `profiles`, and `gate.provider.foundation` entries from
+   [`.config/tooling/mcp/assembly.toml`](../../../.config/tooling/mcp/assembly.toml).
+1. Removed hard-coded profile literals from
+   `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance`
+   `policy/authority/ssot.py` ([source][ref-2]).
+1. Removed optional compatibility constraints from
+   `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli`
+   `work_tracking/provider_contract.py` ([source][ref-3]).
+1. Replaced the related unit tests with the canonical policy-mapped primary path and passed
+   regression; the current mapped value is `agentic-team`.
 
 ---
 
-## 验收后回归记录（2026-03-24）
+## Baseline Freeze
 
-P8 验收于 2026-03-20 通过，但 2026-03-21 至 2026-03-24 期间的大规模文档治理重构
-（DocOS 重组、ADR 重命名、registry 再生成）引入门禁回归：
+Frozen scope:
 
-1. 664 个文件未提交，超出 autonomy budget。
-1. `run_policy` 因新增脚本违反 CLI 框架规范而失败。
-1. `run_doc_checks_fast` 因 CHANGELOG EOF 格式问题而失败。
+1. Primary control paths: `control_plane` (single master) + `gitlab` (adapter / projection).
+1. GitLab primary-path profile: the canonical policy-mapped profile, `agentic-team`.
+1. Documentation-governance primary path: DocOS `batch-00 -> batch-06`.
+1. Gate primary path:
+   `di-effect docs check fast + di-effect policy run --mode fast --working-tree-scope +
+   active-scope retired-term / naming gates`.
 
-已于 2026-03-24 修复并恢复全绿（详见 bp-008 门禁回归与修复记录）。
+Post-freeze policy:
 
-结论：P8 验收结论本身有效，回归由后续变更引入而非验收遗漏。
-后续大规模重构须遵守分批提交纪律以防止类似回归。
+1. Do not restore the retired GitLab-primary compatibility profile unless an explicit rollback
+   decision is made.
+1. New or changed scripts must not reintroduce non-semantic naming or retired-term residue.
+1. Validation becomes trigger-based: run the combined acceptance flow only on problem triggers, risk
+   triggers, or major-change triggers using `ops_cycle + stability_window + cutover_stage_rollout`.
+
+---
+
+## Closeout Notes
+
+This blueprint implementation phase is complete. The repository now moves into a problem-oriented
+maintenance phase:
+
+1. Trigger-based validation: run chain-acceptance scripts only when exceptions, risks, or major
+   changes occur.
+1. Change convergence: all new design changes now use the standard `openspec/changes/<slug>/`
+   process instead of migration-wave management.
+1. Cadence-document freeze: `17/18/19` remain historical evidence and are not expanded into a new
+   target system.
+1. IDE strategy: no more platform-specific exception state; all platforms pass through the same main
+   acceptance gates.
+
+---
+
+## Post-Acceptance Regression Record (2026-03-24)
+
+P8 acceptance passed on 2026-03-20, but a large documentation-governance refactor between 2026-03-21
+and 2026-03-24 introduced gate regressions:
+
+1. 664 files were left uncommitted, exceeding the autonomy budget.
+1. `di-effect policy run` failed because new scripts violated the CLI framework contract.
+1. `di-effect docs check fast` failed because of CHANGELOG EOF formatting issues.
+
+Those regressions were fixed on 2026-03-24 and the gates returned to green; see
+[`bp-008-execution-wave-status-and-next-batch.md`][ref-4] for the repair record.
+
+Conclusion: the P8 acceptance decision itself remains valid. The regressions were introduced by
+follow-up changes, not by a missed acceptance condition. Future large-scale refactors must follow
+batched-commit discipline to avoid the same failure mode.
+
+[ref-1]: ./bp-004-implementation-program-and-residue-erasure.md
+[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/authority/ssot.py
+[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/provider_contract.py
+[ref-4]: ./bp-008-execution-wave-status-and-next-batch.md

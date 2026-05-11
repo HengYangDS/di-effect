@@ -1,0 +1,6 @@
+# Sidecar metadata for python_portability_authority.toml
+owner = "architecture-committee"
+description = "Python portability authority policy."
+doc_type = "machine-policy"
+last_validated = "2026-04-01"
+schema_ref = "resources/schema/docos/policy-toml.schema.json"

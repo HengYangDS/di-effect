@@ -4,7 +4,8 @@
 
 ## Purpose
 
-Official OpenSpec CLI, schema, and template surfaces remain the semantic source of truth while repo-local lifecycle extensions stay additive.
+Official OpenSpec CLI, schema, and template surfaces remain the semantic source of truth while
+repo-local lifecycle extensions stay additive.
 
 ---
 
@@ -12,27 +13,35 @@ Official OpenSpec CLI, schema, and template surfaces remain the semantic source 
 
 ### Requirement: Official OpenSpec Surfaces Remain Primary
 
-Repository OpenSpec automation MUST treat the official OpenSpec CLI as the semantic source of truth, while repository-local checks, shared skills, templates, or closeout helpers may add policy validation, compatibility rules, workflow acceleration, or legacy-layout normalization without redefining artifact lifecycle, schema semantics, or folder semantics.
+Repository OpenSpec automation MUST treat the official OpenSpec CLI as the semantic source of truth,
+while repository-local checks, shared skills, templates, or closeout helpers may add policy
+validation, compatibility rules, workflow acceleration, or historical-layout normalization without
+redefining artifact lifecycle, schema semantics, or folder semantics.
 
 #### Scenario: Official authoring surfaces are used first
 
 - GIVEN a maintainer or agent needs artifact status or authoring instructions for a change
 - WHEN they operate the OpenSpec workflow
-- THEN they MUST use official surfaces such as `openspec status --change <slug> --json`, `openspec instructions <artifact> --change <slug> --json`, `openspec validate`, and `openspec archive`
+- THEN they MUST use official surfaces such as `openspec status --change <slug> --json`,
+  `openspec instructions <artifact> --change <slug> --json`, `openspec validate`, and
+  `openspec archive`
 - AND repo templates, tracked skills, or guidance extend rather than replace those commands
 
 #### Scenario: Official schema and template surfaces stay primary
 
-- GIVEN a maintainer needs to inspect schema resolution, schema validity, or template materialization for the tracked workflow
+- GIVEN a maintainer needs to inspect schema resolution, schema validity, or template
+  materialization for the tracked workflow
 - WHEN they operate the OpenSpec workflow
-- THEN they MUST use official surfaces such as `openspec schema which`, `openspec schema validate`, and `openspec templates --schema di-effect-spec-driven --json`
-- AND repo-local schema files and generation guidance MUST remain additive extensions rather than alternate schema authorities
+- THEN they MUST use official surfaces such as `openspec schema which`, `openspec schema validate`,
+  and `openspec templates --schema di-effect-spec-driven --json`
+- AND repo-local schema files and generation guidance MUST remain additive extensions rather than
+  alternate schema authorities
 
 #### Scenario: Repo-local OpenSpec checks stay additive
 
 - GIVEN a repo-local OpenSpec check or archive normalizer runs
 - WHEN it evaluates a change or archive folder
-- THEN it MUST validate repo-specific policy, compatibility, or legacy cleanup only
+- THEN it MUST validate repo-specific policy, compatibility, or residue cleanup only
 - AND it MUST NOT redefine active or archived semantics or invent alternate capability locations
 
 #### Scenario: Archived capability label conflicts with live taxonomy
@@ -40,4 +49,5 @@ Repository OpenSpec automation MUST treat the official OpenSpec CLI as the seman
 - GIVEN an archived change contains a capability label not present in [`openspec/specs/`](../)
 - WHEN taxonomy questions arise during maintenance
 - THEN [`openspec/specs/`](../) MUST remain the source of truth for the live taxonomy
-- AND the archived label is treated as historical evidence only unless the live registry declares an explicit alias
+- AND the archived label is treated as historical evidence only unless the live registry declares an
+  explicit alias

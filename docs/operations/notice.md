@@ -16,8 +16,8 @@ architecture and policy references in this repo.
 
 This SSOT is maintained in this repository. In this repo, use
 [RUN-01](../guides/reference/runbook-registry.md#policy--quality-gates) in
-[Runbook Registry](../guides/reference/runbook-registry.md) for the full gate
-set. Direct checks and SSOT tooling are registered as:
+[Runbook Registry](../guides/reference/runbook-registry.md) for the full gate set. Direct checks and
+SSOT tooling are registered as:
 
 - SSOT-01: doc anchors
 - SSOT-02: doc naming
@@ -25,12 +25,12 @@ set. Direct checks and SSOT tooling are registered as:
 - SSOT-04: Mermaid label lint
 - SSOT-05: superseded ADR references
 - SSOT-06: version history lint
-- SSOT-07: CJK scan
+- SSOT-07: language-boundary scan
 - SSOT-09: doc count check (drop `--check` to update)
 - SSOT-11: policy registry lint
 - SSOT-12: export policy registry JSON
 - SSOT-13: TypeVar import gate
-- SSOT-14: compat import gate
+- SSOT-14: portability import gate
 - SSOT-15: assembly dependency gate
 - SSOT-16: internal import gate
 - SSOT-17: BOM check
@@ -55,9 +55,9 @@ SSOT-26 expects a parser-stable metadata block immediately after each governed S
 
 Full authoring contract: [Document Metadata](../../rules/guidelines/metadata.md).
 
-Policy-aligned naming governance also runs through
-`python -m scripts.checks.check_non_semantic_naming`
-([`check_non_semantic_naming.py`](../../scripts/checks/check_non_semantic_naming.py)), which
-blocks unregistered series prefixes, unstable status tokens, and opaque naming shells from
-becoming new repo defaults while also rejecting stale or incomplete historical naming
-exceptions.
+Policy-aligned naming governance also runs through `di-effect repo check governance semantic-naming`
+([`semantic.py`][ref-1]), which blocks unregistered series prefixes, unstable status tokens, and
+opaque naming shells from becoming new repo defaults while also rejecting stale or incomplete
+historical naming exceptions.
+
+[ref-1]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/naming/semantic.py

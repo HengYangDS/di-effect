@@ -1,5 +1,5 @@
 {
-  "_comment": "Generated from packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json. Shared MCP config overlay for common tools (merge via di_effect_tooling.mcp install). Edit .config/tooling/mcp/catalog.toml and run scripts/sync/sync_mcp_pkgdata.py then scripts/sync/sync_mcp_examples.py.",
+  "_comment": "Generated from packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json. Shared MCP config overlay for common tools (merge through governed workspace MCP profile sync). Edit .config/tooling/mcp/catalog.toml and run di-effect workspace mcp sync-pkgdata then di-effect workspace mcp sync-examples.",
   "mcpServers": {
     "filesystem": {
       "command": "npx",

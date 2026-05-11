@@ -6,12 +6,12 @@
 
 The new compatibility-authority checker already rejects direct passthrough wrappers to canonical
 compatibility authorities, but it originally stopped at one function boundary. That left a narrow
-false-negative case where a module could keep a second alias that forwards to an allowlisted
-wrapper rather than directly to the canonical authority.
+false-negative case where a module could keep a second alias that forwards to an allowlisted wrapper
+rather than directly to the canonical authority.
 
 The current authoritative work also upgrades wrapper exceptions from bare strings to governed
-records with owner, reason, and expiry metadata, so the proof baseline can reject anonymous or
-stale residue instead of letting it persist indefinitely.
+records with owner, reason, and expiry metadata, so the proof baseline can reject anonymous or stale
+residue instead of letting it persist indefinitely.
 
 ---
 
@@ -42,8 +42,17 @@ stale residue instead of letting it persist indefinitely.
 - Repo-local extensions retained:
 
   - `.config/tooling/repo/compat_capability_authority.toml`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/compat_capability_authority_policy.py`
-  - `scripts/checks/check_compat_capability_authority.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/compat_capability_authority_policy.py
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/compat/capability_authority.py
+    ```
 
 - Rejected parallel workflow:
 
@@ -66,9 +75,8 @@ stale residue instead of letting it persist indefinitely.
 
 ## Risks / Trade-offs
 
-- More aggressive wrapper resolution could over-classify helper chains.
-  Mitigation: only same-module passthrough functions participate, and explicit allowlists still
-  remain available.
+- More aggressive wrapper resolution could over-classify helper chains. Mitigation: only same-module
+  passthrough functions participate, and explicit allowlists still remain available.
 
 ---
 

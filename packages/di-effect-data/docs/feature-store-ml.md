@@ -92,7 +92,7 @@ The Stage 5 feature store PoC demonstrates:
 - Data quality checks for features + training datasets.
 - Catalog + lineage visibility via data map snapshot.
 
-Example script: [`examples/advanced_production/feature_store.py`](../../../examples/advanced_production/feature_store.py).
+Example script: [`examples/advanced_production/feature_store.py`][ref-1].
 
 ---
 
@@ -122,3 +122,5 @@ Example script: [`examples/advanced_production/feature_store.py`](../../../examp
 
 - Feature store internals or model training frameworks.
 - Online serving architectures or model monitoring engines.
+
+[ref-1]: ../../../examples/advanced_production/feature_store.py

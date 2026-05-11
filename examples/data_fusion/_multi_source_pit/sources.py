@@ -9,25 +9,25 @@ from typing import Iterable
 from typing import List
 from typing import Tuple
 
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
-from di_effect_adapters.db.sql_builder import build_create_table_sql
-from di_effect_adapters.db.sql_builder import build_drop_table_sql
-from di_effect_adapters.db.sql_builder import build_insert_sql
+from di_effect_adapters.database.sql.builders.statements import build_create_table_sql
+from di_effect_adapters.database.sql.builders.statements import build_drop_table_sql
+from di_effect_adapters.database.sql.builders.statements import build_insert_sql
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import optional_available
 from examples.data_fusion._multi_source_pit.types import Row
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 FAKER = optional('faker')
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
-def _build_faker(seed: int = 42):
+def _build_faker(seed: int = 42) -> object:
     """Build faker."""
     if not optional_available(FAKER):
         return None

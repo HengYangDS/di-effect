@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_data.pipeline.steps import step
+from di_effect_data.pipeline.dsl.steps import step
 from examples.governance_and_quality._hotpath_monitoring.constants import DS_MINUTE_BASE
 from examples.governance_and_quality._hotpath_monitoring.constants import DS_MINUTE_PATCH
 from examples.governance_and_quality._hotpath_monitoring.constants import DS_MINUTE_RT

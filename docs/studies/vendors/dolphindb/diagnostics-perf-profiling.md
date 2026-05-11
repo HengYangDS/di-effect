@@ -54,7 +54,7 @@ Example metric table (align with DDB-14.01 in
 Notes:
 
 - Use the L1 baseline per DDB-07.05 in
-  [`poc-planning-acceptance-metrics.md`](poc-planning-acceptance-metrics.md) and the policy
-  budget shares to compute absolute values.
+  [`poc-planning-acceptance-metrics.md`](poc-planning-acceptance-metrics.md) and the policy budget
+  shares to compute absolute values.
 - Optimize only the bottleneck stage, not the whole chain.
 - Always re-run regression and keep rollback ready.

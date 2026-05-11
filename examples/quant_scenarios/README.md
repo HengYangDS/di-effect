@@ -55,7 +55,7 @@ quantitative finance problems.
 
 **Quant Use Case**: Calculate momentum, value, and quality factors for 5000 A-share stocks daily
 
-**Run**: `python -m examples.quant_scenarios.daily_factor_pipeline`
+**Run**: `di-effect repo workflow data-platform examples --include-e2e`
 
 **Architecture**:
 
@@ -197,7 +197,7 @@ def neutralize_factors(
 
 **Quant Use Case**: Generate minute-level bars for intraday alpha strategies
 
-**Run**: `python -m examples.quant_scenarios.minute_bars`
+**Run**: `di-effect repo workflow data-platform examples`
 
 **Algorithm**:
 
@@ -289,7 +289,7 @@ def aggregate_ticks_to_bars(ticks: List[Tick], window_seconds: int = 60) -> Minu
 
 **Quant Use Case**: Ultra-low-latency signals for market making and arbitrage
 
-**Run**: `python -m examples.quant_scenarios.tick_snapshot`
+**Run**: `di-effect repo workflow data-platform examples`
 
 **Market Data Structure**:
 
@@ -298,7 +298,7 @@ from datetime import datetime
 from typing import List
 from typing import Tuple
 
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import frozen
 
 
 @frozen
@@ -432,7 +432,7 @@ def detect_momentum_signal(
 
 **Quant Use Case**: Calculate value factors (P/E, P/B, ROE) without look-ahead bias
 
-**Run**: `python -m examples.quant_scenarios.fundamental_pit`
+**Run**: `di-effect repo workflow data-platform examples`
 
 **See**: Detailed documentation in [`cdc_and_pit/README.md`](../cdc_and_pit/README.md)
 
@@ -506,9 +506,9 @@ Learning focus:
 
 ### Prerequisites (Must Complete):
 
-- [`foundations/injector_basics.py`](../foundations/injector_basics.py) - Dependency injection
+- [`foundations/dependency_injection/injector_basics.py`][ref-1] - Dependency injection
 - [`dsl_and_pipelines/pipeline.py`](../dsl_and_pipelines/pipeline.py) - Pipeline DSL
-- [`data_ingestion/dolphindb_timeseries.py`](../data_ingestion/dolphindb_timeseries.py) -
+- [`data_ingestion/connectors/dolphindb.py`](../data_ingestion/connectors/dolphindb.py) -
   Time-series queries
 - [`cdc_and_pit/cdc_to_pit.py`](../cdc_and_pit/cdc_to_pit.py) - PIT semantics
 
@@ -794,8 +794,8 @@ backtest = BacktestEngine(
   data sources
 - [`orchestration/factor_scheduler.py`](../orchestration/factor_scheduler.py) - Production
   scheduling patterns
-- [`advanced_production/monitoring.py`](../advanced_production/monitoring.py) - Pipeline
-  monitoring and alerting
+- [`advanced_production/monitoring.py`](../advanced_production/monitoring.py) - Pipeline monitoring
+  and alerting
 
 ### Research Papers:
 
@@ -807,3 +807,5 @@ backtest = BacktestEngine(
 - **Critical Skills**: Production patterns used by institutional quant funds
 - **Next Steps**: Deploy to production with [`orchestration/`](../orchestration/README.md) and
   [`advanced_production/`](../advanced_production/README.md) patterns
+
+[ref-1]: ../foundations/dependency_injection/injector_basics.py

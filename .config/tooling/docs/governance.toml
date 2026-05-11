@@ -54,10 +54,10 @@ metadata_field = "Last Updated"
 metadata_required = false
 
 [signals.core]
-paths = ["packages/", "pyproject.toml", "docs/", "scripts/", "tools/"]
+paths = ["packages/", "pyproject.toml", "docs/", "tools/"]
 
 [signals.tooling]
-paths = [".pre-commit-config.yaml", ".config/lint/", "scripts/checks/", "scripts/docs/", "scripts/run/"]
+paths = [".pre-commit-config.yaml", ".config/lint/", "packages/di-effect-tooling/src/di_effect_tooling/repo/commands/", "packages/di-effect-tooling/src/di_effect_tooling/docs/"]
 
 [auto_blocks.status_metrics]
 doc_path = "docs/architecture/framework-overview.md"

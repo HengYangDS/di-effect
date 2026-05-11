@@ -20,10 +20,6 @@ pattern = "packages/di-effect-tooling/**"
 owners = ["tooling-team"]
 
 [[rules]]
-pattern = "scripts/**"
-owners = ["tooling-team"]
-
-[[rules]]
 pattern = ".config/**"
 owners = ["tooling-team"]
 

@@ -1,4 +1,4 @@
-"""Tests for di_effect_tooling.repo.slice_branch_materialization."""
+"""Tests for di_effect_tooling.repo.task_branch.materialization."""
 
 # ============================================================================
 # Imports
@@ -9,10 +9,10 @@ from pathlib import Path
 
 import pytest
 
-import di_effect_tooling.repo.slice_branch_materialization as module
+import di_effect_tooling.repo.task_branch.materialization as module
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -21,9 +21,8 @@ def _run_git(root: Path, *args: str, check: bool = True) -> subprocess.Completed
         ['git', *args],
         cwd=root,
         check=check,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
+        capture_output=True,
+        text=True,
     )
 
 

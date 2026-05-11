@@ -5,10 +5,10 @@ Date: 2026-04-14
 
 # Provider-Authority Acceptance Gate Catalog
 
-- **Status**: Transitional
+- **Status**: Archived
 - **Last Updated**: 2026-03-17
 - **Reference map**: [Planning Index](../README.md)
-- **Back**: [Enterprise Cutover Planning](README.md)
+- **Back**: [Enterprise Cutover Planning](../cutover/README.md)
 - **Owner**: Architecture Committee
 
 ## Purpose
@@ -22,8 +22,8 @@ including objective pass criteria, evidence requirements, and stop conditions.
 
 This gate catalog is kept for migration continuity. Authoritative gate baseline is:
 
-- [`bp-004-implementation-program-and-legacy-erasure.md`](../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
-- [`bp-007-w0-baseline-freeze-conflict-matrix.md`](../../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md)
+- [`bp-004-implementation-program-and-residue-erasure.md`][ref-1]
+- [`bp-007-w0-baseline-freeze-conflict-matrix.md`][ref-2]
 
 ---
 
@@ -39,7 +39,7 @@ This gate catalog is kept for migration continuity. Authoritative gate baseline 
 | `authority_lock`     | AL-G1   | GitLab single-master lock    | Single-master policy check output                           | Multiple masters are accepted                |
 | `authority_lock`     | AL-G2   | Adapter-only mode            | Adapter mode report for YouTrack/non-authoritative adapters | Adapter emits authoritative lifecycle writes |
 | `authority_lock`     | AL-G3   | Dual-master residue zero     | Sentinel report with zero unresolved findings               | Any unresolved dual-master finding           |
-| `authority_lock`     | AL-G4   | Legacy path cleanup          | Cleanup ledger and blocked command evidence                 | Legacy path remains writable                 |
+| `authority_lock`     | AL-G4   | Historical path cleanup      | Cleanup ledger and blocked command evidence                 | Historical path remains writable             |
 | `authority_lock`     | AL-G5   | Cutover recoverability       | Authority-lock checkpoint and handoff package               | Recovery requires hidden context             |
 | `authority_lock`     | AL-G6   | Summary schema validity      | Summary contract report for workflow lock evidence          | Missing or invalid lock schema in summaries  |
 
@@ -67,22 +67,18 @@ This gate catalog is kept for migration continuity. Authoritative gate baseline 
 
 ## Minimum Command Set
 
-Command sources:
-[`run_work_tracking_provider.py`](../../../scripts/run/run_work_tracking_provider.py),
-[`check_work_tracking_provider_contract.py`](../../../scripts/checks/check_work_tracking_provider_contract.py),
-[`run_agentic_workflow.py`](../../../scripts/run/run_agentic_workflow.py),
-[`check_agentic_workflow_summary_contract.py`](../../../scripts/checks/check_agentic_workflow_summary_contract.py),
-[`check_policy_ssot_guard.py`](../../../scripts/checks/check_policy_ssot_guard.py), and
-[`capture_rollout_checkpoint.py`](../../../scripts/ops/capture_rollout_checkpoint.py).
+Command sources: [`provider.py`][ref-3], [`provider_contract.py`][ref-4],
+[`run_agentic_workflow.py`][ref-5], [`workflow_summary.py`][ref-6], [`ssot.py`][ref-7], and
+[`capture_rollout_checkpoint.py`][ref-8].
 
 ```powershell
-python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready
-python -m scripts.checks.check_work_tracking_provider_contract
-python scripts/run/run_agentic_workflow.py --mcp-profile agentic-team-gitlab --work-provider gitlab --profile standard
-python scripts/checks/check_agentic_workflow_summary_contract.py
-python scripts/checks/check_policy_ssot_guard.py
-python scripts/ops/capture_rollout_checkpoint.py --stage provider_readiness --next-action "advance to authority_lock"
-python scripts/ops/capture_rollout_checkpoint.py --stage authority_lock --next-action "advance to runtime_enforcement"
+di-effect repo check runtime work-tracking provider-status --provider gitlab --mcp-profile agentic-team --allow-adapter-mode --require-ready
+di-effect repo check runtime work-tracking provider-contract
+di-effect repo workflow agentic --mcp-profile agentic-team --work-provider gitlab --allow-adapter-work-provider --profile standard
+di-effect control-plane check workflow-summary
+di-effect repo check governance policy-ssot
+di-effect repo governance report weekly --stage provider_readiness --next-action "advance to authority_lock"
+di-effect repo governance report weekly --stage authority_lock --next-action "advance to runtime_enforcement"
 ```
 
 ---
@@ -91,3 +87,12 @@ python scripts/ops/capture_rollout_checkpoint.py --stage authority_lock --next-a
 
 Provider-authority planning is execution-ready only when all gates have objective pass criteria,
 assigned owners, and reproducible evidence paths.
+
+[ref-1]: ../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
+[ref-2]: ../../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md
+[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime/cli/provider.py
+[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/provider_contract.py
+[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/agentic_workflow.py
+[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/runtime/workflow_summary.py
+[ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/authority/ssot.py
+[ref-8]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/artifacts/cycle.py

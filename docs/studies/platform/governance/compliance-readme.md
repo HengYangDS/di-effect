@@ -12,8 +12,9 @@ Date: 2026-04-14
 
 **Up:** [..](README.md)
 
-- **Last Updated**: 2026-02-20 **Category**: 07 - Compliance **Documents**: compliance-reconciliation.md,
-  compliance-export-compliance.md, compliance-backup-restore.md, compliance-streaming-ha.md, compliance-governance-kpis.md
+- **Last Updated**: 2026-02-20 **Category**: 07 - Compliance **Documents**:
+  compliance-reconciliation.md, compliance-export-compliance.md, compliance-backup-restore.md,
+  compliance-streaming-ha.md, compliance-governance-kpis.md
 
 Compliance standards, reconciliation procedures, and regulatory requirements.
 

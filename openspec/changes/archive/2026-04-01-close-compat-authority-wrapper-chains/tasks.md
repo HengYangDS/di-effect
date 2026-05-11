@@ -24,8 +24,8 @@
 ## Implementation
 
 - [x] 1.1 Refine the compatibility-authority checker to resolve same-module passthrough chains.
-- [x] 1.2 Record the retained `pmap` / `to_pmap` aliases as explicit policy exceptions with
-  renewal metadata and prefer `pmap` in touched call sites and docs.
+- [x] 1.2 Record the retained `pmap` / `to_pmap` aliases as explicit policy exceptions with renewal
+  metadata and prefer `pmap` in touched call sites and docs.
 
 ---
 

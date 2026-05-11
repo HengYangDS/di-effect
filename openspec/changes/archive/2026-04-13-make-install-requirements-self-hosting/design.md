@@ -21,7 +21,8 @@ That means this slice can be simpler than the previous bootstrap fix:
 
 **Goals:**
 
-- Make `scripts.env.install_requirements` runnable in a bare interpreter.
+- Make the bootstrap-safe requirements shell behind `di-effect env install` runnable in a bare
+  interpreter.
 - Preserve lock-first requirements resolution and installer behavior.
 - Prove the entrypoint no longer depends on `di_effect_tooling.cli`, `click`, or `typer`.
 
@@ -44,11 +45,17 @@ That means this slice can be simpler than the previous bootstrap fix:
 
   - `di_effect_tooling.repo.requirements_management` stays the canonical owner for requirements
     resolution and installation logic
-  - `scripts.env.install_requirements` remains the user-facing bootstrap entrypoint
+  - the bootstrap-safe requirements shell remains the repo-local wrapper behind the canonical
+    `di-effect env install` surface
 
 - Rejected parallel workflow:
 
-  - Copy the logic from `requirements_management.py` into `scripts/env/install_requirements.py`.
+  - Copy the logic from `requirements_management.py` into
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/runtime/installation.py
+    ```
+
     This was rejected because the package-level implementation is already bootstrap-safe and
     canonical.
 
@@ -63,11 +70,11 @@ That means this slice can be simpler than the previous bootstrap fix:
 
 - Replace Typer-based parsing with stdlib `argparse`.
 - Keep `run_cli(...)` as a compatibility-preserving Python surface for direct callers and tests.
-- Treat `--config`, `--config-section`, and `--log-json` as compatibility-only no-ops so legacy
+- Treat `--config`, `--config-section`, and `--log-json` as compatibility-only no-ops so historical
   invocations do not fail while bootstrap stays independent of the shared CLI runtime.
 - Remove compatibility-only script helpers once no tracked caller depends on them, and keep
-  requirements resolution / command-construction coverage at the package owner instead of at the
-  CLI shell.
+  requirements resolution / command-construction coverage at the package owner instead of at the CLI
+  shell.
 - Add a subprocess regression test that blocks `di_effect_tooling.cli`, `click`, and `typer`
   imports, then verifies the script still resolves the canonical dev requirements path.
 
@@ -85,7 +92,7 @@ That means this slice can be simpler than the previous bootstrap fix:
 
 ## Migration Plan
 
-- Rewrite `scripts.env.install_requirements` to stdlib parsing.
+- Rewrite the bootstrap-safe requirements shell behind `di-effect env install` to stdlib parsing.
 - Preserve delegation to `requirements_management`.
 - Add focused unit and subprocess regression coverage.
 - Validate OpenSpec artifacts, targeted pytest coverage, and direct bare-interpreter execution.
@@ -94,5 +101,5 @@ That means this slice can be simpler than the previous bootstrap fix:
 
 ## Open Questions
 
-- Whether `manage_host_env.py` should later adopt the same bootstrap-safe parser boundary. That is
+- Whether `manage_host_env.py` should adopt the same bootstrap-safe parser boundary. That is
   intentionally deferred.

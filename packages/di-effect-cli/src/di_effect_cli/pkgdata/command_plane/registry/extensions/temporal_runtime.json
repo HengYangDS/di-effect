@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/temporal_runtime.json",
+  "commands": [
+    {
+      "path": [
+        "repo",
+        "temporal",
+        "runtime"
+      ],
+      "module": "di_effect_tooling.repo.temporal_runtime.__main__",
+      "help": "Operate the governed Temporal runtime lifecycle.",
+      "prefix": [],
+      "example": "di-effect repo temporal runtime doctor --require-running --require-healthy"
+    },
+    {
+      "path": [
+        "repo",
+        "temporal",
+        "cycle"
+      ],
+      "module": "di_effect_tooling.repo.temporal_runtime.governance_cycle.__main__",
+      "help": "Materialize one Temporal governance cycle.",
+      "example": "di-effect repo temporal cycle --profile unattended"
+    },
+    {
+      "path": [
+        "repo",
+        "temporal",
+        "admin"
+      ],
+      "module": "di_effect_tooling.repo.temporal_runtime.admin.__main__",
+      "help": "Administer Temporal runtime schema and namespace.",
+      "prefix": [],
+      "example": "di-effect repo temporal admin create-namespace"
+    },
+    {
+      "path": [
+        "repo",
+        "temporal",
+        "schedules"
+      ],
+      "module": "di_effect_tooling.repo.temporal_runtime.schedules.__main__",
+      "help": "Reconcile governed Temporal schedules.",
+      "prefix": [],
+      "example": "di-effect repo temporal schedules doctor --require-present --require-active"
+    },
+    {
+      "path": [
+        "repo",
+        "temporal",
+        "worker"
+      ],
+      "module": "di_effect_tooling.repo.temporal_runtime.worker.__main__",
+      "help": "Materialize Temporal worker runtime evidence.",
+      "example": "di-effect repo temporal worker --heartbeat-seconds 30"
+    }
+  ]
+}

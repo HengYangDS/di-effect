@@ -8,12 +8,13 @@ development manifest.
 
 ## Role
 
-- **Role**: Generated outputs by default; tracked CI-only constraint overlays are the exception.
-- **Consumers**: [Environment Setup](../../packages/di-effect-tooling/docs/runbook-registry.md#environment-setup)
-  ([ENV-03](../../packages/di-effect-tooling/docs/runbook-registry.md#environment-setup),
-  [ENV-04](../../packages/di-effect-tooling/docs/runbook-registry.md#environment-setup),
-  [ENV-17](../../packages/di-effect-tooling/docs/runbook-registry.md#environment-setup),
-  [ENV-18](../../packages/di-effect-tooling/docs/runbook-registry.md#environment-setup))
+- **Role**: Generated outputs (do not edit by hand).
+- **Consumers**:
+  [Environment Setup](../../docs/guides/reference/runbook-registry.md#environment-setup)
+  ([ENV-03](../../docs/guides/reference/runbook-registry.md),
+  [ENV-04](../../docs/guides/reference/runbook-registry.md),
+  [ENV-17](../../docs/guides/reference/runbook-registry.md),
+  [ENV-18](../../docs/guides/reference/runbook-registry.md))
 
   - CI install steps.
 
@@ -24,44 +25,38 @@ development manifest.
 - [`requirements-dev.txt`](requirements-dev.txt): dev requirements
   ([RUN-61](../../packages/di-effect-tooling/docs/runbook-registry.md#dependency--tooling-sync)).
 - [`requirements-dev.lock`](requirements-dev.lock): dev lockfile
-  ([RUN-72](../../packages/di-effect-tooling/docs/runbook-registry-justfile-and-ci.md#justfile-shortcuts)).
-- [`requirements-gitlab-python-compat-aarch64.txt`](requirements-gitlab-python-compat-aarch64.txt):
-  tracked GitLab arm64 Python 3.7/3.8 constraint overlay for wheel-backed compat bootstrap.
-- [`requirements-optional-pydantic1.txt`](requirements-optional-pydantic1.txt): optional
-  pydantic\<2
-  ([RUN-63](../../packages/di-effect-tooling/docs/runbook-registry.md#dependency--tooling-sync)).
+  ([RUN-72][ref-1]).
+- [`requirements-optional-pydantic1.txt`](requirements-optional-pydantic1.txt): optional pydantic\<2
+  ([RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
 - [`requirements-optional-pydantic1.lock`](requirements-optional-pydantic1.lock): optional
   pydantic\<2 lockfile
-  ([RUN-72](../../packages/di-effect-tooling/docs/runbook-registry-justfile-and-ci.md#justfile-shortcuts)).
-- [`requirements-optional-pydantic2.txt`](requirements-optional-pydantic2.txt): optional
-  pydantic>=2 base (AI/LLM)
-  ([RUN-63](../../packages/di-effect-tooling/docs/runbook-registry.md#dependency--tooling-sync)).
+  ([RUN-72][ref-2]).
+- [`requirements-optional-pydantic2.txt`](requirements-optional-pydantic2.txt): optional pydantic>=2
+  base (AI/LLM)
+  ([RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
 - [`requirements-optional-pydantic2.lock`](requirements-optional-pydantic2.lock): optional
   pydantic>=2 base lockfile
-  ([RUN-72](../../packages/di-effect-tooling/docs/runbook-registry-justfile-and-ci.md#justfile-shortcuts)).
-- [`requirements-optional-pydantic2-orchestration.txt`](requirements-optional-pydantic2-orchestration.txt):
+  ([RUN-72][ref-3]).
+- [`requirements-optional-pydantic2-orchestration.txt`][ref-4]:
   airflow/dagster/prefect
-  ([RUN-63](../../packages/di-effect-tooling/docs/runbook-registry.md#dependency--tooling-sync)).
-- [`requirements-optional-pydantic2-orchestration.lock`](requirements-optional-pydantic2-orchestration.lock):
+  ([RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
+- [`requirements-optional-pydantic2-orchestration.lock`][ref-5]:
   orchestration lockfile
-  ([RUN-72](../../packages/di-effect-tooling/docs/runbook-registry-justfile-and-ci.md#justfile-shortcuts)).
-- [`requirements-optional-pydantic2-governance.txt`](requirements-optional-pydantic2-governance.txt):
-  datahub
-  ([RUN-63](../../packages/di-effect-tooling/docs/runbook-registry.md#dependency--tooling-sync)).
-- [`requirements-optional-pydantic2-governance.lock`](requirements-optional-pydantic2-governance.lock):
+  ([RUN-72][ref-6]).
+- [`requirements-optional-pydantic2-governance.txt`][ref-7]:
+  datahub ([RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
+- [`requirements-optional-pydantic2-governance.lock`][ref-8]:
   governance lockfile
-  ([RUN-72](../../packages/di-effect-tooling/docs/runbook-registry-justfile-and-ci.md#justfile-shortcuts)).
+  ([RUN-72][ref-9]).
 - [`requirements-optional-pydantic2-db.txt`](requirements-optional-pydantic2-db.txt): dolphindb
-  ([RUN-63](../../packages/di-effect-tooling/docs/runbook-registry.md#dependency--tooling-sync)).
-- [`requirements-optional-pydantic2-db.lock`](requirements-optional-pydantic2-db.lock): db
-  lockfile
-  ([RUN-72](../../packages/di-effect-tooling/docs/runbook-registry-justfile-and-ci.md#justfile-shortcuts)).
-- [`requirements-optional-pydantic2-dataeng.txt`](requirements-optional-pydantic2-dataeng.txt):
-  soda
-  ([RUN-63](../../packages/di-effect-tooling/docs/runbook-registry.md#dependency--tooling-sync)).
-- [`requirements-optional-pydantic2-dataeng.lock`](requirements-optional-pydantic2-dataeng.lock):
+  ([RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
+- [`requirements-optional-pydantic2-db.lock`](requirements-optional-pydantic2-db.lock): db lockfile
+  ([RUN-72][ref-10]).
+- [`requirements-optional-pydantic2-dataeng.txt`](requirements-optional-pydantic2-dataeng.txt): soda
+  ([RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
+- [`requirements-optional-pydantic2-dataeng.lock`][ref-11]:
   dataeng lockfile
-  ([RUN-72](../../packages/di-effect-tooling/docs/runbook-registry-justfile-and-ci.md#justfile-shortcuts)).
+  ([RUN-72][ref-12]).
 
 ---
 
@@ -73,8 +68,8 @@ development manifest.
 - `requirements-gitlab-python-compat-aarch64.txt` is a tracked CI bootstrap overlay, not a generated
   manifest, because it constrains only the hosted GitLab arm64 legacy compat lanes.
 - `.lock` files are pinned with the repo lock tooling
-  ([RUN-72](../../packages/di-effect-tooling/docs/runbook-registry-justfile-and-ci.md#justfile-shortcuts),
-  [RUN-73](../../packages/di-effect-tooling/docs/runbook-registry-justfile-and-ci.md#justfile-shortcuts)).
+  ([RUN-72][ref-13],
+  [RUN-73][ref-14]).
 - Lock compilation uses `uv pip compile --universal --no-strip-markers` to keep a single lock
   portable across Windows/Linux/macOS while preserving platform markers.
 
@@ -91,3 +86,18 @@ development manifest.
 - The dataeng profile (soda) is limited to Python >=3.9,\<3.12 because `dask-sql` wheels are
   unavailable for Python 3.12 on Windows. The py312 dataeng lock includes only shared constraints;
   recompile with a supported Python (3.9-3.11) to pin soda dependencies for supported versions.
+
+[ref-1]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
+[ref-2]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
+[ref-3]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
+[ref-4]: requirements-optional-pydantic2-orchestration.txt
+[ref-5]: requirements-optional-pydantic2-orchestration.lock
+[ref-6]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
+[ref-7]: requirements-optional-pydantic2-governance.txt
+[ref-8]: requirements-optional-pydantic2-governance.lock
+[ref-9]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
+[ref-10]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
+[ref-11]: requirements-optional-pydantic2-dataeng.lock
+[ref-12]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
+[ref-13]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
+[ref-14]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts

@@ -15,7 +15,7 @@ Date: 2026-04-14
 ## DDB-10.03 Release and Change Management
 
 - Verify compatibility levels and change lists pre-upgrade.
-- Regression-test critical scripts.
+- Regression-test critical `di-effect ...` command-plane entries.
 - Use canary releases for production upgrades.
 
 ### DDB-10.03.01 Production change gate template
@@ -32,4 +32,6 @@ Notes:
 - High-impact changes include lineage diff and impact scope.
 - Gate rules align with runbook to avoid double standards.
 - Metadata keys in the gate table are registered in SSOT (Policy DSL - Metadata Keys in
-  [`appendix.md#policy-dsl---metadata-keys`](../../../guides/data-platform/appendix.md#policy-dsl---metadata-keys)).
+  [`appendix.md#policy-dsl---metadata-keys`][ref-1]).
+
+[ref-1]: ../../../guides/data-platform/appendix.md#policy-dsl---metadata-keys

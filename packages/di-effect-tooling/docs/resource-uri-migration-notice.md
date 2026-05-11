@@ -9,7 +9,7 @@ Back: [Guides - Reference](README.md)
 ## Purpose
 
 - Standardize script references on `resource.uri` and resource packs.
-- Remove ambiguity from legacy SQL/DDB path metadata keys.
+- Remove ambiguity from older SQL/DDB path metadata keys.
 - Keep CI policy checks deterministic and auditable.
 
 ---
@@ -17,40 +17,40 @@ Back: [Guides - Reference](README.md)
 ## What Changed
 
 - Resource URIs are the primary script locator (`res://<pack>/<path>@<version>`).
-- CI enforces a script-literal gate to prevent legacy path keys and hard-coded script paths.
+- CI enforces a command-literal gate to prevent older path keys and hard-coded code artifact paths.
 - Resource packs + registry/lock are the canonical source of script files.
 
 ---
 
 ## Required Actions
 
-1. Identify pipelines still using legacy SQL/DDB path metadata keys.
-1. Register scripts in resource packs and map them to `resource.uri`.
+1. Identify pipelines still using older SQL/DDB path metadata keys.
+1. Register code artifacts in resource packs and map them to `resource.uri`.
 1. Set `resource.type` to `sql` or `ddb` in step metadata.
 1. Keep `sql.params` / `ddb.params` unchanged; only the script locator moves.
 1. Validate locally with:
 
-- `python -m scripts.checks.check_script_literals`
-- `python -m scripts.run.run_policy`
+- `di-effect repo check policy command-literals`
+- `di-effect policy run`
 
 ---
 
 ## Quick Validation
 
 ```bash
-python -m scripts.checks.check_script_literals
-python -m scripts.run.run_policy
+di-effect repo check policy command-literals
+di-effect policy run
 ```
 
 ---
 
 ## FAQ
 
-**Q: Why is the legacy path approach blocked in CI?** A: It is ambiguous across packs and
+**Q: Why is the older path approach blocked in CI?** A: It is ambiguous across packs and
 environments; `resource.uri` resolves deterministically through registry + lock.
 
-**Q: Can I use local files while migrating?** A: Use resource packs for committed scripts. Local
-file paths are for development only and should not be relied on in CI.
+**Q: Can I use local files while migrating?** A: Use resource packs for committed repo automation.
+Local file paths are for development only and should not be relied on in CI.
 
 **Q: What should I do if a URI is missing?** A: Register the script in the pack, update the
 registry/lock, then re-run policy.
@@ -59,6 +59,7 @@ registry/lock, then re-run policy.
 
 ## References
 
-- [`openspec/changes/archive/2026-02-25-resource-uri-migration/proposal.md`](../../../openspec/changes/archive/2026-02-25-resource-uri-migration/proposal.md)
 - [`docs/guides/data-platform/metadata-policy.md`](../data-platform/metadata-policy.md)
-- [`docs/guides/data-platform/connectors/sql-and-dolphindb.md`](../data-platform/connectors/sql-and-dolphindb.md)
+- [`docs/guides/data-platform/connectors/sql-and-dolphindb.md`][ref-1]
+
+[ref-1]: ../data-platform/connectors/sql-and-dolphindb.md

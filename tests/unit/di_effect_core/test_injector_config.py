@@ -11,7 +11,7 @@ from di_effect_core.injector.config import DIConfig
 # ============================================================================
 
 
-def test_di_config_to_dict():
+def test_di_config_to_dict() -> None:
     config = DIConfig(
         auto_compile=False,
         compile_threshold=5,

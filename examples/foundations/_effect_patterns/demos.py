@@ -4,15 +4,13 @@
 # Imports
 # ============================================================================
 
-import functools
-
-from di_effect_core.injector import Injector
-from di_effect_stdlib.logging.output import ConsoleOutput
+from di_effect_core.injector.variants.core import Injector
+from examples._runtime.output import example_output
+from examples.foundations._effect_patterns.database import Database
 from examples.foundations._effect_patterns.effects import send_welcome_email
 from examples.foundations._effect_patterns.effects import send_welcome_email_functional
-from examples.foundations._effect_patterns.services import Database
-from examples.foundations._effect_patterns.services import EmailService
-from examples.foundations._effect_patterns.services import NotificationService
+from examples.foundations._effect_patterns.notifications import EmailService
+from examples.foundations._effect_patterns.notifications import NotificationService
 
 # ============================================================================
 # Public API
@@ -21,7 +19,7 @@ from examples.foundations._effect_patterns.services import NotificationService
 
 def example_basic_composition() -> None:
     """Demonstrate basic effect composition."""
-    output = _output()
+    output = example_output('di-effect.examples.effect_patterns')
     output.section('Example 1: Basic Effect Composition')
     output.blank()
 
@@ -47,7 +45,7 @@ def example_basic_composition() -> None:
 
 def example_functional_composition() -> None:
     """Demonstrate functional effect composition."""
-    output = _output()
+    output = example_output('di-effect.examples.effect_patterns')
     output.section('Example 2: Functional Composition')
     output.blank()
 
@@ -73,7 +71,7 @@ def example_functional_composition() -> None:
 
 def example_di_integration() -> None:
     """Demonstrate DI integration with effect composition."""
-    output = _output()
+    output = example_output('di-effect.examples.effect_patterns')
     output.section('Example 3: DI Integration')
     output.blank()
 
@@ -91,14 +89,3 @@ def example_di_integration() -> None:
     else:
         output.info('Failed: {error}', error=result.error)
     output.blank()
-
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-@functools.lru_cache(maxsize=1)
-def _output() -> ConsoleOutput:
-    """Return shared output emitter."""
-    return ConsoleOutput('di-effect.examples.effect_patterns')

@@ -12,14 +12,14 @@ Tracked governance for MCP configuration composition, target adaptation, and exp
 
 ### Requirement: MCP Configuration Surfaces Have Single Responsibility
 
-The repository MUST define MCP configuration truth in responsibility-specific tracked
-surfaces so capability composition, concrete server ownership, target adaptation, and
-runtime policy do not share the same owner.
+The repository MUST define MCP configuration truth in responsibility-specific tracked surfaces so
+capability composition, concrete server ownership, target adaptation, and runtime policy do not
+share the same owner.
 
 #### Scenario: Maintainers can identify one surface per concern
 
-- GIVEN a maintainer needs to change MCP profile composition, target export behavior,
-  runtime policy, or concrete server ownership
+- GIVEN a maintainer needs to change MCP profile composition, target export behavior, runtime
+  policy, or concrete server ownership
 - WHEN they determine which tracked MCP surface owns that change
 - THEN capability/provider/profile/gate composition MUST live in
   [`assembly.toml`](../../../.config/tooling/mcp/assembly.toml)
@@ -27,13 +27,13 @@ runtime policy do not share the same owner.
   [`targets.toml`](../../../.config/tooling/mcp/targets.toml)
 - AND runtime defaults, smoke probes, or host launcher normalization policy MUST live in
   [`runtime.toml`](../../../.config/tooling/mcp/runtime.toml)
-- AND concrete server ownership MUST converge on one tracked catalog surface rather than
-  being redefined inside target or runtime rules
+- AND concrete server ownership MUST converge on one tracked catalog surface rather than being
+  redefined inside target or runtime rules
 
 #### Scenario: Host launcher normalization stays declarative
 
-- GIVEN maintainers need to change which bare launcher commands receive Windows wrappers
-  or which wrapper suffix is stripped on POSIX hosts
+- GIVEN maintainers need to change which bare launcher commands receive Windows wrappers or which
+  wrapper suffix is stripped on POSIX hosts
 - WHEN they update MCP runtime policy
 - THEN that policy MUST live in [`runtime.toml`](../../../.config/tooling/mcp/runtime.toml)
 - AND local projection or install flows MUST consume the tracked runtime policy
@@ -41,8 +41,8 @@ runtime policy do not share the same owner.
 
 ### Requirement: Target Adaptation Is Declarative
 
-Target-specific MCP payload adaptation MUST be derived from tracked target rules instead
-of hardcoded client-specific Python branches.
+Target-specific MCP payload adaptation MUST be derived from tracked target rules instead of
+hardcoded client-specific Python branches.
 
 #### Scenario: Local clients apply tracked compatibility rules
 
@@ -57,9 +57,9 @@ of hardcoded client-specific Python branches.
 
 ### Requirement: Export Conflicts Stay Explicit
 
-The MCP configuration model MUST distinguish capability slot selection, concrete server
-identity, and exported server name so conflicts are modeled explicitly instead of relying
-on implicit overlay order.
+The MCP configuration model MUST distinguish capability slot selection, concrete server identity,
+and exported server name so conflicts are modeled explicitly instead of relying on implicit overlay
+order.
 
 #### Scenario: Conflicting exported names require explicit modeling
 
@@ -67,53 +67,55 @@ on implicit overlay order.
 - WHEN maintainers model those definitions in the MCP configuration governance layer
 - THEN the concrete definitions MUST keep distinct identities
 - AND the selected profile or target MUST choose the exported outcome explicitly
-- AND implicit component override order MUST NOT be the only way to explain the selected
-  export
+- AND implicit component override order MUST NOT be the only way to explain the selected export
 
 ### Requirement: Packaged Component Overlays Are Generated
 
-Tracked packaged MCP component overlays MUST be materialized from the catalog SSOT rather
-than hand-maintained as an independent truth surface.
+Tracked packaged MCP component overlays MUST be materialized from the catalog SSOT rather than
+hand-maintained as an independent truth surface.
 
-#### Scenario: generated YouTrack shared overlays keep one transport shape
+#### Scenario: generated compatibility-provider shared overlays keep one transport shape
 
-- GIVEN the tracked MCP catalog declares the shared YouTrack component overlay
-- WHEN maintainers sync packaged and example YouTrack shared MCP payloads
-- THEN the generated `mcp-remote` args MUST carry the canonical `YOUTRACK_MCP_URL`
+- GIVEN the tracked MCP catalog declares the shared compatibility-provider component overlay
+- WHEN maintainers sync packaged and example compatibility-provider shared MCP payloads
+- THEN the generated `mcp-remote` args MUST carry the canonical compatibility-provider MCP URL alias
 - AND the Authorization header MUST be passed through the explicit `--header` arg
-- AND the generated payload MUST NOT duplicate the same YouTrack transport values under an `env` block
+- AND the generated payload MUST NOT duplicate the same compatibility-provider transport values
+  under an `env` block
 
 ### Requirement: Tracked Repo-Local MCP Projections Stay Portable
 
-The repo-local MCP sync flow MUST write `.ai/mcp/mcp.json` as a portable, secret-safe
-projection of the rendered local-client payload.
+The repo-local MCP sync flow MUST write `.ai/mcp/mcp.json` as a portable, secret-safe projection of
+the rendered local-client payload.
 
-#### Scenario: repo-local YouTrack template rendering prefers tracked local env values
+#### Scenario: repo-local compatibility-provider template rendering prefers tracked local env values
 
-- GIVEN tracked repo-local tools env files define YouTrack runtime values
-- AND the ambient process environment still carries stale YouTrack aliases
-- WHEN MCP template rendering resolves the repo-local YouTrack transport mapping
-- THEN the rendered payload MUST prefer the tracked repo-local YouTrack values for YouTrack-specific keys
+- GIVEN tracked repo-local tools env files define compatibility-provider runtime values
+- AND the ambient process environment still carries stale compatibility-provider aliases
+- WHEN MCP template rendering resolves the repo-local compatibility-provider transport mapping
+- THEN the rendered payload MUST prefer the tracked repo-local compatibility-provider values for
+  provider-specific keys
 - AND local sanitization MUST keep the explicit transport args
-- AND local sanitization MUST NOT restore a duplicated YouTrack `env` transport block
+- AND local sanitization MUST NOT restore a duplicated compatibility-provider `env` transport block
 
-### Requirement: YouTrack MCP Projections Reuse The Canonical Env Contract
+### Requirement: Compatibility-Provider MCP Projections Reuse The Canonical Env Contract
 
-Tracked YouTrack MCP template variables, local env projections, and shared example payloads MUST
-reuse the canonical YouTrack env contract instead of duplicating server-local YouTrack env
-passthrough fields or string-concatenated endpoint derivation.
+Tracked compatibility-provider MCP template variables MUST reuse the canonical
+compatibility-provider env contract across local env projections and shared example payloads instead
+of duplicating server-local compatibility-provider env passthrough fields or string-concatenated
+endpoint derivation.
 
-#### Scenario: local env sync derives canonical YouTrack aliases
+#### Scenario: local env sync derives canonical compatibility-provider aliases
 
-- GIVEN repo-local env sync needs `YOUTRACK_MCP_URL` and `YOUTRACK_MCP_AUTH_HEADER`
+- GIVEN repo-local env sync needs the compatibility-provider MCP URL and auth header aliases
 - WHEN it derives those alias values for local tooling
-- THEN it MUST use the shared YouTrack env resolver
+- THEN it MUST use the shared compatibility-provider env resolver
 - AND the rendered aliases MUST match the canonical local port contract
 
-#### Scenario: shared YouTrack MCP payloads do not duplicate local passthrough env
+#### Scenario: shared compatibility-provider MCP payloads do not duplicate local passthrough env
 
-- GIVEN maintainers sync the tracked MCP catalog, pkgdata overlay, or example JSON payloads for
-  the shared YouTrack server
+- GIVEN maintainers sync the tracked MCP catalog, pkgdata overlay, or example JSON payloads for the
+  shared compatibility-provider server
 - WHEN those payloads are rendered
-- THEN the YouTrack endpoint and authorization header MUST stay in the launcher args
+- THEN the compatibility-provider endpoint and authorization header MUST stay in the launcher args
 - AND redundant server-local `env` passthrough fields for the same values MUST NOT be emitted

@@ -17,5 +17,115 @@ This routing note preserves the historical RDBMS-to-DolphinDB PoC entrypoint req
 
 ## Notes
 
-- Keep this file as a stable compatibility alias until legacy links are retired.
-- Prefer the canonical successor above for the live PoC contract and examples.
+- `source.type = rdbms` + `source.table` + `source.params` describe SQL sources.
+- `resource.uri` + `SQL_DIALECT` define the script and dialect (`mysql` shown).
+- `sink.type = dolphindb` + `sink.database` + `sink.table` describe DolphinDB outputs.
+- Multi-sink fan-out is inferred via shared `inputs/outputs`; explicit edges stay optional.
+
+---
+
+## PoC DSL (RDBMS to DolphinDB + CSV)
+
+File: [`examples/data_ingestion/connectors/rdbms.py`][ref-1]
+
+```python
+from di_effect_data.io.spec.database.dolphindb.sink import dolphindb_sink
+from di_effect_data.io.spec.file import file_sink
+from di_effect_data.io.spec.database.rdbms.source import rdbms_source
+from di_effect_adapters.database.sql.keys import SQL_DIALECT
+from di_effect_data.pipeline.dsl.steps import extract_step, load_step, pipeline, step
+
+
+@step(inputs=("orders_raw",), outputs=("orders_curated",))
+def transform_orders(rows): ...
+
+
+extract = extract_step(
+    name="extract_rdbms",
+    source=rdbms_source(table="orders", database="var/data/examples/orders.db"),
+    outputs=("orders_raw",),
+    metadata={
+        "resource.uri": "res://di-effect/examples/sql/common/examples/orders/orders_extract@v1",
+        SQL_DIALECT: "mysql",
+    },
+)
+
+load_ddb = load_step(
+    name="load_ddb",
+    inputs=("orders_curated",),
+    sink=dolphindb_sink(database="dfs://warehouse", table="orders"),
+)
+
+load_csv = load_step(
+    name="load_csv",
+    inputs=("orders_curated",),
+    sink=file_sink(path="var/data/examples/orders.csv", fmt="csv"),
+)
+
+spec = (
+    pipeline("orders_rdbms_to_ddb_csv")
+    .steps(
+        extract,
+        transform_orders,
+        load_ddb,
+        load_csv,
+    )
+    .build()
+)
+```
+
+---
+
+## PoC ETL Run (Minimal)
+
+Run:
+
+Canonical example runner: [RUN-21](../../reference/runbook-registry.md).
+
+```bash
+di-effect repo workflow data-platform examples
+```
+
+Low-code runner:
+
+```python
+from di_effect_data.io.runtime.manager import IOManager
+from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
+from di_effect_data.io.connectors.registration.database.dolphindb import (
+    register_dolphindb_io,
+)
+from di_effect_data.io.connectors.registration.filesystem.local import register_file_io
+from di_effect_data.io.connectors.registration.database.rdbms.register import (
+    register_rdbms_io,
+)
+
+io_manager = IOManager()
+register_rdbms_io(io_manager)
+register_dolphindb_io(io_manager)
+register_file_io(io_manager)
+
+run_pipeline_with_io(spec, io_manager)
+```
+
+---
+
+## Execution Notes
+
+- The PoC uses SQLite as a dependency-free stand-in for RDBMS; production uses MySQL/Postgres/MSSQL.
+- `SQL_DIALECT = "mysql"` shows the intended SQL dialect for the code artifact path.
+- The DolphinDB sink writes to `sink.path` in the demo (file-backed fallback); production wiring
+  injects a real `DolphinDbClient`.
+- CDC + PIT are Stage 1 items; this PoC is the Stage 0 batch closure anchor.
+
+---
+
+## Evidence Bundle
+
+- Example file: [`examples/data_ingestion/connectors/rdbms.py`][ref-2]
+- Smoke test: `tests/integration/data_platform`
+  `test_data_platform_examples.py::test_rdbms_poc_example` ([source][ref-3])
+- Evidence artifacts: `plugin_inventory.json`, `connector_versions.json`
+
+[ref-1]: ../../../../examples/data_ingestion/connectors/rdbms.py
+[ref-2]: ../../../../examples/data_ingestion/connectors/rdbms.py
+[ref-3]: ../../../../tests/integration/data_platform/test_data_platform_examples.py

@@ -22,8 +22,8 @@ required dry-run commands, expected evidence outputs, and rollback actions.
 
 This pilot checklist is kept for migration closeout traceability. Current implementation authority:
 
-- [`bp-004-implementation-program-and-legacy-erasure.md`](../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
-- [`bp-007-w0-baseline-freeze-conflict-matrix.md`](../../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md)
+- [`bp-004-implementation-program-and-residue-erasure.md`][ref-1]
+- [`bp-007-w0-baseline-freeze-conflict-matrix.md`][ref-2]
 
 ---
 
@@ -47,27 +47,24 @@ This pilot checklist is kept for migration closeout traceability. Current implem
 - Drift evidence pipeline:
 - `var/artifacts/openspec/spec_toolchain_probe.live.json` must exist and report `status=pass`.
 - Rollout env overlay is available: `.config/env/tools/.env.tools.local` (seed from
-  [`.config/env/tools/.env.tools.example`](../../../.config/env/tools/.env.tools.example)).
-- Command sources:
-  [`sync_tools_env_local.py`](../../../scripts/maintenance/sync_tools_env_local.py),
-  [`run_work_tracking_provider.py`](../../../scripts/run/run_work_tracking_provider.py),
-  [`run_cutover_stage_rollout.py`](../../../scripts/maintenance/run_cutover_stage_rollout.py),
-  [`run_spec_toolchain_probe.py`](../../../scripts/run/run_spec_toolchain_probe.py),
-  [`run_doc_checks_fast.py`](../../../scripts/run/run_doc_checks_fast.py), and
-  [`capture_rollout_checkpoint.py`](../../../scripts/ops/capture_rollout_checkpoint.py).
+  [`.config/env/tools/.env.tools.example`][ref-3]).
+- Command sources: [`di-effect repo check runtime tools-state`][ref-4], [`provider.py`][ref-5],
+  [`di-effect repo temporal cycle --profile unattended`][ref-6], [`toolchain_probe.py`][ref-7],
+  [`di-effect docs check fast`][ref-8], and
+  [`di-effect repo governance report handoff-recovery`][ref-9].
 
 ---
 
 ## Pilot Checklist
 
-| Step  | Objective                           | Command                                                                                                                                           | Evidence                                                               |
-| ----- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| PC-00 | Tools env structure contract check  | `python -m scripts.maintenance.sync_tools_env_local --check`                                                                                      | env sync metrics output                                                |
-| PC-01 | Provider and authority readiness    | `python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready --mcp-profile agentic-team-gitlab`                            | provider readiness output                                              |
-| PC-02 | Cutover stage dry-run orchestration | `python -m scripts.maintenance.run_cutover_stage_rollout --fast --keep-going --capture-checkpoints --env-file .config/env/tools/.env.tools.local` | `var/artifacts/autonomy/cutover_stage_rollout_report.json`             |
-| PC-03 | Drift evidence dry-run              | `python -m scripts.run.run_spec_toolchain_probe --report-json var/artifacts/openspec/spec_toolchain_probe.live.json --continue-on-failure`        | `var/artifacts/openspec/spec_toolchain_probe.live.json`                |
-| PC-04 | Docs closeout baseline              | `python -m scripts.run.run_doc_checks_fast`                                                                                                       | doc checks output and policy inventory snapshot                        |
-| PC-05 | Final checkpoint capture            | `python scripts/ops/capture_rollout_checkpoint.py --stage operational_closeout --status green --next-action "prepare closeout merge"`             | `var/evidence/rollout/checkpoints/` + `var/evidence/rollout/handoffs/` |
+| Step  | Objective                           | Command                                                                                                                                   | Evidence                                                   |
+| ----- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| PC-00 | Tools env structure contract check  | `di-effect repo check runtime tools-state`                                                                                                | env sync metrics output                                    |
+| PC-01 | Provider and authority readiness    | `di-effect repo check runtime work-tracking provider-status --provider gitlab --require-ready --mcp-profile agentic-team`                 | provider readiness output                                  |
+| PC-02 | Cutover stage dry-run orchestration | `di-effect repo temporal cycle --profile fast`                                                                                            | `var/artifacts/autonomy/cutover_stage_rollout_report.json` |
+| PC-03 | Drift evidence dry-run              | `di-effect repo openspec check toolchain-probe --report-json var/artifacts/openspec/spec_toolchain_probe.live.json --continue-on-failure` | `var/artifacts/openspec/spec_toolchain_probe.live.json`    |
+| PC-04 | Docs closeout baseline              | `di-effect docs check fast`                                                                                                               | doc checks output and policy inventory snapshot            |
+| PC-05 | Final checkpoint capture            | `di-effect repo governance report handoff-recovery`                                                                                       | `var/evidence/rollout/handoffs/`                           |
 
 ---
 
@@ -101,5 +98,15 @@ The pilot is complete only when:
 
 - all checklist steps are green;
 - drift sync has owner and SLA mapping output;
-- no legacy residue gates fail in cutover report;
+- no residue gates fail in cutover report;
 - handoff artifacts contain exact next action for the release workflow.
+
+[ref-1]: ../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
+[ref-2]: ../../operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md
+[ref-3]: ../../../.config/env/tools/.env.tools.example
+[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/tools_state.py
+[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime/cli/provider.py
+[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/rollout/assembly/cutover/projection.py
+[ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/toolchain_probe.py
+[ref-8]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/cli/fast.py
+[ref-9]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/reports/handoff_recovery.py

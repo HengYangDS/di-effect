@@ -6,15 +6,15 @@
 
 from pathlib import Path
 
-from di_effect_data.io_spec.dolphindb import dolphindb_sink
-from di_effect_data.io_spec.files import file_sink
-from di_effect_data.io_spec.rdbms import rdbms_source
-from di_effect_data.metadata_keys import RESOURCE_URI
-from di_effect_data.metadata_keys import SQL_DIALECT
-from di_effect_data.pipeline.spec import PipelineSpec
-from di_effect_data.pipeline.steps import extract_step
-from di_effect_data.pipeline.steps import load_step
-from di_effect_data.pipeline.steps import pipeline
+from di_effect_adapters.database.sql.keys import SQL_DIALECT
+from di_effect_data.io.spec.database.dolphindb.sink import dolphindb_sink
+from di_effect_data.io.spec.database.rdbms.source import rdbms_source
+from di_effect_data.io.spec.file import file_sink
+from di_effect_data.metadata.keys.resource import RESOURCE_URI
+from di_effect_data.pipeline.dsl.steps import extract_step
+from di_effect_data.pipeline.dsl.steps import load_step
+from di_effect_data.pipeline.dsl.steps import pipeline
+from di_effect_data.pipeline.spec.core import PipelineSpec
 from examples.data_ingestion._rdbms_connector.constants import DB_FILENAME
 from examples.data_ingestion._rdbms_connector.constants import DEFAULT_TRADE_DATE
 from examples.data_ingestion._rdbms_connector.constants import PIPELINE_NAME

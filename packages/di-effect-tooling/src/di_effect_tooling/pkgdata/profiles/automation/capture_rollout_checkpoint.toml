@@ -1,4 +1,0 @@
-[defaults]
-status = "green"
-write_handoff = true
-output_root = "var/evidence/rollout"

@@ -9,8 +9,8 @@
 Integrate benchmark regression detection into CI/CD pipelines to catch performance degradations
 before they reach production.
 
-Note: CI workflows are currently disabled in this repo; treat the workflows below as templates for
-when CI is re-enabled.
+Note: CI workflows are disabled in this repo; treat the workflows below as templates for when CI is
+re-enabled.
 
 ---
 
@@ -19,10 +19,11 @@ when CI is re-enabled.
 Use a dedicated threshold for the `concurrency_graph` benchmark group:
 
 ```bash
-python -m pytest tests/benchmarks/test_concurrency_graph.py -o addopts="" --benchmark-only \
-  --benchmark-json=var/benchmarks/latest-concurrency.json -v
+di-effect test benchmarks \
+  --output var/benchmarks/latest-concurrency.json \
+  -- tests/benchmarks/test_concurrency_graph.py -v
 
-python -m scripts.benchmarks.compare \
+di-effect test benchmark compare \
   --current var/benchmarks/latest-concurrency.json \
   --threshold 0.15 \
   --fail
@@ -70,10 +71,7 @@ jobs:
 
       - name: Run benchmarks
         run: |
-          pytest tests/benchmarks/ \
-            --benchmark-json=var/benchmarks/latest.json \
-            --benchmark-only \
-            -v
+          di-effect test benchmarks -- -v
 
       - name: Store benchmark results
         uses: actions/upload-artifact@v4
@@ -88,7 +86,7 @@ jobs:
 
       - name: Compare against baseline
         run: |
-          python -m scripts.benchmarks.compare \
+          di-effect test benchmark compare \
             --threshold 0.20 \
             --fail
 
@@ -133,13 +131,11 @@ jobs:
 
       - name: Run benchmarks
         run: |
-          pytest tests/benchmarks/ \
-            --benchmark-json=var/benchmarks/latest.json \
-            --benchmark-only
+          di-effect test benchmarks
 
       - name: Save new baseline
         run: |
-          python -m scripts.benchmarks.baseline save \
+          di-effect test benchmark baseline save \
             ${{ github.event.inputs.baseline_name }}
 
       - name: Upload baseline artifact
@@ -172,12 +168,9 @@ benchmark:
 
   script:
     - |
-      pytest tests/benchmarks/ \
-        --benchmark-json=var/benchmarks/latest.json \
-        --benchmark-only \
-        -v
+      di-effect test benchmarks -- -v
     - |
-      python -m scripts.benchmarks.compare \
+      di-effect test benchmark compare \
         --threshold 0.20 \
         --fail
 
@@ -200,10 +193,8 @@ update_baseline:
 
   script:
     - |
-      pytest tests/benchmarks/ \
-        --benchmark-json=var/benchmarks/latest.json \
-        --benchmark-only
-    - python -m scripts.benchmarks.baseline save release
+      di-effect test benchmarks
+    - di-effect test benchmark baseline save release
     - git add var/benchmarks/.baseline/
     - git commit -m "Update benchmark baseline"
     - git push origin HEAD:$CI_COMMIT_REF_NAME
@@ -233,10 +224,7 @@ pipeline {
         stage('Benchmarks') {
             steps {
                 sh '''
-                    pytest tests/benchmarks/ \
-                        --benchmark-json=var/benchmarks/latest.json \
-                        --benchmark-only \
-                        -v
+                    di-effect test benchmarks -- -v
                 '''
             }
         }
@@ -246,7 +234,7 @@ pipeline {
                 script {
                     def result = sh(
                         script: '''
-                            python -m scripts.benchmarks.compare \
+                            di-effect test benchmark compare \
                                 --threshold 0.20 \
                                 --fail
                         ''',
@@ -286,7 +274,7 @@ pipeline {
 Adjust thresholds based on your tolerance:
 
 ```python
-# scripts/benchmarks/compare.py configuration
+# packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py configuration
 DEFAULT_THRESHOLD = 0.20  # 20% regression = fail
 
 # Per-benchmark thresholds (optional)
@@ -303,7 +291,7 @@ Choose a baseline update strategy:
 #### Manual (per release)
 
 ```bash
-python -m scripts.benchmarks.baseline save v1.2.0
+di-effect test benchmark baseline save v1.2.0
 ```
 
 #### Automatic on main
@@ -311,7 +299,7 @@ python -m scripts.benchmarks.baseline save v1.2.0
 ```yaml
 - name: Auto-save baseline
   if: github.ref == 'refs/heads/main'
-  run: python -m scripts.benchmarks.baseline save main
+  run: di-effect test benchmark baseline save main
 ```
 
 #### Weekly snapshot
@@ -376,11 +364,11 @@ on:
 
 ```yaml
 - name: Quick smoke test
-  run: pytest tests/benchmarks/test_compilation.py::test_compilation_with_cache --benchmark-only
+  run: di-effect test benchmarks -- tests/benchmarks/test_compilation.py::test_compilation_with_cache
 
 - name: Full benchmark suite
   if: success()
-  run: pytest tests/benchmarks/ --benchmark-only
+  run: di-effect test benchmarks
 ```
 
 ### Parallel Execution
@@ -417,7 +405,7 @@ parallel: 3
 
 - name: Run benchmarks
   if: steps.check.outputs.run == 'true'
-  run: pytest tests/benchmarks/
+  run: di-effect test benchmarks
 ```
 
 ---
@@ -429,7 +417,7 @@ parallel: 3
 **Solution**: Increase warmup rounds or use `--benchmark-disable-gc`
 
 ```bash
-pytest tests/benchmarks/ \
+di-effect test benchmarks -- \
   --benchmark-warmup=on \
   --benchmark-warmup-iterations=5 \
   --benchmark-disable-gc
@@ -442,7 +430,7 @@ pytest tests/benchmarks/ \
 ```yaml
 - name: Fetch baseline for CI
   run: |
-    python -m scripts.benchmarks.baseline set 1
+    di-effect test benchmark baseline set 1
 ```
 
 ### Issue: Timeout in CI
@@ -454,7 +442,7 @@ timeout-minutes: 60  # Increase from 30
 
 steps:
   # Or run critical benchmarks only
-  - run: pytest tests/benchmarks/test_compilation.py --benchmark-only
+  - run: di-effect test benchmarks -- tests/benchmarks/test_compilation.py
 ```
 
 ---

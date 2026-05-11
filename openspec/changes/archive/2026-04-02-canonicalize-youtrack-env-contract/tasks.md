@@ -16,8 +16,7 @@
 
 ## Change Preparation
 
-- [x] 0.1 Route the behavior change to `runtime-readiness` and
-  `mcp-configuration-governance`.
+- [x] 0.1 Route the behavior change to `runtime-readiness` and `mcp-configuration-governance`.
 - [x] 0.2 Limit the slice to the canonical YouTrack env and MCP transport contract.
 
 ---

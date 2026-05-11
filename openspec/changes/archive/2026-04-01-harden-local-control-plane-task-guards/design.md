@@ -14,19 +14,16 @@ This change stays local-first. It does not introduce hidden `YouTrack` writes fr
 
 ## Decisions
 
-1. Keep provider mutation explicit and separate.
-   The repository already has `YouTrack` adapters and mirror/probe scripts. They remain opt-in
-   execution paths. The main `agents` lifecycle keeps one mutation plane: local runtime state under
-   `var/tools/agents/*`.
-1. Validate blocked state at the point of entry.
-   `blocked` without reason is rejected for both task intake and task status transitions.
-1. Fail closed before overlapping work starts.
-   Claim acquisition now loads current claims and coordination analysis before writing the lease.
-   Same-checkout foreign active claims and foreign active overlap without valid shared ownership are
-   both blocking conditions.
-1. Preserve valid shared collaboration.
-   Intentional overlap remains allowed only when tasks declare the same shared files and resolve to
-   one `shared_file_owner_task_id`.
+1. Keep provider mutation explicit and separate. The repository already has `YouTrack` adapters and
+   mirror/probe scripts. They remain opt-in execution paths. The main `agents` lifecycle keeps one
+   mutation plane: local runtime state under `var/tools/control_plane/*`.
+1. Validate blocked state at the point of entry. `blocked` without reason is rejected for both task
+   intake and task status transitions.
+1. Fail closed before overlapping work starts. Claim acquisition now loads current claims and
+   coordination analysis before writing the lease. Same-checkout foreign active claims and foreign
+   active overlap without valid shared ownership are both blocking conditions.
+1. Preserve valid shared collaboration. Intentional overlap remains allowed only when tasks declare
+   the same shared files and resolve to one `shared_file_owner_task_id`.
 
 ---
 

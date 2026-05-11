@@ -2,9 +2,7 @@ FROM python:3.12-slim
 
 WORKDIR /opt/dagster/app
 
-RUN pip install --no-cache-dir dagster dagster-webserver pyrsistent attrs cachetools lazy-object-proxy pluggy packaging typing-extensions
+# hadolint ignore=DL3013
+RUN pip install --no-cache-dir dagster==1.13.3 dagster-webserver==1.13.3 pyrsistent attrs cachetools lazy-object-proxy pluggy packaging typing-extensions typer pyyaml defusedxml sqlalchemy
 
-COPY entrypoint.sh /opt/dagster/entrypoint.sh
-RUN chmod +x /opt/dagster/entrypoint.sh
-
-ENTRYPOINT ["/opt/dagster/entrypoint.sh"]
+ENTRYPOINT ["/opt/dagster/di-effect/di-effect", "tools", "dagster", "exec", "--"]

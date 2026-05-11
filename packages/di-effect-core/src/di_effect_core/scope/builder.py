@@ -10,34 +10,26 @@ Boundary: No injector resolution.
 # ============================================================================
 
 from contextlib import contextmanager
-from typing import Any
+from typing import Awaitable
 from typing import Callable
 from typing import Iterator
 from typing import Mapping
 from typing import Optional
 from typing import TypeVar
+from typing import cast
 
-import di_effect_compat.attrs as attrs  # noqa: PLR0402
-from di_effect_compat.map_backend import MapBackend as PMap
-from di_effect_compat.map_backend import map_backend as pmap
-from di_effect_core.keys import NameKey
+import di_effect_compat.runtime.attrs as attrs
+from di_effect_compat.runtime.map_backend import MapBackend
+from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_core.keys.core import NameKey
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.scope.manager import ScopeManager
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'ContextBuilder',
-    'context_builder',
-]
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-C = TypeVar('C')
+_C = TypeVar('_C')
 
 # ============================================================================
 # Public API
@@ -48,15 +40,7 @@ def context_builder(
     key: str,
     bindings: Optional[Mapping[str, object]] = None,
 ) -> 'ContextBuilder':
-    """Create a ContextBuilder with optional bindings.
-
-    Args:
-        key: Key name for the context value.
-        bindings: Optional default bindings to include.
-
-    Returns:
-        ContextBuilder configured with the provided settings.
-    """
+    """Create a context builder with optional default bindings."""
     return ContextBuilder(key=key, bindings=bindings or {})
 
 
@@ -65,7 +49,7 @@ class ContextBuilder:
     """Build and bind context objects into request scope."""
 
     key: str
-    bindings: PMap[str, object] = attrs.field(factory=pmap, converter=pmap)
+    bindings: MapBackend[str, object] = attrs.field(factory=map_backend, converter=map_backend)
 
     def __attrs_post_init__(self) -> None:
         """Normalize the context key after initialization."""
@@ -73,42 +57,27 @@ class ContextBuilder:
         object.__setattr__(self, 'key', normalized)
 
     @contextmanager
-    def scope(self, context: Optional[C] = None) -> Iterator[Optional[C]]:
-        """Enter a scope with an optional context value.
-
-        Args:
-            context: Optional context value to bind.
-
-        Yields:
-            The provided context value.
-        """
+    def scope(self, context: Optional[_C] = None) -> Iterator[Optional[_C]]:
+        """Bind an optional context value for the lifetime of the scope."""
         merged = self.bindings.to_dict()
         if context is not None:
             merged[self.key] = context
         with ScopeManager.enter_scope(**merged):
             yield context
 
-    def get(self) -> Optional[C]:
+    def get(self) -> Optional[_C]:
         """Return the current scoped context value."""
-        return ScopeManager.get_request_instance(NameKey(self.key))
+        return cast(Optional[_C], ScopeManager.get_request_instance(NameKey(self.key)))
 
     def wrap(
         self,
-        handler: Callable[..., Any],
+        handler: Callable[..., object],
         *,
-        context_factory: Optional[Callable[..., Optional[C]]] = None,
-    ) -> Callable[..., Any]:
-        """Wrap a handler to run within a scope.
+        context_factory: Optional[Callable[..., Optional[_C]]] = None,
+    ) -> Callable[..., object]:
+        """Wrap a handler so it runs inside the configured scope."""
 
-        Args:
-            handler: Callable to wrap.
-            context_factory: Optional factory for context values.
-
-        Returns:
-            Wrapped callable that manages scope entry/exit.
-        """
-
-        def _wrapped(*args: Any, **kwargs: Any) -> Any:
+        def _wrapped(*args: object, **kwargs: object) -> object:
             context = context_factory(*args, **kwargs) if context_factory else None
             with self.scope(context):
                 return handler(*args, **kwargs)
@@ -117,23 +86,16 @@ class ContextBuilder:
 
     def wrap_async(
         self,
-        handler: Callable[..., Any],
+        handler: Callable[..., object],
         *,
-        context_factory: Optional[Callable[..., Optional[C]]] = None,
-    ) -> Callable[..., Any]:
-        """Wrap an async handler to run within a scope.
+        context_factory: Optional[Callable[..., Optional[_C]]] = None,
+    ) -> Callable[..., object]:
+        """Wrap an async handler so it runs inside the configured scope."""
 
-        Args:
-            handler: Async callable to wrap.
-            context_factory: Optional factory for context values.
-
-        Returns:
-            Wrapped async callable that manages scope entry/exit.
-        """
-
-        async def _wrapped(*args: Any, **kwargs: Any) -> Any:
+        async def _wrapped(*args: object, **kwargs: object) -> object:
             context = context_factory(*args, **kwargs) if context_factory else None
+            async_handler = cast(Callable[..., Awaitable[object]], handler)
             with self.scope(context):
-                return await handler(*args, **kwargs)
+                return await async_handler(*args, **kwargs)
 
         return _wrapped

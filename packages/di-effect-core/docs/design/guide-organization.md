@@ -55,8 +55,8 @@ Guide domains:
 - Include Back links to the parent `README.md`, for example [Guides - Design](README.md).
 - Include a Reference map line in the metadata block; link to the domain map (or use "This document"
   for the map itself).
-- For new aspects/domains, add a path prefix row in [REGISTRY](../../_meta/registry.toml)
-  (Domain Map) before registering docs.
+- For new aspects/domains, add a path prefix row in [REGISTRY](../../_meta/registry.toml) (Domain
+  Map) before registering docs.
 
 ---
 

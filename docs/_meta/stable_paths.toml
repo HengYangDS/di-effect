@@ -1,7 +1,7 @@
 [metadata]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-26"
+updated = "2026-04-21"
 description = "Paths that agents and automation hard-depend on. Renaming or removing any entry requires updating all consumers first."
 
 # ── Agent entry points ──────────────────────────────────────────────
@@ -38,12 +38,28 @@ freeze_level = "hard"
 description = "Defines autonomy budget and guardrails for agent actions"
 
 [[stable_path]]
+path = "rules/agents/directives.md"
+reason = "Active repo-wide agent directives"
+consumers = ["all-agents"]
+audience = "agent"
+freeze_level = "hard"
+description = "Defines the enforced directives that every agent session must load and obey"
+
+[[stable_path]]
 path = "rules/README.md"
 reason = "Rules root index"
 consumers = ["all-agents"]
 audience = "both"
 freeze_level = "hard"
 description = "Top-level index for all rules — agents and humans start here"
+
+[[stable_path]]
+path = "docs/_meta/agent_directives/command_plane_convergence.json"
+reason = "Machine-readable active directive payload"
+consumers = ["all-agents", "agents-control-plane"]
+audience = "agent"
+freeze_level = "hard"
+description = "Tracked JSON payload that defines the active command-plane convergence directive"
 
 [[stable_path]]
 path = "rules/guidelines.md"
@@ -57,7 +73,7 @@ description = "Progressive index into layered engineering guidelines"
 [[stable_path]]
 path = "docs/_meta/registry.toml"
 reason = "Repo-wide document registry — consumed by check scripts and generators"
-consumers = ["check_doc_orphan", "check_doc_contracts", "generate_ssot_views", "new_doc", "generate_docos_artifacts"]
+consumers = ["check_doc_orphan", "check_doc_contracts", "doc_registry_sync", "new_doc", "generate_docos_artifacts"]
 audience = "agent"
 freeze_level = "hard"
 description = "Single source of truth for all governed document metadata"
@@ -73,7 +89,7 @@ description = "Defines contract tiers and validation rules for documents"
 [[stable_path]]
 path = "docs/_meta/taxonomy.toml"
 reason = "Document taxonomy and domain definitions"
-consumers = ["generate_ssot_views", "new_doc"]
+consumers = ["doc_registry_sync", "new_doc"]
 audience = "agent"
 freeze_level = "hard"
 description = "Classification vocabulary for document zones and domains"
@@ -105,7 +121,7 @@ description = "Directory containing all change proposals and delta specs"
 
 # ── Configuration ───────────────────────────────────────────────────
 [[stable_path]]
-path = ".config/tooling/agents/team/role-matrix.template.json"
+path = ".config/tooling/control_plane/team/role-matrix.template.json"
 reason = "Agent team bootstrap template"
 consumers = ["bootstrap_agentic_team_workspace"]
 audience = "agent"
@@ -215,7 +231,7 @@ reason = "Canonical assembly dependency contracts"
 consumers = ["repo-policy", "package-governance", "architecture-views"]
 audience = "agent"
 freeze_level = "hard"
-description = "Defines typed assembly-to-assembly dependency contracts independent of legacy tier plans"
+description = "Defines typed assembly-to-assembly dependency contracts independent of retired tier plans"
 
 [[stable_path]]
 path = ".config/tooling/repo/action_profile_contracts.toml"

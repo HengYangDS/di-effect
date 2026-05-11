@@ -24,13 +24,17 @@
 
 ## Implementation
 
-- [x] 1.1 Frontload `subject=` / `reuse=` preflight in shared propose and repo-local workflow surfaces.
+- [x] 1.1 Frontload `subject=` / `reuse=` preflight in shared propose and repo-local workflow
+  surfaces.
 - [x] 1.2 Require `design.md` for active changes that declare `reuse=extract`.
-- [x] 1.3 Project active subject, reuse, and governance findings through governance reflection output.
+- [x] 1.3 Project active subject, reuse, and governance findings through governance reflection
+  output.
 
 ---
 
 ## Validation
 
-- [x] 2.1 Run targeted pytest, ruff, completeness, reflection, and agent-backend validation for the changed surfaces.
-- [x] 2.2 Review the broader convergence batch and archive this change when the surrounding kernel work is ready to fold into live specs.
+- [x] 2.1 Run targeted pytest, ruff, completeness, reflection, and agent-backend validation for the
+  changed surfaces.
+- [x] 2.2 Review the broader convergence batch and archive this change when the surrounding kernel
+  work is ready to fold into live specs.

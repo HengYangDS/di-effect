@@ -9,8 +9,8 @@ import tempfile
 from pathlib import Path
 from typing import Dict
 
-from di_effect_data.io_runtime import run_pipeline_with_io
-from di_effect_data.pipeline.plan import export_mermaid
+from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
+from di_effect_data.pipeline.plan.render import export_mermaid
 from examples.cdc_and_pit._binlog_realtime.checkpoints import _checkpoint_consistency
 from examples.cdc_and_pit._binlog_realtime.io import _build_io_manager
 from examples.cdc_and_pit._binlog_realtime.pipeline import build_binlog_cdc_poc
@@ -26,7 +26,7 @@ def run_binlog_cdc_demo() -> Dict[str, object]:
 
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 

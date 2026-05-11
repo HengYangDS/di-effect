@@ -26,13 +26,12 @@
 
 - [x] 1.1 Add a blocking `run_policy` step for the work-tracking provider contract.
 - [x] 1.2 Add a dedicated universal-gate proof set for provider-contract assets.
-- [x] 1.3 Extend the provider-contract checker to validate default and mapped MCP
-  profile alignment.
+- [x] 1.3 Extend the provider-contract checker to validate default and mapped MCP profile alignment.
 
 ---
 
 ## Validation
 
-- [x] 2.1 Add or update targeted unit tests for checker behavior, policy step
-  wiring, and universal-gate proof routing.
+- [x] 2.1 Add or update targeted unit tests for checker behavior, policy step wiring, and
+  universal-gate proof routing.
 - [x] 2.2 Run targeted validation and update change status to implemented.

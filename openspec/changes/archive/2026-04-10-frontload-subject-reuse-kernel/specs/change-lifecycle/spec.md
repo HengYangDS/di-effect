@@ -6,8 +6,8 @@
 
 ### Requirement: Extract Topology Moves Require Design Evidence
 
-Active changes that declare `reuse=extract` MUST include `design.md` before repo-local
-completeness validation passes.
+Active changes that declare `reuse=extract` MUST include `design.md` before repo-local completeness
+validation passes.
 
 #### Scenario: extract transition without design fails completeness
 

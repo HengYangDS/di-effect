@@ -1,6 +1,6 @@
 """Validation helpers for core runtime.
 
-Responsibility: Provide validation primitives and issue helpers so call sites stay consistent.
+Responsibility: Provide validation primitives, decorators, and issue helpers so call sites stay consistent.
 Usage: Use to validate inputs and configs.
 Boundary: No IO or side effects.
 """
@@ -9,72 +9,27 @@ Boundary: No IO or side effects.
 # Imports
 # ============================================================================
 
-from typing import Any
+from typing import Awaitable
+from typing import Callable
 from typing import Iterable
 from typing import Mapping
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
+from typing import cast
 
-from di_effect_compat.attrs import field
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import field
+from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'ValidationIssue',
-    'ValidationReport',
-    'issue',
-    'report',
-    'validate',
-    'validate_all',
-]
+from di_effect_core.runtime.wrapping import wraps_async_or_sync
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-
-@frozen
-class ValidationIssue:
-    """Single validation issue.
-
-    Attributes:
-        message (str): Stored message.
-        code (Optional[str]): Stored code.
-        path (Tuple[str, ...]): Stored path.
-        meta (Mapping[str, Any]): Stored meta.
-        level (Optional[str]): Stored level.
-        key (Optional[str]): Stored key.
-    """
-
-    message: str
-    code: Optional[str] = None
-    path: Tuple[str, ...] = field(factory=tuple)
-    meta: Mapping[str, Any] = field(factory=dict)
-    level: Optional[str] = None
-    key: Optional[str] = None
-
-    def to_dict(self) -> dict:
-        """Serialize the issue into a dictionary payload.
-
-        Returns:
-            dict: Mapping with message, code, path, and metadata.
-        """
-        return {
-            'message': self.message,
-            'code': self.code,
-            'path': list(self.path),
-            'meta': dict(self.meta),
-            'level': self.level,
-            'key': self.key,
-        }
-
+_Validator = Callable[[object], 'ValidationReport']
 
 # ============================================================================
 # Exceptions
@@ -82,30 +37,18 @@ class ValidationIssue:
 
 
 @frozen
-class ValidationReport(Exception):  # noqa: N818 - report is not an error type
-    """Aggregate validation report.
+class ValidationReport(Exception):  # noqa: N818
+    """Aggregate validation report."""
 
-    Attributes:
-        issues (Tuple[ValidationIssue, ...]): Stored issues.
-    """
-
-    issues: Tuple[ValidationIssue, ...] = field(factory=tuple)
+    issues: Tuple['ValidationIssue', ...] = field(factory=tuple)
 
     @property
     def ok(self) -> bool:
-        """Return True when no issues are present.
-
-        Returns:
-            bool: Computed result.
-        """
+        """Return True when no issues are present."""
         return len(self.issues) == 0
 
     def to_dict(self) -> dict:
-        """Serialize the report into a dictionary payload.
-
-        Returns:
-            dict: Mapping with ok flag and issue list.
-        """
+        """Serialize the report into a dictionary payload."""
         return {
             'ok': self.ok,
             'issues': [issue.to_dict() for issue in self.issues],
@@ -113,17 +56,10 @@ class ValidationReport(Exception):  # noqa: N818 - report is not an error type
 
     def __attrs_post_init__(self) -> None:
         """Initialize the exception message after attrs construction."""
-        Exception.__init__(self, 'ValidationReport({0} issues)'.format(len(self.issues)))
+        Exception.__init__(self, f'ValidationReport({len(self.issues)} issues)')
 
     def merge(self, *reports: 'ValidationReport') -> 'ValidationReport':
-        """Merge other reports into a new aggregated report.
-
-        Args:
-            *reports (ValidationReport): Additional ValidationReport instances.
-
-        Returns:
-            ValidationReport: New ValidationReport containing all issues.
-        """
+        """Merge other reports into a new aggregated report."""
         items = list(self.issues)
         for report_item in reports:
             items.extend(report_item.issues)
@@ -135,28 +71,39 @@ class ValidationReport(Exception):  # noqa: N818 - report is not an error type
 # ============================================================================
 
 
+@frozen
+class ValidationIssue:
+    """Single validation issue."""
+
+    message: str
+    code: Optional[str] = None
+    path: Tuple[str, ...] = field(factory=tuple)
+    meta: Mapping[str, object] = field(factory=dict)
+    level: Optional[str] = None
+    key: Optional[str] = None
+
+    def to_dict(self) -> dict:
+        """Serialize the issue into a dictionary payload."""
+        return {
+            'message': self.message,
+            'code': self.code,
+            'path': list(self.path),
+            'meta': dict(self.meta),
+            'level': self.level,
+            'key': self.key,
+        }
+
+
 def issue(
     message: str,
     *,
     code: Optional[str] = None,
     path: Optional[Sequence[str]] = None,
-    meta: Optional[Mapping[str, Any]] = None,
+    meta: Optional[Mapping[str, object]] = None,
     level: Optional[str] = None,
     key: Optional[str] = None,
 ) -> ValidationIssue:
-    """Build a ValidationIssue with optional metadata.
-
-    Args:
-        message (str): Issue message.
-        code (Optional[str]): Optional error code.
-        path (Optional[Sequence[str]]): Optional path segments describing where the issue occurred.
-        meta (Optional[Mapping[str, Any]]): Optional metadata payload.
-        level (Optional[str]): Optional severity level.
-        key (Optional[str]): Optional logical key for the issue.
-
-    Returns:
-        ValidationIssue: ValidationIssue instance.
-    """
+    """Build a ValidationIssue with optional metadata."""
     return ValidationIssue(
         message=message,
         code=code,
@@ -168,27 +115,12 @@ def issue(
 
 
 def report(*issues: ValidationIssue) -> ValidationReport:
-    """Create a ValidationReport from issues.
-
-    Args:
-        *issues (ValidationIssue): ValidationIssue instances to include.
-
-    Returns:
-        ValidationReport: ValidationReport containing the issues.
-    """
+    """Create a ValidationReport from issues."""
     return ValidationReport(tuple(issues))
 
 
 def validate(predicate: bool, issue_item: ValidationIssue) -> Result[ValidationReport, None]:
-    """Return a Result that fails with a report when predicate is false.
-
-    Args:
-        predicate (bool): Condition to check.
-        issue_item (ValidationIssue): Issue used when the predicate fails.
-
-    Returns:
-        Result[ValidationReport, None]: Success when predicate is true; Failure with ValidationReport otherwise.
-    """
+    """Return a Result that fails with a report when predicate is false."""
     if predicate:
         return Success(None)
     return Failure(ValidationReport((issue_item,)))
@@ -197,13 +129,42 @@ def validate(predicate: bool, issue_item: ValidationIssue) -> Result[ValidationR
 def validate_all(
     checks: Iterable[Tuple[bool, ValidationIssue]],
 ) -> ValidationReport:
-    """Collect all failed validations into a report.
-
-    Args:
-        checks (Iterable[Tuple[bool, ValidationIssue]]): Iterable of (ok, issue) tuples.
-
-    Returns:
-        ValidationReport: ValidationReport containing failed issues.
-    """
+    """Collect all failed validations into a report."""
     items = [issue_item for ok, issue_item in checks if not ok]
     return ValidationReport(tuple(items))
+
+
+def validated(
+    validator: _Validator,
+) -> Callable[[Callable[..., object]], Callable[..., Result[ValidationReport, object]]]:
+    """Wrap a function and return Result based on validator output."""
+
+    def decorator(func: Callable[..., object]) -> Callable[..., Result[ValidationReport, object]]:
+        async def async_handler(
+            *args: object, **kwargs: object
+        ) -> Result[ValidationReport, object]:
+            async_func = cast(Callable[..., Awaitable[object]], func)
+            value = await async_func(*args, **kwargs)
+            report_item = validator(value)
+            if report_item.ok:
+                return Success(value)
+            return Failure(report_item)
+
+        def sync_handler(*args: object, **kwargs: object) -> Result[ValidationReport, object]:
+            value = func(*args, **kwargs)
+            report_item = validator(value)
+            if report_item.ok:
+                return Success(value)
+            return Failure(report_item)
+
+        return cast(
+            Callable[..., Result[ValidationReport, object]],
+            wraps_async_or_sync(
+                func,
+                async_handler=async_handler,
+                sync_handler=sync_handler,
+                feature='core.validation.validated',
+            ),
+        )
+
+    return decorator

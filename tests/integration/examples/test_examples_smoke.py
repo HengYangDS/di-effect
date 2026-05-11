@@ -7,27 +7,31 @@
 import pytest
 
 from examples.data_ingestion._database.constants import KAFKA_BOOTSTRAP
-from examples.data_ingestion.database import build_connector_demo
+from examples.data_ingestion.connectors.database import build_connector_demo
 from examples.dsl_and_pipelines.pipeline import build_export
 from examples.dsl_and_pipelines.pipeline import build_mermaid
 from examples.dsl_and_pipelines.pipeline import build_strict_issues
-from examples.foundations.effect_basics import Config
-from examples.foundations.effect_basics import build_url
-from examples.orchestration.web_flask import app as wsgi_app
+from examples.foundations.effects.effect_basics import Config
+from examples.foundations.effects.effect_basics import build_url
+from examples.orchestration._web_flask.runner import app as wsgi_app
 from tests._json import parse_json_document_text
 
 # ============================================================================
-# Helpers
+# Test Data
 # ============================================================================
 
 pytestmark = pytest.mark.integration
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
-def _run_wsgi(app, environ):
+
+def _run_wsgi(app: object, environ: object) -> object:
     """Run wsgi."""
     captured = {}
 
-    def start_response(status, headers):
+    def start_response(status: object, headers: object) -> None:
         captured['status'] = status
         captured['headers'] = dict(headers)
 
@@ -40,32 +44,32 @@ def _run_wsgi(app, environ):
 # ============================================================================
 
 
-def test_pipeline_export():
+def test_pipeline_export() -> None:
     payload = build_export()
     assert payload['name'] == 'a_share_daily_etl'
     assert payload['order'] == ('extract', 'transform')
     assert payload['edges'] == (('extract', 'transform'),)
 
 
-def test_pipeline_strict_issues_returns_list():
+def test_pipeline_strict_issues_returns_list() -> None:
     issues = build_strict_issues()
     assert isinstance(issues, list)
 
 
-def test_pipeline_mermaid_export():
+def test_pipeline_mermaid_export() -> None:
     diagram = build_mermaid()
     assert diagram.splitlines()[0] == 'flowchart TD'
     assert 'extract_bars --> compute_factors' in diagram
 
 
-def test_effect_example_builds_url():
+def test_effect_example_builds_url() -> None:
     effect = build_url('key123')
     result = effect.run(Config(api_key='key123', timeout=1))
     assert result.is_success()
     assert result.value.endswith('key=key123')
 
 
-def test_connector_example():
+def test_connector_example() -> None:
     payload = build_connector_demo()
     assert payload['postgres'][0] == 'postgres'
     assert payload['mysql'][0] == 'mysql'
@@ -77,7 +81,7 @@ def test_connector_example():
     assert payload['rabbitmq'].params.url.startswith('amqp://')
 
 
-def test_wsgi_example_health_endpoint():
+def test_wsgi_example_health_endpoint() -> None:
     status, headers, body = _run_wsgi(
         wsgi_app,
         {
@@ -91,7 +95,7 @@ def test_wsgi_example_health_endpoint():
     assert payload == {'status': 'ok'}
 
 
-def test_wsgi_example_root_endpoint():
+def test_wsgi_example_root_endpoint() -> None:
     status, headers, body = _run_wsgi(
         wsgi_app,
         {
@@ -113,9 +117,9 @@ def test_wsgi_example_root_endpoint():
     assert payload['metadata'] == {}
 
 
-def test_injector_providers_singleton_vs_transient():
+def test_injector_providers_singleton_vs_transient() -> None:
     """Test factory pattern with different scopes."""
-    from di_effect_core.injector import Injector
+    from di_effect_core.injector.variants.core import Injector
     from di_effect_core.registry.scope import Scope
 
     class Cache:
@@ -145,14 +149,14 @@ def test_injector_providers_singleton_vs_transient():
     assert cache4.max_size == 500
 
 
-def test_factory_pattern_with_lambda():
+def test_factory_pattern_with_lambda() -> None:
     """Test factory pattern using factory lambda."""
     from typing_extensions import Protocol
 
-    from di_effect_core.injector import Injector
+    from di_effect_adapters.database.sql.builders.statements import build_select_literal_sql
+    from di_effect_core.injector.variants.core import Injector
     from di_effect_core.markers.injection import Inject
     from di_effect_core.registry.scope import Scope
-    from di_effect_adapters.db.sql_builder import build_select_literal_sql
 
     class Database(Protocol):
         def query(self, sql: str) -> str: ...
@@ -181,4 +185,4 @@ def test_factory_pattern_with_lambda():
     db = injector.resolve(Database)
     sql = build_select_literal_sql('1')
     result = db.query(sql)
-    assert result == '[Postgres] {0}'.format(sql)
+    assert result == f'[Postgres] {sql}'

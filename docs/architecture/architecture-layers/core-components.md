@@ -28,14 +28,15 @@ Date: 2026-04-14
 
 ```python
 ## DepKey = Union[TypeKey, NameKey] (ADR-030)
-from pyrsistent.typing import PMap, PSet
-from di_effect_core.keys import DepKey
+from di_effect_compat.runtime.map_backend import MapBackend
+from di_effect_core.collections.pset import PSet
+from di_effect_core.keys.core import DepKey
 
 
 class DependencyGraph:
     # Immutable, persistent structures (ADR-001)
     _nodes: PSet[DepKey]
-    _edges: PMap[DepKey, PSet[DepKey]]  # dependent -> dependencies
+    _edges: MapBackend[DepKey, PSet[DepKey]]  # dependent -> dependencies
 ```
 
 **Note**: Export direction is **dependency -> dependent** (ADR-018); internal storage can remain
@@ -49,8 +50,8 @@ dependent -> dependencies and be normalized via `_dependency_edges()`.
 from typing import List
 from graphlib import TopologicalSorter, CycleError
 
-from di_effect_core.exceptions.cycle import DependencyCycleError
-from di_effect_core.keys import DepKey
+from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
+from di_effect_core.keys.core import DepKey
 
 
 def topological_sort(self) -> List[DepKey]:
@@ -131,7 +132,7 @@ def to_mermaid(self) -> str:
 ```python
 ## Process-wide singleton
 ## Created once, cached until process ends
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -153,7 +154,7 @@ injector.register(Database, lambda: PostgresDB(), Scope.SINGLETON)
 ```python
 ## New instance per resolve
 ## No caching
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -177,9 +178,9 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from threading import Lock
 
-import di_effect_compat.attrs as attrs
-from di_effect_compat.map_backend import map_backend
-from di_effect_core.exceptions.contract import ContractError
+import di_effect_compat.runtime.attrs as attrs
+from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.scope.context import ScopeContext
 
 
@@ -287,7 +288,7 @@ class ScopeManager:
 
 ```python
 ## Session-level singleton (reused across requests, supports explicit clear_session)
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -315,7 +316,7 @@ from di_effect_core.computation import Computation
 from di_effect_core.compiler import compile_execution_plan
 from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import frozen
 
 
 @frozen(slots=True)
@@ -367,7 +368,8 @@ class Injector:
 1. Pre-resolve keys/registrations for non-lazy deps (avoid registry lookup)
 1. Plan normalization (stable ordering, avoid dict order effects)
 
-**Performance target**: reduce reflection overhead (see [Benchmark Guide](../../guides/perf/benchmarks.md))
+**Performance target**: reduce reflection overhead (see
+[Benchmark Guide](../../guides/perf/benchmarks.md))
 
 #### Exception system - ADR-007
 
@@ -377,7 +379,7 @@ class Injector:
 
 ```python
 from typing import Any
-from di_effect_core.exceptions.base import Error
+from di_effect_core.exceptions.foundation.base import Error
 
 
 class DependencyNotFoundError(Error):
@@ -412,8 +414,8 @@ class InvalidScopeError(Error):
 ## Fluent API
 import logging
 
-from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.registry.registry import Registry
+from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
+from di_effect_core.registry.core import Registry
 
 logger = logging.getLogger(__name__)
 

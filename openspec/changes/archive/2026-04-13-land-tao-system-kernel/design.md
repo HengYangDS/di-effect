@@ -66,8 +66,7 @@ This change therefore reuses official OpenSpec semantics and adds no second life
 
 ### 1. One program-level change owns the branch-wide Tao-system landing
 
-The branch currently exceeds the scope of the narrow active changes already present in the
-workspace.
+The branch exceeds the scope of the narrow active changes already present in the workspace.
 
 Therefore one explicit program-level change is required to own:
 
@@ -107,8 +106,8 @@ It keeps:
 1. `git worktree` as local mutation substrate,
 1. GitLab as remote projection,
 1. Temporal as durable transition executor,
-1. Docker-first runtime ownership for canonical local services, including PostgreSQL when it is
-   part of the governed stack.
+1. Docker-first runtime ownership for canonical local services, including PostgreSQL when it is part
+   of the governed stack.
 
 ### 5. One subject must converge on one owner across packages and docs
 

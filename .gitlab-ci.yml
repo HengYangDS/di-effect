@@ -12,7 +12,7 @@ stages:
 - policy
 - docs
 - architecture
-- compat
+- portability
 - test
 
 # ==============================================================================
@@ -21,9 +21,6 @@ stages:
 variables:
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
   PIP_NO_PYTHON_VERSION_WARNING: "1"
-  PIP_ROOT_USER_ACTION: "ignore"
-  PIP_CACHE_DIR: "var/cache/pip"
-  UV_CACHE_DIR: "var/cache/uv"
   DI_EFFECT_CLI_SMOKE_JOBS: "8"
   DI_EFFECT_MERMAID_CACHE: "1"
   DI_EFFECT_MERMAID_JOBS: "8"
@@ -43,7 +40,6 @@ variables:
   DI_EFFECT_COV_EPSILON: "0.01"
   DI_EFFECT_RUN_PIP_AUDIT_TIMEOUT: "600"
   DI_EFFECT_RUN_PIP_AUDIT_CACHE_DIR: "var/cache/pip-audit"
-  DI_EFFECT_UNIVERSAL_GATE_MIRROR_ENFORCE: "1"
 
 cache:
   key:
@@ -52,202 +48,85 @@ cache:
     - pyproject.toml
     prefix: policy-cache
   paths:
-  - var/cache/pip
-  - var/cache/uv
+  - .cache/pip
   - var/cache/cli_smoke.json
-  - var/cache/cli_scripts.json
+  - var/cache/cli_commands.json
   - var/cache/cli_docstrings.json
   - var/cache/cli_inventory.json
 
 before_script:
 - |
-  missing_packages=""
   if ! command -v git >/dev/null 2>&1; then
-    missing_packages="${missing_packages} git"
-  fi
-  if [ ! -f /etc/ssl/certs/ca-certificates.crt ]; then
-    missing_packages="${missing_packages} ca-certificates"
-  fi
-  if [ -z "${missing_packages}" ]; then
-    :
-  elif command -v apt-get >/dev/null 2>&1; then
-    export DEBIAN_FRONTEND=noninteractive
-    apt-get update
-    apt-get install -y --no-install-recommends ${missing_packages}
-  elif command -v apk >/dev/null 2>&1; then
-    apk add --no-cache ${missing_packages}
-  elif command -v microdnf >/dev/null 2>&1; then
-    microdnf install -y ${missing_packages}
-  else
-    echo "git and CA certificates are required but no supported package manager was found." >&2
-    exit 1
-  fi
-  if ! command -v git >/dev/null 2>&1; then
-    echo "git is required but could not be installed." >&2
-    exit 1
-  fi
-  if [ ! -f /etc/ssl/certs/ca-certificates.crt ]; then
-    echo "CA certificates are required but could not be installed." >&2
-    exit 1
+    if command -v apt-get >/dev/null 2>&1; then
+      apt-get update
+      apt-get install -y git
+    elif command -v apk >/dev/null 2>&1; then
+      apk add --no-cache git
+    elif command -v microdnf >/dev/null 2>&1; then
+      microdnf install -y git
+    else
+      echo "git is required but no supported package manager was found." >&2
+      exit 1
+    fi
   fi
 - |
-  if [ "${PYTHON_VERSION:-3.6}" = "3.6" ] || [ "${PYTHON_VERSION:-3.7}" = "3.7" ]; then
+  if [ "${PYTHON_VERSION:-}" = "3.6" ] || [ "${PYTHON_VERSION:-}" = "3.7" ]; then
     python -m pip install --upgrade "pip<24"
   else
-    python -m pip install --upgrade pip uv
+    python -m pip install --upgrade pip
   fi
 - |
-  mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache
-  if [ ! -f var/cache/cli_smoke.json ]; then
-    printf '{\n  "version": 2,\n  "entries": {}\n}\n' > var/cache/cli_smoke.json
-  fi
-  if [ ! -f var/cache/cli_scripts.json ]; then
-    printf '{\n  "version": 1,\n  "entries": {}\n}\n' > var/cache/cli_scripts.json
-  fi
-  if [ ! -f var/cache/cli_docstrings.json ]; then
-    printf '{\n  "version": 1,\n  "entries": {}\n}\n' > var/cache/cli_docstrings.json
-  fi
-  if [ ! -f var/cache/cli_inventory.json ]; then
-    printf '{\n  "version": 1,\n  "entries": {}\n}\n' > var/cache/cli_inventory.json
-  fi
-- |
-  compat_constraints=""
-  case "$(uname -m)" in
-    aarch64|arm64)
-      case "${PYTHON_VERSION:-}" in
-        3.7|3.8)
-          compat_constraints=".config/requirements/requirements-gitlab-python-compat-aarch64.txt"
-          ;;
-      esac
-      ;;
-  esac
-  if command -v uv >/dev/null 2>&1; then
-    if [ -n "${compat_constraints}" ]; then
-      uv pip install --system -c "${compat_constraints}" -r .config/requirements/requirements-dev.txt
-    else
-      uv pip install --system -r .config/requirements/requirements-dev.txt
-    fi
+  if [ "${PYTHON_VERSION:-3.12}" = "3.12" ] && [ -f .config/requirements/requirements-dev.lock ]; then
+    python -m pip install -r .config/requirements/requirements-dev.lock
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.lock
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.lock
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.lock
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.lock
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic1.lock
   else
-    if [ -n "${compat_constraints}" ]; then
-      python -m pip install -c "${compat_constraints}" -r .config/requirements/requirements-dev.txt
-    else
-      python -m pip install -r .config/requirements/requirements-dev.txt
-    fi
+    python -m pip install -r .config/requirements/requirements-dev.txt
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.txt
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.txt
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-db.txt
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic2-dataeng.txt
+    # python -m pip install -r .config/requirements/requirements-optional-pydantic1.txt
   fi
+- di-effect repo check runtime dev-toolchain
 
 .install_node_24: &install_node_24 |
   set -e
   NODE_MAJOR="$(cat .node-version)"
-  export DEBIAN_FRONTEND=noninteractive
   apt-get update
-  apt-get install -y --no-install-recommends ca-certificates curl gnupg
+  apt-get install -y ca-certificates curl gnupg
   install -d -m 0755 /etc/apt/keyrings
   curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key \
     | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg
   echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_${NODE_MAJOR}.x nodistro main" \
     > /etc/apt/sources.list.d/nodesource.list
   apt-get update
-  apt-get install -y --no-install-recommends nodejs
+  apt-get install -y nodejs
   node --version
   npm --version
 
-.install_mermaid_browser: &install_mermaid_browser |
-  set -euo pipefail
-  browser_path=""
-  for candidate in chromium chromium-browser google-chrome google-chrome-stable; do
-    if command -v "${candidate}" >/dev/null 2>&1; then
-      browser_path="$(command -v "${candidate}")"
-      break
-    fi
-  done
-  if [ -z "${browser_path}" ]; then
-    export DEBIAN_FRONTEND=noninteractive
-    apt-get update
-    apt-get install -y --no-install-recommends chromium
-    browser_path="$(command -v chromium)"
-  fi
-  if [ -z "${browser_path}" ]; then
-    echo "A Chromium-compatible browser is required for Mermaid render checks." >&2
-    exit 1
-  fi
-  export PUPPETEER_SKIP_DOWNLOAD=1
-  export PUPPETEER_EXECUTABLE_PATH="${browser_path}"
-  "${browser_path}" --version || true
-
 .install_actionlint: &install_actionlint |
   set -euo pipefail
-  policy_mode="${DI_EFFECT_POLICY_MODE:-}"
-  if [ -z "${policy_mode}" ]; then
-    if [ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]; then
-      policy_mode="scheduled"
-    else
-      policy_mode="fast"
-    fi
-  fi
-  if [ "${DI_EFFECT_POLICY_CHANGED_ONLY:-1}" != "1" ]; then
-    policy_mode="full"
-  fi
-  base=""
-  head=""
-  if [ -n "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA:-}" ] && [ "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}" != "0000000000000000000000000000000000000000" ]; then
-    base="${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}"
-    head="${CI_COMMIT_SHA}"
-  elif [ -n "${CI_COMMIT_BEFORE_SHA:-}" ] && [ "${CI_COMMIT_BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]; then
-    base="${CI_COMMIT_BEFORE_SHA}"
-    head="${CI_COMMIT_SHA}"
-  fi
-  if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
-    base=""
-  fi
-  install_actionlint="0"
-  if [ "${policy_mode}" != "fast" ] || [ -z "${base}" ]; then
-    install_actionlint="1"
-  elif git diff --name-only --diff-filter=ACMRT "${base}" "${head}" | grep -E '^(\\.github/workflows/.*|\\.config/ci/github-actions\\.yml\\.template|scripts/maintenance/hosted_ci_validation\\.py|scripts/maintenance/external_quality_tools\\.py)$' >/dev/null 2>&1; then
-    install_actionlint="1"
-  fi
-  if [ "${install_actionlint}" != "1" ]; then
-    echo "Skipping actionlint bootstrap: GitHub workflow validation not selected for this diff."
-  else
-    ACTIONLINT_VERSION="1.7.11"
-    case "$(uname -m)" in
-      x86_64|amd64) actionlint_arch="amd64" ;;
-      aarch64|arm64) actionlint_arch="arm64" ;;
-      *)
-        echo "Unsupported architecture for actionlint: $(uname -m)" >&2
-        exit 1
-        ;;
-    esac
-    ci_bin_dir="var/tmp/ci/bin"
-    mkdir -p "${ci_bin_dir}"
-    curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_${actionlint_arch}.tar.gz" \
-      | tar -xz -C "${ci_bin_dir}" actionlint
-    chmod +x "${ci_bin_dir}/actionlint"
-    export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
-    actionlint -version
-  fi
-
-.install_taplo: &install_taplo |
-  set -euo pipefail
-  TAPLO_VERSION="0.10.0"
+  ACTIONLINT_VERSION="1.7.11"
   case "$(uname -m)" in
-    x86_64|amd64) taplo_arch="x86_64" ;;
-    aarch64|arm64) taplo_arch="aarch64" ;;
+    x86_64|amd64) actionlint_arch="amd64" ;;
+    aarch64|arm64) actionlint_arch="arm64" ;;
     *)
-      echo "Unsupported architecture for taplo: $(uname -m)" >&2
+      echo "Unsupported architecture for actionlint: $(uname -m)" >&2
       exit 1
       ;;
   esac
-  ci_bin_dir="var/tmp/ci/bin"
-  mkdir -p "${ci_bin_dir}"
-  curl -fsSL "https://github.com/tamasfe/taplo/releases/download/${TAPLO_VERSION}/taplo-linux-${taplo_arch}.gz" \
-    | gzip -dc > "${ci_bin_dir}/taplo"
-  chmod +x "${ci_bin_dir}/taplo"
-  export DI_EFFECT_TAPLO_BIN="$(pwd)/${ci_bin_dir}/taplo"
-  export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
-  taplo --version
-
-.install_pre_commit: &install_pre_commit |
-  python -m pip install pre-commit
+  mkdir -p .bin
+  curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_${actionlint_arch}.tar.gz" \
+    | tar -xz -C .bin actionlint
+  chmod +x .bin/actionlint
+  export PATH="$(pwd)/.bin:${PATH}"
+  actionlint -version
 
 # ==============================================================================
 # Jobs
@@ -258,14 +137,13 @@ policy:
   - mkdir -p var/artifacts/likec4 var/reports/compliance
   - printf 'placeholder\n' > var/artifacts/likec4/placeholder.txt
   - printf 'placeholder\n' > var/reports/compliance/placeholder.txt
-  - python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
+  - di-effect workspace ide sync --check --ide-dir .config/ide/pycharm
   - *install_node_24
-  - *install_mermaid_browser
   - *install_actionlint
   - |
     if [ "${DI_EFFECT_LIKEC4:-0}" = "1" ]; then
       if command -v npm >/dev/null 2>&1; then
-        python -m di_effect_tooling.tools.likec4 -- gen mermaid --cwd tools/likec4/models
+        di-effect tools likec4 -- gen mermaid --cwd tools/likec4/models
       else
         echo "npm not found; LikeC4 generation skipped."
         if [ "${DI_EFFECT_LIKEC4_REQUIRED:-0}" = "1" ]; then
@@ -297,24 +175,42 @@ policy:
     if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
       base=""
     fi
-    if [ -n "${base}" ]; then
-      python -m scripts.sync.sync_local_mcp_config --ensure-venv --required-services-from-diff --base "${base}" --head "${head}"
-      python -m scripts.run.run_mcp_smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --required-services-from-diff --base "${base}" --head "${head}"
-    else
-      python -m scripts.sync.sync_local_mcp_config --ensure-venv --required-services-from-diff
-      python -m scripts.run.run_mcp_smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --required-services-from-diff
+    if [ -n "${base}" ] && git diff --name-only --diff-filter=ACMRT "${base}" "${head}" | grep -E '^(openspec/|packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/toolchain_probe\.py|packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native\.py|docs/guides/reference/spec-workflow\.md)' >/dev/null 2>&1; then
+      di-effect workspace mcp sync-local-clients --ensure-venv
+      di-effect repo openspec check container-mcp-smoke --service openspec
     fi
     if [ "${policy_mode}" = "fast" ]; then
       if [ -n "${base}" ]; then
-        python -m scripts.run.run_universal_gate --stage ci_fast --execute --base "${base}" --head "${head}"
-        python -m scripts.run.run_policy --mode "${policy_mode}" --base "${base}" --head "${head}"
+        di-effect policy run --mode "${policy_mode}" --base "${base}" --head "${head}"
       else
-        python -m scripts.run.run_universal_gate --stage ci_fast --execute
-        python -m scripts.run.run_policy --mode "${policy_mode}"
+        di-effect policy run --mode "${policy_mode}"
       fi
     else
-      python -m scripts.run.run_universal_gate --stage ci_full --execute
-      python -m scripts.run.run_policy --mode "${policy_mode}"
+      di-effect policy run --mode "${policy_mode}"
+    fi
+  - |
+    set -euo pipefail
+    base=""
+    head="${CI_COMMIT_SHA:-HEAD}"
+    if [ -n "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA:-}" ] && [ "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}" != "0000000000000000000000000000000000000000" ]; then
+      base="${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}"
+    elif [ -n "${CI_COMMIT_BEFORE_SHA:-}" ] && [ "${CI_COMMIT_BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]; then
+      base="${CI_COMMIT_BEFORE_SHA}"
+    fi
+    if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+      base=""
+    fi
+    di-effect repo check layout governed-python
+    di-effect repo check layout python-blank-lines
+    DI_EFFECT_MODULE_LAYOUT_FULL=1 di-effect repo check layout module-layout --no-cache
+    di-effect repo check governance public-api-registry
+    di-effect repo check boundaries private-symbol-access
+    di-effect repo check governance public-private-alias-boundary
+    di-effect repo check boundaries execution
+    if [ -n "${base}" ]; then
+      di-effect repo check governance exception-budget --base "${base}" --head "${head}"
+    else
+      di-effect repo check governance exception-budget --base HEAD
     fi
   artifacts:
     when: always
@@ -326,56 +222,44 @@ precommit:
   stage: policy
   script:
   - *install_node_24
-  - *install_taplo
+  - python -m pip install --upgrade pip
   - |
-    if command -v uv >/dev/null 2>&1; then
-      uv pip install --system -r .config/requirements/requirements-dev.txt
+    if [ "${PYTHON_VERSION:-3.12}" = "3.12" ] && [ -f .config/requirements/requirements-dev.lock ]; then
+      python -m pip install -r .config/requirements/requirements-dev.lock
     else
       python -m pip install -r .config/requirements/requirements-dev.txt
     fi
-  - *install_pre_commit
   - |
     base=""
     head="${CI_COMMIT_SHA:-HEAD}"
-    manifest="var/tmp/precommit/changed-files.txt"
+    governance_manifest="var/tmp/precommit/governance-facts.json"
     if [ -n "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA:-}" ] && [ "${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}" != "0000000000000000000000000000000000000000" ]; then
       base="${CI_MERGE_REQUEST_TARGET_BRANCH_SHA}"
     elif [ -n "${CI_COMMIT_BEFORE_SHA:-}" ] && [ "${CI_COMMIT_BEFORE_SHA}" != "0000000000000000000000000000000000000000" ]; then
       base="${CI_COMMIT_BEFORE_SHA}"
     fi
-    if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
-      base=""
-    fi
-    mkdir -p "$(dirname "${manifest}")"
     if [ -n "${base}" ]; then
-      git diff --name-only --diff-filter=ACMRT "${base}" "${head}" > "${manifest}"
+      di-effect repo changed-scope materialize-governance-facts --base "${base}" --head "${head}" --output "${governance_manifest}"
     else
-      git diff-tree --root --no-commit-id --name-only --diff-filter=ACMRT -r "${head}" > "${manifest}"
+      di-effect repo changed-scope materialize-governance-facts --head "${head}" --output "${governance_manifest}"
     fi
-    export DI_EFFECT_CHANGED_FILES_MANIFEST="${manifest}"
-    python -m scripts.run.run_scoped_pre_commit --pre-commit-config .pre-commit-fast.yaml --hook-stage manual --color
+    export DI_EFFECT_GOVERNANCE_FACTS_MANIFEST="${governance_manifest}"
+    export DI_EFFECT_CHANGED_SCOPE_AUTHORITY=governance_facts
+    di-effect repo pre-commit run --pre-commit-config .pre-commit-fast.yaml --hook-stage manual --color
 
 gitleaks:
   stage: policy
   script:
-  - *install_pre_commit
   - |
     set -euo pipefail
-    if ! command -v curl >/dev/null 2>&1; then
-      export DEBIAN_FRONTEND=noninteractive
-      apt-get update
-      apt-get install -y --no-install-recommends curl
-    fi
     GITLEAKS_VERSION="8.18.4"
-    ci_bin_dir="var/tmp/ci/bin"
-    mkdir -p "${ci_bin_dir}"
+    mkdir -p .bin
     curl -sL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
-      | tar -xz -C "${ci_bin_dir}" gitleaks
-    chmod +x "${ci_bin_dir}/gitleaks"
-    export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
+      | tar -xz -C .bin gitleaks
+    export PATH="$(pwd)/.bin:${PATH}"
   - mkdir -p var/reports/gitleaks
   - set -o pipefail
-  - python -m pre_commit run gitleaks --all-files --hook-stage manual --color always | tee var/reports/gitleaks/gitleaks.log
+  - di-effect repo pre-commit run --hook gitleaks --all-files --hook-stage manual --color | tee var/reports/gitleaks/gitleaks.log
   - |
     set -euo pipefail
     base=""
@@ -389,9 +273,9 @@ gitleaks:
       base=""
     fi
     if [ -n "${base}" ]; then
-      var/tmp/ci/bin/gitleaks detect --source . --log-opts "${base}..${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
+      .bin/gitleaks detect --source . --log-opts "${base}..${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
     else
-      var/tmp/ci/bin/gitleaks detect --source . --log-opts "--max-count=1 ${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
+      .bin/gitleaks detect --source . --log-opts "--max-count=1 ${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
     fi
   artifacts:
     when: always
@@ -402,10 +286,9 @@ docs:
   stage: docs
   script:
   - *install_node_24
-  - *install_mermaid_browser
   - |
     if [ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]; then
-      python -m scripts.run.run_doc_checks
+      di-effect docs check run
     else
       base=""
       head="${CI_COMMIT_SHA:-HEAD}"
@@ -423,12 +306,12 @@ docs:
         doc_paths="$(git diff-tree --root --no-commit-id --name-only --diff-filter=ACMRT -r "${head}" | grep -E '\.(md|rst)$' || true)"
       fi
       if [ -n "${doc_paths}" ]; then
-        python -m scripts.run.run_doc_checks --skip-docs-linkcheck ${doc_paths}
+        di-effect docs check run --skip-docs-linkcheck ${doc_paths}
       else
         echo "No documentation files changed; skipping repository doc checks."
       fi
     fi
-  - python -m scripts.checks.check_doc_metrics
+  - di-effect docs check quality doc-metrics
   artifacts:
     when: always
     paths:
@@ -439,7 +322,7 @@ architecture:
   script:
   - |
     if [ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]; then
-      python -m scripts.run.run_architecture_graphs --skip-likec4
+      di-effect repo architecture graphs --skip-likec4
     else
       base=""
       head=""
@@ -451,9 +334,9 @@ architecture:
         head="${CI_COMMIT_SHA}"
       fi
       if [ -n "${base}" ]; then
-        python -m scripts.run.run_architecture_graphs --changed-only --base "${base}" --head "${head}" --skip-likec4
+        di-effect repo architecture graphs --changed-only --base "${base}" --head "${head}" --skip-likec4
       else
-        python -m scripts.run.run_architecture_graphs --changed-only --skip-likec4
+        di-effect repo architecture graphs --changed-only --skip-likec4
       fi
     fi
   artifacts:
@@ -462,8 +345,8 @@ architecture:
     - var/artifacts/diagrams/
     - var/reports/architecture/
 
-python-compat:
-  stage: compat
+python-portability:
+  stage: portability
   image: python:${PYTHON_VERSION}
   parallel:
     matrix:
@@ -476,7 +359,7 @@ python-compat:
     - PYTHON_VERSION: "3.12"
     - PYTHON_VERSION: "3.13"
   script:
-  - python -m scripts.run.run_tests --fast --no-coverage --no-cov-fail
+  - di-effect test run --fast --no-coverage --no-cov-fail
 
 tests-pydantic1:
   stage: test
@@ -484,7 +367,7 @@ tests-pydantic1:
     PYTHON_VERSION: "3.12"
   script:
   - python -m pip install -r .config/requirements/requirements-optional-pydantic1.lock
-  - python -m scripts.run.run_tests --no-cov-fail
+  - di-effect test run
 
 tests-pydantic2:
   stage: test
@@ -492,7 +375,7 @@ tests-pydantic2:
     PYTHON_VERSION: "3.12"
   script:
   - python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock
-  - python -m scripts.run.run_tests --no-cov-fail
+  - di-effect test run
 
 tests-pydantic2-profiles:
   stage: test
@@ -508,12 +391,12 @@ tests-pydantic2-profiles:
   - if: '$ENABLE_PYDANTIC2_PROFILES == "1"'
   script:
   - python -m pip install -r .config/requirements/requirements-optional-pydantic2-${PROFILE}.lock
-  - python -m scripts.run.run_tests --no-cov-fail
+  - di-effect test run
 
 tests:
   stage: test
   script:
-  - python -m scripts.run.run_tests --no-cov-fail
+  - di-effect test run
   artifacts:
     when: always
     paths:
@@ -524,20 +407,20 @@ tests:
         coverage_format: cobertura
         path: var/reports/tests/coverage.xml
 
-refactor-opportunity-discovery:
+refactor-opportunity-scan:
   stage: test
   rules:
   - if: '$CI_PIPELINE_SOURCE == "schedule"'
   script:
-  - python -m scripts.checks.check_cross_platform_compat --report-path var/reports/compliance/cross-platform-compat.json
-  - python -m scripts.maintenance.discover_refactor_opportunities
-  - python -m scripts.maintenance.discover_skill_opportunities
+  - di-effect repo check portability cross-platform --report-path var/reports/compliance/cross-platform-portability.json
+  - di-effect repo opportunity refactor-scan
+  - di-effect repo opportunity skill-scan
   artifacts:
     when: always
     paths:
     - var/artifacts/refactor/
     - var/artifacts/skills/
-    - var/reports/compliance/cross-platform-compat.json
+    - var/reports/compliance/cross-platform-portability.json
 
 benchmarks:
   stage: test
@@ -548,10 +431,10 @@ benchmarks:
     paths:
     - var/benchmarks/.baseline/
   script:
-  - python -m scripts.run.run_benchmarks
+  - di-effect test benchmarks
   - |
     if [ -f var/benchmarks/.baseline/current.json ]; then
-      python -m scripts.benchmarks.compare --fail
+      di-effect test benchmark compare --fail
       python -c "from pathlib import Path; import shutil; Path('var/benchmarks/.baseline').mkdir(parents=True, exist_ok=True); shutil.copy2('var/benchmarks/latest.json', 'var/benchmarks/.baseline/current.json')"
     else
       echo "No baseline found; seeding baseline from latest."

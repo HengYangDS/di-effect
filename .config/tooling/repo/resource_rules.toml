@@ -7,8 +7,8 @@ version = 1
 owner = "architecture-committee"
 updated = "2026-03-05"
 
-[script_locations]
-script_suffixes = [".sql", ".dos"]
+[locations]
+suffixes = [".sql", ".dos"]
 packs_root = "resources/packs"
 registry_path = "resources/registry/resources.json"
 allowed_non_pack_prefixes = ["tools/dbt/"]

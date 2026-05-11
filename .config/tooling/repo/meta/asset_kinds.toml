@@ -6,6 +6,14 @@ status = "active"
 description = "Canonical repo-wide asset kinds and ID prefixes."
 
 [[kind]]
+name = "Kernel"
+id_prefix = "ker"
+default_plane = "truth"
+default_authority = "canonical"
+description = "Tao, routing, and repository kernel truth."
+canonical_roots = ["system"]
+
+[[kind]]
 name = "Capability"
 id_prefix = "cap"
 default_plane = "truth"
@@ -27,7 +35,7 @@ id_prefix = "pol"
 default_plane = "rule"
 default_authority = "canonical"
 description = "Rule or control input that constrains repository behavior."
-canonical_roots = [".config/tooling/repo", "rules"]
+canonical_roots = [".", ".config", ".github", ".gitlab", ".gitlab-ci.yml", "openspec", "rules"]
 
 [[kind]]
 name = "Assembly"
@@ -59,7 +67,7 @@ id_prefix = "nar"
 default_plane = "realization"
 default_authority = "canonical"
 description = "Human-facing explanatory or example surface."
-canonical_roots = ["docs", "examples", "skills"]
+canonical_roots = [".aiassistant", "docs", "examples", "skills"]
 
 [[kind]]
 name = "Action"
@@ -67,7 +75,7 @@ id_prefix = "act"
 default_plane = "realization"
 default_authority = "canonical"
 description = "Executable script or operation contract."
-canonical_roots = ["scripts"]
+canonical_roots = [".githooks", "packages"]
 
 [[kind]]
 name = "EnvironmentShell"
@@ -75,7 +83,7 @@ id_prefix = "sh"
 default_plane = "realization"
 default_authority = "canonical"
 description = "Tool stack, compose shell, or runtime shell."
-canonical_roots = ["tools"]
+canonical_roots = [".gitlab-ci-local", "tools"]
 
 [[kind]]
 name = "ResourcePack"
@@ -91,7 +99,7 @@ id_prefix = "entry"
 default_plane = "rule"
 default_authority = "canonical"
 description = "Consumer-facing path or entry contract stabilized by policy."
-canonical_roots = ["rules", "docs/_meta"]
+canonical_roots = ["AGENTS.md", "rules", "docs/_meta"]
 
 [[kind]]
 name = "GeneratedView"

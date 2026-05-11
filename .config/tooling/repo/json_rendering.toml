@@ -8,7 +8,7 @@ owner = "architecture-committee"
 updated = "2026-03-31"
 
 [scan]
-roots = ["packages", "scripts"]
+roots = ["packages"]
 suffixes = [".py"]
 allowed_paths = []
 

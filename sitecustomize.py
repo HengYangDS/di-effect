@@ -15,88 +15,36 @@ import os
 import sys
 import warnings
 from pathlib import Path
-from typing import Optional
+
+from repo_path_bootstrap import bootstrap_repo_paths
+from repo_path_bootstrap import cleanup_root_pycache
 
 # ============================================================================
-# Config
+# Bootstrap
 # ============================================================================
 
 _REPO_ROOT = Path(__file__).resolve().parent
-_CACHE_ROOT = _REPO_ROOT / 'var' / 'cache'
-_PYCACHE_DIR = _REPO_ROOT / '__pycache__'
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
 _COVERAGE_ENV = 'COVERAGE_PROCESS_START'
 _HYPOTHESIS_ENV = 'HYPOTHESIS_STORAGE_DIRECTORY'
-_PYCACHE_ENV = 'PYTHONPYCACHEPREFIX'
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
-
-
-# Cache Setup
-
-
-def _ensure_cache_dir(subpath: str) -> Optional[Path]:
-    """Ensure a cache directory exists under var/cache."""
-    target = _CACHE_ROOT / subpath
-    try:
-        target.mkdir(parents=True, exist_ok=True)
-    except OSError:
-        return None
-    return target
-
-
-def _configure_bytecode_policy() -> None:
-    """Configure bytecode policy."""
-    if sys.version_info < (3, 14):
-        return
-
-    sys.dont_write_bytecode = True
-    os.environ.setdefault('PYTHONDONTWRITEBYTECODE', '1')
-
-
-def _configure_pycache_prefix() -> None:
-    """Configure pycache prefix."""
-    if not hasattr(sys, 'pycache_prefix'):
-        return
-    if sys.pycache_prefix:
-        return
-
-    current = os.environ.get(_PYCACHE_ENV)
-    if current:
-        try:
-            Path(current).mkdir(parents=True, exist_ok=True)
-        except OSError:
-            return
-        sys.pycache_prefix = current
-        return
-
-    target = _ensure_cache_dir('pycache')
-    if target is None:
-        return
-    os.environ.setdefault(_PYCACHE_ENV, str(target))
-    sys.pycache_prefix = str(target)
-
-
-# Repo Paths
-
-
-def _configure_repo_paths() -> None:
-    """Ensure repo root and package src paths are on sys.path."""
-    from repo_path_bootstrap import bootstrap_repo_paths
-
-    bootstrap_repo_paths(_REPO_ROOT)
-
 
 # Logging
 
 
 def _configure_emit_line() -> None:
-    """Expose emit_line globally for repo scripts."""
+    """Expose emit_line globally for repo command utilities."""
     if hasattr(builtins, 'emit_line'):
         return
     try:
-        from di_effect_tooling.cli.output import emit_line
+        from di_effect_tooling.cli.reporting.output import emit_line
     except ImportError:
         return
     builtins.emit_line = emit_line
@@ -105,20 +53,19 @@ def _configure_emit_line() -> None:
 # Hypothesis Storage
 
 
-def _needs_hypothesis_override(value: str) -> bool:
-    """Return whether hypothesis override."""
-    normalized = value.replace('\\', '/')
-    return '/.hypothesis' in normalized or normalized.endswith('.hypothesis')
-
-
 def _configure_hypothesis_storage() -> None:
     """Configure hypothesis storage."""
+    from di_effect_tooling.repo.paths.state.cache import resolve_hypothesis_dir
+    from di_effect_tooling.repo.runtime.paths.pythonpath import needs_hypothesis_storage_override
+
     current = os.environ.get(_HYPOTHESIS_ENV)
-    if current and not _needs_hypothesis_override(current):
+    if current and not needs_hypothesis_storage_override(current):
         return
 
-    target = _ensure_cache_dir('hypothesis')
-    if target is None:
+    target = resolve_hypothesis_dir(_REPO_ROOT)
+    try:
+        target.mkdir(parents=True, exist_ok=True)
+    except OSError:
         return
     os.environ[_HYPOTHESIS_ENV] = str(target)
 
@@ -141,52 +88,16 @@ def _suppress_third_party_warnings() -> None:
 # Cleanup
 
 
-def _cleanup_pycache_dir(pycache_dir: Path, *, remove_all: bool) -> None:
-    """Remove pycache entries and drop empty directories."""
-    if not pycache_dir.exists():
-        return
-
-    if remove_all:
-        for path in pycache_dir.glob('*.pyc'):
-            try:
-                path.unlink()
-            except OSError:
-                continue
-
-    try:
-        next(pycache_dir.iterdir())
-    except StopIteration:
-        try:
-            pycache_dir.rmdir()
-        except OSError:
-            return
-    except OSError:
-        return
-
-
 def _cleanup_self_pycache() -> None:
     """Clean up self pycache."""
-    cached = globals().get('__cached__')
-    if not cached:
-        return
-
-    cached_path = Path(cached)
-    if cached_path.parent != _PYCACHE_DIR:
-        return
-
-    try:
-        cached_path.unlink()
-    except OSError:
-        return
-    _cleanup_pycache_dir(cached_path.parent, remove_all=False)
+    cleanup_root_pycache(_REPO_ROOT)
 
 
 def _register_pycache_cleanup() -> None:
     """Register pycache cleanup."""
-    pycache_dir = _PYCACHE_DIR
 
     def _cleanup() -> None:
-        _cleanup_pycache_dir(pycache_dir, remove_all=True)
+        cleanup_root_pycache(_REPO_ROOT)
 
     atexit.register(_cleanup)
 
@@ -215,9 +126,7 @@ def _start_coverage() -> None:
 
 def _run_startup() -> None:
     """Run the sitecustomize startup sequence."""
-    _configure_bytecode_policy()
-    _configure_pycache_prefix()
-    _configure_repo_paths()
+    bootstrap_repo_paths(_REPO_ROOT)
     _configure_emit_line()
     _configure_hypothesis_storage()
     _suppress_third_party_warnings()

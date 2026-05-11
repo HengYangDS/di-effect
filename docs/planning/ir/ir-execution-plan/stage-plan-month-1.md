@@ -7,7 +7,7 @@ Date: 2026-04-14
 
 - **Status**: Active
 - **Last Updated**: 2026-03-31
-- **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit Envelope)](../ir-001-execution-plan.md)
+- **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit Envelope)][ref-1]
 
 ## Stage Plan (Month 1)
 
@@ -83,3 +83,5 @@ Rollback plan:
 
 - Revert to the prior release if query IR emission blocks compilation or export.
 - Preserve CAS artifacts for audit and replay even on rollback.
+
+[ref-1]: ../../archive/ir-001-execution-plan.md

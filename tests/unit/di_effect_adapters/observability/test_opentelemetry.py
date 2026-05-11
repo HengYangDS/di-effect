@@ -4,11 +4,15 @@
 # Imports
 # ============================================================================
 
-import di_effect_adapters.observability.plugins.opentelemetry as otel_module
+from typing import NoReturn
+
+import pytest
+
+import di_effect_observability.plugins.opentelemetry as otel_module
 from di_effect_core.events.envelope import build_event
 
 # ============================================================================
-# Helpers
+# Fakes
 # ============================================================================
 
 
@@ -18,13 +22,13 @@ class DummyStatusCode:
 
 
 class DummyStatus:
-    def __init__(self, code, description=None):
+    def __init__(self, code: object, description: object = None) -> None:
         self.code = code
         self.description = description
 
 
 class DummySpan:
-    def __init__(self, name, attributes=None):
+    def __init__(self, name: object, attributes: object = None) -> None:
         self.name = name
         self.attributes = dict(attributes or {})
         self.status = None
@@ -32,83 +36,88 @@ class DummySpan:
         self.exceptions = []
         self.ended = False
 
-    def set_status(self, status):
+    def set_status(self, status: object) -> None:
         self.status = status
 
-    def set_attribute(self, key, value):
+    def set_attribute(self, key: object, value: object) -> None:
         self.attributes[key] = value
 
-    def add_event(self, name, attributes=None):
+    def add_event(self, name: object, attributes: object = None) -> None:
         self.events.append((name, dict(attributes or {})))
 
-    def record_exception(self, exc):
+    def record_exception(self, exc: object) -> None:
         self.exceptions.append(exc)
 
-    def end(self):
+    def end(self) -> None:
         self.ended = True
 
 
 class DummyCounter:
-    def __init__(self, name):
+    def __init__(self, name: object) -> None:
         self.name = name
         self.calls = []
 
-    def add(self, value, attributes=None):
+    def add(self, value: object, attributes: object = None) -> None:
         self.calls.append((value, dict(attributes or {})))
 
 
 class DummyHistogram:
-    def __init__(self, name):
+    def __init__(self, name: object) -> None:
         self.name = name
         self.calls = []
 
-    def record(self, value, attributes=None):
+    def record(self, value: object, attributes: object = None) -> None:
         self.calls.append((value, dict(attributes or {})))
 
 
 class DummyMeter:
-    def __init__(self):
+    def __init__(self) -> None:
         self.counters = {}
         self.histograms = {}
 
-    def create_counter(self, name):
+    def create_counter(self, name: object) -> object:
         counter = DummyCounter(name)
         self.counters[name] = counter
         return counter
 
-    def create_histogram(self, name, unit=None):
+    def create_histogram(self, name: object, unit: object = None) -> object:
         histogram = DummyHistogram(name)
         self.histograms[name] = histogram
         return histogram
 
 
 class DummyTracer:
-    def __init__(self):
+    def __init__(self) -> None:
         self.spans = []
 
-    def start_span(self, name, attributes=None):
+    def start_span(self, name: object, attributes: object = None) -> object:
         span = DummySpan(name, attributes=attributes)
         self.spans.append(span)
         return span
 
 
 class DummyMetrics:
-    def __init__(self):
+    def __init__(self) -> None:
         self.meter = DummyMeter()
 
-    def get_meter(self, _name):
+    def get_meter(self, _name: object) -> object:
         return self.meter
 
 
 class DummyTrace:
-    def __init__(self):
+    def __init__(self) -> None:
         self.tracer = DummyTracer()
 
-    def get_tracer(self, _name):
+    def get_tracer(self, _name: object) -> object:
         return self.tracer
 
 
-def _patch_otel(monkeypatch):
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _patch_otel(monkeypatch: pytest.MonkeyPatch) -> object:
     """Return patch otel."""
     dummy_metrics = DummyMetrics()
     dummy_trace = DummyTrace()
@@ -125,7 +134,7 @@ def _patch_otel(monkeypatch):
 # ============================================================================
 
 
-def test_load_otel_missing_dependency(monkeypatch):
+def test_load_otel_missing_dependency(monkeypatch: pytest.MonkeyPatch) -> None:
     stub = type('Stub', (), {'available': False})()
     monkeypatch.setattr(otel_module, '_OTEL', stub)
     monkeypatch.setattr(otel_module, '_OTEL_SDK', stub)
@@ -137,11 +146,11 @@ def test_load_otel_missing_dependency(monkeypatch):
     assert status_code is None
 
 
-def test_load_otel_attribute_error(monkeypatch):
+def test_load_otel_attribute_error(monkeypatch: pytest.MonkeyPatch) -> None:
     class Stub:
         available = True
 
-        def require(self, _feature):
+        def require(self, _feature: object) -> object:
             return self
 
     stub = Stub()
@@ -155,24 +164,24 @@ def test_load_otel_attribute_error(monkeypatch):
     assert status_code is None
 
 
-def test_load_otel_success(monkeypatch):
+def test_load_otel_success(monkeypatch: pytest.MonkeyPatch) -> None:
     class StubTrace:
         Status = DummyStatus
         StatusCode = DummyStatusCode
 
     class StubOtel:
-        def __init__(self):
+        def __init__(self) -> None:
             self.available = True
             self.metrics = object()
             self.trace = StubTrace()
 
-        def require(self, _feature):
+        def require(self, _feature: object) -> object:
             return self
 
     class StubSdk:
         available = True
 
-        def require(self, _feature):
+        def require(self, _feature: object) -> object:
             return self
 
     stub = StubOtel()
@@ -186,18 +195,18 @@ def test_load_otel_success(monkeypatch):
     assert status_code is StubTrace.StatusCode
 
 
-def test_load_otel_uses_cached_state(monkeypatch):
+def test_load_otel_uses_cached_state(monkeypatch: pytest.MonkeyPatch) -> None:
     cached = (object(), object(), object(), object())
     monkeypatch.setattr(otel_module, '_OTEL_STATE', cached)
     assert otel_module._load_otel() is cached
 
 
-def test_backend_label():
+def test_backend_label() -> None:
     assert otel_module._backend_label({}) == 'unknown'
     assert otel_module._backend_label({'backend.map': {'selected': 'immutables'}}) == 'immutables'
 
 
-def test_context_attributes_includes_ids():
+def test_context_attributes_includes_ids() -> None:
     attrs = otel_module._context_attributes(
         {
             'correlation_id': 'corr',
@@ -214,7 +223,7 @@ def test_context_attributes_includes_ids():
     assert attrs['di.span_id'] == 'span'
 
 
-def test_otel_plugin_dependency_flow(monkeypatch):
+def test_otel_plugin_dependency_flow(monkeypatch: pytest.MonkeyPatch) -> None:
     metrics, _trace = _patch_otel(monkeypatch)
     plugin = otel_module.OpenTelemetryPlugin(slow_threshold_ms=1.0, enabled=True)
     context = {
@@ -248,7 +257,7 @@ def test_otel_plugin_dependency_flow(monkeypatch):
     assert span.events
 
 
-def test_otel_plugin_error_flow(monkeypatch):
+def test_otel_plugin_error_flow(monkeypatch: pytest.MonkeyPatch) -> None:
     _patch_otel(monkeypatch)
     plugin = otel_module.OpenTelemetryPlugin(enabled=True)
     context = {}
@@ -269,7 +278,7 @@ def test_otel_plugin_error_flow(monkeypatch):
     assert span.exceptions
 
 
-def test_otel_plugin_error_flow_with_error_code(monkeypatch):
+def test_otel_plugin_error_flow_with_error_code(monkeypatch: pytest.MonkeyPatch) -> None:
     _patch_otel(monkeypatch)
     plugin = otel_module.OpenTelemetryPlugin(enabled=True)
     context = {}
@@ -289,7 +298,7 @@ def test_otel_plugin_error_flow_with_error_code(monkeypatch):
     assert span.attributes['di.error_code'] == 'E1'
 
 
-def test_otel_plugin_error_flow_missing_label(monkeypatch):
+def test_otel_plugin_error_flow_missing_label(monkeypatch: pytest.MonkeyPatch) -> None:
     _patch_otel(monkeypatch)
     plugin = otel_module.OpenTelemetryPlugin(enabled=True)
     plugin.resolve_error_counter = DummyCounter('di.resolve.error')
@@ -300,7 +309,7 @@ def test_otel_plugin_error_flow_missing_label(monkeypatch):
     assert plugin.resolve_error_counter.calls == []
 
 
-def test_otel_plugin_scope_flow(monkeypatch):
+def test_otel_plugin_scope_flow(monkeypatch: pytest.MonkeyPatch) -> None:
     _patch_otel(monkeypatch)
     plugin = otel_module.OpenTelemetryPlugin(enabled=True)
     plugin.on_event(
@@ -322,7 +331,7 @@ def test_otel_plugin_scope_flow(monkeypatch):
     )
 
 
-def test_otel_plugin_scope_exit_without_enter(monkeypatch):
+def test_otel_plugin_scope_exit_without_enter(monkeypatch: pytest.MonkeyPatch) -> None:
     _patch_otel(monkeypatch)
     plugin = otel_module.OpenTelemetryPlugin(enabled=True)
     plugin.on_event(
@@ -332,7 +341,7 @@ def test_otel_plugin_scope_exit_without_enter(monkeypatch):
     )
 
 
-def test_otel_plugin_computation_flow(monkeypatch):
+def test_otel_plugin_computation_flow(monkeypatch: pytest.MonkeyPatch) -> None:
     _patch_otel(monkeypatch)
     plugin = otel_module.OpenTelemetryPlugin(enabled=True)
     context = {}
@@ -348,7 +357,7 @@ def test_otel_plugin_computation_flow(monkeypatch):
     )
 
 
-def test_otel_plugin_missing_spans(monkeypatch):
+def test_otel_plugin_missing_spans(monkeypatch: pytest.MonkeyPatch) -> None:
     _metrics, _trace = _patch_otel(monkeypatch)
     plugin = otel_module.OpenTelemetryPlugin(slow_threshold_ms=10.0, enabled=True)
     plugin.on_event(
@@ -378,7 +387,7 @@ def test_otel_plugin_missing_spans(monkeypatch):
     otel_module._scope_span_stack.set(())
 
 
-def test_otel_plugin_resolve_end_missing_label_or_duration(monkeypatch):
+def test_otel_plugin_resolve_end_missing_label_or_duration(monkeypatch: pytest.MonkeyPatch) -> None:
     _patch_otel(monkeypatch)
     plugin = otel_module.OpenTelemetryPlugin(enabled=True)
     plugin.on_event(
@@ -387,7 +396,7 @@ def test_otel_plugin_resolve_end_missing_label_or_duration(monkeypatch):
     plugin.on_event(build_event('di.resolve.end', payload={'dependency': 'demo'}, context={}))
 
 
-def test_otel_handlers_skip_without_required_state():
+def test_otel_handlers_skip_without_required_state() -> None:
     plugin = otel_module.OpenTelemetryPlugin(enabled=False)
     plugin.enabled = True
 
@@ -455,13 +464,13 @@ def test_otel_handlers_skip_without_required_state():
     )
 
 
-def test_otel_plugin_ignores_unknown_event(monkeypatch):
+def test_otel_plugin_ignores_unknown_event(monkeypatch: pytest.MonkeyPatch) -> None:
     _patch_otel(monkeypatch)
     plugin = otel_module.OpenTelemetryPlugin(enabled=True)
     plugin.on_event(build_event('di.unknown.event', payload={}, context={}))
 
 
-def test_otel_plugin_disabled(monkeypatch):
+def test_otel_plugin_disabled(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(otel_module, '_load_otel', lambda: (None, None, None, None))
     plugin = otel_module.OpenTelemetryPlugin(enabled=True)
     assert plugin.tracer is None
@@ -496,8 +505,8 @@ def test_otel_plugin_disabled(monkeypatch):
     )
 
 
-def test_otel_plugin_disabled_skips_loading(monkeypatch):
-    def _boom():
+def test_otel_plugin_disabled_skips_loading(monkeypatch: pytest.MonkeyPatch) -> None:
+    def _boom() -> NoReturn:
         raise AssertionError('load should not be called when disabled')
 
     monkeypatch.setattr(otel_module, '_load_otel', _boom)

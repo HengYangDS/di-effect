@@ -10,14 +10,14 @@ Registry posture: `extended` tier, `manual` proof lane, opt-in only.
 
 - Compose: [`docker-compose.marquez.yml`](docker-compose.marquez.yml)
 - Runtime config: [`marquez.yml`](marquez.yml)
-- Emitter helper: [`scripts/emit_openlineage.py`](scripts/emit_openlineage.py)
+- Emitter command: `di-effect tools lineage emit-openlineage`
 
 ---
 
 ## Start
 
 ```bash
-docker compose --env-file .config/env/tools/.env.tools.local -f tools/lineage/docker-compose.marquez.yml up -d
+di-effect tools stacks up lineage
 ```
 
 ---
@@ -25,7 +25,15 @@ docker compose --env-file .config/env/tools/.env.tools.local -f tools/lineage/do
 ## Stop
 
 ```bash
-docker compose --env-file .config/env/tools/.env.tools.local -f tools/lineage/docker-compose.marquez.yml down
+di-effect tools stacks down lineage
+```
+
+---
+
+## Emit Sample Event
+
+```bash
+di-effect tools lineage emit-openlineage
 ```
 
 ---
@@ -38,4 +46,5 @@ docker compose --env-file .config/env/tools/.env.tools.local -f tools/lineage/do
 
 ## Notes
 
-- Use this stack for lineage-specific checks and demos; it is intentionally outside the default proof lane.
+- Use this stack for lineage-specific checks and demos; it is intentionally outside the default
+  proof lane.

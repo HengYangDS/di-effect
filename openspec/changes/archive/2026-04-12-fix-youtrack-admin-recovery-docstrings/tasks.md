@@ -33,5 +33,5 @@
 ## 3. Validation
 
 - [x] 3.1 Run pydoclint for the touched modules
-- [x] 3.2 Run `python -m scripts.run.run_policy --mode full` and confirm this
-  change no longer introduces policy blockers
+- [x] 3.2 Run `di-effect policy run --mode full` and confirm this change no longer introduces policy
+  blockers

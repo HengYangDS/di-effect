@@ -8,22 +8,22 @@ import threading
 
 import pytest
 
-import di_effect_adapters.observability.formatters as observability_formatters
-from di_effect_core.exceptions.contract import ContractError
-from di_effect_core.exceptions.scope import InvalidScopeError
-from di_effect_core.graph.models import GraphStatistics
-from di_effect_core.injector import Injector
+import di_effect_observability.runtime.formatters as observability_formatters
+from di_effect_core.exceptions.configuration.violation import ContractError
+from di_effect_core.exceptions.resolution.scope import InvalidScopeError
+from di_effect_core.graph.stats import GraphStatistics
 from di_effect_core.injector.global_cache import GlobalCache
 from di_effect_core.injector.global_cache import clear_global_cache
 from di_effect_core.injector.global_cache import get_global_cache
 from di_effect_core.injector.global_cache import is_missing
-from di_effect_core.keys import NameKey
-from di_effect_core.keys import TypeKey
+from di_effect_core.injector.variants.core import Injector
+from di_effect_core.keys.core import NameKey
+from di_effect_core.keys.core import TypeKey
+from di_effect_core.keys.description import key_metadata
 from di_effect_core.keys.identity import key_canonical
 from di_effect_core.keys.identity import key_display
 from di_effect_core.keys.identity import key_id
 from di_effect_core.keys.identity import key_kind
-from di_effect_core.keys.metadata import key_metadata
 from di_effect_core.keys.normalize import ensure_dep_key
 from di_effect_core.keys.normalize import name_key_from_path
 from di_effect_core.registry.registration import Registration
@@ -35,12 +35,12 @@ from di_effect_core.scope.manager import ScopeManager
 from tests._json import parse_json_mapping_text
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
 class Service:
-    def __init__(self):
+    def __init__(self) -> None:
         self.value = 'ok'
 
 
@@ -49,7 +49,7 @@ class Service:
 # ============================================================================
 
 
-def test_key_helpers_and_validation():
+def test_key_helpers_and_validation() -> None:
     key = NameKey(' foo . bar ')
     assert key.canonical == 'foo.bar'
     assert key_display(key) == 'foo.bar'
@@ -65,7 +65,7 @@ def test_key_helpers_and_validation():
         ensure_dep_key('bad')  # type: ignore[arg-type]
 
 
-def test_lazy_sync_and_call():
+def test_lazy_sync_and_call() -> None:
     lazy = Lazy(TypeKey(Service), Service)
     assert 'unresolved' in repr(lazy)
     assert lazy.get().value == 'ok'
@@ -77,8 +77,8 @@ def test_lazy_sync_and_call():
 
 
 @pytest.mark.asyncio
-async def test_lazy_async_requires_await():
-    async def create():
+async def test_lazy_async_requires_await() -> None:
+    async def create() -> object:
         return Service()
 
     lazy = Lazy(TypeKey(Service), create, is_async=True)
@@ -91,7 +91,7 @@ async def test_lazy_async_requires_await():
     assert instance.value == 'ok'
 
 
-def test_global_cache_lifecycle():
+def test_global_cache_lifecycle() -> None:
     clear_global_cache()
     with pytest.raises(ValueError):
         GlobalCache(0, 1)
@@ -112,7 +112,7 @@ def test_global_cache_lifecycle():
     clear_global_cache()
 
 
-def test_global_cache_thread_safe_initialization():
+def test_global_cache_thread_safe_initialization() -> None:
     clear_global_cache()
     barrier = threading.Barrier(2)
     results = []
@@ -140,7 +140,7 @@ def test_global_cache_thread_safe_initialization():
     clear_global_cache()
 
 
-def test_formatters_output():
+def test_formatters_output() -> None:
     stats = GraphStatistics(
         node_count=2,
         edge_count=1,
@@ -168,14 +168,14 @@ def test_formatters_output():
     json_formatter = observability_formatters.JSONFormatter()
 
     class Dummy:
-        def to_dict(self):
+        def to_dict(self) -> object:
             return {'ok': True}
 
     payload = json_formatter.format(Dummy())
     assert parse_json_mapping_text(payload)['ok'] is True
 
 
-def test_scope_manager_errors_and_parent_lookup():
+def test_scope_manager_errors_and_parent_lookup() -> None:
     scope = ScopeManager(0, lock=threading.Lock())
     reg = Registration(factory=Service, scope=Scope.REQUEST, version=0)
     key = TypeKey(Service)
@@ -195,7 +195,7 @@ def test_scope_manager_errors_and_parent_lookup():
     assert child.get(NameKey('x')) == 1
 
 
-def test_di_global_register_and_alias():
+def test_di_global_register_and_alias() -> None:
     injector = Injector()
     di_ctx = di.use(injector)
 
@@ -210,7 +210,7 @@ def test_di_global_register_and_alias():
     assert isinstance(di_ctx.resolve(NameKey('alias.widget')), Widget)
 
 
-def test_di_register_decorator_factory():
+def test_di_register_decorator_factory() -> None:
     injector = Injector()
     di_ctx = di.use(injector)
 

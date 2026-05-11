@@ -44,7 +44,10 @@ services:
 
   mysql-bootstrap:
     container_name: di-effect-integration-mysql-bootstrap
-    image: mysql:8.4.8
+    build:
+      context: ../..
+      dockerfile: .config/tooling/docker/python-tooling.Dockerfile
+    image: di-effect-python-tooling:local
     depends_on:
     - mysql
     environment:
@@ -55,8 +58,12 @@ services:
       MYSQL_PASSWORD: ${DI_EFFECT_IT_MYSQL_PASSWORD}
       MYSQL_BOOTSTRAP_USERS: ${DI_EFFECT_IT_MYSQL_BOOTSTRAP_USERS}
     entrypoint:
-    - /bin/bash
-    - /opt/di-effect/tools/integration/scripts/bootstrap_mysql.sh
+    - /opt/di-effect/di-effect
+    command:
+    - tools
+    - integration
+    - mysql
+    - bootstrap
     volumes:
     - ../../:/opt/di-effect
     networks:
@@ -168,7 +175,10 @@ services:
     networks:
     - tools_default
   dolphindb-bootstrap:
-    image: python:3.12-slim
+    build:
+      context: ../..
+      dockerfile: .config/tooling/docker/python-tooling.Dockerfile
+    image: di-effect-python-tooling:local
     container_name: di-effect-integration-dolphindb-bootstrap
     profiles:
     - heavy
@@ -184,8 +194,11 @@ services:
     volumes:
     - ../../:/opt/di-effect
     entrypoint:
-    - /bin/bash
-    - /opt/di-effect/tools/integration/scripts/bootstrap_dolphindb.sh
+    - /opt/di-effect/di-effect
+    command:
+    - tools
+    - dolphindb
+    - bootstrap-admin
     networks:
     - tools_default
 

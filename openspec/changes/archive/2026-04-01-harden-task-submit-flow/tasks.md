@@ -12,8 +12,8 @@
 
 ## Completed Work
 
-- Refactored the task integration helper so replay/proof logic is shared by local landing and
-  submit export.
+- Refactored the task integration helper so replay/proof logic is shared by local landing and submit
+  export.
 - Added the tracked `export_submit_branch` CLI and submit-branch result model.
 - Hardened `pre-push` to block raw `task/*`, `integration/*`, and direct protected-branch
   publication by default.
@@ -29,23 +29,30 @@
 
 ## Change Preparation
 
-- [x] 0.1 Confirm the branch lifecycle vocabulary stays `task/* -> integration/dev -> submit/* -> dev -> master`.
-- [x] 0.2 Route the workflow hardening through the existing task integration helper and pre-push hook instead of inventing a second collaboration dialect.
+- [x] 0.1 Confirm the branch lifecycle vocabulary stays
+  `task/* -> integration/dev -> submit/* -> dev -> master`.
+- [x] 0.2 Route the workflow hardening through the existing task integration helper and pre-push
+  hook instead of inventing a second collaboration dialect.
 
 ---
 
 ## Implementation
 
-- [x] 1.1 Refactor the task integration helper so replay/proof logic can serve both local landing and submit-branch export.
-- [x] 1.2 Add one tracked `export_submit_branch` CLI that materializes `submit/*` from the integration proof result and optionally pushes it.
-- [x] 1.3 Harden pre-push so `task/*`, `integration/*`, and direct protected-branch publication fail closed unless explicitly overridden.
-- [x] 1.4 Update command help and repository docs so offline and online workflows share one state model.
+- [x] 1.1 Refactor the task integration helper so replay/proof logic can serve both local landing
+  and submit-branch export.
+- [x] 1.2 Add one tracked `export_submit_branch` CLI that materializes `submit/*` from the
+  integration proof result and optionally pushes it.
+- [x] 1.3 Harden pre-push so `task/*`, `integration/*`, and direct protected-branch publication fail
+  closed unless explicitly overridden.
+- [x] 1.4 Update command help and repository docs so offline and online workflows share one state
+  model.
 
 ---
 
 ## Validation
 
-- [x] 2.1 Add or update targeted unit coverage for replay/export behavior and pre-push branch guards.
+- [x] 2.1 Add or update targeted unit coverage for replay/export behavior and pre-push branch
+  guards.
 - [x] 2.2 Run targeted OpenSpec and pytest validation for the new workflow surfaces.
 
 ---

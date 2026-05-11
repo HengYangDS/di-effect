@@ -1,7 +1,7 @@
 # CI Execution Checklist
 
 - **Status**: Active
-- **Last Updated**: 2026-04-17
+- **Last Updated**: 2026-04-21
 - **Reference map**: [CI Contract](ci-contract.md)
 
 ## Scope
@@ -10,15 +10,9 @@ This checklist is the day-to-day execution companion for [CI Contract](ci-contra
 
 Use this document when you need concrete commands and pass criteria.
 
-Primary commands below use `just` aliases. They resolve Docker gate compose/project defaults from
-[`justfile`](../../justfile) and
-[`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py).
-Hosted template generation and drift checks use
-[`scripts/sync/sync_ci_templates.py`](../../scripts/sync/sync_ci_templates.py); the underlying
-local gate entrypoint is
-[`scripts/run/run_ci_pipeline.py`](../../scripts/run/run_ci_pipeline.py). Use
-`just docker-gate-exec ...` only when you need custom gate arguments that do not already have a
-named recipe.
+Primary commands below use the public `di-effect` command plane. Hosted template generation and
+drift checks use `di-effect ci templates sync`; the underlying local gate entrypoint is
+[`packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py`][ref-1].
 
 ---
 
@@ -29,16 +23,10 @@ Use when hosted CI files are not tracked and Docker gate is the source of truth.
 ### Steps
 
 1. Sync environment dependencies.
-1. Ensure Docker gate is running:
-   `just docker-gate-up gate-ci`
-1. Optional image observability before CI:
-   `just docker-gate-images`
-1. Run full CI gate in Docker:
-   `just ci`
+1. Optional image observability before CI: `di-effect repo check runtime tools-state`
+1. Run full CI gate in Docker: `di-effect ci pipeline --mode full`
 1. Optional fast iteration loop (changed-only tests, no fallback full-test sweep):
-   `just ci-fast`
-1. Optional custom gate route when a named recipe is not enough:
-   `just docker-gate-exec gate-ci args="python -m scripts.run.run_ci_pipeline --mode full"`
+   `di-effect ci pipeline --mode fast`
 1. Review outputs under `var/reports/`.
 
 ### Pass Criteria
@@ -58,13 +46,13 @@ Use when one hosted platform is active and generated CI files are part of review
 
 1. Generate hosted file from template:
 
-   - GitHub: `python -m scripts.sync.sync_ci_templates --target github --force`
-   - GitLab: `python -m scripts.sync.sync_ci_templates --target gitlab --force`
+   - GitHub: `di-effect ci templates sync --target github --force`
+   - GitLab: `di-effect ci templates sync --target gitlab --force`
 
 1. Verify template sync:
-   `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`
+   `di-effect ci templates sync --target github,gitlab --check --require-present`
 1. Run strict Docker gate:
-   `just ci-strict`
+   `di-effect ci pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
 1. Open PR/MR with template source changes and generated file changes together.
 
 ### Pass Criteria
@@ -81,12 +69,11 @@ Use when both platforms run in parallel.
 
 ### Steps
 
-1. Generate both hosted files:
-   `python -m scripts.sync.sync_ci_templates --target github,gitlab --force`
+1. Generate both hosted files: `di-effect ci templates sync --target github,gitlab --force`
 1. Run strict template check:
-   `python -m scripts.sync.sync_ci_templates --target github,gitlab --check --require-present`
+   `di-effect ci templates sync --target github,gitlab --check --require-present`
 1. Run strict Docker gate:
-   `just ci-strict`
+   `di-effect ci pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
 1. Compare platform run outputs (status, failed stage, artifact shape, runtime).
 1. Resolve any parity drift before merging.
 
@@ -137,5 +124,8 @@ Use this once per week while hosted CI is active.
 1. Review flaky failures in pre-commit/policy/tests.
 1. Compare GitHub/GitLab stage durations (if dual-platform enabled).
 1. Verify reports still land under `var/reports/`.
-1. Check image hygiene (`just docker-gate-images`) and prune if needed (`just docker-gate-prune`).
+1. Check image hygiene (`di-effect repo check runtime tools-state`) and prune if the relevant scope
+   requires it (`di-effect repo cleanup artifacts`).
 1. Track action items in your release/dev board.
+
+[ref-1]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py

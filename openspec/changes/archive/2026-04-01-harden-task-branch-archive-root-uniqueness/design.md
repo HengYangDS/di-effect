@@ -11,9 +11,8 @@
 - full task-branch closeout
 - dirty task-worktree handoff when it retires the landed source branch
 
-That shared layer currently derives a default archive root from a UTC timestamp formatted only to
-the second. Repeated cleanup runs inside the same second can therefore collide on the same
-directory.
+That shared layer derives a default archive root from a UTC timestamp formatted only to the second.
+Repeated cleanup runs inside the same second can therefore collide on the same directory.
 
 ---
 

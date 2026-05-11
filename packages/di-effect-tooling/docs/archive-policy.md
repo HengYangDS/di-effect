@@ -6,9 +6,9 @@
 
 ## Purpose
 
-The `archive/` directories in this repository are intended for auditing, traceability, and historical
-recovery during active transitions. They are **not** long-term storage for decommissioned or irrelevant
-information.
+The `archive/` directories in this repository are intended for auditing, traceability, and
+historical recovery during active transitions. They are **not** long-term storage for decommissioned
+or irrelevant information.
 
 ---
 
@@ -25,8 +25,8 @@ information.
 
 ## Governance
 
-- **Cleanup Frequency**: The `architecture-committee` or designated agents (e.g., Junie) will perform
-  a full-repo archive audit every quarter.
+- **Cleanup Frequency**: The `architecture-committee` or designated agents (e.g., Junie) will
+  perform a full-repo archive audit every quarter.
 - **Exceptions**: Documents with permanent regulatory or legal requirements must be moved to
   `docs/governance/legal/` or equivalent, rather than kept in `archive/`.
 - **References**: Dead links to `archive/` must be removed from the primary documentation surface

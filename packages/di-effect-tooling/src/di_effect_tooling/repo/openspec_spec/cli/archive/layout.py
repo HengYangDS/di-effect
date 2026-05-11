@@ -1,0 +1,146 @@
+"""OpenSpec archive-layout normalization check.
+
+Responsibility: validate canonical OpenSpec archive directories after legacy flat archive retirement.
+Usage: invoke through ``di-effect repo openspec archive-layout``.
+Boundary: archive-layout inspection only; artifact path validation remains in OpenSpec check modules.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import re
+from pathlib import Path
+from typing import List
+from typing import Optional
+
+from di_effect_tooling.cli.reporting.checks.report import emit_check_failure_report
+from di_effect_tooling.cli.reporting.checks.report import emit_check_success
+from di_effect_tooling.cli.reporting.output import emit_line
+from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
+from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime_support.contracts.surface import check_option
+from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.repo.runtime.paths.root import repo_root
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+ARCHIVE_ROOT = Path('openspec/changes/archive')
+_CANONICAL_ARCHIVE_DIR_RE = re.compile(r'^\d{4}-\d{2}-\d{2}-[A-Za-z0-9][A-Za-z0-9._-]*$')
+_LEGACY_BUCKET_RE = re.compile(r'^\d{4}-\d{2}$')
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Validate OpenSpec archive layout.', add_completion=False)
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    check: bool = check_option(help_text='Return non-zero when cleanup is needed.'),
+    apply: bool = typer.Option(False, '--apply', help='Remove empty legacy bucket directories.'),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Validate or apply safe archive-layout cleanup."""
+    return run_local_prepared_command(locals(), runner=_run)
+
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def collect_archive_layout_issues(root: Optional[Path] = None) -> List[str]:  # noqa: C901
+    """Collect OpenSpec archive-layout issues."""
+    base = repo_root() if root is None else Path(root).resolve()
+    archive_root = base / ARCHIVE_ROOT
+    if not archive_root.exists():
+        return []
+    if not archive_root.is_dir():
+        return [f'archive root is not a directory: {ARCHIVE_ROOT.as_posix()}']
+    issues: List[str] = []
+    for child in sorted(archive_root.iterdir(), key=lambda item: item.name):
+        if not child.is_dir():
+            if child.name not in {'README.md'}:
+                issues.append(f'archive root contains non-directory entry: {_rel(base, child)}')
+            continue
+        if _LEGACY_BUCKET_RE.match(child.name):
+            issues.append(f'legacy monthly archive bucket remains: {_rel(base, child)}')
+            for nested in sorted(child.rglob('*')):
+                if nested.is_file():
+                    issues.append(f'legacy bucket file remains: {_rel(base, nested)}')
+            continue
+        if not _CANONICAL_ARCHIVE_DIR_RE.match(child.name):
+            issues.append(f'archive change directory is not canonical: {_rel(base, child)}')
+            continue
+        for required in ('proposal.md', 'tasks.md', '.openspec.yaml'):
+            if not (child / required).is_file():
+                issues.append(f'archive change missing {required}: {_rel(base, child)}')
+    return issues
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _run(args: object) -> int:
+    root = repo_root()
+    if bool(getattr(args, 'apply', False)):
+        removed = _remove_empty_legacy_buckets(root)
+        if removed:
+            emit_line('Removed empty OpenSpec archive buckets: {}'.format(', '.join(removed)))
+    issues = collect_archive_layout_issues(root)
+    if issues:
+        if bool(getattr(args, 'check', False)):
+            emit_check_failure_report(
+                'OpenSpec archive layout',
+                issues=issues,
+                hint='Normalize legacy buckets into openspec/changes/archive/<YYYY-MM-DD-slug>/',
+            )
+            return 1
+        emit_line('OpenSpec archive layout still requires cleanup.')
+        for issue in issues:
+            emit_line(f'- {issue}')
+        return 0
+    emit_check_success('OpenSpec archive layout')
+    return 0
+
+
+def _remove_empty_legacy_buckets(root: Path) -> List[str]:
+    archive_root = root / ARCHIVE_ROOT
+    if not archive_root.is_dir():
+        return []
+    removed: List[str] = []
+    for child in sorted(archive_root.iterdir(), key=lambda item: item.name):
+        if not child.is_dir() or not _LEGACY_BUCKET_RE.match(child.name):
+            continue
+        try:
+            child.rmdir()
+        except OSError:
+            continue
+        removed.append(_rel(root, child))
+    return removed
+
+
+def _rel(root: Path, path: Path) -> str:
+    try:
+        return path.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+main = typer_app_main(app)

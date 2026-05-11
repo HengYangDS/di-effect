@@ -4,9 +4,9 @@
 
 ## Context
 
-`compat_capability_authority` and `compat_imports` currently model two halves of the same rule:
-canonically owned compatibility capabilities should be called directly, and raw providers should not
-remain as parallel surfaces in governed code.
+`compat_capability_authority` and `compat_imports` model two halves of the same rule: canonically
+owned compatibility capabilities should be called directly, and raw providers should not remain as
+parallel surfaces in governed code.
 
 The gap is that the two policy files have no machine-checked convergence. Maintainers can add or
 change an authority entry without proving the raw provider imports were also blocked.
@@ -43,12 +43,10 @@ change an authority entry without proving the raw provider imports were also blo
 
 ## Risks / Trade-offs
 
-- The authority catalog becomes more verbose.
-  Mitigation: that verbosity is the reviewed source of truth for why a compat capability forbids
-  parallel raw imports.
-- One check now reports both source violations and policy drift.
-  Mitigation: both findings belong to the same invariant, and the report keeps them in separate
-  sections.
+- The authority catalog becomes more verbose. Mitigation: that verbosity is the reviewed source of
+  truth for why a compat capability forbids parallel raw imports.
+- One check now reports both source violations and policy drift. Mitigation: both findings belong to
+  the same invariant, and the report keeps them in separate sections.
 
 ---
 

@@ -10,8 +10,8 @@ The repo kernel still contains a small class of transitional policy aliases:
 - `internal_imports_policy.py` mirrors import boundary contract constants
 - `check_layered_defaults.py` delegates directly to `check_action_profile_contracts.py`
 
-These files no longer own behavior or authority. They only keep old names alive, plus a small
-amount of alias-only test and lint-baseline residue.
+These files no longer own behavior or authority. They only keep old names alive, plus a small amount
+of alias-only test and lint-baseline residue.
 
 ---
 
@@ -21,7 +21,7 @@ amount of alias-only test and lint-baseline residue.
 
 - Leave one canonical surface per repo policy concept.
 - Remove alias-only modules, entrypoints, and tests.
-- Keep the slice narrow and easy to validate.
+- Keep the slice narrow and directly testable.
 
 **Non-Goals:**
 
@@ -41,7 +41,7 @@ amount of alias-only test and lint-baseline residue.
 - Repo-local extensions retained:
 
   - canonical repo policy modules under `di_effect_tooling.repo`
-  - canonical repo check entrypoints under `scripts/checks/`
+  - canonical repo check entrypoints under package-owned repo policy/runtime check surfaces
   - repo-local Ruff baseline cleanup
 
 - Rejected parallel workflow:
@@ -71,9 +71,9 @@ amount of alias-only test and lint-baseline residue.
 
 - Risk: an out-of-tree local workflow may still import the alias modules or run the alias script.
   Mitigation: keep the canonical policy modules and canonical check entrypoints unchanged.
-- Risk: some stale history may still mention the removed alias names.
-  Mitigation: this slice cleans active code and baseline surfaces now; broader history cleanup can be
-  handled separately if needed.
+- Risk: some stale history may still mention the removed alias names. Mitigation: this slice cleans
+  active code and baseline surfaces now; broader history cleanup can be handled separately when the
+  follow-up scope requires it.
 
 ---
 

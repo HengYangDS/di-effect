@@ -17,10 +17,11 @@ Date: 2026-04-14
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines MapBackend selection, semantics, and diagnostics; compat
-> boundary is defined in [ADR-032](adr-032-compatibility-base-boundary.md); immutability and
-> version semantics are defined in [ADR-001](adr-001-immutability.md).
+> boundary is defined in [ADR-032](adr-032-python-portability-boundary.md); immutability and version
+> semantics are defined in [ADR-001](adr-001-immutability.md).
 >
-> **Ops Note**: Dependency ranges and extras are SSOT in [`pyproject.toml`](../../../pyproject.toml).
+> **Ops Note**: Dependency ranges and extras are SSOT in
+> [`pyproject.toml`](../../../pyproject.toml).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -81,7 +82,8 @@ ensuring stable semantics and diagnostics across environments?
 
 - **Fast path**: `immutables.Map` is available when the `immutables` extra is installed with a
   compatible wheel.
-- **Fallback**: `pyrsistent.pmap` is always available (core dependency).
+- **Fallback**: the pyrsistent-backed MapBackend implementation is always available (core
+  dependency).
 
 #### Non-Goals
 
@@ -104,15 +106,13 @@ This ADR defines which budgets apply.
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
 - **Dependency Policy**: `pyrsistent` is core; `immutables` is optional (extras `immutables`).
-- **Compat boundary**: MapBackend selection lives in
-  [`di_effect_compat.map_backend`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py);
-  core depends on compat directly ([ADR-032](adr-032-compatibility-base-boundary.md)).
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
-- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
+- **Python-portability boundary**: MapBackend selection lives in
+  [`di_effect_compat.runtime.map_backend`][ref-1]; core depends on compat directly
+  ([ADR-032](adr-032-python-portability-boundary.md)).
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-2] for simple value
+  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-3]).
+- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
+  bespoke frameworks.
 - **Dependency Versions**: Version ranges and extras SSOT in
   [pyproject.toml](../../../pyproject.toml).
 
@@ -129,10 +129,9 @@ path, pyrsistent fallback) and a strict semantics contract.
 
 **Notes**:
 
-- Selection logic is implemented in
-  [`di_effect_compat.map_backend`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py)
-  ([ADR-032](adr-032-compatibility-base-boundary.md)).
-- Core code imports the compat selector directly; compat is the public import path.
+- Selection logic is implemented in [`di_effect_compat.runtime.map_backend`][ref-4]
+  ([ADR-032](adr-032-python-portability-boundary.md)).
+- Core code imports the compat selector directly; `di-effect-compat` is the public import path.
 
 ### Key Properties Coverage
 
@@ -143,12 +142,12 @@ path, pyrsistent fallback) and a strict semantics contract.
 
 #### Key Object Mapping - SSOT
 
-| Component      | Data Structure               | Rationale                                |
-| -------------- | ---------------------------- | ---------------------------------------- |
-| MapBackend API | Protocol + Mapping interface | Consistent map semantics across backends |
-| Fast path      | `immutables.Map`             | High-performance HAMT map                |
-| Fallback       | `pyrsistent.pmap`            | Pure-Python deterministic fallback       |
-| Diagnostics    | MapBackend payload           | Detect backend drift across nodes        |
+| Component      | Data Structure                 | Rationale                                |
+| -------------- | ------------------------------ | ---------------------------------------- |
+| MapBackend API | Protocol + Mapping interface   | Consistent map semantics across backends |
+| Fast path      | `immutables.Map`               | High-performance HAMT map                |
+| Fallback       | `pyrsistent`-backed MapBackend | Pure-Python deterministic fallback       |
+| Diagnostics    | MapBackend payload             | Detect backend drift across nodes        |
 
 #### MapBackend semantics contract (summary)
 
@@ -176,14 +175,10 @@ path, pyrsistent fallback) and a strict semantics contract.
 
 ## Selection Guidance
 
-- Use [`map_backend()`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py)
-  for all core maps; never instantiate backend classes directly.
+- Use [`map_backend()`][ref-5] for all core maps; never instantiate backend classes directly.
 - Do not rely on iteration order; sort when deterministic output is needed.
-- Use [`select_map_backend()`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py)
-  to pin a backend explicitly and pass the selection into
-  [`map_backend()`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py) /
-  [`map_backend_info()`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py);
-  global selection is removed.
+- Use [`select_map_backend()`][ref-6] to pin a backend explicitly and pass the selection into
+  [`map_backend()`][ref-7] / [`map_backend_info()`][ref-8]; global selection is removed.
 
 ### Derivation Steps - From Invariants to Design
 
@@ -215,7 +210,7 @@ flowchart LR
 ```
 
 **Isolation Mechanism**: Core code depends on the compat MapBackend selector; backend choice is
-hidden behind the compat boundary.
+hidden behind the Python-portability boundary.
 
 ---
 
@@ -248,7 +243,8 @@ hidden behind the compat boundary.
 **Dual-path strategy**:
 
 - **Fast path**: `immutables.Map` when installed via extras.
-- **Fallback path**: `pyrsistent.pmap` when the C extension is unavailable.
+- **Fallback path**: the pyrsistent-backed MapBackend implementation when the C extension is
+  unavailable.
 - **Fail-fast rule**: `pyrsistent` and `pyrsistent.typing` are required; missing them is a hard
   error.
 - **Unified interface**: `MapBackend` Protocol with consistent semantics
@@ -256,8 +252,7 @@ hidden behind the compat boundary.
 - **Selection rule**: Auto selection happens per call; explicit selection passed in to avoid global
   state.
 - **Compat location**: Selector implementation lives in
-  [`di_effect_compat.map_backend`](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py);
-  core imports compat directly.
+  [`di_effect_compat.runtime.map_backend`][ref-9]; core imports compat directly.
 
 ---
 
@@ -277,7 +272,7 @@ hidden behind the compat boundary.
 - [ADR-011](adr-011-observability-strategy.md): Observability strategy
 - [ADR-012](adr-012-thread-safety.md): Thread safety strategy
 - [ADR-027](adr-027-hook-contracts.md): Hook contracts and event taxonomy
-- [ADR-032](adr-032-compatibility-base-boundary.md): Compatibility base boundary
+- [ADR-032](adr-032-python-portability-boundary.md): Python portability boundary
 - immutables: <https://github.com/MagicStack/immutables>
 - pyrsistent: <https://pyrsistent.readthedocs.io/en/v0.21.0/>
 
@@ -292,12 +287,22 @@ semantics contract, diagnostics payload, and performance notes.
 
 ## Version History
 
-| Version | Date       | Change                                                      |
-| ------- | ---------- | ----------------------------------------------------------- |
-| 1.6     | 2026-03-01 | Move appendix content to appendix; add contract summary     |
-| 1.5     | 2026-03-01 | Add explicit backend selection and reset helpers            |
-| 1.4     | 2026-02-13 | Require pyrsistent typing surface; missing deps fail fast   |
-| 1.3     | 2026-01-28 | Rename compat module to map_backend; remove backends naming |
-| 1.2     | 2026-01-26 | Remove core re-export requirement                           |
-| 1.1     | 2026-01-26 | Add compat boundary ownership and re-export                 |
-| 1.0     | 2026-01-26 | Initial version                                             |
+| Version | Date       | Change                                                                  |
+| ------- | ---------- | ----------------------------------------------------------------------- |
+| 1.6     | 2026-03-01 | Move appendix content to appendix; add contract summary                 |
+| 1.5     | 2026-03-01 | Add explicit backend selection and reset helpers                        |
+| 1.4     | 2026-02-13 | Require pyrsistent typing surface; missing deps fail fast               |
+| 1.3     | 2026-01-28 | Rename python portability module to map_backend; remove backends naming |
+| 1.2     | 2026-01-26 | Remove core re-export requirement                                       |
+| 1.1     | 2026-01-26 | Add Python-portability boundary ownership and re-export                 |
+| 1.0     | 2026-01-26 | Initial version                                                         |
+
+[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py
+[ref-2]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-3]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-4]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py
+[ref-5]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py
+[ref-6]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py
+[ref-7]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py
+[ref-8]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py
+[ref-9]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py

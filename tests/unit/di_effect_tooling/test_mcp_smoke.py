@@ -1,29 +1,47 @@
-"""Tests for di_effect_tooling.mcp.runtime.smoke."""
+"""Tests for di_effect_tooling.mcp.runtime.operations.smoke."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
+import sys
 from pathlib import Path
-from types import SimpleNamespace
+from typing import NoReturn
 
 import anyio
 import pytest
 
-import di_effect_tooling.mcp.runtime.smoke as smoke_module
-import di_effect_tooling.mcp.runtime.smoke_diagnostics as smoke_diagnostics_module
-from di_effect_tooling.mcp.runtime.smoke import _expand_env_value
-from di_effect_tooling.mcp.runtime.smoke import _is_ignorable_stdio_shutdown_error
-from di_effect_tooling.mcp.runtime.smoke import _normalize_argv
-from di_effect_tooling.mcp.runtime.smoke import _normalize_env
-from di_effect_tooling.mcp.runtime.smoke import _resolve_tool_calls
-from di_effect_tooling.mcp.runtime.spec import McpRuntimeSpec
+import di_effect_tooling.mcp.runtime.operations.smoke.diagnostics as smoke_diagnostics_module
+import di_effect_tooling.mcp.runtime.operations.smoke.run as smoke_module
+from di_effect_tooling.mcp.runtime.configuration.runtime_spec.model import McpRuntimeSpec
+from di_effect_tooling.mcp.runtime.operations.smoke.run import _expand_env_value
+from di_effect_tooling.mcp.runtime.operations.smoke.run import _is_ignorable_stdio_shutdown_error
+from di_effect_tooling.mcp.runtime.operations.smoke.run import _normalize_argv
+from di_effect_tooling.mcp.runtime.operations.smoke.run import _normalize_env
+from di_effect_tooling.mcp.runtime.operations.smoke.run import _resolve_tool_calls
+from di_effect_tooling.mcp.runtime.operations.smoke.run import _tool_result_reports_failure
+from tests._namespace import TestNamespace
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 class _FakeExceptionGroup(Exception):
-    def __init__(self, message: str, exceptions) -> None:
+    def __init__(self, message: str, exceptions: object) -> None:
         super().__init__(message)
         self.exceptions = tuple(exceptions)
+
+
+def _runtime(**overrides: object) -> object:
+    runtime_kwargs = {
+        'anyio': anyio,
+        'client_session': None,
+        'stdio_server_parameters': None,
+        'stdio_client': None,
+    }
+    runtime_kwargs.update(overrides)
+    return smoke_module._McpRuntimeDeps(**runtime_kwargs)  # noqa: SLF001
 
 
 # ============================================================================
@@ -31,25 +49,27 @@ class _FakeExceptionGroup(Exception):
 # ============================================================================
 
 
-def test_expand_env_value_supports_multiple_placeholder_styles(monkeypatch):
+def test_expand_env_value_supports_multiple_placeholder_styles(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setenv('MCP_TOKEN', 'abc123')
     rendered = _expand_env_value('${MCP_TOKEN}|$MCP_TOKEN|%MCP_TOKEN%|${MISSING}')
     assert rendered == 'abc123|abc123|abc123|${MISSING}'
 
 
-def test_normalize_env_expands_placeholders(monkeypatch):
+def test_normalize_env_expands_placeholders(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv('MCP_TOKEN', 'secret')
     env = _normalize_env({'TOKEN': '${MCP_TOKEN}', 'EMPTY': None})
     assert env == {'TOKEN': 'secret'}
 
 
-def test_normalize_argv_expands_placeholders(monkeypatch):
+def test_normalize_argv_expands_placeholders(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv('MCP_URL', 'http://localhost:8080/mcp')
     argv = _normalize_argv(['mcp-remote', '${MCP_URL}', '--header', 'X:${MISSING}'])
     assert argv == ['mcp-remote', 'http://localhost:8080/mcp', '--header', 'X:${MISSING}']
 
 
-def test_resolve_tool_calls_applies_runtime_override():
+def test_resolve_tool_calls_applies_runtime_override() -> None:
     spec = McpRuntimeSpec(
         mcp_version='mcp>=1.0.0',
         repo_packages=(),
@@ -80,66 +100,69 @@ def test_resolve_tool_calls_applies_runtime_override():
     )
     calls = _resolve_tool_calls(spec)
     assert calls['di-effect-ssot'] == ('custom_ping', {'quick': True})
-    assert calls['di-effect-runbook'][0] == 'runbook_get'
-    assert calls['di-effect-runbook'][1] == {'command': '`python -m di_effect_tooling.mcp`'}
+    assert 'di-effect-runbook' not in calls
 
 
-def test_is_ignorable_stdio_shutdown_error_accepts_broken_resource_group(monkeypatch):
-    monkeypatch.setattr(smoke_module, 'anyio', anyio)
+def test_tool_result_reports_json_ok_false_as_failure() -> None:
+    assert _tool_result_reports_failure({'content': [{'text': '{"ok": false}'}]}) is True
+    assert _tool_result_reports_failure({'structured_content': {'ok': False}}) is True
+    assert _tool_result_reports_failure({'content': [{'text': '{"ok": true}'}]}) is False
+
+
+def test_is_ignorable_stdio_shutdown_error_accepts_broken_resource_group() -> None:
     exc = _FakeExceptionGroup('shutdown', [anyio.BrokenResourceError()])
-    assert _is_ignorable_stdio_shutdown_error(exc) is True
+    assert _is_ignorable_stdio_shutdown_error(exc, runtime=_runtime()) is True
 
 
-def test_is_ignorable_stdio_shutdown_error_rejects_non_broken_resource(monkeypatch):
-    monkeypatch.setattr(smoke_module, 'anyio', anyio)
+def test_is_ignorable_stdio_shutdown_error_rejects_non_broken_resource() -> None:
     exc = _FakeExceptionGroup('shutdown', [RuntimeError('boom')])
-    assert _is_ignorable_stdio_shutdown_error(exc) is False
+    assert _is_ignorable_stdio_shutdown_error(exc, runtime=_runtime()) is False
 
 
-def test_check_server_ignores_broken_resource_error_after_success(monkeypatch, tmp_path: Path):
-    monkeypatch.setattr(smoke_module, 'anyio', anyio)
-    monkeypatch.setattr(smoke_module, 'StdioServerParameters', lambda **kwargs: kwargs)
+def test_check_server_ignores_broken_resource_error_after_success(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     monkeypatch.setattr(smoke_module, 'apply_pythonpath', lambda env, root, layout=None: env)
 
-    class _FakeStdioClient(object):
-        async def __aenter__(self):
+    class _FakeStdioClient:
+        async def __aenter__(self) -> object:
             return object(), object()
 
-        async def __aexit__(self, exc_type, exc, tb):
+        async def __aexit__(self, exc_type: object, exc: object, tb: object) -> None:
             raise _FakeExceptionGroup('shutdown', [anyio.BrokenResourceError()])
 
-    class _FakeSession(object):
-        def __init__(self, _read, _write) -> None:
+    class _FakeSession:
+        def __init__(self, _read: object, _write: object) -> None:
             pass
 
-        async def __aenter__(self):
+        async def __aenter__(self) -> object:
             return self
 
-        async def __aexit__(self, exc_type, exc, tb):
+        async def __aexit__(self, exc_type: object, exc: object, tb: object) -> object:
             return False
 
-        async def initialize(self):
+        async def initialize(self) -> object:
             return {'ok': True}
 
-        async def list_tools(self):
-            return SimpleNamespace(tools=[SimpleNamespace(name='get_config')])
+        async def list_tools(self) -> object:
+            return TestNamespace(tools=[TestNamespace(name='get_config')])
 
-    monkeypatch.setattr(
-        smoke_module,
-        'stdio_client',
-        lambda server, errlog=None: _FakeStdioClient(),
+    runtime = _runtime(
+        client_session=_FakeSession,
+        stdio_server_parameters=lambda **kwargs: kwargs,
+        stdio_client=lambda server, errlog=None: _FakeStdioClient(),
     )
-    monkeypatch.setattr(smoke_module, 'ClientSession', _FakeSession)
 
-    async def _run():
+    async def _run() -> object:
         return await smoke_module._check_server(  # noqa: SLF001
             'desktop-commander',
             {'command': 'npx.cmd', 'args': ['-y', '@wonderwhy-er/desktop-commander@0.2.37']},
             str(tmp_path),
-            str(tmp_path / 'agents'),
+            str(tmp_path / 'control_plane'),
             2,
             {},
-            layout=SimpleNamespace(var_dirname='var', tools_state_dirname='tools'),
+            layout=TestNamespace(var_dirname='var', tools_state_dirname='tools'),
+            runtime=runtime,
         )
 
     payload = anyio.run(_run)
@@ -150,8 +173,8 @@ def test_check_server_ignores_broken_resource_error_after_success(monkeypatch, t
 
 
 def test_resolve_config_prefers_current_checkout_root_over_config_inference(
-    monkeypatch, tmp_path: Path
-):
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     checkout_root = tmp_path / 'checkout'
     checkout_root.mkdir()
     config_root = tmp_path / 'config-root'
@@ -183,7 +206,9 @@ def test_resolve_config_prefers_current_checkout_root_over_config_inference(
     assert config['mcpServers']['di-effect-ssot']['args'][-1] == str(config_root)
 
 
-def test_resolve_config_uses_config_inference_when_no_checkout_root(monkeypatch, tmp_path: Path):
+def test_resolve_config_uses_config_inference_when_no_checkout_root(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     config_root = tmp_path / 'config-root'
     config_root.mkdir()
     monkeypatch.setattr(smoke_module, '_current_checkout_root', lambda: None)
@@ -212,21 +237,105 @@ def test_resolve_config_uses_config_inference_when_no_checkout_root(monkeypatch,
     assert resolved_python == 'python'
 
 
-def test_run_smoke_rejects_unknown_requested_servers(tmp_path: Path):
-    with pytest.raises(SystemExit, match='Requested MCP servers not configured: youtrack'):
+def test_run_smoke_rejects_unknown_requested_servers(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit, match='Requested MCP servers not configured: gitlab'):
         anyio.run(
             smoke_module._run_smoke,  # noqa: SLF001
             {'mcpServers': {'di-effect-ssot': {'command': 'python', 'args': ['-m', 'server']}}},
             str(tmp_path),
             1,
-            ['youtrack'],
-            SimpleNamespace(var_dirname='var', tools_state_dirname='tools'),
+            ['gitlab'],
+            TestNamespace(var_dirname='var', tools_state_dirname='tools'),
             None,
+            _runtime(),
         )
 
 
-def test_smoke_failure_hint_reports_youtrack_protected_resource_mismatch(tmp_path: Path):
-    errlog = tmp_path / 'mcp_smoke_youtrack.log'
+def test_run_smoke_sync_returns_runtime_results(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    calls = {}
+
+    class _FakeAnyio:
+        def run(self, func: object, *args: object) -> object:
+            calls['func'] = func
+            calls['args'] = args
+            return [{'name': 'di-effect-ssot', 'ok': True, 'tool_error': False}]
+
+    monkeypatch.setattr(smoke_module, '_require_mcp', lambda: _runtime(anyio=_FakeAnyio()))
+
+    results = smoke_module.run_smoke_sync(
+        {'mcpServers': {'di-effect-ssot': {'command': 'python', 'args': ['-m', 'server']}}},
+        str(tmp_path),
+        4,
+        ['di-effect-ssot'],
+    )
+
+    assert results == [{'name': 'di-effect-ssot', 'ok': True, 'tool_error': False}]
+    assert calls['func'] == smoke_module._run_smoke  # noqa: SLF001
+    assert calls['args'][2] == 4
+
+
+def test_ensure_control_plane_layout_runs_control_plane_cli_sync(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    control_plane_dir = tmp_path / 'control-plane'
+    call = {}
+
+    def _fake_run_command(command: object, *, cwd: object, env: object, check: object) -> None:
+        call['command'] = command
+        call['cwd'] = cwd
+        call['env'] = env
+        call['check'] = check
+        target = Path(env['CONTROL_PLANE_RUNTIME_DIR'])
+        (target / 'handoffs').mkdir(parents=True, exist_ok=True)
+        (target / 'leases').mkdir(parents=True, exist_ok=True)
+        (target / 'board.md').write_text('# board\n', encoding='utf-8')
+
+    monkeypatch.setattr(smoke_module, 'run_command', _fake_run_command)
+
+    smoke_module._ensure_control_plane_layout(  # noqa: SLF001
+        str(smoke_module.repo_root()),
+        sys.executable,
+        None,
+        str(control_plane_dir),
+    )
+
+    assert call['command'] == smoke_module.build_control_plane_cli_command(
+        'sync',
+        python_executable=sys.executable,
+    )
+    assert call['cwd'] == smoke_module.repo_root()
+    assert call['env']['CONTROL_PLANE_RUNTIME_DIR'] == str(control_plane_dir)
+    assert call['check'] is True
+    assert (control_plane_dir / 'board.md').is_file()
+    assert (control_plane_dir / 'handoffs').is_dir()
+    assert (control_plane_dir / 'leases').is_dir()
+
+
+def test_ensure_control_plane_layout_reuses_existing_runtime(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    control_plane_dir = tmp_path / 'control-plane'
+    control_plane_dir.mkdir()
+    (control_plane_dir / 'board.md').write_text('# board\n', encoding='utf-8')
+
+    def _fail_run_command(*_args: object, **_kwargs: object) -> NoReturn:
+        raise AssertionError('existing control-plane runtime must not be reinitialized')
+
+    monkeypatch.setattr(smoke_module, 'run_command', _fail_run_command)
+
+    smoke_module._ensure_control_plane_layout(  # noqa: SLF001
+        str(smoke_module.repo_root()),
+        sys.executable,
+        None,
+        str(control_plane_dir),
+    )
+
+
+def test_smoke_failure_hint_reports_protected_resource_mismatch(tmp_path: Path) -> None:
+    errlog = tmp_path / 'mcp_smoke_gitlab.log'
     errlog.write_text(
         (
             'Connection error: Error: Protected resource http://localhost:8081/mcp '
@@ -236,17 +345,17 @@ def test_smoke_failure_hint_reports_youtrack_protected_resource_mismatch(tmp_pat
     )
 
     message = smoke_diagnostics_module._smoke_failure_hint_from_errlog(  # noqa: SLF001
-        name='youtrack',
+        name='gitlab',
         errlog_path=errlog,
     )
 
     assert 'http://localhost:8081/mcp' in message
     assert 'http://localhost:8080/mcp' in message
-    assert 'var/tools/youtrack/{conf,data}' in message
+    assert 'gitlab MCP auth resolved protected resource' in message
 
 
-def test_smoke_failure_hint_reports_youtrack_connection_refused(tmp_path: Path):
-    errlog = tmp_path / 'mcp_smoke_youtrack.log'
+def test_smoke_failure_hint_reports_connection_refused(tmp_path: Path) -> None:
+    errlog = tmp_path / 'mcp_smoke_gitlab.log'
     errlog.write_text(
         (
             '[39080] Connecting to remote server: http://localhost:8080/mcp\n'
@@ -256,16 +365,16 @@ def test_smoke_failure_hint_reports_youtrack_connection_refused(tmp_path: Path):
     )
 
     message = smoke_diagnostics_module._smoke_failure_hint_from_errlog(  # noqa: SLF001
-        name='youtrack',
+        name='gitlab',
         errlog_path=errlog,
     )
 
     assert 'http://localhost:8080/mcp' in message
-    assert 'repo-local work-tracking runtime is not reachable' in message
+    assert 'gitlab MCP endpoint http://localhost:8080/mcp refused the connection' in message
 
 
-def test_smoke_failure_hint_reports_youtrack_auth_server_connection_refused(tmp_path: Path):
-    errlog = tmp_path / 'mcp_smoke_youtrack.log'
+def test_smoke_failure_hint_reports_auth_server_connection_refused(tmp_path: Path) -> None:
+    errlog = tmp_path / 'mcp_smoke_gitlab.log'
     errlog.write_text(
         (
             '[48832] Discovered authorization server: http://127.0.0.1:8080/hub\n'
@@ -278,17 +387,17 @@ def test_smoke_failure_hint_reports_youtrack_auth_server_connection_refused(tmp_
     )
 
     message = smoke_diagnostics_module._smoke_failure_hint_from_errlog(  # noqa: SLF001
-        name='youtrack',
+        name='gitlab',
         errlog_path=errlog,
     )
 
     assert 'http://127.0.0.1:8080/hub' in message
     assert 'http://localhost:8080/mcp' in message
-    assert 'Hub auth URL' in message
+    assert 'gitlab MCP auth server http://127.0.0.1:8080/hub refused the connection' in message
 
 
-def test_smoke_failure_hint_reports_youtrack_non_local_http_requires_allow_http(tmp_path: Path):
-    errlog = tmp_path / 'mcp_smoke_youtrack.log'
+def test_smoke_failure_hint_reports_non_local_http_requires_allow_http(tmp_path: Path) -> None:
+    errlog = tmp_path / 'mcp_smoke_gitlab.log'
     errlog.write_text(
         (
             '[830] Error: Non-HTTPS URLs are only allowed for localhost or when --allow-http '
@@ -298,10 +407,10 @@ def test_smoke_failure_hint_reports_youtrack_non_local_http_requires_allow_http(
     )
 
     message = smoke_diagnostics_module._smoke_failure_hint_from_errlog(  # noqa: SLF001
-        name='youtrack',
+        name='gitlab',
         errlog_path=errlog,
     )
 
     assert '--allow-http' in message
-    assert 'host.docker.internal' in message
-    assert 'YOUTRACK_MCP_URL' in message
+    assert 'https:// or localhost' in message
+    assert 'gitlab MCP rejected a plain HTTP endpoint' in message

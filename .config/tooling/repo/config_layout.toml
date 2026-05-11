@@ -20,8 +20,6 @@ allowed_dirs = [
 allowed_files = ["README.md"]
 
 [lint]
-# Baseline filename convention under `.config/lint/**`.
-baseline_pattern = "*-baseline.json"
 # Allowed direct children in `.config/lint/`.
 allowed_files = ["README.md"]
 allowed_dirs = [
@@ -41,14 +39,15 @@ required_files = [
   ".config/lint/prose/codespell.ini",
   ".config/lint/prose/vale-strict.ini",
   ".config/lint/markdown/.markdownlint-cli2.yaml",
-  ".config/lint/markdown/.markdownlint-cli2-strict.yaml",
+  ".config/lint/markdown/strict.markdownlint-cli2.yaml",
   ".config/lint/markdown/mermaid.json",
+  ".config/lint/markdown/mermaid.puppeteer.json",
   ".config/lint/markdown/mdformat.toml",
   ".config/lint/markdown/mdformat-strict.toml",
   ".config/lint/python/ruff-strict.toml",
   ".config/lint/toml/format-style.toml",
 ]
-# Known-bad legacy paths that must not reappear.
+# Known-bad retired paths that must not reappear.
 forbidden_paths = [
   ".config/lint/markdown.markdownlint-cli2.yaml",
   ".config/lint/markdownlint-cli2.yaml",
@@ -64,6 +63,7 @@ forbidden_paths = [
   ".config/lint/markdown.md",
   ".config/lint/prose.md",
   ".config/lint/python.md",
+  ".config/lint/markdown/.markdownlint-cli2-strict.yaml",
   ".config/lint/prose-codespell.ini",
   ".config/lint/prose-vale.ini",
   ".config/lint/python-bandit.toml",
@@ -88,10 +88,11 @@ allowed_files = [
 allowed_files = [
   "README.md",
   ".markdownlint-cli2.yaml",
-  ".markdownlint-cli2-strict.yaml",
+  "strict.markdownlint-cli2.yaml",
   "mdformat.toml",
   "mdformat-strict.toml",
   "mermaid.json",
+  "mermaid.puppeteer.json",
 ]
 
 [lint.subdirs.prose]
@@ -122,6 +123,15 @@ allowed_files = [
 [agent_automation]
 # File suffixes allowed in `.config/agent_automation/**`.
 allowed_suffixes = [".toml", ".yaml", ".yml", ".json", ".md"]
+
+[ini_syntax]
+# Standard configparser-compatible INI/CFG scan policy.
+suffixes = [".cfg", ".ini"]
+skip_dirs = [".git", ".hg", ".mypy_cache", ".pixi", ".ruff_cache", ".tox", "build", "dist", "var"]
+skip_paths = [
+  ".config/lint/prose/vale.ini",
+  ".config/lint/prose/vale-strict.ini",
+]
 
 [tooling_repo]
 # Canonical repository policy directory and required registry/policy files.
@@ -180,6 +190,10 @@ path = "agent_guide_contract.toml"
 label = "agent guide contract policy"
 
 [[tooling_repo.required]]
+path = "skill_activation_contracts.toml"
+label = "skill activation contracts"
+
+[[tooling_repo.required]]
 path = "root_artifacts.toml"
 label = "root artifacts policy"
 
@@ -200,8 +214,8 @@ path = "resource_rules.toml"
 label = "resource rules policy"
 
 [[tooling_repo.required]]
-path = "script_literals.toml"
-label = "script literals policy"
+path = "command_literals.toml"
+label = "command literals policy"
 
 [[tooling_repo.required]]
 path = "json_rendering.toml"
@@ -216,8 +230,24 @@ path = "path_resolution_wrappers.toml"
 label = "path resolution wrapper policy"
 
 [[tooling_repo.required]]
-path = "script_private_access.toml"
-label = "script private access policy"
+path = "governance_fact_access.toml"
+label = "governance fact access policy"
+
+[[tooling_repo.required]]
+path = "changed_scope_access.toml"
+label = "changed-scope access policy"
+
+[[tooling_repo.required]]
+path = "changed_scope_guidance.toml"
+label = "changed-scope guidance policy"
+
+[[tooling_repo.required]]
+path = "execution_surface_private_access.toml"
+label = "execution-surface private access policy"
+
+[[tooling_repo.required]]
+path = "text_boundary_usage.toml"
+label = "text boundary usage policy"
 
 [[tooling_repo.required]]
 path = "cli_framework.toml"
@@ -236,12 +266,8 @@ path = "doc_format.toml"
 label = "doc format policy"
 
 [[tooling_repo.required]]
-path = "compat_public_api.toml"
-label = "compat public api policy"
-
-[[tooling_repo.required]]
-path = "compat_capability_authority.toml"
-label = "compat capability authority policy"
+path = "python_portability_authority.toml"
+label = "python portability authority policy"
 
 [[tooling_repo.required]]
 path = "markdown_lint.toml"

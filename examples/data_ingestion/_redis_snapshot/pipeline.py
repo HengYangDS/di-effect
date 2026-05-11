@@ -6,12 +6,12 @@
 
 from pathlib import Path
 
-from di_effect_data.io_spec.files import file_sink
-from di_effect_data.io_spec.redis import redis_source
-from di_effect_data.pipeline.spec import PipelineSpec
-from di_effect_data.pipeline.steps import extract_step
-from di_effect_data.pipeline.steps import load_step
-from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.io.spec.file import file_sink
+from di_effect_data.io.spec.redis import redis_source
+from di_effect_data.pipeline.dsl.steps import extract_step
+from di_effect_data.pipeline.dsl.steps import load_step
+from di_effect_data.pipeline.dsl.steps import pipeline
+from di_effect_data.pipeline.spec.core import PipelineSpec
 from examples.data_ingestion._redis_snapshot.constants import DEFAULT_TRADE_DATE
 from examples.data_ingestion._redis_snapshot.constants import PIPELINE_NAME
 from examples.data_ingestion._redis_snapshot.constants import REDIS_MATCH

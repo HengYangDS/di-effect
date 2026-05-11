@@ -5,23 +5,24 @@
 # ============================================================================
 
 import asyncio
+from typing import NoReturn
 
 import pytest
 
-import di_effect_core.injector.services.async_resolver as async_resolver
-from di_effect_core.computation import Computation
-from di_effect_core.exceptions.contract import ContractError
-from di_effect_core.exceptions.cycle import DependencyCycleError
-from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.exceptions.resource import ResolutionDepthExceededError
-from di_effect_core.hooks import HookManager
-from di_effect_core.hooks import hookimpl
-from di_effect_core.injector.asyncio import AsyncInjector
+import di_effect_core.injector.services.asyncio.resolver as async_resolver
+from di_effect_core.computation.core import Computation
+from di_effect_core.exceptions.configuration.violation import ContractError
+from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
+from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
+from di_effect_core.exceptions.runtime.depth import ResolutionDepthExceededError
+from di_effect_core.hooks.core import HookManager
+from di_effect_core.hooks.core import hookimpl
 from di_effect_core.injector.config import DIConfig
 from di_effect_core.injector.config import ResourceLimits
 from di_effect_core.injector.global_cache import clear_global_cache
-from di_effect_core.keys import NameKey
-from di_effect_core.keys import TypeKey
+from di_effect_core.injector.variants.asyncio import AsyncInjector
+from di_effect_core.keys.core import NameKey
+from di_effect_core.keys.core import TypeKey
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
@@ -30,7 +31,7 @@ from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.scope.manager import ScopeManager
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -39,20 +40,20 @@ class Foo:
 
 
 class Bar:
-    def __init__(self, foo: Inject[Foo]):
+    def __init__(self, foo: Inject[Foo]) -> None:
         self.foo = foo
 
 
 class PostInit:
-    def __init__(self):
+    def __init__(self) -> None:
         self.ready = False
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         self.ready = True
 
 
 class BadPostInit:
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         raise RuntimeError('boom')
 
 
@@ -62,11 +63,11 @@ class BadPostInit:
 
 
 @pytest.mark.asyncio
-async def test_async_injector_resolve_and_run():
+async def test_async_injector_resolve_and_run() -> None:
     injector = AsyncInjector()
     injector.register(Foo, factory=Foo)
 
-    async def make_bar():
+    async def make_bar() -> object:
         await asyncio.sleep(0)
         return Bar(foo=Foo())
 
@@ -82,7 +83,7 @@ async def test_async_injector_resolve_and_run():
 
 
 @pytest.mark.asyncio
-async def test_async_injector_lazy_resolution_and_cycle_guard():
+async def test_async_injector_lazy_resolution_and_cycle_guard() -> None:
     injector = AsyncInjector()
     injector.register(Foo, factory=Foo)
 
@@ -102,7 +103,7 @@ async def test_async_injector_lazy_resolution_and_cycle_guard():
 
 
 @pytest.mark.asyncio
-async def test_async_injector_register_allows_class_registration():
+async def test_async_injector_register_allows_class_registration() -> None:
     injector = AsyncInjector()
     injector.register(Foo)
     assert isinstance(await injector.resolve(Foo), Foo)
@@ -112,14 +113,14 @@ async def test_async_injector_register_allows_class_registration():
 
 
 @pytest.mark.asyncio
-async def test_async_injector_resolve_missing_dependency():
+async def test_async_injector_resolve_missing_dependency() -> None:
     injector = AsyncInjector()
     with pytest.raises(DependencyNotFoundError):
         await injector.resolve(TypeKey(Foo))
 
 
 @pytest.mark.asyncio
-async def test_async_injector_resolve_cycle_detection():
+async def test_async_injector_resolve_cycle_detection() -> None:
     injector = AsyncInjector()
     target = TypeKey(Foo)
     token = async_resolver._async_resolution_stack.set((target,))
@@ -133,7 +134,7 @@ async def test_async_injector_resolve_cycle_detection():
 
 
 @pytest.mark.asyncio
-async def test_async_injector_resolve_depth_limit():
+async def test_async_injector_resolve_depth_limit() -> None:
     injector = AsyncInjector(config=DIConfig(limits=ResourceLimits(max_resolution_depth=1)))
     injector.register(Foo, factory=Foo)
     injector.register(Bar, factory=Bar)
@@ -154,10 +155,10 @@ async def test_async_injector_resolve_depth_limit():
 
 
 @pytest.mark.asyncio
-async def test_async_injector_factory_error_path():
+async def test_async_injector_factory_error_path() -> None:
     injector = AsyncInjector()
 
-    async def boom():
+    async def boom() -> NoReturn:
         raise RuntimeError('boom')
 
     injector.register(Foo, factory=boom)
@@ -166,10 +167,10 @@ async def test_async_injector_factory_error_path():
 
 
 @pytest.mark.asyncio
-async def test_async_injector_calls_post_init():
+async def test_async_injector_calls_post_init() -> None:
     injector = AsyncInjector()
 
-    async def factory():
+    async def factory() -> object:
         return PostInit()
 
     injector.register(PostInit, factory=factory)
@@ -178,10 +179,10 @@ async def test_async_injector_calls_post_init():
 
 
 @pytest.mark.asyncio
-async def test_async_injector_post_init_error():
+async def test_async_injector_post_init_error() -> None:
     injector = AsyncInjector()
 
-    async def factory():
+    async def factory() -> object:
         return BadPostInit()
 
     injector.register(BadPostInit, factory=factory)
@@ -190,7 +191,7 @@ async def test_async_injector_post_init_error():
 
 
 @pytest.mark.asyncio
-async def test_async_injector_run_sync_computation():
+async def test_async_injector_run_sync_computation() -> None:
     injector = AsyncInjector()
     injector.register(Foo, factory=Foo)
 
@@ -202,7 +203,7 @@ async def test_async_injector_run_sync_computation():
 
 
 @pytest.mark.asyncio
-async def test_async_injector_scope_context():
+async def test_async_injector_scope_context() -> None:
     injector = AsyncInjector()
     injector.register(Foo, factory=Foo)
 
@@ -212,7 +213,7 @@ async def test_async_injector_scope_context():
 
 
 @pytest.mark.asyncio
-async def test_async_injector_session_scope_context():
+async def test_async_injector_session_scope_context() -> None:
     injector = AsyncInjector()
     injector.register(Foo, factory=Foo)
 
@@ -222,13 +223,13 @@ async def test_async_injector_session_scope_context():
 
 
 @pytest.mark.asyncio
-async def test_async_injector_sync_factory_receives_request_scope():
+async def test_async_injector_sync_factory_receives_request_scope() -> None:
     injector = AsyncInjector()
 
     class RequestValue:
         pass
 
-    def factory():
+    def factory() -> object:
         current = ScopeManager.current()
         if current is None:
             return None
@@ -242,13 +243,13 @@ async def test_async_injector_sync_factory_receives_request_scope():
 
 
 @pytest.mark.asyncio
-async def test_async_injector_sync_factory_receives_session_scope():
+async def test_async_injector_sync_factory_receives_session_scope() -> None:
     injector = AsyncInjector()
 
     class SessionValue:
         pass
 
-    def factory():
+    def factory() -> object:
         current = ScopeManager.current_session()
         if current is None:
             return None
@@ -262,7 +263,7 @@ async def test_async_injector_sync_factory_receives_session_scope():
 
 
 @pytest.mark.asyncio
-async def test_async_injector_resolve_dependency_variants():
+async def test_async_injector_resolve_dependency_variants() -> None:
     injector = AsyncInjector()
     injector.register(NameKey('service.foo'), factory=lambda: 'ok')
 
@@ -272,12 +273,12 @@ async def test_async_injector_resolve_dependency_variants():
 
 
 @pytest.mark.asyncio
-async def test_async_injector_resolve_emits_hook_events():
+async def test_async_injector_resolve_emits_hook_events() -> None:
     events = []
 
     class Plugin:
         @hookimpl
-        def on_event(self, event):
+        def on_event(self, event: object) -> None:
             events.append(event.name)
 
     hooks = HookManager()
@@ -291,12 +292,12 @@ async def test_async_injector_resolve_emits_hook_events():
 
 
 @pytest.mark.asyncio
-async def test_async_injector_resolve_error_emits_hook_event():
+async def test_async_injector_resolve_error_emits_hook_event() -> None:
     events = []
 
     class Plugin:
         @hookimpl
-        def on_event(self, event):
+        def on_event(self, event: object) -> None:
             events.append(event.name)
 
     hooks = HookManager()
@@ -304,7 +305,7 @@ async def test_async_injector_resolve_error_emits_hook_event():
     injector = AsyncInjector()
     injector._hooks = hooks
 
-    async def boom():
+    async def boom() -> NoReturn:
         raise RuntimeError('boom')
 
     injector.register(Foo, factory=boom)
@@ -314,12 +315,12 @@ async def test_async_injector_resolve_error_emits_hook_event():
 
 
 @pytest.mark.asyncio
-async def test_async_injector_run_emits_computation_events():
+async def test_async_injector_run_emits_computation_events() -> None:
     events = []
 
     class Plugin:
         @hookimpl
-        def on_event(self, event):
+        def on_event(self, event: object) -> None:
             events.append(event.name)
 
     hooks = HookManager()
@@ -338,7 +339,7 @@ async def test_async_injector_run_emits_computation_events():
 
 
 @pytest.mark.asyncio
-async def test_async_injector_run_async_callable_requires_result():
+async def test_async_injector_run_async_callable_requires_result() -> None:
     injector = AsyncInjector()
 
     async def compute() -> int:
@@ -349,7 +350,7 @@ async def test_async_injector_run_async_callable_requires_result():
 
 
 @pytest.mark.asyncio
-async def test_async_injector_run_sync_effect_requires_result():
+async def test_async_injector_run_sync_effect_requires_result() -> None:
     injector = AsyncInjector()
     bad_effect = Effect(lambda _ctx: 1)
     comp = Computation(fn=lambda: Result.success(1), effect=bad_effect)
@@ -358,7 +359,7 @@ async def test_async_injector_run_sync_effect_requires_result():
 
 
 @pytest.mark.asyncio
-async def test_async_injector_helpers_and_properties():
+async def test_async_injector_helpers_and_properties() -> None:
     clear_global_cache()
     injector = AsyncInjector(config=DIConfig(use_global_cache=True))
     assert injector.registry is injector._registry

@@ -5,22 +5,35 @@
 [meta]
 version = 2
 owner = "architecture-committee"
-updated = "2026-04-14"
+updated = "2026-04-17"
 
 [host_env]
-name = "di-effect"
-python = "3.12"
-environment_file = "pixi.toml"
+manager = "pixi"
+manifest_path = "pixi.toml"
+environment = "di-effect"
 requirements_group = "dev"
-manager_candidates = [
-  "pixi",
-  "micromamba",
-  "mamba",
-  "conda",
-]
 forbidden_local_env_paths = [
   ".venv",
   "venv",
+  "var/venv",
   "var/venvs/dev",
   "var/venvs/poetry-dev",
+]
+# Repo root is a pixi-governed host-env entry surface. Keep uv usage here in
+# tool/requirements mode only; uv project mode materializes alternate root
+# residue such as .venv/ and uv.lock.
+allowed_repo_root_uv_tool_commands = [
+  "uvx",
+  "uv tool",
+  "uv pip compile",
+  "uv pip sync",
+  "uv pip install",
+]
+forbidden_repo_root_uv_project_commands = [
+  "uv run",
+  "uv sync",
+  "uv lock",
+  "uv add",
+  "uv remove",
+  "uv venv",
 ]

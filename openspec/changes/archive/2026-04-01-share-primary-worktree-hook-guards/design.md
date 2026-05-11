@@ -14,15 +14,12 @@ policy semantics. It only normalizes how hook entrypoints invoke existing guard 
 
 ## Decisions
 
-1. Share only the hook-launch wrapper.
-   The helper owns subprocess invocation and return-code handling only. Policy evaluation remains in
-   the existing guard modules.
-1. Keep pre-commit and pre-push behavior unchanged.
-   `pre-commit` still runs branch guard then mutation guard. `pre-push` still runs branch guard
-   only.
-1. Treat this as a proof-lane execution refinement.
-   The change affects local hook entrypoints and regression surfaces, not the underlying worktree
-   policy contract.
-1. Validate through the real fast lane.
-   Because hook entrypoints sit on the local commit/push boundary, targeted tests alone are not
-   sufficient. The change must also compose cleanly with `run_policy --mode fast --changed-only`.
+1. Share only the hook-launch wrapper. The helper owns subprocess invocation and return-code
+   handling only. Policy evaluation remains in the existing guard modules.
+1. Keep pre-commit and pre-push behavior unchanged. `pre-commit` still runs branch guard then
+   mutation guard. `pre-push` still runs branch guard only.
+1. Treat this as a proof-lane execution refinement. The change affects local hook entrypoints and
+   regression surfaces, not the underlying worktree policy contract.
+1. Validate through the real fast lane. Because hook entrypoints sit on the local commit/push
+   boundary, targeted tests alone are not sufficient. The change must also compose cleanly with
+   `di-effect policy run --mode fast --changed-only`.

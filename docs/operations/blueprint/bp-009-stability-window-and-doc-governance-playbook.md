@@ -5,50 +5,54 @@ Date: 2026-04-14
 
 # P2/P3 Landing Playbook (Stability Window + Deep Doc Governance)
 
-- **Status**: Frozen
+- **Status**: Archived
 - **Last Updated**: 2026-03-20
 
-## 目标
+## Goal
 
-把“已切换 YouTrack 单主控”从一次性通过，升级为持续稳定能力：
+Upgrade the one-time "control-plane single-master switch passed" milestone into a durable operating
+capability:
 
-1. P2：稳定窗口内验证 `YouTrack -> GitLab` 对账稳定（`drift_count=0`）。
-1. P3：把 OpenSpec/repo-native drift gate/DocOS 的边界写成执行规程，修复术语混称和文档冲突。
+1. P2: validate stable `control_plane -> gitlab` reconciliation within the stability window
+   (`drift_count=0`).
+1. P3: turn the boundaries among OpenSpec, the repository-native drift gate, and DocOS into an
+   executable operating playbook, while cleaning up mixed terminology and document conflicts.
 
 ---
 
-## P2 稳定窗口执行规程
+## P2 Stability Window Playbook
 
-新增执行器：
+Archived executor:
 
-- `python -m scripts.run.run_work_tracking_stability_window`
+- Stability-window bundle, superseded by current work-tracking sync leaf commands.
 
-该执行器做三件事：
+The executor performs three actions:
 
-1. 可选先执行一次 `run_work_tracking_daily_reconcile`（仅作为命令能力，不构成节奏目标）。
-1. 从 `reconcile_daily/index.jsonl` 读取最近 N 次对账结果。
-1. 输出 `pass/blocked` 判定，并归档稳定窗口报告。
+1. Optionally runs the current reconciliation leaf first. This is command capability only, not a
+   recurring cadence target.
+1. Reads the latest `N` reconciliation results from `reconcile_daily/index.jsonl`.
+1. Emits a `pass` or `blocked` decision and archives a stability-window report.
 
-默认关键参数：
+Default key parameters:
 
 1. `--required-runs 5`
 1. `--max-allowed-drift 0`
 1. `--require-ok-status`
 1. `--run-daily-reconcile`
 
-输出：
+Outputs:
 
-1. latest：`var/artifacts/work_tracking/stability_window/latest.json`
-1. archive：`var/artifacts/work_tracking/stability_window/archive/stability_window.<run_id>.json`
-1. index：`var/artifacts/work_tracking/stability_window/index.jsonl`
+1. latest: `var/artifacts/work_tracking/stability_window/latest.json`
+1. archive: `var/artifacts/work_tracking/stability_window/archive/stability_window.<run_id>.json`
+1. index: `var/artifacts/work_tracking/stability_window/index.jsonl`
 
-触发规则：
+Trigger rules:
 
-1. 发生主控切换、适配层改动、策略变更后立即执行。
-1. `summary.status` 必须满足 `pass` 且 `required_runs` 阈值达成。
-1. 任一窗口 `blocked`，立即保留证据并进入回归修复。
+1. Run immediately after any primary-provider switch, adapter-layer change, or policy update.
+1. `summary.status` must be `pass`, and the `required_runs` threshold must be satisfied.
+1. If any window is `blocked`, keep the evidence and move directly into regression repair.
 
-策略门禁接入（可选）：
+Optional policy-gate integration:
 
 1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_WINDOW=true`
 1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_REQUIRED_RUNS=5`
@@ -56,10 +60,19 @@ Date: 2026-04-14
 1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_REQUIRE_OK_STATUS=true`
 1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_RUN_DAILY=false`
 1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_DAILY_EXIT_ON_DRIFT=false`
-1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_DAILY_INDEX=var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.jsonl`
-1. `DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_OUTPUT_JSON=var/artifacts/work_tracking/stability_window/switch_youtrack/policy.json`
+1. Environment:
 
-阶段编排接入（可选）：
+   ```shell
+   DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_DAILY_INDEX=var/artifacts/work_tracking/daily_reconcile/switch_control_plane/index.jsonl
+   ```
+
+1. Environment:
+
+   ```shell
+   DI_EFFECT_POLICY_WORK_TRACKING_STABILITY_OUTPUT_JSON=var/artifacts/work_tracking/stability_window/switch_control_plane/policy.json
+   ```
+
+Optional cutover-stage integration:
 
 1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_WINDOW=true`
 1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_REQUIRED_RUNS=5`
@@ -67,127 +80,159 @@ Date: 2026-04-14
 1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_REQUIRE_OK_STATUS=true`
 1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_RUN_DAILY=false`
 1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_DAILY_EXIT_ON_DRIFT=false`
-1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_DAILY_INDEX=var/artifacts/work_tracking/daily_reconcile/switch_youtrack/index.jsonl`
-1. `DI_EFFECT_CUTOVER_STAGE_STABILITY_OUTPUT_JSON=var/artifacts/work_tracking/stability_window/switch_youtrack/cutover_stage.json`
+1. Environment:
+
+   ```shell
+   DI_EFFECT_CUTOVER_STAGE_STABILITY_DAILY_INDEX=var/artifacts/work_tracking/daily_reconcile/switch_control_plane/index.jsonl
+   ```
+
+1. Environment:
+
+   ```shell
+   DI_EFFECT_CUTOVER_STAGE_STABILITY_OUTPUT_JSON=var/artifacts/work_tracking/stability_window/switch_control_plane/cutover_stage.json
+   ```
 
 ---
 
-## P3 文档深治执行规程
+## P3 Deep Doc-Governance Playbook
 
-### 术语硬规则
+### Hard Terminology Rules
 
-1. “工具能力”与“仓库目录约定”必须分开写。
-1. “OpenSpec 官方目录”与“本仓 `openspec/{specs,changes,decisions}`”必须明确映射关系，不得混称。
-1. “CLI 调用路径”与“MCP/IDE 桥接路径”必须并列说明，且 CLI 是主路径。
+1. Tool capability and repository directory convention must be written separately.
+1. The official OpenSpec directory model and the repository-local
+   `openspec/{specs,changes,decisions}` surfaces must be explicitly mapped and never blurred
+   together.
+1. The CLI path and the MCP / IDE bridge path must be documented side by side, with the CLI as the
+   primary route.
 
-### 批次化执行
+### Batched Execution
 
-每批次固定顺序：
+Each batch follows the same order:
 
-1. 先改权威文档（blueprint + SSOT reference）。
-1. 再改规划文档（planning/active）。
-1. 最后运行 DocOS 与文档门禁，产出证据。
+1. Update authority documents first (blueprint + SSOT reference).
+1. Update planning documents second (`planning/active`).
+1. Run DocOS and the documentation gates last, and archive the evidence.
 
-本批次最小门禁：
+Minimum gates for this batch:
 
-1. `python -m scripts.run.run_doc_checks_fast`
-1. `python -m scripts.run.run_policy --mode fast --changed-only`
+1. `di-effect docs check fast`
+1. `di-effect policy run --mode fast --working-tree-scope`
 
 ---
 
-## OpenSpec 实际调用面
+## Actual OpenSpec Invocation Surface
 
-### OpenSpec（官方能力）
+### OpenSpec (Official Capability)
 
-主路径是 CLI，本仓只做薄适配，不重写语义引擎：
+The primary route is the CLI. This repository adds only thin adaptation and does not rewrite the
+semantic engine.
 
 ```powershell
-openspec --help
-openspec init
-openspec validate
+di-effect repo openspec official --help
+di-effect repo openspec official init
+di-effect repo openspec official validate
 ```
 
-如果本机没有全局命令，可走临时执行：
+If the machine does not provide a global command, use a transient invocation:
 
 ```powershell
 npx --yes @fission-ai/openspec --help
 ```
 
-### Repo-native drift gate（本仓能力）
+### Repository-Native Drift Gate
 
-本仓当前通过标准检查脚本输出 drift 与规范证据，不依赖外部 drift adapter：
+The repository emits drift and specification evidence through standard checks and does not depend on
+an external drift adapter.
 
 ```powershell
-python -m scripts.checks.check_spec_deltas --help
-python -m scripts.checks.check_pipeline_specs --help
+di-effect repo openspec check spec-deltas --help
 ```
 
 ---
 
-## 与 IDE 交互面的关系
+## Relationship to the IDE Interaction Plane
 
-1. PyCharm + AI Assistant、VS Code、CLI-only 都属于当前可实机验证交互层，不再维护平台专属验收分支。
-1. 交互层触发的动作必须落回同一 CLI/MCP 契约，不允许各 IDE 自带一套语义。
-1. 主控切换（YouTrack/GitLab）只能由策略配置驱动，不由 IDE 侧逻辑决定。
-
----
-
-## 退出条件
-
-P2/P3 批次完成需同时满足：
-
-1. 稳定窗口阈值达标（`required_runs` 阈值满足且无漂移）。
-1. 文档门禁全绿（DocOS + policy fast）。
-1. 权威文档中不再出现“工具能力=目录约定=控制面语义”的混写。
+1. PyCharm + AI Assistant, VS Code, and CLI-only are the validated interaction layers. No
+   platform-specific acceptance branch remains active.
+1. Actions triggered from the interaction layer must return to the same CLI / MCP contract. Each IDE
+   must not invent its own semantics.
+1. Primary-provider switching (`control_plane` / GitLab projection) must be policy-driven, never
+   IDE-driven.
 
 ---
 
-## P4 主控回切演练（一次执行正向+反向）
+## Exit Conditions
 
-新增编排器：
+The P2/P3 batch is complete only when all of the following hold:
 
-- `python -m scripts.run.run_work_tracking_master_switch_drill`
+1. The stability-window threshold is satisfied, including `required_runs` and zero drift.
+1. Documentation gates are green (`DocOS + policy fast`).
+1. Authority documents no longer mix tool capability, directory convention, and control-plane
+   semantics into a single term.
 
-默认链路：
+---
 
-1. forward：`primary -> secondary`
-1. rollback：`secondary -> primary`
-1. 每条链路都执行 `provider_status + dual_track_reconcile + state_mirror`
+## P4 Primary-Master Switch Drill (Forward + Reverse Once)
 
-关键开关：
+Archived orchestrator:
+
+- Controller-switch drill bundle, superseded by current work-tracking sync leaf commands.
+
+Default chain:
+
+1. forward: `primary -> secondary`
+1. rollback: `secondary -> primary`
+1. Each chain runs `provider_status + reconcile + projection`.
+
+Key switches:
 
 1. `--allow-drift/--exit-on-drift`
 1. `--continue-on-failure/--fail-fast`
 1. `--mirror-apply/--mirror-dry-run`
-1. `--run-cutover-dry-run/--skip-cutover-dry-run`（可选 pre/post 绑定 `run_work_tracking_cutover_dry_run`）
+1. Optional pre/post cutover planning was part of the archived bundle; current execution keeps
+   reconciliation and projection as concrete leaf commands.
 
-推荐命令：
+Recommended command:
 
 ```powershell
-python -m scripts.run.run_work_tracking_master_switch_drill `
-  --primary-provider youtrack `
-  --secondary-provider gitlab `
+di-effect repo workflow reconcile `
+  --source-provider control_plane `
+  --target-provider gitlab `
   --env-file .config/env/tools/.env.tools.local `
   --allow-drift `
-  --continue-on-failure `
-  --output-json var/artifacts/work_tracking/master_switch_drill/switch_youtrack.json
+  --output-json var/artifacts/work_tracking/daily/switch_control_plane.reconcile.json
+di-effect repo workflow projection `
+  --source-provider control_plane `
+  --target-provider gitlab `
+  --env-file .config/env/tools/.env.tools.local `
+  --dry-run `
+  --output-json var/artifacts/work_tracking/daily/switch_control_plane.projection.json
 ```
 
-输出：
+Outputs:
 
-1. 汇总：`var/artifacts/work_tracking/master_switch_drill/switch_youtrack.json`
-1. 子步骤报告：`var/artifacts/work_tracking/master_switch_drill/*.json`
+1. summary: `var/artifacts/work_tracking/master_switch_drill/switch_control_plane.json`
+1. step reports: `var/artifacts/work_tracking/master_switch_drill/*.json`
 
-策略门禁接入（可选）：
+Optional policy-gate integration:
 
 1. `DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH=true`
-1. `DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_PRIMARY_PROVIDER=youtrack`
+1. `DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_PRIMARY_PROVIDER=control_plane`
 1. `DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_SECONDARY_PROVIDER=gitlab`
 1. `DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_REQUIRE_READY=true`
 1. `DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_ALLOW_DRIFT=true`
 1. `DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_CONTINUE_ON_FAILURE=true`
 1. `DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_RUN_CUTOVER_DRY_RUN=false`
-1. `DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_ENV_FILE=.config/env/tools/.env.tools.local`
+1. Environment:
+
+   ```shell
+   DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_ENV_FILE=.config/env/tools/.env.tools.local
+   ```
+
 1. `DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_NO_ENV_FILE=false`
 1. `DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK=true`
-1. `DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_OUTPUT_JSON=var/artifacts/work_tracking/master_switch_drill/switch_youtrack/policy.json`
+1. Environment:
+
+   ```shell
+   DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_OUTPUT_JSON=var/artifacts/work_tracking/master_switch_drill/switch_control_plane/policy.json
+   ```

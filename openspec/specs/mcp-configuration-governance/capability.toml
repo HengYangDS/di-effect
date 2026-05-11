@@ -3,7 +3,6 @@ owner_object = "tracked-mcp-configuration-model"
 primary_invariant = "declarative MCP composition and target-export governance"
 routing_question = "Is the change about which tracked MCP surface owns composition, target adaptation, runtime policy, or explicit export selection?"
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
-aliases = []
 
 [recommended_facets]
 lifecycle = ["authoring", "validation"]

@@ -3,7 +3,6 @@ owner_object = "repo-openspec-validation-layer"
 primary_invariant = "repo-local validation over live OpenSpec truth"
 routing_question = "Is the change about repository validation of OpenSpec artifacts, taxonomy projections, routing metadata, or other additive policy checks?"
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
-aliases = []
 
 [recommended_facets]
 lifecycle = ["validation", "authoring"]

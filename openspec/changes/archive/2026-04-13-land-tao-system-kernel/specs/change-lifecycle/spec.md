@@ -9,11 +9,11 @@ MUST close through semantically detached slices rather than one mixed mega-batch
 
 #### Scenario: program-level change binds oversized convergence work
 
-- GIVEN a worktree carries architecture, runtime, package, docs, and proof-surface edits that
-  exceed one narrow change
+- GIVEN a worktree carries architecture, runtime, package, docs, and proof-surface edits that exceed
+  one narrow change
 - WHEN maintainers continue implementation on that branch
-- THEN the branch MUST declare one active program-level change that explains the broader
-  convergence program
+- THEN the branch MUST declare one active program-level change that explains the broader convergence
+  program
 - AND the branch MUST NOT rely only on unrelated narrow active changes to justify the wider scope
 
 #### Scenario: detached closeout batch stays semantic and proofable

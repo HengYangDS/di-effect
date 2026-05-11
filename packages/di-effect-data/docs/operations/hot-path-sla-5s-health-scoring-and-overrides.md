@@ -19,8 +19,7 @@ Health scoring, override workflow, and local tooling notes extracted from the ho
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA
-  (5s)](hot-path-sla-5s.md)
+- **Reference map**: [Data Platform - Operations Runbook - Hot Path SLA (5s)](hot-path-sla-5s.md)
 
 > **Goal**: Provide a single numeric health signal for dashboards and policy gating.
 
@@ -91,20 +90,19 @@ Usage rules:
 
 Workflow (minimal):
 
-- Quick path (overrides + snapshot): `python -m tools.data_map.scripts.run_local`
-- Serve the local API (optional): `python -m tools.data_map.scripts.run_local --serve --port 8000`
+- Quick path (overrides + snapshot): `di-effect tools stacks up data_map`
+- Serve the local API: use the same `di-effect tools stacks up data_map` stack surface.
 - Manual override flow:
 
-  - Generate overrides: `python -m tools.data_map.scripts.generate_health_overrides`
+  - Generate overrides through the data-map stack environment.
   - Apply overrides: set `DI_EFFECT_DATA_MAP_HEALTH_PATH` to a JSON/TOML file (for example
-    `var/tools/data_map/health_overrides.json`) and run
-    `python -m tools.data_map.scripts.generate_snapshot`
+    `var/tools/data_map/health_overrides.json`) and run `di-effect tools stacks up data_map`
 
-- Seed overrides:
-  [`examples/governance_and_quality/data_map_health_overrides.sample.toml`](../../../../examples/governance_and_quality/data_map_health_overrides.sample.toml)
+- Seed overrides: [`examples/governance_and_quality/data_map_health_overrides.sample.toml`][ref-1]
 
-Schema reference:
-[Data Map Health Extension (Optional)](../appendix.md#data-map-health-extension-optional).
-Governance anchor:
-[Data Map Health Extensions - Hot
-Path](../governance-observability.md#data-map-health-extensions---hot-path).
+Schema reference: [Data Map Health Extension (Optional)][ref-2]. Governance anchor:
+[Data Map Health Extensions - Hot Path][ref-3].
+
+[ref-1]: ../../../../examples/governance_and_quality/data_map_health_overrides.sample.toml
+[ref-2]: ../appendix.md#data-map-health-extension-optional
+[ref-3]: ../governance-observability.md#data-map-health-extensions---hot-path

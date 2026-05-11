@@ -39,4 +39,4 @@ ci_fast:
   - |
     python -m uv pip install --system -r .config/requirements/requirements-dev.txt
   script:
-  - python -m scripts.run.run_ci_pipeline --mode fast --skip-hosted-ci-lint --skip-pre-commit
+  - di-effect ci pipeline --mode fast

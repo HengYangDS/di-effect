@@ -35,7 +35,7 @@
 
 - [x] 2.1 Run targeted `agents` CLI and work-tracking script tests for the projection path.
 - [x] 2.2 Run `openspec validate --changes`.
-- [x] 2.3 Run `python -m scripts.run.run_policy --mode fast --changed-only`.
+- [x] 2.3 Run `di-effect policy run --mode fast --changed-only`.
 
 ---
 

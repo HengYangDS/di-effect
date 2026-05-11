@@ -40,8 +40,10 @@ certifi==2026.1.4
     # via requests
 cfgv==3.5.0
     # via pre-commit
-chardet==6.0.0.post1
-    # via tox
+chardet==5.2.0
+    # via
+    #   -r .config/requirements/requirements-dev.txt
+    #   tox
 charset-normalizer==3.4.4
     # via
     #   docformatter
@@ -65,7 +67,9 @@ coverage==7.13.4
 cyclonedx-python-lib==11.6.0
     # via pip-audit
 defusedxml==0.7.1
-    # via py-serializable
+    # via
+    #   -r .config/requirements/requirements-dev.txt
+    #   py-serializable
 deptry==0.25.1
     # via -r .config/requirements/requirements-dev.txt
 dill==0.4.1
@@ -82,6 +86,8 @@ docutils==0.20.1
     # via
     #   myst-parser
     #   sphinx
+duckdb==1.5.2
+    # via -r .config/requirements/requirements-dev.txt
 execnet==2.1.2
     # via pytest-xdist
 faker==14.2.1
@@ -275,6 +281,7 @@ pyyaml==6.0.3
     #   docstr-coverage
     #   myst-parser
     #   pre-commit
+    #   sphinxcontrib-mermaid
 requests==2.32.5
     # via
     #   cachecontrol
@@ -305,7 +312,15 @@ sortedcontainers==2.4.0
     #   cyclonedx-python-lib
     #   hypothesis
 sphinx==7.4.7
-    # via myst-parser
+    # via
+    #   myst-parser
+    #   sphinx-copybutton
+    #   sphinx-design
+    #   sphinxcontrib-mermaid
+sphinx-copybutton==0.5.2
+    # via -r .config/requirements/requirements-dev.txt
+sphinx-design==0.7.0
+    # via -r .config/requirements/requirements-dev.txt
 sphinxcontrib-applehelp==2.0.0
     # via sphinx
 sphinxcontrib-devhelp==2.0.0
@@ -314,11 +329,13 @@ sphinxcontrib-htmlhelp==2.1.0
     # via sphinx
 sphinxcontrib-jsmath==1.0.1
     # via sphinx
+sphinxcontrib-mermaid==1.2.3
+    # via -r .config/requirements/requirements-dev.txt
 sphinxcontrib-qthelp==2.0.0
     # via sphinx
 sphinxcontrib-serializinghtml==2.0.0
     # via sphinx
-sqlalchemy==2.0.48
+sqlalchemy==2.0.49
     # via -r .config/requirements/requirements-dev.txt
 starlette==0.52.1
     # via fastapi
@@ -338,9 +355,9 @@ tox==4.44.0
     # via -r .config/requirements/requirements-dev.txt
 tqdm==4.67.3
     # via docstr-coverage
-ty==0.0.29
+ty==0.0.34
     # via -r .config/requirements/requirements-dev.txt
-typer==0.24.1
+typer==0.25.1
     # via -r .config/requirements/requirements-dev.txt
 typing-extensions==4.15.0
     # via

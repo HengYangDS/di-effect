@@ -1,7 +1,7 @@
 """Constants for the DolphinDB memmap example."""
 
 # ============================================================================
-# Config
+# Types and Constants
 # ============================================================================
 
 PIPELINE_NAME = 'a_share_ddb_to_memmap_dir'

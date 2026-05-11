@@ -7,7 +7,7 @@ Date: 2026-04-14
 
 - **Status**: Active
 - **Last Updated**: 2026-03-31
-- **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit Envelope)](../ir-001-execution-plan.md)
+- **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit Envelope)][ref-1]
 
 ## Cross-Agent Coordination
 
@@ -25,3 +25,5 @@ Rollback rules:
 
 - Roll back to the prior release if IR emission causes regressions.
 - Preserve CAS artifacts for audit even on rollback.
+
+[ref-1]: ../../archive/ir-001-execution-plan.md

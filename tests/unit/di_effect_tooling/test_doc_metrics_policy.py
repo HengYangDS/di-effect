@@ -5,23 +5,26 @@
 # ============================================================================
 
 import importlib
+from pathlib import Path
 
-import di_effect_tooling.repo.doc_metrics_policy as doc_metrics_policy
-from di_effect_stdlib.config.loaders.files import write_toml_mapping
+import pytest
+
+import di_effect_tooling.repo.docs.quality.metrics as doc_metrics_policy
+from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_defaults_are_loaded():
+def test_defaults_are_loaded() -> None:
     assert doc_metrics_policy.DOC_METRICS_SOFT_THRESHOLD == 800
     assert doc_metrics_policy.DOC_METRICS_HARD_THRESHOLD == 1200
     assert doc_metrics_policy.DOC_METRICS_LARGEST_DOC_LIMIT == 20
     assert doc_metrics_policy.DOC_METRICS_METRICS_PATH.startswith('var/')
 
 
-def test_policy_can_load_external_toml(monkeypatch, tmp_path):
+def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     policy_path = tmp_path / 'doc_metrics.toml'
     write_toml_mapping(
         policy_path,

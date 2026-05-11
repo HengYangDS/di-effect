@@ -47,8 +47,8 @@ Date: 2026-04-14
 
 ### SSOT Integration
 
-See [references-ssot-promotion.md](references-ssot-promotion.md) for mapping between research findings and normative SSOT
-documentation.
+See [references-ssot-promotion.md](references-ssot-promotion.md) for mapping between research
+findings and normative SSOT documentation.
 
 ---
 

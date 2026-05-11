@@ -15,15 +15,16 @@ Runtime `.env` templates for applications and integration stacks. Tool environme
 ## Rules
 
 - Runtime env templates must be `.env` files only.
-- Do not place `environment.yml` or other tooling manifests here; those belong under
+- Do not place `pixi.toml`, `pixi.lock`, or other tooling manifests here; those belong under
   [`.config/tooling/README.md`](../tooling/README.md) (enforced by
-  [`scripts/checks/check_config_layout.py`](../../scripts/checks/check_config_layout.py)).
 - Every committed `.env.*.example` must have a matching untracked `.env.*.local`.
-- For integration stack, [`.config/env/integration/.env.integration.example`](integration/.env.integration.example) is the env SSOT for
-  [`tools/integration/docker-compose.integration.yml`](../../tools/integration/docker-compose.integration.yml)
+- For integration stack,
+  [`.config/env/integration/.env.integration.example`](integration/.env.integration.example) is the
+  env SSOT for
+  [`tools/integration/docker-compose.integration.yml`][ref-1]
   variable references.
-- For tools stack, [`.config/env/tools/.env.tools.example`](tools/.env.tools.example) is the env SSOT for
-  the tool-stack compose surfaces indexed in [`tools/README.md`](../../tools/README.md)
+- For tools stack, [`.config/env/tools/.env.tools.example`](tools/.env.tools.example) is the env
+  SSOT for the tool-stack compose surfaces indexed in [`tools/README.md`](../../tools/README.md)
   (`tools/**/docker-compose*.yml|yaml`) and direct env consumers such as
   [`tools/dbt/dbt_project.yml`](../../tools/dbt/dbt_project.yml) /
   [`tools/dbt/profiles.yml`](../../tools/dbt/profiles.yml).
@@ -33,10 +34,11 @@ Runtime `.env` templates for applications and integration stacks. Tool environme
   `DI_EFFECT_IT_POSTGRES_DSN`, `DI_EFFECT_IT_MYSQL_HOST`, `DI_EFFECT_IT_MSSQL_DSN`,
   `DI_EFFECT_IT_REDIS_URL`, `DI_EFFECT_IT_KAFKA_BOOTSTRAP`, `DI_EFFECT_IT_RABBITMQ_URL`, and
   `DI_EFFECT_IT_DOLPHINDB_URL`.
-- Runtime configs that consume container-only aliases (for example [`tools/lineage/marquez.yml`](../../tools/lineage/marquez.yml))
-  must receive those aliases from their companion compose service instead of embedding defaults.
+- Runtime configs that consume container-only aliases (for example
+  [`tools/lineage/marquez.yml`](../../tools/lineage/marquez.yml)) must receive those aliases from
+  their companion compose service instead of embedding defaults.
 - Python source files must reference runtime env paths via
-  [`di_effect_tooling.repo.env`](../../packages/di-effect-tooling/src/di_effect_tooling/repo/env.py)
+  [`di_effect_tooling.repo.env`][ref-2]
   constants (for example `TOOLS_ENV_LOCAL_REL`), not hard-coded path literals.
 - Compose-published host ports must be env-governed. If a service keeps a fixed in-container port,
   track the published port separately (for example `*_HOST_PORT`) instead of hard-coding `1234:1234`
@@ -56,12 +58,14 @@ Runtime `.env` templates for applications and integration stacks. Tool environme
 ## Files
 
 1. Integration template:
-   [`.config/env/integration/.env.integration.example`](integration/.env.integration.example)
-   -> local override: `.config/env/integration/.env.integration.local`
+   [`.config/env/integration/.env.integration.example`](integration/.env.integration.example) ->
+   local override: `.config/env/integration/.env.integration.local`
 1. Integration notes: [`.config/env/integration/README.md`](integration/README.md)
-1. Tools template:
-   [`.config/env/tools/.env.tools.example`](tools/.env.tools.example)
-   -> local override: `.config/env/tools/.env.tools.local`
+1. Tools template: [`.config/env/tools/.env.tools.example`](tools/.env.tools.example) -> local
+   override: `.config/env/tools/.env.tools.local`
 1. Tools notes: [`.config/env/tools/README.md`](tools/README.md)
 
 Local files are ignored by git and should be created per developer machine only.
+
+[ref-1]: ../../tools/integration/docker-compose.integration.yml
+[ref-2]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/env/

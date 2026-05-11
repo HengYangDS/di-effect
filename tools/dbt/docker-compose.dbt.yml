@@ -19,13 +19,17 @@ services:
       PYTHONPYCACHEPREFIX: /opt/dbt/var/cache/pycache
     volumes:
     - ./:/opt/dbt
+    - ../../:/opt/di-effect
     - ../../var/tools/dbt:/opt/dbt/var
     working_dir: /opt/dbt
     ports:
     - ${DBT_DOCS_PORT}:${DBT_DOCS_PORT}
     entrypoint:
-    - /bin/bash
-    - /opt/dbt/scripts/run_dbt.sh
+    - /opt/di-effect/di-effect
+    command:
+    - tools
+    - dbt
+    - run
     networks:
     - tools_default
 

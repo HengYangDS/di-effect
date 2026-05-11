@@ -27,7 +27,7 @@ evaluations, and platform exploration **Scope**: Exploratory analysis - not norm
 - **Understand governance framework** →
   [Governance Executive Summary](platform/governance/executive-summary.md) (Platform standards
   overview)
-- **Find a specific document** → Jump to [Quick Navigation Index](#-quick-navigation-index) below
+- **Find a specific document** → Jump to [Quick Navigation Index](#quick-navigation-index) below
 
 ---
 
@@ -90,8 +90,7 @@ graph TB
 
 **Key Questions Answered**:
 
-- Capability gaps? →
-  [Compatibility Risks](vendors/dolphindb/fit-assessment-compatibility-risks.md)
+- Capability gaps? → [Upgrade Risks](vendors/dolphindb/fit-assessment-upgrade-risks.md)
 - Integration approach? → [Architecture Overview](vendors/dolphindb/integration-architecture.md)
 - Data modeling? → [Data Models & Partitioning](vendors/dolphindb/integration-data-models.md)
 
@@ -110,8 +109,7 @@ graph TB
 **Production Workflow**:
 
 1. [Operations](vendors/dolphindb/operations-readme.md) → Productization & release management
-1. [Monitoring](vendors/dolphindb/monitoring-readme.md) → Dashboards & capacity planning (10
-   docs)
+1. [Monitoring](vendors/dolphindb/monitoring-readme.md) → Dashboards & capacity planning (10 docs)
 1. [Optimization](vendors/dolphindb/optimization-readme.md) → Performance tuning (5 docs)
 1. [Diagnostics](vendors/dolphindb/diagnostics-readme.md) → Troubleshooting (6 docs)
 
@@ -128,7 +126,7 @@ graph TB
 
 ---
 
-## 🗺️ Quick Navigation Index
+## Quick Navigation Index
 
 ### Common Questions → Direct Links
 
@@ -192,10 +190,10 @@ graph TB
 | ---------------------------------------------------- | ----- | ----------------------------------------- |
 | [References](vendors/dolphindb/references-readme.md) | 6     | Glossary, config baselines, SSOT mappings |
 
-**DolphinDB Cross-References**: See [Platform Governance](#-platform-governance-87-files) for
-quality gates, SLA baselines, and compliance standards that apply to DolphinDB integration.
+**DolphinDB Cross-References**: See [Platform Governance](#platform-governance-87-files) for quality
+gates, SLA baselines, and compliance standards that apply to DolphinDB integration.
 
-### 🏛️ Platform Governance (87 files)
+### Platform Governance (87 files)
 
 #### Level 0: Executive (Fast Overview)
 
@@ -312,7 +310,7 @@ Legend: TS = time-series, CEP = complex event processing.
 **Key Documents**:
 
 - Fit Score: [Executive Summary](vendors/dolphindb/executive-summary.md)
-- Risk Matrix: [Compatibility Risks](vendors/dolphindb/fit-assessment-compatibility-risks.md)
+- Risk Matrix: [Upgrade Risks](vendors/dolphindb/fit-assessment-upgrade-risks.md)
 - L1/L2/L3 Metrics: [POC L1 Checklist](vendors/dolphindb/poc-planning-l1-checklist.md)
 
 ---
@@ -370,7 +368,7 @@ graph LR
 - **[DolphinDB Full README](vendors/dolphindb/README.md)** - Complete DolphinDB docs
 - **[Governance Full README](platform/governance/README.md)** - Complete governance framework
 
-**Need Help?** Start with the [Quick Navigation Index](#-quick-navigation-index) or jump to the
+**Need Help?** Start with the [Quick Navigation Index](#quick-navigation-index) or jump to the
 relevant [Executive Summary](#-fast-track--5-minutes).
 
 **Navigation**:

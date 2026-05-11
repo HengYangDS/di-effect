@@ -67,10 +67,10 @@ flowchart LR
 
 **Navigation**:
 
-- [Phase 1: MVP Implementation - 10 Days](implementation-roadmap/phase-1-mvp-implementation.md)
-- [Phase 2: Core Features Implementation - 15 Days](implementation-roadmap/phase-2-core-features-implementation.md)
-- [Phase 3: Advanced Features Implementation - 8 Days](implementation-roadmap/phase-3-advanced-features-implementation.md)
-- [Phase 4: Production Ready Implementation - 5 Days](implementation-roadmap/phase-4-production-ready-implementation.md)
+- [Phase 1: MVP Implementation - 10 Days][ref-1]
+- [Phase 2: Core Features Implementation - 15 Days][ref-2]
+- [Phase 3: Advanced Features Implementation - 8 Days][ref-3]
+- [Phase 4: Production Ready Implementation - 5 Days][ref-4]
 
 ---
 
@@ -78,17 +78,18 @@ flowchart LR
 
 ### By Goal
 
-**"I want to start implementation"**: → Begin with [Phase 1: MVP](implementation-roadmap/phase-1-mvp-implementation.md) (Basic DI
-container)
+**"I want to start implementation"**: → Begin with
+[Phase 1: MVP](implementation-roadmap/phase-1-mvp-implementation.md) (Basic DI container)
 
 **"I need to understand the architecture"**: → Read
-[Phase 2: Core Features](implementation-roadmap/phase-2-core-features-implementation.md) (Five-Layer Architecture)
+[Phase 2: Core Features](implementation-roadmap/phase-2-core-features-implementation.md) (Five-Layer
+Architecture)
 
-**"I need optimization guidance"**: → See [Phase 3: Advanced Features](implementation-roadmap/phase-3-advanced-features-implementation.md)
-(Compilation cache, diagnostics)
+**"I need optimization guidance"**: → See [Phase 3: Advanced Features][ref-5] (Compilation cache,
+diagnostics)
 
-**"I need production checklist"**: → Check [Phase 4: Production Ready](implementation-roadmap/phase-4-production-ready-implementation.md)
-(Observability, resilience)
+**"I need production checklist"**: → Check [Phase 4: Production Ready][ref-6] (Observability,
+resilience)
 
 ### By Role
 
@@ -100,7 +101,7 @@ container)
 **Technical Lead**:
 
 - Review: All phase scopes + deliverables
-- Time: 1 hour overview, reference as needed
+- Time: 1 hour overview, reference under the relevant scope
 
 **Architect**:
 
@@ -111,9 +112,7 @@ container)
 
 ## Coverage Standards
 
-All phases must meet these quality gates
-([Guidelines: Context + Rationale (Docs
-Mirror)](../../rules/guidelines/context_rationale.md#quality)):
+All phases must meet these quality gates ([Guidelines: Context + Rationale (Docs Mirror)][ref-7]):
 
 | Metric                    | Target | Description                    |
 | ------------------------- | ------ | ------------------------------ |
@@ -123,7 +122,7 @@ Mirror)](../../rules/guidelines/context_rationale.md#quality)):
 | **Cyclomatic Complexity** | ≤10    | Keep functions simple          |
 
 **Validation**: Run [RUN-10](../guides/reference/runbook-registry.md) (test gate via
-[`scripts/run/run_tests.py`](../../scripts/run/run_tests.py)) after each phase.
+[`packages/di-effect-tooling/src/di_effect_tooling/tests/cli/run.py`][ref-8]) after each phase.
 
 ---
 
@@ -159,7 +158,7 @@ Mirror)](../../rules/guidelines/context_rationale.md#quality)):
 
 **Final Validation**: All 24 SSOT policy checks passing
 ([RUN-01](../guides/reference/runbook-registry.md) via
-[`scripts/run/run_policy.py`](../../scripts/run/run_policy.py)).
+[`packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py`][ref-9]).
 
 ---
 
@@ -169,7 +168,8 @@ Mirror)](../../rules/guidelines/context_rationale.md#quality)):
 
 - [Layers & DSL](architecture-layers.md) - Five-layer architecture overview
 - [Core Types](type-system.md) - Type system specification
-- [DI System](implementation-reference/dependency-injection-system-implementation.md) - Dependency injection deep dive
+- [DI System](implementation-reference/dependency-injection-system-implementation.md) - Dependency
+  injection deep dive
 
 ### ADRs
 
@@ -196,10 +196,26 @@ Mirror)](../../rules/guidelines/context_rationale.md#quality)):
 ## Section Index
 
 - [Phase 1: MVP Implementation](implementation-roadmap/phase-1-mvp-implementation.md)
-- [Phase 2: Core Features](implementation-roadmap/phase-2-core-features-implementation.md)
-- [Phase 3: Advanced Features](implementation-roadmap/phase-3-advanced-features-implementation.md)
-- [Phase 4: Production Ready](implementation-roadmap/phase-4-production-ready-implementation.md)
-- [Observability Implementation Guide](implementation-roadmap/observability-implementation-guide.md)
-- [Type System Implementation Guide](implementation-roadmap/type-system-implementation-guide.md)
-- [Unified Optimization Strategy](implementation-roadmap/unified-optimization-strategy.md)
+- [Phase 2: Core Features][ref-10]
+- [Phase 3: Advanced Features][ref-11]
+- [Phase 4: Production Ready][ref-12]
+- [Observability Implementation Guide][ref-13]
+- [Type System Implementation Guide][ref-14]
+- [Unified Optimization Strategy][ref-15]
 - [Policy Engine](implementation-roadmap/policy-engine.md)
+
+[ref-1]: implementation-roadmap/phase-1-mvp-implementation.md
+[ref-10]: implementation-roadmap/phase-2-core-features-implementation.md
+[ref-11]: implementation-roadmap/phase-3-advanced-features-implementation.md
+[ref-12]: implementation-roadmap/phase-4-production-ready-implementation.md
+[ref-13]: implementation-roadmap/observability-implementation-guide.md
+[ref-14]: implementation-roadmap/type-system-implementation-guide.md
+[ref-15]: implementation-roadmap/unified-optimization-strategy.md
+[ref-2]: implementation-roadmap/phase-2-core-features-implementation.md
+[ref-3]: implementation-roadmap/phase-3-advanced-features-implementation.md
+[ref-4]: implementation-roadmap/phase-4-production-ready-implementation.md
+[ref-5]: implementation-roadmap/phase-3-advanced-features-implementation.md
+[ref-6]: implementation-roadmap/phase-4-production-ready-implementation.md
+[ref-7]: ../../rules/guidelines/context_rationale.md#quality
+[ref-8]: ../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/run.py
+[ref-9]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py

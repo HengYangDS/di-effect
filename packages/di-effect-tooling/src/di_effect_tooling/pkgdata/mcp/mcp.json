@@ -35,12 +35,12 @@
         "priority": "P0"
       }
     },
-    "di-effect-agents": {
+    "di-effect-control-plane": {
       "command": "${MCP_PYTHON}",
       "args": [
         "-u",
         "-m",
-        "di_effect_tooling.mcp.servers.agents",
+        "di_effect_tooling.mcp.servers.control_plane",
         "--root",
         "${REPO_ROOT}"
       ],

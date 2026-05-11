@@ -4,7 +4,8 @@
 
 ## Purpose
 
-Thin CLI-backed MCP bridge behavior and the proof contract that verifies the bridge through the real OpenSpec surface.
+Thin CLI-backed MCP bridge behavior and the proof contract that verifies the bridge through the real
+OpenSpec surface.
 
 ---
 
@@ -12,7 +13,8 @@ Thin CLI-backed MCP bridge behavior and the proof contract that verifies the bri
 
 ### Requirement: MCP Bridge Contract
 
-MCP tool servers MUST act as thin CLI bridges, delegating to external tools without reimplementing tool semantics.
+MCP tool servers MUST act as thin CLI bridges, delegating to external tools without reimplementing
+tool semantics.
 
 #### Scenario: OpenSpec CLI bridge
 
@@ -23,44 +25,49 @@ MCP tool servers MUST act as thin CLI bridges, delegating to external tools with
 
 ### Requirement: OpenSpec Bridge Surfaces Distinguish CLI, MCP, And Docker Runtime
 
-Repository OpenSpec bridge guidance MUST distinguish official CLI semantics, local stdio MCP bridge execution, and Docker runtime packaging so maintainers do not infer unsupported remote MCP transport from containerized execution.
+Repository OpenSpec bridge guidance MUST distinguish official CLI semantics, local stdio MCP bridge
+execution, and Docker runtime packaging so maintainers do not infer unsupported remote MCP transport
+from containerized execution.
 
 #### Scenario: Stdio MCP bridge stays thin over the CLI
 
 - GIVEN the repository exposes an `openspec` MCP server
 - WHEN a maintainer inspects or invokes the bridge contract
-- THEN the MCP surface MUST delegate to the official `openspec` CLI rather than reimplementing OpenSpec semantics
+- THEN the MCP surface MUST delegate to the official `openspec` CLI rather than reimplementing
+  OpenSpec semantics
 - AND the documented semantic authority MUST remain the CLI
 
 #### Scenario: Docker runtime does not imply remote MCP transport
 
 - GIVEN the repository packages an OpenSpec-capable Docker service or image
 - WHEN maintainers review the documented transport model
-- THEN Docker packaging MUST be described as runtime or probe packaging rather than as proof of remote MCP service support
-- AND a remote or containerized MCP transport MUST NOT be implied unless an explicit transport contract is implemented and documented
+- THEN Docker packaging MUST be described as runtime or probe packaging rather than as proof of
+  remote MCP service support
+- AND a remote or containerized MCP transport MUST NOT be implied unless an explicit transport
+  contract is implemented and documented
 
 ### Requirement: OpenSpec MCP Bridge Proof Reuses Native Smoke
 
 Repository proof lanes MUST validate the `openspec` MCP bridge through the tracked
-`di_effect_tooling.mcp smoke` contract on the host and through a reusable container
-execution of the same smoke contract when the tracked agentic Docker runtime is invoked.
+`di-effect workspace mcp smoke` contract on the host and through a reusable container execution of
+the same smoke contract when the tracked agentic Docker runtime is invoked.
 
 #### Scenario: Host proof uses a real MCP tool invocation
 
 - GIVEN a maintainer runs the retained OpenSpec full-chain drill
 - WHEN host MCP bridge proof executes
 - THEN the drill MUST call the tracked MCP smoke surface for the `openspec` server
-- AND the smoke path MUST execute an actual `openspec` MCP tool call rather than only
-  bridge-status metadata
+- AND the smoke path MUST execute an actual `openspec` MCP tool call rather than only bridge-status
+  metadata
 
 #### Scenario: Container proof reuses the tracked agentic runtime
 
 - GIVEN the tracked [`tools/agentic`](../../../tools/agentic/) Docker runtime is available
 - WHEN container MCP bridge proof executes
-- THEN the repository MUST run `python -m di_effect_tooling.mcp smoke --servers openspec`
-  inside the tracked `openspec` compose service
-- AND the container proof MUST reuse the same bridge contract rather than a
-  container-specific helper implementation
+- THEN the repository MUST run `di-effect workspace mcp smoke --servers openspec` inside the tracked
+  `openspec` compose service
+- AND the container proof MUST reuse the same bridge contract rather than a container-specific
+  helper implementation
 
 #### Scenario: Host and container proof remain distinguishable
 

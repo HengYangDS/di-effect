@@ -12,7 +12,8 @@ Date: 2026-04-14
 - **Decision Date**: 2026-01-21
 - **Updated**: 2026-01-26
 - **Latest Version**: 2.3
-- **Scope**: [di-effect-observability](../../../packages/di-effect-adapters/src/di_effect_adapters/observability/__init__.py) / Module / observability extensions
+- **Scope**: [di-effect-observability](../../../packages/di-effect-observability/README.md) / Module
+  / observability extensions
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
@@ -108,16 +109,13 @@ This ADR defines which budgets apply.
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-1] for simple value
+  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 
 **Continued**:
 
-- **Dependency reuse**: Use opentelemetry-api/sdk from [`pyproject.toml`](../../../pyproject.toml); avoid custom tracing
-  stacks.
+- **Dependency reuse**: Use opentelemetry-api/sdk from [`pyproject.toml`](../../../pyproject.toml);
+  avoid custom tracing stacks.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -254,8 +252,7 @@ Notes:
 
 - Plugin is optional; if tracing is not configured, it becomes a no-op.
 - Core runtime path does not import OpenTelemetry; only the plugin module does.
-- Plugin import path:
-  [`di_effect_adapters.observability.plugins.opentelemetry`](../../../packages/di-effect-adapters/src/di_effect_adapters/observability/plugins/opentelemetry.py).
+- Plugin import path: [`di_effect_observability.plugins.opentelemetry`][ref-3].
 
 #### Span Naming and Attributes - Illustrative Only
 
@@ -282,3 +279,7 @@ Notes:
 | 2.3     | 2026-01-26 | Move OTel API/SDK to extensions; keep core hooks only |
 | 2.2     | 2026-01-26 | Clarify exporter boundary                             |
 | 1.0     | 2026-01-21 | Plugin-based integration proposed                     |
+
+[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-3]: ../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py

@@ -6,8 +6,8 @@
 
 The repository already has the target kernel language, but the active convergence branch is still
 too large and too mixed to close safely. Architecture text, package extraction, runtime policy,
-proof hardening, OpenSpec updates, and docs compaction are currently traveling together as one
-oversized staged set.
+proof hardening, OpenSpec updates, and docs compaction are traveling together as one oversized
+staged set.
 
 That shape violates the kernel itself. The branch needs one explicit program-level change that owns
 the full Tao-system landing, forces semantic fracture, and keeps the branch explainable without

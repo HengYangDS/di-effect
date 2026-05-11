@@ -1,8 +1,8 @@
 """Path string normalization helpers.
 
-Responsibility: Normalize path string separators for tooling workflows.
-Usage: Call normalize_slash_path on PATH-like strings.
-Boundary: No filesystem access.
+Responsibility: Normalize path string separators and render stable POSIX path strings.
+Usage: Call the concrete normalization or rendering helper needed by one tooling flow.
+Boundary: path rendering only; no filesystem mutation.
 """
 
 # ============================================================================
@@ -10,17 +10,9 @@ Boundary: No filesystem access.
 # ============================================================================
 
 import os
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'normalize_pythonpath',
-    'normalize_rel_path',
-    'normalize_repo_path',
-    'normalize_slash_path',
-]
+from pathlib import Path
+from typing import Iterable
+from typing import Tuple
 
 # ============================================================================
 # Public API
@@ -28,41 +20,22 @@ __all__ = [
 
 
 def normalize_slash_path(value: str) -> str:
-    """Return a forward-slash normalized path string.
-
-    Args:
-        value (str): Path string.
-
-    Returns:
-        str: Normalized path string.
-    """
+    """Return a forward-slash normalized path string."""
     return value.replace('\\', '/')
 
 
 def normalize_rel_path(value: str) -> str:
-    """Normalize one repo-relative path token to POSIX form.
-
-    Args:
-        value (str): Raw repo-relative path token.
-
-    Returns:
-        str: Normalized token with one leading ``./`` removed.
-    """
+    """Normalize one repo-relative path token to POSIX form."""
     token = normalize_slash_path(value).strip()
+    while '//' in token:
+        token = token.replace('//', '/')
     if token.startswith('./'):
         token = token[2:]
     return token
 
 
 def normalize_repo_path(value: object) -> str:
-    """Normalize one generic repo path candidate to canonical relative form.
-
-    Args:
-        value (object): Candidate repo path token.
-
-    Returns:
-        str: Canonical repo-relative token, or empty when blank / ``.``.
-    """
+    """Normalize one generic repo path candidate to canonical relative form."""
     text = str(value or '').strip()
     if not text:
         return ''
@@ -70,17 +43,43 @@ def normalize_repo_path(value: object) -> str:
     return '' if normalized == '.' else normalized
 
 
+def normalize_repo_paths(values: Iterable[object], *, dedupe: bool = True) -> Tuple[str, ...]:
+    """Return normalized repo path tokens with empty entries removed."""
+    paths = []
+    seen = set()
+    for value in values:
+        token = normalize_repo_path(value)
+        if not token:
+            continue
+        if dedupe and token in seen:
+            continue
+        seen.add(token)
+        paths.append(token)
+    return tuple(paths)
+
+
 def normalize_pythonpath(value: str) -> str:
-    """Normalize each entry in a PATH-like string to forward slashes.
-
-    Args:
-        value (str): PATH-like string.
-
-    Returns:
-        str: Normalized PATH-like string.
-    """
+    """Normalize each entry in a PATH-like string to forward slashes."""
     if not value:
         return value
     parts = [part for part in value.split(os.pathsep) if part]
     normalized = [normalize_slash_path(part) for part in parts]
     return os.pathsep.join(normalized)
+
+
+def relative_posix_path(root: Path, path: Path) -> str:
+    """Return one POSIX path relative to the base path when possible."""
+    root_resolved = root.resolve()
+    candidate = path.resolve()
+    try:
+        return candidate.relative_to(root_resolved).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def relative_posix_path_or_empty(root: Path, path: Path) -> str:
+    """Return one POSIX path relative to the base path, or empty when outside it."""
+    try:
+        return path.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        return ''

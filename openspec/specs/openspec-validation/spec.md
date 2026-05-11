@@ -12,7 +12,8 @@ Repo-local OpenSpec validation, delta parsing, taxonomy overview sync, and routi
 
 ### Requirement: Repo OpenSpec Validation Tracks Direct Capability Semantics
 
-Repository OpenSpec validation gates MUST enforce the official proposal-to-spec capability contract and this repository's direct live capability model while permitting repo-local facet validation and backward-compatible interpretation of archived legacy route history.
+Repository OpenSpec validation gates MUST enforce the official proposal-to-spec capability contract
+and this repository's direct live capability model while permitting repo-local facet validation.
 
 #### Scenario: Proposal and delta folders stay in sync
 
@@ -26,7 +27,7 @@ Repository OpenSpec validation gates MUST enforce the official proposal-to-spec 
 - GIVEN an active change proposal modifies an existing capability
 - WHEN `check_openspec_change_completeness` validates the proposal
 - THEN the capability bullet MUST name a live capability directly
-- AND the active proposal MUST NOT require legacy `via=` metadata to resolve the owner
+- AND the active proposal MUST NOT use retired `via=` metadata to resolve the owner
 
 #### Scenario: New capability requires design context
 
@@ -40,30 +41,35 @@ Repository OpenSpec validation gates MUST enforce the official proposal-to-spec 
 - GIVEN a live capability spec or change delta spec is validated
 - WHEN `check_spec_deltas` evaluates the file
 - THEN the file MUST satisfy the official spec layout rules for purpose, requirements, and scenarios
-- AND supporting docs such as `design.md` MUST remain optional rather than acting as normative routing registries
+- AND supporting docs such as `design.md` MUST remain optional rather than acting as normative
+  routing registries
 
 ### Requirement: Proposal Dynamic Facet Metadata Is Validated
 
-Repository OpenSpec validation MUST treat optional proposal dynamic facet metadata as repo-local routing context, validating it against the tracked facet registry without changing direct capability ownership semantics.
+Repository OpenSpec validation MUST treat optional proposal dynamic facet metadata as repo-local
+routing context, validating it against the tracked facet registry without changing direct capability
+ownership semantics.
 
 #### Scenario: Valid facet metadata passes
 
-- GIVEN an active change proposal includes one or more `facet:<axis>=<value>` metadata entries on a capability bullet
+- GIVEN an active change proposal includes one or more `facet:<axis>=<value>` metadata entries on a
+  capability bullet
 - WHEN repository OpenSpec validation evaluates the proposal
 - THEN every declared axis and value MUST resolve through the tracked dynamic facet registry
 - AND the proposal remains valid when the facet metadata is consistent with the registry
 
 #### Scenario: Unknown facet axis or value fails validation
 
-- GIVEN an active change proposal includes a facet axis or value that is not present in the tracked registry
+- GIVEN an active change proposal includes a facet axis or value that is not present in the tracked
+  registry
 - WHEN repository OpenSpec validation evaluates the proposal
 - THEN the change MUST fail validation
 - AND the failure output MUST identify the unknown facet axis or value
 
 ### Requirement: Capability Registry And Taxonomy Projection Stay Consistent
 
-Repository OpenSpec validation MUST fail when capability-local profiles, live capability
-specs, and generated taxonomy projections drift from one another.
+Repository OpenSpec validation MUST fail when capability-local profiles, live capability specs, and
+generated taxonomy projections drift from one another.
 
 #### Scenario: Live specs and capability profiles diverge
 
@@ -76,16 +82,15 @@ specs, and generated taxonomy projections drift from one another.
 
 - GIVEN capability-local profiles declare family and owner tuple metadata
 - WHEN repository validation checks the live topology
-- THEN each live capability MUST resolve to a unique
-  `family + owner_object + primary_invariant` tuple
+- THEN each live capability MUST resolve to a unique `family + owner_object + primary_invariant`
+  tuple
 - AND duplicated tuples MUST fail validation
 
 #### Scenario: Capability profile facet hints resolve through the tracked facet registry
 
 - GIVEN a capability-local profile declares decision axes or recommended facet values
 - WHEN repository validation checks that profile
-- THEN each declared axis and value MUST resolve through the tracked dynamic facet
-  registry
+- THEN each declared axis and value MUST resolve through the tracked dynamic facet registry
 - AND unknown axes or values MUST fail validation
 
 #### Scenario: Generated taxonomy projection matches capability-local profiles
@@ -93,33 +98,34 @@ specs, and generated taxonomy projections drift from one another.
 - GIVEN the repository publishes a generated taxonomy overview block in
   [`openspec/specs/README.md`](../README.md)
 - WHEN repo-local OpenSpec validation runs
-- THEN the rendered block MUST match the aggregated live capability specs and capability
-  profiles exactly
+- THEN the rendered block MUST match the aggregated live capability specs and capability profiles
+  exactly
 - AND stale projection content MUST fail validation with a synchronization hint
 
-### Requirement: Historical Alias Normalization Stays Explicit
+### Requirement: Capability Routing Uses Canonical Names Only
 
-Routing and reporting helpers MUST only normalize archived capability history through
-aliases that are explicitly declared in capability-local profiles.
+Routing and reporting helpers MUST resolve proposal capability entries only by exact live capability
+name. They MUST NOT rewrite archived history through aliases, `via=` metadata, or historical
+normalization rules.
 
-#### Scenario: Archived history uses a declared alias
+#### Scenario: exact live capability resolves directly
 
-- GIVEN an archived change references a historical capability alias
-- WHEN routing signals normalize that entry
-- THEN the alias MUST resolve through the tracked capability-local profile metadata
-- AND the normalized live capability MUST be reported explicitly
+- GIVEN a proposal capability entry uses the canonical live capability name
+- WHEN routing signals inspect that entry
+- THEN the entry MUST resolve directly to that live capability
+- AND the report MUST preserve the canonical capability name without rewrite metadata
 
-#### Scenario: Undeclared alias remains unresolved
+#### Scenario: noncanonical capability remains unresolved
 
-- GIVEN an archived change references a capability label that is neither live nor
-  declared as an alias
+- GIVEN a proposal capability entry uses a capability label that is not a live capability name
 - WHEN routing signals inspect that entry
 - THEN the entry MUST remain unresolved
 - AND the report MUST surface the unresolved label instead of silently guessing
 
 ### Requirement: Derived Taxonomy Overview Stays Synchronized
 
-The published OpenSpec taxonomy overview MUST be derived from the live capability specs rather than from a second hand-maintained routing registry.
+The published OpenSpec taxonomy overview MUST be derived from the live capability specs rather than
+from a second hand-maintained routing registry.
 
 #### Scenario: Generated capability overview matches live specs
 
@@ -130,7 +136,8 @@ The published OpenSpec taxonomy overview MUST be derived from the live capabilit
 
 ### Requirement: Repo OpenSpec Delta Parsing Supports Rename Semantics
 
-Repository OpenSpec delta validation MUST accept `## RENAMED Requirements` sections for name-only requirement changes.
+Repository OpenSpec delta validation MUST accept `## RENAMED Requirements` sections for name-only
+requirement changes.
 
 #### Scenario: Renamed requirement delta is validated
 
@@ -141,7 +148,9 @@ Repository OpenSpec delta validation MUST accept `## RENAMED Requirements` secti
 
 ### Requirement: OpenSpec Routing Signal Evidence
 
-Repository OpenSpec evidence surfaces MUST derive routing-signal snapshots from live capability specs and tracked change metadata so maintainers can inspect route coverage, hotspots, metadata gaps, and historical legacy normalization without redefining taxonomy truth.
+Repository OpenSpec evidence surfaces MUST derive routing-signal snapshots from live capability
+specs and tracked change metadata so maintainers can inspect route coverage, hotspots, metadata
+gaps, unresolved routes, and facet drift without redefining taxonomy truth.
 
 #### Scenario: Routing signal report derives live and historical inputs
 
@@ -149,14 +158,15 @@ Repository OpenSpec evidence surfaces MUST derive routing-signal snapshots from 
 - WHEN the generator evaluates live capability coverage
 - THEN it MUST resolve live capabilities from `openspec/specs/<capability>/spec.md`
 - AND it MUST project active or archived route usage from tracked `proposal.md` capability metadata
-- AND missing historical usage MUST be represented as signal absence rather than fabricated ownership
+- AND missing historical usage MUST be represented as signal absence rather than fabricated
+  ownership
 
-#### Scenario: Archived legacy `via=` metadata can normalize historical route history
+#### Scenario: Archived noncanonical route history stays unresolved
 
-- GIVEN an archived proposal uses grouped capability routing plus legacy `via=` metadata
+- GIVEN an archived proposal uses a capability label that is not a live capability name
 - WHEN routing-signal generation evaluates proposal history
-- THEN the generator MAY normalize the historical entry through the `via=` value when that value matches a current live capability
-- AND the report MUST preserve that normalization as derived evidence rather than as live truth
+- THEN the entry MUST remain unresolved
+- AND the report MUST preserve the authored label instead of rewriting it into live ownership
 
 #### Scenario: Routing signal evidence distinguishes metadata gaps
 
@@ -165,34 +175,10 @@ Repository OpenSpec evidence surfaces MUST derive routing-signal snapshots from 
 - THEN entries with no `change=` metadata MUST be reported separately from unresolved route entries
 - AND maintainers MUST be able to distinguish metadata gaps from truly unused live capabilities
 
-### Requirement: Historical Route Normalization Policy Stays Explicit
-
-Routing and reporting helpers MUST interpret archived legacy capability and facet metadata only through the tracked history-normalization policy.
-
-#### Scenario: Tracked historical normalization can map archived capability routes
-
-- GIVEN an archived proposal uses a legacy capability label or legacy `via=` token that has a tracked one-to-one normalization rule
-- WHEN routing signals evaluate that history
-- THEN the report MUST normalize the archived entry to the declared live capability
-- AND the report MUST preserve that the entry was historically normalized rather than directly authored against the live capability
-
-#### Scenario: Historical normalization can classify ambiguous or demo-only routes
-
-- GIVEN archived history uses a legacy umbrella bucket or demo-only capability name
-- WHEN the tracked policy evaluates that history
-- THEN the report MUST classify the entry explicitly as ambiguous-historical or out-of-taxonomy
-- AND the report MUST NOT guess a direct live owner
-
 ### Requirement: Historical Facet Drift Stays Visible
 
-Repository OpenSpec routing evidence MUST normalize known archived facet drift explicitly and exclude invalid archived facet metadata from valid facet coverage.
-
-#### Scenario: Known archived facet drift normalizes through tracked rules
-
-- GIVEN an archived proposal uses a legacy facet axis or value such as execution encoded as surface or mode
-- WHEN routing-signal evidence evaluates the archived metadata
-- THEN the repository MUST normalize that archived metadata only through the tracked history-normalization policy
-- AND valid normalized facet values MAY contribute to current facet coverage
+Repository OpenSpec routing evidence MUST exclude invalid archived facet metadata from valid facet
+coverage.
 
 #### Scenario: Untranslatable archived facet metadata stays visible
 
@@ -203,9 +189,9 @@ Repository OpenSpec routing evidence MUST normalize known archived facet drift e
 
 ### Requirement: Proposal Capability Contract Diagnostics Stay Consistent
 
-Repo-local OpenSpec validation and routing consumers MUST interpret active proposal
-capability sections through the same contract rules so direct-capability diagnostics stay
-consistent without changing live capability ownership semantics.
+Repo-local OpenSpec validation and routing consumers MUST interpret active proposal capability
+sections through the same contract rules so direct-capability diagnostics stay consistent without
+changing live capability ownership semantics.
 
 #### Scenario: Missing section or malformed capability bullet is reported consistently
 
@@ -213,13 +199,13 @@ consistent without changing live capability ownership semantics.
   capability bullet
 - WHEN repo-local OpenSpec validation reads the proposal contract
 - THEN the proposal MUST fail validation
-- AND the failure output MUST identify the missing section or malformed bullet using the
-  shared proposal contract rules
+- AND the failure output MUST identify the missing section or malformed bullet using the shared
+  proposal contract rules
 
 #### Scenario: Metadata and facet diagnostics survive shared proposal parsing
 
-- GIVEN an active proposal bullet is parsed successfully but lacks required metadata or uses
-  invalid dynamic facet values
+- GIVEN an active proposal bullet is parsed successfully but lacks required metadata or uses invalid
+  dynamic facet values
 - WHEN repo-local OpenSpec validation evaluates the parsed contract
 - THEN the change MUST fail validation
 - AND the failure output MUST preserve both metadata and dynamic-facet diagnostics for that
@@ -227,12 +213,12 @@ consistent without changing live capability ownership semantics.
 
 #### Scenario: Dynamic facet policy load failure does not erase parsed capability coverage
 
-- GIVEN repo-local OpenSpec validation can parse proposal capability bullets but the tracked
-  dynamic facet policy is invalid
+- GIVEN repo-local OpenSpec validation can parse proposal capability bullets but the tracked dynamic
+  facet policy is invalid
 - WHEN the shared proposal contract is read
 - THEN the parsed capability entries MUST remain available to downstream validation consumers
-- AND the contract MUST surface the facet-policy failure explicitly instead of silently
-  dropping proposal coverage
+- AND the contract MUST surface the facet-policy failure explicitly instead of silently dropping
+  proposal coverage
 
 ### Requirement: Workspace Consistency Diagnostics Distinguish Invalid And Transitional States
 

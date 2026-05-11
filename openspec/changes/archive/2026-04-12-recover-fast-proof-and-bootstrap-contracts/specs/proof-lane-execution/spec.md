@@ -11,7 +11,7 @@ pytest temp-root inflation when no explicit `--basetemp` is requested.
 
 #### Scenario: direct fast tests on Windows defer default temp-root selection
 
-- GIVEN `python -m scripts.run.run_tests --fast` runs on Windows
+- GIVEN `di-effect test run --fast` runs on Windows
 - AND the operator did not pass an explicit `--basetemp` argument
 - WHEN the entrypoint constructs the delegated pytest argv
 - THEN it MUST NOT inject one long repo-local `var/...` basetemp path into that command
@@ -25,9 +25,8 @@ report contracts when maintainers narrow internal helper implementations.
 
 #### Scenario: governed proof callers keep compatibility helpers and report payloads
 
-- GIVEN targeted proof or policy tests import governed helper names from script entrypoints or
+- GIVEN targeted proof or policy tests import governed helper names from outer command surfaces or
   assert the canonical structured report payload shape
 - WHEN maintainers extract helpers or replace ad-hoc error output with structured reports
 - THEN the supported helper names and report contract MUST remain available to those proof callers
-- AND proof repairs MUST NOT require tests to retarget unrelated deeper private implementation
-  paths
+- AND proof repairs MUST NOT require tests to retarget unrelated deeper private implementation paths

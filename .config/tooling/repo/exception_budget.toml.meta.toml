@@ -1,0 +1,4 @@
+description = "Zero-growth policy for baseline, allowlist, and exemption budget files."
+doc_type = "machine-policy"
+owner = "architecture-committee"
+schema_ref = "resources/schema/docos/policy-toml.schema.json"

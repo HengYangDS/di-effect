@@ -36,13 +36,13 @@ exception_policy = "central_registry_only"
 notes = "RepoOS compiled ontology views remain rebuildable summaries over the tracked authority contracts."
 
 [[authority]]
-name = "compat.capability_authority"
+name = "python_portability.capability_authority"
 owner = "architecture-committee"
-owner_path = ".config/tooling/repo/compat_capability_authority.toml"
+owner_path = ".config/tooling/repo/python_portability_authority.toml"
 realization_paths = ["packages/di-effect-compat/src/di_effect_compat"]
 derived_paths = [
-  "scripts/checks/check_compat_imports.py",
-  "scripts/checks/check_compat_capability_authority.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/python_portability/imports/runtime.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/capability_authority.py",
 ]
 exception_policy = "central_registry_only"
-notes = "Compatibility capabilities must derive policy and proof behavior from the tracked compat authority catalog rather than from second owner surfaces."
+notes = "Python-portability capabilities must derive policy and proof behavior from the tracked python portability authority catalog rather than from second owner surfaces."

@@ -4,11 +4,9 @@
 # Imports
 # ============================================================================
 
-import functools
-
-import di_effect_data.runtime as runtime_module
-from di_effect_data.pipeline.steps import pipeline
-from di_effect_stdlib.logging.output import ConsoleOutput
+import di_effect_data.runtime.context as runtime_module
+from di_effect_data.pipeline.dsl.steps import pipeline
+from examples._runtime.output import example_output
 from examples.dsl_and_pipelines._pipeline_steps.steps import calculate_pe_ratio
 from examples.dsl_and_pipelines._pipeline_steps.steps import calculate_relative_strength
 from examples.dsl_and_pipelines._pipeline_steps.steps import fetch_market_index
@@ -20,7 +18,7 @@ from examples.dsl_and_pipelines._pipeline_steps.steps import generate_recommenda
 # ============================================================================
 
 
-def build_analysis_pipeline():
+def build_analysis_pipeline() -> object:
     """Build a stock analysis pipeline."""
     return (
         pipeline('stock_analysis')
@@ -35,9 +33,9 @@ def build_analysis_pipeline():
     )
 
 
-def show_dependency_graph(spec) -> None:
+def show_dependency_graph(spec: object) -> None:
     """Print inferred step dependencies."""
-    output = _output()
+    output = example_output('di-effect.examples.pipeline_steps')
     output.info('[2] Step dependency graph:')
     for step_spec in spec.steps:
         deps = [param.name for param in step_spec.computation.signature.parameters if param.name]
@@ -46,25 +44,25 @@ def show_dependency_graph(spec) -> None:
     output.blank()
 
 
-def show_visualization(spec) -> None:
+def show_visualization(spec: object) -> None:
     """Render the pipeline spec as a Mermaid preview."""
-    output = _output()
+    output = example_output('di-effect.examples.pipeline_steps')
     output.info('[3] Pipeline visualization (Mermaid):')
     try:
-        from di_effect_data.pipeline.plan import export_mermaid
+        from di_effect_data.pipeline.plan.render import export_mermaid
 
         mermaid = export_mermaid(spec)
         preview = '\n'.join(mermaid.split('\n')[:10]) + '\n...'
         output.block(preview)
         output.info('Tip: Copy full output to https://mermaid.live for visual rendering')
     except ImportError:
-        output.info('Visualization requires di_effect_data.pipeline.plan.export_mermaid')
+        output.info('Visualization requires di_effect_data.pipeline.plan.render.export_mermaid')
     output.blank()
 
 
-def run_examples(spec) -> None:
+def run_examples(spec: object) -> None:
     """Run the pipeline with sample inputs."""
-    output = _output()
+    output = example_output('di-effect.examples.pipeline_steps')
     output.info('[4] Running analysis for AAPL (conservative)...')
     result1 = runtime_module.run(
         spec,
@@ -82,14 +80,3 @@ def run_examples(spec) -> None:
     )
     output.kv('Recommendation', result2)
     output.blank()
-
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-@functools.lru_cache(maxsize=1)
-def _output() -> ConsoleOutput:
-    """Return shared output emitter."""
-    return ConsoleOutput('di-effect.examples.pipeline_steps')

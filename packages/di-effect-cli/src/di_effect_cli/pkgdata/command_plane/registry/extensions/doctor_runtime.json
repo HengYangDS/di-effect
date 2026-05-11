@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/doctor_runtime.json",
+  "command_defaults": {
+    "load_module": "di_effect_cli.doctor.runtime.app",
+    "app_attr": "doctor_app"
+  },
+  "groups": [
+    {
+      "path": [
+        "doctor"
+      ],
+      "help": "Diagnostics commands."
+    }
+  ],
+  "commands": [
+    {
+      "path": [
+        "doctor",
+        "graph"
+      ],
+      "module": "di_effect_cli.doctor.commands.graph",
+      "help": "Inspect dependency graph diagnostics.",
+      "prefix": [
+        "graph"
+      ],
+      "example": "di-effect doctor graph --json"
+    },
+    {
+      "path": [
+        "doctor",
+        "plan"
+      ],
+      "module": "di_effect_cli.doctor.commands.plan",
+      "help": "Inspect plan cache diagnostics.",
+      "prefix": [
+        "plan"
+      ],
+      "example": "di-effect doctor plan --check"
+    },
+    {
+      "path": [
+        "doctor",
+        "plugins"
+      ],
+      "module": "di_effect_cli.doctor.commands.plugins",
+      "help": "Inspect CLI plugin registration status.",
+      "prefix": [
+        "plugins"
+      ],
+      "example": "di-effect doctor plugins --check"
+    },
+    {
+      "path": [
+        "doctor",
+        "config"
+      ],
+      "module": "di_effect_cli.doctor.commands.config_command",
+      "help": "Inspect CLI configuration resolution.",
+      "prefix": [
+        "config"
+      ],
+      "example": "di-effect doctor config --surface policy.run --check"
+    },
+    {
+      "path": [
+        "doctor",
+        "format"
+      ],
+      "module": "di_effect_cli.doctor.commands.format",
+      "help": "Inspect a path and report format policy guidance.",
+      "prefix": [
+        "format"
+      ],
+      "example": "di-effect doctor format --path README.md"
+    }
+  ]
+}

@@ -16,20 +16,9 @@ from typing import Mapping
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_compat.attrs import field
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import field
+from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'ChatMessage',
-    'ChatPrompt',
-    'build_prompt',
-    'normalize_messages',
-]
 
 # ============================================================================
 # Public API
@@ -38,12 +27,7 @@ __all__ = [
 
 @frozen
 class ChatMessage:
-    """Chat message for LLM interactions.
-
-    Attributes:
-        role (str): Message role such as ``system`` or ``user``.
-        content (str): Message body content.
-    """
+    """Chat message for LLM interactions."""
 
     role: str
     content: str
@@ -56,45 +40,23 @@ class ChatMessage:
         object.__setattr__(self, 'content', content)
 
     def to_dict(self) -> dict:
-        """Return a dict representation of the message.
-
-        Returns:
-            dict: OpenAI-compatible role/content mapping.
-        """
+        """Return a dict representation of the message."""
         return {'role': self.role, 'content': self.content}
 
 
 @frozen
 class ChatPrompt:
-    """Prompt made of chat messages.
-
-    Attributes:
-        messages (Tuple[ChatMessage, ...]): Ordered message sequence for the prompt.
-    """
+    """Prompt made of chat messages."""
 
     messages: Tuple[ChatMessage, ...] = field(factory=tuple)
 
     def to_openai_messages(self) -> List[dict]:
-        """Return OpenAI-compatible message dicts.
-
-        Returns:
-            List[dict]: Serialized prompt messages.
-        """
+        """Return OpenAI-compatible message dicts."""
         return [message.to_dict() for message in self.messages]
 
 
 def normalize_messages(messages: Iterable[Any]) -> List[dict]:
-    """Normalize messages into OpenAI-compatible dicts.
-
-    Args:
-        messages (Iterable[Any]): Message objects or mapping payloads to normalize.
-
-    Returns:
-        List[dict]: Serialized messages suitable for provider clients.
-
-    Raises:
-        TypeError: If any message is neither ``ChatMessage`` nor a mapping.
-    """
+    """Normalize messages into OpenAI-compatible dicts."""
     normalized = []
     for message in messages:
         if isinstance(message, ChatMessage):
@@ -107,14 +69,7 @@ def normalize_messages(messages: Iterable[Any]) -> List[dict]:
 
 
 def build_prompt(messages: Sequence[Mapping[str, str]]) -> ChatPrompt:
-    """Build a ``ChatPrompt`` from mapping-based messages.
-
-    Args:
-        messages (Sequence[Mapping[str, str]]): Role/content mappings to convert.
-
-    Returns:
-        ChatPrompt: Prompt wrapper containing normalized messages.
-    """
+    """Build a ``ChatPrompt`` from mapping-based messages."""
     items = []
     for item in messages:
         role = normalize_non_empty_str(item.get('role'), field='role')

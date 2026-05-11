@@ -57,7 +57,7 @@ flowchart TB
 ```python
 from typing import Callable, Generic, TypeVar
 
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 
@@ -100,14 +100,14 @@ and extension hooks.
 import inspect
 from typing import Any, Callable, Generic, Tuple, get_type_hints
 
-from di_effect_compat.attrs import frozen, field
-from di_effect_compat.map_backend import (
+from di_effect_compat.runtime.attrs import frozen, field
+from di_effect_compat.runtime.map_backend import (
     MapBackend,
     MapBackendSelection,
     map_backend,
     select_map_backend,
 )
-from di_effect_compat.cache import cached_property
+from di_effect_compat.runtime.cache import cached_property
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.markers.kinds import KIND_CONFIG, KIND_INJECT, KIND_VALUE
 from di_effect_core.markers.spec import parse_param_annotation
@@ -193,7 +193,7 @@ class Injector:
 **User code**:
 
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.result.base import Result
 from di_effect_core.markers.injection import Inject, Param

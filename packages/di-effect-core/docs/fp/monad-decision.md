@@ -2,13 +2,13 @@
 
 - **Version**: 0.1
 - **Last Updated**: 2026-03-01
-- **Scope**: di-effect-core / di-effect-core (collections.fp) / monad selection
+- **Scope**: di-effect-core / computation algebra / monad selection
 - **Audience**: architects, library designers, advanced users
 - **Status**: Active
 - **Reference map**: [FP Guides Index](README.md)
 
-> **Section Goal**: Decide when IO/State/Reader/Writer monads are necessary beyond core
-> Result/Effect, and where they live.
+> **Section Goal**: Decide when IO/State/Reader/Writer are necessary beyond bare Result/Effect, and
+> how they fit inside core computation algebra.
 
 ## Decision Summary
 
@@ -16,10 +16,10 @@
 | ------------------------ | ----------------- | ---------------- | -------------------------- |
 | Error/value channel      | `Result[E, T]`    | `di-effect-core` | Core error monad           |
 | DI + error + composition | `Effect[R, E, T]` | `di-effect-core` | Core runtime + composition |
-| Side effects without DI  | `IO[E, T]`        | `di-effect-core (collections.fp)`   | Compiles to Effect         |
-| Explicit state threading | `State[S, T]`     | `di-effect-core (collections.fp)`   | Pure state transitions     |
-| Dependency context only  | `Reader[R, T]`    | `di-effect-core (collections.fp)`   | Lightweight DI substitute  |
-| Log accumulation only    | `Writer[W, T]`    | `di-effect-core (collections.fp)`   | Pure log accumulation      |
+| Side effects without DI  | `IO[E, T]`        | `di-effect-core` | Compiles to Effect         |
+| Explicit state threading | `State[S, T]`     | `di-effect-core` | Pure state transitions     |
+| Dependency context only  | `Reader[R, T]`    | `di-effect-core` | Lightweight DI substitute  |
+| Log accumulation only    | `Writer[W, T]`    | `di-effect-core` | Pure log accumulation      |
 
 > **Note**: Effect already covers IO + Reader concerns when DI context and hooks are required.
 > IO/Reader are special-purpose only.
@@ -70,7 +70,7 @@ flowchart LR
 - Use when you need context (`R`) and lifecycle/registry integration.
 - Encapsulates IO/Reader semantics plus DI and hooks (ADR-002/003).
 
-### IO (Extension)
+### IO (Core Computation)
 
 > **Section Goal**: Side effects as values when DI is not needed.
 
@@ -78,13 +78,13 @@ Use IO when:
 
 - You need pure, testable descriptions of effects without registry context.
 - You are composing effectful operations outside DI (scripts, small libs).
-- You want to defer execution and later compile to Effect.
+- You want to defer execution and compile in a follow-up step to Effect.
 
 Avoid IO when:
 
 - You already need DI or hook policies (use Effect directly).
 
-### State (Extension)
+### State (Core Computation)
 
 > **Section Goal**: Explicit state threading for pure transformations.
 
@@ -97,7 +97,7 @@ Avoid State when:
 
 - State is already in DI context or can be passed explicitly.
 
-### Reader (Extension)
+### Reader (Core Computation)
 
 > **Section Goal**: Dependency context without IO.
 
@@ -110,7 +110,7 @@ Avoid Reader when:
 
 - You already use DI or need lifecycle/registry integration.
 
-### Writer (Extension)
+### Writer (Core Computation)
 
 > **Section Goal**: Accumulate logs/metrics as values.
 
@@ -125,11 +125,11 @@ Avoid Writer when:
 
 ---
 
-## Promotion Criteria (Extension -> Core)
+## Admission Criteria (New Computation Algebra)
 
-> **Section Goal**: When to move a monad into core.
+> **Section Goal**: When a new computation algebra belongs in core.
 
-Promote only if all are true:
+Add a new algebra only if all are true:
 
 1. **Cross-package usage**: ≥ 3 packages depend on it (Rule of Three).
 1. **Core fit**: Maps to Layer 1 only; no new runtime layers (ADR-002).
@@ -142,14 +142,14 @@ Promote only if all are true:
 
 ## Testing and Observability Impact
 
-| Monad  | Testing Benefit               | Observability Cost  | Mitigation               |
-| ------ | ----------------------------- | ------------------- | ------------------------ |
-| Result | Deterministic failure tests   | None                | N/A                      |
-| Effect | Test with DI + hooks          | Hooks add overhead  | Use hook suppression     |
-| IO     | Pure tests with deferred exec | No hooks by default | Compile to Effect        |
-| State  | Deterministic state tests     | No hooks            | Wrap in Effect if needed |
-| Reader | Pure context tests            | No hooks            | Wrap in Effect           |
-| Writer | Deterministic log tests       | No live logging     | Emit logs later          |
+| Monad  | Testing Benefit               | Observability Cost  | Mitigation                                       |
+| ------ | ----------------------------- | ------------------- | ------------------------------------------------ |
+| Result | Deterministic failure tests   | None                | N/A                                              |
+| Effect | Test with DI + hooks          | Hooks add overhead  | Use hook suppression                             |
+| IO     | Pure tests with deferred exec | No hooks by default | Compile to Effect                                |
+| State  | Deterministic state tests     | No hooks            | Wrap in Effect if the relevant scope requires it |
+| Reader | Pure context tests            | No hooks            | Wrap in Effect                                   |
+| Writer | Deterministic log tests       | No live logging     | Emit logs after execution                        |
 
 ---
 
@@ -158,7 +158,7 @@ Promote only if all are true:
 ### IO -> Effect
 
 ```python
-from di_effect_fp.io import IO
+from di_effect_core.computation.io import IO
 
 io = IO.from_callable(lambda: 1 + 1)
 effect = io.to_effect()
@@ -168,7 +168,7 @@ result = effect.run({})
 ### State for Pure State Transitions
 
 ```python
-from di_effect_fp.state import State
+from di_effect_core.computation.state import State
 
 
 def inc(x: int) -> State[int, int]:
@@ -179,12 +179,13 @@ def inc(x: int) -> State[int, int]:
 
 ## References
 
-- [ADR-002: Five-Layer Effect Architecture](../../adr/accepted/adr-002-effect-five-layer.md)
-- [ADR-003: Effect Standardization](../../adr/accepted/adr-003-effect-standardization.md)
-- [ADR-023: Result Type Definition](../../adr/accepted/adr-023-result-type-definition.md)
-- [ADR-022: Operator Overloading and Monad Laws](../../adr/accepted/adr-022-operator-overloading.md)
+- [ADR-002: Five-Layer Effect Architecture][ref-1]
+- [ADR-003: Effect Standardization][ref-2]
+- [ADR-023: Result Type Definition][ref-3]
+- [ADR-022: Operator Overloading and Monad Laws][ref-4]
 - [guides/reference/glossary.md](../reference/glossary.md) (Effect/Result definitions)
-- [packages/di-effect-core (collections.fp)/README.md](../../../packages/di-effect-core (collections.fp)/README.md) (IO/State/Reader/Writer implementations)
+- [packages/di-effect-core/README.md](../../../packages/di-effect-core/README.md) (core computation
+  implementations)
 
 ---
 
@@ -193,3 +194,8 @@ def inc(x: int) -> State[int, int]:
 | Version | Date       | Change        |
 | ------- | ---------- | ------------- |
 | 0.1     | 2026-02-03 | Initial guide |
+
+[ref-1]: ../../adr/accepted/adr-002-effect-five-layer.md
+[ref-2]: ../../adr/accepted/adr-003-effect-standardization.md
+[ref-3]: ../../adr/accepted/adr-023-result-type-definition.md
+[ref-4]: ../../adr/accepted/adr-022-operator-overloading.md

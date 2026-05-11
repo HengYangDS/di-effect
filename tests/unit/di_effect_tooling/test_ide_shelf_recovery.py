@@ -1,4 +1,4 @@
-"""Tests for di_effect_tooling.repo.ide_shelf_recovery."""
+"""Tests for di_effect_tooling.repo.workspace.ide.shelf."""
 
 # ============================================================================
 # Imports
@@ -6,14 +6,16 @@
 
 from pathlib import Path
 
-import di_effect_tooling.repo.ide_shelf_recovery as module
-from di_effect_tooling.repo.collaboration_artifact_defaults import HANDOFFS_ARTIFACTS_ROOT
-from di_effect_tooling.repo.task_worktree import TaskWorktreeBootstrapResult
-from di_effect_tooling.repo.worktree_runtime import PrimaryWorktreeStatus
-from di_effect_tooling.repo.worktree_runtime import WorktreeInfo
+import pytest
+
+import di_effect_tooling.repo.workspace.ide.shelf as module
+from di_effect_tooling.repo.artifact_defaults import HANDOFFS_ARTIFACTS_ROOT
+from di_effect_tooling.repo.task_worktree.bootstrap.control import TaskWorktreeBootstrapResult
+from di_effect_tooling.repo.task_worktree.primary.status import PrimaryWorktreeStatus
+from di_effect_tooling.repo.task_worktree.primary.status import WorktreeInfo
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -85,13 +87,11 @@ def _write_shelf_patch(root: Path, *, token: str = 'recover-demo') -> Path:
         ),
         encoding='utf-8',
     )
-    (root / '.idea' / 'shelf' / '{0}.xml'.format(token)).write_text(
+    (root / '.idea' / 'shelf' / f'{token}.xml').write_text(
         '\n'.join(
             [
-                '<changelist name="{0}">'.format(token),
-                '  <option name="PATH" value="$PROJECT_DIR$/.idea/shelf/{0}/shelved.patch" />'.format(
-                    token
-                ),
+                f'<changelist name="{token}">',
+                f'  <option name="PATH" value="$PROJECT_DIR$/.idea/shelf/{token}/shelved.patch" />',
                 '  <option name="DESCRIPTION" value="Recovered demo shelf" />',
                 '</changelist>',
                 '',
@@ -121,7 +121,9 @@ def test_collect_ide_shelf_entries_reads_metadata_and_patch_paths(tmp_path: Path
     assert entry.changed_paths == ('packages/demo.py',)
 
 
-def test_recover_ide_shelf_primary_bootstraps_task_worktree(monkeypatch, tmp_path: Path) -> None:
+def test_recover_ide_shelf_primary_bootstraps_task_worktree(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     primary = tmp_path / 'repo'
     target = tmp_path / 'repo-task-recover'
     primary.mkdir(parents=True, exist_ok=True)
@@ -173,7 +175,9 @@ def test_recover_ide_shelf_primary_bootstraps_task_worktree(monkeypatch, tmp_pat
     assert result.dropped_source is False
 
 
-def test_recover_ide_shelf_can_reuse_current_task_worktree(monkeypatch, tmp_path: Path) -> None:
+def test_recover_ide_shelf_can_reuse_current_task_worktree(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     primary = tmp_path / 'repo'
     current = tmp_path / 'repo-task-demo'
     primary.mkdir(parents=True, exist_ok=True)
@@ -216,7 +220,7 @@ def test_recover_ide_shelf_can_reuse_current_task_worktree(monkeypatch, tmp_path
 
 
 def test_recover_ide_shelf_can_drop_source_and_repair_primary(
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
     primary = tmp_path / 'repo'
@@ -260,7 +264,9 @@ def test_recover_ide_shelf_can_drop_source_and_repair_primary(
     assert not (primary / '.idea' / 'shelf').exists()
 
 
-def test_recover_ide_shelf_rejects_dirty_target(monkeypatch, tmp_path: Path) -> None:
+def test_recover_ide_shelf_rejects_dirty_target(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     primary = tmp_path / 'repo'
     current = tmp_path / 'repo-task-demo'
     primary.mkdir(parents=True, exist_ok=True)

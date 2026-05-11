@@ -16,14 +16,14 @@ Two states need different handling:
 1. impossible steady states should fail
 1. legitimate closeout transitions should remain non-blocking but explicit
 
-The steady-state failure is narrow and objective: one change slug cannot be both active and
-archived at the same time. That violates the canonical lifecycle model and should fail the
-existing completeness gate.
+The steady-state failure is narrow and objective: one change slug cannot be both active and archived
+at the same time. That violates the canonical lifecycle model and should fail the existing
+completeness gate.
 
-The post-archive workspace transition is different. During a valid archive commit, the working
-tree can already contain only archive paths while official `openspec list` correctly reports no
-active changes. Failing that state would reject canonical archive commits. The right behavior is
-diagnostic clarity, not a new blocker.
+The post-archive workspace transition is different. During a valid archive commit, the working tree
+can already contain only archive paths while official `openspec list` correctly reports no active
+changes. Failing that state would reject canonical archive commits. The right behavior is diagnostic
+clarity, not a new blocker.
 
 ---
 
@@ -44,11 +44,10 @@ diagnostic clarity, not a new blocker.
 
 ### Diagnose, Do Not Block, Pending Closeout Mutations
 
-- inspect changed paths from the current workspace under
-  [`openspec/changes/`](../README.md)
-- ignore top-level control docs such as [`openspec/changes/README.md`](../README.md),
-  [`openspec/changes/template.md`](../template.md), and
-  [`openspec/changes/archive/README.md`](../archive/README.md)
+- inspect changed paths from the current workspace under [`openspec/changes/`](../../README.md)
+- ignore top-level control docs such as [`openspec/changes/README.md`](../../README.md),
+  [`openspec/changes/template.md`](../../template.md), and
+  [`openspec/changes/archive/README.md`](../../README.md)
 - when no active changes remain but lifecycle paths are still dirty, emit a skip diagnostic that
   explains the workspace is already in post-archive state before commit
 

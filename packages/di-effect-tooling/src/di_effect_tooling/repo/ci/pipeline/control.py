@@ -1,0 +1,161 @@
+"""Package-owned CI pipeline CLI and runtime.
+
+Responsibility: expose the canonical CI pipeline CLI,
+orchestrate local CI stage planning, docker-gate enforcement, and step execution.
+Usage: invoke via `di-effect ci pipeline`
+or call `run(args)` from package workflows/tests.
+Boundary: CLI binding plus CI pipeline orchestration only.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typing import Optional
+
+from di_effect_tooling.cli.reporting.output import emit_line
+from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
+from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
+from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
+from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
+from di_effect_tooling.repo.runtime.paths.root import repo_root
+
+from .execution import apply_pipeline_env_overrides
+from .execution import bind_fast_governance_scope
+from .execution import enforce_docker_gate_policy
+from .execution import run_selected_steps
+from .steps import VALID_MODES
+from .steps import BuildFlags
+from .steps import SkipFlags
+from .steps import build_steps
+from .steps import select_steps
+from .steps import validate_options
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = typer.Typer(help='Run CI gates.', add_completion=False)
+
+
+@app.command('run')
+# The CLI surface intentionally mirrors the tracked option contract.
+
+
+def command(  # noqa: PLR0913
+    ctx: typer.Context,
+    mode: str = typer.Option(
+        'full',
+        '--mode',
+        help='Pipeline mode: full or fast.',
+    ),
+    check_hosted_templates: bool = typer.Option(
+        False,
+        '--check-hosted-templates',
+        help='Check hosted CI files against templates before running gates.',
+    ),
+    auto_optimize_docs: bool = typer.Option(
+        False,
+        '--auto-optimize-docs',
+        help='Run docs opportunity scan (detect-only) before CI stages.',
+    ),
+    auto_fix_cross_platform: bool = typer.Option(
+        False,
+        '--auto-fix-cross-platform',
+        help='Apply cross-platform safe fixes before CI stages.',
+    ),
+    hosted_templates_require_present: bool = typer.Option(
+        False,
+        '--hosted-templates-require-present',
+        help='With --check-hosted-templates, fail when hosted CI files are missing.',
+    ),
+    skip_template_check: bool = typer.Option(
+        False,
+        '--skip-template-check',
+        help='Skip hosted CI template check stage.',
+    ),
+    skip_docs_opportunity_scan: bool = typer.Option(
+        False,
+        '--skip-docs-opportunity-scan',
+        help='Skip docs opportunity scan stage.',
+    ),
+    skip_cross_platform_autofix: bool = typer.Option(
+        False,
+        '--skip-cross-platform-autofix',
+        help='Skip cross-platform autofix stage.',
+    ),
+    skip_hosted_ci_lint: bool = typer.Option(
+        False,
+        '--skip-hosted-ci-lint',
+        '--skip-gitlab-ci-lint',
+        help='Skip hosted CI validation stage and suppress the duplicate policy copy.',
+    ),
+    skip_pre_commit: bool = typer.Option(
+        False,
+        '--skip-pre-commit',
+        help='Skip pre-commit stage.',
+    ),
+    skip_policy: bool = typer.Option(
+        False,
+        '--skip-policy',
+        help='Skip policy stage.',
+    ),
+    skip_tests: bool = typer.Option(
+        False,
+        '--skip-tests',
+        help='Skip tests stage.',
+    ),
+    config_path: Optional[str] = CONFIG_OPTION,
+    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    """Run local CI stages."""
+    return run_local_prepared_command(
+        locals(),
+        runner=run,
+    )
+
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def run(args: object) -> int:
+    """Execute the local CI pipeline."""
+    mode_value = str(getattr(args, 'mode', 'full') or '').strip()
+    normalized_mode = mode_value.lower()
+    if normalized_mode not in VALID_MODES:
+        valid = ', '.join(sorted(VALID_MODES))
+        message = f'Invalid --mode "{mode_value}". Expected one of: {valid}'
+        raise ValueError(message)
+    validate_options(args)
+    enforce_docker_gate_policy()
+
+    build_flags = BuildFlags.from_namespace(args)
+    skip_flags = SkipFlags.from_namespace(args)
+    steps = select_steps(
+        build_steps(normalized_mode, flags=build_flags),
+        skip_flags=skip_flags,
+    )
+    if not steps:
+        emit_line('No CI stages selected.')
+        return 0
+
+    root = repo_root()
+    env = apply_pipeline_env_overrides(apply_pythonpath(root=root))
+    if normalized_mode == 'fast' and any(
+        str(step.get('name', '')) in {'policy', 'tests'} for step in steps
+    ):
+        env = bind_fast_governance_scope(env, root=root)
+    return run_selected_steps(steps, env=env, cwd=root)
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+main = typer_app_main(app)

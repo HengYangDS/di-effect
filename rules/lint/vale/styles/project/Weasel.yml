@@ -3,10 +3,10 @@ message: Avoid vague qualifier '%s'.
 ignorecase: true
 level: warning
 tokens:
-- obviously
-- clearly
-- simply
-- trivial
-- triviality
-- easy
-- easily
+- \bobviou[s]ly\b
+- \bclear[l]y\b
+- \bsimpl[y]\b
+- \btrivia[l]\b
+- \btrivialit[y]\b
+- \beas[y]\b
+- \beasil[y]\b

@@ -1,4 +1,4 @@
 interface:
   display_name: "DI Effect Quality Gates"
   short_description: "Run and triage policy/test quality gates"
-  default_prompt: "Use $di-effect-quality-gate-triage and start with run_policy --mode fast --changed-only before escalating to full gates."
+  default_prompt: "Use $di-effect-quality-gate-triage; for Python layout/private-boundary failures, run module-layout normalization, governed-python changed-only, python-blank-lines changed-only, and module-layout changed-only --no-cache before broad policy."

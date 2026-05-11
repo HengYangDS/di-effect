@@ -5,15 +5,15 @@
 # ============================================================================
 
 from di_effect_core.injector.config import DIConfig
-from di_effect_core.injector import Injector
 from di_effect_core.injector.global_cache import clear_global_cache
-from di_effect_core.keys import NameKey
+from di_effect_core.injector.variants.core import Injector
+from di_effect_core.keys.core import NameKey
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.di import di
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -26,7 +26,7 @@ class Service:
 # ============================================================================
 
 
-def test_di_facade_registers_with_explicit_injector():
+def test_di_facade_registers_with_explicit_injector() -> None:
     injector = Injector()
     di_ctx = di.use(injector)
 
@@ -43,7 +43,7 @@ def test_di_facade_registers_with_explicit_injector():
     assert di_ctx.run(computation).unwrap() == 1
 
 
-def test_di_facade_register_cached_and_alias():
+def test_di_facade_register_cached_and_alias() -> None:
     clear_global_cache()
     config = DIConfig(use_global_cache=True, cache_maxsize=4, cache_ttl=30)
     injector = Injector(config=config)
@@ -51,7 +51,7 @@ def test_di_facade_register_cached_and_alias():
 
     created = []
 
-    def factory():
+    def factory() -> object:
         created.append(True)
         return Service()
 
@@ -67,13 +67,13 @@ def test_di_facade_register_cached_and_alias():
     clear_global_cache()
 
 
-def test_di_facade_use_returns_context():
+def test_di_facade_use_returns_context() -> None:
     injector = Injector()
     di_ctx = di.use(injector)
     assert di_ctx.injector is injector
 
 
-def test_di_facade_pure_helper():
+def test_di_facade_pure_helper() -> None:
     injector = Injector()
     di_ctx = di.use(injector)
 

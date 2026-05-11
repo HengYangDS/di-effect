@@ -103,7 +103,7 @@ flowchart LR
 
 > **Section Goal**: Define hard constraints that preserve SSOT/MECE/DRY.
 
-- **No re-export**: call the SSOT source directly.
+- **No forwarding layer**: call the SSOT source directly.
 - **No hidden state**: any implicit state must be injectable.
 - **No duplicate normalize**: only `core.normalize`.
 - **No duplicate issue creation**: only `validators.issue`.
@@ -121,11 +121,11 @@ flowchart LR
 
 ### Breaking Change Policy (Allowed)
 
-> **Section Goal**: enforce clean cuts and avoid shim debt.
+> **Section Goal**: enforce clean cuts and avoid forwarding/residue debt.
 
 - Remove redundant wrappers; keep only SSOT implementations.
 - Replace duplicated interfaces with protocol adapters.
-- Eliminate backward shims; tests and integrations must follow the current surface.
+- Eliminate backward residue; tests and integrations must follow the current surface.
 
 ### Acceptance Checklist
 

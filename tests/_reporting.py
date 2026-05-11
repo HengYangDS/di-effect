@@ -14,7 +14,27 @@ from typing import List
 REPORT_OUTCOMES = ('passed', 'failed', 'skipped', 'xfailed', 'xpassed', 'error')
 
 # ============================================================================
-# Helpers
+# Public API
+# ============================================================================
+
+
+def render_report_markdown(payload: Dict[str, object]) -> str:
+    """Render one markdown report from summary payload data."""
+    lines = ['# Test Summary', '']
+    _append_summary(lines, payload)
+    _append_artifacts(lines, payload.get('artifacts', {}))
+    _append_outcomes(lines, payload.get('outcomes', {}))
+    _append_group_table(lines, 'By Layer', payload.get('by_layer', {}), 20)
+    _append_group_table(lines, 'By Component', payload.get('by_component', {}), 25)
+    _append_group_table(lines, 'By Module', payload.get('by_module', {}), 30)
+    _append_label_audit(lines, payload.get('label_audit', {}))
+    _append_slow_tests(lines, payload.get('slow_tests', []))
+    lines.append('')
+    return '\n'.join(lines)
+
+
+# ============================================================================
+# Private Helpers
 # ============================================================================
 
 
@@ -23,6 +43,7 @@ def _append_summary(lines: List[str], payload: Dict[str, object]) -> None:
     run = payload.get('run', {})
     collection = payload.get('collection', {})
     warnings_summary = payload.get('warnings', {})
+    targets = run.get('targets', [])
     summary_items = [
         ('Status', payload.get('status')),
         ('Exit code', payload.get('exit_code')),
@@ -38,6 +59,8 @@ def _append_summary(lines: List[str], payload: Dict[str, object]) -> None:
         ('Total', collection.get('total')),
         ('Warnings', warnings_summary.get('count')),
     ]
+    if isinstance(targets, list) and targets:
+        summary_items.append(('Targets', ', '.join(str(item) for item in targets if item)))
     for label, value in summary_items:
         lines.append(f'- {label}: {value}')
     git = run.get('git')
@@ -153,18 +176,3 @@ def _append_slow_tests(lines: List[str], slow_tests: List[Dict[str, object]]) ->
         nodeid = str(item.get('nodeid') or '').replace('|', '\\|')
         duration = item.get('duration_s')
         lines.append(f'| {idx} | {duration} | `{nodeid}` |')
-
-
-def render_report_markdown(payload: Dict[str, object]) -> str:
-    """Render one markdown report from summary payload data."""
-    lines = ['# Test Summary', '']
-    _append_summary(lines, payload)
-    _append_artifacts(lines, payload.get('artifacts', {}))
-    _append_outcomes(lines, payload.get('outcomes', {}))
-    _append_group_table(lines, 'By Layer', payload.get('by_layer', {}), 20)
-    _append_group_table(lines, 'By Component', payload.get('by_component', {}), 25)
-    _append_group_table(lines, 'By Module', payload.get('by_module', {}), 30)
-    _append_label_audit(lines, payload.get('label_audit', {}))
-    _append_slow_tests(lines, payload.get('slow_tests', []))
-    lines.append('')
-    return '\n'.join(lines)

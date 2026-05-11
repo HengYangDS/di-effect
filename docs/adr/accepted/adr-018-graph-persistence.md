@@ -12,12 +12,14 @@ Date: 2026-04-14
 - **Decision Date**: 2026-01-21
 - **Updated**: 2026-01-26
 - **Latest Version**: 2.3
-- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Module / graph export and statistics
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Module / graph export
+  and statistics
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines export formats and statistics outputs; storage,
-> transport, and rendering are out of scope; it applies to [di-effect-core](../../../packages/di-effect-core/README.md).
+> transport, and rendering are out of scope; it applies to
+> [di-effect-core](../../../packages/di-effect-core/README.md).
 >
 > **Ops Note**: Exports return strings only and perform no I/O
 > ([ADR-011](adr-011-observability-strategy.md)).
@@ -108,17 +110,14 @@ This ADR defines which budgets apply.
 - **Dependency Policy**: Avoid heavy rendering libraries in the core export path; optional renderers
   belong in extensions.
 - **Dependency reuse**: Use stdlib `json` with optional `orjson` (performance extra, Python 3.7+
-  only); reuse networkx for graph analysis when needed.
+  only); reuse networkx for graph analysis when the relevant scope requires it.
 
 **Continued**:
 
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-1] for simple value
+  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -130,13 +129,13 @@ This ADR defines which budgets apply.
 
 ### Key Object Mapping - SSOT
 
-| Component      | Data Structure                                                                                                                                                        | Rationale                             |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| Mermaid export | [`DependencyGraph.to_mermaid`](../../../packages/di-effect-core/src/di_effect_core/graph/__init__.py)                                                                 | Human review in Markdown              |
-| JSON export    | [`DependencyGraph.to_json`](../../../packages/di-effect-core/src/di_effect_core/graph/__init__.py)                                                                    | CI analysis and tooling               |
-| Metadata       | node_count, edge_count                                                                                                                                                | Stable diagnostics                    |
-| Statistics     | [`GraphStatistics`](../../../packages/di-effect-core/src/di_effect_core/graph/models.py)                                                                              | Monitoring and debugging              |
-| Key metadata   | [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/__init__.py) / [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/__init__.py) | Preserve DepKey type and canonical ID |
+| Component      | Data Structure                                                                                                                                                | Rationale                             |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Mermaid export | [`DependencyGraph.to_mermaid`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py)                                                             | Human review in Markdown              |
+| JSON export    | [`DependencyGraph.to_json`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py)                                                                | CI analysis and tooling               |
+| Metadata       | node_count, edge_count                                                                                                                                        | Stable diagnostics                    |
+| Statistics     | [`GraphStatistics`](../../../packages/di-effect-core/src/di_effect_core/graph/stats.py)                                                                       | Monitoring and debugging              |
+| Key metadata   | [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) / [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) | Preserve DepKey type and canonical ID |
 
 ### Export Semantics - SSOT
 
@@ -179,8 +178,7 @@ This ADR defines which budgets apply.
 - Use Mermaid for documentation and PR review.
 - Use JSON for CI rules and tooling.
 - Export both when possible.
-- Use [`GraphStatistics`](../../../packages/di-effect-core/src/di_effect_core/graph/models.py)
-  for monitoring and diagnostics.
+- Use [`GraphStatistics`][ref-3] for monitoring and diagnostics.
 
 ### Derivation Steps - From Invariants to Design
 
@@ -311,7 +309,7 @@ payload = {
 #### GraphStatistics Data Object - Illustrative Only
 
 ```python
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import frozen
 from typing import Dict, Optional, Tuple
 
 
@@ -334,3 +332,7 @@ class GraphStatistics:
 | 2.3     | 2026-01-26 | Add DepKey metadata to exports                                             |
 | 2.2     | 2026-01-26 | Rename to export format; add statistics SSOT and merge visualization scope |
 | 1.0     | 2026-01-21 | Initial export format                                                      |
+
+[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/graph/stats.py

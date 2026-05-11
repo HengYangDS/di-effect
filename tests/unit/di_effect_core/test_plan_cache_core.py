@@ -13,13 +13,13 @@ from di_effect_core.injector.plan_cache import normalize_plan_cache_policy
 # ============================================================================
 
 
-def test_normalize_plan_cache_policy_defaults_and_valid():
+def test_normalize_plan_cache_policy_defaults_and_valid() -> None:
     assert normalize_plan_cache_policy(None) == 'valid'
     assert normalize_plan_cache_policy('') == 'valid'
     assert normalize_plan_cache_policy('  ') == 'valid'
     assert normalize_plan_cache_policy('VALID') == 'valid'
 
 
-def test_normalize_plan_cache_policy_invalid():
+def test_normalize_plan_cache_policy_invalid() -> None:
     with pytest.raises(ValueError):
         normalize_plan_cache_policy('unknown')

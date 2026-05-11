@@ -17,8 +17,8 @@ from typing import Mapping
 from di_effect_core.compiler import ExecutionPlan
 from di_effect_core.computation import Computation
 from di_effect_core.events.payloads import plan_event
-from di_effect_core.exceptions.contract import ContractError
-from di_effect_core.hooks import build_hook_context
+from di_effect_core.exceptions.configuration.violation import ContractError
+from di_effect_core.hooks.core import build_hook_context
 from di_effect_core.injector.plan_ops.hooks import run_with_hooks
 from di_effect_core.injector.resolve_ops.resolve import make_lazy_instance
 from di_effect_core.injector.resolve_ops.resolve import resolve_all
@@ -28,21 +28,15 @@ from di_effect_core.result.base import Result
 from di_effect_core.scope.manager import current_scope_name
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'execute_plan',
-    'interpret',
-    'run_plan',
-]
-
-# ============================================================================
-# Types and Constants
+# Type Checking
 # ============================================================================
 
 if TYPE_CHECKING:
     from di_effect_core.injector.protocols import InjectorContext
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
 
 _PLAN_HOOK_EXCEPTIONS = (
     AttributeError,
@@ -66,23 +60,7 @@ def run_plan(
     *,
     strict: bool = True,
 ) -> Result:
-    """Execute a precompiled plan with optional compatibility checks for safety.
-
-    Args:
-        injector (InjectorContext): Injector providing registry and hook context.
-        plan (ExecutionPlan): Execution plan to run.
-        overrides (Mapping[str, Any]): Dependency overrides by name.
-        strict (bool): Whether to enforce plan compatibility before execution.
-
-    Returns:
-        Result: Result from executing the plan.
-
-    Raises:
-        ContractError: If strict is True and the plan is incompatible.
-
-    Examples:
-        >>> result = run_plan(injector, plan, overrides={}, strict=True)
-    """
+    """Execute a precompiled plan with optional compatibility checks for safety."""
     if strict and not plan.is_compatible(
         injector._registry,
         injector._version,
@@ -102,19 +80,7 @@ def interpret(
     computation: Computation,
     overrides: Mapping[str, Any],
 ) -> Result:
-    """Interpret a computation by resolving dependencies and running effects.
-
-    Args:
-        injector (InjectorContext): Injector providing resolution behavior.
-        computation (Computation): Computation to interpret.
-        overrides (Mapping[str, Any]): Dependency overrides by name.
-
-    Returns:
-        Result: Result produced by the computation effect.
-
-    Examples:
-        >>> result = interpret(injector, computation, overrides={})
-    """
+    """Interpret a computation by resolving dependencies and running effects."""
     resolved_dependencies = resolve_all(injector, computation.dep, overrides)
     ctx = dict(resolved_dependencies)
     ctx.update(overrides)
@@ -131,22 +97,7 @@ def execute_plan(
     plan: ExecutionPlan,
     overrides: Mapping[str, Any],
 ) -> Result:
-    """Execute a plan with hook emission and error reporting.
-
-    Args:
-        injector (InjectorContext): Injector providing hooks and registry context.
-        plan (ExecutionPlan): Execution plan to execute.
-        overrides (Mapping[str, Any]): Dependency overrides by name.
-
-    Returns:
-        Result: Result from the plan execution.
-
-    Raises:
-        _PLAN_HOOK_EXCEPTIONS: Raised when the operation fails.
-
-    Examples:
-        >>> result = execute_plan(injector, plan, overrides={})
-    """
+    """Execute a plan with hook emission and error reporting."""
     if not injector._hooks.has_listeners():
         return run_with_hooks(
             injector,
@@ -201,16 +152,7 @@ def _run_execution_plan(
     plan: ExecutionPlan,
     overrides: Mapping[str, Any],
 ) -> Result:
-    """Run execution plan.
-
-    Args:
-        injector (InjectorContext): Input injector.
-        plan (ExecutionPlan): Input plan.
-        overrides (Mapping[str, Any]): Override values.
-
-    Returns:
-        Result: Computed result.
-    """
+    """Run execution plan."""
     if overrides:
         resolved = _resolve_plan_with_overrides(injector, plan, overrides)
         return plan.computation.effect.run(resolved)
@@ -223,16 +165,7 @@ def _resolve_plan_with_overrides(
     plan: ExecutionPlan,
     overrides: Mapping[str, Any],
 ) -> dict:
-    """Resolve plan dependencies while honoring overrides.
-
-    Args:
-        injector (InjectorContext): Input injector.
-        plan (ExecutionPlan): Input plan.
-        overrides (Mapping[str, Any]): Override values.
-
-    Returns:
-        dict: Computed result.
-    """
+    """Resolve plan dependencies while honoring overrides."""
     resolved: dict = {}
     override_keys = overrides
     for name, dep_key, reg in plan.precompiled:
@@ -255,15 +188,7 @@ def _resolve_plan_without_overrides(
     injector: 'InjectorContext',
     plan: ExecutionPlan,
 ) -> dict:
-    """Resolve plan dependencies without overrides.
-
-    Args:
-        injector (InjectorContext): Input injector.
-        plan (ExecutionPlan): Input plan.
-
-    Returns:
-        dict: Computed result.
-    """
+    """Resolve plan dependencies without overrides."""
     resolved: dict = {}
     for name, dep_key, reg in plan.precompiled:
         resolved[name] = resolve_precompiled(injector, dep_key, reg)

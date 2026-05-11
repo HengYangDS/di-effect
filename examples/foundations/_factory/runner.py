@@ -4,12 +4,12 @@
 # Imports
 # ============================================================================
 
-from di_effect_stdlib.logging.output import ConsoleOutput
+from examples._runtime.output import example_module_output
 from examples.foundations._factory.factories import _create_database_injector
-from examples.foundations._factory.implementations import MySQLConfig
-from examples.foundations._factory.implementations import MySQLDatabase
-from examples.foundations._factory.implementations import PostgresConfig
-from examples.foundations._factory.implementations import PostgresDatabase
+from examples.foundations._factory.mysql import MySQLConfig
+from examples.foundations._factory.mysql import MySQLDatabase
+from examples.foundations._factory.postgres import PostgresConfig
+from examples.foundations._factory.postgres import PostgresDatabase
 from examples.foundations._factory.services import DataService
 
 # ============================================================================
@@ -19,20 +19,20 @@ from examples.foundations._factory.services import DataService
 
 def run_factory_demo() -> int:
     """Demonstrate factory pattern with DI."""
-    output = ConsoleOutput('di-effect.examples.factory')
+    output = example_module_output(__name__)
     output.section('Tools Layer: Factory Pattern with DI')
     output.blank()
 
     output.section('Example 1: Using PostgreSQL via Factory Lambda', char='-')
     injector_pg = _create_database_injector(PostgresConfig, PostgresDatabase)
     service_pg = injector_pg.resolve(DataService)
-    output.block('Result:\n  {0}'.format(service_pg.process()))
+    output.block(f'Result:\n  {service_pg.process()}')
     output.blank()
 
     output.section('Example 2: Using MySQL via Factory Lambda', char='-')
     injector_my = _create_database_injector(MySQLConfig, MySQLDatabase)
     service_my = injector_my.resolve(DataService)
-    output.block('Result:\n  {0}'.format(service_my.process()))
+    output.block(f'Result:\n  {service_my.process()}')
     output.blank()
 
     output.section('Example 3: Runtime Configuration', char='-')

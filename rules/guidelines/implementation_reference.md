@@ -1,29 +1,37 @@
-# Layer 2: Implementation Reference
+# Implementation Reference
 
 **Note:** Examples are illustrative only. Do not copy import paths or IDs from them. Use
 [SSOT Reference Map](appendices/ssot_reference_map.md) for authoritative paths and policy IDs.
 
 ---
 
-## Reference
+## Contract
 
-### Structural Patterns (Protocol, ABC, Composition)
+| Field     | Resolution                                                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Authority | [rules/guidelines.md](../guidelines.md), [Context and Rationale](context_rationale.md), SSOT owners, and package contracts.     |
+| Trigger   | A code shape, pattern, DI boundary, Result/Effect contract, or dependency marker decision is needed.                            |
+| Action    | Use the smallest pattern that preserves explicit contracts; keep examples illustrative and resolve real imports from owners.    |
+| Evidence  | Focused tests, type/lint gates, module-layout check, and linked owner references for any project-specific path or symbol.       |
+| Stop      | Copying example paths as authority, adding wrappers instead of owners, implicit DI markers, unclear error channel, or no tests. |
 
-#### Protocol vs ABC (See [Decision Matrix (Summary)](decision_lookup.md#decision-matrix-summary) for decision criteria)
+---
+
+## Structural Patterns (Protocol, ABC, Composition)
+
+### Protocol vs ABC
 
 Rule: use Protocol for behavioral contracts; use ABC only when sharing implementation. Example
-(project-flavored): see
-[Project Example Snippets: Protocol vs ABC](appendices/project_example_snippets.md#protocol-vs-abc).
+(project-flavored): see [Project Example Snippets: Protocol vs ABC][ref-1].
 
-#### Composition Over Inheritance (Required when inheritance depth > 3)
+### Composition Over Inheritance
 
 Rule: inheritance depth > 3 is not allowed; refactor to composition with behaviors that stay within
 class size thresholds
 ([Module Size Thresholds](context_rationale.md#module-size-thresholds-soft-hard)). Example
-(project-flavored): see
-[Project Example Snippets: Composition Over Inheritance](appendices/project_example_snippets.md#composition-over-inheritance).
+(project-flavored): see [Project Example Snippets: Composition Over Inheritance][ref-2].
 
-#### Paradigm Selection Matrix
+### Paradigm Selection Matrix
 
 Rule: use classes when state mutates across calls; use pure functions when inputs fully determine
 outputs.
@@ -46,53 +54,56 @@ flowchart TB
   class OOP,Domain,Attrs,FP,Comp,Util step
 ```
 
-### Behavioral Patterns (Strategy, Observer, Adapter)
+---
 
-#### Strategy - Multiple algorithms, runtime selection
+## Behavioral Patterns (Strategy, Observer, Adapter)
+
+### Strategy
 
 Rule: use Strategy when multiple algorithms are selected at runtime; keep a stable algorithm
-protocol. Example (project-flavored): see
-[Project Example Snippets: Strategy Pattern](appendices/project_example_snippets.md#strategy-pattern).
+protocol. Example (project-flavored): see [Project Example Snippets: Strategy Pattern][ref-3].
 
-#### Observer - Multiple components react to event
+### Observer
 
 Rule: decouple publishers from subscribers using hooks/events; listeners must not depend on each
-other. Example (project-flavored): see
-[Project Example Snippets: Observer Pattern](appendices/project_example_snippets.md#observer-pattern).
+other. Example (project-flavored): see [Project Example Snippets: Observer Pattern][ref-4].
 
-#### Adapter - Interface compatibility
+### Adapter
 
 Rule: keep the external surface stable while mapping to modern domain types; isolate translation in
-one adapter. Example (project-flavored): see
-[Project Example Snippets: Adapter Pattern](appendices/project_example_snippets.md#adapter-pattern).
+one adapter. Example (project-flavored): see [Project Example Snippets: Adapter Pattern][ref-5].
 
-### Dependency Injection (3-Layer Model)
+---
+
+## Dependency Injection (3-Layer Model)
 
 Rule: start with type-level contracts, add hooks for extensibility, then lazy-load optional deps.
-Example (project-flavored): see
-[Project Example Snippets: DI 3-Layer Model](appendices/project_example_snippets.md#di-3-layer-model).
+Example (project-flavored): see [Project Example Snippets: DI 3-Layer Model][ref-6].
 
-### Dependency Markers and Parameter Semantics
+---
+
+## Dependency Markers and Parameter Semantics
 
 Rule: mark every dependency parameter with Inject/Param/Value/ConfigKey; unmarked params are
 runtime-only.
 
-Example (project-flavored): see
-[Project Example Snippets: Dependency Markers](appendices/project_example_snippets.md#dependency-markers).
+Example (project-flavored): see [Project Example Snippets: Dependency Markers][ref-7].
 
-### Lazy Dependencies and Cycle Breaks
+---
+
+## Lazy Dependencies and Cycle Breaks
 
 Rule: cycles are errors unless explicitly broken with `Lazy`.
 
-Example (project-flavored): see
-[Project Example Snippets: Lazy Cycle Break](appendices/project_example_snippets.md#lazy-cycle-break).
+Example (project-flavored): see [Project Example Snippets: Lazy Cycle Break][ref-8].
 
-### Core Runtime Contracts (Result, Effect, Computation, Injector)
+---
+
+## Core Runtime Contracts (Result, Effect, Computation, Injector)
 
 Rule: Result and Effect are the core contracts; keep error channels explicit.
 
-Example (project-flavored): see
-[Project Example Snippets: Core Runtime Contracts](appendices/project_example_snippets.md#core-runtime-contracts).
+Example (project-flavored): see [Project Example Snippets: Core Runtime Contracts][ref-9].
 
 Rules:
 
@@ -102,3 +113,13 @@ Rules:
 - Framework failures raise `Error` subclasses; business failures are `Result.failure`; convert only
   at boundaries.
 - Core returns data only; logging/metrics via hooks/plugins.
+
+[ref-1]: appendices/project_example_snippets.md#protocol-vs-abc
+[ref-2]: appendices/project_example_snippets.md#composition-over-inheritance
+[ref-3]: appendices/project_example_snippets.md#strategy-pattern
+[ref-4]: appendices/project_example_snippets.md#observer-pattern
+[ref-5]: appendices/project_example_snippets.md#adapter-pattern
+[ref-6]: appendices/project_example_snippets.md#di-3-layer-model
+[ref-7]: appendices/project_example_snippets.md#dependency-markers
+[ref-8]: appendices/project_example_snippets.md#lazy-cycle-break
+[ref-9]: appendices/project_example_snippets.md#core-runtime-contracts

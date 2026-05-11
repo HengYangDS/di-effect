@@ -1,0 +1,94 @@
+"""Tests for chronicle row loading helpers."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+import di_effect_tooling.repo.chronicle.loading as module
+from tests._json import write_jsonl_documents_file
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_chronicle_row_loaders_filter_kernel_and_transition_rows(tmp_path: Path) -> None:
+    chronicle_path = tmp_path / 'var' / 'system' / 'chronicle.jsonl'
+    chronicle_path.parent.mkdir(parents=True, exist_ok=True)
+    write_jsonl_documents_file(
+        chronicle_path,
+        [
+            {
+                'type': 'kernel.chronicle',
+                'entry_kind': 'plan',
+                'recorded_at_utc': '2099-01-01T00:00:00Z',
+            },
+            {
+                'type': 'kernel.chronicle',
+                'entry_kind': 'transition',
+                'event_type': 'task.add',
+                'recorded_at_utc': '2099-01-02T00:00:00Z',
+                'task_id': 'task-1',
+            },
+            {
+                'type': 'task.update',
+                'ts': '2099-01-03T00:00:00Z',
+                'task_id': 'task-1',
+            },
+        ],
+    )
+
+    assert len(module.load_chronicle_rows(chronicle_path)) == 3
+    assert len(module.load_kernel_chronicle_rows(chronicle_path)) == 2
+    assert module.load_transition_chronicle_rows(chronicle_path) == [
+        {
+            'type': 'kernel.chronicle',
+            'entry_kind': 'transition',
+            'event_type': 'task.add',
+            'recorded_at_utc': '2099-01-02T00:00:00Z',
+            'task_id': 'task-1',
+        }
+    ]
+
+
+def test_load_runtime_chronicle_rows_filters_temporal_runtime_rows(tmp_path: Path) -> None:
+    chronicle_path = tmp_path / 'var' / 'system' / 'chronicle.jsonl'
+    chronicle_path.parent.mkdir(parents=True, exist_ok=True)
+    write_jsonl_documents_file(
+        chronicle_path,
+        [
+            {
+                'type': 'kernel.chronicle',
+                'entry_kind': 'run',
+                'runtime': 'temporal',
+                'workflow_id': 'wf-1',
+            },
+            {
+                'type': 'kernel.chronicle',
+                'entry_kind': 'run',
+                'runtime': 'autonomy',
+                'workflow_id': 'wf-2',
+            },
+            {
+                'type': 'kernel.chronicle',
+                'entry_kind': 'run',
+                'payload': {'runtime': 'temporal'},
+                'workflow_id': 'wf-3',
+            },
+        ],
+    )
+
+    assert module.load_runtime_chronicle_rows(
+        chronicle_path,
+        runtime='temporal',
+        max_rows=1,
+    ) == [
+        {
+            'type': 'kernel.chronicle',
+            'entry_kind': 'run',
+            'payload': {'runtime': 'temporal'},
+            'workflow_id': 'wf-3',
+        }
+    ]

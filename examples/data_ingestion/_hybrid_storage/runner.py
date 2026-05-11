@@ -9,8 +9,8 @@ import tempfile
 from pathlib import Path
 from typing import Dict
 
-from di_effect_data.io_runtime import run_pipeline_with_io
-from di_effect_data.pipeline.plan import export_mermaid
+from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
+from di_effect_data.pipeline.plan.render import export_mermaid
 from examples.data_ingestion._hybrid_storage.constants import CURATED_KEY
 from examples.data_ingestion._hybrid_storage.constants import DB_FILENAME
 from examples.data_ingestion._hybrid_storage.constants import RAW_KEY
@@ -20,7 +20,7 @@ from examples.data_ingestion._hybrid_storage.pipeline import build_object_store_
 from examples.data_ingestion._hybrid_storage.s3 import _build_io_manager
 
 # ============================================================================
-# Public API
+# Private Helpers
 # ============================================================================
 
 

@@ -47,8 +47,9 @@ Notes:
 - Record degradation actions with start/end times.
 - Trigger backfill and consistency checks after recovery.
 - Use the governance runbook template (GOV-03.02 in
-  [../../platform/governance/operations-runbook-template.md](../../platform/governance/operations-runbook-template.md))
-  for full procedures.
+  [../../platform/governance/operations-runbook-template.md][ref-1]) for full procedures.
 - Align triggers with metrics per DDB-05.03 in
   [technical-observability-alerting.md](./technical-observability-alerting.md) and SLOs per
   DDB-10.06 in [operations-sli-slo.md](./operations-sli-slo.md).
+
+[ref-1]: ../../platform/governance/operations-runbook-template.md

@@ -29,9 +29,9 @@ for SSOT decisions inside each ADR.
 ## Implementation Gates (post-acceptance)
 
 - ADR-034: determinism tests (spec build/compile) + policy registry
-  ([`di_effect_data/pkgdata/policy/registry.toml`](../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) lint passes.
+  ([`di_effect_data/pkgdata/policy/registry.toml`][ref-1]) lint passes.
 - ADR-035: parity tests (at least one orchestrator) + deterministic export ordering tests + policy
-  registry ([`di_effect_data/pkgdata/policy/registry.toml`](../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml)) lint passes.
+  registry ([`di_effect_data/pkgdata/policy/registry.toml`][ref-2]) lint passes.
 
 ---
 
@@ -76,3 +76,6 @@ By ADR:
 | ADR-033-DEPENDENCY_CYCLE_POLICY        | ADR-001, ADR-007, ADR-008, ADR-028, ADR-030                                              |
 | ADR-034-PIPELINE_DSL_SPECIFICATION     | ADR-002, ADR-009, ADR-020, ADR-021, ADR-023, ADR-028, ADR-030                            |
 | ADR-035-ORCHESTRATION_ADAPTER_CONTRACT | ADR-002, ADR-009, ADR-020, ADR-021, ADR-023, ADR-025, ADR-027, ADR-028, ADR-030, ADR-034 |
+
+[ref-1]: ../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[ref-2]: ../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

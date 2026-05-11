@@ -12,24 +12,22 @@ Date: 2026-04-14
 - **Decision Date**: 2026-01-26
 - **Updated**: 2026-01-26
 - **Latest Version**: 2.0
-- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core / capability absorption
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Core / capability
+  absorption
 - **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR removes the Field facade from core and absorbs its capabilities
 > into core contracts only; no new runtime layer is introduced.
 >
-> **Ops Note**: DepKey identity is defined in
-> [ADR-030](adr-030-dependency-key-policy.md); hook contracts are in
-> [ADR-027](adr-027-hook-contracts.md); graph export is in
+> **Ops Note**: DepKey identity is defined in [ADR-030](adr-030-dependency-key-policy.md); hook
+> contracts are in [ADR-027](adr-027-hook-contracts.md); graph export is in
 > [ADR-018](adr-018-graph-persistence.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
-> **Usage**: Use [`Registry`](../../../packages/di-effect-core/src/di_effect_core/registry/registry.py),
-> [`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core/graph/__init__.py), and
-> [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/__init__.py) directly; no
-> facade is required.
+> **Usage**: Use [`Registry`](../../../packages/di-effect-core/src/di_effect_core/registry/core.py),
+> [`DependencyGraph`][ref-1], and [`Injector`][ref-2] directly; no facade is required.
 
 ---
 
@@ -115,15 +113,13 @@ This ADR defines which budgets apply.
   [`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core/graph/__init__.py) is
   authoritative ([ADR-018](adr-018-graph-persistence.md)).
 - **Immutability**: Core data structures remain immutable ([ADR-001](adr-001-immutability.md)).
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-3] for simple value
+  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-4]).
 
 **Continued**:
 
-- **Dependency reuse**: Prefer packages in [`pyproject.toml`](../../../pyproject.toml); no additional facade frameworks.
+- **Dependency reuse**: Prefer packages in [`pyproject.toml`](../../../pyproject.toml); no
+  additional facade frameworks.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -132,11 +128,9 @@ This ADR defines which budgets apply.
 ## Decision
 
 **Selected Approach**: Remove the Field facade from core and absorb its capabilities directly into
-core contracts
-([`Registry`](../../../packages/di-effect-core/src/di_effect_core/registry/registry.py),
-[`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core/graph/__init__.py),
-[`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/__init__.py),
-[`DepKey`](../../../packages/di-effect-core/src/di_effect_core/keys/__init__.py)).
+core contracts ([`Registry`](../../../packages/di-effect-core/src/di_effect_core/registry/core.py),
+[`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py),
+[`Injector`][ref-5], [`DepKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py)).
 
 ### Key Properties Coverage
 
@@ -148,12 +142,12 @@ core contracts
 
 ### Capability Mapping - SSOT
 
-| Prior capability      | Core contract                                                                                        | Notes                            |
-| --------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------- |
-| Named keys            | [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/__init__.py) + Path             | Canonical dot-separated identity |
-| Particles             | [`Registry`](../../../packages/di-effect-core/src/di_effect_core/registry/registry.py) registrations | No wrapper type in core          |
-| entangle              | [`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core/graph/__init__.py) edge APIs | Explicit graph operations        |
-| observe / observe_all | [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/__init__.py) resolve / run | Direct calls, no facade          |
+| Prior capability      | Core contract                                                                                             | Notes                            |
+| --------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Named keys            | [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) + Path                      | Canonical dot-separated identity |
+| Particles             | [`Registry`](../../../packages/di-effect-core/src/di_effect_core/registry/core.py) registrations          | No wrapper type in core          |
+| entangle              | [`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py) edge APIs          | Explicit graph operations        |
+| observe / observe_all | [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py) resolve / run | Direct calls, no facade          |
 
 **Notes**:
 
@@ -179,11 +173,10 @@ core contracts
 
 ## Selection Guidance
 
-- Use [`Registry`](../../../packages/di-effect-core/src/di_effect_core/registry/registry.py),
-  [`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core/graph/__init__.py), and
-  [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/__init__.py) directly.
-- Use [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/__init__.py) and Path for
-  named dependencies; [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/__init__.py)
+- Use [`Registry`](../../../packages/di-effect-core/src/di_effect_core/registry/core.py),
+  [`DependencyGraph`][ref-6], and [`Injector`][ref-7] directly.
+- Use [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) and Path for
+  named dependencies; [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py)
   for type-based DI.
 - Use explicit alias mappings when bridging key kinds.
 - Provide any prior naming as optional extensions, never in core.
@@ -290,3 +283,11 @@ Notes:
 | ------- | ---------- | ------------------------------------- |
 | 2.0     | 2026-01-26 | Absorb capabilities and remove facade |
 | 1.0     | 2026-01-26 | Field facade integration (superseded) |
+
+[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/graph/core.py
+[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
+[ref-3]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-4]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-5]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
+[ref-6]: ../../../packages/di-effect-core/src/di_effect_core/graph/core.py
+[ref-7]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py

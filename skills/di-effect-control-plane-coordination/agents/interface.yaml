@@ -1,4 +1,4 @@
 interface:
   display_name: "DI Effect Control-Plane Coordination"
   short_description: "Coordinate multi-agent tasks with control-plane workflows"
-  default_prompt: "Use $di-effect-control-plane-coordination; always set AGENT_ID and pass --agent for claim/release/autopilot commands."
+  default_prompt: "Use $di-effect-control-plane-coordination; always set AGENT_ID and pass --agent for lease-acquire/lease-release/autopilot commands."

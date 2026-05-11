@@ -1,7 +1,0 @@
-[defaults]
-# Cycle selection
-profile = "unattended"
-fail_fast = true
-
-# Reporting
-report_path = "var/artifacts/autonomy/temporal_governance_cycle_report.json"

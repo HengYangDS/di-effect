@@ -10,51 +10,39 @@ Boundary: Does not implement config resolution logic.
 # ============================================================================
 
 import sys
-from pathlib import Path
-from typing import Any
 from typing import Dict
 from typing import List
 from typing import Optional
 
-import di_effect_cli.doctor.config as config_ops
-import di_effect_cli.doctor.output_writers as output_writers
-import di_effect_cli.doctor.scripts as scripts
+import di_effect_cli.doctor.output.writers as output_writers
+import di_effect_cli.doctor.runtime.config as config_ops
+import di_effect_cli.doctor.runtime.surfaces as surfaces
 from di_effect_cli.console import rich_print
-from di_effect_cli.doctor.constants import TEMPLATE_FORMATS
-from di_effect_cli.doctor.serializers import safe_json
-from di_effect_core.exceptions.config import ConfigError
-from di_effect_tooling.cli.presentation import render_report_payload
-from di_effect_tooling.cli.presentation import section_payload
+from di_effect_cli.doctor.output.serializers import safe_json
+from di_effect_cli.doctor.runtime.constants import TEMPLATE_FORMATS
+from di_effect_core.exceptions.configuration.config import ConfigError
+from di_effect_tooling.cli.reporting.presentation import render_report_payload
+from di_effect_tooling.cli.reporting.presentation import section_payload
+from di_effect_tooling.cli.runtime_support.contracts.surface import json_option
+from di_effect_tooling.cli.runtime_support.contracts.surface import strict_option
+from di_effect_tooling.cli.runtime_support.typing.typer import TyperApp
+from di_effect_tooling.cli.runtime_support.typing.typer import TyperModule
 from di_effect_tooling.config.env import collect_env_keys
 from di_effect_tooling.config.env import default_env_prefix
 from di_effect_tooling.config.env import env_overrides
-from di_effect_tooling.config.env import env_prefix_from_path
 from di_effect_tooling.config.files import load_config_mapping
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'register_config_command',
-]
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR0915
-    """Register the config command with the doctor CLI.
-
-    Args:
-        doctor (Any): Typer app for doctor commands.
-        typer (Any): Typer module for CLI options.
-    """
-    script_option = typer.Option(
+def register_config_command(doctor: TyperApp, typer: TyperModule) -> None:  # noqa: C901, PLR0915
+    """Register the config command with the doctor CLI."""
+    surface_option = typer.Option(
         None,
-        '--script',
-        help='Script path to derive env prefix.',
+        '--surface',
+        help='Canonical command surface id (for example, policy.run).',
     )
     env_prefix_option = typer.Option(
         None,
@@ -99,7 +87,7 @@ def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR
     command_name_option = typer.Option(
         None,
         '--command',
-        help='Command name when the script defines multiple commands.',
+        help='Subcommand name when the surface exposes nested commands.',
     )
     export_option = typer.Option(
         False,
@@ -116,21 +104,19 @@ def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR
         '--export-output',
         help='Write export to a file (use "-" for stdout).',
     )
-    json_output_option = typer.Option(
-        False,
-        '--json',
-        help='Emit config resolution as JSON.',
+    json_output_option = json_option(
+        typer_module=typer,
+        help_text='Emit config resolution as JSON.',
     )
-    strict_option = typer.Option(
-        False,
-        '--strict',
-        '--check',
-        help='Exit non-zero when defaults are used.',
+    strict_option_value = strict_option(
+        typer_module=typer,
+        flags=('--strict', '--check'),
+        help_text='Exit non-zero when defaults are used.',
     )
 
     @doctor.command('config')
     def config_command(  # noqa: C901, PLR0912, PLR0913, PLR0915
-        script: Optional[str] = script_option,
+        surface: Optional[str] = surface_option,
         env_prefix: Optional[str] = env_prefix_option,
         config_path: Optional[str] = config_path_option,
         config_section: Optional[str] = config_section_option,
@@ -144,10 +130,10 @@ def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR
         export_format: str = export_format_option,
         export_output: Optional[str] = export_output_option,
         json_output: bool = json_output_option,
-        strict: bool = strict_option,
+        strict: bool = strict_option_value,
     ) -> None:
-        if script and env_prefix:
-            raise typer.BadParameter('--script and --env-prefix are mutually exclusive.')
+        if surface and env_prefix:
+            raise typer.BadParameter('--surface and --env-prefix are mutually exclusive.')
         if template and export:
             raise typer.BadParameter('--template and --export are mutually exclusive.')
         if template and json_output:
@@ -155,8 +141,11 @@ def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR
         if export and json_output:
             raise typer.BadParameter('--json cannot be used with --export.')
         prefix = env_prefix
-        if prefix is None and script:
-            prefix = env_prefix_from_path(Path(script).expanduser())
+        if prefix is None and surface:
+            try:
+                prefix = surfaces.resolve_surface_env_prefix(surface)
+            except ValueError as exc:
+                raise typer.BadParameter(str(exc)) from exc
         if prefix is None:
             prefix = default_env_prefix()
         if export:
@@ -171,15 +160,12 @@ def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR
             fmt = template_format.strip().lower()
             if fmt not in TEMPLATE_FORMATS:
                 raise typer.BadParameter(f'Invalid template format: {template_format}')
-            template_values: Dict[str, Any] = {}
-            script_path = None
-            if script:
-                script_path = Path(script).expanduser()
+            template_values: Dict[str, object] = {}
+            if surface:
                 try:
-                    app_obj = scripts.load_script_app(script_path)
-                    command = scripts.select_command(app_obj, command_name)
-                    template_values = scripts.template_values_from_command(
-                        command,
+                    template_values = surfaces.template_values_from_surface(
+                        surface,
+                        command_name=command_name,
                         ignore_keys=('config_path', 'config_section', 'log_json'),
                     )
                 except ValueError as exc:
@@ -190,14 +176,14 @@ def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR
                 else:
                     template_values = dict.fromkeys(keys, '')
             if not template_values:
-                raise typer.BadParameter('Template requires --script or --key.')
+                raise typer.BadParameter('Template requires --surface or --key.')
             output_path = template_output or config_path or '-'
             payload = config_ops.render_config_template(
                 template_values,
                 prefix=prefix,
                 config_section=config_section,
                 template_format=fmt,
-                script_path=script_path,
+                surface=surface,
             )
             output_writers.write_plain_output(output_path, payload)
             return
@@ -207,13 +193,11 @@ def register_config_command(doctor: Any, typer: Any) -> None:  # noqa: C901, PLR
             raise typer.BadParameter(exc.message) from exc
         cli_overrides = config_ops.parse_overrides(overrides)
         requested_keys = list(keys or [])
-        if export and not requested_keys and script:
-            script_path = Path(script).expanduser()
+        if export and not requested_keys and surface:
             try:
-                app_obj = scripts.load_script_app(script_path)
-                command = scripts.select_command(app_obj, command_name)
-                requested_keys = scripts.option_names_from_command(
-                    command,
+                requested_keys = surfaces.option_names_from_surface(
+                    surface,
+                    command_name=command_name,
                     ignore_keys=('config_path', 'config_section', 'log_json'),
                 )
             except ValueError as exc:

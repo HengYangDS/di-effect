@@ -1,63 +1,28 @@
 #!/usr/bin/env python
-"""Repair the primary checkout branch invariant after checkout transitions."""
+"""Git post-checkout hook."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-import os
-import shutil
-import subprocess
-import sys
-from pathlib import Path
+import _hook.repo.loading as repo_loading
 
 # ============================================================================
-# Config
-# ============================================================================
-
-PRIMARY_WORKTREE_AUTOFIX_ENV = 'DI_EFFECT_PRIMARY_WORKTREE_AUTOFIX_ACTIVE'
-PRIMARY_WORKTREE_GUARD_MODULE = 'scripts.checks.check_primary_worktree_branch'
-
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-
-def _repo_root() -> Path:
-    """Return the repository root path."""
-    git_executable = shutil.which('git')
-    if not git_executable:
-        return Path.cwd()
-    result = subprocess.run(  # noqa: S603
-        [git_executable, 'rev-parse', '--show-toplevel'],
-        check=False,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
-    )
-    if result.returncode != 0:
-        return Path.cwd()
-    return Path((result.stdout or '').strip() or Path.cwd())
-
-
-# ============================================================================
-# Main
+# Public API
 # ============================================================================
 
 
 def main() -> int:
-    """Repair the primary checkout back to the integration branch when safe."""
-    if os.environ.get(PRIMARY_WORKTREE_AUTOFIX_ENV) == '1':
-        return 0
-    repo_root = _repo_root()
-    result = subprocess.run(  # noqa: S603
-        [sys.executable, '-m', PRIMARY_WORKTREE_GUARD_MODULE, '--repair'],
-        cwd=str(repo_root),
-        check=False,
-    )
-    return int(result.returncode)
+    """Run post-checkout repair with repository import roots available."""
+    repo_loading.ensure_repo_import_paths()
+    from _post_checkout.entrypoint import run_post_checkout_repair
 
+    return int(run_post_checkout_repair())
+
+
+# ============================================================================
+# Entrypoint
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

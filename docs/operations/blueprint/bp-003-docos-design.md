@@ -8,220 +8,243 @@ Date: 2026-04-14
 - **Status**: Active
 - **Last Updated**: 2026-03-27
 
-## 问题定义
+## Problem Statement
 
-### 第一性原理
+### First Principles
 
-文档系统的目标不是“把 Markdown 放进一个目录”，而是同时满足五个不可回避的约束：
+A documentation system is not just "put Markdown into one directory." It must satisfy five
+non-negotiable constraints at the same time:
 
-1. **Truth**：哪些内容是权威事实，哪些只是派生说明。
-1. **Findability**：人和 Agent 都必须能快速定位正确文档。
-1. **Changeability**：代码和流程变化后，文档必须能被系统性追踪与更新。
-1. **Locality**：某些文档必须与其消费者共址，不能为了“整齐”而强制搬走。
-1. **Machine Actionability**：Agent、CI、脚本必须能把文档当作可扫描、可分类、可验证的资产。
+1. **Truth**: distinguish source-of-truth content from derived explanation.
+1. **Findability**: both humans and agents must be able to locate the correct document quickly.
+1. **Changeability**: code and process changes must map to systematic documentation updates.
+1. **Locality**: some documents must stay next to the surface they serve.
+1. **Machine Actionability**: agents, CI, and scripts must be able to scan, classify, and validate
+   documentation as an asset class.
 
-如果缺少其中任何一个约束，文档就会腐化：要么真假混杂，要么找不到，要么更新成本高，要么把 Agent 路径搞断。
+If any of these constraints is missing, documentation decays: truth becomes mixed, search fails,
+updates become expensive, or agent entrypoints break.
 
-### “完整覆盖” 的定义
+### What "Full Coverage" Means
 
-本方案中的“完整覆盖”不是只覆盖 [`docs/`](../../README.md)，而是覆盖 **仓库中全部文档性资产**（排除 `var/` 产出物）：
+In this blueprint, full coverage does not stop at [`docs/`](../../README.md). It covers every
+tracked documentation asset in the repository except `var/` runtime output:
 
-- 人类阅读型文档：`.md`、`.rst`、部分 `.txt`
-- 机器指令型文档：`.yaml`、`.yml`、`.toml`、`.json` 中承担规范/配置/协议说明职责的文件
-- 共址说明文件：`README.md`、模板、运行手册、skill 定义、MCP 配置、OpenSpec proposal/spec
-- 归档与历史文档：ADR/DEC archive、OpenSpec archive、planning archive
-- 门户与索引元数据：registry、taxonomy、contracts、stable paths、redirects、catalog
+- human-facing documents such as `.md`, `.rst`, and selected `.txt` files,
+- machine-facing documents such as `.yaml`, `.yml`, `.toml`, and `.json` files that carry
+  specification, configuration, or protocol meaning,
+- co-located documentation such as `README.md`, templates, runbooks, skills, MCP config, and
+  OpenSpec proposal / spec artifacts,
+- archive and historical documentation such as ADR / DEC archive, OpenSpec archive, and planning
+  archive, and
+- portal and index metadata such as the registry, taxonomy, contracts, stable paths, redirects, and
+  catalog.
 
-`var/` 明确排除，因为它是运行产物与证据区，不是设计输入，也不是长期知识载体。
+`var/` is explicitly excluded because it is runtime output and evidence storage, not design input or
+long-term knowledge truth.
 
-### 当前设计的根本缺陷
+### Fundamental Gaps in the Current Design
 
-本蓝图的方向是对的，但仍然有三个本质缺口：
+The current direction is correct, but three essential gaps remain:
 
-1. **它是以 [`docs/`](../../README.md) 为边界的 docs-only 设计，不是 repo-wide 设计**。
-1. **它把 Agent 当作附属读者，而不是一等消费者**。
-1. **它试图用单一物理目录解决全部问题，忽略了“共址文档”的必要性**。
+1. It is still a docs-only design bounded by [`docs/`](../../README.md), not a true repo-wide
+   design.
+1. It treats agents as secondary readers instead of first-class consumers.
+1. It tries to solve all documentation problems through one physical directory and therefore ignores
+   the necessity of co-located documentation.
 
-因此，完美的 DocOS 不应等价于“把所有文档都搬进 [`docs/`](../../README.md)”，而应等价于：
+A correct DocOS should not mean "move every document into [`docs/`](../../README.md)." It should
+mean:
 
-> 用统一控制面治理分布在整个仓库中的文档资产，并通过统一门户、统一目录、统一契约、统一索引向人和 Agent 暴露一个逻辑上完整、物理上允许分布的文档系统。
+> Govern documentation assets distributed across the repository through one control plane and expose
+> a logically complete, physically distributed documentation system through one portal, one catalog,
+> one contract layer, and one index surface.
 
-### 与正式项目文档的关系
+### Relationship to the Formal Reference Surfaces
 
-本文件是**本仓库的落地蓝图**，用于描述该机制如何迁移进入当前仓库。
+This file is the repository-local landing blueprint. It explains how the mechanism lands in this
+repository.
 
-更一般、可跨项目复用的机制定义见：
+More general and reusable definitions live in:
 
-- [`docs/guides/reference/documentation-operating-model.md`](../../guides/reference/documentation-operating-model.md)
-- [`docs/guides/reference/documentation-system-adoption.md`](../../guides/reference/documentation-system-adoption.md)
+1. [`documentation-operating-model.md`][ref-1]
+1. [`documentation-system-adoption.md`][ref-2]
 
-两者关系如下：
+Their division of labor is:
 
-1. [documentation-operating-model.md](../../guides/reference/documentation-operating-model.md)：抽象机制、工具边界、可复用控制面。
-1. [documentation-system-adoption.md](../../guides/reference/documentation-system-adoption.md)：本仓库的正式采用契约与沉淀边界。
-1. 本文件：本仓库如何按该机制完成结构重组与迁移。
-
----
-
-## 文档资产全景（排除 `var/`）
-
-### 资产分区原则
-
-每个文档资产必须同时回答三个问题：
-
-1. **它服务谁**：human / agent / both
-1. **它属于哪类知识**：canonical / co-located / machine / generated / archive
-1. **它的权威等级**：source-of-truth / derived / historical
-
-### 物理资产分区
-
-| 物理分区                                                                                                                                    | 典型内容                                           | 为什么必须保留在原位                              | DocOS 中的角色            |
-| ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------- | ------------------------- |
-| [`docs/`](../../README.md)                                                                                                                  | SSOT、planning、research、blueprint、portal        | 面向人类阅读与集中呈现                            | **Canonical hub**         |
-| [`rules/`](../../../rules/README.md)                                                                                                        | Agent 入口、执行协议、工程准则                     | Agent 必须稳定直达，且与仓库根语义强绑定          | **Operational authority** |
-| [`skills/`](../../../skills/README.md)                                                                                                      | `SKILL.md`、`references/`、`agents/interface.yaml` | skill 包是可分发能力单元，说明必须与 skill 共址   | **Capability docs**       |
-| [`openspec/specs/`](../../../openspec/specs/README.md) + [`openspec/changes/`](../../../openspec/changes/README.md)                         | `specs/`、`changes/`、archive                      | OpenSpec 本身就是规范资产，不应被 portal 重组破坏 | **Spec/change corpus**    |
-| [`tools/`](../../../tools/README.md)                                                                                                        | 各工具 README、接入说明                            | 工具文档与工具资产共址最合理                      | **Tool-local docs**       |
-| [`packages/`](../../../packages/)                                                                                                           | 每个 package README 与设计说明                     | 包级文档要紧贴代码边界                            | **Package docs**          |
-| [`examples/`](../../../examples/README.md)                                                                                                  | 示例说明、实验说明                                 | 示例与代码样例必须同域维护                        | **Example docs**          |
-| [README](../../../README.md) / [`.github/`](../../../.github/) / [`.gitlab/`](../../../.gitlab/) / [`.config/`](../../../.config/README.md) | README、PR/MR 模板、policy 配置说明                | 它们直接驱动协作流程和自动化                      | **Governance surface**    |
-
-### 关键结论
-
-1. **逻辑集中** 不等于 **物理集中**。
-1. [`docs/`](../../README.md) 应该是统一门户和规范中心，但不是所有文档的唯一存放地。
-1. 非 [`docs/`](../../README.md) 文档必须通过 registry 和 portal 被“逻辑纳管”，而不是被“强制搬家”。
-1. 任何会破坏 Agent 直达路径的重组，都不是正确设计。
+1. `documentation-operating-model.md`: reusable mechanism, tooling boundary, and control-plane
+   model.
+1. `documentation-system-adoption.md`: formal adoption contract and stabilization boundary for this
+   repository.
+1. This blueprint: how this repository performs the actual restructuring and migration.
 
 ---
 
-## 理论与框架栈
+## Documentation Asset Panorama (Excluding `var/`)
 
-### Diátaxis：解决“文档按什么需求组织”
+### Partitioning Principle
 
-[Diátaxis](https://diataxis.fr/) 仍然是本方案的基础，因为它解决的是**用户意图分类**问题，而不是物理文件布局问题。
+Every documentation asset must answer three questions:
 
-四种类型保持不变：
+1. Who does it serve: human, agent, or both?
+1. What knowledge class does it belong to: canonical, co-located, machine, generated, or archive?
+1. What authority level does it hold: source-of-truth, derived, or historical?
 
-- `tutorial`：学习导向
-- `how-to`：任务导向
-- `reference`：事实导向
-- `explanation`：理解导向
+### Physical Zones
 
-但 Diátaxis 只解决了一半问题。本项目还需要另外三层现代化框架能力。
+| Physical Zone                                                                                                           | Typical Content                                             | Why It Must Stay In Place                                                             | DocOS Role            |
+| ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------- |
+| [`docs/`](../../README.md)                                                                                              | SSOT, planning, research, blueprint, portal                 | central human-facing presentation                                                     | canonical hub         |
+| [`rules/`](../../../rules/README.md)                                                                                    | agent entrypoints, execution protocol, engineering rules    | agents need a stable direct path tied to repo-root semantics                          | operational authority |
+| [`skills/`](../../../skills/README.md)                                                                                  | `SKILL.md`, `references/`, `skills/*/agents/interface.yaml` | skill packages are distributable capability units and must stay co-located            | capability docs       |
+| [`openspec/specs/`](../../../openspec/specs/README.md) and [`openspec/changes/`](../../../openspec/changes/README.md)   | live specs, changes, archive                                | OpenSpec is itself a specification asset and must not be broken by portal reshuffling | spec/change corpus    |
+| [`tools/`](../../../tools/README.md)                                                                                    | tool READMEs and integration notes                          | tool documentation belongs next to the tool surface                                   | tool-local docs       |
+| [`packages/`](../../../packages/)                                                                                       | package READMEs and package-local design notes              | package documentation must stay near code boundaries                                  | package docs          |
+| [`examples/`](../../../examples/README.md)                                                                              | learning guides and experiment notes                        | examples and example code must be maintained together                                 | example docs          |
+| root README, [`.github/`](../../../.github/), [`.gitlab/`](../../../.gitlab/), [`.config/`](../../../.config/README.md) | README, PR / MR templates, policy config documentation      | these surfaces directly drive collaboration and automation                            | governance surface    |
 
-### Content Catalog：解决“仓库分布式文档如何统一治理”
+### Key Conclusions
 
-DocOS 需要借鉴 **Backstage TechDocs / 内容目录（content catalog）** 的思路：
-
-- 文档可以分布在多个物理区域
-- 但所有文档都必须进入统一 catalog
-- catalog 决定门户导航、所有权、生命周期、验证规则、搜索权重
-
-换言之，**catalog 是控制面，目录树只是存储面**。
-
-### Docs-as-Code：解决“变更如何进入 CI 门禁”
-
-需要保留现有 `Sphinx + MyST + checks + pytest + OpenSpec` 的 docs-as-code 优势：
-
-- 文档跟代码一起变更
-- 文档在 CI 中被校验
-- 文档状态可追踪、可 review、可归档
-
-### Stable Paths：解决“Agent 和自动化不能被重构打断”
-
-这是现有设计中最欠缺的一层，也是本项目必须新增的第一原则：
-
-- 对人类可以用 redirect
-- 对 Agent 不够，**Agent 依赖真实文件路径**
-- 因此必须定义稳定入口路径集合，禁止随意移动
-
-稳定路径优先级高于目录整洁性。
-
-### 渲染框架选型
-
-**推荐：继续使用 `Sphinx + MyST` 作为渲染层，不切换框架；同时引入 catalog 思想。**
-
-理由：
-
-1. 项目已有 Sphinx，切换到 Docusaurus/Antora 的收益不足以覆盖迁移成本。
-1. Sphinx 对 API autodoc、交叉引用、构建门禁最成熟。
-1. 真正缺的不是新的站点框架，而是 repo-wide catalog、stable paths、sidecar metadata、agent manifest。
-
-未来如果需要多版本、多站点、多仓库聚合，可以在 catalog 层借鉴 Antora 组件模型，但当前不需要为了“现代化”而替换渲染引擎。
-
-### 包级复用优先于脚本堆积
-
-为了让 DocOS 能力可跨项目复用，仓库必须坚持以下实现边界：
-
-1. **可复用控制面逻辑先进入 package**，再由脚本调用。
-1. **脚本只做 orchestration**，不承载唯一业务语义。
-1. **第三方成熟能力优先**，package 只做 glue layer，而不是重写 lint/schema/render/catalog 平台。
-
-在本仓库中，这意味着：
-
-- `di_effect_tooling.docs.*` 承载可复用 DocOS 路径、控制面、rollout planning 等能力；
-- [`scripts/run/run_docos_rollout.py`](../../../scripts/run/run_docos_rollout.py) 一类入口只负责
-  repo-local 批次编排；
-- 未来其他仓库应优先复用 package 模块，而不是复制脚本。
+1. Logical centralization is not the same as physical centralization.
+1. [`docs/`](../../README.md) should be the unified portal and specification center, but not the
+   only place where documents may live.
+1. Non-`docs/` documents must be governed logically through the registry and portal, not forced into
+   relocation.
+1. Any restructure that breaks direct agent entrypaths is incorrect by design.
 
 ---
 
-## 用户模型：人类与 Agent 并列
+## Framework Stack
 
-### 四类一等用户
+### Diataxis: Organize by User Intent
 
-1. **使用者**：集成和使用 `di-effect` 的开发者
-1. **贡献者**：修改代码、文档、测试的工程成员
-1. **运维者**：维护 CI/CD、控制面、运行时环境的人
-1. **AI Agent**：执行阅读、修改、验证、协调任务的自动化主体
+[Diataxis](https://diataxis.fr/) remains the foundation because it solves user-intent classification
+rather than physical file layout:
 
-### Agent 不是“特殊说明页”，而是系统消费者
+- `tutorial`: learning-oriented
+- `how-to`: task-oriented
+- `reference`: fact-oriented
+- `explanation`: understanding-oriented
 
-Agent 需要的不是“更多散文”，而是：
+Diataxis solves only part of the problem. This repository also needs three additional layers.
 
-- 稳定入口
-- 机器可解析目录
-- 权威顺序
-- 文档与代码的影响映射
-- 对 YAML/TOML/JSON 类 machine docs 的一致分类
+### Content Catalog: Govern Distributed Documentation
 
-因此，DocOS 必须同时提供：
+DocOS needs a content-catalog model inspired by systems such as Backstage TechDocs:
 
-- **Human Portal**：给人浏览
-- **Agent Manifest**：给 Agent/脚本消费
-- **Stable Path Contract**：给自动化保底
+1. documents may stay in multiple physical areas,
+1. all governed documents must enter one catalog,
+1. the catalog drives portal navigation, ownership, lifecycle rules, validation, and search weight.
 
-### Agent 友好约束
+The catalog is the control plane; directory trees are storage.
 
-1. [`rules/agents/agents.md`](../../../rules/agents/agents.md)、[`rules/guidelines.md`](../../../rules/guidelines.md)、关键 SSOT/Runbook 路径必须进入稳定路径名单。
-1. 任何 redirect 不能替代 Agent 真实入口；需要真实文件仍然存在，或提供真实兼容 shim。
-1. 非 Markdown 的 machine docs 必须有 sidecar 或 registry 元数据，不能成为盲区。
-1. 门户导航、registry、checks 必须能覆盖 [`docs/`](../../README.md) 外的文档。
+### Docs-as-Code: Bring Documentation Into CI
+
+The current `Sphinx + MyST + checks + pytest + OpenSpec` strengths must be preserved:
+
+1. documents change with code,
+1. documents are validated in CI,
+1. document status is traceable, reviewable, and archivable.
+
+### Stable Paths: Protect Agents and Automation
+
+This is the missing first-principles layer in the current design:
+
+1. redirects may help humans,
+1. redirects are not enough for agents because agents depend on real file paths,
+1. therefore the repository must declare a stable-path set that cannot be moved casually.
+
+Stable-path discipline has higher priority than directory neatness.
+
+### Rendering Framework Decision
+
+Recommendation: keep `Sphinx + MyST` as the rendering layer and introduce the catalog model instead
+of switching frameworks.
+
+Reasoning:
+
+1. the repository already uses Sphinx, and the migration cost to Docusaurus or Antora is not
+   justified,
+1. Sphinx remains strongest for API autodoc, cross-references, and build gates, and
+1. the missing capability is not a new site engine but a repo-wide catalog, stable-path contract,
+   sidecar metadata, and agent manifest.
+
+### Reusable Packages Before Script Piles
+
+To make DocOS reusable across repositories, the implementation boundary must stay clear:
+
+1. reusable control-plane logic belongs in packages first and scripts second,
+1. scripts provide orchestration and operator UX only, and
+1. mature third-party capabilities should be reused instead of reimplemented.
+
+In this repository that means:
+
+- `di_effect_tooling.docs.*` owns reusable DocOS logic,
+- repository-local command-plane entries orchestrate batches and operator workflow, and
+- repo-specific rollout planning, execution, and reporting must converge into package code rather
+  than accumulate as wrapper-only semantics.
 
 ---
 
-## Repo-Wide DocOS 架构
+## User Model: Humans and Agents as Peers
 
-### 三层架构
+### Four First-Class Users
+
+1. users who integrate and consume `di-effect`,
+1. contributors who change code, docs, and tests,
+1. operators who maintain CI, the control plane, and runtime environments, and
+1. AI agents that read, modify, validate, and coordinate.
+
+### Agents Are System Consumers, Not a Special Appendix
+
+Agents do not need more prose. They need:
+
+1. stable entrypoints,
+1. machine-readable catalogs,
+1. authority order,
+1. impact mapping between code and documentation, and
+1. consistent classification for YAML/TOML/JSON machine documents.
+
+Therefore DocOS must provide three explicit outputs:
+
+1. a human portal,
+1. an agent manifest, and
+1. a stable-path contract.
+
+### Agent-Friendly Constraints
+
+1. [`rules/agents/agents.md`](../../../rules/agents/agents.md),
+   [`rules/guidelines.md`](../../../rules/guidelines.md), and critical SSOT / runbook paths must be
+   on the stable-path list.
+1. Redirects do not count as compatibility for agent entrypoints; either the real file stays in
+   place or a real compatibility layer exists.
+1. Non-Markdown machine docs must have sidecar or registry metadata.
+1. Portal navigation, registry, and checks must cover documentation outside
+   [`docs/`](../../README.md).
+
+---
+
+## Repo-Wide DocOS Architecture
+
+### Three Main Layers
 
 ```text
-Experience Plane（体验层）
-  - Sphinx Portal
-  - 搜索、导航、landing pages、cross-links
-  - 面向 human first，但可导出 machine index
+Experience Plane
+  - Sphinx portal
+  - search, navigation, landing pages, cross-links
+  - human-first, but exportable as machine index
 
-Control Plane（控制层）
+Control Plane
   - registry.toml
   - taxonomy.toml
   - contracts.toml
   - stable_paths.toml
   - redirects.toml
   - collections.toml
-  - catalog.json（生成）
-  - checks / reports / freshness / impact analysis
+  - catalog.json (generated)
+  - checks, reports, freshness, impact analysis
 
-Storage Plane（存储层）
+Storage Plane
   - docs/
   - rules/
   - skills/
@@ -229,95 +252,97 @@ Storage Plane（存储层）
   - tools/
   - packages/
   - examples/
-  - root templates / config docs
+  - root templates and config docs
 ```
 
-为避免 `tooling` 再次变成大杂烩，本仓库落地时还必须增加一个 **package implementation layer**：
+To keep tooling from becoming an undifferentiated pile, one more layer is required for the landing:
 
 ```text
-Reusable Package Layer（可复用实现层）
-  - di_effect_tooling.docs.paths
-  - di_effect_tooling.docs.control_plane
-  - di_effect_tooling.docs.rollout
-  - future: catalog / contracts / integration slices
+Reusable Package Layer
+  - di_effect_tooling.docs.runtime.paths
+  - di_effect_tooling.docs.docos.control_plane
+  - di_effect_tooling.docs.docos.rollout.planning
+  - di_effect_tooling.docs.docos.rollout.control
+  - future catalog, contract, and integration slices
 ```
 
-边界要求：
+Boundary rule:
 
-- package 层负责复用抽象；
-- script 层负责批次执行与 operator UX；
-- 文档层负责规范和采用契约；
-- 不允许把全部逻辑继续堆回 [`scripts/`](../../../scripts/README.md) 或无边界堆进 `tooling`。
+1. packages own reusable abstractions,
+1. scripts own batch execution and operator UX,
+1. docs own normative contracts, and
+1. implementation must not collapse back into script piles or an unbounded `tooling` surface.
 
-### 仓库控制面与运行面的关系
+### Relationship to Adjacent Planes
 
-除了 DocOS 三层架构，本仓库还存在两个必须显式接入的邻接平面：
+DocOS is not the only plane in the repository. Two adjacent planes must remain explicit:
 
-| 平面                        | 当前仓库中的角色                         | 与 DocOS 的接口                                                         |
-| --------------------------- | ---------------------------------------- | ----------------------------------------------------------------------- |
-| work-tracking control plane | YouTrack 单主控，GitLab 协作/镜像/交付面 | 负责任务状态、责任归属、review/cutover 流程；DocOS 只记录契约与可发现性 |
-| run plane                   | Docker-first 运行、worker、CI、验证脚本  | 负责可执行证明；DocOS 只登记入口、规则、证据位置                        |
+| Plane                       | Role in This Repository                                              | Interface to DocOS                                                                                           |
+| --------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| work-tracking control plane | repo-local control-plane authority with GitLab projection / delivery | owns task state, responsibility, and cutover / review flow; DocOS records contracts and discoverability only |
+| run plane                   | Docker-first runtime, workers, CI, validation scripts                | owns executable proof; DocOS records entrypoints, rules, and evidence locations                              |
 
-因此完整闭环应当是：
+A complete loop therefore looks like this:
 
-1. **OpenSpec** 定义 change intent / delta / design / tasks；
-1. **DocOS** 定义知识资产分类、稳定路径、目录、治理门禁；
-1. **YouTrack/GitLab** 定义交付推进、状态与协作边界；
-1. **Docker/CI/runtime** 定义运行验证与执行证据。
+1. OpenSpec defines change intent, deltas, design, and tasks.
+1. DocOS governs knowledge classification, stable paths, catalog, and documentation gates.
+1. `control_plane` and GitLab projection govern delivery flow, state, and collaboration boundaries.
+1. Docker / CI / runtime govern execution proof and evidence.
 
-这四者必须串联，但不能互相吞并。
+These four surfaces must compose cleanly without swallowing each other.
 
-### 逻辑域（Logical Domains）
+### Logical Domains
 
-逻辑域用于导航与治理，不要求与物理路径一一对应。
+Logical domains are for navigation and governance, not for one-to-one mapping to physical paths.
 
-| logical domain | 主要内容                                                | 典型物理来源                                                                                                                                     |
-| -------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `onboarding`   | 新人入门、安装、快速开始、贡献                          | [`docs/`](../../README.md), 根 [README](../../../README.md)                                                                                      |
-| `architecture` | 核心架构、DSL、类型系统、生命周期                       | [`docs/architecture/`](../../architecture/)                                                                                                      |
-| `guides`       | 使用/运维/how-to                                        | [`docs/guides/`](../../guides/), [`tools/`](../../../tools/README.md)                                                                            |
-| `reference`    | 术语、命令、API、runbook 索引                           | [`docs/`](../../README.md), [`packages/`](../../../packages/), [`tools/`](../../../tools/README.md)                                              |
-| `decisions`    | ADR、DEC                                                | [`docs/adr/`](../../adr/README.md), [`docs/dec/`](../../dec/README.md)                                                                           |
-| `planning`     | roadmap、program、迁移计划                              | [`docs/planning/`](../../planning/README.md)                                                                                                     |
-| `operations`   | CI、control plane、runtime、蓝图                        | [`docs/`](../../README.md), [`docs/operations/blueprint/`](./README.md)                                                                          |
-| `research`     | 外部研究与评估                                          | [`docs/studies/`](../../studies/)                                                                                                                |
-| `agentic`      | Agent 协议、MCP、协同、workspace                        | [`rules/`](../../../rules/README.md), [`tools/mcp/`](../../../tools/mcp/README.md), [`docs/`](../../README.md)                                   |
-| `governance`   | 规范、模板、policy、贡献边界                            | [`rules/`](../../../rules/README.md), [`.github/`](../../../.github/), [`.gitlab/`](../../../.gitlab/), [`.config/`](../../../.config/README.md) |
-| `packages`     | 包级 README 与 API surface 说明                         | [`packages/`](../../../packages/) 下的 `*/README.md`                                                                                             |
-| `examples`     | 示例导览、实验说明                                      | [`examples/`](../../../examples/README.md)                                                                                                       |
-| `specs`        | OpenSpec capability-local specs、proposal、archive 索引 | [`openspec/`](../../../openspec/)                                                                                                                |
+| Logical Domain | Main Content                                          | Typical Physical Sources                                                                                                                         |
+| -------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `onboarding`   | getting started, install, contribution                | [`docs/`](../../README.md), root [README](../../../README.md)                                                                                    |
+| `architecture` | core architecture, DSL, type system, lifecycle        | [`docs/architecture/`](../../architecture/)                                                                                                      |
+| `guides`       | how-to, usage, operations guidance                    | [`docs/guides/`](../../guides/), [`tools/`](../../../tools/README.md)                                                                            |
+| `reference`    | glossary, commands, API, runbook indices              | [`docs/`](../../README.md), [`packages/`](../../../packages/), [`tools/`](../../../tools/README.md)                                              |
+| `decisions`    | ADR and DEC                                           | [`docs/adr/`](../../adr/README.md), [`docs/dec/`](../../dec/README.md)                                                                           |
+| `planning`     | roadmap, program, migration plan                      | [`docs/planning/`](../../planning/README.md)                                                                                                     |
+| `operations`   | CI, control plane, runtime, blueprint                 | [`docs/`](../../README.md), [`docs/operations/blueprint/`](./README.md)                                                                          |
+| `research`     | external study and evaluation                         | [`docs/studies/`](../../studies/)                                                                                                                |
+| `agentic`      | agent protocol, MCP, coordination, workspace          | [`rules/`](../../../rules/README.md), [`tools/mcp/`](../../../tools/mcp/README.md), [`docs/`](../../README.md)                                   |
+| `governance`   | policy, templates, contribution boundaries            | [`rules/`](../../../rules/README.md), [`.github/`](../../../.github/), [`.gitlab/`](../../../.gitlab/), [`.config/`](../../../.config/README.md) |
+| `packages`     | package READMEs and package-surface notes             | `packages/*/README.md`                                                                                                                           |
+| `examples`     | example navigation and experiment notes               | [`examples/`](../../../examples/README.md)                                                                                                       |
+| `specs`        | OpenSpec capability specs, proposals, archive indices | [`openspec/`](../../../openspec/)                                                                                                                |
 
-### 文档类型（Knowledge Classes）
+### Knowledge Classes
 
-除 Diátaxis 外，每个资产还要标记其知识类别：
+Beyond Diataxis, every asset also needs a knowledge-class label.
 
-| knowledge class | 含义                    | 典型例子                                                                                                                                                                                                                     |
-| --------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `canonical`     | 项目级权威说明          | `docs/**`、核心架构文档                                                                                                                                                                                                      |
-| `co_located`    | 必须贴近消费者的说明    | [`rules/`](../../../rules/README.md), [`skills/`](../../../skills/README.md), [`packages/`](../../../packages/) 下的 `*/README.md`                                                                                           |
-| `machine`       | 机器直接消费的规范/配置 | [Skills Index](../../../skills/README.md) 中各 skill 的 [`interface.yaml`](../../../skills/di-effect-ssot-doc-governance/agents/interface.yaml)；[`assembly.toml`](../../../.config/tooling/mcp/assembly.toml) 等 MCP config |
-| `generated`     | 自动生成、不可手工编辑  | API docs、catalog.json                                                                                                                                                                                                       |
-| `historical`    | 归档、审计、历史资料    | OpenSpec archive、ADR archive                                                                                                                                                                                                |
+| Knowledge Class | Meaning                                             | Typical Example                                                                                          |
+| --------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `canonical`     | project-level authority                             | `docs/**`, core architecture docs                                                                        |
+| `co_located`    | explanations that must live next to their consumers | [`rules/`](../../../rules/README.md), [`skills/`](../../../skills/README.md), package READMEs            |
+| `machine`       | machine-consumed specification or configuration     | skill `interface.yaml`, MCP config such as [`assembly.toml`](../../../.config/tooling/mcp/assembly.toml) |
+| `generated`     | auto-generated and not hand-edited                  | API docs, `catalog.json`                                                                                 |
+| `historical`    | archive, audit, historical material                 | OpenSpec archive, ADR archive                                                                            |
 
-### “三重身份”模型
+### Triple-Identity Model
 
-每个文档资产在 DocOS 中必须有三重身份：
+Every documentation asset must have three identities in DocOS:
 
-1. **物理身份**：真实路径在哪里。
-1. **逻辑身份**：属于哪个 domain / 哪种 doc type / 哪种 knowledge class。
-1. **治理身份**：权威级别、生命周期、owner、验证规则、稳定路径要求是什么。
+1. physical identity: its real path,
+1. logical identity: domain, doc type, and knowledge class, and
+1. governance identity: authority, lifecycle, owner, validation rule, and stable-path requirement.
 
-这三重身份缺一不可。只有这样，DocOS 才能同时支持物理分布和逻辑统一。
+All three identities are required if DocOS is to support distributed storage with unified logic.
 
 ---
 
-## 控制面设计
+## Control-Plane Design
 
-### Registry：单一文档目录
+### Registry: One Documentation Catalog
 
-[`docs/_meta/registry.toml`](../../_meta/registry.toml) 不再只记录 [`docs/`](../../README.md)，而记录**整个仓库的文档资产**。
+[`docs/_meta/registry.toml`](../../_meta/registry.toml) should no longer list only
+[`docs/`](../../README.md). It should list governed documentation assets across the repository.
 
-建议字段：
+Recommended fields:
 
 ```toml
 [[doc]]
@@ -338,71 +363,71 @@ render = true
 last_updated = "2026-03-22"
 ```
 
-关键点：
+Key rules:
 
-- `path` 是真实 repo 路径，不允许只登记虚拟路径。
-- `portal=true` 表示进入站点导航，不等于文件必须位于 [`docs/`](../../README.md)。
-- `stable_path=true` 表示路径重构受严格约束。
-- `render=false` 可用于 machine docs 或仅索引不渲染的配置文件。
+1. `path` must be the real repository path.
+1. `portal=true` means the document enters site navigation; it does not mean the file must live in
+   [`docs/`](../../README.md).
+1. `stable_path=true` means path changes require explicit compatibility handling.
+1. `render=false` is valid for machine docs or index-only surfaces.
 
-### Metadata：frontmatter 与 sidecar 并存
+### Metadata: Frontmatter and Sidecars Together
 
-不是所有文档都适合内嵌 frontmatter。
+Not every asset should carry inline frontmatter.
 
-| 资产类型                                          | 元数据方式                                      |
-| ------------------------------------------------- | ----------------------------------------------- |
-| `.md` / `.rst` 人类文档                           | frontmatter 或标准头部                          |
-| `.yaml` / `.yml` / `.toml` / `.json` machine docs | sidecar：`<file>.docmeta.toml` 或 registry-only |
-| generated 文档                                    | 生成器写入 registry + provenance                |
-| archive 文档                                      | registry 最小字段 + historical 标记             |
+| Asset Type                                        | Metadata Strategy                                               |
+| ------------------------------------------------- | --------------------------------------------------------------- |
+| `.md` / `.rst` human documents                    | frontmatter or a standard header block                          |
+| `.yaml` / `.yml` / `.toml` / `.json` machine docs | sidecar such as `<file>.docmeta.toml` or registry-only metadata |
+| generated documents                               | generator writes registry entries plus provenance               |
+| archive documents                                 | minimal registry fields plus historical marker                  |
 
 ### Control Objects
 
-除现有 [`registry.toml`](../../_meta/registry.toml)、[`contracts.toml`](../../_meta/contracts.toml)、
-[`taxonomy.toml`](../../_meta/taxonomy.toml)、[`redirects.toml`](../../_meta/redirects.toml) 外，
-补齐以下控制对象：
+In addition to the existing registry, contracts, taxonomy, and redirects, DocOS needs:
 
-- [`stable_paths.toml`](../../_meta/stable_paths.toml)：声明 Agent/CI/外部引用不可轻易变更的路径
-- [`collections.toml`](../../_meta/collections.toml)：定义 portal collections 与导航分组
-- [`catalog.json`](../../_meta/catalog.json)：由 CI 生成，供搜索、Agent、脚本消费
-- [`ownership.toml`](../../_meta/ownership.toml)：将文档域映射到 owner / review cadence
-- `provenance.toml`：generated 文档与其源文件映射
+1. [`stable_paths.toml`](../../_meta/stable_paths.toml) for paths that agents, CI, and external
+   references must not lose,
+1. [`collections.toml`](../../_meta/collections.toml) for portal collections and grouped navigation,
+1. [`catalog.json`](../../_meta/catalog.json) generated for search, agents, and scripts,
+1. [`ownership.toml`](../../_meta/ownership.toml) for owner and review-cadence mapping, and
+1. provenance mapping for generated documents.
 
-### Stable Paths Contract
+### Stable-Path Contract
 
-稳定路径契约至少覆盖以下资产：
+The stable-path set must include at least:
 
-- [`rules/agents/agents.md`](../../../rules/agents/agents.md)
-- [`rules/agents/autonomy.md`](../../../rules/agents/autonomy.md)
-- [`rules/agents/coordination.md`](../../../rules/agents/coordination.md)
-- [`rules/guidelines.md`](../../../rules/guidelines.md)
-- [`docs/README.md`](../../README.md)（若未来迁移，必须保留兼容入口）
-- 关键 [runbook registry](../../guides/reference/runbook-registry.md)、[repo layout](../../guides/reference/repo-layout.md)、[autonomous execution](../../guides/reference/autonomous-execution.md) 文档
-- [OpenSpec Specs](../../../openspec/specs/README.md) 中各 capability 的 `spec.md`（对应 `openspec/specs/*/spec.md`）
-- [`openspec/changes/template.md`](../../../openspec/changes/template.md)
-- [Skills Index](../../../skills/README.md) 中各 skill 的 [`interface.yaml`](../../../skills/di-effect-ssot-doc-governance/agents/interface.yaml)（对应 `skills/*/agents/interface.yaml`）
+1. [`rules/agents/agents.md`](../../../rules/agents/agents.md)
+1. [`rules/agents/autonomy.md`](../../../rules/agents/autonomy.md)
+1. [`rules/agents/coordination.md`](../../../rules/agents/coordination.md)
+1. [`rules/guidelines.md`](../../../rules/guidelines.md)
+1. [`docs/README.md`](../../README.md), with compatibility preserved if it ever moves
+1. key runbook, repo-layout, and autonomous-execution reference documents
+1. every OpenSpec capability `spec.md` under [`openspec/specs/`](../../../openspec/specs/README.md)
+1. [`openspec/changes/template.md`](../../../openspec/changes/template.md)
+1. skill interfaces under `skills/*/agents/interface.yaml`
 
-原则：
+Rules:
 
-1. 稳定路径默认不能直接删除或改名。
-1. 如必须迁移，先新增兼容层，再迁移消费者，再删除旧路径。
-1. 对 Agent 入口文档，redirect 不构成兼容；必须保留真实文件可读取。
+1. stable paths must not be renamed or deleted casually,
+1. if migration is unavoidable, add compatibility first and migrate consumers second, and
+1. redirects alone are not enough for agent entrypoints.
 
 ---
 
-## 契约与生命周期
+## Contracts and Lifecycle
 
-### 契约分级（按资产类别，不只按目录）
+### Contract Levels
 
-| 级别            | 适用对象                                                        | 最低要求                                                          | 违规后果          |
-| --------------- | --------------------------------------------------------------- | ----------------------------------------------------------------- | ----------------- |
-| `L1-strict`     | 核心 canonical docs、ADR/DEC、Agent entrypoints、OpenSpec specs | 完整元数据、owner、review_after、stable path、anchors、uniqueness | 阻断合并          |
-| `L2-standard`   | guides、operations、package/tool READMEs、portal docs           | 元数据、registry、naming、freshness                               | 阻断合并          |
-| `L3-light`      | research、examples、辅助说明                                    | 标题、last_updated、registry                                      | 警告 + 自动 issue |
-| `L4-machine`    | YAML/TOML/JSON machine docs                                     | registry/sidecar、schema 校验、consumer 声明                      | 阻断合并          |
-| `L5-historical` | archive、历史 planning、superseded docs                         | historical 标记、来源、不可编辑策略                               | 只允许受控更新    |
+| Level           | Applies To                                                        | Minimum Requirement                                                        | Consequence of Violation |
+| --------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------ |
+| `L1-strict`     | core canonical docs, ADR / DEC, agent entrypoints, OpenSpec specs | complete metadata, owner, review cadence, stable path, anchors, uniqueness | block merge              |
+| `L2-standard`   | guides, operations, package/tool READMEs, portal docs             | metadata, registry entry, naming, freshness                                | block merge              |
+| `L3-light`      | research, examples, supporting notes                              | title, last-updated, registry entry                                        | warning plus auto-issue  |
+| `L4-machine`    | YAML/TOML/JSON machine docs                                       | registry or sidecar metadata, schema validation, declared consumers        | block merge              |
+| `L5-historical` | archive, superseded planning, historical docs                     | historical marker, provenance, controlled update rules                     | controlled updates only  |
 
-### 生命周期
+### Lifecycle
 
 ```text
 draft -> active -> stale -> archived
@@ -411,239 +436,114 @@ draft -> active -> stale -> archived
           └-> deprecated
 ```
 
-- `draft`：新建中，未进入正式引用
-- `active`：当前有效
-- `stale`：过 review_after 未更新
-- `deprecated`：仍可读，但已有替代入口
-- `superseded`：被新规范替代
-- `archived`：只读历史
+Definitions:
 
-### Archive 原则
+1. `draft`: created but not yet part of the formal reference path.
+1. `active`: valid.
+1. `stale`: beyond `review_after` without update.
+1. `deprecated`: still readable but already replaced.
+1. `superseded`: replaced by a newer authority.
+1. `archived`: read-only historical material.
 
-archive 不是垃圾桶，而是受控历史层：
+### Archive Principle
 
-- 必须保留 provenance
-- 必须说明为何归档
-- 不能继续充当权威入口
-- portal 默认弱化展示，但 catalog 必须仍可检索
+Archive is not a junk drawer. It is a governed historical layer:
+
+1. provenance must remain,
+1. the archive reason must remain explicit,
+1. archived documents must no longer act as active authority, and
+1. the portal may down-rank them while the catalog still keeps them searchable.
 
 ---
 
-## 自动化与门禁
+## Automation and Gates
 
 ### Repo-Wide Checks
 
-现有 `check_doc_*` 需要从 [`docs/`](../../README.md) 扩展为 **repo-wide doc governance**：
+Existing `check_doc_*` coverage must expand from [`docs/`](../../README.md) into repo-wide DocOS
+governance:
 
-- [`check_doc_registry.py`](../../../scripts/checks/check_doc_registry.py)：所有受管资产都必须进入 registry
-- [`check_doc_contracts.py`](../../../scripts/checks/check_doc_contracts.py)：按 L1-L5 校验字段和状态
-- [`check_doc_naming.py`](../../../scripts/checks/check_doc_naming.py)：不同 zone 采用不同命名规则，但统一由 taxonomy 驱动
-- [`check_doc_freshness.py`](../../../scripts/checks/check_doc_freshness.py)：按 owner/review cadence 追踪 stale
-- [`check_doc_anchors.py`](../../../scripts/checks/check_doc_anchors.py)：对 render=true 的文档校验链接
-- [`check_doc_size.py`](../../../scripts/checks/check_doc_size.py)：只对 human docs 做大小约束，不对 machine docs 生硬套用
+1. registry validation: all governed assets must appear in the registry,
+1. contract validation: enforce required fields by level,
+1. naming validation: zone-aware naming under one taxonomy,
+1. freshness validation: track stale documents by owner and review cadence,
+1. anchor validation: validate renderable documents,
+1. size validation: apply human-document size rules without forcing them onto machine docs.
 
-### 新增检查
+### New Checks
 
-- `check_doc_stable_paths`：禁止破坏稳定路径契约
-- [`check_doc_sidecars.py`](../../../scripts/checks/check_doc_sidecars.py)：machine docs 缺 sidecar / registry 元数据时报错
-- `check_doc_catalog_sync`：portal navigation 与 registry 不一致时报错
-- `check_doc_zone_rules`：例如 [`rules/`](../../../rules/README.md)、[`skills/`](../../../skills/README.md)、[`openspec/`](../../../openspec/) 的专属契约
-- `check_doc_renderability`：渲染型文档必须能被 Sphinx/MyST 正常纳入
-- [`check_machine_doc_schema.py`](../../../scripts/checks/check_machine_doc_schema.py)：对 skill YAML、[`assembly.toml`](../../../.config/tooling/mcp/assembly.toml) 等 MCP config、以及代表性 [`doc_naming.toml`](../../../.config/tooling/repo/doc_naming.toml) 这类 policy TOML 做 schema 校验
+DocOS also needs:
 
-### 生成产物
+1. `check_doc_stable_paths` to block broken stable-path contracts,
+1. `check_doc_sidecars.py` to enforce metadata on machine docs,
+1. `check_doc_catalog_sync` to keep the portal and registry aligned,
+1. `check_doc_zone_rules` for zone-specific contracts such as `rules/`, `skills/`, and `openspec/`,
+1. `check_doc_renderability` to guarantee Sphinx / MyST inclusion, and
+1. `check_machine_doc_schema.py` to validate machine-doc schemas for skills, MCP config, and
+   representative policy TOML.
 
-CI 额外生成：
+### Generated Artifacts
 
-- [`docs/_meta/catalog.json`](../../_meta/catalog.json)
-- [`docs/_meta/health-report.md`](../../_meta/health-report.md)
-- `docs/_meta/stale_report.md`（按需由
-  [`scripts/docs/generate_stale_report.py`](../../../scripts/docs/generate_stale_report.py) 生成）
-- [`docs/_meta/agent_manifest.json`](../../_meta/agent_manifest.json)
+CI should additionally generate:
 
-其中 [`agent_manifest.json`](../../_meta/agent_manifest.json) 用于给 Agent 提供最小稳定入口集合、
-权威顺序、关键文档索引和 machine docs 映射。
+1. [`docs/_meta/catalog.json`](../../_meta/catalog.json)
+1. [`docs/_meta/health-report.md`](../../_meta/health-report.md)
+1. stale reports under the relevant scope through repository reporting scripts, and
+1. [`docs/_meta/agent_manifest.json`](../../_meta/agent_manifest.json)
+
+The agent manifest should expose a minimum stable entrypoint set, authority order, critical document
+indices, and machine-doc mappings.
 
 ---
 
-## OpenSpec、Rules、Skills 与 DocOS 的关系
+## Relationship Among OpenSpec, Rules, Skills, and DocOS
 
 ### OpenSpec
 
-OpenSpec 管理的是**变更语义与规格演进**，不是整个文档系统。
+OpenSpec governs change semantics and specification evolution, not the full documentation system.
 
-- [`openspec/specs/`](../../../openspec/specs/README.md)：系统应然行为
-- [`openspec/changes/`](../../../openspec/changes/README.md)：变更提案与 delta specs
-- [`openspec/changes/archive/`](../../../openspec/changes/archive/README.md)：历史变更证据
+1. [`openspec/specs/`](../../../openspec/specs/README.md) defines required behavior,
+1. [`openspec/changes/`](../../../openspec/changes/README.md) defines proposals and delta specs, and
+1. [`openspec/changes/archive/`](../../../openspec/changes/archive/README.md) keeps historical
+   change evidence.
 
-DocOS 不替代 OpenSpec；DocOS 只负责：
-
-- 把 OpenSpec 资产纳入统一 catalog
-- 在门户中提供索引与跳转
-- 在 CI 中校验这些规范资产的元数据、稳定路径、归档策略
+DocOS does not replace OpenSpec. It only catalogs OpenSpec assets, exposes them through portal
+navigation, and validates their metadata, stable paths, and archive rules.
 
 ### Rules
 
-[`rules/`](../../../rules/README.md) 是**操作性权威面**，不是“零散文档区”。
+[`rules/`](../../../rules/README.md) is an operational authority surface, not a miscellaneous doc
+area. It must be treated as a first-class governed zone because it defines:
 
-它必须被视为 DocOS 的一级受管分区，因为这里定义了：
-
-- Agent 入口
-- 工程指导
-- 自主权与协调协议
-- lint baselines 与规则集合
+1. agent entrypoints,
+1. engineering guidance,
+1. autonomy and coordination protocol, and
+1. rule and lint baselines.
 
 ### Skills
 
-[`skills/`](../../../skills/README.md) 是**能力包文档面**：
+[`skills/`](../../../skills/README.md) is a capability-package documentation surface:
 
-- `SKILL.md` 是人类与 Agent 的能力说明
-- `references/` 是背景材料
-- `agents/interface.yaml` 是 machine doc
+1. `SKILL.md` explains a capability to humans and agents,
+1. `references/` carries background material, and
+1. `skills/*/agents/interface.yaml` is the machine document surface.
 
-因此 skills 必须进入同一 catalog，但物理上继续保持共址，不搬入 [`docs/`](../../README.md)。
+Skills must enter the same catalog while remaining physically co-located.
 
 ---
 
-## 完整工作流
+## Complete Workflow
 
 ```text
-需求 / 变更意图
+Need / change intent
   -> OpenSpec change proposal
-  -> impact analyzer 找到受影响代码 + 文档资产
-  -> 作者更新代码 / tests / docs / machine docs
-  -> repo-wide checks 校验 registry / contracts / stable paths / schema / anchors
-  -> Sphinx portal 重建 + [`catalog.json`](../../_meta/catalog.json) 重建
+  -> impact analyzer identifies affected code and documentation assets
+  -> author updates code, tests, docs, and machine docs
+  -> repo-wide checks validate registry, contracts, stable paths, schemas, and anchors
+  -> Sphinx portal rebuild + catalog rebuild
   -> merge
-  -> stale / archive / quarterly health report 持续治理
+  -> stale review / archive / health reporting continue over time
 ```
 
-关键新增点：
-
-1. **impact analyzer** 必须能识别 [`docs/`](../../README.md) 外文档受影响面。
-1. OpenSpec change 可以声明 `affected_doc_ids`，但最终以 catalog 实际扫描结果为准。
-1. Agent 执行时优先读取 [`agent_manifest.json`](../../_meta/agent_manifest.json)
-   与稳定入口路径，而不是猜测目录结构。
-
----
-
-## 迁移路线图
-
-### Phase 0 — 冻结入口与建模 ✅
-
-- [x] 盘点全部受管文档资产（[`docs/`](../../README.md) + 非 [`docs/`](../../README.md)）
-- [x] 定义 registry schema（当前 519 documents，v1 schema）
-- [x] 创建 [`stable_paths.toml`](../../_meta/stable_paths.toml)（12 条，覆盖 Agent 入口 +
-  控制面 + OpenSpec）
-- [x] 创建 [`collections.toml`](../../_meta/collections.toml)（8 collections）
-- [x] 创建 [`ownership.toml`](../../_meta/ownership.toml)（8 zone owners）
-- [x] 生成 [`catalog.json`](../../_meta/catalog.json)（已修复：之前因 registry key 不匹配导致
-  entries 为空）
-- [x] 冻结 Agent 稳定入口清单（已修复：目录型路径的存在性检测）
-
-### Phase 1 — 先纳管，后重组 ✅
-
-- [x] 让现有 `check_doc_*` 支持 repo-wide 扫描（`quality_root` 已切到 `.`）
-- [x] 将 [`rules/`](../../../rules/README.md)、[`skills/`](../../../skills/README.md)、
-  [`openspec/`](../../../openspec/)、[`tools/`](../../../tools/README.md)、以及
-  [`packages/`](../../../packages/) 下的 package README 面纳入 registry
-- [x] 添加 `repo-co-located` 契约覆盖非 [`docs/`](../../README.md) 分区
-- [x] 为 machine docs 建 registry-only 元数据（61 machine docs 注册，含 v2 字段）
-- [x] 生成 [`agent_manifest.json`](../../_meta/agent_manifest.json)（已修复：registry key +
-  目录路径检测）
-- [x] 在不改物理路径的前提下先打通 portal 索引
-- [x] registry 升级到 v2 schema（580 条全部含 knowledge_class/authority/render/portal）
-- [x] 新增 `check_doc_registry_v2` 检查器校验 v2 字段完整性
-- [x] 清理 near-duplicate 误报（CHANGELOG.md + tasks.md skip）和 H1 缺失
-
-### Phase 2 — 门户虚拟化 ✅（部分）
-
-- [x] 让 portal 按 logical domain 展示全部资产（catalog-driven README 已重写）
-- [ ] 生成 rules / skills / openspec / packages / examples 的 landing/index 页面
-- [ ] 建立跨 zone 搜索与 breadcrumbs
-- [ ] 为稳定路径建立“真实文件 + 门户索引”双轨模式
-
-### Phase 3 — 内容重构 ✅
-
-- [x] 合并 [`docs/architecture/`](../../architecture/) 碎片（ssot/core 85→7）
-- [x] 合并 [`docs/guides/`](../../guides/) 碎片（ssot/guides 469→70）
-- [x] 顶层 stub 文件归位或删除
-- [x] blueprint / planning / research 重新分类
-- [x] 仅在不破坏 stable paths 的前提下调整物理路径
-
-### Phase 4 — 机器文档治理 ✅
-
-- [x] 为 skill YAML、关键 policy TOML 建 JSON Schema（`resources/schema/docos/`）
-- [x] 实现 `check_machine_doc_schema`（59 docs validated）
-- [x] 让 catalog 能区分 human docs（519）和 machine docs（61）
-- [x] 修复 8 个 policy TOML 缺 `[meta]` section 的合规缺陷
-- [x] 为全部 61 个 machine docs 创建 `.meta.toml` sidecar（owner/description/doc_type/schema_ref）
-- [x] 实现 `check_doc_sidecars` 检查器（61 sidecars validated）
-
-### Phase 5 — 固化与运营 ✅
-
-- [x] 季度文档健康报告
-  ([`generate_health_report.py`](../../../scripts/docs/generate_health_report.py) →
-  [`docs/_meta/health-report.md`](../../_meta/health-report.md))
-- [x] [`check_stable_path_integrity.py`](../../../scripts/checks/check_stable_path_integrity.py)
-  检查器（CI 门禁：stable paths 不可无感删除）
-- [x] [`generate_stale_report.py`](../../../scripts/docs/generate_stale_report.py)：
-  基于 ownership 审查周期自动检测过期文档
-- [x] [`generate_deprecated_proposals.py`](../../../scripts/docs/generate_deprecated_proposals.py)：
-  检测 `status: deprecated` 超 90 天的文档并生成归档建议
-- [x] [`generate_toctree.py`](../../../scripts/docs/generate_toctree.py)：从 `catalog.json`
-  按 zone 自动生成 RST toctree 导航
-- [x] [`check_doc_impact.py`](../../../scripts/docs/check_doc_impact.py)：当 OpenSpec change
-  声明 `affected_doc_ids` 时自动校验文档是否已更新
-- [x] 用健康指标约束文档腐化回潮（stale report + deprecated proposals + health report 三报告联动）
-
----
-
-## 量化目标
-
-| 指标                                  | 初始基线                     | 当前状态（Phase 5 后）                           | 终态         |
-| ------------------------------------- | ---------------------------- | ------------------------------------------------ | ------------ |
-| 受管文档覆盖范围                      | 仅 `docs/ssot` 为主          | ✅ registry 581 条（520 human + 61 machine）     | 全量受管     |
-| [`docs/`](../../README.md) 盲区       | 存在                         | ✅ 0（contracts 全覆盖）                         | 0            |
-| [`docs/`](../../README.md) 外文档盲区 | 大量存在                     | ✅ 0（`repo-co-located` 契约覆盖）               | 0            |
-| Agent 稳定入口契约                    | 无                           | ✅ 20 条 stable paths（含 audience/freeze v2）   | 制度化       |
-| catalog.json 完整性                   | entries 为空（bug）          | ✅ 581 entries，100% exists，全部含 v2 字段      | catalog 驱动 |
-| agent_manifest 完整性                 | 目录路径 exists=false（bug） | ✅ 20 stable paths + 61 machine docs             | 完整         |
-| machine docs 治理                     | 基本无                       | ✅ 61 条注册 + schema 校验 + 61 sidecar          | 完整纳入     |
-| 稳定路径保护                          | 无                           | ✅ `check_stable_path_integrity` CI 门禁         | 制度化       |
-| registry schema 版本                  | v1（缺 zone/render 等字段）  | ✅ v2（knowledge_class/authority/render/portal） | v2           |
-| 存量文档质量                          | 部分缺 H1、层级过深          | ✅ uniqueness + contracts 全部 passed            | 长期维持     |
-| 健康报告                              | 无                           | ✅ health + stale + deprecated 三报告联动        | 季度自动     |
-| 文档影响分析                          | 无                           | ✅ `check_doc_impact.py` affected_doc_ids 校验   | 变更流程纳入 |
-| Portal 导航自动化                     | 手工 toctree                 | ✅ `generate_toctree.py` catalog-driven 自动生成 | 一键重建     |
-
----
-
-## 已修复问题记录（2026-03-24）
-
-本次修订修复了以下阻碍 DocOS 控制面正常工作的 bug：
-
-1. **catalog.py registry key 不匹配**：代码读取 `registry["entries"]`，但真实 `registry.toml` 使用 `[[documents]]` key，导致 `catalog.json` 的 `entries` 始终为空数组。已修复为优先读 `documents`，向后兼容 `entries`。
-1. **manifest.py registry key 不匹配**：同上问题导致 `machine_docs` 始终为空。已同步修复。
-1. **manifest.py 目录路径存在性检测**：`stable_paths.toml` 中 [`openspec/specs`](../../../openspec/specs/README.md) 和 [`openspec/changes`](../../../openspec/changes/README.md) 是目录，但代码用 `is_file()` 检测，导致 `exists: false`。已修复为 `is_file() or is_dir()`。
-1. **zone 字段兼容**：registry v1 使用 `domain` 字段而非 `zone`，catalog/manifest 生成器已添加 fallback。
-1. **测试 fixtures 与真实数据不一致**：测试用 `[[entries]]` 掩盖了代码错误，已更新为 `[[documents]]` 并新增 legacy `[[entries]]` 向后兼容测试。
-
----
-
-## 最终结论
-
-完美的 DocOS 不是“一个更漂亮的 [`docs/`](../../README.md) 目录”，而是一个 **repo-wide、agent-ready、catalog-driven、stable-path-aware** 的文档操作系统。
-
-它必须同时做到：
-
-1. **对人类清晰**：用 Diátaxis + 逻辑域组织知识。
-1. **对 Agent 稳定**：用 stable paths + agent manifest 提供确定入口。
-1. **对自动化可治理**：用 registry、contracts、schema、catalog 做控制面。
-1. **对仓库现实友好**：允许文档分布在 [`docs/`](../../README.md)、
-   [`rules/`](../../../rules/README.md)、[`skills/`](../../../skills/README.md)、
-   [`openspec/`](../../../openspec/)、[`tools/`](../../../tools/README.md)、
-   [`packages/`](../../../packages/)、[`examples/`](../../../examples/README.md) 等真实消费位置。
-1. **对未来可演进**：先纳管、后重构；先保证路径与治理，再做内容压缩与结构优化。
-
-如果遵守这五点，文档不会再退化成“只在 [`docs/`](../../README.md) 内部看起来整齐、但对 Agent 和 repo 实际结构不友好”的假秩序，而会成为一个真正可持续的知识系统。
+[ref-1]: ../../guides/reference/documentation-operating-model.md
+[ref-2]: ../../guides/reference/documentation-system-adoption.md

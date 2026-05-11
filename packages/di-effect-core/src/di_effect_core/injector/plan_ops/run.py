@@ -18,29 +18,19 @@ from typing import Optional
 from typing import Tuple
 from typing import Union
 
-from di_effect_core.computation import Computation
-from di_effect_core.injector.config import ResolutionMetrics
-from di_effect_core.injector.plan_cache import _PlanCacheEntry
+from di_effect_core.computation.core import Computation
+from di_effect_core.injector.plan_cache.core import PlanCacheEntry
 from di_effect_core.injector.plan_ops.cache import comp_cache_key
 from di_effect_core.injector.plan_ops.compile import compile_plan
 from di_effect_core.injector.plan_ops.execute import execute_plan
 from di_effect_core.injector.plan_ops.execute import interpret
 from di_effect_core.injector.plan_ops.markers import prepare_computation
-from di_effect_core.injector.resolution import _cache_stats
+from di_effect_core.injector.resolution import cache_stats
+from di_effect_core.injector.resolution_metrics import ResolutionMetrics
 from di_effect_core.result.base import Result
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'run',
-    'run_computation',
-    'run_with_metrics',
-]
-
-# ============================================================================
-# Types and Constants
+# Type Checking
 # ============================================================================
 
 if TYPE_CHECKING:
@@ -56,19 +46,7 @@ def run(
     computation: Union[Computation, Callable[..., Any]],
     overrides: Mapping[str, Any],
 ) -> Result:
-    """Run a computation with plan caching enabled.
-
-    Args:
-        injector (InjectorContext): Injector providing caching and resolution behavior.
-        computation (Union[Computation, Callable[..., Any]]): Computation or callable to run.
-        overrides (Mapping[str, Any]): Dependency overrides by name.
-
-    Returns:
-        Result: Result produced by the computation.
-
-    Examples:
-        >>> result = run(injector, computation, overrides={})
-    """
+    """Run a computation with plan caching enabled."""
     computation = prepare_computation(injector, computation)
     comp_key = comp_cache_key(injector, computation)
     injector._call_counts[comp_key] = injector._call_counts.get(comp_key, 0) + 1
@@ -81,25 +59,13 @@ def run_with_metrics(
     computation: Union[Computation, Callable[..., Any]],
     overrides: Mapping[str, Any],
 ) -> Tuple[Result, ResolutionMetrics]:
-    """Run a computation and return resolution metrics.
-
-    Args:
-        injector (InjectorContext): Injector providing caching and resolution behavior.
-        computation (Union[Computation, Callable[..., Any]]): Computation or callable to run.
-        overrides (Mapping[str, Any]): Dependency overrides by name.
-
-    Returns:
-        Tuple[Result, ResolutionMetrics]: Result and resolution metrics.
-
-    Examples:
-        >>> result, metrics = run_with_metrics(injector, computation, overrides={})
-    """
+    """Run a computation and return resolution metrics."""
     computation = prepare_computation(injector, computation)
     comp_key = comp_cache_key(injector, computation)
     injector._call_counts[comp_key] = injector._call_counts.get(comp_key, 0) + 1
 
     dep_items = tuple(computation.dep.items())
-    cache_hits, cache_misses, deps_resolved = _cache_stats(
+    cache_hits, cache_misses, deps_resolved = cache_stats(
         injector,
         dep_items,
         overrides,
@@ -132,26 +98,9 @@ def run_computation(
     overrides: Mapping[str, Any],
     *,
     comp_key: object,
-    entry: Optional[_PlanCacheEntry] = None,
+    entry: Optional[PlanCacheEntry] = None,
 ) -> Tuple[Result, float]:
-    """Run a computation using cache when available.
-
-    Args:
-        injector (InjectorContext): Injector providing caching and resolution behavior.
-        computation (Computation): Computation to run.
-        overrides (Mapping[str, Any]): Dependency overrides by name.
-        comp_key (object): Cache key for the computation.
-        entry (Optional[_PlanCacheEntry]): Optional cached plan entry.
-
-    Returns:
-        Tuple[Result, float]: Result and compilation time in milliseconds.
-
-    Examples:
-        >>> result, compile_ms = run_computation(injector, computation, overrides, comp_key=key)
-
-    Notes:
-        Uses a cached plan when valid; may auto-compile after threshold.
-    """
+    """Run a computation using cache when available."""
     cache_entry = entry or injector._plan_cache.get(comp_key)
     if cache_entry and cache_entry.plan.is_valid(injector._registry):
         return execute_plan(injector, cache_entry.plan, overrides), cache_entry.compile_ms
@@ -166,7 +115,7 @@ def run_computation(
         plan, compilation_time_ms = compile_plan(injector, computation)
         injector._plan_cache.put(
             comp_key,
-            _PlanCacheEntry(
+            PlanCacheEntry(
                 plan=plan,
                 compile_ms=compilation_time_ms,
                 compiled_at=time.time(),

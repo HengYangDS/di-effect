@@ -4,18 +4,18 @@
 # Imports
 # ============================================================================
 
-from di_effect_core.computation import Computation
-from di_effect_core.injector import Injector
+from di_effect_core.computation.core import Computation
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
 class Repo:
-    def get(self):
+    def get(self) -> str:
         return 'ok'
 
 
@@ -24,7 +24,7 @@ class Repo:
 # ============================================================================
 
 
-def test_di_run_with_computation():
+def test_di_run_with_computation() -> None:
     injector = Injector()
     injector.register(Repo, Repo)
 

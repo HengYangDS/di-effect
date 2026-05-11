@@ -12,42 +12,19 @@ Boundary: Creates filesystem directories only when invoked.
 from pathlib import Path
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'ensure_output_dir',
-    'ensure_output_file',
-]
-
-# ============================================================================
 # Public API
 # ============================================================================
 
 
 def ensure_output_dir(path: Path) -> Path:
-    """Ensure an output directory exists and return it.
-
-    Args:
-        path (Path): Output directory path.
-
-    Returns:
-        Path: The ensured output directory.
-    """
+    """Ensure an output directory exists and return it."""
     output_path = Path(path).resolve()
     output_path.mkdir(parents=True, exist_ok=True)
     return output_path
 
 
 def ensure_output_file(path: Path) -> Path:
-    """Ensure an output file parent directory exists and return the path.
-
-    Args:
-        path (Path): Output file path.
-
-    Returns:
-        Path: Resolved output file path.
-    """
+    """Ensure an output file parent directory exists and return the path."""
     output_path = Path(path).resolve()
     output_path.parent.mkdir(parents=True, exist_ok=True)
     return output_path

@@ -32,6 +32,7 @@ x-autonomy-common: &autonomy-common
     DI_EFFECT_IN_DOCKER_GATE: "1"
   volumes:
   - ../../:/workspace
+  - ../../../:/host-worktrees
   - /var/run/docker.sock:/var/run/docker.sock
 
 x-autonomy-runtime-resources: &autonomy-runtime-resources
@@ -48,10 +49,10 @@ x-autonomy-gate-healthcheck-default: &autonomy-gate-healthcheck-default
   test:
   - CMD-SHELL
   - >-
-    /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -m
-    scripts.checks.check_dev_toolchain_runtime >/dev/null 2>&1
-    && /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -c
-    "import shutil,sys; tools=['python','just']; sys.exit(0 if all(shutil.which(t) for t in tools) else 1)"
+    di-effect repo autonomy container bootstrap --
+    di-effect repo check runtime dev-toolchain >/dev/null 2>&1
+    && di-effect repo autonomy container bootstrap -- python -c
+    "import shutil,sys; tools=['python','just','lychee']; sys.exit(0 if all(shutil.which(t) for t in tools) else 1)"
     || exit 1
   interval: 120s
   timeout: 60s
@@ -62,10 +63,10 @@ x-autonomy-gate-healthcheck-ci: &autonomy-gate-healthcheck-ci
   test:
   - CMD-SHELL
   - >-
-    /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -m
-    scripts.checks.check_dev_toolchain_runtime >/dev/null 2>&1
-    && /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -c
-    "import shutil,sys; tools=['python','just','act','gitlab-ci-local','rsync','mypy','ty']; sys.exit(0 if all(shutil.which(t) for t in tools) else 1)"
+    di-effect repo autonomy container bootstrap --
+    di-effect repo check runtime dev-toolchain >/dev/null 2>&1
+    && di-effect repo autonomy container bootstrap -- python -c
+    "import shutil,sys; tools=['python','just','act','gitlab-ci-local','rsync','mypy','ty','lychee']; sys.exit(0 if all(shutil.which(t) for t in tools) else 1)"
     || exit 1
   interval: 120s
   timeout: 60s
@@ -112,30 +113,19 @@ services:
       test:
       - CMD-SHELL
       - >-
-        /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -m
-        scripts.maintenance.manage_temporal_schedules doctor --address
-        ${AUTONOMY_TEMPORAL_ADDRESS} --namespace
-        ${AUTONOMY_TEMPORAL_NAMESPACE} --task-queue
-        ${AUTONOMY_TEMPORAL_TASK_QUEUE} --workflow-name
-        ${AUTONOMY_TEMPORAL_WORKFLOW_NAME} --temporal-jobs
+        di-effect repo autonomy container bootstrap --
+        di-effect repo temporal schedules doctor --temporal-jobs
         ${AUTONOMY_TEMPORAL_JOBS}
-        --profile ${AUTONOMY_PROFILE} --cycle-stage
-        ${AUTONOMY_CYCLE_STAGE} --verify-mode ${AUTONOMY_VERIFY_MODE}
-        --cycle-executor-mode ${AUTONOMY_CYCLE_EXECUTOR_MODE}
-        --interval-minutes ${AUTONOMY_INTERVAL_MINUTES} --discovery-minutes
-        ${AUTONOMY_DISCOVERY_MINUTES} --learning-minutes
-        ${AUTONOMY_LEARNING_MINUTES} --execution-timeout-seconds
-        ${AUTONOMY_TEMPORAL_EXECUTION_TIMEOUT_SECONDS} --start-timeout-seconds
-        3 --allow-missing --allow-paused
-        || /opt/di-effect/tools/autonomy/scripts/entrypoint.sh python -c
-        "import shutil,sys; tools=['python','docker','just','act','gitlab-ci-local','rsync']; sys.exit(0 if all(shutil.which(t) for t in tools) else 1)"
+        || di-effect repo autonomy container bootstrap -- python -c
+        "import shutil,sys; tools=['python','docker','just','act','gitlab-ci-local','rsync','lychee']; sys.exit(0 if all(shutil.which(t) for t in tools) else 1)"
         || exit 1
       interval: 120s
       timeout: 90s
       retries: 3
       start_period: 120s
     command:
-    - /opt/di-effect/tools/autonomy/scripts/run_scheduler.sh
+    - sleep
+    - infinity
 
   gate-dev:
     container_name: di-effect-autonomy-gate-dev

@@ -1,34 +1,30 @@
-"""Tests for di_effect_tooling.work_tracking.runtime_env."""
+"""Tests for di_effect_tooling.work_tracking.runtime.env."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
 import os
+from pathlib import Path
 
-from di_effect_tooling.work_tracking.runtime_env import build_work_tracking_env_cli_args
-from di_effect_tooling.work_tracking.runtime_env import build_work_tracking_env_file_cli_args
-from di_effect_tooling.work_tracking.runtime_env import load_work_tracking_env
-from di_effect_tooling.work_tracking.runtime_env import load_work_tracking_env_overlay
-from di_effect_tooling.work_tracking.runtime_env import normalize_work_tracking_env_file_cli_value
-from di_effect_tooling.work_tracking.runtime_env import temporary_env_overlay
+import pytest
+
+from di_effect_tooling.work_tracking.runtime.env import build_work_tracking_env_cli_args
+from di_effect_tooling.work_tracking.runtime.env import build_work_tracking_env_file_cli_args
+from di_effect_tooling.work_tracking.runtime.env import load_work_tracking_env
+from di_effect_tooling.work_tracking.runtime.env import load_work_tracking_env_overlay
+from di_effect_tooling.work_tracking.runtime.env import normalize_work_tracking_env_file_cli_value
+from di_effect_tooling.work_tracking.runtime.env import temporary_env_overlay
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_load_work_tracking_env_overlay_applies_youtrack_fallbacks(tmp_path):
+def test_load_work_tracking_env_overlay_reads_env_file_without_fallbacks(tmp_path: Path) -> None:
     env_file = tmp_path / '.env.tools.local'
     env_file.write_text(
-        '\n'.join(
-            (
-                'DI_EFFECT_YOUTRACK_TOKEN=__SET_ME__',
-                'YOUTRACK_MCP_AUTH_HEADER=Bearer token-from-header',
-                'YOUTRACK_MCP_URL=http://localhost:8080/mcp',
-            )
-        )
-        + '\n',
+        'DI_EFFECT_GITLAB_TOKEN=overlay-token\nDATABASE_URL=sqlite:///tmp/memory.db\n',
         encoding='utf-8',
     )
 
@@ -40,42 +36,17 @@ def test_load_work_tracking_env_overlay_applies_youtrack_fallbacks(tmp_path):
         source_env={},
     )
 
-    assert overlay['DI_EFFECT_YOUTRACK_TOKEN'] == 'token-from-header'
-    assert overlay['DI_EFFECT_YOUTRACK_URL'] == 'http://localhost:8080'
+    assert overlay == {
+        'DI_EFFECT_GITLAB_TOKEN': 'overlay-token',
+        'DATABASE_URL': 'sqlite:///tmp/memory.db',
+    }
     assert metadata == {
-        'token_fallback_applied': True,
-        'url_fallback_applied': True,
+        'token_fallback_applied': False,
+        'url_fallback_applied': False,
     }
 
 
-def test_load_work_tracking_env_overlay_ignores_process_direct_youtrack_values_for_mcp_fallback(
-    tmp_path,
-):
-    env_file = tmp_path / '.env.tools.local'
-    env_file.write_text('DI_EFFECT_YOUTRACK_TOKEN=__SET_ME__\n', encoding='utf-8')
-
-    overlay, metadata = load_work_tracking_env_overlay(
-        root=tmp_path,
-        env_file='.env.tools.local',
-        no_env_file=False,
-        use_mcp_auth_token_fallback=True,
-        source_env={
-            'DI_EFFECT_YOUTRACK_TOKEN': 'process-token',
-            'DI_EFFECT_YOUTRACK_URL': 'http://process-host:9999',
-            'YOUTRACK_MCP_AUTH_HEADER': 'Bearer token-from-header',
-            'YOUTRACK_MCP_URL': 'http://localhost:8080/mcp',
-        },
-    )
-
-    assert overlay['DI_EFFECT_YOUTRACK_TOKEN'] == 'token-from-header'
-    assert overlay['DI_EFFECT_YOUTRACK_URL'] == 'http://localhost:8080'
-    assert metadata == {
-        'token_fallback_applied': True,
-        'url_fallback_applied': True,
-    }
-
-
-def test_load_work_tracking_env_merges_process_env_and_overlay(tmp_path):
+def test_load_work_tracking_env_merges_process_env_and_overlay(tmp_path: Path) -> None:
     env_file = tmp_path / '.env.tools.local'
     env_file.write_text('DI_EFFECT_GITLAB_TOKEN=overlay-token\n', encoding='utf-8')
 
@@ -100,73 +71,27 @@ def test_load_work_tracking_env_merges_process_env_and_overlay(tmp_path):
     }
 
 
-def test_load_work_tracking_env_overlay_fallback_overrides_process_youtrack_url(tmp_path):
-    env_file = tmp_path / '.env.tools.local'
-    env_file.write_text(
-        '\n'.join(
-            (
-                'DI_EFFECT_YOUTRACK_TOKEN=__SET_ME__',
-                'YOUTRACK_MCP_AUTH_HEADER=Bearer token-from-header',
-                'YOUTRACK_MCP_URL=http://localhost:8080/mcp',
-            )
-        )
-        + '\n',
-        encoding='utf-8',
-    )
-
-    env, metadata = load_work_tracking_env(
-        root=tmp_path,
-        env_file='.env.tools.local',
-        no_env_file=False,
-        use_mcp_auth_token_fallback=True,
-        source_env={
-            'DI_EFFECT_YOUTRACK_URL': 'http://host.docker.internal:8081',
-            'DI_EFFECT_YOUTRACK_TOKEN': '__SET_ME__',
-        },
-    )
-
-    assert env['DI_EFFECT_YOUTRACK_TOKEN'] == 'token-from-header'
-    assert env['DI_EFFECT_YOUTRACK_URL'] == 'http://localhost:8080'
-    assert metadata == {
-        'token_fallback_applied': True,
-        'url_fallback_applied': True,
-    }
-
-
-def test_load_work_tracking_env_overlay_canonicalizes_local_youtrack_port(tmp_path):
-    env_file = tmp_path / '.env.tools.local'
-    env_file.write_text(
-        '\n'.join(
-            (
-                'DI_EFFECT_YOUTRACK_PORT=8080',
-                'DI_EFFECT_YOUTRACK_URL=http://localhost:8081',
-                'YOUTRACK_MCP_URL=http://localhost:8081/mcp',
-                'DI_EFFECT_YOUTRACK_TOKEN=local-token',
-                'YOUTRACK_MCP_AUTH_HEADER=__SET_ME__',
-            )
-        )
-        + '\n',
-        encoding='utf-8',
-    )
-
+def test_load_work_tracking_env_overlay_returns_empty_when_no_env_file_requested(
+    tmp_path: Path,
+) -> None:
     overlay, metadata = load_work_tracking_env_overlay(
         root=tmp_path,
         env_file='.env.tools.local',
-        no_env_file=False,
-        use_mcp_auth_token_fallback=True,
+        no_env_file=True,
+        use_mcp_auth_token_fallback=False,
         source_env={},
     )
 
-    assert overlay['DI_EFFECT_YOUTRACK_URL'] == 'http://localhost:8080'
-    assert overlay['YOUTRACK_MCP_URL'] == 'http://localhost:8080/mcp'
-    assert overlay['YOUTRACK_MCP_AUTH_HEADER'] == 'Bearer local-token'
+    assert overlay == {}
     assert metadata == {
         'token_fallback_applied': False,
         'url_fallback_applied': False,
     }
 
 
-def test_load_work_tracking_env_overlay_falls_back_to_tools_example_when_local_missing(tmp_path):
+def test_load_work_tracking_env_overlay_falls_back_to_tools_example_when_local_missing(
+    tmp_path: Path,
+) -> None:
     tools_env_dir = tmp_path / '.config' / 'env' / 'tools'
     tools_env_dir.mkdir(parents=True, exist_ok=True)
     (tools_env_dir / '.env.tools.example').write_text(
@@ -189,7 +114,7 @@ def test_load_work_tracking_env_overlay_falls_back_to_tools_example_when_local_m
     }
 
 
-def test_temporary_env_overlay_restores_previous_values(monkeypatch):
+def test_temporary_env_overlay_restores_previous_values(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv('DI_EFFECT_TEST_EXISTING', 'before')
     monkeypatch.delenv('DI_EFFECT_TEST_NEW', raising=False)
 
@@ -206,7 +131,7 @@ def test_temporary_env_overlay_restores_previous_values(monkeypatch):
     assert 'DI_EFFECT_TEST_NEW' not in os.environ
 
 
-def test_build_work_tracking_env_file_cli_args_supports_local_and_process_modes():
+def test_build_work_tracking_env_file_cli_args_supports_local_and_process_modes() -> None:
     assert build_work_tracking_env_file_cli_args(
         env_file='.config/env/tools/.env.tools.local',
         no_env_file=False,
@@ -217,13 +142,13 @@ def test_build_work_tracking_env_file_cli_args_supports_local_and_process_modes(
     ) == ['--no-env-file']
 
 
-def test_normalize_work_tracking_env_file_cli_value_falls_back_to_canonical_default():
+def test_normalize_work_tracking_env_file_cli_value_falls_back_to_canonical_default() -> None:
     assert normalize_work_tracking_env_file_cli_value('') == '.config/env/tools/.env.tools.local'
     assert normalize_work_tracking_env_file_cli_value(None) == '.config/env/tools/.env.tools.local'
     assert normalize_work_tracking_env_file_cli_value(' .env.custom ') == '.env.custom'
 
 
-def test_build_work_tracking_env_cli_args_appends_fallback_flag():
+def test_build_work_tracking_env_cli_args_appends_reserved_flag() -> None:
     assert build_work_tracking_env_cli_args(
         env_file='.config/env/tools/.env.tools.local',
         no_env_file=False,

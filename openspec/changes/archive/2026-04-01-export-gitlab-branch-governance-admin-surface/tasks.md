@@ -34,6 +34,20 @@
 
 ## Validation
 
-- [x] 2.1 Run `python -m pytest --no-cov tests/unit/di_effect_tooling/test_gitlab_branch_governance_policy.py tests/unit/scripts/test_check_gitlab_branch_governance_contract.py tests/unit/scripts/test_export_gitlab_branch_governance_admin.py`.
-- [x] 2.2 Run `python -m ruff check packages/di-effect-tooling/src/di_effect_tooling/repo/gitlab_branch_governance_policy.py scripts/generate/export_gitlab_branch_governance_admin.py tests/unit/di_effect_tooling/test_gitlab_branch_governance_policy.py tests/unit/scripts/test_check_gitlab_branch_governance_contract.py tests/unit/scripts/test_export_gitlab_branch_governance_admin.py`, `openspec validate export-gitlab-branch-governance-admin-surface --strict`, and `git diff --check`.
-- [x] 2.3 Integrate through `integration/dev`, archive the OpenSpec change, and retire the task worktree.
+- [x] 2.1 Run
+
+  ```shell
+  di-effect test run --pytest-args "--no-cov tests/unit/di_effect_tooling/test_gitlab_branch_governance_policy.py tests/unit/di_effect_tooling/repo/test_gitlab_branch_governance_policy.py tests/unit/di_effect_tooling/repo/policy/checks/governance/gitlab/cli/test_branch_admin.py"
+  ```
+
+- [x] 2.2 Run
+
+  ```shell
+  di-effect repo check quality ruff check packages/di-effect-tooling/src/di_effect_tooling/repo/gitlab_branch_governance_policy.py packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/governance/gitlab/cli/branch_admin.py tests/unit/di_effect_tooling/test_gitlab_branch_governance_policy.py tests/unit/di_effect_tooling/repo/test_gitlab_branch_governance_policy.py tests/unit/di_effect_tooling/repo/policy/checks/governance/gitlab/cli/test_branch_admin.py
+  ```
+
+  `openspec validate export-gitlab-branch-governance-admin-surface --strict`, and
+  `git diff --check`.
+
+- [x] 2.3 Integrate through `integration/dev`, archive the OpenSpec change, and retire the task
+  worktree.

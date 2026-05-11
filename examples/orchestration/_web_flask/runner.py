@@ -4,11 +4,10 @@
 # Imports
 # ============================================================================
 
-import functools
 from typing import Dict
 
-from di_effect_stdlib.logging.output import ConsoleOutput
-from examples.orchestration._web_flask.app import app
+from di_effect_orchestration.runtime.web_flask_app import app
+from examples._runtime.output import example_output
 
 # ============================================================================
 # Public API
@@ -17,7 +16,7 @@ from examples.orchestration._web_flask.app import app
 
 def run_web_flask_demo() -> int:
     """Exercise the app without a server."""
-    output = _output()
+    output = example_output('di-effect.examples.web_flask')
     for path in ('/health', '/'):
         environ = _build_environ(path)
         body = b''.join(app(environ, _start))
@@ -26,13 +25,13 @@ def run_web_flask_demo() -> int:
 
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
-def _start(status, headers) -> None:
+def _start(status: object, headers: object) -> None:
     """Start."""
-    output = _output()
+    output = example_output('di-effect.examples.web_flask')
     output.info('Status: {status}', status=status)
     output.info('Headers: {headers}', headers=dict(headers))
 
@@ -49,9 +48,3 @@ def _build_environ(path: str) -> Dict[str, str]:
             }
         )
     return environ
-
-
-@functools.lru_cache(maxsize=1)
-def _output() -> ConsoleOutput:
-    """Return shared output emitter."""
-    return ConsoleOutput('di-effect.examples.web_flask')

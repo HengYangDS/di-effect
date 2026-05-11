@@ -62,7 +62,7 @@ Notes:
 - Resolve `policy.sla.l1.baseline_s` to the L1 baseline per DDB-07.05 in
   [`poc-planning-acceptance-metrics.md`](poc-planning-acceptance-metrics.md) for gold tiers.
 - Resolve `governance_6_2_default` to the rate limits per GOV-06.02 in
-  [`../../platform/governance/sla-sla-contracts.md`](../../platform/governance/sla-sla-contracts.md).
+  [`../../platform/governance/sla-sla-contracts.md`][ref-1].
 - Changes follow gates and rollback (per DDB-10.03 in
   [`operations-release-management.md`](operations-release-management.md)).
 
@@ -71,3 +71,5 @@ Notes:
 - Version API and dataset together; retain old version during transition.
 - Major changes provide rollback windows and field alternatives.
 - Sync version changes to data map and audit logs.
+
+[ref-1]: ../../platform/governance/sla-sla-contracts.md

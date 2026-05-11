@@ -13,7 +13,6 @@ provider = "control_plane"
 [providers]
 allowed = [
   "gitlab",
-  "youtrack",
   "control_plane",
 ]
 
@@ -23,17 +22,18 @@ gitlab = [
   "DI_EFFECT_GITLAB_TOKEN",
   "DI_EFFECT_GITLAB_PROJECT_ID",
 ]
-youtrack = [
-  "DI_EFFECT_YOUTRACK_URL",
-  "DI_EFFECT_YOUTRACK_TOKEN",
-  "DI_EFFECT_YOUTRACK_PROJECT",
-]
 control_plane = []
+
+[mcp]
+default_profile = "agentic-memory"
+
+[mcp.profile_by_provider]
+control_plane = "agentic-memory"
+gitlab = "agentic-team"
 
 [control_plane]
 # Ordinary local execution defaults to the repo-local control plane.
 single_master = "control_plane"
 # Hosted providers may participate in explicit sync/view/projection orchestration
 # but must not become lifecycle authority unless policy is deliberately switched.
-# `youtrack` remains compatibility residue only and is scheduled for retirement.
-adapter_only = ["gitlab", "youtrack"]
+adapter_only = ["gitlab"]

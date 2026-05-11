@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-31"
+updated = "2026-04-22"
 
 [scan]
 github_template = ".config/ci/github-actions.yml.template"
@@ -16,20 +16,24 @@ shared_required_tokens = [
   "DI_EFFECT_POLICY_MODE",
   "DI_EFFECT_POLICY_CHANGED_ONLY",
   "DI_EFFECT_POLICY_DOCS_CHANGED_ONLY",
-  "python -m scripts.run.run_policy --mode",
-  "python -m scripts.checks.check_cross_platform_compat --report-path var/reports/compliance/cross-platform-compat.json",
-  "python -m scripts.maintenance.discover_refactor_opportunities",
-  "python -m scripts.maintenance.discover_skill_opportunities",
+  "di-effect policy run --mode",
+  "di-effect repo check portability cross-platform --report-path var/reports/compliance/cross-platform-portability.json",
+  "di-effect repo opportunity refactor-scan",
+  "di-effect repo opportunity skill-scan",
   "var/artifacts/refactor",
   "var/artifacts/skills",
-  "python -m scripts.sync.sync_local_mcp_config --ensure-venv",
-  "python -m scripts.run.run_mcp_smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --required-services-from-diff",
-  "python -m scripts.run.run_scoped_pre_commit --pre-commit-config .pre-commit-fast.yaml --hook-stage manual --color",
-  "python -m pre_commit run gitleaks --all-files --hook-stage manual --color always",
-  "gitleaks detect --source . --log-opts",
-  "python -m scripts.run.run_doc_checks",
-  "python -m scripts.run.run_architecture_graphs",
-  "python -m scripts.run.run_tests",
-  "python -m scripts.run.run_benchmarks",
-  "python -m scripts.benchmarks.compare --fail",
+  "di-effect workspace mcp sync-local-clients --ensure-venv",
+  "di-effect repo openspec check container-mcp-smoke --service openspec",
+  "di-effect repo changed-scope materialize-governance-facts --head",
+  "DI_EFFECT_GOVERNANCE_FACTS_MANIFEST",
+  "DI_EFFECT_CHANGED_SCOPE_AUTHORITY=governance_facts",
+  "di-effect repo pre-commit run --pre-commit-config .pre-commit-fast.yaml --hook-stage manual --color",
+  "di-effect repo pre-commit run --hook gitleaks --all-files --hook-stage manual --color",
+  ".bin/gitleaks detect --source . --log-opts",
+  "di-effect docs check run",
+  "di-effect repo architecture graphs",
+  "di-effect test run",
+  "di-effect test benchmarks",
+  "di-effect docs check quality doc-metrics",
+  "di-effect test benchmark compare --fail",
 ]

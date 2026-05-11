@@ -9,43 +9,39 @@ Boundary: does not define test cases or suite-specific fixtures.
 # Imports
 # ============================================================================
 
+import importlib
 import os
 import shutil
 import sys
 import tempfile
 import time
-import warnings
 from pathlib import Path
 from typing import Optional
 
 import pytest
+
+# ============================================================================
+# Bootstrap
+# ============================================================================
 
 # `pytest` console-script startup does not guarantee the checkout root is importable yet.
 _REPO_ROOT = Path(__file__).resolve().parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from repo_path_bootstrap import bootstrap_repo_paths  # noqa: E402
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'pytest_configure',
-    'pytest_sessionstart',
-    'pytest_sessionfinish',
-]
-
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
+_repo_path_bootstrap = importlib.import_module('repo_path_bootstrap')
+bootstrap_repo_paths = _repo_path_bootstrap.bootstrap_repo_paths
+cleanup_bootstrap_root_pycache = _repo_path_bootstrap.cleanup_root_pycache
 _DEFAULT_BASETEMP = Path(tempfile.gettempdir()) / 'di-effect-pytest'
 _PYTEST_RUN_PREFIX = 'run-'
 _PYTEST_RUN_STALE_SECONDS = 12 * 60 * 60
 _PYTEST_CACHE_FALLBACK_DIR = _REPO_ROOT / 'var' / 'tmp' / 'pytest' / 'cache'
 _BENCHMARK_STORAGE = _REPO_ROOT / 'var' / 'benchmarks'
+_BENCHMARK_STORAGE_OPTION = 'file://./var/benchmarks'
 _BENCHMARK_DEFAULTS = {'.benchmarks', 'benchmarks'}
 _BENCHMARK_FILE_SCHEME = 'file://'
 _BENCHMARK_ROOT_ARTIFACTS = (_REPO_ROOT / '.benchmarks', _REPO_ROOT / 'benchmarks')
@@ -124,7 +120,7 @@ def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
 
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -255,7 +251,7 @@ def _configure_benchmark_storage(config: pytest.Config) -> None:
 
     storage = getattr(option, 'benchmark_storage', None)
     if not storage or storage in _BENCHMARK_DEFAULTS:
-        option.benchmark_storage = str(_BENCHMARK_STORAGE)
+        option.benchmark_storage = _BENCHMARK_STORAGE_OPTION
         _BENCHMARK_STORAGE.mkdir(parents=True, exist_ok=True)
         return
 
@@ -263,13 +259,8 @@ def _configure_benchmark_storage(config: pytest.Config) -> None:
     if target is None:
         return
     if target.resolve() in _BENCHMARK_ROOT_ARTIFACTS_RESOLVED:
-        option.benchmark_storage = str(_BENCHMARK_STORAGE)
+        option.benchmark_storage = _BENCHMARK_STORAGE_OPTION
         _BENCHMARK_STORAGE.mkdir(parents=True, exist_ok=True)
-        warnings.warn(
-            'Benchmark storage points at repo root; redirecting to var/benchmarks.',
-            pytest.PytestWarning,
-            stacklevel=2,
-        )
         return
     target.mkdir(parents=True, exist_ok=True)
 
@@ -279,18 +270,7 @@ def _configure_benchmark_storage(config: pytest.Config) -> None:
 
 def _cleanup_root_pycache() -> None:
     """Clean up root pycache."""
-    candidate = _REPO_ROOT / '__pycache__'
-    if not candidate.exists():
-        return
-
-    if candidate.is_dir():
-        shutil.rmtree(candidate, ignore_errors=True)
-        return
-
-    try:
-        candidate.unlink()
-    except OSError:
-        return
+    cleanup_bootstrap_root_pycache(_REPO_ROOT, remove_all=True)
 
 
 def _cleanup_root_benchmarks() -> None:

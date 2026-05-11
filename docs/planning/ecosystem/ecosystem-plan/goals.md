@@ -7,7 +7,8 @@ Date: 2026-04-14
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
-- **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../eco-001-ecosystem-plan.md)
+- **Reference map**:
+  [Ecosystem Plan (Monorepo + Extensions)](../../archive/eco-001-ecosystem-plan.md)
 - Preserve the five-layer architecture as the only runtime engine.
 - Absorb Field capabilities into core contracts with no facade or new runtime layers.
 - Enable wide functionality via extensions without bloating core.

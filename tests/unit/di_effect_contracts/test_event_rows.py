@@ -1,4 +1,4 @@
-"""Tests for di_effect_contracts.repo.event_rows."""
+"""Tests for di_effect_contracts.repo.events.rows."""
 
 # ============================================================================
 # Imports
@@ -7,14 +7,15 @@
 from datetime import datetime
 from datetime import timezone
 
-from di_effect_contracts.repo.event_rows import event_has
-from di_effect_contracts.repo.event_rows import event_status
-from di_effect_contracts.repo.event_rows import event_task_id
-from di_effect_contracts.repo.event_rows import event_text
-from di_effect_contracts.repo.event_rows import event_timestamp
-from di_effect_contracts.repo.event_rows import event_timestamp_token
-from di_effect_contracts.repo.event_rows import event_type
-from di_effect_contracts.repo.event_rows import event_value
+from di_effect_contracts.repo.events.lease import LEASE_ACQUIRE_EVENT_TYPE
+from di_effect_contracts.repo.events.rows import event_has
+from di_effect_contracts.repo.events.rows import event_status
+from di_effect_contracts.repo.events.rows import event_task_id
+from di_effect_contracts.repo.events.rows import event_text
+from di_effect_contracts.repo.events.rows import event_timestamp
+from di_effect_contracts.repo.events.rows import event_timestamp_token
+from di_effect_contracts.repo.events.rows import event_type
+from di_effect_contracts.repo.events.rows import event_value
 
 # ============================================================================
 # Tests
@@ -42,15 +43,27 @@ def test_event_rows_normalize_chronicle_payload_fields() -> None:
     assert event_timestamp(row) == datetime(2099, 1, 2, 3, 4, 5, tzinfo=timezone.utc)
 
 
-def test_event_rows_force_claim_status_to_now() -> None:
+def test_event_rows_force_lease_acquire_status_to_now() -> None:
     row = {
-        'type': 'claim',
+        'type': LEASE_ACQUIRE_EVENT_TYPE,
         'status': 'in_progress',
         'payload': {
             'task_id': 'TASK-1',
         },
     }
 
+    assert event_status(row) == 'now'
+
+
+def test_event_rows_normalize_historical_claim_alias() -> None:
+    row = {
+        'type': 'claim',
+        'payload': {
+            'task_id': 'TASK-1',
+        },
+    }
+
+    assert event_type(row) == LEASE_ACQUIRE_EVENT_TYPE
     assert event_status(row) == 'now'
 
 

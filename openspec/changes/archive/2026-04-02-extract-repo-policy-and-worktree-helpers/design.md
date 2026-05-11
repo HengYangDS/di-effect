@@ -25,38 +25,32 @@
 
 ### RepoOS Contract Helpers
 
-- Keep generic TOML loading in
-  [policy_loader.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy_loader.py).
+- Keep generic TOML loading in [policy_loader.py][ref-1].
 - Extend `policy_loader` only with the generic normalized string helpers that are already being
   introduced in this worktree.
-- Add
-  [\_repo_contract_common.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/_repo_contract_common.py)
-  for RepoOS-specific typed binding helpers:
+- Add [support/contracts.py][ref-2] for RepoOS-specific typed binding helpers:
 
   - asset-kind prefix index loading
   - surface-role to asset-kind binding validation
   - prefixed-id validation and suffix parsing
 
-- Rewire only the RepoOS-aligned policy modules that currently duplicate those helpers:
+- Rewire only the RepoOS-aligned policy modules that duplicate those helpers:
 
-  - `action_profile_contracts_policy.py`
-  - `assembly_dependency_contracts_policy.py`
-  - `import_boundary_contracts_policy.py`
+  - `action_profiles.py`
+  - `assembly_dependency.py`
+  - `import_boundary.py`
 
 ### Worktree Helpers
 
-- Add
-  [\_worktree_common.py](../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/_worktree_common.py)
-  as a pure helper module for:
+- Add [\_worktree_common.py][ref-3] as a pure helper module for:
 
   - path equivalence checks
   - linked-worktree target availability checks
-  - branch-upstream resolution and clearing when the upstream still points at the integration
-    branch
+  - branch-upstream resolution and clearing when the upstream still points at the integration branch
 
 - Rewire only the task and integration worktree bootstrap surfaces to use those helpers:
 
-  - `task_worktree.py`
+  - `task_worktree/bootstrap.py`
   - `integration_worktree.py`
 
 ---
@@ -78,3 +72,7 @@
   current `Path.resolve()` plus normalized-case comparison behavior.
 - If the worktree helper extraction starts pulling in unrelated handoff or retirement surfaces, the
   change should be split before more code moves.
+
+[ref-1]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/runtime
+[ref-2]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/contracts
+[ref-3]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/support

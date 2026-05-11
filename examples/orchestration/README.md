@@ -16,12 +16,12 @@ clean, testable workflows.
 
 ## Prerequisites
 
-- **Foundations**: Complete [`foundations/injector_scopes.py`](../foundations/injector_scopes.py)
+- **Foundations**: Complete [`foundations/dependency_injection/injector_scopes.py`][ref-1]
   (SINGLETON scope)
 - **Pipelines**: Complete
   [`dsl_and_pipelines/spec_plan_runner.py`](../dsl_and_pipelines/spec_plan_runner.py)
-- **Data Ingestion**: Complete [`data_ingestion/database.py`](../data_ingestion/database.py)
-  (connectors)
+- **Data Ingestion**: Complete
+  [`data_ingestion/connectors/database.py`](../data_ingestion/connectors/database.py) (connectors)
 - **Knowledge**: Understanding of production deployment patterns
 
 **Time**: 30 minutes
@@ -46,7 +46,7 @@ clean, testable workflows.
 
 **Quant Use Case**: Schedule daily factor calculation job for HS300 index constituents
 
-**Run**: `python -m examples.orchestration.factor_scheduler`
+**Run**: `di-effect repo workflow examples --example examples.orchestration.factor_scheduler`
 
 **Architecture**:
 
@@ -242,49 +242,39 @@ Speedup: 247.3ms → 2.1ms (100x faster with cache!)
 ### Airflow DAG Integration
 
 ```python
-from airflow import DAG
-from airflow.operators.python import PythonOperator
-from di_effect_core.injector import Injector
-from examples.orchestration.factor_scheduler import FactorScheduler, FactorConfig
+from datetime import date
+
+from di_effect_data.pipeline.dsl.steps import pipeline, step
+from di_effect_orchestration.platforms.airflow import AirflowAdapter
+from di_effect_orchestration.runtime.compilation import compile_orchestration_source
+from examples.orchestration.factor_scheduler import FactorConfig, FactorScheduler
 
 
-def run_factor_calculation(**context):
-    """Airflow task that uses di-effect orchestration"""
-    # Setup DI container
+@step(outputs=("factor_report",))
+def calculate_factors() -> dict:
     injector = setup_injector()
-
-    # Resolve scheduler
     scheduler = injector.resolve(FactorScheduler)
-
-    # Run job
-    config = FactorConfig(
-        universe="hs300",
-        factors=context["params"]["factors"],
-        lookback_days=60,
-        target_date=context["execution_date"].date(),
+    result = scheduler.run_daily_job(
+        FactorConfig(
+            universe="hs300",
+            factors=["momentum_20d", "value_bp", "volatility_60d"],
+            lookback_days=60,
+            target_date=date(2024, 1, 15),
+        )
     )
-
-    result = scheduler.run_daily_job(config)
-
-    # Handle result
     if result.is_failure():
-        raise AirflowException(f"Factor calculation failed: {result.error}")
-
+        raise RuntimeError(f"Factor calculation failed: {result.error}")
     return result.value
 
 
-# Define DAG
-with DAG(
-    "daily_factor_calculation",
-    schedule_interval="0 9 * * 1-5",  # 09:00 weekdays
-    catchup=False,
-) as dag:
-
-    factor_task = PythonOperator(
-        task_id="calculate_factors",
-        python_callable=run_factor_calculation,
-        params={"factors": ["momentum_20d", "value_bp", "volatility_60d"]},
-    )
+spec = (
+    pipeline("daily_factor_calculation")
+    .schedule("0 9 * * 1-5")
+    .steps(calculate_factors)
+    .build()
+)
+compiled = compile_orchestration_source(spec, None)
+dag = AirflowAdapter(export_format="dag").export(compiled)
 ```
 
 **Benefits of This Pattern**:
@@ -297,37 +287,34 @@ with DAG(
 ### Dagster Job Integration
 
 ```python
-from dagster import job, op, In, Out
-from di_effect_core.injector import Injector
-from examples.orchestration.factor_scheduler import FactorScheduler, FactorConfig
+from datetime import date
+
+from di_effect_data.pipeline.dsl.steps import pipeline, step
+from di_effect_orchestration.platforms.dagster import DagsterAdapter
+from di_effect_orchestration.runtime.compilation import compile_orchestration_source
+from examples.orchestration.factor_scheduler import FactorConfig, FactorScheduler
 
 
-@op(ins={"config": In(dict)}, out=Out(dict))
-def calculate_factors_op(config: dict) -> dict:
-    """Dagster op that uses di-effect orchestration"""
+@step(outputs=("factor_report",))
+def calculate_factors() -> dict:
     injector = setup_injector()
     scheduler = injector.resolve(FactorScheduler)
-
-    factor_config = FactorConfig(**config)
-    result = scheduler.run_daily_job(factor_config)
-
+    result = scheduler.run_daily_job(
+        FactorConfig(
+            universe="hs300",
+            factors=["momentum_20d", "value_bp", "volatility_60d"],
+            lookback_days=60,
+            target_date=date(2024, 1, 15),
+        )
+    )
     if result.is_failure():
-        raise Exception(f"Factor calculation failed: {result.error}")
-
+        raise RuntimeError(f"Factor calculation failed: {result.error}")
     return result.value
 
 
-@job
-def daily_factor_job():
-    """Dagster job"""
-    calculate_factors_op(
-        {
-            "universe": "hs300",
-            "factors": ["momentum_20d", "value_bp", "volatility_60d"],
-            "lookback_days": 60,
-            "target_date": "2024-01-15",
-        }
-    )
+spec = pipeline("daily_factor_job").steps(calculate_factors).build()
+compiled = compile_orchestration_source(spec, None)
+job = DagsterAdapter(export_format="job").export(compiled)
 ```
 
 ---
@@ -559,7 +546,7 @@ class ServiceB:
         self.a = a
 ```
 
-**See**: [`foundations/lazy_dependencies.py`](../foundations/lazy_dependencies.py)
+**See**: [`foundations/advanced/lazy_dependencies.py`][ref-2]
 
 ### Q: How to add monitoring/observability?
 
@@ -603,9 +590,8 @@ class FactorScheduler:
 
 ### Related Examples:
 
-- [`quant_scenarios/daily_factor_pipeline.py`](../quant_scenarios/daily_factor_pipeline.py) -
-  Complete production pipeline
-- [`foundations/injector_scopes.py`](../foundations/injector_scopes.py) - SINGLETON vs TRANSIENT
+- [`quant_scenarios/daily_factor_pipeline.py`][ref-3] - Complete production pipeline
+- [`foundations/dependency_injection/injector_scopes.py`][ref-4] - SINGLETON vs TRANSIENT
 - [`advanced_production/monitoring.py`](../advanced_production/monitoring.py) - Add observability
 
 ### External Resources:
@@ -618,3 +604,8 @@ class FactorScheduler:
 - **Key Takeaway**: Use di-effect for service lifecycle, Airflow/Dagster for scheduling
 - **Next Steps**: Add monitoring with
   [`advanced_production/monitoring.py`](../advanced_production/monitoring.py)
+
+[ref-1]: ../foundations/dependency_injection/injector_scopes.py
+[ref-2]: ../foundations/advanced/lazy_dependencies.py
+[ref-3]: ../quant_scenarios/daily_factor_pipeline.py
+[ref-4]: ../foundations/dependency_injection/injector_scopes.py

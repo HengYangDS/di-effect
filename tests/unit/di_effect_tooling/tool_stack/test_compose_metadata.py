@@ -1,4 +1,4 @@
-"""Tests for di_effect_tooling.repo.tool_stack.compose_metadata."""
+"""Tests for di_effect_tooling.repo.tool_stack.compose.identity."""
 
 # ============================================================================
 # Imports
@@ -8,14 +8,14 @@ from pathlib import Path
 
 import pytest
 
-import di_effect_tooling.repo.tool_stack.compose_metadata as module  # noqa: PLR0402
+import di_effect_tooling.repo.tool_stack.compose.identity as module
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_compose_declared_name_prefers_explicit_compose_name(tmp_path: Path):
+def test_compose_declared_name_prefers_explicit_compose_name(tmp_path: Path) -> None:
     compose_path = tmp_path / 'tools' / 'demo' / 'docker-compose.demo.yml'
     compose_path.parent.mkdir(parents=True, exist_ok=True)
     compose_path.write_text(
@@ -39,7 +39,7 @@ def test_compose_declared_name_prefers_explicit_compose_name(tmp_path: Path):
     )
 
 
-def test_compose_project_name_falls_back_when_compose_name_is_missing(tmp_path: Path):
+def test_compose_project_name_falls_back_when_compose_name_is_missing(tmp_path: Path) -> None:
     compose_path = tmp_path / 'tools' / 'demo' / 'docker-compose.demo.yml'
     compose_path.parent.mkdir(parents=True, exist_ok=True)
     compose_path.write_text(
@@ -64,7 +64,7 @@ def test_compose_project_name_falls_back_when_compose_name_is_missing(tmp_path: 
     )
 
 
-def test_compose_declared_images_preserves_order_and_dedupes(tmp_path: Path):
+def test_compose_declared_images_preserves_order_and_dedupes(tmp_path: Path) -> None:
     compose_path = tmp_path / 'tools' / 'demo' / 'docker-compose.demo.yml'
     compose_path.parent.mkdir(parents=True, exist_ok=True)
     compose_path.write_text(
@@ -90,9 +90,9 @@ def test_compose_declared_images_preserves_order_and_dedupes(tmp_path: Path):
 
 
 def test_autonomy_gate_image_uses_primary_compose_and_cross_checks_temporal(
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
-):
+) -> None:
     autonomy_compose = tmp_path / 'tools' / 'autonomy' / 'docker-compose.autonomy-dev.yml'
     temporal_compose = tmp_path / 'tools' / 'autonomy' / 'docker-compose.temporal.yml'
     autonomy_compose.parent.mkdir(parents=True, exist_ok=True)
@@ -125,9 +125,9 @@ def test_autonomy_gate_image_uses_primary_compose_and_cross_checks_temporal(
 
 
 def test_autonomy_gate_image_rejects_primary_compose_with_multiple_images(
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
-):
+) -> None:
     autonomy_compose = tmp_path / 'tools' / 'autonomy' / 'docker-compose.autonomy-dev.yml'
     temporal_compose = tmp_path / 'tools' / 'autonomy' / 'docker-compose.temporal.yml'
     autonomy_compose.parent.mkdir(parents=True, exist_ok=True)

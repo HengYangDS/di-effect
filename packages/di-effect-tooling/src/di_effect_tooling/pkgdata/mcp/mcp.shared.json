@@ -1,5 +1,5 @@
 {
-  "_comment": "Shared MCP config overlay for common tools (merge via di_effect_tooling.mcp install).",
+  "_comment": "Shared MCP config overlay for common tools (merge through governed workspace MCP profile sync).",
   "mcpServers": {
     "filesystem": {
       "command": "npx",

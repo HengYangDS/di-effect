@@ -4,7 +4,7 @@
 
 The repo already has three layers:
 
-1. local-first control-plane mutation under `var/tools/agents/*`
+1. local-first control-plane mutation under `var/tools/control_plane/*`
 1. provider adapters and generic mirror scripts
 1. single-master policy that names `YouTrack` as authority
 
@@ -16,17 +16,15 @@ but it made authority projection too indirect.
 
 ## Decisions
 
-1. Add one explicit `agents` root command instead of hidden dual writes.
-   `project` is dry-run by default and requires `--apply` to mutate the authority provider.
-1. Keep the source side fixed to `control_plane`.
-   The command is for local-first agent workflows only. More general cross-provider mirroring
-   remains the responsibility of the generic work-tracking script.
-1. Share the mirror algorithm.
-   A new `di_effect_tooling.work_tracking.mirror` helper owns plan/apply payload logic so the
-   script and `agents` command stay behaviorally aligned.
-1. Keep authority selection policy-driven.
-   `project` targets the configured single-master authority; it does not expose a second provider
-   policy dialect from the `agents` CLI.
+1. Add one explicit `agents` root command instead of hidden dual writes. `project` is dry-run by
+   default and requires `--apply` to mutate the authority provider.
+1. Keep the source side fixed to `control_plane`. The command is for local-first agent workflows
+   only. More general cross-provider mirroring remains the responsibility of the generic
+   work-tracking script.
+1. Share the mirror algorithm. A new `di_effect_tooling.work_tracking.sync.mirror` helper owns
+   plan/apply payload logic so the script and `agents` command stay behaviorally aligned.
+1. Keep authority selection policy-driven. `project` targets the configured single-master authority;
+   it does not expose a second provider policy dialect from the `agents` CLI.
 
 ---
 

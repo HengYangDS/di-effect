@@ -23,7 +23,7 @@ Before submitting a new example:
 
 - [ ] **Structure**: Follows template layout (see below)
 - [ ] **Docstring**: Module docstring with all required sections
-- [ ] **Runnable**: Executes with `python -m examples.path.to.file`
+- [ ] **Runnable**: Executes with `di-effect repo workflow examples --example examples.path.to.file`
 - [ ] **Self-contained**: Minimal external dependencies
 - [ ] **Documented**: Inline comments for complex logic
 - [ ] **Tested**: Works as described
@@ -46,7 +46,7 @@ Architecture Layer: [Contracts/Tools/Solutions]
 [Optional] Contract: [Contract Name] - [Description]
 Reference: [ADR number or concept reference]
 
-Run: python -m examples.[path.to.this.file]
+Run: di-effect repo workflow examples --example examples.path.to.this.file
 """
 
 # ============================================================================
@@ -61,7 +61,7 @@ from typing import Optional
 # Third-party imports (if any)
 
 # di-effect imports grouped by package
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
 
@@ -161,7 +161,7 @@ Architecture Layer: [Contracts/Tools/Solutions]
 Contract: [Optional - if applicable]
 Reference: [ADR-XXX or concept reference]
 
-Run: python -m examples.[module.path]
+Run: di-effect repo workflow examples --example examples.module.path
 """
 ```
 
@@ -174,7 +174,7 @@ Architecture Layer: Contracts (Core Runtime)
 Contract: Result[E, T] - explicit error handling
 Reference: ADR-023 (Error boundaries), Railway-oriented programming
 
-Run: python -m examples.foundations.result_basics
+Run: di-effect repo workflow examples --example examples.foundations.results.result_basics
 """
 ```
 
@@ -226,9 +226,9 @@ def function_name(param1: str, param2: int = 0) -> Result[str, dict]:
 
 **Examples**:
 
-- [`injector_basics.py`](foundations/injector_basics.py)
-- [`result_basics.py`](foundations/result_basics.py)
-- [`effect_basics.py`](foundations/effect_basics.py)
+- [`injector_basics.py`](foundations/dependency_injection/injector_basics.py)
+- [`result_basics.py`](foundations/results/result_basics.py)
+- [`effect_basics.py`](foundations/effects/effect_basics.py)
 
 ### 🟡 Intermediate Examples
 
@@ -269,7 +269,7 @@ def function_name(param1: str, param2: int = 0) -> Result[str, dict]:
 - [`streaming.py`](advanced_production/streaming.py)
 
 ⚠️ **Note**: Files >750 lines should be split (see
-[`rules/guidelines/context_rationale.md#module-size-thresholds-soft-hard`](../rules/guidelines/context_rationale.md#module-size-thresholds-soft-hard))
+[`rules/guidelines/context_rationale.md#module-size-thresholds-soft-hard`][ref-1])
 
 ---
 
@@ -339,7 +339,7 @@ Update [`examples/index.md`](index.md) in appropriate sections:
 
 | Example | Time | What You'll Learn | Run Command |
 |---------|------|-------------------|-------------|
-| **your_example.py** | 15min | Your description | `python -m examples.category.your_example` |
+| **your_example.py** | 15min | Your description | `di-effect repo workflow examples --example examples.category.your_example` |
 ```
 
 ### Update Category README
@@ -463,7 +463,7 @@ def connect(timeout: int = 30):  # Magic number
 
 ### Manual Testing Checklist
 
-- [ ] Runs without errors: `python -m examples.your.example`
+- [ ] Runs without errors: `di-effect repo workflow examples --example examples.your.example`
 - [ ] Output is readable and informative
 - [ ] Completes in reasonable time (\<30s for advanced)
 - [ ] No external dependencies required (or documented)
@@ -650,7 +650,7 @@ Follow all checklists and templates above.
 - [ ] Module docstring complete
 - [ ] Google-style function docstrings
 - [ ] Type hints on all functions
-- [ ] Runnable: `python -m examples.path.to.file`
+- [ ] Runnable: `di-effect repo workflow examples --example examples.path.to.file`
 - [ ] Output is clear and pedagogical
 - [ ] No magic numbers (constants used)
 - [ ] No secrets in code
@@ -832,3 +832,5 @@ better practices.**
 - **Last Updated**: 2026-02-21
 - **Maintainer**: di-effect team
 - **Questions**: Open GitHub discussion with `examples` tag
+
+[ref-1]: ../rules/guidelines/context_rationale.md#module-size-thresholds-soft-hard

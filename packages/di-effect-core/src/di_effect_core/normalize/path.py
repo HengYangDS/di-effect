@@ -12,33 +12,12 @@ Boundary: No policy or IO.
 from typing import Sequence
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'normalize_dotted_name',
-    'normalize_path',
-]
-
-# ============================================================================
 # Public API
 # ============================================================================
 
 
 def normalize_dotted_name(value: object, *, field: str) -> str:
-    """Normalize a dotted identifier into canonical form.
-
-    Args:
-        value (object): Input value to normalize.
-        field (str): Field name used in error messages.
-
-    Returns:
-        str: Canonical dotted identifier.
-
-    Raises:
-        TypeError: If the value is not a string.
-        ValueError: If the normalized value is empty.
-    """
+    """Normalize a dotted identifier into canonical form."""
     if not isinstance(value, str):
         raise TypeError(f'{field} must be a string')
     parts = [segment.strip() for segment in value.split('.') if segment.strip()]
@@ -49,19 +28,7 @@ def normalize_dotted_name(value: object, *, field: str) -> str:
 
 
 def normalize_path(path: Sequence[str], *, field: str) -> str:
-    """Normalize a sequence of path segments into dotted form.
-
-    Args:
-        path (Sequence[str]): Sequence of path segments.
-        field (str): Field name used in error messages.
-
-    Returns:
-        str: Canonical dotted identifier.
-
-    Raises:
-        TypeError: If any segment is not a string.
-        ValueError: If the normalized value is empty.
-    """
+    """Normalize a sequence of path segments into dotted form."""
     parts = []
     for segment in path:
         if not isinstance(segment, str):

@@ -8,12 +8,12 @@ import importlib
 import sys
 from pathlib import Path
 
-import di_effect_cli.doctor.plugins as doctor_plugins
-import di_effect_cli.doctor.scaffold as doctor_scaffold
-from di_effect_tooling.cli.runtime import typer
+import di_effect_cli.doctor.extensions.inspection as doctor_plugins
+import di_effect_cli.doctor.extensions.scaffold as doctor_scaffold
+from di_effect_tooling.cli.runtime_support.entrypoint import typer
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -28,14 +28,14 @@ def _write_plugin_fixture(root: Path, *, module_name: str, plugin_name: str) -> 
     )
 
     dist_name = module_name.replace('_', '-')
-    dist_info = root / '{0}-0.0.0.dist-info'.format(dist_name)
+    dist_info = root / f'{dist_name}-0.0.0.dist-info'
     dist_info.mkdir()
     dist_info.joinpath('METADATA').write_text(
-        'Metadata-Version: 2.1\nName: {0}\nVersion: 0.0.0\n'.format(dist_name),
+        f'Metadata-Version: 2.1\nName: {dist_name}\nVersion: 0.0.0\n',
         encoding='utf-8',
     )
     dist_info.joinpath('entry_points.txt').write_text(
-        '[di_effect_cli.plugins]\n{0} = {1}.cli:app\n'.format(plugin_name, module_name),
+        f'[di_effect_cli.plugins]\n{plugin_name} = {module_name}.cli:app\n',
         encoding='utf-8',
     )
 
@@ -45,7 +45,7 @@ def _write_plugin_fixture(root: Path, *, module_name: str, plugin_name: str) -> 
 # ============================================================================
 
 
-def test_entry_point_discovery(tmp_path):
+def test_entry_point_discovery(tmp_path: Path) -> None:
     module_name = 'example_plugin_test'
     plugin_name = 'example-plugin-test'
     _write_plugin_fixture(tmp_path, module_name=module_name, plugin_name=plugin_name)
@@ -58,6 +58,9 @@ def test_entry_point_discovery(tmp_path):
         matches = [info for info in infos if info.name == plugin_name]
         assert matches
         assert matches[0].status == 'loaded'
+        assert matches[0].manifest['entry_point_group'] == 'di_effect_cli.plugins'
+        assert matches[0].manifest['extension_point'] == plugin_name
+        assert matches[0].manifest_errors is None
     finally:
         if sys_path in sys.path:
             sys.path.remove(sys_path)
@@ -66,22 +69,22 @@ def test_entry_point_discovery(tmp_path):
         importlib.invalidate_caches()
 
 
-def test_plugin_scaffold_smoke(tmp_path):
+def test_plugin_scaffold_smoke(tmp_path: Path) -> None:
     plugin_name = 'scaffold-plugin'
     plugin_dir = tmp_path / 'plugin_scaffold'
     doctor_scaffold.scaffold_plugin(plugin_dir, plugin_name)
 
     package_slug = plugin_name.replace('-', '_')
     dist_slug = plugin_name
-    dist_name = 'di-effect-cli-plugin-{0}'.format(dist_slug)
-    dist_info = plugin_dir / '{0}-0.1.0.dist-info'.format(dist_name)
+    dist_name = f'di-effect-cli-plugin-{dist_slug}'
+    dist_info = plugin_dir / f'{dist_name}-0.1.0.dist-info'
     dist_info.mkdir()
     dist_info.joinpath('METADATA').write_text(
-        'Metadata-Version: 2.1\nName: {0}\nVersion: 0.1.0\n'.format(dist_name),
+        f'Metadata-Version: 2.1\nName: {dist_name}\nVersion: 0.1.0\n',
         encoding='utf-8',
     )
     dist_info.joinpath('entry_points.txt').write_text(
-        '[di_effect_cli.plugins]\n{0} = {1}.cli:app\n'.format(plugin_name, package_slug),
+        f'[di_effect_cli.plugins]\n{plugin_name} = {package_slug}.cli:app\n',
         encoding='utf-8',
     )
 

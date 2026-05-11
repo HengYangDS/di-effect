@@ -9,8 +9,8 @@ description: Govern SSOT, docs, and rules updates in di-effect with canonical me
 
 ## Overview
 
-Use this skill for documentation changes that must stay compliant with SSOT governance and repo
-lint policy.
+Use this skill for documentation changes that must stay compliant with SSOT governance and repo lint
+policy.
 
 ---
 
@@ -27,9 +27,10 @@ lint policy.
 1. If adding SSOT documents, update registry and run SSOT count sync checks.
 1. Select checks by impact.
 1. Run targeted SSOT checks for local edits.
-1. Run `python -m scripts.maintenance.update_doc_auto_blocks` when auto blocks drift.
+1. Run `di-effect docs auto-blocks` when auto blocks drift only after `--help` imports cleanly;
+   otherwise record the command-plane blocker and patch the governed source directly.
 1. Run RUN-01 for cross-document or release-facing changes.
-1. Prefer `python -m scripts.run.run_policy --mode fast --changed-only` before full policy runs.
+1. Prefer `di-effect policy run --mode fast --working-tree-scope` before full policy runs.
 1. Run docs build/link checks when publishing paths or Sphinx surfaces are affected.
 1. Close with governance summary.
 1. Report changed docs, checks executed, and unresolved review obligations.
@@ -39,10 +40,14 @@ lint policy.
 ## Decision Rules
 
 - If a change modifies architecture contracts, update SSOT/ADR first.
-- If a change is code-centric with minor docs updates, use `$di-effect-feature-delivery` and run
-  doc checks as part of closure.
+- If a change is code-centric with minor docs updates, use `$di-effect-feature-delivery` and run doc
+  checks as part of closure.
 - Prefer changed-scope policy loops before full policy to keep doc-governance triage tight.
 - Keep docs native Markdown; avoid Sphinx/MyST directives in `.md`.
+- Stop when registry, metadata, or generated auto-block ownership is unclear; identify the owner
+  surface before editing prose.
+- If a docs command fails during import, classify it as command-plane drift; use reachable
+  governance checks rather than treating the doc edit as validated.
 
 ---
 

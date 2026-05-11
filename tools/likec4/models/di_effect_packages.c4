@@ -7,72 +7,59 @@ model {
   pkg_core = pkg 'di-effect-core'
   pkg_stdlib = pkg 'di-effect-stdlib'
   pkg_contracts = pkg 'di-effect-contracts'
+  pkg_surface = pkg 'di-effect-surface'
   pkg_adapters = pkg 'di-effect-adapters'
 
   pkg_data = pkg 'di-effect-data'
   pkg_test = pkg 'di-effect-test'
   pkg_cli = pkg 'di-effect-cli'
+  pkg_tooling = pkg 'di-effect-tooling'
   pkg_security = pkg 'di-effect-security'
-
-  pkg_db = pkg 'di-effect-db'
-  pkg_cloud = pkg 'di-effect-cloud'
-
   pkg_observability = pkg 'di-effect-observability'
   pkg_orchestration = pkg 'di-effect-orchestration'
   pkg_governance = pkg 'di-effect-governance'
   pkg_ai = pkg 'di-effect-ai'
-  pkg_tooling = pkg 'di-effect-tooling'
-  pkg_ir_canonicalizer = pkg 'di-effect-ir-canonicalizer'
 
   pkg_core -> pkg_compat
-  pkg_stdlib -> pkg_core
   pkg_stdlib -> pkg_compat
+  pkg_stdlib -> pkg_core
   pkg_contracts -> pkg_compat
-  pkg_adapters -> pkg_core
+  pkg_contracts -> pkg_core
+  pkg_surface -> pkg_compat
+  pkg_surface -> pkg_core
+  pkg_surface -> pkg_stdlib
   pkg_adapters -> pkg_compat
+  pkg_adapters -> pkg_contracts
+  pkg_adapters -> pkg_core
 
-  pkg_data -> pkg_core
+  pkg_data -> pkg_adapters
   pkg_data -> pkg_compat
-  pkg_data -> pkg_db
+  pkg_data -> pkg_core
   pkg_data -> pkg_stdlib
-  pkg_data -> pkg_ir_canonicalizer
-
   pkg_test -> pkg_core
-  pkg_cli -> pkg_core
   pkg_cli -> pkg_compat
+  pkg_cli -> pkg_contracts
+  pkg_cli -> pkg_core
   pkg_cli -> pkg_stdlib
   pkg_cli -> pkg_tooling
-  pkg_cli -> pkg_contracts
-
+  pkg_tooling -> pkg_compat
+  pkg_tooling -> pkg_contracts
+  pkg_tooling -> pkg_core
+  pkg_tooling -> pkg_stdlib
   pkg_security -> pkg_core
-  pkg_db -> pkg_core
-  pkg_db -> pkg_compat
-  pkg_db -> pkg_adapters
-  pkg_cloud -> pkg_core
-  pkg_cloud -> pkg_compat
-  pkg_cloud -> pkg_adapters
 
-  pkg_observability -> pkg_core
   pkg_observability -> pkg_compat
+  pkg_observability -> pkg_core
   pkg_observability -> pkg_stdlib
-
-  pkg_orchestration -> pkg_core
   pkg_orchestration -> pkg_compat
+  pkg_orchestration -> pkg_contracts
+  pkg_orchestration -> pkg_core
   pkg_orchestration -> pkg_data
   pkg_orchestration -> pkg_stdlib
-
-  pkg_governance -> pkg_core
   pkg_governance -> pkg_compat
-
-  pkg_ai -> pkg_core
+  pkg_governance -> pkg_core
   pkg_ai -> pkg_compat
-
-  pkg_tooling -> pkg_core
-  pkg_tooling -> pkg_compat
-  pkg_tooling -> pkg_stdlib
-  pkg_tooling -> pkg_contracts
-
-  pkg_ir_canonicalizer -> pkg_core
+  pkg_ai -> pkg_core
 }
 
 views {

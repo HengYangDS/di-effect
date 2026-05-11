@@ -34,7 +34,7 @@ Date: 2026-04-14
 
 - `asyncio.gather` for concurrent resolution
 - Scope writes use locks
-- Local `to_thread` shim for sync factories
+- Core `run_sync_callable` helper for sync factories
 - Use for FastAPI, aiohttp, async orchestration
 
 #### Choosing a concurrency strategy
@@ -56,7 +56,7 @@ Date: 2026-04-14
 ```python
 from typing import Type, TypeVar
 
-from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
 
 T = TypeVar("T")
 
@@ -84,7 +84,7 @@ class Injector:
 ```python
 import threading
 
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.scope.manager import ScopeManager
 
 
@@ -117,9 +117,9 @@ class ThreadSafeInjector(Injector):
 import asyncio
 from typing import Any, Callable, Dict, Mapping, Type, TypeVar
 
-from di_effect_core.concurrency.asyncio import to_thread  # local shim
-from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.registry.registry import Registry
+from di_effect_core.concurrency.asyncio import run_sync_callable  # core helper
+from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
+from di_effect_core.registry.core import Registry
 from di_effect_core.scope.manager import ScopeManager
 
 T = TypeVar("T")
@@ -135,7 +135,7 @@ class AsyncInjector:
     async def _call_factory(self, factory: Callable[[], Any]) -> Any:
         if asyncio.iscoroutinefunction(factory):
             return await factory()
-        return await to_thread(factory)
+        return await run_sync_callable(factory)
 
     async def resolve(self, dep_type: Type[T]) -> T:
         reg = self._registry.get(dep_type)
@@ -153,8 +153,9 @@ class AsyncInjector:
 **Characteristics**:
 
 - Full async support
-- `asyncio.gather` concurrent resolution (speedup targets in [Benchmark Guide](../../guides/perf/benchmarks.md))
-- local shim for `asyncio.to_thread` (not in compat modules)
+- `asyncio.gather` concurrent resolution (speedup targets in
+  [Benchmark Guide](../../guides/perf/benchmarks.md))
+- repo-owned `run_sync_callable` helper for sync factories; no compat shim surface
 - Non-blocking event loop
 
 **Use cases**:

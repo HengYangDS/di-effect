@@ -18,7 +18,7 @@ Date: 2026-04-14
 ### Navigation
 
 - **Previous**: [Phase 1: MVP Implementation - 10 Days](phase-1-mvp-implementation.md)
-- **Next**: [Phase 3: Advanced Features Implementation - 8 Days](phase-3-advanced-features-implementation.md)
+- **Next**: [Phase 3: Advanced Features Implementation - 8 Days][ref-1]
 - **Parent**: [Implementation Guide](../implementation-roadmap.md#implementation-guide)
 - **Related**:
 
@@ -92,7 +92,7 @@ handling.
 ```python
 from typing import Callable, Generic, TypeVar, Any
 
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.result.base import Result
 from di_effect_core.types import R, E, T
 
@@ -132,9 +132,9 @@ class Effect(Generic[R, E, T]):
 ```python
 import inspect
 from typing import Callable, Dict, Any, Union, Generic, get_type_hints
-from di_effect_compat.attrs import frozen, field
-from di_effect_compat.cache import cached_property
-from di_effect_compat.map_backend import (
+from di_effect_compat.runtime.attrs import frozen, field
+from di_effect_compat.runtime.cache import cached_property
+from di_effect_compat.runtime.map_backend import (
     MapBackend,
     MapBackendSelection,
     map_backend,
@@ -207,7 +207,7 @@ class Computation(Generic[R, E, T]):
 from typing import Any
 import asyncio
 
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 
 
 class AsyncInjector(Injector):
@@ -249,7 +249,7 @@ class AsyncInjector(Injector):
 from typing import Any
 import threading
 
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
 
 
@@ -274,7 +274,7 @@ class ThreadSafeInjector(Injector):
 ```python
 from typing import Any
 import threading
-from di_effect_core.injector.threading import ThreadSafeInjector
+from di_effect_core.injector.variants.threading import ThreadSafeInjector
 
 
 class Counter:
@@ -324,8 +324,8 @@ from typing import Any, Optional
 import contextvars
 from contextlib import asynccontextmanager, contextmanager
 
-import di_effect_compat.attrs as attrs
-from di_effect_compat.map_backend import map_backend
+import di_effect_compat.runtime.attrs as attrs
+from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_core.scope.context import ScopeContext
 
 
@@ -417,20 +417,20 @@ class ScopeManager:
 
 ### Phase 2 Deliverables
 
-| Deliverable        | Description                                                                               |
-| ------------------ | ----------------------------------------------------------------------------------------- |
-| Core modules       | 5 new modules (~600 lines)                                                                |
-| Concurrency tests  | Thread + async test suite                                                                 |
-| Example            | [examples/foundations/injector_async.py](../../../examples/foundations/injector_async.py) |
-| Performance report | Benchmark results                                                                         |
+| Deliverable        | Description                                                                                                                         |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Core modules       | 5 new modules (~600 lines)                                                                                                          |
+| Concurrency tests  | Thread + async test suite                                                                                                           |
+| Example            | [examples/foundations/dependency_injection/injector_async.py](../../../examples/foundations/dependency_injection/injector_async.py) |
+| Performance report | Benchmark results                                                                                                                   |
 
 **Example usage**:
 
 ```python
-## examples/foundations/injector_async.py
+## examples/foundations/dependency_injection/injector_async.py
 import asyncio
 import logging
-from di_effect_core.injector.asyncio import AsyncInjector
+from di_effect_core.injector.variants.asyncio import AsyncInjector
 
 logging.basicConfig(level="INFO", format="%(message)s")
 logger = logging.getLogger(__name__)
@@ -478,3 +478,5 @@ Phase 2 establishes the core competency with:
 This phase produces a production-ready core framework in 15 days.
 
 #### End of Phase 2 Implementation Guide
+
+[ref-1]: phase-3-advanced-features-implementation.md

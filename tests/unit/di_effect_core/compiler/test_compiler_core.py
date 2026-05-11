@@ -6,22 +6,22 @@
 
 import pytest
 
-from di_effect_compat.map_backend import map_backend
-from di_effect_core.compiler._shared import _DependencySnapshot
-from di_effect_core.compiler import ExecutionPlan
-from di_effect_core.compiler import compile_execution_plan
-from di_effect_core.computation import Computation
-from di_effect_core.exceptions.contract import ContractError
-from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.injector import Injector
-from di_effect_core.keys import TypeKey
+from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_core.compiler.core import ExecutionPlan
+from di_effect_core.compiler.core import _DependencySnapshot
+from di_effect_core.compiler.core import compile_execution_plan
+from di_effect_core.computation.core import Computation
+from di_effect_core.exceptions.configuration.violation import ContractError
+from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
+from di_effect_core.injector.variants.core import Injector
+from di_effect_core.keys.core import TypeKey
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.lazy import Lazy
 from tests._json import parse_json_mapping_text
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -74,7 +74,7 @@ def _build_injector() -> Injector:
 # ============================================================================
 
 
-def test_execution_plan_run_without_overrides():
+def test_execution_plan_run_without_overrides() -> None:
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(handler))
     result = injector.run_plan(plan)
@@ -83,7 +83,7 @@ def test_execution_plan_run_without_overrides():
     assert isinstance(dep_b, DepB)
 
 
-def test_execution_plan_run_with_overrides():
+def test_execution_plan_run_with_overrides() -> None:
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(handler))
     override_b = DepB()
@@ -93,7 +93,7 @@ def test_execution_plan_run_with_overrides():
     assert dep_b is override_b
 
 
-def test_execution_plan_run_with_lazy_override():
+def test_execution_plan_run_with_lazy_override() -> None:
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(lazy_handler))
     override_a = object()
@@ -103,7 +103,7 @@ def test_execution_plan_run_with_lazy_override():
     assert isinstance(dep_b, DepB)
 
 
-def test_execution_plan_run_with_lazy_dep_and_overrides():
+def test_execution_plan_run_with_lazy_dep_and_overrides() -> None:
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(lazy_handler))
     override_b = DepB()
@@ -113,7 +113,7 @@ def test_execution_plan_run_with_lazy_dep_and_overrides():
     assert dep_b is override_b
 
 
-def test_execution_plan_run_with_dynamic_dep_raises():
+def test_execution_plan_run_with_dynamic_dep_raises() -> None:
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(dynamic_handler))
     try:
@@ -124,7 +124,7 @@ def test_execution_plan_run_with_dynamic_dep_raises():
         raise AssertionError('Expected DependencyNotFoundError')
 
 
-def test_execution_plan_run_with_dynamic_dep_overrides():
+def test_execution_plan_run_with_dynamic_dep_overrides() -> None:
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(dynamic_multi_handler))
     override_c = DepC()
@@ -136,7 +136,7 @@ def test_execution_plan_run_with_dynamic_dep_overrides():
         raise AssertionError('Expected DependencyNotFoundError')
 
 
-def test_execution_plan_strict_rejects_incompatible_plan():
+def test_execution_plan_strict_rejects_incompatible_plan() -> None:
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(handler))
     injector.register(DepC, DepC)
@@ -153,7 +153,7 @@ def test_execution_plan_strict_rejects_incompatible_plan():
     assert 'registration' in samples
 
 
-def test_execution_plan_non_strict_allows_incompatible_plan():
+def test_execution_plan_non_strict_allows_incompatible_plan() -> None:
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(handler))
     injector.register(DepC, DepC)
@@ -163,7 +163,7 @@ def test_execution_plan_non_strict_allows_incompatible_plan():
     assert isinstance(dep_b, DepB)
 
 
-def test_execution_plan_compatibility_report_includes_alias_sample():
+def test_execution_plan_compatibility_report_includes_alias_sample() -> None:
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(handler))
     injector.alias(DepA, DepB, override=True)
@@ -181,7 +181,7 @@ def test_execution_plan_compatibility_report_includes_alias_sample():
     assert samples[0]['current_resolved'] == 'DepB'
 
 
-def test_execution_plan_snapshot_samples_limit_zero():
+def test_execution_plan_snapshot_samples_limit_zero() -> None:
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(handler))
     alias_samples, registration_samples = plan._snapshot_mismatch_samples(
@@ -192,7 +192,7 @@ def test_execution_plan_snapshot_samples_limit_zero():
     assert registration_samples == []
 
 
-def test_execution_plan_snapshot_alias_samples():
+def test_execution_plan_snapshot_alias_samples() -> None:
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(handler))
     injector.alias(DepA, DepB, override=True)
@@ -204,7 +204,7 @@ def test_execution_plan_snapshot_alias_samples():
     assert registration_samples == []
 
 
-def test_execution_plan_snapshot_alias_samples_limit():
+def test_execution_plan_snapshot_alias_samples_limit() -> None:
     injector = _build_injector()
     comp = Computation.from_function(handler)
     snapshots = (
@@ -237,7 +237,7 @@ def test_execution_plan_snapshot_alias_samples_limit():
     assert len(alias_samples) == 1
 
 
-def test_execution_plan_snapshot_registration_samples():
+def test_execution_plan_snapshot_registration_samples() -> None:
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(handler))
     injector.register(DepA, DepA, override=True)
@@ -249,7 +249,7 @@ def test_execution_plan_snapshot_registration_samples():
     assert alias_samples == []
 
 
-def test_execution_plan_snapshot_skips_unknown_registration():
+def test_execution_plan_snapshot_skips_unknown_registration() -> None:
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(dynamic_handler))
     alias_samples, registration_samples = plan._snapshot_mismatch_samples(
@@ -260,7 +260,7 @@ def test_execution_plan_snapshot_skips_unknown_registration():
     assert registration_samples == []
 
 
-def test_execution_plan_is_not_compatible_with_graph_mismatch():
+def test_execution_plan_is_not_compatible_with_graph_mismatch() -> None:
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(handler))
     graph_version = injector.dependency_graph.get_version() + 1
@@ -274,7 +274,7 @@ def test_execution_plan_is_not_compatible_with_graph_mismatch():
     )
 
 
-def test_compile_execution_plan_handles_invalid_dep_type():
+def test_compile_execution_plan_handles_invalid_dep_type() -> None:
     injector = _build_injector()
 
     def bad_handler() -> Result[Exception, int]:
@@ -292,7 +292,7 @@ def test_compile_execution_plan_handles_invalid_dep_type():
     assert plan.dynamic[0][0] == 'bad'
 
 
-def test_execution_plan_serialization_includes_plan_id():
+def test_execution_plan_serialization_includes_plan_id() -> None:
     injector = _build_injector()
     plan = injector.compile_spec(Computation.from_function(handler))
     payload = plan.to_dict()

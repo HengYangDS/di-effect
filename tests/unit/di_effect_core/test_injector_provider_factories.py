@@ -4,12 +4,12 @@
 # Imports
 # ============================================================================
 
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.runtime.lazy import Lazy
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -44,7 +44,7 @@ def provide_cached_service(cache: Inject[Lazy[Cache]]) -> CachedService:
 # ============================================================================
 
 
-def test_register_factory_injects_dependencies():
+def test_register_factory_injects_dependencies() -> None:
     injector = Injector()
     injector.register(Config)
     injector.register(Service, factory=provide_service)
@@ -54,7 +54,7 @@ def test_register_factory_injects_dependencies():
     assert instance.config is injector.resolve(Config)
 
 
-def test_register_factory_injects_lazy_dependencies():
+def test_register_factory_injects_lazy_dependencies() -> None:
     injector = Injector()
     injector.register(Cache)
     injector.register(CachedService, factory=provide_cached_service)

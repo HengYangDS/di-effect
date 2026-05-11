@@ -4,7 +4,7 @@ Architecture Layer: Tools (Composition Utilities)
 Tool: PipelineSpec DSL for declarative data pipelines
 Reference: ADR-023 (Spec/Plan/Runner separation)
 
-Run: python -m examples.dsl_and_pipelines.pipeline
+Run: di-effect repo workflow examples
 """
 
 # ============================================================================
@@ -14,13 +14,13 @@ Run: python -m examples.dsl_and_pipelines.pipeline
 from typing import Mapping
 from typing import Optional
 
-import di_effect_data.runtime as runtime_module
-from di_effect_data.metadata_registry.constants import LEVEL_WARNING
-from di_effect_data.metadata_registry.defaults import DEFAULT_METADATA_REGISTRY
-from di_effect_data.pipeline.plan import export_mermaid
-from di_effect_data.pipeline.spec import PipelineSpec
-from di_effect_data.pipeline.steps import pipeline
-from di_effect_data.pipeline.steps import step
+import di_effect_data.runtime.context as runtime_module
+from di_effect_data.metadata.registry.defaults import DEFAULT_METADATA_REGISTRY
+from di_effect_data.metadata.validation.issue_levels import LEVEL_WARNING
+from di_effect_data.pipeline.dsl.steps import pipeline
+from di_effect_data.pipeline.dsl.steps import step
+from di_effect_data.pipeline.plan.render import export_mermaid
+from di_effect_data.pipeline.spec.core import PipelineSpec
 
 # ============================================================================
 # Public API
@@ -54,40 +54,20 @@ def transform(value: int) -> int:
 
 
 class DummyAdapter:
-    """Example adapter implementing the orchestration contract."""
-
-    def validate(
-        self,
-        spec: PipelineSpec,
-        *,
-        strict: bool = True,
-        profile: Optional[str] = 'base',
-    ) -> list:
-        """Validate the pipeline spec against the metadata registry.
-
-        Returns:
-            list: Validation issues reported by the spec validator.
-        """
-        return spec.validate(
-            registry=DEFAULT_METADATA_REGISTRY,
-            strict=strict,
-            profile=profile,
-        )
+    """Example adapter projecting one already-validated pipeline spec."""
 
     def export(
         self,
         spec: PipelineSpec,
         context: Optional[runtime_module.AdapterContext] = None,
     ) -> Mapping[str, object]:
-        """Export the pipeline spec into an orchestration-friendly payload.
-
-        Returns:
-            Mapping[str, object]: Structured export payload for the pipeline spec.
-        """
+        """Export the pipeline spec into an orchestration-friendly payload."""
+        graph_projection = spec.graph_projection()
         return {
             'name': spec.name,
-            'order': spec.ordered_step_names(),
-            'edges': spec.deterministic_edges(),
+            'order': graph_projection['order'],
+            'edges': graph_projection['edges'],
+            'roots': graph_projection['roots'],
             'context': {
                 'run_id': context.run_id if context else None,
                 'task_id': context.task_id if context else None,
@@ -118,7 +98,11 @@ def build_export() -> Mapping[str, object]:
     """Build a demo export payload for the pipeline spec."""
     spec = build_spec()
     adapter = DummyAdapter()
-    adapter.validate(spec, strict=True)
+    spec.validate(
+        registry=DEFAULT_METADATA_REGISTRY,
+        strict=True,
+        profile='base',
+    )
     return adapter.export(spec, runtime_module.AdapterContext(run_id='demo'))
 
 
@@ -138,12 +122,12 @@ def build_mermaid() -> str:
 
     @step
     def extract_bars() -> int:
-        """Extract market bars."""
+        """Return one placeholder extract payload for the Mermaid demo."""
         return 1
 
     @step
     def compute_factors(value: int) -> int:
-        """Compute alpha factors."""
+        """Return one placeholder transform payload for the Mermaid demo."""
         return value + 1
 
     spec = pipeline('a_share_etl').steps(extract_bars, compute_factors).build()
@@ -158,12 +142,16 @@ def build_mermaid() -> str:
 def main() -> int:
     """Build the example summary payload.
 
-    Returns:
+    Result:
         int: Summary payload for console output.
     """
     build_export()
     return 0
 
+
+# ============================================================================
+# Entrypoint
+# ============================================================================
 
 if __name__ == '__main__':
     raise SystemExit(main())

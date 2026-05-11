@@ -18,9 +18,9 @@ Package contents:
 
 - Dataset contract (`dataset_contract.json`).
 - Sample queries and usage guide ([release-readme.md](release-readme.md)).
-- Evidence artifacts per GOV-04.07 in
-  [release-release-acceptance.md](release-release-acceptance.md) (`sla_metrics.csv`,
-  `quality_report.json`, `lineage_snapshot.json`, `audit_report.json`, `ops_drill.md`).
+- Evidence artifacts per GOV-04.07 in [release-release-acceptance.md](release-release-acceptance.md)
+  (`sla_metrics.csv`, `quality_report.json`, `lineage_snapshot.json`, `audit_report.json`,
+  `ops_drill.md`).
 - Access request and permission guide ([access-readme.md](access-readme.md)).
 
 Checklist:

@@ -2,7 +2,12 @@
 
 ## Why
 
-As defined in ADR-037 and the IR Execution Plan, the data platform requires a deterministic Intermediate Representation (IR) substrate to enable cross-engine execution (Python/DuckDB/Polars) and audit-grade governance. The 'adapter_enablement' stage is the critical foundation for delivering IR-first pipeline execution.
+As defined in ADR-037 and the IR Execution Plan, the data platform requires a deterministic
+Intermediate Representation (IR) substrate to enable cross-engine execution (Python/DuckDB/Polars)
+and audit-grade governance. The 'adapter_enablement' stage is the critical foundation for delivering
+IR-first pipeline execution.
+
+---
 
 ---
 
@@ -11,13 +16,19 @@ As defined in ADR-037 and the IR Execution Plan, the data platform requires a de
 - Introduction of Pipeline IR and Audit Envelope primitives in `di-effect-core`.
 - Implementation of the IR-first runner contract in `di-effect-data`.
 - Delivery of initial Substrait-to-engine translation rules for SQL steps.
-- Establishment of a Parity Harness to verify result equality between legacy and IR-first runners.
+- Establishment of a Parity Harness to verify result equality between historical and IR-first
+  runners.
+
+---
 
 ---
 
 ## Background
 
-The project is transitioning from dispersed toolchain logic to a unified subject-transition kernel. A standardized IR allows us to decouple pipeline semantics from physical execution engines.
+The project is transitioning from dispersed toolchain logic to a unified subject-transition kernel.
+A standardized IR allows us to decouple pipeline semantics from physical execution engines.
+
+---
 
 ---
 
@@ -25,12 +36,20 @@ The project is transitioning from dispersed toolchain logic to a unified subject
 
 ### New Capabilities
 
-- `pipeline-ir`: subject=ir-foundation; reuse=new; primary invariant=The Pipeline IR is the single source of truth for execution topology and metadata.; reason=Enable engine-agnostic pipeline representation.
+- `pipeline-ir`: subject=ir-foundation; reuse=new; primary invariant=The Pipeline IR is the single
+  source of truth for execution topology and metadata.; reason=Enable engine-agnostic pipeline
+  representation.
 
 ### Modified Capabilities
 
-- `kernel`: subject=governance-audit; reuse=extend; change=Add support for mandatory IR emission and audit envelope wrapping in core runtime transitions.; facet:surface=cli; facet:lifecycle=validation
-- `proof-lane-execution`: subject=validation-parity; reuse=extend; change=Add Parity Harness for verifying IR-first vs legacy runner execution results.; facet:surface=cli; facet:lifecycle=validation
+- `kernel`: subject=governance-audit; reuse=extend; change=Add support for mandatory IR emission and
+  audit envelope wrapping in core runtime transitions.; facet:surface=cli;
+  facet:lifecycle=validation
+- `proof-lane-execution`: subject=validation-parity; reuse=extend; change=Add Parity Harness for
+  verifying IR-first vs historical runner execution results.; facet:surface=cli;
+  facet:lifecycle=validation
+
+---
 
 ---
 

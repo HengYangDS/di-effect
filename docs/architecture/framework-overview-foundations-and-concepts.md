@@ -10,7 +10,8 @@ Date: 2026-04-14
 - **Reference map**: [Framework Overview](framework-overview.md)
 - **Back**: [Framework Overview](framework-overview.md)
 
-Onboarding path, problem framing, and core architecture concepts extracted from the overview entrypoint.
+Onboarding path, problem framing, and core architecture concepts extracted from the overview
+entrypoint.
 
 ## Contents
 
@@ -27,27 +28,25 @@ Onboarding path, problem framing, and core architecture concepts extracted from 
 
 ### Must Read (in order)
 
-1. [DI+Effect Framework - SSOT Design Documentation](../README.md) - project map and package
-   entry points
+1. [DI+Effect Framework - SSOT Design Documentation](../README.md) - project map and package entry
+   points
 1. [DI + Effect Framework - Project Status Report](framework-overview.md) - current implementation
    status and quality baseline
 1. [Architecture Layers and DSL](architecture-layers.md) - five-layer mental model
 1. [ADR-002](../adr/accepted/adr-002-effect-five-layer.md) - architecture decision anchor
-1. [Testing Strategy](../guides/reference/testing-strategy.md)
-   \- test and verification expectations
+1. [Testing Strategy](../guides/reference/testing-strategy.md) - test and verification expectations
 
 #### Day-1 Command Checklist
 
 ```bash
 ## Environment and dependency baseline
-python -m pip install -U pip
-python -m pip install -e ".[dev,test]"
+di-effect env apply
 
 ## Fast safety checks (changed-only)
-python -m scripts.run.run_policy --mode fast --changed-only
+di-effect policy run --mode fast --working-tree-scope
 
 ## Core smoke tests
-python -m pytest tests/unit/di_effect_core -q
+di-effect test run --no-coverage --no-report -- tests/unit/di_effect_core -q
 ```
 
 #### Exit Criteria (End of Week 1)
@@ -125,11 +124,11 @@ def create_order_handler() -> Any:
 ## - Lifecycle confusion (when to close connections?)
 ```
 
-##### DI framework solution
+#### DI framework solution
 
 ```python
 from di_effect_core.runtime.di import di
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
 
@@ -277,12 +276,12 @@ def process_user(user_id: Any) -> Any:
 ## - Not type-safe (returns (data, error) tuple)
 ```
 
-##### Effect framework solution
+#### Effect framework solution
 
 ```python
 from typing import Tuple
 
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.di import di
@@ -393,7 +392,7 @@ Layer 4 orchestrates runtime resolution and execution.
 
 ```python
 from di_effect_core.runtime.effect import Effect
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
@@ -456,7 +455,8 @@ at boundaries or in tests. Business flows should prefer `fold` or combinators
 - **Reason**: Business errors are composable; framework errors fail fast.
 - **Impact**: No nested Result, no exception swallowing.
 
-**[ADR-010](../adr/accepted/adr-010-async-processing.md) + [ADR-012](../adr/accepted/adr-012-thread-safety.md)**: Three-tier concurrency model
+**[ADR-010](../adr/accepted/adr-010-async-processing.md) +
+[ADR-012](../adr/accepted/adr-012-thread-safety.md)**: Three-tier concurrency model
 
 - **Tier 1**: Injector (single-threaded, default)
 - **Tier 2**: ThreadSafeInjector (multi-threaded, lock-free reads, locked Scope writes)

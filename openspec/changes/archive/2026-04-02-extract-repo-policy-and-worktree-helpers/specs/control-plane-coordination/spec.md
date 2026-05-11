@@ -23,5 +23,5 @@ local-first coordination semantics stay aligned.
 - AND the branch accidentally points its upstream at `dev` or `origin/dev`
 - WHEN upstream repair runs
 - THEN both surfaces MUST use the same upstream-target detection and clearing semantics
-- AND ordinary task or integration status MUST remain isolated from integration-branch
-  ahead/behind noise
+- AND ordinary task or integration status MUST remain isolated from integration-branch ahead/behind
+  noise

@@ -5,17 +5,8 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-04-16"
+updated = "2026-04-22"
 
 [scan]
-exempt_paths = [
-  "packages/di-effect-core/src/di_effect_core/injector/__init__.py",
-  "packages/di-effect-core/src/di_effect_core/result/__init__.py",
-  "packages/di-effect-core/src/di_effect_core/runtime/invocation/__init__.py",
-]
-
-[rules]
-forbid_same_package_imports = true
-forbid_public_definitions = true
-forbid_module_getattr = true
-forbid_nonempty_all = true
+scan_roots = ["tests", "tools", "examples", ".githooks"]
+exempt_paths = []

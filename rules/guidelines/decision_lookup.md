@@ -1,20 +1,34 @@
-# Layer 1: Decision Lookup (AI Agent Quick Reference)
+# Decision Lookup
+
+Fast route for common engineering choices. Use linked owners for detail and authority.
 
 ---
 
-## Checklist
+## Contract
 
-### Decision Matrix (Summary)
+| Field     | Resolution                                                                                                                |
+| --------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Authority | [rules/guidelines.md](../guidelines.md), [Scope and Boundary](scope_boundary.md), and linked SSOT/runbook owners.         |
+| Trigger   | A common design, gate, commit, or implementation route must be selected quickly.                                          |
+| Action    | Choose the smallest owner-preserving route, then run the narrowest gate that proves the selected risk surface.            |
+| Evidence  | Gate output from the runbook, changed-scope proof, and control-plane task/commit state when committing.                   |
+| Stop      | Missing owner, mixed task scope, stale control-plane state, public API impact without ADR/DEC, or fallback command drift. |
+
+---
+
+## Decision Routing
 
 Use the full matrix for detailed, project-specific guardrails
-([Full Decision Matrix (Reference)](appendices/full_decision_matrix_reference.md)).
+([Full Decision Matrix Reference](appendices/full_decision_matrix_reference.md)).
 
-- Default to the simplest design; compose behaviors; abstract on the third duplication.
+- Start with the smallest design; compose behaviors; abstract on the third duplication.
 - Keep contracts explicit: types, Result/Effect, and DI markers at boundaries.
-- Use stable import paths and the compat boundary; do not add call-site version checks.
+- Use stable import paths and the Python-portability boundary; do not add call-site version checks.
 - Optimize only with evidence; preserve testability and observability.
 
-### Before Commit Checklist
+---
+
+## Pre-Commit Gate Route
 
 Run the canonical gates from the [runbook registry](../../docs/guides/reference/runbook-registry.md)
 ([SSOT Reference Map](appendices/ssot_reference_map.md)):
@@ -28,7 +42,7 @@ Run the canonical gates from the [runbook registry](../../docs/guides/reference/
 If the runbook is unavailable, use the fallback commands in
 [Operational Flags and Commands](appendices/operational_flags_and_commands.md).
 
-#### Verify:
+### Required Gate Evidence
 
 - OK: Policy gate green
 - OK: All tests green
@@ -41,20 +55,21 @@ Conditional gates (run when relevant; IDs in
 
 - SSOT docs edits
 - Dependencies/pyproject changes
-- CLI scripts/options changes
+- CLI command/options changes
 - Diff coverage gating
 - Mutation tests (opt-in)
-- Repo hygiene scripts (when artifacts drift)
+- Repo hygiene commands (when artifacts drift)
 
-#### Commit Cadence (Control Plane)
+### Commit Cadence (Control Plane)
 
 Use the control-plane git automation to keep commits small, isolated, and traceable:
 
 - One task per commit; do not mix multiple task scopes.
-- Keep commits small; respect
-  [`.config/tooling/agents/git.toml`](../../.config/tooling/agents/git.toml) limits and split if
+- Keep commits small; respect [`.config/tooling/control_plane/git.toml`][ref-1] limits and split if
   exceeded.
 - Do not commit when the task is blocked or unclaimed.
-- Avoid staged leftovers; keep the index clean before commit.
-- Prefer `branch_strategy=agent` or `branch_strategy=task` for multi-agent safety.
+- Clear staged leftovers; keep the index clean before commit.
+- For multi-agent safety, use `branch_strategy=agent` or `branch_strategy=task`.
 - Run policy/test gates before merge or release; commit automation is not a substitute.
+
+[ref-1]: ../../.config/tooling/control_plane/git.toml

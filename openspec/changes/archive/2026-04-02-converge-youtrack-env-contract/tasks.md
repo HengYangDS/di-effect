@@ -27,17 +27,17 @@
 ## Implementation
 
 - [x] 1.1 Add a typed YouTrack env config payload plus a single public resolver surface in
-  `di_effect_tooling.work_tracking.env_contract`.
+  `di_effect_tooling.work_tracking.runtime.env_contract`.
 - [x] 1.2 Switch provider status, runtime env overlay loading, runtime probes, bootstrap flows, and
   the YouTrack channel POC to the shared resolver.
 - [x] 1.3 Switch MCP template env rendering and local env sync to the shared resolver instead of
   string-concatenated alias derivation.
-- [x] 1.4 Converge tracked local defaults, examples, packaged MCP payloads, and operator docs on
-  the canonical local `8080` YouTrack contract.
+- [x] 1.4 Converge tracked local defaults, examples, packaged MCP payloads, and operator docs on the
+  canonical local `8080` YouTrack contract.
 - [x] 1.5 Update unit coverage for local `8081 -> 8080` normalization and typed-config status
   reporting.
 - [x] 1.6 Keep MCP template env path normalization compatible with the current `dev` helper layout
-  while retaining the public `di_effect_tooling.mcp.runtime.template_env` surface.
+  while retaining the public `di_effect_tooling.mcp.runtime.templating.template_env` surface.
 
 ---
 

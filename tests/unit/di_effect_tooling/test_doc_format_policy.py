@@ -7,7 +7,9 @@
 import importlib
 from pathlib import Path
 
-import di_effect_tooling.repo.doc_format_policy as doc_format_policy
+import pytest
+
+import di_effect_tooling.repo.docs.content.format as doc_format_policy
 from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
@@ -15,13 +17,15 @@ from tests._toml import write_toml_mapping_text_file
 # ============================================================================
 
 
-def test_defaults_are_loaded():
+def test_defaults_are_loaded() -> None:
     assert doc_format_policy.DOC_FORMAT_MAX_ISSUES_PER_FILE == 10
     assert doc_format_policy.DOC_FORMAT_BASELINE_PATH is None
+    assert doc_format_policy.DOC_FORMAT_MIN_TABLE_COLS == 2
+    assert doc_format_policy.DOC_FORMAT_MAX_TABLE_COLS == 9
     assert 'bash' in doc_format_policy.DOC_FORMAT_ALLOWED_FENCE_LANGS
 
 
-def test_policy_can_load_external_toml(monkeypatch, tmp_path):
+def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     policy_path = tmp_path / 'doc_format.toml'
     write_toml_mapping_text_file(
         policy_path,

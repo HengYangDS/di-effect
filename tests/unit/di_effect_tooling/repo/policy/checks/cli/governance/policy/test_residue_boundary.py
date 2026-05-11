@@ -1,0 +1,328 @@
+"""Tests for di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.residue."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+import pytest
+
+import di_effect_tooling.cli.reporting.checks.rendering as rendering_module
+import di_effect_tooling.cli.reporting.checks.report as reporting_module
+import di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.residue as check_residue_boundary
+from tests._namespace import TestNamespace
+from tests.unit.di_effect_tooling.repo.policy.checks.cli.reporting import capture_lines
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_collect_issues_flags_banned_markers() -> None:
+    shim_line = ''.join(
+        (
+            '"""Compatibility ',
+            'shim for ',
+            'legacy',
+            ' API."""',
+        )
+    )
+    line_map = {
+        'packages/example.py': [
+            (3, shim_line),
+            (10, 'value = 1'),
+        ]
+    }
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+    assert issues == ['packages/example.py:3 contains residue-boundary marker']
+
+
+def test_collect_issues_flags_root_scripts_tmp_fixture_markers() -> None:
+    root_scripts_fixture = 'target = ' + 'tmp_path / ' + repr('scripts') + " / 'demo.py'"
+    line_map = {
+        'tests/example.py': [
+            (7, root_scripts_fixture),
+        ]
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == ['tests/example.py:7 contains root-scripts fixture marker']
+
+
+def test_collect_issues_flags_non_py36_compat_surfaces() -> None:
+    segment = 'com' + 'pat'
+    provider_marker = 'compat' + '-provider marker'
+    line_map = {
+        'packages/example.py': [
+            (3, 'module = "di_effect_tooling.repo.' + 'compat"'),
+            (4, 'root = ' + "Path('repo') / " + repr(segment)),
+            (5, 'path = "repo/' + 'compat/check.py"'),
+            (6, 'option = "--' + 'compat-service-user"'),
+            (7, 'message = "raw ' + 'compat' + '-provider dependency"'),
+        ]
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        'packages/example.py:3 contains non-py36 compat module marker',
+        'packages/example.py:4 contains split compat path segment marker',
+        'packages/example.py:5 contains non-py36 compat path marker',
+        'packages/example.py:6 contains compat-cli-option marker',
+        f'packages/example.py:7 contains {provider_marker}',
+    ]
+
+
+def test_collect_issues_flags_non_py36_compat_paths() -> None:
+    bad_path = 'packages/di-effect-tooling/src/di_effect_tooling/repo/' + 'compat' + '/runtime.py'
+    line_map = {
+        bad_path: [
+            (1, 'VALUE = 1'),
+        ],
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/portability/py36/test_compatibility.py': [
+            (1, 'VALUE = 2'),
+        ],
+        'packages/di-effect-compat/src/di_effect_compat/runtime/cache.py': [
+            (1, 'VALUE = 3'),
+        ],
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [f'{bad_path}:1 contains non-py36 compat path marker']
+
+
+def test_collect_issues_flags_responsible_agent_aliases_in_sync_domains() -> None:
+    alias_flag = '--' + 'owner'
+    alias_key = ''.join(('ow', 'ner'))
+    line_map = {
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/skill/sync.py': [
+            (8, f'flag = "{alias_flag}"'),
+        ],
+        'tests/unit/di_effect_tooling/repo/skill_discovery/sync/test_control.py': [
+            (9, f'payload = {{{alias_key!r}: "bot"}}'),
+        ],
+        '.config/tooling/repo/example.toml': [
+            (1, 'owner = "architecture-committee"'),
+        ],
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/skill/sync.py:8 contains retired responsible-agent alias marker',
+        'tests/unit/di_effect_tooling/repo/skill_discovery/sync/test_control.py:9 contains retired responsible-agent alias marker',
+    ]
+
+
+def test_run_changed_only_fails_on_detected_markers(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    reports = []
+    title = check_residue_boundary.CHECK_TITLE
+    hint = check_residue_boundary.CHECK_HINT
+    monkeypatch.setattr(check_residue_boundary, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        check_residue_boundary,
+        '_collect_changed_only_lines',
+        lambda **_kwargs: {
+            'packages/example.py': [
+                (
+                    8,
+                    ''.join(
+                        (
+                            'deprecated ',
+                            'alias retained',
+                        )
+                    ),
+                )
+            ]
+        },
+    )
+    monkeypatch.setattr(
+        reporting_module,
+        'emit_report',
+        lambda report, **kwargs: reports.append((report, kwargs)),
+    )
+    issue_message = ''.join(
+        (
+            'packages/example.py:8 contains obsolete-',
+            'alias marker',
+        )
+    )
+    report_sections = reporting_module._check_failure_sections(  # noqa: SLF001
+        issues=[issue_message],
+        hint=hint,
+    )
+    args = TestNamespace(changed_only=True, base='origin/main', head='HEAD', include_tests=False)
+    assert check_residue_boundary._run_residue_boundary_check(args) == 1  # noqa: SLF001
+    assert reports == [
+        (
+            rendering_module.render_check_failure_report(
+                title,
+                issues=[issue_message],
+                hint=hint,
+            ),
+            {
+                'level': 'error',
+                'report_type': 'check_failure',
+                'report_title': title,
+                'report_sections': report_sections,
+            },
+        )
+    ]
+
+
+def test_run_changed_only_passes_when_no_markers(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    messages = capture_lines(monkeypatch)
+    success_message = f'{check_residue_boundary.CHECK_TITLE} passed.'
+    monkeypatch.setattr(check_residue_boundary, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        check_residue_boundary,
+        '_collect_changed_only_lines',
+        lambda **_kwargs: {'packages/example.py': [(2, 'value = compute()')]},
+    )
+    args = TestNamespace(changed_only=True, base='origin/main', head='HEAD', include_tests=False)
+    assert check_residue_boundary._run_residue_boundary_check(args) == 0  # noqa: SLF001
+    assert messages == [success_message]
+
+
+def test_run_changed_only_skips_when_changed_files_cannot_be_resolved(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    messages = capture_lines(monkeypatch)
+    monkeypatch.setattr(check_residue_boundary, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        check_residue_boundary,
+        '_collect_changed_only_lines',
+        lambda **_kwargs: None,
+    )
+
+    args = TestNamespace(changed_only=True, base='origin/main', head='HEAD', include_tests=False)
+
+    assert check_residue_boundary._run_residue_boundary_check(args) == 0  # noqa: SLF001
+    expected = f'{check_residue_boundary.CHECK_TITLE} skipped: unable to resolve changed files.'
+    assert messages == [expected]
+
+
+def test_allowlist_tracks_policy_self_surface_only() -> None:
+    assert (  # noqa: SLF001
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/boundaries/residue.py'
+        in check_residue_boundary._ALLOWLISTED_PATHS
+    )
+    assert (  # noqa: SLF001
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/refactor_scan.py'
+        not in check_residue_boundary._ALLOWLISTED_PATHS
+    )
+    assert (  # noqa: SLF001
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/refactor_recommendations.py'
+        not in check_residue_boundary._ALLOWLISTED_PATHS
+    )
+
+
+def test_resolve_worktree_line_rows_prefers_current_file_content(tmp_path: Path) -> None:
+    path = tmp_path / 'packages' / 'example.py'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text('line 1\ncurrent safe content\nline 3\n', encoding='utf-8')
+
+    rows = check_residue_boundary._resolve_worktree_line_rows(  # noqa: SLF001
+        path,
+        [
+            (2, ''.join(('compatibility ', 'shim'))),
+            (2, ''.join(('re-', 'export-only shell'))),
+            (4, 'out of range fallback'),
+        ],
+    )
+
+    assert rows == [
+        (2, 'current safe content'),
+        (4, 'out of range fallback'),
+    ]
+
+
+def test_collect_changed_only_lines_uses_worktree_content_over_stale_cached_patch(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / 'packages' / 'example.py'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text('line 1\nsafe current content\n', encoding='utf-8')
+
+    monkeypatch.setattr(check_residue_boundary, 'resolve_diff_base', lambda _root, _base: None)
+    monkeypatch.setattr(
+        check_residue_boundary,
+        'git_changed_files',
+        lambda _root, _base, _head: ['packages/example.py'],
+    )
+    monkeypatch.setattr(
+        check_residue_boundary,
+        '_git_diff_patch',
+        lambda **kwargs: (
+            '+++ b/packages/example.py\n@@ -2 +2 @@\n+' + ''.join(('compatibility ', 'shim')) + '\n'
+            if kwargs['cached']
+            else '+++ b/packages/example.py\n@@ -2 +2 @@\n+safe current content\n'
+        ),
+    )
+
+    rows = check_residue_boundary._collect_changed_only_lines(  # noqa: SLF001
+        root=tmp_path,
+        base=None,
+        head=None,
+        include_tests=False,
+    )
+
+    assert rows == {
+        'packages/example.py': [
+            (2, 'safe current content'),
+        ]
+    }
+
+
+def test_filter_scan_paths_includes_githooks_python_and_extensionless_surfaces() -> None:
+    paths = check_residue_boundary._filter_scan_paths(  # noqa: SLF001
+        [
+            '.githooks/pre-commit',
+            '.githooks/README.md',
+            '.githooks/_hook/repo/env.py',
+            '.githooks/local.sh',
+            'var/cache/generated.py',
+        ],
+        include_tests=False,
+    )
+
+    assert paths == [
+        '.githooks/pre-commit',
+        '.githooks/README.md',
+        '.githooks/_hook/repo/env.py',
+    ]
+
+
+def test_collect_full_scope_lines_includes_githook_extensionless_entrypoints(
+    tmp_path: Path,
+) -> None:
+    readme = tmp_path / '.githooks' / 'README.md'
+    entrypoint = tmp_path / '.githooks' / 'pre-commit'
+    helper = tmp_path / '.githooks' / '_hook' / 'repo' / 'env.py'
+    helper.parent.mkdir(parents=True, exist_ok=True)
+    readme.write_text('tracked docs\n', encoding='utf-8')
+    entrypoint.write_text(
+        'from _pre_commit.entrypoint import run_pre_commit_hook\nrun_pre_commit_hook()\n',
+        encoding='utf-8',
+    )
+    helper.write_text('VALUE = 1\n', encoding='utf-8')
+
+    line_map = check_residue_boundary._collect_full_scope_lines(  # noqa: SLF001
+        root=tmp_path,
+        include_tests=False,
+    )
+
+    assert line_map['.githooks/README.md'] == [(1, 'tracked docs')]
+    assert line_map['.githooks/pre-commit'] == [
+        (1, 'from _pre_commit.entrypoint import run_pre_commit_hook'),
+        (2, 'run_pre_commit_hook()'),
+    ]
+    assert line_map['.githooks/_hook/repo/env.py'] == [(1, 'VALUE = 1')]

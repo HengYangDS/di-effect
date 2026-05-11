@@ -2,8 +2,8 @@
 
 Tracked repository skills live here as the agent-agnostic workflow layer.
 
-These skills extend repository behavior and documentation. They are the canonical
-tracked workflow layer for this repository.
+These skills extend repository behavior and documentation. They are the canonical tracked workflow
+layer for this repository.
 
 ---
 
@@ -16,20 +16,26 @@ tracked workflow layer for this repository.
   `di-effect-*` family.
 - Canonical machine interfaces live under each skill directory as
   `skills/<skill>/agents/interface.yaml`.
+- Machine-readable activation and governance phases live in
+  [`.config/tooling/repo/skill_activation_contracts.toml`][ref-1];
+  public `di-effect ...` changed-scope workflows auto-frontload the current working-tree governance
+  facts, active skills, and phase obligations, including untracked files. Outside that command
+  plane, resolve applicable skills explicitly with
+  `di-effect control-plane check skill-activation --working-tree-scope` or
+  `di-effect control-plane check skill-activation [<paths> ...]`.
 - The neutral repo entrypoint is root [`AGENTS.md`](../AGENTS.md), which points hosts here plus the
   workflow docs and machine manifest.
-- Do not treat vendor wrapper roots such as `.codex/` as repository truth; the
-  canonical OpenSpec skill entries in [Available Skills](#available-skills) carry the full tracked
-  OpenSpec workflow bodies.
-- Shared OpenSpec action skills stay anchored on official `openspec` CLI surfaces such as
-  `status`, `instructions`, `validate`, `archive`, and schema/template inspection
-  commands when those are relevant to the workflow.
-- `local-skills` MCP resolves this tracked layer through `SKILLS_DIR`, whose default
-  render target in this repository is `<repo>/skills`.
-- Optional host-specific wrappers may consume these skills locally, but wrapper roots are
-  not repository source of truth.
-- Repository skills must stay tool-neutral where possible and describe how they extend
-  official capabilities.
+- Do not treat backend-specific wrapper roots as repository truth; the canonical OpenSpec skill
+  entries in [Available Skills](#available-skills) carry the full tracked OpenSpec workflow bodies.
+- Shared OpenSpec action skills stay anchored on official `openspec` CLI surfaces such as `status`,
+  `instructions`, `validate`, `archive`, and schema/template inspection commands when those are
+  relevant to the workflow.
+- `local-skills` MCP resolves this tracked layer through `SKILLS_DIR`, whose default render target
+  in this repository is `<repo>/skills`.
+- Optional host-specific wrappers may consume these skills locally, but wrapper roots are not
+  repository source of truth.
+- Repository skills must stay tool-neutral where possible and describe how they extend official
+  capabilities.
 
 ---
 
@@ -44,6 +50,9 @@ tracked workflow layer for this repository.
 - [di-effect-feature-delivery](di-effect-feature-delivery/SKILL.md)
 - [di-effect-mcp-profile-ops](di-effect-mcp-profile-ops/SKILL.md)
 - [di-effect-openspec-workflow](di-effect-openspec-workflow/SKILL.md)
+- [di-effect-repo-baseline-governance](di-effect-repo-baseline-governance/SKILL.md)
 - [di-effect-quality-gate-triage](di-effect-quality-gate-triage/SKILL.md)
 - [di-effect-skill-evolution-ops](di-effect-skill-evolution-ops/SKILL.md)
 - [di-effect-ssot-doc-governance](di-effect-ssot-doc-governance/SKILL.md)
+
+[ref-1]: ../.config/tooling/repo/skill_activation_contracts.toml

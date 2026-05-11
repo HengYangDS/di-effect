@@ -10,63 +10,27 @@ Boundary: No logging configuration or stream I/O.
 # ============================================================================
 
 import json
-from datetime import datetime
-from datetime import timezone
-from typing import Any
+from typing import Dict
 from typing import Mapping
 
-from di_effect_core.serde import safe_encode
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'format_fields',
-    'format_message',
-    'format_json_message',
-    'utc_now',
-]
+import di_effect_stdlib.runtime.time as stdlib_time
+from di_effect_core.serde.core import safe_encode
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def utc_now() -> str:
-    """Return UTC timestamp string.
-
-    Returns:
-        str: UTC timestamp in ISO-8601 format.
-    """
-    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-
-
-def format_fields(fields: Mapping[str, Any]) -> str:
-    """Format fields as key=value pairs.
-
-    Args:
-        fields (Mapping[str, Any]): Fields to format.
-
-    Returns:
-        str: Joined key=value string.
-    """
+def format_fields(fields: Mapping[str, object]) -> str:
+    """Format fields as key=value pairs."""
     parts = []
     for key, value in fields.items():
-        parts.append('{0}={1}'.format(key, _format_field_value(value)))
+        parts.append(f'{key}={_format_field_value(value)}')
     return ' '.join(parts)
 
 
-def format_message(message: str, fields: Mapping[str, Any]) -> str:
-    """Format message with optional fields.
-
-    Args:
-        message (str): Message template or text.
-        fields (Mapping[str, Any]): Structured fields to include.
-
-    Returns:
-        str: Rendered message string.
-    """
+def format_message(message: str, fields: Mapping[str, object]) -> str:
+    """Format message with optional fields."""
     if not fields:
         return message
     if '{' in message:
@@ -79,22 +43,13 @@ def format_message(message: str, fields: Mapping[str, Any]) -> str:
     suffix = format_fields(fields)
     if not suffix:
         return message
-    return '{0} {1}'.format(message, suffix)
+    return f'{message} {suffix}'
 
 
-def format_json_message(message: str, level: str, fields: Mapping[str, Any]) -> str:
-    """Format message as JSON payload.
-
-    Args:
-        message (str): Message text.
-        level (str): Log level label.
-        fields (Mapping[str, Any]): Structured fields to include.
-
-    Returns:
-        str: JSON string payload.
-    """
-    payload = {
-        'ts': utc_now(),
+def format_json_message(message: str, level: str, fields: Mapping[str, object]) -> str:
+    """Format message as JSON payload."""
+    payload: Dict[str, object] = {
+        'ts': stdlib_time.utc_now(),
         'level': level,
         'message': message,
     }
@@ -109,7 +64,7 @@ def format_json_message(message: str, level: str, fields: Mapping[str, Any]) -> 
 # ============================================================================
 
 
-def _format_field_value(value: Any) -> str:
+def _format_field_value(value: object) -> str:
     encoded = safe_encode(value)
     if encoded is None:
         return '-'

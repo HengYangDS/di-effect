@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/autonomy_runtime.json",
+  "groups": [
+    {
+      "path": [
+        "repo",
+        "autonomy",
+        "container"
+      ],
+      "help": "Autonomy container execution helpers."
+    }
+  ],
+  "commands": [
+    {
+      "path": [
+        "repo",
+        "autonomy",
+        "single-agent"
+      ],
+      "module": "di_effect_tooling.repo.autonomy.runtime.single_agent.__main__",
+      "help": "Run one governed single-agent autonomy cycle.",
+      "example": "di-effect repo autonomy single-agent --stage architect --dry-run"
+    },
+    {
+      "path": [
+        "repo",
+        "autonomy",
+        "container",
+        "bootstrap"
+      ],
+      "module": "di_effect_tooling.repo.autonomy.container.__main__",
+      "help": "Prepare autonomy container command execution before execing a command.",
+      "kind": "callable",
+      "prefix": [],
+      "example": "di-effect repo autonomy container bootstrap -- di-effect policy run"
+    }
+  ]
+}

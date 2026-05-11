@@ -1,15 +1,15 @@
-"""Tests for di_effect_tooling.repo.golden_path_artifact_defaults."""
+"""Tests for di_effect_tooling.repo.artifact_defaults."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-from di_effect_tooling.repo.golden_path_artifact_defaults import GOLDEN_PATH_ARTIFACTS_ROOT
+from di_effect_tooling.repo.artifact_defaults import GOLDEN_PATH_ARTIFACTS_ROOT
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_golden_path_artifact_root_is_canonical():
+def test_golden_path_artifact_root_is_canonical() -> None:
     assert GOLDEN_PATH_ARTIFACTS_ROOT == 'var/artifacts/golden_path'

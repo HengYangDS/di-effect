@@ -1,10 +1,9 @@
 [defaults]
 snapshot_id = ""
 skip_policy = false
-include_work_tracking_ops_cycle = false
+include_work_tracking_sync = false
 work_tracking_source_provider = ""
 work_tracking_target_provider = ""
-work_tracking_run_master_switch_snapshot = false
 skip_golden_path = false
 include_examples = false
 include_e2e = false

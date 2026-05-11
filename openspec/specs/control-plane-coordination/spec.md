@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Multi-agent coordination state, claim isolation, and master-provider rules.
+Multi-agent coordination state, lease isolation, and master-provider rules.
 
 ---
 ## Requirements
@@ -20,11 +20,12 @@ repo-local default/master pair MUST preserve pure-local execution by defaulting 
 - WHEN default-provider and single-master checks evaluate ordinary local execution
 - THEN `provider` MUST resolve to `control_plane`
 - AND `single_master` MUST resolve to `control_plane`
-- AND the default path MUST NOT require GitLab or YouTrack readiness
+- AND the default path MUST NOT require GitLab or any adapter-provider readiness
 
 #### Scenario: remote or compatibility trackers remain adapter-only unless policy changes
 
-- GIVEN `gitlab` and any compatibility providers are listed as adapter-only providers in the tracked policy
+- GIVEN `gitlab` and any compatibility providers are listed as adapter-only providers in the tracked
+  policy
 - WHEN those providers participate in sync or view operations
 - THEN they MAY act as projection or operation adapters
 - AND they MUST NOT become lifecycle authority unless the tracked policy is deliberately changed
@@ -32,12 +33,12 @@ repo-local default/master pair MUST preserve pure-local execution by defaulting 
 ### Requirement: Local-First Runtime Surfaces Report Mutation And Authority Planes
 
 Local-first control-plane runtime surfaces MUST disclose when task mutation is happening under
-`var/tools/agents/*` while executable authority is configured on another provider.
+`var/tools/control_plane/*` while executable authority is configured on another provider.
 
 #### Scenario: doctor and status show split authority
 
 - GIVEN work-tracking policy configures a non-local provider as the single-master provider
-- AND `python -m di_effect_cli.agents.cli` is still mutating local control-plane state
+- AND `di-effect control-plane` is still mutating local control-plane state
 - WHEN `doctor` or `status --json` renders the current runtime state
 - THEN the output MUST include the local mutation plane
 - AND it MUST include the configured authority plane
@@ -55,40 +56,67 @@ Local-first control-plane runtime surfaces MUST disclose when task mutation is h
 
 ### Requirement: Multi-Agent Shared State Isolation
 
-Multi-agent coordination MUST maintain claim isolation when multiple agents operate concurrently on the shared control-plane state.
+Multi-agent coordination MUST maintain lease isolation when multiple agents operate concurrently on
+the shared control-plane state.
 
 #### Scenario: Dual-agent parallel claim and release
 
 - GIVEN two agents with distinct AGENT_ID values
 - WHEN both agents claim different tasks concurrently
-- THEN the board MUST render each agent's claim independently
-- AND releasing one agent's claim MUST NOT affect the other agent's claim
+- THEN the board MUST render each agent's lease independently
+- AND releasing one agent's lease MUST NOT affect the other agent's lease
+
+### Requirement: Agent Awareness Surfaces Materialize Relevant Parallel Work
+
+Control-plane read surfaces MUST collapse shared events, leases, task relations, and handoff state
+into agent-centric coordination awareness so parallel agents can see relevant foreign activity
+without scanning the full board or relying on chat-local memory.
+
+#### Scenario: status JSON exposes unread relevant coordination state
+
+- GIVEN agent `agent-a` owns or leases tasks that share dependencies, context refs, governed
+  subjects, or overlap with work from `agent-b`
+- AND new note, handoff, lease, or task lifecycle events exist after `agent-a`'s last observed
+  coordination marker
+- WHEN `di-effect control-plane --agent agent-a status --json` renders the control-plane snapshot
+- THEN the payload MUST include an awareness summary plus the current agent view
+- AND the current agent view MUST include unread relevant coordination items, sync targets, and
+  pending handoff or conflict signals
+- AND the read surface MUST advance the observed marker after rendering
+
+#### Scenario: generated board renders coordination radar for plain-text operators
+
+- GIVEN one or more agents have unread, handoff-ready, or conflict-bearing coordination items
+- WHEN the control-plane board is regenerated
+- THEN the board MUST render a coordination radar section keyed by agent id
+- AND it MUST include recent coordination events in plain text
+- AND operators MUST NOT need to inspect raw chronicle rows just to understand parallel work
 
 ### Requirement: Task Contracts Use One `responsible_agent_id`
 
-The control-plane MUST encode task-contract accountability with `responsible_agent_id`.
-This field is distinct from transient claim holders and from `shared_file_owner_task_id`.
-The live task-contract field MUST NOT use the ambiguous bare key `owner`.
+The control-plane MUST encode task-contract accountability with `responsible_agent_id`. This field
+is distinct from transient lease holders and from `shared_file_owner_task_id`. The live
+task-contract field MUST NOT use the ambiguous bare key `owner`.
 
-#### Scenario: task contract keeps accountable agent separate from claim state
+#### Scenario: task contract keeps accountable agent separate from lease state
 
 - GIVEN task intake records contract fields for one task
 - WHEN the control-plane persists or projects task accountability
 - THEN it MUST store the accountable agent under `responsible_agent_id`
-- AND active claim state MUST remain separate from that task-contract field
+- AND active lease state MUST remain separate from that task-contract field
 - AND `shared_file_owner_task_id` MUST remain separate from both concepts
 
 ### Requirement: Shared Files Require One `shared_file_owner_task_id`
 
-The control-plane MUST treat overlapping task files as blocked by default.
-An overlapping file becomes intentionally shareable only when every participating task declares the
-file in `shared_files` and every declaration resolves to one `shared_file_owner_task_id`.
-Only the task named by `shared_file_owner_task_id` may commit that shared file.
+The control-plane MUST treat overlapping task files as blocked by default. An overlapping file
+becomes intentionally shareable only when every participating task declares the file in
+`shared_files` and every declaration resolves to one `shared_file_owner_task_id`. Only the task
+named by `shared_file_owner_task_id` may commit that shared file.
 
 #### Scenario: task named by `shared_file_owner_task_id` may commit an intentionally shared file
 
-- GIVEN task `task-a` and task `task-b` both include [`pyproject.toml`](../../../pyproject.toml)
-  in `task.files`
+- GIVEN task `task-a` and task `task-b` both include [`pyproject.toml`](../../../pyproject.toml) in
+  `task.files`
 - AND both tasks declare [`pyproject.toml`](../../../pyproject.toml) in `shared_files`
 - AND both tasks declare `shared_file_owner_task_id=task-a`
 - WHEN `task-a` plans a commit that includes [`pyproject.toml`](../../../pyproject.toml)
@@ -97,18 +125,20 @@ Only the task named by `shared_file_owner_task_id` may commit that shared file.
 
 #### Scenario: task outside `shared_file_owner_task_id` is rejected for a shared file
 
-- GIVEN task `task-a` and task `task-b` both include [`pyproject.toml`](../../../pyproject.toml)
-  in `task.files`
+- GIVEN task `task-a` and task `task-b` both include [`pyproject.toml`](../../../pyproject.toml) in
+  `task.files`
 - AND both tasks declare [`pyproject.toml`](../../../pyproject.toml) in `shared_files`
 - AND both tasks declare `shared_file_owner_task_id=task-a`
 - WHEN `task-b` plans a commit that includes [`pyproject.toml`](../../../pyproject.toml)
 - THEN the control-plane MUST reject the commit plan
-- AND the rejection MUST state that only the task named by `shared_file_owner_task_id` may commit the shared file
+- AND the rejection MUST state that only the task named by `shared_file_owner_task_id` may commit
+  the shared file
 
 #### Scenario: shared declaration without one `shared_file_owner_task_id` is invalid
 
 - GIVEN overlapping tasks declare the same file as shared
-- AND the overlapping tasks do not resolve to exactly one task id through `shared_file_owner_task_id`
+- AND the overlapping tasks do not resolve to exactly one task id through
+  `shared_file_owner_task_id`
 - WHEN diagnostics or commit planning analyze the overlap
 - THEN the overlap MUST be reported as invalid shared ownership
 - AND commits touching that file MUST be rejected until ownership is fixed
@@ -147,7 +177,7 @@ worktree visibility, branch isolation, and durable coordination.
 #### Scenario: explicit shelf recovery archives hidden IDE state before source cleanup
 
 - GIVEN `.idea/shelf` exists in the affected checkout
-- WHEN `python -m scripts.git.recover_ide_shelf --drop-source --repair-primary` runs from that
+- WHEN `di-effect repo workspace recover-ide-shelf --drop-source --repair-primary` runs from that
   checkout
 - THEN the runtime MUST archive the full source shelf tree under `var/artifacts/handoffs/ide_shelf/`
 - AND it MUST apply recovered patch payloads into an explicit task worktree
@@ -163,7 +193,7 @@ implicitly, and only low-risk temp leftovers surface as `safe_to_delete`.
 #### Scenario: registered worktrees stay protected in the audit report
 
 - GIVEN the repository has registered worktrees from `git worktree list --porcelain`
-- WHEN `python -m scripts.maintenance.audit_worktree_residue` runs
+- WHEN `di-effect repo cleanup worktree-residue` runs
 - THEN each registered worktree path MUST appear as `protected`
 - AND the audit MUST include the linked branch name when that metadata is available
 
@@ -171,7 +201,7 @@ implicitly, and only low-risk temp leftovers surface as `safe_to_delete`.
 
 - GIVEN a repo-named sibling directory contains `.git`
 - AND that path is absent from the registered worktree set
-- WHEN `python -m scripts.maintenance.audit_worktree_residue` runs
+- WHEN `di-effect repo cleanup worktree-residue` runs
 - THEN the audit MUST classify that directory as `review`
 - AND it MUST NOT classify that directory as `safe_to_delete`
 
@@ -179,14 +209,14 @@ implicitly, and only low-risk temp leftovers surface as `safe_to_delete`.
 
 - GIVEN a repo-named temp directory is not a git checkout
 - AND it is empty or older than the configured stale-age threshold
-- WHEN `python -m scripts.maintenance.audit_worktree_residue` runs
+- WHEN `di-effect repo cleanup worktree-residue` runs
 - THEN the audit MAY classify that directory as `safe_to_delete`
 - BUT only when no running process command line references that path
 
 ### Requirement: Task Contracts Persist Branch, Dependencies, And Context Refs
 
-Task contracts MUST persist stable `task_branch`, `depends_on_task_ids`, and `context_refs`
-values so parallel work stays durable across chats and worktrees.
+Task contracts MUST persist stable `task_branch`, `depends_on_task_ids`, and `context_refs` values
+so parallel work stays durable across chats and worktrees.
 
 #### Scenario: omitted task branch normalizes to the task convention
 
@@ -209,14 +239,15 @@ values so parallel work stays durable across chats and worktrees.
 - THEN they MUST show the persisted refs
 - AND the workflow MUST NOT rely on chat-local memory as the only context source
 
-### Requirement: Claims Bind Tasks To One Checkout
+### Requirement: Claim Acquisition Writes Checkout-Bound Leases
 
-Claims MUST record durable checkout metadata and MUST reject reuse from a different checkout.
+Claim acquisition MUST write durable checkout metadata into the lease and MUST reject reuse from a
+different checkout.
 
-#### Scenario: claim records durable checkout metadata
+#### Scenario: claim writes durable lease checkout metadata
 
 - GIVEN an agent claims a task from a linked task worktree on the correct task branch
-- WHEN the claim lease is written
+- WHEN the lease is written
 - THEN it MUST persist `checkout_root`, `checkout_branch`, `checkout_kind`, `primary_root`,
   `primary_expected_branch`, and `expected_checkout_root`
 
@@ -226,9 +257,9 @@ Claims MUST record durable checkout metadata and MUST reject reuse from a differ
 - WHEN they invoke a claim-capable control-plane entry surface with task-worktree bootstrap enabled
 - THEN the control-plane MUST create or reuse the canonical linked task worktree for that task
   branch
-- AND it MUST re-run claim binding from that linked worktree instead of writing a
-  primary-checkout claim
-- AND the resulting claim lease MUST record the linked worktree path as `checkout_root`
+- AND it MUST re-run claim binding from that linked worktree instead of writing a primary-checkout
+  claim
+- AND the resulting lease MUST record the linked worktree path as `checkout_root`
 
 #### Scenario: direct primary-checkout claim binding remains invalid without bootstrap
 
@@ -237,12 +268,12 @@ Claims MUST record durable checkout metadata and MUST reject reuse from a differ
 - THEN the control-plane MUST reject the claim
 - AND it MUST direct the operator to the canonical task worktree path
 
-#### Scenario: commit cannot reuse a claim from another checkout
+#### Scenario: commit cannot reuse a lease from another checkout
 
-- GIVEN a task claim was recorded from checkout `A`
+- GIVEN a task lease was recorded from checkout `A`
 - WHEN commit planning or execution runs from checkout `B`
 - THEN the control-plane MUST reject the workflow
-- AND it MUST require the claim to be refreshed or released first
+- AND it MUST require the lease to be refreshed or released first
 
 ### Requirement: Durable Task Handoffs Preserve Cross-Chat Context
 
@@ -251,7 +282,7 @@ conversation history alone.
 
 #### Scenario: task handoff writes durable capsule and task metadata
 
-- GIVEN a claimed task has a completed step, a next action, and optional evidence or spec refs
+- GIVEN a leased task has a completed step, a next action, and optional evidence or spec refs
 - WHEN `task handoff` runs
 - THEN the control-plane MUST write markdown and JSON handoff artifacts under the shared runtime
   state root
@@ -259,32 +290,31 @@ conversation history alone.
   semantic source
 - AND the JSON handoff artifact MUST embed one `transition_capsule` with subject identity, actor,
   execution identity, next action, refs, and rollback hint
-- AND the execution registry MUST mirror that same `transition_capsule`, treating legacy handoff
-  fields as compatibility projections instead of a second semantic source
+- AND the execution registry MUST mirror that same `transition_capsule` as its only semantic
+  continuity payload
 - AND task state MUST record the durable `handoff_json_ref` plus the resolved `transition_capsule`
-- AND any exposed legacy handoff next-action or timestamp fields MUST be derived projections of
-  that capsule rather than independently persisted task-state facts
+- AND task state MUST NOT persist duplicate next-action or timestamp mirrors outside that capsule
 
-### Requirement: Shared-Worktree Branch Switching Preserves Foreign Claims
+### Requirement: Shared-Worktree Branch Switching Preserves Foreign Leases
 
 Automatic task-branch checkout MUST be allowed only inside non-primary linked worktrees and only
-when no foreign active claim shares that checkout.
+when no foreign active lease shares that checkout.
 
-#### Scenario: foreign active claim in the same checkout blocks automatic checkout
+#### Scenario: foreign active lease in the same checkout blocks automatic checkout
 
 - GIVEN the current linked worktree branch is not the target task branch
-- AND a foreign agent holds another active non-stale claim in the same checkout
+- AND a foreign agent holds another active non-stale lease in the same checkout
 - WHEN commit planning or execution attempts automatic branch checkout
 - THEN the control-plane MUST reject the branch switch
 - AND the rejection MUST direct the operator to `branch_strategy=none` or isolated worktrees
 
-#### Scenario: foreign active claim in a different checkout does not block automatic checkout
+#### Scenario: foreign active lease in a different checkout does not block automatic checkout
 
 - GIVEN the current linked worktree branch is not the target task branch
-- AND foreign active claims exist only in other checkout roots
+- AND foreign active leases exist only in other checkout roots
 - WHEN commit planning or execution uses `branch_strategy=task`
 - THEN the control-plane MAY switch to the target task branch
-- AND foreign claims from other checkout roots MUST NOT block that switch
+- AND foreign leases from other checkout roots MUST NOT block that switch
 
 ### Requirement: Push Coordination Defers Rather Than Herds
 
@@ -306,65 +336,73 @@ Task rhythm MUST be observable without inventing a second task-state ledger.
 
 #### Scenario: cadence drift is reported from commit notes
 
-- GIVEN a claimed task declares `commit_cadence_minutes`
+- GIVEN a leased task declares `commit_cadence_minutes`
 - AND the task has no recent commit note within that cadence window
 - WHEN diagnostics analyze the control-plane state
 - THEN diagnostics MUST warn that the task missed commit cadence
 - AND diagnostics MUST suggest restoring commit rhythm for that task
 
-### Requirement: Shared-Worktree Collaboration Profiles Preserve Guardrail Wiring
+### Requirement: Shared-Worktree Collaboration Profiles Preserve Command-Plane Guardrail Wiring
 
 Tracked collaboration git profiles that participate in shared-worktree commit flow MUST keep the
-universal-gate pre-commit entrypoint and shared-worktree safety guardrails in the tracked files.
+registered command-plane pre-commit checks and shared-worktree safety guardrails in the tracked
+files.
 
-#### Scenario: interactive and unattended profiles prepend explicit universal gate execution
+#### Scenario: interactive and unattended profiles prepend explicit skill-activation proof
 
 - GIVEN the tracked interactive and unattended collaboration git profiles
 - WHEN the repository validates their contract
-- THEN [`.config/tooling/agents/profiles/interactive.toml`](../../../.config/tooling/agents/profiles/interactive.toml)
+- THEN
+  [`.config/tooling/control_plane/profiles/interactive.toml`][ref-1]
   MUST prepend
-  `python -m scripts.run.run_universal_gate --stage commit --execute --source agent_profile_interactive`
+  `di-effect control-plane check skill-activation --working-tree-scope`
   in `pre_commit_commands`
-- AND [`.config/tooling/agents/profiles/unattended.toml`](../../../.config/tooling/agents/profiles/unattended.toml)
+- AND
+  [`.config/tooling/control_plane/profiles/unattended.toml`][ref-2]
   MUST prepend
-  `python -m scripts.run.run_universal_gate --stage commit --execute --source agent_profile_unattended`
+  `di-effect control-plane check skill-activation --working-tree-scope`
   in `pre_commit_commands`
+- AND both profiles MUST keep the changed-only module-layout and private-import boundary checks
+  after the skill-activation proof
 
 #### Scenario: unattended profile stays aligned with unattended git policy semantics
 
-- GIVEN [`.config/tooling/agents/git.unattended.toml`](../../../.config/tooling/agents/git.unattended.toml)
-- AND [`.config/tooling/agents/profiles/unattended.toml`](../../../.config/tooling/agents/profiles/unattended.toml)
+- GIVEN
+  [`.config/tooling/control_plane/git.unattended.toml`][ref-3]
+- AND
+  [`.config/tooling/control_plane/profiles/unattended.toml`][ref-4]
 - WHEN the repository validates their shared-worktree safety contract
-- THEN the tracked unattended profile MUST preserve the same values for
-  `branch_strategy`, `auto_include_unrelated`, `auto_include_untracked`, `auto_commit`, `auto_push`,
+- THEN the tracked unattended profile MUST preserve the same values for `branch_strategy`,
+  `auto_include_unrelated`, `auto_include_untracked`, `auto_commit`, `auto_push`,
   `protect_shared_worktree_branch_switch`, and `push_cooldown_seconds`
-- AND [`.config/tooling/agents/git.toml`](../../../.config/tooling/agents/git.toml),
-  [`.config/tooling/agents/git.unattended.toml`](../../../.config/tooling/agents/git.unattended.toml),
-  [`.config/tooling/agents/profiles/interactive.toml`](../../../.config/tooling/agents/profiles/interactive.toml),
-  and [`.config/tooling/agents/profiles/unattended.toml`](../../../.config/tooling/agents/profiles/unattended.toml)
+- AND [`.config/tooling/control_plane/git.toml`](../../../.config/tooling/control_plane/git.toml),
+  [`.config/tooling/control_plane/git.unattended.toml`][ref-5],
+  [`.config/tooling/control_plane/profiles/interactive.toml`][ref-6],
+  and
+  [`.config/tooling/control_plane/profiles/unattended.toml`][ref-7]
   MUST keep `protect_shared_worktree_branch_switch = true`
 
 ### Requirement: Isolated Worktree Control-Plane Commands Bind to the Current Checkout Root
 
 Control-plane commands MUST resolve the current checkout root from the command working directory for
 git operations and relative-path decisions, even if the loaded package came from another checkout.
-Shared runtime state under `var/tools/agents/` MUST resolve under the primary checkout root so all
-linked worktrees observe one board, claim, and handoff surface.
+Shared runtime state under `var/tools/control_plane/` MUST resolve under the primary checkout root
+so all linked worktrees observe one board, claim, and handoff surface.
 
 #### Scenario: linked worktree command preserves checkout identity and shared state root
 
-- GIVEN an operator runs `python -m di_effect_cli.agents.cli ...` from a nested directory inside
-  an isolated `git worktree`
+- GIVEN an operator runs `di-effect control-plane ...` from a nested directory inside an isolated
+  `git worktree`
 - WHEN the control-plane resolves its paths
 - THEN it MUST use the linked checkout as the current checkout root
 - AND it MUST use the primary checkout as the shared `state_root`
-- AND default board, claim, and handoff paths MUST live under `state_root/var/tools/agents/`
+- AND default board, claim, and handoff paths MUST live under `state_root/var/tools/control_plane/`
 
 #### Scenario: runtime override preserves shared state semantics
 
-- GIVEN `AGENTS_DIR` points to an explicit runtime artifact directory
+- GIVEN `CONTROL_PLANE_RUNTIME_DIR` points to an explicit runtime artifact directory
 - WHEN the control-plane resolves board, claim, handoff, heartbeat, and lock paths
-- THEN those runtime artifacts MUST use `AGENTS_DIR` as their root
+- THEN those runtime artifacts MUST use `CONTROL_PLANE_RUNTIME_DIR` as their root
 - AND Chronicle and checkout/state-root resolution MUST remain bound to the shared repository state
 - AND the durable handoff locator MUST remain `handoff_json_ref` rather than one derivation from a
   repo-relative default runtime path
@@ -391,10 +429,10 @@ canonical task worktree already exists or whether the target path is still reser
 
 ### Requirement: Primary Checkout Stays Coordination-Only For Tracked Commits
 
-The primary checkout MUST remain the shared coordination root on the integration branch and MUST
-NOT be used to create tracked repository commits through ordinary commit, `cherry-pick`, merge
-commit, or rebase-created commit entrypoints. Agent-facing tracked workflow instructions and thin
-host adapters MUST redirect tracked repo changes into linked task worktrees before implementation
+The primary checkout MUST remain the shared coordination root on the integration branch and MUST NOT
+be used to create tracked repository commits through ordinary commit, `cherry-pick`, merge commit,
+or rebase-created commit entrypoints. Agent-facing tracked workflow instructions and thin host
+adapters MUST redirect tracked repo changes into linked task worktrees before implementation
 continues and MUST mirror the tracked branch-role contract for local versus remote publication.
 
 #### Scenario: tracked entrypoints preserve local-only branch roles
@@ -405,9 +443,9 @@ continues and MUST mirror the tracked branch-role contract for local versus remo
 - THEN those entrypoints MUST state that `task/*` and `integration/*` remain local-only branches
 - AND they MUST identify `submit/*` as the only developer-publishable remote review branch
 - AND they MUST direct remote review publication to
-  `python -m scripts.git.export_submit_branch task/<task-id> --push`
+  `di-effect repo task-branch export-submit task/<task-id> --push`
 - AND they MUST direct local closure to
-  `python -m scripts.git.closeout_task_branch task/<task-id> [--delete] [--promote-master]`
+  `di-effect repo task-branch closeout task/<task-id> [--delete] [--promote-master]`
 
 ### Requirement: Local Branch Promotion Uses a Dedicated Integration Worktree
 
@@ -416,14 +454,14 @@ worktree so the primary checkout stays on the canonical integration branch and r
 coordination-only root. Internal replay and fast-forward git plumbing for that promotion path MUST
 isolate repository hook execution so local hook side effects cannot mutate the worktree during
 integration itself. Local branch-publication guards, local audit surfaces for forbidden published
-remote-tracking refs, and reviewed promotion checks for the tracked
-`submit/* -> dev -> master` lifecycle MUST derive branch-role decisions from the same canonical
-evaluator so local-first and hosted collaboration cannot drift.
+remote-tracking refs, and reviewed promotion checks for the tracked `submit/* -> dev -> master`
+lifecycle MUST derive branch-role decisions from the same canonical evaluator so local-first and
+hosted collaboration cannot drift.
 
 #### Scenario: local audit surfaces forbidden published remote residue
 
 - GIVEN locally tracked remote refs include published `task/example-fix` or `integration/dev`
-- WHEN `python -m scripts.git.audit_forbidden_remote_branches` runs
+- WHEN `di-effect repo branch audit-forbidden-remote` runs
 - THEN the report MUST classify those refs as forbidden published remote branches
 - AND it MUST recommend the canonical `git push <remote> --delete <branch>` cleanup command
 - AND it MUST NOT require network access, fetch, prune, or remote mutation
@@ -431,7 +469,7 @@ evaluator so local-first and hosted collaboration cannot drift.
 #### Scenario: strict audit fails closed while preserving the report
 
 - GIVEN the local audit finds at least one forbidden published remote branch
-- WHEN `python -m scripts.git.audit_forbidden_remote_branches --strict` runs
+- WHEN `di-effect repo branch audit-forbidden-remote --strict` runs
 - THEN the command MUST still write the machine-readable report
 - AND it MUST return non-zero
 
@@ -452,13 +490,13 @@ recoverable history before optional local ref deletion.
 
 ### Requirement: Local-First Authority Projection Uses One Explicit Dry-Run Surface
 
-The local-first `agents` CLI MUST project task state into the configured authority only through one
-explicit command surface that defaults to dry-run.
+The local-first control-plane CLI MUST project task state into the configured authority only through
+one explicit command surface that defaults to dry-run.
 
 #### Scenario: project dry-run plans authority mutations without writing the provider
 
 - GIVEN local runtime task state exists under `control_plane`
-- WHEN an operator runs `python -m di_effect_cli.agents.cli project`
+- WHEN an operator runs `di-effect control-plane project`
 - THEN the command MUST load local runtime state and authority state
 - AND it MUST write a report describing planned create, update, transition, or close-stale actions
 - AND it MUST NOT mutate the authority provider
@@ -466,14 +504,14 @@ explicit command surface that defaults to dry-run.
 #### Scenario: project apply performs authority mutations explicitly
 
 - GIVEN a valid authority provider is configured and ready
-- WHEN an operator runs `python -m di_effect_cli.agents.cli project --apply`
+- WHEN an operator runs `di-effect control-plane project --apply`
 - THEN the command MAY create, update, transition, or close authority tasks to match local runtime
 - AND the command MUST persist a machine-readable projection report
 
 #### Scenario: project is rejected when authority is local control plane
 
 - GIVEN the configured authority plane is `control_plane`
-- WHEN an operator runs `python -m di_effect_cli.agents.cli project`
+- WHEN an operator runs `di-effect control-plane project`
 - THEN the command MUST fail closed
 - AND it MUST state that explicit provider projection is not required
 
@@ -502,25 +540,25 @@ Claim acquisition MUST inspect active local coordination state before writing a 
 
 #### Scenario: claim reusing a checkout with another active task is rejected
 
-- GIVEN the current linked checkout root already has a foreign non-stale claim for another task
+- GIVEN the current linked checkout root already has a foreign non-stale lease for another task
 - WHEN an operator claims a different task from that same checkout
 - THEN the control-plane MUST reject the claim
 - AND the rejection MUST direct the operator to isolated linked task worktrees
 
 #### Scenario: claim overlapping foreign active files without shared ownership is rejected
 
-- GIVEN the target task overlaps files with a foreign active claimed task
+- GIVEN the target task overlaps files with a foreign active leased task
 - AND the overlapping files do not resolve through a valid shared-file ownership contract
 - WHEN claim acquisition runs
 - THEN the control-plane MUST reject the claim before writing the lease
 
 #### Scenario: claim overlapping foreign active files with valid shared ownership is allowed
 
-- GIVEN the target task overlaps files with a foreign active claimed task
+- GIVEN the target task overlaps files with a foreign active leased task
 - AND all overlapping files are declared in `shared_files`
 - AND the overlapping tasks resolve to one `shared_file_owner_task_id`
 - WHEN claim acquisition runs
-- THEN the control-plane MAY write the claim lease
+- THEN the control-plane MAY write the lease
 - AND diagnostics MUST continue to surface the overlap as intentional shared ownership
 
 ### Requirement: Local-First MCP Profiles Follow The Master Provider
@@ -546,14 +584,14 @@ assumptions.
 ### Requirement: Guarded Task Worktree Retirement Preserves Local Recovery
 
 The repository MUST provide one explicit local-first task-worktree retirement surface that removes
-only clean landed linked task worktrees and archives the backing local `task/*` ref before
-optional local ref deletion.
+only clean landed linked task worktrees and archives the backing local `task/*` ref before optional
+local ref deletion.
 
 #### Scenario: retirement accepts patch-equivalent landed task branches
 
 - GIVEN `task/example-fix` is checked out in an active linked worktree
 - AND local `dev` already contains patch-equivalent copies of every remaining task branch commit
-- WHEN the operator runs `python -m scripts.git.retire_task_worktree task/example-fix`
+- WHEN the operator runs `di-effect repo task-worktree retire task/example-fix`
 - THEN the runtime MUST treat the task branch as landed for cleanup
 - AND it MUST allow worktree retirement and local ref archive cleanup to proceed
 
@@ -598,15 +636,15 @@ branch-promotion model even when ordinary development runs without remote access
 
 ### Requirement: Task Closeout Audit Classifies Local Task Closure Backlog
 
-Task-closeout audit MUST treat stale `prunable` Git worktree metadata as ref-only residue instead
-of a live active task worktree.
+Task-closeout audit MUST treat stale `prunable` Git worktree metadata as ref-only residue instead of
+a live active task worktree.
 
 #### Scenario: audit reports a landed prunable task worktree as ref-only residue
 
 - GIVEN local `task/example-fix` still exists as a local task ref
 - AND `git worktree list --porcelain` marks the former linked task checkout as `prunable`
 - AND local `dev` already contains every remaining task patch
-- WHEN `python -m scripts.git.audit_task_closeout` runs
+- WHEN `di-effect repo task-branch audit-closeout` runs
 - THEN the report MUST classify that branch from ref state rather than active worktree state
 - AND it MUST keep the branch eligible for canonical local-first closeout
 - AND the reason codes MUST surface the stale `prunable` metadata for reviewability
@@ -621,7 +659,7 @@ landed task branch still has an active worktree binding.
 - GIVEN local `task/example-fix` is already landed in `dev`
 - AND its former linked worktree directory is gone
 - AND `git worktree list --porcelain` still reports the branch as `prunable`
-- WHEN the operator runs `python -m scripts.git.closeout_task_branch task/example-fix --delete`
+- WHEN the operator runs `di-effect repo task-branch closeout task/example-fix --delete`
 - THEN the runtime MUST prune stale worktree metadata before archive/delete decisions
 - AND it MUST archive and delete the landed local task ref without requiring manual metadata repair
 
@@ -634,7 +672,7 @@ shows that the target branch requires manual review.
 
 - GIVEN local `task/example-fix` is unlanded in `dev`
 - AND the shared task closeout classification marks that branch as review-required
-- WHEN the operator runs `python -m scripts.git.closeout_task_branch task/example-fix`
+- WHEN the operator runs `di-effect repo task-branch closeout task/example-fix`
 - THEN the command MUST fail before integration begins
 - AND it MUST report the review reason codes and divergence context
 
@@ -647,7 +685,8 @@ appending the next generated `-handoff-<timestamp>` suffix.
 
 - GIVEN the dirty source branch is already named `task/example-fix-handoff-20260401-140000`
 - OR the source branch already carries multiple trailing handoff stamps from earlier recovery
-- WHEN `python -m scripts.git.handoff_task_worktree task/example-fix-handoff-20260401-140000` runs without an explicit `--branch`
+- WHEN `di-effect repo task-worktree handoff task/example-fix-handoff-20260401-140000` runs without
+  an explicit `--branch`
 - THEN the generated target branch MUST keep the base `task/example-fix` identity
 - AND it MUST append exactly one new `-handoff-<timestamp>` suffix
 - AND it MUST NOT grow by recursively preserving earlier terminal handoff stamps in the new name
@@ -671,8 +710,8 @@ local-first coordination semantics stay aligned.
 - AND the branch accidentally points its upstream at `dev` or `origin/dev`
 - WHEN upstream repair runs
 - THEN both surfaces MUST use the same upstream-target detection and clearing semantics
-- AND ordinary task or integration status MUST remain isolated from integration-branch
-  ahead/behind noise
+- AND ordinary task or integration status MUST remain isolated from integration-branch ahead/behind
+  noise
 
 ### Requirement: Program-Level Continuity Surfaces Bind The Active Slice
 
@@ -681,7 +720,7 @@ closure, and next action so cross-chat recovery does not depend on hidden sessio
 
 #### Scenario: handoff records active change and active slice
 
-- GIVEN a claimed task or worktree is paused during one kernel-convergence slice
+- GIVEN a leased task or worktree is paused during one kernel-convergence slice
 - WHEN the operator writes the tracked handoff or checkpoint artifact
 - THEN the artifact MUST record the active OpenSpec change slug
 - AND it MUST record the active semantic slice identifier
@@ -695,21 +734,24 @@ closure, and next action so cross-chat recovery does not depend on hidden sessio
   repository artifacts
 - AND the workflow MUST NOT require hidden chat-local memory to decide the next step
 
-### Requirement: REQ-TEST-001
-The system MUST prevent claim overlap.
+[ref-1]: ../../../.config/tooling/control_plane/profiles/interactive.toml
+[ref-2]: ../../../.config/tooling/control_plane/profiles/unattended.toml
+[ref-3]: ../../../.config/tooling/control_plane/git.unattended.toml
+[ref-4]: ../../../.config/tooling/control_plane/profiles/unattended.toml
+[ref-5]: ../../../.config/tooling/control_plane/git.unattended.toml
+[ref-6]: ../../../.config/tooling/control_plane/profiles/interactive.toml
+[ref-7]: ../../../.config/tooling/control_plane/profiles/unattended.toml
 
-#### Scenario: verify-claim-isolation
-- When a task is claimed by one agent.
-- Then any other agent MUST be blocked from claiming the same task unless the `--force` flag is used.
-- And the integration tests MUST prove this isolation.
+### Requirement: Collaboration Profiles Use Registered Command-Plane Guards
 
-### Requirement: Autopilot Maturity and Cross-Worktree Integration
+Shared-worktree collaboration profiles MUST express commit-time guardrails through
+registered command-plane checks rather than a retired universal-gate entrypoint.
 
-The coordination roadmap MUST include Phases 7-9 for semantic routing, conflict resolution, and self-hosting autopilot. Agent autopilot MUST support unattended cross-worktree integration flows.
+#### Scenario: interactive and unattended profiles start with skill activation
 
-#### Scenario: Unattended Semantic Routing
-
-- GIVEN an active multi-agent environment
-- WHEN autopilot Phase 7+ is active
-- THEN semantic routing MUST prevent file-level overlaps without human intervention
-
+- GIVEN the tracked interactive and unattended collaboration profiles
+- WHEN pre-commit command contracts are validated
+- THEN the first pre-commit command MUST be
+  `di-effect control-plane check skill-activation --working-tree-scope`
+- AND the profile MUST retain changed-only module-layout and private-import checks after
+  that skill-activation proof

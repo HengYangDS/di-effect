@@ -9,7 +9,7 @@ import pytest
 from di_effect_core.injector.global_cache import clear_global_cache
 
 # ============================================================================
-# Helpers
+# Fixtures
 # ============================================================================
 
 

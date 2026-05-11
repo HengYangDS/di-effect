@@ -6,7 +6,7 @@
 
 import pytest
 
-from di_effect_compat.cache import cache
+from di_effect_compat.runtime.cache import cache
 from examples.advanced_production._streaming.constants import CHECKPOINT_STORE_URI
 from tests._allure import attach_json
 from tests._allure import attach_markdown
@@ -16,171 +16,62 @@ from tests._allure import severity
 from tests._allure import step
 from tests._allure import story
 
+# ============================================================================
+# Test Data
+# ============================================================================
+
 EXAMPLES_REASON = 'data platform examples are not available'
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
-def _import_module(path: str):
+
+def _import_module(path: str) -> object:
     return pytest.importorskip(path, reason=EXAMPLES_REASON)
 
 
 @cache
-def _load_builders():
+def _load_builders() -> object:
     return {
-        'build_binlog_cdc_payload': _import_module(
-            'examples.cdc_and_pit.binlog_realtime',
-        )._build_binlog_cdc_payload,
-        'build_cdc_pit_payload': _import_module(
-            'examples.cdc_and_pit.cdc_to_pit',
-        )._build_cdc_pit_payload,
-        'build_multi_sink_payload': _import_module(
-            'examples.data_fusion.multi_sink',
-        )._build_multi_sink_payload,
-        'build_multi_source_payload': _import_module(
-            'examples.data_fusion.multi_source_fusion',
-        )._build_multi_source_payload,
-        'build_multi_source_pit_payload': _import_module(
-            'examples.data_fusion.multi_source_pit',
-        )._build_multi_source_pit_payload,
-        'build_hot_path_health_payload': _import_module(
-            'examples.governance_and_quality.hotpath_monitoring',
-        )._build_hot_path_health_payload,
-        'build_db_object_store_payload': _import_module(
-            'examples.data_ingestion.hybrid_storage',
-        )._build_db_object_store_payload,
-        'build_dolphindb_memmap_payload': _import_module(
-            'examples.data_ingestion.dolphindb_timeseries',
-        )._build_dolphindb_memmap_payload,
-        'build_memmap_payload': _import_module(
-            'examples.data_ingestion.memmap_storage',
-        )._build_memmap_payload,
-        'build_object_store_payload': _import_module(
-            'examples.data_ingestion.object_store',
+        'binlog_cdc': _import_module('examples.cdc_and_pit.binlog_realtime').main,
+        'cdc_pit': _import_module('examples.cdc_and_pit.cdc_to_pit').main,
+        'multi_sink': _import_module('examples.data_fusion.multi_sink').main,
+        'multi_source': _import_module('examples.data_fusion.multi_source_fusion').main,
+        'multi_source_pit': _import_module('examples.data_fusion.multi_source_pit').main,
+        'hot_path_health': _import_module(
+            'examples.governance_and_quality.hotpath_monitoring'
+        ).main,
+        'db_object_store': _import_module('examples.data_ingestion.storage.hybrid').main,
+        'dolphindb_memmap': _import_module('examples.data_ingestion.connectors.dolphindb').main,
+        'memmap': _import_module('examples.data_ingestion.storage.memmap').main,
+        'object_store': _import_module(
+            'examples.data_ingestion.storage.object_store',
         ).build_object_store_payload,
-        'build_rdbms_payload': _import_module(
-            'examples.data_ingestion.rdbms_connector',
-        )._build_rdbms_payload,
-        'build_redis_snapshot_payload': _import_module(
-            'examples.data_ingestion.redis_snapshot',
-        )._build_redis_snapshot_payload,
-        'build_a_share_fundamental_payload': _import_module(
+        'rdbms': _import_module('examples.data_ingestion.connectors.rdbms').main,
+        'redis_snapshot': _import_module('examples.data_ingestion.connectors.redis').main,
+        'a_share_fundamental': _import_module(
             'examples.quant_scenarios.fundamental_pit',
         ).build_a_share_fundamental_payload,
-        'build_a_share_minute_payload': _import_module(
+        'a_share_minute': _import_module(
             'examples.quant_scenarios.minute_bars',
         ).build_a_share_minute_payload,
-        'build_a_share_tick_snapshot_payload': _import_module(
+        'a_share_tick_snapshot': _import_module(
             'examples.quant_scenarios.tick_snapshot',
         ).build_a_share_tick_snapshot_payload,
-        'build_stage1_monitoring_payload_summary': _import_module(
-            'examples.advanced_production.monitoring',
-        )._build_stage1_monitoring_payload_summary,
-        'build_stage2_governance_payload_summary': _import_module(
-            'examples.advanced_production.governance',
-        )._build_stage2_governance_payload_summary,
-        'build_stage3_streaming_payload_summary': _import_module(
-            'examples.advanced_production.streaming',
-        )._build_stage3_streaming_payload_summary,
-        'build_stage4_compliance_payload_summary': _import_module(
-            'examples.advanced_production.compliance',
-        ).build_stage4_compliance_payload_summary,
-        'build_stage5_feature_store_payload_summary': _import_module(
-            'examples.advanced_production.feature_store',
-        )._build_stage5_feature_store_payload_summary,
+        'stage1_monitoring': _import_module('examples.advanced_production.monitoring').main,
+        'stage2_governance': _import_module('examples.advanced_production.governance').main,
+        'stage3_streaming': _import_module('examples.advanced_production.streaming').main,
+        'stage4_compliance': _import_module('examples.advanced_production.compliance').main,
+        'stage5_feature_store': _import_module('examples.advanced_production.feature_store').main,
     }
 
 
-def _builder(name: str):
+def _payload(name: str) -> object:
     return _load_builders()[name]
 
 
-def build_binlog_cdc_payload():
-    return _builder('build_binlog_cdc_payload')()
-
-
-def build_cdc_pit_payload():
-    return _builder('build_cdc_pit_payload')()
-
-
-def build_multi_sink_payload():
-    return _builder('build_multi_sink_payload')()
-
-
-def build_multi_source_payload():
-    return _builder('build_multi_source_payload')()
-
-
-def build_multi_source_pit_payload():
-    return _builder('build_multi_source_pit_payload')()
-
-
-def build_hot_path_health_payload():
-    return _builder('build_hot_path_health_payload')()
-
-
-def build_db_object_store_payload():
-    return _builder('build_db_object_store_payload')()
-
-
-def build_dolphindb_memmap_payload():
-    return _builder('build_dolphindb_memmap_payload')()
-
-
-def build_memmap_payload():
-    return _builder('build_memmap_payload')()
-
-
-def build_object_store_payload():
-    return _builder('build_object_store_payload')()
-
-
-def build_rdbms_payload():
-    return _builder('build_rdbms_payload')()
-
-
-def build_redis_snapshot_payload():
-    return _builder('build_redis_snapshot_payload')()
-
-
-def build_a_share_fundamental_payload():
-    return _builder('build_a_share_fundamental_payload')()
-
-
-def build_a_share_minute_payload():
-    return _builder('build_a_share_minute_payload')()
-
-
-def build_a_share_tick_snapshot_payload():
-    return _builder('build_a_share_tick_snapshot_payload')()
-
-
-def build_stage1_monitoring_payload_summary():
-    return _builder('build_stage1_monitoring_payload_summary')()
-
-
-def build_stage2_governance_payload_summary():
-    return _builder('build_stage2_governance_payload_summary')()
-
-
-def build_stage3_streaming_payload_summary():
-    return _builder('build_stage3_streaming_payload_summary')()
-
-
-def build_stage4_compliance_payload_summary():
-    return _builder('build_stage4_compliance_payload_summary')()
-
-
-def build_stage5_feature_store_payload_summary():
-    return _builder('build_stage5_feature_store_payload_summary')()
-
-
-# ============================================================================
-# Helpers
-# ============================================================================
-
-pytestmark = pytest.mark.integration
-
-
-def _data_platform_labels(func):
+def _data_platform_labels(func: object) -> object:
     """Return data platform labels."""
     return epic('quant-platform')(feature('data-platform')(func))
 
@@ -192,8 +83,8 @@ def _data_platform_labels(func):
 
 @_data_platform_labels
 @story('multi-sink')
-def test_multi_sink_example():
-    payload = build_multi_sink_payload()
+def test_multi_sink_example() -> None:
+    payload = _payload('multi_sink')()
     assert payload['name'] == 'a_share_daily_multi_sink'
     assert ('transform_bars', 'load_csv') in payload['edges']
     assert ('transform_bars', 'load_json') in payload['edges']
@@ -207,8 +98,8 @@ def test_multi_sink_example():
 
 @_data_platform_labels
 @story('db-object-store')
-def test_db_object_store_example():
-    payload = build_db_object_store_payload()
+def test_db_object_store_example() -> None:
+    payload = _payload('db_object_store')()
     object_to_db = payload['object_to_db']
     db_to_object = payload['db_to_object']
     assert object_to_db['name'] == 'a_share_fundamentals_object_store_to_db'
@@ -225,8 +116,8 @@ def test_db_object_store_example():
 
 @_data_platform_labels
 @story('object-store-ingestion')
-def test_object_store_ingestion_example():
-    payload = build_object_store_payload()
+def test_object_store_ingestion_example() -> None:
+    payload = _payload('object_store')()
     assert payload['name'] == 'a_share_object_store_ingestion'
     assert payload['rows_in'] == 2
     assert payload['rows_out']['load_oss'] == 2
@@ -238,8 +129,8 @@ def test_object_store_ingestion_example():
 
 @_data_platform_labels
 @story('redis-snapshot')
-def test_redis_snapshot_example():
-    payload = build_redis_snapshot_payload()
+def test_redis_snapshot_example() -> None:
+    payload = _payload('redis_snapshot')()
     assert payload['name'] == 'a_share_positions_redis_snapshot'
     assert payload['rows_out'] == 1
     assert payload['sink_written'] is True
@@ -250,8 +141,8 @@ def test_redis_snapshot_example():
 
 @_data_platform_labels
 @story('rdbms-poc')
-def test_rdbms_poc_example():
-    payload = build_rdbms_payload()
+def test_rdbms_poc_example() -> None:
+    payload = _payload('rdbms')()
     assert payload['name'] == 'a_share_rdbms_to_ddb_csv'
     assert ('transform_bars', 'load_ddb') in payload['edges']
     assert ('transform_bars', 'load_csv') in payload['edges']
@@ -266,9 +157,9 @@ def test_rdbms_poc_example():
 @_data_platform_labels
 @story('a-share-fundamental-pit')
 @severity('critical')
-def test_a_share_fundamental_pit_example():
+def test_a_share_fundamental_pit_example() -> None:
     with step('build a-share fundamental PIT payload'):
-        payload = build_a_share_fundamental_payload()
+        payload = _payload('a_share_fundamental')()
     attach_json('payload', payload)
     attach_markdown('mermaid', payload['mermaid'])
     attach_json('quality_reports', payload['quality_reports'])
@@ -293,9 +184,9 @@ def test_a_share_fundamental_pit_example():
 @_data_platform_labels
 @story('a-share-minute')
 @severity('normal')
-def test_a_share_minute_example():
+def test_a_share_minute_example() -> None:
     with step('build minute bar features payload'):
-        payload = build_a_share_minute_payload()
+        payload = _payload('a_share_minute')()
     attach_json('payload', payload)
     attach_markdown('mermaid', payload['mermaid'])
     assert payload['name'] == 'a_share_minute_features'
@@ -308,9 +199,9 @@ def test_a_share_minute_example():
 @_data_platform_labels
 @story('a-share-tick-snapshot')
 @severity('minor')
-def test_a_share_tick_snapshot_example():
+def test_a_share_tick_snapshot_example() -> None:
     with step('build tick/snapshot microstructure payload'):
-        payload = build_a_share_tick_snapshot_payload()
+        payload = _payload('a_share_tick_snapshot')()
     attach_json('payload', payload)
     attach_markdown('mermaid', payload['mermaid'])
     assert payload['name'] == 'a_share_tick_snapshot'
@@ -323,8 +214,8 @@ def test_a_share_tick_snapshot_example():
 @_data_platform_labels
 @story('memmap-poc')
 @pytest.mark.requires_optional('numpy')
-def test_memmap_poc_example():
-    payload = build_memmap_payload()
+def test_memmap_poc_example() -> None:
+    payload = _payload('memmap')()
     assert payload['name'] == 'a_share_factor_memmap'
     assert payload['rows_in'] == 4
     assert payload['rows_out'] == 4
@@ -337,8 +228,8 @@ def test_memmap_poc_example():
 @_data_platform_labels
 @story('dolphindb-memmap')
 @pytest.mark.requires_optional('numpy')
-def test_dolphindb_memmap_poc_example():
-    payload = build_dolphindb_memmap_payload()
+def test_dolphindb_memmap_poc_example() -> None:
+    payload = _payload('dolphindb_memmap')()
     assert payload['name'] == 'a_share_ddb_to_memmap_dir'
     assert payload['rows_in'] == 6
     assert payload['rows_out'] == 6
@@ -354,8 +245,8 @@ def test_dolphindb_memmap_poc_example():
 
 @_data_platform_labels
 @story('multi-source-fusion')
-def test_multi_source_fusion_example():
-    payload = build_multi_source_payload()
+def test_multi_source_fusion_example() -> None:
+    payload = _payload('multi_source')()
     attach_json('payload', payload)
     assert payload['name'] == 'a_share_daily_multi_source_fusion'
     assert ('merge_bars', 'load_ddb') in payload['edges']
@@ -373,8 +264,8 @@ def test_multi_source_fusion_example():
 
 @_data_platform_labels
 @story('multi-source-pit')
-def test_multi_source_pit_example():
-    payload = build_multi_source_pit_payload()
+def test_multi_source_pit_example() -> None:
+    payload = _payload('multi_source_pit')()
     attach_json('payload', payload)
     assert payload['name'] == 'a_share_daily_multi_source_pit'
     assert payload['rows_in']['rdbms'] == 2
@@ -397,8 +288,8 @@ def test_multi_source_pit_example():
 
 @_data_platform_labels
 @story('cdc-pit')
-def test_cdc_pit_poc_example():
-    payload = build_cdc_pit_payload()
+def test_cdc_pit_poc_example() -> None:
+    payload = _payload('cdc_pit')()
     attach_json('payload', payload)
     assert payload['name'] == 'a_share_daily_cdc_pit'
     assert payload['rows_in'] == 4
@@ -412,8 +303,8 @@ def test_cdc_pit_poc_example():
 
 @_data_platform_labels
 @story('binlog-cdc')
-def test_binlog_cdc_pit_example():
-    payload = build_binlog_cdc_payload()
+def test_binlog_cdc_pit_example() -> None:
+    payload = _payload('binlog_cdc')()
     attach_json('payload', payload)
     assert payload['name'] == 'a_share_binlog_cdc_pit'
     assert payload['rows_in'] == 6
@@ -472,8 +363,8 @@ def test_binlog_cdc_pit_example():
 
 @_data_platform_labels
 @story('stage1-monitoring')
-def test_stage1_monitoring_example():
-    payload = build_stage1_monitoring_payload_summary()
+def test_stage1_monitoring_example() -> None:
+    payload = _payload('stage1_monitoring')()
     attach_json('payload', payload)
     assert payload['stage'] == 'stage1'
     assert payload['zipper_rows'] == 4
@@ -483,8 +374,8 @@ def test_stage1_monitoring_example():
 
 @_data_platform_labels
 @story('stage2-governance')
-def test_stage2_governance_example():
-    payload = build_stage2_governance_payload_summary()
+def test_stage2_governance_example() -> None:
+    payload = _payload('stage2_governance')()
     attach_json('payload', payload)
     attach_json('bi_contract', payload['bi_contract'])
     attach_json('data_api_contract', payload['data_api_contract'])
@@ -510,8 +401,8 @@ def test_stage2_governance_example():
 
 @_data_platform_labels
 @story('data-map-hot-path-health')
-def test_data_map_hot_path_health_example():
-    payload = build_hot_path_health_payload()
+def test_data_map_hot_path_health_example() -> None:
+    payload = _payload('hot_path_health')()
     attach_json('payload', payload)
     snapshot = payload['data_map_snapshot']
     datasets = snapshot['datasets']
@@ -530,8 +421,8 @@ def test_data_map_hot_path_health_example():
 
 @_data_platform_labels
 @story('stage3-streaming')
-def test_stage3_streaming_example():
-    payload = build_stage3_streaming_payload_summary()
+def test_stage3_streaming_example() -> None:
+    payload = _payload('stage3_streaming')()
     attach_json('payload', payload)
     assert payload['stage'] == 'stage3'
     assert payload['parity'] is True
@@ -549,8 +440,8 @@ def test_stage3_streaming_example():
 
 @_data_platform_labels
 @story('stage4-compliance')
-def test_stage4_compliance_example():
-    payload = build_stage4_compliance_payload_summary()
+def test_stage4_compliance_example() -> None:
+    payload = _payload('stage4_compliance')()
     attach_json('payload', payload)
     assert payload['stage'] == 'stage4'
     assert payload['access']['analyst'] is False
@@ -564,8 +455,8 @@ def test_stage4_compliance_example():
 
 @_data_platform_labels
 @story('stage5-feature-store')
-def test_stage5_feature_store_example():
-    payload = build_stage5_feature_store_payload_summary()
+def test_stage5_feature_store_example() -> None:
+    payload = _payload('stage5_feature_store')()
     attach_json('payload', payload)
     assert payload['stage'] == 'stage5'
     assert payload['training_rows'] == 3
@@ -575,3 +466,10 @@ def test_stage5_feature_store_example():
     assert payload['quality_report']['ok'] is True
     assert payload['catalog_entries'] >= 1
     assert payload['lineage_edges'] >= 1
+
+
+# ============================================================================
+# Module State
+# ============================================================================
+
+pytestmark = pytest.mark.integration

@@ -19,8 +19,7 @@ Date: 2026-04-14
 > **Boundary Statement**: This ADR governs the Result algebra, explicit error boundaries, and
 > observability semantics; user code and plugins are out of scope.
 >
-> **Ops Note**: Logging uses
-> [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core.serde.py)
+> **Ops Note**: Logging uses [`di_effect_core.serde.safe_encode`][ref-1]
 > ([ADR-026](adr-026-serialization-strategy.md)); if unavailable, fall back to safe string
 > rendering.
 >
@@ -121,11 +120,9 @@ stable?
 - **BaseException capture**: system-exit conditions remain outside the error channel.
 - **Typing.Union as SSOT**: a Union alias is not a semantic definition of Result.
 - **Convenience combinators**: map_or/map_or_else, apply, swap (only for Exception-valued Success),
-  zip/zip_with, ensure live in
-  [`di_effect_core.result.combinators`](../../../packages/di-effect-core/src/di_effect_core/result/combinators.py),
-  and inspect_success/inspect_failure live in
-  [`di_effect_core.result.inspectors`](../../../packages/di-effect-core/src/di_effect_core/result/inspectors.py)
-  (see [ADR-024](adr-024-result-extensions.md)).
+  zip/zip_with, ensure live in [`di_effect_core.result.combinators`][ref-2], and
+  inspect_success/inspect_failure live in [`di_effect_core.result.inspectors`][ref-3] (see
+  [ADR-024](adr-024-result-extensions.md)).
 - **Do-notation**: generator-based do-notation is out of scope; it requires type-checker plugin
   support.
 
@@ -141,28 +138,26 @@ This ADR defines which budgets apply.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Backports**: typing_extensions is allowed and preferred for advanced typing.
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  with slots; no dataclasses; follow
-  [Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate).
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-4] with slots; no
+  dataclasses; follow [Guidelines: Context + Rationale (Docs Mirror)][ref-5].
 - **Error Type**: E is bound to Exception (not BaseException); Safe API catches Exception or an
   explicit subset only.
 - **TypeVar Policy**: Must follow [ADR-009](adr-009-type-variable-management.md) TypeVar Registry
   and naming conventions.
 - **Safe Encoder**: Safe encoding contract and adapters are SSOT in
   [ADR-026](adr-026-serialization-strategy.md); Result logging uses
-  [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core.serde.py).
+  [`di_effect_core.serde.safe_encode`][ref-6].
 - **Result Representation**: Result is a closed hierarchy; typing.Union may be used locally for
   narrowing but is not the definition.
 
 **Continued**:
 
-- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
-- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml)
-  and lock files.
-- **SSOT**: Compatibility and dependency policy are defined in [`tox.ini`](../../../tox.ini) and [`pyproject.toml`](../../../pyproject.toml); this
-  ADR only references them.
+- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
+  bespoke frameworks.
+- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and
+  lock files.
+- **SSOT**: Compatibility and dependency policy are defined in [`tox.ini`](../../../tox.ini) and
+  [`pyproject.toml`](../../../pyproject.toml); this ADR only references them.
 
 ---
 
@@ -187,7 +182,7 @@ encoder contract.
 | Result Core | Closed hierarchy ([Result](../../../packages/di-effect-core/src/di_effect_core/result/base.py), [Success](../../../packages/di-effect-core/src/di_effect_core/result/outcomes.py), [Failure](../../../packages/di-effect-core/src/di_effect_core/result/outcomes.py)) | Algebraic correctness and composability         |
 | Exact API   | Core combinators (no capture)                                                                                                                                                                                                                                         | Transparency, lawfulness, and minimal overhead  |
 | Safe API    | [`di_effect_core.result.safe`](../../../packages/di-effect-core/src/di_effect_core/result/safe.py)                                                                                                                                                                    | Opt-in exception capture without polluting core |
-| Metadata    | Immutable tracing/audit context maps (PMap)                                                                                                                                                                                                                           | Observability with predictable merge semantics  |
+| Metadata    | Immutable tracing/audit context maps (MapBackend)                                                                                                                                                                                                                     | Observability with predictable merge semantics  |
 | Error Chain | Cause/context traversal                                                                                                                                                                                                                                               | Diagnostic fidelity with cycle guard            |
 | Log Encoder | [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core.serde.py)                                                                                                                                                               | Logging must never throw                        |
 
@@ -198,8 +193,7 @@ encoder contract.
   are an explicit opt-in outside the core.
 - Redaction applies to metadata only; value/error payloads are never redacted by the core.
 - Safe encoder contract is defined in [ADR-026](adr-026-serialization-strategy.md); Result logging
-  delegates to
-  [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core.serde.py).
+  delegates to [`di_effect_core.serde.safe_encode`][ref-7].
 - Naming convention is T for current value, U/V for mapped values, E for error, F for mapped error.
   A/B are reserved for theoretical laws only.
 - typing.Union is a convenience for local type narrowing, not a semantic definition.
@@ -224,18 +218,14 @@ encoder contract.
 #### Boundary APIs - SSOT
 
 - **Exception capture**: `attempt(...)` and `safe(exceptions=...)` in
-  [`di_effect_core.result.safe`](../../../packages/di-effect-core/src/di_effect_core/result/safe.py).
+  [`di_effect_core.result.safe`][ref-8].
 - **Safe combinators**: `map_safe(result, f, exceptions=...)` and
-  `flat_map_safe(result, f, exceptions=...)` in
-  [`di_effect_core.result.safe`](../../../packages/di-effect-core/src/di_effect_core/result/safe.py).
+  `flat_map_safe(result, f, exceptions=...)` in [`di_effect_core.result.safe`][ref-9].
 - **Explicit extraction**: `unwrap()` and `expect(message)` are boundary-only and must not be used
   for control flow.
 - **Boundary exception**: UnwrapError includes the halted Result instance for audit and debugging.
-- **Safe logging**: `to_log_dict(...)` in
-  [`di_effect_core.result.logging`](../../../packages/di-effect-core/src/di_effect_core/result/logging.py),
-  delegating to
-  [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core.serde.py)
-  ([ADR-026](adr-026-serialization-strategy.md)).
+- **Safe logging**: `to_log_dict(...)` in [`di_effect_core.result.logging`][ref-10], delegating to
+  [`di_effect_core.serde.safe_encode`][ref-11] ([ADR-026](adr-026-serialization-strategy.md)).
 
 #### Metadata Merge Rules - SSOT
 
@@ -282,8 +272,8 @@ encoder contract.
   paths.
 - **Constraints**: Requires explicit opt-in when capturing exceptions; schema validation stays at
   the boundary.
-- **Serde module**: Safe encoder contract lives in
-  [ADR-026](adr-026-serialization-strategy.md) and is used by Result logging.
+- **Serde module**: Safe encoder contract lives in [ADR-026](adr-026-serialization-strategy.md) and
+  is used by Result logging.
 
 ---
 
@@ -420,3 +410,15 @@ Appendix content is retained in this ADR; no external appendix file is required.
 | 4.9     | 2026-02-28 | Doc maintenance: update Result import paths.    |
 | 4.8     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0     | 2026-01-21 | Initial Result concept                          |
+
+[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/serde/core.py
+[ref-10]: ../../../packages/di-effect-core/src/di_effect_core/result/logging.py
+[ref-11]: ../../../packages/di-effect-core/src/di_effect_core/serde/core.py
+[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/result/combinators.py
+[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/result/inspectors.py
+[ref-4]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-5]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-6]: ../../../packages/di-effect-core/src/di_effect_core/serde/core.py
+[ref-7]: ../../../packages/di-effect-core/src/di_effect_core/serde/core.py
+[ref-8]: ../../../packages/di-effect-core/src/di_effect_core/result/safe.py
+[ref-9]: ../../../packages/di-effect-core/src/di_effect_core/result/safe.py

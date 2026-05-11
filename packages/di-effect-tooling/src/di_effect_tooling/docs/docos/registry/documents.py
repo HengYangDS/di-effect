@@ -1,0 +1,378 @@
+"""DocOS registry document reconciliation.
+
+Responsibility: turn filesystem Markdown state plus registry history into normalized registry rows.
+Usage: import from DocOS registry materialization and sync flows.
+Boundary: no file writes; materialization and CLI dispatch live in sibling modules.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import re
+from datetime import timedelta
+from pathlib import Path
+from typing import Dict
+from typing import Iterable
+from typing import List
+from typing import Mapping
+from typing import Optional
+from typing import Sequence
+from typing import Set
+from typing import Tuple
+
+from di_effect_stdlib.io.text import read_lines
+from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.docs.docos.control_plane import resolve_redirect_target
+from di_effect_tooling.docs.docos.runtime.clock import utc_today
+from di_effect_tooling.repo.paths.strings import normalize_rel_path
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_DOC_ID_RE = re.compile(r'^DOC-([A-Z0-9]+)-(\d{3,})$')
+_HEADING_RE = re.compile(r'^#\s+(.+?)\s*$', re.MULTILINE)
+_STATUS_LINE_RE = re.compile(r'^(?:status|-\s+\*\*Status\*\*):\s*(.+?)\s*$', re.I | re.M)
+_MARKDOWN_LINK_RE = re.compile(r'^\[`?([^`\]]+)`?\]\([^)]+\)$')
+_DEFAULT_OWNER = 'architecture-committee'
+_NON_SOURCE_STATUSES = {'archived', 'deprecated', 'draft', 'superseded'}
+_REGISTRY_MD_MIN_CELLS = 4
+_REGISTRY_MD_NOTES_CELL_INDEX = 4
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def resolve_registry_docs_root(registry_path: Path) -> Path:
+    """Return the docs root implied by a registry file path."""
+    if registry_path.parent.name == '_meta':
+        return registry_path.parent.parent
+    return registry_path.parent
+
+
+def resolve_registry_document_path(
+    repo_root: Path, registry_path: Path, document_path: str
+) -> Path:
+    """Resolve one registry document path from docs-relative or repo-relative input."""
+    raw = Path(str(document_path).strip())
+    if raw.is_absolute():
+        return raw
+    normalized = normalize_rel_path(raw.as_posix())
+    if normalized.startswith('docs/'):
+        return repo_root / normalized
+    return resolve_registry_docs_root(registry_path) / normalized
+
+
+def load_registry_md(path: Path) -> Dict[str, dict]:
+    """Load the Markdown registry guide table into a path-indexed mapping."""
+    if not path.is_file():
+        return {}
+    rows: Dict[str, dict] = {}
+    for line in read_lines(path, encoding='utf-8'):
+        if not line.startswith('|') or '---' in line:
+            continue
+        cells = [cell.strip() for cell in line.strip().strip('|').split('|')]
+        if len(cells) < _REGISTRY_MD_MIN_CELLS or cells[0].lower() in {'doc id', 'doc_id'}:
+            continue
+        rel_path = _normalize_markdown_path_cell(cells[1])
+        if not rel_path:
+            continue
+        rows[rel_path] = {
+            'doc_id': cells[0],
+            'path': rel_path,
+            'type': cells[2].strip().lower(),
+            'status': cells[3].strip().lower(),
+            'notes': (
+                cells[_REGISTRY_MD_NOTES_CELL_INDEX].strip()
+                if len(cells) > _REGISTRY_MD_NOTES_CELL_INDEX
+                else ''
+            ),
+        }
+    return rows
+
+
+def sync_documents(
+    *,
+    existing: Mapping[str, Mapping[str, object]],
+    current_paths: Sequence[Path],
+    domains: Sequence[Mapping[str, object]],
+    ssot_root: Path,
+    prune: bool,
+    redirects: Sequence[Mapping[str, str]] = (),
+    scope_rel_paths: Optional[Sequence[str]] = None,
+    current_rel_paths: Optional[Set[str]] = None,
+) -> List[dict]:
+    """Reconcile current Markdown files into canonical registry document rows."""
+    normalized_existing = _normalize_existing(existing)
+    scope = {normalize_rel_path(path) for path in scope_rel_paths or []}
+    scoped = bool(scope_rel_paths)
+    existing_paths = set(normalized_existing)
+    current_scope_rel_paths = current_rel_paths or _current_rel_path_set(ssot_root, current_paths)
+    next_ids = _next_doc_ids(normalized_existing.values())
+    result: Dict[str, dict] = {}
+
+    for rel_path, row in normalized_existing.items():
+        if scoped:
+            if rel_path in scope and prune and rel_path not in current_scope_rel_paths:
+                continue
+            if rel_path not in scope:
+                result[rel_path] = dict(row)
+                result[rel_path].setdefault('path', rel_path)
+        elif not prune:
+            result[rel_path] = dict(row)
+            result[rel_path].setdefault('path', rel_path)
+
+    redirected_existing = _build_redirected_existing_index(normalized_existing, redirects)
+    for path in sorted(current_paths):
+        rel_path = _relative_doc_path(ssot_root, path)
+        if scoped and rel_path not in scope:
+            continue
+        domain = _select_domain(rel_path, domains)
+        domain_code = _domain_code(domain)
+        seed = _select_existing_seed(
+            rel_path,
+            normalized_existing=normalized_existing,
+            redirected_existing=redirected_existing,
+        )
+        doc_id = _resolve_doc_id(seed, domain_code, next_ids)
+        if doc_id is None:
+            doc_id = _allocate_doc_id(domain_code, next_ids)
+        result[rel_path] = _build_document_row(
+            path,
+            rel_path=rel_path,
+            domain=domain,
+            doc_id=doc_id,
+            existing=seed,
+        )
+
+    if prune and not scoped:
+        allowed = {_relative_doc_path(ssot_root, path) for path in current_paths}
+        allowed.update(
+            path for path in existing_paths if resolve_redirect_target(path, redirects) in allowed
+        )
+        result = {path: row for path, row in result.items() if path in allowed}
+
+    return [result[path] for path in sorted(result)]
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _normalize_markdown_path_cell(value: str) -> str:
+    match = _MARKDOWN_LINK_RE.match(value.strip())
+    if match:
+        value = match.group(1)
+    return normalize_rel_path(value.strip('` '))
+
+
+def _normalize_existing(existing: Mapping[str, Mapping[str, object]]) -> Dict[str, dict]:
+    rows: Dict[str, dict] = {}
+    for raw_path, raw_row in existing.items():
+        rel_path = normalize_rel_path(str(raw_row.get('path', raw_path)))
+        if not rel_path:
+            continue
+        row = dict(raw_row)
+        row['path'] = rel_path
+        rows[rel_path] = row
+    return rows
+
+
+def _current_rel_path_set(ssot_root: Path, paths: Sequence[Path]) -> Set[str]:
+    return {_relative_doc_path(ssot_root, path) for path in paths}
+
+
+def _relative_doc_path(ssot_root: Path, path: Path) -> str:
+    try:
+        return path.resolve().relative_to(ssot_root.resolve()).as_posix()
+    except ValueError:
+        raw = normalize_rel_path(path.as_posix())
+        prefix = normalize_rel_path(ssot_root.as_posix()) + '/'
+        return raw[len(prefix) :] if raw.startswith(prefix) else raw
+
+
+def _build_redirected_existing_index(
+    existing: Mapping[str, dict],
+    redirects: Sequence[Mapping[str, str]],
+) -> Dict[str, dict]:
+    redirected: Dict[str, dict] = {}
+    redirect_rows = [dict(item) for item in redirects]
+    for rel_path, row in existing.items():
+        target = resolve_redirect_target(rel_path, redirect_rows)
+        if target != rel_path:
+            redirected[target] = row
+    return redirected
+
+
+def _select_existing_seed(
+    rel_path: str,
+    *,
+    normalized_existing: Mapping[str, dict],
+    redirected_existing: Mapping[str, dict],
+) -> dict:
+    return dict(normalized_existing.get(rel_path) or redirected_existing.get(rel_path) or {})
+
+
+def _next_doc_ids(rows: Iterable[Mapping[str, object]]) -> Dict[str, int]:
+    next_ids: Dict[str, int] = {}
+    for row in rows:
+        match = _DOC_ID_RE.match(str(row.get('doc_id', '')).strip())
+        if match is None:
+            continue
+        code = match.group(1)
+        next_ids[code] = max(next_ids.get(code, 0), int(match.group(2)) + 1)
+    return next_ids
+
+
+def _resolve_doc_id(
+    row: Mapping[str, object],
+    domain_code: str,
+    next_ids: Mapping[str, int],
+) -> Optional[str]:
+    value = str(row.get('doc_id', '')).strip()
+    match = _DOC_ID_RE.match(value)
+    if match is None or match.group(1) != domain_code:
+        return None
+    _ = next_ids
+    return value
+
+
+def _allocate_doc_id(domain_code: str, next_ids: Dict[str, int]) -> str:
+    next_value = next_ids.get(domain_code, 1)
+    next_ids[domain_code] = next_value + 1
+    return f'DOC-{domain_code}-{next_value:03d}'
+
+
+def _build_document_row(
+    path: Path,
+    *,
+    rel_path: str,
+    domain: Mapping[str, object],
+    doc_id: str,
+    existing: Mapping[str, object],
+) -> dict:
+    domain_code = _domain_code(domain)
+    status = _resolve_status(path, rel_path, existing)
+    doc_type = _resolve_doc_type(rel_path, domain, existing)
+    owner = str(existing.get('owner') or domain.get('default_owner') or _DEFAULT_OWNER)
+    review_after = str(existing.get('review_after') or _default_review_after())
+    return {
+        'doc_id': doc_id,
+        'path': rel_path,
+        'title': _resolve_title(path, rel_path),
+        'type': doc_type,
+        'domain': domain_code,
+        'status': status,
+        'owner': owner,
+        'review_after': review_after,
+        'source_of_truth': _resolve_source_of_truth(existing, status, doc_type),
+        'notes': str(existing.get('notes') or ''),
+    }
+
+
+def _select_domain(path: str, domains: Sequence[Mapping[str, object]]) -> Mapping[str, object]:
+    candidates: List[Tuple[int, Mapping[str, object]]] = []
+    for domain in domains:
+        for prefix in _domain_prefixes(domain):
+            if path.startswith(prefix):
+                candidates.append((len(prefix), domain))
+    if candidates:
+        return sorted(candidates, key=lambda item: item[0], reverse=True)[0][1]
+    for domain in domains:
+        if '' in _domain_prefixes(domain):
+            return domain
+    return {'code': 'ROOT', 'name': 'Root', 'prefixes': ['']}
+
+
+def _domain_prefixes(domain: Mapping[str, object]) -> List[str]:
+    raw = domain.get('prefixes', [''])
+    if not isinstance(raw, list):
+        raw = ['']
+    return [normalize_rel_path(str(prefix)).rstrip('/') + '/' if prefix else '' for prefix in raw]
+
+
+def _domain_code(domain: Mapping[str, object]) -> str:
+    return str(domain.get('code') or 'ROOT').strip().upper()
+
+
+def _resolve_title(path: Path, rel_path: str) -> str:
+    try:
+        content = read_text(path, encoding='utf-8')
+    except OSError:
+        content = ''
+    match = _HEADING_RE.search(content)
+    if match:
+        return match.group(1).strip()
+    return Path(rel_path).stem.replace('-', ' ').replace('_', ' ').title()
+
+
+def _resolve_status(path: Path, rel_path: str, existing: Mapping[str, object]) -> str:
+    raw_existing_status = str(existing.get('status') or '').strip()
+    existing_status = _normalize_status(raw_existing_status) if raw_existing_status else ''
+    if '/archive/' in f'/{rel_path}':
+        if existing_status and existing_status != 'active':
+            return existing_status
+        return 'archived'
+    if existing_status:
+        return existing_status
+    declared = _read_declared_status(path)
+    if declared:
+        return _normalize_status(declared)
+    return 'active'
+
+
+def _read_declared_status(path: Path) -> str:
+    try:
+        content = read_text(path, encoding='utf-8')
+    except OSError:
+        return ''
+    match = _STATUS_LINE_RE.search(content)
+    if match is None:
+        return ''
+    return match.group(1).split('|', 1)[0].strip()
+
+
+def _normalize_status(value: str) -> str:
+    normalized = value.strip().lower().replace(' ', '-')
+    return normalized or 'active'
+
+
+def _resolve_doc_type(
+    rel_path: str,
+    domain: Mapping[str, object],
+    existing: Mapping[str, object],
+) -> str:
+    existing_type = str(existing.get('type') or '').strip().lower()
+    if existing_type:
+        return existing_type
+    if _is_template_path(rel_path):
+        return 'template'
+    if Path(rel_path).name.lower() in {'readme.md', 'index.md'}:
+        return 'index'
+    default_type = existing.get('type') or domain.get('default_type')
+    if default_type:
+        return str(default_type).strip().lower()
+    if '/accepted/' in f'/{rel_path}':
+        return 'spec'
+    if rel_path.startswith('guides/'):
+        return 'guide'
+    return 'spec'
+
+
+def _is_template_path(rel_path: str) -> bool:
+    lowered = rel_path.lower()
+    return '/templates/' in f'/{lowered}' or lowered.endswith('-template.md')
+
+
+def _resolve_source_of_truth(existing: Mapping[str, object], status: str, doc_type: str) -> bool:
+    if 'source_of_truth' in existing:
+        return bool(existing.get('source_of_truth'))
+    _ = doc_type
+    return status not in _NON_SOURCE_STATUSES
+
+
+def _default_review_after() -> str:
+    return (utc_today() + timedelta(days=180)).isoformat()

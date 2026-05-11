@@ -5,10 +5,10 @@ Date: 2026-04-14
 
 # Provider Readiness Boundary Productionization Plan
 
-- **Status**: Transitional
+- **Status**: Archived
 - **Last Updated**: 2026-03-27
 - **Reference map**: [Planning Index](../README.md)
-- **Back**: [Enterprise Cutover Planning](README.md)
+- **Back**: [Enterprise Cutover Planning](../cutover/README.md)
 - **Owner**: Architecture Committee
 
 ## Purpose
@@ -23,9 +23,9 @@ design into productionized, testable, and recoverable repository behavior.
 This file is retained for migration execution context. For current target-state policy and adapter
 contracts, use:
 
-- [`bp-002-local-first-pluggable-architecture.md`](../../operations/blueprint/bp-002-local-first-pluggable-architecture.md)
-- [`bp-004-implementation-program-and-legacy-erasure.md`](../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
-- [`bp-006-tool-capability-contract-openspec.md`](../../operations/blueprint/bp-006-tool-capability-contract-openspec.md)
+- [`bp-002-local-first-pluggable-architecture.md`][ref-1]
+- [`bp-004-implementation-program-and-residue-erasure.md`][ref-2]
+- [`bp-006-tool-capability-contract-openspec.md`][ref-3]
 
 ---
 
@@ -74,19 +74,16 @@ contracts, use:
 
 Mandatory command baseline:
 
-Command sources:
-[`run_work_tracking_provider.py`](../../../scripts/run/run_work_tracking_provider.py),
-[`check_work_tracking_provider_contract.py`](../../../scripts/checks/check_work_tracking_provider_contract.py),
-[`bootstrap_agentic_team_workspace.py`](../../../scripts/ops/bootstrap_agentic_team_workspace.py),
-[`run_agentic_workflow.py`](../../../scripts/run/run_agentic_workflow.py), and
-[`capture_rollout_checkpoint.py`](../../../scripts/ops/capture_rollout_checkpoint.py).
+Command sources: [`provider.py`][ref-4], [`provider_contract.py`][ref-5],
+[`bootstrap_agentic_team_workspace.py`][ref-6], [`run_agentic_workflow.py`][ref-7], and
+[`capture_rollout_checkpoint.py`][ref-8].
 
 ```powershell
-python scripts/run/run_work_tracking_provider.py --provider gitlab --require-ready
-python -m scripts.checks.check_work_tracking_provider_contract
-python scripts/ops/bootstrap_agentic_team_workspace.py --mcp-profile agentic-team-gitlab --work-provider gitlab --dry-run
-python scripts/run/run_agentic_workflow.py --mcp-profile agentic-team-gitlab --work-provider gitlab --profile standard
-python scripts/ops/capture_rollout_checkpoint.py --stage provider_readiness --next-action "advance to authority_lock"
+di-effect repo check runtime work-tracking provider-status --provider gitlab --mcp-profile agentic-team --allow-adapter-mode --require-ready
+di-effect repo check runtime work-tracking provider-contract
+di-effect repo workflow agentic --mcp-profile agentic-team --work-provider gitlab --allow-adapter-work-provider --profile standard --commit-plan --no-commit-execute
+di-effect repo workflow agentic --mcp-profile agentic-team --work-provider gitlab --allow-adapter-work-provider --profile standard
+di-effect repo governance report weekly --stage provider_readiness --next-action "advance to authority_lock"
 ```
 
 ---
@@ -130,3 +127,12 @@ Rollback policy:
 
 `provider_readiness` is complete only when all PR gates pass, checkpoint artifacts are present, and
 `authority_lock` start state is recoverable without hidden chat context.
+
+[ref-1]: ../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
+[ref-2]: ../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
+[ref-3]: ../../operations/blueprint/bp-006-tool-capability-contract-openspec.md
+[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime/cli/provider.py
+[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/provider_contract.py
+[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/bootstrap.py
+[ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/agentic_workflow.py
+[ref-8]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/artifacts/cycle.py

@@ -4,12 +4,12 @@
 # Imports
 # ============================================================================
 
-from di_effect_data.io_spec.object_store import ftp_sink
-from di_effect_data.io_spec.object_store import oss_sink
-from di_effect_data.io_spec.object_store import s3_source
-from di_effect_data.pipeline.steps import extract_step
-from di_effect_data.pipeline.steps import load_step
-from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.io.spec.object_store import ftp_sink
+from di_effect_data.io.spec.object_store import oss_sink
+from di_effect_data.io.spec.object_store import s3_source
+from di_effect_data.pipeline.dsl.steps import extract_step
+from di_effect_data.pipeline.dsl.steps import load_step
+from di_effect_data.pipeline.dsl.steps import pipeline
 from examples.data_ingestion._object_store.constants import DEFAULT_TRADE_DATE
 from examples.data_ingestion._object_store.constants import FTP_URI
 from examples.data_ingestion._object_store.constants import OSS_URI

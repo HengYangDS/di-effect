@@ -57,7 +57,7 @@ Date: 2026-04-14
 ### For Decision Makers
 
 1. [Overview](fit-assessment-overview.md) - 5min read
-1. [Compatibility Risks](fit-assessment-compatibility-risks.md) - Risk assessment
+1. [Upgrade Risks](fit-assessment-upgrade-risks.md) - Risk assessment
 1. [Phase Plan](phase-execution-readme.md) - Timeline and milestones
 1. [Evidence Pack Template](poc-planning-evidence-pack.md) - POC deliverables
 
@@ -159,8 +159,7 @@ Date: 2026-04-14
 - **Probability**: Medium
 - **Mitigation**:
 
-  - Structured learning path (see
-    [`poc-planning-learning-path.md`](poc-planning-learning-path.md))
+  - Structured learning path (see [`poc-planning-learning-path.md`](poc-planning-learning-path.md))
   - Internal documentation and examples
   - External training engagement
 
@@ -183,8 +182,7 @@ Date: 2026-04-14
 - 🎯 Evidence pack delivery
 - 🎯 Go/No-go decision
 
-**Success Criteria**: See
-[`poc-planning-acceptance-metrics.md`](poc-planning-acceptance-metrics.md)
+**Success Criteria**: See [`poc-planning-acceptance-metrics.md`](poc-planning-acceptance-metrics.md)
 
 ### Phase 2: Pilot (6-8 weeks)
 
@@ -289,10 +287,8 @@ capacity planning.
 ### Internal Documents
 
 - Full evaluation: [vendors/dolphindb/README.md](README.md)
-- SSOT integration:
-  [SQL and DolphinDB Connector](../../../guides/data-platform/connectors/sql-and-dolphindb.md)
-- SSOT POC:
-  [RDBMS to DolphinDB PoC](../../../guides/data-platform/connectors/rdbms-to-dolphindb.md)
+- SSOT integration: [SQL and DolphinDB Connector][ref-1]
+- SSOT POC: [RDBMS to DolphinDB PoC][ref-2]
 
 ### External Resources
 
@@ -310,3 +306,6 @@ capacity planning.
 | 2026-02-12 | Initial assessment complete | Research team |
 
 **Next Action**: Review this summary with stakeholders → Approve Phase 0 → Begin POC planning
+
+[ref-1]: ../../../guides/data-platform/connectors/sql-and-dolphindb.md
+[ref-2]: ../../../guides/data-platform/connectors/rdbms-to-dolphindb.md

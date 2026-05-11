@@ -19,8 +19,8 @@ That is a usability and governance gap, not a reason to add hidden dual writes i
 
 ## What Changes
 
-- Add `python -m di_effect_cli.agents.cli project` as the explicit authority-projection surface for
-  local-first agent workflows.
+- Add `di-effect control-plane project` as the explicit authority-projection surface for local-first
+  agent workflows.
 - Keep default behavior as dry-run planning; require `--apply` for provider mutations.
 - Reuse the shared state-mirror planning/apply helpers instead of duplicating provider-diff logic.
 - Update coordination rules to point operators to `project` for explicit authority writes.
@@ -49,12 +49,17 @@ None.
 
 ## Impact
 
-- `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/mirror.py`
-- `scripts/run/run_work_tracking_state_mirror.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/commands/projection.py`
-- `packages/di-effect-cli/src/di_effect_cli/agents/cli_root_commands.py`
-- `tests/unit/di_effect_cli/test_agents_projection_commands.py`
-- `tests/unit/di_effect_cli/test_agents_cli.py`
-- `tests/unit/scripts/test_run_work_tracking_state_mirror.py`
+- `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/sync/mirror.py`
+- `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/sync/state_mirror.py`
+- Path:
+
+  ```text
+  packages/di-effect-cli/src/di_effect_cli/control_plane/commands/operations/authority_sync.py
+  ```
+
+- `packages/di-effect-cli/src/di_effect_cli/control_plane/cli_root_commands.py`
+- `tests/unit/di_effect_cli/test_control_plane_authority_sync_commands.py`
+- `tests/unit/di_effect_cli/test_control_plane_cli.py`
+- `tests/unit/di_effect_cli/test_control_plane_authority_sync_commands.py`
 - `rules/agents/agents.md`
 - `rules/agents/coordination.md`

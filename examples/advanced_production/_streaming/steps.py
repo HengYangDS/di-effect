@@ -7,8 +7,8 @@
 from typing import List
 from typing import Mapping
 
-from di_effect_data.cdc.zipper import merge_cdc_events
-from di_effect_data.pipeline.steps import step
+from di_effect_data.cdc.state.zipper import merge_cdc_events
+from di_effect_data.pipeline.dsl.steps import step
 from examples.advanced_production._streaming.constants import CHECKPOINT_KEY
 from examples.advanced_production._streaming.constants import CHECKPOINT_STORE_TYPE
 from examples.advanced_production._streaming.constants import CHECKPOINT_STORE_URI
@@ -46,10 +46,10 @@ from examples.advanced_production._streaming.types import Event
 def apply_stream_events(events: List[Event]) -> List[Mapping[str, object]]:
     """Apply CDC events to the PIT zipper table.
 
-    Args:
+    Inputs:
         events (List[Event]): CDC events to merge.
 
-    Returns:
+    Result:
         List[Mapping[str, object]]: Zippered records after applying events.
     """
     return merge_cdc_events(events)

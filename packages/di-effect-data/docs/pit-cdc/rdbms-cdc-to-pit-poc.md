@@ -35,8 +35,7 @@ alongside the PIT sink.
 - PIT merge produces a zipper table with `valid_from_ts`, `valid_to_ts`, and `is_current`.
 - Checkpoint output is emitted as a file sink for audit and replay.
 - CDC + PIT are Stage 1 deliverables (see
-  [Execution Roadmap - Quant Platform (Batch First, PIT
-  Required)](../README.md#data-platform---overview)).
+  [Execution Roadmap - Quant Platform (Batch First, PIT Required)][ref-1]).
 
 ---
 
@@ -45,10 +44,10 @@ alongside the PIT sink.
 File: [`examples/cdc_and_pit/cdc_to_pit.py`](../../../../examples/cdc_and_pit/cdc_to_pit.py)
 
 ```python
-from di_effect_data.io_spec.rdbms import rdbms_source
-from di_effect_data.metadata_keys import SQL_DIALECT
-from di_effect_data.metadata_keys import SQL_PARAMS
-from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
+from di_effect_data.io.spec.database.rdbms.source import rdbms_source
+from di_effect_adapters.database.sql.keys import SQL_DIALECT
+from di_effect_adapters.database.sql.keys import SQL_PARAMS
+from di_effect_data.pipeline.dsl.steps import extract_step, load_step, pipeline, step
 
 extract = extract_step(
     name="extract_cdc",
@@ -81,11 +80,10 @@ spec = pipeline("a_share_daily_cdc_pit").steps(extract, merge_zipper, ...).build
 
 Run:
 
-Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with module
-`examples.cdc_and_pit.cdc_to_pit`.
+Canonical example runner: [RUN-21](../../reference/runbook-registry.md).
 
-```text
-RUN-80 examples.cdc_and_pit.cdc_to_pit
+```bash
+di-effect repo workflow data-platform examples
 ```
 
 ---
@@ -100,6 +98,10 @@ RUN-80 examples.cdc_and_pit.cdc_to_pit
 
 ## Evidence Bundle
 
-- Example file: [`examples/cdc_and_pit/cdc_to_pit.py`](../../../../examples/cdc_and_pit/cdc_to_pit.py)
-- Smoke test:
-  [`tests/integration/data_platform/test_data_platform_examples.py::test_cdc_pit_poc_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)
+- Example file:
+  [`examples/cdc_and_pit/cdc_to_pit.py`](../../../../examples/cdc_and_pit/cdc_to_pit.py)
+- Smoke test: `tests/integration/data_platform`
+  `test_data_platform_examples.py::test_cdc_pit_poc_example` ([source][ref-2])
+
+[ref-1]: ../README.md#data-platform---overview
+[ref-2]: ../../../../tests/integration/data_platform/test_data_platform_examples.py

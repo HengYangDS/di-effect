@@ -24,9 +24,10 @@ Date: 2026-04-14
 
 ### DDB-06.05.02 Script and job conventions
 
-- Align job metadata with GOV-05.03 in
-  [`../../platform/governance/access-job-governance.md`](../../platform/governance/access-job-governance.md)
+- Align job metadata with GOV-05.03 in [`../../platform/governance/access-job-governance.md`][ref-1]
   and metadata registration per DDB-10.01.03 in
   [operations-metadata-isolation.md](operations-metadata-isolation.md).
 - Batch jobs run in batch pools; streaming logic must be replayable.
 - Job names include data domain and version, matching dataset naming.
+
+[ref-1]: ../../platform/governance/access-job-governance.md

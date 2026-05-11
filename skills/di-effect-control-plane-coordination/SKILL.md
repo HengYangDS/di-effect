@@ -1,6 +1,6 @@
 ---
 name: di-effect-control-plane-coordination
-description: Coordinate multi-agent task execution in di-effect using control-plane task board, claims, notes, and safe commit workflow. Use when tasks require claim/release lifecycle control, heartbeat maintenance, focus recommendations, autopilot, or policy-aware commit planning under var/tools/agents/.
+description: Coordinate multi-agent task execution in di-effect using control-plane task board, leases, notes, and safe commit workflow. Use when tasks require lease-acquire/lease-release lifecycle control, heartbeat maintenance, focus recommendations, autopilot, or policy-aware commit planning under var/tools/control_plane/.
 ---
 
 # di-effect Control-Plane Coordination
@@ -9,8 +9,8 @@ description: Coordinate multi-agent task execution in di-effect using control-pl
 
 ## Overview
 
-Use this skill to run reliable task coordination flows with `python -m di_effect_cli.agents.cli`
-while preserving single-owner claims and auditable history.
+Use this skill to run reliable task coordination flows with `di-effect control-plane` while
+preserving single-owner leases and auditable history.
 
 ---
 
@@ -19,24 +19,26 @@ while preserving single-owner claims and auditable history.
 1. Initialize identity and board context.
 1. Set a stable `AGENT_ID` for the session and mirror it via `--agent` on command calls.
 1. Ensure control-plane task state exists before task actions.
-1. Claim work explicitly.
-1. Add/update task metadata, then claim target task.
-1. Keep one active claim unless the task model requires otherwise.
-1. Keep claims healthy during execution.
+1. Acquire work leases explicitly.
+1. Add/update task metadata, then acquire the target task lease.
+1. Keep one active lease unless the task model requires otherwise.
+1. Keep leases healthy during execution.
 1. Add notes for milestones and assumptions.
-1. Refresh claim TTL during longer runs.
+1. Refresh lease TTL during longer runs.
+1. Use `status`, `doctor`, or `focus --explain` before mutating leases when board state looks
+   inconsistent.
 1. Release and record closure.
 1. Release with explicit status (`done`, `blocked`, or equivalent workflow state).
 1. Keep board state synchronized if files or priorities changed.
 1. Use commit guardrails when needed.
 1. Prefer `commit --plan` before `commit` execution.
-1. Keep commit scope aligned with claimed task and configured guardrails.
+1. Keep commit scope aligned with the leased task and configured guardrails.
 
 ---
 
 ## Identity Contract
 
-- Treat agent identity as mandatory for claim/release/autopilot flows.
+- Treat agent identity as mandatory for lease-acquire/lease-release/autopilot flows.
 - Use one canonical id per execution session (example: `agent-batch-executor`).
 - In shell sessions:
 
@@ -50,12 +52,16 @@ while preserving single-owner claims and auditable history.
 ## Decision Rules
 
 - If work is single-agent and non-board-based, use `$di-effect-feature-delivery` directly.
-- If control-plane storage appears inconsistent, run doctor/status before modifying claims.
+- If control-plane storage appears inconsistent, run doctor/status before modifying leases.
 - If commit guardrails reject scope, fix task file mappings rather than bypassing protocol.
+- Do not acquire a second active task unless the role matrix or user explicitly assigns independent
+  ownership for both slices.
 
 ---
 
 ## References
 
 - Agent coordination command patterns:
-  [references/control_plane_command_reference.md](references/control_plane_command_reference.md)
+  [references/control_plane_command_reference.md][ref-1]
+
+[ref-1]: references/control_plane_command_reference.md

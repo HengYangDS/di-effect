@@ -1,0 +1,478 @@
+# Canonical routing registry for the Tao kernel.
+# Historical bootstrap artifacts now live in git history; active runtime truth compiles from this file.
+# Historical central-waiver residue now lives in git history; active waiver authority compiles from this file.
+
+[meta]
+version = 1
+state = "subject_native"
+owner = "architecture-committee"
+updated = "2026-04-29"
+
+[targets]
+kernel_entropy = "non_increasing"
+required_context = "non_increasing"
+late_detection_distance = "non_increasing"
+
+[stages]
+ordered = ["scaffold", "edit", "commit", "push", "ci_fast", "ci_full", "scheduled"]
+
+[stage_rules.scaffold]
+purpose = "make invalid states hard to create"
+
+[stage_rules.edit]
+purpose = "surface local schema and shape errors before staging"
+
+[stage_rules.commit]
+purpose = "block deterministic changed-scope defects"
+
+[stage_rules.push]
+purpose = "block fast cross-surface integration defects"
+
+[stage_rules.ci_fast]
+purpose = "prove a narrow but authoritative integration slice"
+
+[stage_rules.ci_full]
+purpose = "prove repo-wide semantic closure"
+
+[stage_rules.scheduled]
+purpose = "run slow, strict, and time-series governance"
+
+[resolver]
+default_subject = "repo.capability"
+subject_path_order = [
+  "repo.kernel",
+  "repo.openspec",
+  "repo.mcp",
+  "repo.work",
+  "repo.runtime",
+  "repo.collaboration",
+  "repo.docs",
+  "repo.policy",
+  "repo.proof",
+  "repo.capability",
+]
+
+[compiler]
+entrypoint = "di-effect policy run"
+plan_json = "var/reports/policy/plan.json"
+chronicle_jsonl = "var/system/chronicle.jsonl"
+
+[principle_registry]
+principles_path = ".config/tooling/repo/meta/principles.toml"
+vocabulary_path = ".config/tooling/repo/meta/vocabulary.toml"
+
+[waivers.policy]
+single_registry = true
+allow_out_of_band_waivers = false
+require_subject_id = true
+require_contract_id = true
+require_owner = true
+require_reason = true
+require_created_at = true
+require_expires_at = true
+default_ttl_days = 30
+max_ttl_days = 90
+expired_entries_block = true
+
+[waivers.review]
+required_stages = ["commit", "push", "ci_full", "scheduled"]
+
+[waivers.empty_state]
+message = "Active exceptions are registered below."
+
+[waivers.example_entry]
+id = "example.temporary-waiver"
+active = false
+subject_id = "repo.docs"
+contract_id = "docos-governance"
+principle_ids = ["projection-invariant"]
+tool_backend_ids = []
+owner = "architecture-committee"
+reason = "Temporary waiver while a generator is migrated."
+created_utc = "2026-03-28T00:00:00Z"
+expires_utc = "2026-04-27T00:00:00Z"
+required_stage = "ci_full"
+mitigation = "Replace manual projection with a declared derive command."
+
+[registry.proof_sets.spec-deltas]
+description = "Require spec delta when governed code changes."
+earliest_stage = "commit"
+supports_changed_only = true
+runtime_requirement = "git"
+commands = ["di-effect repo openspec check spec-deltas"]
+path_scopes = ["packages/**", "examples/**", "tools/**", "tests/**"]
+
+[registry.proof_sets.principle-registry-validate]
+description = "Validate compiled principle and vocabulary registry structure."
+earliest_stage = "commit"
+supports_changed_only = true
+runtime_requirement = "filesystem"
+commands = ["di-effect repo check governance principle-registry"]
+path_scopes = [
+  ".config/tooling/repo/meta/principles.toml",
+  ".config/tooling/repo/meta/vocabulary.toml",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/metadata.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/authority/principles.py",
+  "system/kernel.schema.json",
+  "system/routing.schema.json",
+  "system/routing.toml",
+]
+
+[registry.proof_sets.principle-coverage-validate]
+description = "Validate principle-to-subject/proof/construction coverage closure."
+earliest_stage = "commit"
+supports_changed_only = true
+runtime_requirement = "filesystem"
+commands = ["di-effect repo check governance principle-coverage"]
+path_scopes = [
+  ".config/tooling/repo/meta/principles.toml",
+  ".config/tooling/repo/meta/vocabulary.toml",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/metadata.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/authority/principles.py",
+  "system/kernel.schema.json",
+  "system/routing.schema.json",
+  "system/routing.toml",
+]
+
+[registry.proof_sets.openspec-change-completeness]
+description = "Require active change folders to be implementation-ready."
+earliest_stage = "commit"
+supports_changed_only = true
+runtime_requirement = "filesystem"
+commands = ["di-effect repo openspec check change-completeness"]
+path_scopes = ["openspec/changes/**"]
+
+[registry.proof_sets.openspec-artifact-paths]
+description = "Fail on retired OpenSpec artifact and archive paths."
+earliest_stage = "commit"
+supports_changed_only = true
+runtime_requirement = "filesystem"
+commands = ["di-effect repo openspec check artifact-paths"]
+path_scopes = ["openspec/**", "docs/**", ".config/ci/**"]
+
+[registry.proof_sets.doc-fast]
+description = "Run fast, changed-scope documentation checks."
+earliest_stage = "commit"
+supports_changed_only = true
+runtime_requirement = "git"
+commands = ["di-effect docs check fast"]
+path_scopes = ["docs/**", "rules/**", "README.md"]
+
+[registry.proof_sets.doc-registry-sync]
+description = "Verify generated DocOS views stay synchronized with registry truth."
+earliest_stage = "commit"
+supports_changed_only = true
+runtime_requirement = "filesystem"
+commands = ["di-effect docs sync registry --check"]
+path_scopes = ["docs/_meta/**", "packages/di-effect-tooling/src/di_effect_tooling/docs/docos/registry/**"]
+
+[registry.proof_sets.policy-local]
+description = "Run policy closure in local mode for changed-scope governance."
+earliest_stage = "push"
+supports_changed_only = true
+runtime_requirement = "docker_gate"
+commands = ["di-effect policy run --mode local"]
+path_scopes = [".config/**", "packages/**", "docs/**"]
+
+[registry.proof_sets.policy-full]
+description = "Run repo-wide semantic policy closure."
+earliest_stage = "ci_full"
+supports_changed_only = false
+runtime_requirement = "docker_gate"
+commands = ["di-effect policy run --mode full"]
+path_scopes = ["."]
+
+[registry.proof_sets.mcp-render-contract]
+description = "Validate rendered MCP profile and target contracts."
+earliest_stage = "commit"
+supports_changed_only = true
+runtime_requirement = "filesystem"
+commands = ["di-effect repo check mcp render"]
+path_scopes = [".config/tooling/mcp/**", "tools/mcp/**"]
+
+[registry.proof_sets.work-tracking-static]
+description = "Validate single-master work-tracking semantics without runtime drift."
+earliest_stage = "commit"
+supports_changed_only = false
+runtime_requirement = "filesystem"
+commands = ["di-effect repo check runtime work-tracking control-plane-lock"]
+path_scopes = [".config/tooling/repo/work_tracking*"]
+
+[registry.proof_sets.work-tracking-provider-contract]
+description = "Validate work-tracking provider policy, env-example keys, and MCP contract-profile alignment."
+earliest_stage = "commit"
+supports_changed_only = false
+runtime_requirement = "filesystem"
+commands = ["di-effect repo check runtime work-tracking provider-contract"]
+path_scopes = [
+  ".config/tooling/repo/work_tracking*",
+  ".config/tooling/mcp/assembly.toml",
+  ".config/env/tools/.env.tools.example",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/provider_contract.py",
+]
+
+[registry.proof_sets.execution-boundary]
+description = "Validate Docker-first execution boundary and canonical service mapping."
+earliest_stage = "commit"
+supports_changed_only = false
+runtime_requirement = "filesystem"
+commands = ["di-effect repo check boundaries execution"]
+path_scopes = [
+  ".githooks/**",
+  "justfile",
+  ".config/tooling/repo/execution_boundary.toml",
+  ".config/tooling/control_plane/git.toml",
+  ".config/tooling/control_plane/git.unattended.toml",
+  ".config/tooling/control_plane/profiles/interactive.toml",
+  ".config/tooling/control_plane/profiles/unattended.toml",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py",
+]
+
+[registry.proof_sets.agent-backend-contract]
+description = "Validate backend-neutral workflow guidance and tracked skill interface paths."
+earliest_stage = "commit"
+supports_changed_only = true
+runtime_requirement = "filesystem"
+commands = ["di-effect control-plane check backend"]
+path_scopes = ["AGENTS.md", "rules/agents/**", "skills/**"]
+
+[registry.proof_sets.cross-platform-fast]
+description = "Run changed-scope cross-platform compatibility checks."
+earliest_stage = "push"
+supports_changed_only = true
+runtime_requirement = "docker_gate"
+commands = ["di-effect repo check portability cross-platform --changed-only --base HEAD --head HEAD"]
+path_scopes = [".githooks/**", ".config/ci/**", "justfile", "docs/**"]
+
+[registry.proof_sets.handoff-recovery-contract]
+description = "Validate structured handoff contract and latest batch integrity."
+earliest_stage = "commit"
+supports_changed_only = true
+runtime_requirement = "filesystem"
+commands = ["di-effect control-plane check handoff-recovery"]
+path_scopes = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults/workspace/collaboration.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/runtime/handoff_recovery.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/reports/handoff_recovery.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/scope/change_flags.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py",
+  "var/artifacts/handoffs/**",
+  "var/reports/agent_session_handoffs/**",
+]
+
+[registry.proof_sets.resource-schema]
+description = "Validate resource manifests, metadata, registry, and pack-source schemas."
+earliest_stage = "commit"
+supports_changed_only = true
+runtime_requirement = "filesystem"
+commands = ["di-effect resources schema"]
+path_scopes = ["resources/**"]
+
+[registry.proof_sets.type-fast]
+description = "Run primary type checks for governed code surfaces."
+earliest_stage = "push"
+supports_changed_only = true
+runtime_requirement = "docker_gate"
+commands = ["di-effect repo check quality mypy", "di-effect repo check quality ty"]
+path_scopes = ["packages/**", "tools/**", "examples/**"]
+
+[registry.projection_sets.openspec-routing-signals]
+description = "Derived routing and taxonomy views for OpenSpec navigation."
+derive_commands = ["di-effect repo openspec routing-signals"]
+drift_check_commands = ["di-effect repo openspec taxonomy check"]
+
+[registry.projection_sets.docs-generated-views]
+description = "Derived DocOS indexes and generated documentation views."
+derive_commands = ["di-effect docs sync registry"]
+drift_check_commands = ["di-effect docs sync registry --check"]
+
+[registry.projection_sets.quality-inventory]
+description = "Derived proof-fabric inventory and coverage report."
+derive_commands = ["di-effect repo quality-inventory generate"]
+drift_check_commands = ["di-effect repo quality-inventory check"]
+
+[registry.projection_sets.mcp-local-clients]
+description = "Rendered local MCP client configs and example projections."
+derive_commands = ["di-effect workspace mcp sync-local-clients"]
+drift_check_commands = ["di-effect repo check mcp render"]
+
+[registry.construction_sets.construct-openspec-change]
+description = "Create an implementation-ready OpenSpec change skeleton."
+entrypoints = ["di-effect repo openspec official new change", "/opsx:propose"]
+required_outputs = [".openspec.yaml", "proposal.md", "tasks.md", "specs/<capability>/spec.md"]
+
+[registry.construction_sets.construct-doc-surface]
+description = "Create a governed document shell with metadata and section scaffold."
+entrypoints = ["di-effect docs create"]
+required_outputs = ["<doc>.md"]
+
+[registry.construction_sets.construct-mcp-profile]
+description = "Create a governed MCP profile or target overlay from canonical templates."
+entrypoints = [
+  "di-effect workspace mcp construct-profile --profile <profile> --target <target> --output <profile>.json",
+]
+required_outputs = ["<profile>.json"]
+
+[registry.construction_sets.construct-resource-pack]
+description = "Create a governed resource pack with manifest and metadata skeletons."
+entrypoints = ["di-effect resources init-pack"]
+required_outputs = ["manifest.toml", "metadata.toml"]
+
+[subjects.repo.kernel]
+purpose = "Semantic kernel authoring surfaces and waiver-policy compilation."
+owner = "architecture-committee"
+scope = ["system/**"]
+exception_policy = "central_registry_only"
+
+[subjects.repo.kernel.measure]
+earliest_stage = "edit"
+changed_only = true
+prove = [
+  "principle-registry-validate",
+  "principle-coverage-validate",
+]
+derive = []
+construct = []
+
+[subjects.repo.openspec]
+purpose = "OpenSpec live capability truth and active change truth."
+owner = "architecture-committee"
+scope = ["openspec/specs/**", "openspec/changes/**", "openspec/config.yaml", "openspec/schemas/**"]
+exception_policy = "central_registry_only"
+
+[subjects.repo.openspec.measure]
+earliest_stage = "scaffold"
+changed_only = true
+prove = ["spec-deltas", "openspec-change-completeness", "openspec-artifact-paths"]
+derive = ["openspec-routing-signals"]
+construct = ["construct-openspec-change"]
+
+[subjects.repo.mcp]
+purpose = "MCP assembly truth, targets, templates, and rendered client contracts."
+owner = "architecture-committee"
+scope = [".config/tooling/mcp/**", "tools/mcp/**", "packages/di-effect-tooling/src/di_effect_tooling/mcp/**"]
+exception_policy = "central_registry_only"
+
+[subjects.repo.mcp.measure]
+earliest_stage = "edit"
+changed_only = true
+prove = ["mcp-render-contract"]
+derive = ["mcp-local-clients"]
+construct = ["construct-mcp-profile"]
+
+[subjects.repo.work]
+purpose = "Single-master work-tracking policy, lock semantics, and provider bindings."
+owner = "architecture-committee"
+scope = [
+  ".config/tooling/repo/work_tracking*",
+  "packages/di-effect-tooling/src/di_effect_tooling/work_tracking/**",
+]
+exception_policy = "central_registry_only"
+
+[subjects.repo.work.measure]
+earliest_stage = "commit"
+changed_only = false
+prove = ["work-tracking-provider-contract", "work-tracking-static"]
+derive = []
+construct = []
+
+[subjects.repo.runtime]
+purpose = "Execution boundary, tool stacks, and Docker-first runtime constraints."
+owner = "architecture-committee"
+scope = [".githooks/**", "justfile", "tools/**", ".config/ci/**", ".gitlab-ci.yml", ".github/**"]
+exception_policy = "central_registry_only"
+
+[subjects.repo.runtime.measure]
+earliest_stage = "commit"
+changed_only = true
+prove = ["execution-boundary", "cross-platform-fast"]
+derive = []
+construct = []
+
+[subjects.repo.collaboration]
+purpose = "Agent profiles, handoff, leases, and control-plane collaboration defaults."
+owner = "architecture-committee"
+scope = [
+  "AGENTS.md",
+  ".config/tooling/control_plane/**",
+  "rules/agents/**",
+  "skills/**",
+  "packages/di-effect-cli/src/di_effect_cli/control_plane/**",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/**",
+]
+exception_policy = "central_registry_only"
+
+[subjects.repo.collaboration.measure]
+earliest_stage = "commit"
+changed_only = true
+prove = ["agent-backend-contract", "execution-boundary", "handoff-recovery-contract"]
+derive = []
+construct = []
+
+[subjects.repo.docs]
+purpose = "Document registry, stable path, and governed-doc contracts."
+owner = "architecture-committee"
+scope = ["docs/_meta/**", "docs/**", "rules/**", "README.md"]
+exception_policy = "central_registry_only"
+
+[subjects.repo.docs.measure]
+earliest_stage = "edit"
+changed_only = true
+prove = ["doc-fast", "doc-registry-sync"]
+derive = ["docs-generated-views"]
+construct = ["construct-doc-surface"]
+
+[subjects.repo.policy]
+purpose = "Repository-wide policy and ontology input surfaces."
+owner = "architecture-committee"
+scope = [".config/tooling/repo/**", ".config/tooling/automation/**"]
+exception_policy = "central_registry_only"
+
+[subjects.repo.policy.measure]
+earliest_stage = "commit"
+changed_only = true
+prove = ["policy-local", "policy-full"]
+derive = ["quality-inventory"]
+construct = []
+
+[[subjects.repo.policy.waiver]]
+id = "tool-first.external-backend-adoption"
+active = true
+principle_ids = ["tool-first"]
+tool_backend_ids = ["jscpd", "semgrep"]
+owner = "architecture-committee"
+reason = "Selected mature backends remain in staged adoption while existing repo-specific checks are consolidated behind central evidence and routing."
+created_utc = "2026-03-31T00:00:00Z"
+expires_utc = "2026-06-29T00:00:00Z"
+required_stage = "scheduled"
+mitigation = "Adopt each remaining backend behind one canonical runner and remove this exception as soon as the inventory reports active or adapted evidence."
+
+[subjects.repo.proof]
+purpose = "Checks, orchestrators, tests, and runbook command authority."
+owner = "architecture-committee"
+scope = [
+  "tests/**",
+  "docs/guides/reference/runbook-registry.md",
+  "packages/di-effect-tooling/src/di_effect_tooling/**/checks/**",
+]
+exception_policy = "central_registry_only"
+
+[subjects.repo.proof.measure]
+earliest_stage = "commit"
+changed_only = true
+prove = ["policy-local", "type-fast"]
+derive = ["quality-inventory"]
+construct = []
+
+[subjects.repo.capability]
+purpose = "Code assemblies, examples, resources, and reference substrate."
+owner = "architecture-committee"
+scope = ["packages/**", "examples/**", "resources/**"]
+exception_policy = "central_registry_only"
+
+[subjects.repo.capability.measure]
+earliest_stage = "edit"
+changed_only = true
+prove = ["resource-schema", "type-fast"]
+derive = []
+construct = ["construct-resource-pack"]

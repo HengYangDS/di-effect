@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/resources.json",
+  "command_defaults": {
+    "load_module": "di_effect_cli.resources.commands"
+  },
+  "groups": [
+    {
+      "path": [
+        "resources"
+      ],
+      "help": "Resource pack helper workflows."
+    }
+  ],
+  "commands": [
+    {
+      "path": [
+        "resources",
+        "resolve"
+      ],
+      "module": "di_effect_cli.resources.commands",
+      "help": "Resolve a resource identifier.",
+      "prefix": [
+        "resolve"
+      ],
+      "example": "di-effect resources resolve <resource-uri-or-path>"
+    },
+    {
+      "path": [
+        "resources",
+        "schema"
+      ],
+      "module": "di_effect_tooling.repo.resource.cli.schema.control",
+      "help": "Validate resource manifests, metadata, registry, lock, and pack-source schemas.",
+      "prefix": [
+        "schema"
+      ],
+      "example": "di-effect resources schema"
+    },
+    {
+      "path": [
+        "resources",
+        "uris"
+      ],
+      "module": "di_effect_tooling.repo.resource.cli.uris.control",
+      "help": "Validate resource URIs referenced in repo files.",
+      "prefix": [
+        "uris"
+      ],
+      "example": "di-effect resources uris"
+    },
+    {
+      "path": [
+        "resources",
+        "locations"
+      ],
+      "module": "di_effect_tooling.repo.resource.cli.locations",
+      "help": "Validate resource placement and registry coverage.",
+      "prefix": [
+        "locations"
+      ],
+      "example": "di-effect resources locations"
+    },
+    {
+      "path": [
+        "resources",
+        "plugin-manifest-schema"
+      ],
+      "module": "di_effect_tooling.repo.resource.cli.plugin_manifest_schema",
+      "help": "Check plugin manifest schema consistency.",
+      "prefix": [
+        "plugin-manifest-schema"
+      ],
+      "example": "di-effect resources plugin-manifest-schema"
+    },
+    {
+      "path": [
+        "resources",
+        "lock"
+      ],
+      "module": "di_effect_tooling.repo.resource.cli.tool.commands",
+      "help": "Generate a resource lock file from packs.",
+      "prefix": [
+        "lock"
+      ],
+      "example": "di-effect resources lock"
+    },
+    {
+      "path": [
+        "resources",
+        "check"
+      ],
+      "module": "di_effect_tooling.repo.resource.cli.tool.commands",
+      "help": "Validate registry and lock inputs for resource packs.",
+      "prefix": [
+        "check"
+      ],
+      "example": "di-effect resources check"
+    },
+    {
+      "path": [
+        "resources",
+        "add"
+      ],
+      "module": "di_effect_tooling.repo.resource.cli.tool.commands",
+      "help": "Add a resource file to a pack and refresh registry/lock state.",
+      "prefix": [
+        "add"
+      ],
+      "example": "di-effect resources add --help"
+    },
+    {
+      "path": [
+        "resources",
+        "init-pack"
+      ],
+      "module": "di_effect_tooling.repo.resource.cli.tool.commands",
+      "help": "Scaffold a new resource pack with manifest and metadata stubs.",
+      "prefix": [
+        "init-pack"
+      ],
+      "example": "di-effect resources init-pack --name <pack-name>"
+    },
+    {
+      "path": [
+        "resources",
+        "metadata"
+      ],
+      "module": "di_effect_tooling.repo.resource.cli.tool.commands",
+      "help": "Override metadata attributes for one resource in a pack.",
+      "prefix": [
+        "metadata"
+      ],
+      "example": "di-effect resources metadata --help"
+    },
+    {
+      "path": [
+        "resources",
+        "sources-list"
+      ],
+      "module": "di_effect_tooling.repo.resource.cli.tool.commands",
+      "help": "List all configured pack sources.",
+      "prefix": [
+        "sources-list"
+      ],
+      "example": "di-effect resources sources-list"
+    },
+    {
+      "path": [
+        "resources",
+        "sources-add"
+      ],
+      "module": "di_effect_tooling.repo.resource.cli.tool.commands",
+      "help": "Add a new pack source to the sources configuration.",
+      "prefix": [
+        "sources-add"
+      ],
+      "example": "di-effect resources sources-add --help"
+    },
+    {
+      "path": [
+        "resources",
+        "audit"
+      ],
+      "module": "di_effect_tooling.repo.resource.cli.tool.commands",
+      "help": "Summarize resource inventory from audit records.",
+      "prefix": [
+        "audit"
+      ],
+      "example": "di-effect resources audit"
+    },
+    {
+      "path": [
+        "resources",
+        "health"
+      ],
+      "module": "di_effect_tooling.repo.resource.cli.tool.commands",
+      "help": "Perform health checks on resource packs.",
+      "prefix": [
+        "health"
+      ],
+      "example": "di-effect resources health"
+    }
+  ]
+}

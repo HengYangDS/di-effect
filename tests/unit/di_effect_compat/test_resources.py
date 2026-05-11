@@ -6,25 +6,23 @@
 
 import importlib
 import sys
-import types
+
+import pytest
+
+from tests._factories import reload_module
+from tests._namespace import module_double
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
-def _stub_module(name, **attrs):
+def _stub_module(name: object, **attrs: object) -> object:
     """Return stub module."""
-    module = types.ModuleType(name)
+    module = module_double(name)
     for key, value in attrs.items():
         setattr(module, key, value)
     return module
-
-
-def _reload_module(name):
-    """Return reload module."""
-    sys.modules.pop(name, None)
-    return importlib.import_module(name)
 
 
 # ============================================================================
@@ -32,7 +30,7 @@ def _reload_module(name):
 # ============================================================================
 
 
-def test_resources_fallbacks_when_files_missing(monkeypatch):
+def test_resources_fallbacks_when_files_missing(monkeypatch: pytest.MonkeyPatch) -> None:
     stdlib_resources = _stub_module('importlib.resources')
     backport_resources = _stub_module('importlib_resources', files=lambda *args, **kwargs: 'files')
 
@@ -41,14 +39,14 @@ def test_resources_fallbacks_when_files_missing(monkeypatch):
         patch.setattr(importlib, 'resources', stdlib_resources, raising=False)
         patch.setitem(sys.modules, 'importlib_resources', backport_resources)
 
-        module = _reload_module('di_effect_compat.resources')
+        module = reload_module('di_effect_compat.packaging.resources')
         assert module.resources is backport_resources
         assert module.files is backport_resources.files
 
-    _reload_module('di_effect_compat.resources')
+    reload_module('di_effect_compat.packaging.resources')
 
 
-def test_resources_prefers_stdlib_when_files_available(monkeypatch):
+def test_resources_prefers_stdlib_when_files_available(monkeypatch: pytest.MonkeyPatch) -> None:
     stdlib_resources = _stub_module('importlib.resources', files=lambda *args, **kwargs: 'files')
     backport_resources = _stub_module(
         'importlib_resources', files=lambda *args, **kwargs: 'backport'
@@ -59,8 +57,8 @@ def test_resources_prefers_stdlib_when_files_available(monkeypatch):
         patch.setattr(importlib, 'resources', stdlib_resources, raising=False)
         patch.setitem(sys.modules, 'importlib_resources', backport_resources)
 
-        module = _reload_module('di_effect_compat.resources')
+        module = reload_module('di_effect_compat.packaging.resources')
         assert module.resources is stdlib_resources
         assert module.files is stdlib_resources.files
 
-    _reload_module('di_effect_compat.resources')
+    reload_module('di_effect_compat.packaging.resources')

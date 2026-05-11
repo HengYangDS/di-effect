@@ -23,7 +23,7 @@ Computation is an **extension of Effect** with dependency metadata:
 ```python
 from typing import Generic, Tuple, TypeVar
 
-from di_effect_compat.map_backend import MapBackend, map_backend
+from di_effect_compat.runtime.map_backend import MapBackend, map_backend
 from di_effect_core.runtime.effect import Effect
 
 R = TypeVar("R")
@@ -123,16 +123,16 @@ ADR-023: Result semantics
 
 from typing import Generic, Callable, Dict, Any, Tuple
 import inspect
-from di_effect_compat.attrs import frozen, field
-from di_effect_compat.cache import cached_property
-from di_effect_compat.map_backend import (
+from di_effect_compat.runtime.attrs import frozen, field
+from di_effect_compat.runtime.cache import cached_property
+from di_effect_compat.runtime.map_backend import (
     MapBackend,
     MapBackendSelection,
     map_backend,
     select_map_backend,
 )
 from di_effect_core.runtime.effect import Effect
-from di_effect_core.exceptions.contract import ContractError
+from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.markers.kinds import KIND_CONFIG, KIND_INJECT, KIND_VALUE
 from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.result.base import Result
@@ -297,7 +297,7 @@ flowchart LR
 """Scope - dependency lifecycle strategy (ADR-005)."""
 
 from enum import Enum
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import frozen
 from typing import Any, Callable
 
 
@@ -334,11 +334,12 @@ class Registration:
 from typing import List
 from graphlib import CycleError, TopologicalSorter
 
-from di_effect_compat.attrs import frozen, field, evolve
-from pyrsistent import pmap, pset, PMap, PSet
+from di_effect_compat.runtime.attrs import frozen, field, evolve
+from di_effect_compat.runtime.map_backend import MapBackend, map_backend
+from di_effect_core.collections.pset import PSet, pset
 
-from di_effect_core.exceptions.cycle import DependencyCycleError
-from di_effect_core.keys import DepKey
+from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
+from di_effect_core.keys.core import DepKey
 
 
 @frozen(slots=True)
@@ -346,7 +347,7 @@ class DependencyGraph:
     """Immutable graph with structural sharing."""
 
     _nodes: PSet[DepKey] = field(factory=pset)
-    _edges: PMap[DepKey, PSet[DepKey]] = field(factory=pmap)
+    _edges: MapBackend[DepKey, PSet[DepKey]] = field(factory=map_backend)
 
     def add_edge(self, dependent: DepKey, dependency: DepKey) -> "DependencyGraph":
         """Add edge: dependency -> dependent (returns new graph)."""
@@ -388,7 +389,7 @@ class DependencyGraph:
 ```python
 """DI errors (inherit di_effect_core.exceptions.Error)."""
 
-from di_effect_core.exceptions.base import Error
+from di_effect_core.exceptions.foundation.base import Error
 
 
 class DependencyNotFoundError(Error):
@@ -410,11 +411,11 @@ class DependencyCycleError(Error):
 
 from typing import Callable, List, Type
 
-from di_effect_core.computation import Computation
-from di_effect_core.exceptions.cycle import DependencyCycleError
-from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.graph import DependencyGraph
-from di_effect_core.registry.registry import Registry
+from di_effect_core.computation.core import Computation
+from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
+from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
+from di_effect_core.graph.core import DependencyGraph
+from di_effect_core.registry.core import Registry
 from di_effect_core.result.base import Result
 from di_effect_core.registry.scope import Scope
 from di_effect_core.scope.manager import ScopeManager
@@ -481,7 +482,7 @@ class Injector:
 
 import threading
 
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.scope.manager import ScopeManager
 
 
@@ -505,19 +506,19 @@ class ThreadSafeInjector(Injector):
 
 **Core features**:
 
-| Feature               | Implementation   | Notes                                 |
-| --------------------- | ---------------- | ------------------------------------- |
-| Concurrent resolution | `asyncio.gather` | Resolve multiple dependencies at once |
-| Async lock            | `asyncio.Lock`   | Singleton safety                      |
-| Sync compatibility    | `to_thread` shim | Support sync factories                |
+| Feature               | Implementation             | Notes                                 |
+| --------------------- | -------------------------- | ------------------------------------- |
+| Concurrent resolution | `asyncio.gather`           | Resolve multiple dependencies at once |
+| Async lock            | `asyncio.Lock`             | Singleton safety                      |
+| Sync compatibility    | `run_sync_callable` helper | Support sync factories                |
 
 ```python
 """AsyncInjector - async DI injector (ADR-010)."""
 
 import asyncio
 from typing import Any, Dict, List, Mapping, Type, TypeVar
-from di_effect_core.concurrency.asyncio import to_thread
-from di_effect_core.exceptions.missing import DependencyNotFoundError
+from di_effect_core.concurrency.asyncio import run_sync_callable
+from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
 from di_effect_core.scope.manager import ScopeManager
 
 T = TypeVar("T")
@@ -527,7 +528,7 @@ class DIConfig:
     pass
 
 
-from di_effect_core.registry.registry import Registry
+from di_effect_core.registry.core import Registry
 
 
 class AsyncInjector:
@@ -547,7 +548,7 @@ class AsyncInjector:
         if asyncio.iscoroutinefunction(reg.factory):
             return await self._scope.get_instance_async(dep_type, reg, reg.factory)
         return await self._scope.get_instance_async(
-            dep_type, reg, lambda: to_thread(reg.factory)
+            dep_type, reg, lambda: run_sync_callable(reg.factory)
         )
 
     async def resolve_all(
@@ -593,7 +594,7 @@ class AsyncInjector:
 
 from typing import Optional, Union
 
-from di_effect_compat.attrs import frozen
+from di_effect_compat.runtime.attrs import frozen
 
 
 @frozen(slots=True)
@@ -705,8 +706,8 @@ class Lazy(Generic[T]):
 
 #### ExecutionPlan - ADR-013 compiler
 
-**Performance target**: see [Benchmark Guide](../../guides/perf/benchmarks.md) (precompiled dependency resolution
-order). **ExecutionPlan structure**:
+**Performance target**: see [Benchmark Guide](../../guides/perf/benchmarks.md) (precompiled
+dependency resolution order). **ExecutionPlan structure**:
 
 - Stores the Computation and a stable tuple of dependency descriptors.
 - Pre-splits dependencies into `precompiled`, `lazy`, and `dynamic` lists for hot-path execution.
@@ -719,10 +720,10 @@ order). **ExecutionPlan structure**:
 
 from typing import Any, Optional, Tuple
 
-from di_effect_compat.attrs import frozen
-from di_effect_core.computation import Computation
-from di_effect_core.injector import Injector
-from di_effect_core.keys import DepKey
+from di_effect_compat.runtime.attrs import frozen
+from di_effect_core.computation.core import Computation
+from di_effect_core.injector.variants.core import Injector
+from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.registration import Registration
 from di_effect_core.result.base import Result
 

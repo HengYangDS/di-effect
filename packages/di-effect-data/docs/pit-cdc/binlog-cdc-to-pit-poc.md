@@ -42,17 +42,19 @@ emits a stream checkpoint (binlog cursor), and emits CDC lag/ops metrics for val
 - CDC metrics (`cdc_metrics.json`) capture op counts, lag seconds, table counts, and binlog file
   counts.
 - Built-in IO registration: `register_binlog_io(io_manager)` in
-  `di_effect_dataeng.io_connectors.registry`.
+  `di_effect_data.io.connectors.registration.filesystem.binlog`.
 
 ---
 
 ## PoC DSL (Binlog CDC to PIT)
 
-File: [`examples/cdc_and_pit/binlog_realtime.py`](../../../../examples/cdc_and_pit/binlog_realtime.py)
+File: [`examples/cdc_and_pit/binlog_realtime.py`][ref-1]
 
 ```python
-from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
-from di_effect_dataeng.io_connectors.registry import register_binlog_io
+from di_effect_data.pipeline.dsl.steps import extract_step, load_step, pipeline, step
+from di_effect_data.io.connectors.registration.filesystem.binlog import (
+    register_binlog_io,
+)
 
 extract = extract_step(
     name="extract_binlog",
@@ -101,11 +103,10 @@ Optional binlog params (via `source.params`):
 
 Run:
 
-Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with module
-`examples.cdc_and_pit.binlog_realtime`.
+Canonical example runner: [RUN-21](../../reference/runbook-registry.md).
 
-```text
-RUN-80 examples.cdc_and_pit.binlog_realtime
+```bash
+di-effect repo workflow data-platform examples
 ```
 
 ---
@@ -127,6 +128,10 @@ RUN-80 examples.cdc_and_pit.binlog_realtime
 
 ## Evidence Bundle
 
-- Example file: [`examples/cdc_and_pit/binlog_realtime.py`](../../../../examples/cdc_and_pit/binlog_realtime.py)
-- Smoke test:
-  [`tests/integration/data_platform/test_data_platform_examples.py::test_binlog_cdc_pit_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)
+- Example file: [`examples/cdc_and_pit/binlog_realtime.py`][ref-2]
+- Smoke test: `tests/integration/data_platform`
+  `test_data_platform_examples.py::test_binlog_cdc_pit_example` ([source][ref-3])
+
+[ref-1]: ../../../../examples/cdc_and_pit/binlog_realtime.py
+[ref-2]: ../../../../examples/cdc_and_pit/binlog_realtime.py
+[ref-3]: ../../../../tests/integration/data_platform/test_data_platform_examples.py

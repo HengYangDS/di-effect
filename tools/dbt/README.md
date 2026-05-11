@@ -12,14 +12,14 @@ Registry posture: `extended` tier, `manual` proof lane, opt-in only.
 - Project config: [`dbt_project.yml`](dbt_project.yml), [`profiles.yml`](profiles.yml)
 - Example model: [`models/factor_daily.sql`](models/factor_daily.sql)
 - Example seed: [`seeds/a_share_daily.csv`](seeds/a_share_daily.csv)
-- Helper script: [`scripts/run_dbt.sh`](scripts/run_dbt.sh)
+- Container runtime command: `di-effect tools dbt run`
 
 ---
 
 ## Start
 
 ```bash
-docker compose --env-file .config/env/tools/.env.tools.local -f tools/dbt/docker-compose.dbt.yml up -d
+di-effect tools stacks up dbt
 ```
 
 ---
@@ -27,7 +27,7 @@ docker compose --env-file .config/env/tools/.env.tools.local -f tools/dbt/docker
 ## Stop
 
 ```bash
-docker compose --env-file .config/env/tools/.env.tools.local -f tools/dbt/docker-compose.dbt.yml down
+di-effect tools stacks down dbt
 ```
 
 ---

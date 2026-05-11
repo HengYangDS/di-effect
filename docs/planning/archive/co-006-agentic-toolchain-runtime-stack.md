@@ -5,10 +5,10 @@ Date: 2026-04-14
 
 # Agentic Toolchain Runtime Stack
 
-- **Status**: Transitional
+- **Status**: Archived
 - **Last Updated**: 2026-03-27
 - **Reference map**: [Planning Index](../README.md)
-- **Back**: [Enterprise Cutover Planning](README.md)
+- **Back**: [Enterprise Cutover Planning](../cutover/README.md)
 - **Owner**: Architecture Committee
 
 ## Purpose
@@ -22,21 +22,21 @@ infrastructure, not only tool-selection narrative.
 
 This file includes migration-era runtime entries. For current target state, use:
 
-- [`bp-002-local-first-pluggable-architecture.md`](../../operations/blueprint/bp-002-local-first-pluggable-architecture.md)
-- [`bp-004-implementation-program-and-legacy-erasure.md`](../../operations/blueprint/bp-004-implementation-program-and-legacy-erasure.md)
+- [`bp-002-local-first-pluggable-architecture.md`][ref-1]
+- [`bp-004-implementation-program-and-residue-erasure.md`][ref-2]
 
 ---
 
 ## Runtime Surface
 
-- Compose stack: [`tools/agentic/docker-compose.agentic-tools.yml`](../../../tools/agentic/docker-compose.agentic-tools.yml)
+- Compose stack: [`tools/agentic/docker-compose.agentic-tools.yml`][ref-3]
 - Image build source: [`tools/agentic/Dockerfile`](../../../tools/agentic/Dockerfile)
 - Image matrix:
 
   - `di-effect-agentic-openspec:local`
 
 - Environment source: `.config/env/tools/.env.tools.local` (seed from
-  [`.config/env/tools/.env.tools.example`](../../../.config/env/tools/.env.tools.example))
+  [`.config/env/tools/.env.tools.example`][ref-4])
 - Boundary rule: autonomy runtime image and agentic toolchain images are decoupled.
 - Guard rule: agentic runtime must not import autonomy scripts or autonomy-only compose env keys.
 
@@ -44,11 +44,11 @@ This file includes migration-era runtime entries. For current target state, use:
 
 ## Tool Runtime Matrix
 
-| Capability             | Tool Surface               | Runtime Installation Source           | Runtime Command            | Healthcheck                                   |
-| ---------------------- | -------------------------- | ------------------------------------- | -------------------------- | --------------------------------------------- |
-| Design governance      | OpenSpec                   | npm package `@fission-ai/openspec`    | `openspec`                 | `openspec --version`                          |
-| Task orchestration     | Provider workflow adapters | repository scripts plus provider APIs | `python -m scripts.run...` | workflow preflight + provider readiness gates |
-| Work-package execution | Git worktree scripts       | repository-native scripts             | `python -m scripts.run...` | package isolation and no-overlap checks       |
+| Capability             | Tool Surface               | Runtime Installation Source                 | Runtime Command               | Healthcheck                                   |
+| ---------------------- | -------------------------- | ------------------------------------------- | ----------------------------- | --------------------------------------------- |
+| Design governance      | OpenSpec                   | npm package `@fission-ai/openspec`          | `openspec`                    | `openspec --version`                          |
+| Task orchestration     | Provider workflow adapters | repository command plane plus provider APIs | `di-effect repo workflow ...` | workflow preflight + provider readiness gates |
+| Work-package execution | Git worktree workflows     | repository command plane                    | `di-effect repo ...`          | package isolation and no-overlap checks       |
 
 ---
 
@@ -57,14 +57,15 @@ This file includes migration-era runtime entries. For current target state, use:
 - `DI_EFFECT_AGENTIC_OPENSPEC_VERSION` (default: `1.2.0`)
 
 These variables are declared in
-[`.config/env/tools/.env.tools.example`](../../../.config/env/tools/.env.tools.example) and
-injected as Docker build args for deterministic image composition.
+[`.config/env/tools/.env.tools.example`](../../../.config/env/tools/.env.tools.example) and injected
+as Docker build args for deterministic image composition.
 
 ---
 
-## Legacy Adapter Policy
+## Historical Adapter Policy
 
-- legacy task orchestrator/legacy parallel spec runner/legacy goal synthesis adapter migration adapters are removed from active runtime stack.
+- Historical task-orchestrator / parallel-spec-runner / goal-synthesis migration adapters are
+  removed from the active runtime stack.
 - Any reintroduction must pass architecture review and explicit stage-gate approval.
 
 ---
@@ -98,3 +99,8 @@ docker compose --env-file .config/env/tools/.env.tools.local \
 - Runtime stack exists in-repo and is Docker-first.
 - Core external tool CLIs are installed in deterministic per-tool image builds.
 - Healthchecks fail on missing required tools.
+
+[ref-1]: ../../operations/blueprint/bp-002-local-first-pluggable-architecture.md
+[ref-2]: ../../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
+[ref-3]: ../../../tools/agentic/docker-compose.agentic-tools.yml
+[ref-4]: ../../../.config/env/tools/.env.tools.example

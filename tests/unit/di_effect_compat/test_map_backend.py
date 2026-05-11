@@ -7,83 +7,83 @@
 import builtins
 import importlib.util
 import sys
-import types
 
 import pytest
 
-import di_effect_compat.map_backend as map_backend_module
-from di_effect_compat.map_backend import map_backend
-from di_effect_compat.map_backend import map_backend_info
+import di_effect_compat.runtime.map_backend as map_backend_module
+from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_compat.runtime.map_backend import map_backend_info
+from tests._namespace import TestNamespace
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
 class _BaseMap:
-    def __init__(self, data=None):
+    def __init__(self, data: object = None) -> None:
         self.data = dict(data or {})
 
-    def _clone(self, data):
+    def _clone(self, data: object) -> object:
         return type(self)(data)
 
-    def get(self, key, default=None):
+    def get(self, key: object, default: object = None) -> object:
         return self.data.get(key, default)
 
-    def set(self, key, value):
+    def set(self, key: object, value: object) -> object:
         data = dict(self.data)
         data[key] = value
         return self._clone(data)
 
-    def update(self, values):
+    def update(self, values: object) -> object:
         data = dict(self.data)
         data.update(values)
         return self._clone(data)
 
-    def items(self):
+    def items(self) -> object:
         return list(self.data.items())
 
-    def __contains__(self, key):
+    def __contains__(self, key: object) -> bool:
         return key in self.data
 
-    def __getitem__(self, key):
+    def __getitem__(self, key: object) -> object:
         return self.data[key]
 
-    def __iter__(self):
+    def __iter__(self) -> object:
         return iter(self.data)
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self.data)
 
 
 class _FakeImmutablesMap(_BaseMap):
-    def delete(self, key):
+    def delete(self, key: object) -> object:
         data = dict(self.data)
         data.pop(key, None)
         return self._clone(data)
 
 
 class _DeleteOnlyMap(_BaseMap):
-    def delete(self, key):
+    def delete(self, key: object) -> object:
         data = dict(self.data)
         data.pop(key, None)
         return self._clone(data)
 
 
 class _RemoveOnlyMap(_BaseMap):
-    def remove(self, key):
+    def remove(self, key: object) -> object:
         data = dict(self.data)
         data.pop(key, None)
         return self._clone(data)
 
 
-def _force_import_error(monkeypatch, name):
+def _force_import_error(monkeypatch: pytest.MonkeyPatch, name: object) -> None:
     """Return force import error."""
     original_import = builtins.__import__
 
-    def _import(module_name, *args, **kwargs):
+    def _import(module_name: object, *args: object, **kwargs: object) -> object:
         if module_name == name:
-            message = 'missing {}'.format(name)
+            message = f'missing {name}'
             raise ImportError(message)
         return original_import(module_name, *args, **kwargs)
 
@@ -95,7 +95,7 @@ def _force_import_error(monkeypatch, name):
 # ============================================================================
 
 
-def test_map_backend_semantics():
+def test_map_backend_semantics() -> None:
     backend = map_backend()
     assert backend.get('missing') is None
     with pytest.raises(KeyError):
@@ -119,7 +119,7 @@ def test_map_backend_semantics():
         removed.delete('missing')
 
 
-def test_map_backend_accepts_backend_values():
+def test_map_backend_accepts_backend_values() -> None:
     backend = map_backend({'a': 1})
     assert map_backend(backend) is backend
 
@@ -128,48 +128,48 @@ def test_map_backend_accepts_backend_values():
     assert updated.get('b') == 2
 
 
-def test_map_backend_is_map_backend_requires_mapping():
+def test_map_backend_is_map_backend_requires_mapping() -> None:
     assert map_backend_module._is_map_backend(object()) is False
 
 
-def test_map_backend_get_with_default():
+def test_map_backend_get_with_default() -> None:
     backend = map_backend_module._MapBackend({'a': 1})
     assert backend.get('missing', 'fallback') == 'fallback'
 
 
-def test_map_backend_delete_requires_backend_api():
+def test_map_backend_delete_requires_backend_api() -> None:
     backend = map_backend_module._MapBackend({'a': 1})
     with pytest.raises(TypeError):
         backend.delete('a')
 
 
-def test_map_backend_delete_rejects_discard_only():
+def test_map_backend_delete_rejects_discard_only() -> None:
     class DiscardOnly:
-        def discard(self, key):
+        def discard(self, key: object) -> object:
             return self
 
-        def get(self, key, default=None):
+        def get(self, key: object, default: object = None) -> object:
             return default
 
-        def set(self, key, value):
+        def set(self, key: object, value: object) -> object:
             return self
 
-        def update(self, values):
+        def update(self, values: object) -> object:
             return self
 
-        def items(self):
+        def items(self) -> object:
             return []
 
-        def __contains__(self, key):
+        def __contains__(self, key: object) -> bool:
             return False
 
-        def __getitem__(self, key):
+        def __getitem__(self, key: object) -> None:
             raise KeyError(key)
 
-        def __iter__(self):
+        def __iter__(self) -> object:
             return iter(())
 
-        def __len__(self):
+        def __len__(self) -> int:
             return 0
 
     backend = map_backend_module._MapBackend(DiscardOnly())
@@ -177,7 +177,7 @@ def test_map_backend_delete_rejects_discard_only():
         backend.delete('missing')
 
 
-def test_map_backend_delete_uses_delete_or_remove():
+def test_map_backend_delete_uses_delete_or_remove() -> None:
     backend = map_backend_module._MapBackend(_DeleteOnlyMap({'a': 1}))
     removed = backend.delete('a')
     assert removed.get('a') is None
@@ -191,7 +191,7 @@ def test_map_backend_delete_uses_delete_or_remove():
     assert updated.get('c') == 3
 
 
-def test_map_backend_delete_requires_present_key():
+def test_map_backend_delete_requires_present_key() -> None:
     backend = map_backend_module._MapBackend(_DeleteOnlyMap({'a': 1}))
     backend.delete('a')
     with pytest.raises(KeyError):
@@ -203,20 +203,20 @@ def test_map_backend_delete_requires_present_key():
         backend.delete('missing')
 
 
-def test_map_backend_explicit_pyrsistent():
+def test_map_backend_explicit_pyrsistent() -> None:
     backend = map_backend(mode='pyrsistent')
     assert backend.set('k', 'v').get('k') == 'v'
 
 
-def test_map_backend_explicit_immutables(monkeypatch):
+def test_map_backend_explicit_immutables(monkeypatch: pytest.MonkeyPatch) -> None:
     if importlib.util.find_spec('immutables') is None:
-        fake_module = types.SimpleNamespace(Map=_FakeImmutablesMap, __version__='1.0')
+        fake_module = TestNamespace(Map=_FakeImmutablesMap, __version__='1.0')
         monkeypatch.setitem(sys.modules, 'immutables', fake_module)
     backend = map_backend(mode='immutables')
     assert backend.set('k', 'v').get('k') == 'v'
 
 
-def test_map_backend_explicit_immutables_missing_raises(monkeypatch):
+def test_map_backend_explicit_immutables_missing_raises(monkeypatch: pytest.MonkeyPatch) -> None:
     _force_import_error(monkeypatch, 'immutables')
     monkeypatch.delitem(sys.modules, 'immutables', raising=False)
     map_backend_module._select_backend.cache_clear()
@@ -224,23 +224,23 @@ def test_map_backend_explicit_immutables_missing_raises(monkeypatch):
         map_backend(mode='immutables')
 
 
-def test_set_map_backend_mode_removed():
+def test_set_map_backend_mode_removed() -> None:
     with pytest.raises(RuntimeError, match='Global map backend selection was removed'):
         map_backend_module.set_map_backend_mode('pyrsistent')
 
 
-def test_reset_map_backend_selection_removed():
+def test_reset_map_backend_selection_removed() -> None:
     with pytest.raises(RuntimeError, match='Global map backend selection was removed'):
         map_backend_module.reset_map_backend_selection()
 
 
-def test_map_backend_invalid_mode_raises():
+def test_map_backend_invalid_mode_raises() -> None:
     with pytest.raises(ValueError):
         map_backend(mode='nope')
 
 
-def test_select_backend_immutables_branch(monkeypatch):
-    fake_module = types.SimpleNamespace(Map=_FakeImmutablesMap, __version__='1.0')
+def test_select_backend_immutables_branch(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake_module = TestNamespace(Map=_FakeImmutablesMap, __version__='1.0')
     monkeypatch.setitem(sys.modules, 'immutables', fake_module)
 
     factory, info = map_backend_module._select_backend('immutables')
@@ -249,40 +249,36 @@ def test_select_backend_immutables_branch(monkeypatch):
     assert info['selected'] == 'immutables'
 
 
-def test_map_backend_info():
+def test_map_backend_info() -> None:
     info = map_backend_info()
     assert info.get('selected') in ('immutables', 'pyrsistent')
     assert info.get('mode') in ('auto', 'immutables', 'pyrsistent')
 
 
-def test_map_backend_info_mode_override():
+def test_map_backend_info_mode_override() -> None:
     info = map_backend_info(mode='pyrsistent')
     assert info.get('selected') in ('pyrsistent',)
 
 
-def test_map_backend_info_selection_override():
+def test_map_backend_info_selection_override() -> None:
     selection = map_backend_module.select_map_backend('pyrsistent')
     info = map_backend_info(selection=selection)
     assert info['selected'] == 'pyrsistent'
 
 
-def test_map_backend_auto_falls_back_when_immutables_missing(monkeypatch):
+def test_map_backend_auto_falls_back_when_immutables_missing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     _force_import_error(monkeypatch, 'immutables')
     map_backend_module._select_backend.cache_clear()
     backend = map_backend(mode='auto')
     assert backend.set('k', 'v').get('k') == 'v'
 
 
-def test_map_backend_import_without_pyrsistent_typing(monkeypatch):
-    """Test map_backend behavior when pyrsistent/typing-extensions are missing."""
-    pytest.skip('Environment has pre-installed extensions, skipping isolation test.')
-    import sys
-
-    monkeypatch.setitem(sys.modules, 'pyrsistent', None)
-    monkeypatch.setitem(sys.modules, 'typing_extensions', None)
+def test_map_backend_import_without_pyrsistent_typing(monkeypatch: pytest.MonkeyPatch) -> None:
     _force_import_error(monkeypatch, 'pyrsistent.typing')
     spec = importlib.util.spec_from_file_location('map_backend_alt', map_backend_module.__file__)
     module = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
-    with pytest.raises(ImportError, match='pyrsistent.typing'):
-        spec.loader.exec_module(module)
+    spec.loader.exec_module(module)
+    assert module.map_backend(mode='pyrsistent').set('k', 'v').get('k') == 'v'

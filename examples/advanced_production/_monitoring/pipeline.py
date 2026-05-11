@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
-from di_effect_data.pipeline.spec import PipelineSpec
-from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.pipeline.dsl.steps import pipeline
+from di_effect_data.pipeline.spec.core import PipelineSpec
 from examples.advanced_production._monitoring.constants import CATALOG_OWNER
 from examples.advanced_production._monitoring.constants import CATALOG_TIER
 from examples.advanced_production._monitoring.constants import DATASET_ID

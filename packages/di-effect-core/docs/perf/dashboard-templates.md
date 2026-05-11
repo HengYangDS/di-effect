@@ -58,18 +58,12 @@ Grafana provisioning is wired through
 [`dashboards.yml`](../../../tools/monitoring/grafana/dashboards/dashboards.yml) and the tracked
 dashboard JSON files below.
 
-- Template A:
-  [`runtime_health.json`](../../../tools/monitoring/grafana/dashboards/runtime_health.json)
-- Template B:
-  [`benchmark_regression.json`](../../../tools/monitoring/grafana/dashboards/benchmark_regression.json)
-- Template C:
-  [`trace_hook_alignment.json`](../../../tools/monitoring/grafana/dashboards/trace_hook_alignment.json)
-- Provisioning file:
-  [`dashboards.yml`](../../../tools/monitoring/grafana/dashboards/dashboards.yml)
+- Template A: [`runtime_health.json`][ref-1]
+- Template B: [`benchmark_regression.json`][ref-2]
+- Template C: [`trace_hook_alignment.json`][ref-3]
+- Provisioning file: [`dashboards.yml`](../../../tools/monitoring/grafana/dashboards/dashboards.yml)
 
-See
-[`tools/monitoring/docker-compose.monitoring.yml`](../../../tools/monitoring/docker-compose.monitoring.yml)
-for the stack definition.
+See [`tools/monitoring/docker-compose.monitoring.yml`][ref-4] for the stack definition.
 
 ---
 
@@ -79,3 +73,8 @@ for the stack definition.
 - [ ] Template B connected to benchmark baseline compare output.
 - [ ] Template C validated against sampled traces in staging.
 - [ ] Alert owner and escalation chain documented in runbook.
+
+[ref-1]: ../../../tools/monitoring/grafana/dashboards/runtime_health.json
+[ref-2]: ../../../tools/monitoring/grafana/dashboards/benchmark_regression.json
+[ref-3]: ../../../tools/monitoring/grafana/dashboards/trace_hook_alignment.json
+[ref-4]: ../../../tools/monitoring/docker-compose.monitoring.yml

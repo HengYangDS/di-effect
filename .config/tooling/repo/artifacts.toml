@@ -3,30 +3,133 @@
 # ============================================================================
 
 [meta]
-version = 1
+version = 3
 owner = "architecture-committee"
-updated = "2026-03-05"
+updated = "2026-04-17"
 
 [var]
+canonical_dirs = [
+  "artifacts",
+  "benchmarks",
+  "cache",
+  "data",
+  "evidence",
+  "reports",
+  "system",
+  "tools",
+  "tmp",
+  "venvs",
+]
 artifact_subdirs = [
   "agentic",
+  "assumptions",
   "autonomy",
   "compliance",
+  "coordination",
   "maintenance",
   "work_tracking",
 
   "docs",
+  "dolphinscheduler",
   "handoffs",
   "learning",
+  "likec4",
+  "mcp",
   "openspec",
+  "packages",
+  "planning",
   "refactor",
+  "repo",
+  "resources",
   "skills",
+  "specs",
 
   "completions",
   "diagrams",
   "e2e",
   "golden_path",
   "ir-cas",
+]
+
+[var.top_level]
+group_order = [
+  "artifact_classes",
+  "runtime_subject_projections",
+]
+
+[var.top_level.artifact_classes]
+summary = "Repo-owned runtime products grouped first by artifact class."
+admission = "Prefer these classes for new repo outputs. Choose the class that matches lifecycle, retention, and disposal semantics, then group by owner subject below it."
+entries = [
+  "artifacts",
+  "benchmarks",
+  "cache",
+  "data",
+  "evidence",
+  "reports",
+  "tmp",
+  "venvs",
+]
+
+[var.top_level.runtime_subject_projections]
+summary = "Exceptional live runtime surfaces whose identity is the subject/runtime itself, not an output class."
+admission = "Use only for fixed-path live projections or tool-owned runtime state that cannot be expressed faithfully as an artifact-class leaf. New entries require explicit policy registration."
+entries = ["system", "tools"]
+
+[var.reports]
+root_files = []
+subdirs = [
+  "agent_session_handoffs",
+  "architecture",
+  "compliance",
+  "docos",
+  "docs",
+  "gitleaks",
+  "governance",
+  "hooks",
+  "perf",
+  "quality",
+  "security",
+  "system",
+  "tests",
+]
+singleton_files = ["system/cli_plugins.json"]
+
+[var.evidence]
+root_files = ["latest.json"]
+
+[var.tools]
+subdirs = [
+  "agentic",
+  "airflow",
+  "allure",
+  "autonomy",
+  "backups",
+  "bi",
+  "control_plane",
+  "dagster",
+  "data_map",
+  "datahub",
+  "dbt",
+  "dolphindb",
+  "dolphinscheduler",
+  "integration",
+  "likec4",
+  "lineage",
+  "mcp",
+  "monitoring",
+  "prefect",
+]
+
+[repo]
+cache_patterns = [
+  ".config/**/__pycache__",
+  ".githooks/**/__pycache__",
+  "docs/**/__pycache__",
+  "examples/**/__pycache__",
+  "packages/**/__pycache__",
+  "rules/**/__pycache__",
+  "tests/**/__pycache__",
 ]
 
 [tools]

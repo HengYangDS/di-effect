@@ -4,9 +4,8 @@
 # Docker/runtime and automation boundary controls
 /.githooks/ @architecture-committee @platform-ops
 /justfile @architecture-committee @platform-ops
-/scripts/checks/ @architecture-committee @platform-ops
-/scripts/run/ @architecture-committee @platform-ops
-/scripts/maintenance/ @architecture-committee @platform-ops
+/packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/ @architecture-committee @platform-ops
+/packages/di-effect-tooling/src/di_effect_tooling/repo/commands/maintenance/ @architecture-committee @platform-ops
 
 # SSOT and unattended agent policy
 /docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md @architecture-committee

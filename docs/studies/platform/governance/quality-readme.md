@@ -72,7 +72,8 @@ ingestion and continues through transformation, serving, and consumption.
 
 1. Apply naming standards: [quality-naming-versioning.md](quality-naming-versioning.md)
 1. Track lineage: [quality-lineage-events.md](quality-lineage-events.md)
-1. Maintain consistency: [quality-research-prod-consistency.md](quality-research-prod-consistency.md)
+1. Maintain consistency:
+   [quality-research-prod-consistency.md](quality-research-prod-consistency.md)
 
 ### For Platform Teams
 

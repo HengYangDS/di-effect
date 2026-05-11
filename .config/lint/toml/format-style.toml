@@ -1,13 +1,13 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-03"
+updated = "2026-05-05"
 
 [global]
 newline = "lf"
 final_newline = true
 indent = 2
-column_width = 120
+column_width = 100
 
 [principles]
 tiered_line_width = true
@@ -32,6 +32,9 @@ multiline_arrays_min_items = 2
 [json]
 indent = 2
 sort_keys = false
+
+[python]
+line_length = 100
 
 [yaml]
 indent = 2

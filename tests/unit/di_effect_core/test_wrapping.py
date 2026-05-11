@@ -6,18 +6,18 @@
 
 import asyncio
 import functools
-import types
 
 import pytest
 
 import di_effect_core.runtime.wrapping as wrapping_module
+from tests._namespace import TestNamespace
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_wraps_falls_back_without_makefun(monkeypatch):
+def test_wraps_falls_back_without_makefun(monkeypatch: pytest.MonkeyPatch) -> None:
     class MissingMakefun:
         available = False
 
@@ -28,21 +28,21 @@ def test_wraps_falls_back_without_makefun(monkeypatch):
 
     monkeypatch.setattr(wrapping_module, '_WRAPT', MissingWrapt())
 
-    def target(value):
+    def target(value: object) -> object:
         return value + 1
 
     @wrapping_module.wraps(target)
-    def wrapper(value):
+    def wrapper(value: object) -> object:
         return target(value)
 
     assert wrapper(1) == 2
     assert wrapper.__wrapped__ is target
 
 
-def test_wraps_uses_makefun_when_available(monkeypatch):
+def test_wraps_uses_makefun_when_available(monkeypatch: pytest.MonkeyPatch) -> None:
     class DummyMakefun:
-        def wraps(self, fn, **_kwargs):
-            def decorator(wrapper):
+        def wraps(self, fn: object, **_kwargs: object) -> object:
+            def decorator(wrapper: object) -> object:
                 wrapper.__wrapped__ = fn
                 wrapper.__makefun__ = True
                 return wrapper
@@ -52,16 +52,16 @@ def test_wraps_uses_makefun_when_available(monkeypatch):
     class DummyOptional:
         available = True
 
-        def require(self, _feature):
+        def require(self, _feature: object) -> object:
             return DummyMakefun()
 
     monkeypatch.setattr(wrapping_module, '_MAKEFUN', DummyOptional())
 
-    def target(value):
+    def target(value: object) -> object:
         return value * 2
 
     @wrapping_module.wraps(target)
-    def wrapper(value):
+    def wrapper(value: object) -> object:
         return target(value)
 
     assert wrapper(2) == 4
@@ -69,9 +69,9 @@ def test_wraps_uses_makefun_when_available(monkeypatch):
     assert getattr(wrapper, '__makefun__', False) is True
 
 
-def test_wraps_uses_wrapt_when_available(monkeypatch):
-    def function_wrapper(wrapped, wrapper):
-        def _wrapped(*args, **kwargs):
+def test_wraps_uses_wrapt_when_available(monkeypatch: pytest.MonkeyPatch) -> None:
+    def function_wrapper(wrapped: object, wrapper: object) -> object:
+        def _wrapped(*args: object, **kwargs: object) -> object:
             return wrapper(wrapped, None, args, kwargs)
 
         _wrapped.__wrapt__ = True
@@ -80,8 +80,8 @@ def test_wraps_uses_wrapt_when_available(monkeypatch):
     class DummyOptional:
         available = True
 
-        def require(self, _feature):
-            return types.SimpleNamespace(FunctionWrapper=function_wrapper)
+        def require(self, _feature: object) -> object:
+            return TestNamespace(FunctionWrapper=function_wrapper)
 
     class MissingMakefun:
         available = False
@@ -89,11 +89,11 @@ def test_wraps_uses_wrapt_when_available(monkeypatch):
     monkeypatch.setattr(wrapping_module, '_MAKEFUN', MissingMakefun())
     monkeypatch.setattr(wrapping_module, '_WRAPT', DummyOptional())
 
-    def target(value):
+    def target(value: object) -> object:
         return value + 3
 
     @wrapping_module.wraps(target)
-    def wrapper(value):
+    def wrapper(value: object) -> object:
         return target(value)
 
     assert wrapper(1) == 4
@@ -101,11 +101,11 @@ def test_wraps_uses_wrapt_when_available(monkeypatch):
     assert getattr(wrapper, '__wrapt__', False) is True
 
 
-def test_wraps_wrapt_passes_instance_and_updates(monkeypatch):
+def test_wraps_wrapt_passes_instance_and_updates(monkeypatch: pytest.MonkeyPatch) -> None:
     sentinel = object()
 
-    def function_wrapper(wrapped, wrapper):
-        def _wrapped(*args, **kwargs):
+    def function_wrapper(wrapped: object, wrapper: object) -> object:
+        def _wrapped(*args: object, **kwargs: object) -> object:
             return wrapper(wrapped, sentinel, args, kwargs)
 
         return _wrapped
@@ -113,8 +113,8 @@ def test_wraps_wrapt_passes_instance_and_updates(monkeypatch):
     class DummyOptional:
         available = True
 
-        def require(self, _feature):
-            return types.SimpleNamespace(FunctionWrapper=function_wrapper)
+        def require(self, _feature: object) -> object:
+            return TestNamespace(FunctionWrapper=function_wrapper)
 
     class MissingMakefun:
         available = False
@@ -122,29 +122,29 @@ def test_wraps_wrapt_passes_instance_and_updates(monkeypatch):
     monkeypatch.setattr(wrapping_module, '_MAKEFUN', MissingMakefun())
     monkeypatch.setattr(wrapping_module, '_WRAPT', DummyOptional())
 
-    def target(value):
+    def target(value: object) -> object:
         return value + 1
 
     @wrapping_module.wraps(target, assigned=('__name__',), updated=())
-    def wrapper(instance, value):
+    def wrapper(instance: object, value: object) -> object:
         assert instance is sentinel
         return target(value) + 1
 
     assert wrapper(1) == 3
 
 
-def test_wraps_prefers_makefun_over_wrapt(monkeypatch):
+def test_wraps_prefers_makefun_over_wrapt(monkeypatch: pytest.MonkeyPatch) -> None:
     class DummyMakefun:
-        def wraps(self, fn, **_kwargs):
-            def decorator(wrapper):
+        def wraps(self, fn: object, **_kwargs: object) -> object:
+            def decorator(wrapper: object) -> object:
                 wrapper.__wrapped__ = fn
                 wrapper.__makefun__ = True
                 return wrapper
 
             return decorator
 
-    def function_wrapper(wrapped, wrapper):
-        def _wrapped(*args, **kwargs):
+    def function_wrapper(wrapped: object, wrapper: object) -> object:
+        def _wrapped(*args: object, **kwargs: object) -> object:
             return wrapper(wrapped, None, args, kwargs)
 
         _wrapped.__wrapt__ = True
@@ -153,23 +153,23 @@ def test_wraps_prefers_makefun_over_wrapt(monkeypatch):
     class DummyMakefunOptional:
         available = True
 
-        def require(self, _feature):
+        def require(self, _feature: object) -> object:
             return DummyMakefun()
 
     class DummyWraptOptional:
         available = True
 
-        def require(self, _feature):
-            return types.SimpleNamespace(FunctionWrapper=function_wrapper)
+        def require(self, _feature: object) -> object:
+            return TestNamespace(FunctionWrapper=function_wrapper)
 
     monkeypatch.setattr(wrapping_module, '_MAKEFUN', DummyMakefunOptional())
     monkeypatch.setattr(wrapping_module, '_WRAPT', DummyWraptOptional())
 
-    def target(value):
+    def target(value: object) -> object:
         return value + 5
 
     @wrapping_module.wraps(target)
-    def wrapper(value):
+    def wrapper(value: object) -> object:
         return target(value)
 
     assert wrapper(1) == 6
@@ -178,50 +178,50 @@ def test_wraps_prefers_makefun_over_wrapt(monkeypatch):
     assert getattr(wrapper, '__wrapt__', False) is False
 
 
-def test_is_async_callable_sync_and_async():
-    def sync(value):
+def test_is_async_callable_sync_and_async() -> None:
+    def sync(value: object) -> object:
         return value
 
-    async def async_fn(value):
+    async def async_fn(value: object) -> object:
         return value
 
     assert wrapping_module.is_async_callable(sync) is False
     assert wrapping_module.is_async_callable(async_fn) is True
 
 
-def test_is_async_callable_handles_partial_and_callable_object():
-    async def async_fn(value):
+def test_is_async_callable_handles_partial_and_callable_object() -> None:
+    async def async_fn(value: object) -> object:
         return value
 
     partial = functools.partial(async_fn, 1)
     assert wrapping_module.is_async_callable(partial) is True
 
     class AsyncCallable:
-        async def __call__(self, value):
+        async def __call__(self, value: object) -> object:
             return value
 
     assert wrapping_module.is_async_callable(AsyncCallable()) is True
 
 
-def test_is_async_callable_handles_unwrap_error():
+def test_is_async_callable_handles_unwrap_error() -> None:
     class BadWrapped:
-        def __init__(self):
+        def __init__(self) -> None:
             self.__wrapped__ = self
 
     assert wrapping_module.is_async_callable(BadWrapped()) is False
 
 
-def test_wraps_async_or_sync_dispatches():
-    def sync_target(value):
+def test_wraps_async_or_sync_dispatches() -> None:
+    def sync_target(value: object) -> object:
         return value + 1
 
-    async def async_target(value):
+    async def async_target(value: object) -> object:
         return value + 1
 
-    def sync_handler(value):
+    def sync_handler(value: object) -> object:
         return ('sync', sync_target(value))
 
-    async def async_handler(value):
+    async def async_handler(value: object) -> object:
         return ('async', await async_target(value))
 
     wrapped_sync = wrapping_module.wraps_async_or_sync(
@@ -249,14 +249,14 @@ def test_wraps_async_or_sync_dispatches():
     assert wrapped_async.__wrapped__ is async_target
 
 
-def test_wraps_async_only():
-    def sync_target(value):
+def test_wraps_async_only() -> None:
+    def sync_target(value: object) -> object:
         return value
 
-    async def async_target(value):
+    async def async_target(value: object) -> object:
         return value + 1
 
-    async def async_handler(value):
+    async def async_handler(value: object) -> object:
         return await async_target(value)
 
     wrapped_sync = wrapping_module.wraps_async_only(
@@ -285,11 +285,11 @@ def test_wraps_async_only():
     assert wrapped_async.__wrapped__ is async_target
 
 
-def test_wraps_async_only_default_message():
-    async def async_handler(*_args, **_kwargs):
+def test_wraps_async_only_default_message() -> None:
+    async def async_handler(*_args: object, **_kwargs: object) -> None:
         return None
 
-    def sync_target():
+    def sync_target() -> None:
         return None
 
     wrapped_default = wrapping_module.wraps_async_only(

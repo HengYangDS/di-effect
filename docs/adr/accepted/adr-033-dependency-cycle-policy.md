@@ -111,11 +111,8 @@ This ADR defines which budgets apply.
 - **Exceptions**: Use core exception types for cycle errors
   ([ADR-007](adr-007-exceptions-implementation.md)).
 - **Immutability**: Graph structures are immutable ([ADR-001](adr-001-immutability.md)).
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-1] for simple value
+  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 
 **Continued**:
 
@@ -142,19 +139,17 @@ with runtime guards.
 
 | Component    | Data Structure                                                                                                                                                | Rationale                  |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| Strong edge  | [`DepKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) -> [`DepKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py)  | Required dependency        |
-| Lazy edge    | [`DepKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) -> [`Lazy`](../../../packages/di-effect-core/src/di_effect_core/runtime/lazy.py) | Explicit cycle break       |
-| Cycle error  | [`DependencyCycleError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/cycle.py)                                                             | Structured diagnostics     |
-| Cycle report | Ordered [`DepKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) sequence                                                                 | Stable, ordered cycle path |
+| Strong edge  | [`DepKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) -> [`DepKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py)  | Required dependency        |
+| Lazy edge    | [`DepKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) -> [`Lazy`](../../../packages/di-effect-core/src/di_effect_core/runtime/lazy.py) | Explicit cycle break       |
+| Cycle error  | [`DependencyCycleError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/cycle.py)                                                  | Structured diagnostics     |
+| Cycle report | Ordered [`DepKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) sequence                                                                 | Stable, ordered cycle path |
 
 **Notes**:
 
 - Cycle detection runs on the strong-edge graph only.
 - Lazy edges are removed from cycle detection but are guarded at runtime.
 - If [`Lazy`](../../../packages/di-effect-core/src/di_effect_core/runtime/lazy.py) resolution
-  re-enters a currently resolving key, raise
-  [`DependencyCycleError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/cycle.py)
-  with a lazy marker.
+  re-enters a resolving key, raise [`DependencyCycleError`][ref-3] with a lazy marker.
 
 ---
 
@@ -236,8 +231,7 @@ flowchart LR
 **Acceptance**: Implementation stage only.
 
 1. Cycle detection rejects strong-edge cycles with stable path output.
-1. Lazy guard detects re-entrant resolution and raises
-   [`DependencyCycleError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/cycle.py).
+1. Lazy guard detects re-entrant resolution and raises [`DependencyCycleError`][ref-4].
 1. Cycle diagnostics include DepKey metadata and entrypoint key.
 
 ---
@@ -293,3 +287,8 @@ def detect_cycles(edges: Iterable[Edge]) -> List[object]:
 | Version | Date       | Change          |
 | ------- | ---------- | --------------- |
 | 1.0     | 2026-01-26 | Initial version |
+
+[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/cycle.py
+[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/cycle.py

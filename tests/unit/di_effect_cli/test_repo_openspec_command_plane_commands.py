@@ -1,0 +1,58 @@
+"""Tests for repo OpenSpec command-plane bindings."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from typer.testing import CliRunner
+
+import di_effect_cli.doctor.runtime.app as doctor_app
+
+# ============================================================================
+# Test Data
+# ============================================================================
+
+runner = CliRunner()
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_repo_openspec_command_plane_help_surfaces_new_commands() -> None:
+    app = doctor_app.build_app()
+
+    cases = {
+        ('repo', 'openspec', '--help'): (
+            'official',
+            'archive-layout',
+            'routing-signals',
+        ),
+        ('repo', 'openspec', 'check', 'artifact-paths', '--help'): (
+            'di-effect repo openspec check artifact-paths',
+            '--log-json',
+        ),
+        ('repo', 'openspec', 'check', 'capability-profiles', '--help'): (
+            'di-effect repo openspec check capability-profiles',
+            '--log-json',
+        ),
+        ('repo', 'openspec', 'check', 'change-completeness', '--help'): (
+            'di-effect repo openspec check change-completeness',
+            '--log-json',
+        ),
+        ('repo', 'openspec', 'check', 'spec-deltas', '--help'): (
+            'di-effect repo openspec check spec-deltas',
+            '--log-json',
+        ),
+        ('repo', 'openspec', 'routing-signals', '--help'): (
+            'di-effect repo openspec routing-signals',
+            '--output-json',
+            '--output-markdown',
+        ),
+    }
+
+    for argv, expected_tokens in cases.items():
+        result = runner.invoke(app, list(argv))
+        assert result.exit_code == 0
+        for token in expected_tokens:
+            assert token in result.output

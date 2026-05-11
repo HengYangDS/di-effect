@@ -19,47 +19,30 @@ from typing import Tuple
 from typing import Union
 from typing import cast
 
-import di_effect_data.pipeline.schedule as pipeline_schedule
-from di_effect_compat.map_backend import MapBackend as PMap
-from di_effect_compat.map_backend import map_backend as pmap
-from di_effect_core.computation import Computation
-from di_effect_core.graph.kernel import GraphEdge
-from di_effect_core.graph.kernel import GraphKernel
-from di_effect_core.graph.kernel import GraphNode
+from di_effect_compat.runtime.map_backend import MapBackend
+from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_core.computation.core import Computation
+from di_effect_core.graph.kernel.graph import GraphKernel
+from di_effect_core.graph.kernel.models import GraphEdge
+from di_effect_core.graph.kernel.models import GraphNode
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_core.optional import optional
 from di_effect_core.result.base import Result
-from di_effect_core.result.result_predicates import is_result_instance
+from di_effect_core.result.predicates import is_result_instance
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.types import T
+
+# ============================================================================
+# Type Checking
+# ============================================================================
 
 if TYPE_CHECKING:
     from di_effect_data.pipeline.spec import StepSpec
 
 # ============================================================================
-# Dependency Guard
-# ============================================================================
-
-_CRONITER = optional('croniter')
-
-# ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'Edge',
-    'EdgeRef',
-    'StepCallable',
-    'StepLike',
-    'StepRef',
-]
-
-# ============================================================================
 # Types and Constants
 # ============================================================================
 
-_EDGE_PAIR_LEN = 2
-
+EDGE_PAIR_LEN = 2
 Edge = Tuple[str, str]
 StepCallable = Union[Callable[..., object], Computation, Effect]
 StepLike = Union['StepSpec', StepCallable]
@@ -72,56 +55,20 @@ EdgeRef = Tuple[StepRef, StepRef]
 
 
 def _to_tuple(value: Optional[Sequence[T]]) -> Tuple[T, ...]:
-    """Convert to tuple.
-
-    Args:
-        value (Optional[Sequence[T]]): Input value.
-
-    Returns:
-        Tuple[T, ...]: Computed result.
-    """
+    """Convert to tuple."""
     if not value:
         return ()
     return tuple(value)
 
 
-def _to_metadata(value: Optional[Mapping[str, object]]) -> PMap[str, object]:
-    """Convert metadata to a persistent mapping.
-
-    Args:
-        value (Optional[Mapping[str, object]]): Metadata mapping.
-
-    Returns:
-        PMap[str, object]: Persistent metadata mapping.
-
-    Raises:
-        TypeError: Raised when metadata is not a mapping.
-    """
-    if value is None:
-        return pmap()
-    if not isinstance(value, Mapping):
-        raise TypeError('metadata must be a mapping')
-    return pmap(dict(value.items()))
-
-
 def _to_edges(value: Sequence[Edge]) -> Tuple[Edge, ...]:
-    """Convert to edges.
-
-    Args:
-        value (Sequence[Edge]): Input value.
-
-    Returns:
-        Tuple[Edge, ...]: Computed result.
-
-    Raises:
-        ValueError: Raised when the operation fails.
-    """
+    """Convert to edges."""
     if not value:
         return ()
     edges = []
     for edge in value:
         pair = tuple(edge)
-        if len(pair) != _EDGE_PAIR_LEN:
+        if len(pair) != EDGE_PAIR_LEN:
             raise ValueError('edges must be pairs of step names')
         edges.append(
             (
@@ -132,29 +79,15 @@ def _to_edges(value: Sequence[Edge]) -> Tuple[Edge, ...]:
     return tuple(edges)
 
 
-def _to_deps(value: Optional[Mapping[str, object]]) -> Optional[PMap[str, object]]:
-    """Convert to deps.
-
-    Args:
-        value (Optional[Mapping[str, object]]): Input value.
-
-    Returns:
-        Optional[PMap[str, object]]: Computed result.
-    """
+def _to_deps(value: Optional[Mapping[str, object]]) -> Optional[MapBackend[str, object]]:
+    """Convert to deps."""
     if value is None:
         return None
-    return pmap(value)
+    return map_backend(value)
 
 
 def _unique_edges(edges: Tuple[Edge, ...]) -> Tuple[Edge, ...]:
-    """Return unique edges.
-
-    Args:
-        edges (Tuple[Edge, ...]): Input edges.
-
-    Returns:
-        Tuple[Edge, ...]: Computed result.
-    """
+    """Return unique edges."""
     seen = set()
     ordered = []
     for edge in edges:
@@ -166,14 +99,7 @@ def _unique_edges(edges: Tuple[Edge, ...]) -> Tuple[Edge, ...]:
 
 
 def _infer_edges_from_io(steps: Sequence['StepSpec']) -> Tuple[Edge, ...]:
-    """Infer edges from io.
-
-    Args:
-        steps (Sequence['StepSpec']): Input steps.
-
-    Returns:
-        Tuple[Edge, ...]: Computed result.
-    """
+    """Infer edges from io."""
     producers = {}
     for step in steps:
         for output in step.outputs:
@@ -191,15 +117,7 @@ def _infer_edges_from_io(steps: Sequence['StepSpec']) -> Tuple[Edge, ...]:
 
 
 def _topological_order(step_names: Iterable[str], edges: Iterable[Edge]) -> Tuple[str, ...]:
-    """Return topological order.
-
-    Args:
-        step_names (Iterable[str]): Input step names.
-        edges (Iterable[Edge]): Input edges.
-
-    Returns:
-        Tuple[str, ...]: Computed result.
-    """
+    """Return topological order."""
     node_names = set(step_names)
     edge_rows = []
     for upstream, downstream in sorted(edges):
@@ -214,54 +132,16 @@ def _topological_order(step_names: Iterable[str], edges: Iterable[Edge]) -> Tupl
     return kernel.topological_sort()
 
 
-def _infer_schedule_granularity(schedule: str) -> Optional[str]:
-    return pipeline_schedule._infer_schedule_granularity(
-        schedule,
-        croniter_optional=_CRONITER,
-    )
-
-
-def _infer_schedule_granularity_with_croniter(schedule: str) -> Optional[str]:
-    return pipeline_schedule._infer_schedule_granularity_with_croniter(
-        schedule,
-        croniter_optional=_CRONITER,
-    )
-
-
-def _granularity_from_seconds(seconds: float) -> Optional[str]:
-    return pipeline_schedule._granularity_from_seconds(seconds)
-
-
-def _infer_schedule_granularity_from_fields(value: str) -> Optional[str]:
-    return pipeline_schedule._infer_schedule_granularity_from_fields(value)
-
-
-def _infer_deps(fn: StepCallable) -> PMap[str, object]:
-    """Infer deps.
-
-    Args:
-        fn (StepCallable): Input fn.
-
-    Returns:
-        PMap[str, object]: Computed result.
-    """
+def _infer_deps(fn: StepCallable) -> MapBackend[str, object]:
+    """Infer deps."""
     comp = _step_computation(fn)
-    return pmap(dict(comp.dep.items()))
+    return map_backend(dict(comp.dep.items()))
 
 
-def _normalize_deps(fn: StepCallable, deps: Optional[PMap[str, object]]) -> PMap[str, object]:
-    """Normalize deps.
-
-    Args:
-        fn (StepCallable): Input fn.
-        deps (Optional[PMap[str, object]]): Input deps.
-
-    Returns:
-        PMap[str, object]: Computed result.
-
-    Raises:
-        ValueError: Raised when the operation fails.
-    """
+def _normalize_deps(
+    fn: StepCallable, deps: Optional[MapBackend[str, object]]
+) -> MapBackend[str, object]:
+    """Normalize deps."""
     if deps is None:
         return _infer_deps(fn)
     for key in deps:
@@ -272,17 +152,7 @@ def _normalize_deps(fn: StepCallable, deps: Optional[PMap[str, object]]) -> PMap
 
 
 def _step_computation(fn: StepCallable) -> Computation:
-    """Return step computation.
-
-    Args:
-        fn (StepCallable): Input fn.
-
-    Returns:
-        Computation: Computed result.
-
-    Raises:
-        TypeError: Raised when the operation fails.
-    """
+    """Return step computation."""
     if isinstance(fn, Computation):
         return fn
     if isinstance(fn, Effect):

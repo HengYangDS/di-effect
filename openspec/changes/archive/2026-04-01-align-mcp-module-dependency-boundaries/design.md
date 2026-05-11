@@ -5,13 +5,13 @@
 The failing contract report mixes one real presentation-layer leak with several stale ownership
 declarations:
 
-- `di_effect_tooling.cli.mcp_report_sections` imports MCP runtime path helpers directly even though
-  the file is intended to stay formatting-only.
+- `di_effect_tooling.cli.reporting.mcp_report_sections` imports MCP runtime path helpers directly
+  even though the file is intended to stay formatting-only.
 - `di_effect_tooling.mcp.__main__` and `di_effect_tooling.mcp.cli` legitimately need repo-root and
   PYTHONPATH helpers, but they should consume those helpers through the MCP runtime layer instead of
   importing repo support modules directly.
-- MCP doctor also needs a work-provider runtime probe, but that detail belongs behind an MCP
-  runtime adapter rather than as a direct `mcp.cli -> work_tracking` edge.
+- MCP doctor also needs a work-provider runtime probe, but that detail belongs behind an MCP runtime
+  adapter rather than as a direct `mcp.cli -> work_tracking` edge.
 - `repo.runbook_registry_inventory` is a real repo-owned helper, but the contract table does not
   classify it under any module scope.
 

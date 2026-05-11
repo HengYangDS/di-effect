@@ -8,8 +8,10 @@ from pathlib import Path
 
 import pytest
 
+from tests._factories import repository_root
+
 # ============================================================================
-# Helpers
+# Test Data
 # ============================================================================
 
 pytestmark = pytest.mark.integration
@@ -19,8 +21,8 @@ pytestmark = pytest.mark.integration
 # ============================================================================
 
 
-def test_examples_readme_lists_files():
-    root = Path(__file__).resolve().parents[3]
+def test_examples_readme_lists_files() -> None:
+    root = repository_root()
     examples_dir = root / 'examples'
     readme_path = examples_dir / 'README.md'
 
@@ -31,28 +33,28 @@ def test_examples_readme_lists_files():
 
     example_files = [
         # Foundations (13 files - added injector_providers.py)
-        Path('foundations') / 'injector_basics.py',
-        Path('foundations') / 'injector_dependencies.py',
-        Path('foundations') / 'injector_scopes.py',
-        Path('foundations') / 'injector_async.py',
-        Path('foundations') / 'injector_providers.py',
-        Path('foundations') / 'result_basics.py',
-        Path('foundations') / 'result_patterns.py',
-        Path('foundations') / 'effect_basics.py',
-        Path('foundations') / 'effect_patterns.py',
-        Path('foundations') / 'computation_basics.py',
-        Path('foundations') / 'markers_advanced.py',
-        Path('foundations') / 'lazy_dependencies.py',
-        Path('foundations') / 'factory.py',
+        Path('foundations') / 'dependency_injection' / 'injector_basics.py',
+        Path('foundations') / 'dependency_injection' / 'injector_dependencies.py',
+        Path('foundations') / 'dependency_injection' / 'injector_scopes.py',
+        Path('foundations') / 'dependency_injection' / 'injector_async.py',
+        Path('foundations') / 'dependency_injection' / 'injector_providers.py',
+        Path('foundations') / 'results' / 'result_basics.py',
+        Path('foundations') / 'results' / 'result_patterns.py',
+        Path('foundations') / 'effects' / 'effect_basics.py',
+        Path('foundations') / 'effects' / 'effect_patterns.py',
+        Path('foundations') / 'effects' / 'computation_basics.py',
+        Path('foundations') / 'advanced' / 'markers.py',
+        Path('foundations') / 'advanced' / 'lazy_dependencies.py',
+        Path('foundations') / 'advanced' / 'factory.py',
         # DSL and Pipelines (4 files - added 3 new)
         Path('dsl_and_pipelines') / 'pipeline_hello_world.py',
         Path('dsl_and_pipelines') / 'pipeline_steps.py',
         Path('dsl_and_pipelines') / 'spec_plan_runner.py',
         Path('dsl_and_pipelines') / 'pipeline.py',
         # Data Ingestion (3 core files)
-        Path('data_ingestion') / 'database.py',
-        Path('data_ingestion') / 'dataframe_io.py',
-        Path('data_ingestion') / 'rdbms_connector.py',
+        Path('data_ingestion') / 'connectors' / 'database.py',
+        Path('data_ingestion') / 'connectors' / 'dataframe.py',
+        Path('data_ingestion') / 'connectors' / 'rdbms.py',
         # Orchestration
         Path('orchestration') / 'factor_scheduler.py',
         # CDC and PIT (2 files)

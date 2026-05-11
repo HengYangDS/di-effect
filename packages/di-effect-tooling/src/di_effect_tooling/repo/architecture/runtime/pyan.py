@@ -1,0 +1,213 @@
+"""Pyan runtime for architecture graph generation.
+
+Responsibility: collect Python sources for pyan and persist generated call-graph artifacts.
+Usage: call `build_call_graph_artifact(...)` from package CLI modules.
+Boundary: local filesystem plus optional pyan import only; terminal output belongs in CLI modules.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import importlib
+from fnmatch import fnmatch
+from pathlib import Path
+from typing import Callable
+from typing import Iterable
+from typing import List
+from typing import Mapping
+from typing import Optional
+from typing import Sequence
+from typing import cast
+
+from typing_extensions import Protocol
+from typing_extensions import TypedDict
+
+from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
+from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
+from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
+
+# ============================================================================
+# Definition Support
+# ============================================================================
+
+
+class _CallGraphArtifact(TypedDict):
+    output: Path
+    file_count: int
+
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def collect_python_files(
+    paths: Iterable[Path],
+    *,
+    exclude_patterns: Sequence[str],
+) -> List[Path]:
+    """Collect Python files for pyan analysis."""
+    files: List[Path] = []
+    for path in paths:
+        if path.is_file() and path.suffix == '.py':
+            if _should_skip_parts(path) or _matches_exclude(
+                path,
+                exclude_patterns=exclude_patterns,
+            ):
+                continue
+            files.append(path)
+            continue
+        if not path.is_dir():
+            continue
+        if _should_skip_parts(path):
+            continue
+        for child in iter_repo_paths_by_suffix(path, suffixes=['.py']):
+            if _matches_exclude(child, exclude_patterns=exclude_patterns):
+                continue
+            files.append(child)
+    return sorted(set(files))
+
+
+def build_call_graph_artifact(
+    *,
+    targets: Sequence[Path],
+    output: Path,
+    output_format: str,
+    uses: bool,
+    defines: bool,
+    grouped: bool,
+    colored: bool,
+    annotated: bool,
+    exclude: Sequence[str],
+) -> _CallGraphArtifact:
+    """Build the pyan call-graph artifact and return its metadata."""
+    pyan = _load_pyan()
+    if pyan is None:
+        raise RuntimeError('pyan is not available. Install pyan3 first.')
+
+    files = collect_python_files(
+        (Path(path).resolve() for path in targets),
+        exclude_patterns=exclude,
+    )
+    if not files:
+        raise RuntimeError('No Python files found for pyan targets.')
+
+    graph = pyan.create_callgraph(
+        filenames=[str(path) for path in files],
+        format=output_format,
+        draw_uses=uses,
+        draw_defines=defines,
+        colored=colored,
+        grouped=grouped,
+        nested_groups=grouped,
+        annotated=annotated,
+    )
+    output_path = write_text_path(output, graph, encoding='utf-8')
+    return {
+        'output': output_path,
+        'file_count': len(files),
+    }
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+class _PyanNode(Protocol):
+    def get_name(self) -> str:
+        """Return the current namespace name."""
+        ...
+
+
+class _PyanAnalyzer(Protocol):
+    name_stack: List[str]
+    scopes: Mapping[str, object]
+    scope_stack: List[object]
+    context_stack: List[str]
+
+    def get_node_of_current_namespace(self) -> _PyanNode:
+        """Return the node for the current namespace."""
+        ...
+
+
+class _PyanInnerScope(Protocol):
+    analyzer: _PyanAnalyzer
+    scopename: str
+    _skip_inner_scope: bool
+
+
+class _PyanInnerScopeExecutor(Protocol):
+    __enter__: Callable[[_PyanInnerScope], object]
+    __exit__: Callable[[_PyanInnerScope, object, object, object], object]
+    _di_effect_patched: bool
+
+
+class _PyanAnutils(Protocol):
+    ExecuteInInnerScope: _PyanInnerScopeExecutor
+
+
+class _PyanModule(Protocol):
+    anutils: _PyanAnutils
+
+    def create_callgraph(
+        self,
+        **kwargs: object,
+    ) -> str:
+        """Create a pyan call graph."""
+        ...
+
+
+def _should_skip_parts(path: Path) -> bool:
+    return any(part.lower() in DEFAULT_SKIP_PARTS for part in path.parts)
+
+
+def _matches_exclude(path: Path, *, exclude_patterns: Sequence[str]) -> bool:
+    if not exclude_patterns:
+        return False
+    posix_path = path.as_posix()
+    return any(fnmatch(posix_path, pattern) for pattern in exclude_patterns)
+
+
+def _load_pyan() -> Optional[_PyanModule]:
+    try:
+        pyan = importlib.import_module('pyan')
+    except ImportError:
+        return None
+    pyan_module = cast(_PyanModule, pyan)
+    _patch_pyan_inner_scopes(pyan_module)
+    return pyan_module
+
+
+def _patch_pyan_inner_scopes(pyan_module: _PyanModule) -> None:
+    executor = pyan_module.anutils.ExecuteInInnerScope
+    if getattr(executor, '_di_effect_patched', False):
+        return
+
+    original_exit = cast(Callable[..., object], executor.__exit__)
+
+    def safe_enter(self: _PyanInnerScope) -> object:
+        analyzer = self.analyzer
+        scopename = self.scopename
+        analyzer.name_stack.append(scopename)
+        inner_ns = analyzer.get_node_of_current_namespace().get_name()
+        if inner_ns not in analyzer.scopes:
+            analyzer.name_stack.pop()
+            self._skip_inner_scope = True
+            return self
+        self._skip_inner_scope = False
+        analyzer.scope_stack.append(analyzer.scopes[inner_ns])
+        analyzer.context_stack.append(scopename)
+        return self
+
+    def safe_exit(
+        self: _PyanInnerScope, errtype: object, errvalue: object, traceback: object
+    ) -> bool:
+        if getattr(self, '_skip_inner_scope', False):
+            return False
+        return bool(original_exit(self, errtype, errvalue, traceback))
+
+    executor.__enter__ = safe_enter
+    executor.__exit__ = safe_exit
+    executor._di_effect_patched = True

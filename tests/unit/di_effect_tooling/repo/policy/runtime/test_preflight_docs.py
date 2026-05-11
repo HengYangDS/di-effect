@@ -1,0 +1,140 @@
+"""Tests for documentation policy preflight probes."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+import di_effect_tooling.docs.content.markdown.line_breaks.validation as line_break_validation
+import di_effect_tooling.docs.quality.markdown.cache as markdown_cache
+import di_effect_tooling.docs.quality.markdown.lint_check as markdown_lint_check
+import di_effect_tooling.docs.quality.scan_runtime as scan_runtime
+import di_effect_tooling.repo.policy.runtime.preflight.docs as module
+from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import preflight_cache_env
+from tests.unit.di_effect_tooling.repo.policy.runtime.preflight_cache import (
+    write_preflight_cache_hit,
+)
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_markdown_lint_preflight_cache_hit(tmp_path: Path) -> None:
+    doc = tmp_path / 'docs/guide.md'
+    doc.parent.mkdir(parents=True)
+    doc.write_text('# Guide\n', encoding='utf-8')
+    cache_spec = markdown_cache.cache_spec_for_key(markdown_cache.KEY_MARKDOWN_LINT)
+    assert cache_spec is not None
+    selected_paths = scan_runtime.selected_markdown_paths((), root=tmp_path)
+    fingerprint = markdown_cache.compute_markdown_check_fingerprint(
+        tmp_path,
+        key=cache_spec.key,
+        selected_paths=selected_paths,
+        option_tokens=(f'config={markdown_lint_check.DEFAULT_CONFIG}',),
+    )
+    cache_path = tmp_path / 'markdown_lint.json'
+    write_preflight_cache_hit(
+        cache_path,
+        version=cache_spec.version,
+        key=cache_spec.key,
+        fingerprint=str(fingerprint),
+    )
+
+    assert module.markdown_lint_preflight_cache_hit(
+        tmp_path,
+        {'command': ['di-effect', 'docs', 'check', 'quality', 'markdown-lint']},
+        preflight_cache_env(
+            cache_path,
+            enabled_env=cache_spec.cache_env,
+            path_env=cache_spec.cache_path_env,
+        ),
+    )
+
+
+def test_markdown_mdformat_preflight_uses_explicit_paths(tmp_path: Path) -> None:
+    doc = tmp_path / 'docs/guide.md'
+    doc.parent.mkdir(parents=True)
+    doc.write_text('# Guide\n', encoding='utf-8')
+    cache_spec = markdown_cache.cache_spec_for_key(markdown_cache.KEY_MARKDOWN_MDFORMAT)
+    assert cache_spec is not None
+    selected_paths = scan_runtime.selected_markdown_paths(('docs/guide.md',), root=tmp_path)
+    fingerprint = markdown_cache.compute_markdown_check_fingerprint(
+        tmp_path,
+        key=cache_spec.key,
+        selected_paths=selected_paths,
+        raw_paths=('docs/guide.md',),
+        option_tokens=('check=True', 'include_ssot=True'),
+    )
+    cache_path = tmp_path / 'markdown_mdformat.json'
+    write_preflight_cache_hit(
+        cache_path,
+        version=cache_spec.version,
+        key=cache_spec.key,
+        fingerprint=str(fingerprint),
+    )
+
+    assert module.markdown_mdformat_preflight_cache_hit(
+        tmp_path,
+        {
+            'command': [
+                'di-effect',
+                'docs',
+                'format',
+                'markdown',
+                '--check',
+                '--include-ssot',
+                'docs/guide.md',
+            ]
+        },
+        preflight_cache_env(
+            cache_path,
+            enabled_env=cache_spec.cache_env,
+            path_env=cache_spec.cache_path_env,
+        ),
+    )
+
+
+def test_markdown_line_breaks_preflight_matches_runtime_extra_input(tmp_path: Path) -> None:
+    doc = tmp_path / 'docs/guide.md'
+    doc.parent.mkdir(parents=True)
+    doc.write_text('# Guide\n', encoding='utf-8')
+    cache_spec = markdown_cache.cache_spec_for_key(markdown_cache.KEY_MARKDOWN_LINE_BREAKS)
+    assert cache_spec is not None
+    selected_paths = scan_runtime.selected_markdown_paths((), root=tmp_path)
+    fingerprint = markdown_cache.compute_markdown_check_fingerprint(
+        tmp_path,
+        key=cache_spec.key,
+        selected_paths=selected_paths,
+        extra_input_paths=(Path(line_break_validation.__file__).resolve(),),
+    )
+    cache_path = tmp_path / 'markdown_line_breaks.json'
+    write_preflight_cache_hit(
+        cache_path,
+        version=cache_spec.version,
+        key=cache_spec.key,
+        fingerprint=str(fingerprint),
+    )
+
+    assert module.markdown_line_breaks_preflight_cache_hit(
+        tmp_path,
+        {'command': ['di-effect', 'docs', 'check', 'content', 'markdown-line-breaks']},
+        preflight_cache_env(
+            cache_path,
+            enabled_env=cache_spec.cache_env,
+            path_env=cache_spec.cache_path_env,
+        ),
+    )
+
+
+def test_markdown_structure_preflight_miss_when_cache_disabled(tmp_path: Path) -> None:
+    doc = tmp_path / 'docs/guide.md'
+    doc.parent.mkdir(parents=True)
+    doc.write_text('# Guide\n', encoding='utf-8')
+
+    assert not module.markdown_structure_preflight_cache_hit(
+        tmp_path,
+        {'command': ['di-effect', 'docs', 'check', 'content', 'markdown-structure']},
+        {},
+    )

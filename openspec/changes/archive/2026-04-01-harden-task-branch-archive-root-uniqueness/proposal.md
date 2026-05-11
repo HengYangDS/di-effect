@@ -5,9 +5,9 @@
 ## Why
 
 Local-first branch cleanup now depends on archive bundles for safe retirement and closeout, but the
-default archive root currently uses only a second-resolution timestamp. Two cleanup operations that
-start within the same second can therefore target the same `branch-cleanup-*` directory and fail
-even though each operation is otherwise valid.
+default archive root uses only a second-resolution timestamp. Two cleanup operations that start
+within the same second can therefore target the same `branch-cleanup-*` directory and fail even
+though each operation is otherwise valid.
 
 This change hardens the default archive-root allocation so repeated local cleanup runs remain
 preservation-safe instead of failing on a reused timestamp directory.
@@ -52,8 +52,8 @@ changes or separately classified change units before implementation.
 
 - Affected code/tests:
 
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch_archive.py`
-  - `tests/unit/di_effect_tooling/test_task_branch_archive.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/archive.py`
+  - `tests/unit/di_effect_tooling/repo/task_branch/test_archive.py`
 
 - Interfaces, migrations, or operational risks:
 

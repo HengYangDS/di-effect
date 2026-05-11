@@ -39,8 +39,8 @@
   proof.
 - [x] 1.6 Land Temporal and Docker runtime governance so Docker-first claims become operationally
   true.
-- [x] 1.7 Land OpenSpec and docs compaction so the branch can be explained by one coherent
-  normative story.
+- [x] 1.7 Land OpenSpec and docs compaction so the branch can be explained by one coherent normative
+  story.
 - [x] 1.8 Land the remaining package convergence and shared substrate extraction in proofable
   structural slices.
 

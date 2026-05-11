@@ -1,4 +1,4 @@
 interface:
   display_name: "OpenSpec Archive Change"
   short_description: "Archive completed OpenSpec changes through official lifecycle"
-  default_prompt: "Use $openspec-archive-change and run the official archive flow before any repo-local closeout steps."
+  default_prompt: "Use $openspec-archive-change and run the official archive flow before repo-local archive-layout validation."

@@ -8,20 +8,20 @@ import asyncio
 
 import pytest
 
-from di_effect_core.exceptions.contract import ContractError
-from di_effect_core.keys import TypeKey
+from di_effect_core.exceptions.configuration.violation import ContractError
+from di_effect_core.keys.core import TypeKey
 from di_effect_core.runtime.lazy import Lazy
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
 class Service:
-    def __init__(self):
+    def __init__(self) -> None:
         self.value = 3
 
-    def add(self, x):
+    def add(self, x: object) -> object:
         return self.value + x
 
 
@@ -30,10 +30,10 @@ class Service:
 # ============================================================================
 
 
-def test_lazy_get_and_attr():
+def test_lazy_get_and_attr() -> None:
     created = []
 
-    def factory():
+    def factory() -> object:
         created.append(True)
         return Service()
 
@@ -45,10 +45,10 @@ def test_lazy_get_and_attr():
 
 
 @pytest.mark.asyncio
-async def test_lazy_async_resolution_paths():
+async def test_lazy_async_resolution_paths() -> None:
     created = []
 
-    async def factory():
+    async def factory() -> object:
         await asyncio.sleep(0.01)
         created.append(True)
         return Service()
@@ -75,18 +75,18 @@ async def test_lazy_async_resolution_paths():
 
 
 @pytest.mark.asyncio
-async def test_lazy_aget_with_non_awaitable():
+async def test_lazy_aget_with_non_awaitable() -> None:
     lazy = Lazy(TypeKey(Service), Service, is_async=True)
     instance = await lazy.aget()
     assert instance.value == 3
 
 
 @pytest.mark.asyncio
-async def test_lazy_aget_single_flight():
+async def test_lazy_aget_single_flight() -> None:
     created = []
     gate = asyncio.Event()
 
-    async def factory():
+    async def factory() -> object:
         created.append(True)
         await gate.wait()
         return Service()
@@ -103,11 +103,11 @@ async def test_lazy_aget_single_flight():
 
 
 @pytest.mark.asyncio
-async def test_lazy_aget_cancellation_resets_pending():
+async def test_lazy_aget_cancellation_resets_pending() -> None:
     gate = asyncio.Event()
     started = asyncio.Event()
 
-    async def factory():
+    async def factory() -> object:
         started.set()
         await gate.wait()
         return Service()
@@ -126,11 +126,11 @@ async def test_lazy_aget_cancellation_resets_pending():
 
 
 @pytest.mark.asyncio
-async def test_lazy_aget_creator_cancelled_still_sets_instance():
+async def test_lazy_aget_creator_cancelled_still_sets_instance() -> None:
     gate = asyncio.Event()
     started = asyncio.Event()
 
-    async def factory():
+    async def factory() -> object:
         started.set()
         await gate.wait()
         return Service()

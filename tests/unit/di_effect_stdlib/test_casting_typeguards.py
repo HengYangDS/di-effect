@@ -9,6 +9,7 @@ from decimal import Decimal
 from typing import Deque
 from typing import Dict
 from typing import List
+from typing import NoReturn
 from typing import Optional
 from typing import Tuple
 from typing import Union
@@ -30,7 +31,7 @@ from di_effect_stdlib.constants.limits import MAX_CAST_RECURSION_DEPTH
 # ============================================================================
 
 
-def test_cast_basic_types():
+def test_cast_basic_types() -> None:
     assert casting_module.cast('123', int) == 123
     assert casting_module.cast('1.5', float) == 1.5
     assert casting_module.cast('true', bool) is True
@@ -38,7 +39,7 @@ def test_cast_basic_types():
     assert casting_module.cast('{"a": 1}', dict) == {'a': 1}
 
 
-def test_cast_result_and_try_cast():
+def test_cast_result_and_try_cast() -> None:
     result = casting_module.cast_result('123', int)
     assert result.is_success()
     assert result.value == 123
@@ -50,7 +51,7 @@ def test_cast_result_and_try_cast():
     assert casting_module.try_cast('8', int, default=7) == 8
 
 
-def test_cast_generics_and_union():
+def test_cast_generics_and_union() -> None:
     assert casting_module.cast('1,2,3', List[int]) == [1, 2, 3]
     assert casting_module.cast('{"a": 1}', Dict[str, int]) == {'a': 1}
     assert casting_module.cast('1,2', Tuple[int, ...]) == (1, 2)
@@ -64,7 +65,7 @@ def test_cast_generics_and_union():
         casting_module.cast('1,2', Tuple[int, str])
 
 
-def test_cast_temporal_and_bytes():
+def test_cast_temporal_and_bytes() -> None:
     dt = casting_module.cast('2024-01-01T10:00:00Z', datetime.datetime)
     assert isinstance(dt, datetime.datetime)
     assert casting_module.cast('hello', bytes) == b'hello'
@@ -78,7 +79,7 @@ def test_cast_temporal_and_bytes():
     assert isinstance(time_value, datetime.time)
 
 
-def test_cast_temporal_fallback_without_dateutil(monkeypatch):
+def test_cast_temporal_fallback_without_dateutil(monkeypatch: pytest.MonkeyPatch) -> None:
     class MissingDateutil:
         available = False
 
@@ -90,16 +91,16 @@ def test_cast_temporal_fallback_without_dateutil(monkeypatch):
     converters_module._get_isoparse.cache_clear()
 
 
-def test_cast_temporal_prefers_dateutil_when_available(monkeypatch):
+def test_cast_temporal_prefers_dateutil_when_available(monkeypatch: pytest.MonkeyPatch) -> None:
     class DateutilModule:
         @staticmethod
-        def isoparse(value):
+        def isoparse(value: object) -> str:
             return f'parsed:{value}'
 
     class AvailableDateutil:
         available = True
 
-        def require(self, _feature=''):
+        def require(self, _feature: object = '') -> object:
             return DateutilModule
 
     converters_module._get_isoparse.cache_clear()
@@ -109,7 +110,7 @@ def test_cast_temporal_prefers_dateutil_when_available(monkeypatch):
     converters_module._get_isoparse.cache_clear()
 
 
-def test_cast_custom_strategy_auto_register():
+def test_cast_custom_strategy_auto_register() -> None:
     class Dummy:
         def __init__(self, value: str) -> None:
             self.value = value
@@ -117,10 +118,10 @@ def test_cast_custom_strategy_auto_register():
     original = strategies_module.list_cast_strategies()
 
     class DummyStrategy(strategies_module.CastStrategyBase):
-        def can_cast(self, value, target):
+        def can_cast(self, value: object, target: object) -> object:
             return target is Dummy and isinstance(value, str)
 
-        def cast(self, value, target):
+        def cast(self, value: object, target: object) -> object:
             return Dummy(value)
 
     try:
@@ -131,14 +132,14 @@ def test_cast_custom_strategy_auto_register():
         strategies_module.reset_cast_strategies(original)
 
 
-def test_typeguards_helpers():
+def test_typeguards_helpers() -> None:
     assert tg_numbers.is_true_int(1) is True
     assert tg_numbers.is_true_int(True) is False
     assert tg_numbers.is_true_float(1.0) is True
     assert tg_numbers.is_true_float(False) is False
 
 
-def test_cast_additional_branches():
+def test_cast_additional_branches() -> None:
     assert casting_module.cast(1, bool) is True
     assert casting_module.cast(0.0, bool) is False
 
@@ -160,7 +161,7 @@ def test_cast_additional_branches():
         casting_module.cast(5, bytes)
 
 
-def test_typeguards_more_helpers():
+def test_typeguards_more_helpers() -> None:
     assert tg_numbers.is_valid_bool_int(1) is True
     assert tg_numbers.is_valid_bool_float(0.0) is True
     assert tg_typing.has_type_args((int,)) is True
@@ -175,7 +176,7 @@ def test_typeguards_more_helpers():
     assert isinstance(err_union, TypeError)
 
 
-def test_cast_edge_cases_basic():
+def test_cast_edge_cases_basic() -> None:
     assert casting_module.cast('123.0', int) == 123
     with pytest.raises(ValueError):
         casting_module.cast('123.5', int)
@@ -211,7 +212,7 @@ def test_cast_edge_cases_basic():
         casting_module.cast('1,2', Deque[int])
 
 
-def test_cast_edge_cases_custom_and_strategies():
+def test_cast_edge_cases_custom_and_strategies() -> None:
     class Custom:
         def __init__(self, value: str) -> None:
             self.value = value
@@ -228,10 +229,10 @@ def test_cast_edge_cases_custom_and_strategies():
     original = strategies_module.list_cast_strategies()
 
     class BadStrategy:
-        def can_cast(self, value, target):
+        def can_cast(self, value: object, target: object) -> NoReturn:
             raise RuntimeError('nope')
 
-        def cast(self, value, target):
+        def cast(self, value: object, target: object) -> object:
             return value
 
     strategies_module.register_cast_strategy(BadStrategy())
@@ -241,16 +242,16 @@ def test_cast_edge_cases_custom_and_strategies():
         strategies_module.reset_cast_strategies(original)
 
     class AbstractStrategy(strategies_module.CastStrategyBase, register=False):
-        def can_cast(self, value, target):
+        def can_cast(self, value: object, target: object) -> bool:
             return False
 
-        def cast(self, value, target):
+        def cast(self, value: object, target: object) -> object:
             return value
 
     assert isinstance(AbstractStrategy(), strategies_module.CastStrategyBase)
 
 
-def test_cast_edge_cases_internal_helpers(monkeypatch):
+def test_cast_edge_cases_internal_helpers(monkeypatch: pytest.MonkeyPatch) -> None:
     assert converters_module._to_bool(True) is True
     with pytest.raises(ValueError):
         converters_module._to_bool(2.5)
@@ -277,7 +278,7 @@ def test_cast_edge_cases_internal_helpers(monkeypatch):
     with pytest.raises(TypeError):
         converters_module._to_datetime([], {})
 
-    def fake_isoparse(_value):
+    def fake_isoparse(_value: object) -> object:
         return datetime.date(2024, 1, 2)
 
     monkeypatch.setattr(converters_module, '_get_isoparse', lambda: fake_isoparse)
@@ -295,39 +296,61 @@ def test_cast_edge_cases_internal_helpers(monkeypatch):
     with pytest.raises(TypeError):
         converters_module._to_time(5)
 
-    assert converters_module._to_dict(' ') == {}
-    assert converters_module._to_dict('{"a": 1}') == {'a': 1}
-    assert converters_module._to_dict([('a', 1), ('b', 2)]) == {'a': 1, 'b': 2}
-    assert converters_module._to_dict([]) == {}
+    assert converters_module.to_dict_value(' ') == {}
+    assert converters_module.to_dict_value('{"a": 1}') == {'a': 1}
+    assert converters_module.to_dict_value([('a', 1), ('b', 2)]) == {'a': 1, 'b': 2}
+    assert converters_module.to_dict_value([]) == {}
     with pytest.raises(TypeError):
-        converters_module._to_dict(['a', 'b'])
+        converters_module.to_dict_value(['a', 'b'])
     with pytest.raises(TypeError):
-        converters_module._to_dict(5)
+        converters_module.to_dict_value(5)
 
-    assert converters_module._to_list((1, 2), ',') == [1, 2]
-    assert converters_module._to_list(5, ',') == [5]
+    assert converters_module.to_list_value((1, 2), ',') == [1, 2]
+    assert converters_module.to_list_value(5, ',') == [5]
     assert converters_module._to_bytes(b'x') == b'x'
     with pytest.raises(TypeError):
         converters_module._to_bytes(5)
     assert converters_module._to_bytearray(bytearray(b'x')) == bytearray(b'x')
 
 
-def test_cast_edge_cases_generic_helpers():
+def test_cast_edge_cases_generic_helpers() -> None:
     ok, result = strategies_module._try_identity_cast('x', List[int])
     assert ok is False
     assert result == 'x'
 
-    assert casting_module._cast_list_generic('1,2', (int,), ',', 0) == [1, 2]
-    assert casting_module._cast_list_generic('1,2', (), ',', 0) == ['1', '2']
-    assert casting_module._cast_dict_generic('{"a": 1}', (), ',', 0) == {'a': 1}
-    assert casting_module._cast_tuple_generic('1,2', (), ',', 0) == ('1', '2')
-    assert casting_module._cast_set_generic('1,2', (), ',', 0) == {'1', '2'}
-    assert casting_module._cast_frozenset_generic('1,2', (), ',', 0) == frozenset(['1', '2'])
-    assert casting_module._cast_set_generic('1,2', (int,), ',', 0) == {1, 2}
-    assert casting_module._cast_frozenset_generic('1,2', (int,), ',', 0) == frozenset([1, 2])
+    def _context(value: object, target: object, origin: object, args: object) -> object:
+        return strategies_module.CastContext(
+            value=value,
+            target=target,
+            origin=origin,
+            args=args,
+            delim=',',
+            depth=0,
+            opts={},
+            caster=lambda item, item_target, delim, depth, opts: casting_module.cast(
+                item,
+                item_target,
+                delim=delim,
+                _depth=depth + 1,
+                **opts,
+            ),
+        )
+
+    assert strategies_module._cast_list_generic(_context('1,2', list, list, (int,))) == [1, 2]
+    assert strategies_module._cast_list_generic(_context('1,2', list, list, ())) == ['1', '2']
+    assert strategies_module._cast_dict_generic(_context('{"a": 1}', dict, dict, ())) == {'a': 1}
+    assert strategies_module._cast_tuple_generic(_context('1,2', tuple, tuple, ())) == ('1', '2')
+    assert strategies_module._cast_set_generic(_context('1,2', set, set, ())) == {'1', '2'}
+    assert strategies_module._cast_frozenset_generic(
+        _context('1,2', frozenset, frozenset, ())
+    ) == frozenset(['1', '2'])
+    assert strategies_module._cast_set_generic(_context('1,2', set, set, (int,))) == {1, 2}
+    assert strategies_module._cast_frozenset_generic(
+        _context('1,2', frozenset, frozenset, (int,))
+    ) == frozenset([1, 2])
 
 
-def test_cast_additional_coverage_paths():
+def test_cast_additional_coverage_paths() -> None:
     assert casting_module.cast('1,2', tuple) == ('1', '2')
     assert converters_module._to_tuple('a,b', ',') == ('a', 'b')
     assert converters_module._to_bytes([65, 66]) == b'AB'
@@ -337,10 +360,10 @@ def test_cast_additional_coverage_paths():
     original = strategies_module.list_cast_strategies()
 
     class NoMatchStrategy:
-        def can_cast(self, value, target):
+        def can_cast(self, value: object, target: object) -> bool:
             return False
 
-        def cast(self, value, target):
+        def cast(self, value: object, target: object) -> object:
             return value
 
     strategies_module.register_cast_strategy(NoMatchStrategy())
@@ -350,13 +373,13 @@ def test_cast_additional_coverage_paths():
         strategies_module.reset_cast_strategies(original)
 
 
-def test_typeguards_more_branches():
+def test_typeguards_more_branches() -> None:
     assert tg_collections.is_iterable_not_string(['x']) is True
     assert tg_numbers.has_fractional_part(1) is False
     assert tg_numbers.has_fractional_part(1.5) is True
 
 
-def test_stdlib_isoparse_fallback_and_normalize():
+def test_stdlib_isoparse_fallback_and_normalize() -> None:
     assert converters_module._normalize_iso('2024-01-01T00:00:00Z') == '2024-01-01T00:00:00+00:00'
 
     with pytest.raises(ValueError):
@@ -369,18 +392,21 @@ def test_stdlib_isoparse_fallback_and_normalize():
     assert parsed.tzinfo is not None
 
 
-def test_cast_unsupported_target_raises():
+def test_cast_unsupported_target_raises() -> None:
     registry = StrategyRegistry()
-    original_registry = casting_module._builtin_strategy_registry
-    casting_module._builtin_strategy_registry = registry
+    original_registry = strategies_module.BUILTIN_STRATEGY_REGISTRY
+    original_ensure = strategies_module.ensure_builtin_strategies
+    strategies_module.BUILTIN_STRATEGY_REGISTRY = registry
+    strategies_module.ensure_builtin_strategies = lambda: None
     try:
         with pytest.raises(TypeError):
             casting_module.cast('x', int)
     finally:
-        casting_module._builtin_strategy_registry = original_registry
+        strategies_module.BUILTIN_STRATEGY_REGISTRY = original_registry
+        strategies_module.ensure_builtin_strategies = original_ensure
 
 
-def test_iso_helpers_compact_timezone_paths():
+def test_iso_helpers_compact_timezone_paths() -> None:
     base, suffix = converters_module._split_iso_tz('2024-01-01T01:02:03+02:30')
     assert base == '2024-01-01T01:02:03'
     assert suffix == '+02:30'
@@ -391,19 +417,21 @@ def test_iso_helpers_compact_timezone_paths():
     assert converters_module._normalize_tz_suffix(suffix) == '-02:30'
 
 
-def test_parse_iso_with_format_date():
+def test_parse_iso_with_format_date() -> None:
     parsed = converters_module._parse_iso_with_format('2024-01-02', '+00:00', '%Y-%m-%d')
     assert isinstance(parsed, datetime.date)
 
 
-def test_parse_iso_manual_strips_timezone_for_naive():
+def test_parse_iso_manual_strips_timezone_for_naive() -> None:
     parsed = converters_module._parse_iso_manual('2024-01-02T03:04:05')
     assert isinstance(parsed, datetime.datetime)
     assert parsed.tzinfo is None
 
 
-def test_cast_union_collects_errors():
-    def _caster(_value, _target, _delim, _depth, _opts):
+def test_cast_union_collects_errors() -> None:
+    def _caster(
+        _value: object, _target: object, _delim: object, _depth: object, _opts: object
+    ) -> NoReturn:
         raise TypeError('boom')
 
     ctx = strategies_module.CastContext(
@@ -425,8 +453,10 @@ def test_cast_union_collects_errors():
     assert 'float' in message
 
 
-def test_cast_union_single_non_none_uses_caster():
-    def _caster(value, target, _delim, _depth, _opts):
+def test_cast_union_single_non_none_uses_caster() -> None:
+    def _caster(
+        value: object, target: object, _delim: object, _depth: object, _opts: object
+    ) -> object:
         return value, target
 
     ctx = strategies_module.CastContext(

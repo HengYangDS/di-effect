@@ -27,11 +27,11 @@ Key takeaways:
 Minimal usage (Python):
 
 ```python
-from di_effect_data.cdc.checkpoint import build_checkpoint
-from di_effect_data.cdc.checkpoint import build_watermark
-from di_effect_data.cdc.events import normalize_cdc_events
-from di_effect_data.cdc.zipper import apply_cdc_events
-from di_effect_data.checkpoints import FileCheckpointStore
+from di_effect_data.cdc.state.checkpoint import build_checkpoint
+from di_effect_data.cdc.state.checkpoint import build_watermark
+from di_effect_data.cdc.events.normalize import normalize_cdc_events
+from di_effect_data.cdc.state.zipper import apply_cdc_events
+from di_effect_data.checkpoints.stores.file import FileCheckpointStore
 
 events = normalize_cdc_events(raw_events)
 zipper_rows = apply_cdc_events(existing_zipper_rows, events)
@@ -219,9 +219,10 @@ Notes:
 
 ### Advanced CDC Scenarios (Appendix)
 
-Moved to [Data Platform - PIT and CDC - CDC Merge and Checkpointing
-Appendix](cdc-merge-and-checkpointing-appendix.md) for:
+Moved to [Data Platform - PIT and CDC - CDC Merge and Checkpointing Appendix][ref-1] for:
 
 - Stream/table checkpoint consistency and idempotency patterns.
 - Retry/replay, watermark, rollback, and repair runbooks.
 - Production merge templates and validation checklists.
+
+[ref-1]: cdc-merge-and-checkpointing-appendix.md

@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-04-10"
+updated = "2026-04-20"
 
 [rules]
 required_tokens = [
@@ -13,9 +13,18 @@ required_tokens = [
   "CONFIG_SECTION_OPTION",
   "LOG_JSON_OPTION",
 ]
-entrypoint_tokens = ["prepare_cli_args"]
-script_path_token = "script_path=Path(__file__)"
-doc_path = "packages/di-effect-tooling/docs/cli-config-precedence.md"
+entrypoint_tokens = [
+  "prepare_cli_args",
+  "prepare_callback_args",
+  "run_local_prepared_command",
+  "run_prepared_command",
+  "run_cli_mcp_server_callback",
+  "run_cli_mcp_server_entrypoint",
+  "build_check_command",
+  "build_prepared_command_entrypoint",
+]
+script_path_guidance = "prepare_cli_args(...) defaults script_path through shared runtime identity; most entrypoints use caller __file__, while package-owned CLIs with pass explicit script_path only when overriding"
+doc_path = "docs/guides/reference/cli-config-precedence.md"
 
 [cache]
 enable_env = "DI_EFFECT_CLI_CONFIG_CACHE"

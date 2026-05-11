@@ -12,7 +12,7 @@ from di_effect_core.graph.lineage import build_lineage_graph
 from di_effect_core.graph.lineage import build_lineage_kernel
 
 # ============================================================================
-# Tests
+# Private Helpers
 # ============================================================================
 
 
@@ -21,12 +21,17 @@ class _NamedAssetRef:
         self.name = name
 
 
-def test_lineage_edge_metadata_type_guard():
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_lineage_edge_metadata_type_guard() -> None:
     with pytest.raises(TypeError):
         LineageEdge(upstream='a', downstream='b', metadata=['bad'])
 
 
-def test_lineage_graph_add_and_query():
+def test_lineage_graph_add_and_query() -> None:
     graph = LineageGraph()
     graph.add(' upstream ', 'downstream')
     graph.add(_NamedAssetRef('downstream'), _NamedAssetRef('leaf'))
@@ -38,13 +43,13 @@ def test_lineage_graph_add_and_query():
     }
 
 
-def test_build_lineage_graph():
+def test_build_lineage_graph() -> None:
     edges = [LineageEdge(upstream='a', downstream='b')]
     graph = build_lineage_graph(edges)
     assert graph.downstream_of('a') == ('b',)
 
 
-def test_build_lineage_kernel_supports_standalone_assets():
+def test_build_lineage_kernel_supports_standalone_assets() -> None:
     kernel = build_lineage_kernel(
         [LineageEdge(upstream='raw', downstream='stage', metadata={'kind': 'copy'})],
         asset_ids=('isolated',),

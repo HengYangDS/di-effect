@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/config_checks.json",
+  "command_defaults": {
+    "kind": "callable",
+    "prefix": []
+  },
+  "groups": [
+    {
+      "path": [
+        "repo",
+        "check",
+        "config"
+      ],
+      "help": "Repository config validation workflows."
+    }
+  ],
+  "commands": [
+    {
+      "path": [
+        "repo",
+        "check",
+        "config",
+        "ini-syntax"
+      ],
+      "module": "di_effect_tooling.repo.policy.checks.cli.config.ini_syntax",
+      "help": "Validate INI/CFG syntax.",
+      "example": "di-effect repo check config ini-syntax .config"
+    },
+    {
+      "path": [
+        "repo",
+        "check",
+        "config",
+        "layout"
+      ],
+      "module": "di_effect_tooling.repo.policy.checks.cli.config.layout",
+      "help": "Validate tracked .config layout against the config-layout policy.",
+      "example": "di-effect repo check config layout"
+    },
+    {
+      "path": [
+        "repo",
+        "check",
+        "config",
+        "format-style"
+      ],
+      "module": "di_effect_tooling.repo.policy.checks.cli.config.format_style",
+      "help": "Validate formatter configs against the format-style SSOT.",
+      "example": "di-effect repo check config format-style"
+    }
+  ]
+}

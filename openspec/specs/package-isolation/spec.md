@@ -10,7 +10,10 @@ Package shape, package boundaries, and isolated dependency contracts.
 ## Requirements
 ### Requirement: Package Isolation
 
-Each package MUST remain independently installable with explicit dependency declarations.
+Each package under [`packages/`](../../../packages/) MUST remain independently installable with
+explicit dependency declarations, repository architecture truth MUST treat packages as realization
+assemblies or modules rather than as the sole owner of repo-wide semantics, and package code imports
+MUST stay aligned with declared package metadata and canonical assembly dependency contracts.
 
 #### Scenario: Package reshaping preserves repo ontology (Fold: collections & text)
 - GIVEN `di-effect-stdlib (collections.bidict)` (bidict) and `di-effect-stdlib (text)` (inflection, humanize) were thin shells.
@@ -65,21 +68,42 @@ rather than through sibling prefix-family modules in the same directory.
 ### Requirement: Assembly Dependency Contract Interfaces Stay Canonical
 
 Package isolation validation MUST expose one canonical assembly dependency contract policy interface
-and one canonical gate entrypoint. Legacy tier-dependency aliases MUST not remain as the steady-state
-compatibility surface.
+and one canonical gate entrypoint. Retired tier-dependency aliases MUST not remain as the
+steady-state public surface.
 
 #### Scenario: package boundary validation uses canonical naming only
 
 - GIVEN package boundary validation is executed from repo-local policy gates or operator docs
 - WHEN maintainers resolve the governing policy module or gate entrypoint
 - THEN they MUST use the canonical assembly dependency contract surfaces
-- AND legacy tier-dependency alias modules, scripts, and environment-variable names MUST not be
+- AND retired tier-dependency alias modules, scripts, and environment-variable names MUST not be
   required
 
 #### Scenario: obsolete compatibility residue is removed from active governance surfaces
 
 - GIVEN active docs, release notes, or lint baselines describe package boundary validation
 - WHEN maintainers update or validate the repo
-- THEN those active surfaces MUST refer to assembly dependency contracts instead of tier dependencies
+- THEN those active surfaces MUST refer to assembly dependency contracts instead of tier
+  dependencies
 - AND deleted alias tests or modules MUST not remain in active lint baselines
 
+### Requirement: Worker-Fabric Concepts Live In Worker-Owned Namespaces
+
+Governed orchestration code MUST place durable worker-fabric concepts under worker-owned namespaces
+instead of placing them under external platform-adapter namespaces.
+
+#### Scenario: Temporal worker-domain helper moves out of platform adapters
+
+- GIVEN a `di-effect-orchestration` module defines Temporal workflow names, retry policy, schedule
+  metadata, or runtime-fact normalization for the governed repo runtime
+- WHEN maintainers assign that module to a package family
+- THEN it MUST live under a worker-owned namespace such as `di_effect_orchestration.workers`
+- AND it MUST NOT stay in a namespace reserved for external platform adapters
+
+#### Scenario: consumers import the worker namespace directly without alias residue
+
+- GIVEN tracked scripts, tests, or runtime loaders need the Temporal worker-domain helper
+- WHEN maintainers update those imports
+- THEN they MUST import the worker-owned namespace directly
+- AND the repository MUST NOT keep a forwarding alias module only to preserve the previous adapter
+  namespace

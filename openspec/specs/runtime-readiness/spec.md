@@ -10,23 +10,25 @@ Runtime readiness, Docker-first assumptions, and doctor or probe controls.
 ## Requirements
 ### Requirement: Docker-First Runtime
 
-All agent tools and services MUST be runnable via Docker Compose
-without requiring local installation of tool-specific runtimes.
+All agent tools and services MUST be runnable via Docker Compose without requiring local
+installation of tool-specific runtimes.
 
 #### Scenario: Agentic toolchain startup
 
 - GIVEN a clean Docker environment
 - WHEN `docker compose -f tools/agentic/docker-compose.agentic-tools.yml up` runs using
-  [`tools/agentic/docker-compose.agentic-tools.yml`](../../../tools/agentic/docker-compose.agentic-tools.yml)
+  [`tools/agentic/docker-compose.agentic-tools.yml`][ref-1]
 - THEN all defined services start successfully
 
 ### Requirement: Temporal Runtime Doctor Poller Readiness Controls
 
-Temporal runtime doctor MUST allow callers to set Temporal address and task-queue probe inputs together with minimum workflow and activity poller thresholds before reporting readiness.
+Temporal runtime doctor MUST allow callers to set Temporal address and task-queue probe inputs
+together with minimum workflow and activity poller thresholds before reporting readiness.
 
 #### Scenario: Explicit task-queue threshold is enforced
 
-- GIVEN a runtime doctor invocation with an explicit Temporal address, task queue, and minimum poller thresholds
+- GIVEN a runtime doctor invocation with an explicit Temporal address, task queue, and minimum
+  poller thresholds
 - WHEN observed workflow or activity poller counts fall below those thresholds
 - THEN the doctor path MUST report the runtime as not ready
 - AND the failure output MUST identify the threshold-driven poller shortfall
@@ -45,8 +47,8 @@ package-owned runtime helpers so host and container entrypoints observe the same
 
 #### Scenario: Docker autonomy runtime actions share one readiness surface
 
-- GIVEN `scripts.maintenance.manage_autonomy_runtime` runs a status, doctor, start, stop, or
-  recover action
+- GIVEN `di_effect_tooling.repo.temporal_runtime.__main__` runs a status,
+  doctor, start, stop, or recover action
 - WHEN it evaluates Docker runtime state
 - THEN it MUST delegate to shared package-owned Docker runtime helpers
 - AND readiness, service-status, and CI-toolchain probe semantics MUST come from those canonical
@@ -68,8 +70,8 @@ user-level MCP config still encodes another checkout root.
 
 #### Scenario: current checkout root wins over config-inferred root during smoke
 
-- GIVEN an operator runs `python -m di_effect_tooling.mcp smoke` from an isolated worktree or
-  other recognizable checkout
+- GIVEN an operator runs `di-effect workspace mcp smoke` from an isolated worktree or other
+  recognizable checkout
 - AND a loaded MCP config can still infer another checkout root from `cwd` or `--root` args
 - WHEN smoke resolves its repo root and runtime output locations
 - THEN the explicit `--repo-root` value, when provided, MUST win first
@@ -92,66 +94,69 @@ merged repository-local environment contract.
 
 #### Scenario: provider status CLI loads tracked env overlay for the compatibility provider
 
-- GIVEN an operator runs `python -m scripts.run.run_work_tracking_provider` from a repository checkout
+- GIVEN an operator runs `di-effect repo check runtime work-tracking provider-status` from a
+  repository checkout
 - AND `.config/env/tools/.env.tools.local` MAY contain compatibility-provider runtime values
 - WHEN the provider status CLI evaluates readiness or runtime probes
 - THEN it MUST load the tracked work-tracking env overlay unless `--no-env-file` is set
-- AND control-plane lock evaluation, provider summaries, and runtime probes MUST use that merged environment consistently
+- AND control-plane lock evaluation, provider summaries, and runtime probes MUST use that merged
+  environment consistently
 
 #### Scenario: local compatibility-provider runtime values are canonicalized before readiness checks
 
-- GIVEN the tracked local env contains `DI_EFFECT_YOUTRACK_PORT=8080`
-- AND a stale local alias still points `YOUTRACK_MCP_URL` at `http://localhost:8081/mcp`
-- AND `YOUTRACK_MCP_AUTH_HEADER` is empty or placeholder-shaped while the token is present
-- WHEN repo-local work-tracking readiness helpers normalize the YouTrack env contract
-- THEN they MUST canonicalize `DI_EFFECT_YOUTRACK_URL` to `http://localhost:8080`
-- AND they MUST canonicalize `YOUTRACK_MCP_URL` to `http://localhost:8080/mcp`
-- AND they MUST derive `YOUTRACK_MCP_AUTH_HEADER` from the token when needed
-- AND provider status, runtime env overlays, and runtime probes MUST observe the same canonicalized values
+- GIVEN the tracked local compatibility-provider env specifies the canonical local port
+- AND a stale local alias still points the MCP URL at an obsolete loopback endpoint
+- AND the MCP auth header alias is empty or placeholder-shaped while the token is present
+- WHEN repo-local work-tracking readiness helpers normalize the compatibility-provider env contract
+- THEN they MUST canonicalize the local base URL and MCP URL to the tracked loopback endpoint
+- AND they MUST derive the MCP auth header from the token when needed
+- AND provider status, runtime env overlays, and runtime probes MUST observe the same canonicalized
+  values
 
-### Requirement: Compatibility YouTrack Smoke Diagnostics Explain Local HTTP Bridge Rejections
+### Requirement: Compatibility-Provider Smoke Diagnostics Explain Local HTTP Bridge Rejections
 
-MCP smoke diagnostics MUST translate the `mcp-remote` non-HTTPS rejection for YouTrack into an
-actionable repo-local readiness hint instead of leaving operators with raw stderr only.
+MCP smoke diagnostics MUST translate `mcp-remote` non-HTTPS rejections for compatibility-provider
+endpoints into an actionable repo-local readiness hint instead of leaving operators with raw stderr
+only.
 
-#### Scenario: YouTrack smoke explains trusted local HTTP bridge rejection
+#### Scenario: compatibility-provider smoke explains trusted local HTTP bridge rejection
 
-- GIVEN `python -m di_effect_tooling.mcp smoke` captures stderr for the `youtrack` server
-- AND stderr contains the `mcp-remote` message that non-HTTPS URLs are only allowed for localhost
-  or when `--allow-http` is provided
+- GIVEN `di-effect workspace mcp smoke` captures stderr for one compatibility-provider server
+- AND stderr contains the `mcp-remote` message that non-HTTPS URLs are only allowed for localhost or
+  when `--allow-http` is provided
 - WHEN the smoke diagnostic layer renders the human-facing failure hint
 - THEN the hint MUST explain that the endpoint is a non-local plain HTTP endpoint
 - AND it MUST mention `--allow-http` for trusted local Docker hostnames such as
   `host.docker.internal`
-- AND it MUST direct the operator to switch `YOUTRACK_MCP_URL` to `https://` or `localhost` when
-  `--allow-http` is not intended
+- AND it MUST direct the operator to switch the tracked MCP URL alias to `https://` or `localhost`
+  when `--allow-http` is not intended
 - AND it MUST point the operator to the captured stderr log path
 
-### Requirement: Compatibility YouTrack Runtime Readiness Uses One Canonical Env Resolver
+### Requirement: Compatibility-Provider Runtime Readiness Uses One Canonical Env Resolver
 
-Local YouTrack runtime readiness, env overlay loading, and proof scripts MUST resolve canonical
-base URL, MCP URL, auth header, and runtime endpoint details through one shared typed YouTrack env
-resolver.
+Local compatibility-provider runtime readiness, env overlay loading, and proof scripts MUST resolve
+canonical base URL, MCP URL, auth header, and runtime endpoint details through one shared typed
+compatibility-provider env resolver.
 
-#### Scenario: local loopback drift normalizes to the canonical tracked port
+#### Scenario: local loopback drift normalizes to the tracked canonical port
 
-- GIVEN local YouTrack env inputs include `DI_EFFECT_YOUTRACK_PORT=8080`
-- AND one local base URL or MCP URL still points at `localhost:8081`
-- WHEN the shared YouTrack env resolver normalizes the env payload
-- THEN it MUST treat `8080` as the canonical local runtime port
-- AND it MUST return canonical local base and MCP URLs rooted at `8080`
+- GIVEN local compatibility-provider env inputs specify the tracked canonical port
+- AND one local base URL or MCP URL still points at an obsolete alternate loopback port
+- WHEN the shared compatibility-provider env resolver normalizes the env payload
+- THEN it MUST treat the tracked local port as canonical
+- AND it MUST return canonical local base and MCP URLs rooted at that port
 
-#### Scenario: runtime probes consume typed YouTrack runtime details
+#### Scenario: runtime probes consume typed compatibility-provider runtime details
 
-- GIVEN a runtime probe, bootstrap path, or proof script needs the effective local YouTrack
-  endpoint
-- WHEN it resolves YouTrack runtime details
-- THEN it MUST consume the shared typed YouTrack env config
+- GIVEN a runtime probe, bootstrap path, or proof script needs the effective local
+  compatibility-provider endpoint
+- WHEN it resolves compatibility-provider runtime details
+- THEN it MUST consume the shared typed compatibility-provider env config
 - AND it MUST NOT reconstruct the endpoint contract through a separate script-local parser
 
 #### Scenario: placeholder token and URL values still allow MCP-derived fallback
 
-- GIVEN a YouTrack env payload contains placeholder token or base URL values
+- GIVEN a compatibility-provider env payload contains placeholder token or base URL values
 - AND MCP auth or MCP URL inputs contain concrete values
 - WHEN the shared resolver is asked to apply fallback behavior
 - THEN it MUST derive the missing token or base URL before canonicalization
@@ -167,8 +172,8 @@ belongs to the governed local stack.
 - GIVEN a canonical local runtime stack includes PostgreSQL as part of its governed services
 - WHEN maintainers publish or validate that stack
 - THEN the PostgreSQL service MUST be expressed as a Docker-managed service
-- AND persistent state MUST be owned through the governed runtime layout rather than host-native
-  ad hoc setup
+- AND persistent state MUST be owned through the governed runtime layout rather than host-native ad
+  hoc setup
 
 #### Scenario: host-native scratch services do not redefine readiness policy
 
@@ -177,18 +182,26 @@ belongs to the governed local stack.
 - THEN that host-native service MAY remain a personal compatibility convenience
 - BUT it MUST NOT redefine the canonical repository runtime contract
 
-### Requirement: REQ-PIXI-001
-The system MUST identify the Pixi substrate.
+### Requirement: Canonical Repo Runtime Readiness Is Temporal-First
 
-#### Scenario: verify-pixi-substrate
-- When the project root contains `pixi.toml`.
-- Then `di-effect env doctor` MUST recognize Pixi as a valid manager.
-- And `just` tasks MUST delegate to `pixi run`.
+Canonical repo-system runtime readiness MUST evaluate the governed Temporal execution stack and MUST
+not require optional external orchestrator stacks that belong to capability-specific validation.
 
-### Requirement: REQ-PIXI-002
-The system MUST support environment fallback.
+#### Scenario: default runtime doctor checks the Temporal execution stack only
 
-#### Scenario: fallback-to-conda
-- When `pixi` is not installed on the host.
-- Then the environment management logic MUST fall back to `micromamba` or `conda` as specified in the contract.
+- GIVEN an operator runs the canonical unattended runtime readiness flow
+- WHEN readiness is evaluated for the repo-system rail
+- THEN Temporal services, worker liveness, and schedule health MUST be part of the readiness
+  contract
+- AND Airflow, Dagster, Prefect, and DolphinScheduler MUST NOT be required for that default kernel
+  readiness result
 
+#### Scenario: capability-specific scheduler validation stays optional
+
+- GIVEN a targeted proof lane validates one Airflow, Dagster, Prefect, or DolphinScheduler surface
+- WHEN that validation runs
+- THEN it MAY fail or pass independently as capability-specific evidence
+- BUT the absence of those optional stacks MUST NOT redefine canonical repo-kernel runtime
+  unreadiness
+
+[ref-1]: ../../../tools/agentic/docker-compose.agentic-tools.yml

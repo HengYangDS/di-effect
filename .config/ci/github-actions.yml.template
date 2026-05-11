@@ -45,7 +45,7 @@ jobs:
       with:
         path: |
           var/cache/cli_smoke.json
-          var/cache/cli_scripts.json
+          var/cache/cli_commands.json
           var/cache/cli_docstrings.json
           var/cache/cli_inventory.json
         key: ${{ runner.os }}-policy-cache-${{ hashFiles('.config/requirements/requirements-dev.lock', '.config/requirements/requirements-dev.txt', 'pyproject.toml') }}
@@ -63,7 +63,8 @@ jobs:
     - &install-dev-deps-lock
       name: Install deps (lock)
       run: |
-        python -m scripts.env.install_requirements --group dev --require-lock
+        python -m pip install -r .config/requirements/requirements-dev.lock
+        di-effect repo check runtime dev-toolchain
         # python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock
         # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.lock
         # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.lock
@@ -73,7 +74,8 @@ jobs:
     - &install-dev-deps
       name: Install deps (resolved)
       run: |
-        python -m scripts.env.install_requirements --group dev
+        python -m pip install -r .config/requirements/requirements-dev.txt
+        di-effect repo check runtime dev-toolchain
         # python -m pip install -r .config/requirements/requirements-optional-pydantic2.txt
         # python -m pip install -r .config/requirements/requirements-optional-pydantic2-orchestration.txt
         # python -m pip install -r .config/requirements/requirements-optional-pydantic2-governance.txt
@@ -84,11 +86,11 @@ jobs:
       name: Install pre-commit
       run: python -m pip install pre-commit
     - name: IDE settings
-      run: python -m scripts.sync.sync_ide_settings --check --ide-dir .config/ide/pycharm
+      run: di-effect workspace ide sync --check --ide-dir .config/ide/pycharm
     - name: LikeC4 mermaid
       if: ${{ env.DI_EFFECT_LIKEC4 == '1' }}
-      run: python -m di_effect_tooling.tools.likec4 -- gen mermaid --cwd tools/likec4/models
-    - name: Required MCP smoke
+      run: di-effect tools likec4 -- gen mermaid --cwd tools/likec4/models
+    - name: OpenSpec MCP smoke
       run: |
         base=""
         head="${GITHUB_SHA:-HEAD}"
@@ -100,9 +102,9 @@ jobs:
         if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
           base=""
         fi
-        python -m scripts.sync.sync_local_mcp_config --ensure-venv
-        if [ -n "${base}" ]; then
-          python -m scripts.run.run_mcp_smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --required-services-from-diff --base "${base}" --head "${head}"
+        if [ -n "${base}" ] && git diff --name-only --diff-filter=ACMRT "${base}" "${head}" | grep -E '^(openspec/|packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/toolchain_probe\.py|packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native\.py|docs/guides/reference/spec-workflow\.md)' >/dev/null 2>&1; then
+          di-effect workspace mcp sync-local-clients --ensure-venv
+          di-effect repo openspec check container-mcp-smoke --service openspec
         else
           python -m scripts.run.run_mcp_smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --required-services-from-diff
         fi
@@ -130,12 +132,36 @@ jobs:
         fi
         if [ "${mode}" = "fast" ]; then
           if [ -n "${base}" ]; then
-            python -m scripts.run.run_policy --mode "${mode}" --base "${base}" --head "${head}"
+            di-effect policy run --mode "${mode}" --base "${base}" --head "${head}"
           else
-            python -m scripts.run.run_policy --mode "${mode}"
+            di-effect policy run --mode "${mode}"
           fi
         else
-          python -m scripts.run.run_policy --mode "${mode}"
+          di-effect policy run --mode "${mode}"
+        fi
+    - name: Python public/private governance gates
+      run: |
+        base=""
+        head="${GITHUB_SHA:-HEAD}"
+        if [ -n "${GITHUB_BASE_SHA:-}" ]; then
+          base="${GITHUB_BASE_SHA}"
+        elif [ -n "${GITHUB_EVENT_BEFORE:-}" ] && [ "${GITHUB_EVENT_BEFORE}" != "0000000000000000000000000000000000000000" ]; then
+          base="${GITHUB_EVENT_BEFORE}"
+        fi
+        if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+          base=""
+        fi
+        di-effect repo check layout governed-python
+        di-effect repo check layout python-blank-lines
+        DI_EFFECT_MODULE_LAYOUT_FULL=1 di-effect repo check layout module-layout --no-cache
+        di-effect repo check governance public-api-registry
+        di-effect repo check boundaries private-symbol-access
+        di-effect repo check governance public-private-alias-boundary
+        di-effect repo check boundaries execution
+        if [ -n "${base}" ]; then
+          di-effect repo check governance exception-budget --base "${base}" --head "${head}"
+        else
+          di-effect repo check governance exception-budget --base HEAD
         fi
     - name: Upload compliance report
       if: ${{ always() }}
@@ -178,7 +204,7 @@ jobs:
       run: |
         mkdir -p var/reports/gitleaks
         set -o pipefail
-        python -m pre_commit run gitleaks --all-files --hook-stage manual --color always | tee var/reports/gitleaks/gitleaks.log
+        di-effect repo pre-commit run --hook gitleaks --all-files --hook-stage manual --color | tee var/reports/gitleaks/gitleaks.log
         base=""
         head="${GITHUB_SHA:-HEAD}"
         if [ -n "${GITHUB_BASE_SHA:-}" ]; then
@@ -229,23 +255,20 @@ jobs:
       run: |
         base=""
         head="${GITHUB_SHA:-HEAD}"
-        manifest="var/tmp/precommit/changed-files.txt"
+        governance_manifest="var/tmp/precommit/governance-facts.json"
         if [ -n "${GITHUB_BASE_SHA:-}" ]; then
           base="${GITHUB_BASE_SHA}"
         elif [ -n "${GITHUB_EVENT_BEFORE:-}" ] && [ "${GITHUB_EVENT_BEFORE}" != "0000000000000000000000000000000000000000" ]; then
           base="${GITHUB_EVENT_BEFORE}"
         fi
-        if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
-          base=""
-        fi
-        mkdir -p "$(dirname "${manifest}")"
         if [ -n "${base}" ]; then
-          git diff --name-only --diff-filter=ACMRT "${base}" "${head}" > "${manifest}"
+          di-effect repo changed-scope materialize-governance-facts --base "${base}" --head "${head}" --output "${governance_manifest}"
         else
-          git diff-tree --root --no-commit-id --name-only --diff-filter=ACMRT -r "${head}" > "${manifest}"
+          di-effect repo changed-scope materialize-governance-facts --head "${head}" --output "${governance_manifest}"
         fi
-        export DI_EFFECT_CHANGED_FILES_MANIFEST="${manifest}"
-        python -m scripts.run.run_scoped_pre_commit --pre-commit-config .pre-commit-fast.yaml --hook-stage manual --color
+        export DI_EFFECT_GOVERNANCE_FACTS_MANIFEST="${governance_manifest}"
+        export DI_EFFECT_CHANGED_SCOPE_AUTHORITY=governance_facts
+        di-effect repo pre-commit run --pre-commit-config .pre-commit-fast.yaml --hook-stage manual --color
 
   docs:
     runs-on: ubuntu-latest
@@ -263,12 +286,12 @@ jobs:
     - name: Doc checks
       run: |
         if [ "${GITHUB_EVENT_NAME}" = "schedule" ]; then
-          python -m scripts.run.run_doc_checks
+          di-effect docs check run
         else
-          python -m scripts.run.run_doc_checks --skip-docs-linkcheck
+          di-effect docs check run --skip-docs-linkcheck
         fi
     - name: Doc metrics
-      run: python -m scripts.checks.check_doc_metrics
+      run: di-effect docs check quality doc-metrics
     - name: Upload doc artifacts
       if: ${{ always() }}
       uses: actions/upload-artifact@v4
@@ -293,7 +316,7 @@ jobs:
     - name: Architecture graphs
       run: |
         if [ "${GITHUB_EVENT_NAME}" = "schedule" ]; then
-          python -m scripts.run.run_architecture_graphs --skip-likec4
+          di-effect repo architecture graphs --skip-likec4
         else
           base=""
           head=""
@@ -305,9 +328,9 @@ jobs:
             head="${GITHUB_SHA}"
           fi
           if [ -n "${base}" ]; then
-            python -m scripts.run.run_architecture_graphs --changed-only --base "${base}" --head "${head}" --skip-likec4
+            di-effect repo architecture graphs --changed-only --base "${base}" --head "${head}" --skip-likec4
           else
-            python -m scripts.run.run_architecture_graphs --changed-only --skip-likec4
+            di-effect repo architecture graphs --changed-only --skip-likec4
           fi
         fi
     - name: Upload architecture artifacts
@@ -331,7 +354,7 @@ jobs:
     - *upgrade-pip
     - *install-dev-deps-lock
     - name: Tests
-      run: python -m scripts.run.run_tests --no-cov-fail
+      run: di-effect test run
 
   # ---------------------------------------------------------------------------
   # Cross-Platform Smoke
@@ -348,12 +371,12 @@ jobs:
     - *setup-python-312
     - *upgrade-pip
     - *install-dev-deps-lock
-    - name: Cross-platform compatibility check
-      run: python -m scripts.checks.check_cross_platform_compat --report-path var/reports/compliance/cross-platform-compat-${{ runner.os }}.json
+    - name: Cross-platform portability check
+      run: di-effect repo check portability cross-platform --report-path var/reports/compliance/cross-platform-portability-${{ runner.os }}.json
     - name: Lock marker check
-      run: python -m scripts.checks.check_lock_platform_markers
+      run: di-effect repo check dependencies lock-markers
     - name: Fast tests (no coverage)
-      run: python -m scripts.run.run_tests --fast --no-coverage --no-cov-fail
+      run: di-effect test run --fast --no-coverage --no-cov-fail
     - name: Upload cross-platform smoke reports
       if: ${{ always() }}
       uses: actions/upload-artifact@v4
@@ -363,9 +386,9 @@ jobs:
         if-no-files-found: warn
 
   # ---------------------------------------------------------------------------
-  # Scheduled Opportunity Discovery
+  # Scheduled Opportunity Scan
   # ---------------------------------------------------------------------------
-  refactor-opportunity-discovery:
+  refactor-opportunity-scan:
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'schedule' }}
     needs: policy
@@ -374,12 +397,12 @@ jobs:
     - *setup-python-312
     - *upgrade-pip
     - *install-dev-deps-lock
-    - name: Cross-platform compatibility report
-      run: python -m scripts.checks.check_cross_platform_compat --report-path var/reports/compliance/cross-platform-compat.json
-    - name: Discover refactor opportunities
-      run: python -m scripts.maintenance.discover_refactor_opportunities
-    - name: Discover skill opportunities
-      run: python -m scripts.maintenance.discover_skill_opportunities
+    - name: Cross-platform portability report
+      run: di-effect repo check portability cross-platform --report-path var/reports/compliance/cross-platform-portability.json
+    - name: Scan refactor opportunities
+      run: di-effect repo opportunity refactor-scan
+    - name: Scan skill opportunities
+      run: di-effect repo opportunity skill-scan
     - name: Upload refactor opportunity artifacts
       if: ${{ always() }}
       uses: actions/upload-artifact@v4
@@ -388,7 +411,7 @@ jobs:
         path: |
           var/artifacts/refactor
           var/artifacts/skills
-          var/reports/compliance/cross-platform-compat.json
+          var/reports/compliance/cross-platform-portability.json
         if-no-files-found: warn
 
   # ---------------------------------------------------------------------------
@@ -410,11 +433,11 @@ jobs:
         restore-keys: |
           benchmarks-baseline-
     - name: Run benchmarks
-      run: python -m scripts.run.run_benchmarks
+      run: di-effect test benchmarks
     - name: Compare benchmarks
       run: |
         if [ -f var/benchmarks/.baseline/current.json ]; then
-          python -m scripts.benchmarks.compare --fail
+          di-effect test benchmark compare --fail
           python -c "from pathlib import Path; import shutil; Path('var/benchmarks/.baseline').mkdir(parents=True, exist_ok=True); shutil.copy2('var/benchmarks/latest.json', 'var/benchmarks/.baseline/current.json')"
         else
           echo "No baseline found; seeding baseline from latest."
@@ -429,7 +452,7 @@ jobs:
         path: var/benchmarks
 
   # ---------------------------------------------------------------------------
-  # Pydantic Compatibility
+  # Pydantic Version Matrix
   # ---------------------------------------------------------------------------
   tests-pydantic1:
     runs-on: ubuntu-latest
@@ -442,7 +465,7 @@ jobs:
     - name: Install optional deps (pydantic1)
       run: python -m pip install -r .config/requirements/requirements-optional-pydantic1.lock
     - name: Tests (pydantic1)
-      run: python -m scripts.run.run_tests --no-cov-fail
+      run: di-effect test run
 
   tests-pydantic2:
     runs-on: ubuntu-latest
@@ -455,7 +478,7 @@ jobs:
     - name: Install optional deps (pydantic2)
       run: python -m pip install -r .config/requirements/requirements-optional-pydantic2.lock
     - name: Tests (pydantic2)
-      run: python -m scripts.run.run_tests --no-cov-fail
+      run: di-effect test run
 
   tests-pydantic2-profiles:
     runs-on: ubuntu-latest
@@ -473,12 +496,12 @@ jobs:
     - name: Install optional deps (pydantic2 profile)
       run: python -m pip install -r .config/requirements/requirements-optional-pydantic2-${{ matrix.profile }}.lock
     - name: Tests (pydantic2 profile)
-      run: python -m scripts.run.run_tests --no-cov-fail
+      run: di-effect test run
 
   # ---------------------------------------------------------------------------
-  # Python Compatibility Matrix
+  # Python Portability Matrix
   # ---------------------------------------------------------------------------
-  python-compat-matrix:
+  python-portability-matrix:
     runs-on: ubuntu-latest
     needs: policy
     strategy:
@@ -499,5 +522,5 @@ jobs:
           python -m pip install --upgrade pip
         fi
     - *install-dev-deps
-    - name: Compatibility tests
-      run: python -m scripts.run.run_tests --fast --no-coverage --no-cov-fail
+    - name: Python portability tests
+      run: di-effect test run --fast --no-coverage --no-cov-fail

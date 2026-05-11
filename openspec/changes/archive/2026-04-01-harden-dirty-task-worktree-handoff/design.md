@@ -34,23 +34,23 @@ tooling forces operators to preserve that scope manually before cleanup.
 
 ## Decisions
 
-- Extend the shared dirty-worktree handoff module instead of creating a second copy of patch/untracked
-  transfer logic.
-  The source context changes, but the dirty-scope capture and apply primitives are the same.
-- Require `drop_source=True` before `retire_source=True`.
-  Retirement must not proceed while the source worktree still carries untransferred dirty state.
-- Fail closed when the source branch is unlanded.
-  The new path may still preserve the dirty scope into a fresh task branch, but it cannot retire the
-  old source branch until the landed invariant is true.
+- Extend the shared dirty-worktree handoff module instead of creating a second copy of
+  patch/untracked transfer logic. The source context changes, but the dirty-scope capture and apply
+  primitives are the same.
+- Require `drop_source=True` before `retire_source=True`. Retirement must not proceed while the
+  source worktree still carries untransferred dirty state.
+- Fail closed when the source branch is unlanded. The new path may still preserve the dirty scope
+  into a fresh task branch, but it cannot retire the old source branch until the landed invariant is
+  true.
 
 ---
 
 ## Risks / Trade-offs
 
-- Risk: operators might use handoff where direct cleanup would be simpler.
-  Mitigation: keep the command explicit and require source-retirement flags separately.
-- Risk: dirty source cleanup could run too early.
-  Mitigation: verify retirement preconditions before dropping source scope.
+- Risk: operators might use handoff where direct cleanup would be simpler. Mitigation: keep the
+  command explicit and require source-retirement flags separately.
+- Risk: dirty source cleanup could run too early. Mitigation: verify retirement preconditions before
+  dropping source scope.
 
 ---
 

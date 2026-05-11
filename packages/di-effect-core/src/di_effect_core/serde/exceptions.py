@@ -27,49 +27,19 @@ from typing_extensions import runtime_checkable
 from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'SerializedExceptionDict',
-    'StructuredException',
-    'serialize_exception',
-]
-
-# ============================================================================
 # Types and Constants
 # ============================================================================
 
-SerializedDict: TypeAlias = Dict[str, Any]
+_SerializedDict: TypeAlias = Dict[str, Any]
 
 # ============================================================================
-# Protocols
+# Exceptions
 # ============================================================================
 
 
 @runtime_checkable
 class StructuredException(Protocol):
-    """Protocol for structured exceptions with context.
-
-    Attributes:
-        context (Mapping[str, Any]): Structured exception context payload.
-        message (str): Human-readable error message.
-        code (Optional[Union[str, int]]): Optional structured error code.
-        timestamp (datetime.datetime): Exception timestamp.
-        metadata (Dict[str, Any]): Additional structured metadata.
-        fingerprint (str): Stable exception fingerprint.
-
-    Examples:
-        >>> class MyError(Exception):
-        ...     context = {'key': 'value'}
-        ...     message = 'failed'
-        ...     code = 'E001'
-        ...     timestamp = datetime.datetime.now(datetime.timezone.utc)
-        ...     metadata = {}
-        ...     fingerprint = 'MyError'
-    Notes:
-        Allows richer error payloads without requiring a concrete base class.
-    """
+    """Protocol for structured exceptions with context."""
 
     context: Mapping[str, Any]
     message: str
@@ -85,23 +55,7 @@ class StructuredException(Protocol):
 
 
 class SerializedExceptionDict(TypedDict, total=False):
-    """Typed dictionary for serialized exception data.
-
-    Attributes:
-        type (str): Exception type name.
-        message (str): Human-readable exception message.
-        code (Union[str, int]): Optional structured error code.
-        context (Dict[str, Any]): Serialized exception context.
-        cause (Dict[str, Any]): Serialized nested cause/context chain.
-        traceback (str): Serialized traceback text.
-        timestamp (str): Exception timestamp.
-
-    Examples:
-        >>> data = {'type': 'ValueError', 'message': 'bad value'}
-
-    Notes:
-        Optional fields appear only when available on the exception instance.
-    """
+    """Typed dictionary for serialized exception data."""
 
     type: str
     message: str
@@ -121,27 +75,8 @@ def serialize_exception(
     seen: Optional[Set[int]] = None,
     include_traceback: bool = False,
 ) -> SerializedExceptionDict:
-    """Serialize an exception into a JSON-safe dictionary.
-
-    Args:
-        exc (Exception): Exception instance to serialize.
-        recursive (bool): Whether to serialize __cause__/__context__ chains.
-        exclude_keys (Optional[Set[str]]): Context keys to exclude from serialization.
-        depth (int): Current recursion depth (internal).
-        max_depth (int): Maximum recursion depth.
-        seen (Optional[Set[int]]): Set of visited exception ids (internal).
-        include_traceback (bool): Whether to include traceback text.
-
-    Returns:
-        SerializedExceptionDict: Serialized exception payload.
-
-    Examples:
-        >>> payload = serialize_exception(ValueError('bad'))
-
-    Notes:
-        Designed to keep error payloads portable across logging and transport.
-    """
-    from di_effect_core.serde import safe_encode
+    """Serialize an exception into a JSON-safe dictionary."""
+    from di_effect_core.serde.core import safe_encode
 
     seen = seen or set()
     exc_id = id(exc)
@@ -151,19 +86,16 @@ def serialize_exception(
             SerializedExceptionDict,
             {
                 'type': 'CycleDetected',
-                'message': 'Cycle detected: {0} at {1}'.format(
-                    type(exc).__name__,
-                    hex(exc_id),
-                ),
+                'message': f'Cycle detected: {type(exc).__name__} at {hex(exc_id)}',
             },
         )
     seen.add(exc_id)
 
     exc_type = type(exc).__name__
-    result: SerializedDict = {
+    result: _SerializedDict = {
         'type': exc_type,
         'message': str(exc),
-        'fingerprint': '{0}:'.format(exc_type),
+        'fingerprint': f'{exc_type}:',
     }
 
     if isinstance(exc, StructuredException):
@@ -235,19 +167,7 @@ def _extract_exception_chain(
     seen: Set[int],
     include_traceback: bool,
 ) -> Optional[SerializedExceptionDict]:
-    """Extract exception chain (cause or context) recursively.
-
-    Args:
-        exc (Exception): Root exception.
-        exclude_keys (Optional[Set[str]]): Context keys to exclude from serialization.
-        depth (int): Current recursion depth.
-        max_depth (int): Maximum recursion depth.
-        seen (Set[int]): Visited exception identifiers.
-        include_traceback (bool): Whether traceback text should be included.
-
-    Returns:
-        Optional[SerializedExceptionDict]: Serialized cause/context chain when available.
-    """
+    """Extract exception chain (cause or context) recursively."""
     if depth >= max_depth:
         return None
 

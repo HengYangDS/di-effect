@@ -7,7 +7,7 @@ updated = "2026-03-27"
 path = "docs/_meta/redirects.toml"
 
 [[mapping_sources]]
-label = "normalize_research_legacy_links.EXPLICIT_REPO_MAPPINGS"
-module = "scripts.maintenance.normalize_research_legacy_links"
+label = "normalize.docs.semantic_links.EXPLICIT_REPO_MAPPINGS"
+module = "di_effect_tooling.docs.normalize.semantic_links"
 attribute = "EXPLICIT_REPO_MAPPINGS"
-file_path = "scripts/maintenance/normalize_research_legacy_links.py"
+file_path = "packages/di-effect-tooling/src/di_effect_tooling/docs/normalize/semantic_links.py"

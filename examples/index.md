@@ -25,12 +25,12 @@
 
 #### No prerequisites required - perfect for first-time users
 
-| Example                                                   | Time  | What You'll Learn                       | Run Command                                                                           |
-| --------------------------------------------------------- | ----- | --------------------------------------- | ------------------------------------------------------------------------------------- |
-| **[injector_basics.py](foundations/injector_basics.py)**  | 10min | Register services, resolve dependencies | `python -m examples.foundations.injector_basics`                                      |
-| **[result_basics.py](foundations/result_basics.py)**      | 10min | Handle errors with Result[E,T]          | `python -m examples.foundations.result_basics`                                        |
-| **[effect_basics.py](foundations/effect_basics.py)**      | 15min | Context-dependent computation           | `python -m examples.foundations.effect_basics`                                        |
-| **[hello_di.ipynb](notebooks/quickstart/hello_di.ipynb)** | 20min | Interactive DI tutorial with exercises  | Jupyter: [`notebooks/quickstart/hello_di.ipynb`](notebooks/quickstart/hello_di.ipynb) |
+| Example                                                                                            | Time  | What You'll Learn                       | Run Command                                                                                            |
+| -------------------------------------------------------------------------------------------------- | ----- | --------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| **[dependency_injection/injector_basics.py](foundations/dependency_injection/injector_basics.py)** | 10min | Register services, resolve dependencies | `di-effect repo workflow examples --example examples.foundations.dependency_injection.injector_basics` |
+| **[results/result_basics.py](foundations/results/result_basics.py)**                               | 10min | Handle errors with Result[E,T]          | `di-effect repo workflow examples --example examples.foundations.results.result_basics`                |
+| **[effects/effect_basics.py](foundations/effects/effect_basics.py)**                               | 15min | Context-dependent computation           | `di-effect repo workflow examples --example examples.foundations.effects.effect_basics`                |
+| **[hello_di.ipynb](notebooks/quickstart/hello_di.ipynb)**                                          | 20min | Interactive DI tutorial with exercises  | Jupyter: [`notebooks/quickstart/hello_di.ipynb`](notebooks/quickstart/hello_di.ipynb)                  |
 
 **Total**: ~55 minutes for solid foundation
 
@@ -38,14 +38,14 @@
 
 #### Prerequisites: Complete beginner examples
 
-| Example                                                               | Time  | What You'll Learn                   | Difficulty Boost                |
-| --------------------------------------------------------------------- | ----- | ----------------------------------- | ------------------------------- |
-| **[injector_dependencies.py](foundations/injector_dependencies.py)**  | 15min | Complex dependency graphs           | Beginner + dependency chains    |
-| **[result_patterns.py](foundations/result_patterns.py)**              | 15min | Railway-oriented programming        | Beginner + composition          |
-| **[effect_patterns.py](foundations/effect_patterns.py)**              | 20min | Effect chains and workflows         | Beginner + context management   |
-| **[pipeline.py](dsl_and_pipelines/pipeline.py)**                      | 20min | Declarative pipeline DSL            | Beginner + spec/plan/runner     |
-| **[cdc_to_pit.py](cdc_and_pit/cdc_to_pit.py)**                        | 25min | CDC events to PIT tables            | Beginner + CDC concepts         |
-| **[first_pipeline.ipynb](notebooks/quickstart/first_pipeline.ipynb)** | 30min | Build data transformation pipelines | Beginner + interactive building |
+| Example                                                                                                        | Time  | What You'll Learn                   | Difficulty Boost                |
+| -------------------------------------------------------------------------------------------------------------- | ----- | ----------------------------------- | ------------------------------- |
+| **[dependency_injection/injector_dependencies.py](foundations/dependency_injection/injector_dependencies.py)** | 15min | Complex dependency graphs           | Beginner + dependency chains    |
+| **[results/result_patterns.py](foundations/results/result_patterns.py)**                                       | 15min | Railway-oriented programming        | Beginner + composition          |
+| **[effects/effect_patterns.py](foundations/effects/effect_patterns.py)**                                       | 20min | Effect chains and workflows         | Beginner + context management   |
+| **[pipeline.py](dsl_and_pipelines/pipeline.py)**                                                               | 20min | Declarative pipeline DSL            | Beginner + spec/plan/runner     |
+| **[cdc_to_pit.py](cdc_and_pit/cdc_to_pit.py)**                                                                 | 25min | CDC events to PIT tables            | Beginner + CDC concepts         |
+| **[first_pipeline.ipynb](notebooks/quickstart/first_pipeline.ipynb)**                                          | 30min | Build data transformation pipelines | Beginner + interactive building |
 
 **Total**: ~2 hours for intermediate proficiency
 
@@ -53,13 +53,13 @@
 
 #### Prerequisites: Complete beginner + intermediate
 
-| Example                                                                         | Time  | What You'll Learn                  | Complexity Factors                  |
-| ------------------------------------------------------------------------------- | ----- | ---------------------------------- | ----------------------------------- |
-| **[daily_factor_pipeline.py](quant_scenarios/daily_factor_pipeline.py)**        | 45min | Complete E2E quantitative workflow | CDC, PIT, DolphinDB, quality checks |
-| **[quality_lineage.py](governance_and_quality/quality_lineage.py)**             | 30min | Data quality + lineage tracking    | DataHub integration, metadata       |
-| **[lazy_dependencies.py](foundations/lazy_dependencies.py)**                    | 20min | Breaking circular dependencies     | Advanced DI patterns                |
-| **[injector_async.py](foundations/injector_async.py)**                          | 25min | Async dependency resolution        | Concurrency, parallel execution     |
-| **[production_patterns.ipynb](notebooks/quickstart/production_patterns.ipynb)** | 45min | Production-ready patterns          | Retry, checkpoints, monitoring      |
+| Example                                                                                          | Time  | What You'll Learn                  | Complexity Factors                  |
+| ------------------------------------------------------------------------------------------------ | ----- | ---------------------------------- | ----------------------------------- |
+| **[daily_factor_pipeline.py](quant_scenarios/daily_factor_pipeline.py)**                         | 45min | Complete E2E quantitative workflow | CDC, PIT, DolphinDB, quality checks |
+| **[quality_lineage.py](governance_and_quality/quality_lineage.py)**                              | 30min | Data quality + lineage tracking    | DataHub integration, metadata       |
+| **[advanced/lazy_dependencies.py](foundations/advanced/lazy_dependencies.py)**                   | 20min | Breaking circular dependencies     | Advanced DI patterns                |
+| **[dependency_injection/injector_async.py](foundations/dependency_injection/injector_async.py)** | 25min | Async dependency resolution        | Concurrency, parallel execution     |
+| **[production_patterns.ipynb](notebooks/quickstart/production_patterns.ipynb)**                  | 45min | Production-ready patterns          | Retry, checkpoints, monitoring      |
 
 **Total**: ~3 hours for advanced mastery
 
@@ -159,24 +159,24 @@ flowchart TB
 
 ### Dependency Injection
 
-| Example                                                          | Level | Time  | Key Feature                       |
-| ---------------------------------------------------------------- | ----- | ----- | --------------------------------- |
-| [injector_basics.py](foundations/injector_basics.py)             | 🟢    | 10min | Service registration & resolution |
-| [injector_dependencies.py](foundations/injector_dependencies.py) | 🟡    | 15min | Dependency graph construction     |
-| [injector_scopes.py](foundations/injector_scopes.py)             | 🟡    | 15min | SINGLETON vs TRANSIENT lifecycle  |
-| [injector_providers.py](foundations/injector_providers.py)       | 🟡    | 20min | Factory functions & providers     |
-| [injector_async.py](foundations/injector_async.py)               | 🔴    | 25min | Async/concurrent resolution       |
-| [lazy_dependencies.py](foundations/lazy_dependencies.py)         | 🔴    | 20min | Circular dependency breaking      |
-| [markers_advanced.py](foundations/markers_advanced.py)           | 🔴    | 20min | Param[T], Value[str], ConfigKey   |
+| Example                                                                                                    | Level | Time  | Key Feature                       |
+| ---------------------------------------------------------------------------------------------------------- | ----- | ----- | --------------------------------- |
+| [dependency_injection/injector_basics.py](foundations/dependency_injection/injector_basics.py)             | 🟢    | 10min | Service registration & resolution |
+| [dependency_injection/injector_dependencies.py](foundations/dependency_injection/injector_dependencies.py) | 🟡    | 15min | Dependency graph construction     |
+| [dependency_injection/injector_scopes.py](foundations/dependency_injection/injector_scopes.py)             | 🟡    | 15min | SINGLETON vs TRANSIENT lifecycle  |
+| [dependency_injection/injector_providers.py](foundations/dependency_injection/injector_providers.py)       | 🟡    | 20min | Factory functions & providers     |
+| [dependency_injection/injector_async.py](foundations/dependency_injection/injector_async.py)               | 🔴    | 25min | Async/concurrent resolution       |
+| [advanced/lazy_dependencies.py](foundations/advanced/lazy_dependencies.py)                                 | 🔴    | 20min | Circular dependency breaking      |
+| [advanced/markers.py](foundations/advanced/markers.py)                                                     | 🔴    | 20min | Param[T], Value[str], ConfigKey   |
 
 ### Error Handling
 
 | Example                                                                     | Level | Time  | Key Feature                 |
 | --------------------------------------------------------------------------- | ----- | ----- | --------------------------- |
-| [result_basics.py](foundations/result_basics.py)                            | 🟢    | 10min | Success/Failure types       |
-| [result_patterns.py](foundations/result_patterns.py)                        | 🟡    | 15min | map/flat_map composition    |
-| [effect_basics.py](foundations/effect_basics.py)                            | 🟢    | 15min | Effect[R,E,T] basics        |
-| [effect_patterns.py](foundations/effect_patterns.py)                        | 🟡    | 20min | Effect chains & workflows   |
+| [results/result_basics.py](foundations/results/result_basics.py)            | 🟢    | 10min | Success/Failure types       |
+| [results/result_patterns.py](foundations/results/result_patterns.py)        | 🟡    | 15min | map/flat_map composition    |
+| [effects/effect_basics.py](foundations/effects/effect_basics.py)            | 🟢    | 15min | Effect[R,E,T] basics        |
+| [effects/effect_patterns.py](foundations/effects/effect_patterns.py)        | 🟡    | 20min | Effect chains & workflows   |
 | [production_patterns.ipynb](notebooks/quickstart/production_patterns.ipynb) | 🔴    | 45min | Retry, recovery, monitoring |
 
 ### Data Pipelines
@@ -193,13 +193,13 @@ flowchart TB
 
 | Example                                                           | Level | Time  | Data Source             |
 | ----------------------------------------------------------------- | ----- | ----- | ----------------------- |
-| [database.py](data_ingestion/database.py)                         | 🟡    | 15min | Generic SQL databases   |
-| [rdbms_connector.py](data_ingestion/rdbms_connector.py)           | 🟡    | 20min | MySQL/PostgreSQL/Oracle |
-| [redis_snapshot.py](data_ingestion/redis_snapshot.py)             | 🟡    | 15min | Redis cache snapshots   |
-| [dolphindb_timeseries.py](data_ingestion/dolphindb_timeseries.py) | 🔴    | 25min | DolphinDB time-series   |
-| [object_store.py](data_ingestion/object_store.py)                 | 🟡    | 20min | S3/OSS/MinIO            |
-| [memmap_storage.py](data_ingestion/memmap_storage.py)             | 🔴    | 20min | Memory-mapped files     |
-| [hybrid_storage.py](data_ingestion/hybrid_storage.py)             | 🔴    | 25min | Multi-tier storage      |
+| [connectors/database.py](data_ingestion/connectors/database.py)   | 🟡    | 15min | Generic SQL databases   |
+| [connectors/rdbms.py](data_ingestion/connectors/rdbms.py)         | 🟡    | 20min | MySQL/PostgreSQL/Oracle |
+| [connectors/redis.py](data_ingestion/connectors/redis.py)         | 🟡    | 15min | Redis cache snapshots   |
+| [connectors/dolphindb.py](data_ingestion/connectors/dolphindb.py) | 🔴    | 25min | DolphinDB time-series   |
+| [storage/object_store.py](data_ingestion/storage/object_store.py) | 🟡    | 20min | S3/OSS/MinIO            |
+| [storage/memmap.py](data_ingestion/storage/memmap.py)             | 🔴    | 20min | Memory-mapped files     |
+| [storage/hybrid.py](data_ingestion/storage/hybrid.py)             | 🔴    | 25min | Multi-tier storage      |
 
 ### CDC & PIT (Quantitative Finance Core)
 
@@ -265,12 +265,12 @@ architecture.
 
 ### Performance
 
-| Example                                                                     | Level | Time  | Optimization                    |
-| --------------------------------------------------------------------------- | ----- | ----- | ------------------------------- |
-| [injector_scopes.py](foundations/injector_scopes.py)                        | 🟡    | 15min | SINGLETON for expensive objects |
-| [streaming.py](advanced_production/streaming.py)                            | 🔴    | 40min | Real-time stream processing     |
-| [memmap_storage.py](data_ingestion/memmap_storage.py)                       | 🔴    | 20min | Memory-mapped I/O               |
-| [production_patterns.ipynb](notebooks/quickstart/production_patterns.ipynb) | 🔴    | 45min | Profiling & optimization        |
+| Example                                                                                        | Level | Time  | Optimization                    |
+| ---------------------------------------------------------------------------------------------- | ----- | ----- | ------------------------------- |
+| [dependency_injection/injector_scopes.py](foundations/dependency_injection/injector_scopes.py) | 🟡    | 15min | SINGLETON for expensive objects |
+| [streaming.py](advanced_production/streaming.py)                                               | 🔴    | 40min | Real-time stream processing     |
+| [storage/memmap.py](data_ingestion/storage/memmap.py)                                          | 🔴    | 20min | Memory-mapped I/O               |
+| [production_patterns.ipynb](notebooks/quickstart/production_patterns.ipynb)                    | 🔴    | 45min | Profiling & optimization        |
 
 ---
 
@@ -280,17 +280,17 @@ architecture.
 
 Perfect for lunch break learning:
 
-- [injector_basics.py](foundations/injector_basics.py)
-- [result_basics.py](foundations/result_basics.py)
+- [dependency_injection/injector_basics.py][ref-1]
+- [results/result_basics.py](foundations/results/result_basics.py)
 - [pipeline_hello_world.py](dsl_and_pipelines/pipeline_hello_world.py)
-- [database.py](data_ingestion/database.py)
-- [redis_snapshot.py](data_ingestion/redis_snapshot.py)
+- [connectors/database.py](data_ingestion/connectors/database.py)
+- [connectors/redis.py](data_ingestion/connectors/redis.py)
 
 ### Standard Session (20-30 minutes)
 
 Ideal for focused learning session:
 
-- [effect_patterns.py](foundations/effect_patterns.py)
+- [effects/effect_patterns.py](foundations/effects/effect_patterns.py)
 - [pipeline.py](dsl_and_pipelines/pipeline.py)
 - [cdc_to_pit.py](cdc_and_pit/cdc_to_pit.py)
 - [quality_lineage.py](governance_and_quality/quality_lineage.py)
@@ -311,12 +311,12 @@ For comprehensive understanding:
 
 ### "I want to understand dependency injection"
 
-**Start**: [injector_basics.py](foundations/injector_basics.py) +
+**Start**: [dependency_injection/injector_basics.py][ref-2] +
 [hello_di.ipynb](notebooks/quickstart/hello_di.ipynb) **Practice**:
-[injector_dependencies.py](foundations/injector_dependencies.py) →
-[injector_scopes.py](foundations/injector_scopes.py) **Master**:
-[lazy_dependencies.py](foundations/lazy_dependencies.py) +
-[markers_advanced.py](foundations/markers_advanced.py)
+[dependency_injection/injector_dependencies.py][ref-3] →
+[dependency_injection/injector_scopes.py][ref-4] **Master**:
+[advanced/lazy_dependencies.py](foundations/advanced/lazy_dependencies.py) +
+[advanced/markers.py](foundations/advanced/markers.py)
 
 **Total**: 4-5 hours
 
@@ -333,8 +333,7 @@ For comprehensive understanding:
 
 ### "I want to avoid look-ahead bias in backtesting"
 
-**Start**: Read CDC/PIT glossary **Learn**:
-[cdc_to_pit.py](cdc_and_pit/cdc_to_pit.py) →
+**Start**: Read CDC/PIT glossary **Learn**: [cdc_to_pit.py](cdc_and_pit/cdc_to_pit.py) →
 [binlog_realtime.py](cdc_and_pit/binlog_realtime.py) **Apply**:
 [fundamental_pit.py](quant_scenarios/fundamental_pit.py) →
 [daily_factor_pipeline.py](quant_scenarios/daily_factor_pipeline.py)
@@ -343,10 +342,10 @@ For comprehensive understanding:
 
 ### "I want production-ready error handling"
 
-**Start**: [result_basics.py](foundations/result_basics.py) +
+**Start**: [results/result_basics.py](foundations/results/result_basics.py) +
 [result_patterns.ipynb](notebooks/quickstart/result_patterns.ipynb) **Learn**:
-[effect_basics.py](foundations/effect_basics.py) →
-[effect_patterns.py](foundations/effect_patterns.py) **Apply**:
+[effects/effect_basics.py](foundations/effects/effect_basics.py) →
+[effects/effect_patterns.py](foundations/effects/effect_patterns.py) **Apply**:
 [production_patterns.ipynb](notebooks/quickstart/production_patterns.ipynb)
 
 **Total**: 2-3 hours
@@ -366,23 +365,23 @@ For comprehensive understanding:
 
 ### MySQL/PostgreSQL
 
-- [rdbms_connector.py](data_ingestion/rdbms_connector.py)
+- [connectors/rdbms.py](data_ingestion/connectors/rdbms.py)
 - [binlog_realtime.py](cdc_and_pit/binlog_realtime.py)
 - [daily_factor_pipeline.py](quant_scenarios/daily_factor_pipeline.py)
 
 ### Redis
 
-- [redis_snapshot.py](data_ingestion/redis_snapshot.py)
-- [hybrid_storage.py](data_ingestion/hybrid_storage.py)
+- [connectors/redis.py](data_ingestion/connectors/redis.py)
+- [storage/hybrid.py](data_ingestion/storage/hybrid.py)
 
 ### DolphinDB
 
-- [dolphindb_timeseries.py](data_ingestion/dolphindb_timeseries.py)
+- [connectors/dolphindb.py](data_ingestion/connectors/dolphindb.py)
 - [daily_factor_pipeline.py](quant_scenarios/daily_factor_pipeline.py) (factor computation)
 
 ### S3/MinIO/OSS
 
-- [object_store.py](data_ingestion/object_store.py)
+- [storage/object_store.py](data_ingestion/storage/object_store.py)
 - [multi_sink.py](data_fusion/multi_sink.py)
 
 ### Airflow/Dagster
@@ -442,9 +441,9 @@ flowchart TB
 
 **Saturday** (4-5 hours):
 
-1. Morning: Foundations ([injector_basics.py](foundations/injector_basics.py) →
-   [result_basics.py](foundations/result_basics.py) →
-   [effect_basics.py](foundations/effect_basics.py))
+1. Morning: Foundations ([dependency_injection/injector_basics.py][ref-5] →
+   [results/result_basics.py](foundations/results/result_basics.py) →
+   [effects/effect_basics.py](foundations/effects/effect_basics.py))
 1. Afternoon: Pipelines ([pipeline.py](dsl_and_pipelines/pipeline.py) →
    [first_pipeline.ipynb](notebooks/quickstart/first_pipeline.ipynb))
 1. Evening: Practice exercises in notebooks
@@ -454,26 +453,23 @@ flowchart TB
 1. Morning: Data Engineering (data_ingestion/\*)
 1. Afternoon: CDC/PIT ([cdc_to_pit.py](cdc_and_pit/cdc_to_pit.py) →
    [binlog_realtime.py](cdc_and_pit/binlog_realtime.py))
-1. Evening: Production
-   ([production_patterns.ipynb](notebooks/quickstart/production_patterns.ipynb))
+1. Evening: Production ([production_patterns.ipynb](notebooks/quickstart/production_patterns.ipynb))
 
 **Outcome**: Ready to build production pipelines
 
 ### Week-Long Deep Dive (5 days, 2 hours/day)
 
-**Monday**: DI fundamentals
-([injector_basics.py](foundations/injector_basics.py) →
-[injector_dependencies.py](foundations/injector_dependencies.py) →
-[injector_scopes.py](foundations/injector_scopes.py)) **Tuesday**:
-FP patterns ([result_basics.py](foundations/result_basics.py) →
-[effect_basics.py](foundations/effect_basics.py) →
-[effect_patterns.py](foundations/effect_patterns.py)) **Wednesday**: Pipelines
+**Monday**: DI fundamentals ([dependency_injection/injector_basics.py][ref-6] →
+[dependency_injection/injector_dependencies.py][ref-7] →
+[dependency_injection/injector_scopes.py][ref-8]) **Tuesday**: FP patterns
+([results/result_basics.py](foundations/results/result_basics.py) →
+[effects/effect_basics.py](foundations/effects/effect_basics.py) →
+[effects/effect_patterns.py](foundations/effects/effect_patterns.py)) **Wednesday**: Pipelines
 ([pipeline.py](dsl_and_pipelines/pipeline.py) →
 [pipeline_steps.py](dsl_and_pipelines/pipeline_steps.py) →
 [first_pipeline.ipynb](notebooks/quickstart/first_pipeline.ipynb)) **Thursday**: Data sources
 (`data_ingestion/*` → [multi_source_fusion.py](data_fusion/multi_source_fusion.py)) **Friday**:
-Production
-([daily_factor_pipeline.py](quant_scenarios/daily_factor_pipeline.py) →
+Production ([daily_factor_pipeline.py](quant_scenarios/daily_factor_pipeline.py) →
 [production_patterns.ipynb](notebooks/quickstart/production_patterns.ipynb))
 
 **Outcome**: Complete mastery of di-effect
@@ -510,7 +506,8 @@ When learning new concepts, start with notebooks (01-04) before diving into Pyth
 
 ### Tip 3: Run Examples, Don't Only Read
 
-Execute every example with `python -m examples.path.to.file` for muscle memory.
+Execute every example with `di-effect repo workflow examples --example examples.path.to.file` for
+muscle memory.
 
 ### Tip 4: Modify and Break
 
@@ -535,3 +532,12 @@ Use the "Related Examples" footer in each file to navigate to connected topics.
 **Examples Count**: 39+ files across 9 categories
 
 **Total Learning Time**: 12-15 hours for complete mastery
+
+[ref-1]: foundations/dependency_injection/injector_basics.py
+[ref-2]: foundations/dependency_injection/injector_basics.py
+[ref-3]: foundations/dependency_injection/injector_dependencies.py
+[ref-4]: foundations/dependency_injection/injector_scopes.py
+[ref-5]: foundations/dependency_injection/injector_basics.py
+[ref-6]: foundations/dependency_injection/injector_basics.py
+[ref-7]: foundations/dependency_injection/injector_dependencies.py
+[ref-8]: foundations/dependency_injection/injector_scopes.py

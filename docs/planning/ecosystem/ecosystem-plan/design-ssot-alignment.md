@@ -7,7 +7,8 @@ Date: 2026-04-14
 
 - **Status**: Active
 - **Last Updated**: 2026-03-27
-- **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../eco-001-ecosystem-plan.md)
+- **Reference map**:
+  [Ecosystem Plan (Monorepo + Extensions)](../../archive/eco-001-ecosystem-plan.md)
 
 Core stays aligned with the SSOT design set:
 
@@ -17,8 +18,8 @@ Core stays aligned with the SSOT design set:
 - [Implementation Reference](../../../architecture/implementation-reference.md)
 - [Lifecycle and Diagnostics](../../../architecture/lifecycle-and-diagnostics.md)
 - [Implementation Roadmap](../../../architecture/implementation-roadmap.md)
-- [ADR Index (di-effect-core)](../../../adr/adr-index.md) and [Architecture Decision Records
-  (ADR)](../../../adr/README.md)
+- [ADR Index (di-effect-core)](../../../adr/adr-index.md) and
+  [Architecture Decision Records (ADR)](../../../adr/README.md)
 
 Field capability absorption is a core breaking change and is accepted in ADR-031; alignment across
 docs is required.

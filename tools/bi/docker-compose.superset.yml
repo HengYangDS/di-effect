@@ -17,13 +17,18 @@ services:
       SUPERSET_RUN_HOST: ${SUPERSET_RUN_HOST}
       SUPERSET_RUN_PORT: ${SUPERSET_RUN_PORT}
     volumes:
+    - ../../:/opt/di-effect
     - ../../var/tools/bi/superset:/app/superset_home
-    - ../../tools/bi/scripts:/opt/di-effect/bi/scripts:ro
     ports:
     - ${SUPERSET_RUN_PORT}:${SUPERSET_RUN_PORT}
+    working_dir: /opt/di-effect
     entrypoint:
-    - /bin/bash
-    - /opt/di-effect/bi/scripts/run_superset.sh
+    - /opt/di-effect/di-effect
+    command:
+    - tools
+    - bi
+    - superset
+    - run
     networks:
     - tools_default
 

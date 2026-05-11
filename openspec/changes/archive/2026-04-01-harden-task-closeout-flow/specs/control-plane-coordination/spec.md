@@ -15,7 +15,7 @@ step.
 - GIVEN `task/example-fix` is checked out in an active linked worktree
 - AND that worktree is clean
 - AND local `dev` already contains every remaining task patch
-- WHEN `python -m scripts.git.audit_task_closeout` runs
+- WHEN `di-effect repo task-branch audit-closeout` runs
 - THEN the report MUST classify that branch as ready for worktree retirement
 - AND it MUST recommend the canonical closeout command for that task branch
 
@@ -23,7 +23,7 @@ step.
 
 - GIVEN local `task/example-fix` exists as a task ref without an active linked worktree
 - AND local `dev` already contains every remaining task patch
-- WHEN `python -m scripts.git.audit_task_closeout` runs
+- WHEN `di-effect repo task-branch audit-closeout` runs
 - THEN the report MUST classify that branch as ready for ref-only archival
 - AND it MUST recommend the canonical closeout command for that task branch
 
@@ -31,13 +31,9 @@ step.
 
 - GIVEN `task/example-fix` is checked out in an active linked worktree
 - AND that worktree is dirty
-- WHEN `python -m scripts.git.audit_task_closeout` runs
+- WHEN `di-effect repo task-branch audit-closeout` runs
 - THEN the report MUST classify that branch as review-required
 - AND it MUST NOT classify that branch as closeout-ready
-
----
-
-## ADDED Requirements
 
 ### Requirement: Explicit Task Closeout Reuses Local Integration And Cleanup Helpers
 
@@ -50,7 +46,7 @@ disabled by default.
 - GIVEN `task/example-fix` is checked out in an active linked worktree
 - AND that worktree is clean
 - AND the task branch still carries unlanded patch content
-- WHEN the operator runs `python -m scripts.git.closeout_task_branch task/example-fix --delete`
+- WHEN the operator runs `di-effect repo task-branch closeout task/example-fix --delete`
 - THEN the runtime MUST replay only pending task commits through the dedicated local integration
   worktree
 - AND it MUST fast-forward local `dev`
@@ -61,7 +57,7 @@ disabled by default.
 
 - GIVEN local `task/example-fix` exists as a task ref without an active linked worktree
 - AND local `dev` already contains every remaining task patch
-- WHEN the operator runs `python -m scripts.git.closeout_task_branch task/example-fix --delete`
+- WHEN the operator runs `di-effect repo task-branch closeout task/example-fix --delete`
 - THEN the runtime MUST skip worktree retirement
 - AND it MUST archive and delete the local task ref only after bundle verification succeeds
 
@@ -69,6 +65,6 @@ disabled by default.
 
 - GIVEN `task/example-fix` is checked out in an active linked worktree
 - AND that worktree is dirty
-- WHEN the operator runs `python -m scripts.git.closeout_task_branch task/example-fix`
+- WHEN the operator runs `di-effect repo task-branch closeout task/example-fix`
 - THEN the command MUST fail before cleanup begins
 - AND it MUST direct the operator to clean or preserve that worktree explicitly

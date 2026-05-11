@@ -15,7 +15,7 @@ import di_effect_core.serde.exceptions as exceptions
 # ============================================================================
 
 
-def test_serialize_exception_structured_and_traceback():
+def test_serialize_exception_structured_and_traceback() -> None:
     class StructuredSample(Exception):
         def __init__(self, message: str) -> None:
             super().__init__(message)
@@ -45,7 +45,7 @@ def test_serialize_exception_structured_and_traceback():
     assert payload['cause']['type'] == 'ValueError'
 
 
-def test_serialize_exception_context_mapping_no_traceback():
+def test_serialize_exception_context_mapping_no_traceback() -> None:
     class ContextError(Exception):
         def __init__(self, message: str) -> None:
             super().__init__(message)
@@ -62,7 +62,7 @@ def test_serialize_exception_context_mapping_no_traceback():
     assert isinstance(payload.get('timestamp'), str)
 
 
-def test_serialize_exception_cycle_and_depth_guard():
+def test_serialize_exception_cycle_and_depth_guard() -> None:
     err = RuntimeError('boom')
     cycle = exceptions.serialize_exception(err, seen={id(err)})
     assert cycle['type'] == 'CycleDetected'

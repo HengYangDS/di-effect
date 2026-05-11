@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-26"
+updated = "2026-04-21"
 
 [scan]
 targets = [
@@ -14,10 +14,17 @@ targets = [
   "examples/**/*.md",
   "packages/*/README.md",
   "packages/**/*.py",
-  "scripts/**/*.py",
   "tests/**/*.py",
   "tools/**/*.py",
   "examples/**/*.py",
+  ".githooks/commit-msg",
+  ".githooks/post-checkout",
+  ".githooks/post-merge",
+  ".githooks/post-rewrite",
+  ".githooks/pre-commit",
+  ".githooks/pre-push",
+  ".githooks/prepare-commit-msg",
+  ".githooks/**/*.py",
 ]
 code_fence_languages = ["python", "pycon"]
 allow_context_tokens = [
@@ -25,15 +32,64 @@ allow_context_tokens = [
   "incorrect",
   "invalid",
   "missing",
-  "legacy",
+  "historical",
   "deprecated",
   "do not use",
 ]
 
+[import_style]
+check_title = "Import style"
+symbol_import_form = "from package.module import Symbol"
+module_import_form = "import package.module as local_name"
+forbidden_absolute_module_projection_examples = [
+  "from package import submodule",
+  "from package.subpackage import module as alias",
+]
+allowed_relative_module_projection_examples = [
+  "from . import sibling",
+  "from .subpackage import child as child_module",
+]
+
+[[module_contract]]
+module = "di_effect_tooling.repo.task_worktree.bootstrap"
+
+[[module_contract]]
+module = "di_effect_tooling.repo.task_worktree.integration"
+
+[[module_contract]]
+module = "di_effect_tooling.repo.task_worktree.post_create"
+
+[[module_contract]]
+module = "di_effect_tooling.work_tracking.sync.opportunity"
+
+[[module_contract]]
+module = "di_effect_tooling.repo.opportunity.cli"
+
+[[module_contract]]
+module = "di_effect_tooling.repo.opportunity.refactor"
+
+[[module_contract]]
+module = "di_effect_tooling.repo.opportunity.refactor.sync"
+
+[[module_contract]]
+module = "di_effect_tooling.repo.opportunity.refactor.scan"
+
+[[module_contract]]
+module = "di_effect_tooling.repo.opportunity.refactor.scan.defaults"
+
+[[module_contract]]
+module = "di_effect_tooling.repo.opportunity.refactor.scan.evaluation"
+
+[[module_contract]]
+module = "di_effect_tooling.repo.opportunity.refactor.scan.output"
+
+[[module_contract]]
+module = "di_effect_tooling.repo.opportunity.refactor.scan.telemetry"
+
 [[contract]]
 symbol = "Injector"
-canonical_import = "from di_effect_core.injector import Injector"
-forbidden_from = ["di_effect_core"]
+canonical_import = "from di_effect_core.injector.variants.core import Injector"
+forbidden_from = ["di_effect_core", "di_effect_core.injector"]
 
 [[contract]]
 symbol = "Result"
@@ -67,15 +123,50 @@ forbidden_from = ["di_effect_data"]
 
 [[contract]]
 symbol = "pipeline"
-canonical_import = "from di_effect_data.pipeline.steps import pipeline"
+canonical_import = "from di_effect_data.pipeline.dsl.steps import pipeline"
 forbidden_from = ["di_effect_data"]
 
 [[contract]]
 symbol = "DependencyCycleError"
-canonical_import = "from di_effect_core.exceptions.cycle import DependencyCycleError"
+canonical_import = "from di_effect_core.exceptions.resolution.cycle import DependencyCycleError"
 forbidden_from = ["di_effect_core.exceptions"]
 
 [[contract]]
 symbol = "tomllib"
-canonical_import = "from di_effect_compat.toml import tomllib"
+canonical_import = "from di_effect_compat.packaging.toml import tomllib"
 forbidden_from = ["di_effect_compat"]
+
+[[contract]]
+symbol = "TaskWorktreeBootstrapResult"
+canonical_import = "from di_effect_tooling.repo.task_worktree.bootstrap.model import TaskWorktreeBootstrapResult"
+forbidden_from = ["di_effect_tooling.repo.task_worktree.bootstrap"]
+
+[[contract]]
+symbol = "ensure_task_worktree"
+canonical_import = "from di_effect_tooling.repo.task_worktree.bootstrap.control import ensure_task_worktree"
+forbidden_from = ["di_effect_tooling.repo.task_worktree.bootstrap"]
+
+[[contract]]
+symbol = "IntegrationWorktreeBootstrapResult"
+canonical_import = "from di_effect_tooling.repo.task_worktree.integration.model import IntegrationWorktreeBootstrapResult"
+forbidden_from = ["di_effect_tooling.repo.task_worktree.integration"]
+
+[[contract]]
+symbol = "ensure_integration_worktree"
+canonical_import = "from di_effect_tooling.repo.task_worktree.integration.control import ensure_integration_worktree"
+forbidden_from = ["di_effect_tooling.repo.task_worktree.integration"]
+
+[[contract]]
+symbol = "TaskWorktreePostCreateResult"
+canonical_import = "from di_effect_tooling.repo.task_worktree.post_create.model import TaskWorktreePostCreateResult"
+forbidden_from = ["di_effect_tooling.repo.task_worktree.post_create"]
+
+[[contract]]
+symbol = "run_post_create_actions"
+canonical_import = "from di_effect_tooling.repo.task_worktree.post_create.control import run_post_create_actions"
+forbidden_from = ["di_effect_tooling.repo.task_worktree.post_create"]
+
+[[contract]]
+symbol = "initialize_control_plane_runtime"
+canonical_import = "from di_effect_tooling.repo.task_worktree.post_create.commands import initialize_control_plane_runtime"
+forbidden_from = ["di_effect_tooling.repo.task_worktree.post_create"]

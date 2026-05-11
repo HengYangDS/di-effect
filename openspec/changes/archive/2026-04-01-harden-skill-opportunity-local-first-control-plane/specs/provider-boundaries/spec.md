@@ -43,6 +43,6 @@ metadata instead of hard-crashing local-first planning flows.
 - GIVEN a GitLab or YouTrack adapter cannot initialize its client or bootstrap provider state
 - WHEN task state loading runs
 - THEN it MUST return an empty task map
-- AND the metadata MUST include `state_error`, `state_error_category`, and provider context for
-  the failure
+- AND the metadata MUST include `state_error`, `state_error_category`, and provider context for the
+  failure
 - AND downstream sync planners MUST be able to continue in preview-safe mode

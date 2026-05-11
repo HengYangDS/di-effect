@@ -1,11 +1,12 @@
 ---
 name: openspec-archive-change
-description: Finalize an OpenSpec change through the official archive lifecycle and repo-local closeout wrapper. Use when a change is implemented and ready to move out of the active set.
+description: Finalize an OpenSpec change through the official archive lifecycle and repo-local archive-layout validation. Use when a change is implemented and ready to move out of the active set.
 ---
 
 # OpenSpec Archive Change
 
-Archive a completed change with official OpenSpec semantics first, then apply the repository's archive cleanup.
+Archive a completed change with official OpenSpec semantics first, then validate the repository's
+archive layout.
 
 ## Workflow
 
@@ -22,19 +23,31 @@ Archive a completed change with official OpenSpec semantics first, then apply th
 1. Decide whether spec updates should be applied during archive.
 
    - Default: archive without `--skip-specs` so official spec materialization runs.
-   - Use `--skip-specs` only when live specs are already synced or the change is doc, tooling, or workflow-only.
+   - Use `--skip-specs` only when live specs are already synced or the change is doc, tooling, or
+     workflow-only.
 
-1. Prefer the repo-local wrapper for closeout.
+1. Run the official archive command.
 
-   - Run `python -m scripts.maintenance.archive_openspec_change <slug> --yes`.
+   - Run `openspec archive <slug> --yes`, or `di-effect repo openspec official archive <slug> --yes`
+     when staying inside the repo command plane.
    - If step 3 requires it, add `--skip-specs`.
 
-1. Re-run the relevant validation or drill commands if the archive affects current-truth docs, taxonomy, or evidence.
+1. Validate the archive shape.
+
+   - Run `di-effect repo openspec archive-layout --check`.
+   - Re-run the relevant validation or drill commands if the archive affects current-truth docs,
+     taxonomy, or evidence.
 
 ---
 
 ## Guardrails
 
 - Do not manually move change folders; let official `openspec archive` own lifecycle transitions.
-- Do not use `--skip-specs` by default; it is a safety valve for already-materialized or non-spec changes.
-- Keep archive decisions evidence-based: if you skip spec sync, be able to point to the live spec updates or explain why no live spec update is required.
+- Do not refer to `di-effect repo openspec archive-change`; that wrapper is not a current command
+  surface.
+- Do not use `--skip-specs` by default; it is a safety valve for already-materialized or non-spec
+  changes.
+- Keep archive decisions evidence-based: if you skip spec sync, be able to point to the live spec
+  updates or explain why no live spec update is required.
+- Stop when `openspec status` says tasks or required artifacts remain incomplete; return to apply or
+  propose mode instead of archiving around the official lifecycle.

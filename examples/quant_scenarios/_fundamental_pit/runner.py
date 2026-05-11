@@ -10,15 +10,15 @@ from pathlib import Path
 from typing import Dict
 from typing import Optional
 
-from di_effect_data.data_map import build_data_map_snapshot
-from di_effect_data.io_runtime import run_pipeline_with_io
-from di_effect_data.ir.runtime import emit_pipeline_ir
-from di_effect_data.pipeline.plan import export_mermaid
-from di_effect_governance.assets import DataAssetRef
-from di_effect_governance.audit import build_audit_event
-from di_effect_governance.catalog import Catalog
-from di_effect_governance.catalog import CatalogEntry
-from di_effect_governance.openlineage import openlineage_run_event
+from di_effect_data.artifacts.snapshots.data_map import build_data_map_snapshot
+from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
+from di_effect_data.ir.execution.emit import emit_pipeline_ir
+from di_effect_data.pipeline.plan.render import export_mermaid
+from di_effect_governance.catalog.assets import DataAssetRef
+from di_effect_governance.catalog.core import Catalog
+from di_effect_governance.catalog.core import CatalogEntry
+from di_effect_governance.lineage.openlineage import openlineage_run_event
+from di_effect_governance.policy.audit import build_audit_event
 from examples.quant_scenarios._fundamental_pit.constants import DB_FILENAME
 from examples.quant_scenarios._fundamental_pit.constants import FACTOR_CSV_NAME
 from examples.quant_scenarios._fundamental_pit.constants import FACTOR_DDB_NAME
@@ -26,9 +26,9 @@ from examples.quant_scenarios._fundamental_pit.constants import ORDERS_CSV_NAME
 from examples.quant_scenarios._fundamental_pit.constants import OUTPUT_DIRNAME
 from examples.quant_scenarios._fundamental_pit.constants import PNL_JSON_NAME
 from examples.quant_scenarios._fundamental_pit.constants import RUN_ID
-from examples.quant_scenarios._fundamental_pit.io import _build_io_manager
 from examples.quant_scenarios._fundamental_pit.pipeline import build_a_share_fundamental_pit_poc
-from examples.quant_scenarios._fundamental_pit.sqlite import _bootstrap_sqlite
+from examples.quant_scenarios._fundamental_pit.runtime.io import _build_io_manager
+from examples.quant_scenarios._fundamental_pit.runtime.sqlite import _bootstrap_sqlite
 
 # ============================================================================
 # Public API

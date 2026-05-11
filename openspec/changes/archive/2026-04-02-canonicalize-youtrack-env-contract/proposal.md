@@ -56,8 +56,8 @@ None.
   provider status or runtime probes evaluate readiness; facet:lifecycle=runtime; facet:surface=cli;
   facet:execution=host; facet:authority=repo-local
 - `mcp-configuration-governance`: change=YouTrack MCP template rendering and generated shared
-  overlays MUST use the canonical repo-local YouTrack runtime values without duplicating
-  conflicting env-only transport configuration; facet:target=local-client,shared-overlay;
+  overlays MUST use the canonical repo-local YouTrack runtime values without duplicating conflicting
+  env-only transport configuration; facet:target=local-client,shared-overlay;
   facet:surface=template,catalog,projection
 
 If one work item spans multiple independent live capability invariants, split it into separate
@@ -71,16 +71,51 @@ changes or separately classified change units before implementation.
 
   - `.config/env/tools/.env.tools.example`
   - `.config/tooling/mcp/catalog.toml`
-  - `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/config.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/_config_template_env.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/template_contract.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.youtrack.shared.json`
-  - `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/env_contract.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/provider.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime_env.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime_probe.py`
-  - `scripts/maintenance/sync_tools_env_local.py`
-  - targeted unit tests under `tests/unit/di_effect_tooling/` and `tests/unit/scripts/`
+  - `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/config`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/_config_template_env.py
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/templating/template_contract.py
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.youtrack.shared.json
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime/env_contract.py
+    ```
+
+  - `packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime/provider.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime/runtime_env.py
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime/runtime_probe.py
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/commands/maintenance/services/tools_env.py
+    ```
+
+  - targeted package-owned regression tests under `tests/unit/di_effect_tooling/`
   - `tools/mcp/mcp.youtrack.shared.example.json`
 
 - Interfaces, migrations, or operational risks:

@@ -20,13 +20,14 @@
 ### Basic Dependency Injection
 
 - **Example ID**: `BASIC-DI-001`
-- **Document references**: [Quick Start Guide](../../architecture/framework-overview.md#quick-start-guide),
+- **Document references**:
+  [Quick Start Guide](../../architecture/framework-overview.md#quick-start-guide),
   [Core Type System Specification](../../architecture/type-system.md)
 
 ```python
 from typing import Dict, List
 from di_effect_core.runtime.di import di
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject, Param
 from di_effect_core.result.base import Result
 
@@ -77,13 +78,14 @@ result = injector.run(notify_user, user_id=123)
 ### Scope Management
 
 - **Example ID**: `SCOPE-001`
-- **Document references**: [Quick Start Guide](../../architecture/framework-overview.md#quick-start-guide),
+- **Document references**:
+  [Quick Start Guide](../../architecture/framework-overview.md#quick-start-guide),
   [Architecture Layers and Concurrency](../../architecture/architecture-layers.md)
 
 ```python
 from typing import List, Any
 from di_effect_core.runtime.di import di
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
@@ -146,11 +148,11 @@ result2 = injector.run(process_request)
 ### Circular Dependency Handling - Lazy
 
 - **Example ID**: `LAZY-001`
-- **Document references**: [Utility Implementations](../../architecture/implementation-reference/utility-implementations.md),
+- **Document references**: [Utility Implementations][ref-1],
   [Lifecycle and Diagnostics](../../architecture/lifecycle-and-diagnostics.md)
 
 ```python
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
@@ -325,3 +327,5 @@ This module contains the following Example IDs:
 ## Maintenance
 
 **Document owner**: DI+Effect framework team **Review cadence**: Required before every release
+
+[ref-1]: ../../architecture/implementation-reference/utility-implementations.md

@@ -1,4 +1,4 @@
-"""Tests for computation shared helpers."""
+"""Tests for computation marker contract helpers."""
 
 # ============================================================================
 # Imports
@@ -6,8 +6,7 @@
 
 import pytest
 
-from di_effect_core.computation._shared import _format_dependency_issue
-from di_effect_core.computation._shared import _normalize_marker_mode
+import di_effect_core.computation.marker_contracts as marker_contracts
 from di_effect_core.diagnostics.validation import issue
 
 # ============================================================================
@@ -15,21 +14,21 @@ from di_effect_core.diagnostics.validation import issue
 # ============================================================================
 
 
-def test_normalize_marker_mode_variants():
-    assert _normalize_marker_mode(True) == 'strict'
-    assert _normalize_marker_mode(False) == 'off'
-    assert _normalize_marker_mode('warn') == 'warn'
-    assert _normalize_marker_mode('warning') == 'warn'
-    assert _normalize_marker_mode('strict') == 'strict'
-    assert _normalize_marker_mode('off') == 'off'
-    assert _normalize_marker_mode('disabled') == 'off'
+def test_normalize_marker_mode_variants() -> None:
+    assert marker_contracts.normalize_marker_mode(True) == 'strict'
+    assert marker_contracts.normalize_marker_mode(False) == 'off'
+    assert marker_contracts.normalize_marker_mode('warn') == 'warn'
+    assert marker_contracts.normalize_marker_mode('warning') == 'warn'
+    assert marker_contracts.normalize_marker_mode('strict') == 'strict'
+    assert marker_contracts.normalize_marker_mode('off') == 'off'
+    assert marker_contracts.normalize_marker_mode('disabled') == 'off'
     with pytest.raises(ValueError):
-        _normalize_marker_mode('unknown')
+        marker_contracts.normalize_marker_mode('unknown')
     with pytest.raises(ValueError):
-        _normalize_marker_mode(123)
+        marker_contracts.normalize_marker_mode(123)
 
 
-def test_format_dependency_issue_without_hint():
+def test_format_dependency_issue_without_hint() -> None:
     issue_item = issue('Custom', code='CUSTOM')
-    formatted = _format_dependency_issue(issue_item)
+    formatted = marker_contracts._format_dependency_issue(issue_item)
     assert 'Fix:' not in formatted

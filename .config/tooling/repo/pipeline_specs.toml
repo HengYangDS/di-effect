@@ -22,79 +22,79 @@ ignored_issue_keys = ["edges.redundant"]
 # - mode: invocation mode (base_dir | base_dir_db_csv | no_args)
 [[spec_builders]]
 label = "multi_sink_poc"
-module = "examples.data_fusion.multi_sink"
+module = "examples.data_fusion._multi_sink.pipeline"
 callable = "build_multi_sink_poc"
 mode = "base_dir"
 
 [[spec_builders]]
 label = "object_store_to_db_poc"
-module = "examples.data_ingestion.hybrid_storage"
+module = "examples.data_ingestion._hybrid_storage.pipeline"
 callable = "build_object_store_to_db_poc"
 mode = "base_dir"
 
 [[spec_builders]]
 label = "db_to_object_store_poc"
-module = "examples.data_ingestion.hybrid_storage"
+module = "examples.data_ingestion._hybrid_storage.pipeline"
 callable = "build_db_to_object_store_poc"
 mode = "base_dir"
 
 [[spec_builders]]
 label = "rdbms_poc"
-module = "examples.data_ingestion.rdbms_connector"
+module = "examples.data_ingestion._rdbms_connector.pipeline"
 callable = "build_rdbms_poc"
 mode = "base_dir"
 
 [[spec_builders]]
 label = "multi_source_fusion_poc"
-module = "examples.data_fusion.multi_source_fusion"
+module = "examples.data_fusion._multi_source_fusion.pipeline"
 callable = "build_multi_source_poc"
 mode = "base_dir_db_csv"
 
 [[spec_builders]]
 label = "multi_source_pit_poc"
-module = "examples.data_fusion.multi_source_pit"
+module = "examples.data_fusion._multi_source_pit.pipeline"
 callable = "build_multi_source_pit_poc"
 mode = "base_dir"
 
 [[spec_builders]]
 label = "cdc_pit_poc"
-module = "examples.cdc_and_pit.cdc_to_pit"
+module = "examples.cdc_and_pit._cdc_to_pit.pipeline"
 callable = "build_cdc_pit_poc"
 mode = "base_dir"
 
 [[spec_builders]]
 label = "binlog_cdc_pit_poc"
-module = "examples.cdc_and_pit.binlog_realtime"
+module = "examples.cdc_and_pit._binlog_realtime.pipeline"
 callable = "build_binlog_cdc_poc"
 mode = "base_dir"
 
 [[spec_builders]]
 label = "quant_daily_airflow_pipeline"
-module = "examples.quant_scenarios._daily_factor_pipeline.airflow"
+module = "examples.quant_scenarios._daily_factor_pipeline._airflow.pipeline"
 callable = "_build_quant_daily_airflow_pipeline"
 mode = "no_args"
 
 [[spec_builders]]
 label = "stage1_monitoring_spec"
-module = "examples.advanced_production.monitoring"
+module = "examples.advanced_production._monitoring.pipeline"
 callable = "build_stage1_monitoring_spec"
 mode = "no_args"
 
 [[spec_builders]]
 label = "stage2_governance_spec"
-module = "examples.advanced_production.governance"
+module = "examples.advanced_production._governance.pipeline"
 callable = "build_stage2_governance_spec"
 mode = "no_args"
 
 [[spec_builders]]
 label = "stage3_streaming_spec"
-module = "examples.advanced_production.streaming"
+module = "examples.advanced_production._streaming.pipeline"
 callable = "build_stage3_streaming_spec"
 mode = "no_args"
 
 [[spec_builders]]
 label = "stage5_feature_store_spec"
-module = "examples.advanced_production.feature_store"
+module = "examples.advanced_production._feature_store.workflow.pipeline"
 callable = "build_stage5_feature_store_spec"
 mode = "no_args"
 

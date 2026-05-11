@@ -19,9 +19,8 @@ Date: 2026-04-14
 > **Boundary Statement**: This ADR defines the return semantics and error boundary for Injector.run;
 > it applies to [di-effect-core](../../../packages/di-effect-core/README.md).
 >
-> **Ops Note**: Result semantics are SSOT in
-> [ADR-023](adr-023-result-type-definition.md); framework exception hierarchy is defined in
-> [ADR-007](adr-007-exceptions-implementation.md).
+> **Ops Note**: Result semantics are SSOT in [ADR-023](adr-023-result-type-definition.md); framework
+> exception hierarchy is defined in [ADR-007](adr-007-exceptions-implementation.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -107,20 +106,16 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-1] for simple value
+  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Observability**: Exceptions and Result logs use safe encoding
-  ([ADR-011](adr-011-observability-strategy.md),
-  [ADR-023](adr-023-result-type-definition.md)).
+  ([ADR-011](adr-011-observability-strategy.md), [ADR-023](adr-023-result-type-definition.md)).
 
 **Continued**:
 
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
-- **Dependency reuse**: Prefer stdlib/backports and packages listed in [`pyproject.toml`](../../../pyproject.toml); avoid
-  bespoke wrappers.
+- **Dependency reuse**: Prefer stdlib/backports and packages listed in
+  [`pyproject.toml`](../../../pyproject.toml); avoid bespoke wrappers.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -222,8 +217,7 @@ boundary as Result failures.
 **Acceptance**: Implementation stage only.
 
 1. Injector.run never returns nested Result.
-1. Framework exceptions inherit from
-   [`di_effect_core.exceptions.Error`](../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py)
+1. Framework exceptions inherit from [`di_effect_core.exceptions.Error`][ref-3]
    ([ADR-007](adr-007-exceptions-implementation.md)).
 1. AsyncInjector.run returns Awaitable\[Result[E, T]\] with no nested Result.
 
@@ -256,7 +250,7 @@ boundary as Result failures.
 
 ```python
 from typing import Any
-from di_effect_core.exceptions.config import ConfigError
+from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_core.result.base import Result
 
 
@@ -273,8 +267,8 @@ def run(computation: Any, **overrides: Any) -> Any:
 
 ```python
 from typing import Any
-from di_effect_core.exceptions.missing import DependencyNotFoundError
-from di_effect_core.exceptions.config import ConfigError
+from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
+from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_core.result.base import Result
 
 
@@ -320,3 +314,7 @@ async def run_with_async_injector(injector: Any, computation: Any) -> Any:
 | 2.3     | 2026-02-28 | Doc maintenance: update Result import paths.    |
 | 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0     | 2026-01-21 | Initial return strategy                         |
+
+[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/foundation/base.py

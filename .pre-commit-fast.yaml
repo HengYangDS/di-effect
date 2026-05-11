@@ -58,12 +58,12 @@ repos:
   hooks:
   - id: taplo-format
     name: taplo-format
-    entry: python -m scripts.run.run_taplo_local format --taplo-config .config/lint/toml/taplo.toml
+    entry: di-effect repo check quality taplo format --taplo-config .config/lint/toml/taplo.toml
     language: system
     files: \.toml$
   - id: taplo-lint
     name: taplo-lint
-    entry: python -m scripts.run.run_taplo_local lint --taplo-config .config/lint/toml/taplo.toml
+    entry: di-effect repo check quality taplo lint --taplo-config .config/lint/toml/taplo.toml
     language: system
     files: \.toml$
 
@@ -88,66 +88,98 @@ repos:
   hooks:
   - id: check-execution-boundary
     name: Check execution boundary
-    entry: python -m scripts.checks.check_execution_boundary
+    entry: di-effect repo check boundaries execution
     language: system
     pass_filenames: false
-    files: ^(justfile|\.githooks/|scripts/run/run_ci_pipeline\.py|\.config/tooling/agents/git\.unattended\.toml|docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION\.md)
-  - id: check-repo-root-layout
+    files: ^(justfile|\.githooks/|packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control\.py|\.config/tooling/agents/git\.unattended\.toml|docs/guides/reference/autonomous-execution\.md)
+  - id: repo.check.layout.repo-root
     name: Check repo root layout
-    entry: python -m scripts.checks.check_repo_root_layout
+    entry: di-effect repo check layout repo-root
     language: system
     pass_filenames: false
     always_run: true
   - id: check-agent-guide-contract
     name: Check agent guide contract
-    entry: python -m scripts.checks.check_agent_guide_contract
+    entry: di-effect control-plane check guide
     language: system
     pass_filenames: false
-    files: ^(AGENTS\.md|rules/README\.md|rules/agents/.*\.md|\.config/tooling/repo/agent_guide_contract\.toml|scripts/checks/check_agent_guide_contract\.py|packages/di-effect-tooling/src/di_effect_tooling/repo/agent_guide_contract_policy\.py)$
-  - id: check-ini-syntax
-    name: Check INI syntax
-    entry: python -m scripts.checks.check_ini_syntax
+    files: ^(AGENTS\.md|rules/README\.md|rules/agents/.*\.md|\.config/tooling/repo/agent_guide_contract\.toml|packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/guidance/guide\.py|packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/governance/agent_guide\.py)$
+  - id: check-cli-config
+    name: Check CLI config wiring
+    entry: di-effect repo check cli config
     language: system
+    pass_filenames: false
     files: \.(ini|cfg)$
-  - id: check-module-layout
-    name: Check module layout (RUN-95)
-    entry: python -m scripts.checks.check_module_layout --changed-only
+  - id: normalize-module-layout
+    name: Normalize module layout (changed files)
+    entry: di-effect repo normalize module-layout --apply --changed-only
     language: system
     pass_filenames: false
     types: [python]
-  - id: check-public-private-alias-shims
-    name: Check public/private alias shims
-    entry: python -m scripts.checks.check_public_private_alias_shims
+  - id: check-governed-python
+    name: Check governed Python coverage
+    entry: di-effect repo check layout governed-python --changed-only
     language: system
     pass_filenames: false
+    types: [python]
+  - id: check-module-layout
+    name: Check module layout (RUN-95)
+    entry: di-effect repo check layout module-layout --changed-only --no-cache
+    language: system
+    pass_filenames: false
+    types: [python]
+  - id: check-public-api-registry
+    name: Check public API registry
+    entry: di-effect repo check governance public-api-registry
+    language: system
+    pass_filenames: false
+    files: ^(packages/|\.githooks/|\.config/tooling/repo/public_api_registry\.toml)
+  - id: check-exception-budget
+    name: Check exception budget growth
+    entry: di-effect repo check governance exception-budget --base HEAD
+    language: system
+    pass_filenames: false
+    files: ^(\.config/tooling/repo/.*(baseline|allowlist|exemption|exception|budget).*|resources/locks/.*baseline.*|docs/\.size_exemptions\.txt)
+  - id: check-public-private-alias-boundary
+    name: Check public/private alias boundary
+    entry: di-effect repo check governance public-private-alias-boundary
+    language: system
+    pass_filenames: false
+    types: [python]
+  - id: check-private-symbol-access
+    name: Check private symbol access
+    entry: di-effect repo check boundaries private-symbol-access --changed-only
+    language: system
+    pass_filenames: false
+    files: ^packages/
     types: [python]
   - id: deptry
     name: deptry dependency hygiene
-    entry: python -m scripts.run.run_deptry --changed-only
+    entry: di-effect repo check quality deptry --changed-only
     language: system
     pass_filenames: false
-    files: ^(packages/|\.config/tooling/repo/deptry\.toml|pyproject\.toml|scripts/run/run_deptry\.py|packages/di-effect-tooling/src/di_effect_tooling/repo/deptry_policy\.py)
+    files: ^(packages/|\.config/tooling/repo/deptry\.toml|pyproject\.toml|packages/di-effect-tooling/src/di_effect_tooling/lint/cli/deptry\.py|packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/quality/deptry\.py)
   - id: check-import-boundary-contracts
     name: Check import boundary contracts
-    entry: python -m scripts.checks.check_import_boundary_contracts
+    entry: di-effect repo check boundaries import-contracts
     language: system
     pass_filenames: false
-    files: ^(packages/|scripts/|tools/|tests/|examples/|\.config/tooling/repo/import_boundary_contracts\.toml|scripts/checks/check_import_boundary_contracts\.py|packages/di-effect-tooling/src/di_effect_tooling/repo/import_boundary_contracts_policy\.py)
+    files: ^(packages/|tools/|tests/|examples/|\.config/tooling/repo/import_boundary_contracts\.toml|packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/import_contracts\.py|packages/di-effect-tooling/src/di_effect_tooling/repo/policy/contracts/imports/boundary\.py)
   - id: check-json-rendering
     name: Check JSON rendering
-    entry: python -m scripts.checks.check_json_rendering --changed-only
+    entry: di-effect repo check quality json-rendering --changed-only
     language: system
     pass_filenames: false
     types: [python]
   - id: check-visibility-paths
     name: Check visibility boundaries (SSOT)
-    entry: python -m scripts.checks.check_visibility_paths --changed-only
+    entry: di-effect repo check boundaries private-imports --changed-only
     language: system
     pass_filenames: false
     types: [python]
   - id: check-spec-deltas
     name: Require spec delta for code changes
-    entry: python -m scripts.checks.check_spec_deltas
+    entry: di-effect repo openspec check spec-deltas
     language: system
     pass_filenames: false
-    files: ^(packages/|examples/|scripts/|tools/|tests/)
+    files: ^(packages/|examples/|tools/|tests/)

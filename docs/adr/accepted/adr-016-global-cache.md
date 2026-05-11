@@ -17,7 +17,8 @@ Date: 2026-04-14
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines optional cross-Injector caching; default Injector
-> isolation remains unchanged; it applies to [di-effect-core](../../../packages/di-effect-core/README.md).
+> isolation remains unchanged; it applies to
+> [di-effect-core](../../../packages/di-effect-core/README.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -101,11 +102,8 @@ This ADR defines which budgets apply.
 - **Dependency reuse**: Prefer `cachetools` (pyproject) for eviction strategies.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-1] for simple value
+  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 
 **Continued**:
@@ -116,21 +114,17 @@ This ADR defines which budgets apply.
 
 ## Decision
 
-**Selected Approach**: Provide an optional
-[`GlobalCache`](../../../packages/di-effect-core/src/di_effect_core/injector/global_cache.py),
-disabled by default.
+**Selected Approach**: Provide an optional [`GlobalCache`][ref-3], disabled by default.
 
 **Notes**:
 
 - GlobalCache is process-local; no cross-process sharing.
 - Cache keys must include version identifiers to avoid mixed-version instances.
 - Cache entries must include a scope identifier when used for scoped providers.
-- ScopedCache is always used by
-  [`ScopeManager`](../../../packages/di-effect-core/src/di_effect_core/scope/manager.py);
-  [`GlobalCache`](../../../packages/di-effect-core/src/di_effect_core/injector/global_cache.py)
-  is an optional overlay, not a replacement.
-- HybridCache (global + scoped) is optional and belongs in a performance extension (for example
-  [di-effect-core (dissolved)](../../../packages/di-effect-core/src/di_effect_core/runtime/resilience/__init__.py)), not core.
+- ScopedCache is always used by [`ScopeManager`][ref-4]; [`GlobalCache`][ref-5] is an optional
+  overlay, not a replacement.
+- HybridCache (global + scoped) is optional and belongs in adapter space
+  ([`di-effect-adapters`](../../../packages/di-effect-adapters/README.md)), not core.
 
 ---
 
@@ -279,3 +273,9 @@ Notes:
 | ------- | ---------- | ----------------------------------------------- |
 | 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0     | 2026-01-21 | Global cache proposal                           |
+
+[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/injector/global_cache.py
+[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/scope/manager.py
+[ref-5]: ../../../packages/di-effect-core/src/di_effect_core/injector/global_cache.py

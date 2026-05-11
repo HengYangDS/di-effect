@@ -29,9 +29,9 @@ from typing import Optional
 from typing import Set
 from typing import TypeVar
 
-import di_effect_compat.attrs as attrs
-from di_effect_core.collections.pmap import PMap
-from di_effect_core.collections.pmap import pmap
+import di_effect_compat.runtime.attrs as attrs
+from di_effect_compat.runtime.map_backend import MapBackend
+from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_core.types import E
 from di_effect_core.types import T
 
@@ -53,11 +53,11 @@ class Result(Generic[E, T]):
     """Result base type with tracing and audit metadata."""
 
     _sealed: ClassVar[bool] = False
-    tracing_context: PMap[str, object] = attrs.field(
-        factory=pmap, converter=pmap, kw_only=True
+    tracing_context: MapBackend[str, object] = attrs.field(
+        factory=map_backend, converter=map_backend, kw_only=True
     )
-    audit_metadata: PMap[str, object] = attrs.field(
-        factory=pmap, converter=pmap, kw_only=True
+    audit_metadata: MapBackend[str, object] = attrs.field(
+        factory=map_backend, converter=map_backend, kw_only=True
     )
 
     def is_success(self) -> bool:
@@ -106,10 +106,10 @@ from typing import Generic
 from typing import Optional
 from typing import Tuple
 
-import di_effect_compat.attrs as attrs
-from di_effect_compat.map_backend import MapBackend
-from di_effect_compat.map_backend import map_backend
-from di_effect_core.exceptions.contract import ContractError
+import di_effect_compat.runtime.attrs as attrs
+from di_effect_compat.runtime.map_backend import MapBackend
+from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.types import E

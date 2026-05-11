@@ -7,7 +7,7 @@ Date: 2026-04-14
 
 - **Status**: Active
 - **Last Updated**: 2026-03-31
-- **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit Envelope)](../ir-001-execution-plan.md)
+- **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit Envelope)][ref-1]
 
 ## Effort, Timeline, and Resourcing (Post Month 1)
 
@@ -63,6 +63,9 @@ Primary cost drivers:
 ## References
 
 - [ADR-037](../../../adr/accepted/adr-037-ir-foundation-and-audit-envelope.md)
-- [Data Platform - Spec/Plan/Runner
-  Architecture](../../../guides/data-platform/spec-plan-runner.md)
-- [IR Execution Architecture](../../../guides/data-platform/ir-execution-architecture.md)
+- [Data Platform - Spec/Plan/Runner Architecture][ref-2]
+- [IR Execution Architecture][ref-3]
+
+[ref-1]: ../../archive/ir-001-execution-plan.md
+[ref-2]: ../../../guides/data-platform/spec-plan-runner.md
+[ref-3]: ../../../guides/data-platform/ir-execution-architecture.md

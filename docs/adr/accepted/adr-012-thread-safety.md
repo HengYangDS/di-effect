@@ -17,7 +17,8 @@ Date: 2026-04-14
 - **Reference map**: [ADR Index](../adr-index.md)
 
 > **Boundary Statement**: This ADR defines thread-safety rules for core registries/scopes and
-> Injectors; user concurrency models are out of scope; it applies to [di-effect-core](../../../packages/di-effect-core/README.md).
+> Injectors; user concurrency models are out of scope; it applies to
+> [di-effect-core](../../../packages/di-effect-core/README.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -96,20 +97,18 @@ This ADR defines which budgets apply.
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use
-  [`di_effect_compat.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/attrs.py)
-  for simple value objects; no dataclasses
-  ([Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate)).
+- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-1] for simple value
+  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Dependency Policy**: Use stdlib locking primitives; avoid bespoke concurrency stacks.
-- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
+- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
+  bespoke frameworks.
 
 **Continued**:
 
 - **Backend consistency**: MapBackend selection is process-wide and must not vary across threads
   ([ADR-029](adr-029-mapbackend-strategy.md)).
-- **Scope binding**: Scope remains version-bound
-  ([ADR-001](adr-001-immutability.md), [ADR-005](adr-005-scope-abstraction.md)).
+- **Scope binding**: Scope remains version-bound ([ADR-001](adr-001-immutability.md),
+  [ADR-005](adr-005-scope-abstraction.md)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -117,15 +116,12 @@ This ADR defines which budgets apply.
 
 ## Decision
 
-**Selected Approach**: Provide an explicit
-[`ThreadSafeInjector`](../../../packages/di-effect-core/src/di_effect_core/injector/threading.py);
-default [`Injector`](../../../packages/di-effect-core/src/di_effect_core/injector/__init__.py)
-remains non-thread-safe.
+**Selected Approach**: Provide an explicit [`ThreadSafeInjector`][ref-3]; default
+[`Injector`][ref-4] remains non-thread-safe.
 
 **Notes**:
 
-- [`ThreadSafeInjector`](../../../packages/di-effect-core/src/di_effect_core/injector/threading.py)
-  must not allow mixed-version instances within a Scope.
+- [`ThreadSafeInjector`][ref-5] must not allow mixed-version instances within a Scope.
 
 ### Key Properties Coverage
 
@@ -145,7 +141,7 @@ remains non-thread-safe.
 
 ### Explicit ThreadSafeInjector - Selected
 
-- **Strengths**: Users opt in to safety when needed.
+- **Strengths**: Users opt in to safety when the relevant scope requires it.
 - **Constraints**: Requires user awareness and documentation.
 
 ---
@@ -231,7 +227,7 @@ threads.
 
 ```python
 from typing import Any
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 
 
 class ThreadSafeInjector(Injector):
@@ -250,7 +246,7 @@ Notes:
 ```python
 from typing import Any
 from threading import Lock
-from di_effect_compat.map_backend import MapBackend, map_backend
+from di_effect_compat.runtime.map_backend import MapBackend, map_backend
 
 
 class ScopeStore:
@@ -272,9 +268,7 @@ class ScopeStore:
 Notes:
 
 - Lock is only held on writes; reads remain lock-free.
-- This pattern relies on
-  [MapBackend](../../../packages/di-effect-compat/src/di_effect_compat/map_backend.py) semantics
-  ([ADR-029](adr-029-mapbackend-strategy.md)).
+- This pattern relies on [MapBackend][ref-6] semantics ([ADR-029](adr-029-mapbackend-strategy.md)).
 
 ---
 
@@ -284,3 +278,10 @@ Notes:
 | ------- | ---------- | ----------------------------------------------- |
 | 2.2     | 2026-01-26 | Centralize ADR budget targets in BENCHMARK_SPEC |
 | 1.0     | 2026-01-21 | Initial thread safety strategy                  |
+
+[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/threading.py
+[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
+[ref-5]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/threading.py
+[ref-6]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py

@@ -25,17 +25,18 @@ Current state: infrastructure ready, local build validated, deployment ready.
 
 ### Local Build Testing
 
-- [x] HTML build successful (`python -m sphinx -b html docs var/artifacts/docs/html`). Status:
-  Completed 2026-02-20 15:03. Output: 412 source files processed. Location:
-  `var/artifacts/docs/html/`.
+- [x] HTML build successful
+  (`di-effect docs build --builder html --output-dir var/artifacts/docs/html`). Status: Completed
+  2026-02-20 15:03. Output: 412 source files processed. Location: `var/artifacts/docs/html/`.
 - [x] Linkcheck validation passed
-  (`python -m sphinx -b linkcheck docs var/artifacts/docs/linkcheck`). Status: Completed 2026-02-20.
-  Result: no broken internal links. External issues: two dolphindb.com links (expected redirects).
+  (`di-effect docs build --builder linkcheck --output-dir var/artifacts/docs/linkcheck`). Status:
+  Completed 2026-02-20. Result: no broken internal links. External issues: two dolphindb.com links
+  (expected redirects).
 
 ### Configuration Files
 
-- [x] [`.readthedocs.yml`](../../.readthedocs.yml) exists and configured (Sphinx 7.x, Python 3.12, MyST parser, Mermaid
-  lexer).
+- [x] [`.readthedocs.yml`](../../.readthedocs.yml) exists and configured (Sphinx 7.x, Python 3.12,
+  MyST parser, Mermaid lexer).
 - [x] [`docs/conf.py`](../conf.py) configured (metadata, MyST, RTD theme, extensions).
 - [x] [`docs/index.rst`](../index.rst) exists (entry point + toctree).
 
@@ -53,11 +54,10 @@ Current state: infrastructure ready, local build validated, deployment ready.
 
 ### Account and Project Setup
 
-- [ ] Create ReadTheDocs account (if needed). URL:
+- [ ] Create ReadTheDocs account (if the relevant scope requires it). URL:
   [app.readthedocs.org](https://app.readthedocs.org/accounts/login/). Login via GitHub OAuth.
-- [ ] Import project. URL:
-  [app.readthedocs.org/dashboard/import](https://app.readthedocs.org/accounts/login/?next=/dashboard/import/).
-  Select the repository mirror or your fork, project name `di-effect`.
+- [ ] Import project. URL: [app.readthedocs.org/dashboard/import][ref-1]. Select the repository
+  mirror or your fork, project name `di-effect`.
 
 ### Project Configuration
 
@@ -76,9 +76,7 @@ Current state: infrastructure ready, local build validated, deployment ready.
 - [ ] Configure advanced settings (Admin -> Advanced Settings):
 
   - Python interpreter: CPython 3.x
-  - Requirements file:
-    [`.config/requirements/requirements-dev.txt`](../../.config/requirements/requirements-dev.txt)
-    (optional)
+  - Requirements file: [`.config/requirements/requirements-dev.txt`][ref-2] (optional)
   - Documentation type: Sphinx
   - Sphinx configuration file: [`docs/conf.py`](../conf.py)
 
@@ -171,7 +169,7 @@ Monthly:
 Quarterly:
 
 - [ ] Review documentation structure
-- [ ] Update the style guide if needed
+- [ ] Update the style guide if the relevant scope requires it
 - [ ] Refactor oversized documents
 
 ### Incident Response
@@ -179,13 +177,13 @@ Quarterly:
 Build failures:
 
 1. Check ReadTheDocs build log.
-1. Run local Sphinx build: `python -m sphinx -b html docs var/artifacts/docs/html`.
+1. Run local docs build: `di-effect docs build --builder html --output-dir var/artifacts/docs/html`.
 1. Fix identified issues.
 1. Push fix and verify rebuild succeeds.
 
 Broken links:
 
-1. Run linkcheck: `python -m scripts.lint.check_doc_links`.
+1. Run linkcheck: `di-effect docs check links`.
 1. Fix or update broken links.
 1. Re-run validation.
 1. Commit and push.
@@ -262,7 +260,7 @@ Nice-to-have (non-blocking):
 ReadTheDocs support:
 
 - Documentation: [docs.readthedocs.com](https://docs.readthedocs.com/platform/stable/)
-- Support: [ReadTheDocs support](https://docs.readthedocs.com/platform/latest/support.html)
+- Support: [ReadTheDocs support](https://docs.readthedocs.com/platform/stable/support.html)
 - Status: [status.readthedocs.io](https://status.readthedocs.io/en/latest/)
 
 Project contacts:
@@ -301,43 +299,43 @@ Automatic on every push to `master`:
 
 ```bash
 # HTML build
-python -m sphinx -b html docs var/artifacts/docs/html
+di-effect docs build --builder html --output-dir var/artifacts/docs/html
 
 # Link checking
-python -m sphinx -b linkcheck docs var/artifacts/docs/linkcheck
+di-effect docs build --builder linkcheck --output-dir var/artifacts/docs/linkcheck
 
 # Clean build (removes cache)
 rm -rf var/artifacts/docs/html var/artifacts/docs/.doctrees
-python -m sphinx -b html docs var/artifacts/docs/html
+di-effect docs build --builder html --output-dir var/artifacts/docs/html
 ```
 
 ### Quality Checks
 
 ```bash
 # Link validation (internal)
-python -m scripts.lint.check_doc_links
+di-effect docs check links
 
 # Size monitoring
-python -m scripts.checks.check_doc_size
+di-effect docs check quality doc-size
 
 # Format validation
-python -m scripts.checks.check_doc_format
+di-effect docs check content doc-format
 
 # Metrics generation
-python -m scripts.checks.check_doc_metrics
+di-effect docs check quality doc-metrics
 ```
 
 ### Maintenance
 
 ```bash
 # Canonical markdown formatting (single writer)
-python -m scripts.run.run_markdown_format --include-ssot
+di-effect docs format markdown --include-ssot
 
 # Add missing dates
-python -m scripts.maintenance.add_doc_dates
+di-effect docs add-dates
 
 # Full policy gate (all SSOT checks)
-python -m scripts.run.run_policy
+di-effect policy run
 ```
 
 ---
@@ -370,3 +368,6 @@ Common issues and fixes:
 - **Prepared by**: Documentation Optimization Team
 - **Status**: Ready for Deployment
 - **Next**: Execute ReadTheDocs setup (see "ReadTheDocs Setup")
+
+[ref-1]: https://app.readthedocs.org/accounts/login/?next=/dashboard/import/
+[ref-2]: ../../.config/requirements/requirements-dev.txt

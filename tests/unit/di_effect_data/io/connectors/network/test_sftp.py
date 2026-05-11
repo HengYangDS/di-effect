@@ -1,0 +1,113 @@
+"""Tests for SFTP connectors."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from io import BytesIO
+from typing import Dict
+
+import pytest
+
+from di_effect_data.io.connectors.network.sftp.io import read_sftp_object
+from di_effect_data.io.connectors.network.sftp.io import write_sftp_object
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+class _MemoryHandle:
+    def __init__(self, store: Dict[str, bytes], path: str, mode: str) -> None:
+        self._store = store
+        self._path = path
+        self._mode = mode
+        self._buffer = BytesIO(store.get(path, b'') if 'r' in mode else b'')
+
+    def __enter__(self) -> '_MemoryHandle':
+        return self
+
+    def __exit__(self, exc_type: object, exc: object, tb: object) -> bool:
+        if 'w' in self._mode:
+            self._store[self._path] = self._buffer.getvalue()
+        return False
+
+    def read(self) -> bytes:
+        return self._buffer.getvalue()
+
+    def write(self, payload: bytes) -> int:
+        return self._buffer.write(payload)
+
+
+class _FakeSftpClient:
+    def __init__(self) -> None:
+        self.store: Dict[str, bytes] = {}
+        self.closed = False
+
+    def open(self, path: str, mode: str) -> _MemoryHandle:
+        return _MemoryHandle(self.store, path, mode)
+
+    def close(self) -> None:
+        self.closed = True
+
+
+class _FakeTransport:
+    last_instance = None
+
+    def __init__(self, endpoint: object) -> None:
+        self.endpoint = endpoint
+        self.connected = []
+        self.closed = False
+        _FakeTransport.last_instance = self
+
+    def connect(self, **kwargs: object) -> None:
+        self.connected.append(kwargs)
+
+    def close(self) -> None:
+        self.closed = True
+
+
+class _FakeParamiko:
+    client = _FakeSftpClient()
+    Transport = _FakeTransport
+
+    class SFTPClient:
+        @staticmethod
+        def from_transport(_transport: object) -> _FakeSftpClient:
+            return _FakeParamiko.client
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_sftp_roundtrip_with_explicit_client() -> None:
+    client = _FakeSftpClient()
+    written = write_sftp_object('sftp://localhost/path/file.txt', b'hello', client=client)
+    data = read_sftp_object('sftp://localhost/path/file.txt', client=client)
+
+    assert written == 5
+    assert data == b'hello'
+    assert client.closed
+
+
+def test_sftp_resolves_paramiko_transport() -> None:
+    _FakeParamiko.client = _FakeSftpClient()
+    _FakeParamiko.client.store['orders.csv'] = b'id\n1\n'
+
+    data = read_sftp_object(
+        'sftp://user:pass@example.com:2222/orders.csv',
+        paramiko_module=_FakeParamiko,
+    )
+
+    assert data == b'id\n1\n'
+    transport = _FakeTransport.last_instance
+    assert transport.endpoint == ('example.com', 2222)
+    assert transport.connected == [{'username': 'user', 'password': 'pass'}]
+    assert transport.closed
+
+
+def test_sftp_rejects_non_sftp_uri() -> None:
+    with pytest.raises(ValueError, match='sftp://'):
+        read_sftp_object('ftp://example.com/file.txt', client=_FakeSftpClient())

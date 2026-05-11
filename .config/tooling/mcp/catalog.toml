@@ -243,25 +243,10 @@ GITHUB_PERSONAL_ACCESS_TOKEN = "${GITHUB_PERSONAL_ACCESS_TOKEN}"
 description = "Official GitHub MCP server (optional, for external GitHub workflows)."
 priority = "P2"
 
-[servers.youtrack]
-command = "npx"
-args = [
-  "-y",
-  "mcp-remote@0.1.38",
-  "${YOUTRACK_MCP_URL}",
-  "--allow-http",
-  "--header",
-  "Authorization:${YOUTRACK_MCP_AUTH_HEADER}",
-]
-
-[servers.youtrack._meta]
-description = "YouTrack MCP integration for issues, projects, users, groups, and time tracking."
-priority = "P1"
-
 [components.shared_core]
 resource = "mcp.shared.json"
 description = "Core shared MCP servers."
-comment = "Shared MCP config overlay for common tools (merge via di_effect_tooling.mcp install)."
+comment = "Shared MCP config overlay for common tools (merge through governed workspace MCP profile sync)."
 
 [components.shared_core.exports.filesystem]
 server = "filesystem"
@@ -360,11 +345,3 @@ server = "gitlab"
 
 [components.gitlab_shared.exports.github-official]
 server = "github-official"
-
-[components.youtrack_shared]
-resource = "mcp.youtrack.shared.json"
-description = "YouTrack issue lifecycle integration."
-comment = "YouTrack overlay additions for local project coordination and role-based multi-agent workflows."
-
-[components.youtrack_shared.exports.youtrack]
-server = "youtrack"

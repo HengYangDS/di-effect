@@ -3,9 +3,9 @@
 # ============================================================================
 
 [meta]
-version = 1
+version = 2
 owner = "architecture-committee"
-updated = "2026-03-31"
+updated = "2026-04-17"
 
 [root]
 artifacts = [
@@ -29,6 +29,7 @@ artifacts = [
   "allure-results",
   "allure-report",
   "artifacts",
+  "uv.lock",
 ]
 globs = [".coverage.*"]
 sqlite_globs = ["*.db", "*.db-shm", "*.db-wal", "*.db-journal"]

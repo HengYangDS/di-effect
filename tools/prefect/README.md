@@ -9,15 +9,18 @@ Registry posture: `extended` tier, `manual` proof lane, opt-in only.
 ## Files
 
 - Compose: [`docker-compose.prefect.yml`](docker-compose.prefect.yml)
-- Example flow: [`flows/quant_daily_flow.py`](flows/quant_daily_flow.py)
-- Helper scripts: [`scripts/run_prefect_server.sh`](scripts/run_prefect_server.sh), [`scripts/run_prefect_worker.sh`](scripts/run_prefect_worker.sh)
+- Flow owner:
+  `../../packages/di-effect-tooling/src/di_effect_tooling/tools/prefect/workflows`
+    `quant_daily/flow.py`
+    ([source][ref-1])
+- Container runtime commands: `di-effect tools prefect server`, `di-effect tools prefect worker`
 
 ---
 
 ## Start
 
 ```bash
-docker compose --env-file .config/env/tools/.env.tools.local -f tools/prefect/docker-compose.prefect.yml up -d
+di-effect tools stacks up prefect
 ```
 
 ---
@@ -25,7 +28,13 @@ docker compose --env-file .config/env/tools/.env.tools.local -f tools/prefect/do
 ## Stop
 
 ```bash
-docker compose --env-file .config/env/tools/.env.tools.local -f tools/prefect/docker-compose.prefect.yml down
+di-effect tools stacks down prefect
+```
+
+Run quant-daily projection:
+
+```bash
+di-effect tools prefect quant-daily run
 ```
 
 ---
@@ -38,4 +47,11 @@ docker compose --env-file .config/env/tools/.env.tools.local -f tools/prefect/do
 
 ## Notes
 
-- Use this stack for Prefect-specific validation only; it is not part of the default repository proof lane.
+- Use this stack for Prefect-specific validation only; it is not part of the default repository
+  proof lane.
+- Prefect flow surfaces are package-owned under `di_effect_tooling.tools.prefect.workflows`;
+  `tools/prefect/` owns only stack/runtime files, not Python forwarding shims.
+- Command behavior lives under `di_effect_tooling.tools.prefect.workflows.quant_daily`; no Python
+  command or forwarding shim is kept under `tools/prefect/`.
+
+[ref-1]: ../../packages/di-effect-tooling/src/di_effect_tooling/tools/prefect/workflows/quant_daily/flow.py

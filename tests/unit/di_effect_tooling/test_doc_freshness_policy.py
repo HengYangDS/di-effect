@@ -5,22 +5,25 @@
 # ============================================================================
 
 import importlib
+from pathlib import Path
 
-import di_effect_tooling.repo.doc_freshness_policy as doc_freshness_policy
-from di_effect_stdlib.config.loaders.files import write_toml_mapping
+import pytest
+
+import di_effect_tooling.repo.docs.quality.freshness as doc_freshness_policy
+from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_defaults_are_loaded():
+def test_defaults_are_loaded() -> None:
     assert doc_freshness_policy.DOC_FRESHNESS_DEFAULT_GOVERNANCE_CONFIG.startswith('.config/')
     assert doc_freshness_policy.DOC_FRESHNESS_DEFAULT_CHANGED_ONLY is True
     assert doc_freshness_policy.DOC_FRESHNESS_DATE_PREFIX_LEN == 10
 
 
-def test_policy_can_load_external_toml(monkeypatch, tmp_path):
+def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     policy_path = tmp_path / 'doc_freshness.toml'
     write_toml_mapping(
         policy_path,

@@ -6,12 +6,12 @@
 
 from typing import Dict
 
-from di_effect_data.pipeline.plan import export_mermaid
+from di_effect_data.pipeline.plan.render import export_mermaid
 from examples.quant_scenarios._daily_factor_pipeline._e2e.state import _E2EPayloadParts
 from examples.quant_scenarios._daily_factor_pipeline._e2e.state import _E2ERunState
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -42,7 +42,7 @@ def _build_e2e_payload(*, state: _E2ERunState, parts: _E2EPayloadParts) -> Dict[
             'quality_factor': (state.base_dir / 'quality_factor.json').exists(),
         },
         'airflow_export': dict(parts.airflow_payload),
-        'script_registry': dict(parts.script_registry_info),
+        'code_artifacts': dict(parts.code_artifacts_info),
         'dolphindb': {'enabled': state.ddb_enabled, 'error': parts.ddb_error},
         'artifacts_dir': str(state.base_dir),
     }

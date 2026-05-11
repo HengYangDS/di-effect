@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
-from di_effect_data.pipeline.spec import PipelineSpec
-from di_effect_data.pipeline.steps import pipeline
+from di_effect_data.pipeline.dsl.steps import pipeline
+from di_effect_data.pipeline.spec.core import PipelineSpec
 from examples.advanced_production._streaming.constants import DATASET_ID
 from examples.advanced_production._streaming.constants import DEFAULT_TRADE_DATE
 from examples.advanced_production._streaming.constants import FREQUENCY

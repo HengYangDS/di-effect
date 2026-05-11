@@ -42,7 +42,6 @@ required_subject_ids = [
   "repo.runtime",
   "repo.collaboration",
   "repo.proof",
-  "repo.reflection",
   "repo.capability",
 ]
 
@@ -65,15 +64,15 @@ invariant = "Asset identity remains typed and path-independent."
 earliest_stage = "edit"
 construction_sets = []
 blocking_proof_sets = [
-  "kernel-bootstrap-validate",
+  "principle-registry-validate",
   "mcp-render-contract",
   "resource-schema",
 ]
 full_proof_sets = ["policy-full"]
-telemetry_keys = ["claim_resolution_default_count", "typed_asset_drift_count"]
+telemetry_keys = ["contract_resolution_default_count", "typed_asset_drift_count"]
 exception_policy = "central_registry_only"
 implementation_mode = "custom"
-tool_backends = ["governance-kernel"]
+tool_backends = ["governance-policy"]
 
 [[principle]]
 id = "ownership-invariant"
@@ -94,14 +93,14 @@ invariant = "Each governed subject has exactly one canonical owner surface and o
 earliest_stage = "edit"
 construction_sets = []
 blocking_proof_sets = [
-  "kernel-bootstrap-validate",
+  "principle-coverage-validate",
   "work-tracking-static",
 ]
 full_proof_sets = ["policy-full"]
 telemetry_keys = ["multi_owner_surface_count", "exception_owner_mismatch_count"]
 exception_policy = "central_registry_only"
 implementation_mode = "custom"
-tool_backends = ["governance-kernel"]
+tool_backends = ["governance-policy"]
 
 [[principle]]
 id = "projection-invariant"
@@ -116,13 +115,11 @@ governed_subject_ids = [
   "repo.policy",
   "repo.mcp",
   "repo.proof",
-  "repo.reflection",
 ]
 invariant = "Derived or subordinate surfaces remain disposable and must never become owner truth."
 earliest_stage = "commit"
 construction_sets = ["construct-doc-surface", "construct-mcp-profile"]
 blocking_proof_sets = [
-  "kernel-bootstrap-validate",
   "doc-registry-sync",
   "mcp-render-contract",
 ]
@@ -130,7 +127,7 @@ full_proof_sets = ["policy-full"]
 telemetry_keys = ["manual_projection_count", "projection_drift_count"]
 exception_policy = "central_registry_only"
 implementation_mode = "mixed"
-tool_backends = ["governance-kernel", "docs-generator"]
+tool_backends = ["governance-policy", "docs-generator"]
 
 [[principle]]
 id = "function-preservation"
@@ -153,7 +150,7 @@ full_proof_sets = ["policy-full"]
 telemetry_keys = ["undocumented_behavior_delta_count", "feature_regression_escape_count"]
 exception_policy = "central_registry_only"
 implementation_mode = "mixed"
-tool_backends = ["pytest", "governance-kernel"]
+tool_backends = ["pytest", "governance-policy"]
 
 [[principle]]
 id = "structural-compression"
@@ -176,7 +173,7 @@ full_proof_sets = ["policy-full"]
 telemetry_keys = ["soft_split_trigger_count", "cross_module_change_span_count"]
 exception_policy = "central_registry_only"
 implementation_mode = "mixed"
-tool_backends = ["import-linter", "governance-kernel"]
+tool_backends = ["import-linter", "governance-policy"]
 
 [[principle]]
 id = "explicit-contracts"
@@ -204,7 +201,7 @@ full_proof_sets = ["policy-full"]
 telemetry_keys = ["implicit_boundary_violation_count", "error_channel_escape_count"]
 exception_policy = "central_registry_only"
 implementation_mode = "mixed"
-tool_backends = ["mypy", "governance-kernel"]
+tool_backends = ["mypy", "governance-policy"]
 
 [[principle]]
 id = "proof-first-quality"
@@ -219,7 +216,7 @@ governed_subject_ids = [
   "repo.capability",
   "repo.collaboration",
 ]
-invariant = "Quality claims require executable proof before merge, not post-hoc assertion."
+invariant = "Quality contracts require executable proof before merge, not post-hoc assertion."
 earliest_stage = "commit"
 construction_sets = []
 blocking_proof_sets = ["spec-deltas", "doc-fast", "type-fast"]
@@ -227,7 +224,7 @@ full_proof_sets = ["policy-full"]
 telemetry_keys = ["changed_line_coverage_regression_count", "late_test_escape_count"]
 exception_policy = "central_registry_only"
 implementation_mode = "mixed"
-tool_backends = ["pytest", "diff-coverage", "governance-kernel"]
+tool_backends = ["pytest", "diff-coverage", "governance-policy"]
 
 [[principle]]
 id = "evidence-first-optimization"
@@ -240,7 +237,6 @@ truth_refs = [
 governed_subject_ids = [
   "repo.capability",
   "repo.proof",
-  "repo.reflection",
   "repo.runtime",
 ]
 invariant = "Optimization must be triggered by evidence, budgets, or regressions."
@@ -251,7 +247,7 @@ full_proof_sets = ["policy-full"]
 telemetry_keys = ["performance_budget_violation_count", "performance_regression_escape_count"]
 exception_policy = "central_registry_only"
 implementation_mode = "mixed"
-tool_backends = ["pytest-benchmark", "governance-kernel"]
+tool_backends = ["pytest-benchmark", "governance-policy"]
 
 [[principle]]
 id = "semantic-fidelity"
@@ -271,10 +267,10 @@ earliest_stage = "commit"
 construction_sets = ["construct-doc-surface"]
 blocking_proof_sets = ["doc-fast", "agent-backend-contract"]
 full_proof_sets = ["policy-full"]
-telemetry_keys = ["legacy_term_escape_count", "semantic_review_override_count"]
+telemetry_keys = ["retired_term_escape_count", "semantic_review_override_count"]
 exception_policy = "central_registry_only"
 implementation_mode = "mixed"
-tool_backends = ["vale", "governance-kernel"]
+tool_backends = ["vale", "governance-policy"]
 
 [[principle]]
 id = "tool-first"
@@ -308,7 +304,7 @@ kind = "governance"
 owner = "architecture-committee"
 truth_refs = [
   "system/tao.md",
-  "system/pivots.toml",
+  "system/routing.toml",
 ]
 governed_subject_ids = [
   "repo.kernel",
@@ -318,11 +314,11 @@ invariant = "Every exception is explicit, bounded, owned, justified, and expirin
 earliest_stage = "commit"
 construction_sets = []
 blocking_proof_sets = [
-  "kernel-bootstrap-validate",
+  "principle-registry-validate",
   "principle-coverage-validate",
 ]
 full_proof_sets = ["policy-full"]
 telemetry_keys = ["expired_exception_count", "out_of_band_waiver_attempt_count"]
 exception_policy = "central_registry_only"
 implementation_mode = "custom"
-tool_backends = ["governance-kernel"]
+tool_backends = ["governance-policy"]

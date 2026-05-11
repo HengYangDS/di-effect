@@ -8,18 +8,18 @@ from pathlib import Path
 from typing import Dict
 from typing import Mapping
 
-from di_effect_data.io_spec.dolphindb import dolphindb_sink
-from di_effect_data.io_spec.files import file_sink
-from di_effect_data.io_spec.rdbms import rdbms_source
-from di_effect_data.metadata_keys import RESOURCE_URI as RESOURCE_URI_KEY
-from di_effect_data.metadata_keys import SQL_DIALECT as SQL_DIALECT_KEY
-from di_effect_data.pipeline.steps import extract_step
+from di_effect_adapters.database.sql.keys import SQL_DIALECT as SQL_DIALECT_KEY
+from di_effect_data.io.spec.database.dolphindb.sink import dolphindb_sink
+from di_effect_data.io.spec.database.rdbms.source import rdbms_source
+from di_effect_data.io.spec.file import file_sink
+from di_effect_data.metadata.keys.resource import RESOURCE_URI as RESOURCE_URI_KEY
+from di_effect_data.pipeline.dsl.steps import extract_step
 from examples.quant_scenarios._daily_factor_pipeline.constants import CHECKPOINT_KEY
 from examples.quant_scenarios._daily_factor_pipeline.constants import SQL_RESOURCE_URI
 from examples.quant_scenarios._daily_factor_pipeline.constants import TABLE_NAME
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -81,7 +81,9 @@ def _build_quant_daily_sinks(checkpoint_path: Path) -> Dict[str, object]:
     }
 
 
-def _build_quant_daily_extract_step(source_mysql: Mapping[str, object], checkpoint_path: Path):
+def _build_quant_daily_extract_step(
+    source_mysql: Mapping[str, object], checkpoint_path: Path
+) -> object:
     """Build quant daily extract step."""
     return extract_step(
         name='extract_mysql_snapshot',

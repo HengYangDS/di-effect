@@ -40,14 +40,14 @@ DolphinDB and CSV sinks.
 
 ## PoC DSL (Multi-Source Fusion)
 
-File: [`examples/data_fusion/multi_source_fusion.py`](../../../../examples/data_fusion/multi_source_fusion.py)
+File: [`examples/data_fusion/multi_source_fusion.py`][ref-1]
 
 ```python
-from di_effect_data.io_spec.dolphindb import dolphindb_sink
-from di_effect_data.io_spec.files import file_sink, file_source
-from di_effect_data.io_spec.rdbms import rdbms_source
-from di_effect_data.metadata_keys import SQL_DIALECT
-from di_effect_data.pipeline.steps import extract_step, load_step, pipeline, step
+from di_effect_data.io.spec.database.dolphindb.sink import dolphindb_sink
+from di_effect_data.io.spec.file import file_sink, file_source
+from di_effect_data.io.spec.database.rdbms.source import rdbms_source
+from di_effect_adapters.database.sql.keys import SQL_DIALECT
+from di_effect_data.pipeline.dsl.steps import extract_step, load_step, pipeline, step
 
 
 @step(inputs=("bars_rdbms", "bars_csv"), outputs=("bars_fused",))
@@ -101,20 +101,24 @@ spec = (
 
 Run:
 
-Canonical example runner: [RUN-80](../../reference/runbook-registry.md) with module
-`examples.data_fusion.multi_source_fusion`.
+Canonical example runner: [RUN-21](../../reference/runbook-registry.md).
 
-```text
-RUN-80 examples.data_fusion.multi_source_fusion
+```bash
+di-effect repo workflow data-platform examples
 ```
 
 Low-code runner:
 
 ```python
-from di_effect_data.io_runtime import IOManager, run_pipeline_with_io
-from di_effect_dataeng.io_connectors.registry import register_dolphindb_io
-from di_effect_dataeng.io_connectors.registry import register_file_io
-from di_effect_dataeng.io_connectors.registry import register_rdbms_io
+from di_effect_data.io.runtime.manager import IOManager
+from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
+from di_effect_data.io.connectors.registration.database.dolphindb import (
+    register_dolphindb_io,
+)
+from di_effect_data.io.connectors.registration.filesystem.local import register_file_io
+from di_effect_data.io.connectors.registration.database.rdbms.register import (
+    register_rdbms_io,
+)
 
 io_manager = IOManager()
 register_rdbms_io(io_manager)
@@ -137,7 +141,11 @@ run_pipeline_with_io(spec, io_manager)
 
 ## Evidence Bundle
 
-- Example file: [`examples/data_fusion/multi_source_fusion.py`](../../../../examples/data_fusion/multi_source_fusion.py)
-- Smoke test:
-  [`tests/integration/data_platform/test_data_platform_examples.py::test_multi_source_fusion_example`](../../../../tests/integration/data_platform/test_data_platform_examples.py)
+- Example file: [`examples/data_fusion/multi_source_fusion.py`][ref-2]
+- Smoke test: `tests/integration/data_platform`
+  `test_data_platform_examples.py::test_multi_source_fusion_example` ([source][ref-3])
 - When DolphinDB is enabled, include `plugin_inventory.json` and `connector_versions.json`.
+
+[ref-1]: ../../../../examples/data_fusion/multi_source_fusion.py
+[ref-2]: ../../../../examples/data_fusion/multi_source_fusion.py
+[ref-3]: ../../../../tests/integration/data_platform/test_data_platform_examples.py

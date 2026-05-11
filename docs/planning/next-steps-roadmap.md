@@ -66,7 +66,7 @@ git add README.md onboarding/contributing.md docs/onboarding/contributing.md
 git commit -m "docs: Update root documentation and contributing guides"
 
 # Commit 5: Source code documentation
-git add packages/ tests/ scripts/
+git add packages/ tests/
 git commit -m "docs: Update inline documentation and docstrings"
 ```
 
@@ -83,8 +83,7 @@ Tasks:
 
 ### Priority 3: Documentation Style Guide
 
-Deliverable: [`docs/guides/reference/documentation-style-guide.md`](../guides/reference/documentation-style-guide.md)
-covering:
+Deliverable: [`docs/guides/reference/documentation-style-guide.md`][ref-1] covering:
 
 - Heading hierarchy standards
 - List indentation rules (2-space standard)
@@ -327,3 +326,5 @@ Status: ready to proceed with the next phase.
 | 1.0     | 2026-02-20 | Initial roadmap creation              |
 
 Prepared by: Documentation Optimization Team. Review by: Architecture Committee. Approval: pending.
+
+[ref-1]: ../guides/reference/documentation-style-guide.md

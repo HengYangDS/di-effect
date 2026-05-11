@@ -29,10 +29,8 @@ An earlier selection was recorded before the current toolchain contract stabiliz
 
 ## Decision
 
-This decision is superseded by
-[DEC-008: OpenSpec-Only SDD Toolchain](../accepted/dec-008-openspec-only-sdd-toolchain.md).
-Active workflows must follow the current
-[spec workflow](../../guides/reference/spec-workflow.md).
+This decision is superseded by [DEC-008: OpenSpec-Only SDD Toolchain][ref-1]. Active workflows must
+follow the current [spec workflow](../../guides/reference/spec-workflow.md).
 
 ---
 
@@ -46,6 +44,8 @@ Active workflows must follow the current
 
 ## Evidence
 
-- Superseded by:
-  [DEC-008: OpenSpec-Only SDD Toolchain](../accepted/dec-008-openspec-only-sdd-toolchain.md)
+- Superseded by: [DEC-008: OpenSpec-Only SDD Toolchain][ref-2]
 - Current workflow: [Spec Workflow](../../guides/reference/spec-workflow.md)
+
+[ref-1]: ../accepted/dec-008-openspec-only-sdd-toolchain.md
+[ref-2]: ../accepted/dec-008-openspec-only-sdd-toolchain.md

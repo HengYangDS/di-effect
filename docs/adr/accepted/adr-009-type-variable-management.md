@@ -75,10 +75,9 @@ composable, and stable across modules under Python 3.6-3.13?
 ### Functional Requirements
 
 - **SSOT registry**: Core TypeVars are defined once in the registry; core modules import them
-  directly (no local redefinitions or renamed re-exports).
-- **Single import path**: Core and user code import TypeVars from
-  [`di_effect_core.types`](../../../packages/di-effect-core/src/di_effect_core/types.py); the
-  package root does not re-export them.
+  directly (no local redefinitions or renamed forwarding aliases).
+- **Single import path**: Core and user code import TypeVars from [`di_effect_core.types`][ref-1];
+  the package root does not provide forwarding aliases for them.
 - **Naming discipline**: Public APIs use T/U/V (values) and E/F (errors); A/B are reserved for
   theory only.
 - **Variance discipline**: TypeVars that appear in both positive and negative positions remain
@@ -119,17 +118,16 @@ This ADR defines which budgets apply.
   [tox.ini](../../../tox.ini)).
 - **Backports**: `typing_extensions` is the only allowed typing backport; runtime backports are
   handled in [ADR-008](adr-008-backports-integration.md).
-- **Project Standard**: Follow
-  [Guidelines: Context + Rationale (Docs
-  Mirror)](../../../rules/guidelines/context_rationale.md#type-system); no PEP 695
+- **Project Standard**: Follow [Guidelines: Context + Rationale (Docs Mirror)][ref-2]; no PEP 695
   syntax; use classic TypeVar.
 - **Dependency Policy**: Restrict typing dependencies to `typing_extensions`; avoid extra typing
   libraries in core.
-- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid bespoke frameworks.
-- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml)
-  and lock files; older versions may be pinned while newer versions use compatible ranges.
-- **SSOT**: Compatibility and dependency policy are defined in [`tox.ini`](../../../tox.ini) and [`pyproject.toml`](../../../pyproject.toml); this
-  ADR only references them.
+- **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
+  bespoke frameworks.
+- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and
+  lock files; older versions may be pinned while newer versions use compatible ranges.
+- **SSOT**: Compatibility and dependency policy are defined in [`tox.ini`](../../../tox.ini) and
+  [`pyproject.toml`](../../../pyproject.toml); this ADR only references them.
 
 ---
 
@@ -281,7 +279,8 @@ TypeVars but cannot shadow core names.
 ## References
 
 - **[ADR-008](adr-008-backports-integration.md)**: Runtime backports (out of scope here)
-- **[ADR-023](adr-023-result-type-definition.md)**: Result type definition depends on this TypeVar policy
+- **[ADR-023](adr-023-result-type-definition.md)**: Result type definition depends on this TypeVar
+  policy
 - PEP 483: The Theory of Type Hints
 - PEP 484: Type Hints
 - typing_extensions documentation
@@ -367,7 +366,7 @@ not the registry definition.
 | Error (current)         | E                  | Primary error type (bound to Exception in core)                       |
 | Error (mapped)          | F                  | Use for map_error or error transforms                                 |
 | Contravariant inputs    | T_contra, E_contra | Callback inputs only; `E_contra` bound to Exception                   |
-| Read-only views         | T_co, E_co         | Local Protocols only; do not re-export                                |
+| Read-only views         | T_co, E_co         | Local Protocols only; keep local, no forwarding alias                 |
 | Theory-only symbols     | A, B               | Laws/proofs only; never in public API                                 |
 
 ---
@@ -379,3 +378,6 @@ not the registry definition.
 | 3.6     | 2026-02-28 | Doc maintenance: update Result import paths.            |
 | 3.5     | 2026-01-26 | Clarify R as dependency/context (remove Reader wording) |
 | 1.0     | 2026-01-21 | Initial policy draft                                    |
+
+[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/types.py
+[ref-2]: ../../../rules/guidelines/context_rationale.md#type-system

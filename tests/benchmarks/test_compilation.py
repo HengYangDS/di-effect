@@ -13,7 +13,7 @@ Target: 3x speedup (baseline: naive, optimized: plan cache)
 import pytest
 
 from di_effect_core.injector.config import DIConfig
-from di_effect_core.injector import Injector
+from di_effect_core.injector.variants.core import Injector
 
 # ============================================================================
 # Tests
@@ -21,14 +21,14 @@ from di_effect_core.injector import Injector
 
 
 @pytest.mark.benchmark(group='compilation')
-def test_compilation_without_cache(benchmark, simple_services):
+def test_compilation_without_cache(benchmark: object, simple_services: object) -> None:
     """Benchmark resolution without compilation cache (baseline).
 
     This represents naive compilation where each resolution recompiles the execution plan.
     """
     ServiceA, ServiceB, ServiceC = simple_services
 
-    def setup():
+    def setup() -> object:
         # Fresh injector with compilation disabled
         injector = Injector(config=DIConfig(auto_compile=False))
         injector.register(ServiceA)
@@ -36,7 +36,7 @@ def test_compilation_without_cache(benchmark, simple_services):
         injector.register(ServiceC)
         return (injector,), {}
 
-    def run(injector):
+    def run(injector: object) -> object:
         return injector.resolve(ServiceC)
 
     result = benchmark.pedantic(run, setup=setup, rounds=100)
@@ -44,7 +44,7 @@ def test_compilation_without_cache(benchmark, simple_services):
 
 
 @pytest.mark.benchmark(group='compilation')
-def test_compilation_with_cache(benchmark, simple_services):
+def test_compilation_with_cache(benchmark: object, simple_services: object) -> None:
     """Benchmark resolution with compilation cache (optimized).
 
     This represents optimized compilation with plan caching enabled, reusing compiled plans across
@@ -52,7 +52,7 @@ def test_compilation_with_cache(benchmark, simple_services):
     """
     ServiceA, ServiceB, ServiceC = simple_services
 
-    def setup():
+    def setup() -> object:
         # Fresh injector with compilation enabled
         injector = Injector(config=DIConfig(auto_compile=True))
         injector.register(ServiceA)
@@ -60,7 +60,7 @@ def test_compilation_with_cache(benchmark, simple_services):
         injector.register(ServiceC)
         return (injector,), {}
 
-    def run(injector):
+    def run(injector: object) -> object:
         return injector.resolve(ServiceC)
 
     result = benchmark.pedantic(run, setup=setup, rounds=100)
@@ -68,7 +68,7 @@ def test_compilation_with_cache(benchmark, simple_services):
 
 
 @pytest.mark.benchmark(group='compilation')
-def test_shared_plan_cache(benchmark, simple_services):
+def test_shared_plan_cache(benchmark: object, simple_services: object) -> None:
     """Benchmark shared plan cache across injectors.
 
     Tests that multiple injector instances can share a compilation plan cache, avoiding redundant
@@ -76,7 +76,7 @@ def test_shared_plan_cache(benchmark, simple_services):
     """
     ServiceA, ServiceB, ServiceC = simple_services
 
-    def setup():
+    def setup() -> object:
         # Create injectors with shared plan cache
         config = DIConfig(auto_compile=True, share_plan_cache=True)
         injector1 = Injector(config=config)
@@ -89,7 +89,7 @@ def test_shared_plan_cache(benchmark, simple_services):
 
         return (injector1, injector2), {}
 
-    def run(injector1, injector2):
+    def run(injector1: object, injector2: object) -> object:
         # Resolve from both injectors
         result1 = injector1.resolve(ServiceC)
         result2 = injector2.resolve(ServiceC)

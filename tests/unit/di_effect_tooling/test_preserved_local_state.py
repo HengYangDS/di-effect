@@ -1,50 +1,24 @@
-"""Tests for di_effect_tooling.repo.preserved_local_state."""
+"""Tests for di_effect_tooling.repo.task_closeout.preserved_state."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
-import di_effect_tooling.repo.preserved_local_state as module
-from di_effect_tooling.repo.dirty_worktree_handoff import DirtyWorktreeScope
-from di_effect_tooling.repo.task_closeout import TaskCloseoutAuditEntry
-from di_effect_tooling.repo.task_worktree import TaskWorktreeBootstrapResult
-from di_effect_tooling.repo.worktree_runtime import PrimaryWorktreeStatus
-from di_effect_tooling.repo.worktree_runtime import WorktreeInfo
+import di_effect_tooling.repo.task_closeout.preserved_state as module
+from di_effect_compat.runtime.attrs import evolve
+from di_effect_tooling.repo.task_closeout.audit import TaskCloseoutAuditEntry
+from di_effect_tooling.repo.task_worktree.bootstrap.control import TaskWorktreeBootstrapResult
+from di_effect_tooling.repo.task_worktree.handoff.scope import DirtyWorktreeScope
+from tests._namespace import TestNamespace
+from tests.unit.di_effect_tooling.repo.task_worktree._support import primary_status
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
-
-
-def _status(primary_root: Path) -> PrimaryWorktreeStatus:
-    return PrimaryWorktreeStatus(
-        current_root=primary_root,
-        expected_branch='dev',
-        primary_worktree=WorktreeInfo(
-            path=primary_root,
-            head='abc123',
-            branch='dev',
-            is_detached=False,
-            is_bare=False,
-            is_primary=True,
-        ),
-        current_worktree=WorktreeInfo(
-            path=primary_root,
-            head='abc123',
-            branch='dev',
-            is_detached=False,
-            is_bare=False,
-            is_primary=True,
-        ),
-        primary_is_current=True,
-        primary_is_dirty=False,
-        primary_matches_expected=True,
-    )
 
 
 def _entry(
@@ -77,7 +51,7 @@ def _bootstrap(
         worktree_path=worktree_path.resolve(),
         created=True,
         reused_existing=False,
-        primary_status=_status(primary_root),
+        primary_status=primary_status(primary_root, primary_root),
     )
 
 
@@ -87,7 +61,7 @@ def _bootstrap(
 
 
 def test_promote_preserved_task_worktree_reconciles_and_records_active(
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
     primary = tmp_path / 'repo'
@@ -96,17 +70,17 @@ def test_promote_preserved_task_worktree_reconciles_and_records_active(
     entry = _entry('task/demo-handoff-20260401-140000', worktree_path=source)
     archive_root = tmp_path / 'archive'
     calls = {'order': []}
-    retirement_result = SimpleNamespace(
+    retirement_result = TestNamespace(
         branch_name=entry.branch_name,
         worktree_path=source.resolve(),
-        archive_result=SimpleNamespace(
-            primary_status=_status(primary),
+        archive_result=TestNamespace(
+            primary_status=primary_status(primary, primary),
             archive_root=archive_root.resolve(),
-            archived_refs=(SimpleNamespace(branch_name=entry.branch_name, deleted=True),),
+            archived_refs=(TestNamespace(branch_name=entry.branch_name, deleted=True),),
         ),
     )
-    handoff_result = SimpleNamespace(
-        source_status=_status(primary),
+    handoff_result = TestNamespace(
+        source_status=primary_status(primary, primary),
         source_branch=entry.branch_name,
         source_worktree_path=source.resolve(),
         task_branch='task/demo',
@@ -126,7 +100,7 @@ def test_promote_preserved_task_worktree_reconciles_and_records_active(
         'reconcile_task_executions',
         lambda *args, **kwargs: (
             calls['order'].append('reconcile'),
-            SimpleNamespace(blocked_entries=(), reconciled_entries=(), unchanged_entries=()),
+            TestNamespace(blocked_entries=(), reconciled_entries=(), unchanged_entries=()),
         )[1],
     )
     monkeypatch.setattr(
@@ -134,18 +108,18 @@ def test_promote_preserved_task_worktree_reconciles_and_records_active(
         'audit_task_closeout',
         lambda *args, **kwargs: (
             calls['order'].append('audit'),
-            SimpleNamespace(primary_status=_status(primary), entries=(entry,)),
+            TestNamespace(primary_status=primary_status(primary, primary), entries=(entry,)),
         )[1],
     )
 
-    def _fake_handoff(*args, **kwargs):
+    def _fake_handoff(*args: object, **kwargs: object) -> object:
         calls['handoff'] = (args, kwargs)
         return handoff_result
 
     monkeypatch.setattr(module, 'handoff_dirty_task_worktree', _fake_handoff)
     monkeypatch.setattr(
         module,
-        'record_task_closeout',
+        'record_task_execution_state',
         lambda *args, **kwargs: calls.setdefault('record', (args, kwargs)),
     )
 
@@ -164,15 +138,16 @@ def test_promote_preserved_task_worktree_reconciles_and_records_active(
     assert calls['handoff'][1]['delete'] is True
     assert calls['record'][0] == ('demo',)
     assert calls['record'][1]['disposition'] == 'active'
-    assert calls['record'][1]['task_branch'] == 'task/demo'
-    assert calls['record'][1]['checkout_root'] == str(target.resolve())
+    assert calls['record'][1]['binding'].task_branch == 'task/demo'
+    assert calls['record'][1]['binding'].checkout_root == str(target.resolve())
+    assert calls['record'][1]['replay'].status == entry.replay_status
     assert calls['record'][1]['explicit_execution_id'] == 'exec-1'
     assert result.task_branch == 'task/demo'
     assert result.retirement_result is retirement_result
 
 
 def test_promote_preserved_task_worktree_rejects_same_source_target(
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
     primary = tmp_path / 'repo'
@@ -181,7 +156,7 @@ def test_promote_preserved_task_worktree_rejects_same_source_target(
     monkeypatch.setattr(
         module,
         'reconcile_task_executions',
-        lambda *args, **kwargs: SimpleNamespace(
+        lambda *args, **kwargs: TestNamespace(
             blocked_entries=(),
             reconciled_entries=(),
             unchanged_entries=(),
@@ -190,7 +165,9 @@ def test_promote_preserved_task_worktree_rejects_same_source_target(
     monkeypatch.setattr(
         module,
         'audit_task_closeout',
-        lambda *args, **kwargs: SimpleNamespace(primary_status=_status(primary), entries=(entry,)),
+        lambda *args, **kwargs: TestNamespace(
+            primary_status=primary_status(primary, primary), entries=(entry,)
+        ),
     )
 
     with pytest.raises(RuntimeError, match='must differ from the source branch'):
@@ -203,20 +180,21 @@ def test_promote_preserved_task_worktree_rejects_same_source_target(
 
 
 def test_promote_preserved_task_worktree_fails_when_reconciliation_is_blocked(
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
     primary = tmp_path / 'repo'
     source = tmp_path / 'repo-task-demo-handoff'
     blocked = _entry('task/demo-handoff-20260401-140000', worktree_path=source, execution_id='')
-    blocked = blocked._replace(
+    blocked = evolve(
+        blocked,
         classification='review',
         reason_codes=('execution_reconciliation_required',),
     )
     monkeypatch.setattr(
         module,
         'reconcile_task_executions',
-        lambda *args, **kwargs: SimpleNamespace(
+        lambda *args, **kwargs: TestNamespace(
             blocked_entries=(blocked,),
             reconciled_entries=(),
             unchanged_entries=(),

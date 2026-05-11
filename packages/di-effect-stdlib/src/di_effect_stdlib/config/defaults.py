@@ -15,20 +15,6 @@ from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_int
 
 # ============================================================================
-# Exports
-# ============================================================================
-
-__all__ = [
-    'DEFAULT_BIND_HOST',
-    'DEFAULT_BIND_HOST_ENV',
-    'DEFAULT_HOST_ENV',
-    'DEFAULT_PORT_ENV',
-    'resolve_default_bind_host',
-    'resolve_default_host',
-    'resolve_default_port',
-]
-
-# ============================================================================
 # Types and Constants
 # ============================================================================
 
@@ -43,36 +29,15 @@ DEFAULT_BIND_HOST = '0.0.0.0'  # noqa: S104
 
 
 def resolve_default_host(default: str = 'localhost') -> str:
-    """Resolve the default host for client connections.
-
-    Args:
-        default (str): Fallback host name when env is unset.
-
-    Returns:
-        str: Resolved host name.
-    """
+    """Resolve the default host for client connections."""
     return cast(str, get_env(DEFAULT_HOST_ENV, default=default))
 
 
 def resolve_default_bind_host(default: str = DEFAULT_BIND_HOST) -> str:
-    """Resolve the default host for bind/listen endpoints.
-
-    Args:
-        default (str): Fallback bind host when env is unset.
-
-    Returns:
-        str: Resolved bind host.
-    """
+    """Resolve the default host for bind/listen endpoints."""
     return cast(str, get_env(DEFAULT_BIND_HOST_ENV, default=default))
 
 
 def resolve_default_port(default: int) -> int:
-    """Resolve the default port when a service-specific port is unset.
-
-    Args:
-        default (int): Fallback port when env is unset.
-
-    Returns:
-        int: Resolved port.
-    """
+    """Resolve the default port when a service-specific port is unset."""
     return get_env_int(DEFAULT_PORT_ENV, default=default)

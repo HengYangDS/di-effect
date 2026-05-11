@@ -11,7 +11,8 @@ Registry posture: `extended` tier, `manual` proof lane, opt-in only.
 - Compose: [`docker-compose.monitoring.yml`](docker-compose.monitoring.yml)
 - Prometheus config: [`prometheus.yml`](prometheus.yml)
 - Grafana dashboards: [`grafana/dashboards/`](grafana/dashboards)
-- Grafana datasource config: [`grafana/datasources/datasource.yml`](grafana/datasources/datasource.yml)
+- Grafana datasource config:
+  [`grafana/datasources/datasource.yml`](grafana/datasources/datasource.yml)
 
 ---
 

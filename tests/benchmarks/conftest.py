@@ -12,15 +12,59 @@ from pathlib import Path
 import pytest
 
 from di_effect_core.markers.injection import Inject
+from di_effect_tooling.repo.paths.strings import normalize_repo_path
 
 # ============================================================================
-# Helpers
+# Test Data
 # ============================================================================
 
 BENCHMARK_STORAGE = Path('var/benchmarks')
 
+# ============================================================================
+# Fixtures
+# ============================================================================
 
-def pytest_configure(config) -> None:
+
+@pytest.fixture
+def benchmark_iterations() -> int:
+    """Return the standard iteration count for consistent benchmarking."""
+    return 100
+
+
+@pytest.fixture
+def simple_services() -> object:
+    """Create simple service classes for dependency-resolution benchmarks."""
+
+    class ServiceA:
+        """Simple service with no dependencies."""
+
+        def __init__(self) -> None:
+            self.value = 'A'
+
+    class ServiceB:
+        """Service depending on ServiceA."""
+
+        def __init__(self, a: Inject[ServiceA]) -> None:
+            self.a = a
+            self.value = 'B'
+
+    class ServiceC:
+        """Service depending on ServiceA and ServiceB."""
+
+        def __init__(self, a: Inject[ServiceA], b: Inject[ServiceB]) -> None:
+            self.a = a
+            self.b = b
+            self.value = 'C'
+
+    return ServiceA, ServiceB, ServiceC
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def pytest_configure(config: object) -> None:
     """Force benchmark storage under var/ to avoid root artifacts."""
     if not hasattr(config, 'option'):
         return
@@ -35,9 +79,9 @@ def pytest_configure(config) -> None:
         storage_str = str(storage)
         # Strip file:// prefix if present
         if storage_str.startswith('file://'):
-            storage_path = storage_str[7:].lstrip('./')
+            storage_path = normalize_repo_path(storage_str[7:])
         else:
-            storage_path = storage_str.lstrip('./')
+            storage_path = normalize_repo_path(storage_str)
 
         # Check if it's .benchmarks or benchmarks in root
         if storage_path in {'.benchmarks', 'benchmarks'}:
@@ -50,45 +94,3 @@ def pytest_configure(config) -> None:
         config.option.benchmark_storage = f'file://./{BENCHMARK_STORAGE}'
 
     BENCHMARK_STORAGE.mkdir(parents=True, exist_ok=True)
-
-
-@pytest.fixture
-def benchmark_iterations():
-    """Standard iteration count for benchmarks.
-
-    Returns:
-        Default number of iterations for consistent benchmarking.
-    """
-    return 100
-
-
-@pytest.fixture
-def simple_services():
-    """Create simple test services for benchmarking.
-
-    Returns:
-        Tuple of (ServiceA, ServiceB, ServiceC) classes.
-    """
-
-    class ServiceA:
-        """Simple service with no dependencies."""
-
-        def __init__(self):
-            self.value = 'A'
-
-    class ServiceB:
-        """Service depending on ServiceA."""
-
-        def __init__(self, a: Inject[ServiceA]):
-            self.a = a
-            self.value = 'B'
-
-    class ServiceC:
-        """Service depending on ServiceA and ServiceB."""
-
-        def __init__(self, a: Inject[ServiceA], b: Inject[ServiceB]):
-            self.a = a
-            self.b = b
-            self.value = 'C'
-
-    return ServiceA, ServiceB, ServiceC

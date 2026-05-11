@@ -1,0 +1,290 @@
+"""Tests for agent guide contract link extraction."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+from unittest.mock import patch
+
+import di_effect_tooling.repo.control_plane.checks.guidance.guide as module
+from tests._namespace import TestNamespace
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _coverage(path: str, **overrides: object) -> TestNamespace:
+    values = {
+        'subject': 'repo.kernel',
+        'contracts': ('rules/README.md',),
+        'transition': 'rule edit -> guide check',
+        'evidence': ('di-effect control-plane check guide',),
+        'stop': 'missing contract',
+    }
+    values.update(overrides)
+    return TestNamespace(surface_path=path, **values)
+
+
+def _ontology(*coverages: TestNamespace) -> TestNamespace:
+    return TestNamespace(
+        surface_roles=tuple(TestNamespace(path=coverage.surface_path) for coverage in coverages),
+        surface_coverages=coverages,
+    )
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_check_section_targets_resolves_reference_style_links() -> None:
+    text = (
+        '# Agent Guide\n'
+        '\n'
+        '## Required Reading (SSOT-first)\n'
+        '\n'
+        '1. [rules/README.md](../README.md)\n'
+        '1. [docs/guides/reference/autonomous-execution.md][ref-1]\n'
+        '\n'
+        '[ref-1]: ../../docs/guides/reference/autonomous-execution.md\n'
+    )
+
+    issues = module._check_section_targets(  # noqa: SLF001
+        rel_path='rules/agents/agents.md',
+        text=text,
+        section='Required Reading (SSOT-first)',
+        expected=(
+            'rules/README.md',
+            'docs/guides/reference/autonomous-execution.md',
+        ),
+    )
+
+    assert issues == []
+
+
+def test_check_section_markers_scopes_required_markers_to_section() -> None:
+    text = (
+        '# Rules System\n'
+        '\n'
+        '## Tao Alignment\n'
+        '\n'
+        'tao -> subject -> contract\n'
+        '\n'
+        '## Coverage Contract\n'
+        '\n'
+        '| Axis | Required Resolution |\n'
+        '| --- | --- |\n'
+        '| Subject | Owner |\n'
+    )
+
+    issues = module._check_section_markers(  # noqa: SLF001
+        rel_path='rules/README.md',
+        text=text,
+        section='Tao Alignment',
+        markers=('tao -> subject -> contract',),
+    )
+
+    assert issues == []
+
+
+def test_check_section_markers_reports_missing_marker_in_section() -> None:
+    text = (
+        '# Rules System\n'
+        '\n'
+        '## Tao Alignment\n'
+        '\n'
+        'tao -> subject -> contract\n'
+        '\n'
+        '## Coverage Contract\n'
+        '\n'
+        '| Axis | Required Resolution |\n'
+        '| --- | --- |\n'
+        '| Subject | Owner |\n'
+    )
+
+    issues = module._check_section_markers(  # noqa: SLF001
+        rel_path='rules/README.md',
+        text=text,
+        section='Coverage Contract',
+        markers=('Transition',),
+    )
+
+    assert issues == ["rules/README.md#Coverage Contract missing required marker 'Transition'"]
+
+
+def test_check_section_markers_unescapes_markdown_literals() -> None:
+    text = (
+        '# Rules System\n'
+        '\n'
+        '## Coverage Contract\n'
+        '\n'
+        'Surface matrix references docs/\\_meta/ as the machine metadata surface.\n'
+    )
+
+    issues = module._check_section_markers(  # noqa: SLF001
+        rel_path='rules/README.md',
+        text=text,
+        section='Coverage Contract',
+        markers=('docs/_meta/',),
+    )
+
+    assert issues == []
+
+
+def test_check_max_heading_level_reports_deep_headings() -> None:
+    text = '# Rules\n\n## Contract\n\n#### Too Deep\n'
+
+    issues = module._check_max_heading_level(  # noqa: SLF001
+        rel_path='rules/example.md',
+        text=text,
+        max_level=3,
+    )
+
+    assert issues == ['rules/example.md:5 heading "Too Deep" uses level 4; max is 3']
+
+
+def test_check_duplicate_headings_reports_same_level_duplicate() -> None:
+    text = '# Rules\n\n## Contract\n\n## Contract\n\n### Local\n\n### Local\n'
+
+    issues = module._check_duplicate_headings(  # noqa: SLF001
+        rel_path='rules/example.md',
+        text=text,
+    )
+
+    assert issues == [
+        'rules/example.md:5 duplicates heading "Contract" first declared at line 3',
+        'rules/example.md:9 duplicates heading "Local" first declared at line 7',
+    ]
+
+
+def test_heading_checks_ignore_fenced_code() -> None:
+    text = '# Rules\n\n```python\n#### Not A Heading\n# =========\n# =========\n```\n'
+
+    assert (
+        module._check_max_heading_level(  # noqa: SLF001
+            rel_path='rules/example.md',
+            text=text,
+            max_level=3,
+        )
+        == []
+    )
+    assert (
+        module._check_duplicate_headings(  # noqa: SLF001
+            rel_path='rules/example.md',
+            text=text,
+        )
+        == []
+    )
+
+
+def test_check_rules_root_coverage_matrix_compares_repo_ontology() -> None:
+    ontology = _ontology(_coverage('rules'))
+    text = (
+        '# Rules System\n'
+        '\n'
+        '## Coverage Contract\n'
+        '\n'
+        '<!-- repoos:surface-coverage:start -->\n'
+        '| Surface | Subject | Contract | Transition | Evidence | Stop |\n'
+        '| --- | --- | --- | --- | --- | --- |\n'
+        '| rules | repo.kernel | rules/README.md | rule edit -> guide check | '
+        'di-effect control-plane check guide | missing contract |\n'
+        '<!-- repoos:surface-coverage:end -->\n'
+    )
+
+    with patch.object(module, 'load_repo_ontology_strict', return_value=ontology):
+        issues = module._check_rules_root_coverage_matrix(  # noqa: SLF001
+            root=Path('/repo'),
+            text=text,
+        )
+
+    assert issues == []
+
+
+def test_check_rules_root_coverage_matrix_unescapes_markdown_literals() -> None:
+    ontology = _ontology(
+        _coverage(
+            'system',
+            contracts=('system/tao.md',),
+            transition='OpenSpec change -> task/* worktree -> closeout',
+        ),
+        _coverage(
+            'docs/_meta',
+            subject='repo.docs',
+            contracts=('docs/_meta/contracts.toml',),
+            transition='DocOS metadata edit -> docs artifact control',
+            evidence=('di-effect docs artifacts control --check',),
+            stop='metadata drift',
+        ),
+    )
+    text = (
+        '# Rules System\n'
+        '\n'
+        '## Coverage Contract\n'
+        '\n'
+        '<!-- repoos:surface-coverage:start -->\n'
+        '| Surface | Subject | Contract | Transition | Evidence | Stop |\n'
+        '| --- | --- | --- | --- | --- | --- |\n'
+        '| system | repo.kernel | system/tao.md | OpenSpec change -> task/\\* worktree -> closeout | '
+        'di-effect control-plane check guide | missing contract |\n'
+        '| docs/\\_meta | repo.docs | docs/\\_meta/contracts.toml | '
+        'DocOS metadata edit -> docs artifact control | '
+        'di-effect docs artifacts control --check | metadata drift |\n'
+        '<!-- repoos:surface-coverage:end -->\n'
+    )
+
+    with patch.object(module, 'load_repo_ontology_strict', return_value=ontology):
+        issues = module._check_rules_root_coverage_matrix(  # noqa: SLF001
+            root=Path('/repo'),
+            text=text,
+        )
+
+    assert issues == []
+
+
+def test_check_rules_root_coverage_matrix_reports_drift() -> None:
+    ontology = _ontology(_coverage('rules'))
+    text = (
+        '# Rules System\n'
+        '\n'
+        '## Coverage Contract\n'
+        '\n'
+        '<!-- repoos:surface-coverage:start -->\n'
+        '| Surface | Subject | Contract | Transition | Evidence | Stop |\n'
+        '| --- | --- | --- | --- | --- | --- |\n'
+        '| rules | repo.policy | rules/README.md | rule edit -> guide check | '
+        'di-effect control-plane check guide | missing contract |\n'
+        '<!-- repoos:surface-coverage:end -->\n'
+    )
+
+    with patch.object(module, 'load_repo_ontology_strict', return_value=ontology):
+        issues = module._check_rules_root_coverage_matrix(  # noqa: SLF001
+            root=Path('/repo'),
+            text=text,
+        )
+
+    assert issues == [
+        "rules/README.md#Coverage Contract row for surface 'rules' drifted: expected "
+        "('rules', 'repo.kernel', 'rules/README.md', 'rule edit -> guide check', "
+        "'di-effect control-plane check guide', 'missing contract'), found "
+        "('rules', 'repo.policy', 'rules/README.md', 'rule edit -> guide check', "
+        "'di-effect control-plane check guide', 'missing contract')"
+    ]
+
+
+def test_render_rules_root_coverage_matrix_projects_repo_ontology() -> None:
+    ontology = _ontology(
+        _coverage('rules', transition='OpenSpec change -> task/* worktree'),
+    )
+
+    with patch.object(module, 'load_repo_ontology_strict', return_value=ontology):
+        rendered = module._render_rules_root_coverage_matrix(Path('/repo'))  # noqa: SLF001
+
+    assert '<!-- repoos:surface-coverage:start -->' in rendered
+    assert (
+        '| rules | repo.kernel | rules/README.md | OpenSpec change -> task/\\* worktree |'
+        in rendered
+    )
+    assert '<!-- repoos:surface-coverage:end -->' in rendered

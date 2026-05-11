@@ -9,12 +9,15 @@ from typing import List
 from typing import Mapping
 from typing import Tuple
 
-from di_effect_data.io_runtime import IOManager
-from di_effect_data.dataeng.io_connectors.registry import register_file_io
-from di_effect_data.dataeng.io_connectors.registry import register_redis_snapshot_io
+from di_effect_data.io.connectors.registration.cache.redis.register import (
+    register_redis_snapshot_io,
+)
+from di_effect_data.io.connectors.registration.filesystem.local import register_file_io
+from di_effect_data.io.runtime.manager import IOManager
+from examples._runtime.io import build_io_manager
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
@@ -34,6 +37,7 @@ class _FakeRedis:
     def scan(
         self, cursor: int = 0, match: object = None, count: int = 1000
     ) -> Tuple[int, List[object]]:
+        """Return fake Redis keys, optionally filtered by the requested prefix pattern."""
         _ = (cursor, count)
         keys = list(self._store.keys())
         if isinstance(match, str) and match:
@@ -42,22 +46,28 @@ class _FakeRedis:
         return 0, keys
 
     def type(self, key: object) -> object:
+        """Return the stored Redis type marker for one key."""
         return self._store[key]['type']
 
     def get(self, key: object) -> object:
+        """Return the fake Redis string payload for one key."""
         return self._store[key]['value']
 
     def hgetall(self, key: object) -> object:
+        """Return the fake Redis hash payload for one key."""
         return self._store[key]['value']
 
     def lrange(self, key: object, start: int, end: int) -> object:
+        """Return the fake Redis list payload for one key."""
         _ = (start, end)
         return self._store[key]['value']
 
     def smembers(self, key: object) -> object:
+        """Return the fake Redis set payload for one key."""
         return self._store[key]['value']
 
     def zrange(self, key: object, start: int, end: int, withscores: bool = False) -> object:
+        """Return the fake Redis sorted-set payload for one key."""
         _ = (start, end, withscores)
         return self._store[key]['value']
 
@@ -73,7 +83,7 @@ def _build_store() -> Dict[object, Mapping[str, object]]:
 
 def _build_io_manager(store: Mapping[object, Mapping[str, object]]) -> IOManager:
     """Build io manager."""
-    manager = IOManager()
-    register_redis_snapshot_io(manager, client=_FakeRedis(store))
-    register_file_io(manager)
-    return manager
+    return build_io_manager(
+        lambda manager: register_redis_snapshot_io(manager, client=_FakeRedis(store)),
+        register_file_io,
+    )

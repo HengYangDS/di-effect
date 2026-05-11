@@ -16,27 +16,27 @@ from typing import Mapping
 from typing import Optional
 from typing import Tuple
 
-from di_effect_adapters.db.mysql import create_mysql_connection
-from di_effect_adapters.db.sql import read_sql_file
-from di_effect_adapters.db.sql_builder import build_create_table_sql
-from di_effect_adapters.db.sql_builder import build_delete_all_sql
-from di_effect_adapters.db.sql_builder import build_replace_sql
-from di_effect_adapters.db.sql_builder import build_select_sql
+from di_effect_adapters.database.backends.mysql import create_mysql_connection
+from di_effect_adapters.database.sql.builders.statements import build_create_table_sql
+from di_effect_adapters.database.sql.builders.statements import build_delete_all_sql
+from di_effect_adapters.database.sql.builders.statements import build_replace_sql
+from di_effect_adapters.database.sql.builders.statements import build_select_sql
+from di_effect_adapters.database.sql.execution.loading import read_sql_file
 from di_effect_stdlib.config.env import get_env
+from examples.quant_scenarios._daily_factor_pipeline.artifacts.snapshot import _apply_overwrites
+from examples.quant_scenarios._daily_factor_pipeline.artifacts.snapshot import _build_snapshot
+from examples.quant_scenarios._daily_factor_pipeline.artifacts.snapshot import _build_symbols
 from examples.quant_scenarios._daily_factor_pipeline.constants import ENV_REQUIRED_MYSQL
 from examples.quant_scenarios._daily_factor_pipeline.runtime import _ensure_integration_env
 from examples.quant_scenarios._daily_factor_pipeline.runtime import _trade_date
-from examples.quant_scenarios._daily_factor_pipeline.snapshot import _apply_overwrites
-from examples.quant_scenarios._daily_factor_pipeline.snapshot import _build_snapshot
-from examples.quant_scenarios._daily_factor_pipeline.snapshot import _build_symbols
 from examples.quant_scenarios._daily_factor_pipeline.types import Row
 
 # ============================================================================
-# Helpers
+# Private Helpers
 # ============================================================================
 
 
-def _connect_mysql_from_env():
+def _connect_mysql_from_env() -> object:
     """Connect MySQL from env."""
     _ensure_integration_env(ENV_REQUIRED_MYSQL)
     host = get_env('DI_EFFECT_IT_MYSQL_HOST')
@@ -68,7 +68,7 @@ def _connect_mysql_from_env():
         ) from exc
 
 
-def _ensure_mysql_table(conn, table: str) -> None:
+def _ensure_mysql_table(conn: object, table: str) -> None:
     """Ensure mysql table."""
     cursor = conn.cursor()
     cursor.execute(
@@ -90,14 +90,14 @@ def _ensure_mysql_table(conn, table: str) -> None:
     cursor.close()
 
 
-def _clear_mysql_table(conn, table: str) -> None:
+def _clear_mysql_table(conn: object, table: str) -> None:
     """Return clear MySQL table."""
     cursor = conn.cursor()
     cursor.execute(build_delete_all_sql(table))
     cursor.close()
 
 
-def _replace_mysql_rows(conn, table: str, rows: Iterable[Row]) -> None:
+def _replace_mysql_rows(conn: object, table: str, rows: Iterable[Row]) -> None:
     """Replace MySQL rows."""
     cursor = conn.cursor()
     sql = build_replace_sql(
@@ -121,7 +121,7 @@ def _replace_mysql_rows(conn, table: str, rows: Iterable[Row]) -> None:
     cursor.close()
 
 
-def _read_mysql_rows(conn, table: str) -> List[Row]:
+def _read_mysql_rows(conn: object, table: str) -> List[Row]:
     """Read MySQL rows."""
     cursor = conn.cursor()
     cursor.execute(
@@ -137,7 +137,9 @@ def _read_mysql_rows(conn, table: str) -> List[Row]:
     return _normalize_mysql_snapshot_rows(rows)
 
 
-def _seed_mysql_snapshots(conn, table: str, base_date: datetime) -> Tuple[List[Row], List[Row]]:
+def _seed_mysql_snapshots(
+    conn: object, table: str, base_date: datetime
+) -> Tuple[List[Row], List[Row]]:
     """Seed MySQL snapshots."""
     trade_date = _trade_date(base_date)
     symbols = _build_symbols()
@@ -183,7 +185,7 @@ def _maybe_normalize_mysql_rows(rows: List[Row]) -> List[Row]:
 class _MySQLExecutor:
     """Private My S Q L Executor."""
 
-    def __init__(self, conn) -> None:
+    def __init__(self, conn: object) -> None:
         self._conn = conn
 
     def _normalize_params(self, params: Mapping[str, object]) -> Optional[Mapping[str, object]]:
@@ -191,6 +193,7 @@ class _MySQLExecutor:
         return dict(params) if params else None
 
     def fetch_sql(self, sql: str, params: Mapping[str, object]) -> List[Row]:
+        """Execute one SQL read and normalize the returned snapshot rows."""
         cursor = self._conn.cursor()
         try:
             cursor.execute(sql, self._normalize_params(params))
@@ -201,6 +204,7 @@ class _MySQLExecutor:
             cursor.close()
 
     def execute_sql(self, sql: str, params: Mapping[str, object]) -> int:
+        """Execute one SQL write statement and commit when the connection supports it."""
         cursor = self._conn.cursor()
         try:
             cursor.execute(sql, self._normalize_params(params))
@@ -212,7 +216,9 @@ class _MySQLExecutor:
             cursor.close()
 
     def fetch_path(self, path: str, params: Mapping[str, object]) -> List[Row]:
+        """Load one SQL file from disk and execute it as a read query."""
         return self.fetch_sql(read_sql_file(path), params)
 
     def execute_path(self, path: str, params: Mapping[str, object]) -> int:
+        """Load one SQL file from disk and execute it as a write query."""
         return self.execute_sql(read_sql_file(path), params)

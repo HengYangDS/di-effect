@@ -36,13 +36,13 @@ including capability analysis, compatibility risks, and version baselines.
 
 ### Technical Details
 
-| Document                                                                       | Description                                 | Read Time |
-| ------------------------------------------------------------------------------ | ------------------------------------------- | --------- |
-| [fit-assessment-compatibility-risks.md](fit-assessment-compatibility-risks.md) | Known compatibility issues and risks        | 10 min    |
-| [fit-assessment-version-facts.md](fit-assessment-version-facts.md)             | Baseline versions, limits, configurations   | 10 min    |
-| [fit-assessment-release-highlights.md](fit-assessment-release-highlights.md)   | Recent release features                     | 10 min    |
-| [fit-assessment-sdk-plugins.md](fit-assessment-sdk-plugins.md)                 | SDK and plugin ecosystem                    | 10 min    |
-| [fit-assessment-streaming-batch.md](fit-assessment-streaming-batch.md)         | Streaming and batch processing capabilities | 15 min    |
+| Document                                                                     | Description                                 | Read Time |
+| ---------------------------------------------------------------------------- | ------------------------------------------- | --------- |
+| [fit-assessment-upgrade-risks.md](fit-assessment-upgrade-risks.md)           | Known compatibility issues and risks        | 10 min    |
+| [fit-assessment-version-facts.md](fit-assessment-version-facts.md)           | Baseline versions, limits, configurations   | 10 min    |
+| [fit-assessment-release-highlights.md](fit-assessment-release-highlights.md) | Recent release features                     | 10 min    |
+| [fit-assessment-sdk-plugins.md](fit-assessment-sdk-plugins.md)               | SDK and plugin ecosystem                    | 10 min    |
+| [fit-assessment-streaming-batch.md](fit-assessment-streaming-batch.md)       | Streaming and batch processing capabilities | 15 min    |
 
 ---
 
@@ -51,7 +51,7 @@ including capability analysis, compatibility risks, and version baselines.
 ### For Decision Makers
 
 1. Read [fit-assessment-overview.md](fit-assessment-overview.md) - 5 minute summary
-1. Review [fit-assessment-compatibility-risks.md](fit-assessment-compatibility-risks.md) - Understand risks
+1. Review [fit-assessment-upgrade-risks.md](fit-assessment-upgrade-risks.md) - Understand risks
 1. Check [Executive Summary](executive-summary.md) - Final decision guide
 
 ### For Architects
@@ -63,7 +63,8 @@ including capability analysis, compatibility risks, and version baselines.
 ### For Developers
 
 1. Review [fit-assessment-sdk-plugins.md](fit-assessment-sdk-plugins.md) - Integration APIs
-1. Check [fit-assessment-streaming-batch.md](fit-assessment-streaming-batch.md) - Processing patterns
+1. Check [fit-assessment-streaming-batch.md](fit-assessment-streaming-batch.md) - Processing
+   patterns
 1. See [DolphinDB POC Planning](poc-planning-readme.md) - Next steps
 
 ---
@@ -88,16 +89,19 @@ including capability analysis, compatibility risks, and version baselines.
 
 ## SSOT References
 
-- [SQL and DolphinDB Connector](../../../guides/data-platform/connectors/sql-and-dolphindb.md)
-- [RDBMS to DolphinDB PoC](../../../guides/data-platform/connectors/rdbms-to-dolphindb.md)
+- [SQL and DolphinDB Connector][ref-1]
+- [RDBMS to DolphinDB PoC][ref-2]
 
 **Navigation**:
 
 - [assessment](fit-assessment-assessment.md)
 - [capabilities](fit-assessment-capabilities.md)
-- [compatibility_risks](fit-assessment-compatibility-risks.md)
+- [compatibility_risks](fit-assessment-upgrade-risks.md)
 - [overview](fit-assessment-overview.md)
 - [release_highlights](fit-assessment-release-highlights.md)
 - [sdk_plugins](fit-assessment-sdk-plugins.md)
 - [streaming_batch](fit-assessment-streaming-batch.md)
 - [version_facts](fit-assessment-version-facts.md)
+
+[ref-1]: ../../../guides/data-platform/connectors/sql-and-dolphindb.md
+[ref-2]: ../../../guides/data-platform/connectors/rdbms-to-dolphindb.md

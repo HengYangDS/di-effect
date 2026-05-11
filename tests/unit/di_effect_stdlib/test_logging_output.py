@@ -6,19 +6,22 @@
 
 import importlib
 import logging
-from types import SimpleNamespace
+from typing import NoReturn
+
+import pytest
 
 import di_effect_stdlib.logging as logging_core
 import di_effect_stdlib.logging.formatting as logging_formatting
 import di_effect_stdlib.logging.output as logging_output
 from tests._json import parse_json_mapping_text
+from tests._namespace import TestNamespace
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_resolve_json_output_env(monkeypatch):
+def test_resolve_json_output_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv(logging_output._LOG_JSON_ENV, '1')
     assert logging_output._resolve_json_output(None) is True
 
@@ -28,18 +31,18 @@ def test_resolve_json_output_env(monkeypatch):
     assert logging_output._resolve_json_output(False) is False
 
 
-def test_normalize_level_defaults():
+def test_normalize_level_defaults() -> None:
     assert logging_output._normalize_level('') == logging_output._DEFAULT_LEVEL
     assert logging_output._normalize_level('warning') == 'WARNING'
 
 
-def test_format_message_and_fields():
+def test_format_message_and_fields() -> None:
     assert logging_formatting.format_message('Hello {name}', {'name': 'Ada'}) == 'Hello Ada'
     fallback = logging_formatting.format_message('Hello {name', {'name': 'Ada'})
     assert fallback.endswith('name=Ada')
 
 
-def test_format_json_message_payload():
+def test_format_json_message_payload() -> None:
     payload = parse_json_mapping_text(
         logging_formatting.format_json_message('hello', 'info', {'count': 2})
     )
@@ -49,28 +52,28 @@ def test_format_json_message_payload():
     assert 'ts' in payload
 
 
-def test_configure_stdlib_logging_fallback(monkeypatch):
+def test_configure_stdlib_logging_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     calls = {}
 
-    def fake_basic_config(**kwargs):
+    def fake_basic_config(**kwargs: object) -> None:
         calls['kwargs'] = kwargs
 
     monkeypatch.setattr(logging, 'basicConfig', fake_basic_config)
     monkeypatch.setattr(logging_output, 'optional_available', lambda option, override=None: False)
     logging_output._configure_stdlib_logging('INFO')
-    assert calls['kwargs']['level'] == logging_output._level_to_int('INFO')
+    assert calls['kwargs']['level'] == logging_output.level_to_int('INFO')
     assert calls['kwargs']['format'] == '%(message)s'
     assert isinstance(calls['kwargs']['handlers'][0], logging_output._SafeStreamHandler)
 
 
-def test_configure_stdlib_logging_rich(monkeypatch):
+def test_configure_stdlib_logging_rich(monkeypatch: pytest.MonkeyPatch) -> None:
     calls = {}
 
     class RichHandler:
-        def __init__(self, **kwargs):
+        def __init__(self, **kwargs: object) -> None:
             self.kwargs = kwargs
 
-    def fake_basic_config(**kwargs):
+    def fake_basic_config(**kwargs: object) -> None:
         calls['kwargs'] = kwargs
 
     monkeypatch.setattr(logging, 'basicConfig', fake_basic_config)
@@ -80,17 +83,17 @@ def test_configure_stdlib_logging_rich(monkeypatch):
     monkeypatch.setattr(
         logging_output.importlib,
         'import_module',
-        lambda name: SimpleNamespace(RichHandler=RichHandler),
+        lambda name: TestNamespace(RichHandler=RichHandler),
     )
     logging_output._configure_stdlib_logging('WARNING')
-    assert calls['kwargs']['level'] == logging_output._level_to_int('WARNING')
+    assert calls['kwargs']['level'] == logging_output.level_to_int('WARNING')
     assert calls['kwargs']['handlers']
 
 
-def test_configure_stdlib_logging_rich_disabled_falls_back(monkeypatch):
+def test_configure_stdlib_logging_rich_disabled_falls_back(monkeypatch: pytest.MonkeyPatch) -> None:
     calls = {}
 
-    def fake_basic_config(**kwargs):
+    def fake_basic_config(**kwargs: object) -> None:
         calls['kwargs'] = kwargs
 
     monkeypatch.setattr(logging, 'basicConfig', fake_basic_config)
@@ -100,17 +103,17 @@ def test_configure_stdlib_logging_rich_disabled_falls_back(monkeypatch):
     monkeypatch.setattr(
         logging_output.importlib,
         'import_module',
-        lambda name: SimpleNamespace(RichHandler=object()),
+        lambda name: TestNamespace(RichHandler=object()),
     )
     logging_output._configure_stdlib_logging('WARNING')
-    assert calls['kwargs']['level'] == logging_output._level_to_int('WARNING')
+    assert calls['kwargs']['level'] == logging_output.level_to_int('WARNING')
     assert isinstance(calls['kwargs']['handlers'][0], logging_output._SafeStreamHandler)
 
 
-def test_configure_stdlib_logging_non_tty_falls_back(monkeypatch):
+def test_configure_stdlib_logging_non_tty_falls_back(monkeypatch: pytest.MonkeyPatch) -> None:
     calls = {}
 
-    def fake_basic_config(**kwargs):
+    def fake_basic_config(**kwargs: object) -> None:
         calls['kwargs'] = kwargs
 
     monkeypatch.setattr(logging, 'basicConfig', fake_basic_config)
@@ -120,20 +123,22 @@ def test_configure_stdlib_logging_non_tty_falls_back(monkeypatch):
     monkeypatch.setattr(
         logging_output.importlib,
         'import_module',
-        lambda name: SimpleNamespace(RichHandler=object()),
+        lambda name: TestNamespace(RichHandler=object()),
     )
     logging_output._configure_stdlib_logging('WARNING')
-    assert calls['kwargs']['level'] == logging_output._level_to_int('WARNING')
+    assert calls['kwargs']['level'] == logging_output.level_to_int('WARNING')
     assert isinstance(calls['kwargs']['handlers'][0], logging_output._SafeStreamHandler)
 
 
-def test_configure_output_structlog_path(monkeypatch):
+def test_configure_output_structlog_path(monkeypatch: pytest.MonkeyPatch) -> None:
     logging_output._CONFIGURED['value'] = False
-    monkeypatch.setattr(logging_output, '_STRUCTLOG', SimpleNamespace(available=True))
+    monkeypatch.setattr(logging_output, '_STRUCTLOG', TestNamespace(available=True))
     monkeypatch.setattr(logging_output, 'optional_available', lambda option, override=None: True)
     called = {}
 
-    def fake_configure(log_level, json_output, pretty, stream):
+    def fake_configure(
+        log_level: object, json_output: object, pretty: object, stream: object
+    ) -> None:
         called['args'] = (log_level, json_output, pretty, stream)
 
     monkeypatch.setattr(logging_core, 'configure', fake_configure)
@@ -142,19 +147,19 @@ def test_configure_output_structlog_path(monkeypatch):
     assert logging_output._CONFIGURED['value'] is True
 
 
-def test_configure_output_structlog_failure_falls_back(monkeypatch):
+def test_configure_output_structlog_failure_falls_back(monkeypatch: pytest.MonkeyPatch) -> None:
     logging_output._CONFIGURED['value'] = False
-    monkeypatch.setattr(logging_output, '_STRUCTLOG', SimpleNamespace(available=True))
+    monkeypatch.setattr(logging_output, '_STRUCTLOG', TestNamespace(available=True))
     monkeypatch.setattr(logging_output, 'optional_available', lambda option, override=None: True)
 
-    def _raise(*_args, **_kwargs):
+    def _raise(*_args: object, **_kwargs: object) -> NoReturn:
         raise RuntimeError('boom')
 
     monkeypatch.setattr(logging_core, 'configure', _raise)
 
     called = {}
 
-    def fake_configure_stdlib(level, stream=None):
+    def fake_configure_stdlib(level: object, stream: object = None) -> None:
         called['level'] = level
         called['stream'] = stream
 
@@ -164,12 +169,12 @@ def test_configure_output_structlog_failure_falls_back(monkeypatch):
     assert logging_output._CONFIGURED['value'] is True
 
 
-def test_configure_output_fallback(monkeypatch):
+def test_configure_output_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     logging_output._CONFIGURED['value'] = False
     monkeypatch.setattr(logging_output, 'optional_available', lambda option, override=None: False)
     called = {}
 
-    def fake_configure_stdlib(level, stream=None):
+    def fake_configure_stdlib(level: object, stream: object = None) -> None:
         called['level'] = level
         called['stream'] = stream
 
@@ -178,7 +183,7 @@ def test_configure_output_fallback(monkeypatch):
     assert called['level'] == 'INFO'
 
 
-def test_console_output_init_sets_flags(monkeypatch):
+def test_console_output_init_sets_flags(monkeypatch: pytest.MonkeyPatch) -> None:
     logger = logging.Logger('test-output')
     monkeypatch.setattr(logging_output, '_configure_output', lambda *args, **kwargs: None)
     monkeypatch.setattr(logging_output, '_get_logger', lambda name: logger)
@@ -189,12 +194,12 @@ def test_console_output_init_sets_flags(monkeypatch):
     assert output._is_structlog is False
 
 
-def test_console_output_log_structlog_fallback():
+def test_console_output_log_structlog_fallback() -> None:
     class StructLogger:
-        def __init__(self):
+        def __init__(self) -> None:
             self.calls = []
 
-        def info(self, message, **fields):
+        def info(self, message: object, **fields: object) -> None:
             self.calls.append(('info', message, fields))
 
     logger = StructLogger()
@@ -207,13 +212,13 @@ def test_console_output_log_structlog_fallback():
     assert logger.calls == [('info', 'hello', {'count': 1})]
 
 
-def test_console_output_log_json_and_format():
+def test_console_output_log_json_and_format() -> None:
     class CaptureLogger(logging.Logger):
-        def __init__(self):
+        def __init__(self) -> None:
             super().__init__('capture')
             self.calls = []
 
-        def log(self, level, msg, *args, **kwargs):
+        def log(self, level: object, msg: object, *args: object, **kwargs: object) -> None:
             self.calls.append((level, msg))
 
     logger = CaptureLogger()
@@ -232,28 +237,28 @@ def test_console_output_log_json_and_format():
     assert logger.calls[-1][1] == 'hi Ada'
 
 
-def test_configure_stdlib_logging_import_error(monkeypatch):
+def test_configure_stdlib_logging_import_error(monkeypatch: pytest.MonkeyPatch) -> None:
     calls = {}
 
-    def fake_basic_config(**kwargs):
+    def fake_basic_config(**kwargs: object) -> None:
         calls['kwargs'] = kwargs
 
-    def _raise(_name):
+    def _raise(_name: object) -> NoReturn:
         raise ImportError('missing')
 
     monkeypatch.setattr(logging_output, 'optional_available', lambda option, override=None: True)
     monkeypatch.setattr(logging_output.importlib, 'import_module', _raise)
     monkeypatch.setattr(logging, 'basicConfig', fake_basic_config)
     logging_output._configure_stdlib_logging('ERROR')
-    assert calls['kwargs']['level'] == logging_output._level_to_int('ERROR')
+    assert calls['kwargs']['level'] == logging_output.level_to_int('ERROR')
     assert calls['kwargs']['format'] == '%(message)s'
     assert isinstance(calls['kwargs']['handlers'][0], logging_output._SafeStreamHandler)
 
 
-def test_get_logger_structlog_failure(monkeypatch):
+def test_get_logger_structlog_failure(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(logging_output, 'optional_available', lambda option, override=None: True)
 
-    def _raise(*_args, **_kwargs):
+    def _raise(*_args: object, **_kwargs: object) -> NoReturn:
         raise RuntimeError('boom')
 
     monkeypatch.setattr(logging_core, 'get_logger', _raise)
@@ -262,23 +267,23 @@ def test_get_logger_structlog_failure(monkeypatch):
     assert logger.name == 'fallback'
 
 
-def test_format_message_empty_suffix_fallback():
+def test_format_message_empty_suffix_fallback() -> None:
     class EmptyMapping(dict):
-        def __bool__(self):
+        def __bool__(self) -> bool:
             return True
 
-        def items(self):
+        def items(self) -> object:
             return iter(())
 
-    assert logging_output._format_message('hello', EmptyMapping()) == 'hello'
+    assert logging_formatting.format_message('hello', EmptyMapping()) == 'hello'
 
 
-def test_console_output_helpers_emit_lines():
+def test_console_output_helpers_emit_lines() -> None:
     class StructLogger:
-        def __init__(self):
+        def __init__(self) -> None:
             self.calls = []
 
-        def info(self, message, **fields):
+        def info(self, message: object, **fields: object) -> None:
             self.calls.append((message, fields))
 
     logger = StructLogger()
@@ -302,7 +307,7 @@ def test_console_output_helpers_emit_lines():
     assert any(message == 'line2' for message in messages)
 
 
-def test_output_module_reload_smoke(monkeypatch):
+def test_output_module_reload_smoke(monkeypatch: pytest.MonkeyPatch) -> None:
     module = importlib.reload(logging_output)
 
     monkeypatch.setattr(module, 'optional_available', lambda option, override=None: False)
@@ -318,23 +323,23 @@ def test_output_module_reload_smoke(monkeypatch):
     module._configure_output('info', json_output=False, pretty=False)
     module._configure_output('info', json_output=False, pretty=False)
 
-    assert module._format_message('plain', {}) == 'plain'
-    assert module._format_fields({}) == ''
-    assert 'message' in module._format_json_message('message', 'info', {})
+    assert logging_formatting.format_message('plain', {}) == 'plain'
+    assert logging_formatting.format_fields({}) == ''
+    assert 'message' in logging_formatting.format_json_message('message', 'info', {})
     assert module._get_logger('name').name == 'name'
 
 
-def test_configure_output_structlog_exception_falls_back(monkeypatch):
+def test_configure_output_structlog_exception_falls_back(monkeypatch: pytest.MonkeyPatch) -> None:
     logging_output._CONFIGURED['value'] = False
-    monkeypatch.setattr(logging_output, '_STRUCTLOG', SimpleNamespace(available=True))
+    monkeypatch.setattr(logging_output, '_STRUCTLOG', TestNamespace(available=True))
     monkeypatch.setattr(logging_output, 'optional_available', lambda option, override=None: True)
 
-    def _raise(*_args, **_kwargs):
+    def _raise(*_args: object, **_kwargs: object) -> NoReturn:
         raise RuntimeError('boom')
 
     called = {}
 
-    def fake_configure_stdlib(level, stream=None):
+    def fake_configure_stdlib(level: object, stream: object = None) -> None:
         called['level'] = level
         called['stream'] = stream
 
@@ -344,26 +349,26 @@ def test_configure_output_structlog_exception_falls_back(monkeypatch):
     assert called['level'] == 'INFO'
 
 
-def test_configure_stdlib_logging_missing_rich_handler(monkeypatch):
+def test_configure_stdlib_logging_missing_rich_handler(monkeypatch: pytest.MonkeyPatch) -> None:
     calls = {}
 
-    def fake_basic_config(**kwargs):
+    def fake_basic_config(**kwargs: object) -> None:
         calls['kwargs'] = kwargs
 
     monkeypatch.setattr(logging, 'basicConfig', fake_basic_config)
     monkeypatch.setattr(logging_output, 'optional_available', lambda option, override=None: True)
-    monkeypatch.setattr(logging_output.importlib, 'import_module', lambda name: SimpleNamespace())
+    monkeypatch.setattr(logging_output.importlib, 'import_module', lambda name: TestNamespace())
     logging_output._configure_stdlib_logging('WARNING')
-    assert calls['kwargs']['level'] == logging_output._level_to_int('WARNING')
+    assert calls['kwargs']['level'] == logging_output.level_to_int('WARNING')
     assert isinstance(calls['kwargs']['handlers'][0], logging_output._SafeStreamHandler)
 
 
-def test_safe_stream_handler_ignores_oserror(monkeypatch):
+def test_safe_stream_handler_ignores_oserror(monkeypatch: pytest.MonkeyPatch) -> None:
     class BadStream:
-        def write(self, _message):
+        def write(self, _message: object) -> NoReturn:
             raise OSError(22, 'Invalid argument')
 
-        def flush(self):
+        def flush(self) -> NoReturn:
             raise OSError(22, 'Invalid argument')
 
     handler = logging_output._SafeStreamHandler(BadStream())
@@ -372,13 +377,13 @@ def test_safe_stream_handler_ignores_oserror(monkeypatch):
     logger.setLevel(logging.INFO)
     logger.propagate = False
 
-    def _raise(*_args, **_kwargs):
+    def _raise(*_args: object, **_kwargs: object) -> NoReturn:
         raise AssertionError('handleError should not be called')
 
     monkeypatch.setattr(logging.Handler, 'handleError', _raise)
     logger.info('hello')
 
 
-def test_format_message_format_exception_branch():
-    message = logging_output._format_message('Hello {name', {'name': 'Ada'})
+def test_format_message_format_exception_branch() -> None:
+    message = logging_formatting.format_message('Hello {name', {'name': 'Ada'})
     assert message.endswith('name=Ada')
