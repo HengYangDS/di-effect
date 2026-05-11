@@ -19,9 +19,11 @@ from typing import Sequence
 
 from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.process.changed_scope import load_changed_scope_paths
 from di_effect_tooling.repo.runtime.arguments.access import namespace_bool
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
+from di_effect_tooling.repo.runtime.changed_scope.scope_materialization import (
+    load_bound_changed_scope_paths,
+)
 from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
     resolve_command_plane_command_spec_for_tool,
 )
@@ -52,7 +54,7 @@ def run_collaboration_hardening(args: RuntimeNamespace) -> int:
     """Run the collaboration-hardening command."""
     root = repo_root()
     try:
-        changed_paths = load_changed_scope_paths(root)
+        changed_paths = load_bound_changed_scope_paths(root)
         scope_error = ''
     except RuntimeError as exc:
         changed_paths = None

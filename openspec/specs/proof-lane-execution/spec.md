@@ -340,6 +340,14 @@ scope is unavailable.
 - THEN the script MUST run the rewrite probe commands conservatively
 - AND it MUST continue validating rewrite drift before declaring success
 
+#### Scenario: rewrite probes consume sanctioned changed-scope runtime helpers
+
+- GIVEN `di-effect repo opportunity collaboration-hardening` needs to inspect front-loaded
+  governance-facts changed scope
+- WHEN the command resolves that scope
+- THEN it MUST consume the repo-runtime changed-scope helper surface
+- AND it MUST NOT import the low-level changed-scope transport reader directly
+
 #### Scenario: rewrite governance logic can live in the tooling library surface
 
 - GIVEN collaboration hardening needs reusable contract or rewrite-probe helpers
