@@ -190,7 +190,7 @@ decision = "retain"
 reason = "current identifies the active runtime event context accessor."
 
 [[symbol_entries]]
-path = "packages/di-effect-core/src/di_effect_core/hooks/__init__.py"
+path = "packages/di-effect-core/src/di_effect_core/hooks/core.py"
 symbol = "HookManager"
 decision = "retain"
 reason = "Manager names the orchestration object that owns hook registration and dispatch."
