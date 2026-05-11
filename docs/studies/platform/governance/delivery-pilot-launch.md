@@ -1,14 +1,4 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # Closeout and Pilot: Pilot Launch
-
-- **Status**: Active
-- **Last Updated**: 2026-04-14
-- **Reference map**: [Docs Index](../../../README.md)
-
 
 ## GOV-13.11 Phase 2 Pilot Launch Checklist
 

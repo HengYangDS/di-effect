@@ -1,8 +1,10 @@
 # Core Code Examples - Application Patterns - SystemSpec and Pipeline Patterns
 
 - **Status**: Active
-- **Last Updated**: 2026-04-16
-- **Reference map**: [Docs Index](../../../README.md)
+- **Last Updated**: 2026-03-27
+- **Index**: [Usage Guides Index](../README.md)
+- **Back**: [Core Code Examples - Application Patterns](../application-patterns.md)
+- **Reference map**: [Core Code Examples - Application Patterns](../application-patterns.md)
 
 ## Section Index
 
@@ -17,7 +19,7 @@
 
 ---
 
-## Canonical Successors
+## Declarative SystemSpec - Composition Root
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
@@ -106,7 +108,7 @@ injector = get_injector(SystemSpec(providers=[], version="v1"), cache)
 
 ---
 
-## Notes
+## SystemSpec Validation - Deterministic Checks
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

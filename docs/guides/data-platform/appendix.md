@@ -1,8 +1,11 @@
 # Data Platform - Appendix
 
+- **Index**: [Data Platform Guide](README.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](spec-plan-runner.md)
 - **Status**: Active
-- **Last Updated**: 2026-04-16
-- **Reference map**: [Docs Index](../../README.md)
+- **Last Updated**: 2026-03-27
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 ## Section Index
 
@@ -42,15 +45,28 @@ For cross-links and navigation, use the section index above.
 
 ---
 
-## Canonical Successors
+## Contents
 
-- [`packages/di-effect-data/docs/appendix.md`](../../../packages/di-effect-data/docs/appendix.md)
-- [`packages/di-effect-data/docs/README.md`](../../../packages/di-effect-data/docs/README.md)
-- [`tools/data_map/README.md`](../../../tools/data_map/README.md)
+- **Status**: Active
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Appendix](appendix.md)
+- [Policy DSL - Metadata Keys](#policy-dsl---metadata-keys)
+- [Policy Validation - Metadata Lint](#policy-validation---metadata-lint)
+- [Policy Compatibility Matrix](#policy-compatibility-matrix)
+- [Adapter Policy Implementation](#adapter-policy-implementation)
+- [Metadata Example - Full ETL](#metadata-example---full-etl)
+- [Policy Enforcement Flow](#policy-enforcement-flow)
+- [Adapter Policy Snippets](#adapter-policy-snippets)
 
----
+**Continued**:
 
-## Notes
+- [End-to-End Metadata Threading](#end-to-end-metadata-threading)
+- [Policy Conflict Resolution](#policy-conflict-resolution)
+- [Policy Validation Workflow](#policy-validation-workflow)
+- [Policy Compliance Checklist](#policy-compliance-checklist)
+- [Canonical Examples](#canonical-examples)
+- [Data Map Exports and Examples](#data-map-exports-and-examples)
+- [Impact Analysis Report Template](#impact-analysis-report-template)
 
 **Continued**:
 
@@ -76,7 +92,9 @@ For cross-links and navigation, use the section index above.
 
 ## Policy DSL - Metadata Keys
 
-This historical anchor is preserved for existing ADR, audit-report, and operations links.
+- **Status**: Active
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Appendix](appendix.md)
 
 > **Goal**: Standardize metadata keys across adapters and extensions.
 >

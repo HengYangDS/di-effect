@@ -1,6 +1,6 @@
 # Runbook Registry - Historical justfile + CI Projection
 
-- **Status**: Historical
+- **Status**: Archived
 - **Last Updated**: 2026-04-08
 - **Reference map**: [Runbook Registry](runbook-registry.md)
 - **Back**: [Runbook Registry](runbook-registry.md)

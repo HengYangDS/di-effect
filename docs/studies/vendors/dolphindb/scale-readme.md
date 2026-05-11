@@ -1,14 +1,4 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # Scale & Multi-Environment
-
-- **Status**: Active
-- **Last Updated**: 2026-04-14
-- **Reference map**: [Docs Index](../../../README.md)
-
 
 Scaling strategies, multi-asset models, and multi-market deployments
 

@@ -17,11 +17,6 @@ from typing import cast
 
 from di_effect_core.serde.core import safe_encode
 
-try:
-    import di_effect_ir_canonicalizer  # type: ignore[import]
-except ImportError:
-    di_effect_ir_canonicalizer = None
-
 # ============================================================================
 # Public API
 # ============================================================================
@@ -50,29 +45,6 @@ def canonicalize_value(value: object) -> object:
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def canonicalize_ir(payload: Mapping[str, object]) -> str:
-    """Canonicalize and hash one IR payload using the best available engine."""
-    import json
-
-    canonical = canonicalize_value(payload)
-    if di_effect_ir_canonicalizer:
-        try:
-            return cast(str, di_effect_ir_canonicalizer.canonicalize_ir(json.dumps(canonical)))
-        except Exception:  # noqa: BLE001, S110
-            return _hash_canonical_payload(canonical)
-
-    return _hash_canonical_payload(canonical)
-
-
-def _hash_canonical_payload(canonical: object) -> str:
-    """Hash one JSON-canonical payload with the pure-Python fallback."""
-    import hashlib
-    import json
-
-    content = json.dumps(canonical, sort_keys=True)
-    return hashlib.sha256(content.encode('utf-8')).hexdigest()
 
 
 def _canonicalize_mapping(value: Mapping[object, object]) -> Dict[str, object]:

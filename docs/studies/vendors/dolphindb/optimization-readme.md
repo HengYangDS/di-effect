@@ -1,14 +1,4 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # Optimization & Tuning
-
-- **Status**: Active
-- **Last Updated**: 2026-04-14
-- **Reference map**: [Docs Index](../../../README.md)
-
 
 Performance tuning, query optimization, and advanced techniques
 

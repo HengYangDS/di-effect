@@ -44,6 +44,13 @@ disposition = "keep"
 reason = "Provider-neutral declarations, schemas, manifests, event envelopes, and normalization contracts shared across both tracks."
 
 [[package]]
+name = "di-effect-surface"
+track = "shared"
+role = "surface"
+disposition = "keep"
+reason = "Canonical shared invocation host for protocol-neutral entry context, scope binding, and user-facing interaction contracts."
+
+[[package]]
 name = "di-effect-adapters"
 track = "shared"
 role = "adapter"

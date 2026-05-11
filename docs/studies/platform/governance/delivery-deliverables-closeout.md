@@ -1,14 +1,4 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # Closeout and Pilot: Deliverables
-
-- **Status**: Active
-- **Last Updated**: 2026-04-14
-- **Reference map**: [Docs Index](../../../README.md)
-
 
 ## GOV-13.01 Deliverables and Archival
 

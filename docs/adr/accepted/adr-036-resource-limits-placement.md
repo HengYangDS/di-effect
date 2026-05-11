@@ -1,8 +1,3 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # ADR-036: Resource Limits and Safety Boundaries Placement
 
 - **Decision Makers**: Architecture Committee | Tech Lead
@@ -180,7 +175,7 @@ MAX_SINGLETON_CACHE_SIZE: Final[int] = 10_000  # Enforced in ScopeManager
 - `MAX_RESOLUTION_DEPTH`: Prevents unbounded recursion in dependency resolution (enforced in
   [`injector/resolve_ops/resolve.py`][ref-1])
 - `MAX_DEPENDENCY_GRAPH_SIZE`: Prevents memory exhaustion from pathological graphs (enforced in
-  [`graph/core.py`](../../../packages/di-effect-core/src/di_effect_core/graph/__init__.py))
+  [`graph/core.py`](../../../packages/di-effect-core/src/di_effect_core/graph/core.py))
 - `DEFAULT_RESOLUTION_TIMEOUT_MS`: Guidance constant; actual timeout enforcement is in
   [`runtime/resilience.py`][ref-2]
 - `MAX_FACTORY_EXECUTION_TIME_MS`: Guidance constant; actual enforcement is in
@@ -250,7 +245,7 @@ Key observability entrypoints:
 - [`runtime/resources.py`][ref-14]
 
 ```text
-# packages/di-effect-observability/src/di_effect_adapters.observability/
+# packages/di-effect-observability/src/di_effect_observability/
 metrics.py           # Prometheus metrics integration
 plugins/opentelemetry.py  # OpenTelemetry tracing
 logging.py           # Structured logging (structlog)
@@ -329,7 +324,7 @@ Examples:
 
 ### When to Add Features to Observability
 
-Add to [`di-effect-observability`](../../../packages/di-effect-adapters/src/di_effect_adapters/observability/__init__.py) when the
+Add to [`di-effect-observability`](../../../packages/di-effect-observability/README.md) when the
 feature:
 
 - Collects metrics or traces for monitoring

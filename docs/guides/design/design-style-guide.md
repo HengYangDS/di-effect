@@ -1,8 +1,9 @@
 # Design Document Style Guide
 
+- **Version**: 1.26
+- **Last Updated**: 2026-03-27
 - **Status**: Active
-- **Last Updated**: 2026-04-16
-- **Reference map**: [Docs Index](../../README.md)
+- **Reference map**: [Design Guides Index](README.md)
 
 > This guide aligns with [Guidelines: Quick Reference (Docs Mirror)][ref-1]. SSOT/MECE/DRY are the
 > core principles.
@@ -28,15 +29,59 @@ For cross-links and navigation, use the section index above.
 
 ---
 
-## Canonical Successors
+## Table of Contents
 
-- [`packages/di-effect-core/docs/design/design-style-guide.md`](../../../packages/di-effect-core/docs/design/design-style-guide.md)
-- [`packages/di-effect-core/docs/design/README.md`](../../../packages/di-effect-core/docs/design/README.md)
-- [`rules/guidelines/quick_reference.md`](../../../rules/guidelines/quick_reference.md)
+- **Status**: Active
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Design Document Style Guide](design-style-guide.md)
+
+| Section                              | Link                                                                                               |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| Page Layout                          | [Page Layout](design-style-guide.md#page-layout)                                                   |
+| Document Structure (Pyramid)         | [Document Structure (Pyramid)](design-style-guide.md#document-structure---pyramid)                 |
+| Standard Section Template (Optional) | [Standard Section Template (Optional)](design-style-guide.md#standard-section-template---optional) |
+| Information Density                  | [Information Density](design-style-guide.md#information-density)                                   |
+| Document Naming and Series Labels    | [Document Naming and Series Labels](design-style-guide.md#document-naming-and-series-labels)       |
+| Doc Registry and Doc IDs             | [Doc Registry and Doc IDs](design-style-guide.md#doc-registry-and-doc-ids)                         |
+| Mermaid Diagram Rules                | [Mermaid Diagram Rules](design-style-guide.md#mermaid-diagram-rules)                               |
+| Diagram Types                        | [Diagram Types](design-style-guide.md#diagram-types---v917-approved)                               |
+| Color Palette (Soft Tones)           | [Color Palette (Soft Tones)](design-style-guide.md#color-palette---soft-tones)                     |
+| Flowchart Rules                      | [Flowchart Rules](design-style-guide.md#flowchart-rules)                                           |
+| Mermaid Example                      | [Mermaid Example](design-style-guide.md#mermaid-example)                                           |
+| Table Rules                          | [Table Rules](design-style-guide.md#table-rules)                                                   |
+| Format                               | [Format](design-style-guide.md#format)                                                             |
+| Table Example                        | [Table Example](design-style-guide.md#table-example)                                               |
+| Content Blocks                       | [Content Blocks](design-style-guide.md#content-blocks)                                             |
+| Lead-in                              | [Lead-in](design-style-guide.md#lead-in)                                                           |
+| Tip                                  | [Tip](design-style-guide.md#tip)                                                                   |
+| Warning                              | [Warning](design-style-guide.md#warning)                                                           |
+| Code Blocks                          | [Code Blocks](design-style-guide.md#code-blocks)                                                   |
+| Basic Rules                          | [Basic Rules](design-style-guide.md#basic-rules)                                                   |
+| Code Example                         | [Code Example](design-style-guide.md#code-example)                                                 |
+| ADR Document Standards               | [ADR Document Standards](design-style-guide.md#adr-document-standards)                             |
+| Standard Structure                   | [Standard Structure](design-style-guide.md#standard-structure)                                     |
+| Title Rules                          | [Title Rules](design-style-guide.md#title-rules)                                                   |
+| Full Template                        | [Full Template](design-style-guide.md#full-template)                                               |
+| Architecture Diagram Principles      | [Architecture Diagram Principles](design-style-guide.md#architecture-diagram-principles)           |
+| Layering                             | [Layering](design-style-guide.md#layering)                                                         |
+| Node Count                           | [Node Count](design-style-guide.md#node-count)                                                     |
+| Naming Rules                         | [Naming Rules](design-style-guide.md#naming-rules)                                                 |
+| Full Example                         | [Full Example](design-style-guide.md#full-example)                                                 |
+| Document Quality Checklist           | [Document Quality Checklist](design-style-guide.md#document-quality-checklist)                     |
+| Content Completeness                 | [Content Completeness](design-style-guide.md#content-completeness)                                 |
+| Visual Quality                       | [Visual Quality](design-style-guide.md#visual-quality)                                             |
+| Professionalism                      | [Professionalism](design-style-guide.md#professionalism)                                           |
+| FAQ                                  | [FAQ](design-style-guide.md#faq)                                                                   |
+| How to Handle Complex Architecture?  | [How to Handle Complex Architecture?](design-style-guide.md#how-to-handle-complex-architecture)    |
+| Table Too Wide?                      | [Table Too Wide?](design-style-guide.md#table-too-wide)                                            |
+| Code Example Too Long?               | [Code Example Too Long?](design-style-guide.md#code-example-too-long)                              |
+| Mermaid Errors                       | [Mermaid Errors](design-style-guide.md#mermaid-errors)                                             |
+| Mermaid Label Length Lint            | [Mermaid Label Length Lint](design-style-guide.md#mermaid-label-length-lint)                       |
+| Version History                      | [Version History](design-style-guide.md#version-history)                                           |
 
 ---
 
-## Notes
+## Page Layout
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

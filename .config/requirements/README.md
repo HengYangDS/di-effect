@@ -23,7 +23,7 @@ development manifest.
 ## Files
 
 - [`requirements-dev.txt`](requirements-dev.txt): dev requirements
-  ([RUN-61](../../packages/di-effect-tooling/docs/runbook-registry.md#dependency--tooling-sync)).
+  ([RUN-61](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
 - [`requirements-dev.lock`](requirements-dev.lock): dev lockfile
   ([RUN-72][ref-1]).
 - [`requirements-optional-pydantic1.txt`](requirements-optional-pydantic1.txt): optional pydantic\<2
@@ -63,8 +63,8 @@ development manifest.
 ## Generation
 
 - `.txt` manifests are generated from [`pyproject.toml`](../../pyproject.toml)
-  ([RUN-61](../../packages/di-effect-tooling/docs/runbook-registry.md#dependency--tooling-sync),
-  [RUN-63](../../packages/di-effect-tooling/docs/runbook-registry.md#dependency--tooling-sync)).
+  ([RUN-61](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync),
+  [RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
 - `requirements-gitlab-python-compat-aarch64.txt` is a tracked CI bootstrap overlay, not a generated
   manifest, because it constrains only the hosted GitLab arm64 legacy compat lanes.
 - `.lock` files are pinned with the repo lock tooling

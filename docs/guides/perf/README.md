@@ -1,15 +1,24 @@
-# Performance Tuning Guide
+# Guides - Performance
 
 - **Status**: Active
-- **Last Updated**: 2026-04-18
-- **Reference map**: [Docs Index](../../README.md)
-- **Back**: [Docs Index](../../README.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: This document
+- **Back**: [Guides Index](../README.md)
 
-This routing note preserves the historical performance-guide index entrypoint required by current policy gates.
+## Overview
+
+Performance guides cover benchmarking, resource limits, and observability for production
+deployments.
+
+**Philosophy**: Use standard tooling (pytest-benchmark) and clear separation of concerns (tests /
+tools / data / docs).
+
+Perf observability for developer workflows (policy/tests) is tracked under `var/reports/perf/`
+(local, gitignored). Use these baselines to spot regressions in gate runtime.
 
 ---
 
-## Canonical Successors
+## Documents
 
 Large documents are split into section folders that share the parent file name (without `.md`). Use
 the parent file as the entry point.
@@ -102,7 +111,7 @@ starter pack
 
 ---
 
-## Notes
+## Quick Start
 
 ### Run Benchmarks
 

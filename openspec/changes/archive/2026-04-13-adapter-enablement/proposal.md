@@ -9,8 +9,6 @@ IR-first pipeline execution.
 
 ---
 
----
-
 ## What Changes
 
 - Introduction of Pipeline IR and Audit Envelope primitives in `di-effect-core`.
@@ -21,14 +19,10 @@ IR-first pipeline execution.
 
 ---
 
----
-
 ## Background
 
 The project is transitioning from dispersed toolchain logic to a unified subject-transition kernel.
 A standardized IR allows us to decouple pipeline semantics from physical execution engines.
-
----
 
 ---
 
@@ -48,8 +42,6 @@ A standardized IR allows us to decouple pipeline semantics from physical executi
 - `proof-lane-execution`: subject=validation-parity; reuse=extend; change=Add Parity Harness for
   verifying IR-first vs historical runner execution results.; facet:surface=cli;
   facet:lifecycle=validation
-
----
 
 ---
 

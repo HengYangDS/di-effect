@@ -1,14 +1,4 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # Scale and SLA: Multi-Market and DR
-
-- **Status**: Active
-- **Last Updated**: 2026-04-14
-- **Reference map**: [Docs Index](../../../README.md)
-
 
 ## DDB-14.05 Multi-Market and Multi-Timezone Rules
 

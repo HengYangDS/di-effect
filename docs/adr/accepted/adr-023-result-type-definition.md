@@ -1,8 +1,3 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # ADR-023: Result Type Definition
 
 - **Decision Makers**: Architecture Committee | Tech Lead
@@ -184,7 +179,7 @@ encoder contract.
 | Safe API    | [`di_effect_core.result.safe`](../../../packages/di-effect-core/src/di_effect_core/result/safe.py)                                                                                                                                                                    | Opt-in exception capture without polluting core |
 | Metadata    | Immutable tracing/audit context maps (MapBackend)                                                                                                                                                                                                                     | Observability with predictable merge semantics  |
 | Error Chain | Cause/context traversal                                                                                                                                                                                                                                               | Diagnostic fidelity with cycle guard            |
-| Log Encoder | [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core.serde.py)                                                                                                                                                               | Logging must never throw                        |
+| Log Encoder | [`di_effect_core.serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core/serde/core.py)                                                                                                                                                               | Logging must never throw                        |
 
 **Notes**:
 

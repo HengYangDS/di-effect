@@ -1,23 +1,34 @@
 # Core Code Examples - Index
 
+- **Document version**: 2.2
+- **Last Updated**: 2026-03-01
+- **Purpose**: Navigation hub for canonical code examples referenced by all design documents
 - **Status**: Active
-- **Last Updated**: 2026-04-16
-- **Reference map**: [Docs Index](../../README.md)
+- **Reference map**: [Usage Guides Index](README.md)
 
-This routing note preserves the historical code-examples entrypoint required by current policy
-gates.
+## Overview
 
----
+This document serves as the **Single Source of Truth (SSOT)** navigation index for all canonical
+code examples referenced across the design docs.
 
-## Canonical Successors
-
-- [`packages/di-effect-cli/docs/code-examples.md`](../../../packages/di-effect-cli/docs/code-examples.md)
-- [`packages/di-effect-cli/docs/README.md`](../../../packages/di-effect-cli/docs/README.md)
-- [`packages/di-effect-cli/docs/application-patterns.md`](../../../packages/di-effect-cli/docs/application-patterns.md)
+The examples have been organized into 5 focused modules for better maintainability and navigation.
 
 ---
 
-## Notes
+## Module Structure
+
+| Module                   | File                                                                        | Description                                                     | Lines |
+| ------------------------ | --------------------------------------------------------------------------- | --------------------------------------------------------------- | ----- |
+| **Main Index**           | code-examples.md                                                            | This file - navigation hub                                      | ~150  |
+| **Basic Usage**          | [Core Code Examples - Basic Usage](basic-usage.md)                          | Basic DI, Scopes, Effect Monad                                  | ~300  |
+| **Advanced Features**    | [Core Code Examples - Advanced Features](advanced-features.md)              | Concurrency, Async, Constructor Injection, Type System, Testing | ~350  |
+| **Optimization & Error** | [Core Code Examples - Optimization & Error Handling](optimization-error.md) | Performance, Error Handling, Visualization                      | ~200  |
+| **Conventions & Types**  | [Core Code Examples - Conventions & Types](conventions-types.md)            | Naming Standards, Advanced Type System                          | ~250  |
+| **Application Patterns** | [Core Code Examples - Application Patterns](application-patterns.md)        | Application-Layer Minimization Patterns                         | ~900  |
+
+---
+
+## Quick Navigation by Category
 
 ### Core Concepts
 

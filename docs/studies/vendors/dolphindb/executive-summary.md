@@ -1,8 +1,3 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # DolphinDB Evaluation - Executive Summary
 
 - **Last Updated**: 2026-03-24

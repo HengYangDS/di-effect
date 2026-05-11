@@ -38,9 +38,6 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'PY36_COMPAT_TYPING_BACKPORT_POLICY',
 )
 
-PY36_COMPAT_TYPING_BACKPORT_POLICY = _Py36CompatTypingBackportPolicy('', (), '')  # type: _Py36CompatTypingBackportPolicy
-
-
 # ============================================================================
 # Private Helpers
 # ============================================================================

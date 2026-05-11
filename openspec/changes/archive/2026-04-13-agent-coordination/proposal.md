@@ -8,8 +8,6 @@ autopilot execution. Standardizing these signals is critical for multi-agent rel
 
 ---
 
----
-
 ## What Changes
 
 - Introduce `Pulse` model for standardized heartbeats.
@@ -31,8 +29,6 @@ autopilot execution. Standardizing these signals is critical for multi-agent rel
 
 - `kernel`: subject=governance-coordination; reuse=extend; change=Add support for Pulse collection
   and stale agent cleanup.; facet:surface=cli; facet:lifecycle=runtime
-
----
 
 ---
 

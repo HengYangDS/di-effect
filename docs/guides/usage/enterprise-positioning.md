@@ -1,23 +1,32 @@
 # Enterprise Positioning and Infinite Extensibility - Matured View
 
 - **Status**: Active
-- **Last Updated**: 2026-04-18
-- **Reference map**: [Docs Index](../../README.md)
-- **Back**: [Docs Index](../../README.md)
+- **Last Updated**: 2026-03-01
+- **Scope**: di-effect-core
+- **Reference map**: [Usage Guides Index](README.md)
 
-This routing note preserves the historical enterprise-positioning entrypoint required by current policy gates.
+## Purpose
 
----
-
-## Canonical Successors
-
-- [`packages/di-effect-cli/docs/enterprise-positioning.md`](../../../packages/di-effect-cli/docs/enterprise-positioning.md)
-- [`packages/di-effect-cli/docs/application-patterns.md`](../../../packages/di-effect-cli/docs/application-patterns.md)
-- [`packages/di-effect-cli/docs/code-examples.md`](../../../packages/di-effect-cli/docs/code-examples.md)
+Consolidate the mature, stable opinions from final planning discussions into a single reference.
 
 ---
 
-## Notes
+## Positioning Anchor
+
+di-effect-core is positioned as an **enterprise-grade framework kernel** with a **10+ year
+horizon**. The design favors:
+
+- **Completeness over minimalism**: cover enterprise scenarios without leaving critical gaps to user
+  code.
+- **Governance over ad-hoc freedom**: enforce stable contracts and best practices across teams.
+- **Long-term evolution over short-term convenience**: preserve compatibility and upgrade paths.
+- **Observability and compliance readiness**: tracing, audit, and safety are first-class.
+- **Infinite extensibility**: core abstractions must be stable while extension surfaces remain
+  open-ended.
+
+---
+
+## Architecture View Model - Two Views, One System
 
 ### User View - 3-Level Abstraction
 
@@ -146,7 +155,9 @@ These items guide ecosystem planning without changing core semantics.
 
 ## Application-Layer Minimization Patterns - SSOT
 
-This historical anchor is preserved for existing ADR and audit-report links.
+Goal: reduce app-layer code without sacrificing testability, debuggability, determinism, or
+performance. These patterns are composition-first and extension-friendly; they do not add core
+runtime layers.
 
 Non-negotiables:
 

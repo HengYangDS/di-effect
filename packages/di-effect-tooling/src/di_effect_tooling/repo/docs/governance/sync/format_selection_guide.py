@@ -31,7 +31,7 @@ from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
 # Types and Constants
 # ============================================================================
 
-DOC_PATH = Path('packages/di-effect-tooling/docs/format-selection-guide.md')
+DOC_PATH = Path('docs/guides/reference/format-selection-guide.md')
 ALLOWLIST_START = '<!-- format-json-allowlist:start -->'
 ALLOWLIST_END = '<!-- format-json-allowlist:end -->'
 DEFAULT_CHECK = False

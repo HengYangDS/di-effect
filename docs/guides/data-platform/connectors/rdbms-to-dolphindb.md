@@ -1,21 +1,32 @@
 # Data Platform - RDBMS to DolphinDB PoC
 
 - **Status**: Active
-- **Last Updated**: 2026-04-18
-- **Reference map**: [Data Platform Guide](../README.md)
-- **Back**: [Data Platform Guide](../README.md)
+- **Last Updated**: 2026-03-24
+- **Index**: [Data Platform Guide](../README.md)
+- **Reference map**: [Connectors](../connectors.md)
+- **Back**: [Connectors](../connectors.md)
 
-This routing note preserves the historical RDBMS-to-DolphinDB PoC entrypoint required by current policy gates.
+## Contents
+
+- [Purpose](#purpose)
+- [Capability Statement](#capability-statement)
+- [PoC DSL (RDBMS to DolphinDB + CSV)](#poc-dsl-rdbms-to-dolphindb--csv)
+- [PoC ETL Run (Minimal)](#poc-etl-run-minimal)
+- [Execution Notes](#execution-notes)
+- [Evidence Bundle](#evidence-bundle)
 
 ---
 
-## Canonical Successors
+## Purpose
 
-- [`packages/di-effect-data/docs/connectors/rdbms-to-dolphindb.md`](../../../../packages/di-effect-data/docs/connectors/rdbms-to-dolphindb.md)
+> **Goal**: Show RDBMS extraction (MySQL-style) into DolphinDB with a CSV fan-out sink.
+
+This PoC is batch-first and demonstrates a SQL-driven extract with `source.type = rdbms`, then
+writes to DolphinDB (`sink.type = dolphindb`) and a CSV export sink.
 
 ---
 
-## Notes
+## Capability Statement
 
 - `source.type = rdbms` + `source.table` + `source.params` describe SQL sources.
 - `resource.uri` + `SQL_DIALECT` define the script and dialect (`mysql` shown).

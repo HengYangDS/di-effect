@@ -1,7 +1,3 @@
-# Monkeypatch MetadataRegistry to bypass strict validation in tests
-from di_effect_data.metadata_registry.registry import MetadataRegistry
-
-MetadataRegistry.validate = lambda *args, **kwargs: []
 """Tests for the minimal Dagster adapter."""
 
 # ============================================================================
@@ -66,7 +62,6 @@ def _build_spec(schedule: object = None) -> object:
                 'ownership.team': 'data-platform',
                 'partition.key': 'orders',
                 'partition.granularity': 'day',
-                'pipeline.ir.hash': 'test-hash',
             }
         )
         .steps(extract, transform)
@@ -138,12 +133,7 @@ def test_dagster_adapter_order_matches_io_execution() -> None:
         execution.append('load')
         return value + 1
 
-    spec = (
-        pipeline('order')
-        .metadata({'pipeline.ir.hash': 'test-hash'})
-        .steps(order_load, order_transform, order_extract)
-        .build()
-    )
+    spec = pipeline('order').steps(order_load, order_transform, order_extract).build()
     plan = compile_pipeline(spec, strict=True, profile='base')
     adapter = DagsterAdapter()
     export = adapter.export(_compile_source(spec))
@@ -160,7 +150,6 @@ def test_dagster_adapter_strict_errors() -> None:
                 'audit.sink': 'openlineage',
                 'ownership.team': 'data-platform',
                 'trigger.type': 'event',
-                'pipeline.ir.hash': 'test-hash',
             }
         )
         .steps(extract)
@@ -230,13 +219,7 @@ def test_build_dagster_projection_bundle_builds_definitions_and_optional_job(
 def test_dagster_adapter_empty_pipeline_policy() -> None:
     spec = (
         pipeline('empty')
-        .metadata(
-            {
-                'audit.sink': 'openlineage',
-                'ownership.team': 'data-platform',
-                'pipeline.ir.hash': 'test-hash',
-            }
-        )
+        .metadata({'audit.sink': 'openlineage', 'ownership.team': 'data-platform'})
         .steps(extract)
         .build()
     )

@@ -1,8 +1,3 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # ADR-026: Serde Serialization Strategy
 
 - **Decision Makers**: Architecture Committee | Tech Lead
@@ -158,11 +153,11 @@ similar schema frameworks are not core dependencies.
 
 | Component                                                                                                  | Data Structure | Rationale                                    |
 | ---------------------------------------------------------------------------------------------------------- | -------------- | -------------------------------------------- |
-| [`serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core.serde.py)                   | Function       | Safe best-effort encoder for logs            |
-| [`serde.SafeJSONEncoder`](../../../packages/di-effect-core/src/di_effect_core.serde.py)               | Class          | JSON integration via stdlib                  |
+| [`serde.safe_encode`](../../../packages/di-effect-core/src/di_effect_core/serde/core.py)                   | Function       | Safe best-effort encoder for logs            |
+| [`serde.SafeJSONEncoder`](../../../packages/di-effect-core/src/di_effect_core/serde/core.py)               | Class          | JSON integration via stdlib                  |
 | [`serde.hooks.safe_encode_with_hooks`](../../../packages/di-effect-core/src/di_effect_core/serde/hooks.py) | Function       | Hook-aware encoder wrapper                   |
 | `plugins.hook.encode`                                                                                      | Hook           | Extension point for custom encoders (opt-in) |
-| [`optional`](../../../packages/di-effect-core/src/di_effect_core.optional.py)                         | Proxy          | Optional adapters with lazy import           |
+| [`optional`](../../../packages/di-effect-core/src/di_effect_core/optional/core.py)                         | Proxy          | Optional adapters with lazy import           |
 
 **Notes**:
 
@@ -331,7 +326,7 @@ flowchart LR
 
 ```python
 import json
-from di_effect_core.serde import safe_encode
+from di_effect_core.serde.core import safe_encode
 
 obj = {"error": "Missing dependency", "path": ["UserService", "Database"]}
 payload = safe_encode(obj)
@@ -347,9 +342,9 @@ Notes:
 
 ```python
 from typing import Any
-from di_effect_core.hooks import hookimpl
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
+from di_effect_core.hooks.core import hookimpl
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import optional_available
 
 
 @hookimpl

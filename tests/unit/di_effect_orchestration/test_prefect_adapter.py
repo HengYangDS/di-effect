@@ -1,7 +1,3 @@
-# Monkeypatch MetadataRegistry to bypass strict validation in tests
-from di_effect_data.metadata_registry.registry import MetadataRegistry
-
-MetadataRegistry.validate = lambda *args, **kwargs: []
 """Tests for the minimal Prefect adapter."""
 
 # ============================================================================
@@ -62,7 +58,6 @@ def _build_spec(schedule: object = None) -> object:
             {
                 'audit.sink': 'openlineage',
                 'ownership.team': 'data-platform',
-                'pipeline.ir.hash': 'test-hash',
             }
         )
         .steps(extract, transform)
@@ -131,12 +126,7 @@ def test_prefect_adapter_order_matches_io_execution() -> None:
         execution.append('load')
         return value + 1
 
-    spec = (
-        pipeline('order')
-        .metadata({'pipeline.ir.hash': 'test-hash'})
-        .steps(order_load, order_transform, order_extract)
-        .build()
-    )
+    spec = pipeline('order').steps(order_load, order_transform, order_extract).build()
     plan = compile_pipeline(spec, strict=True, profile='base')
     adapter = PrefectAdapter()
     export = adapter.export(_compile_source(spec))
@@ -153,7 +143,6 @@ def test_prefect_adapter_strict_errors() -> None:
                 'audit.sink': 'openlineage',
                 'ownership.team': 'data-platform',
                 'trigger.type': 'event',
-                'pipeline.ir.hash': 'test-hash',
             }
         )
         .steps(extract)
@@ -223,13 +212,7 @@ def test_build_prefect_projection_bundle_builds_control_plane_projections(
 def test_prefect_adapter_empty_pipeline_policy() -> None:
     spec = (
         pipeline('empty')
-        .metadata(
-            {
-                'audit.sink': 'openlineage',
-                'ownership.team': 'data-platform',
-                'pipeline.ir.hash': 'test-hash',
-            }
-        )
+        .metadata({'audit.sink': 'openlineage', 'ownership.team': 'data-platform'})
         .steps(extract)
         .build()
     )

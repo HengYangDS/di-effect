@@ -1,9 +1,11 @@
 # Data Platform - Governance and Observability
 
+- **Index**: [Data Platform Guide](README.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](spec-plan-runner.md)
 - **Status**: Active
-- **Last Updated**: 2026-04-18
-- **Reference map**: [Data Platform Guide](README.md)
-- **Back**: [Data Platform Guide](README.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
 ## Section Index
 
@@ -37,7 +39,7 @@ For cross-links and navigation, use the section index above.
 
 ---
 
-## Canonical Successors
+## Contents
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
@@ -67,7 +69,7 @@ For cross-links and navigation, use the section index above.
 
 ---
 
-## Notes
+## Observability Metric Names - Minimal
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

@@ -1,8 +1,11 @@
 # DI+Effect Framework Migration Guide
 
+- **P2-12 Fix**: Migrating from other DI frameworks to di-effect-core
+- **Target readers**: Developers using dependency-injector, injector, or other Python DI frameworks
+- **Estimated reading time**: 15 minutes
 - **Status**: Active
-- **Last Updated**: 2026-04-16
-- **Reference map**: [Docs Index](../../README.md)
+- **Last Updated**: 2026-04-02
+- **Reference map**: [Usage Guides Index](README.md)
 
 ## Section Index
 
@@ -29,15 +32,22 @@ For cross-links and navigation, use the section index above.
 
 ---
 
-## Canonical Successors
+## Overview
 
-- [`packages/di-effect-cli/docs/migration-guide.md`](../../../packages/di-effect-cli/docs/migration-guide.md)
-- [`packages/di-effect-cli/docs/README.md`](../../../packages/di-effect-cli/docs/README.md)
-- [`packages/di-effect-cli/docs/code-examples.md`](../../../packages/di-effect-cli/docs/code-examples.md)
+- **Status**: Active
+- **Last Updated**: 2026-03-01
+- **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
+
+This guide helps you migrate from other Python DI frameworks to di-effect-core. We compare three
+popular frameworks:
+
+1. **dependency-injector** - the most popular Python DI framework
+1. **injector** - Google-style DI
+1. **pinject** - Pinterest's lightweight DI framework
 
 ---
 
-## Notes
+## Why di-effect-core?
 
 - **Type safety**: Full RUN-90 support
 - **Effect system**: Functional programming support

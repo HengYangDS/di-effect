@@ -1,9 +1,11 @@
 # Glossary
 
+- **Version**: 2.9 - dataset identifiers and artifact terminology
+- **Last Updated**: 2026-03-01
+- **Purpose**: Standard terminology for the di-effect-core enterprise framework
+- **Perspective**: Enterprise framework core (foundation for unlimited extensibility)
 - **Status**: Active
-- **Last Updated**: 2026-04-18
-- **Reference map**: [Docs Index](../../README.md)
-- **Back**: [Docs Index](../../README.md)
+- **Reference map**: [Reference Guides Index](README.md)
 
 **Core terms**:
 
@@ -39,13 +41,23 @@ For cross-links and navigation, use the section index above.
 
 ---
 
-## Canonical Successors
+## Usage Notes
 
-- [`packages/di-effect-tooling/docs/glossary.md`](../../../packages/di-effect-tooling/docs/glossary.md)
+- **Status**: Active
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Glossary](glossary.md)
+
+This document defines the standard terminology used across all design docs and code, following
+**enterprise framework design principles**:
+
+- **Completeness over brevity**: cover all enterprise scenarios
+- **Self-documentation over minimalism**: prioritize collaboration and code review
+- **Long-term maintenance over short-term convenience**: 10+ year lifecycle
+- **Extensibility over purity**: reserve all extension points for the future
 
 ---
 
-## Notes
+## Naming Principles
 
 Follow the classic translation triad:
 

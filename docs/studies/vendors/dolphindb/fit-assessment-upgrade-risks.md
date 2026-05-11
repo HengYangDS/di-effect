@@ -1,10 +1,5 @@
 # Overview and Fit: Upgrade Risks
 
-- **Status**: Active
-- **Last Updated**: 2026-04-14
-- **Reference map**: [Docs Index](../../../README.md)
-
-
 - **Last Updated**: 2026-03-27
 
 ## DDB-01.07 Upgrade and Runtime-Change Risks (Baseline: per DDB-01.09 in [fit-assessment-version-facts.md](./fit-assessment-version-facts.md))

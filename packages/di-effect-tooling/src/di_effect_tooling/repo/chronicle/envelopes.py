@@ -14,7 +14,6 @@ from typing import Iterable
 from typing import List
 from typing import Mapping
 from typing import Optional
-from typing import cast
 
 from di_effect_contracts.repo.chronicle.rows import chronicle_string_tokens
 from di_effect_contracts.repo.events.lease import LEASE_ACQUIRE_EVENT_TYPE
@@ -468,7 +467,7 @@ def _kernel_chronicle_base_event(
     projection_ids = _plan_row_ids(plan, 'projections')
     construction_set_ids = _plan_row_ids(plan, 'construction_sets')
     stage = str(plan.get('stage') or '').strip() if isinstance(plan, dict) else ''
-    payload: Dict[str, object] = {
+    payload = {
         'type': 'kernel.chronicle',
         'entry_kind': str(entry_kind or '').strip(),
         'recorded_at_utc': utc_now(),

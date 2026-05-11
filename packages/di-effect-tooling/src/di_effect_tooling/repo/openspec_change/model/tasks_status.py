@@ -11,7 +11,6 @@ Boundary: one semantic owner for tasks-status behavior; downstream governance su
 
 import re
 from pathlib import Path
-from typing import Match
 from typing import Optional
 
 from di_effect_compat.runtime.attrs import frozen

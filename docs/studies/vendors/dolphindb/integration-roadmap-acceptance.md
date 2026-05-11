@@ -1,14 +1,4 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # Architecture and Models: Roadmap and Acceptance
-
-- **Status**: Active
-- **Last Updated**: 2026-04-14
-- **Reference map**: [Docs Index](../../../README.md)
-
 
 ## DDB-03.06 Delivery Roadmap and Milestones
 

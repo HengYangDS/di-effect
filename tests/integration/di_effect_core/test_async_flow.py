@@ -9,7 +9,6 @@ import asyncio
 from di_effect_core.injector.variants.asyncio import AsyncInjector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
-from tests._asyncio import run_async
 
 # ============================================================================
 # Private Helpers

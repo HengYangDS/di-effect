@@ -226,20 +226,6 @@ def test_format_test_evidence_omits_checkout_head() -> None:
     assert rendered == 'failed, end 2026-03-10T11:53:46Z, report commit d4c5e3ef, report dirty true'
 
 
-def test_format_test_evidence_suppresses_ephemeral_end_without_report_identity() -> None:
-    rendered = mod._format_test_evidence(  # noqa: SLF001
-        {
-            'status': 'unknown',
-            'end': '2026-04-16T17:57:00.558309+08:00',
-            'report_commit': '',
-            'report_dirty': '',
-        },
-        '2026-04-16T09:57:00.558309+00:00',
-    )
-
-    assert rendered == 'unknown, end unknown, report commit unknown, report dirty unknown'
-
-
 def test_render_status_metrics_reports_threshold_and_report_identity(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

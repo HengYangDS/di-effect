@@ -29,7 +29,7 @@ TARGET_PATHS = (
     'docs/guides/reference/repo-governance-operating-model.md',
     'docs/guides/reference/repo-governance-executive-brief.md',
     'docs/guides/reference/docker-first-runtime-governance-roadmap.md',
-    'packages/di-effect-tooling/docs/runbook-registry.md',
+    'docs/guides/reference/runbook-registry.md',
     'docs/architecture/lifecycle-and-diagnostics.md',
     'docs/guides/data-platform/spec-plan-runner.md',
     'docs/planning/archive/eco-004-architecture-map-and-progress-ledger.md',

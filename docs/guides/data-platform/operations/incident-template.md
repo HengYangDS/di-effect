@@ -1,9 +1,10 @@
 # Data Platform - Operations Runbook - Incident Template (Minimal)
 
 - **Status**: Active
-- **Last Updated**: 2026-04-18
-- **Reference map**: [Data Platform Guide](../README.md)
-- **Back**: [Data Platform Guide](../README.md)
+- **Last Updated**: 2026-03-24
+- **Index**: [Data Platform Guide](../README.md)
+- **Reference map**: [Operations](../operations.md)
+- **Back**: [Operations](../operations.md)
 
 ## Contents
 
@@ -14,13 +15,13 @@
 
 ---
 
-## Canonical Successors
+## Purpose
 
-- [`packages/di-effect-data/docs/operations/incident-template.md`](../../../../packages/di-effect-data/docs/operations/incident-template.md)
+> **Goal**: Provide a compact incident template for failover/degrade events.
 
 ---
 
-## Notes
+## Template (Minimal)
 
 | Field              | Description                       |
 | ------------------ | --------------------------------- |

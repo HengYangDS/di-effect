@@ -1,14 +1,4 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # Change and FinOps: Tier Rules
-
-- **Status**: Active
-- **Last Updated**: 2026-04-14
-- **Reference map**: [Docs Index](../../../README.md)
-
 
 ## GOV-11.06 Product Tier Upgrade/Downgrade Rules
 

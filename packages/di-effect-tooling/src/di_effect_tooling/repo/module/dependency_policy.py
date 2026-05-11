@@ -251,19 +251,17 @@ def _relation_graph(rows: Tuple[ModuleDependencyContract, ...]) -> GraphKernel:
             GraphNode(
                 row.assembly_id,
                 kind=_MODULE_ASSEMBLY_NODE_KIND,
-                attributes=pmap({'assembly': row.assembly}),
+                attributes={'assembly': row.assembly},
             )
         )
     module_nodes = (
         GraphNode(
             row.module_scope_id,
             kind=_MODULE_SCOPE_CONTRACT_NODE_KIND,
-            attributes=pmap(
-                {
-                    'module_scope': row.module_scope,
-                    'assembly_id': row.assembly_id,
-                }
-            ),
+            attributes={
+                'module_scope': row.module_scope,
+                'assembly_id': row.assembly_id,
+            },
         )
         for row in rows
     )

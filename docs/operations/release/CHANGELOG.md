@@ -1,8 +1,3 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # Changelog
 
 - **Status**: Active
@@ -103,14 +98,6 @@ All notable changes to the di-effect monorepo will be documented in this file.
 - Removed repo policy alias residue `layered_defaults_policy.py`, `internal_imports_policy.py`, and
   `check_layered_defaults.py`; use the canonical action-profile and import-boundary contract
   surfaces only.
-
-### Fixed
-
-- Markdown formatting now preserves valid leading YAML frontmatter before invoking `mdformat` and
-  restores it afterward, preventing frontmatter corruption in the document lifecycle tooling.
-- GitLab arm64 compatibility lanes for Python 3.7 and 3.8 now apply an aarch64-only constraints
-  file that pins `duckdb==1.2.2`, avoiding fallback source builds and restoring deterministic
-  legacy CI execution.
 
 ---
 

@@ -108,8 +108,8 @@ forbidden_from = ["di_effect_core", "di_effect_core.runtime"]
 
 [[contract]]
 symbol = "Computation"
-canonical_import = "from di_effect_core.computation import Computation"
-forbidden_from = ["di_effect_core"]
+canonical_import = "from di_effect_core.computation.core import Computation"
+forbidden_from = ["di_effect_core", "di_effect_core.computation"]
 
 [[contract]]
 symbol = "Scope"

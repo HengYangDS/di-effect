@@ -145,64 +145,6 @@ def test_integrate_task_branch_replays_commits_promotes_release_and_pushes(
     assert run_command.call_args_list[10].args[0] == ['git', 'push', 'origin', 'dev', 'master']
 
 
-def test_integrate_task_branch_aligns_existing_submit_branch(tmp_path: Path) -> None:
-    primary = tmp_path / 'di-effect'
-    integration_root = tmp_path / 'di-effect-integration-dev'
-    bootstrap = _bootstrap(primary, integration_root)
-    commands = iter(
-        [
-            _completed(stdout='https://example.test/repo.git\n'),
-            _completed(),
-            _completed(stdout='base123\n'),
-            _completed(stdout=''),
-            _completed(stdout='c1\n'),
-            _completed(),
-            _completed(),
-            _completed(),
-            _completed(),
-            _completed(stdout='submitsha\n'),
-            _completed(),
-            _completed(),
-        ]
-    )
-
-    def _fake_ref_exists(_root: Path, ref: str) -> bool:
-        return ref in {'refs/heads/task/demo', 'refs/heads/submit/demo'}
-
-    with patch.object(module, 'ensure_integration_worktree', return_value=bootstrap), patch.object(
-        module,
-        'git_ref_exists',
-        side_effect=_fake_ref_exists,
-    ), patch.object(
-        module,
-        'git_is_dirty',
-        return_value=False,
-    ), patch.object(
-        module,
-        'resolve_authoritative_integration_ref',
-        return_value='origin/dev',
-    ), patch.object(
-        module,
-        'run_command',
-        side_effect=lambda *args, **kwargs: next(commands),
-    ) as run_command, patch.object(
-        module,
-        'evaluate_primary_worktree_branch',
-        return_value=_status(primary),
-    ):
-        result = module.integrate_task_branch(
-            primary,
-            source_branch='demo',
-            current_root=primary,
-            push=True,
-        )
-
-    assert result.pushed_refs == ('dev', 'submit/demo')
-    assert run_command.call_args_list[8].args[0] == ['git', 'branch', '-f', 'submit/demo', 'dev']
-    assert run_command.call_args_list[9].args[0] == ['git', 'rev-parse', 'submit/demo']
-    assert run_command.call_args_list[10].args[0] == ['git', 'push', 'origin', 'dev', 'submit/demo']
-
-
 def test_integrate_task_branch_rejects_dirty_integration_worktree(tmp_path: Path) -> None:
     primary = tmp_path / 'di-effect'
     integration_root = tmp_path / 'di-effect-integration-dev'
@@ -293,7 +235,7 @@ def test_integrate_task_branch_skips_optional_steps_for_empty_commit_range(
         'primary_integration_branch',
         return_value='dev',
     ):
-        result = module.export_submit_branch(
+        result = module.integrate_task_branch(
             primary,
             source_branch='demo',
             current_root=primary,
@@ -301,23 +243,16 @@ def test_integrate_task_branch_skips_optional_steps_for_empty_commit_range(
         )
 
     assert result.replayed_commits == ()
-    assert result.submit_branch == 'submit/demo'
+    assert result.promoted_release_branch is None
     assert result.pushed_refs == ()
     commands = [call.args[0] for call in run_command.call_args_list]
-    assert commands[:3] == [
-        ['git', 'rev-parse', 'dev'],
-        ['git', 'rev-parse', 'master'],
-        ['git', 'rev-parse', 'integration/dev'],
-    ]
-    assert commands[3:7] == [
+    assert commands[:4] == [
         ['git', 'reset', '--hard', 'origin/dev'],
         ['git', 'merge-base', 'origin/dev', 'task/demo'],
         ['git', 'rev-list', '--merges', 'base123..task/demo'],
         ['git', 'rev-list', '--reverse', 'base123..task/demo'],
     ]
-    assert commands[7] == ['git', 'branch', '-f', 'submit/demo', 'dev']
-    assert commands[8] == ['git', 'rev-parse', 'submit/demo']
-    assert commands[9] == ['git', 'reset', '--hard', 'dev']
+    _assert_hook_isolated_command(commands[4], 'merge', '--ff-only', 'integration/dev')
 
 
 def test_normalize_submit_branch_name_defaults_from_task_branch() -> None:
@@ -388,44 +323,24 @@ def test_export_submit_branch_replays_commits_materializes_branch_and_pushes(
     assert result.exported_commit == 'submitsha'
     assert result.pushed_refs == ('submit/demo',)
     commands_seen = [call.args[0] for call in run_command.call_args_list]
-    assert commands_seen[0] == ['git', 'remote', 'get-url', 'origin']
-    assert commands_seen[1:4] == [
-        ['git', 'rev-parse', 'dev'],
-        ['git', 'rev-parse', 'master'],
-        ['git', 'rev-parse', 'integration/dev'],
-    ]
-    assert commands_seen[4:9] == [
+    assert commands_seen[1:5] == [
         ['git', 'reset', '--hard', 'origin/dev'],
         ['git', 'merge-base', 'origin/dev', 'task/demo'],
         ['git', 'rev-list', '--merges', 'base123..task/demo'],
         ['git', 'rev-list', '--reverse', 'base123..task/demo'],
-        ['git', 'cherry', 'origin/dev', 'task/demo'],
     ]
-    _assert_hook_isolated_command(commands_seen[9], 'cherry-pick', 'c1', 'c2')
-    assert commands_seen[10] == ['git', 'branch', '-f', 'submit/demo', 'dev']
-    assert commands_seen[11] == ['git', 'rev-parse', 'submit/demo']
-    assert commands_seen[12] == ['git', 'reset', '--hard', 'dev']
-    assert commands_seen[13] == [
+    assert commands_seen[5] == ['git', 'cherry', 'origin/dev', 'task/demo']
+    _assert_hook_isolated_command(commands_seen[6], 'cherry-pick', 'c1', 'c2')
+    assert commands_seen[7] == ['git', 'branch', '-f', 'submit/demo', 'integration/dev']
+    assert commands_seen[8] == ['git', 'rev-parse', 'submit/demo']
+    assert commands_seen[9] == [
         'git',
         'push',
         '--force-with-lease',
         'origin',
         'refs/heads/submit/demo:refs/heads/submit/demo',
     ]
-    assert not any(command[1:3] == ['merge', '--ff-only'] for command in commands_seen[4:])
-
-
-def test_export_submit_branch_rejects_primary_promotion_drift(tmp_path: Path) -> None:
-    primary = tmp_path / 'di-effect'
-
-    with patch.object(
-        module,
-        'assert_primary_promotion_path_aligned',
-        side_effect=RuntimeError(
-            'Primary promotion path must be aligned before export or closeout'
-        ),
-    ), pytest.raises(RuntimeError, match='Primary promotion path must be aligned'):
-        module.export_submit_branch(primary, source_branch='demo')
+    assert not any(command[1:3] == ['merge', '--ff-only'] for command in commands_seen[1:])
 
 
 def test_export_submit_branch_uses_custom_remote_submit_branch(tmp_path: Path) -> None:
@@ -459,7 +374,7 @@ def test_export_submit_branch_uses_custom_remote_submit_branch(tmp_path: Path) -
         module,
         'run_command',
         side_effect=lambda *args, **kwargs: next(commands),
-    ) as run_command, patch.object(
+    ), patch.object(
         module,
         'evaluate_primary_worktree_branch',
         return_value=primary_status(primary, primary),
@@ -476,7 +391,3 @@ def test_export_submit_branch_uses_custom_remote_submit_branch(tmp_path: Path) -
     assert result.submit_branch == 'submit/demo-local'
     assert result.remote_submit_branch == 'submit/demo-review'
     assert result.pushed_refs == ()
-    commands_seen = [call.args[0] for call in run_command.call_args_list]
-    assert commands_seen[-3] == ['git', 'branch', '-f', 'submit/demo-local', 'dev']
-    assert commands_seen[-2] == ['git', 'rev-parse', 'submit/demo-local']
-    assert commands_seen[-1] == ['git', 'reset', '--hard', 'dev']

@@ -1,22 +1,30 @@
 # Testing Strategy
 
 - **Status**: Active
-- **Last Updated**: 2026-04-18
-- **Reference map**: [Docs Index](../../README.md)
-- **Back**: [Docs Index](../../README.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Reference Guides Index](README.md)
 
-This routing note preserves the historical testing-strategy entrypoint required by current policy gates.
+**Reference guide** | test layers, property tests, scenario coverage
+
+Back: [Guides - Reference](README.md)
+
+## Goals
+
+- Keep core tests deterministic and fast across Python 3.6-3.13.
+- Add modern property-based checks without breaking the Python-version matrix.
+- Validate end-to-end data-platform scenarios that mirror A-share workflows.
+- Make failures observable (artifacts + optional Allure), not only red/green.
 
 ---
 
-## Canonical Successors
+## Runbook Registry (SSOT)
 
 Canonical command forms live in [Runbook Registry](runbook-registry.md). Use the registry for exact
 CLI invocations; this guide focuses on intent.
 
 ---
 
-## Notes
+## Policy Gates (SSOT)
 
 - [RUN-01](runbook-registry.md) is the full policy gate (SSOT + deps + docs).
 - [RUN-08](runbook-registry.md) checks package build targets (Hatch wheel include/sources).

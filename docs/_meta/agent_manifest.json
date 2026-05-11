@@ -375,7 +375,7 @@
       "description": "Defines same-assembly module-to-module dependency contracts for governed internal scopes"
     }
   ],
-  "stable_path_count": 33,
+  "stable_path_count": 31,
   "machine_docs": [],
   "machine_doc_count": 0
 }

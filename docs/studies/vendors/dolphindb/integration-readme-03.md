@@ -1,14 +1,4 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # DolphinDB Integration
-
-- **Status**: Active
-- **Last Updated**: 2026-04-14
-- **Reference map**: [Docs Index](../../../README.md)
-
 
 - **Category**: 03 - Integration & Architecture
 - **Purpose**: Technical integration patterns and architecture guidelines

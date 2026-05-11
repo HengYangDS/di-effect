@@ -1,4 +1,4 @@
-# Developer Cheatsheet
+# Developer Cheat Sheet
 
 - **Status**: Active
 - **Last Updated**: 2026-05-09
@@ -32,7 +32,7 @@ For cross-links and navigation, use the section index above.
 
 ---
 
-## Canonical Successors
+## Core Concepts - 30-Second Version
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
@@ -73,7 +73,7 @@ db = injector.resolve(Databasee)
 
 ---
 
-## Notes
+## Module Imports
 
 - **Status**: Active
 - **Last Updated**: 2026-04-20

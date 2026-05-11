@@ -1,9 +1,10 @@
 # Data Platform - Operations Runbook - Hot Path SLA (5s)
 
 - **Status**: Active
-- **Last Updated**: 2026-04-18
-- **Reference map**: [Data Platform Guide](../README.md)
-- **Back**: [Data Platform Guide](../README.md)
+- **Last Updated**: 2026-03-24
+- **Index**: [Data Platform Guide](../README.md)
+- **Reference map**: [Operations](../operations.md)
+- **Back**: [Operations](../operations.md)
 
 ## Contents
 
@@ -34,7 +35,7 @@
 
 ---
 
-## Canonical Successors
+## Scope
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
@@ -55,7 +56,7 @@ Does not cover:
 
 ---
 
-## Notes
+## SLOs and Budget
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

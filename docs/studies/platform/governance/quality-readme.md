@@ -1,8 +1,3 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # Quality & Lineage
 
 - **Category**: 02 - Quality & Lineage

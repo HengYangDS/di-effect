@@ -1,21 +1,44 @@
 # Data Platform - IR Execution Architecture
 
+- **Index**: [Data Platform Guide](README.md)
+- **Back**: [Guides Index](../README.md)
 - **Status**: Active
-- **Last Updated**: 2026-04-18
-- **Reference map**: [Data Platform Guide](README.md)
-- **Back**: [Data Platform Guide](README.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
-This routing note preserves the historical IR execution architecture entrypoint required by current policy gates.
+## Executive Summary
+
+This guide closes the IR planning and execution gap by documenting the canonical artifacts, emission
+points, and migration phases for Pipeline IR + Query IR + audit envelope.
+
+Key outcomes:
+
+- Single semantic IR substrate with deterministic hashes.
+- Audit envelope required for every emission.
+- IR emission is always on in compile/export paths.
+- Clear evolution path from IR emission to IR-first adapters without changing core runtime
+  semantics.
 
 ---
 
-## Canonical Successors
+## Scope and Non-Goals
 
-- [`packages/di-effect-data/docs/ir-execution-architecture.md`](../../../packages/di-effect-data/docs/ir-execution-architecture.md)
+Scope:
+
+- Pipeline IR + Query IR artifacts and their canonicalization rules.
+- Audit envelope fields and CAS layout.
+- Emission points in compilation and orchestration export.
+- Execution phases and status.
+
+Non-goals:
+
+- Full Substrait physical plan or optimizer in the first iteration.
+- Forcing DolphinDB to execute Substrait directly.
+- Changing core runtime semantics (Result/Effect/Computation/Injector).
 
 ---
 
-## Notes
+## IR Artifact Model
 
 ### Pipeline IR (Schema v1)
 

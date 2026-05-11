@@ -1,8 +1,3 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # Kernel Convergence and Residue Erasure
 
 - **Status**: Active
@@ -334,7 +329,7 @@ The active destructive package sequence is:
 
 1. establish `di-effect-contracts` and move provider-neutral declaration/normalization logic out of
    `tooling`,
-1. establish `di-effect-core (runtime.invocation)` as the shared invocation kernel by lifting protocol-neutral entry
+1. establish `di-effect-surface` as the shared invocation kernel by lifting protocol-neutral entry
    context out of `api`/`web` and leaving `cli` on the system rail,
 1. extract `di-effect-adapters` from `db`/`cloud` by lifting provider-neutral adapter shells and
    placement rules into one host,

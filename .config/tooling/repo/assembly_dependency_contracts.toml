@@ -25,6 +25,7 @@ allowed_dependency_ids = [
 assembly_id = "pkg:di-effect-adapters"
 assembly = "di-effect-adapters"
 allowed_dependency_ids = [
+  "pkg:di-effect-compat",
   "pkg:di-effect-core",
   "pkg:di-effect-contracts",
   "pkg:di-effect-stdlib",
@@ -81,6 +82,15 @@ allowed_dependency_ids = [
 ]
 
 [[assembly]]
+assembly_id = "pkg:di-effect-observability"
+assembly = "di-effect-observability"
+allowed_dependency_ids = [
+  "pkg:di-effect-compat",
+  "pkg:di-effect-core",
+  "pkg:di-effect-stdlib",
+]
+
+[[assembly]]
 assembly_id = "pkg:di-effect-orchestration"
 assembly = "di-effect-orchestration"
 allowed_dependency_ids = [
@@ -88,7 +98,6 @@ allowed_dependency_ids = [
   "pkg:di-effect-contracts",
   "pkg:di-effect-core",
   "pkg:di-effect-data",
-  "pkg:di-effect-adapters",
   "pkg:di-effect-stdlib",
 ]
 

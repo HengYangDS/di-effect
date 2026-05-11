@@ -1,21 +1,30 @@
-# Resource Limits Tuning
+# Resource Limits Tuning Guide
 
 - **Status**: Active
-- **Last Updated**: 2026-04-18
-- **Reference map**: [Docs Index](../../README.md)
-- **Back**: [Docs Index](../../README.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Performance Guides Index](README.md)
 
-This routing note preserves the historical resource-limits tuning entrypoint required by current policy gates.
+## Overview
 
----
-
-## Canonical Successors
-
-- [`packages/di-effect-core/docs/perf/resource-limits-tuning.md`](../../../packages/di-effect-core/docs/perf/resource-limits-tuning.md)
+The di-effect framework enforces resource limits to prevent production failures from unbounded
+growth, stack overflow, and indefinite blocking. This guide explains how to tune these limits for
+your production environment.
 
 ---
 
-## Notes
+## Default Limits
+
+| Limit                   | Default | Purpose                                               |
+| ----------------------- | ------- | ----------------------------------------------------- |
+| `max_resolution_depth`  | 100     | Prevent stack overflow from deep dependency chains    |
+| `max_graph_size`        | 10,000  | Prevent memory exhaustion from unbounded graphs       |
+| `max_singletons`        | 10,000  | Prevent memory exhaustion from singleton cache growth |
+| `resolution_timeout_ms` | 30,000  | Guidance for wrappers (core does not enforce)         |
+| `factory_timeout_ms`    | 5,000   | Guidance for wrappers (core does not enforce)         |
+
+---
+
+## Configuration Methods
 
 ### Method 1: DIConfig (Recommended)
 

@@ -141,7 +141,7 @@ def _dependency_graph(rows: Tuple[AssemblyDependencyContract, ...]) -> GraphKern
         GraphNode(
             row.assembly_id,
             kind=_ASSEMBLY_CONTRACT_NODE_KIND,
-            attributes=pmap({'assembly': row.assembly}),
+            attributes={'assembly': row.assembly},
         )
         for row in rows
     )

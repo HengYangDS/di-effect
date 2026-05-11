@@ -66,8 +66,6 @@ outcomes before unattended execution is reported.
 
 ---
 
----
-
 ## ADDED Requirements
 
 ### Requirement: Opportunity Sync Reuses Existing Open Tasks Safely

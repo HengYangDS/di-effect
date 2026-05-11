@@ -1,18 +1,18 @@
 # Data Platform - Overview
 
 - **Status**: Active
-- **Last Updated**: 2026-04-18
-- **Reference map**: [Data Platform Guide](README.md)
+- **Last Updated**: 2026-03-27
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 - **Back**: [Data Platform Guide](README.md)
 - **Fast Read**: [Data Platform - Fast Read](data-platform-fast-read.md)
 - **Architecture and Contracts**:
   [Data Platform - Architecture and Contracts](platform-architecture-and-contracts.md)
 
-This routing note preserves the historical data-platform overview entrypoint required by current policy gates.
+Positioning, first principles, roadmap, and capability coverage extracted from the guide entrypoint.
 
 ---
 
-## Canonical Successors
+## Overview Contents
 
 - **Status**: Active
 - **Last Updated**: 2026-03-27
@@ -49,7 +49,7 @@ This routing note preserves the historical data-platform overview entrypoint req
 
 ---
 
-## Notes
+## Goals and Non-Goals
 
 - **Status**: Active
 - **Last Updated**: 2026-03-27

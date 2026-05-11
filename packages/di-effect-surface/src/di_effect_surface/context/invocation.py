@@ -23,9 +23,9 @@ from di_effect_compat.runtime.map_backend import MapBackend
 from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_core.events.context import event_context
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_core.runtime.invocation._headers import coerce_header_value
-from di_effect_core.runtime.invocation._headers import find_header_value
 from di_effect_core.scope.builder import context_builder
+from di_effect_stdlib.interop.headers import coerce_header_value
+from di_effect_stdlib.interop.headers import find_header_value
 
 # ============================================================================
 # Types and Constants
@@ -88,7 +88,7 @@ def invocation_context_from_mapping(
         request_id=request_id,
         user_id=user_id,
         trace_id=trace_id,
-        metadata=map_backend(metadata or {}),
+        metadata=metadata or {},
     )
 
 

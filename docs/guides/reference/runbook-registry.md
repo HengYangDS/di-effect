@@ -4,12 +4,13 @@
 - **Last Updated**: 2026-04-26
 - **Reference map**: [Reference Guides Index](README.md)
 
-This routing note preserves the historical runbook-registry entrypoint required by current policy
-gates.
+**Reference guide** | canonical run/test commands (SSOT)
+
+Back: [Guides - Reference](README.md)
 
 ---
 
-## Canonical Successors
+## Scope
 
 - Single source for command invocations referenced by docs and the command-plane registry.
 - Commands assume repo root unless stated otherwise.
@@ -20,7 +21,7 @@ gates.
 
 ---
 
-## Notes
+## Evidence Assumptions
 
 When a script applies safe defaults without confirmation, it records the choice in
 `assumptions.json` under the evidence directory. Treat entries with `revisit=true` as items that
@@ -29,9 +30,9 @@ need follow-up configuration or explicit flags. See
 
 ---
 
-## Runbook Environment Setup
+## CLI Inventory (Auto)
 
-This historical anchor is preserved for onboarding and getting-started links.
+<!-- CLI-INVENTORY:START -->
 
 | Command                                                            | Purpose                                                                                      | Example                                                                                                                                                | Source                                                                                                                                                                                                                                                                  |
 | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -519,9 +520,9 @@ Use these focused runbooks for exact commands by workflow.
 
 ---
 
-## SSOT Checks Direct
+## SSOT Checks (Direct)
 
-This historical anchor is preserved for architecture and type-system links.
+RUN-01 executes the full gate set; use the commands below for targeted checks and maintenance.
 
 | ID       | Command                                                                               | Purpose                                 | Outputs       | Notes                                                                                                                                                                            |
 | -------- | ------------------------------------------------------------------------------------- | --------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -597,7 +598,7 @@ This historical anchor is preserved for architecture and type-system links.
 
 ---
 
-## Code Quality Local
+## Docs + Publishing
 
 | ID     | Command                                                                              | Purpose         | Outputs                         | Notes                                                                 |
 | ------ | ------------------------------------------------------------------------------------ | --------------- | ------------------------------- | --------------------------------------------------------------------- |

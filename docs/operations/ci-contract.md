@@ -127,9 +127,6 @@ If you intentionally fall back to local-only mode:
 - Keep naming and stage intent consistent across GitHub and GitLab templates.
 - Any new gate must land first in local pipeline, then templates.
 - Changes to CI behavior require updating this document and runbook references.
-- Hosted GitLab failure handling follows
-  [GitLab CI Failure Triage](gitlab-ci-failure-triage.md);
-  compare the ref SHA before treating a `dev`/`master` mismatch as branch-specific behavior.
 
 ---
 

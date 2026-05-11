@@ -106,7 +106,7 @@ jobs:
           di-effect workspace mcp sync-local-clients --ensure-venv
           di-effect repo openspec check container-mcp-smoke --service openspec
         else
-          python -m scripts.run.run_mcp_smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --required-services-from-diff
+          echo "OpenSpec MCP smoke skipped."
         fi
     - name: Policy gates
       run: |

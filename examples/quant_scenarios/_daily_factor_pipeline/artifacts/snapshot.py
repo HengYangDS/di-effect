@@ -20,8 +20,8 @@ from typing import Mapping
 from typing import Sequence
 from typing import Tuple
 
-from di_effect_core.optional import optional
-from di_effect_core.optional import optional_available
+from di_effect_core.optional.core import optional
+from di_effect_core.optional.core import optional_available
 from examples.quant_scenarios._daily_factor_pipeline.runtime import _ts_for
 from examples.quant_scenarios._daily_factor_pipeline.types import Event
 from examples.quant_scenarios._daily_factor_pipeline.types import Row

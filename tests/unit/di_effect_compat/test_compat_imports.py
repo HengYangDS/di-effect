@@ -5,7 +5,6 @@
 # ============================================================================
 
 import builtins
-import importlib
 import importlib.util
 
 import pytest
@@ -19,7 +18,6 @@ def _block_imports(
     monkeypatch: pytest.MonkeyPatch, blocked: object, blocked_fromlist: object = None
 ) -> None:
     original_import = builtins.__import__
-    original_import_module = importlib.import_module
     blocked_fromlist = blocked_fromlist or {}
 
     def _import(
@@ -38,14 +36,7 @@ def _block_imports(
                 raise ImportError(msg)
         return original_import(name, globals, locals, fromlist, level)
 
-    def _import_module(name, package=None):
-        if name in blocked:
-            msg = 'missing {}'.format(name)
-            raise ImportError(msg)
-        return original_import_module(name, package)
-
     monkeypatch.setattr(builtins, '__import__', _import)
-    monkeypatch.setattr(importlib, 'import_module', _import_module)
 
 
 def _load_module(path: object, name: object) -> object:

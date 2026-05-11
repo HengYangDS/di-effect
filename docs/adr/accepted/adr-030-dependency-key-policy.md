@@ -1,8 +1,3 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # ADR-030: Dependency Key Identity Policy
 
 - **Decision Makers**: Architecture Committee | Tech Lead
@@ -119,8 +114,8 @@ This ADR defines which budgets apply.
 ## Decision
 
 **Selected Approach**: Define `DepKey` as
-[`TypeKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) |
-[`NameKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) with explicit
+[`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) |
+[`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) with explicit
 aliasing, deterministic normalization at API boundaries, and canonical string identity.
 
 ### Key Properties Coverage
@@ -128,7 +123,7 @@ aliasing, deterministic normalization at API boundaries, and canonical string id
 | Invariant              | How the design guarantees it                                                                                                                          |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Deterministic identity | Explicit key wrappers with canonical identity                                                                                                         |
-| Explicitness           | Deterministic normalization (type -> [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py)); no implicit type/name conversion |
+| Explicitness           | Deterministic normalization (type -> [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py)); no implicit type/name conversion |
 
 ### Key Object Mapping - SSOT
 
@@ -142,14 +137,14 @@ aliasing, deterministic normalization at API boundaries, and canonical string id
 
 **Notes**:
 
-- [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) uses the type object
+- [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) uses the type object
   as identity; canonical string is `module.qualname`.
 - [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) uses a canonical
   dot-separated string; case-sensitive and normalized to remove empty segments.
 - `Path` is a sequence of name segments; `Path -> NameKey` is a pure function.
 - Aliasing is explicit and stored in registry metadata; no auto-conversion between key kinds.
 - Public APIs may accept bare Python types as shorthand for
-  [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py); internal storage is
+  [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py); internal storage is
   always `DepKey`.
 
 ---
@@ -176,17 +171,17 @@ aliasing, deterministic normalization at API boundaries, and canonical string id
 
 ## Selection Guidance
 
-- Use [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) for type-based
+- Use [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) for type-based
   registrations and constructor injection.
-- Use [`NameKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) for
+- Use [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) for
   configuration-driven or alias-based dependencies.
 - Use `Path` when constructing hierarchical names; avoid manual string concatenation.
 - Use alias mapping to bridge
-  [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py) and
-  [`NameKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py); never rely on
+  [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) and
+  [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py); never rely on
   implicit conversion.
 - Bare Python types are allowed at API boundaries as shorthand for
-  [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core.keys.py); never pass raw
+  [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py); never pass raw
   strings where a `NameKey` is required.
 
 ### Derivation Steps - From Invariants to Design

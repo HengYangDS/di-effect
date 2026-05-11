@@ -1,23 +1,27 @@
 # DI+Effect Migration Guide - Best Practices and Troubleshooting
 
 - **Status**: Active
-- **Last Updated**: 2026-04-16
-- **Reference map**: [Docs Index](../../../README.md)
+- **Last Updated**: 2026-03-27
+- **Index**: [Usage Guides Index](../README.md)
+- **Back**: [DI+Effect Framework Migration Guide](../migration-guide.md)
+- **Reference map**: [DI+Effect Framework Migration Guide](../migration-guide.md)
 
-This routing note preserves the historical migration appendix entrypoint required by current policy
-gates.
+## Section Index
 
----
-
-## Canonical Successors
-
-- [`packages/di-effect-cli/docs/migration-guide/best-practices-and-troubleshooting.md`](../../../../packages/di-effect-cli/docs/migration-guide/best-practices-and-troubleshooting.md)
-- [`packages/di-effect-cli/docs/migration-guide.md`](../../../../packages/di-effect-cli/docs/migration-guide.md)
-- [`packages/di-effect-cli/docs/README.md`](../../../../packages/di-effect-cli/docs/README.md)
+- [Best Practices](#best-practices)
+- [Troubleshooting](#troubleshooting)
 
 ---
 
-## Notes
+## Best Practices
+
+- **Status**: Active
+- **Last Updated**: 2026-03-01
+- **Reference map**: [DI+Effect Framework Migration Guide](../migration-guide.md)
+
+---
+
+## Use type annotations
 
 ```python
 ## Best practices around registration

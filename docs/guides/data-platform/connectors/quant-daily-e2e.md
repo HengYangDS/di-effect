@@ -1,21 +1,44 @@
 # Data Platform - Quant Daily E2E
 
 - **Status**: Active
-- **Last Updated**: 2026-04-18
-- **Reference map**: [Data Platform Guide](../README.md)
-- **Back**: [Data Platform Guide](../README.md)
+- **Last Updated**: 2026-03-24
+- **Index**: [Data Platform Guide](../README.md)
+- **Reference map**: [Connectors](../connectors.md)
+- **Back**: [Connectors](../connectors.md)
 
-This routing note preserves the historical quant-daily E2E entrypoint required by current policy gates.
+## Contents
+
+- **Status**: Active
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Quant Daily E2E](#data-platform---quant-daily-e2e)
+- [Purpose](#purpose)
+- [Scenario Snapshot](#scenario-snapshot)
+- [End-to-End Flow](#end-to-end-flow)
+- [Data Model (PIT + Factor)](#data-model-pit--factor)
+- [Pipeline DSL (Python)](#pipeline-dsl-python)
+- [DolphinDB Script](#dolphindb-script)
+- [Execution (Docker + Env + Run)](#execution-docker--env--run)
+- [Validation Checklist](#validation-checklist)
+- [Orchestration and Researcher Flow](#orchestration-and-researcher-flow)
+- [Evidence Bundle](#evidence-bundle)
 
 ---
 
-## Canonical Successors
+## Purpose
 
-- [`packages/di-effect-data/docs/connectors/quant-daily-e2e.md`](../../../../packages/di-effect-data/docs/connectors/quant-daily-e2e.md)
+- **Status**: Active
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform - Quant Daily E2E](#data-platform---quant-daily-e2e)
+
+> **Goal**: Validate a full quant daily ETL path with overwrite writes, CDC + PIT zipper merge,
+> DolphinDB factor computation, and CSV export.
+
+This E2E scenario uses A-share daily snapshots landing in MySQL, derives CDC events, merges into a
+PIT zipper table, calculates a cross-sectional factor in DolphinDB, and exports the factor to CSV.
 
 ---
 
-## Notes
+## Scenario Snapshot
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

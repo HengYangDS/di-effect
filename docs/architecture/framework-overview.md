@@ -69,7 +69,7 @@ branch tip under review. For freshness signals and review obligations across doc
 - Core runtime lives in [`packages/di-effect-core`](../../packages/di-effect-core/README.md);
   extension packages live alongside core.
 - SSOT governance is enforced via policy gates and pre-commit hooks (see
-  [Runbook Registry](../../packages/di-effect-tooling/docs/runbook-registry.md)).
+  [Runbook Registry](../guides/reference/runbook-registry.md)).
 - Roadmap and release status live under [planning](../planning/README.md) and
   [release](../operations/release/README.md).
 
@@ -148,8 +148,8 @@ the parent file as the entry point.
 | [Hooks and Plugin System](implementation-reference/hooks-and-plugin-system.md) + [Testing and Acceptance Standards](implementation-reference/testing-and-acceptance-standards.md)                                                                                                        | Plugin system, testing standards               |
 | [Compilation Optimization and Caching](lifecycle-and-diagnostics.md#compilation-optimization-and-caching) + [Lifecycle and Diagnostics](lifecycle-and-diagnostics-runtime.md)                                                                                                            | Performance and diagnostics implementation     |
 | [Implementation Guide](implementation-roadmap.md)                                                                                                                                                                                                                                        | 178                                            |
-| [Architecture Decision Records (ADR)](../adr/README.md)                                                                                                                                                                                                                                  | 200                                            |
-| [Planning Directory](../planning/README.md)                                                                                                                                                                                                                                              | 102                                            |
+| [Architecture Decision Records (ADR)](../adr/README.md)                                                                                                                                                                                                                                  | 205                                            |
+| [Planning Directory](../planning/README.md)                                                                                                                                                                                                                                              | 107                                            |
 
 ### ADR Summary
 
@@ -212,7 +212,7 @@ flowchart LR
 - RUN-92: ruff format
 - RUN-94: coverage
 
-See [Runbook Registry](../../packages/di-effect-tooling/docs/runbook-registry.md) for details.
+See [Runbook Registry](../guides/reference/runbook-registry.md) for details.
 
 ### Risks and Challenges
 

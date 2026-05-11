@@ -10,7 +10,6 @@ Boundary: Read local tool availability and run validator commands; no CLI surfac
 # ============================================================================
 
 import os
-import subprocess
 from pathlib import Path
 from typing import Callable
 from typing import List

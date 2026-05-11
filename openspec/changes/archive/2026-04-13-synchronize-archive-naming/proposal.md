@@ -9,8 +9,6 @@ for all agents.
 
 ---
 
----
-
 ## What Changes
 
 - Physical renaming of all 'archives/' directories to 'archive/'.
@@ -23,14 +21,10 @@ for all agents.
 
 ---
 
----
-
 ## Background
 
 The repository had inconsistent naming for historical documents ('archive' vs 'archives') and
 several unit test regressions introduced during the Tao System Kernel convergence.
-
----
 
 ---
 
@@ -48,8 +42,6 @@ None.
 
 ---
 
----
-
 ## Scope
 
 - Rename all 'archives' directories to 'archive'.
@@ -57,8 +49,6 @@ None.
 - Synchronize all unit tests to match the new naming convention.
 - Fix unit test failures and bootstrap regressions in `env_management`, `env_contract`, and various
   run-scripts.
-
----
 
 ---
 

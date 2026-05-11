@@ -7,8 +7,6 @@ implementation and move CLI-only adaptation to the outer outer command layer.
 
 ---
 
----
-
 ## Rationale
 
 - The recovery flow is reused by multiple entry surfaces, so package logic must stay importable

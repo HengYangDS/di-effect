@@ -19,7 +19,6 @@ from tests._namespace import TestNamespace
 
 def _block_imports(monkeypatch: pytest.MonkeyPatch, blocked: object) -> None:
     original_import = builtins.__import__
-    original_import_module = importlib.import_module
 
     def _import(
         name: object,
@@ -33,14 +32,7 @@ def _block_imports(monkeypatch: pytest.MonkeyPatch, blocked: object) -> None:
             raise ImportError(message)
         return original_import(name, globals, locals, fromlist, level)
 
-    def _import_module(name, package=None):
-        if name in blocked:
-            message = 'missing {}'.format(name)
-            raise ImportError(message)
-        return original_import_module(name, package)
-
     monkeypatch.setattr(builtins, '__import__', _import)
-    monkeypatch.setattr(importlib, 'import_module', _import_module)
 
 
 # ============================================================================
@@ -63,10 +55,7 @@ def test_metadata_backport_missing_raises(monkeypatch: pytest.MonkeyPatch) -> No
     def entry_points() -> object:
         return ()
 
-    std_metadata.PackageNotFoundError = type('PackageNotFoundError', (Exception,), {})
-    std_metadata.entry_points = entry_points
-    monkeypatch.setitem(sys.modules, 'importlib.metadata', std_metadata)
-    monkeypatch.setattr(importlib, 'metadata', std_metadata, raising=False)
+    monkeypatch.setattr(std_metadata, 'entry_points', entry_points)
     _block_imports(monkeypatch, {'importlib_metadata'})
 
     with pytest.raises(ImportError, match='importlib-metadata is required'):

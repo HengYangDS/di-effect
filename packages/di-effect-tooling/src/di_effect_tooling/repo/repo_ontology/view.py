@@ -47,7 +47,6 @@ from di_effect_tooling.repo.repo_ontology.validation.core import validate_repo_o
 # ============================================================================
 
 _REPO_AUTHORITIES = ('canonical', 'derived')
-_REPO_ROOT_MARKER = '.'
 _SOURCE_FILES = {
     'asset_kinds': REPO_ASSET_KINDS_PATH.as_posix(),
     'relation_types': REPO_RELATION_TYPES_PATH.as_posix(),
@@ -90,7 +89,7 @@ def compile_repo_ontology_view(
 
     return {
         'meta': {
-            'root': _REPO_ROOT_MARKER,
+            'root': resolved.root,
             'meta_root': REPO_META_ROOT.as_posix(),
             'planes': list(REPO_PLANES),
             'authorities': list(_REPO_AUTHORITIES),
@@ -278,7 +277,6 @@ def _repo_ontology_plane_lines(planes: object) -> List[str]:
         row_mapping = _row_mapping(row)
         if row_mapping is None:
             continue
-        resolved_row = cast(Mapping[str, object], row)
         lines.append(
             '| `{}` | {} | {} |'.format(
                 table_cell(safe_string_from_mapping(row_mapping, 'name')),
@@ -301,7 +299,6 @@ def _repo_ontology_asset_kind_lines(asset_kinds: object) -> List[str]:
         row_mapping = _row_mapping(row)
         if row_mapping is None:
             continue
-        resolved_row = cast(Mapping[str, object], row)
         lines.append(
             '| `{}` | `{}` | `{}` | `{}` | {} |'.format(
                 table_cell(safe_string_from_mapping(row_mapping, 'name')),
@@ -326,7 +323,6 @@ def _repo_ontology_surface_role_lines(surface_roles: object) -> List[str]:
         row_mapping = _row_mapping(row)
         if row_mapping is None:
             continue
-        resolved_row = cast(Mapping[str, object], row)
         lines.append(
             '| `{}` | `{}` | `{}` | `{}` |'.format(
                 table_cell(safe_string_from_mapping(row_mapping, 'path')),
@@ -436,7 +432,6 @@ def _repo_ontology_projection_contract_lines(projection_contracts: object) -> Li
         row_mapping = _row_mapping(row)
         if row_mapping is None:
             continue
-        resolved_row = cast(Mapping[str, object], row)
         lines.append(
             '| `{}` | `{}` | {} | {} |'.format(
                 table_cell(safe_string_from_mapping(row_mapping, 'name')),
@@ -460,7 +455,6 @@ def _repo_ontology_authority_contract_lines(authority_contracts: object) -> List
         row_mapping = _row_mapping(row)
         if row_mapping is None:
             continue
-        resolved_row = cast(Mapping[str, object], row)
         lines.append(
             '| `{}` | {} | {} | {} | `{}` |'.format(
                 table_cell(safe_string_from_mapping(row_mapping, 'name')),

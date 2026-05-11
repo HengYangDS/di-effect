@@ -1,22 +1,28 @@
-# Data Platform - PIT and CDC Foundations
+# Data Platform - PIT and CDC - Foundations
 
 - **Status**: Active
-- **Last Updated**: 2026-04-18
-- **Reference map**: [Data Platform Guide](../README.md)
-- **Back**: [Data Platform Guide](../README.md)
+- **Last Updated**: 2026-03-24
+- **Index**: [Data Platform Guide](../README.md)
+- **Reference map**: [PIT and CDC](../pit-cdc.md)
+- **Back**: [PIT and CDC](../pit-cdc.md)
 
-This routing note preserves the historical PIT and CDC foundations entrypoint required by current policy gates.
+## Contents
 
----
-
-## Canonical Successors
-
-- [`packages/di-effect-data/docs/pit-cdc/foundations.md`](../../../../packages/di-effect-data/docs/pit-cdc/foundations.md)
-- [`packages/di-effect-data/docs/pit-cdc.md`](../../../../packages/di-effect-data/docs/pit-cdc.md)
+- [Point-in-Time (PIT) in ODS](#point-in-time-pit-in-ods)
+- [PIT/CDC Meta Tables - SSOT (Minimal)](#pitcdc-meta-tables---ssot-minimal)
 
 ---
 
-## Notes
+## Point-in-Time (PIT) in ODS
+
+> **Goal**: Preserve point-in-time history even when source rows are overwritten.
+
+Key takeaways:
+
+- Use dual ingestion: CDC for fidelity and snapshots for recovery.
+- Build a bitemporal zipper table in ODS with total ordering.
+- Use half-open intervals `[valid_from, valid_to)` to avoid epsilon bugs.
+- Detect gaps early and repair deterministically with explicit tombstones.
 
 ### Pipeline Layout - Dual Channel
 

@@ -17,8 +17,6 @@ redundant.
 
 ---
 
----
-
 ## What Changes
 
 Converge all governance kernel truth into `system/pivots.toml` and implement dynamic projection for

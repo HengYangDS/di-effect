@@ -16,7 +16,6 @@ from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Optional
-from typing import Pattern
 from typing import Sequence
 
 import di_effect_tooling.repo.python_portability.cross_platform as cross_platform_policy

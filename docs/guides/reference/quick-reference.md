@@ -1,9 +1,8 @@
 # DI+Effect Framework - Quick Reference
 
 - **Status**: Active
-- **Last Updated**: 2026-04-18
-- **Reference map**: [Docs Index](../../README.md)
-- **Back**: [Docs Index](../../README.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Reference Guides Index](README.md)
 
 **5-minute overview** | [Full document](../../architecture/framework-overview.md)
 
@@ -28,7 +27,7 @@ For cross-links and navigation, use the section index above.
 
 ---
 
-## Canonical Successors
+## CLI Config
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
@@ -58,7 +57,7 @@ di-effect doctor config --export --surface policy.run --export-output var/config
 
 ---
 
-## Notes
+## CLI Completions
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

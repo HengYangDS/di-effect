@@ -19,7 +19,6 @@ import di_effect_compat.runtime.attrs as attrs
 # ============================================================================
 
 
-
 @attrs.frozen(slots=True)
 class AgentPulse:
     """Standardized agent heartbeat (Pulse)."""

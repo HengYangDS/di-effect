@@ -9,7 +9,6 @@ Boundary: No cache eviction policy beyond the wrappers.
 # Imports
 # ============================================================================
 
-import importlib
 from functools import lru_cache
 from typing import Any
 from typing import Callable

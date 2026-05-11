@@ -98,24 +98,6 @@ Use when a CI template change causes unexpected failures.
 
 ---
 
-## Hosted GitLab Failure Triage
-
-When a hosted GitLab pipeline fails after a local green run, or when `dev` and `master` disagree,
-use [GitLab CI Failure Triage](gitlab-ci-failure-triage.md)
-before editing code.
-
-Required first step:
-
-1. Confirm the latest `dev` and `master` pipelines are running on the same SHA.
-
-Only after the SHA check should you decide whether the failure is:
-
-1. a repository correctness issue,
-1. an OpenSpec lifecycle/formatting issue, or
-1. a hosted infrastructure flake that should be retried.
-
----
-
 ## Weekly Ops Checklist
 
 Use this once per week while hosted CI is active.

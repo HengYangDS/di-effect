@@ -1,8 +1,11 @@
 # Core Code Examples - Application Patterns
 
+- **Document version**: 2.0
+- **Last Updated**: 2026-03-27
+- **Purpose**: Application-Layer Minimization Patterns (24 patterns)
 - **Status**: Active
-- **Last Updated**: 2026-04-16
-- **Reference map**: [Docs Index](../../README.md)
+- **Reference map**: [Usage Guides Index](README.md)
+- **Parent**: [CODE_EXAMPLES Index](code-examples.md)
 
 ## Section Index (Application-Layer Minimization Patterns)
 
@@ -21,15 +24,18 @@ For cross-links and navigation, use the section index above.
 
 ---
 
-## Canonical Successors
+## Document Navigation
 
-- [`packages/di-effect-cli/docs/application-patterns.md`](../../../packages/di-effect-cli/docs/application-patterns.md)
-- [`packages/di-effect-cli/docs/code-examples.md`](../../../packages/di-effect-cli/docs/code-examples.md)
-- [`packages/di-effect-cli/docs/README.md`](../../../packages/di-effect-cli/docs/README.md)
+- **Status**: Active
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Core Code Examples - Application Patterns](application-patterns.md)
+- **Previous**: [Conventions & Types](conventions-types.md)
+- **Next**: None (last module)
+- **Parent**: [CODE_EXAMPLES Index](code-examples.md)
 
 ---
 
-## Notes
+## Overview
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01

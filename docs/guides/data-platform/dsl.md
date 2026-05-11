@@ -1,15 +1,22 @@
 # Data Platform - DSL Core
 
+- **Index**: [Data Platform Guide](README.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](spec-plan-runner.md)
 - **Status**: Active
-- **Last Updated**: 2026-04-18
-- **Reference map**: [Data Platform Guide](README.md)
-- **Back**: [Data Platform Guide](README.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
 
-This routing note preserves the historical data-platform DSL entrypoint required by current policy gates.
+## Contents
+
+- [Contract Clarifications - DSL + Adapter](#contract-clarifications---dsl--adapter)
+- [Canonical Pipeline Model](#canonical-pipeline-model)
+- [Minimal DSL and Execution](#minimal-dsl-and-execution)
+- [Result Handling Policy](#result-handling-policy)
 
 ---
 
-## Canonical Successors
+## Contract Clarifications - DSL + Adapter
 
 - **Profile selection**: Adapter config overrides CI config; default profile is base when unset.
 - **Strictness boundary**: CI validates strictly; runtime warns and preserves unknown keys.
@@ -24,7 +31,7 @@ This routing note preserves the historical data-platform DSL entrypoint required
 
 ---
 
-## Notes
+## Canonical Pipeline Model
 
 > **Goal**: A stable, orchestrator-neutral representation for compilation and export.
 

@@ -7,8 +7,6 @@ claims and "zombie" agents go undetected, leading to task deadlocks and poor vis
 
 ---
 
----
-
 ## Solution
 
 Introduce a unified Pulse model and Telemetry stream.

@@ -1,14 +1,4 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # DolphinDB POC Planning
-
-- **Status**: Active
-- **Last Updated**: 2026-04-14
-- **Reference map**: [Docs Index](../../../README.md)
-
 
 - **Category**: 02 - POC Planning
 - **Purpose**: Plan and execute DolphinDB proof-of-concept validation

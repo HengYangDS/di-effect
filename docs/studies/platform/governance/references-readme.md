@@ -1,8 +1,3 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # Governance References
 
 - **Category**: 90 - References & Supporting Materials

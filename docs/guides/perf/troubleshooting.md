@@ -1,22 +1,32 @@
-# Performance Troubleshooting
+# Performance Troubleshooting Guide
 
 - **Status**: Active
-- **Last Updated**: 2026-04-18
-- **Reference map**: [Docs Index](../../README.md)
-- **Back**: [Docs Index](../../README.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Performance Guides Index](README.md)
 
-This routing note preserves the historical performance troubleshooting entrypoint required by current policy gates.
+## Section Index
+
+This document is split into focused sections:
+
+- [Common Issues](#common-issues)
+- [Debugging Tools](#debugging-tools)
+- [Performance Checklist](#performance-checklist)
+- [Getting Help](#getting-help)
+- [See Also](#see-also)
+
+For cross-links and navigation, use the section index above.
 
 ---
 
-## Canonical Successors
+## Common Issues
 
-- [`packages/di-effect-core/docs/perf/troubleshooting.md`](../../../packages/di-effect-core/docs/perf/troubleshooting.md)
-- [`packages/di-effect-core/docs/perf/README.md`](../../../packages/di-effect-core/docs/perf/README.md)
+- **Status**: Active
+- **Last Updated**: 2026-03-01
+- **Reference map**: [Performance Troubleshooting Guide](troubleshooting.md)
 
 ---
 
-## Notes
+## Slow Resolution Performance
 
 **Symptoms**:
 

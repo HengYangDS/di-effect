@@ -1,22 +1,42 @@
 # Documentation System Adoption Contract
 
 - **Status**: Active
-- **Last Updated**: 2026-04-18
-- **Reference map**: [Docs Index](../../README.md)
-- **Back**: [Docs Index](../../README.md)
+- **Last Updated**: 2026-03-22
+- **Reference map**: [Reference Guides Index](README.md)
+- **Back**: [Guides - Reference](README.md)
 
-This routing note preserves the historical documentation-system-adoption entrypoint required by current policy gates.
+## Purpose
+
+Declare the **project-level canonical adoption** of the documentation operating model so that the
+repository has a stable Markdown contract answering four questions without ambiguity:
+
+1. Which DocOS documents are canonical?
+1. Which documents are reusable mechanism vs. repository-specific instantiation?
+1. Which assets outside [`docs/`](../../README.md) are part of the governed documentation surface?
+1. Which items are implementation blueprints, not the canonical operating contract?
+
+This document is intentionally repository-specific. It turns the reusable operating model into a
+clear adoption contract for this repository.
 
 ---
 
-## Canonical Successors
+## Canonical Set
 
-- [`packages/di-effect-tooling/docs/documentation-system-adoption.md`](../../../packages/di-effect-tooling/docs/documentation-system-adoption.md)
-- [`packages/di-effect-tooling/docs/documentation-operating-model.md`](../../../packages/di-effect-tooling/docs/documentation-operating-model.md)
+The canonical documentation-system set for this repository is:
+
+| Role                         | Canonical artifact                                                                                       | Why it exists                                                                    |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| General mechanism            | [`documentation-operating-model.md`](documentation-operating-model.md)                                   | reusable documentation operating model that can be adopted by other repositories |
+| Repository adoption contract | [`documentation-system-adoption.md`](documentation-system-adoption.md)                                   | defines how the reusable model is instantiated here                              |
+| Repository rollout blueprint | [`../../operations/blueprint/bp-003-docos-design.md`](../../operations/blueprint/bp-003-docos-design.md) | records the repository-specific restructuring blueprint and migration logic      |
+| OpenSpec workflow contract   | [`spec-workflow.md`](spec-workflow.md)                                                                   | defines how spec/change lifecycle integrates with repository governance          |
+| Agent authority entry        | [`rules/agents/agents.md`](../../../rules/agents/agents.md)                                              | gives Agents stable authority order and required reading                         |
+
+These documents serve different roles and must not be collapsed into a single oversized file.
 
 ---
 
-## Notes
+## Sedimented Project Contract
 
 The following points are now considered formally sedimented in the project surface:
 

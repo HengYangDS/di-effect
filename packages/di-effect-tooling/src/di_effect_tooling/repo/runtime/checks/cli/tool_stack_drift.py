@@ -72,7 +72,7 @@ SPECIAL_SCAN_PATHS: Sequence[str] = (
     'docs/operations/ci-contract.md',
     'docs/operations/ci-checklist.md',
     'docs/guides/reference/autonomous-execution.md',
-    'packages/di-effect-tooling/docs/runbook-registry.md',
+    'docs/guides/reference/runbook-registry.md',
     'tools/README.md',
     'tools/autonomy/README.md',
 )

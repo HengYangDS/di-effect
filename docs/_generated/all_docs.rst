@@ -145,69 +145,58 @@ All Docs
    ../dec/templates/dec-template
    ../guides/README
    ../guides/data-platform/README
+   ../guides/data-platform/adapters
    ../guides/data-platform/appendix
-   ../guides/data-platform/appendix/operational-templates-and-matrices
-   ../guides/data-platform/bi-consumption
    ../guides/data-platform/connectors
-   ../guides/data-platform/connectors/a-share-mid-low-frequency-quant-scenario
-   ../guides/data-platform/connectors/db-and-object-store-poc
-   ../guides/data-platform/connectors/distributed-compute
-   ../guides/data-platform/connectors/fusion-acceptance-use-cases
-   ../guides/data-platform/connectors/memmap-io-poc
-   ../guides/data-platform/connectors/multi-sink-fan-out-poc
-   ../guides/data-platform/connectors/multi-source-fusion-poc
    ../guides/data-platform/connectors/quant-daily-e2e
    ../guides/data-platform/connectors/rdbms-to-dolphindb
-   ../guides/data-platform/connectors/redis-snapshot-poc
-   ../guides/data-platform/connectors/source-resilience-cheatsheet
    ../guides/data-platform/connectors/sql-and-dolphindb
-   ../guides/data-platform/data-apis-sharing
-   ../guides/data-platform/data-platform-fast-read
    ../guides/data-platform/data-platform-overview
-   ../guides/data-platform/domain-modeling
    ../guides/data-platform/dsl
    ../guides/data-platform/ecosystem-integration-mechanisms
-   ../guides/data-platform/feature-store-ml
    ../guides/data-platform/governance-observability
-   ../guides/data-platform/integration-recommendations
    ../guides/data-platform/ir-execution-architecture
-   ../guides/data-platform/metadata-policy
    ../guides/data-platform/operations
-   ../guides/data-platform/operations/delivery-and-finops
    ../guides/data-platform/operations/governance-and-compliance
    ../guides/data-platform/operations/hot-path-sla-5s
-   ../guides/data-platform/operations/hot-path-sla-5s-health-scoring-and-overrides
    ../guides/data-platform/operations/incident-template
-   ../guides/data-platform/operations/operational-checklist
-   ../guides/data-platform/operations/platform-baseline
-   ../guides/data-platform/operations/platform-baseline-performance-and-backfill
-   ../guides/data-platform/operations/reliability-and-integration
-   ../guides/data-platform/pit-cdc
-   ../guides/data-platform/pit-cdc/binlog-cdc-to-pit-poc
-   ../guides/data-platform/pit-cdc/cdc-merge-and-checkpointing
-   ../guides/data-platform/pit-cdc/cdc-merge-and-checkpointing-appendix
    ../guides/data-platform/pit-cdc/foundations
-   ../guides/data-platform/pit-cdc/multi-source-pit-poc
-   ../guides/data-platform/pit-cdc/operations-and-recovery
-   ../guides/data-platform/pit-cdc/pit-for-a-share-fundamentals-three-statements
-   ../guides/data-platform/pit-cdc/query-and-failure-handling
-   ../guides/data-platform/pit-cdc/rdbms-cdc-to-pit-poc
-   ../guides/data-platform/platform-architecture-and-contracts
    ../guides/data-platform/quant-platform-blueprint
-   ../guides/data-platform/reference-services
    ../guides/data-platform/spec-plan-runner
    ../guides/design/design-style-guide
+   ../guides/fp/README
+   ../guides/perf/README
+   ../guides/perf/benchmarks
+   ../guides/perf/resource-limits-tuning
+   ../guides/perf/troubleshooting
+   ../guides/reference/README
+   ../guides/reference/archive/control-plane-unified-operating-baseline
+   ../guides/reference/autonomous-execution
+   ../guides/reference/cli-config-precedence
+   ../guides/reference/developer-cheatsheet
    ../guides/reference/docker-first-runtime-governance-roadmap
+   ../guides/reference/documentation-operating-model
+   ../guides/reference/documentation-style-guide
+   ../guides/reference/documentation-system-adoption
+   ../guides/reference/format-selection-guide
+   ../guides/reference/glossary
+   ../guides/reference/ide-tooling
+   ../guides/reference/package-metadata-policy
+   ../guides/reference/quick-reference
    ../guides/reference/repo-governance-executive-brief
    ../guides/reference/repo-governance-operating-model
    ../guides/reference/repo-layout
    ../guides/reference/runbook-registry
+   ../guides/reference/runbook-registry-governance-rollout-closure
+   ../guides/reference/runbook-registry-justfile-and-ci
    ../guides/reference/spec-workflow
    ../guides/reference/temporal-migration-playbook
+   ../guides/reference/testing-strategy
    ../guides/usage/README
    ../guides/usage/application-patterns
    ../guides/usage/application-patterns/system-spec-and-pipeline-patterns
    ../guides/usage/code-examples
+   ../guides/usage/enterprise-positioning
    ../guides/usage/migration-guide
    ../guides/usage/migration-guide/best-practices-and-troubleshooting
    ../onboarding/contributing
@@ -249,7 +238,6 @@ All Docs
    ../operations/ci-contract
    ../operations/closeout/kernel-convergence-closeout
    ../operations/deployment-checklist
-   ../operations/gitlab-ci-failure-triage
    ../operations/notice
    ../operations/registry-guide
    ../operations/release/CHANGELOG
@@ -279,7 +267,6 @@ All Docs
    ../planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint
    ../planning/ecosystem/archive/enterprise-agentic-master-execution-plan
    ../planning/ecosystem/archive/information-architecture-canonicalization-plan
-   ../planning/ecosystem/eco-004-architecture-map-and-progress-ledger
    ../planning/ecosystem/eco-005-ecosystem-plan-appendix
    ../planning/ecosystem/eco-006-modern-tooling-replacement-matrix
    ../planning/ecosystem/ecosystem-plan/core-architecture-overview
@@ -303,7 +290,6 @@ All Docs
    ../planning/ecosystem/ecosystem-plan/goals
    ../planning/ecosystem/ecosystem-plan/non-goals
    ../planning/ecosystem/ecosystem-plan/stdlib-scope-di-effect-stdlib
-   ../planning/ir/ir-001-execution-plan
    ../planning/ir/ir-execution-plan/cross-agent-coordination
    ../planning/ir/ir-execution-plan/data-platform-scenario-mapping
    ../planning/ir/ir-execution-plan/effort-risk-decisions-and-references

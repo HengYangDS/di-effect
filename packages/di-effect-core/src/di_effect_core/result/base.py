@@ -9,7 +9,6 @@ Boundary: No IO or effect execution.
 # Imports
 # ============================================================================
 
-from typing import Any
 from typing import Callable
 from typing import ClassVar
 from typing import Generic
@@ -100,7 +99,7 @@ class Result(Generic[E, T]):
         _, failure_type = _resolve_outcomes()
         if not isinstance(self, failure_type):
             return []
-        error = cast(Any, self).error
+        error = self.error
         if not isinstance(error, Exception):
             return []
         chain: List[Exception] = []
@@ -129,118 +128,92 @@ class Result(Generic[E, T]):
     def map(self, f: Callable[[T], _U]) -> 'Result[E, _U]':
         """Map the success value while preserving metadata."""
         success_type, failure_type = _resolve_outcomes()
-        success_ctor = cast(Any, success_type)
-        failure_ctor = cast(Any, failure_type)
         if isinstance(self, success_type):
-            return cast(
-                'Result[E, U]',
-                success_ctor(
-                    f(cast(Any, self).value),
-                    tracing_context=self.tracing_context,
-                    audit_metadata=self.audit_metadata,
-                ),
-            )
-        return cast(
-            'Result[E, U]',
-            failure_ctor(
-                cast(Any, self).error,
+            return success_type(
+                f(self.value),
                 tracing_context=self.tracing_context,
                 audit_metadata=self.audit_metadata,
-            ),
+            )
+        return failure_type(
+            self.error,
+            tracing_context=self.tracing_context,
+            audit_metadata=self.audit_metadata,
         )
 
     def flat_map(self, f: Callable[[T], 'Result[E, _U]']) -> 'Result[E, _U]':
         """Flat-map the success value and merge metadata."""
         success_type, failure_type = _resolve_outcomes()
         if isinstance(self, success_type):
-            next_result = f(cast(Any, self).value)
+            next_result = f(self.value)
             tracing = _merge(self.tracing_context, next_result.tracing_context)
             audit = _merge(self.audit_metadata, next_result.audit_metadata)
             return cast(
                 'Result[E, _U]',
                 attrs.evolve(next_result, tracing_context=tracing, audit_metadata=audit),
             )
-        failure_ctor = cast(Any, failure_type)
-        return cast(
-            'Result[E, U]',
-            failure_ctor(
-                cast(Any, self).error,
-                tracing_context=self.tracing_context,
-                audit_metadata=self.audit_metadata,
-            ),
+        return failure_type(
+            self.error,
+            tracing_context=self.tracing_context,
+            audit_metadata=self.audit_metadata,
         )
 
     def map_error(self, f: Callable[[E], _E2]) -> 'Result[_E2, T]':
         """Map the error value while preserving metadata."""
         success_type, failure_type = _resolve_outcomes()
-        success_ctor = cast(Any, success_type)
-        failure_ctor = cast(Any, failure_type)
         if isinstance(self, failure_type):
-            return cast(
-                'Result[E2, T]',
-                failure_ctor(
-                    f(cast(Any, self).error),
-                    tracing_context=self.tracing_context,
-                    audit_metadata=self.audit_metadata,
-                ),
-            )
-        return cast(
-            'Result[E2, T]',
-            success_ctor(
-                cast(Any, self).value,
+            return failure_type(
+                f(self.error),
                 tracing_context=self.tracing_context,
                 audit_metadata=self.audit_metadata,
-            ),
+            )
+        return success_type(
+            self.value,
+            tracing_context=self.tracing_context,
+            audit_metadata=self.audit_metadata,
         )
 
     def or_else(self, f: Callable[[E], 'Result[_E2, T]']) -> 'Result[_E2, T]':
         """Replace a failure with another Result."""
         success_type, failure_type = _resolve_outcomes()
         if isinstance(self, failure_type):
-            next_result = f(cast(Any, self).error)
+            next_result = f(self.error)
             tracing = _merge(self.tracing_context, next_result.tracing_context)
             audit = _merge(self.audit_metadata, next_result.audit_metadata)
             return cast(
                 'Result[_E2, T]',
                 attrs.evolve(next_result, tracing_context=tracing, audit_metadata=audit),
             )
-        success_ctor = cast(Any, success_type)
-        return cast(
-            'Result[E2, T]',
-            success_ctor(
-                cast(Any, self).value,
-                tracing_context=self.tracing_context,
-                audit_metadata=self.audit_metadata,
-            ),
+        return success_type(
+            self.value,
+            tracing_context=self.tracing_context,
+            audit_metadata=self.audit_metadata,
         )
 
     def fold(self, on_failure: Callable[[E], _U], on_success: Callable[[T], _U]) -> _U:
         """Fold the Result into a single value."""
         success_type, _ = _resolve_outcomes()
         if isinstance(self, success_type):
-            return on_success(cast(Any, self).value)
-        return on_failure(cast(Any, self).error)
+            return on_success(self.value)
+        return on_failure(self.error)
 
     def unwrap(self) -> T:
         """Return the success value or raise UnwrapError."""
         success_type, _ = _resolve_outcomes()
         if isinstance(self, success_type):
-            return cast(T, cast(Any, self).value)
+            return cast(T, self.value)
         raise UnwrapError(self)
 
     def expect(self, message: str) -> T:
         """Return the success value or raise UnwrapError with a message."""
         success_type, _ = _resolve_outcomes()
         if isinstance(self, success_type):
-            return cast(T, cast(Any, self).value)
+            return cast(T, self.value)
         raise UnwrapError(self, message=message)
 
     @staticmethod
     def sequence(results: Iterable['Result[E, T]']) -> 'Result[E, List[T]]':
         """Sequence an iterable of Results into a Result of list."""
         success_type, failure_type = _resolve_outcomes()
-        success_ctor = cast(Any, success_type)
-        failure_ctor = cast(Any, failure_type)
         values: List[T] = []
         tracing = map_backend()
         audit = map_backend()

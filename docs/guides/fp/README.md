@@ -1,22 +1,10 @@
-# Functional Patterns
+# Guides - FP
 
 - **Status**: Active
-- **Last Updated**: 2026-04-18
-- **Reference map**: [Docs Index](../../README.md)
-- **Back**: [Docs Index](../../README.md)
+- **Last Updated**: 2026-03-01
+- **Reference map**: This document
+- **Back**: [Guides Index](../README.md)
 
-This routing note preserves the historical functional-patterns entrypoint required by current policy gates.
+## Documents
 
----
-
-## Canonical Successors
-
-- [`packages/di-effect-core/docs/fp/README.md`](../../../packages/di-effect-core/docs/fp/README.md)
-- [`packages/di-effect-core/docs/fp/monad-decision.md`](../../../packages/di-effect-core/docs/fp/monad-decision.md)
-
----
-
-## Notes
-
-- Keep this file as a stable compatibility alias until legacy links are retired.
-- Prefer the canonical successors above for live functional-pattern guidance.
+- [Monad Decision Guide](monad-decision.md): monad selection and boundaries.

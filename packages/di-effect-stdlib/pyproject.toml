@@ -119,10 +119,6 @@ datetime = [
   "python-dateutil>=2.9.0.post0",
 ]
 
-filelock = [
-  "filelock>=3.0.0",
-]
-
 logging = [
   "structlog>=21.5.0,<22; python_version < '3.7'",
   "structlog>=23.1.0,<24; python_version >= '3.7' and python_version < '3.8'",
@@ -145,32 +141,6 @@ validation = [
   "di-effect-stdlib[pydantic]",
 ]
 
-marshmallow = [
-  "marshmallow==3.14.1; python_version < '3.7'",
-  "marshmallow>=3.18,<4; python_version >= '3.7'",
-]
-
-msgpack = [
-  "msgpack>=1.0.0",
-]
-
-msgspec = [
-  "msgspec>=0.18.0; python_version >= '3.7'",
-]
-
-orjson = [
-  "orjson>=3.7.0; python_version >= '3.7'",
-]
-
-collections = [
-  "bidict>=0.22.0",
-]
-
-text = [
-  "inflection>=0.5.1",
-  "humanize>=4.0.0",
-]
-
 # ---------------------------------------------------------------------------
 # Combined Installation Profiles
 # ---------------------------------------------------------------------------
@@ -186,7 +156,6 @@ all = [
   "di-effect-stdlib[marshmallow]",
   "di-effect-stdlib[config]",
   "di-effect-stdlib[datetime]",
-  "di-effect-stdlib[filelock]",
   "di-effect-stdlib[logging]",
   "di-effect-stdlib[parallel]",
   "di-effect-stdlib[validation]",

@@ -1,5 +1,8 @@
 # Data Platform - Orchestration Adapters
 
+- **Index**: [Data Platform Guide](README.md)
+- **Back**: [Guides Index](../README.md)
+- **Spec/Plan/Runner**: [Data Platform - Spec/Plan/Runner Architecture](spec-plan-runner.md)
 - **Status**: Active
 - **Last Updated**: 2026-04-19
 - **Reference map**: [Data Platform Overview](README.md#data-platform---overview)
@@ -22,7 +25,7 @@ For cross-links and navigation, use the section index above.
 
 ---
 
-## Canonical Successors
+## Contents
 
 - **Status**: Active
 - **Last Updated**: 2026-03-01
@@ -39,7 +42,7 @@ For cross-links and navigation, use the section index above.
 
 ---
 
-## Notes
+## Triggers and Events
 
 - **Status**: Active
 - **Last Updated**: 2026-04-19
@@ -437,7 +440,7 @@ Key takeaways:
 
 ## Acceptance Gates - Executable Checklist
 
-This historical anchor is preserved for ADR references.
+Notes:
 
 - Test names below are illustrative; keep one canonical name per gate in extension CI.
 - Record evidence in CI artifacts (logs + fixtures + export snapshots).

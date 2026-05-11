@@ -5,11 +5,16 @@
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
-This routing note preserves the historical documentation-style-guide entrypoint required by current policy gates.
+## Goals
+
+- Make formatting consistent and reviewable.
+- Keep diffs small and deterministic.
+- Ensure docs render correctly in GitHub and Sphinx.
+- Provide a minimal toolchain that is low-friction to run locally and in CI.
 
 ---
 
-## Canonical Successors
+## Structure and Layout
 
 ### Metadata Block (SSOT)
 
@@ -205,7 +210,7 @@ print("ok")
 
 ---
 
-## Notes
+## Linking Rules
 
 - Prefer relative links within the repo.
 - In docs under [`docs/`](../../README.md), link to `docs/...` or local files to keep Sphinx happy.

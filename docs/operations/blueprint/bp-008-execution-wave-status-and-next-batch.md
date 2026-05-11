@@ -1,8 +1,3 @@
----
-Status: stable
-Date: 2026-04-14
----
-
 # Execution Wave Status and Next Batch (A+B+C+D+E+F+G)
 
 - **Status**: Active
@@ -30,7 +25,7 @@ was completed:
 
 1. H: command-kernel convergence and residue-erasure pre-work.
 
-______________________________________________________________________
+---
 
 ## Completed Batches (With Evidence)
 
@@ -109,7 +104,7 @@ ______________________________________________________________________
 1. Validation passed through repeated `ruff check`, repeated `di-effect test run --no-coverage`, and
    `git -c core.fsmonitor=false diff --check`.
 
-______________________________________________________________________
+---
 
 ## Current Next Batch: Close-First Queue (2026-04-23)
 
@@ -167,7 +162,7 @@ instead of part of implementation.
 1. do not keep adding projection churn to a lane whose source closure is not finished, and
 1. do not treat `task/kernel-convergence` as the future merge unit.
 
-______________________________________________________________________
+---
 
 ## Current Hard-Gate Status
 
@@ -190,7 +185,7 @@ The following passed during this wave:
 Additional note: the new CLI scripts were landed together with synchronized CLI inventory and
 completion scripts to avoid follow-up gate drift.
 
-______________________________________________________________________
+---
 
 ## E/G Closeout Result
 
@@ -206,7 +201,7 @@ ______________________________________________________________________
 1. The quality-tool inventory artifact was refreshed:
    [`docs/_generated/quality_tooling_inventory.md`][ref-3].
 
-______________________________________________________________________
+---
 
 ## Risks and Constraints
 
@@ -243,7 +238,7 @@ Unified evidence paths:
 1. `var/artifacts/autonomy/problem_triggered_acceptance/latest.json`
 1. `var/artifacts/autonomy/problem_triggered_acceptance/index.jsonl`
 
-______________________________________________________________________
+---
 
 ## Gate Regression and Repair Record (2026-03-24)
 
