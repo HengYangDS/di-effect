@@ -54,7 +54,7 @@ None.
 - Affected code/tests:
 
   - [`di-effect`][ref-1]
-  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/host_env/runtime/reconciliation.py`][ref-2]
+  - [`host_env/runtime/reconciliation.py`][ref-2]
   - [`packages/di-effect-tooling/src/di_effect_tooling/repo/host_env/control.py`][ref-3]
   - [`packages/di-effect-tooling/src/di_effect_tooling/repo/host_env/__main__.py`][ref-4]
   - [`packages/di-effect-cli/src/di_effect_cli/doctor/commands/bootstrap.py`][ref-5]

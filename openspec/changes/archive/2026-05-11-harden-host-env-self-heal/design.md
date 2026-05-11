@@ -5,7 +5,7 @@
 ## Decision
 
 The canonical root command remains pixi-first. When no explicit `DI_EFFECT_PYTHON` override is set,
-the wrapper resolves `.pixi/envs/di-effect`, creates it with `pixi install --locked` if needed, and
+the wrapper resolves `.pixi/envs/di-effect`, creates an absent env with `pixi install --locked`, and
 uses the tracked `requirements-dev.lock` to repair missing command-plane runtime dependencies before
 executing the CLI.
 
