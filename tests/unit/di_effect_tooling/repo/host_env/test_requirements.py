@@ -89,6 +89,72 @@ def test_sync_host_env_requirements_calls_requirements_management_directly(
     }
 
 
+def test_resolve_host_env_requirements_state_skips_sync_when_proof_is_current(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    contract = _contract(tmp_path)
+    requirements._write_host_env_sync_proof(  # noqa: SLF001
+        contract,
+        python_path='/tmp/host-env/bin/python',
+        python_version='3.12.8',
+        requirements_hash='lock-hash',
+        python_fingerprint_helper=lambda _python_path: 'fingerprint',
+    )
+
+    def _unexpected_install(**_kwargs: object) -> int:
+        raise AssertionError('current host-env proof should skip requirements install')
+
+    monkeypatch.setattr(requirements, 'install_requirements_group', _unexpected_install)
+
+    synced, issues = requirements.resolve_host_env_requirements_state(
+        contract,
+        python_path='/tmp/host-env/bin/python',
+        python_version='3.12.8',
+        requirements_hash='lock-hash',
+        sync_proof_path='proof.json',
+        sync_requirements=True,
+        require_requirements_sync=True,
+        python_fingerprint_helper=lambda _python_path: 'fingerprint',
+    )
+
+    assert synced is True
+    assert issues == ()
+
+
+def test_resolve_host_env_requirements_state_repairs_stale_proof(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    contract = _contract(tmp_path)
+    captured = {}
+
+    def _fake_install_requirements_group(**kwargs: object) -> int:
+        captured.update(kwargs)
+        return 0
+
+    monkeypatch.setattr(
+        requirements,
+        'install_requirements_group',
+        _fake_install_requirements_group,
+    )
+
+    synced, issues = requirements.resolve_host_env_requirements_state(
+        contract,
+        python_path='/tmp/host-env/bin/python',
+        python_version='3.12.8',
+        requirements_hash='lock-hash',
+        sync_proof_path='proof.json',
+        sync_requirements=True,
+        require_requirements_sync=True,
+        python_fingerprint_helper=lambda _python_path: 'fingerprint',
+    )
+
+    assert synced is True
+    assert issues == ()
+    assert captured['python_cmd'] == '/tmp/host-env/bin/python'
+
+
 def test_sync_host_env_requirements_raises_when_install_fails(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

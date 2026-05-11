@@ -3,27 +3,64 @@ set -eu
 DI_EFFECT_REPO_ROOT="${DI_EFFECT_REPO_ROOT:-$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)}"
 export DI_EFFECT_REPO_ROOT
 
-if [ -n "${DI_EFFECT_PYTHON:-}" ]; then
-  _DI_EFFECT_PYTHON="${DI_EFFECT_PYTHON}"
-fi
-
 _DI_EFFECT_PYTHONPATH="${DI_EFFECT_REPO_ROOT}"
 for _DI_EFFECT_SRC in "${DI_EFFECT_REPO_ROOT}"/packages/*/src; do
-  if [ -d "${_DI_EFFECT_SRC}" ]; then
-    _DI_EFFECT_PYTHONPATH="${_DI_EFFECT_PYTHONPATH}:${_DI_EFFECT_SRC}"
-  fi
+	if [ -d "${_DI_EFFECT_SRC}" ]; then
+		_DI_EFFECT_PYTHONPATH="${_DI_EFFECT_PYTHONPATH}:${_DI_EFFECT_SRC}"
+	fi
 done
 if [ -n "${PYTHONPATH:-}" ]; then
-  _DI_EFFECT_PYTHONPATH="${_DI_EFFECT_PYTHONPATH}:${PYTHONPATH}"
+	_DI_EFFECT_PYTHONPATH="${_DI_EFFECT_PYTHONPATH}:${PYTHONPATH}"
 fi
 
-if [ -z "${_DI_EFFECT_PYTHON:-}" ]; then
-  _DI_EFFECT_PIXI_PYTHON="${DI_EFFECT_REPO_ROOT}/.pixi/envs/di-effect/bin/python3.12"
-  if [ -x "${_DI_EFFECT_PIXI_PYTHON}" ] && PYTHONPATH="${_DI_EFFECT_PYTHONPATH}" "${_DI_EFFECT_PIXI_PYTHON}" -c "import di_effect_cli.doctor.runtime.app" >/dev/null 2>&1; then
-    _DI_EFFECT_PYTHON="${_DI_EFFECT_PIXI_PYTHON}"
-  else
-    _DI_EFFECT_PYTHON="python3"
-  fi
+if [ -n "${DI_EFFECT_PYTHON:-}" ]; then
+	_DI_EFFECT_PYTHON="${DI_EFFECT_PYTHON}"
+else
+	_DI_EFFECT_PIXI_ENV="${DI_EFFECT_REPO_ROOT}/.pixi/envs/di-effect"
+	_DI_EFFECT_PYTHON=""
+	for _DI_EFFECT_CANDIDATE in "${_DI_EFFECT_PIXI_ENV}/bin/python3.12" "${_DI_EFFECT_PIXI_ENV}/bin/python3" "${_DI_EFFECT_PIXI_ENV}/bin/python"; do
+		if [ -x "${_DI_EFFECT_CANDIDATE}" ]; then
+			_DI_EFFECT_PYTHON="${_DI_EFFECT_CANDIDATE}"
+			break
+		fi
+	done
+
+	if [ -z "${_DI_EFFECT_PYTHON}" ] && command -v pixi >/dev/null 2>&1; then
+		pixi install --manifest-path "${DI_EFFECT_REPO_ROOT}/pixi.toml" --environment di-effect --locked
+		for _DI_EFFECT_CANDIDATE in "${_DI_EFFECT_PIXI_ENV}/bin/python3.12" "${_DI_EFFECT_PIXI_ENV}/bin/python3" "${_DI_EFFECT_PIXI_ENV}/bin/python"; do
+			if [ -x "${_DI_EFFECT_CANDIDATE}" ]; then
+				_DI_EFFECT_PYTHON="${_DI_EFFECT_CANDIDATE}"
+				break
+			fi
+		done
+	fi
+
+	if [ -z "${_DI_EFFECT_PYTHON}" ]; then
+		echo "Canonical pixi host env is missing; install pixi and run ./di-effect env apply." >&2
+		exit 127
+	fi
+
+	if ! PYTHONPATH="${_DI_EFFECT_PYTHONPATH}" "${_DI_EFFECT_PYTHON}" -c "import di_effect_cli.doctor.runtime.app" >/dev/null 2>&1; then
+		_DI_EFFECT_REQUIREMENTS="${DI_EFFECT_REPO_ROOT}/.config/requirements/requirements-dev.lock"
+		if [ ! -f "${_DI_EFFECT_REQUIREMENTS}" ]; then
+			echo "Canonical host env is not import-ready and ${_DI_EFFECT_REQUIREMENTS} is missing." >&2
+			exit 1
+		fi
+		"${_DI_EFFECT_PYTHON}" -m pip install --disable-pip-version-check -r "${_DI_EFFECT_REQUIREMENTS}"
+		if ! PYTHONPATH="${_DI_EFFECT_PYTHONPATH}" "${_DI_EFFECT_PYTHON}" -c "import di_effect_cli.doctor.runtime.app" >/dev/null 2>&1; then
+			echo "Canonical host env remains not import-ready after locked requirements sync." >&2
+			exit 1
+		fi
+		PYTHONPATH="${_DI_EFFECT_PYTHONPATH}" "${_DI_EFFECT_PYTHON}" - >/dev/null <<'PY'
+import os
+from pathlib import Path
+
+from di_effect_tooling.repo.host_env.runtime.reconciliation import ensure_host_env_python
+
+status = ensure_host_env_python(Path(os.environ['DI_EFFECT_REPO_ROOT']))
+raise SystemExit(0 if status.ready else 1)
+PY
+	fi
 fi
 
 export PYTHONPATH="${_DI_EFFECT_PYTHONPATH}"

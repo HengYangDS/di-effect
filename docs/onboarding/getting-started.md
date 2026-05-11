@@ -60,9 +60,9 @@ di-effect env python --ensure
 ```
 
 If you want plain `python` in your shell to point at the canonical env, activate the tracked pixi
-environment with `pixi shell -e di-effect`. This command only ensures the canonical interpreter
-exists and prints its path. Use `di-effect env apply` whenever you need full host-env convergence
-from a bare checkout or a drifted worktree.
+environment with `pixi shell -e di-effect`. This command ensures the canonical interpreter exists,
+syncs the locked `dev` requirements when the local proof is stale, and prints the interpreter path.
+Use `di-effect env apply` when you want the full host-env status report in addition to convergence.
 
 After the canonical env is available, use the public `di-effect ...` command plane for repository
 workflows.

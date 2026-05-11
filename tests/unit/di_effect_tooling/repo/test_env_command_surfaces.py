@@ -185,6 +185,16 @@ def test_env_command_alias_layers_stay_removed() -> None:
     assert existing == []
 
 
+def test_root_command_bootstraps_canonical_pixi_env_without_system_python_fallback() -> None:
+    text = (_REPO_ROOT / 'di-effect').read_text(encoding='utf-8')
+
+    assert '_DI_EFFECT_PYTHON="python3"' not in text
+    assert 'pixi install --manifest-path "${DI_EFFECT_REPO_ROOT}/pixi.toml"' in text
+    assert '.config/requirements/requirements-dev.lock' in text
+    assert 'import di_effect_cli.doctor.runtime.app' in text
+    assert 'ensure_host_env_python' in text
+
+
 def test_runtime_hints_do_not_leak_bootstrap_or_internal_control_commands() -> None:
     violations: List[str] = []
     for rel_path in _RUNTIME_HINT_FILES:

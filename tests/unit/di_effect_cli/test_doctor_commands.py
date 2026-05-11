@@ -33,7 +33,7 @@ def test_config_command_mutually_exclusive() -> None:
     assert 'mutually exclusive' in plain_output(result.output)
 
 
-def test_doctor_env_python_ensure_uses_lightweight_helper(
+def test_doctor_env_python_ensure_uses_host_env_ensure_helper(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     import di_effect_tooling.repo.host_env.contract as env_contract_module
@@ -60,7 +60,7 @@ def test_doctor_env_python_ensure_uses_lightweight_helper(
 
     def _unexpected_apply(*_args: object, **_kwargs: object) -> NoReturn:
         calls['apply_called'] = True
-        raise AssertionError('doctor env python --ensure must not call apply_host_env')
+        raise AssertionError('doctor env python --ensure must call ensure_host_env_python')
 
     monkeypatch.setattr(env_management_module, 'ensure_host_env_python', _fake_ensure)
     monkeypatch.setattr(env_management_module, 'apply_host_env', _unexpected_apply)

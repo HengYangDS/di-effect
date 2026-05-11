@@ -11,6 +11,7 @@ Boundary: requirements synchronization and proof management only.
 
 import time
 from typing import Callable
+from typing import List
 from typing import Tuple
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_optional_json_mapping
@@ -47,7 +48,14 @@ def resolve_host_env_requirements_state(
     python_fingerprint_helper: Callable[[str], str],
 ) -> Tuple[bool, Tuple[str, ...]]:
     """Resolve requirements-sync state for the canonical host env."""
-    if sync_requirements:
+    requirements_synced, issues = _resolve_host_env_requirements_proof_state(
+        contract,
+        python_path=python_path,
+        python_version=python_version,
+        requirements_hash=requirements_hash,
+        python_fingerprint_helper=python_fingerprint_helper,
+    )
+    if sync_requirements and not requirements_synced:
         _sync_host_env_requirements(contract, python_path)
         _write_host_env_sync_proof(
             contract,
@@ -56,18 +64,13 @@ def resolve_host_env_requirements_state(
             requirements_hash=requirements_hash,
             python_fingerprint_helper=python_fingerprint_helper,
         )
-    issues = []
-    try:
-        requirements_synced = _host_env_sync_proof_matches(
+        requirements_synced, issues = _resolve_host_env_requirements_proof_state(
             contract,
             python_path=python_path,
             python_version=python_version,
             requirements_hash=requirements_hash,
             python_fingerprint_helper=python_fingerprint_helper,
         )
-    except RuntimeError as exc:
-        issues.append(str(exc))
-        requirements_synced = False
     if require_requirements_sync and not requirements_synced:
         issues.append(
             'Canonical host env requirements are not converged for the current lock/interpreter. '
@@ -79,6 +82,29 @@ def resolve_host_env_requirements_state(
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _resolve_host_env_requirements_proof_state(
+    contract: HostEnvContract,
+    *,
+    python_path: str,
+    python_version: str,
+    requirements_hash: str,
+    python_fingerprint_helper: Callable[[str], str],
+) -> Tuple[bool, List[str]]:
+    issues: List[str] = []
+    try:
+        requirements_synced = _host_env_sync_proof_matches(
+            contract,
+            python_path=python_path,
+            python_version=python_version,
+            requirements_hash=requirements_hash,
+            python_fingerprint_helper=python_fingerprint_helper,
+        )
+    except RuntimeError as exc:
+        issues.append(str(exc))
+        requirements_synced = False
+    return requirements_synced, issues
 
 
 def _sync_host_env_requirements(contract: HostEnvContract, python_path: str) -> None:

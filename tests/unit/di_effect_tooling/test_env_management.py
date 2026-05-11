@@ -165,7 +165,7 @@ def test_apply_host_env_syncs_requirements_after_python_is_ready(
     assert captured['require_requirements_sync'] is True
 
 
-def test_ensure_host_env_python_skips_requirements_sync(
+def test_ensure_host_env_python_syncs_requirements(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     contract = _contract(tmp_path)
@@ -193,7 +193,7 @@ def test_ensure_host_env_python_skips_requirements_sync(
 
     def _fake_requirements_state(**kwargs: object) -> object:
         captured.update(kwargs)
-        return False, ()
+        return True, ()
 
     monkeypatch.setattr(
         env_management,
@@ -204,9 +204,9 @@ def test_ensure_host_env_python_skips_requirements_sync(
     status = env_management.ensure_host_env_python(tmp_path)
 
     assert status.ready is True
-    assert status.requirements_synced is False
-    assert captured['sync_requirements'] is False
-    assert captured['require_requirements_sync'] is False
+    assert status.requirements_synced is True
+    assert captured['sync_requirements'] is True
+    assert captured['require_requirements_sync'] is True
 
 
 def test_doctor_host_env_requires_current_requirements_sync_proof(

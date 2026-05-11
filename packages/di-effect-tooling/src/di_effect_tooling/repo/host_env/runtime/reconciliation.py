@@ -53,15 +53,15 @@ def doctor_host_env(root: Optional[Path] = None, manager_override: str = '') -> 
 def ensure_host_env_python(
     root: Optional[Path] = None, manager_override: str = ''
 ) -> HostEnvStatus:
-    """Ensure the canonical env interpreter exists without replaying requirements sync."""
+    """Ensure the canonical env interpreter exists and locked requirements are synced."""
     contract = load_host_env_contract(root)
     with host_env_lock(contract):
         return _resolve_host_env_status(
             contract,
             manager_override=manager_override,
             ensure_env=True,
-            require_requirements_sync=False,
-            sync_requirements=False,
+            require_requirements_sync=True,
+            sync_requirements=True,
         )
 
 

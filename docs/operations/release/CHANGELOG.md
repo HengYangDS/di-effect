@@ -81,8 +81,8 @@ All notable changes to the di-effect monorepo will be documented in this file.
 - The canonical host-env substrate now self-hosts from `di_effect_tooling.repo.host_env.contract`
   and `di_effect_tooling.repo.host_env.runtime.reconciliation`; the public surface is
   `di-effect env ...`, and `just env-help` no longer points at retired bootstrap tool aliases.
-- `di-effect env python --ensure` now ensures interpreter availability only; full dependency
-  convergence remains explicit through `di-effect env apply`.
+- `di-effect env python --ensure` now ensures interpreter availability and the locked dev
+  requirements proof before printing the canonical interpreter path.
 - The tracked host-env substrate no longer installs `requirements-dev.txt` implicitly from a
   repo-local env file; `env apply` now materializes the canonical `pixi` environment, writes a
   shared requirements-sync proof, and `env doctor` validates that proof for the current

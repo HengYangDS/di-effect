@@ -84,8 +84,9 @@ deployment surface.
 - Replace `Effect.bind` with `flat_map`.
 - Replace `http_source` with `api_source`.
 - Replace session-scope aliases with the canonical session-scope APIs.
-- Use `di-effect env apply` for full local convergence and `di-effect env python --ensure` only for
-  interpreter availability.
+- Use `di-effect env apply` for a full local convergence report and
+  `di-effect env python --ensure` when another command needs the canonical interpreter path after
+  enforcing the locked dev requirements proof.
 
 ---
 

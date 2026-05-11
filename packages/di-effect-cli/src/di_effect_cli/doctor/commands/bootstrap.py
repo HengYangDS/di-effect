@@ -114,7 +114,7 @@ def build_env_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
         ensure: bool = typer.Option(
             False,
             '--ensure',
-            help='Ensure the canonical env interpreter exists before printing the path.',
+            help='Ensure the canonical env interpreter and locked requirements before printing the path.',
         ),
         config_path: Optional[str] = CONFIG_OPTION,
         config_section: Optional[str] = CONFIG_SECTION_OPTION,

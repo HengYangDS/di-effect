@@ -66,7 +66,7 @@ def build_parser(
     python_parser.add_argument(
         '--ensure',
         action='store_true',
-        help='Ensure the canonical env interpreter exists before printing the path.',
+        help='Ensure the canonical env interpreter and locked requirements before printing the path.',
     )
     python_parser.set_defaults(handler=run_python_command)
     return parser
