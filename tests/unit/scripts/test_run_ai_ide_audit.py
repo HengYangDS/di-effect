@@ -498,6 +498,37 @@ def test_collect_local_user_advisories_handles_missing_user_root(monkeypatch, tm
     )
 
 
+def test_collect_local_user_advisories_reports_disabled_repo_local_project_mcp(
+    monkeypatch, tmp_path: Path
+):
+    _create_recommended_layout(tmp_path)
+    repo_local_mcp = tmp_path / '.ai' / 'mcp' / 'mcp.json'
+    ai_home_config = tmp_path / '.home' / 'ai' / 'mcp.json'
+    junie_home_config = tmp_path / '.home' / 'junie' / 'mcp.json'
+    _write(repo_local_mcp, '{\n  "mcpServers": {}\n}\n')
+    _write(
+        ai_home_config,
+        _render_mcp_config(*PROFILE_REQUIRED_MCP_SERVERS),
+    )
+    _write(
+        junie_home_config,
+        _render_mcp_config(*PROFILE_REQUIRED_MCP_SERVERS),
+    )
+    monkeypatch.setattr(
+        run_ai_ide_audit, 'resolve_pycharm_root', lambda override=None: str(tmp_path / '.user')
+    )
+    monkeypatch.setattr(run_ai_ide_audit, 'default_ai_path', lambda: str(ai_home_config))
+    monkeypatch.setattr(run_ai_ide_audit, 'default_junie_path', lambda: str(junie_home_config))
+
+    advisories = run_ai_ide_audit._collect_local_user_advisories(  # noqa: SLF001
+        tmp_path / '.idea',
+        pycharm_config_root=None,
+    )
+    by_name = {item.name: item.detail for item in advisories}
+
+    assert by_name['Repo-local project MCP'] == 'disabled (0 server(s))'
+
+
 def test_run_mcp_checks_executes_doctor_and_smoke(monkeypatch, tmp_path: Path):
     commands = []
 

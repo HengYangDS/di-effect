@@ -7,6 +7,7 @@
 
 import os
 import re
+import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Dict
@@ -173,9 +174,28 @@ def _run(args: SimpleNamespace) -> int:
         emit_line('Repo-local MCP config is out of date. Run scripts.sync.sync_local_mcp_config')
         emit_line('-', str(target_path))
         return 1
-    write_text(target_path, rendered, encoding='utf-8', ensure_parent=True, newline='\n')
+    _write_text_atomically(target_path, rendered)
     emit_line('Updated repo-local MCP config:', str(target_path))
     return 0
+
+
+def _write_text_atomically(path: Path, content: str) -> None:
+    """Write text by replacing the target only after the temp file is complete."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle, temp_raw = tempfile.mkstemp(
+        prefix='.{0}.'.format(path.name),
+        suffix='.tmp',
+        dir=str(path.parent),
+        text=True,
+    )
+    temp_path = Path(temp_raw)
+    os.close(handle)
+    try:
+        write_text(temp_path, content, encoding='utf-8', newline='\n')
+        os.replace(temp_path, path)
+    finally:
+        if temp_path.exists():
+            temp_path.unlink()
 
 
 def _resolve_effective_profile(*, root: Path, args: SimpleNamespace) -> str:

@@ -129,10 +129,12 @@ _MANUAL_CHECKS = (
     'AI Assistant: attach .aiassistant/rules/openspec-workflow.md by file patterns = openspec/**.',
     'AI Assistant: attach .aiassistant/rules/mcp-tooling.md by file patterns = .config/tooling/mcp/**, tools/mcp/**, .ai/mcp/**, packages/di-effect-tooling/src/di_effect_tooling/mcp/**.',
     'AI Assistant: enable usage restrictions from .aiignore and keep Codebase mode on for repo-wide work.',
-    'AI Assistant MCP: keep repo MCP servers at Project level, auto-enable new/changed servers, '
-    f'and keep the shared {_PROFILE_REQUIRED_MCP_LABEL} enabled.',
+    'AI Assistant MCP: keep repo MCP disabled at Project level by default, keep '
+    'Automatically enable new and changed MCP servers off, and only enable shared repo MCP '
+    'servers explicitly when a task proves they are needed.',
     'Junie: prefer AI Chat entrypoint, keep guidelines path at AGENTS.md, keep Python enabled, '
-    f'and keep the shared {_PROFILE_REQUIRED_MCP_LABEL} enabled.',
+    'and prefer a minimal user-level MCP set over mirroring repo-specific MCP into project '
+    'settings.',
     'Junie: use Ask for analysis, Code for implementation, and keep the default question rate unless low interruption matters more.',
     'Junie: prefer Action Allowlist before Brave mode and enable semantic indexing for large-repo work.',
     'Models: keep JetBrains AI active for full feature coverage, keep Junie on the default recommended model unless you have a measured reason to pin one, and enable tool calling for OpenAI-compatible providers.',
@@ -566,6 +568,8 @@ def _describe_work_tracking_mcp_config(path: Path) -> str:
     servers = payload.get('mcpServers')
     if not isinstance(servers, dict):
         return 'invalid payload'
+    if not servers:
+        return 'disabled (0 server(s))'
     missing = [name for name in _PROFILE_REQUIRED_MCP_SERVERS if name not in servers]
     if not missing:
         return '{0} enabled ({1} server(s))'.format(_PROFILE_REQUIRED_MCP_LABEL, len(servers))

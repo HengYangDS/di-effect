@@ -382,7 +382,8 @@ To audit AI Assistant / Junie baseline plus the remaining manual UI-only setting
 - If AI Chat starts trimming large attachments, raise the message trimming threshold or attach a
   narrower folder/file set instead of sending the whole repo.
 - In **Settings | Tools | AI Assistant | Model Context Protocol (MCP)**, keep repo-specific MCP
-  servers at **Project** level and enable **Automatically enable new and changed MCP servers**.
+  servers **disabled** at **Project** level by default and leave **Automatically enable new and
+  changed MCP servers** off unless you are actively validating a tracked MCP change.
 - Use the shared MCP run configurations to install and smoke-test the home AI Assistant config
   before assuming broken chat behavior is a model issue.
 - For repo-local runtime truth, prefer the repo wrapper or provider probe over a bare

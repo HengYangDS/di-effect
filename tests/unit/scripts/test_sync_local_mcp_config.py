@@ -11,6 +11,8 @@ from typing import Dict
 from typing import List
 from typing import cast
 
+import pytest
+
 from di_effect_tooling.repo.env import TOOLS_ENV_EXAMPLE_REL_PATH
 from scripts.sync import sync_local_mcp_config
 from tests._json import load_json_mapping_file
@@ -69,6 +71,27 @@ def test_run_writes_repo_local_mcp_config(tmp_path: Path, monkeypatch):
 
     assert code == 0
     assert load_json_mapping_file(target) == payload
+
+
+def test_write_text_atomically_preserves_existing_target_on_failure(
+    tmp_path: Path, monkeypatch
+):
+    target = tmp_path / '.ai' / 'mcp' / 'mcp.json'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text('old\n', encoding='utf-8')
+
+    def _raise_on_temp_write(path: Path, content: str, **_kwargs) -> None:  # noqa: ANN001
+        if path != target:
+            raise OSError('boom')
+        path.write_text(content, encoding='utf-8')
+
+    monkeypatch.setattr(sync_local_mcp_config, 'write_text', _raise_on_temp_write)
+
+    with pytest.raises(OSError, match='boom'):
+        sync_local_mcp_config._write_text_atomically(target, 'new\n')  # noqa: SLF001
+
+    assert target.read_text(encoding='utf-8') == 'old\n'
+    assert list(target.parent.glob('.*.tmp')) == []
 
 
 def test_sanitize_local_payload_replaces_semantic_memory_and_preserves_desktop_commander():

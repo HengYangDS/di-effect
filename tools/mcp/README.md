@@ -102,7 +102,8 @@ Repository proof keeps two MCP evidence layers separate:
 - `local-skills` uses `SKILLS_DIR`; default render target is `<repo>/skills`.
 - Repo-local AI config lives at `.ai/mcp/mcp.json` and is maintained via
   [`scripts/sync/sync_local_mcp_config.py`](../../scripts/sync/sync_local_mcp_config.py) or
-  `just mcp-local-sync`.
+  `just mcp-local-sync`. Keep this project-level config disabled by default for JetBrains AI Chat
+  stability; enable it only for focused MCP validation work.
 - Repo-local `.ai` rendering applies tracked target rules after SSOT profile composition:
   `memory` is replaced with the stdio-safe fallback while `desktop-commander` remains present for
   the `local-client` target family.
