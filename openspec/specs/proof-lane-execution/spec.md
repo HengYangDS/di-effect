@@ -349,6 +349,7 @@ scope is unavailable.
 - AND it MUST NOT import the low-level changed-scope transport reader directly
 - AND scope-resolution error reporting MUST preserve typed finding rows and summary counts for
   downstream quality gates
+- AND its human summary line MUST remain deterministic after those counts are computed
 
 #### Scenario: rewrite governance logic can live in the tooling library surface
 

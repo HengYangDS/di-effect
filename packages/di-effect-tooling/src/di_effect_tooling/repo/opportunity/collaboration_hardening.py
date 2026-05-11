@@ -77,13 +77,8 @@ def run_collaboration_hardening(args: RuntimeNamespace) -> int:
     open_count = _summary_count(summary.get('open'))
     error_count = _summary_count(summary.get('error'))
     emit_line(
-        'Collaboration hardening summary: pass={pass_count} fixed={fixed_count} '
-        'open={open_count} error={error_count}'.format(
-            pass_count=pass_count,
-            fixed_count=fixed_count,
-            open_count=open_count,
-            error_count=error_count,
-        )
+        f'Collaboration hardening summary: pass={pass_count} fixed={fixed_count} '
+        f'open={open_count} error={error_count}'
     )
     if namespace_bool(args, 'fail_on_open') and (open_count > 0 or error_count > 0):
         return 1
